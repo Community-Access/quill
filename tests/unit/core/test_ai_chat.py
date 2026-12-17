@@ -31,7 +31,7 @@ class TestListModels:
             ]
         }).encode()
         mock_resp = _make_mock_response(payload)
-        with patch("urllib.request.urlopen", return_value=mock_resp):
+        with patch("quill.core.ai_chat.no_downgrade_urlopen", return_value=mock_resp):
             models = list_models("openrouter", api_key="test-key")
         ids = [m.id for m in models]
         assert "anthropic/claude-3-5-sonnet" in ids
@@ -48,7 +48,7 @@ class TestListModels:
             ]
         }).encode()
         mock_resp = _make_mock_response(payload)
-        with patch("urllib.request.urlopen", return_value=mock_resp):
+        with patch("quill.core.ai_chat.no_downgrade_urlopen", return_value=mock_resp):
             models = list_models("ollama_local")
         assert [m.id for m in models] == ["gemma3:4b", "qwen3:8b"]
 
@@ -71,7 +71,7 @@ class TestListModels:
             ]
         }).encode()
         mock_resp = _make_mock_response(payload)
-        with patch("urllib.request.urlopen", return_value=mock_resp):
+        with patch("quill.core.ai_chat.no_downgrade_urlopen", return_value=mock_resp):
             models = list_models("openai", api_key="test-key")
         ids = [m.id for m in models]
         assert "gpt-4o" in ids
@@ -84,7 +84,7 @@ class TestSendPrompt:
 
         payload = json.dumps({"choices": [{"message": {"content": "Hello from mock"}}]}).encode()
         mock_resp = _make_mock_response(payload)
-        with patch("urllib.request.urlopen", return_value=mock_resp):
+        with patch("quill.core.ai_chat.no_downgrade_urlopen", return_value=mock_resp):
             result = send_prompt("openrouter", "some/model", "hi", api_key="key")
         assert result == "Hello from mock"
 
@@ -93,7 +93,7 @@ class TestSendPrompt:
 
         payload = json.dumps({"message": {"content": "Ollama says hi"}}).encode()
         mock_resp = _make_mock_response(payload)
-        with patch("urllib.request.urlopen", return_value=mock_resp):
+        with patch("quill.core.ai_chat.no_downgrade_urlopen", return_value=mock_resp):
             result = send_prompt("ollama_local", "gemma3:4b", "hi")
         assert result == "Ollama says hi"
 
@@ -105,7 +105,7 @@ class TestSendPrompt:
             "choices": [{"message": {"content": "", "reasoning_content": "the answer"}}]
         }).encode()
         mock_resp = _make_mock_response(payload)
-        with patch("urllib.request.urlopen", return_value=mock_resp):
+        with patch("quill.core.ai_chat.no_downgrade_urlopen", return_value=mock_resp):
             result = send_prompt("openrouter", "some/model", "hi", api_key="key")
         assert result == "the answer"
 
@@ -114,7 +114,7 @@ class TestSendPrompt:
 
         payload = json.dumps({"choices": [{"message": {"content": "OpenAI says hi"}}]}).encode()
         mock_resp = _make_mock_response(payload)
-        with patch("urllib.request.urlopen", return_value=mock_resp):
+        with patch("quill.core.ai_chat.no_downgrade_urlopen", return_value=mock_resp):
             result = send_prompt("openai", "gpt-4o-mini", "hi", api_key="key")
         assert result == "OpenAI says hi"
 
@@ -137,7 +137,7 @@ class TestSendPrompt:
             url="https://example.com", code=429, msg="Too Many Requests", hdrs=MagicMock(), fp=None
         )
         err.read = lambda: b'{"error":"quota"}'
-        with patch("urllib.request.urlopen", side_effect=err):
+        with patch("quill.core.ai_chat.no_downgrade_urlopen", side_effect=err):
             with pytest.raises(AIChatProviderError):
                 send_prompt("openai", "gpt-4o-mini", "hi", api_key="key")
 
@@ -148,7 +148,7 @@ class TestSendPrompt:
 
         payload = json.dumps({"choices": []}).encode()
         mock_resp = _make_mock_response(payload)
-        with patch("urllib.request.urlopen", return_value=mock_resp):
+        with patch("quill.core.ai_chat.no_downgrade_urlopen", return_value=mock_resp):
             with pytest.raises(AIChatProviderError):
                 send_prompt("openrouter", "some/model", "hi", api_key="key")
 

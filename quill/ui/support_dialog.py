@@ -230,9 +230,15 @@ class _SupportDialog:
         # Label before field, always: the dialog z-order gate reads tab order,
         # and a screen reader names a field from the static text before it.
         grid.Add(wx.StaticText(self.dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+        # A plain Edit, never TE_RICH2: RichEdit boxes show as blank lines on a
+        # JAWS braille display, and plain ones read correctly (#3983). The
+        # height is scaled like the width (#3983): a raw 72 pixels left about
+        # two lines at 150 percent, so selecting by line showed little.
         style = wx.TE_MULTILINE if multiline else 0
         control = wx.TextCtrl(
-            self.dialog, style=style, size=(dip(self.dialog, 360), 72 if multiline else -1)
+            self.dialog,
+            style=style,
+            size=(dip(self.dialog, 360), dip(self.dialog, 72) if multiline else -1),
         )
         control.SetName(label.replace("&", "").rstrip(":"))
         control.SetHelpText(help_text)

@@ -50,16 +50,20 @@ def _in_parallel(work: object, items: list) -> list:
 
     if not items:
         return []
-    if len(items) == 1:
+
+    def _guarded(item: object) -> object:
+        # Per item, not around the whole map (#3393): one resolve that raises
+        # must cost its own row (None, which every caller drops), never the
+        # rows that resolved fine beside it.
         try:
-            return [work(items[0])]  # type: ignore[operator]
+            return work(item)  # type: ignore[operator]
         except Exception:  # noqa: BLE001 - a search must never raise into its caller
-            return []
+            return None
+
+    if len(items) == 1:
+        return [_guarded(items[0])]
     with ThreadPoolExecutor(max_workers=min(RESOLVE_WORKERS, len(items))) as pool:
-        try:
-            return list(pool.map(work, items))  # type: ignore[arg-type]
-        except Exception:  # noqa: BLE001 - same rule
-            return []
+        return list(pool.map(_guarded, items))
 
 
 TUNEIN_RESOLVE_CAP = 10

@@ -23,6 +23,7 @@ Pure logic apart from the optional subprocess probe (which delegates to the
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 
 # ---------------------------------------------------------------------------
@@ -254,6 +255,16 @@ def input_wildcard() -> str:
 # ---------------------------------------------------------------------------
 
 
+_RUNTIME_CACHE: dict[tuple[str, str], tuple[str, ...]] = {}
+_RUNTIME_CACHE_LOCK = threading.Lock()
+
+
+def clear_runtime_format_cache() -> None:
+    """Forget Pandoc's installed format catalogue after an install or repair."""
+    with _RUNTIME_CACHE_LOCK:
+        _RUNTIME_CACHE.clear()
+
+
 def _probe_formats(flag: str) -> list[str]:
     """Run ``pandoc <flag>`` and return its tokens, or ``[]`` on any failure."""
 
@@ -265,6 +276,11 @@ def _probe_formats(flag: str) -> list[str]:
         return []
     if not status.installed or not status.path:
         return []
+    key = (flag, str(status.path))
+    with _RUNTIME_CACHE_LOCK:
+        held = _RUNTIME_CACHE.get(key)
+    if held is not None:
+        return list(held)
 
     from quill.stability.safe_subprocess import run_subprocess_safely
 
@@ -275,7 +291,11 @@ def _probe_formats(flag: str) -> list[str]:
     if completed.returncode != 0:
         return []
     tokens = [line.strip() for line in completed.stdout.splitlines() if line.strip()]
-    return sorted(set(tokens))
+    ordered = tuple(sorted(set(tokens)))
+    if ordered:
+        with _RUNTIME_CACHE_LOCK:
+            _RUNTIME_CACHE[key] = ordered
+    return list(ordered)
 
 
 def runtime_output_formats() -> list[str]:
@@ -294,6 +314,7 @@ __all__ = [
     "CURATED_INPUTS",
     "CURATED_OUTPUTS",
     "ConvertFormat",
+    "clear_runtime_format_cache",
     "extension_for",
     "input_wildcard",
     "is_text_output",

@@ -4,6 +4,8 @@ report-rendering path are exercised, but never shows a modal."""
 
 from __future__ import annotations
 
+import ast
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -287,8 +289,31 @@ def test_weather_menu_appends_with_expected_items(app) -> None:
     assert any("Quick Weather" in text for text in labels)
     assert any("Active Alerts" in text for text in labels)
     assert any("Add Location" in text for text in labels)
+    assert labels[0].startswith("Add Location")
     assert any("Settings" in text for text in labels)
     assert any("Monitoring" in text for text in labels)
+    frame.Destroy()
+
+
+def test_shared_host_launcher_is_the_only_weather_row_before_add_location(app) -> None:
+    from quill.ui.main_frame_weather import WeatherMixin
+
+    class _Host(WeatherMixin, _MenuHost):
+        _weather_offers_app_launch = True
+
+    frame = wx.Frame(None)
+    bar = wx.MenuBar()
+    _Host(frame, wx)._append_weather_menu(bar)
+    menu = bar.GetMenu(
+        [bar.GetMenuLabelText(i) for i in range(bar.GetMenuCount())].index("Weather")
+    )
+    rows = [
+        menu.FindItemByPosition(i).GetItemLabelText()
+        for i in range(menu.GetMenuItemCount())
+        if not menu.FindItemByPosition(i).IsSeparator()
+    ]
+    assert rows[0].startswith("Open the Quill Weather")
+    assert rows[1].startswith("Add Location")
     frame.Destroy()
 
 
@@ -468,6 +493,83 @@ def test_settings_dialog_builds_and_saves(app, tmp_path) -> None:
     dlg.dialog.Destroy()
 
 
+def test_add_location_worker_failure_ends_search_once(app, tmp_path, wx_call_after) -> None:
+    from quill.core.weather.locations import WeatherLocationStore
+
+    class _FailingTasks:
+        def submit(self, _name, _work, *, on_success=None, on_failure=None):
+            assert on_failure is not None
+            on_failure("weather-search", RuntimeError("worker failed"))
+
+    wx_call_after()
+    said: list[str] = []
+    dlg = AddLocationDialog(
+        None,
+        store=WeatherLocationStore(),
+        data_dir=tmp_path,
+        task_manager=_FailingTasks(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    try:
+        dlg._query.SetValue("85746")
+        dlg._search()
+        assert dlg._search_btn.IsEnabled()
+        assert not dlg._status.GetLabel().startswith("Searching")
+        assert said.count("Could not finish searching for '85746'. Try again.") == 1
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_weather_center_worker_failure_replaces_loading(app, tmp_path, wx_call_after) -> None:
+    place = WeatherLocation("Home", 32.2, -110.9, id="home")
+
+    class _FailingTasks:
+        def submit(self, _name, _work, *, on_success=None, on_failure=None):
+            assert on_failure is not None
+            on_failure("weather-fetch", RuntimeError("worker failed"))
+
+    wx_call_after()
+    said: list[str] = []
+    dlg = WeatherCenterDialog(
+        None,
+        data_dir=tmp_path,
+        task_manager=_FailingTasks(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    dlg._store.locations.append(place)
+    dlg._reload_location_choice()
+    try:
+        dlg._refresh()
+        assert "Could not load weather for Home" in dlg._status.GetValue()
+        assert "Loading weather" not in dlg._status.GetValue()
+        assert sum("Could not load weather for Home" in line for line in said) == 1
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_every_weather_background_task_has_an_explicit_failure_callback() -> None:
+    root = Path(__file__).resolve().parents[4]
+    paths = [
+        *sorted((root / "quill" / "ui" / "weather").glob("*.py")),
+        *sorted((root / "quill" / "ui").glob("main_frame_weather*.py")),
+        *sorted((root / "quill" / "apps").glob("weather*.py")),
+    ]
+    missing: list[str] = []
+    for path in paths:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for call in ast.walk(tree):
+            if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Attribute):
+                continue
+            if call.func.attr != "submit":
+                continue
+            failure = next((kw.value for kw in call.keywords if kw.arg == "on_failure"), None)
+            if failure is None or isinstance(failure, ast.Constant) and failure.value is None:
+                missing.append(f"{path.relative_to(root)}:{call.lineno}")
+    assert missing == []
+
+
 def test_a_cut_short_reply_or_a_failed_poll_still_arms_the_next_one(
     app, tmp_path, monkeypatch
 ) -> None:
@@ -582,3 +684,81 @@ def test_a_place_that_could_not_be_saved_is_not_left_half_added(app, tmp_path, m
     assert store.locations == [] and not dlg._added
     assert any("Could not save Springfield" in s for s in said)
     dlg.dialog.Destroy()
+
+
+def _enter_dialog(tmp_path, results):
+    """An Add Location dialog whose search answers ``results`` at once."""
+    from quill.core.weather import geocoding
+    from quill.core.weather.locations import WeatherLocationStore
+
+    class _Tasks:
+        def submit(self, _name, work, *, on_success=None, on_failure=None):
+            on_success("weather-search", work())
+
+    said: list[str] = []
+    dlg = AddLocationDialog(
+        None,
+        store=WeatherLocationStore(),
+        data_dir=tmp_path,
+        task_manager=_Tasks(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    found = [
+        geocoding.GeocodeResult(32.2 + i, -110.9, name, "AZ", "85746", full_name=name)
+        for i, name in enumerate(results)
+    ]
+    dlg._search_task_results = found
+    import quill.ui.weather.add_location_dialog as mod
+
+    return dlg, said, found, mod
+
+
+def test_enter_with_one_match_adds_it_at_once(app, tmp_path, monkeypatch, wx_call_after) -> None:
+    wx_call_after(lambda fn, *a, **k: fn(*a, **k))
+    dlg, said, found, mod = _enter_dialog(tmp_path, ["Tucson, Arizona"])
+    monkeypatch.setattr(mod.geocoding, "search", lambda q, safe_mode=False: found)
+    try:
+        dlg._query.SetValue("85746")
+        dlg._on_query_enter()
+        assert dlg._added is True
+        assert said[-1] == "Added Tucson, Arizona."
+        assert len(dlg._store.locations) == 1
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_enter_with_several_matches_chooses_then_second_enter_adds(
+    app, tmp_path, monkeypatch, wx_call_after
+) -> None:
+    wx_call_after(lambda fn, *a, **k: fn(*a, **k))
+    dlg, said, found, mod = _enter_dialog(tmp_path, ["Tucson, Arizona", "Tucson Estates"])
+    monkeypatch.setattr(mod.geocoding, "search", lambda q, safe_mode=False: found)
+    try:
+        dlg._query.SetValue("85746")
+        dlg._on_query_enter()
+        assert dlg._added is False
+        assert said[-1] == "2 results. Arrow to a place and press Enter to add it."
+        dlg._results_list.SetSelection(1)
+        dlg._on_query_enter()  # same query: Enter adds the chosen match, no new search
+        assert dlg._added is True
+        assert dlg._store.locations[0].display_name == "Tucson Estates"
+        dlg._add_selected()  # the default button's second delivery of the same Enter
+        assert len(dlg._store.locations) == 1
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_the_search_button_with_one_match_still_lets_you_choose(
+    app, tmp_path, monkeypatch, wx_call_after
+) -> None:
+    wx_call_after(lambda fn, *a, **k: fn(*a, **k))
+    dlg, said, found, mod = _enter_dialog(tmp_path, ["Tucson, Arizona"])
+    monkeypatch.setattr(mod.geocoding, "search", lambda q, safe_mode=False: found)
+    try:
+        dlg._query.SetValue("85746")
+        dlg._search()
+        assert dlg._added is False
+        assert dlg._results_list.GetSelection() == 0
+    finally:
+        dlg.dialog.Destroy()

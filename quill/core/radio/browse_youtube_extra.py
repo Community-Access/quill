@@ -21,6 +21,7 @@ from collections.abc import Callable
 from quill.core.radio import browse_youtube_more as more
 from quill.core.radio.browse_nodes import BrowseNode, folder, make_id
 from quill.core.radio.youtube_requests import YouTubeRequestError
+from quill.core.radio.youtube_urls import is_youtube_host_url
 
 HISTORY_FEED = ":ythis"
 
@@ -42,6 +43,8 @@ def browse_shorts(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
     if not args or not args[0] or safe_mode:
         return []
     base = normalize_channel_url(args[0]) or args[0].rstrip("/")
+    if not is_youtube_host_url(base):
+        return []  # #3574
     page = more._page(args)
     try:
         info = more._flat(f"{base}/shorts", page=page)

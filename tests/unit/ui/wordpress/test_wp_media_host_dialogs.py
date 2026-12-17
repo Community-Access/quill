@@ -86,18 +86,17 @@ def test_a_window_with_no_ai_says_so() -> None:
     assert said == ["AI help is not available in this window."]
 
 
-def test_both_adapters_hand_media_to_the_shared_helpers(monkeypatch) -> None:
-    from quill.apps.lite_window_wordpress import LiteWordPressHost
+def test_quill_adapter_hands_media_to_the_shared_helpers(monkeypatch) -> None:
     from quill.ui.main_frame_wordpress import QuillWordPressHost
 
     calls: list[Any] = []
     monkeypatch.setattr(mhost, "read_clipboard_png", lambda: b"png")
     monkeypatch.setattr(mhost, "ask_editor_ai", lambda ai, *a: calls.append(ai) or True)
-    frame, window = object(), object()
-    for host, owner in ((QuillWordPressHost(frame), frame), (LiteWordPressHost(window), window)):
-        assert host.clipboard_image_png() == b"png"
-        assert host.ai_describe_image(Path("a.png"), "Q", print, print) is True
-        assert calls[-1] is owner
+    frame = object()
+    host = QuillWordPressHost(frame)
+    assert host.clipboard_image_png() == b"png"
+    assert host.ai_describe_image(Path("a.png"), "Q", print, print) is True
+    assert calls[-1] is frame
 
 
 # --------------------------------------------------------------------------- #

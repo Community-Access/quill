@@ -267,6 +267,17 @@ class QuillLiteShell(ShellMenuMixin, wx.MDIParentFrame):
                     return
             for frame in list(self.app.frames):
                 frame.modified = False
+        # Every document left unmodified here was saved, or its changes were
+        # refused with No: either way its saved-aside copy is finished with.
+        # The window's own close discards it, but the shell takes its windows
+        # down without that close, so Alt+F4 followed by No kept the copy and
+        # the next start offered back the very text the user had just declined
+        # to keep (Kelly Ford, 2026-12-07: five times in five). A close Windows
+        # forces (sign-out; no question could be asked) leaves modified set, and
+        # that copy is kept: nobody answered for that work.
+        for frame in list(self.app.frames):
+            if not frame.modified:
+                frame._discard_slot()
         # Each document's cursor (FUX-01): the shell takes its windows down
         # without their own close, which is where it was otherwise written,
         # so Alt+F4 and signing out of Windows forgot where you were.

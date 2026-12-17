@@ -240,7 +240,7 @@ class _WizardPage(wx.Panel):
 class _WelcomePage(_WizardPage):
     _PREVIEW = lazy_gettext(
         "QUILL is a screen-reader-friendly text editor built from the ground up\n"
-        "for people who use NVDA, JAWS, Narrator, or braille displays.\n"
+        "for people who use NVDA, JAWS or Narrator, with or without a braille display.\n"
         "\n"
         "This short wizard asks you one question: what kind of writing do you do?\n"
         "Your answer sets a starting point. QUILL will show only what you need\n"

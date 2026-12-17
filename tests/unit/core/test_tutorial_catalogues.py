@@ -250,22 +250,12 @@ def test_generated_book_matches_the_catalogue(app_id: str) -> None:
     )
 
 
-def test_quill_and_quill_lite_teach_the_same_wordpress_lessons() -> None:
-    """QUILL Lite may never be ahead of QUILL, and its lessons may not drift
-    from QUILL's either: the WordPress track is one module, and each editor's
-    step names the same WordPress row in its own command table."""
-    from quill.core.wordpress.menu import lite_handler
-
+def test_quill_lite_excludes_wordpress_lessons() -> None:
+    """WordPress is removed from QUILL Lite and remains a QUILL feature."""
     quill = [t for t in _catalogue("quill").tutorials if t.track == "wordpress"]
     lite = [t for t in _catalogue("quilllite").tutorials if t.track == "wordpress"]
-    assert [t.slug for t in quill] == [t.slug for t in lite]
     assert len(quill) == 7
-    for ours, theirs in zip(quill, lite, strict=True):
-        assert [s.title for s in ours.steps] == [s.title for s in theirs.steps]
-        for mine, other in zip(ours.steps, theirs.steps, strict=True):
-            if mine.command.startswith("wordpress."):
-                assert other.command == lite_handler(mine.command)
-            assert mine.keys == other.keys
+    assert lite == []
 
 
 def test_wordpress_lessons_hold_no_password() -> None:
@@ -280,22 +270,12 @@ def test_wordpress_lessons_hold_no_password() -> None:
                 assert not pattern.search(text), f"{tutorial.slug}: {step.title}"
 
 
-def test_quill_and_quill_lite_teach_the_same_forms_lessons() -> None:
-    """The Forms track is one module too, and each editor's step names the
-    same Forms row in its own command table. The Forms commands have no keys
-    (``forms/menu.py``), so no step may promise one."""
-    from quill.core.forms.menu import lite_handler
-
+def test_quill_lite_excludes_forms_lessons() -> None:
+    """Forms authoring is removed from QUILL Lite and remains a QUILL feature."""
     quill = [t for t in _catalogue("quill").tutorials if t.track == "forms"]
     lite = [t for t in _catalogue("quilllite").tutorials if t.track == "forms"]
-    assert [t.slug for t in quill] == [t.slug for t in lite]
     assert len(quill) == 7
-    for ours, theirs in zip(quill, lite, strict=True):
-        assert [s.title for s in ours.steps] == [s.title for s in theirs.steps]
-        for mine, other in zip(ours.steps, theirs.steps, strict=True):
-            if mine.command.startswith("forms."):
-                assert other.command == lite_handler(mine.command)
-            assert mine.keys == other.keys == ()
+    assert lite == []
 
 
 def test_forms_lessons_teach_every_menu_path_they_name() -> None:

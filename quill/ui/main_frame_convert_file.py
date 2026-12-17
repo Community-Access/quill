@@ -123,6 +123,8 @@ class ConvertFileMixin:
             self.frame,
             default_output_dir=self._convert_file_default_output_dir(),
             default_format=getattr(self.settings, "convert_file_last_format", "gfm") or "gfm",
+            announce=self._announce,
+            submit_task=getattr(getattr(self, "_task_manager", None), "submit", None),
             show_modal_fn=self._show_modal_dialog,
         )
         request = dialog.prompt()

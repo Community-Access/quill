@@ -1,9 +1,10 @@
-"""The WordPress keys: Ctrl+Alt+Shift+Grave, then one letter, in both editors.
+"""The WordPress keys: Ctrl+Alt+Shift+Grave, then one letter, in QUILL.
 
 wordpress.md 19, option 1. Three things are pinned here: the shared layer's own
-answers (a letter, Escape, an unknown key, a timeout), that both editors build
-their keys from the one letter table, and that each editor's key hook hands
-every letter to the shared command its menu row names -- not to a second copy.
+answers (a letter, Escape, an unknown key, a timeout), that QUILL builds its
+keys from the one letter table, and that its key hook hands every letter to the
+shared command its menu row names -- not to a second copy. QUILL Lite has had no
+WordPress since #3986, so the layer must not leak into its table either.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 
 from quill.core.wordpress import keys
-from quill.core.wordpress.menu import LAYER_KEYS, LAYER_PREFIX, all_rows, layer_chord, lite_handler
+from quill.core.wordpress.menu import LAYER_KEYS, LAYER_PREFIX, all_rows
 
 #: Command id -> the shared WordPressCommands method its menu row names.
 _SHARED = {command_id: handler for _path, (command_id, _title, handler) in all_rows()}
@@ -140,12 +141,13 @@ def test_quill_binds_every_letter_as_a_two_press_key() -> None:
         assert DEFAULT_KEYMAP[command_id] == f"{LAYER_PREFIX}, {key}"
 
 
-def test_quill_lite_rows_carry_the_same_keys() -> None:
+def test_quill_lite_has_no_wordpress_rows_and_no_layer_keys() -> None:
+    # #3986 took WordPress out of QUILL Lite. A row left behind would advertise
+    # a two-press key whose prefix nothing in Lite claims.
     from quill.core.lite.commands import COMMANDS
 
-    lite = {handler: key for _menu, _label, key, handler, _kind in COMMANDS}
-    for command_id in LAYER_KEYS.values():
-        assert lite[lite_handler(command_id)] == layer_chord(command_id)
+    assert [row[3] for row in COMMANDS if row[3].startswith("cmd_wp_")] == []
+    assert [row[2] for row in COMMANDS if row[2].startswith(f"{LAYER_PREFIX},")] == []
 
 
 def test_the_prefix_is_free_everywhere() -> None:
@@ -240,32 +242,12 @@ def _quill_frame(*, enabled: bool = True):
     return Frame()
 
 
-def _lite_window(*, enabled: bool = True):
-    from quill.apps.lite_window_wordpress import DocumentWordPressMixin
-
-    class Window(DocumentWordPressMixin):
-        def __init__(self) -> None:
-            self._wordpress_commands = _Shared()
-            self.app = SimpleNamespace(
-                feature_enabled=lambda area: enabled or area != "wordpress", keymap=None
-            )
-            self.spoken: list[str] = []
-
-        def _announce(self, text: str, **_kw) -> None:
-            self.spoken.append(text)
-
-        def run_unless_read_only(self, handler: str) -> None:
-            getattr(self, handler)()
-
-    return Window()
-
-
 def _press(target, event: _Event) -> bool:
     hook = getattr(target, "_wordpress_key_event", None) or target._wordpress_key_down
     return bool(hook(event))
 
 
-_EDITORS = {"quill": _quill_frame, "lite": _lite_window}
+_EDITORS = {"quill": _quill_frame}
 
 
 def _letter_event(key: str) -> _Event:
@@ -359,19 +341,3 @@ def test_windows_ctrl_alt_shift_2_is_not_the_prefix(
     monkeypatch.setattr(grave_key, "_current_platform", lambda: "win32")
     target = _EDITORS[editor]()
     assert not _press(target, _Event(ord("2"), ctrl=True, alt=True, shift=True, raw=0x32))
-
-
-def test_with_wordpress_off_no_row_advertises_the_layers_key() -> None:
-    from quill.core.lite.command_areas import visible_commands
-
-    def rows(wordpress: bool) -> dict[str, str]:
-        return {
-            handler: key
-            for _m, _l, key, handler, kind in visible_commands(
-                lambda area: wordpress or area != "wordpress"
-            )
-            if handler == "cmd_forms_responses"
-        }
-
-    assert rows(True)["cmd_forms_responses"] == f"{LAYER_PREFIX}, F"
-    assert rows(False)["cmd_forms_responses"] == ""

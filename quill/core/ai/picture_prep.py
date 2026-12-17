@@ -379,7 +379,17 @@ def fit_image(data: bytes, longest_side: int, *, keep_png: bool | None = None) -
     try:
         with Image.open(io.BytesIO(data)) as opened:
             fmt = (opened.format or "").upper()
+            # A JPEG decodes straight at a fraction of its size, so a huge photo
+            # never needs its full bitmap in memory just to be shrunk (#2813).
+            opened.draft(None, (longest_side, longest_side))
             picture: Any = opened.copy()
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning) as error:
+        # Not an OSError: uncaught, it reached the caller as a crash (#2813).
+        raise PicturePrepError(
+            "That picture is too large to send: it has more than "
+            f"{(Image.MAX_IMAGE_PIXELS or 0) // 1_000_000} million pixels. "
+            "Save a smaller copy and try that."
+        ) from error
     except (UnidentifiedImageError, OSError, ValueError) as error:
         raise PicturePrepError("That is not a picture QUILL can read.") from error
     biggest = max(picture.width, picture.height)

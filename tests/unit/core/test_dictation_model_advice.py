@@ -61,21 +61,24 @@ NO_MEMORY_READING = SpeedCheck(tiny=0.05, cores=4, memory_gb=None)
         (EIGHT_GB, "en", "balanced", "parakeet_unified"),
         (EIGHT_GB, "en", "speed", "moonshine"),
         (EIGHT_GB, "en", "accuracy", "parakeet_unified"),
-        (EIGHT_GB, "es", "balanced", "parakeet"),
+        (EIGHT_GB, "es", "balanced", "parakeet_ultra"),
         # Spanish is ranked by real Spanish speech (2026-10-22): Parakeet
-        # TDT v3 got 5.9 percent wrong, Nemotron 7.2, Whisper tiny 28.8.
-        (EIGHT_GB, "es", "accuracy", "parakeet"),
-        # Two cores: Parakeet TDT v3 (3.8 percent wrong on real speech) keeps
-        # up on one thread; Parakeet Unified would need a second.
-        (EIGHT_GB_DUAL, "en", "balanced", "parakeet"),
+        # TDT v3 got 5.9 percent wrong, Nemotron 7.2, Whisper tiny 28.8. Since
+        # 2026-12-15 Parakeet Ultra stands in v3's place: v3's graph, post-
+        # trained, carrying v3's figures until it is measured itself
+        # (model_types.MEASURED_AS); v3 is superseded and never advised.
+        (EIGHT_GB, "es", "accuracy", "parakeet_ultra"),
+        # Two cores: Parakeet Ultra (v3's 3.8 percent wrong on real speech)
+        # keeps up on one thread; Parakeet Unified would need a second.
+        (EIGHT_GB_DUAL, "en", "balanced", "parakeet_ultra"),
         (EIGHT_GB_DUAL, "en", "accuracy", "parakeet_unified"),
-        (EIGHT_GB_DUAL, "es", "balanced", "parakeet"),
+        (EIGHT_GB_DUAL, "es", "balanced", "parakeet_ultra"),
         # 16 GB and up: Parakeet Unified, best on real English speech;
         # Nemotron (5.3 percent wrong) is no longer the default.
         (SIXTEEN_GB, "en", "balanced", "parakeet_unified"),
         (SIXTEEN_GB, "en", "accuracy", "parakeet_unified"),
         (SIXTEEN_GB, "en", "speed", "moonshine"),
-        (SIXTEEN_GB, "es", "balanced", "parakeet"),
+        (SIXTEEN_GB, "es", "balanced", "parakeet_ultra"),
         (SIXTEEN_GB_GPU, "en", "balanced", "parakeet_unified"),
         # Nothing keeps up: the lightest built-in model, with a warning.
         (VERY_SLOW, "en", "balanced", "moonshine"),
@@ -160,18 +163,18 @@ def test_free_memory_caps_the_choice_and_says_why() -> None:
     from dataclasses import replace
 
     roomy = recommend(SIXTEEN_GB, "es")
-    assert roomy.model_id == "parakeet"
+    assert roomy.model_id == "parakeet_ultra"
     # The same 16 GB computer with 1.2 GB free: Parakeet's 1.1 GB peak plus
     # the half-gigabyte reserve does not fit, so a lighter model is named.
     busy = recommend(replace(SIXTEEN_GB, available_gb=1.2), "es")
-    assert busy.model_id != "parakeet"
+    assert busy.model_id != "parakeet_ultra"
     assert any("free on this computer right now" in r for r in busy.reasons)
 
 
 def test_unreadable_free_memory_falls_back_to_the_total() -> None:
     from dataclasses import replace
 
-    assert recommend(replace(SIXTEEN_GB, available_gb=None), "es").model_id == "parakeet"
+    assert recommend(replace(SIXTEEN_GB, available_gb=None), "es").model_id == "parakeet_ultra"
 
 
 def test_an_untimed_check_says_so() -> None:
@@ -276,3 +279,21 @@ def test_quills_own_catalogue_uses_the_same_tiers() -> None:
 )
 def test_quills_own_recommendation_says_why(ram, gpu, words) -> None:
     assert words in recommendation_reason(ram, gpu)
+
+
+def test_superseded_models_are_never_advised_and_a_stand_in_says_whose_figure() -> None:
+    from quill.core.windows_dictation.model_types import MEASURED, MEASURED_AS
+
+    for check in (BASELINE, EIGHT_GB, EIGHT_GB_DUAL, SIXTEEN_GB):
+        for language in ("en", "es"):
+            for priority in ("balanced", "speed", "accuracy"):
+                chosen = recommend(check, language, priority=priority).model_id
+                model = downloadable(chosen)
+                assert model is None or not model.superseded_by, chosen
+    assert MEASURED_AS == {"parakeet_ultra": "parakeet"}
+    assert MEASURED["parakeet_ultra"] == MEASURED["parakeet"]
+    reasons = recommend(EIGHT_GB, "es").reasons
+    assert any(
+        r.startswith("Not tested on its own yet: NVIDIA Parakeet TDT 0.6B v3") for r in reasons
+    )
+    assert not any("With real Spanish speakers" in r for r in reasons)

@@ -1212,3 +1212,5 @@ begin
     end;
   end;
 end;
+
+#include "license-radio-group.isi"

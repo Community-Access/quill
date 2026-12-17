@@ -33,8 +33,11 @@ have said is kept in :data:`SPOKEN` / :data:`SOUNDS` for a test to read:
   test behaves the same in the main checkout as in a worktree or on CI.
 
 *Tripwires* sit on the real thing behind them: creating a SAPI voice, loading
-a libmpv DLL that exists on disk, and ``wx.MessageBox`` (a real one blocks the
-run and is read aloud). Reaching one fails the test that did it, by name, at
+a libmpv DLL that exists on disk, ``wx.MessageBox`` (a real one blocks the
+run and is read aloud), and the Windows clipboard (2026-12-13: two unmarked
+files wrote and cleared it while a machine_global test was reading it back, and
+nothing said so -- ``closed_machine_doors`` already claimed this guard caught
+the clipboard, and it did not). Reaching one fails the test that did it, by name, at
 its teardown -- a teardown failure rather than only an exception, because the
 code under test usually swallows exceptions from exactly these calls.
 
@@ -47,6 +50,8 @@ Installed once per process from ``tests/conftest.py``.
 from __future__ import annotations
 
 import importlib
+import importlib.abc
+import importlib.machinery
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -74,6 +79,60 @@ class RecordingVoice:
         _ = flags
         SPOKEN.append(str(message))
         return 0
+
+
+class FakeClipboard:
+    """A process-local ``wx.TheClipboard``, for ``monkeypatch.setattr(wx, "TheClipboard", ...)``.
+
+    Holds text only, which is all the tests that need contents ask of it.
+    """
+
+    def __init__(self, text: str = "") -> None:
+        self.text = text
+        self.opened = False
+
+    def Open(self) -> bool:
+        self.opened = True
+        return True
+
+    def Close(self) -> None:
+        self.opened = False
+
+    def IsOpened(self) -> bool:
+        return self.opened
+
+    def Clear(self) -> None:
+        self.text = ""
+
+    def Flush(self) -> bool:
+        return True
+
+    def UsePrimarySelection(self, _primary: bool = False) -> None:
+        pass
+
+    def IsSupported(self, data_format: Any) -> bool:
+        import wx
+
+        return bool(self.text) and data_format in (
+            wx.DataFormat(wx.DF_UNICODETEXT),
+            wx.DataFormat(wx.DF_TEXT),
+        )
+
+    def SetData(self, data: Any) -> bool:
+        getter = getattr(data, "GetText", None)
+        if getter is None:
+            return False
+        self.text = str(getter())
+        return True
+
+    AddData = SetData
+
+    def GetData(self, data: Any) -> bool:
+        setter = getattr(data, "SetText", None)
+        if setter is None or not self.text:
+            return False
+        setter(self.text)
+        return True
 
 
 class InertMediaEngine:
@@ -158,6 +217,8 @@ def install() -> None:
     _install_audio()
     _install_keyboard_hook()
     _install_update_check_network()
+    _install_quiet_launch_checks()
+    _install_clipboard()
 
 
 def _install_speech() -> None:
@@ -186,6 +247,40 @@ def _install_speech() -> None:
             raise RuntimeError("the test suite never creates a real SAPI voice")
 
         _patch(sapi5, "create_voice", create_voice_refused)
+
+
+def _install_clipboard() -> None:
+    """The clipboard belongs to the machine: opening it is refused, as if busy.
+
+    Every clipboard read and write goes through ``Open()`` first (wx) or
+    ``OpenClipboard`` (pywin32), so refusing there keeps a test off the
+    machine's clipboard while the code under test takes its "the clipboard is
+    in use" path. A test that needs contents fakes ``wx.TheClipboard``; one
+    whose point is the real clipboard is ``machine_global``.
+    """
+    wx = _optional("wx")
+    clipboard_class = getattr(wx, "Clipboard", None) if wx is not None else None
+    if clipboard_class is not None and callable(getattr(clipboard_class, "Open", None)):
+
+        def open_refused(self: Any) -> bool:
+            _trip("the real Windows clipboard (wx.Clipboard.Open)")
+            return False
+
+        # Not _patch: getattr on a sip class hands back an unbound function,
+        # and putting that back for a machine_global test breaks Open()
+        # ("first argument of unbound method must have type 'Clipboard'").
+        # The class's own descriptor is what restores cleanly.
+        original = vars(clipboard_class)["Open"]
+        clipboard_class.Open = open_refused
+        _INSTALLED.append((clipboard_class, "Open", original, open_refused))
+    win32clipboard = _optional("win32clipboard")
+    if win32clipboard is not None and callable(getattr(win32clipboard, "OpenClipboard", None)):
+
+        def open_clipboard_refused(*_args: Any) -> None:
+            _trip("the real Windows clipboard (win32clipboard.OpenClipboard)")
+            raise OSError(5, "the test suite never opens the real clipboard")
+
+        _patch(win32clipboard, "OpenClipboard", open_clipboard_refused)
 
 
 def _install_message_box() -> None:
@@ -310,6 +405,55 @@ _LAUNCH_CHECK = "_maybe_check_updates_on_startup"
 _REAL_LAUNCH_CHECKS: dict[type, Any] = {}
 
 
+def _quiet_launch_check(module: Any, class_name: str) -> None:
+    """Make *class_name*'s launch check a no-op for the rest of the session."""
+    frame_class = getattr(module, class_name, None)
+    if frame_class is None or _LAUNCH_CHECK not in vars(frame_class):
+        return
+    _REAL_LAUNCH_CHECKS.setdefault(frame_class, vars(frame_class)[_LAUNCH_CHECK])
+    setattr(frame_class, _LAUNCH_CHECK, lambda self: None)
+
+
+class _QuietLaunchFinder(importlib.abc.MetaPathFinder):
+    """Quiets an app frame's launch check the moment its module is imported.
+
+    The check is scheduled with ``wx.CallAfter`` as a *bound* method while the
+    frame is built, so patching the class afterwards is too late: a test that
+    imported Studio inside its own body built a frame whose real check then
+    fired during teardown (CI run 47549905059, once eight shards moved which
+    test is the first on a worker to import Studio). Patching at import time
+    closes that gap without this module importing any app itself.
+    """
+
+    def find_spec(self, name: str, path: Any, target: Any = None) -> Any:
+        class_name = dict(_LAUNCH_CHECKS).get(name)
+        if class_name is None:
+            return None
+        spec = importlib.machinery.PathFinder.find_spec(name, path)
+        loader = getattr(spec, "loader", None)
+        if loader is None or not hasattr(loader, "exec_module"):
+            return None
+        real_exec = loader.exec_module
+
+        def exec_module(module: Any) -> None:
+            real_exec(module)
+            _quiet_launch_check(module, class_name)
+
+        loader.exec_module = exec_module
+        return spec
+
+
+def _install_quiet_launch_checks() -> None:
+    import sys
+
+    for module_name, class_name in _LAUNCH_CHECKS:
+        module = sys.modules.get(module_name)
+        if module is not None:
+            _quiet_launch_check(module, class_name)
+    if not any(isinstance(finder, _QuietLaunchFinder) for finder in sys.meta_path):
+        sys.meta_path.insert(0, _QuietLaunchFinder())
+
+
 def quiet_launch_update_checks(monkeypatch: pytest.MonkeyPatch) -> None:
     """A frame built in a test skips its launch-time update check, for this test.
 
@@ -361,14 +505,23 @@ def settle_speech_worker(started_before: bool, timeout: float = 15.0) -> None:
     """
     import time
 
+    del started_before  # no longer decides anything; see below
     prism_bridge = _optional("quill.platform.windows.prism_bridge")
-    # Only a worker this very test started can still be inside its first build.
-    if prism_bridge is None or started_before or not speech_worker_started():
+    if prism_bridge is None or not speech_worker_started():
         return
+    # Wait whoever started the worker (#3917). Checking only "did this test
+    # start it" missed the common case: an earlier machine_global test started
+    # it, a plain test in between dropped the cached voice, and this test's
+    # speech made the worker build a new one -- still running when the patches
+    # went back, so the real SAPI lookup was charged to the next test.
+    # Draining the queue covers both the build and the speech behind it.
     deadline = time.monotonic() + timeout
+    prism_bridge.flush_tts_for_tests(timeout)
     while time.monotonic() < deadline:
         if prism_bridge._tts_voice is not None or prism_bridge._tts_engine_failed:
             return
+        if not prism_bridge._tts_queue.unfinished_tasks:
+            return  # nothing queued, so nothing will build a voice
         time.sleep(0.05)
 
 
@@ -406,6 +559,7 @@ __all__ = [
     "SOUNDS",
     "SPOKEN",
     "VIOLATIONS",
+    "FakeClipboard",
     "InertMediaEngine",
     "RecordingVoice",
     "drop_real_voice",

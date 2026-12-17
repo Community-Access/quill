@@ -23,6 +23,7 @@ recorded responses.
 
 from __future__ import annotations
 
+import http.client
 import json
 import ssl
 from collections.abc import Callable, Iterator, Mapping
@@ -33,7 +34,7 @@ from urllib.parse import quote, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 from quill.core.error_codes import CodedError
-from quill.core.safe_redirect import keep_credentials_here
+from quill.core.safe_redirect import keep_credentials_here, no_downgrade_urlopen
 from quill.core.wordpress.workbench_practice import is_practice_address
 
 AuthKind = Literal["app_password", "bearer", "none"]
@@ -179,8 +180,14 @@ def send_to_site(request: Request, timeout: float | None = None, context: Any = 
     """The one place a WordPress site is reached (the egress audit's marker).
 
     Every REST call, upload and batch from :class:`WordPressApi` lands here
-    unless a test injects its own opener.
+    unless a test injects its own opener. An https site may not redirect to
+    plain http or another scheme (#2480): the application password stays off
+    the redirect either way (:func:`keep_credentials_here`), but the reply --
+    drafts, user lists -- must not travel in clear either.
     """
+    keep_credentials_here(request)
+    if request.full_url.lower().startswith("https://"):
+        return no_downgrade_urlopen(request, timeout=timeout, context=context)
     return urlopen(request, timeout=timeout, context=context)
 
 
@@ -239,7 +246,9 @@ class WordPressApi:
                 response_headers = _headers(response)
         except HTTPError as exc:
             raise _error_from_http(exc, method=method, site_name=self.site_name) from exc
-        except (URLError, TimeoutError, OSError) as exc:
+        except (URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
+            # HTTPException (a reply cut short, a bad status line) is not an
+            # OSError and used to escape every ``except WordPressApiError`` (#2480).
             raise WordPressApiError(_network_sentence(exc, self.site_name)) from exc
         payload = _decode(raw, self.site_name)
         return ApiResponse(payload, status, response_headers)

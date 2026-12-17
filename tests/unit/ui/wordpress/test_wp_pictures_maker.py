@@ -161,8 +161,9 @@ def test_opens_the_shared_window_with_the_page_extras(wp, ai, window, openai) ->
     assert openai == [{"own_key_provider": "openai"}]
     assert window["title"] == "Picture Maker"
     assert window["make_video"] is None
-    assert window["page"].transparent is True
-    assert window["page"].insert_label == "Inse&rt into Document..."
+    # Transparent is not offered until the default model is confirmed to make one.
+    assert window["page"].transparent is False
+    assert window["page"].insert_label == "I&nsert into Document..."
 
 
 def test_gemini_offers_no_transparent_background(wp, ai, window, monkeypatch) -> None:
@@ -191,10 +192,10 @@ def test_declining_the_approval_sends_nothing(wp, ai, window, openai, made, wp_d
     assert failed == ["Nothing was sent."]
     assert made == [] and done == []
     message = wp_dialogs.asked("confirm")[0]["message"]
-    assert "OpenAI" in message and "gpt-image-1" in message
+    assert "OpenAI" in message and "gpt-image-2.6-flare" in message
 
 
-def test_making_a_picture_saves_it_and_describes_it(
+def test_making_a_picture_saves_it_and_the_window_checks_it(
     wp, ai, window, openai, made, wp_dialogs
 ) -> None:
     wp_dialogs.answer("confirm", True)
@@ -204,8 +205,13 @@ def test_making_a_picture_saves_it_and_describes_it(
     assert made[0]["background"] == "solid" and made[0]["colour"] == "navy"
     assert done[0][0].name == "Picture 1.png"
     assert "Making the picture" in wp.host.said
+    # No separate Describe report any more: the window checks each new version
+    # through the chosen AI, the same route Describe Image takes.
+    assert wp.host.looked == [] and wp_dialogs.reports == []
+    answers: list[str] = []
+    window["check"](done[0][0], "Was it done?", answers.append, failed.append)
     assert wp.host.looked[0][0] == done[0][0]
-    assert wp_dialogs.reports[-1]["text"] == "A radio mast against an orange sky."
+    assert answers == ["A radio mast against an orange sky."] and failed == []
 
 
 def test_a_screenshot_request_is_warned_about_once(

@@ -6,8 +6,11 @@ the module is ``machine_global`` (tests/conftest.py groups those on one worker).
 
 from __future__ import annotations
 
+import io
 import json
+import os
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -243,13 +246,77 @@ def test_every_menu_item_names_a_key_and_no_key_is_claimed_twice(converter) -> N
     for wanted in (
         "Ctrl+Enter",
         "Ctrl+P",
-        "Ctrl+Shift+P",
+        "Ctrl+Shift+P",  # Find a Setting or Command, the family's palette key
+        "Ctrl+Alt+O",  # Preview Original, which held Ctrl+Shift+P until 2026-12-14
+        "Ctrl+Alt+P",
         "Ctrl+J",
         "Alt+Enter",
         "Ctrl+Alt+F2",
         "Ctrl+F1",
     ):
         assert wanted in keys, wanted
+
+
+def test_compare_picture_menu_dispatches_to_the_queue(converter) -> None:
+    import wx
+
+    menu = converter.frame.GetMenuBar()
+    command = menu.FindMenuItem("Convert", "Compare Converted Picture...")
+    assert command != wx.NOT_FOUND
+    converter.frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, command))
+    assert converter.said[-1] == "Select a queued video first."
+
+
+def test_picture_review_opens_on_converted_and_switches_source(converter, monkeypatch) -> None:
+    import io
+
+    import wx
+    from PIL import Image
+
+    from quill.apps.converter_picture import show_comparison
+    from quill.core.audio.picture_preview import PictureComparison
+    from quill.ui.accessible_group import GroupedRadioBox
+    from quill.ui.picture_preview import PicturePreview
+
+    def png(color):
+        out = io.BytesIO()
+        Image.new("RGB", (8, 8), color).save(out, format="PNG")
+        return out.getvalue()
+
+    observed = []
+    original_show = converter._show_modal_dialog
+
+    def show(dialog, label):
+        def inspect():
+            try:
+                group = next(c for c in dialog.GetChildren() if isinstance(c, GroupedRadioBox))
+                bitmap = next(c for c in dialog.GetChildren() if isinstance(c, PicturePreview))
+                observed.append((group.GetStringSelection(), bitmap.GetName()))
+                converted_key = bitmap.key
+                observed.append(
+                    wx.Window.FindFocus() in group.GetChildren()
+                    or group.IsDescendant(wx.Window.FindFocus())
+                )
+                group.SetSelection(0)
+                group.ProcessWindowEvent(wx.CommandEvent(wx.EVT_RADIOBOX.typeId, group.GetId()))
+                observed.append((group.GetStringSelection(), bitmap.GetName()))
+                observed.append(bitmap.image is not None and bitmap.key != converted_key)
+            finally:
+                dialog.EndModal(wx.ID_OK)
+
+        wx.CallAfter(inspect)
+        return original_show(dialog, label)
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", show)
+    show_comparison(
+        converter, Path("moving.mkv"), PictureComparison(png("red"), png("blue"), "Measured")
+    )
+    assert observed == [
+        ("Converted", "Converted picture"),
+        True,
+        ("Source", "Source picture"),
+        True,
+    ]
 
 
 def test_main_window_access_keys_are_unique_and_leave_the_menu_bar_alone(converter) -> None:
@@ -824,3 +891,476 @@ def test_help_reaches_activity_and_repeat_last_result(converter) -> None:
     labels = [item.GetItemLabel() for item in help_menu.GetMenuItems()]
     assert "Activit&y...\tShift+F9" in labels
     assert "Re&peat Last Result\tF9" in labels
+
+
+@pytest.mark.parametrize("selection", [0, 1])
+def test_safe_copy_button_uses_selected_frame(converter, tmp_path, monkeypatch, selection):
+    import io
+
+    import wx
+    from PIL import Image
+
+    from quill.apps.converter_picture import show_comparison
+    from quill.core.audio.picture_preview import PictureComparison
+    from quill.ui import picture_share_review
+    from quill.ui.accessible_group import GroupedRadioBox
+
+    def image(color):
+        out = io.BytesIO()
+        Image.new("RGB", (20, 20), color).save(out, format="PNG")
+        return out.getvalue()
+
+    target = tmp_path / "saved.png"
+
+    def review(dialog, label):
+        if isinstance(dialog, wx.TextEntryDialog):
+            dialog.SetValue("0,0,50,100")
+        elif isinstance(dialog, wx.FileDialog):
+            dialog.SetPath(str(target))
+        else:
+            fields = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
+            fields[0].SetValue("Reviewed frame")
+            checkbox = next(c for c in dialog.GetChildren() if isinstance(c, wx.CheckBox))
+            assert not checkbox.IsChecked()
+            checkbox.SetValue(True)
+        return wx.ID_OK
+
+    def compare(dialog, label):
+        controls = dialog.GetChildren()
+        group = next(c for c in controls if isinstance(c, GroupedRadioBox))
+        group.SetSelection(selection)
+        button = next(
+            c for c in controls if isinstance(c, wx.Button) and "safe copy" in c.GetLabel()
+        )
+        button.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+        return wx.ID_OK
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", compare)
+    monkeypatch.setattr(picture_share_review, "show_modal_dialog", review)
+    show_comparison(
+        converter, Path("film.mkv"), PictureComparison(image("red"), image("blue"), "Measured")
+    )
+    with Image.open(target) as result:
+        assert result.getpixel((2, 10)) == (0, 0, 0)
+        assert result.getpixel((17, 10)) == ((255, 0, 0), (0, 0, 255))[selection]
+        assert b"Reviewed frame" in result.info["xmp"]
+
+
+def test_alt_review_retains_manual_words_after_incomplete_or_complete_proposal(
+    converter, monkeypatch
+):
+    from types import SimpleNamespace
+
+    import wx
+
+    from quill.core.ai import own_key
+    from quill.core.ai import reviewed_picture_alt as ui_core
+    from quill.core.ai.reviewed_picture_alt import LENGTHS
+    from quill.ui import reviewed_picture_alt as ui
+
+    version = "reviewed-version"
+    picture = SimpleNamespace(version=version, encoded=b"synthetic-reviewed-png")
+    reviewed = {"Short": "My approved words"}
+    service = SimpleNamespace(
+        connection_in_use="own_key",
+        own_key_provider="openai",
+        can_do=lambda _: True,
+        connection_model=lambda _: "test-model",
+    )
+    monkeypatch.setattr(converter, "_safe_mode", False)
+    monkeypatch.setattr(converter, "_ai_switched_on", lambda: True)
+    monkeypatch.setattr(converter, "_ai_service", lambda: service)
+    monkeypatch.setattr(own_key, "has_own_key", lambda _: True)
+    responses = [wx.ID_NO, wx.ID_YES, wx.ID_YES, wx.ID_YES]
+
+    def consent(message, *args):
+        if message != ui_core.REPLACE_QUESTION:  # the last Yes replaces the shown words
+            assert "reviewed-version" in message and "billing-enabled" in message
+        return responses.pop(0)
+
+    monkeypatch.setattr(converter, "_show_message_box", consent)
+
+    def submit(name, work, *, on_success, on_failure):
+        try:
+            result = work()
+        except ValueError as error:
+            on_failure(name, error)
+        else:
+            on_success(name, result)
+
+    monkeypatch.setattr(converter._task_manager, "submit", submit)
+    calls = []
+
+    def suggest(pixels, approval):
+        calls.append(pixels)
+        if len(calls) == 1:
+            raise ValueError("Incomplete picture drafts")
+        return {key: f"Suggestion for {key}" for key in LENGTHS}
+
+    monkeypatch.setattr(ui, "suggest_drafts", suggest)
+    with ui.PictureAltDialog(
+        converter.frame, converter, "Converted frame", picture, reviewed
+    ) as dialog:
+        assert dialog.length.GetStringSelection() == "Short"
+        dialog._suggest(None)
+        assert not calls
+        dialog._suggest(None)
+        assert dialog.text.GetValue() == "My approved words" and not dialog.proposals
+        dialog._suggest(None)  # the third Yes is to replacing the words shown
+        assert dialog.text.GetValue() == "Suggestion for Short"
+        assert reviewed["Short"] == "Suggestion for Short"
+        dialog.purpose.SetStringSelection("Decorative")
+        dialog._suggest(None)
+        assert calls == [picture.encoded, picture.encoded]
+        dialog.stop()
+
+
+def test_safe_copy_revision_action_preserves_selected_png(converter, monkeypatch):
+    import io
+
+    import wx
+    from PIL import Image
+
+    from quill.ui import picture_share_review as share
+    from quill.ui import reviewed_picture_revision as revision
+
+    pixels = io.BytesIO()
+    Image.new("RGB", (12, 8), "green").save(pixels, "PNG")
+    reviewed = []
+
+    def activate(dialog, label):
+        if isinstance(dialog, wx.TextEntryDialog):
+            return wx.ID_OK
+        button = next(
+            c
+            for c in dialog.GetChildren()
+            if isinstance(c, wx.Button) and "vise this copy with AI" in c.GetLabel()
+        )
+        assert "&" in button.GetLabel() and button.GetHelpText()
+        button.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+        return wx.ID_CANCEL
+
+    def capture(parent, host, label, picture):
+        assert host is converter
+        reviewed.append((label, picture.encoded))
+
+    monkeypatch.setattr(share, "show_modal_dialog", activate)
+    monkeypatch.setattr(revision, "review_revision", capture)
+    assert not share.review_frame_copy(
+        converter.frame, converter, "Converted frame", pixels.getvalue(), {}
+    )
+    assert reviewed == [("Converted frame", pixels.getvalue())]
+
+
+def test_decorative_safe_copy_embeds_nothing_and_keeps_the_words(converter, tmp_path, monkeypatch):
+    import io
+
+    import wx
+    from PIL import Image
+
+    from quill.ui import picture_share_review
+    from quill.ui import reviewed_picture_alt as alt_ui
+
+    out = io.BytesIO()
+    Image.new("RGB", (20, 20), "red").save(out, format="PNG")
+    target = tmp_path / "decorative.png"
+    drafts = {}
+
+    class ChooseDecorative:
+        def __init__(self, _parent, _host, _label, _picture, reviewed):
+            reviewed["Purpose"] = "Decorative"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def stop(self):
+            pass
+
+    monkeypatch.setattr(alt_ui, "PictureAltDialog", ChooseDecorative)
+    seen = {}
+
+    def review(dialog, label):
+        if isinstance(dialog, wx.TextEntryDialog):
+            dialog.SetValue("")
+        elif isinstance(dialog, wx.FileDialog):
+            dialog.SetPath(str(target))
+        elif not isinstance(dialog, ChooseDecorative):
+            children = dialog.GetChildren()
+            fields = [c for c in children if isinstance(c, wx.TextCtrl)]
+            fields[0].SetValue("A red square")
+            button = next(
+                c for c in children if isinstance(c, wx.Button) and "alt text" in c.GetLabel()
+            )
+            button.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+            embed = next(c for c in children if isinstance(c, wx.CheckBox))
+            seen.update(
+                boxes=[f.GetValue() for f in fields],
+                editable=fields[0].IsEditable(),
+                embed=embed.IsEnabled(),
+            )
+            embed.SetValue(True)  # even forced on, nothing may be embedded
+        return wx.ID_OK
+
+    monkeypatch.setattr(picture_share_review, "show_modal_dialog", review)
+    assert picture_share_review.review_frame_copy(
+        converter.frame, converter, "Frame", out.getvalue(), drafts
+    )
+    assert seen == {"boxes": ["", ""], "editable": False, "embed": False}
+    (reviewed,) = drafts.values()
+    assert reviewed["Short"] == "A red square"  # kept, never erased by the empty boxes
+    with Image.open(target) as result:
+        assert b"A red square" not in result.info.get("xmp", b"")
+
+
+def test_no_two_rows_in_one_menu_share_an_access_letter(converter) -> None:
+    """Alt, then the menu's letter, then the row's letter chooses the row --
+    unless two rows share the letter, when the press only moves between them.
+    Help once had Find a &Setting or Command and Get Help from &Support."""
+    import collections
+
+    bar = converter.frame.GetMenuBar()
+    shared = []
+    for index in range(bar.GetMenuCount()):
+        rows = collections.defaultdict(list)
+        for item in bar.GetMenu(index).GetMenuItems():
+            label = item.GetItemLabel().split("\t")[0]
+            if item.IsSeparator() or "&" not in label.replace("&&", ""):
+                continue
+            letter = label.replace("&&", "")[label.replace("&&", "").index("&") + 1].lower()
+            rows[letter].append(label.replace("&", ""))
+        title = bar.GetMenuLabelText(index)
+        shared += [f"{title}: {k!r} on {v}" for k, v in rows.items() if len(v) > 1]
+    assert shared == [], "; ".join(shared)
+
+
+# --- Inspect Compared Frames in Studio (#4154) ---
+# From Compare Converted Picture, the source and converted frames go to QUILL
+# Studio's picture inspector -- only when the person chooses it -- and without
+# Studio the command offers to save a copy instead. Kept in this file so the
+# machine_global group gains no new file.
+
+
+def _png(color):
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGB", (8, 8), color).save(out, format="PNG")
+    return out.getvalue()
+
+
+def _comparison():
+    from quill.core.audio.picture_preview import PictureComparison
+
+    return PictureComparison(_png("red"), _png("blue"), "Measured")
+
+
+@pytest.fixture()
+def studio(tmp_path, monkeypatch):
+    """Studio installed (or not), every launch recorded, the frames under tmp_path."""
+    from quill.apps import capture_after_save, converter_studio
+    from quill.core import app_launcher
+
+    state = SimpleNamespace(installed=True, starts=True, launches=[])
+    monkeypatch.setattr(converter_studio, "_frames_root", lambda base=None: tmp_path / "frames")
+    monkeypatch.setattr(
+        app_launcher,
+        "build_launch_argv",
+        lambda key: ["quill-studio.exe"] if state.installed and key == "studio" else None,
+    )
+
+    def launch(key, *, extra_args=()):
+        state.launches.append((key, extra_args))
+        return state.starts
+
+    monkeypatch.setattr(app_launcher, "launch_app", launch)
+    monkeypatch.setattr(capture_after_save, "_let_studio_come_forward", lambda: None)
+    return state
+
+
+def _press_studio_button(converter, monkeypatch, selection, save=None):
+    """Open the comparison, pick *selection*, press Inspect in QUILL Studio."""
+    import wx
+
+    from quill.apps.converter_picture import show_comparison
+    from quill.ui.accessible_group import GroupedRadioBox
+
+    def modal(dialog, label):
+        if isinstance(dialog, wx.FileDialog):
+            assert save is not None, "no save dialog was expected"
+            return save(dialog)
+        controls = dialog.GetChildren()
+        group = next(c for c in controls if isinstance(c, GroupedRadioBox))
+        group.SetSelection(selection)
+        button = next(c for c in controls if isinstance(c, wx.Button) and "Studio" in c.GetLabel())
+        assert button.GetHelpText()  # F1 answers on the new button
+        button.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+        return wx.ID_OK
+
+    monkeypatch.setattr(converter, "_show_modal_dialog", modal)
+    show_comparison(converter, Path("film.mkv"), _comparison())
+
+
+@pytest.mark.parametrize(
+    ("selection", "first", "second"), [(0, "source", "converted"), (1, "converted", "source")]
+)
+def test_the_selected_frame_goes_to_studio_first(
+    converter, monkeypatch, studio, selection, first, second
+):
+    from quill.core.app_handoff import OPEN_FLAG
+
+    _press_studio_button(converter, monkeypatch, selection)
+    [(key, args)] = studio.launches
+    assert key == "studio" and args[0] == args[2] == OPEN_FLAG
+    first_path, second_path = Path(args[1]), Path(args[3])
+    assert first_path.name == f"film - {first} frame.png"
+    assert second_path.name == f"film - {second} frame.png"
+    pixels = {"source": _png("red"), "converted": _png("blue")}
+    assert first_path.read_bytes() == pixels[first]
+    assert second_path.read_bytes() == pixels[second]
+    assert converter.said[-1] == (
+        f"Opening the {first} frame in QUILL Studio's inspector; "
+        f"the {second} frame follows when you close it."
+    )
+
+
+def test_without_studio_the_command_offers_to_save_a_copy(converter, monkeypatch, studio, tmp_path):
+    import wx
+
+    from quill.ui import dialog_contract
+
+    studio.installed = False
+    asked = []
+    monkeypatch.setattr(
+        dialog_contract,
+        "show_message_box",
+        lambda message, caption, style, parent=None, **_k: asked.append(caption) or wx.YES,
+    )
+    target = tmp_path / "kept.png"
+
+    def save(dialog):
+        dialog.SetPath(str(target))
+        return wx.ID_OK
+
+    _press_studio_button(converter, monkeypatch, 0, save)
+    assert asked == ["QUILL Studio is not installed"]
+    assert studio.launches == []  # nothing started, nothing written for Studio
+    assert not (tmp_path / "frames").exists()
+    assert target.read_bytes() == _png("red")  # the selected (source) frame
+
+
+def test_without_studio_declining_saves_nothing(converter, monkeypatch, studio):
+    import wx
+
+    from quill.ui import dialog_contract
+
+    studio.installed = False
+    monkeypatch.setattr(dialog_contract, "show_message_box", lambda *_a, **_k: wx.NO)
+    _press_studio_button(converter, monkeypatch, 1)  # a save dialog would fail the test
+    assert studio.launches == []
+
+
+def test_a_launch_that_fails_still_offers_the_copy(converter, monkeypatch, studio):
+    import wx
+
+    from quill.ui import dialog_contract
+
+    studio.starts = False
+    asked = []
+    monkeypatch.setattr(
+        dialog_contract, "show_message_box", lambda *a, **_k: asked.append(a[1]) or wx.NO
+    )
+    _press_studio_button(converter, monkeypatch, 1)
+    assert len(studio.launches) == 1 and asked == ["QUILL Studio is not installed"]
+    assert not any("Opening" in said for said in converter.said)
+
+
+def test_the_menu_row_hands_the_last_comparison(converter, studio) -> None:
+    import wx
+
+    from quill.apps.converter_studio import NOTHING_COMPARED
+
+    bar = converter.frame.GetMenuBar()
+    command = bar.FindMenuItem("Convert", "Inspect Compared Frames in Studio...")
+    assert command != wx.NOT_FOUND
+    assert bar.FindItemById(command).GetItemLabel().endswith("\tCtrl+Alt+Shift+O")
+    converter.frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, command))
+    assert converter.said[-1] == NOTHING_COMPARED and studio.launches == []
+    converter._last_picture_comparison = (Path("clip.mp4"), _comparison())
+    converter.frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, command))
+    [(_key, args)] = studio.launches
+    assert Path(args[1]).name == "clip - converted frame.png"  # what the dialog opens on
+
+
+def test_handed_pairs_older_than_a_week_are_removed(tmp_path) -> None:
+    from quill.apps import converter_studio
+
+    [first] = converter_studio.write_frame_pair(
+        Path("a.mkv"), [("Source", b"1")], base=tmp_path, now=1_000.0
+    )
+    os.utime(first.parent, (1_000.0, 1_000.0))
+    later = 1_000.0 + converter_studio.KEEP_SECONDS + 1
+    [second] = converter_studio.write_frame_pair(
+        Path("a.mkv"), [("Source", b"2")], base=tmp_path, now=later
+    )
+    assert not first.parent.exists() and second.read_bytes() == b"2"
+
+
+def test_the_queue_row_menu_opens_from_the_applications_key_with_real_keys(
+    converter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The Applications key, Shift+F10 and a right-click all raise
+    EVT_CONTEXT_MENU; the row menu offers the queue's verbs on its own keys."""
+    import wx
+
+    from quill.apps import converter_menu
+
+    a, b = _files(tmp_path, "a.mp3", "b.mp3")
+    converter.add_paths([a, b], announce=False)
+    shown: list[list[str]] = []
+    monkeypatch.setattr(
+        converter._list,
+        "PopupMenu",
+        lambda menu, *_a: shown.append([item.GetItemLabel() for item in menu.GetMenuItems()]),
+    )
+    event = wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, converter._list.GetId())
+    event.SetEventObject(converter._list)
+    converter._list.GetEventHandler().ProcessEvent(event)
+    assert shown == [
+        [
+            "File &Properties...\tAlt+Enter",
+            "&Remove from Queue\tDelete",
+            "Move &Up\tAlt+Up",
+            "Move &Down\tAlt+Down",
+        ]
+    ]
+
+    # Each row does what the queue's own key does.
+    entries = dict(converter_menu.queue_row_entries(converter))
+    converter._list.SetSelection(0)
+    entries["Move &Down\tAlt+Down"]()
+    assert [e.name for e, _r in converter._entries] == ["b.mp3", "a.mp3"]
+    entries["Move &Up\tAlt+Up"]()
+    assert [e.name for e, _r in converter._entries] == ["a.mp3", "b.mp3"]
+    entries["&Remove from Queue\tDelete"]()
+    assert [e.name for e, _r in converter._entries] == ["b.mp3"]
+    opened: list[bool] = []
+    monkeypatch.setattr(converter, "show_properties", lambda: opened.append(True))
+    dict(converter_menu.queue_row_entries(converter))["File &Properties...\tAlt+Enter"]()
+    assert opened == [True]
+
+
+def test_the_queue_row_menu_on_an_empty_queue_says_how_to_fill_it(
+    converter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import wx
+
+    from quill.apps import converter_menu
+
+    shown: list[object] = []
+    monkeypatch.setattr(converter._list, "PopupMenu", lambda *a: shown.append(a))
+    converter_menu.show_queue_menu(converter, wx)
+    assert shown == []
+    assert converter.said[-1] == "The queue is empty. Add Files or paste files to fill it."

@@ -19,7 +19,6 @@ from quill.core import http_client
 from quill.core.app_features import AppArea, load_app_features
 from quill.core.family_chords import SHOW_HIDE_DEFAULTS
 from quill.core.radio import reading_services
-from quill.core.radio.radio_browser import RadioBrowserError
 from quill.core.sound_events import SoundEvent
 from quill.ui.app_quillins import QuillinsAppMixin
 from quill.ui.app_shell import AppShellFrame
@@ -114,22 +113,9 @@ _SAFE_MODE_RRS = (
 )
 
 
-def reading_services_refresh_summary(*, safe_mode: bool = False) -> str:
-    """Live-refresh the Radio Reading Services directory and summarize the
-    result as a plain string (pure, no wx) -- so the text
-    ``RadioAppFrame.update_reading_services_directory`` announces is
-    unit-testable without wx. Mirrors ``main_frame_weather``'s
-    ``update_noaa_radio_directory``: a Safe Mode refusal or RadioBrowser
-    error comes back as a clear failure string instead of raising.
-    """
-    try:
-        reading_services.refresh_reading_services(safe_mode=safe_mode)
-    except RadioBrowserError as exc:
-        return f"Could not update Radio Reading Services. {exc}"
-    # Report the total the user will actually see -- the curated bundled list
-    # plus anything the live refresh discovered -- not just the live count.
-    total = len(reading_services.list_reading_services(safe_mode=safe_mode))
-    return f"Radio Reading Services updated: {total} services."
+#: Station > Update Radio Reading Services' summary (pure; lives beside the
+#: refresh it wraps so radio.py stays inside its size budget).
+reading_services_refresh_summary = reading_services.refresh_summary
 
 
 #: The switchable areas of Quill Radio (View > Customize Features...). Turning
@@ -530,8 +516,13 @@ class RadioAppFrame(
         def _done(_op: str, result: object) -> None:
             self._wx.CallAfter(self._announce, str(result))
 
+        def _failed(_op: str, _exc: BaseException) -> None:
+            # Anything the summary did not foresee still ends in a sentence,
+            # never in silence after "Updating..." (#3148).
+            self._wx.CallAfter(self._announce, "Could not update Radio Reading Services.")
+
         self._task_manager.submit(
-            "radio-reading-services-update", _work, on_success=_done, on_failure=None
+            "radio-reading-services-update", _work, on_success=_done, on_failure=_failed
         )
 
     def _on_tree_move_to_folder(self) -> None:
@@ -859,19 +850,29 @@ class RadioAppFrame(
     def _open_app_features(self) -> None:
         """View > Customize Features...: turn whole areas of Quill Radio on or
         off. Menu changes take effect at the next launch."""
+        from copy import deepcopy
+
         from quill.core.app_features import save_app_features
         from quill.core.paths import app_data_dir
+        from quill.core.storage import StoreUnreadableError
         from quill.ui.app_features_dialog import AppFeaturesDialog
+
+        draft = deepcopy(self._app_features)
 
         dlg = AppFeaturesDialog(
             self.frame,
             app_title=_TITLE,
             areas=RADIO_AREAS,
-            settings=self._app_features,
+            settings=draft,
             announce_cb=self._announce,
         )
         if dlg.show():
-            save_app_features(app_data_dir(), self._app_features)
+            try:
+                save_app_features(app_data_dir(), draft)
+            except (OSError, StoreUnreadableError):
+                self._announce("Could not save feature settings. Your changes were not applied.")
+                return
+            self._app_features = draft
             self._announce(
                 "Feature settings saved. Menu changes take effect the next time "
                 "you open Quill Radio."

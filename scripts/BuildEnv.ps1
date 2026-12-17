@@ -293,7 +293,7 @@ function Assert-QuillBuildEnv {
         Write-Warning "Build-environment check not found at $envCheck; skipping."
         return
     }
-    & $Python $envCheck --groups $Groups --python $Python
+    & $Python $envCheck --groups $Groups --python $Python --repo $QuillRepo
     if ($LASTEXITCODE -ne 0) {
         throw "Build environment does not match pyproject [$Groups] -- see above."
     }
@@ -401,13 +401,14 @@ function Assert-QuillSiblingVersions {
         [Parameter(Mandatory)][string]$QuillRepo,
         [Parameter(Mandatory)][string]$Python,
         [string[]]$Releasing = @(),
+        [ValidateSet("stable", "beta", "dev")][string]$Channel = "stable",
         [switch]$Skip
     )
     if ($Skip) {
         Write-Host "GATE-SIBVER skipped (-SkipPublishedCheck): a dev build, not a release."
         return
     }
-    $args = @((Join-Path $QuillRepo "scripts\check_sibling_versions.py"))
+    $args = @((Join-Path $QuillRepo "scripts\check_sibling_versions.py"), "--channel", $Channel)
     foreach ($app in $Releasing) { $args += @("--releasing", $app) }
     & $Python @args
     if ($LASTEXITCODE -ne 0) {
@@ -525,4 +526,16 @@ function Complete-QuillDocsFolders {
         & $Python $script $folder.FullName
         if ($LASTEXITCODE -ne 0) { throw "Docs in $($folder.FullName) are missing HTML or EPUB (see above)." }
     }
+}
+
+# Package THIS clone's quill. Every spec bundles quill with collect_all("quill"),
+# which takes whatever `import quill` finds -- and an editable install points
+# that at whichever clone ran `pip install -e`. A build in a second clone or a
+# worktree therefore shipped the other clone's code with a clean exit: QUILL
+# Cast's 2026-12-14 demo build had stale modules and no quill.ui.list_enter_hook,
+# so Chapter Review could not open. PYTHONPATH outranks the editable install, and
+# check_build_env.py --repo (Assert-QuillBuildEnv, build_runtime.ps1) proves it.
+$script:QuillBuildRepo = Split-Path -Parent $PSScriptRoot
+if (-not (@($env:PYTHONPATH -split ';') -contains $script:QuillBuildRepo)) {
+    $env:PYTHONPATH = (@($script:QuillBuildRepo) + @($env:PYTHONPATH -split ';' | Where-Object { $_ })) -join ';'
 }

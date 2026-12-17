@@ -207,10 +207,12 @@ Their logic and its tests are in `.github/scripts/a11y-community.mjs`.
   the issue is labelled `a11y: response overdue` and the accessibility owner
   is reminded on the issue.
 - **A report cannot close without an outcome.** Maintainers close it from the
-  pull request or commit that fixes it, or write a comment with a line that
-  starts `Outcome:`, after the reporter's last comment, saying what changed or
-  why it cannot. A report closed without either is reopened automatically,
-  with a note saying how to add one. When a report closes as fixed, you are
+  pull request or commit that fixes it, or write a comment after the
+  reporter's last comment that starts a line with `Outcome:` or names the
+  issue, pull request or commit that holds the work, saying what changed or
+  why it cannot. A report closed as not planned or as a duplicate needs only
+  that comment saying why. A report closed without one is reopened
+  automatically, with a note saying how to add one. When a report closes as fixed, you are
   invited to confirm that the fix works for you, and the issue is labelled
   `a11y: validation requested`.
 
@@ -369,6 +371,12 @@ The third-party components that shape what users meet, what each affects, and
 what we know about its accessibility. Revisit this list whenever one of them is
 added, upgraded or replaced.
 
+- **Optional Granite Docling setup and MCP**. The uv installer, Python and
+  Docling run without a terminal. The existing Scan dialog exposes confirmation,
+  progress, cancellation and errors through native controls. Generated math and
+  code need review. The Model Context Protocol (MCP) client supplies its own
+  approval interface. If it cannot present the form, Quill declines the action.
+  A client set to accept forms automatically approves every action unseen.
 - **wxPython 4.3.2** (wxWidgets 3.3.4): every window and control. On Windows it
   uses native Win32 controls, so names, roles and states reach screen readers
   through Microsoft Active Accessibility and UI Automation; a control's name is

@@ -5,7 +5,9 @@ import sys
 from collections.abc import Mapping
 from pathlib import Path
 
+from quill.core.describe_screen import default_bindings as describe_key_bindings
 from quill.core.github.workbench_menu import line_key_bindings as github_line_bindings
+from quill.core.keymap_clears import clears_after_save, explicit_clears
 from quill.core.keymap_darwin import (
     apply_darwin_pack_overrides,
     darwin_runtime_chord,
@@ -15,6 +17,7 @@ from quill.core.keymap_format import (
     format_binding_for_display,
     format_quill_key_chord,
 )
+from quill.core.keymap_legacy import legacy_rebindings as _legacy_rebindings
 from quill.core.keymap_packs import (
     KEYBOARD_PACK_CUSTOM,
     KEYBOARD_PACK_DEFAULT,
@@ -31,6 +34,7 @@ from quill.core.keymap_query import (
     duplicate_bindings,
     find_keymap_conflicts,
 )
+from quill.core.keymap_transcription import default_bindings as transcription_bindings
 from quill.core.paths import app_data_dir
 from quill.core.retired_commands import is_retired_command
 from quill.core.scribe.keys import default_bindings as scribe_key_bindings
@@ -290,9 +294,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # Do a Document Task (codex.md 6.2): the last plain chord 10A.9 found free in
     # both editors and every APP_KEYMAPS app; core/lite/commands_ai.py says why.
     "tools.hosted_ai_task": "Ctrl+3",
-    # Propose Alt Text (codex.md 6.4): Do a Document Task with the request
-    # filled in. No key in either editor; rule 8 reason in the family gate.
+    # Propose Alt Text (codex.md 6.4), Set Up Cloud Transcription: no key; rule 8 in the gate.
     "tools.hosted_ai_alt_text": "",
+    "tools.cloud_transcription_setup": "",
     # Project tasks (code.md 6.4), the Developer profile only. No chord is free
     # in both editors (measured 2026-11-04: every three-modifier candidate is a
     # system-wide hotkey, a then-QuillVille launcher or a recent-file key), so QUILL
@@ -608,8 +612,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.windows_dictation_settings": "Alt+Shift+F6",
     "tools.windows_dictation_recent": "Shift+F11",
     "tools.windows_dictation_words": "Alt+Shift+F10",
-    "tools.windows_dictation_transcribe_file": "Shift+F5",
-    "tools.windows_dictation_transcriptions": "Ctrl+Shift+PageUp",
+    **transcription_bindings(),
     "tools.windows_dictation_switch_language": "Ctrl+Shift+F11",
     "tools.windows_dictation_live_transcript": "Ctrl+Alt+Shift+PageDown",
     "tools.windows_dictation_context": "Ctrl+Alt+Shift+PageUp",
@@ -738,11 +741,11 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # use to buy one they have never had. Both are in the command palette and
     # rebindable in the Keymap Editor, which is what the issue actually asks for.
     "app.repeat_last_announcement": "",
-    # qc.md F-10: the same two keys in every QuillVille app. F9 says the last
-    # result again; Shift+F9 shows them all. Free in both editors and every
-    # app (Word's F9 updates fields, which QUILL does not have).
+    # qc.md F-10: the same keys in every QuillVille app. F9 says the last result again;
+    # Shift+F9 shows them all (Word's F9 updates fields, which QUILL does not have).
     "app.repeat_last_result": "F9",
     "app.activity": "Shift+F9",
+    "app.say_progress": "Ctrl+Shift+PageDown",  # plan 6: Progress's PageUp, said
     "app.announcement_self_test": "",
     "app.open_media_player": "",
     # Ctrl+Enter is Word's page break (rule 1), and QUILL Lite's, so the
@@ -1344,6 +1347,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # same in QUILL Lite, from wordpress/menu.py LAYER_KEYS and forms/menu.py's F.
     **wordpress_key_bindings(),
     **scribe_key_bindings(),  # Scribe for Documents: no chords (scribe/keys.py, rule 9)
+    **describe_key_bindings(),  # Describe the Screen: no in-app chord (describe_screen.py)
 }
 
 
@@ -1462,9 +1466,12 @@ def _keymap_overrides(merged: dict[str, str]) -> dict[str, str]:
     }
 
 
-def _persisted_keymap_document(merged: dict[str, str]) -> dict[str, object]:
-    """The on-disk shape: the override delta plus the current epoch stamp."""
+def _persisted_keymap_document(
+    merged: dict[str, str], clears: frozenset[str] = frozenset()
+) -> dict[str, object]:
+    """The on-disk shape: the override delta, kept clears (keymap_clears) and the epoch."""
     document: dict[str, object] = dict(_keymap_overrides(merged))
+    document.update(dict.fromkeys(clears, ""))
     document[_DEFAULTS_EPOCH_KEY] = KEYMAP_DEFAULTS_EPOCH
     return document
 
@@ -1509,7 +1516,9 @@ def load_keymap() -> dict[str, str]:
         # this build's own older one-time rebindings would wrongly re-run against
         # it on the next launch). Mirrors the settings store's future-file guard.
         return cleaned
-    desired = _persisted_keymap_document(cleaned)
+    desired = _persisted_keymap_document(
+        cleaned, clears_after_save(_clears_in(raw), cleaned, DEFAULT_KEYMAP)
+    )
     if raw != desired:
         try:
             write_json_atomic(path, desired)
@@ -1521,12 +1530,32 @@ def load_keymap() -> dict[str, str]:
     return cleaned
 
 
-def save_keymap(keymap: dict[str, str]) -> None:
+def _clears_in(raw: Mapping[object, object]) -> frozenset[str]:
+    epoch = raw.get(_DEFAULTS_EPOCH_KEY)
+    current = isinstance(epoch, int) and epoch >= KEYMAP_DEFAULTS_EPOCH
+    return explicit_clears(raw, DEFAULT_KEYMAP, current_epoch=current)
+
+
+def saved_clears() -> frozenset[str]:
+    """Empty-default commands keymap.json clears on purpose (see keymap_clears)."""
+    raw = read_json(keymap_path(), default=None)  # never raises; corrupt -> None
+    return _clears_in(raw) if isinstance(raw, dict) else frozenset()
+
+
+def save_keymap(
+    keymap: dict[str, str], *, app_id: str | None = None, keep_clears: bool = True
+) -> None:
     # Persist only the override delta plus the epoch stamp, never the full
     # map, so future DEFAULT_KEYMAP changes flow through to the user. Callers
     # pass the full merged map; the delta is computed here so every save site
-    # (editor, reset, import, share) gets the forward-compatible shape.
-    write_json_atomic(keymap_path(), _persisted_keymap_document(keymap))
+    # (editor, reset, import, share) gets the forward-compatible shape. An app
+    # passes its id so a clear of its own chord is kept (keymap_clears).
+    from quill.core.app_keymaps import APP_KEYMAPS  # imports this module
+
+    row = APP_KEYMAPS.get(app_id) if app_id else None
+    previous = saved_clears() if keep_clears else frozenset()
+    clears = clears_after_save(previous, keymap, DEFAULT_KEYMAP, app_defaults=row)
+    write_json_atomic(keymap_path(), _persisted_keymap_document(keymap, clears))
 
 
 def build_keymap_for_pack(name: str) -> dict[str, str]:
@@ -1578,79 +1607,7 @@ def merge_keymaps(raw: object) -> dict[str, str]:
     # guess a binding the user chose after upgrading.
     saved_epoch = raw.get(_DEFAULTS_EPOCH_KEY)
     is_pre_epoch = not (isinstance(saved_epoch, int) and saved_epoch >= KEYMAP_DEFAULTS_EPOCH)
-    legacy_rebindings = {
-        # NOTE: edit.find is handled separately by the 0.8.0 beta force below,
-        # which overwrites *any* stale QUILL-key-leader Find binding with Ctrl+F
-        # (several pre-release builds defaulted it to different leader chords).
-        # #608: Quote Lines moves from Ctrl+Q to Ctrl+Shift+Q so Cmd+Q can quit on
-        # macOS; Unquote Lines left Ctrl+Shift+Q. Rewrite a saved prior pair on load.
-        "edit.quote_lines": ("Ctrl+Q", "Ctrl+Shift+Q"),
-        "file.forget_external_change_answers": ("CTRL+SHIFT+F11", "Ctrl+Shift+0"),
-        # Two hops now (#608, then the 2026-09-18 blockquote merge): a saved
-        # Ctrl+Shift+Q or Ctrl+Shift+K both mean "wherever Unquote Lines lives",
-        # and it lives on Alt+Shift+. since 2026-10-03 (Ctrl+Alt+Shift+Q, its
-        # home before that, is the global show/hide hotkey).
-        "edit.unquote_lines": ("Ctrl+Shift+K", "Alt+Shift+."),
-        # window.next_document / previous_document: Ctrl+Tab restored as default
-        # in #190; no cross-platform legacy rebinding needed (the macOS-only
-        # rewrite lives in the darwin block below).
-        # Three chords in three days (bad.md P1.10 then P1.15): Alt+Shift+B
-        # went to the status-bar switch, Word's Ctrl+Shift+F5 was promoted in
-        # its place, and QUILL Lite's Alt+Shift+G became the primary two days
-        # later. A saved Alt+Shift+B follows the command rather than colliding
-        # with the switch that now owns it; Ctrl+Shift+F5 needs no hop because
-        # it is still a live alias.
-        "navigate.list_bookmarks": ("ALT+SHIFT+B", "Alt+Shift+G"),
-        "view.send_to_tray": ("CTRL+ALT+T", "Ctrl+Shift+Grave, T"),
-        "view.toggle_tab_control": ("CTRL+ALT+SHIFT+T", "Ctrl+Shift+Grave, Shift+T"),
-        "navigate.heading_organizer": ("CTRL+ALT+SHIFT+H", "Ctrl+Shift+Grave, O"),
-        "tools.read_aloud_start_pause": ("CTRL+ALT+P", "Ctrl+Shift+Grave, R"),
-        "tools.read_aloud_stop": ("CTRL+ALT+S", "Ctrl+Shift+Grave, Shift+R"),
-        "tools.dictation_toggle": ("CTRL+ALT+V", "Ctrl+Shift+Grave, D"),
-        "edit.toggle_extend_selection_mode": ("F8", ""),
-        "edit.copy_selection_for_email": ("CTRL+ALT+C", "Ctrl+Shift+Grave, C"),
-        "tools.sticky_note_capture": ("CTRL+ALT+SHIFT+N", "Ctrl+Shift+Grave, Shift+N"),
-        "view.browser_preview": ("CTRL+ALT+SHIFT+V", "Ctrl+Shift+Grave, V"),
-        "format.list_manager": ("CTRL+ALT+L", "Ctrl+Shift+Grave, L"),
-        "format.heading_1": ("CTRL+SHIFT+GRAVE, 1", "Ctrl+Alt+1"),
-        "format.heading_2": ("CTRL+SHIFT+GRAVE, 2", "Ctrl+Alt+2"),
-        "format.heading_3": ("CTRL+SHIFT+GRAVE, 3", "Ctrl+Alt+3"),
-        "format.heading_4": ("CTRL+SHIFT+GRAVE, 4", "Ctrl+Alt+4"),
-        "format.heading_5": ("CTRL+SHIFT+GRAVE, 5", "Ctrl+Alt+5"),
-        "format.heading_6": ("CTRL+SHIFT+GRAVE, 6", "Ctrl+Alt+6"),
-        "format.insert_html_tag": ("CTRL+ALT+H", "Ctrl+Shift+Grave, H"),
-        "format.insert_markdown_tag": ("CTRL+ALT+M", "Ctrl+Shift+Grave, M"),
-        "format.insert_snippet": ("CTRL+ALT+SPACE", "Ctrl+Shift+Grave, S"),
-        "format.manage_snippets": ("CTRL+ALT+SHIFT+SPACE", "Ctrl+Shift+Grave, Shift+S"),
-        "format.expand_abbreviation": ("", "Ctrl+Shift+Grave, A"),
-        "format.manage_abbreviations": ("", "Ctrl+Shift+Grave, Shift+A"),
-        "format.quick_insert": ("", ""),
-        "format.new_abbreviation_from_clipboard": ("", ""),
-        "format.toggle_abbreviation_expansion": ("", "Ctrl+Shift+Grave, E"),
-        # PR1 (EdSharp port): users from any pre-0.7.0 build who had the old
-        # Alt+Shift+Up/Down expand/shrink selection bindings saved in their
-        # keymap are migrated to the new QUILL-key chord home for those
-        # commands.  The new format.move_section_up/down defaults take the
-        # Alt+Shift+Up/Down slot.
-        "edit.expand_selection": ("ALT+SHIFT+UP", "Ctrl+Shift+Grave, J"),
-        "edit.shrink_selection": ("ALT+SHIFT+DOWN", "Ctrl+Shift+Grave, Shift+J"),
-        # Structured List Studio claims F2; migrate a saved F2 special-character
-        # binding to its new Shift+F2 home so the muscle-memory pair stays intact.
-        "power.insert_special_character": ("F2", "Shift+F2"),
-    }
-    # #609: on macOS, a user who saved Alt+Left / Alt+Right for
-    # back/forward location on a pre-#609 build has a saved entry that
-    # now collides with the system word-by-word shortcut. Rewrite it to
-    # the new macOS chord (Cmd+[ / Cmd+]) on first load.
-    if sys.platform == "darwin":
-        legacy_rebindings["navigate.back_location"] = ("Alt+Left", "Cmd+[")
-        legacy_rebindings["navigate.forward_location"] = ("Alt+Right", "Cmd+]")
-        # A macOS user who saved the pre-Mac-fix Ctrl+Tab / Ctrl+Shift+Tab
-        # document-switch bindings has an entry that can never fire (Ctrl+Tab
-        # maps to Cmd+Tab, the reserved App Switcher shortcut). Rewrite it to
-        # the new macOS chord on first load.
-        legacy_rebindings["window.next_document"] = ("Ctrl+Tab", "Cmd+Shift+]")
-        legacy_rebindings["window.previous_document"] = ("Ctrl+Shift+Tab", "Cmd+Shift+[")
+    legacy_rebindings = _legacy_rebindings(sys.platform)  # keymap_legacy.py
     for command_id, binding in raw.items():
         if isinstance(command_id, str) and isinstance(binding, str):
             # Reserved metadata keys (e.g. the epoch stamp) are not bindings, and
@@ -1685,18 +1642,17 @@ def merge_keymaps(raw: object) -> dict[str, str]:
                     _QUILL_LEADER_PREFIX
                 ):
                     normalized = DEFAULT_KEYMAP["edit.find"]
-            # An empty binding needs care: in a current-epoch delta it is a
-            # deliberately CLEARED binding, not an absent one. The file is a
-            # delta, so a command the user never touched is simply absent (it
-            # keeps its DEFAULT_KEYMAP value copied into ``merged`` above); a
-            # command that appears with "" was explicitly unbound in the editor
-            # and must STAY unbound, or the next launch silently restores the
-            # default chord and drops the user's reassignment. Persist the
-            # unbind only when the command actually has a non-empty default to
-            # override; a pre-epoch (legacy full-snapshot) file is still treated
-            # as "use default" so a newly-added default can reach upgraders.
+            # In a current-epoch delta "" is a deliberately CLEARED binding, not
+            # an absent one: a command never touched is absent (it keeps the
+            # DEFAULT_KEYMAP value in ``merged``), and one unbound in the editor
+            # must STAY unbound or the next launch restores its default. That
+            # holds for an app-only command too (Radio's radio.pause, default in
+            # APP_KEYMAPS), whose clear was dropped here and came back (#3031).
+            # An empty shipped default has nothing to override; a pre-epoch file
+            # still means "use default" so a newly-added default reaches upgraders.
+            shipped = DEFAULT_KEYMAP.get(command_id)
             if not normalized.strip():
-                if not is_pre_epoch and DEFAULT_KEYMAP.get(command_id, "").strip():
+                if not is_pre_epoch and (shipped is None or shipped.strip()):
                     merged[command_id] = ""
                     chosen.add(command_id)
                 continue
@@ -1767,7 +1723,7 @@ def import_keymap(source: Path) -> dict[str, str]:
 
 def reset_keymap() -> dict[str, str]:
     defaults = DEFAULT_KEYMAP.copy()
-    save_keymap(defaults)
+    save_keymap(defaults, keep_clears=False)
     return defaults
 
 

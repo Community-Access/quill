@@ -54,6 +54,129 @@ def test_search_is_worldwide_not_us_only(monkeypatch) -> None:
     assert "Czech Republic" in results[0].display_name
 
 
+@pytest.mark.parametrize("primary", [[], TimeoutError("late"), OSError("offline")])
+def test_five_digit_zip_uses_zippopotam_when_nominatim_cannot_resolve(
+    monkeypatch, primary: object
+) -> None:
+    calls: list[str] = []
+
+    def fake(url: str):
+        calls.append(url)
+        if "nominatim" in url:
+            if isinstance(primary, BaseException):
+                raise primary
+            return primary
+        return {
+            "places": [
+                {
+                    "place name": "Tucson",
+                    "state abbreviation": "AZ",
+                    "latitude": "32.147",
+                    "longitude": "-111.025",
+                }
+            ]
+        }
+
+    monkeypatch.setattr(geocoding, "http_json", fake)
+    [result] = geocoding.search("85746")
+    assert len(calls) == 2
+    assert calls[0].startswith("https://nominatim.")
+    assert calls[1] == "https://api.zippopotam.us/us/85746"
+    assert result.country_code == "US"
+    assert result.display_name == "85746 - Tucson, AZ, United States"
+
+
+def test_zip_fallback_keeps_country_labelled_non_us_postal_results(monkeypatch) -> None:
+    foreign = {
+        "lat": "48.1",
+        "lon": "11.6",
+        "display_name": "85746, Bavaria, Germany",
+        "address": {
+            "postcode": "85746",
+            "state": "Bavaria",
+            "country": "Germany",
+            "country_code": "de",
+        },
+        "addresstype": "postcode",
+    }
+
+    def fake(url: str):
+        if "nominatim" in url:
+            return [foreign]
+        return {
+            "places": [
+                {
+                    "place name": "Tucson",
+                    "state abbreviation": "AZ",
+                    "latitude": "32.147",
+                    "longitude": "-111.025",
+                }
+            ]
+        }
+
+    monkeypatch.setattr(geocoding, "http_json", fake)
+    results = geocoding.search("85746")
+    assert [result.country_code for result in results] == ["US", "DE"]
+    assert "United States" in results[0].display_name
+    assert "Germany" in results[1].display_name
+
+
+def test_zip_search_does_not_call_fallback_when_nominatim_has_a_us_postcode(monkeypatch) -> None:
+    row = {
+        "lat": "32.147",
+        "lon": "-111.025",
+        "display_name": "85746, Tucson, Arizona, United States",
+        "address": {
+            "postcode": "85746",
+            "city": "Tucson",
+            "state": "Arizona",
+            "country": "United States",
+            "country_code": "us",
+        },
+        "addresstype": "postcode",
+    }
+    calls: list[str] = []
+
+    monkeypatch.setattr(geocoding, "http_json", lambda url: calls.append(url) or [row])
+    [result] = geocoding.search("85746")
+    assert len(calls) == 1 and "nominatim" in calls[0]
+    assert result.country_code == "US"
+
+
+def test_a_us_road_containing_the_digits_does_not_block_zip_fallback(monkeypatch) -> None:
+    road = {
+        "lat": "40.0",
+        "lon": "-75.0",
+        "display_name": "85746 Example Road, Pennsylvania, United States",
+        "address": {
+            "road": "85746 Example Road",
+            "state": "Pennsylvania",
+            "country": "United States",
+            "country_code": "us",
+        },
+        "addresstype": "road",
+    }
+
+    def fake(url: str):
+        if "nominatim" in url:
+            return [road]
+        return {
+            "places": [
+                {
+                    "place name": "Tucson",
+                    "state abbreviation": "AZ",
+                    "latitude": "32.147",
+                    "longitude": "-111.025",
+                }
+            ]
+        }
+
+    monkeypatch.setattr(geocoding, "http_json", fake)
+    results = geocoding.search("85746")
+    assert results[0].display_name == "85746 - Tucson, AZ, United States"
+    assert results[1].display_name == "85746 Example Road, Pennsylvania, United States"
+
+
 def test_open_meteo_fetch_report_builds_current_and_daily(monkeypatch) -> None:
     # #1187: non-US locations get a full Open-Meteo report (current + daily).
     from quill.core.weather.models import WeatherLocation
@@ -109,6 +232,27 @@ def test_fetch_report_worldwide_falls_back_to_open_meteo(monkeypatch) -> None:
     monkeypatch.setattr(open_meteo, "fetch_report", lambda *_a, **_k: sentinel)
 
     assert nws.fetch_report_worldwide(loc, temperature_unit="C") is sentinel
+
+
+def test_known_non_us_location_skips_the_nws_dead_end(monkeypatch) -> None:
+    from quill.core.weather import alert_sources, nws
+    from quill.core.weather.models import WeatherLocation, WeatherReport
+
+    loc = WeatherLocation(
+        display_name="Calgary",
+        latitude=51.05,
+        longitude=-114.07,
+        country_code="ca",
+    )
+    sentinel = WeatherReport(location=loc)
+    monkeypatch.setattr(
+        nws,
+        "fetch_report",
+        lambda *_a, **_k: pytest.fail("a known Canadian place must not call NWS first"),
+    )
+    monkeypatch.setattr(open_meteo, "fetch_report", lambda *_a, **_k: sentinel)
+    monkeypatch.setattr(alert_sources, "attach_alerts", lambda *_a, **_k: None)
+    assert nws.fetch_report_worldwide(loc) is sentinel
 
 
 def test_search_latlon_is_local_single_result(monkeypatch) -> None:

@@ -56,7 +56,6 @@
           "ui.log",
           "podcast.feed.auth",
           "radio.directory",
-          "weather.alerts",
           "studio.pipeline",
           "beacon.resolver"
         ]
@@ -617,33 +616,6 @@
                 "type": "string",
                 "description": "Optional browse trio: receives {key} from a station row that carried one and returns the playable URL at play time. Requires stations_handler."
               }
-            }
-          }
-        },
-        "alert_sources": {
-          "type": "array",
-          "description": "Host-mediated weather alert sources (Quill Weather). The Quillin declares a handler the host calls for extra active alerts, merged into the alert watch. Purely declarative -- the Quillin makes no network call. Requires the 'weather.alerts' capability and a main module.",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["id", "handler"],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^ext\\.[a-z0-9]+([._-][a-z0-9]+)*$",
-                "description": "Namespaced under ext.; unique across enabled Quillins."
-              },
-              "handler": {
-                "type": "string",
-                "description": "Name of the Python function in main that returns the active alert rows."
-              },
-              "interval_seconds": {
-                "type": "integer",
-                "minimum": 60,
-                "maximum": 86400,
-                "description": "Suggested poll cadence in seconds (60 to 86400)."
-              },
-              "description": { "type": "string", "maxLength": 400 }
             }
           }
         },

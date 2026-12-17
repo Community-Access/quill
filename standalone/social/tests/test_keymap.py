@@ -15,7 +15,8 @@ def test_normalize_orders_modifiers():
 def test_defaults_match_prd():
     k = Keymap()
     assert k.chord_for("compose") == "Ctrl+N"
-    assert k.chord_for("command_center") == "Ctrl+Shift+C"
+    assert k.chord_for("command_center") == "Ctrl+Shift+P"  # the family palette key
+    assert k.chord_for("configure_feed") == "Ctrl+Shift+C"
     assert k.chord_for("where_am_i") == "Ctrl+Shift+I"
 
 

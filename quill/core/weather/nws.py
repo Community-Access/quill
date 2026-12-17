@@ -17,8 +17,11 @@ Safe-Mode-gated.
 
 from __future__ import annotations
 
+import math
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.weather._http import HTTP_ERRORS, http_json
@@ -113,6 +116,24 @@ def degrees_to_compass(degrees: float | None) -> str:
 # -- pure parsers -------------------------------------------------------------
 
 
+def _opt_int(value: object) -> int | None:
+    """A whole number from a reply field, or None when it is null, missing or
+    not a finite number. One odd field must never blank the whole forecast
+    (#2767): the field is left out and the rest of the reply still reads."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return None
+    try:
+        number = float(value)
+    except ValueError:
+        return None
+    return round(number) if math.isfinite(number) else None
+
+
+def _text(value: object, default: str = "") -> str:
+    """A text field, with null read as *default* rather than the word "None"."""
+    return default if value is None else str(value)
+
+
 def point_from_json(data: object) -> PointMetadata:
     if not isinstance(data, dict):
         raise WeatherError("The weather service returned no location metadata.")
@@ -123,8 +144,8 @@ def point_from_json(data: object) -> PointMetadata:
     try:
         return PointMetadata(
             office=str(props.get("gridId", "")),
-            grid_x=int(props.get("gridX", 0)),
-            grid_y=int(props.get("gridY", 0)),
+            grid_x=_opt_int(props.get("gridX")) or 0,
+            grid_y=_opt_int(props.get("gridY")) or 0,
             forecast_url=str(props.get("forecast", "")),
             hourly_forecast_url=str(props.get("forecastHourly", "")),
             observation_stations_url=str(props.get("observationStations", "")),
@@ -149,12 +170,12 @@ def periods_from_json(data: object, *, limit: int = 14) -> list[ForecastPeriod]:
         periods.append(
             ForecastPeriod(
                 name=str(item["name"]),
-                temperature=int(item.get("temperature", 0)),
-                temperature_unit=str(item.get("temperatureUnit", "F")),
-                short_forecast=str(item.get("shortForecast", "")),
-                detailed_forecast=str(item.get("detailedForecast", "")),
-                wind_speed=str(item.get("windSpeed", "")),
-                wind_direction=str(item.get("windDirection", "")),
+                temperature=_opt_int(item.get("temperature")),
+                temperature_unit=_text(item.get("temperatureUnit"), "F"),
+                short_forecast=_text(item.get("shortForecast")),
+                detailed_forecast=_text(item.get("detailedForecast")),
+                wind_speed=_text(item.get("windSpeed")),
+                wind_direction=_text(item.get("windDirection")),
                 precipitation_percent=int(precip) if isinstance(precip, (int, float)) else None,
                 is_daytime=bool(item.get("isDaytime", True)),
             )
@@ -192,12 +213,12 @@ def hourly_from_json(data: object, *, limit: int = 24) -> list[HourlyPeriod]:
         hours.append(
             HourlyPeriod(
                 time=_friendly_hour(item.get("startTime")),
-                temperature=int(item.get("temperature", 0)),
-                temperature_unit=str(item.get("temperatureUnit", "F")),
-                short_forecast=str(item.get("shortForecast", "")),
+                temperature=_opt_int(item.get("temperature")),
+                temperature_unit=_text(item.get("temperatureUnit"), "F"),
+                short_forecast=_text(item.get("shortForecast")),
                 precipitation_percent=int(precip) if isinstance(precip, (int, float)) else None,
-                wind_speed=str(item.get("windSpeed", "")),
-                wind_direction=str(item.get("windDirection", "")),
+                wind_speed=_text(item.get("windSpeed")),
+                wind_direction=_text(item.get("windDirection")),
                 is_daytime=bool(item.get("isDaytime", True)),
                 start=str(item.get("startTime") or ""),
             )
@@ -249,7 +270,7 @@ def observation_from_json(data: object) -> CurrentConditions:
     vis_m, _ = _value_and_unit(props.get("visibility"))
 
     return CurrentConditions(
-        text_description=str(props.get("textDescription", "")),
+        text_description=_text(props.get("textDescription")),
         temperature_c=temp_c,
         temperature_f=temp_f,
         feels_like_f=c_to_f(feel_c),
@@ -261,11 +282,13 @@ def observation_from_json(data: object) -> CurrentConditions:
         pressure_inhg=round(pressure_pa / 3386.389, 2) if pressure_pa else None,
         visibility_mi=round(vis_m / 1609.344, 1) if vis_m else None,
         station_id=str(props.get("station", "")).rsplit("/", 1)[-1],
-        observed_at=str(props.get("timestamp", "")),
+        observed_at=_text(props.get("timestamp")),
     )
 
 
 def alerts_from_json(data: object) -> list[WeatherAlert]:
+    from quill.core.weather.alert_revisions import nws_references
+
     features = data.get("features") if isinstance(data, dict) else None
     alerts: list[WeatherAlert] = []
     for feature in features or []:
@@ -289,6 +312,7 @@ def alerts_from_json(data: object) -> list[WeatherAlert]:
                 ends=str(props.get("ends", "") or ""),
                 sender_name=str(props.get("senderName", "") or ""),
                 sent=str(props.get("sent", "") or ""),
+                references=nws_references(props.get("references")),
             )
         )
     alerts.sort(key=lambda a: a.tier_rank)
@@ -296,12 +320,18 @@ def alerts_from_json(data: object) -> list[WeatherAlert]:
 
 
 def _first_station_id(data: object) -> str:
+    return _first_station(data)[0]
+
+
+def _first_station(data: object) -> tuple[str, str]:
+    """The nearest station's identifier and its name ("KAVL", "Asheville
+    Regional Airport"); the name is "" when the list gives none."""
     features = data.get("features") if isinstance(data, dict) else None
     for feature in features or []:
         props = feature.get("properties") if isinstance(feature, dict) else None
         if isinstance(props, dict) and props.get("stationIdentifier"):
-            return str(props["stationIdentifier"])
-    return ""
+            return str(props["stationIdentifier"]), str(props.get("name") or "").strip()
+    return "", ""
 
 
 # -- fetchers -----------------------------------------------------------------
@@ -344,15 +374,28 @@ def fetch_report_worldwide(
     """US locations get the authoritative NWS report; everywhere else falls back
     to the worldwide Open-Meteo report (#1187).
 
-    The NWS covers only the United States, so a point-resolution failure means
-    the location is outside its coverage, not a real error -- in that case the
-    Open-Meteo forecast (current conditions + daily outlook) is returned instead.
-    The hourly forecast is NWS-only; a fallback report has none. A fallback
-    report still gets alerts from whichever service covers the place
-    (Environment Canada, MET Norway), so Canada and Norway are not told "no
+    The NWS covers only the United States. A location whose geocoder supplied a
+    non-US country code goes straight to Open-Meteo instead of spending the
+    whole NWS point-resolution timeout on a request known in advance to miss.
+    Older or hand-entered locations have no country code, so they keep the
+    point-resolution fallback. A fallback report still gets alerts from
+    whichever service covers the place, so Canada and Norway are not told "no
     alerts" merely because the National Weather Service is not theirs.
     """
-    from quill.core.weather import alert_sources, open_meteo
+    from quill.core.weather import open_meteo
+
+    country = location.country_code.strip().upper()
+    if country and country != "US" and not location.zone_id:
+        try:
+            return _fetch_open_meteo_worldwide(
+                location,
+                safe_mode=safe_mode,
+                daily_days=daily_days,
+                temperature_unit=temperature_unit,
+                data_dir=data_dir,
+            )
+        except open_meteo.OpenMeteoError as exc:
+            raise WeatherError(str(exc)) from exc
 
     try:
         return fetch_report(
@@ -364,13 +407,52 @@ def fetch_report_worldwide(
         )
     except WeatherError:
         try:
-            report = open_meteo.fetch_report(
-                location, unit=temperature_unit, days=daily_days, safe_mode=safe_mode
+            return _fetch_open_meteo_worldwide(
+                location,
+                safe_mode=safe_mode,
+                daily_days=daily_days,
+                temperature_unit=temperature_unit,
+                data_dir=data_dir,
             )
-            alert_sources.attach_alerts(report, safe_mode=safe_mode, data_dir=data_dir)
-            return report
         except open_meteo.OpenMeteoError as exc:
             raise WeatherError(str(exc)) from exc
+
+
+def _fetch_open_meteo_worldwide(
+    location: WeatherLocation,
+    *,
+    safe_mode: bool,
+    daily_days: int,
+    temperature_unit: str,
+    data_dir: Path | None,
+) -> WeatherReport:
+    """Worldwide forecast and its alert services, independently and in parallel."""
+    from quill.core.weather import alert_sources, open_meteo
+
+    alert_holder = WeatherReport(location=location)
+    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="weather-worldwide") as pool:
+        report_future = pool.submit(
+            open_meteo.fetch_report,
+            location,
+            unit=temperature_unit,
+            days=daily_days,
+            safe_mode=safe_mode,
+        )
+        alerts_future = pool.submit(
+            alert_sources.attach_alerts,
+            alert_holder,
+            safe_mode=safe_mode,
+            data_dir=data_dir,
+        )
+        report = report_future.result()
+        try:
+            alerts_future.result()
+        except Exception:  # noqa: BLE001 - a failed alert feed never blanks a forecast
+            report.notes.append("Active alerts could not be checked -- try Refresh.")
+        else:
+            report.alerts = alert_holder.alerts
+            report.notes.extend(alert_holder.notes)
+    return report
 
 
 def fetch_report(
@@ -397,46 +479,67 @@ def fetch_report(
     if point.city and not location.resolved_name:
         location.resolved_name = f"{point.city}, {point.state}".strip(", ")
 
-    try:
-        report.periods = periods_from_json(http_json(point.forecast_url))
-    except HTTP_ERRORS:
-        report.notes.append("The forecast is temporarily unavailable.")
-
+    # Once the point is known, every remaining request is independent.  The
+    # old serial path paid each provider's network latency in full; run the
+    # jobs together, then apply their answers in the original order so report
+    # wording and partial-failure notes stay deterministic.
+    jobs: dict[str, Any] = {
+        "forecast": lambda: periods_from_json(http_json(point.forecast_url)),
+        "current": lambda: _fetch_latest_observation(point.observation_stations_url),
+        "alerts": lambda: active_alerts(
+            location.latitude, location.longitude, zone=location.zone_id
+        ),
+    }
     if hourly_hours > 0 and point.hourly_forecast_url:
-        try:
-            report.hourly = hourly_from_json(
-                http_json(point.hourly_forecast_url), limit=hourly_hours
-            )
-        except HTTP_ERRORS:
-            report.notes.append("The hourly forecast is temporarily unavailable.")
-
-    try:
-        report.current = _fetch_latest_observation(point.observation_stations_url)
-    except HTTP_ERRORS:
-        report.notes.append("Current conditions are temporarily unavailable.")
-
-    try:
-        report.alerts = active_alerts(location.latitude, location.longitude, zone=location.zone_id)
-    except WeatherError:
-        report.notes.append("Active alerts could not be checked -- try Refresh.")
-
+        jobs["hourly"] = lambda: hourly_from_json(
+            http_json(point.hourly_forecast_url), limit=hourly_hours
+        )
     if daily_days > 0:
         from quill.core.weather import open_meteo
 
-        try:
-            extended = open_meteo.fetch(
-                location.latitude, location.longitude, days=daily_days, unit=temperature_unit
-            )
-            report.daily = extended.daily
-            if report.current is not None and extended.cloud_cover_percent is not None:
-                report.current.cloud_cover_percent = extended.cloud_cover_percent
-        except open_meteo.OpenMeteoError:
-            report.notes.append("The extended daily outlook is temporarily unavailable.")
+        jobs["daily"] = lambda: open_meteo.fetch(
+            location.latitude, location.longitude, days=daily_days, unit=temperature_unit
+        )
+        jobs["air_quality"] = lambda: open_meteo.air_quality(location.latitude, location.longitude)
+
+    futures: dict[str, Future[Any]]
+    with ThreadPoolExecutor(max_workers=len(jobs), thread_name_prefix="weather-report") as pool:
+        futures = {name: pool.submit(work) for name, work in jobs.items()}
 
         try:
-            report.air_quality = open_meteo.air_quality(location.latitude, location.longitude)
-        except open_meteo.OpenMeteoError:
-            report.air_quality = None
+            report.periods = futures["forecast"].result()
+        except HTTP_ERRORS:
+            report.notes.append("The forecast is temporarily unavailable.")
+
+        if "hourly" in futures:
+            try:
+                report.hourly = futures["hourly"].result()
+            except HTTP_ERRORS:
+                report.notes.append("The hourly forecast is temporarily unavailable.")
+
+        try:
+            report.current = futures["current"].result()
+        except HTTP_ERRORS:
+            report.notes.append("Current conditions are temporarily unavailable.")
+
+        try:
+            report.alerts = futures["alerts"].result()
+        except WeatherError:
+            report.notes.append("Active alerts could not be checked -- try Refresh.")
+
+        if "daily" in futures:
+            try:
+                extended = futures["daily"].result()
+                report.daily = extended.daily
+                if report.current is not None and extended.cloud_cover_percent is not None:
+                    report.current.cloud_cover_percent = extended.cloud_cover_percent
+            except open_meteo.OpenMeteoError:
+                report.notes.append("The extended daily outlook is temporarily unavailable.")
+
+            try:
+                report.air_quality = futures["air_quality"].result()
+            except open_meteo.OpenMeteoError:
+                report.air_quality = None
 
     return report
 
@@ -444,8 +547,10 @@ def fetch_report(
 def _fetch_latest_observation(stations_url: str) -> CurrentConditions | None:
     if not stations_url:
         return None
-    station = _first_station_id(http_json(stations_url))
+    station, name = _first_station(http_json(stations_url))
     if not station:
         return None
     data = http_json(f"{_API}/stations/{station}/observations/latest")
-    return observation_from_json(data)
+    current = observation_from_json(data)
+    current.station_name = name  # named in the report's source line (Weather 3.0.1)
+    return current

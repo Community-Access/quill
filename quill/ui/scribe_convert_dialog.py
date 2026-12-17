@@ -155,6 +155,9 @@ class ScribeConvertDialog(wx.Dialog):
                 first_upload=not options.first_upload_done and existing is None,
                 existing_title=existing.display_title if existing is not None else "",
                 ai_off=ai_off,
+                image_descriptions_allowed=getattr(
+                    controller.host, "scribe_image_descriptions_allowed", True
+                ),
                 app_name=app,
                 refused=refused or [],
             )

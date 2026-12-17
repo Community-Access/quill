@@ -22,13 +22,27 @@ from typing import TYPE_CHECKING, Any
 
 from quill.core.highlights import docx_highlight_member
 from quill.io.docx_math import omml_fragment_for_latex, split_math_segments
+from quill.io.docx_properties import (
+    DocxProperties,
+    apply_properties,
+    docx_language,
+    metadata_language,
+    title_from_rich,
+)
 from quill.io.rtf_model import RichDocument, RichParagraph, markdown_to_rich
 from quill.io.xml_text import count_xml_incompatible, strip_xml_incompatible
 
 if TYPE_CHECKING:
     from quill.core.document import Document
 
-__all__ = ["python_docx_available", "write_docx", "rich_to_docx_bytes"]
+__all__ = [
+    "DocxProperties",
+    "drop_spacing_blank_lines",
+    "python_docx_available",
+    "rich_to_docx",
+    "rich_to_docx_bytes",
+    "write_docx",
+]
 
 _LOG = logging.getLogger(__name__)
 
@@ -100,8 +114,20 @@ def _paragraph_style(paragraph: RichParagraph) -> str | None:
     return None
 
 
-def rich_to_docx(document: RichDocument) -> Any:
+def rich_to_docx(document: RichDocument, properties: DocxProperties | None = None) -> Any:
     """Build a python-docx ``Document`` from a :class:`RichDocument`.
+
+    *properties* are what the file says about itself (title, author, dates,
+    language; :mod:`quill.io.docx_properties`). Without them the title is the
+    document's own Title paragraph or first heading and the language en-US --
+    never python-docx's template values, which every QUILL .docx carried until
+    2026-12-15.
+
+    An empty paragraph here is kept: a :class:`RichDocument` comes from a rich
+    editor, Word or RTF, where an empty paragraph is one somebody made, and
+    dropping it would rewrite their document. Markdown's blank lines, which are
+    only separators, are removed before they get this far
+    (:func:`drop_spacing_blank_lines`).
 
     Raises ``ModuleNotFoundError`` (via the import) when python-docx is absent;
     callers should gate on :func:`python_docx_available` first.
@@ -209,6 +235,7 @@ def rich_to_docx(document: RichDocument) -> Any:
             out.add_page_break()
             continue
         add_paragraph(paragraph)
+    apply_properties(out, properties or DocxProperties(title=title_from_rich(document)))
     return out
 
 
@@ -350,16 +377,48 @@ def _wrap_runs_in_hyperlink(paragraph: Any, url: str, runs: list) -> None:
         hyperlink.append(run._r)
 
 
-def rich_to_docx_bytes(document: RichDocument) -> bytes:
+def rich_to_docx_bytes(document: RichDocument, properties: DocxProperties | None = None) -> bytes:
     """Serialize a :class:`RichDocument` to in-memory ``.docx`` bytes."""
     import io
 
     buffer = io.BytesIO()
-    rich_to_docx(document).save(buffer)
+    rich_to_docx(document, properties).save(buffer)
     return buffer.getvalue()
 
 
-def write_docx(document: Document, target: Path) -> Path:
+_CODE_FENCE_RE = re.compile(r"^\s*(```|~~~)")
+
+
+def drop_spacing_blank_lines(markdown: str) -> str:
+    """*markdown* without the blank lines that separate its blocks.
+
+    In Markdown a blank line is not a paragraph; it only ends the one before
+    it. The writer turns each line into a Word paragraph, so every blank line
+    used to arrive in Word as an empty paragraph -- spacing made of nothing,
+    which Word's Accessibility Checker flags and a screen reader announces as
+    "blank" between every pair of paragraphs. The space between paragraphs
+    comes from the paragraph styles instead (the template's Normal has space
+    after, and each heading space before).
+
+    Blank lines inside a fenced code block are kept: there they are part of
+    the code, which is meant exactly as written. Markdown has no way to ask for
+    an empty paragraph elsewhere; somebody who wants a visible gap writes a
+    page break or a line with a non-breaking space, and both are kept.
+    """
+    kept: list[str] = []
+    in_code = False
+    for line in markdown.split("\n"):
+        if _CODE_FENCE_RE.match(line):
+            in_code = not in_code
+        elif not in_code and not line.strip():
+            continue
+        kept.append(line)
+    return "\n".join(kept)
+
+
+def write_docx(
+    document: Document, target: Path, *, language: str | None = None, title: str | None = None
+) -> Path:
     """Write ``document``'s canonical markup to ``target`` as a native ``.docx``.
 
     The markup is converted to the shared :class:`RichDocument` first, so headings,
@@ -367,6 +426,11 @@ def write_docx(document: Document, target: Path) -> Path:
     highlight, alignment) are carried onto Word runs and paragraphs. When the
     document has a Header/Footer Builder spec (#892), it is written as real
     Word header/footer parts with a live PAGE field.
+
+    The file is titled *title*, else the title its source declared (an EPUB's,
+    a Kindle book's), else its own Title paragraph or first heading, else the
+    file name. Its language is the one its source declared, else *language*
+    (the caller's spelling language), else en-US.
     """
     import io
 
@@ -383,8 +447,14 @@ def write_docx(document: Document, target: Path) -> Path:
             removed,
             target.name,
         )
-    rich = markdown_to_rich(document.text)
-    built = rich_to_docx(rich)
+    rich = markdown_to_rich(drop_spacing_blank_lines(document.text))
+    metadata = document.source_metadata
+    declared_title = str(metadata.get("title") or "").strip()
+    properties = DocxProperties(
+        title=title or declared_title or title_from_rich(rich) or Path(target).stem,
+        language=metadata_language(metadata) or docx_language(language),
+    )
+    built = rich_to_docx(rich, properties)
     _maybe_apply_header_footer(built, document, target)
     # Atomic write: serialize to memory, then write the bytes via temp +
     # os.replace so a failure mid-serialize never destroys the previous file at

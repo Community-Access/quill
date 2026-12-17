@@ -24,6 +24,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from html.parser import HTMLParser
+from itertools import groupby
 
 __all__ = ["contains_html_markup", "extract_cf_html_fragment", "html_to_markdown"]
 
@@ -194,6 +195,11 @@ _BLOCK_STYLE_ATTRIBUTES: dict[str, str] = {
 }
 
 
+def _safe_attribute(value: str) -> bool:
+    """Only emit values that fit inside a single quoted Markdown attribute."""
+    return bool(value) and not any(ch in value for ch in '"{}\\\r\n')
+
+
 def _block_attributes_from_style(style: str, pstyle: str) -> str:
     """Translate a ``<div style>`` back into fenced-div attributes.
 
@@ -215,8 +221,9 @@ def _block_attributes_from_style(style: str, pstyle: str) -> str:
             if digits:
                 pairs.append(f'{attribute}="{digits}"')
             continue
-        pairs.append(f'{attribute}="{value}"')
-    if pstyle:
+        if _safe_attribute(value):
+            pairs.append(f'{attribute}="{value}"')
+    if _safe_attribute(pstyle):
         pairs.append(f'pstyle="{pstyle}"')
     return " ".join(pairs)
 
@@ -246,7 +253,12 @@ def _span_attributes_from_style(style: str) -> str:
             continue
         attribute = _STYLE_ATTRIBUTES.get(name)
         if attribute:
-            pairs.append(f'{attribute}="{value.strip(chr(34) + chr(39))}"')
+            if name == "font-family":
+                value = value.partition(",")[0].strip()
+            if len(value) >= 2 and value[0] in ("'", '"') and value.endswith(value[0]):
+                value = value[1:-1]
+            if _safe_attribute(value):
+                pairs.append(f'{attribute}="{value}"')
             continue
         if name == "font-size":
             # Written as "18pt" by markdown_to_html; the span carries the number.
@@ -254,6 +266,10 @@ def _span_attributes_from_style(style: str) -> str:
             if digits:
                 pairs.append(f'font-size="{digits}"')
     return " ".join(flags + pairs)
+
+
+class _Preformatted(str):
+    """A literal run whose whitespace belongs to the author."""
 
 
 class _MarkdownWriter(HTMLParser):
@@ -339,6 +355,7 @@ class _MarkdownWriter(HTMLParser):
             self._newline_block()
             self._parts.append("> ")
         elif tag == "a":
+            self._finish_link()
             href = next((value for name, value in attrs if name == "href"), None)
             self._link_href = href or ""
             self._link_text = []
@@ -385,6 +402,18 @@ class _MarkdownWriter(HTMLParser):
         elif tag in _BLOCK_TAGS:
             self._newline_block()
 
+    def _finish_link(self) -> None:
+        if self._link_href is None:
+            return
+        text = "".join(self._link_text).strip()
+        href = self._link_href or ""
+        self._link_href = None
+        self._link_text = []
+        if href and text:
+            self._parts.append(f"[{text}]({href})")
+        elif text:
+            self._parts.append(text)
+
     def _write_list_marker(self) -> None:
         if not self._list_stack:
             self._parts.append("- ")
@@ -413,7 +442,9 @@ class _MarkdownWriter(HTMLParser):
         elif tag == "code" and self._pre_depth == 0:
             self._emit("`")
         elif tag == "pre":
-            self._pre_depth = max(0, self._pre_depth - 1)
+            if not self._pre_depth:
+                return
+            self._pre_depth -= 1
             if not self._parts[-1].endswith("\n"):
                 self._parts.append("\n")
             self._parts.append("```")
@@ -430,14 +461,7 @@ class _MarkdownWriter(HTMLParser):
         elif tag == "blockquote":
             self._newline_block()
         elif tag == "a":
-            text = "".join(self._link_text).strip()
-            href = self._link_href or ""
-            self._link_href = None
-            self._link_text = []
-            if href and text:
-                self._parts.append(f"[{text}]({href})")
-            elif text:
-                self._parts.append(text)
+            self._finish_link()
         elif tag in _SPAN_TAGS or tag == "span":
             self._close_span()
         elif tag in {"td", "th"} and self._table_stack:
@@ -493,14 +517,22 @@ class _MarkdownWriter(HTMLParser):
         if self._skip_depth:
             return
         if self._pre_depth:
-            self._emit(data)
+            self._emit(_Preformatted(data))
             return
         collapsed = re.sub(r"\s+", " ", data)
         if collapsed:
             self._emit(collapsed)
 
     def result(self) -> str:
-        text = "".join(self._parts)
+        self._finish_link()
+        chunks = []
+        for literal, runs in groupby(self._parts, key=lambda part: isinstance(part, _Preformatted)):
+            text = "".join(runs)
+            chunks.append(text if literal else self._normalise(text))
+        return "".join(chunks).strip() + "\n"
+
+    @staticmethod
+    def _normalise(text: str) -> str:
         text = re.sub(r"[ \t]+\n", "\n", text)
         text = re.sub(r"\n{3,}", "\n\n", text)
         # A fenced div's markers belong against the block they wrap. The blank
@@ -513,7 +545,7 @@ class _MarkdownWriter(HTMLParser):
         text = re.sub(r"(?m)^(:::\s*\{[^\n]*)\n\n", r"\1\n", text)
         text = re.sub(r"\n\n(:::\s*)$", r"\n\1", text)
         text = re.sub(r"\n\n(:::\n)", r"\n\1", text)
-        return text.strip() + "\n"
+        return text
 
 
 def html_to_markdown(html: str) -> str:

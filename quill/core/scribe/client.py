@@ -24,6 +24,7 @@ wx-free; tests hand :class:`ScribeClient` a fake ``transport``.
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import time
@@ -32,7 +33,7 @@ import urllib.request
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any, Protocol
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import quote, urlencode, urljoin, urlsplit
 
 from quill.core.scribe.errors import (
     GENERIC_MESSAGE,
@@ -216,6 +217,12 @@ class ScribeClient:
         response = self._authed(method, path, **kwargs)
         try:
             raw = response.read()
+        except (OSError, http.client.HTTPException):
+            # A body cut short (IncompleteRead) is a drop like any other, not
+            # an unexpected error the queue loop would retry forever (#2770).
+            raise ScribeOfflineError(
+                "Couldn't connect to Scribe. Check your connection and try again."
+            ) from None
         finally:
             response.close()
         if response.status >= 400:
@@ -436,9 +443,9 @@ class ScribeClient:
         file_name = content_disposition_file_name(response.headers.get("content-disposition", ""))
         target_url = ""
         if 300 <= response.status < 400:
-            target_url = response.headers.get("location", "")
+            target_url = urljoin(f"{self.base_url}{api}", response.headers.get("location", ""))
             response.close()
-            if not target_url:
+            if target_url == f"{self.base_url}{api}":  # no Location; relative ones resolve (#3687)
                 raise ScribeError(GENERIC_MESSAGE, reason="redirect_without_location")
             response = None  # type: ignore[assignment]
         elif response.status >= 400:
@@ -461,7 +468,12 @@ class ScribeClient:
             if response is None:
                 headers = {"Range": f"bytes={have}-"} if have else {}
                 try:
-                    response = self._request("GET", target_url, headers=headers)
+                    if target_url:  # storage's signed URL carries its own access
+                        response = self._request("GET", target_url, headers=headers)
+                    else:
+                        # The API sent the bytes itself: ask it again with the token,
+                        # not the bare site root saved as the document (#2415).
+                        response = self._authed("GET", api, headers=headers)
                 except ScribeOfflineError:
                     if attempt + 1 >= _DOWNLOAD_ATTEMPTS:
                         raise
@@ -471,6 +483,9 @@ class ScribeClient:
                     raw = response.read()
                     response.close()
                     raise _api_error(response.status, raw)
+                if response.status not in (200, 206):
+                    response.close()
+                    raise ScribeError(GENERIC_MESSAGE, reason="unexpected_download_status")
             if not file_name:
                 file_name = content_disposition_file_name(
                     response.headers.get("content-disposition", "")
@@ -480,7 +495,7 @@ class ScribeClient:
             total = total_bytes(response, have)
             try:
                 done = self._stream(response, part, have, total, on_progress, cancel_requested)
-            except OSError:
+            except (OSError, http.client.HTTPException):
                 done = False
             finally:
                 response.close()

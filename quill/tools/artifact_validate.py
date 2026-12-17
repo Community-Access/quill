@@ -259,10 +259,11 @@ def _validate_sound_pack(path: Path) -> tuple[list[str], list[str]]:
     from quill.core import sound_pack
 
     try:
-        sound_pack.load_sound_pack(path)
+        pack = sound_pack.load_sound_pack(path)
     except sound_pack.SoundPackError as exc:
         return ([str(exc)], [])
-    return ([], [])
+    # A damaged clip is skipped, not fatal (#3098): report it as a warning.
+    return ([], [f"skipped: {problem}" for problem in pack.skipped_clips])
 
 
 def _validate_keyboard_pack(path: Path) -> tuple[list[str], list[str]]:

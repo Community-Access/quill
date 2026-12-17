@@ -67,6 +67,8 @@ def validate_public_url(url: str) -> str:
         raise UnsafeUrlError(f"Could not resolve host {host!r}.") from exc
     for info in infos:
         raw_ip = info[4][0]
+        if not isinstance(raw_ip, str):
+            raise UnsafeUrlError("Refusing to fetch a host with an unsupported address.")
         if not _address_is_public(raw_ip):
             raise UnsafeUrlError(
                 f"Refusing to fetch a non-public address ({raw_ip}) for host {host!r}."

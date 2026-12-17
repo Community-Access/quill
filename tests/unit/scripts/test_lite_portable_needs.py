@@ -237,9 +237,9 @@ def test_the_tool_probe_asks_quills_own_finders(tmp_path: Path) -> None:
         "find_codex_app_server",
         "bundled_node",
         "language_servers_dir",
-        "find_cli",
     ):
         assert finder in source
+    assert "find_cli" not in source  # the Practice Site left QUILL Lite
     assert "rg.exe" not in source  # ripgrep is not one of QUILL Lite's tools
 
 
@@ -276,40 +276,74 @@ def test_deep_tool_files_copy_past_the_path_limit(tmp_path: Path) -> None:
     assert bp._long_path(Path(bp._long_path(tmp_path))) == bp._long_path(tmp_path)
 
 
-# -- ffmpeg, for Make a Listening Version (2026-11-23) -----------------------
+# -- no media tools: Make a Listening Version left with WordPress (#3986) -----
 
 
-def test_both_downloads_carry_ffmpeg_for_the_listening_version() -> None:
+def test_neither_download_carries_ffmpeg_any_more() -> None:
     """The table, the app's declared components, the portable and the installer agree."""
     from quill.apps import lite
 
-    assert needs.bundled_media_tools() == ("ffmpeg",)
+    assert needs.bundled_media_tools() == ()
     assert lite.REQUIRED_COMPONENTS == needs.bundled_media_tools()
-    assert "ffmpeg" in needs.MENU_NEEDS["&Tools|WordPress|M&ore Media"].media
-    assert LITE.stage_ffmpeg is True and LITE.stage_mpv is False
+    assert LITE.stage_ffmpeg is False and LITE.stage_mpv is False
     assert bp.media_tools(LITE) == needs.bundled_media_tools()
     iss = (_ROOT / "standalone" / "quilllite" / "installer" / "quilllite.iss").read_text(
         encoding="utf-8"
     )
-    assert "#define ToolFfmpeg" in iss and "#define ToolMpv" not in iss
-
-
-def test_the_portable_build_proves_ffmpeg_and_ffprobe_are_found() -> None:
+    assert "#define ToolFfmpeg" not in iss and "#define ToolMpv" not in iss
     source = bp.runtime_tool_probe_source(LITE.runtime_tools, bp.media_tools(LITE))
     compile(source, "<probe>", "exec")
-    assert "find_ffmpeg()" in source and "find_ffprobe()" in source
-    # A product with no media tools probes only its runtime tools.
-    assert "find_ffmpeg" not in bp.runtime_tool_probe_source(LITE.runtime_tools)
+    assert "find_ffmpeg" not in source
 
 
-def test_the_release_script_stages_the_pinned_ffmpeg_in_both_downloads() -> None:
+def test_the_release_script_no_longer_stages_ffmpeg() -> None:
     text = (_ROOT / "standalone" / "quilllite" / "scripts" / "build_release.ps1").read_text(
         encoding="utf-8"
     )
-    assert 'fetch_build_deps.py") --only ffmpeg' in text
-    assert "Stage-QuillMediaTools -RuntimeDist $sharedRuntimeDist -FfmpegDir $FfmpegDir" in text
-    assert "--ffmpeg-dir $FfmpegDir" in text
-    assert "check_ffmpeg_notices.py" in text
-    # libmpv is still stripped from the communal runtime; ffmpeg no longer is.
+    assert "--only ffmpeg" not in text
+    assert "Stage-QuillMediaTools" not in text
+    assert "--ffmpeg-dir $FfmpegDir" not in text
+    # libmpv is still stripped from the communal runtime.
     assert 'foreach ($tool in @("mpv"))' in text
-    assert '@("ffmpeg", "mpv")' not in text
+
+
+# -- Windows OCR only (Jeff, 2026-12-15) -------------------------------------
+
+#: What QUILL Scan's half of the ocr group brings, by the names its packages
+#: take in site-packages. None of it may reach QUILL Lite's portable.
+_SCAN_ONLY_OCR = ("rapidocr", "openvino", "onnxruntime", "cv2", "opencv", "shapely", "pyclipper")
+
+
+def _optional_groups() -> dict[str, list[str]]:
+    project = tomllib.loads((_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    return project["optional-dependencies"]
+
+
+def test_the_portable_takes_windows_ocr_and_not_scans_engines() -> None:
+    assert "ocr-windows" in LITE.dep_groups
+    assert "ocr" not in LITE.dep_groups
+    assert "ocr" in needs.EXCLUDED_GROUPS
+
+
+def test_ocr_windows_is_the_winrt_half_of_ocr() -> None:
+    """[ocr] repeats [ocr-windows] line for line, and [ocr-windows] is winrt only."""
+    groups = _optional_groups()
+    assert set(groups["ocr-windows"]) <= set(groups["ocr"])
+    assert all(spec.startswith("winrt-") for spec in groups["ocr-windows"])
+    installed = " ".join(bp._runtime_dependencies(_ROOT / "pyproject.toml", LITE.dep_groups))
+    for name in ("rapidocr", "onnxruntime", "opencv", "openvino"):
+        assert name not in installed.lower(), name
+
+
+def test_the_portable_inventory_carries_no_scan_ocr_engine() -> None:
+    """The committed baseline the build is gated against pins their absence."""
+    import json
+
+    inventory = json.loads(
+        (_ROOT / "standalone" / "quilllite" / "portable-inventory.json").read_text(encoding="utf-8")
+    )
+    site = [name.lower() for name in inventory["site-packages"]]
+    for engine in _SCAN_ONLY_OCR:
+        assert not [name for name in site if engine in name], engine
+    # Windows OCR itself is there.
+    assert "winrt-windows-media-ocr" in site

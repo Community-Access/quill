@@ -20,89 +20,148 @@ it can never say Download and then start recording.
 
 from __future__ import annotations
 
+from copy import copy
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
+from quill.core.radio import downloadable
 from quill.ui.dialog_contract import set_accessible_name
 
 
-def download_group(app: Any) -> str:
-    """The show a playing podcast episode belongs to, or "".
+@lru_cache(maxsize=1)
+def _titles(data_dir: Path, revision: tuple[int, int, int]) -> dict[str, str]:
+    """Index just the first title per feed for this saved library revision."""
+    from quill.core.podcasts.subscriptions import load_library
 
-    The same folder name the browse tree files a single episode under, so
-    an episode downloaded from the player and one downloaded from the tree
-    land beside each other instead of in two different places.
-    """
-    station = app._radio_controller.state.station
-    if station is None or not bool(getattr(station, "is_recording", False)):
-        return ""
-    feed = str(getattr(station, "homepage", "") or "")
-    if not feed:
+    titles: dict[str, str] = {}
+    for show in load_library(data_dir, strict=True).shows:
+        if show.feed_url:
+            titles.setdefault(show.feed_url, show.title or "")
+    return titles
+
+
+def _download_group(data_dir: Path, station: Any) -> str:
+    """Find the same show folder as Browse, without computing menu counts or alerts."""
+    from quill.core.podcasts.subscriptions import library_path
+    from quill.core.radio import download_prefs
+
+    feed = str(getattr(station, "homepage", "") or "").strip()
+    if (
+        not feed
+        or download_prefs.kind_of(getattr(station, "source", "")) != download_prefs.FOLDER_PODCASTS
+    ):
         return ""
     try:
-        from quill.core.paths import app_data_dir
-        from quill.core.radio.podcast_follow import show_facts_for_feed
-
-        _unheard, _episodes, title = show_facts_for_feed(app_data_dir(), feed)
-        return str(title or "")
-    except Exception:  # noqa: BLE001 - a filing hint must never break the button
+        stat = library_path(data_dir).stat()
+        revision = (stat.st_ino, stat.st_size, stat.st_mtime_ns)
+        return _titles(data_dir, revision).get(feed, "")
+    except Exception:  # noqa: BLE001 - an unavailable filing hint must never break the button
         return ""
 
 
-def state_of(app: Any):
-    """What the capture button should be right now (wx-free decision)."""
-    from quill.core.paths import app_data_dir
-    from quill.core.radio import downloadable, downloaded_media
+@dataclass
+class _Check:
+    station: Any
+    token: int
+    group: str = ""
+    downloaded: bool = False
+    pending: bool = True
+    task: Any = None
 
-    station = app._radio_controller.state.station
-    recording = bool(getattr(app._radio_recorder, "is_recording", False))
-    downloaded = False
-    if station is not None and bool(getattr(station, "is_recording", False)):
-        downloaded = downloaded_media.is_downloaded(
-            app_data_dir(), station, group=download_group(app)
-        )
-    return downloadable.capture_button(station, recording_active=recording, downloaded=downloaded)
+    def matches(self, app: Any) -> bool:
+        player = app._radio_controller
+        return bool(self.token == player.play_token and self.station == player.state.station)
+
+
+def _show(button: Any, state: downloadable.CaptureButton) -> None:
+    if button.GetLabel() != state.label:
+        button.SetLabel(state.label)
+        set_accessible_name(button, state.name)
+
+
+def _recording(app: Any) -> bool:
+    return bool(getattr(app._radio_recorder, "is_recording", False))
 
 
 def act(app: Any) -> None:
-    """Do whatever the capture button currently says it will do.
-
-    Dispatched on the state rather than always toggling recording, so the
-    button cannot say Download and then start an hour of ffmpeg.
-    """
+    """Dispatch the displayed verb and folder. Never guess while a check is pending."""
     from quill.core.paths import app_data_dir
-    from quill.core.radio import downloadable, downloaded_media
+    from quill.core.radio import downloaded_media
     from quill.ui.radio import download_command
 
-    state = state_of(app)
     station = app._radio_controller.state.station
-    if state.action in (downloadable.CAPTURE_RECORD, downloadable.CAPTURE_STOP_RECORDING):
+    if _recording(app) or not getattr(station, "is_recording", False):
         app.radio_record_toggle()
         return
-    if station is None:  # cannot happen from the button; cheap to be sure
+    check = getattr(app, "_capture_check", None)
+    if check is None or not check.matches(app) or check.pending:
+        app._announce("Checking for a saved download. Try again in a moment.")
+        refresh(app)
         return
-    group = download_group(app)
-    if state.action == downloadable.CAPTURE_REMOVE_DOWNLOAD:
-        app._announce(downloaded_media.remove_download(app_data_dir(), station, group=group))
+    if check.downloaded:
+        app._announce(downloaded_media.remove_download(app_data_dir(), station, group=check.group))
     else:
-        download_command.download_station(app, station, group=group)
+        download_command.download_station(app, station, group=check.group)
     refresh(app)
 
 
 def refresh(app: Any) -> None:
-    """Keep the capture button honest about what it would capture.
+    """Keep Record and Stop Recording immediate. Coalesce bounded-media checks."""
+    from quill.core.paths import app_data_dir
+    from quill.core.radio import downloaded_media
+    from quill.ui.surface_lifetime import window_is_going
 
-    It is "Stop Recording" while a recording runs (#1152 feedback), and
-    **Download** rather than Record while a podcast episode or other
-    finished recording is playing: recording a file that is already a file
-    means transcoding it in real time to get a worse copy of something the
-    publisher is handing out (reported 2026-08-18). Once that file is on
-    disk it becomes Remove Download, the same verb the row's context menu
-    offers, so the two surfaces never disagree about what exists.
-    """
     button = getattr(app, "_record_btn", None)
     if button is None:
         return
-    state = state_of(app)
-    if button.GetLabel() != state.label:
-        button.SetLabel(state.label)
-        set_accessible_name(button, state.name)
+    player = app._radio_controller
+    station = player.state.station
+    recording = _recording(app)
+    if recording or not getattr(station, "is_recording", False):
+        app._capture_check = None
+        _show(button, downloadable.capture_button(station, recording_active=recording))
+        return
+
+    check = getattr(app, "_capture_check", None)
+    if check is not None and check.matches(app):
+        if check.pending and not (check.task and check.task.future.cancelled()):
+            return
+        check.pending = True
+    else:
+        check = _Check(copy(station), player.play_token)
+        app._capture_check = check
+        _show(button, downloadable.capture_button(station))
+
+    def work(**_kwargs: Any) -> tuple[str, bool]:
+        data_dir = app_data_dir()
+        group = _download_group(data_dir, check.station)
+        return group, downloaded_media.is_downloaded(data_dir, check.station, group=group)
+
+    def ready(_op: str, result: tuple[str, bool]) -> None:
+        if app._capture_check is not check:
+            return
+        if (
+            window_is_going(button)
+            or app._record_btn is not button
+            or _recording(app)
+            or not check.matches(app)
+        ):
+            app._capture_check = None
+            return
+        check.group, check.downloaded = result
+        check.task = None
+        check.pending = False
+        _show(button, downloadable.capture_button(station, downloaded=check.downloaded))
+
+    def failed(_op: str, _error: BaseException) -> None:
+        if app._capture_check is check:
+            app._capture_check = None
+
+    try:
+        check.task = app._task_manager.submit(
+            "radio-capture-download", work, on_success=ready, on_failure=failed
+        )
+    except RuntimeError as exc:  # shutdown may already have stopped the executor
+        failed("", exc)

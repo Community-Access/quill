@@ -560,7 +560,7 @@ def test_the_context_menu_letters_and_keys(d: Any) -> None:
     assert labels == [
         "&Test\tEnter",
         "&Use This Link...",
-        "Play &Random Stream\tCtrl+Shift+O",
+        "Play &Random Stream\tAlt+Shift+O",
         "Add to &Favorites",
         "Save as Play&list...\tCtrl+S",
         "&Copy Stream Link\tCtrl+C",
@@ -688,8 +688,10 @@ def test_ctrl_shift_o_plays_a_random_shown_stream_and_says_which(d: Any) -> None
     assert played[1].stream_url != played[0].stream_url
 
 
-def test_the_random_key_is_ctrl_shift_o_in_the_list() -> None:
-    assert menus.key_command(wx, ord("O"), wx.MOD_CONTROL | wx.MOD_SHIFT) == "random"
+def test_the_random_key_is_alt_shift_o_in_the_list() -> None:
+    assert menus.key_command(wx, ord("O"), wx.MOD_ALT | wx.MOD_SHIFT) == "random"
+    # Ctrl+Shift+O is the transport Mute here as in every window (#3499).
+    assert menus.key_command(wx, ord("O"), wx.MOD_CONTROL | wx.MOD_SHIFT) is None
     assert menus.key_command(wx, ord("O"), wx.MOD_CONTROL) is None
 
 

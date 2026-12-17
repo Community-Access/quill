@@ -20,7 +20,6 @@ from quill.core.quillins.app_host import QuillinAppHost
 from quill.core.quillins.loader import InstalledExtension
 from quill.core.quillins.validation import parse_manifest
 from quill.core.radio import directory_registry, directory_search
-from quill.core.weather import alert_source_registry
 
 _BUNDLED = Path(__file__).resolve().parents[3] / "quill" / "quillins_bundled"
 
@@ -29,7 +28,6 @@ _BUNDLED = Path(__file__).resolve().parents[3] / "quill" / "quillins_bundled"
 def _clear_registries() -> Iterator[None]:
     for clear in (
         directory_registry.clear_providers,
-        alert_source_registry.clear_sources,
         pipeline_registry.clear_steps,
         resolver_registry.clear_resolvers,
     ):
@@ -37,7 +35,6 @@ def _clear_registries() -> Iterator[None]:
     yield
     for clear in (
         directory_registry.clear_providers,
-        alert_source_registry.clear_sources,
         pipeline_registry.clear_steps,
         resolver_registry.clear_resolvers,
     ):
@@ -143,25 +140,6 @@ def test_directory_provider_safe_mode_registers_nothing(monkeypatch: pytest.Monk
     assert directory_registry.registered_provider_ids() == ()
 
 
-def test_alert_source_registered(monkeypatch: pytest.MonkeyPatch) -> None:
-    manifest = parse_manifest({
-        "schema": "quill.extension/1",
-        "id": "com.example.alerts",
-        "name": "Alerts",
-        "version": "1.0.0",
-        "targets": ["weather"],
-        "capabilities": ["weather.alerts", "storage"],
-        "main": "extension.py",
-        "contributes": {"alert_sources": [{"id": "ext.al.s", "handler": "alerts"}]},
-    })
-    _patch(monkeypatch, [manifest], [_install(manifest)])
-    host = _make_host("weather")
-    host.load()
-    assert "ext.al.s" in alert_source_registry.registered_source_ids()
-    host.shutdown()
-    assert alert_source_registry.registered_source_ids() == ()
-
-
 def test_pipeline_step_registered(monkeypatch: pytest.MonkeyPatch) -> None:
     manifest = parse_manifest({
         "schema": "quill.extension/1",
@@ -221,17 +199,6 @@ def test_bundled_radio_directory_end_to_end() -> None:
         host.shutdown()
 
 
-def test_bundled_weather_alerts_end_to_end() -> None:
-    host = _make_host("weather", root=None)
-    host.load()
-    try:
-        assert "ext.weatherextraalerts.source" in alert_source_registry.registered_source_ids()
-        alerts = alert_source_registry.alerts_from_sources()
-        assert any(a.event == "Community Advisory" for a in alerts)
-    finally:
-        host.shutdown()
-
-
 def test_bundled_studio_pipeline_end_to_end() -> None:
     from quill.core.audio_enhance import build_filter_graph
 
@@ -263,5 +230,37 @@ def test_bundled_beacon_resolver_end_to_end() -> None:
         assert resolution is not None
         assert resolution["matched"] is True
         assert resolution["layer"] == "quillin"
+    finally:
+        host.shutdown()
+
+
+def test_two_simultaneous_radio_searches_keep_their_own_station_rows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    host = _make_host("radio", root=None)
+    host.load()
+    both_finished = Barrier(2, timeout=20)
+    invoke = app_host_module.ExtensionHost.invoke_event
+
+    def finish_together(worker, handler, context):
+        result = invoke(worker, handler, context)
+        both_finished.wait()
+        return result
+
+    monkeypatch.setattr(app_host_module.ExtensionHost, "invoke_event", finish_together)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first, second = executor.map(
+                directory_search.directory_provider_stations, ["Voices", "Access"]
+            )
+        assert [s.name for s in first] == ["Community Voices FM"]
+        assert [s.name for s in second] == ["Local Access Radio"]
+        assert all(
+            app_host_module.DIRECTORY_RESULT_KEY not in store
+            for store in host._storage_data.values()
+        )
     finally:
         host.shutdown()

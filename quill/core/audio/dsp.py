@@ -14,6 +14,8 @@ checkboxes/spins and calls :func:`build_dsp_filters`; the result becomes
 
 from __future__ import annotations
 
+import math
+import re
 from dataclasses import dataclass
 
 from quill.core.audio_enhance import (
@@ -56,6 +58,10 @@ _HIGH_PASS = "highpass=f=30"
 
 # A gentle brickwall limiter to catch peaks after gain/loudness (safety).
 _LIMITER = f"alimiter=limit={_db_to_linear(-1.0):.4f}:attack=5:release=50"
+_FADE_IN = re.compile(
+    r"^afade=t=in:st=0:d=([0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,8 +98,9 @@ def build_dsp_filters(dsp: DspOptions) -> tuple[str, ...]:
     Order is deliberate and stable (mirrors ``audio_enhance.build_filter_graph``):
     clean the signal first (high-pass, trim), shape dynamics (gain, tempo,
     compressor, leveler), normalize loudness, then apply fades last so they act on
-    the finished audio. Fade-out uses the reverse-fade-reverse trick so it needs
-    no prior duration probe (buffers the stream; fine for a file converter).
+    the finished audio. Fade-out uses a reverse-fade-reverse placeholder when
+    the duration is not known yet. The runner replaces it with a direct timed
+    fade before starting FFmpeg, avoiding the placeholder's full-file buffer.
     """
     filters: list[str] = []
     if dsp.high_pass:
@@ -132,12 +139,44 @@ def build_dsp_filters(dsp: DspOptions) -> tuple[str, ...]:
     if dsp.fade_in_s > 0:
         filters.append(f"afade=t=in:st=0:d={dsp.fade_in_s:g}")
     if dsp.fade_out_s > 0:
-        # No total-duration probe: reverse, fade the (now-leading) tail in, reverse
-        # back -> an end fade-out. areverse buffers the stream, acceptable here.
+        # Valid without a prior duration probe. A runner with a known output
+        # length resolves this sequence to afade=t=out before starting FFmpeg.
         filters.append("areverse")
         filters.append(f"afade=t=in:st=0:d={dsp.fade_out_s:g}")
         filters.append("areverse")
     return tuple(filters)
+
+
+def resolve_fade_out(filters: tuple[str, ...], output_seconds: float) -> tuple[str, ...]:
+    """Replace the buffering fade-out placeholder with a timed direct fade.
+
+    A zero or unknown duration leaves the valid reverse-fade-reverse fallback
+    untouched. Other filters retain their order.
+    """
+    try:
+        length = float(output_seconds)
+    except (TypeError, ValueError):
+        return filters
+    if not math.isfinite(length) or length <= 0:
+        return filters
+    resolved: list[str] = []
+    index = 0
+    while index < len(filters):
+        if (
+            filters[index] == "areverse"
+            and index + 2 < len(filters)
+            and filters[index + 2] == "areverse"
+        ):
+            found = _FADE_IN.fullmatch(filters[index + 1])
+            if found:
+                seconds = float(found.group(1))
+                start = max(0.0, length - seconds)
+                resolved.append(f"afade=t=out:st={start:g}:d={seconds:g}")
+                index += 3
+                continue
+        resolved.append(filters[index])
+        index += 1
+    return tuple(resolved)
 
 
 def _clamp_tempo(tempo: float) -> float:

@@ -35,15 +35,27 @@ from __future__ import annotations
 from typing import Any
 
 __all__ = [
+    "MORE_IN_FIND",
+    "MORE_IN_VIEW",
     "PLACEHOLDER_VIEW",
     "add_view_placeholder",
+    "describe_review_row",
     "fill_view_children",
     "first_playable_in_view",
+    "reload_placeholder",
 ]
 
 #: The tag on a pinned view's unfilled child. Distinct from a podcast's
 #: ``("placeholder", show_id)`` so the expand handler can tell them apart.
 PLACEHOLDER_VIEW = "placeholder_view"
+
+#: The keys a capped list's last "N more" row carries, so Enter on it does what
+#: its label says: ``MORE_IN_VIEW + view_id`` opens that view's episode list,
+#: ``MORE_IN_FIND`` returns to the Find box. A podcast's own "N older episodes"
+#: row carries the podcast's id. Before 2026-12-14 the first two carried ``""``
+#: and Enter on them did nothing at all.
+MORE_IN_VIEW = "view:"
+MORE_IN_FIND = "find:"
 
 #: Rows shown under an opened view before a "more" row. The same cap podcasts use,
 #: for the same reason: a 4,000-row New Episodes node built eagerly froze the tree.
@@ -78,8 +90,9 @@ def fill_view_children(host: Any, item: Any, view_id: str) -> None:
         from quill.core.podcasts.virtual_views import favorite_shows
 
         for show in sort_shows(favorite_shows(library), library.settings.show_sort_mode):
-            count = unheard_count(show)
-            label = f"{show.title} ({count} unplayed)"
+            from quill.core.podcasts.library_view import show_count_words
+
+            label = f"{show.title} ({show_count_words(library, show, unheard_count(show))})"
             child = tree.AppendItem(item, label)
             tree.SetItemData(child, ("show", show.id))
             # The same placeholder a podcast gets at the top level, so a favourite
@@ -96,7 +109,8 @@ def fill_view_children(host: Any, item: Any, view_id: str) -> None:
     hidden = len(pairs) - _ROWS_PER_VIEW
     if hidden > 0:
         more = tree.AppendItem(item, f"{hidden} more -- use the episode list to see them all")
-        tree.SetItemData(more, ("more", ""))
+        # The view id rides on the row, so Enter can open that episode list.
+        tree.SetItemData(more, ("more", MORE_IN_VIEW + view_id))
 
 
 def first_playable_in_view(library: Any, view_id: str) -> tuple[Any, Any] | None:
@@ -113,14 +127,14 @@ def first_playable_in_view(library: Any, view_id: str) -> tuple[Any, Any] | None
 
         for show in favorite_shows(library):
             for episode in sorted(show.episodes, key=lambda e: e.published or "", reverse=True):
-                if not episode.played:
+                if episode.unheard:
                     return (show, episode)
         return None
     pairs = _view_pairs(library, view_id)
     if view_id == "continue_listening":
         return pairs[0] if pairs else None
     for show, episode in pairs:
-        if not episode.played and int(getattr(episode, "position_ms", 0) or 0) <= 0:
+        if episode.unheard and int(getattr(episode, "position_ms", 0) or 0) <= 0:
             return (show, episode)
     return None
 
@@ -149,3 +163,48 @@ def append_nodes(tree: Any, parent: Any, nodes: list[Any], tag: Any, shows: dict
         append_nodes(tree, item, node.children, tag, shows)
         if node.open and node.children:
             tree.Expand(item)
+
+
+def describe_review_row(host: Any) -> str:
+    """F1 on the Needs Review row, or on a podcast under it (repair.md); "" on
+    any other row, whose help the tree's own text already covers."""
+    selected = host._selected_tree_data()
+    if selected is None:
+        return ""
+    kind, key = selected
+    if kind == "review":
+        return (
+            "Needs Review: podcasts whose feeds stopped working, with where Cast "
+            "thinks each one went. They are not refreshed while they wait, and "
+            "each also stays in its own folder. Enter opens Review Feed Repairs, "
+            "where you update, keep or remove each one. The row disappears when "
+            "nothing is left to review."
+        )
+    if kind == "review_show":
+        show = host._podcast_library.find_show(key)
+        title = show.title if show is not None else "This podcast"
+        return (
+            f"{title} is waiting in Needs Review: its feed stopped working, so it "
+            "is not refreshed. Enter opens Review Feed Repairs on it, with what "
+            "Cast found and why."
+        )
+    return ""
+
+
+def reload_placeholder(tree: Any) -> None:
+    """Enter on a "Loading..." row: fill its parent now, by closing and reopening it.
+
+    The expand handler replaces the placeholder with the real rows; the cursor
+    then lands on the first of them rather than on the deleted placeholder.
+    """
+    item = tree.GetSelection()
+    if not item.IsOk():
+        return
+    parent = tree.GetItemParent(item)
+    if not parent.IsOk():
+        return
+    tree.Collapse(parent)
+    tree.Expand(parent)
+    first, _cookie = tree.GetFirstChild(parent)
+    if first.IsOk():
+        tree.SelectItem(first)

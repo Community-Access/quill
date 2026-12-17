@@ -60,12 +60,18 @@ def left_out_note(skipped: list[Path]) -> str:
 
 def daisy_audio(path: Path) -> list[Path]:
     """The audio files of a DAISY book (its zip unpacked beside it), in order."""
+    from quill.core.radio.natural_order import natural_key
     from quill.core.scribe.results import daisy_entry
 
     entry = daisy_entry(path)
     if entry is None:
         return []
-    return sorted(p for p in entry.parent.rglob("*") if p.suffix.lower() in (".mp3", ".wav"))
+    root = entry.parent
+    files = (p for p in root.rglob("*") if p.suffix.lower() in (".mp3", ".wav"))
+    return sorted(
+        files,
+        key=lambda p: tuple(natural_key(part) for part in p.relative_to(root).parts),
+    )
 
 
 class ConverterScribeHost(AppScribeHost):

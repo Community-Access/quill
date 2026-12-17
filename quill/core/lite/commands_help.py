@@ -28,12 +28,20 @@ HELP_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     # Open User Guide keeps QUILL's chord (rule 2): Ctrl+Shift+F1, free here. &O and
     # &I because Get Help from Support owns G in this menu (GATE-14).
     ("&Help", "&Open User Guide", "Ctrl+Shift+F1", "cmd_user_guide", ""),
-    # No key, as in QUILL: a manual is opened to learn, not in the editing loop
-    # (rule 9), and F1 in a GitHub window offers it too. Alt+H, I. See
-    # KEYLESS_WITH_REASON.
-    ("&Help", "Open GitHub Gu&ide", "", "cmd_github_guide", ""),
     ("&Help", "Activit&y...", "Shift+F9", "cmd_activity", ""),
     ("&Help", "&Repeat Last Result", "F9", "cmd_repeat_last_result", ""),
+    # Say Progress (transcription plan 6): the Activity group's third row, in every
+    # app on the same chord (rule 2). Ctrl+Shift+PageDown is the spoken half of
+    # Progress's Ctrl+Shift+PageUp. Free in both editors, where page keys with
+    # Ctrl+Shift do nothing. The one other binding in the family is Workbench's
+    # Load All (QUILL), in the Workbench window only: there Load All wins.
+    ("&Help", "Say &Progress", "Ctrl+Shift+PageDown", "cmd_say_progress", ""),
+    # The notification centre, which only a status cell reached until 2026-12-15
+    # (complete.md section 7). No key, as in QUILL, where Tools > Customize and
+    # Support > Show Notifications has none either: no chord is free in both
+    # editors, and it is opened to catch up, not in the editing loop (rule 9).
+    # Alt+H, N. See KEYLESS_WITH_REASON.
+    ("&Help", "&Notifications...", "", "cmd_notifications", ""),
     # The family item and key: Lite's users least know where else to write.
     ("&Help", "&Get Help from Support...", "Ctrl+Alt+F2", "cmd_get_help_from_support", ""),
     # This session's log on the clipboard, as a file and as its path, for a

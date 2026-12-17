@@ -252,7 +252,13 @@ def _remove_stored(dialog: Any, node: Any, kind: str, args: list[str]) -> bool:
     if not confirm(dialog, f"Remove {name} from {where}?"):
         dialog._announce("Nothing was removed.")
         return False
-    remove_stored_now(kind, args)
+    from quill.core.radio.youtube_channels import YouTubeStoreWriteError
+
+    try:
+        remove_stored_now(kind, args)
+    except YouTubeStoreWriteError:
+        dialog._announce(f"Could not save the change, so {name} is still in {where}.")
+        return False
     reload_branch(dialog, root)
     dialog._announce(f"Removed {name}. That {what} is gone from {where}.")
     return True

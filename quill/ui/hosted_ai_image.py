@@ -63,7 +63,7 @@ class AskImageDialog(wx.Dialog):
                 "The description comes back in a window where you can read it, copy "
                 "it, or insert it into your document. Nothing else is sent."
             ),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, -1, 70),
         )
         set_accessible_name(about_text, "What this does")

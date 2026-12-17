@@ -70,7 +70,7 @@ class PromptEditDialog:
             wx.LEFT | wx.RIGHT | wx.BOTTOM,
             2,
         )
-        self._text = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE | wx.TE_RICH2)
+        self._text = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE)
         self._text.SetName("Prompt text")
         self._text.SetHelpText(
             "The instruction the AI is given. Type {selection} where the text you "

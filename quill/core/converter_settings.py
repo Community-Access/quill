@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.audio.dsp import DspOptions
+from quill.core.coerce import as_float
 
 FILE_NAME = "converter.json"
 
@@ -59,6 +60,11 @@ class ConverterSettings:
     auphonic_processing: str = "preset"
     auphonic_denoise: bool = False
     auphonic_format: str = ""  # "" keeps the preset's outputs
+    # File > Preferences > Auphonic (beta): every Auphonic row, key and window is
+    # hidden until this is checked (converter_menu.show_auphonic_rows). Off for a
+    # new user; someone who had already used Auphonic starts with it on, decided
+    # once by load() (auphonic_used_before). Turning it off deletes nothing.
+    auphonic_beta: bool = False
 
     def to_json(self) -> dict[str, Any]:
         data = asdict(self)
@@ -79,8 +85,7 @@ class ConverterSettings:
                 if isinstance(value, bool):
                     setattr(out, item.name, value)
             elif isinstance(default, float):
-                if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0:
-                    setattr(out, item.name, float(value))
+                setattr(out, item.name, as_float(value, default, lo=0.0))
             elif isinstance(value, str):
                 setattr(out, item.name, value)
         out.custom_effects = _dsp_from_json(data.get("custom_effects"))
@@ -98,12 +103,8 @@ def _dsp_from_json(data: object) -> DspOptions:
         value, default = data[item.name], getattr(base, item.name)
         if isinstance(default, bool) and isinstance(value, bool):
             values[item.name] = value
-        elif (
-            isinstance(default, float)
-            and isinstance(value, (int, float))
-            and not isinstance(value, bool)
-        ):
-            values[item.name] = float(value)
+        elif isinstance(default, float):
+            values[item.name] = as_float(value, default)
         elif isinstance(default, str) and isinstance(value, str):
             values[item.name] = value
     return DspOptions(**values)
@@ -118,12 +119,67 @@ def settings_path(data_dir: Path | None = None) -> Path:
 
 
 def load(data_dir: Path | None = None) -> ConverterSettings:
-    """The remembered choices, or the defaults when there are none."""
+    """The remembered choices, or the defaults when there are none.
+
+    A file written before Auphonic (beta) existed has no ``auphonic_beta``: the
+    switch is decided then, from :func:`auphonic_used_before`, and saved at
+    once, so the answer never changes under somebody between launches.
+    """
     from quill.core.settings_recovery import read_json_keeping
 
-    return ConverterSettings.from_json(
-        read_json_keeping(settings_path(data_dir), app="Quill Converter")
-    )
+    raw = read_json_keeping(settings_path(data_dir), app="Quill Converter")
+    settings = ConverterSettings.from_json(raw)
+    if not (isinstance(raw, dict) and isinstance(raw.get("auphonic_beta"), bool)):
+        settings.auphonic_beta = auphonic_used_before(raw, data_dir)
+        save(settings, data_dir)
+    return settings
+
+
+#: The Auphonic choices Process with Auphonic remembers once its window is OKed.
+_AUPHONIC_CHOICES = (
+    "auphonic_mode",
+    "auphonic_preset",
+    "auphonic_preset_name",
+    "auphonic_processing",
+    "auphonic_denoise",
+    "auphonic_format",
+)
+
+
+def auphonic_used_before(data: object, data_dir: Path | None = None) -> bool:
+    """Whether this person had already used Auphonic, so Auphonic (beta) starts on.
+
+    Any one of these is enough, and all are read on this computer only: Auphonic
+    choices remembered in *data* that differ from the defaults (the Process with
+    Auphonic window was OKed), a production in Auphonic Production History or in
+    Auphonic Work Waiting, or the family's Auphonic token in the credential store
+    (shared with QUILL Studio, so an account set up there counts too). Nothing
+    is ever contacted.
+    """
+    if isinstance(data, dict):
+        defaults = ConverterSettings()
+        if any(
+            name in data and data[name] != getattr(defaults, name) for name in _AUPHONIC_CHOICES
+        ):
+            return True
+    from quill.core.publish.auphonic_history import history_path, load_history
+    from quill.core.publish.auphonic_plan import load_pending, pending_path
+
+    if load_history(history_path(data_dir)) or load_pending(pending_path(data_dir)):
+        return True
+    return auphonic_token_stored()
+
+
+def auphonic_token_stored() -> bool:
+    """True when the family's Auphonic token is in this computer's credential store."""
+    try:
+        from quill.core.publish.auphonic import CREDENTIAL_TARGET
+        from quill.platform.windows.credential_manager import load_generic_credential
+
+        credential = load_generic_credential(CREDENTIAL_TARGET)
+    except Exception:  # noqa: BLE001 - no credential store here means no token
+        return False
+    return credential is not None and bool((credential.secret or "").strip())
 
 
 def save(settings: ConverterSettings, data_dir: Path | None = None) -> bool:

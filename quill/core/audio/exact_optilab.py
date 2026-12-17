@@ -175,6 +175,7 @@ def build_decode_command(
     sample_rate: int,
     channels: int,
     filter_graph: str = "",
+    clip: tuple[str, ...] = (),
 ) -> list[str]:
     """ffmpeg argv that decodes *source* to raw PCM on stdout.
 
@@ -184,7 +185,8 @@ def build_decode_command(
     :data:`_MAX_CHANNELS`); a 5.1 source is downmixed here, visibly, by ffmpeg.
 
     A ``filter_graph`` runs *before* the engine, which is the same order the live
-    chain uses: everything else first, broadcast polish last.
+    chain uses: everything else first, broadcast polish last. ``clip`` is the
+    input-side seek and length ("keep only part"), which only a decode can honour.
     """
     rate = _clamp_rate(sample_rate)
     count = _clamp_channels(channels)
@@ -194,6 +196,7 @@ def build_decode_command(
         "-hide_banner",
         "-loglevel",
         "error",
+        *clip,
         "-i",
         str(source),
         "-vn",
@@ -337,6 +340,7 @@ def process_file(
     encode_args: list[str] | None = None,
     encode_command: list[str] | None = None,
     filter_graph: str = "",
+    clip: tuple[str, ...] = (),
     sample_rate: int = 0,
     channels: int = 0,
     should_cancel: Callable[[], bool] | None = None,
@@ -379,7 +383,7 @@ def process_file(
     rate, count = _clamp_rate(rate), _clamp_channels(count)
 
     decode = build_decode_command(
-        ffmpeg, source, sample_rate=rate, channels=count, filter_graph=filter_graph
+        ffmpeg, source, sample_rate=rate, channels=count, filter_graph=filter_graph, clip=clip
     )
     process = optilab_adapter.adapter_command(
         adapter,
@@ -505,7 +509,7 @@ def _run_pipeline(
             except subprocess.TimeoutExpired:
                 child.kill()
         failures = [
-            (name, child.returncode, err)
+            (name, child.returncode, _tail(err))
             for name, child, err in (
                 ("ffmpeg (decode)", p_decode, decode_err),
                 ("the OptiLab adapter", p_adapter, adapter_err),
@@ -514,8 +518,8 @@ def _run_pipeline(
             if child.returncode not in (0, None)
         ]
         if failures:
-            name, code, err = failures[0]
-            raise ExactProcessingError(f"{name} failed ({code}): {_tail(err)}")
+            name, code, detail = cause_of(failures)
+            raise ExactProcessingError(f"{name} failed ({code}): {detail}")
     finally:
         _terminate(children)
         for handle in (decode_err, adapter_err, encode_err):
@@ -562,6 +566,24 @@ def _terminate(children: list[subprocess.Popen[bytes]]) -> None:
                 child.terminate()
             except OSError:
                 pass
+
+
+#: What a stage says when it failed only because a neighbour went away first.
+_PIPE_SYMPTOMS = ("broken pipe", "errno 32", "end of file", "pipe:")
+
+
+def cause_of(failures: list[tuple[str, int, str]]) -> tuple[str, int, str]:
+    """The failure that caused the others, not the first one in the line (#2989).
+
+    When one stage of the pipe dies, its neighbours fail with a broken pipe or
+    an early end of file. Reporting the first stage named that symptom. The
+    first failure whose message is not a pipe symptom is the cause; if every
+    one is, the first is the best guess left.
+    """
+    for failure in failures:
+        if not any(mark in failure[2].lower() for mark in _PIPE_SYMPTOMS):
+            return failure
+    return failures[0]
 
 
 def _tail(handle: object, limit: int = 300) -> str:

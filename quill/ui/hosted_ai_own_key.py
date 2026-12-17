@@ -152,22 +152,40 @@ class OwnKeyDialog(wx.Dialog):
     """Choose the provider, store the key and the model, or switch own-key AI off."""
 
     def __init__(
-        self, parent: Any, settings: Any, announce: Callable[[str], None] | None = None
+        self,
+        parent: Any,
+        settings: Any,
+        announce: Callable[[str], None] | None = None,
+        providers: tuple[str, ...] | None = None,
     ) -> None:
         super().__init__(parent, title="Use My Own AI Key")
         self._announce = announce or (lambda _message: None)
+        # The companies this app offers; QUILL Scan lists only those whose keys
+        # read pictures there (app_connections.APP_OWN_KEY_PROVIDERS).
+        self._providers = tuple(p for p in providers or () if p in OWN_KEY_PROVIDERS) or (
+            OWN_KEY_PROVIDERS
+        )
         self._provider = normalize_provider(getattr(settings, "ai_own_key_provider", ""))
+        if self._provider not in self._providers:
+            self._provider = self._providers[0]
         self._chosen = str(getattr(settings, "ai_own_key_model", "") or "").strip()
         self._listed = False
         root = wx.BoxSizer(wx.VERTICAL)
 
         provider_label = wx.StaticText(self, label="&Provider:")
-        self.provider = wx.Choice(self, choices=list(_PROVIDER_LABELS))
-        self.provider.SetSelection(OWN_KEY_PROVIDERS.index(self._provider))
+        self.provider = wx.Choice(self, choices=[provider_name(p) for p in self._providers])
+        self.provider.SetSelection(self._providers.index(self._provider))
         self.provider.SetHelpText(
-            "Which provider answers: OpenAI, Google Gemini, Anthropic Claude, "
-            "OpenRouter, Ollama Cloud, a custom service, or Ollama on this computer, "
-            "which needs no key. Everything below follows the choice -- where the text "
+            (
+                "Which provider answers: OpenAI, Google Gemini, Anthropic Claude, "
+                "OpenRouter, Ollama Cloud, a custom service, or Ollama on this computer, "
+                "which needs no key. "
+                if self._providers == OWN_KEY_PROVIDERS
+                else "Which provider answers: "
+                + ", ".join(provider_name(p) for p in self._providers)
+                + ", the companies whose keys read pictures here. "
+            )
+            + "Everything below follows the choice -- where the text "
             "goes, which key, which models and whose prices. AI help uses the key "
             "saved for the provider chosen here, never another one."
         )
@@ -267,8 +285,8 @@ class OwnKeyDialog(wx.Dialog):
 
     def _selected_provider(self) -> str:
         index = self.provider.GetSelection()
-        if 0 <= index < len(OWN_KEY_PROVIDERS):
-            return OWN_KEY_PROVIDERS[index]
+        if 0 <= index < len(self._providers):
+            return self._providers[index]
         return self._provider
 
     def _follow_provider_fields(self) -> None:
@@ -284,9 +302,13 @@ class OwnKeyDialog(wx.Dialog):
         """The address typed for a provider that has one, else ""."""
         return self.host.GetValue().strip() if self._provider in HOST_PROVIDERS else ""
 
-    def _list(self, key: str, provider: str) -> tuple[list[str], str]:
-        """The provider's model list, at the typed address when it has one."""
-        host = self._host()
+    @staticmethod
+    def _list(key: str, provider: str, host: str) -> tuple[list[str], str]:
+        """The provider's model list, at *host* when one was typed.
+
+        *host* is read on the UI thread by the caller: this runs on a worker,
+        which must never touch a wx control (#3817).
+        """
         return list_models(key, provider, host=host) if host else list_models(key, provider)
 
     def _on_provider(self, _event: Any) -> None:
@@ -320,11 +342,7 @@ class OwnKeyDialog(wx.Dialog):
         if is_local(self._provider):
             return f"AI help uses {name}. {LOCAL_ABOUT}"
         other = next(
-            (
-                p
-                for p in OWN_KEY_PROVIDERS
-                if p != self._provider and needs_key(p) and has_own_key(p)
-            ),
+            (p for p in self._providers if p != self._provider and needs_key(p) and has_own_key(p)),
             "",
         )
         other_note = (
@@ -403,11 +421,12 @@ class OwnKeyDialog(wx.Dialog):
         from quill.ui.update_download import thread_submit
 
         current = self._selected_model() if self._listed else ""
-        host = self._host() or host_for(provider)
+        typed_host = self._host()  # read here, on the UI thread, never in work()
+        host = typed_host or host_for(provider)
         self._set_status(f"Checking the key with {name}..." if keyed else f"Checking {name}...")
 
         def work(**_kwargs: Any) -> tuple[list[str], str, str]:
-            models, error = self._list(key, provider)
+            models, error = self._list(key, provider, typed_host)
             if error:
                 failed = "The key did not work." if keyed else f"{name} did not answer."
                 return [], "", f"{failed} {error}"
@@ -463,7 +482,7 @@ class OwnKeyDialog(wx.Dialog):
         stored at all -- a key kept in plain text would be a worse outcome than
         asking again.
         """
-        from quill.core.assistant_ai import save_provider_api_key
+        from quill.core.ai.provider_key_save import provider_api_key_save_problem
 
         provider = self._provider
         name = provider_name(provider)
@@ -475,8 +494,11 @@ class OwnKeyDialog(wx.Dialog):
                 save_host(provider, self.host.GetValue())
             except OSError:
                 return f"The server address could not be saved, so {name} keeps the old one."
-        if typed and not save_provider_api_key(provider, typed):
-            return "The key could not be stored securely on this computer, so it was not saved."
+        if typed:
+            problem = provider_api_key_save_problem(provider, typed)
+            if problem:
+                # Never "saved" when it was not (#2427): say why, in one sentence.
+                return f"Your key was not saved: {problem.rstrip('.')}."
         if not needs_key(provider):
             mark_set_up(provider)  # chosen again after a sign-out
         if not has_own_key(provider):

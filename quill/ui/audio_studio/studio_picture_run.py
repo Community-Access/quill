@@ -9,6 +9,15 @@ leaves. Its result is kept off the UI thread too, before the next picture
 starts, so a run that stops -- by Stop, a failed request or Studio closing --
 has kept everything it was sent.
 
+A picture the AI declines (:mod:`quill.core.ai.picture_declines`) is its own
+state: kept as declined, never counted as described, never toward the run's
+ceiling -- the next pending picture takes its place -- and, when the person
+chose it, asked again in the Technical style and then the Artistic one (never
+for a custom prompt). Each description records the style that wrote it and the
+styles declined before it. A new description of a picture whose earlier one
+you edited is kept beside your edit, not in place of it, unless you said the
+new one should take its place.
+
 Progress is said now and then as counts, never once per picture; the end is
 one sentence, and the document of every description opens in QUILL.
 """
@@ -17,7 +26,7 @@ from __future__ import annotations
 
 import shutil
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -37,6 +46,24 @@ class RunSettings:
     prompt: str
     details: bool
     location: bool
+    #: Ask a declined picture again in the Technical, then the Artistic style.
+    retry_declined: bool = False
+    #: A new description takes the place of one you edited (you said so).
+    replace_edits: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class _Attempt:
+    """One picture on its way: what is sent, and what came back so far."""
+
+    picture: Path
+    target: Path
+    line: str
+    details: Any
+    sent: bool
+    in_file: str
+    tried: tuple[Any, ...] = ()
+    ladder: tuple[str, ...] = ()
 
 
 class PictureRun:
@@ -53,9 +80,12 @@ class PictureRun:
         self.plan = plan
         self.settings = settings
         self._queue = list(plan.to_send)
+        self._spare = list(plan.pending[len(plan.to_send) :])
         self._index = 0
         self._progress = ProgressCounter(len(self._queue))
         self._skipped: list[str] = []
+        self._declined: list[tuple[str, str]] = []
+        self._retried: list[tuple[str, str]] = []
         self._task: Any = None
         self._lifetime = host._demo_lifetime()
         self._scratch = Path(tempfile.mkdtemp(prefix="quill-studio-folder-"))
@@ -104,7 +134,9 @@ class PictureRun:
         def work(*, cancellation_token: Any = None, **_kwargs: Any) -> Any:
             from quill.core.ai.photo_details import details_line, read_photo_details
             from quill.core.ai.picture_batch import read_picture
+            from quill.core.ai.picture_declines import retry_styles
             from quill.core.ai.picture_prep import prepare_request
+            from quill.io.picture_description_read import read_description
 
             data = read_picture(picture)
             details = read_photo_details(data)
@@ -113,13 +145,15 @@ class PictureRun:
             target = scratch / ("picture.png" if image.mime == "image/png" else "picture.jpg")
             target.write_bytes(image.data)
             line = details_line(details, location=settings.location) if settings.details else ""
-            prompt = f"{line}\n\n{settings.prompt}" if line else settings.prompt
-            return picture, target, prompt, details, bool(line)
+            found = read_description(picture)  # what the file already says, never sent
+            in_file = found.full_text if found is not None and not found.by_quill else ""
+            ladder = retry_styles(settings.style) if settings.retry_declined else ()
+            return _Attempt(picture, target, line, details, bool(line), in_file, ladder=ladder)
 
         self._task = self._host._task_manager.submit(
             "Prepare a picture to describe",
             work,
-            on_success=lambda _t, result: self._prepared(*result),
+            on_success=lambda _t, attempt: self._send(attempt, self.settings.style),
             on_failure=lambda _t, error: self._unreadable(picture, error),
             ui_lifetime=self._lifetime,
         )
@@ -139,47 +173,81 @@ class PictureRun:
         self._said(self._progress.step(skipped=True))
         self._next()
 
-    def _prepared(self, picture: Path, target: Path, prompt: str, details: Any, sent: bool) -> None:
+    def _send(self, attempt: _Attempt, style: str) -> None:
+        """Send *attempt*'s picture in *style*; a declined answer climbs the ladder."""
+        from quill.core.ai.picture_declines import is_declined, is_declined_failure
+        from quill.core.ai.vision_prompts import BUILTIN_TITLE_BY_ID, resolve_prompt_text
+
         if self.stopping:
             self._finish()
             return
+        settings = self.settings
+        first = style == settings.style
+        title = settings.style_title if first else BUILTIN_TITLE_BY_ID.get(style, style)
+        words = settings.prompt if first else resolve_prompt_text(style)
+        prompt = f"{attempt.line}\n\n{words}" if attempt.line else words
+
+        def answered(text: str, declined: bool) -> None:
+            description = self._description(attempt, text, style, title, declined=declined)
+            tried = (*attempt.tried, description)
+            if declined and attempt.ladder and not self.stopping:
+                retry = replace(attempt, tried=tried, ladder=attempt.ladder[1:])
+                self._send(retry, attempt.ladder[0])
+                return
+            self._keep(replace(attempt, tried=tried))
 
         def done(text: str) -> None:
             if self._alive():
-                self._keep(picture, text, details, sent)
+                answered(text, is_declined(text))
 
         def failed(sentence: str) -> None:
-            if self._alive():
-                self._error = sentence
-                self._finish()
+            if not self._alive():
+                return
+            if is_declined_failure(sentence):  # the provider's own refusal signal
+                answered(sentence, True)
+                return
+            self._error = sentence
+            self._finish()
 
         self._host._ai_service().describe_image(
-            target, prompt, on_done=done, on_error=failed, requires=("text", "pictures")
+            attempt.target, prompt, on_done=done, on_error=failed, requires=("text", "pictures")
         )
 
-    def _keep(self, picture: Path, text: str, details: Any, sent: bool) -> None:
+    def _description(
+        self, attempt: _Attempt, text: str, style: str, title: str, *, declined: bool
+    ) -> Any:
+        from quill.core.ai.picture_batch import Description
+
+        settings = self.settings
+        before = [d.style_title or d.style for d in attempt.tried if d.declined]
+        return Description(
+            text=text.strip(),
+            connection=settings.connection,
+            model=settings.model,
+            style=style,
+            style_title=title,
+            provider=settings.provider if settings.connection == "own_key" else "",
+            at=datetime.now().isoformat(timespec="seconds"),
+            details_sent=attempt.sent,
+            location_sent=attempt.sent and settings.location and bool(attempt.details.has_location),
+            declined=declined,
+            retried_after="" if declined else ", ".join(before),
+        )
+
+    def _keep(self, attempt: _Attempt) -> None:
         from quill.core.ai.photo_details import spoken_date
         from quill.core.ai.picture_batch import (
-            Description,
+            has_edit,
             load_result,
             new_result,
             result_path,
             save_result,
             with_description,
         )
+        from quill.core.ai.picture_declines import declined_reason
 
         plan, settings = self.plan, self.settings
-        description = Description(
-            text=text.strip(),
-            connection=settings.connection,
-            model=settings.model,
-            style=settings.style,
-            style_title=settings.style_title,
-            provider=settings.provider if settings.connection == "own_key" else "",
-            at=datetime.now().isoformat(timespec="seconds"),
-            details_sent=sent,
-            location_sent=sent and settings.location and bool(details.has_location),
-        )
+        picture, details = attempt.picture, attempt.details
 
         def work(**_kwargs: Any) -> None:
             path = result_path(plan.results, plan.folder, picture)
@@ -192,10 +260,25 @@ class PictureRun:
                     camera=details.camera,
                     lens=details.lens,
                 )
-            save_result(path, with_description(result, description))
+            if attempt.in_file and not result.in_file:
+                result = replace(result, in_file=attempt.in_file)
+            hold = has_edit(result) and not settings.replace_edits
+            for description in attempt.tried:
+                if hold and not description.declined:
+                    description = replace(description, held=True)  # your edit stays chosen
+                result = with_description(result, description)
+            save_result(path, result)
 
         def kept(_task: Any, _result: Any) -> None:
-            self._said(self._progress.step())
+            last = attempt.tried[-1]
+            if last.declined:
+                self._declined.append((picture.name, declined_reason(last.text)))
+                if self._spare:  # a declined picture does not count toward the ceiling
+                    self._queue.append(self._spare.pop(0))
+                    self._progress.total += 1
+            elif len(attempt.tried) > 1:
+                self._retried.append((picture.name, last.style_title or last.style))
+            self._said(self._progress.step(declined=last.declined))
             self._next()
 
         def lost(_task: Any, error: BaseException) -> None:
@@ -223,7 +306,7 @@ class PictureRun:
         shutil.rmtree(self._scratch, ignore_errors=True)
         plan = self.plan
         described = self._progress.described
-        left = len(plan.pending) - described - len(self._skipped)
+        left = len(plan.pending) - self._progress.finished
         stopped = self.stopping or bool(self._error)
 
         def work(**_kwargs: Any) -> Path | None:
@@ -236,7 +319,14 @@ class PictureRun:
         def written(_task: Any, document: Path | None) -> None:
             from quill.core.ai.picture_batch import finished_sentence
 
-            sentence = finished_sentence(described, self._skipped, left=left, stopped=stopped)
+            sentence = finished_sentence(
+                described,
+                self._skipped,
+                left=left,
+                stopped=stopped,
+                declined=self._declined,
+                retried=self._retried,
+            )
             if self._error:
                 sentence = f"{self._error} {sentence}"
             if document is not None and described and not stopped:

@@ -81,6 +81,51 @@ def test_weather_app_builds_with_expected_menus(app, data_dir) -> None:
             if weather_menu.FindItemByPosition(i).GetKind() != wx.ITEM_SEPARATOR
         ]
         assert any("Monitoring" in text for text in labels)
+        assert labels[0].startswith("Add Location")
+        assert len(frame._weather_status_bar._cells) == 4
+        for cell in frame._weather_status_bar._cells:
+            assert cell.button.AcceptsFocusFromKeyboard() is False
+        assert not hasattr(frame, "_ai_text"), "AI is a status cell, not a Tab stop"
+        native = frame.frame.GetStatusBar().GetStatusText(0)
+        assert "Location" in native and "Monitoring" in native and "AI" in native
+    finally:
+        _dispose(frame)
+
+
+def test_status_cells_are_excluded_from_native_tab_navigation(app, data_dir) -> None:
+    store = loc_store.WeatherLocationStore()
+    store.add(WeatherLocation(display_name="Tucson, AZ", latitude=32.22, longitude=-110.97))
+    loc_store.save_locations(data_dir, store)
+
+    frame = WeatherAppFrame(safe_mode=True)
+    try:
+        frame.frame.Show()
+        app.Yield()
+        bar = frame._weather_status_bar
+        assert bar._panel.CanAcceptFocusFromKeyboard() is False
+        assert all(not cell.button.CanAcceptFocus() for cell in bar._cells)
+        assert all(not cell.button.CanAcceptFocusFromKeyboard() for cell in bar._cells)
+
+        def _navigate_from(control: wx.Window, *, forward: bool) -> None:
+            control.SetFocus()
+            app.Yield()
+            event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+            event.SetKeyCode(wx.WXK_TAB)
+            event.SetShiftDown(not forward)
+            assert frame.frame.ProcessEvent(event)
+            app.Yield()
+            assert bar.has_focus() is False
+
+        _navigate_from(frame._home_report, forward=True)
+        assert wx.Window.FindFocus() is frame._home_choice
+        _navigate_from(frame._home_choice, forward=False)
+        assert wx.Window.FindFocus() is frame._home_report
+
+        bar.focus_bar(frame._home_report)
+        app.Yield()
+        assert bar._panel.CanAcceptFocusFromKeyboard() is True
+        assert all(cell.button.CanAcceptFocus() for cell in bar._cells)
+        assert all(cell.button.CanAcceptFocusFromKeyboard() for cell in bar._cells)
     finally:
         _dispose(frame)
 

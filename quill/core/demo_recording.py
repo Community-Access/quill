@@ -24,7 +24,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
+from quill.core.demo_pan import pan_label, valid_pan
 from quill.core.error_codes import CodedError
+from quill.core.mic_processing import MicProcessing
 
 SourceKind = Literal["application", "system", "microphone", "screen_reader", "device"]
 TargetKind = Literal["window", "display", "desktop"]
@@ -106,10 +108,30 @@ class SoundSource:
     #: Microphone only: ``"mix"`` (both inputs mixed, the default), ``"1"`` or
     #: ``"2"`` -- which input of a two-input interface is recorded (MX-185).
     channel_mode: str = "mix"
+    #: Capture can pin approval to one instance rather than follow executable names.
+    follow_restarts: bool = True
+    process_created: float | None = None
+    strict_endpoint: bool = False
+    #: Microphone only: gain, high-pass, gate, compressor and limiter, run on
+    #: the device thread (drop.md G1). ``None`` leaves the sound untouched.
+    processing: MicProcessing | None = None
+    #: Which separate track this source is on (``quill.core.demo_tracks``);
+    #: sources with the same number share one. 0 is a track of its own.
+    track: int = 0
+    #: Stereo position after routing, from -100 (left) to 100 (right).
+    pan: int = 0
+    #: FFmpeg filters run on this source alone when a take is saved, before the
+    #: mix and its track file: Capture's per-source EQ, de-esser, noise
+    #: reduction and loudness (quill.core.capture_source_effects).
+    filters: tuple[str, ...] = ()
+    #: Live identity checks only. These are omitted from saved sessions.
+    process_path: str = ""
+    process_file_id: str = ""
 
     def spoken(self) -> str:
         level = "" if abs(self.level_db) < 0.05 else f", level {self.level_db:+.0f} dB"
-        return f"{self.label}{level}"
+        position = f", {pan_label(self.pan)}" if self.pan else ""
+        return f"{self.label}{level}{position}"
 
 
 @dataclass(frozen=True)
@@ -122,6 +144,7 @@ class CameraSetup:
     face_alerts: bool = True
     #: The camera delivers a mirror image, so left and right advice flips.
     mirrored: bool = False
+    selector: str = ""
 
 
 @dataclass(frozen=True)
@@ -144,6 +167,8 @@ class DemoPlan:
     sources: tuple[SoundSource, ...] = ()
     camera: CameraSetup = field(default_factory=CameraSetup)
     keep_stems: bool = False
+    #: "mix" (one mixed track), "separate" or "both" (``quill.core.demo_tracks``).
+    tracks: str = "mix"
     countdown: int = 3
     studio_process_id: int = 0
     #: The screen reader the user named (its executable), even if left out.
@@ -168,6 +193,9 @@ class DemoPlan:
     #: Kelly Ford's Quick Describe keeps a window out only for the moment of a
     #: capture; a recording lasts longer, so here it is the presenter's choice.
     show_status_window: bool = False
+    isolated_window: bool = False
+    isolated_group: bool = False
+    isolated_pair: bool = False
 
     @property
     def has_picture(self) -> bool:
@@ -258,6 +286,9 @@ class Marker:
     seconds: float
     label: str
     failure: bool = False
+    #: Placed by the person recording (Mark this moment), not by the recorder;
+    #: only these become tracks in the ``.cue`` sheet (drop.md G5).
+    user: bool = False
 
 
 @dataclass
@@ -266,8 +297,10 @@ class MarkerLog:
 
     markers: list[Marker] = field(default_factory=list)
 
-    def add(self, seconds: float, label: str, *, failure: bool = False) -> Marker:
-        marker = Marker(max(0.0, seconds), label.strip() or "Marker", failure)
+    def add(
+        self, seconds: float, label: str, *, failure: bool = False, user: bool = False
+    ) -> Marker:
+        marker = Marker(max(0.0, seconds), label.strip() or "Marker", failure, user)
         self.markers.append(marker)
         self.markers.sort(key=lambda item: item.seconds)
         return marker
@@ -275,6 +308,10 @@ class MarkerLog:
     @property
     def failures(self) -> list[Marker]:
         return [marker for marker in self.markers if marker.failure]
+
+    @property
+    def user_marks(self) -> list[Marker]:
+        return [marker for marker in self.markers if marker.user]
 
     def text(self) -> str:
         lines = []
@@ -513,6 +550,10 @@ def validate_plan(plan: DemoPlan) -> None:
         raise DemoRecordingError("Enter an absolute folder for the recording.")
     low, high = LEVEL_RANGE_DB
     for source in plan.sources:
+        if not valid_pan(source.pan):
+            raise DemoRecordingError(
+                f"{source.label}: stereo position must be a whole number from -100 to 100."
+            )
         if not low <= source.level_db <= high:
             raise DemoRecordingError(f"{source.label}: level must be {low:.0f} to +{high:.0f} dB.")
     if plan.studio_process_id and plan.studio_process_id in capture_process_ids(plan):

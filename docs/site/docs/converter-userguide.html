@@ -247,19 +247,25 @@ Own Computer</title>
 id="quill-converter-user-guide-converting-audio-and-video-on-your-own-computer">Quill
 Converter User Guide: Converting Audio and Video on Your Own
 Computer</h1>
-<p>Version 1.0.0 – September 28, 2026</p>
+<p>Version 1.0.0</p>
 <h2 id="introduction">Introduction</h2>
 <p>Quill Converter changes audio and video files from one format into
 another, on your own computer, without uploading anything to a website
-unless you ask it to (Chapters 7 and 8). Sound to sound, video to sound,
-and video to video. It can clean up the sound on the way through, let
-you hear the result before you commit, join a pile of files into one
-audiobook, and split a chaptered book back into its chapters.</p>
+unless you ask it to. Sound to sound, video to sound, and video to
+video. It can clean up the sound on the way through, let you hear the
+result before you commit, join a pile of files into one audiobook, and
+split a chaptered book back into its chapters. The features that go
+online, each only when you ask, are picture suggestions (Chapter 2),
+sending to WordPress (Chapter 5), downloading from a link (Chapter 6),
+Auphonic (Chapter 7), the AI (Chapter 8) and Scribe for Documents
+(Chapter 11).</p>
 <p>It is a small window with a queue, a few choices and a Convert
-button. Focus lands on the queue the moment it opens, every control has
-a name, most have an access key, and everything runs from the keyboard.
-It was built for screen readers from the first line: every action says
-what it did, and the status bar always carries the same words.</p>
+button. When it opens, focus is on the Getting started line while the
+queue is empty, and on the queue once something is in it. Every control
+has a name, most have an access key, and everything runs from the
+keyboard. It was built for screen readers from the first line: every
+action says what it did, and the status bar always carries the same
+words.</p>
 <h3 id="what-you-will-be-able-to-do">What you will be able to do</h3>
 <p>By the end of this guide you will be able to:</p>
 <ul>
@@ -274,11 +280,16 @@ to move around in;</li>
 chapters;</li>
 <li>download the sound of a video, a playlist or a channel from a
 link;</li>
-<li>send recordings to your own Auphonic account for post-production,
-and get the results back, without opening Auphonic’s website;</li>
+<li>send recordings to your own Auphonic account for post-production (a
+beta, off until you switch on <strong>Auphonic (beta)</strong> in
+Preferences), and get the results back, without opening Auphonic’s
+website;</li>
 <li>ask an AI (artificial intelligence) of your choosing whether your
 files will play on a phone, a car stereo or a smart speaker, and what to
-convert them to if they will not.</li>
+convert them to if they will not;</li>
+<li>check one moment of a video’s picture before you convert it, and
+save a described, safe copy of that frame;</li>
+<li>convert documents through Scribe for Documents.</li>
 </ul>
 <h3 id="how-this-guide-is-laid-out">How this guide is laid out</h3>
 <p>Each chapter starts with what it covers and ends with a short summary
@@ -298,15 +309,25 @@ the report, and Advanced Options.</li>
 <li><strong>Converting from a link</strong> – one video, a playlist, or
 a channel.</li>
 <li><strong>Processing online with Auphonic</strong> – optional
-post-production through your own Auphonic account.</li>
+post-production through your own Auphonic account, a beta you switch on
+with <strong>Auphonic (beta)</strong>.</li>
 <li><strong>Asking the AI</strong> – choosing an AI, asking about your
 files, and Will This Play on My Device?</li>
 <li><strong>Out of the way, and easy to find</strong> – the tray, a key
 to show and hide Quill Converter, and finding any command by name.</li>
 <li><strong>When you need a hand</strong> – F1, troubleshooting, updates
 and support.</li>
+<li><strong>Documents, with Scribe for Documents</strong> – converting
+documents through an online service, with your say each time.</li>
 </ol>
-<p>The keyboard reference at the end lists every key in one place.</p>
+<p>Every key is in the <strong>Quill Converter Keyboard
+Reference</strong>, a separate document in the same folder as this guide
+(<code>keyboard-reference.html</code>, with an EPUB beside it for a book
+reader or braille display), and on the web at <a
+href="https://www.quillforall.org/docs/converter-keyboard-reference.html">https://www.quillforall.org/docs/converter-keyboard-reference.html</a>.
+It is grouped by menu and by window, with every access key. Inside the
+app, <strong>Help &gt; Keyboard Shortcuts…</strong> (Ctrl+Alt+K) lists
+the menu keys.</p>
 <h3 id="reading-this-guide-with-a-screen-reader">Reading this guide with
 a screen reader</h3>
 <p>Every chapter is a level 2 heading and every topic inside it is a
@@ -329,9 +350,11 @@ runtime QUILL and Quill Radio use), then the app, with a Start Menu
 entry and an uninstaller.</li>
 <li><strong>Quill-Converter-Portable-1.0.0.zip</strong> – the portable
 copy. Unpack it anywhere, including a USB stick or a folder with spaces
-in its name, and run <code>QuillConverter.exe</code>. It keeps its
-settings in its own <code>data</code> folder next to the app and writes
-nothing to the computer it runs on.</li>
+in its name, and run <code>QuillConverter.exe</code>. It unpacks into
+one folder, <code>QuillConverter</code>, with everything inside it,
+whichever unzipping program you use. It keeps its settings in its own
+<code>data</code> folder next to the app and writes nothing to the
+computer it runs on.</li>
 </ul>
 <p>Nothing downloads the first time you use a feature. Both downloads
 already contain everything the app needs: FFmpeg and ffprobe (which do
@@ -342,15 +365,14 @@ in builds that include it, the OptiLab Core broadcast-polish
 adapter.</p>
 <h4 id="the-file-explorer-right-click-menu">The File Explorer
 right-click menu</h4>
-<p>The installer offers three choices, each a real Windows checkbox that
-a screen reader announces as checked or not checked: <strong>Create a
-desktop icon</strong> (off by default), <strong>Add “Convert with Quill
-Converter” to the File Explorer right-click menu</strong> (on by
-default), and, on the last page, <strong>Launch Quill Converter</strong>
-(off by default). With the File Explorer entry on, right-click any audio
-or video file Quill Converter reads and choose <strong>Convert with
-Quill Converter</strong>. The file opens in Quill Converter, already
-queued.</p>
+<p>The installer offers three choices, each a standard Windows checkbox:
+<strong>Create a desktop icon</strong> (off by default), <strong>Add
+“Convert with Quill Converter” to the File Explorer right-click
+menu</strong> (on by default), and, on the last page, <strong>Launch
+Quill Converter</strong> (off by default). With the File Explorer entry
+on, right-click any audio or video file Quill Converter reads and choose
+<strong>Convert with Quill Converter</strong>. The file opens in Quill
+Converter, already queued.</p>
 <ul>
 <li>Select many files first and choose it once: they all land in the
 same window, in one queue. Quill Converter only ever runs one copy of
@@ -431,9 +453,13 @@ settings.</p>
 <h3 id="the-main-window">The main window</h3>
 <p>Tab order, top to bottom, with each control’s access key:</p>
 <ul>
-<li><strong>Files to convert</strong> – the queue (focus starts here). A
-folder reads as “name (folder)”. A disconnected or moved item stays in
-the list as “(missing)” and can still be removed.</li>
+<li><strong>Getting started</strong> – a read-only line, there only
+while the queue is empty, saying how to add files. Focus starts on it
+until something is queued.</li>
+<li><strong>Files to convert</strong> – the queue (focus starts here
+once something is queued). A folder reads as “name (folder)”. A
+disconnected or moved item stays in the list as “(missing)” and can
+still be removed.</li>
 <li><strong>Add Files…</strong> (Alt+A), <strong>Add Folder…</strong>
 (Alt+O), <strong>Remove</strong> (Alt+R).</li>
 <li><strong>Convert to</strong> (Alt+T) – the output format. Sound
@@ -629,12 +655,230 @@ a reason that says so; choose one of the other presets instead.</li>
 </ul>
 <p>A size limit never makes a picture bigger: a 480p video on “up to
 1080p” stays 480p.</p>
+<h3 id="compare-the-converted-picture">Compare the converted
+picture</h3>
+<p>Before you convert a whole film, you can check how one moment of its
+picture will look with your settings. This runs on your own computer and
+needs no key and no account.</p>
+<ol type="1">
+<li>Select a video in the queue and choose the video output format and
+settings. Press <strong>Alt+Enter</strong> to read the source properties
+and which tracks the chosen format can keep.</li>
+<li>Press <strong>Ctrl+Alt+P</strong> (<strong>Convert &gt; Compare
+Converted Picture…</strong>). Type a time in seconds from the start of
+the trimmed output, such as 90 for a minute and a half in, and press
+<strong>Enter</strong>. The time must be 0 or more: anything else,
+“nan”, “inf” and a negative number included, is refused with “Enter a
+time in seconds, 0 or more.” A time at or after the end of the part you
+kept is refused with “Choose a time inside the trimmed output.”, and one
+past the end of the video with “The selected time is past the end of the
+source.” Quill Converter encodes up to two seconds starting there. Press
+<strong>Ctrl+Enter</strong> while it works to stop.</li>
+<li>The <strong>Compare pictures</strong> window opens on
+<strong>Converted</strong>. Use the Up and Down arrow keys to switch to
+<strong>Source</strong> and back. Tab to read each file’s measured
+dimensions, frame rate, duration and track details. The encoded sample
+has its own measured duration.</li>
+<li>The frame is shown in the family’s picture panel, the same one QUILL
+Scan and its Picture Maker use. It fits the window as you make the
+window larger or smaller, and it is never a Tab stop: it is there for
+anyone looking with you, and your screen reader says nothing about it,
+because the measured properties beside it already say what it
+shows.</li>
+<li>To inspect a frame in another app, choose <strong>Save selected
+picture as PNG…</strong> (Alt+S) and give a new file name. The saved
+frame is at most 960 pixels wide. Press <strong>Escape</strong> to close
+the comparison.</li>
+<li>To look closer in QUILL Studio, choose <strong>Inspect in QUILL
+Studio…</strong> (Alt+I). See “Inspect the frames in QUILL Studio”
+below.</li>
+<li>After a full conversion, select the queue item and press
+<strong>Alt+Enter</strong> to read the properties of its finished output
+from the last batch.</li>
+</ol>
+<p>The comparison works for video that is re-encoded. Audio-only output,
+Change the container only and Broadcast polish cannot supply this
+preview; it says “Picture comparison requires a video re-encode with
+local encoder settings.” A track is called described audio when its
+metadata marks it that way.</p>
+<h4 id="inspect-the-frames-in-quill-studio">Inspect the frames in QUILL
+Studio</h4>
+<p>QUILL Studio’s picture inspector can look at a frame more closely
+than Quill Converter does. Quill Converter only hands the frames over,
+and only when you ask; it does not describe them itself and sends
+nothing anywhere.</p>
+<ul>
+<li>In <strong>Compare pictures</strong>, select <strong>Source</strong>
+or <strong>Converted</strong> and choose <strong>Inspect in QUILL
+Studio…</strong> (Alt+I).</li>
+<li>Or, after closing the comparison, press
+<strong>Ctrl+Alt+Shift+O</strong> (<strong>Convert &gt; Inspect Compared
+Frames in Studio…</strong>). It uses the last comparison and starts with
+the converted frame. If you have not compared a picture yet, it says
+“Compare a converted picture first, with Ctrl+Alt+P.”</li>
+</ul>
+<p>QUILL Studio opens your chosen frame in its inspector. When you close
+the inspector, the other frame opens. If Studio is already running, it
+opens them once you close any window open in it. Anything after that, AI
+included, follows Studio’s own settings and asks Studio’s own questions.
+Quill Converter keeps both frames as PNG files in its data folder, under
+<code>converter-studio-frames</code>, for a week.</p>
+<p>If QUILL Studio is not installed beside Quill Converter, you are told
+so and asked whether to save the selected picture as a PNG instead.
+Choose <strong>Yes</strong> to pick a file name; you can open that copy
+in Studio later with its <strong>Open picture in Inspector…</strong>
+command (Ctrl+Alt+Shift+O in Studio).</p>
+<h4 id="save-a-safe-copy-of-a-frame">Save a safe copy of a frame</h4>
+<p><strong>Save safe copy of selected frame…</strong> (Alt+F) makes a
+new PNG you can share. First it asks for black rectangles to cover
+anything private, one a line: left, top, width and height, each as a
+percentage of the picture. Leave it empty to keep every pixel, then Tab
+to OK. The <strong>Review safe picture copy</strong> window then shows
+the result, its size and the rectangles, with two boxes of your own
+words: <strong>Short alternative text</strong> and <strong>Extended
+description</strong>.</p>
+<p>Check <strong>Embed this reviewed text in this PNG copy</strong>
+(Alt+E) only if you want those words saved inside this PNG; it is off by
+default. If Embed is checked while both boxes are empty, nothing is
+saved and you are told “Enter accessibility text before approving it.”
+The short text goes in the IPTC Alt Text (Accessibility) field that
+websites and publishing tools read, the extended description in Extended
+Description (Accessibility), and both in the description photo apps
+show, with a note that you approved them in Quill Converter and when.
+The copy is opened again and checked before it is saved. <strong>Choose
+new file…</strong> asks for a new file name, and an existing file is
+never written over. The copy starts from fresh pixels with none of the
+original’s metadata, and the video and the finished conversion are not
+changed.</p>
+<p><strong>Copy picture with description…</strong> (Alt+C) copies this
+safe copy, black rectangles and all, so its <strong>Short alternative
+text</strong> arrives as alt text when you paste it into Word, an
+Outlook email or a web editor. A list asks how to copy it:
+<strong>Picture with its description as alt text</strong> (the first
+choice), <strong>Picture only, as a bitmap</strong>, <strong>Picture
+only, as PNG</strong>, <strong>Description only, as text</strong>,
+<strong>Picture as a file</strong> (for File Explorer or an email
+attachment), or <strong>All of these at once</strong>, where each
+program takes what it understands. The list opens on the choice you made
+last; that is remembered until you close Quill Converter. You hear once
+what was copied. A decorative picture copies with empty alt text, so
+screen readers skip it. Nothing is sent or saved. The idea is from Kelly
+Ford’s QuickDescribe.</p>
+<h4 id="write-a-description-for-the-selected-version">Write a
+description for the selected version</h4>
+<p>In <strong>Review safe picture copy</strong>, choose <strong>Review
+or suggest alt text…</strong> (Alt+S). The <strong>Alternative
+text</strong> window is laid out in the order of the job, which is also
+its Tab order.</p>
+<ol type="1">
+<li><strong>Purpose of the picture</strong> (Alt+P), where focus starts,
+says why the picture is there. The choices are in the order the W3C
+images tutorial uses:
+<ul>
+<li><strong>Informative</strong> – it shows something that matters where
+it is used. The default.</li>
+<li><strong>Decorative</strong> – it adds nothing. Its alternative text
+is empty on purpose, so screen readers skip it, and nothing is sent to
+AI. You hear “Decorative: the alternative text is empty on purpose, so
+screen readers skip the picture. Your words are kept, read only, until
+you choose another purpose.” The words you had written stay in the
+window, read only, so you can still read them; choose another purpose to
+edit them again.</li>
+<li><strong>Functional</strong> – a link or a button. Its description
+says what it does or where it goes, not what it looks like.</li>
+<li><strong>Image of text</strong> – mostly words. Its description gives
+the words exactly as written, in reading order, and only the words that
+can be read.</li>
+<li><strong>Complex</strong> – a chart, diagram, map or form. The
+shorter lengths name it and give its main point, and the long
+description gives the data or detail in plain sentences. Choosing
+Complex moves Description length to Long.</li>
+</ul></li>
+<li><strong>Nearby context or intended use</strong> (Alt+C), optional: a
+sentence about where the picture will go helps any suggestion fit.</li>
+<li><strong>Description length</strong> (Alt+L): Concise (a phrase),
+Short (one sentence, the default), Medium (two or three sentences) or
+Long / extended description. Each length keeps its own words.</li>
+<li><strong>Suggest alt text…</strong> (Alt+S), described below.</li>
+<li><strong>Alternative text</strong> (Alt+T): the words for the chosen
+length. Write them, or let a suggestion arrive here to read and change.
+There is one box, so nothing has to be copied across.</li>
+<li><strong>Save alternative text as…</strong> (Alt+A) saves the words
+for the chosen length in a new text file.</li>
+<li><strong>Copy picture with description…</strong> (Alt+W) copies the
+picture with the words for the chosen length as its alt text, in the
+format you choose, as described above.</li>
+</ol>
+<p>Close the window with <strong>Escape</strong>. The Short and Long
+words come back into the two boxes of <strong>Review safe picture
+copy</strong>, ready for optional embedding. <strong>Embed</strong> is
+always unchecked when you come back, even if you had checked it, so that
+only words you have read go into the copy: read the two boxes, then
+check <strong>Embed</strong> (Alt+E) again if you want them saved. For a
+decorative picture the two boxes stay empty and read only,
+<strong>Embed</strong> is unavailable, and a sentence says why: nothing
+is written into the copy. The words you kept are not lost; choose
+another purpose to use them again.</p>
+<p>Suggestions are optional. They need a model that can see pictures, on
+either of two choices in <strong>Choose Your AI</strong>: <strong>My
+ChatGPT plan</strong>, signed in with <strong>AI &gt; Accounts and Usage
+&gt; Use My ChatGPT Subscription</strong> (Alt+F5), which counts toward
+your plan’s allowance and needs no API key; or <strong>My own
+key</strong>, with billing turned on. QUILL’s free AI does not describe
+pictures. The purpose steers what the AI writes. <strong>Suggest alt
+text</strong> first shows the selected picture’s fingerprint, the
+service (on the plan, your ChatGPT account), the endpoint, the model,
+the instructions and, for your own key, the separate API billing, and
+asks once. Approving sends the reviewed PNG pixels and those
+instructions once, for all four lengths. The suggestion arrives in the
+<strong>Alternative text</strong> box as plain words: any Markdown, such
+as stars for bold or hashes for headings, and any invisible characters
+are removed first. Lengths with no words get theirs too; if the box held
+words of your own, you are asked first whether to replace them. If you
+change the purpose, drafts written for the old one are cleared.</p>
+<p>If the question names an unexpected service or model, choose
+<strong>No</strong>. You can still type or copy text. If a request fails
+or returns incomplete drafts, your words stay as they were. Choosing
+<strong>Suggest alt text</strong> again starts a new approval and may
+cost again. Safe Mode keeps suggestions off. To keep words beyond this
+review, save a text file or embed the reviewed description before
+closing.</p>
+<p>If a destination already exists, choose another file name. To check
+another set of rectangles, go back and review the new version before
+attaching its text. Press <strong>F1</strong> for help with the focused
+control.</p>
+<h4 id="revise-a-non-sensitive-still-as-a-separate-candidate">Revise a
+non-sensitive still as a separate candidate</h4>
+<p>For example, you might want a different background in a still from a
+video of a toy train. In <strong>Compare pictures</strong>, select
+<strong>Source</strong> or <strong>Converted</strong>, open <strong>Save
+safe copy of selected frame</strong>, and review the prepared pixels.
+Choose <strong>Revise this copy with AI…</strong> (Alt+V). Check
+<strong>I confirm this is a non-sensitive picture</strong> (Alt+N), type
+the change in <strong>Requested change</strong> (Alt+C), and choose
+<strong>Review request…</strong> (Alt+R).</p>
+<p>Read the selected frame label, PNG fingerprint, named service,
+endpoint, model, instructions and separate billing notice. Choose
+<strong>No</strong> to return without sending. Approving sends that
+still and the requested change once. A supported picture-edit service
+and a billing-enabled own key are required. The result may change
+details beyond those named in your instructions.</p>
+<p>When the candidate arrives, use the arrow keys in <strong>Compare
+versions</strong>. <strong>Save candidate as a new PNG…</strong> (Alt+S)
+keeps it. Close the window to discard the candidate. Closing a request
+already sent can discard its result, but the provider may still charge
+for processing. Your recording, conversion output and original
+descriptions remain available. Review descriptions afresh for the
+candidate. For privacy masking use the local black rectangles. Safe
+Mode, missing credentials and a declined or failed request leave local
+editing and export available.</p>
 <h3 id="what-you-learned-and-where-to-go-next-1">What you learned, and
 where to go next</h3>
 <p>You know what goes in and what comes out, and that a video can become
 sound or stay a video. When a format is fussy, Quill Converter makes the
-file right rather than letting it fail. Chapter 3 is about how the
-result sounds.</p>
+file right rather than letting it fail. Ctrl+Alt+P shows you one moment
+of the converted picture first, and a frame can be saved as a safe,
+described copy. Chapter 3 is about how the result sounds.</p>
 <h2 id="chapter-3-making-it-sound-right">Chapter 3: Making it sound
 right</h2>
 <p>A preset decides the quality of the result. An effect fixes something
@@ -774,9 +1018,8 @@ seconds of the highlighted file, or of the first file in the queue,
 exactly as it will sound after conversion. The clip is really encoded
 through the chosen format and effects and then played back, so a low bit
 rate sounds like a low bit rate.</li>
-<li><strong>Hear Original</strong> (Alt+G, or Ctrl+Shift+P) plays the
-same fifteen seconds untouched, so you can compare the two back to
-back.</li>
+<li><strong>Hear Original</strong> (Alt+G, or Ctrl+Alt+O) plays the same
+fifteen seconds untouched, so you can compare the two back to back.</li>
 <li>Press either one again to stop.</li>
 </ul>
 <p>The fifteen seconds start a quarter of the way into the file, and
@@ -809,10 +1052,8 @@ content. This chapter covers where they come from, writing your own,
 where they end up, editing them in the Chapter Workbench, and joining
 and splitting files by chapter.</p>
 <h3 id="where-chapters-come-from">Where chapters come from</h3>
-<p>Chapter marks are how you find your way around a long recording
-without seeing a waveform, so Quill Converter treats them as part of the
-content. The <strong>Chapter marks</strong> choice (Alt+K) says where
-the converted files’ chapters come from:</p>
+<p>The <strong>Chapter marks</strong> choice (Alt+K) says where the
+converted files’ chapters come from:</p>
 <ul>
 <li><strong>Keep each file’s own chapters</strong> – the default.
 Chapters already in the file are carried across as they are.</li>
@@ -1071,9 +1312,9 @@ in File Explorer.</li>
 check item on the Convert menu: when checked, the output folder opens by
 itself when a conversion finishes.</li>
 <li><strong>Cover art</strong> is carried into the converted copy where
-FFmpeg would drop it: MP3, M4A, M4B, M4R, FLAC, Ogg, Opus and Speex.
-Text tags such as title, artist and album are normally kept as
-well.</li>
+FFmpeg would drop it: MP3, MP2, M4A, M4B, M4R, FLAC, Ogg, Opus, Speex,
+WAV and AIFF. Text tags such as title, artist and album are normally
+kept as well.</li>
 </ul>
 <h4 id="why-a-file-failed">Why a file failed</h4>
 <p>A failure is explained in plain words first, then FFmpeg’s own last
@@ -1106,8 +1347,13 @@ Its settings shape the same Convert as everything else on the page.</p>
 the file’s own – so showing the section to look around changes
 nothing.</p>
 <ul>
-<li><strong>Bit rate (size and quality)</strong> (Alt+Z) – 96 to 320
-kbps for compressed formats. Lossless formats ignore it.</li>
+<li><strong>Bit rate (size and quality)</strong> (Alt+Z) – 32 to 320
+kbps for compressed formats. For speech, such as a voice recording or a
+podcast, 64 kbps is plenty, and 32 or 48 kbps keep a spoken file
+smallest; choose Mono under Channels too, which halves the size again.
+Use 128 kbps and up for music. Ogg Vorbis cannot go below 48 kbps, so a
+lower choice gives an Ogg file at 48; for the smallest speech file,
+choose Opus. Lossless formats ignore the bit rate.</li>
 <li><strong>Sample rate</strong> (Alt+M) – resample every file to this
 rate. A format that cannot take it gets the nearest rate it can.</li>
 <li><strong>Channels</strong> (Alt+N) – mono or stereo. Mono halves the
@@ -1204,17 +1450,50 @@ where to go next</h3>
 <p>Paste a link into Convert from URL (Ctrl+U). One video downloads at
 once; a playlist or channel asks how much you want first, and pasting
 the same link later fetches only what is new. Chapter 7 is about
-Auphonic, the one thing Quill Converter can send online, and only when
-you ask.</p>
+Auphonic, which processes your recordings online, and only when you
+ask.</p>
 <h2 id="chapter-7-processing-online-with-auphonic">Chapter 7: Processing
 online with Auphonic</h2>
+<h3 id="auphonic-beta">Auphonic (beta)</h3>
+<p>Auphonic is a beta in Quill Converter, so it is <strong>off until you
+turn it on</strong>. While it is off you will not find it anywhere: the
+four Auphonic rows are not in the Convert menu, their keys do nothing,
+and Find a Setting or Command and Keyboard Shortcuts do not list them.
+Nothing else in Quill Converter needs it.</p>
+<p>To turn it on:</p>
+<ol type="1">
+<li>Press <strong>Ctrl+,</strong> to open <strong>File &gt;
+Preferences…</strong>.</li>
+<li>Check <strong>Auphonic (beta)</strong> (Alt+A), then press
+Enter.</li>
+</ol>
+<p>The Convert menu gains <strong>Process with Auphonic</strong>
+(Ctrl+Shift+A), <strong>Auphonic Work Waiting</strong> (Ctrl+Alt+A),
+<strong>Auphonic Production History</strong> (Ctrl+Alt+H) and
+<strong>Auphonic Account</strong> (Ctrl+Alt+Shift+A) straight away, with
+no restart. Uncheck it to hide them again. Turning it off only hides
+Auphonic: your stored token, your Production History and any work still
+waiting are all kept, ready for when you turn it back on.</p>
+<p>If you had already used Auphonic in Quill Converter before this
+switch arrived – an Auphonic token stored on this computer, a production
+in your history, or work waiting – it starts on for you, so nothing you
+rely on disappears. Everyone else starts with it off.</p>
+<h3 id="what-auphonic-does">What Auphonic does</h3>
 <p>Auphonic (auphonic.com) is an online service that evens out levels,
 sets a standard loudness, filters the sound and can reduce background
 noise. If you have an Auphonic account, Quill Converter can send the
 files in its queue to it and save the results back here, so you never
-need Auphonic’s website. This is the one thing in Quill Converter that
-uploads anything, it is entirely optional, and nothing leaves your
-computer until you have read a confirmation and chosen to send.</p>
+need Auphonic’s website. It is entirely optional, and no recording
+leaves your computer until you have read a confirmation and chosen to
+send.</p>
+<p><strong>Auphonic is a work in progress in this version.</strong> It
+has not yet had its full test with a real Auphonic account, so the menu
+row reads <strong>Process with Auphonic (Work in Progress)…</strong> and
+the confirmation says so first, before anything is sent. Check the
+results before you rely on them. Everything else in Quill Converter
+works without it.</p>
+<p>Everything from here on assumes <strong>Auphonic (beta)</strong> is
+on.</p>
 <h3 id="before-you-start">Before you start</h3>
 <p>You need your own Auphonic account and its <strong>API
 token</strong>, which is on the account settings page on auphonic.com.
@@ -1227,12 +1506,12 @@ Audio Studio in QUILL uses – enter it in either place and both find
 it.</p>
 <h3 id="process-with-auphonic">Process with Auphonic</h3>
 <p>Queue the sound files, then choose <strong>Convert &gt; Process with
-Auphonic…</strong> (Ctrl+Shift+A). Quill Converter first checks the
-queue on this computer: a video file, a sound file holding a video
-picture, a folder, an empty file, or any format other than MP3, WAV,
-FLAC, Ogg, Opus, M4A, M4B, AAC or AIFF is left out, and you are told
-why. A cover image is fine. If nothing can be sent, it says so and
-stops.</p>
+Auphonic (Work in Progress)…</strong> (Ctrl+Shift+A). Quill Converter
+first checks the queue on this computer: a video file, a sound file
+holding a video picture, a folder, an empty file, or any format other
+than MP3, WAV, FLAC, Ogg, Opus, M4A, M4B, AAC or AIFF is left out, and
+you are told why. A cover image is fine. If nothing can be sent, it says
+so and stops.</p>
 <p>The <strong>Process with Auphonic</strong> window then asks for
 everything at once:</p>
 <ul>
@@ -1284,9 +1563,10 @@ too few files for a multitrack production, no title – you are told what,
 and the window stays open.</p>
 <h3 id="the-confirmation">The confirmation</h3>
 <p>The <strong>Send to Auphonic?</strong> window shows, in one read-only
-text you can arrow through: that the files go to Auphonic using your
-account and credits; every file that will be sent and every one that
-will not, with the reason; whether these are separate productions or one
+text you can arrow through: first, that Auphonic is a work in progress
+in this version; then that the files go to Auphonic using your account
+and credits; every file that will be sent and every one that will not,
+with the reason; whether these are separate productions or one
 multitrack production, with its title and track order; the preset; the
 processing, the noise choice and the format, saying plainly when they
 replace the preset’s own; and where the results will be saved.
@@ -1499,8 +1779,8 @@ in a folder named after their title inside the Output folder. Nothing is
 uploaded and no credits are used. What it found is spoken, such as
 “Auphonic listed 12 recent productions: 3 brought up to date, 9
 added.”</li>
-<li><strong>Download Again</strong> (Enter in the list, or a
-double-click). Fetches the highlighted production’s results from
+<li><strong>Download Again</strong> (Enter in the list, or the Download
+Again button). Fetches the highlighted production’s results from
 Auphonic once more, into its results folder, as an ordinary Converter
 job: the progress bar, Stop with Ctrl+Enter, and the outcome in the
 Conversion Report. A file already in the folder is never replaced; the
@@ -1594,10 +1874,13 @@ they will play on your phone or in your car, what a setting means, or
 how to make them smaller. It is all in the <strong>AI</strong> menu
 (Alt+I), and none of it is needed to convert anything. Nothing is sent
 to any AI until you choose one and ask.</p>
-<p>The AI never hears your audio. What it gets is the same text File
-Properties (Alt+Enter) shows you: each file’s name, length, size,
-format, sample rate, channels, tags and chapters. It gets the file’s
-name, never the folder it is in.</p>
+<p>The AI never hears your audio. About your files, what it gets is the
+same text File Properties (Alt+Enter) shows you: each file’s name,
+length, size, format, sample rate, channels, tags and chapters. It gets
+the file’s name, never the folder it is in. A picture is sent only after
+you are asked: Check AI Description sends a sample picture that comes
+with Quill Converter, and Suggest alt text and Revise this copy with AI
+(Chapter 2) send the safe copy of the frame you are working on.</p>
 <h3 id="choosing-your-ai">Choosing your AI</h3>
 <p><strong>AI &gt; Choose Your AI…</strong> (Ctrl+Shift+F8) lists where
 the AI can come from: QUILL’s free AI, your ChatGPT plan, GitHub
@@ -1609,11 +1892,18 @@ any other app in the family.</p>
 is in use. The same words are on the <strong>AI</strong> line near the
 bottom of the main window; Tab to it and press Enter to open Choose Your
 AI.</p>
-<p>The rest of the AI menu: <strong>Use My ChatGPT
-Subscription…</strong> (Alt+F5), <strong>Use My Own AI Key…</strong>
-(Alt+F2), <strong>AI Usage…</strong> (Ctrl+Alt+Shift+F2), which says how
-much each AI you have set up has been used, and <strong>Privacy
-Agreement…</strong> (Ctrl+Alt+Shift+K).</p>
+<p>The rest of the AI menu is in its <strong>Accounts and Usage</strong>
+submenu: <strong>Use My Own AI Key…</strong> (Alt+F2), <strong>Use My
+ChatGPT Subscription…</strong> (Alt+F5), <strong>AI Usage…</strong>
+(Ctrl+Alt+Shift+F2), which says how much each AI you have set up has
+been used, and <strong>Privacy Agreement…</strong>
+(Ctrl+Alt+Shift+K).</p>
+<p>When you save a key in Use My Own AI Key and it cannot be kept,
+because the file that holds your keys is locked by another program or
+damaged, you hear “Your key was not saved” and why. It never says a key
+was saved when it was not, and a failed save never costs the other keys
+you have already saved. A damaged key file is set aside beside the new
+one rather than deleted.</p>
 <h3 id="will-this-play-on-my-device">Will This Play on My Device?</h3>
 <p>Queue your files, then choose <strong>AI &gt; Will This Play on My
 Device?…</strong> (Ctrl+Shift+D). It asks which device you mean. Type
@@ -1625,6 +1915,32 @@ a long queue, and asks. The answer goes file kind by file kind: yes or
 no, why, and when it is no, what to choose in Convert to so it will
 play. It is read out and also shown in a window you can arrow through
 and copy. With an empty queue it tells you so and asks nothing.</p>
+<h3 id="check-ai-description">Check AI Description</h3>
+<p><strong>AI &gt; Check AI Description…</strong> (Alt+Shift+F3) tells
+you whether the AI you chose can describe pictures at all, so when
+descriptions come back empty or wrong you know whether the picture, the
+account or the model is at fault. It sends one small sample picture that
+comes with Quill Converter – a red circle, a blue square and a green
+triangle on white, nothing of yours – to the AI in use, and checks that
+the answer names each shape and each colour. Words that mean the same
+count: a crimson disc is a red circle.</p>
+<ol type="1">
+<li>Choose <strong>AI &gt; Check AI Description…</strong>
+(Alt+Shift+F3). While the AI in use cannot see pictures, the menu row
+says “(needs a connection that sees)”, and choosing it offers to switch
+AI instead of sending anything.</li>
+<li>The first time a picture would go to the AI in use, Quill Converter
+asks where pictures go, in a question called <strong>Pictures and your
+AI</strong>. No is the default. It asks this once for each AI, and again
+only when you change to another.</li>
+<li>Then it asks whether to send the sample, naming who receives it. No
+is the default, and No sends nothing.</li>
+<li>You hear the result once: passed, partly passed (and what it
+missed), failed, or why it could not finish. The last result, with which
+AI and model answered, is kept on your computer.</li>
+</ol>
+<p>Check AI Description follows Kelly Ford’s MyPhotoLibraryDescribed,
+which has the same check. Thank you, Kelly.</p>
 <h3 id="make-this-right-for-my-player">Make This Right for My
 Player</h3>
 <p><strong>AI &gt; Make This Right for My Player…</strong> (Ctrl+F3)
@@ -1642,11 +1958,12 @@ the main window’s own choices, so you can see exactly what it picked,
 and starts Convert Now, Join into One File or Split by Chapters, the
 same as if you had pressed them. A joined file goes in the output folder
 under a new name; nothing is ever written over.</p>
-<p>This needs an AI that can run tasks, which today means GitHub Copilot
-or Codex. With any other AI in use the menu item says “(needs Copilot or
-Codex)”, and choosing it offers to switch instead of sending anything.
-While a task runs, anything you type goes to it as a follow-up. When it
-finishes it tells you what it started and anything it could not do.</p>
+<p>This needs an AI that can run tasks: GitHub Copilot, Codex, or your
+own key with a provider that runs tasks. With any other AI in use the
+menu item says “(needs an AI that runs tasks)”, and choosing it offers
+to switch instead of sending anything. While a task runs, anything you
+type goes to it as a follow-up. When it finishes it tells you what it
+started and anything it could not do.</p>
 <h3 id="ask">Ask</h3>
 <p><strong>AI &gt; Ask…</strong> (Ctrl+Shift+8) opens a conversation
 about your files. Every message carries the queue’s details, the Convert
@@ -1663,9 +1980,10 @@ where to go next</h3>
 Device? (Ctrl+Shift+D) checks the queue against a device, Make This
 Right for My Player (Ctrl+F3) works out and starts the conversion for
 you after asking, and Ask (Ctrl+Shift+8) is a conversation about your
-files. Only the files’ details are sent, never the sound or the folders.
-Safe Mode turns all of it off. Chapter 9 is about keeping Quill
-Converter out of the way while it works.</p>
+files. These send only the files’ details, never the sound or the
+folders; Check AI Description (Alt+Shift+F3) sends a sample picture, and
+only after asking. Safe Mode turns all of it off. Chapter 9 is about
+keeping Quill Converter out of the way while it works.</p>
 <h2 id="chapter-9-out-of-the-way-and-easy-to-find">Chapter 9: Out of the
 way, and easy to find</h2>
 <p>A long conversion can run in the notification area while you do
@@ -1686,8 +2004,9 @@ another. If you tried a test copy before 1.0.0, Ctrl+Alt+Shift+C did
 this; other QuillVille apps use that key for menu commands, so it is off
 now, and Quill Converter tells you so once.</li>
 <li>The tray icon’s menu has Show and Exit.</li>
-<li><strong>Exit</strong> (File &gt; Exit, Ctrl+Q) really exits. Alt+F4
-closes the window.</li>
+<li><strong>Exit</strong> (File &gt; Exit, Ctrl+Q) really exits. So does
+Alt+F4, or closing the window any other way; to keep Quill Converter
+running out of sight, use Minimize to Tray instead.</li>
 <li>If you exit while a batch is converting, Quill Converter asks first
 and says how far it got, for example “Converting 5 files: 3 finished, 2
 left. Stop and exit?” Stopping keeps the files that finished, removes
@@ -1696,12 +2015,16 @@ files are not changed. No is the default.</li>
 </ul>
 <h3 id="finding-a-setting-or-a-command">Finding a setting or a
 command</h3>
-<p>Quill Converter keeps its options in its menus, so there is no
-settings window to search. Instead, <strong>Help &gt; Find a Setting or
-Command</strong> (<strong>Ctrl+Alt+Shift+S</strong>) searches every menu
-at once.</p>
+<p>Most of Quill Converter’s options are on its menus and its main
+window, so <strong>Help &gt; Find a Setting or Command</strong>
+(<strong>Ctrl+Shift+P</strong>) searches every menu at once.
+<strong>File &gt; Preferences…</strong> (Ctrl+,) holds the few switches
+that are not on a menu of their own, with a <strong>Find a
+setting</strong> box at its top. One of them is <strong>Auphonic
+(beta)</strong>, off unless you check it, which shows or hides
+everything to do with Auphonic (Chapter 7).</p>
 <ol type="1">
-<li>Press <strong>Ctrl+Alt+Shift+S</strong>.</li>
+<li>Press <strong>Ctrl+Shift+P</strong>.</li>
 <li>Type part of what you are looking for, such as “tags”. The list
 below narrows as you type, and each row says which menu the command is
 in. An option also says whether it is on or off.</li>
@@ -1711,12 +2034,6 @@ in. An option also says whether it is on or off.</li>
 <p>Enter does exactly what choosing that row from its menu would do. For
 an option, it switches it and tells you whether it is now on or off.
 Escape closes the window without doing anything.</p>
-<h3 id="what-you-learned-and-where-to-go-next-8">What you learned, and
-where to go next</h3>
-<p>Ctrl+W tucks Quill Converter into the tray and brings it back. If you
-want one key that works from any program, choose it in File &gt; Show
-and Hide Key… (Ctrl+Alt+Shift+H). Ctrl+Alt+Shift+S finds any command by
-name. Chapter 10 is for when something goes wrong.</p>
 <h3 id="where-quill-converters-own-sounds-play">Where Quill Converter’s
 own sounds play</h3>
 <p>Quill Converter makes short sounds of its own, such as the ones that
@@ -1755,6 +2072,13 @@ used under the MIT licence. Choose one in the Sound Scheme window of
 QUILL or QUILL Lite, and Quill Converter plays it too, from the next
 time it starts. Anything VS Code Signals has no sound for stays quiet,
 or is spoken instead.</p>
+<h3 id="what-you-learned-and-where-to-go-next-8">What you learned, and
+where to go next</h3>
+<p>Ctrl+W tucks Quill Converter into the tray and brings it back. If you
+want one key that works from any program, choose it in File &gt; Show
+and Hide Key… (Ctrl+Alt+Shift+H). Ctrl+Shift+P finds any command by
+name, and Alt+Shift+M turns Quill Converter’s own sounds off and on.
+Chapter 10 is for when something goes wrong.</p>
 <h2 id="chapter-10-when-you-need-a-hand">Chapter 10: When you need a
 hand</h2>
 <p>Everybody gets stuck sometimes. This chapter covers the help that is
@@ -1764,21 +2088,22 @@ settings live, updates, and how to reach a person.</p>
 <p>Press <strong>F1</strong> on any control to hear what the window is
 for and what that control does. Help &gt; User Guide (Ctrl+F1) opens
 this guide, and Help &gt; Keyboard Shortcuts… (Ctrl+Alt+K) lists every
-key in a window you can arrow through.</p>
+menu key in a window you can arrow through. The <strong>Quill Converter
+Keyboard Reference</strong> (<code>keyboard-reference.html</code> beside
+this guide) adds every window’s access keys.</p>
 <h3 id="troubleshooting">Troubleshooting</h3>
 <ul>
 <li><strong>Quill Converter does not open.</strong> It never fails
-silently: if the app’s engine cannot start, a plain message opens that
-your screen reader reads on its own. It says “Quill Converter did not
-start”, gives the reason in words, names the launch log that holds the
-details, and gives the support address. If it says the zip was opened
-from inside, extract the whole zip first (Applications key on the zip,
-then <strong>Extract All…</strong>) and open
-<code>QuillConverter.exe</code> from the extracted folder. If it names a
-missing file or DLL, extract the zip again into an empty folder and
-check your antivirus quarantine. If it says “Python reported”, send the
-launch log to support: <code>data\logs\launch.log</code> beside a
-portable copy, or
+silently: if the app’s engine cannot start, it opens a plain message
+box. It says “Quill Converter did not start”, gives the reason in words,
+names the launch log that holds the details, and gives the support
+address. If it says the zip was opened from inside, extract the whole
+zip first (Applications key on the zip, then <strong>Extract
+All…</strong>) and open <code>QuillConverter.exe</code> from the
+extracted folder. If it names a missing file or DLL, extract the zip
+again into an empty folder and check your antivirus quarantine. If it
+says “Python reported”, send the launch log to support:
+<code>data\logs\launch.log</code> beside a portable copy, or
 <code>%APPDATA%\Quill\logs\QuillConverter-launch.log</code> for an
 installed one. If nothing at all happens and there is no message, a
 Quill Converter is probably already running; check the notification area
@@ -1823,9 +2148,11 @@ the <code>data</code> folder beside the program for the portable copy.
 Uninstalling never deletes the shared data folder; another app in the
 family may still be using it.</p>
 <p>Starting with the environment variable <code>QUILL_SAFE_MODE=1</code>
-runs Quill Converter in Safe Mode. Everything local still works; Convert
-from URL, Process with Auphonic, Auphonic Work Waiting and everything in
-the AI menu are refused.</p>
+runs Quill Converter in Safe Mode. Everything local still works, the
+picture comparison included; Convert from URL, Process with Auphonic,
+Auphonic Work Waiting, Upload to WordPress, Scribe for Documents,
+picture suggestions and revisions, and everything in the AI menu are
+refused.</p>
 <p>Your AI choice is kept in its own file,
 <code>converter-ai.json</code>, in the same data folder.</p>
 <h3 id="your-version-and-updates">Your version and updates</h3>
@@ -1874,8 +2201,9 @@ what happened. If a conversion failed, open the Conversion Report
 where to go next</h3>
 <p>F1 explains wherever you are, Troubleshooting covers the common
 problems, and Help &gt; Get Help from Support… (Ctrl+Alt+F2) writes to a
-person. The keyboard reference below lists every key, so it is a good
-page to come back to.</p>
+person. The Quill Converter Keyboard Reference lists every key, so it is
+a good page to come back to. Chapter 11 is about converting
+documents.</p>
 <h2 id="chapter-11-documents-with-scribe-for-documents">Chapter 11:
 Documents, with Scribe for Documents</h2>
 <p>Quill Converter converts audio and video on your computer. With
@@ -2266,10 +2594,14 @@ licence, LICENSE.txt, are also in the folder where Quill Converter is
 installed or unpacked, so you can open them without starting the
 app.</p>
 <h2 id="keyboard-reference">Keyboard reference</h2>
-<p>The same list is in the app: Help &gt; Keyboard Shortcuts…
-(Ctrl+Alt+K) shows every key in a read-only window you can arrow
-through.</p>
-<h3 id="file-menu">File menu</h3>
+<p>Every key in Quill Converter, grouped by menu and by window with
+every access key, is in the <strong>Quill Converter Keyboard
+Reference</strong>: <code>keyboard-reference.html</code> in the same
+folder as this guide, with an EPUB beside it, and on the web at <a
+href="https://www.quillforall.org/docs/converter-keyboard-reference.html">https://www.quillforall.org/docs/converter-keyboard-reference.html</a>.
+In the app, Help &gt; Keyboard Shortcuts… (Ctrl+Alt+K) shows every menu
+key in a read-only window you can arrow through.</p>
+<p>The keys you will use most:</p>
 <table>
 <thead>
 <tr>
@@ -2283,99 +2615,6 @@ through.</p>
 <td>Ctrl+O</td>
 </tr>
 <tr>
-<td>Add Folder…</td>
-<td>Ctrl+Shift+O</td>
-</tr>
-<tr>
-<td>Paste Files</td>
-<td>Ctrl+V</td>
-</tr>
-<tr>
-<td>Convert from URL…</td>
-<td>Ctrl+U</td>
-</tr>
-<tr>
-<td>Open Output Folder</td>
-<td>Ctrl+Shift+F</td>
-</tr>
-<tr>
-<td>Minimize to Tray</td>
-<td>Ctrl+W</td>
-</tr>
-<tr>
-<td>Show and Hide Key…</td>
-<td>Ctrl+Alt+Shift+H</td>
-</tr>
-<tr>
-<td>Exit</td>
-<td>Ctrl+Q</td>
-</tr>
-</tbody>
-</table>
-<h3 id="queue-menu">Queue menu</h3>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Key</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>File Properties…</td>
-<td>Alt+Enter</td>
-</tr>
-<tr>
-<td>Chapter Workbench…</td>
-<td>Ctrl+H</td>
-</tr>
-<tr>
-<td>Edit Tags…</td>
-<td>Ctrl+T</td>
-</tr>
-<tr>
-<td>Remove from Queue</td>
-<td>Ctrl+Delete</td>
-</tr>
-<tr>
-<td>Clear Queue</td>
-<td>Ctrl+Shift+Delete</td>
-</tr>
-<tr>
-<td>Move Up</td>
-<td>Alt+Up</td>
-</tr>
-<tr>
-<td>Move Down</td>
-<td>Alt+Down</td>
-</tr>
-</tbody>
-</table>
-<h3 id="view-menu">View menu</h3>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Key</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Advanced Options (show or hide)</td>
-<td>Ctrl+Alt+V</td>
-</tr>
-</tbody>
-</table>
-<h3 id="convert-menu">Convert menu</h3>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Key</th>
-</tr>
-</thead>
-<tbody>
-<tr>
 <td>Convert Now (Stop while running)</td>
 <td>Ctrl+Enter</td>
 </tr>
@@ -2385,183 +2624,36 @@ through.</p>
 </tr>
 <tr>
 <td>Preview Original</td>
-<td>Ctrl+Shift+P</td>
+<td>Ctrl+Alt+O</td>
 </tr>
 <tr>
-<td>Custom Effects…</td>
-<td>Ctrl+E</td>
+<td>Compare Converted Picture…</td>
+<td>Ctrl+Alt+P</td>
 </tr>
 <tr>
-<td>Join into One File…</td>
-<td>Ctrl+J</td>
-</tr>
-<tr>
-<td>Split by Chapters</td>
-<td>Ctrl+Shift+S</td>
-</tr>
-<tr>
-<td>Process with Auphonic…</td>
-<td>Ctrl+Shift+A</td>
-</tr>
-<tr>
-<td>Auphonic Work Waiting…</td>
-<td>Ctrl+Alt+A</td>
-</tr>
-<tr>
-<td>Auphonic Production History…</td>
-<td>Ctrl+Alt+H</td>
-</tr>
-<tr>
-<td>Auphonic Account…</td>
-<td>Ctrl+Alt+Shift+A</td>
+<td>File Properties…</td>
+<td>Alt+Enter</td>
 </tr>
 <tr>
 <td>Conversion Report…</td>
 <td>Ctrl+R</td>
 </tr>
 <tr>
-<td>Open Output Folder When Done</td>
-<td>Ctrl+Shift+W</td>
-</tr>
-</tbody>
-</table>
-<h3 id="ai-menu">AI menu</h3>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Key</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ask…</td>
-<td>Ctrl+Shift+8</td>
-</tr>
-<tr>
-<td>Which AI Am I Using</td>
-<td>Ctrl+F8</td>
-</tr>
-<tr>
-<td>Choose Your AI…</td>
-<td>Ctrl+Shift+F8</td>
-</tr>
-<tr>
-<td>Will This Play on My Device?…</td>
-<td>Ctrl+Shift+D</td>
-</tr>
-<tr>
-<td>Make This Right for My Player…</td>
-<td>Ctrl+F3</td>
-</tr>
-<tr>
-<td>Use My ChatGPT Subscription…</td>
-<td>Alt+F5</td>
-</tr>
-<tr>
-<td>Use My Own AI Key…</td>
-<td>Alt+F2</td>
-</tr>
-<tr>
-<td>AI Usage…</td>
-<td>Ctrl+Alt+Shift+F2</td>
-</tr>
-<tr>
-<td>Privacy Agreement…</td>
-<td>Ctrl+Alt+Shift+K</td>
-</tr>
-</tbody>
-</table>
-<h3 id="help-menu">Help menu</h3>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Key</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Help for This Window</td>
-<td>F1</td>
-</tr>
-<tr>
-<td>Find a Setting or Command…</td>
-<td>Ctrl+Alt+Shift+S</td>
-</tr>
-<tr>
-<td>User Guide</td>
-<td>Ctrl+F1</td>
-</tr>
-<tr>
-<td>Release Notes</td>
-<td>Shift+F1</td>
-</tr>
-<tr>
-<td>What’s New (the changelog)</td>
-<td>Ctrl+Shift+F1</td>
-</tr>
-<tr>
-<td>Product Requirements</td>
-<td>Alt+Shift+F1</td>
-</tr>
-<tr>
-<td>Keyboard Shortcuts…</td>
-<td>Ctrl+Alt+K</td>
-</tr>
-<tr>
 <td>Activity…</td>
 <td>Shift+F9</td>
 </tr>
 <tr>
-<td>Repeat Last Result</td>
-<td>F9</td>
+<td>Find a Setting or Command…</td>
+<td>Ctrl+Shift+P</td>
 </tr>
 <tr>
-<td>Get Help from Support…</td>
-<td>Ctrl+Alt+F2</td>
-</tr>
-<tr>
-<td>Get FFmpeg…</td>
-<td>Ctrl+Alt+F</td>
-</tr>
-<tr>
-<td>Check for Updates…</td>
-<td>Ctrl+Alt+U</td>
-</tr>
-<tr>
-<td>About Quill Converter</td>
-<td>Alt+F1</td>
+<td>Help for This Window</td>
+<td>F1</td>
 </tr>
 </tbody>
 </table>
-<h3 id="anywhere">Anywhere</h3>
-<table>
-<thead>
-<tr>
-<th>Action</th>
-<th>Key</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Show or hide Quill Converter</td>
-<td>The key you chose (none at first)</td>
-</tr>
-<tr>
-<td>Remove the highlighted queue row</td>
-<td>Delete</td>
-</tr>
-<tr>
-<td>Next window, previous window</td>
-<td>Ctrl+Tab, Ctrl+Shift+Tab</td>
-</tr>
-<tr>
-<td>Go to window 1 to 9</td>
-<td>Ctrl+1 to Ctrl+9</td>
-</tr>
-</tbody>
-</table>
+<h3 id="turning-a-recording-into-text">Turning a recording into
+text</h3>
 <p>Quill Converter changes recordings from one format to another; it
 does not listen to them or write down what is said, and it has no speech
 engine of its own. To turn a recording into text, open QUILL Transcribe
@@ -2569,7 +2661,6 @@ from the Start menu and choose Transcribe a Recording… on its File menu
 (Shift+F5 in QUILL Transcribe), or in QUILL choose Transcribe Audio or
 Video (Offline)… under Tools, then Speech. Both can do the work entirely
 on your own computer, with the speech engine you chose in that app.</p>
-<p>The <strong>Window</strong> menu lists the open windows.</p>
 </main>
 </body>
 </html>

@@ -198,6 +198,22 @@ def lite_handler(command_id: str) -> str:
 
 CommandRow = tuple[str, str, str, str, str]
 
+# Network-specific rows that are implemented in QUILL but are deliberately absent
+# from QUILL Lite. Keeping the shared table while filtering here preserves one
+# source of truth and leaves a standalone publishing app free to add these rows
+# back through the same shared implementation.
+LITE_EXCLUDED_COMMAND_IDS: frozenset[str] = frozenset({
+    "forms.payments_setup",
+    "forms.insert_payment",
+    "forms.verify_payments",
+    "forms.publish",
+    "forms.insert_into_page",
+    "forms.test_on_site",
+    "forms.responses",
+    "forms.save_github",
+    "forms.open_github",
+})
+
 
 def _lite(entries: tuple[Entry, ...], path: str) -> list[CommandRow]:
     rows: list[CommandRow] = []
@@ -208,6 +224,8 @@ def _lite(entries: tuple[Entry, ...], path: str) -> list[CommandRow]:
             rows.append((path, entry.title, "", "", "sub"))
             rows.extend(_lite(entry.rows, f"{path}|{entry.title}"))
         else:
+            if entry[0] in LITE_EXCLUDED_COMMAND_IDS:
+                continue
             rows.append((path, entry[1], layer_chord(entry[0]), lite_handler(entry[0]), ""))
     return rows
 

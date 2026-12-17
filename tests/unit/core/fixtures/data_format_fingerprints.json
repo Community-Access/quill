@@ -75,6 +75,7 @@
             "notify_download_finished": "bool",
             "notify_sleep_last_minute": "bool",
             "notify_import_finished": "bool",
+            "notify_transcription_finished": "bool",
             "launch_digest": "bool",
             "toasts_enabled": "bool",
             "announce_up_next": "bool",
@@ -90,6 +91,7 @@
             "podcast_check_interval_minutes": "int",
             "podcast_check_audible_tick": "bool",
             "podcast_check_interrupt_speech": "bool",
+            "refresh_after_import": "bool",
             "menu_mode": "str",
             "show_status_bar": "bool",
             "hide_caught_up": "bool"
@@ -103,10 +105,10 @@
         "function:quill.core.podcasts.history:save_history": "sha256:11569cd7e59cd52f"
       },
       "classification": "additive, compatible",
-      "note": "#1986: save_history now writes through ordered_save (snapshot tickets); the same keys, moved into _write. No shape change."
+      "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
     },
     "cast.library": {
-      "current": 2,
+      "current": 3,
       "shape": {
         "dataclass:quill.core.podcasts.subscriptions:PodcastLibrary": {
           "quill.core.podcasts.filter_conditions:FilterCondition": {
@@ -153,6 +155,7 @@
             "mode_override": "str",
             "played": "bool",
             "intro_skipped": "bool",
+            "hidden": "bool",
             "content_hash": "str",
             "source_filename": "str",
             "feed_title": "str",
@@ -366,9 +369,11 @@
             "scope_overrides": "dict[str, dict[str, object]]",
             "show_labels": "dict[str, list[str]]",
             "show_check_state": "dict[str, dict[str, object]]",
+            "feed_repairs": "dict[str, dict[str, object]]",
             "watched_folders": "list[WatchedFolder]",
             "onboarding": "OnboardingState",
-            "show_folder_copies": "dict[str, list[str | None]]"
+            "show_folder_copies": "dict[str, list[str | None]]",
+            "browse_shows": "dict[str, PodcastShow]"
           },
           "quill.core.podcasts.watched_folders:WatchedFolder": {
             "path": "str",
@@ -389,9 +394,9 @@
             "seen": "dict[str, str]"
           }
         },
-        "function:quill.core.podcasts.subscriptions:save_library": "sha256:4a4485eeda51a642"
+        "function:quill.core.podcasts.subscriptions:save_library": "sha256:d5833dc419742685"
       },
-      "classification": "additive, compatible",
+      "classification": "version bumped",
       "note": ""
     },
     "converter.queue": {
@@ -459,14 +464,15 @@
             "auphonic_preset_name": "str",
             "auphonic_processing": "str",
             "auphonic_denoise": "bool",
-            "auphonic_format": "str"
+            "auphonic_format": "str",
+            "auphonic_beta": "bool"
           }
         },
         "function:quill.core.converter_settings:save": "sha256:b3bac32b755d2a62",
         "constant:quill.core.converter_settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "Registered real serializer fingerprints when these products joined release channels."
+      "note": "Adds the optional Auphonic beta boolean. Prior readers ignore it and retain existing fields; a save by a prior writer omits the new preference."
     },
     "inkwell.settings": {
       "current": 1,
@@ -550,6 +556,9 @@
             "windows_dictation_self_repair": "bool",
             "windows_dictation_polish": "bool",
             "windows_dictation_share_family": "str",
+            "windows_dictation_find_speakers": "bool",
+            "notify_transcription_finished": "bool",
+            "toasts_enabled": "bool",
             "theme": "str",
             "font_name": "str",
             "font_size": "int",
@@ -603,12 +612,14 @@
             "problems_pane_visible": "bool",
             "problems_check_after_pause": "bool",
             "problems_all_open_files": "bool",
+            "open_progress_on_start": "bool",
             "language_servers_enabled": "bool",
             "language_servers_off": "list[str]",
             "language_server_completions": "bool",
             "language_server_problems": "bool",
             "parameter_hints_as_you_type": "bool",
             "spell_check_while_typing": "bool",
+            "spellcheck_language": "str",
             "autoformat_smart_quotes": "bool",
             "autoformat_dashes": "bool",
             "autocorrect_misspellings": "bool",
@@ -641,16 +652,16 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "adds session_active_file (which reopened document to land in); older builds ignore it"
+      "note": "Optional spellcheck_language defaults to en_US. Verified previous Lite ignores the unknown key and preserves known values when loading."
     },
     "quill.keymap": {
       "current": 1,
       "shape": {
-        "function:quill.core.keymap:_persisted_keymap_document": "sha256:a5c54fc8f894ca2f",
+        "function:quill.core.keymap:_persisted_keymap_document": "sha256:71ff2325d2289b04",
         "constant:quill.core.keymap:KEYMAP_DEFAULTS_EPOCH": "1"
       },
       "classification": "additive, compatible",
-      "note": "fingerprint method moved from ast.dump to ast.unparse (Python 3.12/3.13 stable); shape unchanged"
+      "note": "#4362: a clear of an app chord whose DEFAULT_KEYMAP value is empty is now kept as an explicit \"\" entry; older builds ignore it (they treat it as the default) and a rewrite by one drops it"
     },
     "quill.settings": {
       "current": 2,
@@ -700,6 +711,9 @@
             "windows_dictation_self_repair": "bool",
             "windows_dictation_polish": "bool",
             "windows_dictation_share_family": "str",
+            "windows_dictation_find_speakers": "bool",
+            "notify_transcription_finished": "bool",
+            "toasts_enabled": "bool",
             "theme": "str",
             "keyboard_pack": "str",
             "soft_wrap": "bool",
@@ -752,6 +766,7 @@
             "problems_pane_visible": "bool",
             "problems_check_after_pause": "bool",
             "problems_all_open_files": "bool",
+            "open_progress_on_start": "bool",
             "language_servers_enabled": "bool",
             "language_servers_off": "list[str]",
             "language_server_completions": "bool",
@@ -1118,6 +1133,9 @@
           "windows_dictation_self_repair": "_ungrouped",
           "windows_dictation_polish": "_ungrouped",
           "windows_dictation_share_family": "_ungrouped",
+          "windows_dictation_find_speakers": "_ungrouped",
+          "notify_transcription_finished": "transcription",
+          "toasts_enabled": "transcription",
           "theme": "general",
           "keyboard_pack": "_ungrouped",
           "soft_wrap": "editing",
@@ -1170,6 +1188,7 @@
           "problems_pane_visible": "_ungrouped",
           "problems_check_after_pause": "_ungrouped",
           "problems_all_open_files": "editing",
+          "open_progress_on_start": "_ungrouped",
           "language_servers_enabled": "_ungrouped",
           "language_servers_off": "_ungrouped",
           "language_server_completions": "_ungrouped",
@@ -1494,6 +1513,25 @@
         "constant:quill.core.settings_migration:SETTINGS_SCHEMA_VERSION": "2"
       },
       "classification": "additive, compatible",
+      "note": "Optional local find-speakers preference defaults off in the editors. Prior versions ignore the new boolean, and the previous queue preserves unknown speaker counts."
+    },
+    "quillville.settings": {
+      "current": 1,
+      "shape": {
+        "dataclass:quill.core.quillville.settings:QuillVilleSettings": {
+          "quill.core.quillville.settings:QuillVilleSettings": {
+            "check_automatically": "bool",
+            "check_interval_hours": "int",
+            "install_automatically": "bool",
+            "seen_app_keys": "list[str]",
+            "last_checked": "str",
+            "read_only": "bool"
+          }
+        },
+        "function:quill.core.quillville.settings:save_settings": "sha256:d529f0728af1d684",
+        "constant:quill.core.quillville.settings:SCHEMA_VERSION": "1"
+      },
+      "classification": "baseline",
       "note": ""
     },
     "radio.favorites": {
@@ -1524,7 +1562,8 @@
           },
           "quill.core.radio.favorites:RadioFavoritesStore": {
             "favorites": "list[FavoriteStation]",
-            "folders": "list[str]"
+            "folders": "list[str]",
+            "read_failed": "bool"
           },
           "quill.core.radio.models:RadioStation": {
             "name": "str",
@@ -1549,15 +1588,20 @@
             "match_reason": "str"
           }
         },
-        "function:quill.core.radio.favorites:save_favorites": "sha256:92e742e7b8c764f4"
+        "function:quill.core.radio.favorites:save_favorites": "sha256:3b4bc099c235f758"
       },
       "classification": "additive, compatible",
-      "note": "2026-11-07: FavoriteStation.timeshift_minutes added with default -1 (follow Preferences). Older builds read favorites by named keys and ignore it; if an older build saves the file, the per-station length is dropped and the station follows Preferences again, which is safe."
+      "note": "read_failed is in-memory only; the file shape is unchanged (#3396)"
     },
     "radio.history": {
       "current": 2,
       "shape": {
         "dataclass:quill.core.radio.history:RadioHistory": {
+          "quill.core.radio.history:ProfileRecovery": {
+            "copy": "Path | None",
+            "digest": "bytes | None",
+            "repaired": "bool"
+          },
           "quill.core.radio.history:RadioHistory": {
             "stations": "list[RadioStation]",
             "resume_on_launch": "bool",
@@ -1654,7 +1698,8 @@
             "ai_connection": "str",
             "ai_copilot_model": "str",
             "ai_codex_model": "str",
-            "ai_picture_consent": "list[str]"
+            "ai_picture_consent": "list[str]",
+            "_recovery": "ProfileRecovery | None"
           },
           "quill.core.radio.models:RadioStation": {
             "name": "str",
@@ -1692,7 +1737,7 @@
         "function:quill.core.radio.history_store:save_history": "sha256:ab4ddc8289ea7635"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "Radio profile recovery keeps save permission in memory only. Saved keys are unchanged (#2800)."
     },
     "shared.listens": {
       "current": 1,
@@ -1828,7 +1873,10 @@
             "start_in_tray": "bool",
             "close_to_tray": "bool",
             "inkwell_checked": "bool",
+            "notify_transcription_finished": "bool",
+            "toasts_enabled": "bool",
             "dictation": "dict[str, Any]",
+            "open_progress_on_start": "bool",
             "ai_connection": "str",
             "ai_own_key_provider": "str",
             "ai_own_key_model": "str",
@@ -1840,11 +1888,11 @@
             "read_only": "bool"
           }
         },
-        "function:quill.core.transcribe.settings:save_settings": "sha256:a56ec0b467983505",
+        "function:quill.core.transcribe.settings:save_settings": "sha256:79bbcd3f99da4daf",
         "constant:quill.core.transcribe.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
     },
     "weather.settings": {
       "current": 1,
@@ -1878,6 +1926,7 @@
             "show_pollen": "bool",
             "show_marine": "bool",
             "report_fields": "list[str]",
+            "report_style": "str",
             "history_years": "int",
             "alert_severity_floor": "str",
             "muted_events": "list[str]",
@@ -1894,13 +1943,14 @@
             "quick_include_wind": "bool",
             "quick_include_humidity": "bool",
             "quick_include_alert_count": "bool",
-            "quick_include_data_age": "bool"
+            "quick_include_data_age": "bool",
+            "suggest_location_ask_first": "bool"
           }
         },
-        "function:quill.core.weather.settings:save_settings": "sha256:719fc3d469630251"
+        "function:quill.core.weather.settings:save_settings": "sha256:939a5a15ebc05b38"
       },
       "classification": "additive, compatible",
-      "note": "adds app_startup_view (what a launch shows); app_start_in_tray is still written, kept in step with it, so an older build reads the tray choice and ignores the new key"
+      "note": ""
     }
   }
 }

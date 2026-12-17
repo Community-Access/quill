@@ -41,20 +41,22 @@ import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
+from quill.core.file_lock import guarded_write
 from quill.core.net import verified_ssl_context
 from quill.core.paths import app_data_dir
 from quill.core.radio.models import RadioStation
 from quill.core.storage import (
     StoreUnreadableError,
-    read_json,
     read_json_strict,
     write_json_atomic,
 )
+from quill.stability.redaction import redact_url_userinfo
 
 _TIMEOUT_SECONDS = 12.0
 _MAX_BYTES = 2_000_000
@@ -80,7 +82,13 @@ class Server:
 
     @property
     def display_name(self) -> str:
-        return self.name or urllib.parse.urlsplit(self.root).netloc or self.root
+        # A Server may have come straight from an older profile. Never echo
+        # the URL authority (or the full address) as a fallback label.
+        return (
+            redact_url_userinfo(self.name)
+            or normalize_root(self.root).partition("://")[2]
+            or "Server"
+        )
 
 
 def refuse_in_safe_mode(safe_mode: bool) -> None:
@@ -103,19 +111,22 @@ def normalize_root(url: str) -> str:
         return ""
     if "://" not in value:
         value = f"http://{value}"
-    parsed = urllib.parse.urlsplit(value)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        host = parsed.hostname or ""
+        port = parsed.port
+    except ValueError:
         return ""
-    host = parsed.netloc
-    # "not a url" survives urlsplit once a scheme is prepended, so a netloc has
-    # to actually look like a host: no whitespace, and either a dot, a port, or
-    # the one bare name that is genuinely valid.
-    if any(ch.isspace() for ch in host):
+    if parsed.scheme not in ("http", "https") or not host or any(ch.isspace() for ch in host):
         return ""
-    bare = host.rsplit("@", 1)[-1]
-    if "." not in bare and ":" not in bare and bare.lower() != "localhost":
+    if "." not in host and ":" not in host and port is None and host != "localhost":
         return ""
-    return f"{parsed.scheme}://{host}"
+    # Status requests are anonymous. Keep no account information from a
+    # pasted stream URL, including in the address spoken before probing it.
+    authority = f"[{host}]" if ":" in host else host
+    if port is not None:
+        authority += f":{port}"
+    return f"{parsed.scheme}://{authority}"
 
 
 # --- the stored list ----------------------------------------------------------
@@ -130,70 +141,91 @@ class ServerStore:
     def _path(self) -> Path:
         return (self._dir or app_data_dir()) / _FILE_NAME
 
+    @staticmethod
+    def _clean(row: object) -> object:
+        """Retain unknown fields and future record types during privacy cleanup."""
+        if not isinstance(row, dict):
+            return row
+        clean = row.copy()
+        if isinstance(root := row.get("root"), str):
+            clean["root"] = normalize_root(root) or redact_url_userinfo(root)
+        if isinstance(name := row.get("name"), str):
+            clean["name"] = redact_url_userinfo(name)
+        return clean
+
+    @staticmethod
+    def _servers(rows: list[object]) -> list[Server]:
+        result = []
+        for row in rows:
+            if isinstance(row, dict) and isinstance(address := row.get("root"), str):
+                if root := normalize_root(address):
+                    result.append(Server(root, str(row.get("name", "")).strip()))
+        return result
+
+    def _write(self, change: Callable[[list[object]], list[object]]) -> list[object] | None:
+        """Re-read under the lock so a cleanup cannot erase a concurrent edit."""
+        path = self._path()
+        try:
+            with guarded_write(path, timeout_s=0.1, stale_after_s=60, require_lock=True):
+                raw = read_json_strict(path, [])
+                if not isinstance(raw, list):
+                    return None
+                rows = change([self._clean(row) for row in raw])
+                if rows != raw:
+                    write_json_atomic(path, rows)
+                return rows
+        except (StoreUnreadableError, OSError, TypeError, ValueError):
+            return None
+
     def all(self) -> list[Server]:
         try:
-            data = read_json(self._path(), [])
-        except OSError:
-            return []
-        servers: list[Server] = []
-        for row in data if isinstance(data, list) else []:
-            if not isinstance(row, dict):
-                continue
-            root = normalize_root(str(row.get("root", "")))
-            if root:
-                servers.append(Server(root=root, name=str(row.get("name", "")).strip()))
-        return servers
-
-    def _servers_for_write(self) -> list[Server] | None:
-        """The stored servers, or None when the file exists but cannot be read.
-
-        A read failure used to look like "no servers", and the next change wrote
-        that over the listener's whole list (review #3438, #2799).
-        """
-        try:
-            read_json_strict(self._path(), [])
+            data = read_json_strict(self._path(), [])
         except StoreUnreadableError:
-            return None
-        return self.all()
+            return []
+        if not isinstance(data, list):
+            return []
+        rows = [self._clean(row) for row in data]
+        if rows != data:
+            # If the file is locked, still show only the safe in-memory copy.
+            saved = self._write(lambda latest: latest)
+            if saved is not None:
+                rows = saved
+        return self._servers(rows)
 
     def add(self, url: str, name: str = "") -> Server | None:
-        """Add a server. Returns the stored record, or ``None`` for a bad address.
-
-        Adding one that is already there is a no-op rather than a duplicate --
-        pasting the same station twice is a very ordinary thing to do.
-        """
+        """Add a server once. Return None for an invalid address or a failed save."""
         root = normalize_root(url)
         if not root:
             return None
-        servers = self._servers_for_write()
-        if servers is None:
-            return None  # unreadable right now: change nothing
-        for existing in servers:
-            if existing.root == root:
-                return existing
-        server = Server(root=root, name=name.strip())
-        self._write([*servers, server])
-        return server
+
+        def append(rows: list[object]) -> list[object]:
+            if not any(isinstance(row, dict) and row.get("root") == root for row in rows):
+                rows.append({"root": root, "name": redact_url_userinfo(name.strip())})
+            return rows
+
+        saved = self._write(append)
+        return next((s for s in self._servers(saved or []) if s.root == root), None)
 
     def remove(self, root: str) -> None:
         wanted = normalize_root(root)
-        servers = self._servers_for_write()
-        if servers is not None:
-            self._write([s for s in servers if s.root != wanted])
+        if wanted:
+            self._write(
+                lambda rows: [
+                    row for row in rows if not isinstance(row, dict) or row.get("root") != wanted
+                ]
+            )
 
     def rename(self, root: str, name: str) -> None:
         wanted = normalize_root(root)
-        servers = self._servers_for_write()
-        if servers is not None:
-            self._write([
-                Server(root=s.root, name=name.strip()) if s.root == wanted else s for s in servers
-            ])
 
-    def _write(self, servers: list[Server]) -> None:
-        try:
-            write_json_atomic(self._path(), [{"root": s.root, "name": s.name} for s in servers])
-        except (OSError, TypeError, ValueError):  # pragma: no cover - environmental
-            return
+        def rename_rows(rows: list[object]) -> list[object]:
+            for row in rows:
+                if isinstance(row, dict) and row.get("root") == wanted:
+                    row["name"] = redact_url_userinfo(name.strip())
+            return rows
+
+        if wanted:
+            self._write(rename_rows)
 
 
 # --- reading a server ---------------------------------------------------------

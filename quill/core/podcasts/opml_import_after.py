@@ -55,6 +55,7 @@ def apply_permanent_moves(
                 result.error,
                 result.corrected_url,
                 applied=applied,
+                kind=result.kind,
             )
         )
     return updated

@@ -63,7 +63,7 @@ class EditReleaseDialog:
         root.Add(self._name, 0, wx.EXPAND | wx.ALL, 8)
 
         root.Add(wx.StaticText(panel, label="Release n&otes:"), 0, wx.LEFT, 8)
-        self._body = wx.TextCtrl(panel, value=release.body, style=wx.TE_MULTILINE | wx.TE_RICH2)
+        self._body = wx.TextCtrl(panel, value=release.body, style=wx.TE_MULTILINE)
         self._body.SetName("Release notes, in Markdown")
         self._body.SetHelpText(
             "The release notes, in Markdown. Arrow through them like a document; "

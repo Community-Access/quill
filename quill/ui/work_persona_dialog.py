@@ -14,6 +14,7 @@ import wx
 
 from quill.core.features import PROFILE_DEFINITIONS
 from quill.core.keymap import list_keymap_profiles
+from quill.core.storage import StoreUnreadableError
 from quill.core.work_persona import WorkPersona, WorkPersonaStore
 from quill.ui.dpi import dip_size
 
@@ -246,10 +247,14 @@ class WorkPersonaDialog:
         if persona is None:
             return
         existing = self._store.get(persona.name)
-        if existing is None:
-            self._store.create(persona)
-        else:
-            self._store.update(persona)
+        try:
+            if existing is None:
+                self._store.create(persona)
+            else:
+                self._store.update(persona)
+        except StoreUnreadableError as exc:
+            self._set_status(f"{exc.args[0]} Nothing was saved.")
+            return
         self._rebuild_list(select_name=persona.name)
         self._set_status(f"Saved persona '{persona.name}'.")
 
@@ -257,7 +262,11 @@ class WorkPersonaDialog:
         persona = self._selected_persona()
         if persona is None:
             return
-        self._store.remove(persona.name)
+        try:
+            self._store.remove(persona.name)
+        except StoreUnreadableError as exc:
+            self._set_status(f"{exc.args[0]} Nothing was deleted.")
+            return
         self._rebuild_list()
         self._set_status(f"Deleted persona '{persona.name}'.")
 

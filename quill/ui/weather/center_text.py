@@ -19,6 +19,7 @@ __all__ = [
     "_period_detail_text",
     "_spell_out",
     "_temp_words",
+    "failed_report_status",
 ]
 
 
@@ -44,6 +45,8 @@ def _spell_out(text: str) -> str:
 
 def _temp_words(period: Any) -> str:
     scale = "Fahrenheit" if period.temperature_unit == "F" else "Celsius"
+    if period.temperature is None:  # the service sent none: say so, keep the rest
+        return "temperature unknown"
     return f"{period.temperature} degrees {scale}"
 
 
@@ -91,7 +94,8 @@ NO_LOCATIONS = first_task_line(
             "Add Location",
             does=(
                 "finds a place anywhere in the world by ZIP code, city or address, "
-                "over the internet"
+                "over the internet, and its Suggest My Location button offers the town "
+                "your internet connection is in"
             ),
             key="Alt+A",
         ),
@@ -133,6 +137,16 @@ def failed_status(error: object, *, checked: object, shown_place: str, place: st
         whose = "" if shown_place == place else f" for {shown_place}"
         said += f" Still showing the earlier reading{whose}{when}."
     return f"{said} Refresh (Alt+R) tries again."
+
+
+def failed_report_status(result: object, *, checked: object, shown_place: str, place: str) -> str:
+    """A worker failure or unusable answer, worded like any failed refresh."""
+    error = (
+        result
+        if isinstance(result, BaseException)
+        else RuntimeError("The weather service returned no report.")
+    )
+    return failed_status(error, checked=checked, shown_place=shown_place, place=place)
 
 
 def status_line(report: Any) -> str:

@@ -71,7 +71,7 @@ class WeatherWatchMixin:
         locations = getattr(self, "_weather_monitor_locations", [])
         if not locations or getattr(self, "_weather_monitor_paused", False):
             return
-        from quill.core.weather import alert_source_registry, alert_sources
+        from quill.core.weather import alert_sources
 
         locations = self._weather_locations_to_poll(locations)  # type: ignore[attr-defined]
         if not locations:
@@ -86,32 +86,37 @@ class WeatherWatchMixin:
         def _make_work(loc: Any) -> Any:
             def _work(**_kwargs: Any) -> object:
                 try:
-                    found = alert_sources.fetch_alerts(
+                    return alert_sources.fetch_alerts(
                         loc.latitude,
                         loc.longitude,
                         safe_mode=self._safe_mode,
                         data_dir=self._weather_data_dir(),  # type: ignore[attr-defined]
                         zone=getattr(loc, "zone_id", ""),
                     )
-                    return alert_source_registry.merge_into(found)  # Quillins' too (#3933)
                 except Exception as exc:  # noqa: BLE001 - a missed poll, never the end
                     return exc
 
             return _work
 
+        run = getattr(self, "_weather_monitor_run", 0)
         for location in locations:
             loc = location
 
             def _ok(_op: str, result: object, loc: Any = loc) -> None:
-                self._wx.CallAfter(self._weather_monitor_poll_done, loc, result)
+                self._wx.CallAfter(self._weather_monitor_poll_done, loc, result, run)
 
             # A failure still completes the round, or the next tick is never armed.
             self._task_manager.submit(
                 "weather-monitor", _make_work(loc), on_success=_ok, on_failure=_ok
             )
 
-    def _weather_monitor_poll_done(self, location: Any, result: object) -> None:
+    def _weather_monitor_poll_done(
+        self, location: Any, result: object, run: int | None = None
+    ) -> None:
         from quill.core.weather import alert_text, monitor
+
+        if run is not None and run != getattr(self, "_weather_monitor_run", 0):
+            return  # from a run since stopped or restarted: not this round's (#3833)
 
         states = getattr(self, "_weather_monitor_states", {})
         state = states.get(getattr(location, "id", None))

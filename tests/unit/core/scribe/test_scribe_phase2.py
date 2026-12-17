@@ -241,7 +241,7 @@ def test_the_scribe_area_is_off_by_default_and_on_only_in_everything() -> None:
     from quill.core.lite.features import AREAS, DEFAULT_OFF, PROFILES
 
     ids = {area.id for area in AREAS}
-    assert "scribe" in ids and "scribe" in DEFAULT_OFF and len(ids) == 26
+    assert "scribe" in ids and "scribe" in DEFAULT_OFF and len(ids) == 23
     on = {p.id: "scribe" not in p.disabled for p in PROFILES}
     assert on == {
         "recommended": False,
@@ -252,14 +252,14 @@ def test_the_scribe_area_is_off_by_default_and_on_only_in_everything() -> None:
     }
     counts = {p.id: len(ids - set(p.disabled)) for p in PROFILES}
     assert counts == {
-        "recommended": 19,
-        "everything": 25,
-        "developer": 20,
+        "recommended": 17,
+        "everything": 22,
+        "developer": 18,
         "wordpad": 6,
         "notepad": 3,
     }
     for profile in PROFILES:  # each profile's own sentence carries its count
-        assert "of the 26 areas" in profile.description, profile.id
+        assert "of the 23 areas" in profile.description, profile.id
 
 
 def test_an_existing_store_gets_scribe_off_once(tmp_path: Path) -> None:

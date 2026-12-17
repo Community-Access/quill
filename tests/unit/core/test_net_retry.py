@@ -8,13 +8,21 @@ into deleting a live subscription.
 
 from __future__ import annotations
 
+import email.message
+import http.client
 import socket
 import ssl
 import urllib.error
 
 import pytest
 
-from quill.core.net_retry import DEFAULT_BACKOFF, is_transient, retry_transient
+from quill.core.net_retry import (
+    DEFAULT_BACKOFF,
+    MAX_RETRY_AFTER,
+    is_transient,
+    retry_after,
+    retry_transient,
+)
 
 
 def _http_error(code: int) -> urllib.error.HTTPError:
@@ -157,3 +165,67 @@ def test_a_caller_can_supply_its_own_idea_of_transient() -> None:
     with pytest.raises(ValueError):
         retry_transient(operation, sleep=lambda _s: None, transient=lambda _e: True)
     assert len(attempts) == 3
+
+
+# --- Retry-After and http.client failures (#2414, #2425, #3062) -------------
+
+
+def _throttled(code: int, value: str) -> urllib.error.HTTPError:
+    headers = email.message.Message()
+    headers["Retry-After"] = value
+    return urllib.error.HTTPError("https://example.com/feed.xml", code, "busy", headers, None)
+
+
+def test_a_429_waits_as_long_as_the_server_asks() -> None:
+    waits: list[float] = []
+    calls = iter([_throttled(429, "7"), "ok"])
+
+    def operation() -> str:
+        item = next(calls)
+        if isinstance(item, BaseException):
+            raise item
+        return item
+
+    assert retry_transient(operation, sleep=waits.append) == "ok"
+    assert waits == [7.0]
+
+
+def test_retry_after_is_capped() -> None:
+    assert retry_after(_throttled(503, "3600")) == MAX_RETRY_AFTER
+
+
+def test_retry_after_never_shortens_the_schedule() -> None:
+    waits: list[float] = []
+    errors = iter([_throttled(429, "0"), _throttled(429, "0")])
+
+    def operation() -> str:
+        try:
+            raise next(errors)
+        except StopIteration:
+            return "ok"
+
+    assert retry_transient(operation, sleep=waits.append) == "ok"
+    assert waits == list(DEFAULT_BACKOFF)
+
+
+def test_retry_after_reads_an_http_date_and_ignores_junk() -> None:
+    assert retry_after(_throttled(429, "Wed, 21 Oct 2015 07:28:00 GMT")) == 0.0
+    assert retry_after(_throttled(429, "soon")) is None
+    assert retry_after(_throttled(404, "5")) is None
+    assert retry_after(ValueError("x")) is None
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        http.client.IncompleteRead(b"partial"),
+        http.client.BadStatusLine("garbage"),
+        http.client.RemoteDisconnected("gone"),
+    ],
+)
+def test_a_truncated_or_garbled_reply_is_transient(error: BaseException) -> None:
+    assert is_transient(error)
+
+
+def test_an_over_long_header_line_is_permanent() -> None:
+    assert not is_transient(http.client.LineTooLong("header line"))

@@ -83,6 +83,22 @@ export function isMaintainer(association) {
   return MAINTAINER_ASSOCIATIONS.has(String(association || '').toUpperCase());
 }
 
+/**
+ * A maintainer by association, or by login: the accessibility owner and anyone
+ * in the config's optional "maintainers" list. The login check matters because
+ * GitHub reports a private organisation member as CONTRIBUTOR (or NONE) to the
+ * workflow's token, so by association alone the owner's own issues looked like
+ * outside reports: they were acknowledged, labelled awaiting response, never
+ * cleared by the owner's own comments, and reopened when the owner closed them.
+ */
+export function isMaintainerUser(user, association, config) {
+  if (isMaintainer(association)) return true;
+  const login = String((user && user.login) || '').toLowerCase();
+  if (!login || !config) return false;
+  return [config.owner, ...(config.maintainers || [])]
+    .some((name) => String(name || '').toLowerCase() === login);
+}
+
 function isOurBot(user, config) {
   return Boolean(user) && isBot(user) && user.login === config.botLogin;
 }
@@ -91,8 +107,10 @@ function hasMarker(comments, marker) {
   return comments.some((comment) => (comment.body || '').includes(marker));
 }
 
-function maintainerComments(comments) {
-  return comments.filter((c) => !isBot(c.user) && isMaintainer(c.author_association));
+function maintainerComments(comments, config) {
+  return comments.filter(
+    (c) => !isBot(c.user) && isMaintainerUser(c.user, c.author_association, config),
+  );
 }
 
 /**
@@ -103,7 +121,7 @@ function maintainerComments(comments) {
 export function isReport(issue, config) {
   if (!issue || issue.pull_request) return false;
   if (!labelNames(issue).includes(config.accessibilityLabel)) return false;
-  if (isBot(issue.user) || isMaintainer(issue.author_association)) return false;
+  if (isBot(issue.user) || isMaintainerUser(issue.user, issue.author_association, config)) return false;
   return new Date(issue.created_at) >= new Date(`${config.installDate}T00:00:00Z`);
 }
 
@@ -127,13 +145,20 @@ export function addBusinessDays(start, days) {
 }
 
 const OUTCOME_LINE = /^[ \t]*(?:[-*][ \t]+)?(?:\*\*|__)?outcome(?:\*\*|__)?[ \t]*:/im;
+// A comment that names where the work went or what fixed it: an issue or pull
+// request (#123 or owner/repo#123) or a commit hash of 7 to 40 hex digits
+// with at least one digit, so an ordinary word such as "defaced" is not one.
+const NAMES_A_REFERENCE = /(?:^|[^\w&])#\d+\b|[\w.-]+\/[\w.-]+#\d+\b|\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/i;
+const CLOSED_AS_NOT_DONE = new Set(['not_planned', 'duplicate']);
 
 /**
  * Whether a closed report has a documented outcome: it was closed by a commit
- * or a merged pull request, or a maintainer wrote an "Outcome:" line after the
- * reporter's last comment. Returns a short description, or null.
+ * or a merged pull request; or, after the reporter's last comment, a
+ * maintainer wrote an "Outcome:" line, or a comment naming the issue, pull
+ * request or commit that holds the work, or, for a close as not planned or as
+ * a duplicate, any comment at all. Returns a short description, or null.
  */
-export async function findOutcome(client, issue, comments) {
+export async function findOutcome(client, issue, comments, config) {
   const timeline = await client.listTimeline(issue.number);
   const closes = timeline.filter((e) => e.event === 'closed');
   const lastClose = closes[closes.length - 1];
@@ -150,10 +175,16 @@ export async function findOutcome(client, issue, comments) {
   const after = byReporter.length
     ? new Date(byReporter[byReporter.length - 1].created_at)
     : new Date(issue.created_at);
-  const outcome = maintainerComments(comments).find(
-    (c) => new Date(c.created_at) > after && OUTCOME_LINE.test(c.body || ''),
-  );
-  return outcome ? 'an Outcome line' : null;
+  const answers = maintainerComments(comments, config)
+    .filter((c) => new Date(c.created_at) > after);
+  if (answers.some((c) => OUTCOME_LINE.test(c.body || ''))) return 'an Outcome line';
+  if (answers.some((c) => NAMES_A_REFERENCE.test(c.body || ''))) {
+    return 'a maintainer comment naming where the work is';
+  }
+  if (answers.length && CLOSED_AS_NOT_DONE.has(issue.state_reason)) {
+    return `a maintainer comment and a close as ${issue.state_reason.replace('_', ' ')}`;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------- wording
@@ -330,7 +361,7 @@ export async function acknowledgeReport(client, issue, config, log = []) {
   const comments = await client.listComments(issue.number);
   if (hasMarker(comments, MARKERS.ack)) return log;
   await comment(client, issue, acknowledgementComment(issue, config), log, 'acknowledgement');
-  if (maintainerComments(comments).length === 0) {
+  if (maintainerComments(comments, config).length === 0) {
     await setLabels(client, issue, [LABELS.awaiting], [], log);
   }
   return log;
@@ -341,7 +372,7 @@ export async function clearIfAnswered(client, issue, config, log = []) {
   const names = labelNames(issue);
   if (!names.includes(LABELS.awaiting) && !names.includes(LABELS.overdue)) return log;
   const comments = await client.listComments(issue.number);
-  if (maintainerComments(comments).length === 0) return log;
+  if (maintainerComments(comments, config).length === 0) return log;
   await setLabels(client, issue, [], [LABELS.awaiting, LABELS.overdue], log);
   return log;
 }
@@ -353,7 +384,7 @@ export async function sweepOverdue(client, config, now = new Date(), log = []) {
     if (labelNames(issue).includes(LABELS.overdue)) continue;
     const comments = await client.listComments(issue.number);
     const entry = [];
-    if (maintainerComments(comments).length) {
+    if (maintainerComments(comments, config).length) {
       await setLabels(client, issue, [], [LABELS.awaiting], entry);
     } else {
       const ack = comments.find((c) => (c.body || '').includes(MARKERS.ack));
@@ -372,7 +403,7 @@ export async function sweepOverdue(client, config, now = new Date(), log = []) {
 export async function gateClosedReport(client, issue, config, log = []) {
   if (!isReport(issue, config)) return log;
   const comments = await client.listComments(issue.number);
-  const outcome = await findOutcome(client, issue, comments);
+  const outcome = await findOutcome(client, issue, comments, config);
   if (!outcome) {
     await client.reopen(issue.number);
     issue.state = 'open';
@@ -417,9 +448,26 @@ async function ask(client, item, log) {
   return log;
 }
 
+/**
+ * A push to the default branch: credit each pull request merged by exactly
+ * this commit. Used instead of pull_request_target, which GitHub blocks on
+ * public repositories by default since 2026-12-03; push runs only trusted code
+ * from the default branch and still gets a token that can comment and label.
+ */
+export async function creditPushedMerge(client, payload, config, fullName, log = []) {
+  const sha = payload.after;
+  if (!sha || /^0+$/.test(sha)) return log;
+  const pulls = (await client.pullsForCommit(sha)) || [];
+  for (const pull of pulls) {
+    if (!pull.merged_at || pull.merge_commit_sha !== sha) continue;
+    await creditMergedPull(client, { ...pull, merged: true }, config, fullName, log);
+  }
+  return log;
+}
+
 export async function creditMergedPull(client, pull, config, fullName, log = []) {
   if (!pull.merged) return log;
-  if (isBot(pull.user) || isMaintainer(pull.author_association)) return log;
+  if (isBot(pull.user) || isMaintainerUser(pull.user, pull.author_association, config)) return log;
   let qualifies = labelNames(pull).includes(config.accessibilityLabel);
   for (const number of qualifies ? [] : closingReferences(pull.body, fullName)) {
     const linked = await client.getIssue(number).catch(() => null);
@@ -436,7 +484,7 @@ export async function creditClosedReport(client, issue, config, log = []) {
   if (!isReport(issue, config)) return log;
   if (issue.state_reason && issue.state_reason !== 'completed') return log;
   const comments = await client.listComments(issue.number);
-  if (!(await findOutcome(client, issue, comments))) return log;
+  if (!(await findOutcome(client, issue, comments, config))) return log;
   return ask(client, issue, log);
 }
 
@@ -569,6 +617,7 @@ export function makeClient({ request, paginate }, { owner, repo }) {
       }
     },
     reopen: (n) => request('PATCH /repos/{owner}/{repo}/issues/{issue_number}', { ...base, issue_number: n, state: 'open' }),
+    pullsForCommit: (sha) => request('GET /repos/{owner}/{repo}/commits/{commit_sha}/pulls', { ...base, commit_sha: sha }),
     refDate: async (ref) => {
       const data = await request('GET /repos/{owner}/{repo}/commits/{ref}', { ...base, ref });
       return data.commit.committer.date;
@@ -585,7 +634,9 @@ export function makeClient({ request, paginate }, { owner, repo }) {
  */
 export async function handleEvent({ rule, eventName, payload, client, config, fullName, now = new Date() }) {
   const log = [];
-  if (eventName !== 'schedule' && eventName !== 'pull_request_target' && isBot(payload.sender)) {
+  // A merge is judged by the pull request's author, not by who merged it.
+  const authorJudged = eventName === 'pull_request_target' || eventName === 'push';
+  if (eventName !== 'schedule' && !authorJudged && isBot(payload.sender)) {
     log.push(`skipped: event from bot ${payload.sender && payload.sender.login}`);
     return log;
   }
@@ -609,6 +660,7 @@ export async function handleEvent({ rule, eventName, payload, client, config, fu
     if (eventName === 'pull_request_target' && payload.action === 'closed') {
       return creditMergedPull(client, payload.pull_request, config, fullName, log);
     }
+    if (eventName === 'push') return creditPushedMerge(client, payload, config, fullName, log);
     if (eventName === 'issues' && payload.action === 'closed') return creditClosedReport(client, issue, config, log);
     if (eventName === 'issue_comment' && payload.action === 'created') return recordCreditReply(client, issue, config, log);
     return log;

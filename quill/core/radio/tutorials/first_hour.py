@@ -311,8 +311,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="Muted, then the volume you came back to. Volume 70 percent, say.",
                 check="muted",
                 note=(
-                    "Ctrl+Shift+O is Mute in every window except the main one. "
-                    "In the main window, Mute/Unmute on the Audio menu is Ctrl+M."
+                    "Ctrl+Shift+O is Mute in every window, the main one included. "
+                    "In the main window, Mute/Unmute on the Audio menu is also Ctrl+M."
                 ),
             ),
             Step(

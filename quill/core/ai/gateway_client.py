@@ -28,6 +28,7 @@ and already has tests.
 
 from __future__ import annotations
 
+import http.client
 import json
 import socket
 import ssl
@@ -50,6 +51,7 @@ from quill.core.ai.gateway_errors import (
     GatewayTooLargeError,
     GatewayUnreachableError,
 )
+from quill.core.ai.response_read import MAX_RESPONSE_BYTES
 from quill.core.ai.retry_ladder import pause, wait_before_retry
 from quill.core.net import verified_ssl_context
 from quill.core.safe_redirect import keep_credentials_here
@@ -306,8 +308,12 @@ def _urlopen_json(
             with urllib.request.urlopen(  # noqa: S310 - https enforced by _verified_context
                 request, timeout=_TIMEOUT_SECONDS, context=_verified_context()
             ) as response:
-                raw = response.read().decode("utf-8", errors="replace")
-            return json.loads(raw) if raw.strip() else {}
+                body_bytes = response.read(MAX_RESPONSE_BYTES + 1)
+            if len(body_bytes) > MAX_RESPONSE_BYTES:
+                raise json.JSONDecodeError("too large", "", 0)  # bounded read (#2642)
+            raw = body_bytes.decode("utf-8", errors="replace")
+            parsed = json.loads(raw) if raw.strip() else {}
+            return parsed if isinstance(parsed, dict) else {}
         except urllib.error.HTTPError as error:
             payload = _read_payload(error)
             if error.code in answers:
@@ -323,7 +329,7 @@ def _urlopen_json(
             continue
         except urllib.error.URLError as error:
             raise _unreachable(url, error) from error
-        except (TimeoutError, OSError) as error:
+        except (TimeoutError, OSError, http.client.HTTPException) as error:
             raise _unreachable(url, error) from error
         except json.JSONDecodeError as error:
             raise GatewayServiceError(

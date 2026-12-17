@@ -27,11 +27,18 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
+import email.utils
+import http.client
 import socket
 import ssl
 import time
 import urllib.error
 from collections.abc import Callable, Sequence
+
+#: The longest a server's ``Retry-After`` may hold one retry, in seconds
+#: (#2414, #2425). A throttled host is waited for, not believed without limit:
+#: a header asking for an hour would otherwise freeze a feed refresh.
+MAX_RETRY_AFTER: float = 30.0
 
 #: The waits between attempts, in seconds: two retries, 1s then 2s (#386).
 #: A tuple of waits rather than a count-plus-multiplier so the schedule is
@@ -85,7 +92,48 @@ def is_transient(error: BaseException) -> bool:
     if isinstance(error, (TimeoutError, socket.timeout, ConnectionError)):
         return True
 
+    # urllib does not wrap http.client's own failures (#3062). A truncated
+    # chunked reply (IncompleteRead), a garbled status line (BadStatusLine,
+    # RemoteDisconnected) is the same connection noise as a reset. A header
+    # line past the limit (LineTooLong) is the server's shape, not a moment.
+    if isinstance(error, http.client.LineTooLong):
+        return False
+    if isinstance(error, http.client.HTTPException):
+        return True
+
     return False
+
+
+def retry_after(error: BaseException) -> float | None:
+    """The wait a 429 or 503 asks for, capped, or ``None`` when it names none.
+
+    Both forms the standard allows are read: a number of seconds, or an HTTP
+    date. The answer is never more than :data:`MAX_RETRY_AFTER`.
+    """
+    if not isinstance(error, urllib.error.HTTPError):
+        return None
+    if int(getattr(error, "code", 0) or 0) not in (429, 503):
+        return None
+    headers = getattr(error, "headers", None)
+    try:
+        text = str(headers.get("Retry-After", "") or "").strip() if headers is not None else ""
+    except Exception:  # noqa: BLE001 - an odd headers object names no wait
+        return None
+    if not text:
+        return None
+    try:
+        seconds = float(text)
+    except ValueError:
+        try:
+            when = email.utils.parsedate_to_datetime(text)
+        except (TypeError, ValueError, IndexError):
+            return None
+        if when is None:
+            return None
+        seconds = when.timestamp() - time.time()
+    if seconds != seconds:  # NaN
+        return None
+    return min(MAX_RETRY_AFTER, max(0.0, seconds))
 
 
 def retry_transient[T](
@@ -125,10 +173,17 @@ def retry_transient[T](
         except Exception as error:  # noqa: BLE001 - re-raised below; see docstring
             if index >= len(backoff) or not transient(error):
                 raise
-            wait(backoff[index])
+            asked = retry_after(error)
+            wait(backoff[index] if asked is None else max(backoff[index], asked))
     # Unreachable: the loop either returns or raises on its final pass. Kept
     # so the function has no implicit ``None`` return for the type checker.
     raise AssertionError("retry_transient exhausted its schedule without returning")
 
 
-__all__ = ["DEFAULT_BACKOFF", "is_transient", "retry_transient"]
+__all__ = [
+    "DEFAULT_BACKOFF",
+    "MAX_RETRY_AFTER",
+    "is_transient",
+    "retry_after",
+    "retry_transient",
+]

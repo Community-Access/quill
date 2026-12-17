@@ -124,7 +124,9 @@ def test_a_found_channel_opens_uploads_live_and_playlists(monkeypatch) -> None:
     monkeypatch.setattr(
         youtube_channels,
         "playlists",
-        lambda url, safe_mode=False: [("Walks", "https://www.youtube.com/playlist?list=PL1")],
+        lambda url, safe_mode=False, page=1: [
+            ("Walks", "https://www.youtube.com/playlist?list=PL1")
+        ],
     )
     nodes = more.browse_channel(["https://www.youtube.com/channel/UCabc", ""], safe_mode=False)
     # Shorts follows Live (browse_youtube_extra); then the playlists.

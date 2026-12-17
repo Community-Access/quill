@@ -112,8 +112,12 @@ def load(data_dir: Path | None = None) -> SignInSettings:
     )
 
 
-def save(settings: SignInSettings, data_dir: Path | None = None) -> None:
-    """Write the choice (a name and a path, never a cookie). Best effort."""
+def save(settings: SignInSettings, data_dir: Path | None = None) -> bool:
+    """Write the choice (a name and a path, never a cookie).
+
+    ``False`` when it could not be written, so the caller does not report a
+    sign-in choice that will not survive a restart (#3528).
+    """
     try:
         write_json_atomic(
             _path(data_dir),
@@ -123,8 +127,9 @@ def save(settings: SignInSettings, data_dir: Path | None = None) -> None:
                 "cookies_file": settings.cookies_file,
             },
         )
-    except (OSError, TypeError, ValueError):  # pragma: no cover - environmental
-        return
+    except (OSError, TypeError, ValueError):
+        return False
+    return True
 
 
 def source_index(settings: SignInSettings) -> int:

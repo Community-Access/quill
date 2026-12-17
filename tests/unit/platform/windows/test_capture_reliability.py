@@ -640,3 +640,142 @@ def test_resampling_in_blocks_matches_resampling_whole_and_keeps_pitch():
     assert np.array_equal(whole, blockwise)  # no clicks at block edges
     spectrum = np.abs(np.fft.rfft(whole[:48_000, 0].astype(np.float64)))
     assert abs(int(np.argmax(spectrum)) * 48_000 / len(whole[:48_000]) - 1000) < 2
+
+
+# -- drop.md G1: the microphone's sound, in the recording itself ---------------------------
+
+
+def _wav_peak(path):
+    import wave
+
+    import numpy as np
+
+    with wave.open(str(path), "rb") as handle:
+        frames = handle.readframes(handle.getnframes())
+    return int(np.abs(np.frombuffer(frames, dtype=np.int16)).max())
+
+
+def test_the_microphones_sound_settings_reach_the_recorded_file(fake_sd, tmp_path):
+    from dataclasses import replace
+
+    from quill.core.mic_processing import MicProcessing
+
+    sd = fake_sd([_device("USB Interface", "Windows WASAPI", 1)])
+    events, on_event = recorder_events()
+    mic = _mic(on_event)
+    mic.source = replace(
+        mic.source, processing=MicProcessing(high_pass=False, gain_db=-12.0, limiter=False)
+    )
+    mic.begin_segment(tmp_path / "mic.wav")
+    assert mic.open() == ""
+    stream = sd.streams[-1]
+    for _ in range(20):
+        stream.feed(tone(960, channels=1, left=16000), 960)
+    assert wait_for(lambda: mic.stream.frames >= 960 * 20)
+    mic.close()
+    mic.end_segment(time.time())
+    # 16000 at -12 dB is about 4010; untouched it would be 16000.
+    assert 3900 <= _wav_peak(tmp_path / "mic.wav") <= 4100
+
+
+def test_changing_the_sound_while_recording_takes_effect_at_once(fake_sd, tmp_path):
+    from quill.core.mic_processing import MicProcessing
+
+    sd = fake_sd([_device("USB Interface", "Windows WASAPI", 1)])
+    events, on_event = recorder_events()
+    mic = _mic(on_event)
+    mic.begin_segment(tmp_path / "mic.wav")
+    assert mic.open() == ""
+    stream = sd.streams[-1]
+    for _ in range(5):
+        stream.feed(tone(960, channels=1, left=30000), 960)
+    assert wait_for(lambda: mic.stream.frames >= 960 * 5)
+    mic.set_processing(MicProcessing(high_pass=False, ceiling_db=-12.0))
+    for _ in range(5):
+        stream.feed(tone(960, channels=1, left=30000), 960)
+    assert wait_for(lambda: mic.stream.frames >= 960 * 10)
+    mic.close()
+    mic.end_segment(time.time())
+    import wave
+
+    import numpy as np
+
+    with wave.open(str(tmp_path / "mic.wav"), "rb") as handle:
+        samples = np.frombuffer(handle.readframes(handle.getnframes()), dtype=np.int16)
+    assert np.abs(samples[: 960 * 4]).max() == 30000  # before: untouched
+    assert np.abs(samples[960 * 6 :]).max() <= int(32768 * 10 ** (-12 / 20)) + 1  # after
+
+
+def test_a_microphone_without_settings_is_left_exactly_as_it_arrived(fake_sd, tmp_path):
+    sd = fake_sd([_device("USB Interface", "Windows WASAPI", 1)])
+    events, on_event = recorder_events()
+    mic = _mic(on_event)
+    assert mic.source.processing is None  # Studio's sources carry none
+    mic.begin_segment(tmp_path / "mic.wav")
+    assert mic.open() == ""
+    for _ in range(5):
+        sd.streams[-1].feed(tone(960, channels=1, left=32000), 960)
+    assert wait_for(lambda: mic.stream.frames >= 960 * 5)
+    mic.close()
+    mic.end_segment(time.time())
+    assert _wav_peak(tmp_path / "mic.wav") == 32000
+
+
+# -- drop.md G4: a microphone that goes silent ---------------------------------------------
+
+
+def test_digital_silence_is_said_once_and_sound_returning_is_said_once():
+    events, on_event = recorder_events()
+    watch = capture_health.SilenceWatch("Microphone", on_event, after=3.0)
+    for second in range(10):  # ten seconds of zeros, fed as blocks
+        watch.feed(True, 100.0 + second)
+    assert events == [
+        (
+            "Microphone is giving no sound at all. Check its mute switch, "
+            "and that Windows lets apps use the microphone.",
+            True,
+        )
+    ]
+    watch.feed(False, 111.0)
+    watch.feed(False, 112.0)
+    assert events[-1] == ("Microphone has sound again.", False) and len(events) == 2
+
+
+def test_quiet_that_is_not_digital_silence_says_nothing():
+    events, on_event = recorder_events()
+    watch = capture_health.SilenceWatch("Microphone", on_event)
+    for second in range(10):
+        watch.feed(second % 2 == 0, float(second))  # a quiet room is never all zeros long
+    assert events == []
+
+
+def test_an_open_microphone_giving_only_zeros_is_reported_while_recording(
+    fake_sd, monkeypatch, tmp_path
+):
+    sd = fake_sd([_device("USB Interface", "Windows WASAPI", 1)])
+    events, on_event = recorder_events()
+    mic = _mic(on_event)
+    mic.silence.after = 0.0  # say it on the first silent block
+    mic.begin_segment(tmp_path / "mic.wav")
+    assert mic.open() == ""
+    sd.streams[-1].feed(tone(960, channels=1, left=0), 960)
+    assert wait_for(lambda: any("giving no sound" in text for text, _ in events))
+    sd.streams[-1].feed(tone(960, channels=1, left=500), 960)
+    assert wait_for(lambda: ("Microphone has sound again.", False) in events)
+    mic.close()
+    mic.end_segment(time.time())
+
+
+# -- MX-187: one device Windows cannot describe never empties Capture's list -----------
+
+
+def test_the_capture_device_list_asks_about_each_device_on_its_own():
+    from quill.platform.windows.audio_routing import CAPTURE, AudioDevice, describe_each
+
+    def describe(index):
+        if index == 1:
+            raise OSError("the property store failed")
+        return AudioDevice(f"id-{index}", f"Microphone {index}", CAPTURE, False, False)
+
+    devices = describe_each(3, describe)
+    assert [device.name for device in devices] == ["Microphone 0", "Microphone 2"]

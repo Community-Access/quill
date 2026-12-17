@@ -26,6 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from quill.core.atomic_io import atomic_output
+
 try:  # comtypes is Windows-only and is a direct dependency on Windows.
     import comtypes.client as _cc  # type: ignore[import-untyped]
 except Exception:  # noqa: BLE001 - any import failure means SAPI is unavailable
@@ -234,19 +236,23 @@ def synthesize_to_wav(
     if as_ssml is None:
         as_ssml = text.lstrip().startswith("<speak")
     speak_flags = _SVSF_IS_XML if as_ssml else 0
-    output_path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        sp_voice = _cc.CreateObject("SAPI.SpVoice")
-        stream = _cc.CreateObject("SAPI.SpFileStream")
-        fmt = _cc.CreateObject("SAPI.SpAudioFormat")
-        fmt.Type = _SAFT_22KHZ_16BIT_MONO
-        stream.Format = fmt
-        stream.Open(str(output_path), _SSFM_CREATE_FOR_WRITE, False)
-        try:
-            apply_settings(sp_voice, voice_id=voice_id, rate_wpm=rate_wpm, volume=volume)
-            sp_voice.AudioOutputStream = stream
-            sp_voice.Speak(text, speak_flags)  # synchronous
-        finally:
-            stream.Close()
+        # Rendered beside the target and moved into place only when Speak
+        # finished: a failed Speak (bad SSML, a removed voice) leaves neither a
+        # half-written WAV for a caller testing out.exists() nor a destroyed
+        # earlier render (#2383).
+        with atomic_output(output_path) as temp:
+            sp_voice = _cc.CreateObject("SAPI.SpVoice")
+            stream = _cc.CreateObject("SAPI.SpFileStream")
+            fmt = _cc.CreateObject("SAPI.SpAudioFormat")
+            fmt.Type = _SAFT_22KHZ_16BIT_MONO
+            stream.Format = fmt
+            stream.Open(str(temp), _SSFM_CREATE_FOR_WRITE, False)
+            try:
+                apply_settings(sp_voice, voice_id=voice_id, rate_wpm=rate_wpm, volume=volume)
+                sp_voice.AudioOutputStream = stream
+                sp_voice.Speak(text, speak_flags)  # synchronous
+            finally:
+                stream.Close()
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError(f"SAPI 5 synthesis failed: {exc}") from exc

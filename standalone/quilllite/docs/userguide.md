@@ -81,7 +81,6 @@ reopening last time's documents, and printing.
 - [Saving](guide/lite-guide-03-opening-saving-and-printing.html#saving-3)
 - [Opening what you copied, a link, or a file you drag in](guide/lite-guide-03-opening-saving-and-printing.html#opening-what-you-copied-a-link-or-a-file-you-drag-in)
 - [Opening something you worked on recently](guide/lite-guide-03-opening-saving-and-printing.html#opening-something-you-worked-on-recently)
-- [GitHub issues and pull requests](guide/lite-guide-03-opening-saving-and-printing.html#github-issues-and-pull-requests)
 - [Reopening what you had open](guide/lite-guide-03-opening-saving-and-printing.html#reopening-what-you-had-open)
 - [Printing](guide/lite-guide-03-opening-saving-and-printing.html#printing)
 - [What you learned, and where to go next](guide/lite-guide-03-opening-saving-and-printing.html#what-you-learned-and-where-to-go-next)
@@ -215,41 +214,6 @@ support. Nothing is sent until you send it yourself.
 - [Getting help](guide/lite-guide-13-when-you-need-a-hand.html#getting-help)
 - [What you learned, and where to go next](guide/lite-guide-13-when-you-need-a-hand.html#what-you-learned-and-where-to-go-next)
 
-### [Chapter 14: WordPress](guide/lite-guide-14-wordpress.html)
-
-A short overview of writing, publishing and looking after a WordPress website
-from QUILL Lite, with the keys you will use every day. Everything else is in
-the WordPress and Forms manual, which this chapter links to.
-
-- [Where everything is](guide/lite-guide-14-wordpress.html#where-everything-is)
-- [The keys you will use every day](guide/lite-guide-14-wordpress.html#the-keys-you-will-use-every-day)
-
-### [Chapter 15: Forms](guide/lite-guide-15-forms.html)
-
-A short overview of writing an accessible form as plain text, checking it, and
-filling it in yourself before anyone else sees it. The full story is in the
-WordPress and Forms manual.
-
-- [Where everything is](guide/lite-guide-15-forms.html#where-everything-is)
-- [Payments and donations](guide/lite-guide-15-forms.html#payments-and-donations)
-- [Keys](guide/lite-guide-15-forms.html#keys)
-
-### [Chapter 16: Taking payments with your forms](guide/lite-guide-16-taking-payments.html)
-
-A form can take a fee, an order total or a donation through Stripe, PayPal or Square.
-This chapter goes from what you need before you start to going live:
-test mode, adding a payment field, choosing providers, publishing and what
-each refusal means, what the person paying hears with a screen reader,
-receipts, refunds, and seeing who paid.
-
-- [What you need before you start](guide/lite-guide-16-taking-payments.html#what-you-need-before-you-start)
-- [Adding a payment field](guide/lite-guide-16-taking-payments.html#adding-a-payment-field)
-- [Publishing, and what each refusal means](guide/lite-guide-16-taking-payments.html#publishing-and-what-each-refusal-means)
-- [What the person paying hears and does](guide/lite-guide-16-taking-payments.html#what-the-person-paying-hears-and-does)
-- [Seeing who paid: Responses](guide/lite-guide-16-taking-payments.html#seeing-who-paid-responses)
-- [Moving from test to live](guide/lite-guide-16-taking-payments.html#moving-from-test-to-live)
-- [Troubleshooting](guide/lite-guide-16-taking-payments.html#troubleshooting)
-
 ### [Chapter 17: Scribe for Documents](guide/lite-guide-17-scribe-for-documents.html)
 
 Turning scanned and badly made documents into accessible Word, HTML, tagged
@@ -296,8 +260,8 @@ drift from what is actually bound.
 ## The GitHub guide
 
 A book of its own, shipped with QUILL Lite and shared with QUILL, on doing
-GitHub work with a screen reader. **File > GitHub Workbench...** (**Alt+F**,
-then **G**) opens the GitHub Workbench it describes.
+GitHub work with a screen reader. QUILL Lite no longer has the GitHub
+Workbench; QUILL does, and this book describes it.
 
 ### [The GitHub Guide for QUILL and QUILL Lite](github-guide/lite-github-guide.html)
 

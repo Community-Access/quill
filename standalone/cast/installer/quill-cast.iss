@@ -20,10 +20,10 @@
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
 ; /dAppBuild= and /dAppFileVersion=; these literals are only the fallback.
 #ifndef AppBuild
-  #define AppBuild "6"
+  #define AppBuild "1"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "2.0.0.6"
+  #define AppFileVersion "2.0.0.1"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill-cast"
@@ -247,3 +247,7 @@ begin
   Result := True;
   LaunchIfChosen(CurPageID);
 end;
+
+#include "..\..\..\installer\license-radio-group.isi"
+
+#include "cast-episode-link.isi"

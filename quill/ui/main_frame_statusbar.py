@@ -37,7 +37,7 @@ from quill.ui.native_status_bar import (
     show_native_status_bar,
     sync_native_status_bar,
 )
-from quill.ui.status_bar_role import mark_as_status_cell
+from quill.ui.status_bar_role import make_status_cell
 from quill.ui.statusbar_cell_help import STATUS_BAR_CELL_HELP
 
 
@@ -597,33 +597,23 @@ class StatusBarMixin:
             return
         wx = self._wx
         context_menu_event = getattr(wx, "EVT_CONTEXT_MENU", None)
-        self._statusbar_sizer.Clear(delete_windows=True)
+        # A notification may add a cell while a reader is using the bar.
+        # Preserve existing native controls and their accessibility identity.
+        cells = {c.item: c.button for c in getattr(self, "_statusbar_cells", ())}
+        self._statusbar_sizer.Clear(delete_windows=False)
         self._statusbar_cells = []
         items = self._statusbar_items()
         if "message" not in items:
             items = ["message"] + items
         for item in items:
-            button = wx.Button(
-                self.statusbar,
-                label=self._statusbar_button_label(item),
-                style=wx.BU_EXACTFIT,
-            )
-            button.SetName(self._STATUS_BAR_LABELS.get(item, item))
+            button = cells.pop(item, None)
+            if button is None:
+                button = make_status_cell(self, item, context_menu_event)
             button.SetHelpText(self._statusbar_help_text(item))
-            mark_as_status_cell(wx, button)
-            button.Bind(wx.EVT_BUTTON, lambda _e, cell=item: self._activate_statusbar_cell(cell))
-            button.Bind(
-                wx.EVT_KEY_DOWN, lambda event, cell=item: self._on_statusbar_key_down(event, cell)
-            )
-            button.Bind(
-                wx.EVT_SET_FOCUS,
-                lambda event, cell=item: self._on_statusbar_cell_focus(event, cell),
-            )
-            if context_menu_event is not None:
-                button.Bind(
-                    context_menu_event,
-                    lambda event, cell=item: self._on_statusbar_cell_context_menu(event, cell),
-                )
+            if self._statusbar_cells:
+                button.MoveAfterInTabOrder(self._statusbar_cells[-1].button)
+            if button.HasFocus():
+                self._active_statusbar_cell_index = len(self._statusbar_cells)
             self._statusbar_sizer.Add(
                 button,
                 1 if item == "message" else 0,
@@ -631,6 +621,10 @@ class StatusBarMixin:
                 2,
             )
             self._statusbar_cells.append(_StatusBarCell(item=item, button=button))
+        for removed in cells.values():
+            if removed.HasFocus():
+                self._focus_statusbar_cell(items.index("message"))
+            removed.Destroy()
         self._relayout_statusbar()
 
     def _relayout_statusbar(self) -> None:

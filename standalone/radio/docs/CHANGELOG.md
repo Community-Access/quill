@@ -9,9 +9,79 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 ## [3.0.4] — current published release (temporary Weather release hold)
 
 Radio remains at its published version while Quill Weather 3.0.0 is built.
-The Unreleased and later-version changes below are not part of this release.
+The 4.0.0 and 3.2.0 changes below are not part of this release; neither has
+been published.
 
-## [Unreleased] - 2026-11-07
+## [4.0.0] - not yet released
+
+### Transcribe Recording (2026-12-16)
+
+- Select one finished local recording and press **Shift+F10**, then **T**.
+  Radio opens the file in QUILL Transcribe when available. The dialog
+  waits for your choices and asks before sending audio to a cloud service.
+
+### Menus in long listening sessions (2026-12-16)
+
+- You can open **Recently Played**, your favorites and the tray menu
+  repeatedly. Radio releases the old rows and keeps the station list in
+  the Station menu separate from the tray.
+- Changing a shortcut rebuilds the menus. The new choices replace the old
+  ones. Old shortcuts no longer build up as you make changes.
+
+### Progress in the status bar (2026-12-15)
+
+- **Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+
+- **A Progress cell** in the status bar says what is running in the background
+  on this computer in any QuillVille app, such as a recording being transcribed
+  or a speech model downloading. Enter opens the family's Progress window.
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, and
+  **Help > Progress...** (Ctrl+Shift+PageUp) opens the window: the same keys as
+  in QUILL, QUILL Lite and QUILL Transcribe.
+
+### Read by speaker or section (2026-12-16)
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+### Open a transcription notice
+
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Press Enter on a
+notice from QUILL or QUILL Transcribe.
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.
+
+### One speed scale for every Quill app (2026-12-15)
+
+- **Speed now goes up to 5 times, a quarter step at a time.** Play Faster,
+  Play Slower and Normal Speed work on recordings, videos and podcast episodes
+  from 0.25 to 5 times; it stopped at 4 before.
+- **Set Speed...** (Ctrl+Alt+Shift+Up, on the Playback menu, the player window
+  and in the Command Palette) takes a speed, such as 2.5, or a change: x2, /2,
+  +0.5, +20%, or 150% for 1.5 times. If it cannot read what you typed it says
+  why and nothing changes.
+- **Speed Steps...** and **Fastest Speed...** in Preferences are shared by
+  every Quill app: choose fine steps of 0.05, a step of your own or a
+  percentage, and a fastest speed of up to 100 times with the pitch kept.
+- A speed Quill Radio remembered before loads exactly as it was.
+
+### Every letter in a menu chooses one row (2026-12-14)
+
+- **Pressing a row's underlined letter now chooses it in the View, Audio and Community menus**, with every optional part of Radio switched on. Where two rows shared a letter, Windows only moved between them. The rows that moved: **Station Catalog Status** is now A in View; in Audio, **Play Described Audio** is P, **Forget Every Station's Own Volume** is F, **Background Station on Another Device** is G and **Mirror to Another Device** is R; and **Community Picks** is C in Community. Their shortcut keys are unchanged. The Station, Playback and Help menus have more rows than the alphabet has usable letters, so some of their letters are still shared.
+
+### Enter works on lists in two windows (2026-12-14)
+
+- **Enter turns a source on or off in Search Sources**, and **Enter on a test edits it in a Lineup's Edit Rule window**; before, Enter closed the window instead.
 
 ### No more QuillVille menu (2026-12-01)
 
@@ -80,7 +150,7 @@ The Unreleased and later-version changes below are not part of this release.
 Several things arrive together, each an idea from StreamSift, a screen-reader-first
 stream finder by Andre Louis (github.com/OnjLouis/StreamSift, MIT). Thank you.
 
-- **Play Random Station and Play Random Favorite** (Ctrl+Shift+O and
+- **Play Random Station and Play Random Favorite** (Alt+Shift+O and
   Alt+Shift+R, 2026-11-27). Put something on without choosing. Play Random
   Station picks from the list you last searched or scanned, or from your
   favorites when none is open; Play Random Favorite always uses favorites. It
@@ -92,7 +162,7 @@ stream finder by Andre Louis (github.com/OnjLouis/StreamSift, MIT). Thank you.
   with results waiting it says so, and Reopen Last Results (Alt+P) puts them back
   without scanning or playing anything. A new scan replaces them, a search that
   finds nothing clears them, and a damaged or missing saved file is ignored
-  without a word. Ctrl+Shift+O in the list plays a random stream from the rows
+  without a word. Alt+Shift+O in the list plays a random stream from the rows
   shown.
 - **Sounds and names while Find Streams works** (2026-11-27). A soft sound every
   two seconds during a long scan, a different sound when a search finds nothing,

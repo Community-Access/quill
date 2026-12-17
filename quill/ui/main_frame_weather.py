@@ -80,12 +80,15 @@ class WeatherMixin(
             menu.AppendSeparator()
         now_id, quick_id, alerts_id, add_id, settings_id = (wx.NewIdRef() for _ in range(5))
         noaa_listen_id, noaa_update_id = (wx.NewIdRef() for _ in range(2))
+        # The action a new user needs first is first in this menu.  Shared
+        # hosts keep their optional launcher as the one row above it.
+        menu.Append(add_id, "A&dd Location...\tCtrl+Alt+Shift+L")
+        menu.AppendSeparator()
         menu.Append(now_id, "&Weather Now...\tCtrl+Shift+W")
         menu.Append(quick_id, "&Quick Weather\tCtrl+Shift+Q")
         menu.Append(alerts_id, "Active &Alerts...\tCtrl+Shift+Alt+A")
         menu.AppendSeparator()
         test_id, feed_id = wx.NewIdRef(), wx.NewIdRef()
-        menu.Append(add_id, "A&dd Location...\tCtrl+Alt+Shift+L")
         menu.Append(settings_id, self._menu_label("&Settings...", "weather.settings"))
         menu.Append(test_id, "&Test Alert (preview sound, tray, and dialog)\tCtrl+Alt+Shift+T")
         menu.Append(feed_id, "Alert &Feed Status...\tCtrl+Alt+8")
@@ -94,12 +97,15 @@ class WeatherMixin(
         self._append_weather_sources_items(menu)
         if self._weather_area_enabled("noaa_radio"):
             menu.AppendSeparator()
-            if self._NOAA_CAN_PLAY:
-                menu.Append(noaa_listen_id, "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N")
-            else:  # no radio engine here: it finds the station and says where to hear it
-                menu.Append(
-                    noaa_listen_id, "Find your Local NOAA Weather &Radio Station\tCtrl+Alt+N"
-                )
+            # One row or the other, never both, so both keep L: with no radio
+            # engine it finds the station and says where to hear it (R is
+            # Weather Around Me's).
+            listen_label = (
+                "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N"
+                if self._NOAA_CAN_PLAY
+                else "Find your &Local NOAA Weather Radio Station\tCtrl+Alt+N"
+            )
+            menu.Append(noaa_listen_id, listen_label)
             menu.Append(noaa_update_id, "&Update NOAA Weather Radio Directory\tCtrl+Alt+Shift+N")
             self.frame.Bind(
                 wx.EVT_MENU, lambda _e: self.listen_local_noaa_radio(), id=noaa_listen_id
@@ -157,7 +163,7 @@ class WeatherMixin(
                 wx.EVT_MENU, lambda _e: self.toggle_weather_monitoring_pause(), id=pause_id
             )
 
-        menu_bar.Append(menu, "&Weather")
+        menu_bar.Append(menu, self._WEATHER_MENU_TITLE)
 
     # -- guards / helpers -------------------------------------------------------
 
@@ -301,6 +307,10 @@ class WeatherMixin(
             return
 
         self._weather_monitor_locations = locations
+        # A new run's stamp: a poll still in flight from the previous run
+        # (a restart from Alert Choices) is dropped on return, not counted
+        # into this run's round (#3833).
+        self._weather_monitor_run = getattr(self, "_weather_monitor_run", 0) + 1
         self._weather_monitor_states = {loc.id: monitor.MonitorState() for loc in locations}
         self._weather_monitor_config = config
         self._weather_monitor_paused = False
@@ -342,9 +352,18 @@ class WeatherMixin(
 
         timer = getattr(self, "_weather_monitor_timer", None)
         if timer is not None:
+            # Stop *and* unbind (#3833): a restart (Alert Choices, a watch
+            # change) builds a new timer, and the old binding otherwise stays
+            # on the frame for the life of the app, one more per restart.
             try:
                 timer.Stop()
             except Exception:  # noqa: BLE001 - stopping a dead timer must not raise
+                pass
+            try:
+                self.frame.Unbind(
+                    self._wx.EVT_TIMER, handler=self._on_weather_monitor_timer, source=timer
+                )
+            except Exception:  # noqa: BLE001 - a frame already gone has nothing bound
                 pass
         was_active = timer is not None
         self._weather_monitor_timer = None

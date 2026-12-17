@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling>=1.31.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quill-github"
+version = "1.0.0"
+description = "Quill GitHub -- accessible GitHub workbench and repository editor"
+readme = "README.md"
+requires-python = ">=3.14"
+license = {text = "MIT"}
+authors = [
+  {name = "Community Access"},
+  {name = "Jeff Bishop"},
+]
+dependencies = [
+  "quill[ui,github] @ git+https://github.com/Community-Access/quill.git",
+]
+
+[project.gui-scripts]
+quill-github = "quill_quillgithub:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["quill_quillgithub"]

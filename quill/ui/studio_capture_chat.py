@@ -126,6 +126,8 @@ class ScreenshotChatDialog(wx.Dialog):
             ("&Save report", lambda _e: self._save(False)),
             ("&Export description", lambda _e: self._save(True)),
             ("Copy &image", self._copy_image),
+            ("Suggest a&lt text...", self._alt_text),
+            ("Revise this cop&y...", lambda _e: self.host._open_picture_versions(self.evidence)),
             ("&Edit a copy...", self._edit_copy),
             ("Manage p&rompts...", self._manage_prompts),
             ("Use for a&utomatic AI...", self._use_automatic_prompt),
@@ -134,6 +136,12 @@ class ScreenshotChatDialog(wx.Dialog):
             button.Bind(wx.EVT_BUTTON, handler)
             button.SetHelpText(label.replace("&", "") + " for the screenshot identified above.")
             buttons.Add(button, 0, wx.RIGHT | wx.BOTTOM, 6)
+        self.sheet = getattr(host, "_sheet_frames", {}).get((evidence.path, evidence.sha256))
+        if self.sheet:
+            frame_button = wx.Button(panel, label="&Open cited frame...")
+            frame_button.SetHelpText("Choose a numbered still to inspect at full resolution.")
+            frame_button.Bind(wx.EVT_BUTTON, self._sheet_frame)
+            buttons.Add(frame_button, 0, wx.RIGHT, 6)
         close = wx.Button(self, wx.ID_CANCEL, "&Close")
         bind_close_button(self, close, modeless=False)
         close.SetHelpText(
@@ -161,6 +169,41 @@ class ScreenshotChatDialog(wx.Dialog):
 
     def _field_label(self, sizer, label):
         sizer.Add(wx.StaticText(self._content, label=label), 0, wx.ALL, 8)
+
+    def _sheet_frame(self, _event):
+        path, times, size, modified = self.sheet
+        dialog = wx.SingleChoiceDialog(
+            self,
+            "Choose the frame to inspect",
+            "Open cited frame",
+            [f"Frame {i}: {t:g} seconds" for i, t in enumerate(times, 1)],
+        )
+        try:
+            if self.host._show_modal_dialog(dialog, "Open cited frame") != wx.ID_OK:
+                return
+            source = path.stat()
+            if (size, modified) != (source.st_size, source.st_mtime_ns):
+                self._say("The source video changed. Prepare a new contact sheet.")
+                return
+            self.host._open_frame_at(path, times[dialog.GetSelection()])
+        except OSError as error:
+            self._say(str(error))
+        finally:
+            dialog.Destroy()
+
+    def _alt_text(self, _event):
+        from quill.ui.studio_picture_alt import PictureAltDialog
+
+        if not hasattr(self.host, "_picture_alt_drafts"):
+            self.host._picture_alt_drafts = {}
+        identity = (self.evidence.path, self.evidence.sha256)
+        drafts = self.host._picture_alt_drafts.setdefault(identity, {})
+        dialog = PictureAltDialog(self, self.host, self.evidence, drafts)
+        try:
+            self.host._show_modal_dialog(dialog, "Picture alternative text")
+        finally:
+            dialog.stop()
+            dialog.Destroy()
 
     def _edit_copy(self, event):
         from quill.ui.studio_capture_editor import ScreenshotEditorDialog
@@ -249,14 +292,17 @@ class ScreenshotChatDialog(wx.Dialog):
                 "wait before sending again."
             )
             return
-        connection = None
-        if not local:
-            # The per-image consent dialog remains available even when auto is enabled.
-            connection = self.host._approve_capture_ai()
-            if connection is None:
-                return
         question = self.question.GetValue().strip()
         instructions = self.prompt.GetValue().strip()
+        connection = None
+        if not local:
+            from quill.core.studio_capture_ai import inspection_prompt
+
+            payload = inspection_prompt(instructions, question, self.observations)
+            # The per-image consent dialog remains available even when auto is enabled.
+            connection = self.host._approve_capture_ai(self.evidence, payload)
+            if connection is None:
+                return
         self.busy = True
         self.transcript.AppendText(
             "\n\nYou: " + (question or ("Read text locally" if local else "Inspect screenshot"))
@@ -317,7 +363,7 @@ class ScreenshotChatDialog(wx.Dialog):
             raw = Path(self.evidence.path).read_bytes()
             if hashlib.sha256(raw).hexdigest() != self.evidence.sha256:
                 raise ValueError("Screenshot changed since verification.")
-            image = wx.Image(io.BytesIO(raw), wx.BITMAP_TYPE_PNG)
+            image = wx.Image(io.BytesIO(raw), wx.BITMAP_TYPE_ANY)
             if not image.IsOk() or not wx.TheClipboard.Open():
                 raise RuntimeError("Could not open the image or clipboard. Try again.")
             try:

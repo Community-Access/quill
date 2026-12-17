@@ -106,9 +106,7 @@ class GitHubRepoFilesDialog:
         contents_label = wx.StaticText(panel, label="&Contents")
         contents_label.SetHelpText("The text of the file or README you opened.")
         root.Add(contents_label, 0, wx.LEFT | wx.TOP, 8)
-        self._contents = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.HSCROLL
-        )
+        self._contents = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL)
         self._contents.SetName("File contents, read-only")
         self._contents.SetHelpText(
             "Read-only. Arrow through it like a document; Ctrl+A then Ctrl+C copies. "

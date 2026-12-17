@@ -110,6 +110,39 @@ def test_testing_the_key_lists_the_models_then_asks_the_chosen_one(
         dialog.Destroy()
 
 
+def test_testing_the_key_reads_no_control_on_the_worker(wx_app, monkeypatch):
+    """#3817: work() runs on a worker thread and must not touch a wx control."""
+    import quill.core.assistant_ai as assistant_ai
+    import quill.ui.hosted_ai_own_key as module
+    import quill.ui.update_download as download
+
+    pending = []
+    monkeypatch.setattr(
+        download,
+        "thread_submit",
+        lambda name, work, *, on_success, on_failure: pending.append((name, work, on_success)),
+    )
+    patch_call_after(monkeypatch, lambda fn, *args: fn(*args))
+    monkeypatch.setattr(module, "has_own_key", lambda *_a: False)
+    monkeypatch.setattr(module, "list_models", lambda _key, *_a, **_k: (["gpt-6"], ""))
+    monkeypatch.setattr(assistant_ai, "test_chat", lambda _connection, _key: (True, ""))
+    dialog = module.OwnKeyDialog(None, _Settings(), lambda _text: None)
+    try:
+        dialog.key.SetValue("sk-typed")
+        dialog._on_test(None)
+        assert len(pending) == 1
+
+        def no_controls_here(*_a: object) -> str:
+            raise AssertionError("a wx control was read on the worker thread")
+
+        monkeypatch.setattr(dialog, "_host", no_controls_here)
+        monkeypatch.setattr(dialog, "_key_to_use", no_controls_here)
+        name, work, on_success = pending[0]
+        on_success(name, work())
+    finally:
+        dialog.Destroy()
+
+
 # -- the AI Hub's providers, folded in (decision 20) --------------------------------
 
 
@@ -180,3 +213,24 @@ def test_switching_to_a_keyed_hub_provider_turns_the_key_back_on(
         assert listed == []
     finally:
         dialog.Destroy()
+
+
+def test_a_key_the_store_refuses_is_reported_not_saved(wx_app, dialog_module, monkeypatch):
+    """OK with a key the store could not keep says why, never "uses your own key" (#2427)."""
+    import quill.core.assistant_ai as aai
+    from quill.platform.windows.credential_store import CredentialStoreError
+
+    def refuse(_name, _secret):
+        raise CredentialStoreError("the key file could not be read right now (locked)")
+
+    monkeypatch.setattr(aai, "_cs_save", refuse)
+    monkeypatch.setattr(dialog_module, "has_own_key", lambda *_a: False)
+    settings = _Settings()
+    dialog = dialog_module.OwnKeyDialog(None, settings)
+    try:
+        dialog.key.SetValue("sk-typed")
+        outcome = dialog.apply(settings)
+    finally:
+        dialog.Destroy()
+    assert outcome == ("Your key was not saved: the key file could not be read right now (locked).")
+    assert "sk-typed" not in outcome

@@ -121,6 +121,7 @@ class StudioPictureVideoMixin:
             )
             from quill.platform.windows.video_review import contact_sheet
 
+            source = path.stat()
             duration = probe_duration_ms(path) / 1000
             part = section(duration, start, end)
             sheet = sheet_path(app_data_dir() / "studio-captures", path)
@@ -130,10 +131,21 @@ class StudioPictureVideoMixin:
             if captions is not None:
                 transcript = transcript_excerpt(captions.read_text(encoding="utf-8"), part)
             evidence = verify_capture(sheet, f"Frames from {path.name}")
-            return evidence, question_prompt(path, part, times, transcript)
+            current = path.stat()
+            if (source.st_size, source.st_mtime_ns) != (current.st_size, current.st_mtime_ns):
+                raise ValueError("Video changed while preparing the contact sheet.")
+            return evidence, question_prompt(path, part, times, transcript), times, source
 
         def done(_task, result):
-            evidence, prompt = result
+            evidence, prompt, times, source = result
+            if not hasattr(self, "_sheet_frames"):
+                self._sheet_frames = {}
+            self._sheet_frames[(evidence.path, evidence.sha256)] = (
+                path,
+                tuple(times),
+                source.st_size,
+                source.st_mtime_ns,
+            )
             self._last_capture = evidence
             self._review_capture(evidence, question=prompt)
 

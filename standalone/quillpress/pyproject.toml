@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling>=1.31.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quillpress"
+version = "1.0.0"
+description = "QuillPress -- accessible WordPress publishing and form authoring"
+readme = "README.md"
+requires-python = ">=3.14"
+license = {text = "MIT"}
+authors = [
+  {name = "Community Access"},
+  {name = "Jeff Bishop"},
+]
+dependencies = [
+  "quill[ui] @ git+https://github.com/Community-Access/quill.git",
+]
+
+[project.gui-scripts]
+quillpress = "quill_quillpress:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["quill_quillpress"]

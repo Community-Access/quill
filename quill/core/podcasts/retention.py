@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastSettings, PodcastShow
+from quill.core.podcasts.published_date import parse_published, published_key
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
 #: Optional hook consulted before every retention deletion. Given the path,
@@ -83,7 +84,9 @@ def remove_downloaded_copy(episode: PodcastEpisode) -> bool:
     to remove, so a bulk caller can count honestly rather than claiming work it
     did not do.
     """
-    if not episode.downloaded_path:
+    # Personal Audio may have only this managed copy. Dropping its path
+    # would also remove the episode on the next library load (#3242).
+    if not episode.downloaded_path or not episode.audio_url.strip():
         return False
     original = episode.downloaded_path
     if not _delete_file(original):
@@ -98,12 +101,12 @@ def remove_downloaded_copy(episode: PodcastEpisode) -> bool:
 def apply_keep_last_n(show: PodcastShow, settings: PodcastSettings) -> list[PodcastEpisode]:
     """For ``retention == "keep_last_n"``, delete the oldest downloaded
     episodes beyond ``retention_count``; returns the episodes pruned."""
-    if settings.retention != "keep_last_n":
+    if show.is_local or settings.retention != "keep_last_n":
         return []
-    downloaded = [e for e in show.episodes if e.downloaded_path]
+    downloaded = [e for e in show.episodes if e.downloaded_path and e.audio_url.strip()]
     if len(downloaded) <= settings.retention_count:
         return []
-    downloaded.sort(key=lambda e: e.published, reverse=True)
+    downloaded.sort(key=lambda e: published_key(e.published), reverse=True)
     to_prune = downloaded[settings.retention_count :]
     return [episode for episode in to_prune if remove_downloaded_copy(episode)]
 
@@ -158,7 +161,7 @@ def on_episode_played(library: Any, show: Any, episode: Any) -> bool:
     global default here as everywhere else) and returns whether a file was
     removed, so the caller knows whether to save.
     """
-    if show is None or episode is None:
+    if show is None or episode is None or show.is_local:
         return False
     try:
         settings = library.effective_settings(show)
@@ -181,11 +184,9 @@ def file_size(path_str: str) -> int:
 
 
 def _published_moment(episode: PodcastEpisode) -> datetime:
-    try:
-        parsed = datetime.fromisoformat((episode.published or "").strip())
-    except ValueError:
-        return datetime.min.replace(tzinfo=UTC)
-    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
+    """When *episode* was published; an unreadable date sorts oldest."""
+    parsed = parse_published(episode.published or "")
+    return parsed if parsed is not None else datetime.min.replace(tzinfo=UTC)
 
 
 def downloaded_episodes(
@@ -243,7 +244,8 @@ def is_protected(
 ) -> bool:
     """Whether this download is exempt from age limits and the storage cap.
 
-    Three ways in, and all three are the same statement: **the listener has
+    Local shows and episodes without a replacement URL keep their only copy.
+    The other protections share one principle. **The listener has
     committed to this and an automatic rule must not undo a deliberate
     choice.** It is queued; it is part-played; or its whole podcast is pinned.
 
@@ -254,6 +256,8 @@ def is_protected(
     """
     from quill.core.podcasts.show_policy import is_pinned
 
+    if show.is_local or not episode.audio_url.strip():
+        return True
     if is_pinned(library, show) if pinned is None else pinned:
         return True
     if episode.position_ms > 0 and not episode.played:
@@ -290,7 +294,10 @@ def apply_age_limit(
                 library, show, episode, queued=queued, pinned=pinned
             ):
                 continue
-            if _published_moment(episode) >= cutoff:
+            published = parse_published(episode.published or "")
+            # An unreadable date is no evidence of age: kept, never deleted
+            # as "older than the limit" (#3257).
+            if published is None or published >= cutoff:
                 continue
             size = (
                 file_size(episode.downloaded_path)

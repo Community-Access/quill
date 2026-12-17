@@ -330,8 +330,10 @@ def test_a_description_says_how_many_areas_it_leaves_on() -> None:
         3: "Three",
         6: "Six",
         14: "fourteen",
-        19: "nineteen",
+        17: "seventeen",
+        18: "eighteen",
         20: "Twenty",
+        22: "twenty-two",
     }
     for profile in PROFILES:
         on = len(AREAS) - len(profile.disabled)

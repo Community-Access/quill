@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Scan 1.2 release notes</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-scan-12-release-notes">QUILL Scan 1.2 release notes</h1>
+<h2 id="what-is-new-in-12">What is new in 1.2</h2>
+<ul>
+<li><strong>Your ChatGPT plan describes pictures and writes alternative
+text.</strong> Sign in with <strong>AI &gt; Use My ChatGPT
+Subscription</strong> (<strong>Alt+F5</strong>), choose the plan and a
+model that accepts pictures in <strong>Choose Your AI</strong>
+(<strong>Ctrl+4</strong>), and <strong>Suggest alt text</strong>,
+<strong>Describe this page</strong> (<strong>Ctrl+D</strong>) and
+<strong>Ask About This Page</strong> (<strong>Ctrl+F5</strong>) use it.
+Before anything is sent, Scan names your account, the model, the address
+and the exact picture, and asks. It counts toward your plan’s allowance
+and needs no API key. Your own AI key still works as before, and
+sensitive card sides still never leave the computer.</li>
+<li><strong>More secure sites connect.</strong> A site address with
+capital letters in its name now connects, and a site whose first address
+drops the connection is tried at its next address, the way a web browser
+does.</li>
+</ul>
+<h2 id="what-is-new-in-11">What is new in 1.1</h2>
+<p>QUILL Scan 1.1 is about trust: a page with something on it is read, a
+page called blank says why, and a file you did not choose is never
+replaced.</p>
+<ul>
+<li><strong>Diagnose blank page</strong> (Read menu,
+<strong>Ctrl+Shift+B</strong>). When Scan says a page looks blank, it
+now says which check judged it: its own blank check, before your reading
+model ran. Diagnose blank page shows the facts about that picture: its
+size, colour mode and resolution, how dark its darkest pixels are, how
+much of it is darker than the blank limit, where it came from and which
+reading model never got to run. Then it says what to try. If your
+scanner handed Scan a completely white picture of a printed page, the
+report says so, and walks you through testing the scanner’s Windows
+driver and working round it. <strong>Read it anyway</strong> reads the
+page with the blank check ignored, <strong>Turn off Skip blank
+pages</strong> makes Scan read every page, and <strong>Save diagnostic
+files</strong> writes the report for someone helping you, with the page
+picture only if you check the box for it. Nothing is sent anywhere.</li>
+<li><strong>TWAIN scanners, as a preview.</strong> Press
+<strong>F4</strong> and Scan now also lists the 64-bit TWAIN sources
+installed on this computer, after your WIA scanners, through the TWAIN
+Data Source Manager (TWAINDSM) that scanner software installs. That can
+help a scanner whose maker offers only a TWAIN driver, or one whose WIA
+driver hands Scan white pages. A TWAIN source is never chosen for you:
+pick it with <strong>Alt+C</strong> and the arrows. It scans one
+greyscale page at 300 DPI from the glass. Only x64 sources work, and
+Scan installs no drivers. This is new and has not yet been tried on a
+real scanner, so please tell us how it goes; your WIA scanner works
+exactly as it did in 1.0.</li>
+<li><strong>Add files</strong> (Batch menu,
+<strong>Ctrl+Shift+O</strong>) opens the file picker for pictures and
+PDFs from anywhere in Scan; choose as many as you like.</li>
+<li><strong>The status window</strong> (<strong>F9</strong>) now names
+the reading model you chose and the one that read the selected page, and
+its <strong>Copy Text</strong> button copies that page’s recognized
+text.</li>
+<li><strong>Faint and sparse pages are read, not skipped as
+blank.</strong> Scan now checks the whole original page, every colour
+and the margins included, before deciding it is blank, and skips only a
+sheet that is white throughout. A page number, a faint line or a yellow
+highlight is enough to keep a page for reading. Because Scan now errs on
+the side of reading, a shadow or dust can keep an empty sheet too; check
+the page count after a feeder scan. <strong>Page &gt; Arrange &gt; Undo
+last arrangement</strong> still brings back a skipped page, and
+<strong>Scan &gt; Scanning options &gt; Skip blank pages</strong> turns
+skipping off: then every page is read, even one that looks blank.</li>
+<li><strong>Granite Docling in one step.</strong> On Windows x64,
+<strong>Read &gt; Reading models and settings</strong> now installs
+Granite Docling, the experimental model for pages with tables, formulas
+and code. Select it and choose <strong>Install Granite Docling</strong>
+(<strong>Alt+S</strong>).
+<ul>
+<li>Scan checks for 12 GB free before it asks you anything. If the room
+isn’t there, nothing is downloaded and it suggests RapidOCR
+instead.</li>
+<li>It installs only CPU-only software from a fixed, checksum-verified
+list, and it tests your processor before it fetches the model.</li>
+<li>A Docling you installed yourself still comes first.</li>
+<li>Pictures inside a page now come back as a short marker rather than a
+wall of encoded data.</li>
+</ul></li>
+<li><strong>Save as searchable PDF never replaces a file you did not
+agree to replace.</strong> If a file of the same name appears while Scan
+is still reading the pages, Scan says “PDF not saved” and why, rather
+than writing over it.</li>
+<li><strong>Steadier keys and help.</strong> In the status bar (F6), the
+arrow keys stay in the bar at either end, and the numeric keypad’s
+arrows, Home and End work there too. F1 help no longer heads a control
+with a toolkit word such as “searchCtrl”. And a damaged saved window
+size no longer stops Scan from starting.</li>
+</ul>
+<p>The full list is in the changelog (<strong>Help &gt; What’s
+new</strong>). Everything else below is the 1.0 tour, and all of it
+still holds.</p>
+<h2 id="earlier-updates">Earlier updates</h2>
+<p><strong>1.0.1, 10 December 2026:</strong> a Google Gemini key works
+again for new accounts. Google stopped offering the model Scan asked for
+by default, so every AI command failed with a good key; now Scan uses
+the closest model your account offers whenever a provider retires one.
+Using a Freedom Scientific PEARL? It needs Freedom Scientific’s free
+Document Camera Driver (FSCamDSBridge), 64-bit, before Scan can see it;
+the user guide says how. Everything below is unchanged from 1.0.0.</p>
+<h2 id="the-10-tour">The 1.0 tour</h2>
+<p>Paper, meet words. QUILL Scan 1.0 turns the page on your scanner into
+text you can read, correct and keep, with a screen reader, a braille
+display or your own eyes. Lay a page on the glass, press
+<strong>F5</strong>, press <strong>Ctrl+E</strong>, and you are reading.
+Scanning, recognition, editing and saving all happen on your own Windows
+x64 computer, and nothing goes online unless you ask it to and say
+yes.</p>
+<p>This is the first release, and it is a big one. Here is the tour. The
+user guide walks through every task step by step, and the keyboard
+reference lists every key; both open from the Help menu.</p>
+<h2 id="read-your-first-page-in-three-keys">Read your first page in
+three keys</h2>
+<ul>
+<li><strong>Get pages from</strong>, at the top of the window: the
+flatbed scanner, the camera, your phone over Wi-Fi, or pictures and PDFs
+on your computer. <strong>F5</strong> gets the next page from the one
+chosen. With no scanner found, F5 uses the camera, and QUILL Scan
+listens for Windows to report a scanner connected or switched on, then
+switches back and says so; nothing checks over and over.</li>
+<li><strong>F5</strong> scans and recognizes a page. No scanner chosen
+yet? F5 finds one first. Scanned from the feeder last time? F5 runs it
+again. Book mode on? F5 scans the next book page.
+<strong>Shift+F5</strong> scans one page the other way: the picture
+alone, unless you have turned reading off in <strong>Scan &gt; Read
+pages after scanning</strong>.</li>
+<li><strong>Ctrl+E</strong> takes you to the text, in an ordinary editor
+where your usual reading and editing keys just work.</li>
+<li><strong>Ctrl+S</strong> saves the page’s text. Every page keeps its
+original picture and original reading safely apart from your
+corrections, so you can never lose either.</li>
+</ul>
+<p>Choose a USB or network flatbed that Windows knows about, make it
+your default, and Scan remembers it next time. With only one scanner,
+Scan picks it for you. The first time you open Scan, it also picks the
+best reading model already on your computer and says which.</p>
+<p>Nine menus keep it tidy: <strong>File, Edit, View, Scan, Page, Read,
+Batch, AI and Help</strong>. Nothing greys out: a command that cannot
+run yet says why and what to do, such as “There is no page yet. Press F5
+to scan one.”</p>
+<h2 id="correct-and-find-like-you-would-anywhere-else">Correct and find
+like you would anywhere else</h2>
+<ul>
+<li>The <strong>Edit</strong> menu has Undo, Redo, Cut, Copy, Paste,
+Delete and Select All on the keys your fingers already know.</li>
+<li><strong>Ctrl+F</strong> finds a word across every page at once.
+<strong>F3</strong> and <strong>Shift+F3</strong> walk through the
+matches and say where each one is, for example “Page 3, match 2 of
+7.”</li>
+<li><strong>F7</strong> and <strong>Shift+F7</strong> go straight to the
+lines the model was unsure of, <strong>Ctrl+F7</strong> spells a word
+letter by letter so you can tell “rn” from “m”, and <strong>F11</strong>
+moves by heading.</li>
+<li><strong>F9</strong> reports the status, <strong>Shift+F12</strong>
+repeats the last message, <strong>F6</strong> moves between the
+scanners, pages, text and status items, and <strong>F1</strong> explains
+whatever has the focus.</li>
+<li>Letters, bills and receipts start with a short summary (who from,
+the date, the amount due), and Save suggests a name from it.
+<strong>Ctrl+Shift+Q</strong> opens every page’s text in QUILL.</li>
+</ul>
+<h2 id="take-on-the-whole-stack">Take on the whole stack</h2>
+<ul>
+<li><strong>Books:</strong> press <strong>F8</strong> for each page, or
+turn on <strong>Book mode</strong> and use F5. Scan tells you when the
+page is stored and it is safe to turn.</li>
+<li><strong>Feeders:</strong> capture a stack from a document feeder,
+one side or both.</li>
+<li><strong>Pictures you already have:</strong> paste a picture or
+screenshot, drop files on the window, or add HEIC, BMP, TIFF, WebP and
+PDFs from the <strong>Batch</strong> menu, and let Scan read them while
+you carry on reading.</li>
+<li><strong>A whole folder:</strong> copy a folder in File Explorer and
+paste it, or drop it on the window, and its pictures and PDFs come in as
+one batch, in file-name order. Scan asks whether to include the folders
+inside it, and can remember your answer.</li>
+<li><strong>A camera:</strong> <strong>Capture from camera</strong>
+(Ctrl+Shift+C) talks you into position and takes the picture by itself
+when the whole page is in view and still. <strong>Face in View</strong>
+does the same for a selfie. With headphones, the <strong>guiding
+tone</strong> lets you line up by ear: one smooth tone comes from the
+side the page or your face is on, rises and falls with up and down, and
+grows louder as you come closer, until a chime says hold still.</li>
+<li><strong>Your phone:</strong> point <strong>Scan &gt; From your phone
+&gt; Phone folder</strong> at your synced camera roll, or use
+<strong>Scan &gt; From your phone &gt; Receive over Wi-Fi</strong> to
+send photos from the phone’s browser; point the phone’s camera at the QR
+code and there is nothing to type. No app and no account.</li>
+<li><strong>Scan notices things:</strong> it turns sideways and
+upside-down pages, skips blank ones (with undo), says when a page
+repeats the one before it, and says when the paper is cut off or tilted,
+and which way to move it.</li>
+<li><strong>Tidy up:</strong> move, insert, replace, rescan and remove
+pages, with undo for every step.</li>
+<li><strong>Upside down? Off-center?</strong> Check a page, rotate the
+working copy and read it again without rescanning. Your corrections stay
+put.</li>
+</ul>
+<h2 id="pick-the-reader-that-suits-the-page">Pick the reader that suits
+the page</h2>
+<p>Open <strong>Read &gt; Reading models and settings</strong> and
+choose who reads your pages: Windows OCR, the built-in RapidOCR PP-OCRv6
+Small, Tesseract 5 with its huge range of languages, or an optional
+extra model. Optional models download only after a question that tells
+you exactly where they come from, how big they are and where they go,
+and every file is checked before it is used. They all read on your
+computer. When a page reads poorly, Scan quietly tries a second model
+and keeps the better reading.</p>
+<p>Not sure which is best for a tricky page? <strong>Read &gt; Compare
+reading models on this page</strong> lets two or more read it side by
+side, shows you where they disagree, and lets you take the reading you
+like, or one line at a time.</p>
+<h2 id="keep-it-share-it-never-lose-it">Keep it, share it, never lose
+it</h2>
+<ul>
+<li>Save the whole document as a <code>.qscan</code> session and reopen
+it any time, scanner or no scanner.</li>
+<li>Export a page’s text or picture, the corrected text of every page, a
+searchable PDF, or one ZIP with every picture and every version of the
+text.</li>
+<li><strong>Safe copy to share</strong> covers private details with
+solid black, strips hidden file details and can carry alternative text
+you have approved.</li>
+<li><strong>Alternative text for page image</strong> lets you describe a
+picture at four lengths, kept with the page.</li>
+<li><strong>Describe this page</strong> (Ctrl+D) says what a picture
+shows, in four styles. <strong>Copy picture with description</strong>
+(Ctrl+Shift+D) asks how to copy the page, such as the picture with its
+description as alt text for Word or Outlook, and <strong>Save described
+picture</strong> writes the description into the file. A <strong>Batch
+report</strong> lists every page as a web page or a CSV.</li>
+<li>If the power goes out mid-stack, the next launch offers to bring
+your unsaved pages back. For documents you would rather not keep a
+recovery copy of, switch recovery copies off.</li>
+<li>Tuck Scan into the Windows notification area when you want it out of
+the way, give it a <strong>Scan key for any program</strong>, and let it
+start quietly when you sign in. Results that finish while you are
+elsewhere wait and are said when you come back. <strong>Help &gt; Check
+this PC</strong> reports what Scan found on your computer in one
+place.</li>
+</ul>
+<h2 id="barcodes-and-qr-codes-read-for-you">Barcodes and QR codes, read
+for you</h2>
+<p>A QR code on a bill, the tracking barcode on a parcel: the reading
+models skip them, because a barcode is not letters. QUILL Scan reads
+them as well, on your own computer, every time a page is read. You hear
+how many there are and what each holds, “1 QR code: a web address”, and
+<strong>Page information</strong> (Alt+Enter) gives you the contents to
+read and copy. A USPS shipping label gives its tracking number and the
+ZIP code it is going to. Scan never opens an address or sends anything,
+and it never decodes the barcode on a sensitive card such as a driver’s
+licence.</p>
+<h2 id="cards-front-and-back">Cards, front and back</h2>
+<p>Scan a driver’s licence, a membership card or an insurance card on
+both sides and pair them as one sensitive card. Rotate and crop each
+side, check its framing with a local border diagram, cover private
+details with suggested masks and export the pair as a PDF, all on your
+computer.</p>
+<p>New in 1.0: <strong>Check redacted copy with AI</strong> asks whether
+the picture came out well (upright, corners in frame, no glare, no blur)
+after hiding the private parts. Send the side with its solid black
+masks, or only the card’s borders with everything inside painted out.
+You see the exact picture first and choose Send. The answer is about
+picture quality only, never about whether a card is genuine.</p>
+<h2 id="help-from-outside-only-when-you-ask">Help from outside, only
+when you ask</h2>
+<p>Nothing in this group runs by itself. Each command shows what would
+be sent and who receives it, Cancel or Don’t send is always the default,
+and Safe Mode turns them all off. Once you are sure, check <strong>Don’t
+ask again before sending to AI</strong>; <strong>Scan &gt; Scanning
+options &gt; Ask before sending to AI</strong> starts asking again.</p>
+<ul>
+<li><strong>Scribe for Documents</strong> converts a page or saved file
+to other formats with your Scribe account.</li>
+<li>The <strong>AI</strong> menu matches the rest of QuillVille:
+<strong>Ask</strong> (Ctrl+6) about the page’s text, <strong>Ask About
+This Page</strong> (Ctrl+F5) about its picture, <strong>Compare OCR
+Results with AI</strong>, <strong>Which AI Am I Using</strong> (Ctrl+8),
+<strong>Choose Your AI</strong> (Ctrl+4) and <strong>Accounts and
+Usage</strong>.</li>
+<li><strong>Try online OCR</strong> and <strong>Suggest alt
+text</strong> each send one reviewed page picture to your own
+billing-enabled API key.</li>
+<li><strong>AI &gt; Check AI Description</strong> (Alt+Shift+F3) sends
+one small sample picture that comes with Scan, nothing of yours, and
+checks that the answer names its shapes and colours, so you know whether
+your key and model can describe pictures at all.</li>
+</ul>
+<h2 id="make-a-picture-change-it-check-it-share-it">Make a picture,
+change it, check it, share it</h2>
+<p><strong>AI &gt; Picture Maker</strong> (Ctrl+Alt+Shift+J) makes a
+picture from your words, with your own OpenAI or Google Gemini key. Not
+quite right? Type a change and choose <strong>Revise this copy</strong>,
+as often as you like. Every version is checked by your picture AI, which
+describes what it sees and then says <strong>Yes</strong>,
+<strong>Partly</strong> or <strong>No</strong>: did it do what you
+asked? Start from words, from any picture on your computer, or from a
+page with <strong>Revise this copy with AI</strong>.</p>
+<p><strong>Pictures for anyone looking with you.</strong> A sighted
+friend or colleague sees the page you scanned beside its text, the
+camera’s live view while you line up a page, and the picture the Picture
+Maker made. Your screen reader skips them all, because the words beside
+each already say what it shows.</p>
+<p>When you have the one you want:</p>
+<ul>
+<li><strong>Add as a page</strong>, or <strong>Save As</strong>.</li>
+<li><strong>Picture tag and alt text:</strong> say why the picture is
+there first (Informative, Decorative, Functional, Image of text or
+Complex), and where it is used if you like. Then Short, Medium or Long
+alternative text from your picture AI, written for that purpose,
+<strong>Try again</strong> until you like it, a width that shrinks to
+fit phones, and <strong>Copy tag</strong> for your web page.</li>
+<li><strong>Decorative means decorative.</strong> A border or a flourish
+gets <code>alt=""</code>, so screen readers skip it, rather than no alt
+at all, which reads out the file name. Nothing is sent to AI for it, and
+the words you had written wait in case you change your mind.</li>
+<li><strong>Descriptions that travel:</strong> <strong>Save As</strong>
+writes what the AI saw into the file, and <strong>Save with
+description</strong> writes the alternative text you chose. iPhone
+Photos shows it and VoiceOver reads it wherever the picture goes, and
+Windows shows it under Details.</li>
+<li><strong>View in browser</strong> shows the picture and its words to
+anyone who can see the screen.</li>
+<li><strong>Make a video with this picture:</strong> add an MP3 greeting
+or a podcast episode and get a video ready for YouTube.</li>
+</ul>
+<p>Each send is approved first, a check is one AI’s opinion (check again
+with another AI when it matters), and the picture you started with is
+never changed. The same window is in QUILL Studio, QUILLPress and
+QUILL.</p>
+<h2 id="try-it-early-perspective-connect-jobs-beta">Try it early:
+Perspective Connect jobs (beta)</h2>
+<p>Check <strong>Scan &gt; Scanning options &gt; Show beta
+features</strong> and <strong>Scan &gt; Perspective Connect jobs
+(beta)</strong> appears. Sign in to Perspective Connect in your browser,
+and the pictures and PDFs people or their AI agents send to QUILL Scan
+arrive as jobs. Claim one and its pages are added and read on your
+computer; when they are right, <strong>Send text to Perspective Connect
+(beta)</strong> sends their text back and completes the job. Nothing is
+sent until you choose to send it, and only that job’s pages are
+included. Beta means it works but may change: tell us how it goes.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>QUILL Scan 1.0 is for Windows x64. <a
+href="https://github.com/Community-Access/quill/issues/3996">ARM64 is on
+the way in a later version</a>.</li>
+<li>Flatbed scans are 300 DPI grayscale, the sweet spot for reading
+text.</li>
+<li>Searchable PDF export uses Tesseract, so install it from
+<strong>Read &gt; Get Tesseract</strong> first.</li>
+<li>With a duplex feeder, pages arrive in the order your scanner’s
+driver sends them.</li>
+<li>The AI commands use your own API key from OpenAI, Google Gemini or
+Anthropic Claude, chosen in QUILL Scan’s own <strong>Choose Your
+AI</strong>, which offers My own key and Auto and nothing else. Auto
+uses the key you saved. Making a picture needs OpenAI or Gemini, and
+changing one needs OpenAI.</li>
+</ul>
+<h2 id="thank-you">Thank you</h2>
+<p>Scanning is powered by PageScan, the MIT-licensed acquisition library
+from Pneuma Solutions. <strong>Help &gt; About QUILL Scan</strong> links
+to its project, licence and third-party notices, and the installed copy
+carries the notices for every bundled component.</p>
+<p>Happy scanning.</p>
+</main>
+</body>
+</html>

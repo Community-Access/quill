@@ -59,7 +59,7 @@ param(
         'list', 'all',
         'runtime', 'runtime-installer',
         'quill',
-        'radio', 'cast', 'weather', 'studio', 'inkwell', 'transcribe', 'beacon', 'social'
+        'radio', 'cast', 'weather', 'studio', 'inkwell', 'transcribe', 'quillville', 'beacon', 'social'
     )]
     [string]$Product = 'list',
 
@@ -121,6 +121,7 @@ $Products = [ordered]@{
     'studio'  = @{ Kind = 'app'; Dir = 'studio';  Desc = 'Quill Audio Studio (add -Offline for the Offline Edition)' }
     'inkwell' = @{ Kind = 'app'; Dir = 'inkwell'; Desc = 'Quill Inkwell' }
     'transcribe' = @{ Kind = 'app'; Dir = 'transcribe'; Desc = 'QUILL Transcribe' }
+    'quillville' = @{ Kind = 'app'; Dir = 'quillville'; Desc = 'QuillVille -- the front door to every app' }
     'beacon'  = @{ Kind = 'app'; Dir = 'beacon';  Desc = 'Quill Beacon' }
     'social'  = @{ Kind = 'app'; Dir = 'social';  Desc = 'Quill Social' }
 }
@@ -128,7 +129,7 @@ $Products = [ordered]@{
 # See the ordering note in the header.
 $AllOrder = @(
     'runtime', 'runtime-installer',
-    'radio', 'cast', 'studio', 'weather', 'inkwell', 'transcribe', 'beacon', 'social',
+    'radio', 'cast', 'studio', 'weather', 'inkwell', 'transcribe', 'quillville', 'beacon', 'social',
     'quill'
 )
 

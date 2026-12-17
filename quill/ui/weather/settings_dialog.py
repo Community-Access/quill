@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.weather.settings import (
+    REPORT_STYLES,
     SEVERITY_FLOOR,
     STARTUP_VIEWS,
     TEMPERATURE_UNITS,
@@ -126,19 +127,23 @@ class WeatherSettingsDialog:
 
     # -- pages ------------------------------------------------------------------
 
-    def _add_row(self, group: Any, label: str, control: Any) -> None:
-        """A label and its control on one line. The control is built first, so on
-        wxMSW its accessible name would come from whatever static text was built
-        before it (the previous row's label): every control placed here gets its
-        name from set_spoken_name instead (GATE-CTLLABEL)."""
+    def _caption(self, group: Any, label: str) -> Any:
+        """A row holding *label*; build its control next, then add it to the row.
+
+        The caption must be built **before** its control. wxMSW names a control
+        from the static text built just before it, and a spin box's edit has no
+        other name: built after, every spin here spoke the previous row's
+        caption ("Report style") whatever set_spoken_name said (GATE-CTLLABEL).
+        """
         wx = self._wx
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.Add(wx.StaticText(self._body, label=label), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        row.Add(control, 0)
         group.Add(row, 0, wx.ALL, 6)
+        return row
 
     def _build_general(self, group: Any) -> None:
         wx, settings = self._wx, self._settings
+        row = self._caption(group, "&Temperature unit:")
         self._temp = wx.Choice(self._body, choices=["Fahrenheit", "Celsius"])
         set_spoken_name(self._temp, "Temperature unit")
         self._temp.SetHelpText(
@@ -147,8 +152,9 @@ class WeatherSettingsDialog:
             "conditions, forecasts, and the Quick Weather line."
         )
         self._temp.SetSelection(TEMPERATURE_UNITS.index(settings.temperature_unit))
-        self._add_row(group, "&Temperature unit:", self._temp)
+        row.Add(self._temp, 0)
 
+        row = self._caption(group, "&Wind unit:")
         self._wind = wx.Choice(self._body, choices=list(WIND_UNITS))
         set_spoken_name(self._wind, "Wind speed unit")
         self._wind.SetHelpText(
@@ -163,10 +169,11 @@ class WeatherSettingsDialog:
         # Choosing a unit, even the one already showing, ends the country default.
         self._wind_touched = False
         self._wind.Bind(wx.EVT_CHOICE, self._on_wind_chosen)
-        self._add_row(group, "&Wind unit:", self._wind)
+        row.Add(self._wind, 0)
 
         self._startup: Any = None
         if self._app_options:
+            row = self._caption(group, "When Quill Weather starts, sh&ow:")
             self._startup = wx.Choice(
                 self._body, choices=[STARTUP_LABELS[v] for v in STARTUP_VIEWS]
             )
@@ -178,10 +185,33 @@ class WeatherSettingsDialog:
                 "stays in the tray and keeps watching for alerts."
             )
             self._startup.SetSelection(STARTUP_VIEWS.index(settings.app_startup_view))
-            self._add_row(group, "When Quill Weather starts, sh&ow:", self._startup)
+            row.Add(self._startup, 0)
+
+        self._suggest_ask = self._check(
+            group,
+            "Ask before each Suggest My Location request",
+            settings.suggest_location_ask_first,
+            "Suggest My Location, in Add Weather Location, asks a location service "
+            "where your internet address is, and offers that town as an approximate "
+            "place you can add. With this checked it asks you first every time. "
+            "Clear it, or choose Don't ask me again in that question, to skip it.",
+        )
 
     def _build_report(self, group: Any) -> None:
         wx, settings = self._wx, self._settings
+        # No access key: every letter of "Report style" is taken in this window (GATE-14).
+        row = self._caption(group, "Report style:")
+        self._style = wx.Choice(self._body, choices=["Sentences", "Compact, one figure to a line"])
+        set_spoken_name(self._style, "Report style")
+        self._style.SetHelpText(
+            "How the weather report is written. Sentences, the default, reads as "
+            "full sentences. Compact gives each section a heading and then one "
+            "figure to a line, such as Temperature: 60 degrees Fahrenheit, which "
+            "suits a 40-cell braille display. View > Compact Report switches it too."
+        )
+        self._style.SetSelection(REPORT_STYLES.index(settings.report_style))
+        row.Add(self._style, 0)
+        row = self._caption(group, "&Forecast periods to show:")
         self._periods = wx.SpinCtrl(
             self._body, min=1, max=14, initial=settings.forecast_period_count
         )
@@ -191,7 +221,7 @@ class WeatherSettingsDialog:
             "The National Weather Service issues two periods per day (Today, "
             "Tonight, and so on), so 14 covers the full week."
         )
-        self._add_row(group, "&Forecast periods to show:", self._periods)
+        row.Add(self._periods, 0)
         self._detailed = self._check(
             group,
             "Show &detailed forecast text",
@@ -199,6 +229,7 @@ class WeatherSettingsDialog:
             "Give each forecast period its full detailed forecast. Clear it to "
             "keep one short line per period.",
         )
+        row = self._caption(group, "Ho&urly forecast (hours, 0 = off):")
         self._hourly_hours = wx.SpinCtrl(self._body, min=0, max=48, initial=settings.hourly_hours)
         set_spoken_name(self._hourly_hours, "Hourly forecast length in hours, 0 turns it off")
         self._hourly_hours.SetHelpText(
@@ -206,7 +237,8 @@ class WeatherSettingsDialog:
             "hour with temperature, sky, and chance of rain. 0 removes the "
             "hourly section entirely."
         )
-        self._add_row(group, "Ho&urly forecast (hours, 0 = off):", self._hourly_hours)
+        row.Add(self._hourly_hours, 0)
+        row = self._caption(group, "&Extended daily outlook (days, 0 = off):")
         self._daily_days = wx.SpinCtrl(
             self._body, min=0, max=16, initial=settings.daily_outlook_days
         )
@@ -216,7 +248,8 @@ class WeatherSettingsDialog:
             "summary line per day, reaching past the week the period forecast "
             "covers. 0 removes the outlook section entirely."
         )
-        self._add_row(group, "&Extended daily outlook (days, 0 = off):", self._daily_days)
+        row.Add(self._daily_days, 0)
+        row = self._caption(group, "&Refresh every (minutes):")
         self._refresh = wx.SpinCtrl(self._body, min=1, max=180, initial=settings.refresh_minutes)
         set_spoken_name(self._refresh, "Auto-refresh interval in minutes")
         self._refresh.SetHelpText(
@@ -225,7 +258,7 @@ class WeatherSettingsDialog:
             "for observations that update about hourly. The refresh is quiet: "
             "it speaks only if the alerts change."
         )
-        self._add_row(group, "&Refresh every (minutes):", self._refresh)
+        row.Add(self._refresh, 0)
         self._refresh_open = self._check(
             group,
             "Refresh auto&matically when the weather is opened",
@@ -307,6 +340,7 @@ class WeatherSettingsDialog:
 
     def _build_alerts(self, group: Any) -> None:
         wx, settings = self._wx, self._settings
+        row = self._caption(group, "Alert &severity to show:")
         self._severity = wx.Choice(
             self._body, choices=[_SEVERITY_LABELS[s] for s in SEVERITY_FLOOR]
         )
@@ -320,7 +354,7 @@ class WeatherSettingsDialog:
             "a notification for them."
         )
         self._severity.SetSelection(SEVERITY_FLOOR.index(settings.alert_severity_floor))
-        self._add_row(group, "Alert &severity to show:", self._severity)
+        row.Add(self._severity, 0)
         group.Add(
             wx.StaticText(
                 self._body, label="Hide these alert e&vents (one per line, exact event name):"
@@ -392,6 +426,7 @@ class WeatherSettingsDialog:
         choose_btn.Bind(wx.EVT_BUTTON, lambda _e: self._choose_alert_sound())
         play_btn.Bind(wx.EVT_BUTTON, lambda _e: self._preview_alert_sound())
         default_btn.Bind(wx.EVT_BUTTON, lambda _e: self._reset_alert_sound())
+        row = self._caption(group, "Play the alert sound this many t&imes:")
         self._alert_sound_repeat = wx.SpinCtrl(
             self._body, min=1, max=10, initial=settings.alert_sound_repeat
         )
@@ -401,7 +436,7 @@ class WeatherSettingsDialog:
             "arrives, 1 to 10. The default is once; more repeats make an "
             "alert harder to miss from another room."
         )
-        self._add_row(group, "Play the alert sound this many t&imes:", self._alert_sound_repeat)
+        row.Add(self._alert_sound_repeat, 0)
 
     def _check(self, sizer: Any, text: str, value: bool, help_text: str) -> Any:
         box = self._wx.CheckBox(self._body, label=text)
@@ -535,6 +570,7 @@ class WeatherSettingsDialog:
             s.wind_unit_chosen = True
         if self._startup is not None:
             s.app_startup_view = STARTUP_VIEWS[self._startup.GetSelection()]
+        s.report_style = REPORT_STYLES[self._style.GetSelection()]
         s.forecast_period_count = spin_value(self._periods)
         s.daily_outlook_days = spin_value(self._daily_days)
         s.hourly_hours = spin_value(self._hourly_hours)
@@ -545,6 +581,7 @@ class WeatherSettingsDialog:
         s.show_detailed_forecast = self._detailed.GetValue()
         s.announce_alert_count_on_open = self._announce_open.GetValue()
         s.refresh_on_open = self._refresh_open.GetValue()
+        s.suggest_location_ask_first = self._suggest_ask.GetValue()
         s.quick_include_feels_like = self._q_feels.GetValue()
         s.quick_include_wind = self._q_wind.GetValue()
         s.quick_include_humidity = self._q_humidity.GetValue()

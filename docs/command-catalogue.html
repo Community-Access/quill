@@ -252,7 +252,14 @@ some of the ways you might ask for it. The Command Palette
 (Ctrl+Shift+P) finds a command by these words as well as by its name.
 Commands that change or lose something ask first.</p>
 <h2 id="quill">QUILL</h2>
-<p>64 commands can be asked for in a sentence here.</p>
+<p>67 commands can be asked for in a sentence here.</p>
+<h3 id="quill-ai">QUILL: AI</h3>
+<ul>
+<li><strong>Set Up Cloud Transcription.</strong> Open the window for
+adding or removing a transcription service. It asks before it does it.
+Say: “set up cloud transcription”; “open transcription services”; “show
+cloud transcription settings”.</li>
+</ul>
 <h3 id="quill-edit">QUILL: Edit</h3>
 <ul>
 <li><strong>Find (Ctrl+F).</strong> Find words in the document. Say:
@@ -369,6 +376,10 @@ line and when”; “blame this line”.</li>
 <li><strong>Command Palette (Ctrl+Shift+P).</strong> Show every command,
 to search them. Say: “show me every command”; “open the command
 palette”; “list all the commands”.</li>
+<li><strong>Say Progress (Ctrl+Shift+PageDown).</strong> Say how far the
+background work has got: transcriptions and model downloads. Say: “how
+far has the transcription got”; “is the download finished”; “what is
+running in the background”.</li>
 <li><strong>What Can I Say Here (Ctrl+Alt+Shift+F1).</strong> List what
 you can say or do in this window. Say: “what can I do in this window”;
 “list what I can say here”; “what are my options”.</li>
@@ -421,9 +432,16 @@ typo”; “next misspelled word”.</li>
 Open the window for your WordPress sites. Say: “open the wordpress
 workbench”; “show me my wordpress sites”; “what needs me on my
 sites”.</li>
+<li><strong>Progress (Ctrl+Shift+PageUp).</strong> Open the Progress
+window: transcriptions and model downloads in the background. Say: “show
+the transcription queue”; “what recordings are being transcribed”; “open
+the progress window”.</li>
 <li><strong>Read Aloud (Ctrl+Shift+Grave, R).</strong> Read the document
 aloud, or pause reading. Say: “read this to me”; “read the document out
 loud”; “pause the reading”.</li>
+<li><strong>Read Transcript.</strong> Choose a local transcript to read
+by speaker, section or time. Say: “read transcript”; “open a
+transcript”; “read a caption file”.</li>
 <li><strong>Sounds On or Off (Alt+Shift+M).</strong> Turn QUILL’s sounds
 on or off. Say: “turn the sounds off”; “stop the beeps”; “sounds back
 on”.</li>
@@ -433,10 +451,6 @@ spelling mistakes”.</li>
 <li><strong>Stop Reading Aloud (Ctrl+Shift+Grave, Shift+R).</strong>
 Stop reading the document aloud. Say: “stop reading to me”; “stop
 reading aloud”; “that is enough reading”.</li>
-<li><strong>Transcriptions on This Computer
-(Ctrl+Shift+PageUp).</strong> Open the durable queue for recording
-transcriptions. Say: “show the transcription queue”; “what recordings
-are being transcribed”; “open transcriptions on this computer”.</li>
 <li><strong>Word Count (Ctrl+Shift+G).</strong> Say how many words the
 document has. Say: “how many words is this”; “how long is this
 document”; “count the words”.</li>
@@ -519,7 +533,14 @@ key.</p>
 <li>Where Am I, in Detail: Navigate, Where Am I.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>55 commands can be asked for in a sentence here.</p>
+<p>47 commands can be asked for in a sentence here.</p>
+<h3 id="quill-lite-ai">QUILL Lite: AI</h3>
+<ul>
+<li><strong>Set Up Cloud Transcription.</strong> Open the window for
+adding or removing a transcription service. It asks before it does it.
+Say: “set up cloud transcription”; “open transcription services”; “show
+cloud transcription settings”.</li>
+</ul>
 <h3 id="quill-lite-edit">QUILL Lite: Edit</h3>
 <ul>
 <li><strong>Find (Ctrl+F).</strong> Find words in the document. Say:
@@ -557,10 +578,6 @@ this”; “save my document”; “keep my changes”.</li>
 <li><strong>Save As (Ctrl+Shift+S).</strong> Save a copy of this
 document under a new name or in another place. Say: “save this under a
 new name”; “save a copy”; “save it somewhere else”.</li>
-<li><strong>This Post in the Workbench (Ctrl+Alt+Shift+Grave,
-Shift+H).</strong> Open the WordPress Workbench with this document’s
-post selected. Say: “show this post in the wordpress workbench”; “find
-this post in the workbench”; “where is this post on my site”.</li>
 </ul>
 <h3 id="quill-lite-format">QUILL Lite: Format</h3>
 <ul>
@@ -589,45 +606,15 @@ word”; “turn it into a title”.</li>
 capital letters. Say: “make this all capitals”; “change it to upper
 case”; “shout this part”.</li>
 </ul>
-<h3 id="quill-lite-github">QUILL Lite: GitHub</h3>
-<ul>
-<li><strong>Comment on This Line in the Open Pull Request.</strong>
-Leave a review comment on this line in the pull request for this branch.
-It asks before it does it. Say: “comment on this line in the pull
-request”; “leave a review comment on these lines”; “add a pr comment
-here”.</li>
-<li><strong>Copy GitHub Link to This Line.</strong> Copy a link to this
-line on GitHub that keeps pointing at the same text. Say: “copy the
-github link to this line”; “give me a permalink for these lines”; “copy
-a link to this line on github”.</li>
-<li><strong>GitHub Issues Mentioning This File.</strong> List the GitHub
-issues that mention this file. Say: “which issues mention this file”;
-“show github issues about this file”; “find issues that talk about this
-file”.</li>
-<li><strong>New GitHub Issue from Selection.</strong> Start a GitHub
-issue that quotes the selected text and links to it. Say: “file an issue
-about the selected code”; “make a github issue from this selection”;
-“open an issue quoting these lines”.</li>
-<li><strong>Open the GitHub Reference at the Cursor.</strong> Open the
-issue, pull request, person or commit written where the cursor is. Say:
-“open the issue the cursor is on”; “open this github reference”; “go to
-the pull request mentioned here”.</li>
-<li><strong>Open the Pull Request for This Line.</strong> Open the pull
-request that brought this line’s last change. Say: “open the pull
-request that changed this line”; “which pull request brought this line”;
-“show the pr for this line”.</li>
-<li><strong>Open This Line on GitHub.</strong> Open this line on GitHub
-in your browser. Say: “open this line on github”; “show me this line on
-github”; “view these lines on the github website”.</li>
-<li><strong>Who Changed This Line?.</strong> Say who last changed this
-line, when, and why. Say: “who changed this line”; “who last edited this
-line and when”; “blame this line”.</li>
-</ul>
 <h3 id="quill-lite-help">QUILL Lite: Help</h3>
 <ul>
 <li><strong>Command Palette (Ctrl+Shift+P).</strong> Show every command,
 to search them. Say: “show me every command”; “open the command
 palette”; “list all the commands”.</li>
+<li><strong>Say Progress (Ctrl+Shift+PageDown).</strong> Say how far the
+background work has got: transcriptions and model downloads. Say: “how
+far has the transcription got”; “is the download finished”; “what is
+running in the background”.</li>
 <li><strong>What Can I Say Here (Ctrl+Alt+Shift+F1).</strong> List what
 you can say or do in this window. Say: “what can I do in this window”;
 “list what I can say here”; “what are my options”.</li>
@@ -666,27 +653,22 @@ place”.</li>
 </ul>
 <h3 id="quill-lite-tools">QUILL Lite: Tools</h3>
 <ul>
-<li><strong>Form Responses (Ctrl+Alt+Shift+Grave, F).</strong> Read the
-responses people sent to a form on your WordPress site. Say: “show my
-form responses”; “who filled in the contact form”; “read the newest form
-entries”.</li>
 <li><strong>Next Misspelling (Ctrl+F7).</strong> Move to the next
 misspelled word. Say: “go to the next spelling mistake”; “find the next
 typo”; “next misspelled word”.</li>
-<li><strong>Open WordPress Workbench (Ctrl+Alt+Shift+Grave, H).</strong>
-Open the window for your WordPress sites. Say: “open the wordpress
-workbench”; “show me my wordpress sites”; “what needs me on my
-sites”.</li>
+<li><strong>Progress (Ctrl+Shift+PageUp).</strong> Open the Progress
+window: transcriptions and model downloads in the background. Say: “show
+the transcription queue”; “what recordings are being transcribed”; “open
+the progress window”.</li>
+<li><strong>Read Transcript.</strong> Choose a local transcript to read
+by speaker, section or time. Say: “read transcript”; “open a
+transcript”; “read a caption file”.</li>
 <li><strong>Sounds On or Off (Alt+Shift+M).</strong> Turn QUILL’s sounds
 on or off. Say: “turn the sounds off”; “stop the beeps”; “sounds back
 on”.</li>
 <li><strong>Spelling (F7).</strong> Check the spelling of the document.
 Say: “check my spelling”; “run the spell checker”; “are there any
 spelling mistakes”.</li>
-<li><strong>Transcriptions on This Computer
-(Ctrl+Shift+PageUp).</strong> Open the durable queue for recording
-transcriptions. Say: “show the transcription queue”; “what recordings
-are being transcribed”; “open transcriptions on this computer”.</li>
 <li><strong>Word Count (Ctrl+Shift+G).</strong> Say how many words the
 document has. Say: “how many words is this”; “how long is this
 document”; “count the words”.</li>
@@ -747,7 +729,7 @@ key.</p>
 <li>Sign Out of Scribe: Tools, Scribe for Documents.</li>
 </ul>
 <h2 id="quill-radio">Quill Radio</h2>
-<p>33 commands can be asked for in a sentence here.</p>
+<p>36 commands can be asked for in a sentence here.</p>
 <h3 id="quill-radio-edit">Quill Radio: Edit</h3>
 <ul>
 <li><strong>Undo (Ctrl+Z).</strong> Undo the last thing you did. Say:
@@ -766,6 +748,13 @@ my first favourite”; “put on a favourite station”.</li>
 random one of your favourite stations. Say: “play a random favourite”;
 “pick one of my favourites for me”; “shuffle my favourites”.</li>
 </ul>
+<h3 id="quill-radio-help">Quill Radio: Help</h3>
+<ul>
+<li><strong>Say Progress (Ctrl+Shift+PageDown).</strong> Say how far the
+background work has got: transcriptions and model downloads. Say: “how
+far has the transcription got”; “is the download finished”; “what is
+running in the background”.</li>
+</ul>
 <h3 id="quill-radio-playback">Quill Radio: Playback</h3>
 <ul>
 <li><strong>Fast Forward (Ctrl+Shift+Right).</strong> Go forward in what
@@ -779,7 +768,7 @@ up to live”.</li>
 <li><strong>Normal Speed (Ctrl+Shift+0).</strong> Play at normal speed
 again. Say: “back to normal speed”; “reset the speed”; “play at normal
 speed”.</li>
-<li><strong>Play a Random Station (Ctrl+Shift+O).</strong> Play a random
+<li><strong>Play a Random Station (Alt+Shift+O).</strong> Play a random
 station from the list in front of you, or from your favourites. Say:
 “play a random station”; “surprise me with a station”; “put on something
 random”.</li>
@@ -790,6 +779,9 @@ you listened to last. Say: “play the last station”; “go back to the
 station I had on”; “play what I was listening to”.</li>
 <li><strong>Rewind (Ctrl+Shift+Left).</strong> Go back in what is
 playing. Say: “skip back 30 seconds”; “go back a bit”; “rewind”.</li>
+<li><strong>Set Speed (Ctrl+Alt+Shift+Up).</strong> Type a speed, or a
+change to the speed. Say: “set the speed to 2.5”; “play at exactly 1.3”;
+“double the speed”.</li>
 <li><strong>Slower (Ctrl+Shift+Down).</strong> Play slower. Say: “play
 it slower”; “slow it down a bit”; “a lot slower”.</li>
 <li><strong>Stop (Ctrl+.).</strong> Stop the radio. Say: “stop the
@@ -852,6 +844,13 @@ playing in an hour”; “set a sleep timer”.</li>
 <li><strong>Wake Timer (Ctrl+Alt+Z).</strong> Start the radio at a time
 you choose. Say: “wake me at 7”; “set a wake timer”; “start the radio in
 the morning”.</li>
+</ul>
+<h3 id="quill-radio-tools">Quill Radio: Tools</h3>
+<ul>
+<li><strong>Progress (Ctrl+Shift+PageUp).</strong> Open the Progress
+window: transcriptions and model downloads in the background. Say: “show
+the transcription queue”; “what recordings are being transcribed”; “open
+the progress window”.</li>
 </ul>
 <h3 id="quill-radio-volume">Quill Radio: Volume</h3>
 <ul>

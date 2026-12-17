@@ -87,7 +87,13 @@ $null = Resolve-QuillSigning -QuillRepo $QuillRepo -Python $Python -Version $ver
 
 # GATE-SIBVER (2026-09-30): the runtime this build ships carries every app's
 # version constant, so no sibling may be ahead of its published release here.
-Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Releasing @("radio") -Skip:$SkipPublishedCheck
+if ($DevVersion -and -not $SkipPublishedCheck) {
+    # A local Dev build releases no app. Keep checking all versions against
+    # GitHub, including Radio, so a stale source still fails the build.
+    Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Channel dev
+} else {
+    Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Releasing @("radio") -Skip:$SkipPublishedCheck
+}
 
 # -- station catalog seed (the whole directory, shipped) ----------------------
 # Builds quill\data\radio-catalog\seed.db.xz from the live directories with a
@@ -298,7 +304,10 @@ Complete-QuillDocsFolders -Python $Python -Root (Join-Path (Split-Path -Parent $
 # compiled, if any ffmpeg.exe in the portable or the runtime payload lacks it.
 & $Python (Join-Path $QuillRepo "scripts\check_ffmpeg_notices.py") $appDir $sharedRuntimeDist
 if ($LASTEXITCODE -ne 0) { throw "A bundle ships ffmpeg.exe without its licence notices." }
-Compress-Archive -Path $appDir -DestinationPath $zipPath
+# Windows' own tar, not Compress-Archive, whose entry names use backslashes under
+# Windows PowerShell 5.1 (unzippers then flatten the folder; QUILL Scan, 2026-12-08).
+& "$env:SystemRoot\System32\tar.exe" -a -c -f $zipPath -C (Split-Path -Parent $appDir) (Split-Path -Leaf $appDir)
+if ($LASTEXITCODE -ne 0) { throw "Could not make the portable ZIP." }
 
 # -- installer (Inno signs Setup.exe + the uninstaller when signing is on) ----
 # When QUILL_SIGN=1, pass /DSign plus the /Squilltrusted sign-command mapping so

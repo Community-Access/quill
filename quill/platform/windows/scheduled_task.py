@@ -6,6 +6,14 @@ which polls the NWS and toasts any newly-issued alert, then exits. No persistent
 process, no elevation (a per-user task, created with ``schtasks``), and the task
 runs in the interactive session so its toast is shown and screen-read.
 
+The task is registered from an XML definition, not ``schtasks /SC MINUTE``
+(#3429): the argument form takes Task Scheduler's defaults, which do not
+start a task on battery and stop it when the charger is pulled -- so on a
+laptop running on battery, severe-weather alerts silently stopped. The XML
+says run on battery, keep running on battery, and catch up a missed run. A
+task registered the old way is re-registered at the next launch
+(:func:`heal_registered_task`).
+
 Every call is a safe no-op off Windows and never raises -- a locked-down machine
 (corporate policy blocking ``schtasks``) must not crash the app. All subprocess
 launches go through ``stability.safe_subprocess`` (timeout + logged, redacted
@@ -14,15 +22,64 @@ args), never a raw ``subprocess`` or a shell.
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import sys
+import tempfile
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from quill.stability.safe_subprocess import run_subprocess_safely
 
 _TASK_NAME = "QuillWeatherAlertCheck"
+logger = logging.getLogger(__name__)
+
+# A repeating time trigger with no Duration repeats indefinitely. The check is
+# a short one-shot, so ten minutes is a generous ceiling for a stuck run, and a
+# second copy is never started while one is still going.
+_TASK_XML = """<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>Checks for new weather alerts for Quill Weather.</Description>
+    <URI>\\{task_name}</URI>
+  </RegistrationInfo>
+  <Triggers>
+    <TimeTrigger>
+      <Repetition>
+        <Interval>PT{minutes}M</Interval>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+      <StartBoundary>{start}</StartBoundary>
+      <Enabled>true</Enabled>
+    </TimeTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <ExecutionTimeLimit>PT10M</ExecutionTimeLimit>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>{command}</Command>
+      <Arguments>{arguments}</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+"""
 
 
 def running_portable() -> bool:
@@ -79,25 +136,59 @@ def is_registered() -> bool:
     return _schtasks(["/Query", "/TN", _TASK_NAME])
 
 
+def task_xml(interval_minutes: int, command: str, start: datetime | None = None) -> str:
+    """The task definition: *command* every *interval_minutes*, on battery too."""
+    from xml.sax.saxutils import escape
+
+    from quill.core.app_command import split_command
+
+    executable, arguments = split_command(command)
+    begin = (start or datetime.now()).replace(microsecond=0)
+    return _TASK_XML.format(
+        task_name=_TASK_NAME,
+        minutes=max(1, int(interval_minutes)),
+        start=begin.strftime("%Y-%m-%dT%H:%M:%S"),
+        command=escape(executable),
+        arguments=escape(arguments),
+    )
+
+
 def register(interval_minutes: int) -> bool:
     """Create (or replace) the per-user task to run every ``interval_minutes``
-    (minimum 1). ``/F`` overwrites an existing one so changing the cadence is a
-    plain re-register."""
-    if running_portable():
+    (minimum 1), on battery as on mains. ``/F`` overwrites an existing one, so
+    changing the cadence is a plain re-register."""
+    if running_portable() or not is_windows():
         return False
-    minutes = max(1, int(interval_minutes))
-    return _schtasks([
-        "/Create",
-        "/TN",
-        _TASK_NAME,
-        "/TR",
-        launch_command(),
-        "/SC",
-        "MINUTE",
-        "/MO",
-        str(minutes),
-        "/F",
-    ])
+    xml = task_xml(interval_minutes, launch_command())
+    handle = None
+    try:
+        # UTF-16 with a BOM: Task Scheduler rejects the file otherwise.
+        handle = tempfile.NamedTemporaryFile(
+            "w", suffix=".xml", encoding="utf-16", delete=False, newline="\r\n"
+        )
+        handle.write(xml)
+        handle.close()
+        return _schtasks(["/Create", "/TN", _TASK_NAME, "/XML", handle.name, "/F"])
+    except OSError:
+        logger.warning("Could not write the weather check task definition.", exc_info=True)
+        return False
+    finally:
+        if handle is not None:
+            try:
+                Path(handle.name).unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def battery_bound(xml: str) -> bool:
+    """Whether a stored task would skip or stop on battery (Task Scheduler's
+    defaults, which a task registered before 3.0.1 build 2 has)."""
+    from quill.platform.windows import launch_heal
+
+    disallow = launch_heal.task_element(xml, "DisallowStartIfOnBatteries").lower()
+    stop = launch_heal.task_element(xml, "StopIfGoingOnBatteries").lower()
+    # An absent element means the default, which is true for both.
+    return disallow != "false" or stop != "false"
 
 
 def unregister() -> bool:
@@ -131,7 +222,9 @@ def heal_registered_task(
     Every shared-runtime build until 2026-09-27 registered it as the bare
     runtime exe plus ``--check-once``, which the runtime cannot read as an app
     -- so instead of a silent check, every run showed the runtime's "not an
-    app" message. Only an existing, enabled task is touched (never created),
+    app" message. And every build before 3.0.1 build 2 registered it with the
+    battery defaults, so it did not run on battery (#3429): such a task is
+    re-registered from XML too. Only an existing, enabled task is touched (never created),
     never from a portable copy, never raising. True when it was re-registered.
     """
     from quill.platform.windows import launch_heal
@@ -140,7 +233,8 @@ def heal_registered_task(
         if not is_windows() or not launch_heal.heal_allowed(frozen=frozen):
             return False
         xml = query() if query else launch_heal.query_task_xml(_schtasks_path(), _TASK_NAME)
-        if not launch_heal.task_needs_heal(xml, launch_command()):
+        stale_command = launch_heal.task_needs_heal(xml, launch_command())
+        if not stale_command and not (xml and launch_heal.task_enabled(xml) and battery_bound(xml)):
             return False
         return register(_interval_minutes(xml) or fallback_interval_minutes)
     except Exception:  # noqa: BLE001 - a heal must never cost the launch

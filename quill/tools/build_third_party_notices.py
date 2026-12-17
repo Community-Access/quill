@@ -80,10 +80,13 @@ _WHEEL_DLLS = {
 #: Import or folder names that differ from the distribution's name.
 _ALIASES = {
     "pil": "pillow",
+    # QUILL Scan's OCR stack: OpenCV imports as cv2; Shapely's DLLs sit beside it.
+    "cv2": "opencv-python-headless",
+    # zxing-cpp, Scan's barcode reader, imports as zxingcpp.
+    "zxingcpp": "zxing-cpp",
+    "shapely.libs": "shapely",
     # The Microsoft Copilot SDK imports as ``copilot`` (its package data folder).
     "copilot": "microsoft-copilot-sdk",
-    # The Phonon 31m model and voices, data folder in the shared runtime.
-    "phonon-models": "phonon-31m",
     "nacl": "pynacl",
     "github": "pygithub",
     "jwt": "pyjwt",

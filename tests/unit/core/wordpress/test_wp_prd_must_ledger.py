@@ -355,16 +355,16 @@ MUSTS: dict[str, tuple[str, str, tuple[tuple[str, str], ...], str]] = {
         "",
     ),
     "WP-R-024": (
-        "met",
-        "QUILL Lite's Tools > WordPress > Open WordPress Workbench: the shared cmd_workbench",
+        "open",
+        "nowhere: #3986 took WordPress, Forms and GitHub out of QUILL Lite on purpose",
         (
             (
-                T + "apps/test_lite_wordpress_workbench_window.py",
-                "test_lite_opens_quills_workbench_window_with_its_sites",
+                CORE + "test_wp_key_layer.py",
+                "test_quill_lite_has_no_wordpress_rows_and_no_layer_keys",
             ),
-            (T + "apps/test_lite_wordpress.py", "test_each_lite_row_runs_the_shared_command"),
         ),
-        "the Practice Site tutorial track is QUILL's only (Lite has no tutorials for it)",
+        "QUILL Lite no longer has WordPress (#3986); the PRD's Must still says it does "
+        "and needs Jeff's rewording or withdrawal",
     ),
     "WP-R-025": (
         "met",

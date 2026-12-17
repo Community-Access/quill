@@ -88,7 +88,7 @@ class PlayerJumpsMixin:
 
     def _on_go_to_position(self, _event: Any) -> None:
         if not self._book_key:  # a streamed address has a length too
-            self._show_message_box("Open a file first.", "Quill Media Player")
+            self._show_message_box("Open a file first.", "QUILL Player")
             return
         dialog = GoToPositionDialog(
             self.frame,

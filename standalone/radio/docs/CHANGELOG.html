@@ -255,9 +255,100 @@ this repository carries only the wrapper, installer, icon, and docs.</p>
 id="304--current-published-release-temporary-weather-release-hold">[3.0.4]
 — current published release (temporary Weather release hold)</h2>
 <p>Radio remains at its published version while Quill Weather 3.0.0 is
-built. The Unreleased and later-version changes below are not part of
-this release.</p>
-<h2 id="unreleased---2026-11-07">[Unreleased] - 2026-11-07</h2>
+built. The 4.0.0 and 3.2.0 changes below are not part of this release;
+neither has been published.</p>
+<h2 id="400---not-yet-released">[4.0.0] - not yet released</h2>
+<h3 id="transcribe-recording-2026-12-16">Transcribe Recording
+(2026-12-16)</h3>
+<ul>
+<li>Select one finished local recording and press
+<strong>Shift+F10</strong>, then <strong>T</strong>. Radio opens the
+file in QUILL Transcribe when available. The dialog waits for your
+choices and asks before sending audio to a cloud service.</li>
+</ul>
+<h3 id="menus-in-long-listening-sessions-2026-12-16">Menus in long
+listening sessions (2026-12-16)</h3>
+<ul>
+<li>You can open <strong>Recently Played</strong>, your favorites and
+the tray menu repeatedly. Radio releases the old rows and keeps the
+station list in the Station menu separate from the tray.</li>
+<li>Changing a shortcut rebuilds the menus. The new choices replace the
+old ones. Old shortcuts no longer build up as you make changes.</li>
+</ul>
+<h3 id="progress-in-the-status-bar-2026-12-15">Progress in the status
+bar (2026-12-15)</h3>
+<ul>
+<li><p><strong>Pause</strong> (Alt+P) holds a job at its next safe
+break. <strong>Resume</strong> (Alt+E) continues from that point.
+Details and F1 explain what you can do.</p></li>
+<li><p><strong>A Progress cell</strong> in the status bar says what is
+running in the background on this computer in any QuillVille app, such
+as a recording being transcribed or a speech model downloading. Enter
+opens the family’s Progress window.</p></li>
+<li><p><strong>Help &gt; Say Progress</strong> (Ctrl+Shift+PageDown)
+speaks it in full words, and <strong>Help &gt; Progress…</strong>
+(Ctrl+Shift+PageUp) opens the window: the same keys as in QUILL, QUILL
+Lite and QUILL Transcribe.</p></li>
+</ul>
+<h3 id="read-by-speaker-or-section-2026-12-16">Read by speaker or
+section (2026-12-16)</h3>
+<p>Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.</p>
+<p>Press <strong>Alt+N</strong> in a read-only transcript to explore the
+commands. Use <strong>S</strong> to skip to a change of speaker or
+<strong>Alt+S</strong> to stay with one person. Press <strong>W</strong>
+to ask where you are. <strong>F2</strong> renames a speaker.
+<strong>V</strong> controls names and <strong>T</strong> chooses
+timestamps. <strong>Alt+A</strong> saves every turn in your chosen
+format. Timed captions keep their times.</p>
+<h3 id="open-a-transcription-notice">Open a transcription notice</h3>
+<p>Open <strong>Help &gt; Notifications…</strong> with
+<strong>Ctrl+Alt+Shift+F3</strong>. Press Enter on a notice from QUILL
+or QUILL Transcribe.</p>
+<p>Press <strong>Enter</strong> on a shared notification to open the
+transcript reader or select the exact failed job or download in
+<strong>Progress</strong>. <strong>Shift+F9</strong> shows recent
+downloads across sessions.</p>
+<h3 id="one-speed-scale-for-every-quill-app-2026-12-15">One speed scale
+for every Quill app (2026-12-15)</h3>
+<ul>
+<li><strong>Speed now goes up to 5 times, a quarter step at a
+time.</strong> Play Faster, Play Slower and Normal Speed work on
+recordings, videos and podcast episodes from 0.25 to 5 times; it stopped
+at 4 before.</li>
+<li><strong>Set Speed…</strong> (Ctrl+Alt+Shift+Up, on the Playback
+menu, the player window and in the Command Palette) takes a speed, such
+as 2.5, or a change: x2, /2, +0.5, +20%, or 150% for 1.5 times. If it
+cannot read what you typed it says why and nothing changes.</li>
+<li><strong>Speed Steps…</strong> and <strong>Fastest Speed…</strong> in
+Preferences are shared by every Quill app: choose fine steps of 0.05, a
+step of your own or a percentage, and a fastest speed of up to 100 times
+with the pitch kept.</li>
+<li>A speed Quill Radio remembered before loads exactly as it was.</li>
+</ul>
+<h3 id="every-letter-in-a-menu-chooses-one-row-2026-12-14">Every letter
+in a menu chooses one row (2026-12-14)</h3>
+<ul>
+<li><strong>Pressing a row’s underlined letter now chooses it in the
+View, Audio and Community menus</strong>, with every optional part of
+Radio switched on. Where two rows shared a letter, Windows only moved
+between them. The rows that moved: <strong>Station Catalog
+Status</strong> is now A in View; in Audio, <strong>Play Described
+Audio</strong> is P, <strong>Forget Every Station’s Own Volume</strong>
+is F, <strong>Background Station on Another Device</strong> is G and
+<strong>Mirror to Another Device</strong> is R; and <strong>Community
+Picks</strong> is C in Community. Their shortcut keys are unchanged. The
+Station, Playback and Help menus have more rows than the alphabet has
+usable letters, so some of their letters are still shared.</li>
+</ul>
+<h3 id="enter-works-on-lists-in-two-windows-2026-12-14">Enter works on
+lists in two windows (2026-12-14)</h3>
+<ul>
+<li><strong>Enter turns a source on or off in Search Sources</strong>,
+and <strong>Enter on a test edits it in a Lineup’s Edit Rule
+window</strong>; before, Enter closed the window instead.</li>
+</ul>
 <h3 id="no-more-quillville-menu-2026-12-01">No more QuillVille menu
 (2026-12-01)</h3>
 <ul>
@@ -363,7 +454,7 @@ screen-reader-first stream finder by Andre Louis
 (github.com/OnjLouis/StreamSift, MIT). Thank you.</p>
 <ul>
 <li><strong>Play Random Station and Play Random Favorite</strong>
-(Ctrl+Shift+O and Alt+Shift+R, 2026-11-27). Put something on without
+(Alt+Shift+O and Alt+Shift+R, 2026-11-27). Put something on without
 choosing. Play Random Station picks from the list you last searched or
 scanned, or from your favorites when none is open; Play Random Favorite
 always uses favorites. It never plays the same station twice in a row
@@ -375,7 +466,7 @@ were on. When Find Streams opens with results waiting it says so, and
 Reopen Last Results (Alt+P) puts them back without scanning or playing
 anything. A new scan replaces them, a search that finds nothing clears
 them, and a damaged or missing saved file is ignored without a word.
-Ctrl+Shift+O in the list plays a random stream from the rows shown.</li>
+Alt+Shift+O in the list plays a random stream from the rows shown.</li>
 <li><strong>Sounds and names while Find Streams works</strong>
 (2026-11-27). A soft sound every two seconds during a long scan, a
 different sound when a search finds nothing, and another when it could
@@ -2592,9 +2683,9 @@ and none of it to GitHub.</strong> Suggest a Station or Podcast
 (Ctrl+Alt+9) now uses Get Help from Support’s own mail handoff
 (<code>support_dialog.send_by_mail</code>): the form and its checks are
 unchanged, then the listener’s mail program opens with the suggestion
-written – subject “[Quill Radio 3.0.0] Suggestion: <name>” – and the app
-says “Your mail program has opened with your suggestion written. Press
-Send there.” No mail program: the whole suggestion goes on the
+written – subject “[Quill Radio 3.0.0] Suggestion: &lt;name&gt;” – and
+the app says “Your mail program has opened with your suggestion written.
+Press Send there.” No mail program: the whole suggestion goes on the
 clipboard, with the address named. Removed: the GitHub issues POST
 (<code>_post_issue</code>, and its network-egress entry), the
 bundled-token lookup, and the pre-filled GitHub issue page it fell back
@@ -3555,7 +3646,7 @@ format is the named follow-up.) Refresh on startup / every 24 hours
 (configurable, off-able) / Station &gt; Update Station Catalog with a
 spoken summary. View &gt; Station Catalog Status shows the whole
 cached-versus-live boundary, including why the live-only sources are
-live-only. Rankings stay live-first with an “as of <age>”-labeled
+live-only. Rankings stay live-first with an “as of &lt;age&gt;”-labeled
 catalog fallback. Favorites and custom stations are structurally outside
 the catalog (byte-identity tested across rebuilds). Design and
 measurements: <code>docs/prd.md</code>, Section 11.</p></li>
@@ -3965,7 +4056,7 @@ menus keep their own items.</p></li>
 QUILL.</strong> It no longer does; About says what Quill Radio is
 now.</p></li>
 <li><p><strong>Quick-play keys 1–6 actually fire now.</strong> The
-QuillVille menu’s “Open <app>” rows claimed
+QuillVille menu’s “Open &lt;app&gt;” rows claimed
 <strong>Ctrl+Alt+Shift+1–3</strong> and <strong>Sort Favorites</strong>
 claimed <strong>4–6</strong> — on top of the quick-play favorites those
 chords belong to, so one of each pair silently never fired. The

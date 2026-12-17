@@ -28,10 +28,6 @@ Wording rules, so the entries stay worth reading:
 
 from __future__ import annotations
 
-# The app-agnostic pieces -- the role sentences and the body composition --
-# moved to quill.core.control_help when F1 went family-wide (2026-08-23);
-# re-exported here so this module stays the one import Radio's help code and
-# tests need.
 from quill.core.control_help import (
     compose_control_body as compose_control_body,
 )
@@ -39,6 +35,12 @@ from quill.core.control_help import (
     role_usage as role_usage,
 )
 from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
+
+# The app-agnostic pieces -- the role sentences and the body composition --
+# moved to quill.core.control_help when F1 went family-wide (2026-08-23);
+# re-exported here so this module stays the one import Radio's help code and
+# tests need.
+from quill.core.windows_dictation.surface_help import PROGRESS_PREFIX_PURPOSES
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
@@ -117,7 +119,9 @@ PURPOSES: dict[str, str] = {
         "now with its size growing, every finished file newest first, and "
         "upcoming scheduled recordings. Enter plays a finished recording; "
         "the Winamp letter keys (X, C, V, B, Z) drive playback if you have "
-        "them on."
+        "them on. With QUILL Transcribe installed, select one finished local "
+        "recording, press Shift+F10 and choose Transcribe Recording. Choose a "
+        "model in Transcribe. Nothing starts or uploads when the dialog opens."
     ),
     "Downloads": (
         "The download queue, and everything you can do to it. Finished rows "
@@ -244,7 +248,7 @@ PURPOSES: dict[str, str] = {
         "the last ten sites that found a live stream; Clear Recent Searches... "
         "in the Station menu forgets them. Reopen Last Results shows the streams "
         "from your last scan again, as you left them, without scanning or playing "
-        "anything; Ctrl+Shift+O plays a random stream from the rows shown."
+        "anything; Alt+Shift+O plays a random stream from the rows shown."
     ),
     "Go To": (
         "Every place in Quill Radio, one keystroke away: a numbered list of "
@@ -522,6 +526,9 @@ GENERIC_PURPOSE = (
     "A Quill Radio window. Tab moves between its controls, Escape closes it, "
     "and F1 on any control explains that control."
 )
+
+# The Progress window, titled "Progress - <app>" (transcription plan 6).
+PREFIX_PURPOSES = (*PREFIX_PURPOSES, *PROGRESS_PREFIX_PURPOSES)
 
 
 def purpose_for_title(title: str) -> str:

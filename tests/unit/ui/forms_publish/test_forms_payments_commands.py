@@ -225,13 +225,12 @@ def test_with_form_payments_off_nothing_runs_in_either_editor(
     assert pub_host.replaced == 1
 
 
-def test_quill_lite_has_the_form_payments_area_off_by_default() -> None:
+def test_quill_lite_has_no_form_payments_area() -> None:
+    """QUILL Lite dropped WordPress and Forms (#3986); payments went with them."""
     from quill.core.lite import features as lite_features
-    from quill.core.lite.command_areas import area_for
 
-    assert "forms_payments" in {area.id for area in lite_features.AREAS}
-    assert "forms_payments" in lite_features.DEFAULT_OFF
-    assert area_for("&Tools|Forms", "cmd_forms_payments_setup") == "forms_payments"
+    assert "forms_payments" not in {area.id for area in lite_features.AREAS}
+    assert "forms_payments" not in lite_features.DEFAULT_OFF
 
 
 def test_setup_saves_rules_and_connections_and_refuses_a_rule_it_cannot_read(

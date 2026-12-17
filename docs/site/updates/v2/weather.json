@@ -2,10 +2,486 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 1,
-  "generated_at": "2026-11-25T06:13:37Z",
-  "expires_at": "2027-02-23T06:13:37Z",
+  "sequence": 16,
+  "generated_at": "2026-12-15T14:45:25Z",
+  "expires_at": "2027-03-15T14:45:25Z",
   "security_floor": "",
-  "channels": {},
-  "releases": []
+  "channels": {
+    "stable": {
+      "current": "3.1.1+1"
+    },
+    "beta": {
+      "current": "3.1.1+1"
+    }
+  },
+  "releases": [
+    {
+      "version": "3.1.1+1",
+      "tag": "quill-weather-v3.1.1-build.1",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-15T14:35:14Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-15T14:45:25Z",
+          "by": "promote_release.py",
+          "reason": "Fix release; owner tested every option on the signed demo build 15 Dec and approved shipping (docs/qa/signoffs/weather-3.1.1.md)"
+        }
+      ],
+      "published_at": "2026-12-15T14:35:14Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.1.1-build.1",
+      "notes_summary": "What's new since 3.1.0\n----------------------\n\nTwo fixes for Settings, found the day 3.1.0 came out, and two menu letters that were taken twice.\n\nSettings\n--------\n\n- Ctrl+Comma opens Settings again. Ctrl+Comma opens the settings in every QUILL app, and Quill Weather meant it to as well, but in 3.1.0 the key did nothing: the menu row left the shortcut off, so the key was never connected. Weather > Settings... now shows Ctrl+, and the key opens it.\n- Each setting says its own name. In 3.1.0 several boxes in Settings were read with the name of the box before them, so a screen reader said \"Report style\" on Forecast periods to show, and the boxes for hourly hours, daily outlook days, refresh minutes and alert sound repeats were misnamed the same way. Each box now reads its own label. In Alert choices, the alert category and alert type lists no longer read both labels at once.\n\nMenus\n-----\n\n- The Weather menu opens with Alt+A. In 3.1.0 the Weather menu and the Window menu both answered to W, so Alt+W moved between the two instead of opening either. Window keeps W, as it has in Windows programs generally, and Weather is now Alt+A.\n- Find your Local NOAA Weather Radio Station is L in the Weather menu. It shared R with Weather Around Me, so pressing R stopped on one of them instead of choosing. Weather Around Me keeps R.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.1.1.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.1.1-build.1/Quill-Weather-Portable-3.1.1.zip",
+          "size": 127900818,
+          "sha256": "fb5313ed1c2b54f83763abef072db7dabd48e549549f65a7e9b938234f09fabd"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.1.1.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.1.1-build.1/Quill-Weather-Setup-Shared-3.1.1.exe",
+          "size": 360702504,
+          "sha256": "808051c0d5adb90dbd228332c4f845f8659c3e9b31a5aab2cb881e1b9f03d1a0"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.1.0+1",
+        "3.0.3+1",
+        "3.0.2+1",
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
+    {
+      "version": "3.1.0+1",
+      "tag": "quill-weather-v3.1.0-build.1",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-14T21:59:22Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-14T22:04:10Z",
+          "by": "promote_release.py",
+          "reason": "Owner sign-off 2026-12-14: screen reader pass complete (docs/qa/signoffs/weather-3.1.0.md)"
+        }
+      ],
+      "published_at": "2026-12-14T21:59:22Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.1.0-build.1",
+      "notes_summary": "What's new since 3.0.3\n----------------------\n\nEasier to reach\n---------------\n\n- Show weather (Alt+S) switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, Next hour and the local reports without moving keyboard focus. Tab reaches it, between Location and the weather report; the Tab order is Location, Show weather, Active alerts (when shown), Weather report.\n- Active alerts is a button of its own that opens the official alert text, with Previous and Next when several apply. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.\n- Enter adds a place. In Add Location, type a ZIP code or city and press Enter: one match is added at once, and with several, Enter on the chosen one adds it. To give the place a Friendly name (Alt+N), type it before that Enter.\n\nReports\n-------\n\n- Weather Brief (Ctrl+Shift+B, or Weather > Weather Brief) puts active alerts, current conditions and next-hour precipitation in one readable window.\n- Next hour estimates when rain or snow may start in the coming hour, how heavy it may get and how much may fall, from Open-Meteo's forecast. When that forecast is unavailable, Quill Weather says so rather than calling the hour dry.\n- Active Alerts can explain what changed in a linked National Weather Service update, while keeping the complete warning available. It can also show an official approximate time when a current severe thunderstorm or tornado warning explicitly names the selected place and gives a time. Quill Weather doesn't estimate its own arrival times.\n- Weather > NOAA Weather Radio lists county transmitters with call sign and frequency, and Listen on GWES opens a matching stream listed by GWES in your browser.\n\nLocal reports\n-------------\n\n- Recent Rain uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.\n- Flood Risk separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.\n- Storms Nearby, marked experimental in its own report, checks fresh NOAA reports when you ask and says roughly where storm cells are, or that a storm area overlaps your place, in the lower 48 states. It adds a cell's recent observed movement only when three recent NOAA observations agree; uncertain movement is left out. It does not predict the storm's path or give speed or arrival times, and it is not a warning or an all-clear.\n- Tropical Systems, Coastal Water Levels, and Aurora appear in Show weather only when there is relevant information for the selected place. Weather > Forecast Sources > Tropical Storms, Weather > Check Coastal Water Levels and Weather > Check Aurora check them on request. Conditions and coverage vary by source.\n\nConnections\n-----------\n\n- Weather services that wouldn't connect now do. A service whose address is written with capital letters now connects, and when a service's first address drops the connection, Quill Weather tries its next one, the way a web browser does.\n\nNot in this release\n-------------------\n\n- Lightning Nearby stays experimental and is off, because reading the satellite files still needs testing in the Windows build. Quill Weather does not estimate when a storm might reach you. Neither would ever be an all-clear or replace official warnings.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.1.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.1.0-build.1/Quill-Weather-Portable-3.1.0.zip",
+          "size": 119170409,
+          "sha256": "ab927ffce661dfa1c1023b70d2520d6a0f4b05d897842bc093e12d6c324fa3ed"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.1.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.1.0-build.1/Quill-Weather-Setup-Shared-3.1.0.exe",
+          "size": 351999848,
+          "sha256": "da67fd040aa425e26409994c7d604f6ef2581bd4a5a8564e890a0f3c3892dff1"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.3+1",
+        "3.0.2+1",
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
+    {
+      "version": "3.0.3+1",
+      "tag": "quill-weather-v3.0.3-build.1",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-11T02:11:31Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-11T02:15:01Z",
+          "by": "promote_release.py",
+          "reason": "Owner-approved feature release (Suggest My Location); straight to Stable as for Weather fixes."
+        }
+      ],
+      "published_at": "2026-12-11T02:11:31Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.3-build.1",
+      "notes_summary": "What's new since 3.0.2\n----------------------\n\nSuggest My Location\n-------------------\n\n- Be offered your town instead of typing it. In Add Weather Location, the new\n  Suggest My Location button (Alt+M) asks a keyless location service,\n  ipapi.co (or ipwho.is if the first does not answer), where your internet\n  connection appears to be, and offers that town at the top of the results,\n  marked \"approximate\". Add it like any place, or ignore it: nothing is saved\n  unless you choose Add Selected, and nothing is looked up unless you press the\n  button.\n- It asks first, and keeps nothing. The first time, a question says what is\n  sent (your internet address, which any website sees, and nothing else), with\n  Don't Look Up as the default and a \"Don't ask me again\" box; **Ask before each\n  Suggest My Location request** in Settings, General turns the question back on.\n  The internet address is never read or stored, and a place already saved\n  nearby is named rather than offered twice. Safe Mode sends nothing.\n- The first-run line mentions it, in the window and in Weather Now.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.3.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.3-build.1/Quill-Weather-Portable-3.0.3.zip",
+          "size": 118728411,
+          "sha256": "f3dccdd62d50ad56106d5bcc7480523fadf02058614d5763ff1315ee0d77e675"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.3.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.3-build.1/Quill-Weather-Setup-Shared-3.0.3.exe",
+          "size": 350732584,
+          "sha256": "0a196adc7f39996bd6aa600ee7c906c94ebc30e51a00413ef8785b3fb36c7d7c"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.2+1",
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
+    {
+      "version": "3.0.2+1",
+      "tag": "quill-weather-v3.0.2-build.1",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-10T20:54:29Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-10T20:57:30Z",
+          "by": "promote_release.py",
+          "reason": "Fixes #4156: a Google Gemini key refused for new accounts. Owner-approved immediate release."
+        }
+      ],
+      "published_at": "2026-12-10T20:54:29Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.2-build.1",
+      "notes_summary": "What's new since 3.0.1\n----------------------\n\nYour own AI key keeps working when a model is retired\n-----------------------------------------------------\n\n- A Google Gemini key works again for new accounts. Google stopped offering\n  Gemini 2.5 Flash, the model Weather asked for by default, to new keys, so a\n  good key was answered with \"404 ... no longer available\" (issue #4156). The\n  default is now Gemini 3.5 Flash, and when a provider retires a model, Weather\n  asks your account which models it offers and uses the closest one, the same\n  kind as before. That choice is remembered for every QuillVille app on this\n  computer, so it happens once.\n- OpenRouter says what to change. An OpenRouter account set to send requests\n  only through provider keys added to OpenRouter itself (\"BYOK\") now hears one\n  sentence saying where to turn that off, instead of OpenRouter's message cut\n  off mid-sentence, and setup no longer calls such a key ready.\n\nChoose Your AI lists only what Weather can use\n----------------------------------------------\n\n- Choose Your AI no longer lists GitHub Copilot or Codex. They are for\n  writing and code, and Weather reads forecasts, so the two rows were heard on\n  every visit and could never be used here. The list is now QUILL's free AI,\n  your ChatGPT plan, your own key and Auto; Auto never picks the two, and AI\n  Usage has no line for them.\n- Ask is unavailable while no AI can receive anything: in Safe Mode, with AI\n  turned off, or when the plan or key you chose was signed out or removed.\n  Which AI Am I Using, Choose Your AI and Accounts and Usage stay available.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.2.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.2-build.1/Quill-Weather-Portable-3.0.2.zip",
+          "size": 118646131,
+          "sha256": "71b9a09a0e484c7db5beca47886c7c32cf4cc250279641b8d2956bf707748a26"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.2.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.2-build.1/Quill-Weather-Setup-Shared-3.0.2.exe",
+          "size": 350501112,
+          "sha256": "8d81c201bbc5cc44b0b8700c95f83f759da2667451fc02ca54ba68baace41d35"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
+    {
+      "version": "3.0.1+2",
+      "tag": "quill-weather-v3.0.1-build.2",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-07T23:39:29Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-07T23:42:44Z",
+          "by": "promote_release.py",
+          "reason": "Owner tested the signed 3.0.1 build 2 with JAWS and NVDA and approved immediate release; it restores braille reports with JAWS and alerts on battery."
+        }
+      ],
+      "published_at": "2026-12-07T23:39:29Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.1-build.2",
+      "notes_summary": "What's new since 3.0.0\n----------------------\n\nBraille with JAWS: the report boxes are plain text boxes\n--------------------------------------------------------\n\n- A braille user with JAWS found every Weather report blank on the display: a\n  cursor on an empty line while speech read the text. Every read-only report\n  box in Quill Weather (the home report, the Weather Center details, Weather\n  History, Weather on a Past Date, Weather Around Me, Alert Feed Status, the\n  Weather Alert window and the Report Fields and Alert Choices boxes) is now a\n  plain text box, which JAWS shows in braille line by line. NVDA reads both\n  kinds, so nothing changes for NVDA. Long reports still fit in full.\n\nEvery part of the report names its source\n-----------------------------------------\n\n- The current conditions say where and when they were measured, for example\n  \"Observed at Asheville Regional Airport, 2:54 PM (National Weather Service).\",\n  and which details came from Open-Meteo instead. The forecast, the hourly\n  forecast and the daily outlook each name who made them.\n- When the report holds figures from more than one source, one line says:\n  \"Figures in different sections can differ because they come from different\n  sources.\"\n- The next few hours no longer say \"66 now\" under an observed 60. The figure\n  is labelled a forecast (\"Forecast through 5 PM: 66 this hour, rising to\n  70.\"), and it is left out when a reading less than an hour old is shown\n  above it.\n\nWeather History agrees with the record\n--------------------------------------\n\n- In the United States, \"the same date over the years\" now comes from the\n  same weather station as the record and the normals, so the warmest year in\n  the list can no longer be cooler or warmer than the record in a way that\n  contradicts it. Elsewhere, and before a station's record began, the years are\n  ERA5 reanalysis, and the summary says which source each figure came from.\n\nAlerts on battery, a forecast that does not blank, failures said\n------------------------------------------------------------\n\n- The background alert check now runs on battery. It was registered with\n  Task Scheduler's defaults, which skip a task on battery and stop it when the\n  charger is pulled, so a laptop on battery heard no alerts. It is now\n  registered to run on battery, keep running on battery, and catch up a missed\n  check; a check set up by an earlier version is updated the next time Quill\n  Weather starts.\n- One empty field in a National Weather Service reply no longer blanks the\n  whole forecast. The period with no temperature says \"temperature unknown\"\n  and the rest of the forecast is read as before.\n- Turning alert monitoring off and on (or changing which places are watched)\n  no longer leaves the old timer behind, and a check still under way from\n  before the change is no longer counted in the new one.\n- Quick Weather, Listen to NOAA Weather Radio and Update NOAA Weather Radio\n  Directory always answer: after \"Getting...\" you hear the result or why it\n  could not be had, never silence.\n- Weather data is fetched over HTTPS only, every step of the way: a server\n  redirecting to plain HTTP is refused.\n\nA compact report for braille displays\n-------------------------------------\n\n- View > Compact Report (Ctrl+Shift+K), also Report style in Settings,\n  writes each section as a heading line and then one figure to a line, such\n  as \"Temperature: 60 degrees Fahrenheit\", for a 40-cell braille display.\n  Sentences remain the default.\n\nAI Usage billing help\n---------------------\n\n- The AI Usage window now explains that Open Billing opens the selected AI\n  provider's billing page where that provider offers one.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.1.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.1-build.2/Quill-Weather-Portable-3.0.1.zip",
+          "size": 118984657,
+          "sha256": "7a4f32c537af9167c8223fc83099c150dfb840c2597952146724d8f63e5825d0"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.1.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.1-build.2/Quill-Weather-Setup-Shared-3.0.1.exe",
+          "size": 348733480,
+          "sha256": "5c71dbcbede22fad4ee3ff352c8d1797eac3cd11f523b01e66f28d3f2722e212"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
+    {
+      "version": "3.0.0+3",
+      "tag": "quill-weather-v3.0.0-build.3",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-02T21:05:50Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-02T21:09:17Z",
+          "by": "promote_release.py",
+          "reason": "Owner tested the signed portable and approved immediate release; build 3 fixes the F6/Tab focus issue."
+        }
+      ],
+      "published_at": "2026-12-02T21:05:50Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.3",
+      "notes_summary": "# Quill Weather 3.0 — Release Notes\n\n*Version 3.0.0 (build 3). Help > About shows the exact build you have.*\n\n## Build 3: responsive search, reports and a real status bar\n\nBuild 3 is the current Stable release. The signed portable and installer\ncompleted owner screen-reader and live-network testing before promotion.\n\n- Five-digit US ZIP searches remain worldwide through OpenStreetMap and use a\n  bounded, country-labelled Zippopotam.us fallback when that search is empty,\n  times out or fails. Every search and weather worker has an explicit failure\n  path, so Searching and Loading cannot remain as the final state.\n- Independent report requests overlap, and a failed feed remains a note on the\n  partial report. A location already known to be outside the US skips the\n  National Weather Service point lookup.\n- Add Location is first in the Weather menu, after the optional app launcher\n  in hosts that share the menu.\n- F6 or Shift+F6 enters real Location, Alerts, Monitoring and AI status cells.\n  Arrow keys, Home and End move within the row, Enter activates a cell, and\n  Escape, F6 or Shift+F6 returns to the prior control. The cells add no Tab\n  stops, the AI line is now the AI cell, and the native status bar mirrors the\n  row.\n\n## Build 2: exit completely when applying an update (previous Stable)\n\nImmediate updates now use the deliberate application Exit action. The close-to-tray setting cannot intercept that action, so the update helper can wait for a real exit and restart the correct app. The shared fix also applies to the companion apps that use AppShell when they ship a build containing it. Failed staging leaves the app open. The installer and current shared update helper already run without forced administrator elevation for a per-user installation; family regression checks cover that policy.\n\nThis build cannot repair updater code already running in an older copy. Use the manual steps below to move from 2.2 or 3.0.0 build 1 to build 2. The family tracking issue is [#3964](https://github.com/Community-Access/quill/issues/3964).\n\n## Updating an older copy\n\n**Update older copies manually.** A real 2.2.0 portable test found that its launcher used an older shared runtime: Check for Updates downloaded the Setup executable, asked for administrator permission and hid Weather in the tray rather than exiting. The download succeeded, but applying the update did not pass. Use the portable ZIP for a portable copy. The same close-to-tray gap in 3.0.0 build 1 is fixed in build 2.\n\nThe November 28, 29 and 30 previews use the same signed feed format and can select the matching 3.0.0 installer or portable ZIP with **Help > Check for Updates** (Ctrl+Alt+U). Build 3 is now listed on Stable. **Help > Release Channel** shows your current channel.\n\nThe actual updater code shipped in all three previews was checked, and its portable data preservation, failed-start rollback and installer helper were exercised in disposable folders. Their signed-feed selection also passed against the live feed. Those isolated checks did not establish that a real menu-driven upgrade exits Weather and applies successfully; the owner later confirmed the screen-reader upgrade test passed with JAWS and NVDA and approved promotion to Stable.\n\n**For the November 28 and 29 previews, update manually if your Windows user name or Weather folder contains accented or other non-English characters.** Their helper predates the UTF-8 folder-name fix, which is present in the November 30 preview and 3.0.0. Keep a backup and run one update at a time.\n\nUse **File > Exit** to quit Weather completely before manually updating. For an installed copy, run the new installer over the same installation. The installer defaults to per-user installation without administrator rights; an older updater's forced elevation is not required for that installation. For a portable copy, back up the whole old folder, extract the new ZIP into a new folder, and copy your existing `data` folder into the new `QuillWea",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.3/Quill-Weather-Portable-3.0.0.zip",
+          "size": 118793699,
+          "sha256": "4cdcf0351a5fa6ebe47c0f13118eaef3788dbdc4eafbcf50eb6a8c8b9fc62e7a"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.3/Quill-Weather-Setup-Shared-3.0.0.exe",
+          "size": 309111432,
+          "sha256": "e02486d05a0dd3162273d303f6aee969474c3b95c8f43a6e7169b05d6a2d5a5d"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
+    {
+      "version": "3.0.0+2",
+      "tag": "quill-weather-v3.0.0-build.2",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-02T04:49:17Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-02T12:06:53Z",
+          "by": "promote_release.py",
+          "reason": "Owner-approved immediate promotion after passing screen-reader testing with JAWS and NVDA."
+        }
+      ],
+      "published_at": "2026-12-02T04:49:17Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.2",
+      "notes_summary": "# Quill Weather 3.0 — Release Notes\n\n*Version 3.0.0 (build 2). Help > About shows the exact build you have.*\n\n## Build 2: exit completely when applying an update\n\nImmediate updates now use the deliberate application Exit action. The close-to-tray setting cannot intercept that action, so the update helper can wait for a real exit and restart the correct app. The shared fix also applies to the companion apps that use AppShell when they ship a build containing it. Failed staging leaves the app open. The installer and current shared update helper already run without forced administrator elevation for a per-user installation; family regression checks cover that policy.\n\nThis build cannot repair updater code already running in an older copy. Use the manual steps below to move from 2.2 or 3.0.0 build 1 to build 2. The family tracking issue is [#3964](https://github.com/Community-Access/quill/issues/3964).\n\n## Updating an older copy\n\n**Update older copies manually.** A real 2.2.0 portable test found that its launcher used an older shared runtime: Check for Updates downloaded the Setup executable, asked for administrator permission and hid Weather in the tray rather than exiting. The download succeeded, but applying the update did not pass. Use the portable ZIP for a portable copy. The same close-to-tray gap in 3.0.0 build 1 is fixed in build 2.\n\nThe November 28, 29 and 30 previews use the same signed feed format and can select the matching 3.0.0 installer or portable ZIP with **Help > Check for Updates** (Ctrl+Alt+U). Build 2 is now listed on Stable and remains available on Beta for preview users. **Help > Release Channel** shows your current channel.\n\nThe actual updater code shipped in all three previews was checked, and its portable data preservation, failed-start rollback and installer helper were exercised in disposable folders. Their signed-feed selection also passed against the live feed. Those isolated checks did not establish that a real menu-driven upgrade exits Weather and applies successfully; the owner later confirmed the screen-reader upgrade test passed with JAWS and NVDA and approved promotion to Stable.\n\n**For the November 28 and 29 previews, update manually if your Windows user name or Weather folder contains accented or other non-English characters.** Their helper predates the UTF-8 folder-name fix, which is present in the November 30 preview and 3.0.0. Keep a backup and run one update at a time.\n\nUse **File > Exit** to quit Weather completely before manually updating. For an installed copy, run the new installer over the same installation. The installer defaults to per-user installation without administrator rights; an older updater's forced elevation is not required for that installation. For a portable copy, back up the whole old folder, extract the new ZIP into a new folder, and copy your existing `data` folder into the new `QuillWeather` folder before starting it. If the older copy used a separate settings location, preserve that too; migration from every older layout has not been verified. Check your places, settings and alert choices before discarding the old copy. Do not run Setup to update a portable copy. [Downloads, release notes and checksums](https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.2).\n\nQuill Weather watches the sky for you and speaks up when it matters. It is built for screen-reader use: every report is plain text you can read with the arrow keys, every command has a key and a name in the Command Palette, and everything it says also reaches a braille display.\n\nThe most important change in this release is trust. Quill Weather now tells \"there are no alerts\" apart from \"I could not reach the service\", lets you choose which places and which alerts you hear about, and gets alerts for Canada, Norway and most of Europe as well as the United States.\n\n## The weather is the first thing you see\n\n- **The ",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.2/Quill-Weather-Portable-3.0.0.zip",
+          "size": 118801592,
+          "sha256": "bc0aab65201bb773db310f026073fe2854b1dba0478469cc6420a49b7db5bd04"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.2/Quill-Weather-Setup-Shared-3.0.0.exe",
+          "size": 309123976,
+          "sha256": "804c1861960c5d97c8557afa402fb0801ae0563e4701506c3478a7e21cf50028"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [],
+      "min_safe_downgrade": "",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
+    {
+      "version": "3.0.0+1",
+      "tag": "quill-weather-v3.0.0-build.1",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-01T22:34:31Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-01T22:34:31Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.0.0-build.1",
+      "notes_summary": "# The Twelve Days of QUILLMas: Quill Weather 3.0.0\n\n## Download Quill Weather 3.0.0 (build 1)\n\nFree for **Windows 10 and later, 64-bit**. Both editions are digitally signed.\n\n- **[Installer — 295 MiB](https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Setup-Shared-3.0.0.exe):** includes the shared QuillVille Runtime, a Start menu entry, and an uninstaller. Run it to install Weather.\n- **[Portable ZIP — 113 MiB](https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Portable-3.0.0.zip):** extract the ZIP completely, open its `QuillWeather` folder, and run `QuillWeather.exe`. Settings and saved places live in its `data` folder. No installation is needed.\n\nThe program and runtime are included; forecasts and official alerts need internet access. Optional AI runs only when you choose an AI command. Weather Guardian does not use AI.\n\n### Already using a development preview?\n\nBack up your copy before upgrading. The earlier Weather downloads were development previews, including the 2.3.0 and 3.0.0 Dev builds.\n\n- **Installed:** close Weather and run the new installer over the existing installation, keeping the same installation location. The installer retains the same Weather application identity.\n- **Portable:** close Weather and back up its whole folder, including `data`. Extract 3.0.0 into a new folder, copy your existing `data` folder into the new `QuillWeather` folder, then start the new executable. Check your places, settings and alert choices before discarding the old copy.\n- **Check for Updates (Ctrl+Alt+U):** the first signed listing is on Beta, so existing previews on Dev or Beta can receive 3.0.0; Stable-channel copies can use the direct downloads while Stable feed promotion awaits its screen-reader sign-off. Check your channel under **Help > Release Channel**.\n- **Verified against the real previews:** the updater sources inside the November 28, 29 and 30 portable downloads were verified against their published hashes. All three selected the matching installer and portable ZIP; their actual helper code passed data preservation, failed-start rollback and installer update tests in disposable folders. No live user settings were changed by these tests.\n- **November 28 and 29 exception:** update manually if your Windows user name or Weather folder contains accented or other non-English characters. Those previews predate the UTF-8 folder-name fix, which is present in the November 30 preview and 3.0.0. Keep a backup and run only one update at a time. A screen-reader test of the real menu-driven upgrade remains outstanding.\n\nQuill Weather and Quill Radio update independently.\n\n### Learn Weather\n\n- [The Twelve Days of QUILLMas](https://quillforall.org/weather/)\n- [User guide](https://quillforall.org/docs/weather-userguide.html)\n- [Guided tutorials](https://quillforall.org/docs/weather-tutorials.html)\n- [Detailed release notes](https://quillforall.org/docs/weather-release-notes.html)\n- [Accessibility progress](https://quillforall.org/docs/accessibility-progress.html)\n\nFor support, use **Help > Get Help from Support** in Weather or email **support@community-access.org**.\n\n### SHA-256\n\n```text\nabb9db191691f1951ebd8c6882388d6cdf948e86f7550e1c1aafa71862c13a67  Quill-Weather-Setup-Shared-3.0.0.exe\nf6c390aa74c6eb3db0398f97b6fcf2fd241a9e894525e34929d99d6516ab6e0b  Quill-Weather-Portable-3.0.0.zip\n```\n\n### Source and licences\n\nThis build uses QUILL commit `1e1eb0e95cfe9c52bce0747f43fa39ff8bade8ba`, plus the installer-launcher signing correction from `e90b928b118457809c5afe8bd0283001c2dc7662`. The binaries have not been rebuilt during release preparation. Licence notices and the source inventory are attached alongside the downloads.\n\n\nSomewhere at the North Pole, a very busy elf has just asked a very important question: “Santa, what’s the weather along the way?”\n\nSanta checks his list. The reindeer check their harnesses. And Quill Weather is rea",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.0.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Portable-3.0.0.zip",
+          "size": 118653771,
+          "sha256": "f6c390aa74c6eb3db0398f97b6fcf2fd241a9e894525e34929d99d6516ab6e0b"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.0.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.0.0-build.1/Quill-Weather-Setup-Shared-3.0.0.exe",
+          "size": 309095936,
+          "sha256": "abb9db191691f1951ebd8c6882388d6cdf948e86f7550e1c1aafa71862c13a67"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [],
+      "min_safe_downgrade": "",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    }
+  ]
 }

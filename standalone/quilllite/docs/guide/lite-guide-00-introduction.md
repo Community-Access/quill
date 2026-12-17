@@ -73,10 +73,6 @@ The chapters follow the order you are likely to want things.
     are kept, staying up to date, and how QUILL Lite sits beside QUILL.
 13. [Chapter 13: When you need a hand](lite-guide-13-when-you-need-a-hand.html). The lessons built into the app, and
     how to reach a real person at support.
-14. [Chapter 14: WordPress](lite-guide-14-wordpress.html). Writing, publishing and looking after a
-    WordPress website.
-15. [Chapter 15: Forms](lite-guide-15-forms.html). Writing accessible forms, checking them, and
-    filling them in yourself first.
 
 After the chapters comes the [Keyboard reference](lite-guide-keyboard-reference.html): every key QUILL Lite
 comes with, grouped by menu. Keep it handy for the first few weeks.

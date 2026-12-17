@@ -187,12 +187,12 @@ and which severities interrupt speech — the heart of a screen-reader-first edi
 pitch — for QUILL's own document narration.
 
 **Before you start**
-- Settings open. Sample change: set **Read Aloud rate** to **240** (valid 80–450,
+- Settings open. Sample change: set **Read Aloud rate (words per minute)** to **240** (valid 80–450,
   default 200).
 
 **Do this**
 1. Ctrl+Tab to **Read Aloud**.
-2. Tab to **Read Aloud rate** (a number/spin control).
+2. Tab to **Read Aloud rate (words per minute)** (a number/spin control).
 3. Set it to **240**.
 4. Press **Apply**, then run a Read Aloud (see the Speech section) to hear the new
    pace.
@@ -202,7 +202,7 @@ pitch — for QUILL's own document narration.
   clamped to 80–450 on save (schema validation), never rejected with a crash.
   Read Aloud then speaks noticeably faster.
 - Other labelled controls include *Read Aloud engine* (combo: e.g. SAPI 5, DECtalk,
-  Piper, Kokoro, eSpeak, ElevenLabs), *Read Aloud volume*, *Read Aloud pitch*,
+  Piper, Kokoro, eSpeak, ElevenLabs), *Read Aloud volume (percent)*, *Read Aloud pitch*,
   *AI Voice provider / model / voice*, and *Move cursor to follow Read Aloud*.
   **Note:** some engines (Piper, DECtalk, ElevenLabs) need an executable/model or a
   cloud key configured elsewhere; picking one here without that just means playback

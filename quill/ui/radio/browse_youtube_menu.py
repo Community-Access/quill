@@ -49,9 +49,14 @@ def unfollow_channel(dialog: Any, node: Any, args: list[str]) -> None:
         return
     name = dialog._tree.GetItemText(node).split("  (")[0]
     from quill.core.radio.youtube_channel_alerts import AlertStore
+    from quill.core.radio.youtube_channels import YouTubeStoreWriteError
 
     followed = _followed_url(args) or url
-    ChannelStore().remove(followed)
+    try:
+        ChannelStore().remove(followed)
+    except YouTubeStoreWriteError:
+        dialog._announce(f"Could not save the change, so you are still following {name}.")
+        return
     AlertStore().forget(followed)  # no bell on a channel nobody follows
     _reload(dialog)
     dialog._announce(f"Stopped following {name}.")
@@ -102,7 +107,14 @@ def follow_channel(dialog: Any, node: Any, args: list[str]) -> None:
     name = _row_name(dialog, node)
     # The @handle address when there is one: it is the one a person recognises.
     chosen = args[1] if len(args) > 1 and args[1] else args[0]
-    if ChannelStore().add(chosen, name=name) is None:
+    from quill.core.radio.youtube_channels import YouTubeStoreWriteError
+
+    try:
+        added = ChannelStore().add(chosen, name=name)
+    except YouTubeStoreWriteError:
+        dialog._announce(f"Could not save {name}, so it was not followed.")
+        return
+    if added is None:
         dialog._announce("That channel's address could not be read, so it was not followed.")
         return
     _reload(dialog)
@@ -134,8 +146,10 @@ def set_bell(dialog: Any, node: Any, args: list[str], *, on: bool) -> None:
     url = _followed_url(args) or (args[0] if args else "")
     if not url:
         return
-    AlertStore().set_notifying(url, on)
     name = _row_name(dialog, node)
+    if not AlertStore().set_notifying(url, on):
+        dialog._announce(f"Could not save the notice setting for {name}, so nothing changed.")
+        return
     if on:
         dialog._announce(
             f"{name}: new videos will notify you. Quill Radio looks whenever it "
@@ -158,8 +172,14 @@ def remove_saved(dialog: Any, node: Any, args: list[str]) -> None:
     url = args[0] if args else ""
     if not url:
         return
+    from quill.core.radio.youtube_channels import YouTubeStoreWriteError
+
     name = dialog._tree.GetItemText(node).split("  (")[0]
-    SavedStore().remove(url)
+    try:
+        SavedStore().remove(url)
+    except YouTubeStoreWriteError:
+        dialog._announce(f"Could not save the change, so {name} is still in YouTube.")
+        return
     _reload(dialog)
     dialog._announce(f"Removed {name} from YouTube.")
 

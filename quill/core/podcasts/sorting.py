@@ -8,8 +8,6 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
-from email.utils import parsedate_to_datetime
-from functools import lru_cache
 from heapq import nlargest, nsmallest
 from typing import TYPE_CHECKING, Any
 
@@ -46,16 +44,11 @@ class _DescendingKey:
         return bool(other.value < self.value)
 
 
-@lru_cache(maxsize=16_384)
 def _parse_published(published: str) -> float:
-    """Best-effort RFC 2822 (typical RSS pubDate) parse to a sortable epoch
-    timestamp; unparseable or empty dates sort as the oldest possible."""
-    if not published:
-        return 0.0
-    try:
-        return parsedate_to_datetime(published).timestamp()
-    except (TypeError, ValueError):
-        return 0.0
+    """A sortable timestamp: RFC 2822 and ISO 8601 alike (#3859); unreadable is oldest."""
+    from quill.core.podcasts.published_date import published_key
+
+    return published_key(published)
 
 
 def _episode_sort_key(mode: str) -> tuple[Callable[[PodcastEpisode], Any], bool]:
@@ -86,6 +79,11 @@ def _episode_sort_key(mode: str) -> tuple[Callable[[PodcastEpisode], Any], bool]
         return (lambda e: (e.played, -_parse_published(e.published)), False)
     # "date_newest" and any unrecognized mode.
     return (lambda e: _parse_published(e.published), True)
+
+
+def listed_episodes(show: PodcastShow) -> list[PodcastEpisode]:
+    """*show*'s episodes less the ones Hide Episode took out of its list."""
+    return [episode for episode in show.episodes if not episode.hidden]
 
 
 def sort_episodes(
@@ -187,7 +185,7 @@ def unheard_count(show: PodcastShow, *, exclude_audio: Collection[str] = ()) -> 
     which reads as the listen having been lost. Cast passes nothing and is
     unchanged.
     """
-    return sum(1 for e in show.episodes if not e.played and e.audio_url not in exclude_audio)
+    return sum(1 for e in show.episodes if e.unheard and e.audio_url not in exclude_audio)
 
 
 def unheard_count_for_folder(

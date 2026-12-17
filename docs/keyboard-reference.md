@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 616.
+Editor commands with default bindings: 623.
 
 ## The QUILL editor
 
@@ -318,9 +318,15 @@ Editor commands with default bindings: 616.
 | (unbound by default) | Switch AI Engine | `tools.ai_switch_engine` |
 | (unbound by default) | AI Thesaurus... | `tools.ai_thesaurus` |
 | (unbound by default) | Translate Selection... | `tools.ai_translate_selection` |
+| (unbound by default) | Cloud transcription setup | `tools.cloud_transcription_setup` |
 | (unbound by default) | Open CSV in Table Studio (Experimental) | `tools.csv_studio` |
+| (unbound by default) | Describe the Clipboard Picture | `tools.describe_clipboard_picture` |
+| (unbound by default) | Describe the Focused Item | `tools.describe_focus` |
+| (unbound by default) | Describe the Screen | `tools.describe_screen` |
+| (unbound by default) | Describe the Active Window | `tools.describe_window` |
 | (unbound by default) | Propose Alt Text... | `tools.hosted_ai_alt_text` |
 | (unbound by default) | Language Servers... | `tools.language_servers` |
+| (unbound by default) | Read Transcript... | `tools.read_transcript` |
 | (unbound by default) | Table Studio (Experimental) | `tools.table_studio` |
 | (unbound by default) | Voice Command (Offline) | `tools.voice_command` |
 | (unbound by default) | Voice Conversation Mode | `tools.voice_conversation` |
@@ -391,7 +397,7 @@ Editor commands with default bindings: 616.
 | Ctrl+Shift+F7 | Previous Misspelling | `tools.previous_misspelling` |
 | Ctrl+Shift+F9 | Pause or Resume Dictation | `tools.dictation_pause` |
 | Ctrl+Shift+G | Document Statistics... | `tools.word_count` |
-| Ctrl+Shift+PageUp | Transcriptions on This Computer... | `tools.windows_dictation_transcriptions` |
+| Ctrl+Shift+PageUp | Progress... | `tools.windows_dictation_transcriptions` |
 | Ctrl+Shift+R | Replace Across Files... | `tools.replace_in_files` |
 | Ctrl+Shift+] | List Folds... | `tools.list_folds` |
 | Escape | Stop Dictation (keep speech) | `tools.dictation_emergency_stop` |
@@ -443,6 +449,7 @@ Editor commands with default bindings: 616.
 | Ctrl+, | Preferences... | `app.preferences` |
 | Ctrl+Q | Exit | `app.exit` |
 | Ctrl+Shift+P | Command Palette... | `app.command_palette` |
+| Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
 | F11 | Command key | `app.command_key` |
 | F9 | Repeat Last Result | `app.repeat_last_result` |
 | QUILL Key + O | More Preferences... | `app.preferences_hub` |
@@ -690,10 +697,14 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+F5 | Use My ChatGPT Subscription... | `studio.chatgpt_account` |
 | Alt+Shift+A | Where is sound | `studio.where_is_sound` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Alt+Shift+F3 | Check AI Description... | `ai.check_description` |
 | Alt+Shift+F5 | Stop Describing the Folder | `studio.describe_folder_stop` |
+| Alt+Shift+H | Broadcast hear | `studio.broadcast_hear` |
 | Ctrl+3 | Recording Pre-flight Check... | `tools.hosted_ai_task` |
+| Ctrl+Alt+C | Describe from Camera... | `studio.describe_camera` |
 | Ctrl+Alt+F5 | Describe Again... | `studio.describe_again` |
 | Ctrl+Alt+F6 | Save Described Copies... | `studio.save_described_copies` |
+| Ctrl+Alt+Shift+A | Broadcast listeners | `studio.broadcast_listeners` |
 | Ctrl+Alt+Shift+B | Record marker | `studio.record_marker` |
 | Ctrl+Alt+Shift+C | Camera check | `studio.camera_check` |
 | Ctrl+Alt+Shift+Delete | Record discard | `studio.record_discard` |
@@ -723,6 +734,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F9 | Start Watching for Changes | `studio.ai_watch_start` |
 | Ctrl+Shift+3 | Narrate a Recording... | `studio.ai_narrative` |
 | Ctrl+Shift+F5 | Describe a Folder... | `studio.describe_folder` |
+| Ctrl+Shift+F6 | Copy Picture with Description... | `studio.copy_described_picture` |
 | Ctrl+Shift+F9 | Stop Watching for Changes | `studio.ai_watch_stop` |
 
 ## QUILL Transcribe (app keys)
@@ -739,6 +751,43 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
+
+## QuillVille (app keys)
+
+App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
+
+| Key | Command | Command id |
+| --- | --- | --- |
+| Alt+1 | Apps Page | `quillville.page_apps` |
+| Alt+2 | What's New Page | `quillville.page_whats_new` |
+| Alt+3 | News Page | `quillville.page_news` |
+| Ctrl+Alt+I | About QuillVille | `quillville.about` |
+| Ctrl+Alt+U | Check for Updates... | `quillville.check_updates` |
+| Ctrl+F | Find the Right App | `quillville.find_app` |
+| Ctrl+F1 | QuillVille User Guide | `quillville.user_guide` |
+| Ctrl+I | Install | `quillville.app_install` |
+| Ctrl+O | Open | `quillville.app_launch` |
+| Ctrl+Q | Exit | `quillville.exit` |
+| Ctrl+R | Repair | `quillville.app_repair` |
+| Ctrl+Shift+1 | All Apps | `quillville.view_all` |
+| Ctrl+Shift+2 | Installed | `quillville.view_installed` |
+| Ctrl+Shift+3 | Updates Available | `quillville.view_updates` |
+| Ctrl+Shift+4 | Not Installed | `quillville.view_not_installed` |
+| Ctrl+Shift+A | Check for Updates Automatically | `quillville.check_automatically` |
+| Ctrl+Shift+B | Back Up Family Settings... | `quillville.backup` |
+| Ctrl+Shift+Delete | Uninstall... | `quillville.app_uninstall` |
+| Ctrl+Shift+F1 | What's New in QuillVille | `quillville.changelog` |
+| Ctrl+Shift+G | User Guide for This App | `quillville.app_user_guide` |
+| Ctrl+Shift+H | Check the Family... | `quillville.check_family` |
+| Ctrl+Shift+I | Install Updates Automatically | `quillville.install_automatically` |
+| Ctrl+Shift+N | What's New for This App... | `quillville.app_whats_new` |
+| Ctrl+Shift+O | Open the Data Folder | `quillville.data_folder` |
+| Ctrl+Shift+R | Restore Family Settings... | `quillville.restore` |
+| Ctrl+Shift+U | Update All | `quillville.update_all` |
+| Ctrl+Shift+W | Start QuillVille with Windows | `quillville.start_with_windows` |
+| Ctrl+U | Update | `quillville.app_update` |
+| Ctrl+W | Minimize to Tray | `quillville.to_tray` |
+| F5 | Refresh | `quillville.refresh` |
 
 ## Quill Radio (app keys)
 
@@ -769,6 +818,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+I | Station details | `radio.station_details` |
 | Alt+Shift+Left | Previous song | `radio.previous_song` |
 | Alt+Shift+N | Whats new | `radio.whats_new` |
+| Alt+Shift+O | Internet Radio: Play Random Station | `radio.play_random` |
 | Alt+Shift+P | Internet Radio: Go to Playing Station | `radio.go_to_playing_station` |
 | Alt+Shift+R | Internet Radio: Play Random Favorite | `radio.play_random_favorite` |
 | Alt+Shift+Right | Next song | `radio.next_song` |
@@ -806,6 +856,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+O | Internet Radio: Choose Browse Sources... | `radio.browse_sources` |
 | Ctrl+Alt+Shift+P | Recent Problems... | `app.recent_problems` |
 | Ctrl+Alt+Shift+S | Internet Radio: Station Catalog Status... | `radio.catalog_status` |
+| Ctrl+Alt+Shift+Up | Transport.set speed | `radio.transport.set_speed` |
 | Ctrl+Alt+Shift+V | Internet Radio: Forget Every Station's Own Volume... | `radio.forget_station_volumes` |
 | Ctrl+Alt+Shift+X | Export My Setup... | `app.export_setup` |
 | Ctrl+Alt+Shift+Y | Internet Radio: Import YouTube Subscriptions... | `radio.import_youtube_subscriptions` |
@@ -849,7 +900,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+Left | Rewind | `radio.rewind` |
 | Ctrl+Shift+M | Manage Favorites... | `radio.manage_favorites` |
 | Ctrl+Shift+N | ACB Media Schedule... | `radio.acb_calendar` |
-| Ctrl+Shift+O | Internet Radio: Play Random Station | `radio.play_random` |
+| Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
+| Ctrl+Shift+PageUp | Progress... | `tools.windows_dictation_transcriptions` |
 | Ctrl+Shift+Q | Internet Radio: Listening Statistics... | `radio.statistics` |
 | Ctrl+Shift+R | Recordings... | `radio.recordings` |
 | Ctrl+Shift+Right | Forward | `radio.forward` |
@@ -875,8 +927,19 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | --- | --- | --- |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Alt+Shift+A | Copy All Files | `podcasts.copy_all_files` |
+| Alt+Shift+B | Start from the Beginning | `podcasts.start_over` |
+| Alt+Shift+D | Copy Files to a Drive or Folder... | `podcasts.copy_files_to_folder` |
 | Alt+Shift+E | Podcasts: Mark All Episodes as Played... | `podcasts.mark_all_played` |
+| Alt+Shift+F | Copy Files | `podcasts.copy_files` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Alt+Shift+H | Make a Transcript of This Chapter... | `podcasts.make_chapter_transcript` |
+| Alt+Shift+K | Show Speakers | `podcasts.transcript_speakers` |
+| Alt+Shift+N | Rename Speakers... | `podcasts.rename_speakers` |
+| Alt+Shift+O | Open Transcript in Editor | `podcasts.open_transcript` |
+| Alt+Shift+R | Read Transcript... | `podcasts.read_transcript` |
+| Alt+Shift+S | Save Transcript As... | `podcasts.save_transcript` |
+| Alt+Shift+T | Make a Transcript of This Episode... | `podcasts.make_transcript` |
 | Ctrl+Alt+2 | Podcasts: Now Playing window | `podcasts.now_playing` |
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+F1 | Podcasts: Tutorials... | `podcasts.tutorials` |
@@ -887,12 +950,14 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+J | Podcasts: Go to Position... | `podcasts.go_to_position` |
 | Ctrl+Alt+Shift+B | Backup | `app.backup` |
 | Ctrl+Alt+Shift+Down | Podcasts: Mark as Played and Next | `podcasts.mark_played_and_next` |
+| Ctrl+Alt+Shift+F1 | Media tools | `app.media_tools` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+Shift+F4 | Connect or Sign Out... | `tools.hosted_ai_sign_in` |
+| Ctrl+Alt+Shift+F8 | Open Episode Link... (J) | `podcasts.open_episode_link` |
+| Ctrl+Alt+Shift+F9 | Browse | `podcasts.browse` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
 | Ctrl+Alt+Shift+K | Shortcut sheet | `app.shortcut_sheet` |
-| Ctrl+Alt+Shift+M | Media tools | `app.media_tools` |
 | Ctrl+Alt+Shift+N | Import My Setup... | `app.import_setup` |
 | Ctrl+Alt+Shift+P | Recent Problems... | `app.recent_problems` |
 | Ctrl+Alt+Shift+X | Export My Setup... | `app.export_setup` |
@@ -904,12 +969,20 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+G | Go to | `app.go_to` |
 | Ctrl+I | Player Information... | `podcasts.player_information` |
+| Ctrl+Shift+1 | Timestamps: None | `podcasts.time_none` |
+| Ctrl+Shift+2 | Timestamps: Section Headings Only | `podcasts.time_headings` |
+| Ctrl+Shift+3 | Timestamps: Each Speaker Turn | `podcasts.time_turn` |
+| Ctrl+Shift+4 | Timestamps: Each Paragraph | `podcasts.time_paragraph` |
+| Ctrl+Shift+5 | Timestamps: Every N Minutes... | `podcasts.time_interval` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+Shift+9 | Skip silence | `podcasts.skip_silence` |
 | Ctrl+Shift+D | Bookmark note | `podcasts.bookmark_note` |
 | Ctrl+Shift+E | New folder | `podcasts.new_folder` |
+| Ctrl+Shift+F3 | Preview Speakers, Sections and Summary... | `podcasts.recording_outline` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+J | Episode bookmarks | `podcasts.episode_bookmarks` |
+| Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
+| Ctrl+Shift+PageUp | Progress... | `tools.windows_dictation_transcriptions` |
 | Ctrl+Shift+T | Podcasts: Time Remaining | `podcasts.time_remaining` |
 | Ctrl+Shift+V | Move to folder | `podcasts.move_to_folder` |
 | Ctrl+Shift+W | Where Am I? | `podcasts.where_am_i` |
@@ -957,6 +1030,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+E | Report Fields... | `weather.report_fields` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+G | Ai go out | `weather.ai_go_out` |
+| Ctrl+Shift+K | Report style | `weather.report_style` |
 | Ctrl+Shift+Q | Quick | `weather.quick` |
 | Ctrl+Shift+R | Weather Around Me... | `weather.around` |
 | Ctrl+Shift+T | Weather History... | `weather.history` |
@@ -971,15 +1045,17 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | --- | --- | --- |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Alt+Shift+F3 | Check AI Description... | `ai.check_description` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Ctrl+Alt+Shift+O | Inspect Compared Frames in Studio... | `converter.frames_to_studio` |
 | Ctrl+F3 | Make This Right for My Player... | `tools.hosted_ai_task` |
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+Shift+D | Ai will play | `converter.ai_will_play` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 
-## Quill Media Player (app keys)
+## QUILL Player (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
 
@@ -1024,9 +1100,53 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+8 | Which AI Am I Using | `tools.hosted_ai_which` |
+| Ctrl+Alt+C | Describe camera | `beacon.describe_camera` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+F5 | Describe picture | `beacon.describe_picture` |
+
+## QUILL Scan (app keys)
+
+App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
+
+| Key | Command | Command id |
+| --- | --- | --- |
+| Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
+| Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Alt+Shift+F3 | Check AI Description... | `ai.check_description` |
+| Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
+| Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
+| Ctrl+8 | Which AI Am I Using | `tools.hosted_ai_which` |
+| Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
+| Ctrl+Alt+Shift+J | Picture maker | `scan.picture_maker` |
+| Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Ctrl+F5 | Ask about this page | `scan.ask_about_this_page` |
+
+## QUILL Capture (app keys)
+
+App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
+
+| Key | Command | Command id |
+| --- | --- | --- |
+| Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
+| Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Alt+Shift+A | Whats recorded | `capture.whats_recorded` |
+| Alt+Shift+H | Broadcast hear | `capture.broadcast_hear` |
+| Alt+Shift+M | Mute apps | `capture.mute_apps` |
+| Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
+| Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
+| Ctrl+8 | Which AI Am I Using | `tools.hosted_ai_which` |
+| Ctrl+Alt+Shift+A | Broadcast listeners | `capture.broadcast_listeners` |
+| Ctrl+Alt+Shift+B | Mark | `capture.mark` |
+| Ctrl+Alt+Shift+E | Broadcast stop | `capture.broadcast_stop` |
+| Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
+| Ctrl+Alt+Shift+G | Broadcast | `capture.broadcast` |
+| Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Ctrl+Alt+Shift+Z | Broadcast mute | `capture.broadcast_mute` |
+| Ctrl+F5 | Ask about a moment | `capture.ask_about_a_moment` |
+| Ctrl+S | Save | `capture.save` |
+| Ctrl+Shift+F5 | Check last recording | `capture.check_last_recording` |
+| Ctrl+Shift+S | Save as | `capture.save_as` |
 
 ## GitHub Workbench (app keys)
 
@@ -1056,6 +1176,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+Home | My GitHub | `github.workbench.go_my_github` |
 | Alt+Shift+T | Take the Tour | `github.workbench.tour` |
 | Alt+Up | Parent Node | `github.workbench.go_parent` |
+| Ctrl+, | Workbench Options... | `github.workbench.options` |
 | Ctrl+. | Next Unread | `github.workbench.next_unread` |
 | Ctrl+0 | Across Repositories | `github.workbench.go_across` |
 | Ctrl+1 | Inbox | `github.workbench.go_inbox` |
@@ -1126,7 +1247,6 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+L | GitHub API Rate Limit | `github.workbench.rate_limit` |
 | Ctrl+Shift+M | Comment... | `github.workbench.comment` |
 | Ctrl+Shift+N | New... | `github.workbench.new_any` |
-| Ctrl+Shift+O | Workbench Options... | `github.workbench.options` |
 | Ctrl+Shift+P | GitHub Permissions... | `github.workbench.permissions` |
 | Ctrl+Shift+PageDown | Load All | `github.workbench.load_all` |
 | Ctrl+Shift+Q | Mark All Read in View | `github.workbench.mark_all_read` |
@@ -1165,6 +1285,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+Enter | Site Properties... | `wordpress.workbench.site_sheet` |
 | Alt+Shift+F1 | Workbench Keys | `wordpress.workbench.keys` |
 | Alt+Up | Parent Node | `wordpress.workbench.go_parent` |
+| Ctrl+, | Workbench Options... | `wordpress.workbench.options` |
 | Ctrl+0 | Across Sites | `wordpress.workbench.go_across` |
 | Ctrl+1 | Needs My Attention | `wordpress.workbench.go_inbox` |
 | Ctrl+2 | Current Site | `wordpress.workbench.go_site` |
@@ -1232,7 +1353,6 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+K | Convert to Category or Tag... | `wordpress.workbench.convert_term` |
 | Ctrl+Shift+L | Load More | `wordpress.workbench.load_more` |
 | Ctrl+Shift+M | Reply... | `wordpress.workbench.reply` |
-| Ctrl+Shift+O | Workbench Options... | `wordpress.workbench.options` |
 | Ctrl+Shift+P | Publish... | `wordpress.workbench.publish` |
 | Ctrl+Shift+R | Restore from Trash | `wordpress.workbench.restore` |
 | Ctrl+Shift+S | Spam | `wordpress.workbench.spam` |
@@ -1253,3 +1373,41 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Shift+F1 | What Can I Do Here? | `wordpress.workbench.what_can_i_do` |
 | Shift+F6 | Previous Pane | `wordpress.workbench.previous_pane` |
 | Shift+F9 | Explain That | `wordpress.workbench.explain_result` |
+
+## Read-only transcript reader
+
+These shortcuts apply while the read-only transcript has focus. Press Escape to leave Key Describer, then to clear a speaker filter.
+
+| Key | Command | What it does |
+| --- | --- | --- |
+| Down | Next Turn | Moves to the next line: the next turn, or the next paragraph of a long one. |
+| Up | Previous Turn | Moves to the line above. |
+| S | Next Speaker Change | Moves to the next time somebody else starts speaking, skipping the rest of this speaker's paragraphs. |
+| Shift+S | Previous Speaker Change | Moves back to where the previous speaker started. |
+| Alt+S | Same Speaker's Next Turn | Moves to the next turn by the person speaking on this line. |
+| Alt+Shift+S | Same Speaker's Previous Turn | Moves to the previous turn by the person speaking on this line. |
+| H | Next Section | Moves to the next section heading, which says when the section starts. |
+| Shift+H | Previous Section | Moves to the heading of the section you are in, or the one before it. |
+| Ctrl+Shift+H | Sections List | Lists every section with its time. Enter goes to the one you choose. |
+| Ctrl+Shift+F | Speakers List | Lists each speaker in the order first heard, with how long they talk, their share of the talking and their number of turns. Enter goes to their next turn. |
+| Ctrl+G | Go to Time | Goes to a time you type: minutes ("10"), minutes and seconds ("10:00"), or hours, minutes and seconds ("1:02:30"). |
+| Ctrl+. | Go to What's Playing | Moves to the line being played now. Playback never moves your place by itself. |
+| Enter | Play from Here | Plays from the line you are on, when this transcript's recording is playing. |
+| W | Where Am I | Says who is speaking, the section, the time, which turn this is and how long the turn runs. |
+| Ctrl+F | Find | Finds words in the transcript and says when they were said and by whom. |
+| F3 | Find Next | Finds the same words again, further on. |
+| Shift+F3 | Find Previous | Finds the same words again, further back. |
+| Ctrl+Shift+L | Links | Lists every web address in the transcript, to open or copy. |
+| F2 | Rename Speaker | Names the speaker on this line everywhere in the transcript, and keeps the name for next time. A name another speaker has offers to merge the two. |
+| V | Show Speakers | Show or hide speaker names without moving off the current words. |
+| T | Timestamps | Choose none, section headings, each turn, each paragraph or a regular interval. |
+| Shift+T | Show Timestamps | Hide times or restore the last visible timestamp setting. |
+| F | Show Only This Speaker | Shows only the turns of the speaker on this line. F again, or Escape, shows everyone. |
+| D | Key Describer | Describe a reader key without running it. D or Escape exits. |
+| Ctrl+Shift+N | Say the Speaker's Name on Every Paragraph | Starts every paragraph with the speaker's name, not only the first one of each turn. Off unless you turn it on; kept for every transcript. |
+
+## Studio still-picture commands (development build)
+
+In the Capture menu or command palette, choose **Open picture in Inspector**, **Review temporary desktop screenshot** or **Inspect a video frame**. In Picture Maker, arrow through Versions, then Tab to Inspect or Compare. In Inspector, Tab to Suggest alt text. Ctrl+A and Ctrl+C copy the focused text field. F1 opens contextual help.
+
+In the development build, **Revise this copy** opens a separate approval for an image-guided edit. Choose a source in Versions, type instructions and Tab to Revise this copy. The response becomes a new version. Windows screen-reader verification remains pending.

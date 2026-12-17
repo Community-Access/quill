@@ -877,7 +877,6 @@ def lite_window(tmp_path, lite_settings):
     from quill.apps.lite_window_file import DocumentFileMixin
     from quill.apps.lite_window_folding import DocumentFoldingMixin
     from quill.apps.lite_window_format import DocumentFormatCommandsMixin
-    from quill.apps.lite_window_forms import DocumentFormsMixin
     from quill.apps.lite_window_headings import DocumentHeadingsMixin
     from quill.apps.lite_window_history import DocumentHistoryMixin
     from quill.apps.lite_window_import import DocumentImportMixin
@@ -898,7 +897,6 @@ def lite_window(tmp_path, lite_settings):
     from quill.apps.lite_window_typing import DocumentTypingMixin
     from quill.apps.lite_window_view import DocumentViewCommandsMixin
     from quill.apps.lite_window_word_prediction import DocumentWordPredictionMixin
-    from quill.apps.lite_window_wordpress import DocumentWordPressMixin
     from quill.apps.lite_window_words import DocumentWordsMixin
     from quill.ui.highlight_commands import HighlightCommandsMixin
     from quill.ui.hosted_ai_commands import HostedAiMixin
@@ -1003,9 +1001,6 @@ def lite_window(tmp_path, lite_settings):
         # Ctrl+B rather than on anything to do with markup.
         DocumentMarkupMixin,
         DocumentCommandsMixin,
-        # File > WordPress and Forms: each row hands off to the shared commands.
-        DocumentWordPressMixin,
-        DocumentFormsMixin,
     ):
         """A document window with wx removed and every output recorded."""
 
@@ -1603,6 +1598,17 @@ def fake_wx_dialog(monkeypatch):
         return cls
 
     return install
+
+
+@pytest.fixture(autouse=True)
+def _episode_check_cannot_tell(monkeypatch):
+    """Cast's daily episode check (podcastfix.md item 5) opens real episode
+    addresses after a good refresh. In a test those are fixture hosts that
+    never resolve, which the check reads as "gone" and says so. Default it to
+    "could not tell"; test_cast_needs_review.py patches its own answer."""
+    from quill.core.podcasts import feed_repair_sources
+
+    monkeypatch.setattr(feed_repair_sources, "newest_episodes_gone", lambda _urls: None)
 
 
 @pytest.fixture(autouse=True)

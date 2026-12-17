@@ -152,8 +152,9 @@ def test_verify_only_reports_ffmpeg_without_its_licence_as_missing(
 
 # -- the build scripts and installers -------------------------------------------
 
-#: QUILL Lite since 2026-11-23: Make a Listening Version makes an MP3 with ffmpeg.
-_MEDIA_BUILDS = ("cast", "converter", "quilllite", "radio", "studio")
+#: QUILL Lite shipped ffmpeg from 2026-11-23 for Make a Listening Version and
+#: stopped when that left with WordPress (#3986).
+_MEDIA_BUILDS = ("cast", "converter", "radio", "studio")
 
 
 def _ships_ffmpeg(script: str) -> bool:
@@ -174,7 +175,7 @@ def test_every_app_build_that_ships_ffmpeg_runs_the_check() -> None:
         assert "check_ffmpeg_notices.py" in text, (
             f"{path} ships ffmpeg without checking its licence"
         )
-        assert text.index("check_ffmpeg_notices.py") < text.index("Compress-Archive"), path
+        assert text.index("check_ffmpeg_notices.py") < text.index('tar.exe" -a -c'), path
 
 
 def test_casts_onedir_stages_the_package_notices_not_a_guess() -> None:

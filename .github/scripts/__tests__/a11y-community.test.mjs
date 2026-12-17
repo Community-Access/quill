@@ -48,6 +48,10 @@ class FakeClient {
     if (!this.items.has(n)) { const e = new Error('Not Found'); e.status = 404; throw e; }
     return this.items.get(n);
   }
+  async pullsForCommit(sha) {
+    this.calls.push(['pullsForCommit', sha]);
+    return [...this.items.values()].filter((i) => i.pull_request && i.merge_commit_sha === sha);
+  }
   async listComments(n) { return [...(this.comments.get(n) || [])]; }
   async listTimeline(n) { return [...(this.timelines.get(n) || [])]; }
   async listIssues({ labels, state }) {
@@ -246,6 +250,66 @@ test('closed as not planned or duplicate needs the outcome but gets no validatio
   }
 });
 
+test('a maintainer comment naming the issue, pull request or commit that holds the work is an outcome', async () => {
+  for (const body of ['Tracked as an item in Fix family #3857.', 'Fixed by owner/repo#12.', 'Fixed in 9f72901e0.']) {
+    const client = new FakeClient();
+    report(client);
+    client.say(1, MAINTAINER, body, 'MEMBER', '2026-11-03T00:00:00Z');
+    await run(client, 'reports', closed(client));
+    assert.equal(client.items.get(1).state, 'closed', body);
+  }
+});
+
+test('a maintainer comment that names nothing is not an outcome for a close as completed', async () => {
+  const client = new FakeClient();
+  report(client);
+  client.say(1, MAINTAINER, 'Thanks, looking into it. Color &#35;fff is fine.', 'MEMBER', '2026-11-03T00:00:00Z');
+  await run(client, 'reports', closed(client));
+  assert.equal(client.items.get(1).state, 'open');
+});
+
+test('a close as not planned or duplicate with a later maintainer comment is not reopened', async () => {
+  for (const reason of ['not_planned', 'duplicate']) {
+    const client = new FakeClient();
+    report(client);
+    client.say(1, MAINTAINER, 'We will not change this, sorry: it is how Windows works.', 'MEMBER', '2026-11-03T00:00:00Z');
+    await run(client, 'reports', closed(client, reason));
+    assert.equal(client.items.get(1).state, 'closed', reason);
+  }
+});
+
+// The owner's org membership can be private, and then GitHub reports the owner
+// as CONTRIBUTOR to the workflow token. The owner counts by login.
+const OWNER = { login: 'AccessWatch', type: 'User' };
+
+test('an issue the owner opens is not a report, even when GitHub says CONTRIBUTOR', async () => {
+  const client = new FakeClient();
+  client.addItem({ number: 1, labels: ['accessibility'], user: OWNER, author_association: 'CONTRIBUTOR' });
+  await run(client, 'reports', { eventName: 'issues', payload: { action: 'opened', issue: client.items.get(1), sender: OWNER } });
+  const issue = client.items.get(1);
+  issue.state = 'closed';
+  issue.state_reason = 'not_planned';
+  client.timelines.get(1).push({ event: 'closed', commit_id: null });
+  await run(client, 'reports', { eventName: 'issues', payload: { action: 'closed', issue, sender: OWNER } });
+  await run(client, 'credits', { eventName: 'issues', payload: { action: 'closed', issue, sender: OWNER } });
+  assert.deepEqual(client.calls, []);
+  assert.equal(issue.state, 'closed');
+});
+
+test('the owner, and a listed maintainer, answer a report by login whatever the association', async () => {
+  const listed = normalizeConfig({ ...config, maintainers: ['helper'] });
+  for (const [who, cfg] of [[OWNER, config], [{ login: 'helper', type: 'User' }, listed]]) {
+    const client = new FakeClient();
+    report(client, { labels: ['accessibility', LABELS.awaiting] });
+    client.say(1, who, 'Seen, triaging.', 'CONTRIBUTOR');
+    await handleEvent({
+      rule: 'reports', client, config: cfg, fullName: 'example/example',
+      eventName: 'issue_comment', payload: { action: 'created', issue: client.items.get(1), sender: who },
+    });
+    assert.deepEqual(client.labels(1), ['accessibility'], who.login);
+  }
+});
+
 test('events from a bot are skipped, so the gate never loops', async () => {
   const client = new FakeClient();
   report(client);
@@ -295,6 +359,43 @@ test('maintainer, bot and unmerged pull requests are not asked', async () => {
   await run(client, 'credits', merged(client, 6, { labels: ['accessibility'], user: { login: 'dependabot[bot]', type: 'Bot' } }));
   await run(client, 'credits', merged(client, 7, { labels: ['accessibility'], merged: false }));
   assert.deepEqual(client.calls, []);
+});
+
+// A push to main finds the pull request it merged (pull_request_target is
+// blocked on public repositories by default since 2026-12-03).
+const pushed = (sha, sender = MAINTAINER) => ({ eventName: 'push', payload: { after: sha, sender } });
+
+test('a push that merged an accessibility pull request asks its contributor once', async () => {
+  const client = new FakeClient();
+  const pull = client.addItem({
+    number: 8, pull_request: {}, user: STRANGER, author_association: 'CONTRIBUTOR', labels: ['accessibility'],
+    merged_at: '2026-12-05T16:00:00Z', merge_commit_sha: 'abc123',
+  });
+  delete pull.merged; // the commit-pulls API has merged_at, not merged
+  await run(client, 'credits', pushed('abc123'));
+  await run(client, 'credits', pushed('abc123'));
+  assert.equal(comments(client, 8, MARKERS.creditAsk).length, 1);
+});
+
+test('a push asks nothing for a pull request it did not merge, or a deleted branch', async () => {
+  const client = new FakeClient();
+  client.addItem({
+    number: 9, pull_request: {}, user: STRANGER, author_association: 'CONTRIBUTOR', labels: ['accessibility'],
+    merged_at: null, merge_commit_sha: 'def456',
+  });
+  await run(client, 'credits', pushed('def456'));
+  await run(client, 'credits', pushed('0000000000000000000000000000000000000000'));
+  assert.equal(client.bodies(9).length, 0);
+});
+
+test('a push merged by a bot still credits the human author', async () => {
+  const client = new FakeClient();
+  client.addItem({
+    number: 10, pull_request: {}, user: STRANGER, author_association: 'CONTRIBUTOR', labels: ['accessibility'],
+    merged_at: '2026-12-05T16:00:00Z', merge_commit_sha: 'fed789',
+  });
+  await run(client, 'credits', pushed('fed789', { login: 'github-actions[bot]', type: 'Bot' }));
+  assert.equal(comments(client, 10, MARKERS.creditAsk).length, 1);
 });
 
 test('a report closed as completed with an outcome asks the reporter; not planned does not', async () => {

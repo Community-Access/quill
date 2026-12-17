@@ -40,10 +40,20 @@ from dataclasses import dataclass
 
 from quill.core.radio.models import RadioStation
 
-#: Separator for multi-part node ids (``iheartletter:1310\tB``). A tab cannot
-#: occur in a genre name, a country, or a URL, so parsing stays unambiguous
-#: without escaping.
+#: Separator for multi-part node ids (``iheartletter:1310\tB``). Arguments can
+#: come from third-party directories or a name the listener typed, so a tab is
+#: not assumed absent: make_id percent-encodes ``%`` and the separator and
+#: split_id decodes them (#3381). Ids with neither character are unchanged,
+#: so remembered browse positions survive.
 ARG_SEP = "\t"
+
+
+def _encode_arg(arg: str) -> str:
+    return arg.replace("%", "%25").replace(ARG_SEP, "%09")
+
+
+def _decode_arg(arg: str) -> str:
+    return arg.replace("%09", ARG_SEP).replace("%25", "%")
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,9 +125,9 @@ def split_id(node_id: str) -> tuple[str, list[str]]:
     An id with no colon is a bare source name with no arguments.
     """
     kind, _, rest = node_id.partition(":")
-    return kind, (rest.split(ARG_SEP) if rest else [])
+    return kind, ([_decode_arg(part) for part in rest.split(ARG_SEP)] if rest else [])
 
 
 def make_id(kind: str, *args: str) -> str:
     """Build a node id from its kind and arguments (pure)."""
-    return f"{kind}:{ARG_SEP.join(args)}" if args else kind
+    return f"{kind}:{ARG_SEP.join(_encode_arg(arg) for arg in args)}" if args else kind

@@ -189,7 +189,10 @@ Complete-QuillDocsFolders -Python $Python -Root (Join-Path (Split-Path -Parent $
 # compiled, if any ffmpeg.exe in the portable or the runtime payload lacks it.
 & $Python (Join-Path $QuillRepo "scripts\check_ffmpeg_notices.py") $appDir $sharedRuntimeDist
 if ($LASTEXITCODE -ne 0) { throw "A bundle ships ffmpeg.exe without its licence notices." }
-Compress-Archive -Path $appDir -DestinationPath $zipPath
+# Windows' own tar, not Compress-Archive, whose entry names use backslashes under
+# Windows PowerShell 5.1 (unzippers then flatten the folder; QUILL Scan, 2026-12-08).
+& "$env:SystemRoot\System32\tar.exe" -a -c -f $zipPath -C (Split-Path -Parent $appDir) (Split-Path -Leaf $appDir)
+if ($LASTEXITCODE -ne 0) { throw "Could not make the portable ZIP." }
 
 # -- installer ----------------------------------------------------------------
 $innoSign = @()

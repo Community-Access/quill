@@ -216,12 +216,26 @@ class ConverterLifecycleMixin:
             self._announce("Still reading the file.")
             return
         from quill.core.audio.media_probe import describe, probe
+        from quill.core.audio.picture_preview import retention_warnings
         from quill.core.volume_info import describe_volume
+
+        spec = self.current_spec()
+        outputs = [
+            item.job.dest
+            for item in getattr(self, "_last_results", {}).get(source, [])
+            if item.ok and not item.skipped
+        ]
 
         def work() -> str:
             # The drive comes last: its name, capacity, used and free space,
             # which is what to check before a long conversion (todo item 46).
-            return "\n".join(describe(probe(source)) + describe_volume(source))
+            info = probe(source)
+            lines = describe(info) + retention_warnings(info, spec)
+            for output in outputs:
+                actual = probe(output)
+                lines.append(f"Finished output: {output}")
+                lines.extend(describe(actual) if actual.streams else ["Output could not be read."])
+            return "\n".join(lines + describe_volume(source))
 
         def deliver(text: Any, error: Any) -> None:
             from quill.ui.converter_dialogs import show_text

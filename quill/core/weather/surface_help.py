@@ -52,9 +52,11 @@ PURPOSES: dict[str, str] = {
         "The Location box switches places (so do Ctrl+Page Down and Ctrl+Page "
         "Up, and Alt+1 to Alt+9), F5 fetches again, and the Places menu makes a "
         "place your primary one or removes it. Every other command is on the "
-        "menu bar. In the background it watches official alerts for every saved "
-        "place and speaks new warnings, even from the system tray. Until you "
-        "have a place, a line at the top says how to add one; closing the "
+        "menu bar. F6 or Shift+F6 enters the status bar: arrow among Location, "
+        "Alerts, Monitoring and AI, Home and End jump to an end, and Escape, F6 "
+        "or Shift+F6 returns here. In the background it watches official alerts for every "
+        "saved place and speaks new warnings, even from the system tray. Until "
+        "you have a place, a line at the top says how to add one; closing the "
         "window keeps monitoring in the tray by default."
     ),
     "Ask": (
@@ -82,7 +84,8 @@ PURPOSES: dict[str, str] = {
     ),
     "AI Usage": (
         "How much each AI you have set up has been used, one sentence each, and whose "
-        "count it is. Manage Usage opens the selected one's own page."
+        "count it is. Manage Usage opens the selected one's own page. "
+        "Open Billing opens its billing page where available."
     ),
     "Quill Weather Tutorials": (
         "Guided lessons, one step at a time, that can run the step for you and "
@@ -128,8 +131,10 @@ PURPOSES: dict[str, str] = {
         "Save a new place to watch. Type a ZIP code, city, county, address, or "
         "a forecast zone code such as MDZ013 and press Search; the matching "
         "places, anywhere in the world, come back as a list so same-named towns "
-        "are told apart, and Add Selected saves the one you choose. A bare "
-        "latitude,longitude pair resolves to that exact point with no search."
+        "are told apart. A five-digit US ZIP can use a second keyless postal "
+        "service when OpenStreetMap is empty, times out or fails. Add Selected "
+        "saves the one you choose. A bare latitude,longitude pair resolves to "
+        "that exact point with no search."
     ),
     "Weather Settings": (
         "Every weather preference, in categories: the list on the left holds "
@@ -158,10 +163,38 @@ PURPOSES: dict[str, str] = {
         "or as plain text, in your units, with the data credits. Save asks where to "
         "put the file; Close leaves without saving."
     ),
+    "Weather Brief": (
+        "Read current conditions, next-hour precipitation, and active alerts for "
+        "the selected place in one report. Close and press F5 to check again. "
+        "Use Active Alerts for the issuer’s complete warning."
+    ),
+    "NOAA Weather Radio": (
+        "Read the county’s listed NOAA transmitters and frequencies. If a listed "
+        "station has a matching stream listed, Listen on GWES opens it in your "
+        "browser. Keep official weather warnings separate."
+    ),
+    "Listen on GWES": (
+        "Choose a listed community weather radio stream and press Enter to open "
+        "it in your browser. Escape closes without opening a stream."
+    ),
     "Weather Around Me": (
         "Rain and snow within about 50 miles (80 kilometres) of your primary place, one "
         "line for each direction, and whether it is moving toward you. It comes from the "
         "current weather at the eight compass points around you, not from radar."
+    ),
+    "Tropical Systems": (
+        "Read official tropical alerts for this place first, followed by nearby "
+        "storm-center information when available. A storm center is not an arrival "
+        "forecast. Escape closes this report."
+    ),
+    "Coastal Water Levels": (
+        "Read the latest measured level and any available predictions at a nearby "
+        "NOAA tide station. The report names the station and its reference level. "
+        "This is not a flood warning. Escape closes this report."
+    ),
+    "Aurora": (
+        "Read local NOAA aurora model guidance. Darkness and a favorable model "
+        "signal do not guarantee a sighting. Escape closes this report."
     ),
     "Report Fields": (
         "Choose extra details from Open-Meteo to add to the end of the current "

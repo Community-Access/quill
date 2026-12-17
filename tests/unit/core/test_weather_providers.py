@@ -6,6 +6,8 @@ shared http_json so no real network is touched.
 
 from __future__ import annotations
 
+import threading
+
 import pytest
 
 from quill.core.weather import geocoding, nws
@@ -289,6 +291,45 @@ def test_fetch_report_degrades_when_observation_fails(monkeypatch) -> None:
     assert report.current is None
     assert any("Current conditions" in n for n in report.notes)
     assert report.location.resolved_name == "Tucson, AZ"
+
+
+def test_fetch_report_runs_independent_requests_in_parallel(monkeypatch) -> None:
+    barrier = threading.Barrier(4, timeout=2)
+    joined: set[str] = set()
+    lock = threading.Lock()
+
+    def fake(url: str):
+        if "points/" in url:
+            return _point_payload()
+        key = ""
+        if url.endswith("/f"):
+            key = "forecast"
+            reply = {"properties": {"periods": []}}
+        elif url.endswith("/fh"):
+            key = "hourly"
+            reply = {"properties": {"periods": []}}
+        elif url.endswith("/st"):
+            key = "stations"
+            reply = {"features": [{"properties": {"stationIdentifier": "KTUS"}}]}
+        elif "alerts/active" in url:
+            key = "alerts"
+            reply = {"features": []}
+        elif url.endswith("/observations/latest"):
+            return {"properties": {}}
+        else:
+            raise AssertionError(url)
+        with lock:
+            joined.add(key)
+        barrier.wait()
+        return reply
+
+    monkeypatch.setattr(nws, "http_json", fake)
+    report = nws.fetch_report(
+        WeatherLocation(display_name="Home", latitude=32.2, longitude=-110.9),
+        daily_days=0,
+    )
+    assert joined == {"forecast", "hourly", "stations", "alerts"}
+    assert report.notes == []
 
 
 def test_resolve_point_and_alerts_refuse_in_safe_mode() -> None:

@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from quill import __version__
+from quill.core.atomic_io import atomic_output
 from quill.core.paths import app_data_dir, ensure_app_directories
 from quill.stability.redaction import (
     BundleRedactionStats,
@@ -33,6 +34,10 @@ from quill.stability.redaction import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Match the rotating log size in logging_config. Fault and memory dumps
+# can be much larger and may still be growing while we save diagnostics.
+_MAX_LOG_BYTES = 5_000_000
 
 
 def _display_version() -> str:
@@ -144,7 +149,12 @@ def build_diagnostic_bundle(
     if task_snapshot is not None:
         payload["active_tasks"] = [_snapshot_task(task) for task in task_snapshot]
 
-    with zipfile.ZipFile(bundle_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+    # Close the ZIP (including its central directory) before replacing a
+    # previous report. A failed write or rename leaves that report intact.
+    with (
+        atomic_output(bundle_path, require_nonempty=True) as temp,
+        zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED) as archive,
+    ):
         # Build the bundle in two passes: first, redact every text
         # file so the redaction stats are known; then write
         # metadata.json with the stats and the redacted text bodies.
@@ -159,7 +169,14 @@ def build_diagnostic_bundle(
         ):
             if path is None or not path.exists():
                 continue
-            text = path.read_text(encoding="utf-8", errors="replace")
+            # Bound the read itself. Never redact a cut-off record, which
+            # could omit the context that identifies sensitive text.
+            with path.open("rb") as source:
+                data = source.read(_MAX_LOG_BYTES + 1)
+            if len(data) > _MAX_LOG_BYTES:
+                payload.setdefault("oversized_inputs", []).append(label)
+                continue
+            text = data.decode("utf-8", errors="replace")
             redacted, file_stats = redact_text_for_bundle_with_stats(text)
             redaction_stats[label] = file_stats
             redacted_texts[label] = redacted
@@ -168,6 +185,15 @@ def build_diagnostic_bundle(
         # ~/Library/Logs/DiagnosticReports/. Inert on non-darwin (returns {}).
         for label, raw_text in _collect_macos_diagnostic_reports().items():
             redacted, file_stats = redact_text_for_bundle_with_stats(raw_text)
+            redaction_stats[label] = file_stats
+            redacted_texts[label] = redacted
+
+        # #2284: the last Check AI Description -- which AI and model answered,
+        # what it named, and the answer -- redacted like every other file.
+        check_text = _ai_description_check_text()
+        if check_text:
+            label = "ai-description-check.txt"
+            redacted, file_stats = redact_text_for_bundle_with_stats(check_text)
             redaction_stats[label] = file_stats
             redacted_texts[label] = redacted
 
@@ -200,41 +226,15 @@ def build_diagnostic_bundle(
     return bundle_path
 
 
-def _maybe_write_redacted(
-    archive: zipfile.ZipFile,
-    name: str,
-    path: Path | None,
-    stats: dict[str, BundleRedactionStats],
-    stat_label: str,
-) -> None:
-    """Write ``path`` to the bundle after redaction.
+def _ai_description_check_text() -> str:
+    """The last Check AI Description as text, or "" (never raises)."""
+    try:
+        from quill.core.ai.description_check import bundle_text
 
-    Mirrors :func:`_maybe_write_file` (kept below for any callers that
-    want the unredacted behavior) but routes every text file through
-    :func:`redact_text_for_bundle_with_stats` first. Files larger than
-    a sanity cap are still skipped to avoid pulling a gigabyte of
-    faulthandler output into a bundle.
-    """
-
-    if path is None or not path.exists():
-        return
-    text = path.read_text(encoding="utf-8", errors="replace")
-    redacted, file_stats = redact_text_for_bundle_with_stats(text)
-    stats[stat_label] = file_stats
-    archive.writestr(name, redacted)
-
-
-def _maybe_write_file(archive: zipfile.ZipFile, name: str, path: Path | None) -> None:
-    """Write a file into the archive *without* redaction.
-
-    Kept for callers that explicitly want the raw content (e.g. a
-    developer-only bundle) but should not be used by the default
-    user-facing bundle path.
-    """
-
-    if path is None or not path.exists():
-        return
-    archive.write(path, arcname=name)
+        return bundle_text()
+    except Exception:  # noqa: BLE001 - a bundle never fails on an optional section
+        logger.debug("Check AI Description result unavailable", exc_info=True)
+        return ""
 
 
 _SNAPSHOT_TASK_FIELDS = (

@@ -12,12 +12,19 @@ from quill.core.demo_recording import SoundSource
 from quill.core.streaming import StreamSettings, StreamSource
 
 
-def _host() -> SimpleNamespace:
-    host = SimpleNamespace(said=[], released=[])
-    host._running_readers = lambda: []
-    host._announce = host.said.append
-    host._release_demo_microphone = host.released.append
-    return host
+class _Host(StudioStreamingMixin):
+    """Studio's broadcast commands on a stand-in window: speech and the lock, recorded."""
+
+    def __init__(self) -> None:
+        self.said: list[str] = []
+        self.released: list[object] = []
+        self._running_readers = lambda: []
+        self._announce = self.said.append
+        self._release_demo_microphone = self.released.append
+
+
+def _host() -> _Host:
+    return _Host()
 
 
 def test_two_processes_of_one_program_are_one_row(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -19,13 +19,20 @@ The gating rules, stated once:
 from __future__ import annotations
 
 import logging
+import threading
 import time
+from collections.abc import Callable
 from typing import Any
 
 logger = logging.getLogger(__name__)
 
 #: Startup refresh is skipped when the catalog is younger than this.
 _STARTUP_FLOOR_SECONDS = 6 * 3600
+
+# pause() invalidates queued work, but a previous generation can still be
+# finishing a page. Serialize writers on workers only, never on the UI thread.
+_WRITE_LOCK = threading.Lock()
+_OPEN_LOCK = threading.Lock()
 
 
 def catalog_for(host: Any) -> Any:
@@ -40,7 +47,14 @@ def catalog_for(host: Any) -> Any:
     store = getattr(host, "_radio_catalog", None)
     if store is not None:
         return store
+    # A status read and startup can both be the first user. Let only one
+    # import the seed. A foreground browse must never wait for that import.
+    if not _OPEN_LOCK.acquire(blocking=threading.current_thread() is not threading.main_thread()):
+        return None
     try:
+        store = getattr(host, "_radio_catalog", None)
+        if store is not None:
+            return store
         # machine_local_dir, not app_data_dir: the catalog is megabytes of
         # regenerable rows, and a synced custom data folder should not carry
         # it between machines -- each machine keeps (and refreshes) its own.
@@ -54,6 +68,8 @@ def catalog_for(host: Any) -> Any:
     except Exception:  # noqa: BLE001 - no catalog means live browsing, not a crash
         logger.debug("Catalog unavailable; browsing live.", exc_info=True)
         return None
+    finally:
+        _OPEN_LOCK.release()
 
 
 def _ensure_seeded(store: Any) -> None:
@@ -71,6 +87,7 @@ def _ensure_seeded(store: Any) -> None:
 
 
 def shutdown(host: Any) -> None:
+    pause(host)
     store = getattr(host, "_radio_catalog", None)
     if store is not None:
         try:
@@ -125,31 +142,9 @@ def refresh_on_startup(host: Any) -> None:
     if not bool(getattr(history, "catalog_refresh_on_startup", True)):
         return
 
-    generation = int(getattr(host, "_catalog_refresh_generation", 0) or 0)
-
-    def _work(**_kwargs: Any) -> None:
-        if not _generation_active(host, generation):
-            return
-        store = catalog_for(host)
-        if store is None:
-            return
-        try:
-            age = store.age_seconds()
-        except Exception:  # noqa: BLE001
-            age = None
-        if age is not None and age < _STARTUP_FLOOR_SECONDS:
-            return
-        _refresh_now(
-            host,
-            only_most_overdue=True,
-            interval_hours=1,
-            announce_quietly=True,
-            generation=generation,
-        )
-
-    task_manager = getattr(host, "_task_manager", None)
-    if task_manager is not None:
-        task_manager.submit("radio-catalog-startup", _work, on_success=None, on_failure=None)
+    _refresh_async(
+        host, only_most_overdue=True, interval_hours=1, announce_quietly=True, startup=True
+    )
 
 
 def update_catalog_command(host: Any) -> None:
@@ -162,28 +157,89 @@ def update_catalog_command(host: Any) -> None:
             "The station catalog is turned off in Preferences, so there is nothing to update."
         )
         return
-    host._announce("Updating the station catalog...")
     _refresh_async(host, only_most_overdue=False, interval_hours=0, announce_quietly=False)
 
 
-def _refresh_async(
-    host: Any, *, only_most_overdue: bool, interval_hours: int, announce_quietly: bool
+def _submit_change(
+    host: Any,
+    name: str,
+    work: Callable[[int], object],
+    done: Callable[[object], None],
+    failed: Callable[[BaseException], None],
+    *,
+    announcement: str = "",
 ) -> None:
-    task_manager = getattr(host, "_task_manager", None)
-    if task_manager is None:
-        return
-    if not _automatic_allowed(host):
+    """Reserve the shared writer before queueing startup, tick, update or rebuild."""
+    manager = getattr(host, "_task_manager", None)
+    if manager is None or not _automatic_allowed(host):
+        if announcement:
+            host._announce("Catalog changes are unavailable right now.")
         return
     if getattr(host, "_catalog_refresh_running", False):
-        if not announce_quietly:
-            host._announce("A catalog update is already running.")
+        if announcement:
+            host._announce("A catalog update or rebuild is already running.")
         return
-    host._catalog_refresh_running = True
     generation = int(getattr(host, "_catalog_refresh_generation", 0) or 0)
+    host._catalog_refresh_running = True
 
     def _work(**_kwargs: Any) -> object:
-        if not _generation_active(host, generation):
-            return None
+        with _WRITE_LOCK:
+            if not _generation_active(host, generation):
+                return None
+            return work(generation)
+
+    def _release() -> bool:
+        if generation != int(getattr(host, "_catalog_refresh_generation", 0) or 0):
+            return False
+        host._catalog_refresh_running = False
+        return _generation_active(host, generation)
+
+    def _done(_op: str, result: object) -> None:
+        if _release():
+            done(result)
+
+    def _failed(_op: str, error: BaseException) -> None:
+        if _release():
+            failed(error)
+
+    if announcement:
+        host._announce(announcement)
+    try:
+        task = manager.submit(name, _work, on_success=_done, on_failure=_failed)
+    except RuntimeError as error:  # a task manager shutting down
+        _failed("", error)
+        return
+
+    def _cancelled(future: Any) -> None:
+        # A task cancelled before dispatch never reaches either callback.
+        if future.cancelled():
+            from quill.stability.wx_dispatch import call_ui_safely
+
+            call_ui_safely(_release)
+
+    if task is not None:
+        task.future.add_done_callback(_cancelled)
+
+
+def _refresh_async(
+    host: Any,
+    *,
+    only_most_overdue: bool,
+    interval_hours: int,
+    announce_quietly: bool,
+    startup: bool = False,
+) -> None:
+    def _work(generation: int) -> object:
+        if startup:
+            store = catalog_for(host)
+            if store is None:
+                return None
+            try:
+                age = store.age_seconds()
+            except Exception:  # noqa: BLE001 - a failed age check still allows refresh
+                age = None
+            if age is not None and age < _STARTUP_FLOOR_SECONDS:
+                return None
         return _refresh_now(
             host,
             only_most_overdue=only_most_overdue,
@@ -192,20 +248,65 @@ def _refresh_async(
             generation=generation,
         )
 
-    def _done(_op: str, summary: object) -> None:
-        if not _generation_active(host, generation):
-            return
-        host._catalog_refresh_running = False
-        _speak_summary(host, summary, announce_quietly=announce_quietly)
+    def _done(summary: object) -> None:
+        if not startup:
+            _speak_summary(host, summary, announce_quietly=announce_quietly)
 
-    def _failed(_op: str, _error: BaseException) -> None:
-        if not _generation_active(host, generation):
-            return
-        host._catalog_refresh_running = False
+    def _failed(_error: BaseException) -> None:
         if not announce_quietly:
-            host._announce("The catalog update could not finish; keeping what you have.")
+            host._announce("The catalog update could not finish. Keeping what you have.")
 
-    task_manager.submit("radio-catalog-refresh", _work, on_success=_done, on_failure=_failed)
+    _submit_change(
+        host,
+        "radio-catalog-startup" if startup else "radio-catalog-refresh",
+        _work,
+        _done,
+        _failed,
+        announcement="" if announce_quietly else "Updating the station catalog...",
+    )
+
+
+def rebuild_catalog_command(host: Any, reload_rows: Callable[[], None]) -> None:
+    """Run the explicit local snapshot replacement under the same guard as updates."""
+    from quill.core.radio.catalog import SeedMissingError
+
+    if not bool(getattr(host._radio_history, "catalog_enabled", True)):
+        host._announce("The catalog is turned off. There is nothing to rebuild.")
+        return
+    if getattr(host, "_safe_mode", False):
+        host._announce("The station catalog cannot be rebuilt in Safe Mode.")
+        return
+
+    def _work(generation: int) -> None:
+        from quill.core.radio.catalog.seed import rebuild_from_seed
+
+        store = catalog_for(host)
+        if store is None:
+            raise OSError("Catalog unavailable")
+        if _generation_active(host, generation):
+            rebuild_from_seed(store)
+
+    def _done(_result: object) -> None:
+        host._announce("Catalog rebuilt from the shipped snapshot.")
+        reload_rows()
+
+    def _failed(error: BaseException) -> None:
+        if isinstance(error, SeedMissingError):
+            message = "The shipped snapshot is missing or damaged. Try Update Now."
+        elif isinstance(error, OSError):
+            message = "Could not rebuild the catalog. Check free space and folder access."
+        else:
+            message = "The catalog could not be rebuilt. Try again or use Update Now."
+        host._announce(message)
+
+    _submit_change(
+        host,
+        "radio-catalog-rebuild",
+        _work,
+        _done,
+        _failed,
+        announcement="Rebuilding the catalog from the shipped snapshot...",
+    )
 
 
 def _refresh_now(
@@ -256,8 +357,10 @@ def _automatic_allowed(host: Any) -> bool:
 
 
 def _generation_active(host: Any, generation: int) -> bool:
-    return _automatic_allowed(host) and generation == int(
-        getattr(host, "_catalog_refresh_generation", 0) or 0
+    return (
+        bool(getattr(host._radio_history, "catalog_enabled", True))
+        and _automatic_allowed(host)
+        and generation == int(getattr(host, "_catalog_refresh_generation", 0) or 0)
     )
 
 

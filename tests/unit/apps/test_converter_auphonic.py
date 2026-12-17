@@ -83,7 +83,7 @@ class _Host(ConverterAuphonicMixin):
         self._busy = False
         self._cancel: Any = None
         self._entries = [(path, None) for path in entries]
-        self._settings = ConverterSettings()
+        self._settings = ConverterSettings(auphonic_beta=True)  # Preferences, Auphonic (beta)
         self.frame = None
         self.dest = tmp_path / "out"
         self._last_report = ""
@@ -213,6 +213,27 @@ def test_cancelling_the_confirmation_sends_nothing(env, monkeypatch) -> None:
     assert shown and "host.wav" in shown[0] and "guest.wav" in shown[0]
     assert env["client"].calls == [] and env["tokens"] == []
     assert env["host"].said[-1] == "Nothing was sent to Auphonic."
+
+
+def test_the_question_says_auphonic_is_a_work_in_progress_first(env, monkeypatch) -> None:
+    from quill.apps import converter_auphonic
+
+    assert converter_auphonic.WORK_IN_PROGRESS  # until the live run passes (#2248)
+    shown = _answer(monkeypatch, (AuphonicChoices(), "new-token", True, ""), confirmed=False)
+    env["host"].process_with_auphonic()
+    assert shown[0].startswith(converter_auphonic.WORK_IN_PROGRESS_NOTE + "\n\n")
+    assert "These files will be uploaded to Auphonic" in shown[0]
+
+
+def test_the_menu_row_says_work_in_progress(env, monkeypatch) -> None:
+    from quill.apps import converter_auphonic, converter_menu
+
+    source = Path(converter_menu.__file__).read_text(encoding="utf-8")
+    assert "Process with &Auphonic (Work in Progress)...\\tCtrl+Shift+A" in source
+    monkeypatch.setattr(converter_auphonic, "WORK_IN_PROGRESS", False)
+    shown = _answer(monkeypatch, (AuphonicChoices(), "new-token", True, ""), confirmed=False)
+    env["host"].process_with_auphonic()
+    assert shown[0].startswith("These files will be uploaded to Auphonic")
 
 
 def test_confirming_sends_one_after_another_and_reports(env, monkeypatch) -> None:
@@ -459,6 +480,26 @@ def test_the_account_check_fills_presets_and_a_failure_changes_nothing(wx_app, t
         dialog._preset.SetSelection(2)
         assert (dialog.choices().preset_uuid, dialog.choices().preset_label) == ("P2", "Music")
         assert dialog.account() == "account jeff, 4.5 credit hours left"
+    finally:
+        dialog.Destroy()
+
+
+def test_a_missing_remembered_preset_is_announced_and_defaults_safely(wx_app, tmp_path) -> None:
+    from quill.core.publish.auphonic import AccountInfo, Preset
+
+    dialog = _dialog(
+        wx_app,
+        [tmp_path / "a.wav"],
+        initial=AuphonicChoices(preset_uuid="old", preset_label="Old interview"),
+        token="tok",
+    )
+    try:
+        dialog.account_checked([Preset("new", "Speech")], AccountInfo("jeff", 1.0), "")
+        assert dialog._preset.GetSelection() == 0
+        assert dialog.choices().preset_uuid == ""
+        assert "Old interview" in dialog._status.GetValue()
+        assert "not found" in dialog._status.GetValue()
+        assert dialog.said[-1] == dialog._status.GetValue()
     finally:
         dialog.Destroy()
 

@@ -92,6 +92,9 @@ class CurrentConditions:
     cloud_cover_percent: int | None = None
     station_id: str = ""
     observed_at: str = ""  # ISO 8601 from the provider
+    #: The station's own name ("Asheville Regional Airport"), from the station
+    #: list the observation was chosen from; "" when the provider gives none.
+    station_name: str = ""
 
 
 @dataclass(slots=True)
@@ -99,7 +102,7 @@ class ForecastPeriod:
     """One named NWS forecast period ("This Afternoon", "Tonight", ...)."""
 
     name: str
-    temperature: int
+    temperature: int | None  # None: the service sent no usable figure
     temperature_unit: str
     short_forecast: str
     detailed_forecast: str = ""
@@ -156,7 +159,7 @@ class HourlyPeriod:
     """One hour of the NWS hourly forecast (its forecastHourly product)."""
 
     time: str  # friendly local time, e.g. "3 PM"
-    temperature: int
+    temperature: int | None  # None: the service sent no usable figure
     temperature_unit: str  # "F" or "C"
     short_forecast: str
     precipitation_percent: int | None = None
@@ -170,7 +173,12 @@ class HourlyPeriod:
     def line(self) -> str:
         """A self-contained, fully spoken one-line summary for the hour."""
         scale = "Fahrenheit" if self.temperature_unit == "F" else "Celsius"
-        parts = [f"{self.time}: {self.temperature} degrees {scale}, {self.short_forecast}."]
+        temp = (
+            "temperature unknown"
+            if self.temperature is None
+            else (f"{self.temperature} degrees {scale}")
+        )
+        parts = [f"{self.time}: {temp}, {self.short_forecast}."]
         if self.precipitation_percent not in (None, 0):
             parts.append(f"{self.precipitation_percent} percent chance of precipitation.")
         return " ".join(parts)
@@ -214,6 +222,7 @@ class WeatherAlert:
     #: When the issuer sent this message (ISO 8601, with its UTC offset); "" when
     #: the source does not say. Shown as "Issued" in the alert window.
     sent: str = ""
+    references: tuple[str, ...] = ()  # Explicit NWS CAP predecessor identifiers.
 
     @property
     def tier(self) -> str:
@@ -264,6 +273,10 @@ class WeatherReport:
     #: Rain soon, the glance ahead, daylight, chosen fields, pollen, sea
     #: (report_extras); a failed feed is a sentence here, never a silent gap.
     extras: list[str] = field(default_factory=list)
+    #: Session-only Open-Meteo nowcast reused by the explicit Next hour view.
+    next_hour_grid: dict[str, object] | None = None
+    next_hour_checked: float = 0.0
+    alert_revision_summaries: dict[str, str] = field(default_factory=dict)
 
     @property
     def active_alert_count(self) -> int:

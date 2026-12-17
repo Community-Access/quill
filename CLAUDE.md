@@ -32,11 +32,11 @@ pytest -q
 # serially. `pytest -q` is the answer that counts.
 pytest -q -n 8 --dist loadgroup
 
-# One CI shard locally (PR CI splits tests\unit + tests\accessibility four
-# ways since 2026-10-11; tests/conftest.py _keep_this_shard deals whole files
+# One CI shard locally (PR CI splits tests\unit + tests\accessibility eight
+# ways since 2026-12-04, four before that; tests/conftest.py _keep_this_shard deals whole files
 # to shards). A test that runs pytest.main itself must clear QUILL_TEST_SHARD
 # or its inner run deselects what it names (test_parallel_grouping.py).
-$env:QUILL_TEST_SHARD = "2/4"; pytest tests\unit tests\accessibility -q -n 4 --dist loadfile
+$env:QUILL_TEST_SHARD = "2/8"; pytest tests\unit tests\accessibility -q -n 4 --dist loadfile
 
 # Fast smoke subset (high-signal core checks; seconds, not minutes)
 pytest -m smoke -q
@@ -248,7 +248,7 @@ comes from `ACTION_FEEDBACK_LABELS`, never retyped.
 
 **Site links (GATE-SITE-LINKS):** `tests/unit/docs/test_site_links.py` models what `.github/workflows/github-pages.yml` actually assembles — the hand-built shell (`docs/site/**`), every `docs/**/*.html` outside it flattened into `/docs/` **by bare basename**, and the seven governance pages rendered at deploy — then fails on any internal `href`/`src` that resolves to nothing, any podcast transcript without an episode in `episodes.json`, and any episode without a transcript. It exists because nothing in the tree had ever validated a link: 32 transcripts from the 36→54 episode renumbering sat live for months pointing at audio that no longer existed (issue #1558), and its first run found nine more. Two consequences for new work: a new doc needs a **globally unique basename** (the flatten means a second `README.html` anywhere overwrites the first), and `build_feed.py` prunes rather than only adding, because a build that cannot remove cannot notice a rename. Podcast audio is external, so it has its own check: a page may link an MP3 only when `docs/podcast/audio_assets.json` (refreshed read-only from the `podcast-v1` release by `docs/podcast/tools/refresh_audio_manifest.py`) marks that episode `published`; an episode without audio keeps its transcript page and is left out of the feed.
 
-**Network egress:** `network_egress_audit.py` inventories every outbound call site. New network calls require explicit consent and a new entry in the audit.
+**Network egress:** `network_egress_audit.py` inventories every outbound call site. New network calls require explicit consent and a new entry in the audit. Its inbound half is `tests/unit/tools/test_listening_sockets.py`: every HTTP server or bound socket in `quill/` is classified `loopback` or `lan` with its reason, and the only `lan` listener is QUILL Scan's Receive from phone over Wi-Fi (`quill/io/scanning/phone_receiver.py`).
 
 **External-engine allowlist:** `external_engine.py` only accepts executables in `_ENGINE_EXECUTABLE_BASENAMES` (node, python, quill-engine). The allowlist is enforced in both `configure_engine` and `probe_engine`.
 

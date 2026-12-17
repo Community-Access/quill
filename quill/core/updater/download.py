@@ -150,6 +150,7 @@ def download_verified(
             have = 0  # the server ignored the range: start again
         mode = "ab" if have else "wb"
         done = have
+        too_long = False
         with partial.open(mode) as handle:
             if progress is not None:
                 progress(done, size)
@@ -159,6 +160,11 @@ def download_verified(
                 chunk = response.read(_CHUNK)
                 if not chunk:
                     break
+                # A replacement asset may no longer match the feed. Stop before
+                # writing extra bytes, even if the prefix matched the digest.
+                if size and len(chunk) > size - done:
+                    too_long = True
+                    break
                 handle.write(chunk)
                 done += len(chunk)
                 if progress is not None:
@@ -166,8 +172,11 @@ def download_verified(
     finally:
         response.close()
     actual_size = partial.stat().st_size
-    actual = _hash_file(partial).hexdigest()
-    if (size and actual_size != size) or not hmac.compare_digest(actual, expected):
+    if (
+        too_long
+        or (size and actual_size != size)
+        or not hmac.compare_digest(_hash_file(partial).hexdigest(), expected)
+    ):
         partial.unlink(missing_ok=True)
         claim.unlink(missing_ok=True)
         raise DownloadVerifyError(

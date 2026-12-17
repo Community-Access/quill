@@ -41,6 +41,7 @@ class StreamInfo:
     height: int = 0
     frame_rate: float = 0.0
     bit_rate: int = 0
+    described_audio: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +125,7 @@ def parse_probe_json(path: Path, text: str) -> MediaInfo:
         streams.append(
             StreamInfo(
                 kind=kind,
+                described_audio=kind == "audio" and disposition.get("visual_impaired") == 1,
                 codec=str(raw.get("codec_long_name") or raw.get("codec_name") or "unknown"),
                 language=str(tags.get("language", "")),
                 title=str(tags.get("title", "")),
@@ -231,6 +233,8 @@ def describe(info: MediaInfo) -> list[str]:
         rate = f", {stream.sample_rate / 1000:g} kHz" if stream.sample_rate else ""
         bits = f", {stream.bit_rate // 1000} kbps" if stream.bit_rate else ""
         extra = "".join(f", {x}" for x in (stream.language, stream.title) if x)
+        if stream.described_audio:
+            extra += ", marked as described audio"
         lines.append(
             f"Audio {number}: {stream.codec}, {_channels_words(stream)}{rate}{bits}{extra}"
         )

@@ -16,6 +16,7 @@ the rest reuse the result.
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Callable
@@ -47,6 +48,7 @@ from quill.core.secrets import SecretRef, SecretsManager, default_secrets_manage
 Poster = Callable[[str, "dict[str, str]"], "dict[str, Any]"]
 
 _TOKENS_NAME = "tokens"
+_logger = logging.getLogger(__name__)
 
 
 def _default_poster() -> Poster:
@@ -176,7 +178,7 @@ class TokenManager:
         error = str(response.get("error", ""))
         if error:
             if error == "invalid_grant":
-                self.wipe(prov.name)
+                self._forget_rejected(prov.name)
                 self._emit(REFRESH_FAILED, prov.name)
                 raise RefreshInvalidGrantError(f"{prov.name} refresh rejected: {error}")
             raise AuthError(f"{prov.name} refresh failed: {error}")
@@ -184,7 +186,13 @@ class TokenManager:
         merged = self._merge_refresh(current, TokenBundle.from_mapping(response, now=self._now()))
         if not merged.access_token:
             raise TokenUnavailableError(f"{prov.name} refresh returned no access token")
-        self._store(prov.name, merged)
+        try:
+            self._store(prov.name, merged)
+        except OSError as exc:
+            # The new token works for this session; only keeping it failed.
+            # Breaking the request too would turn a save problem into a
+            # sign-in problem (#2353).
+            _logger.warning("could not keep the refreshed %s session: %s", prov.name, exc)
         return merged.access_token
 
     @staticmethod
@@ -208,11 +216,34 @@ class TokenManager:
         self._emit(SIGNED_IN, provider)
 
     def wipe(self, provider: str) -> None:
-        """Clear every stored secret for ``provider`` (no event emitted)."""
+        """Clear every stored secret for ``provider`` (no event emitted).
+
+        Raises :class:`~quill.core.secrets.SecretsWipeIncomplete` when the vault
+        cannot be confirmed clear (#3088).
+        """
         self._secrets.wipe_namespace(provider)
 
+    def _forget_rejected(self, provider: str) -> None:
+        """Wipe a session the server has just rejected, without raising.
+
+        The caller raises its own sign-in error next; a leftover entry here is a
+        token the server already refuses, and the next refresh retries the wipe.
+        """
+        outcome = self._secrets.try_wipe_namespace(provider)
+        if not outcome.complete:
+            _logger.warning(
+                "%s session rejected; %d stored entries could not be removed yet",
+                provider,
+                len(outcome.remaining),
+            )
+
     def sign_out(self, provider: str) -> None:
-        """Best-effort revoke, then clear the session and emit ``signed_out``."""
+        """Best-effort revoke, then clear the session and emit ``signed_out``.
+
+        Raises :class:`~quill.core.secrets.SecretsWipeIncomplete` (and emits
+        nothing) when the session could not be confirmed removed: a sign-out
+        never reports success while a token may remain (#3088).
+        """
         loaded = self._load(provider)
         if self._registry.has(provider):
             prov = self._registry.get(provider)

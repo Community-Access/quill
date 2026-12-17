@@ -17,7 +17,6 @@ from typing import Any
 
 import wx
 
-from quill.core.github import workbench_menu
 from quill.core.lite.textfile import ENCODING_CHOICES, NEWLINE_CHOICES
 from quill.core.status_cell_width import ratchet_width
 from quill.core.status_message import IDLE_MESSAGE, StatusMessage, current_message
@@ -34,7 +33,6 @@ __all__ = [
     "native_cell_labels",
     "newline_name",
     "page_cell_text",
-    "workbench_cell",
 ]
 
 #: How long caret movement may leave the bar stale. QUILL's own coalescing
@@ -246,12 +244,15 @@ CELLS: tuple[StatusCell, ...] = (
     # Decision 19 (codex.md 10A.10, 2026-10-31): which AI is in use, short, after
     # every editing cell so it cannot push one onto another row. QUILL has the
     # same cell. The message stays last, for the reason given below it.
-    # GitHub Workbench Mode's readout (2026-11-08), worded in workbench_menu so
-    # QUILL's cell says the same; shown only while the mode is on.
+    # Long background work (transcription plan 6): QUILL's Progress cell, in the
+    # same words. Shown only while something runs or waits.
     StatusCell(
-        workbench_menu.STATUS_CELL_KEY,
-        workbench_menu.STATUS_CELL_LABEL,
-        workbench_menu.STATUS_CELL_HELP,
+        "progress",
+        "Progress",
+        "Long work running in the background: a recording being transcribed or a "
+        "speech model downloading, how far it has got and the time left, and how many "
+        "more wait. Shown only while something is running or waiting. Press Enter to "
+        "open the Progress window.",
     ),
     StatusCell(
         "project",
@@ -302,6 +303,7 @@ _CELL_ACTIONS: dict[str, str] = {
     "saved": "cmd_save",
     "ai": "cmd_ai_choose",
     "project": "cmd_project_task",
+    "progress": "cmd_open_transcriptions",
 }
 
 
@@ -333,19 +335,45 @@ def project_cell(frame: object) -> str:
         return ""
 
 
-def workbench_cell(frame: object) -> str:
-    """The Workbench cell's text, or "" (and so hidden) when the mode is off."""
-    text = getattr(frame, "github_workbench_status_text", None)
+def progress_cell(frame: Any) -> str:
+    """The Progress cell's text, or "" (and so hidden) when nothing runs or waits.
+
+    Nothing in the document changes when background work moves on, so the first
+    read starts a one-second tick that marks the bar stale; the shared state is
+    read at most once a second (:func:`quill.ui.work_progress_commands.items_for`).
+    """
+    if not getattr(frame, "_progress_tick", False) and hasattr(frame, "_touch_status"):
+        frame._progress_tick = True
+
+        def tick() -> None:
+            if getattr(frame, "_status_stopped", False) or not frame:
+                return  # stopped, or the window has been destroyed
+            try:
+                if progress_cell(frame) != getattr(frame, "_progress_shown", ""):
+                    frame._touch_status()
+                wx.CallLater(1000, tick)
+            except RuntimeError:
+                return  # the window is gone
+
+        try:
+            wx.CallLater(1000, tick)
+        except Exception:  # noqa: BLE001 - no tick in a headless test
+            frame._progress_tick = False
+    from quill.ui.work_progress_commands import held_text
+
     try:
-        return str(text()) if callable(text) else ""
+        cell = getattr(frame, "_status_buttons", {}).get("progress")
+        text = held_text(frame, focused=bool(cell) and cell.HasFocus())
     except Exception:  # noqa: BLE001 - a status cell never takes the bar down
-        return ""
+        text = ""
+    frame._progress_shown = text
+    return text
 
 
 def shared_ai_cells(frame: object) -> dict[str, str]:
-    """The Workbench, Project and AI cells, which QUILL shows with the same words."""
+    """The Progress, Project and AI cells, which QUILL shows with the same words."""
     return {
-        workbench_menu.STATUS_CELL_KEY: workbench_cell(frame),
+        "progress": progress_cell(frame),
         "project": project_cell(frame),
         "ai": ai_cell(frame),
     }
@@ -377,7 +405,6 @@ _SELF_NAMING = frozenset({
     "list",
     "saved",
     "ai",
-    workbench_menu.STATUS_CELL_KEY,  # "Workbench: owner/name" names itself
 })
 
 
@@ -424,7 +451,28 @@ def first_shown_index(buttons: Mapping[str, Any], index: int, step: int) -> int 
 
 #: Cells shown only while they have something to say; hidden, they leave the
 #: row and the arrow keys step over them.
-SHOWN_ONLY_WITH_TEXT = frozenset({"page", "project", workbench_menu.STATUS_CELL_KEY})
+SHOWN_ONLY_WITH_TEXT = frozenset({"page", "project", "progress"})
+
+
+def step_off_before_hiding(buttons: Mapping[str, Any], key: str) -> None:
+    """Move focus off cell *key* to its neighbour before the cell is hidden.
+
+    Hiding the focused button (the Progress cell when the last job ends) lets
+    Windows put focus wherever it likes; the neighbour is where the arrow key
+    would have gone.
+    """
+    if not buttons[key].HasFocus():
+        return
+    index = next(i for i, cell in enumerate(CELLS) if cell.key == key)
+    for step in (1, -1):
+        found = (
+            first_shown_index(buttons, index + step, step)
+            if 0 <= index + step < len(CELLS)
+            else None
+        )
+        if found is not None:
+            buttons[CELLS[found].key].SetFocus()
+            return
 
 
 def page_cell_text(text: str, position: int) -> str:

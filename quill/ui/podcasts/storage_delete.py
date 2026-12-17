@@ -24,6 +24,12 @@ from quill.ui.surface_lifetime import lifetime_for
 
 logger = logging.getLogger(__name__)
 
+# Yield a frame between slices. After a full pass, check at most 20 times
+# per second: transfers and playback can still change without a new revision
+# while the worker is waiting for the filesystem.
+_SLICE_MS = 16
+_RECHECK_MS = 50
+
 
 class DeletionGate:
     def __init__(
@@ -101,10 +107,13 @@ class DeletionGate:
                 self.cancel()
                 return
         later = getattr(self.host._wx, "CallLater", None)
-        if callable(later):
-            self.later = later(1, self._watch)
-        elif callable(self.dispatch):
-            self.dispatch(self._watch)
+        if not callable(later):
+            # An immediate CallAfter loop would starve the UI. Without a
+            # delayed scheduler we cannot safely continue watching the files.
+            self.cancel()
+            return
+        delay = _RECHECK_MS if self.checks is None else _SLICE_MS
+        self.later = later(delay, self._watch)
 
     def perform(self) -> tuple[Deletion, ...]:
         """Worker-side: no live model/window reads, just dispatch and event tokens."""

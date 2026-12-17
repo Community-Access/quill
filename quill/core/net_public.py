@@ -36,6 +36,10 @@ lookup and connects for QUILL, so pinning is not possible there; the address is
 still checked first, and a name that resolves here to a private address is
 still refused.
 
+Cast also uses :func:`open_public_once` to stream an episode through the
+same address checks. Its download worker handles redirects, resume and
+progress separately from the small, bounded replies returned by :func:`fetch`.
+
 The public-only rule, the pinning and the re-checked redirects are ideas from
 Andre Louis's StreamSift (https://github.com/OnjLouis/StreamSift), written here
 in QUILL's own code. StreamSift turns proxies off; QUILL keeps them, so people
@@ -51,11 +55,12 @@ import http.client
 import ipaddress
 import re
 import socket
+import ssl
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -71,7 +76,9 @@ __all__ = [
     "address_is_public",
     "check_url",
     "fetch",
+    "host_is_private",
     "host_is_refused",
+    "open_public_once",
 ]
 
 MAX_REDIRECTS = 5
@@ -174,6 +181,23 @@ def host_is_refused(host: str) -> bool:
     return all(_numeric_label(label) for label in name.split("."))
 
 
+def host_is_private(host: str) -> bool:
+    """True when *host* is, or resolves to, any address off the public internet.
+
+    :func:`host_is_refused` first (no lookup), then every address the name
+    resolves to. A name that does not resolve is not called private: the
+    connect that follows fails on its own. For redirect guards that must stop a
+    public address bouncing a request into the listener's own network (#3845).
+    """
+    if host_is_refused(host):
+        return True
+    try:
+        answers = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError):
+        return False
+    return not all(address_is_public(str(answer[4][0])) for answer in answers)
+
+
 def check_url(url: str) -> urllib.parse.SplitResult:
     """*url*, split, when it may be read at all; raises :class:`RefusedAddress`."""
     if len(url) > MAX_URL_CHARS:
@@ -204,18 +228,18 @@ def _lookup(host: str, port: int) -> list[str]:
     return list(dict.fromkeys(str(answer[4][0]) for answer in answers))
 
 
-def _public_address(host: str, port: int) -> str:
-    """The address to connect to: *host* itself, or its first looked-up address
+def _public_addresses(host: str, port: int) -> tuple[str, ...]:
+    """The addresses to connect to: *host* itself, or every looked-up address
     when every address the lookup returned is public."""
     literal = _literal(host)
     if literal is not None:
-        return str(literal)
+        return (str(literal),)
     addresses = _lookup(host, port)
     if not addresses:
         raise urllib.error.URLError(f"No address was found for {host}.")
     if not all(address_is_public(address) for address in addresses):
         raise NotPublicAddress(NOT_PUBLIC_SENTENCE)
-    return addresses[0]
+    return tuple(addresses)
 
 
 def _refuse_private_answer(host: str, port: int) -> None:
@@ -236,10 +260,82 @@ def _connect_pinned(
     return socket.create_connection((address, port), timeout, source_address)
 
 
-class _PinnedHTTPConnection(http.client.HTTPConnection):
-    def __init__(self, host: str, *, pinned: str, **kwargs: Any) -> None:
+#: At most this many of a name's checked addresses are tried before giving up.
+MAX_ADDRESS_ATTEMPTS = 4
+#: Seconds to connect and handshake with an address that has another behind it.
+FAST_CONNECT_SECONDS = 8.0
+
+
+def _interleaved(addresses: Sequence[str]) -> tuple[str, ...]:
+    """The addresses with IPv6 and IPv4 taking turns, the lookup's first family
+    first (RFC 8305), so one family failing reaches the other at once."""
+    six = [a for a in addresses if ":" in a]
+    four = [a for a in addresses if ":" not in a]
+    first, second = (six, four) if addresses and ":" in addresses[0] else (four, six)
+    order: list[str] = []
+    for i in range(max(len(first), len(second))):
+        order.extend(group[i] for group in (first, second) if i < len(group))
+    return tuple(order)
+
+
+class _PinnedConnect:
+    """Connect to each checked address in turn until one answers.
+
+    Connecting only to the first checked address failed whenever that one
+    address did: on a network whose IPv6 route to CloudFront resets one
+    handshake in two, every Buzzsprout, Spreaker, Audioboom and Anchor episode
+    (all CloudFront) failed about half the time with "connection forcibly
+    closed", while a browser quietly moved on to the next address. Every
+    address tried was checked public before the first was, and the handshake
+    still verifies the certificate against the name, so trying another one
+    widens nothing. A certificate that does not verify is not retried: it is
+    the same name everywhere."""
+
+    _addresses: tuple[str, ...]
+    _pinned: str
+    sock: Any
+
+    def _set_pinned(self, pinned: str | Sequence[str]) -> None:
+        listed = (pinned,) if isinstance(pinned, str) else tuple(pinned)
+        self._addresses = _interleaved(listed)[:MAX_ADDRESS_ATTEMPTS] or listed
+        self._pinned = self._addresses[0]
+
+    def connect(self) -> None:
+        last: OSError | None = None
+        full: Any = self.__dict__.get("timeout")
+        for index, address in enumerate(self._addresses):
+            self._pinned = address
+            more = index < len(self._addresses) - 1
+            # An address with another behind it gets a short wait to connect:
+            # podtrac's first address never answered, and the full timeout
+            # spent on it made every episode behind podtrac take 23 seconds
+            # (podcastfix.md item 11). The last address gets the full wait,
+            # and so does every read once connected.
+            if more and isinstance(full, (int, float)):
+                self.__dict__["timeout"] = min(float(full), FAST_CONNECT_SECONDS)
+            try:
+                super().connect()  # type: ignore[misc]
+                settimeout = getattr(self.sock, "settimeout", None)
+                if callable(settimeout):
+                    settimeout(full)
+                return
+            except ssl.SSLCertVerificationError:
+                raise
+            except OSError as error:
+                last = error
+                if self.sock is not None:
+                    self.sock.close()
+                    self.sock = None
+            finally:
+                self.__dict__["timeout"] = full
+        assert last is not None
+        raise last
+
+
+class _PinnedHTTPConnection(_PinnedConnect, http.client.HTTPConnection):
+    def __init__(self, host: str, *, pinned: str | Sequence[str], **kwargs: Any) -> None:
         super().__init__(host, **kwargs)
-        self._pinned = pinned
+        self._set_pinned(pinned)
         self._create_connection = self._open_pinned  # type: ignore[assignment]
 
     def _open_pinned(
@@ -248,13 +344,20 @@ class _PinnedHTTPConnection(http.client.HTTPConnection):
         return _connect_pinned(self._pinned, address[1], timeout, source_address)
 
 
-class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+class _PinnedHTTPSConnection(_PinnedConnect, http.client.HTTPSConnection):
     """Connects to the checked address; the certificate is still verified
-    against the host name, which is what ``server_hostname`` carries."""
+    against the host name, which is what ``server_hostname`` carries.
 
-    def __init__(self, host: str, *, pinned: str, **kwargs: Any) -> None:
-        super().__init__(host, **kwargs)
-        self._pinned = pinned
+    The name goes out in lower case. Host names ignore case, and curl and
+    browsers lower-case them, but ``http.client`` sends the name exactly as the
+    link spells it, and some servers refuse a mixed-case one in the handshake
+    with a TLS "internal error". Eyes on Success links every episode as
+    ``https://www.EyesOnSuccess.net/...``, so not one of its episodes would
+    download in Cast."""
+
+    def __init__(self, host: str, *, pinned: str | Sequence[str], **kwargs: Any) -> None:
+        super().__init__(host.lower(), **kwargs)
+        self._set_pinned(pinned)
         self._create_connection = self._open_pinned  # type: ignore[assignment]
 
     def _open_pinned(
@@ -264,7 +367,7 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
 
 
 class _PinnedHTTPHandler(urllib.request.HTTPHandler):
-    def __init__(self, pinned: str) -> None:
+    def __init__(self, pinned: tuple[str, ...]) -> None:
         super().__init__()
         self._pinned = pinned
 
@@ -274,10 +377,15 @@ class _PinnedHTTPHandler(urllib.request.HTTPHandler):
 
 
 class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
-    def __init__(self, pinned: str) -> None:
-        from quill.core.net import verified_ssl_context
+    def __init__(self, pinned: tuple[str, ...]) -> None:
+        from quill.core.net import http_ssl_context
 
-        super().__init__(context=verified_ssl_context())
+        context = http_ssl_context()
+        # The checked addresses are the only ones this connection may use: the
+        # shared context's own next-address fallback would look the name up
+        # again and could land on one nobody checked.
+        context.address_fallback = False  # type: ignore[attr-defined]
+        super().__init__(context=context)
         self._pinned = pinned
 
     def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
@@ -321,6 +429,32 @@ def _read(response: http.client.HTTPResponse, max_bytes: int, deadline: float) -
     return b"".join(chunks)
 
 
+def _checked_opener(parts: urllib.parse.SplitResult) -> urllib.request.OpenerDirector:
+    """Build for exactly this destination. Never reuse across redirects."""
+    scheme = parts.scheme.lower()
+    host = parts.hostname or ""
+    port = parts.port or _DEFAULT_PORTS[scheme]
+    proxy = _proxy_for(scheme, host)
+    if proxy:
+        _refuse_private_answer(host, port)
+        from quill.core.net import http_ssl_context
+
+        opener = _opener(
+            urllib.request.ProxyHandler({scheme: proxy}),
+            urllib.request.HTTPHandler(),
+            urllib.request.HTTPSHandler(context=http_ssl_context()),
+        )
+    else:
+        pinned = _public_addresses(host, port)
+        opener = _opener(_PinnedHTTPHandler(pinned), _PinnedHTTPSHandler(pinned))
+    return opener
+
+
+def open_public_once(request: urllib.request.Request, *, timeout: float) -> Any:
+    """Open one public GET for streaming, leaving redirects and closing to the caller."""
+    return _checked_opener(check_url(request.full_url)).open(request, timeout=timeout)
+
+
 def _fetch_once(
     url: str, max_bytes: int, timeout: float, deadline: float, headers: Mapping[str, str]
 ) -> HttpReply:
@@ -328,22 +462,7 @@ def _fetch_once(
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError("The answer took too long to arrive.")
-    scheme = parts.scheme.lower()
-    host = parts.hostname or ""
-    port = parts.port or _DEFAULT_PORTS[scheme]
-    proxy = _proxy_for(scheme, host)
-    if proxy:
-        _refuse_private_answer(host, port)
-        from quill.core.net import verified_ssl_context
-
-        opener = _opener(
-            urllib.request.ProxyHandler({scheme: proxy}),
-            urllib.request.HTTPHandler(),
-            urllib.request.HTTPSHandler(context=verified_ssl_context()),
-        )
-    else:
-        pinned = _public_address(host, port)
-        opener = _opener(_PinnedHTTPHandler(pinned), _PinnedHTTPSHandler(pinned))
+    opener = _checked_opener(parts)
     request = urllib.request.Request(url, headers=dict(headers))
     with opener.open(request, timeout=min(timeout, remaining)) as response:
         body = _read(response, max_bytes, deadline)

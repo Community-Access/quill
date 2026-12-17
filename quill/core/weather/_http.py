@@ -1,6 +1,11 @@
 """Shared HTTPS-GET helper for the Weather providers -- one reviewed egress
 chokepoint (see ``quill/tools/network_egress_audit.py``). HTTPS-only, verified
-TLS, identifying User-Agent (NWS requires one), bounded timeout. wx-free.
+TLS, identifying User-Agent (NWS requires one), bounded timeout, a capped read.
+wx-free.
+
+HTTPS-only holds for every hop, not just the first (#2767): a redirect to any
+other scheme is refused, because urllib's default handler follows a redirect
+to plain ``http://`` without a word.
 """
 
 from __future__ import annotations
@@ -10,6 +15,9 @@ import json
 import ssl
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
 
@@ -21,6 +29,42 @@ from quill.core.net_read import read_capped
 # convention, and http_client.user_agent carries the project site. Reused for
 # Zippopotam too (harmless, and honest).
 _TIMEOUT_SECONDS = 15.0
+_REQUEST_TIMEOUT: ContextVar[float] = ContextVar("weather_http_timeout", default=_TIMEOUT_SECONDS)
+
+
+@contextmanager
+def request_timeout(seconds: float) -> Iterator[None]:
+    """Temporarily bound Weather GETs in the current worker thread.
+
+    Search uses a shorter deadline than full reports: a stalled geocoder must
+    hand control back to the UI quickly enough to try its postal fallback.  A
+    context variable keeps that choice local to the worker, so a timeout chosen
+    by one search can never change a report or a different thread's requests.
+    """
+    token = _REQUEST_TIMEOUT.set(max(0.1, float(seconds)))
+    try:
+        yield
+    finally:
+        _REQUEST_TIMEOUT.reset(token)
+
+
+class _HttpsOnlyRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only to ``https://``; anything else is refused."""
+
+    def redirect_request(  # type: ignore[override]
+        self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str
+    ) -> Any:
+        if not newurl.lower().startswith("https://"):
+            raise urllib.error.URLError("The weather service redirected away from HTTPS.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open(request: urllib.request.Request) -> Any:
+    """Open *request* with verified TLS and HTTPS-only redirects."""
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=verified_ssl_context()), _HttpsOnlyRedirects()
+    )
+    return opener.open(request, timeout=_REQUEST_TIMEOUT.get())
 
 
 def http_json(url: str, *, accept: str = "application/json") -> Any:
@@ -32,8 +76,7 @@ def http_json(url: str, *, accept: str = "application/json") -> Any:
     request = urllib.request.Request(
         url, headers={"User-Agent": http_client.user_agent(), "Accept": accept}
     )
-    context = verified_ssl_context()
-    with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
+    with _open(request) as resp:
         payload = read_capped(resp).decode("utf-8", errors="replace")
     return json.loads(payload)
 
@@ -62,8 +105,7 @@ def http_get(url: str, *, accept: str = "*/*") -> HttpResponse:
     request = urllib.request.Request(
         url, headers={"User-Agent": http_client.user_agent(), "Accept": accept}
     )
-    context = verified_ssl_context()
-    with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
+    with _open(request) as resp:
         body = read_capped(resp)
         headers = {k.lower(): v for k, v in resp.headers.items()}
         return HttpResponse(int(resp.status), body, headers)

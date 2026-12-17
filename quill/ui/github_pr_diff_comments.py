@@ -300,6 +300,17 @@ class GitHubPullDiffCommentsMixin:
         if files:
             self._files.SetSelection(0)
             self._on_select(None)
+            return
+        # Nothing to select, so _on_select never runs: clear the last file's
+        # patch, detail and comment target here, and drop its late reads (#3747).
+        self._load_token += 1
+        self._current_file = None
+        self._patch_lines = ()
+        self._visible = ()
+        self._patch_list.Set(["This commit changes no files."])
+        self._detail.SetValue("This commit changes no files.")
+        self._hunk.SetValue("")
+        self._update_comment_buttons()
 
     def _on_patch_key(self, event: Any) -> None:
         """Next and previous change: Alt+N and Alt+P, as in Kelly Ford's

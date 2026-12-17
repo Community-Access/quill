@@ -1,12 +1,94 @@
 # Changelog
 
-All notable changes to Quill Media Player are documented in this file.
+All notable changes to QUILL Player (Quill Media Player before 2.0) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Quill Media Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
+QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
-## Unreleased
+## 2.0.0
+
+Not yet released. Everything since 1.0.0 is here, newest first.
+
+### QUILL Player 2.0: the Deck, the Playlist and the Winamp keys (2026-12-15)
+
+Version 2.0.0, build 1. Quill Media Player is now **QUILL Player**. Your
+books, bookmarks, places and settings carry over; only the name changed.
+
+- **The Deck.** Focus starts on one control that is the player: its name is
+  what is playing, its value is where you are and whether it is playing. It
+  never chatters while it plays. On the Deck, **Up** and **Down** are the
+  volume, **Space** plays or pauses, **Enter** says where you are, **Home**
+  and **End** go to the start and the last ten seconds, **Page Up** and **Page
+  Down** change track, the top-row digits jump to 0 to 90 percent, and
+  **Ctrl+Alt+Left** and **Ctrl+Alt+Right** change chapter.
+- **The Playlist**, after the Deck in the Tab order: one row per track, with
+  its length and whether it is playing, paused or played. Enter plays a row;
+  **Insert** and **Shift+Insert** add files or a folder after the selection;
+  **Delete** removes rows (never the files); **Alt+Up** and **Alt+Down** move
+  them and say only the new place; **Ctrl+Shift+1** to **3** sort;
+  **Ctrl+Shift+R** randomises the list; **Ctrl+Z** undoes, again and again;
+  **Ctrl+S** saves it as M3U8 and **File > Open Playlist...** (Ctrl+Alt+O)
+  reads M3U, M3U8, PLS and XSPF. **Alt+E** goes there, or hides it from
+  inside it; **Escape** goes back to the Deck.
+- **Shuffle, Repeat and Stop After Current** (R, S, Ctrl+V), on the same play
+  order rules as Quill Radio. When a track ends the next one plays and you
+  hear its title; shuffle and repeat are kept for next time.
+- **The Winamp keys, completed.** **Ctrl+L** is **Open Location**: play an
+  https address, already filled in when one is on the clipboard. The **Book
+  Library** moved from Ctrl+L to **Alt+L**. **Shift+L** opens a folder as a
+  book (Ctrl+Shift+O still does), **Alt+3** is **File Info**, **Alt+G** goes to
+  the equalizer and effects, **Shift+T** says the total length, and the numpad
+  works on the Deck and in the Playlist.
+- **X starts a playing song again, as in Winamp, and leaves a book alone**
+  ("Already playing"). Anything with chapters, an M4B, a DAISY book, a folder
+  opened as a book, or anything longer than ten minutes is a book. Change the
+  ten minutes in Preferences: **Treat items longer than this as books**.
+- **New menus.** File, **Play**, **Sound**, **Playlist**, Navigation, View, AI,
+  Help and Window, every row showing its key. Playback became Play; Go to
+  Position and Back to Where I Was moved to Navigation; **Navigation > Go to
+  the Deck** keeps Ctrl+Alt+P; **Sound > Mute or Unmute** is Ctrl+M; **Help >
+  Winamp Keys...** (Ctrl+F1) lists every key.
+- **The speed keys**, as in QUILL Cast and Quill Radio: **Ctrl+Shift+Up** and
+  **Ctrl+Shift+Down** (period and comma too, and Shift+Up, Shift+Down and
+  Backspace on the Deck), moving by your Speed Steps, and **Sound > Set
+  Speed...** (Ctrl+Alt+Shift+Up) for a typed speed or a change such as x2 or
+  +20%. A speed between the quarter steps is kept exactly and shown.
+- **Delete, Insert and Alt+Up/Down only edit the Playlist from inside it.**
+  Pressed anywhere else they say so, and Alt+Down still opens a drop-down.
+- **Alt letters on the Audio page moved** so the Winamp keys can have theirs:
+  Equalizer preset is Alt+Q, Normalize loudness Alt+Z, and Skip silence has
+  none (Tab to it).
+
+### Speed goes from 0.25 to 5 times (2026-12-15)
+
+- **The Speed choice now offers twenty speeds**, a quarter step apart from
+  0.25 to 5 times, with the pitch kept. It went from 0.5 to 3 before.
+- **Faster than 5 times, if you want it**: Preferences > **Fastest Speed...**
+  sets any top speed up to 100 times, and the Speed choice goes on in whole
+  numbers up to it. **Speed Steps...** beside it chooses how far the speed
+  keys move in the Quill apps that have them. Both are shared by every Quill
+  app.
+- **Say a speed**: with voice commands on, "speed 2.5" or "play at four and a
+  half times" sets it, and "faster" and "slower" move one row.
+- Without the mpv playback engine, Windows plays up to 4 times; asking for
+  more says so instead of quietly playing slower.
+
+### Its own installer (2026-12-15)
+
+- **QUILL Player installs on its own.** It has a Windows installer
+  (`Quill-Player-Setup-Shared-2.0.0.exe`) and a portable zip
+  (`Quill-Player-Portable-2.0.0.zip`), like the other QuillVille apps. The
+  program is `QuillPlayer.exe` and the Start menu entry is QUILL Player. Both
+  carry libmpv, so audio effects, gapless playback and every format the engine
+  plays work without downloading anything. The installer offers a desktop
+  icon and to start the player when it finishes, as checkboxes a screen
+  reader announces.
+
+### The Command Palette key (2026-12-14)
+
+- **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that
+  opens the Command Palette in every QUILL app. It was Ctrl+Alt+Shift+S.
 
 ### No more QuillVille menu (2026-12-01)
 
@@ -147,11 +229,11 @@ Testing build: **1.0.0 (build 2)**. Quill Media Player has not been published ye
 
 ### Since build 2 (2026-10-30 and 2026-10-31)
 
-- **Host-runtime licensing.** Media Player has no separate installer. When its
-  host uses the QuillVille Runtime, that runtime includes PyMuPDF 1.28.2 under
-  AGPL-3.0 through the shared GLOW dependency; the player does not itself
+- **Host-runtime licensing.** The QuillVille Runtime includes PyMuPDF 1.28.2
+  under AGPL-3.0 through the shared GLOW dependency; the player does not itself
   expose GLOW. Its exact source, and that of every other GPL, LGPL or AGPL
-  part, is published with each release of the host.
+  part, is published with each release. (This said Media Player had no
+  separate installer; it has had one since 2026-12-15.)
 - **Controls that had no label now have a spoken name** (2026-10-30).
   JAWS, NVDA and Narrator used to announce them as a bare role, such as
   "edit" or "list". Now playing, the Chapters tree and the Bookmarks list now say what they are.

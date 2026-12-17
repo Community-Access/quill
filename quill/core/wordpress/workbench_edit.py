@@ -32,6 +32,7 @@ from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.batch_results import answer_ok
 from quill.core.wordpress.site import raw_text, rendered
 from quill.core.wordpress.workbench_moderation import version_of
 from quill.core.wordpress.workbench_rows import WbRow
@@ -310,11 +311,17 @@ def run_batch(
     results: list[BatchResult] = []
     if len(answers) == len(rows):
         for row, answer in zip(rows, answers, strict=True):
-            status = int(answer.get("status", 200) or 200)
+            # No answer (WordPress's null) is not a save: only an explicit 2xx is.
+            ok = answer_ok(answer)
             payload = answer.get("body") if isinstance(answer.get("body"), dict) else {}
             payload = payload or {}
-            ok = 200 <= status < 300
-            said = "saved" if ok else str(payload.get("message", "") or f"refused ({status})")
+            status = answer.get("status")
+            said = (
+                "saved"
+                if ok
+                else str(payload.get("message", "") or "")
+                or (f"refused ({status})" if status else "the site did not confirm this change")
+            )
             results.append(BatchResult(row, ok, f"{row.title}: {said}", payload if ok else {}))
         return results
     for row, body in zip(rows, bodies, strict=True):

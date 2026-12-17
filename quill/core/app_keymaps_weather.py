@@ -68,5 +68,8 @@ WEATHER_KEYMAPS: dict[str, str] = {
     "weather.report_fields": "Ctrl+Shift+E",
     # Weather Around Me, the spoken stand-in for radar: R for radar.
     "weather.around": "Ctrl+Shift+R",
+    # View > Compact Report (Weather 3.0.1), the report-style switch. C is Open in
+    # Weather Center, so K, the hard sound of compact; free on this bar.
+    "weather.report_style": "Ctrl+Shift+K",
     **SMALL_APP_AI_KEYMAPS["weather"],  # AI rows, rule-11 comments: app_keymaps_ai.py
 }

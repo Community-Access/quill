@@ -312,3 +312,23 @@ def test_a_changed_podcast_cadence_is_saved_before_background_load_completes(
 
     assert writes == [15]
     assert app._radio_history.podcast_refresh_minutes == 15
+
+
+@pytest.mark.parametrize("original", [b'{"shows":[', b"[]", b'{"settings":"damaged"}'])
+def test_preferences_never_replaces_unreadable_cast_data(app, monkeypatch, tmp_path, original):
+    from quill.core import paths
+    from quill.core.podcasts.subscriptions import library_path
+
+    monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path)
+    path = library_path(tmp_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(original)
+    app._radio_history.podcast_refresh_minutes = 60
+    _FakeDialog.pick = 0
+    _FakeDialog.choice_picks = {"Check subscribed podcast &feeds:": 1}
+
+    radio_preferences.open_preferences(app)
+
+    assert path.read_bytes() == original
+    assert app._radio_history.podcast_refresh_minutes == 60
+    assert "could not save the podcast" in app._announce.call_args.args[0].lower()

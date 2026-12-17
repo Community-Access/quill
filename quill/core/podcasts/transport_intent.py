@@ -16,7 +16,8 @@ fix was inaudible -- the button still said "Play". The object has to be in the
 label. That rule, the elision that keeps the row still, and the ampersand escaping
 now live in :mod:`quill.core.transport_button`, shared with Quill Radio's main
 window; this module is Cast's reading of it: Cast's mnemonics (chosen against the
-Podcasts, Episode, Downloads, View, Quillins, Window and Help menus), Cast's active
+Podcasts, Edit, View, Episode, Playback, Transcript, Downloads, Tools, AI,
+Quillins, Window and Help menus), Cast's active
 verb (Pause -- Stop is a second button), and Cast's sentence for the one dead state.
 
 wx-free, strict-typed, pure.

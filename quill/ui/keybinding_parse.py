@@ -14,9 +14,13 @@ binding string means.
 
 from __future__ import annotations
 
+from typing import Any
+
 
 class KeybindingParseMixin:
     """The three pure keybinding parsers, resolved via MRO on every host."""
+
+    _wx: Any
 
     def _parse_keybinding(self, keybinding: str | None) -> tuple[int, int] | None:
         if not keybinding:

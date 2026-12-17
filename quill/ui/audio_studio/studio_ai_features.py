@@ -23,6 +23,10 @@ one check box that sends it is in Describe a Folder and Describe Again, and the
 picture itself is re-encoded before it goes. The same picture asked about again
 is answered from this session's cache and sends nothing.
 
+**Describe from Camera** (Ctrl+Alt+C) takes one picture of what you hold up
+to the camera and describes it through the same request:
+:mod:`~quill.ui.audio_studio.studio_ai_camera`.
+
 **The agent tasks** (codex.md Phase 4c): Recording Pre-flight Check (Ctrl+3,
 :mod:`~quill.ui.audio_studio.studio_ai_task`) and Narrate a Recording
 (Ctrl+Shift+3, :mod:`~quill.ui.audio_studio.studio_ai_narrative`), in the
@@ -126,6 +130,7 @@ class StudioAiFeaturesMixin:
         analysis pauses rather than sending anywhere else.
         """
         from quill.core.ai.connection_caps import CONNECTION_NAMES
+        from quill.core.ai.own_key_providers import host_for
         from quill.core.ai.picture_consent import receiver
         from quill.core.studio_capture_ai import PictureRoute
 
@@ -142,6 +147,7 @@ class StudioAiFeaturesMixin:
                 model=str(service.connection_model(connection) or ""),
                 host=receiver(connection, provider),
                 name=CONNECTION_NAMES.get(connection, connection),
+                endpoint=host_for(provider) if connection == "own_key" else "",
             )
         except Exception:  # noqa: BLE001 - an unreadable connection sends nothing
             return PictureRoute("off")
@@ -165,19 +171,41 @@ class StudioAiFeaturesMixin:
             return None
         return route
 
-    def _approve_capture_ai(self) -> Any:
+    def _approve_capture_ai(self, evidence: Any, prompt: str) -> Any:
         """The connection, then the per-screenshot yes: never sent silently (10B.4)."""
         import wx
 
+        from quill.core.ai.connection_caps import OWN_KEY
+        from quill.core.ai.own_key import has_own_key
+        from quill.core.ai.own_key_providers import needs_key
+        from quill.core.ai.text_only import with_family_instruction
+
+        selected = self._studio_picture_route()
+        provider = self._studio_route_provider(selected)
+        if (
+            self._safe_mode
+            or selected.provider != OWN_KEY
+            or not provider
+            or not needs_key(provider)
+            or not has_own_key(provider)
+        ):
+            self._announce(
+                "Image questions require My own key, a billing-enabled API key "
+                "for a picture-capable provider, and AI enabled outside Safe Mode."
+            )
+            return None
         route = self._choose_vision_connection()
-        if route is None:
+        if route is None or route != selected:
             return None
         model = f"Model: {route.model}\n" if route.model else ""
         result = self._show_message_box(  # type: ignore[attr-defined]
-            f"Send this complete screenshot to {route.name}?\n{model}"
-            f"It goes to {route.host}.\n\n"
+            f"Send pixels from {Path(evidence.path).name} ({evidence.target}) to {route.name}?\n"
+            f"SHA-256: {evidence.sha256}\n{model}"
+            f"It goes to {route.host}. Endpoint: {route.endpoint}.\n\n"
             "The image may contain private information. No automatic redaction has been "
-            "applied.\nAI observations are uncertain and do not verify privacy or correctness.",
+            "applied. A billing-enabled API key is required. API charges are separate from a "
+            "chat subscription.\n\nInstructions and conversation to send:\n"
+            f"{with_family_instruction(prompt)}",
             "Send screenshot to AI",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
         )
@@ -198,6 +226,8 @@ class StudioAiFeaturesMixin:
         on_failure: Any,
         lifetime: Any,
         can_send: Any = None,
+        *,
+        raw_answer: bool = False,
     ) -> Any:
         """Prepare the screenshot off the UI thread, then ask the connection in use.
 
@@ -236,6 +266,9 @@ class StudioAiFeaturesMixin:
                 shutil.rmtree(scratch, ignore_errors=True)
                 if not lifetime.is_alive:
                     return
+                if raw_answer:
+                    on_success(task, text)
+                    return
                 on_success(
                     task,
                     f"AI ({route.name}{', ' + route.model if route.model else ''}); uncertain.\n"
@@ -248,6 +281,15 @@ class StudioAiFeaturesMixin:
                 if lifetime.is_alive:
                     on_failure(task, RuntimeError(sentence))
 
+            if (
+                not lifetime.is_alive
+                or self._safe_mode
+                or not self._ai_switched_on()
+                or self._studio_picture_route() != route
+                or (can_send and not can_send())
+            ):
+                failed("Permission or the selected connection changed. Nothing was sent.")
+                return
             service.describe_image(
                 request.path,
                 request.prompt,
@@ -366,13 +408,23 @@ class StudioAiFeaturesMixin:
         )
 
     def _studio_describe_bytes(
-        self, data: bytes, scratch: Path, at: float | None, route: Any, *, details: Any = None
+        self,
+        data: bytes,
+        scratch: Path,
+        at: float | None,
+        route: Any,
+        *,
+        details: Any = None,
+        question: str = DESCRIBE_QUESTION,
+        deliver: Any = None,
     ) -> None:
         """Fit *data* to the connection, answer from the cache or ask, then tidy up.
 
         *details* (:class:`~quill.core.ai.photo_details.PhotoDetails`) go in
         front of the question as one line -- date, camera and lens, never the
-        location -- and the answer says they went.
+        location -- and the answer says they went. *question* and *deliver*
+        (which receives the answer) are Describe from Camera's
+        (:mod:`~quill.ui.audio_studio.studio_ai_camera`).
         """
         from quill.core.ai.photo_details import details_line, sent_phrase
         from quill.core.ai.picture_prep import (
@@ -395,16 +447,15 @@ class StudioAiFeaturesMixin:
             self._announce(str(error.args[0]))  # type: ignore[attr-defined]
             return
         line = details_line(details, location=False) if details is not None else ""
-        question = f"{line}\n\n{DESCRIBE_QUESTION}" if line else DESCRIBE_QUESTION
+        question = f"{line}\n\n{question}" if line else question
+        answer_with = deliver or self._studio_picture_answer
         went = f" Its {sent_phrase(details)} went with it." if line else ""
         image = prepared.images[0]
         cache = _picture_cache(self)
         cached = cache.get(image.digest, question, connection)
         if cached is not None:
             shutil.rmtree(scratch, ignore_errors=True)
-            self._studio_picture_answer(
-                f"{cached} Nothing was sent: this picture was asked about already."
-            )
+            answer_with(f"{cached} Nothing was sent: this picture was asked about already.")
             return
         target = scratch / ("picture.png" if image.mime == "image/png" else "picture.jpg")
         target.write_bytes(image.data)
@@ -415,7 +466,7 @@ class StudioAiFeaturesMixin:
                 f"{prepared.inspected} {described_by_sentence(connection)}{went} {text.strip()}"
             )
             cache.put(image.digest, question, answer, connection=connection, prepared=prepared)
-            self._studio_picture_answer(answer)
+            answer_with(answer)
 
         def failed(sentence: str) -> None:
             shutil.rmtree(scratch, ignore_errors=True)

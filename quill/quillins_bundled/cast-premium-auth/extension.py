@@ -23,11 +23,12 @@ def feed_auth_header(api, event: dict) -> None:
 
     ``event`` carries ``{"feed_url": ..., "url": ...}``. The token is read from
     this Quillin's storage (``api_token``); a real provider would let the user
-    set it, and the sample falls back to a demo token so it works out of the box.
+    set it. With no token stored there is no header at all: a made-up demo token
+    would be sent to a real host that happens to match (#3482).
     """
 
-    token = api.get_storage("api_token") or "demo-premium-token"
-    api.set_storage(_RESULT_KEY, f"Bearer {token}")
+    token = str(api.get_storage("api_token") or "").strip()
+    api.set_storage(_RESULT_KEY, f"Bearer {token}" if token else "")
 
 
 def register(api) -> None:

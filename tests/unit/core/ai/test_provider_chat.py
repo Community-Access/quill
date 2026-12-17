@@ -28,7 +28,7 @@ class _FakeResponse:
     def __exit__(self, *_args: object) -> bool:
         return False
 
-    def read(self) -> bytes:
+    def read(self, _size: int = -1) -> bytes:
         return self._data
 
 
@@ -49,7 +49,7 @@ def _capture_urlopen(monkeypatch: pytest.MonkeyPatch, payload: object) -> dict[s
 
 
 def test_chat_endpoint_per_provider() -> None:
-    assert chat_endpoint("openai", "https://api.openai.com", "gpt-4o-mini").endswith(
+    assert chat_endpoint("openai", "https://api.openai.com", "gpt-6-luna").endswith(
         "/v1/chat/completions"
     )
     assert chat_endpoint("claude", "https://api.anthropic.com", "x").endswith("/v1/messages")
@@ -112,13 +112,13 @@ def test_generate_openai_returns_text_and_targets_chat_completions(
 ) -> None:
     captured = _capture_urlopen(monkeypatch, {"choices": [{"message": {"content": "the answer"}}]})
     settings = AssistantConnectionSettings(
-        provider="openai", host="https://api.openai.com", model="gpt-4o-mini"
+        provider="openai", host="https://api.openai.com", model="gpt-6-luna"
     )
     text, error = generate_assistant_response(settings, "sk-test", "question")
     assert error is None
     assert text == "the answer"
     assert str(captured["url"]).endswith("/v1/chat/completions")
-    assert b"gpt-4o-mini" in bytes(captured["body"])  # type: ignore[arg-type]
+    assert b"gpt-6-luna" in bytes(captured["body"])  # type: ignore[arg-type]
     assert captured["method"] == "POST"
 
 
@@ -145,7 +145,7 @@ def test_generate_ollama_local_uses_api_chat(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_generate_rejects_http_cloud_endpoint() -> None:
     settings = AssistantConnectionSettings(
-        provider="openai", host="http://api.openai.com", model="gpt-4o-mini"
+        provider="openai", host="http://api.openai.com", model="gpt-6-luna"
     )
     text, error = generate_assistant_response(settings, "sk-test", "hi")
     assert text is None
@@ -165,7 +165,7 @@ def test_generate_maps_401_to_auth_message(monkeypatch: pytest.MonkeyPatch) -> N
 
     monkeypatch.setattr(assistant_ai, "urlopen", raise_401)
     settings = AssistantConnectionSettings(
-        provider="openai", host="https://api.openai.com", model="gpt-4o-mini"
+        provider="openai", host="https://api.openai.com", model="gpt-6-luna"
     )
     text, error = generate_assistant_response(settings, "bad", "hi", max_attempts=1)
     assert text is None
@@ -183,7 +183,7 @@ def test_generate_blank_required_key_short_circuits_before_network(
 
     monkeypatch.setattr(assistant_ai, "urlopen", fail_if_called)
     settings = AssistantConnectionSettings(
-        provider="openai", host="https://api.openai.com", model="gpt-4o-mini"
+        provider="openai", host="https://api.openai.com", model="gpt-6-luna"
     )
     text, error = generate_assistant_response(settings, "", "hi", max_attempts=1)
     assert text is None
@@ -198,7 +198,7 @@ def test_generate_stream_blank_required_key_short_circuits(
 
     monkeypatch.setattr(assistant_ai, "urlopen", fail_if_called)
     settings = AssistantConnectionSettings(
-        provider="openai", host="https://api.openai.com", model="gpt-4o-mini"
+        provider="openai", host="https://api.openai.com", model="gpt-6-luna"
     )
     deltas: list[str] = []
     text, error = assistant_ai.generate_assistant_response_stream(
@@ -219,7 +219,7 @@ def test_generate_retries_then_reports_warming_up(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(assistant_ai, "urlopen", raise_503)
     monkeypatch.setattr(assistant_ai.time, "sleep", lambda _seconds: None)
     settings = AssistantConnectionSettings(
-        provider="openai", host="https://api.openai.com", model="gpt-4o-mini"
+        provider="openai", host="https://api.openai.com", model="gpt-6-luna"
     )
     text, error = generate_assistant_response(settings, "k", "hi", max_attempts=3)
     assert text is None
@@ -233,7 +233,7 @@ def test_generate_unreachable_reports_message(monkeypatch: pytest.MonkeyPatch) -
 
     monkeypatch.setattr(assistant_ai, "urlopen", raise_urlerror)
     settings = AssistantConnectionSettings(
-        provider="openai", host="https://api.openai.com", model="gpt-4o-mini"
+        provider="openai", host="https://api.openai.com", model="gpt-6-luna"
     )
     text, error = generate_assistant_response(settings, "k", "hi", max_attempts=1)
     assert text is None
@@ -259,7 +259,7 @@ def test_provider_backend_requires_key_for_cloud() -> None:
 
     backend = ProviderChatBackend(
         AssistantConnectionSettings(
-            provider="openai", host="https://api.openai.com", model="gpt-4o-mini"
+            provider="openai", host="https://api.openai.com", model="gpt-6-luna"
         ),
         api_key="",
     )
@@ -288,7 +288,7 @@ def test_provider_backend_respond_raises_on_error(monkeypatch: pytest.MonkeyPatc
     )
     backend = provider_backend.ProviderChatBackend(
         AssistantConnectionSettings(
-            provider="openai", host="https://api.openai.com", model="gpt-4o-mini"
+            provider="openai", host="https://api.openai.com", model="gpt-6-luna"
         ),
         api_key="k",
     )
@@ -326,7 +326,7 @@ def test_make_default_backend_uses_configured_provider(
         json.dumps({
             "provider": "openai",
             "host": "https://api.openai.com",
-            "model": "gpt-4o-mini",
+            "model": "gpt-6-luna",
         }),
         encoding="utf-8",
     )

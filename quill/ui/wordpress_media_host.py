@@ -1,6 +1,6 @@
 """What the two WordPress host adapters need for media: a clipboard picture, and the AI.
 
-Each editor's adapter (``QuillWordPressHost``, ``LiteWordPressHost``) answers
+Each editor's adapter (``QuillWordPressHost``) answers
 ``clipboard_image_png`` and ``ai_describe_image`` by calling these, so the
 wx and the AI plumbing live once and the shared commands stay wx-free in what
 they ask for (wordpress.md 6.2, 6.8, 10).

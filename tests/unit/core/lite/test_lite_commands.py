@@ -29,14 +29,8 @@ import collections
 
 import pytest
 
-from quill.core.forms.menu import LAYER_KEYS as FORMS_LAYER_KEYS
-from quill.core.forms.menu import all_rows as forms_rows
-from quill.core.forms.menu import lite_handler as forms_handler
 from quill.core.lite.commands import COMMANDS, SUBMENU_SEP, menu_titles
 from quill.core.lite.shortcut_text import shortcut_text
-from quill.core.wordpress.keys import is_sequence
-from quill.core.wordpress.menu import LAYER_KEYS, lite_handler
-from quill.core.wordpress.menu import all_rows as wordpress_rows
 from tests.wx_session import shared_wx_app
 
 
@@ -81,50 +75,14 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "cmd_parameter_hints": "As in QUILL (rule 2), where Parameter Hints has no chord "
     "either: Ctrl+Shift+. and Ctrl+Alt+Shift+Space are taken in both editors (measured "
     "2026-11-08), and Parameter hints as you type says it unasked. Alt+N, C, H.",
+    "cmd_read_transcript": "As in QUILL (rule 2), Progress (Ctrl+Shift+PageUp), Alt+A reads a "
+    "finished recording. Alt+T, D, E chooses another file. No letter or function key is "
+    "free in both editors without taking a system or recent-file key (rule 9).",
+    "cmd_cloud_transcription_setup": "As in QUILL (rule 2), where Set Up Cloud Transcription "
+    "has no chord either: a window for saving a key, opened once in a while (rule 9), and "
+    "Transcribe a Recording's Add a Cloud Service button reaches it too. Alt+T, A, U, T.",
     "cmd_language_servers": "As in QUILL (rule 2): a settings window visited once in a "
     "while (rule 9). Alt+N, C, L.",
-    "cmd_github_workbench": "As in QUILL (rule 2), where GitHub Items has no chord either; "
-    "it sits in File, as QUILL's does, and Alt+F, G reaches it. Ctrl+Alt+Shift+F6 is "
-    "Spelling Announcements in QUILL.",
-    "cmd_github_manage_accounts": "As in QUILL (rule 2), where Manage GitHub Accounts has "
-    "no chord either, and a once-in-a-while command (rule 9). It sits beside the Workbench "
-    "in File, and Alt+F, H reaches it.",
-    "cmd_github_clone": "As in QUILL (rule 2), where Clone Repository has no chord either; "
-    "it asks for a repository and a folder next, so a chord would save little (rule 9). "
-    "Alt+F, Y reaches it.",
-    "cmd_toggle_github_workbench": "As in QUILL (rule 2), where GitHub Workbench Mode has "
-    "no chord either: it is pressed a few times a day at most, and no chord is free in both "
-    "keymaps (rule 9). Alt+V, K reaches it.",
-    **{
-        handler: "As in QUILL (rule 2), where no GitHub command has a chord: the GitHub menu "
-        "it sits in exists only in workbench mode, and its access letter, Alt+G, is the way in."
-        for handler in (
-            "cmd_github_my_github",
-            "cmd_github_inbox",
-            "cmd_github_my_work",
-            "cmd_github_notifications",
-            "cmd_github_issues",
-            "cmd_github_pulls",
-            "cmd_github_actions_runs",
-            "cmd_github_releases",
-            "cmd_github_explore",
-        )
-    },
-    **{
-        handler: "As in QUILL (rule 2), where the From This Line commands have no chord "
-        "either (PRD 22.3): no GitHub command takes an editor chord (rule 7), and Alt+Enter, "
-        "which the PRD asked for, is Redo's in both editors (rule 1). Alt+G reaches them."
-        for handler in (
-            "cmd_github_copy_line_link",
-            "cmd_github_who_changed_line",
-            "cmd_github_open_line_pull",
-            "cmd_github_open_line",
-            "cmd_github_issue_from_selection",
-            "cmd_github_issues_mentioning_file",
-            "cmd_github_comment_on_line",
-            "cmd_github_open_reference_at_cursor",
-        )
-    },
     # Scribe for Documents (PRD 8.2, commands_scribe.py): as in QUILL, where none
     # has a default key either.
     **{
@@ -207,6 +165,18 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "cmd_ai_alt_text": "As in QUILL (rule 2), where Propose Alt Text has no key either: "
     "Do a Document Task (Ctrl+3) takes the same request, and this row only types it in. "
     "Rule 9: an occasional repair pass gets a way in, not a chord -- Alt+T, A, T.",
+    **{
+        handler: "As in QUILL (rule 2), where the four Describe commands have no in-app key "
+        "either: every Ctrl+Alt+Shift letter and digit is taken in one editor or the other "
+        "(measured 2026-12-09), and QUILL's own key for them is a system-wide one QUILL Lite "
+        f"cannot share without one of the two losing it. Alt+T, A, C, then {letter}."
+        for handler, letter in (
+            ("cmd_describe_screen", "S"),
+            ("cmd_describe_window", "W"),
+            ("cmd_describe_focus", "F"),
+            ("cmd_describe_clipboard_picture", "C"),
+        )
+    },
     "cmd_release_channel": "Deliberately vacated 2026-10-03 in all four channel apps: "
     "Alt+Shift+F4 closed a dialog or a separate window wherever Windows read it as "
     "Alt+F4, and rule 4 fixes destructive habits first. Rule 9: once a year needs a "
@@ -226,6 +196,10 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "cmd_copy_log": "As in QUILL (rule 2), where it has no key either: no chord was free "
     "in both editors (measured 2026-11-06), and it is pressed when writing to support, "
     "not in the editing loop (rule 9). Alt+H, L.",
+    "cmd_notifications": "As in QUILL (rule 2), where Tools > Customize and Support > Show "
+    "Notifications has no key either: no chord was free in both editors (measured "
+    "2026-12-15; Ctrl+Shift+N is Normal Text and Ctrl+Alt+Shift+F3 Count Occurrences), and "
+    "it is opened to catch up, not in the editing loop (rule 9). Alt+H, N.",
     **{
         handler: "As in QUILL (rule 2), and as in Word, which has no keys for these either: "
         "the table's own submenu reaches them (Alt+N, T), and Tab in a table's last cell "
@@ -238,34 +212,10 @@ KEYLESS_WITH_REASON: dict[str, str] = {
             "cmd_table_tidy",
         )
     },
-    # The WordPress rows with no letter on the WordPress keys (wordpress.md 19):
-    # as in QUILL, where the same rows have none either (rule 2). The rows that
-    # have one carry "Ctrl+Alt+Shift+Grave, <letter>" as their key.
-    **{
-        lite_handler(command_id): "As in QUILL (rule 2): the WordPress keys give a letter "
-        "to the File > WordPress rows and the everyday Tools rows, and rule 9 leaves the "
-        "rest to their own WordPress submenu's access letters and the Command Palette."
-        for _submenu, (command_id, _title, _handler) in wordpress_rows()
-        if command_id not in LAYER_KEYS.values()
-    },
-    # The Forms rows (wordpress.md 17a.10): as in QUILL, where the same rows have
-    # none either (rule 2), but Responses, which has F on the WordPress layer.
-    # quill/core/forms/menu.py has the survey.
-    **{
-        forms_handler(command_id): "As in QUILL (rule 2): no chord is free in both editors "
-        "and outside every family app's system-wide key that is not a menu letter, a caret "
-        "key or an AltGr character. Rule 9: writing a form is occasional, so its menu "
-        "letters and the Command Palette are the way in."
-        for _submenu, (command_id, _title, _handler) in forms_rows()
-        if command_id not in FORMS_LAYER_KEYS.values()
-    },
     "cmd_whats_new": "QUILL's key for What's New is on its leader (Ctrl+Shift+Grave, W, "
     "2026-11-07), which rule 6 keeps away from anything QUILL Lite reaches plainly; no "
     "plain chord is free in both editors -- Ctrl+Shift+F1, the standalone apps' key for "
     "it, is QUILL's User Guide. Rule 9: read once per update, so Alt+H, W is enough.",
-    "cmd_github_guide": "As in QUILL (rule 2), where Open GitHub Guide has no key either: a "
-    "manual is opened to learn, not in the editing loop, and F1 in every GitHub window "
-    "offers it too (rule 9). Alt+H, I.",
     "cmd_paste_file": "As in QUILL (rule 2), where it has no key either: no chord was "
     "free in both editors (measured 2026-11-07), and it asks text or paths next, so a "
     "chord would save little (rule 9). Alt+E, B, D.",
@@ -440,7 +390,6 @@ def test_every_key_is_one_wx_can_actually_parse() -> None:
         for menu, label, key, _handler in _items():
             if not key:
                 continue  # a KEYLESS_WITH_REASON row has nothing to parse
-            if is_sequence(key):
                 continue  # two presses, run by the WordPress keys layer, never wx
             entry = wx.AcceleratorEntry()
             if not entry.FromString(f"item\t{key}"):

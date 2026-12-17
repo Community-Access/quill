@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Capture development preview release notes</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-capture-development-preview-release-notes">QUILL Capture
+development preview release notes</h1>
+<p>QUILL Capture is a small local recorder for short tutorials, demos
+and voice recordings, and now a live broadcaster too. Record audio,
+video or both without opening QUILL Studio, or go live to Icecast and
+SHOUTcast servers. Both applications reuse the same recording engine and
+the same broadcasting.</p>
+<h2 id="new-save-the-recording-as-your-own-file">New: save the recording
+as your own file</h2>
+<ul>
+<li><strong>File &gt; Save recording as…</strong> (Ctrl+Shift+S or F12)
+opens the standard Save As window. <strong>Save as type</strong> chooses
+the format and quality together: WAV 16 or 24-bit, FLAC, MP3 from 32
+kbps for speech to 320, M4A, Opus, Ogg Vorbis, or MP4 as recorded for a
+take with a picture. A take with separate tracks can be saved as one
+mixed file, a file per track, or both.</li>
+<li><strong>Stop a save</strong> with Escape or File &gt; Cancel save;
+only the unfinished file is removed. Closing during a save asks whether
+to stop it or keep saving.</li>
+<li><strong>File &gt; Save recording</strong> (Ctrl+S) saves again where
+you last saved; <strong>Save a copy…</strong> writes another file.</li>
+<li>Saving runs in the background and ends with one sentence, such as
+“Saved interview.mp3, MP3 64 kbps, 12 minutes.” Capture remembers your
+folder and format.</li>
+<li><strong>A take you have not saved is asked about</strong> before
+closing and before recording another: Save, Don’t Save or Cancel. Don’t
+Save never deletes the take.</li>
+<li><strong>Effects…</strong> now has two named groups, which your
+screen reader says as you Tab into them.</li>
+</ul>
+<h2 id="new-a-calmer-window-and-your-screen-reader-in-the-list">New: a
+calmer window, and your screen reader in the list</h2>
+<ul>
+<li><strong>NVDA, JAWS and Narrator are listed</strong> whenever they
+run, as rows in the Sources list. Before, Capture missed a screen reader
+that had not spoken, and always missed JAWS, which speaks through its
+own speech engine.</li>
+<li><strong>Four tabs:</strong> What to Record, Mix and Rehearse,
+Recordings and Options (Alt+O). Ctrl+Tab moves between them. The first
+tab has the summary, the sources and Record, and nothing else.</li>
+<li><strong>Only what applies is shown:</strong> Stop and save and the
+other recording buttons appear while you record, Stop rehearsal while a
+rehearsal plays.</li>
+<li><strong>Filter apps</strong> before the list, and rows that say
+their state and place: “Zoom, Recorded, 2 of 3”.</li>
+<li><strong>Put sources in order</strong> with Alt+Up and Alt+Down, and
+hear what each sits between; Ctrl+I says the whole order.</li>
+<li><strong>Each row has a menu</strong> (Applications key): include,
+exclude, move, start muted, level, track, stereo position.</li>
+<li><strong>Hear my microphone</strong> while you test, on
+headphones.</li>
+<li><strong>Guided Setup</strong> walks you to a first recording; it is
+on the Help menu.</li>
+<li>Choose app file is gone.</li>
+</ul>
+<h2 id="new-your-microphone-marks-and-warnings-while-you-record">New:
+your microphone, marks, and warnings while you record</h2>
+<ul>
+<li><strong>Microphone channels:</strong> record both inputs of a
+two-input interface mixed (the default), or only the input your
+microphone is on.</li>
+<li><strong>Microphone sound:</strong> gain, a rumble filter, a gate
+that turns down between phrases but never off, a compressor, and a
+limiter so a shout cannot distort. The rumble filter and limiter are on
+to begin with. Changes are heard at once, even while recording or live,
+and apply to recordings and broadcasts alike.</li>
+<li><strong>A silent microphone is said once</strong> when an open
+microphone sends nothing for 3 seconds, and once when sound
+returns.</li>
+<li><strong>Mark this moment</strong> (Ctrl+Alt+Shift+B): marks saved in
+a CUE sheet beside the recording, which QUILL Studio’s Chapter Workbench
+offers as chapters.</li>
+<li><strong>A black or frozen picture is said once</strong> while
+recording, and once when it recovers. A still desktop is never called
+frozen.</li>
+<li><strong>One-ear check:</strong> the saved recording’s check says
+when a source was in one ear only.</li>
+<li><strong>Elapsed time:</strong> a Time cell in the status bar (F6)
+while you record, never read out by itself.</li>
+<li><strong>Windows default microphone:</strong> a choice in Microphone
+device that says which microphone it is now. The take keeps the device
+Check found, even if Windows changes its default.</li>
+<li><strong>Several programs at once:</strong> Application audio is a
+list where Space includes or leaves out each program, with filters for
+All apps, Playing now and Included.</li>
+<li><strong>Programs by name:</strong> Application audio says “Visual
+Studio Code”, not “Code.exe (process 57824)”. A screen reader’s own
+speech process is never offered as an ordinary program.</li>
+<li><strong>Sound-only file format:</strong> M4A, MP3, WAV, FLAC or
+Opus, in Preferences &gt; File format.</li>
+<li>Announcements from a menu now wait until the menu has closed, so the
+screen reader no longer cuts them off.</li>
+</ul>
+<h2 id="new-for-broadcasting">New for broadcasting</h2>
+<ul>
+<li><strong>Microphone for the stream:</strong> choose it in the
+Broadcast live window. It is remembered by name, and the check stops
+rather than using a different microphone when it is not connected. Your
+microphone channels and sound settings apply.</li>
+<li><strong>Your screen reader stays off the air:</strong> a second
+screen reader, or one started during the show, silences system sound for
+listeners at once, with a sentence saying why, until it closes. The
+check says which reader is kept out.</li>
+<li><strong>Hear the broadcast</strong> (Alt+Shift+H) on your
+headphones, exactly as listeners hear it.</li>
+<li><strong>Who is listening</strong> (Ctrl+Alt+Shift+A): listener
+counts from each server’s public statistics page; your password is never
+sent.</li>
+<li><strong>Mute everything public no longer silences the saved
+copy</strong>, as the help always said. With Loudness on, the saved copy
+now gets the same loudness as the stream.</li>
+</ul>
+<h2 id="new-broadcast-live-to-one-server-or-several">New: broadcast
+live, to one server or several</h2>
+<ul>
+<li><strong>Broadcast &gt; Go live</strong> (Ctrl+Alt+Shift+G) sends
+your microphone, programs, system sound or screen reader, each at its
+own level, to your Icecast or SHOUTcast server. It is QUILL Studio’s
+broadcasting, shared, so the window, the check and every spoken sentence
+are the same in both apps, and a server’s password set up in one works
+in the other.</li>
+<li><strong>Several servers at once.</strong> Add servers or mounts
+under <strong>Other servers</strong>, each with its own name, password,
+secure connection and, if you like, its own sound quality, such as a
+small stream for phones beside the main one. Each server has its own
+connection: one that drops or refuses its password costs only its own
+listeners, and is named when Capture speaks about it.</li>
+<li><strong>A saved copy while live</strong>, as FLAC, WAV or MP3, in
+one file or a new file every 15 to 120 minutes, written separately so a
+slow connection never touches it.</li>
+<li><strong>Titles for listeners</strong>, typed in the live window or
+taken from a now-playing file that your music player or automation
+writes, sent to every server, and listed with their times beside the
+saved copy.</li>
+<li><strong>Secure connections (TLS)</strong>, a check that blocks going
+live with a Stop and names each Warn, a private test of every server,
+on-air only once sound reaches a server, reconnection with backoff, Mute
+everything public (Ctrl+Alt+Shift+Z) and Stop (Ctrl+Alt+Shift+E).</li>
+<li><strong>Recording and broadcasting are one at a time</strong>, and
+closing Capture while live asks first.</li>
+<li>Tested live against Icecast 2.4.4 (plain and secure) and SHOUTcast
+v1 at once, with titles reaching all three.</li>
+</ul>
+<h2 id="in-the-preview">In the preview</h2>
+<ul>
+<li><p>Choose a display or desktop for video and pick microphone,
+individual app audio or screen-reader audio separately where
+supported.</p></li>
+<li><p>Hear a source check, try a five-second rehearsal, play the result
+and discard the test.</p></li>
+<li><p>Hide the picture without assuming your microphone is muted. The
+app reports the microphone state separately.</p></li>
+<li><p>Save and revisit a recording setup without starting
+automatically.</p></li>
+<li><p>Record the camera full frame or add a small presenter inset to a
+screen demo. Check camera framing for local spoken guidance.</p></li>
+<li><p>Find actions through native menus and the command palette, hear
+F1 help, and use F6 to reach the interactive status bar. The opt-in tray
+menu exposes recording status, Check, Record checked setup, Pause, Hide,
+Mute, Stop and Save and Play last file.</p></li>
+<li><p>Keep results within reach: Recording details shows the setup and
+the last message, File &gt; Open save folder opens your recordings, and
+Help &gt; Repeat last announcement says Capture’s last message
+again.</p></li>
+<li><p>Assign optional global recording shortcuts: start or rehearse a
+checked setup, pause or resume, hide or show the screen, mute or unmute
+the microphone, ask for status, and stop and save. Nothing is assigned
+by default.</p></li>
+<li><p>Use Pause to leave both picture and sound out of the saved
+recording until you resume. Hide Picture still leaves the enabled camera
+and sound running. Configure the separate start and stop sounds. Native
+Windows hotkey delivery, focus retention, capture continuity, and cue
+routing still need hands-on verification.</p></li>
+<li><p>Check what was recorded: Recording &gt; Check last recording
+(Ctrl+Shift+F5) reads the saved file’s check, looks at a few moments of
+the picture, and finds the words you expect on screen, all on this
+computer. Ask About a Moment (Ctrl+F5) can ask an AI about one moment,
+only after you approve the exact picture and question, on your signed-in
+ChatGPT plan (no API key) or your own AI key. Safe Mode and AI turned
+off send nothing.</p></li>
+<li><p>More secure sites connect: a site address with capital letters in
+its name now connects, and a site whose first address drops the
+connection is tried at its next address, the way a web browser
+does.</p></li>
+<li><p>The family AI menu: Ask (Ctrl+6) about the last check, Which AI
+Am I Using (Ctrl+8), Choose Your AI (Ctrl+4), and an Accounts and Usage
+submenu. Copy Report in Check last recording copies the result for a bug
+report.</p></li>
+</ul>
+<h2 id="experimental-recording-one-window">Experimental: recording one
+window</h2>
+<p>Recording one window, all the windows of an app, or two windows side
+by side is built and tested with synthetic pictures. Its whole purpose
+is keeping the rest of your screen private, and that has not yet been
+checked on many real Windows machines and with every screen reader, so
+it is off to begin with: turn it on in <strong>Preferences &gt;
+Experimental</strong>, <strong>Offer recording one window or an app’s
+windows</strong>. It never falls back to recording the screen. The user
+guide lists what it promises and what Windows itself limits, such as
+menus being separate windows.</p>
+<h2 id="before-a-public-release">Before a public release</h2>
+<p>Installed Windows x64 recording, JAWS, NVDA and Narrator behavior,
+per-app audio boundaries, live Hide transitions, runtime setup,
+installer and signed Capture update assets still need verification. No
+release date, installer, automatic upgrade or public announcement is
+asserted. The source preview runs from a development checkout.</p>
+<h2 id="try-it-from-a-windows-checkout">Try it from a Windows
+checkout</h2>
+<p>Run <code>run-quill-capture.bat</code> from the repository root. Its
+<code>--check</code> option verifies that Capture can find FFmpeg and
+ffprobe without opening a window. The Inno Setup installer and portable
+ZIP build instructions are in the source README. The portable edition
+keeps settings, temporary files, and default recordings beside the
+executable in <code>data</code>.</p>
+<p>Open <strong>File &gt; Preferences</strong> to search by setting or
+browse by category. In <strong>Devices</strong>, use <strong>Manage
+hidden devices</strong> to hide a microphone or camera just in Capture.
+You can show it again even while unplugged. Newly detected devices never
+replace the source of a take.</p>
+</main>
+</body>
+</html>

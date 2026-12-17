@@ -51,7 +51,21 @@ PURPOSES: dict[str, str] = {
         "Exact coordinates are optional advanced settings. Review local OCR or "
         "framing afterward. AI sharing requires approval or previously enabled automatic AI."
     ),
+    "Picture alternative text": (
+        "Choose purpose, optional context and length. Short is the default. Type reviewed text "
+        "locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C "
+        "in a text field to copy. Each length stays with these picture bytes for this session."
+    ),
+    "Review temporary screenshot": (
+        "Choose Discard, Keep or Retake after reviewing the temporary desktop screenshot."
+    ),
+    "Inspect video frame": (
+        "Enter a time in seconds. Studio extracts one video frame and opens it in Inspector."
+    ),
     "Screenshot Inspector": (
+        "Open picture in Inspector accepts a single still. Choose Suggest alt text for reviewed "
+        "descriptions or Edit a copy to crop or flatten a redaction. Open the exported file "
+        "before asking questions about the edited pixels. "
         "Review the saved screenshot's file evidence, read text locally, or "
         "explicitly send it to your configured AI provider. File checks prove "
         "decode and integrity; observations do not prove privacy or visual correctness."
@@ -115,6 +129,12 @@ PURPOSES: dict[str, str] = {
         "picture on this computer, fits it to the AI in use and reads the description "
         "aloud. Asking about the same picture again sends nothing."
     ),
+    "Describe from Camera": (
+        "The AI's description of the one picture the camera took of what you held up. "
+        "It is labelled with the AI that wrote it. Save the Picture saves the picture "
+        "in a folder you choose; until you do, it is kept nowhere on this computer. "
+        "Copy puts the description on the clipboard."
+    ),
     "Describe a Folder": (
         "Choose a folder of pictures and a prompt style. Studio counts the pictures and asks "
         "once before sending any, then describes them one at a time and opens all the "
@@ -127,9 +147,10 @@ PURPOSES: dict[str, str] = {
         "can compare them. To use another AI, choose it in Choose Your AI first."
     ),
     "Make a picture with AI": (
-        "Describe the picture you want, choose its shape and press Make the picture. Then ask "
-        "for changes in words and press it again; every version is kept with a description "
-        "from a separate look by your vision model. Every request is approved first."
+        "Choose a shape and approve text-only generation with a billing-enabled API key. "
+        "Arrow through Versions. Inspect opens the selected picture. Compare measures pixel "
+        "differences from the first version. For source-guided changes, enter instructions and "
+        "choose Revise this copy to review the recipient, picture and cost."
     ),
     "Broadcast live": (
         "Stream to an Icecast or SHOUTcast server. Fill in the server, the show and the "
@@ -308,10 +329,15 @@ PURPOSES: dict[str, str] = {
         "QUILL."
     ),
     "Speech Settings": (
-        "The Speech Hub: every speech engine and voice in one place -- "
-        "preview them, download the offline ones, and set the defaults. "
-        "What you choose here is shared with QUILL and the other Quill "
-        "apps, so a voice configured once reads everywhere."
+        "Choose an engine and voice for QUILL and Studio. Press Enter on a "
+        "voice to preview it. If Phonon says not downloaded, Enter lets you "
+        "review the size and licence; No keeps your current voice. If it "
+        "says needs AVX2, choose Piper or the system voice instead."
+    ),
+    "Manage Voices & Reading Aloud": (
+        "Choose an engine, filter the list and press Enter on a voice. "
+        "For Phonon, review the download before it starts. To stop or retry "
+        "a download after closing this dialog, press Ctrl+Shift+PageUp."
     ),
 }
 
@@ -321,6 +347,7 @@ for _title in ("QUILL Studio", "QUILL Studio (Safe Mode)", "QUILL Studio Prefere
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
+    ("Alternative text — ", PURPOSES["Picture alternative text"]),
     # "Chapter Workbench: Lecture Notes" -- the title names the book it holds.
     ("Chapter Workbench:", PURPOSES["Chapter Workbench"]),
     (

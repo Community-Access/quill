@@ -73,9 +73,7 @@ class ClipLibraryDialog:
 
         right = wx.BoxSizer(wx.VERTICAL)
         right.Add(wx.StaticText(self.dialog, label="C&ontent:"), 0, wx.BOTTOM, 2)
-        self._content = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
+        self._content = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self._content.SetName("Clip content")
         right.Add(self._content, 1, wx.EXPAND)
         body.Add(right, 2, wx.EXPAND)

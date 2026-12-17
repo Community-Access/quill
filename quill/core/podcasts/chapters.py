@@ -16,12 +16,14 @@ from __future__ import annotations
 import json
 import ssl
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.net_public import host_is_private
 from quill.core.podcasts import feed_auth, transport
 from quill.core.podcasts.time_values import seconds_to_ms_or_none
 
@@ -93,6 +95,10 @@ def _fetch_chapters_bytes(url: str, *, auth_header: str = "") -> bytes:
     """One HTTPS GET returning raw chapters JSON bytes -- the reviewed egress site."""
     if not transport.is_allowed(url):
         raise ChaptersError("A chapters link must start with https:// or http://.")
+    # A feed names this address, and the body is shown: it must not reach into
+    # the listener's own network (#2416).
+    if host_is_private(urllib.parse.urlsplit(url).hostname or ""):
+        raise ChaptersError("That chapters file is on your own network, which Cast does not read.")
     headers = {"User-Agent": http_client.podcast_user_agent(), "Accept": "application/json"}
     if auth_header:
         headers["Authorization"] = auth_header

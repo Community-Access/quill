@@ -5,15 +5,22 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from quill.core.error_codes import CodedError
 from quill.core.feature_catalog import FEATURE_ALIASES, FEATURE_DEFINITIONS, FeatureDefinition
 from quill.core.feature_command_map import (
     COMMAND_FEATURE_MAP,
     DEVELOPER_COMMAND_PREFIXES,
     DEVELOPER_COMMANDS,
 )
+from quill.core.feature_store import (
+    coerce_bool,
+    read_features_store,
+    read_profile_file,
+    refused_save,
+)
 from quill.core.i18n import LazyStr, lazy_gettext
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import write_json_atomic
 
 FEATURE_STATE_ON = "on"
 FEATURE_STATE_QUIET = "quiet"
@@ -404,6 +411,19 @@ def features_path() -> Path:
 
 QPF_EXTENSION = ".qpf"
 
+#: The only ``schema_version`` :meth:`FeatureManager.import_profile_data` reads.
+PROFILE_SCHEMA_VERSION = 1
+
+
+class FeatureProfileImportError(CodedError, ValueError):
+    """A feature profile document that cannot be imported (#3039).
+
+    A ``ValueError`` so the import command's existing ``except`` clause turns
+    it into "Could not read a feature profile" rather than a crash.
+    """
+
+    code = "QUILL-CORE-FEATURES-BAD-PROFILE"
+
 
 def export_feature_profile_file(manager: FeatureManager, path: Path) -> None:
     """Write a manager's profile and feature-flag state to a ``.qpf`` file.
@@ -424,8 +444,7 @@ def import_feature_profile_file(manager: FeatureManager, path: Path) -> list[str
     missing, empty, or not a supported profile document.
     """
 
-    raw = read_json(path, default=None)
-    return manager.import_profile_data(raw)
+    return manager.import_profile_data(read_profile_file(path))
 
 
 def reset_feature_profile_store() -> None:
@@ -525,6 +544,8 @@ class FeatureManager:
     #: after a successful redemption; an unlocked id escapes its definition's
     #: ``locked_off`` gate -- that override is the entire point of a code.
     unlocked_feature_ids: frozenset[str] = frozenset()
+    #: features.json could not be read at load, so save() must not replace it (#2643).
+    _store_unreadable: bool = field(default=False, init=False, repr=False, compare=False)
 
     @staticmethod
     def _load_unlocked_feature_ids() -> frozenset[str]:
@@ -541,9 +562,13 @@ class FeatureManager:
     def load(cls, *, persistent: bool = True) -> FeatureManager:
         if not persistent:
             return cls()
-        raw = read_json(features_path(), default={})
-        if not isinstance(raw, dict):
-            return cls()
+        raw, savable = read_features_store(features_path())
+        manager = cls._from_raw(raw)
+        manager._store_unreadable = not savable
+        return manager
+
+    @classmethod
+    def _from_raw(cls, raw: dict[str, Any]) -> FeatureManager:
         active_profile_id = str(raw.get("active_profile_id", DEFAULT_PROFILE_ID))
         if active_profile_id not in PROFILE_DEFINITIONS:
             active_profile_id = DEFAULT_PROFILE_ID
@@ -551,7 +576,7 @@ class FeatureManager:
         if previous_profile_id not in PROFILE_DEFINITIONS:
             previous_profile_id = None
         overrides = _normalize_states(raw.get("overrides"))
-        show_quiet_features = bool(raw.get("show_quiet_features", True))
+        show_quiet_features = coerce_bool(raw.get("show_quiet_features"), True)
         return cls(
             active_profile_id=active_profile_id,
             previous_profile_id=previous_profile_id,
@@ -575,6 +600,8 @@ class FeatureManager:
         self.unlocked_feature_ids = frozenset(self.unlocked_feature_ids | set(feature_ids))
 
     def save(self) -> None:
+        if self._store_unreadable:
+            raise refused_save(features_path())
         write_json_atomic(
             features_path(),
             {
@@ -608,6 +635,18 @@ class FeatureManager:
         return tuple(ordered)
 
     def state_for(self, feature_id: str) -> str:
+        return self._effective_state(feature_id, self.active_profile, self.overrides)
+
+    def _effective_state(
+        self, feature_id: str, profile: FeatureProfile, overrides: dict[str, str]
+    ) -> str:
+        """The state ``feature_id`` has under ``profile`` with ``overrides``.
+
+        The one place the precedence lives (#3038): ``state_for`` asks it about
+        the active profile, and Preview and Compare ask it about a profile that
+        is not active yet -- so neither can promise a feature that the switch
+        will leave off because it is default-off, locked off or unreleased.
+        """
         definition = FEATURE_DEFINITIONS.get(feature_id)
         if definition is None:
             return FEATURE_STATE_OFF
@@ -621,10 +660,24 @@ class FeatureManager:
             if feature_id in self.unlocked_feature_ids:
                 return FEATURE_STATE_ON
             return FEATURE_STATE_OFF
-        if feature_id in self.overrides:
-            return self.overrides[feature_id]
+        if feature_id in overrides:
+            return overrides[feature_id]
         fallback = FEATURE_STATE_OFF if definition.default_off else FEATURE_STATE_ON
-        return self.active_profile.states.get(feature_id, fallback)
+        return profile.states.get(feature_id, fallback)
+
+    def is_available(self, feature_id: str) -> bool:
+        """Whether a user could turn ``feature_id`` on in this build.
+
+        False when the feature, or anything it depends on, is locked off (or
+        unreleased) and no unlock code or product grant has opened it.
+        """
+        for candidate in (feature_id, *self.dependency_chain(feature_id)):
+            definition = FEATURE_DEFINITIONS.get(candidate)
+            if definition is None:
+                return False
+            if definition.is_locked_off and candidate not in self.unlocked_feature_ids:
+                return False
+        return True
 
     def state_for_command(self, command_id: str) -> str:
         return self.state_for(feature_for_command(command_id))
@@ -691,7 +744,8 @@ class FeatureManager:
         turn_off: list[str] = []
         for feature_id, definition in FEATURE_DEFINITIONS.items():
             current_state = self.state_for(feature_id)
-            target_state = target.states.get(feature_id, FEATURE_STATE_ON)
+            # Switching clears overrides, so the target has none.
+            target_state = self._effective_state(feature_id, target, {})
             if definition.locked_on:
                 continue
             if current_state == target_state:
@@ -722,8 +776,8 @@ class FeatureManager:
             return f"{source.name} and {target.name} are the same profile."
         changes: list[str] = []
         for feature_id, definition in FEATURE_DEFINITIONS.items():
-            source_state = source.states.get(feature_id, FEATURE_STATE_ON)
-            target_state = target.states.get(feature_id, FEATURE_STATE_ON)
+            source_state = self._effective_state(feature_id, source, {})
+            target_state = self._effective_state(feature_id, target, {})
             if definition.locked_on or source_state == target_state:
                 continue
             changes.append(f"- {definition.name}: {source_state} -> {target_state}")
@@ -734,6 +788,10 @@ class FeatureManager:
     def enable_feature(self, feature_id: str) -> list[str]:
         if feature_id not in FEATURE_DEFINITIONS:
             raise KeyError(feature_id)
+        if not self.is_available(feature_id):
+            # #3038: an override cannot get past locked_off, so writing one
+            # would only let the caller announce a change that never happened.
+            return []
         affected: list[str] = []
         for dependency_id in self.dependency_chain(feature_id):
             if self.state_for(dependency_id) == FEATURE_STATE_ON:
@@ -789,6 +847,8 @@ class FeatureManager:
         """
         definition = FEATURE_DEFINITIONS.get(feature_id)
         name = definition.name if definition is not None else feature_id
+        if not affected and enabled and not self.is_available(feature_id):
+            return f"{name} is not available in this build. It stays off."
         if not affected:
             return f"{name} is already {'on' if enabled else 'off'}."
         others = [
@@ -830,7 +890,7 @@ class FeatureManager:
 
     def export_profile_data(self) -> dict[str, object]:
         return {
-            "schema_version": 1,
+            "schema_version": PROFILE_SCHEMA_VERSION,
             "active_profile_id": self.active_profile_id,
             "previous_profile_id": self.previous_profile_id,
             "overrides": self.overrides,
@@ -839,9 +899,23 @@ class FeatureManager:
 
     def import_profile_data(self, raw: object) -> list[str]:
         if not isinstance(raw, dict):
-            raise ValueError("Profile import must be a JSON object.")
-        if int(raw.get("schema_version", 0)) != 1:
-            raise ValueError("Unsupported profile schema version.")
+            raise FeatureProfileImportError("Profile import must be a JSON object.")
+        # Checked before anything is read into self or saved: a refused
+        # document must leave the manager and features.json exactly as they were.
+        version = raw.get("schema_version")
+        # ``bool`` is an ``int`` subclass, and ``true`` is not a version.
+        if not isinstance(version, int) or isinstance(version, bool):
+            raise FeatureProfileImportError(
+                "This is not a QUILL feature profile: "
+                "its schema version is missing or not a number."
+            )
+        if version > PROFILE_SCHEMA_VERSION:
+            raise FeatureProfileImportError(
+                f"This feature profile was made by a newer QUILL (schema version {version}); "
+                "update QUILL to import it."
+            )
+        if version != PROFILE_SCHEMA_VERSION:
+            raise FeatureProfileImportError(f"Unsupported profile schema version {version}.")
         warnings: list[str] = []
         active_profile_id = str(raw.get("active_profile_id", DEFAULT_PROFILE_ID))
         if active_profile_id not in PROFILE_DEFINITIONS:
@@ -851,7 +925,7 @@ class FeatureManager:
         if previous_profile_id not in PROFILE_DEFINITIONS:
             previous_profile_id = None
         overrides = _normalize_states(raw.get("overrides"))
-        show_quiet_features = bool(raw.get("show_quiet_features", True))
+        show_quiet_features = coerce_bool(raw.get("show_quiet_features"), True)
         self.active_profile_id = active_profile_id
         self.previous_profile_id = previous_profile_id
         self.overrides = {
@@ -875,10 +949,18 @@ class FeatureManager:
 
     def health_report(self, commands: list[Any]) -> str:
         missing = [command.id for command in commands if not command.feature_id]
+        # #3039: a mistyped feature id is exactly what a health check is for,
+        # so it is reported rather than raised as a KeyError.
+        unknown = [
+            f"{command.id} ({command.feature_id})"
+            for command in commands
+            if command.feature_id and command.feature_id not in FEATURE_DEFINITIONS
+        ]
         disabled_required = [
             command.id
             for command in commands
-            if self.state_for(command.feature_id) == FEATURE_STATE_OFF
+            if command.feature_id in FEATURE_DEFINITIONS
+            and self.state_for(command.feature_id) == FEATURE_STATE_OFF
             and FEATURE_DEFINITIONS[command.feature_id].locked_on
         ]
         lines = [
@@ -886,17 +968,22 @@ class FeatureManager:
             f"Active profile: {self.active_profile.name}",
             f"Visible feature definitions: {len(FEATURE_DEFINITIONS)}",
             f"Commands without a feature mapping: {len(missing)}",
+            f"Commands with an unknown feature ID: {len(unknown)}",
             f"Locked features disabled: {len(disabled_required)}",
         ]
         if missing:
             lines.append("")
             lines.append("Unmapped commands:")
             lines.extend(f"- {command_id}" for command_id in missing)
+        if unknown:
+            lines.append("")
+            lines.append("Commands with an unknown feature ID:")
+            lines.extend(f"- {entry}" for entry in unknown)
         if disabled_required:
             lines.append("")
             lines.append("Locked commands turned off:")
             lines.extend(f"- {command_id}" for command_id in disabled_required)
-        if not missing and not disabled_required:
+        if not missing and not unknown and not disabled_required:
             lines.append("")
             lines.append("No coverage problems found.")
         return "\n".join(lines)

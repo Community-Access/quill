@@ -58,8 +58,8 @@ def test_a_model_openai_adds_appears_with_no_change_here() -> None:
 
 def test_a_chosen_model_that_went_away_is_said_never_swapped() -> None:
     assert model_problem("gpt-transcribe", ["gpt-transcribe"]) == ""
-    problem = model_problem("gpt-4o-transcribe", ["gpt-transcribe"])
-    assert "gpt-4o-transcribe" in problem and "Choose another" in problem
+    problem = model_problem("gpt-old-transcribe", ["gpt-transcribe"])
+    assert "gpt-old-transcribe" in problem and "Choose another" in problem
     assert model_problem("", ["gpt-transcribe"]) == ""
 
 
@@ -139,10 +139,68 @@ def test_a_phrase_streams_its_words_and_sends_your_words_as_keywords(monkeypatch
         _KEY, "gpt-transcribe", [0.0] * 1600, keywords=["Okonkwo"], on_delta=deltas.append
     )
     assert text == "Call Dr. Okonkwo."
+    assert sent[0].get_header("Authorization") == f"Bearer {_KEY}"
+    assert "Authorization" not in sent[0].headers
     assert deltas == ["Call Dr.", "Call Dr. Okonkwo."]
     body = sent[0].data
     assert b'name="keywords[]"' in body and b"Okonkwo" in body and b"RIFF" in body
     assert sent[0].full_url.endswith("/v1/audio/transcriptions")
+
+
+@pytest.mark.parametrize(
+    "retired",
+    [
+        "whisper-1",
+        "gpt-4o-transcribe",
+        "gpt-4o-mini-transcribe",
+        "gpt-4o-mini-transcribe-2025-03-20",
+        "gpt-4o-mini-transcribe-2025-12-15",
+        "gpt-4o-transcribe-diarize",
+    ],
+)
+def test_every_retired_model_is_never_offered_and_moves_to_gpt_transcribe(retired) -> None:
+    """Jeff, 2026-12-15: OpenAI shuts these down on 2027-02-26; a saved one moves."""
+    assert openai_models.is_retired(retired)
+    assert retired not in transcription_models([{"id": retired, "created": 1}])
+    assert openai_models.current_model(retired) == "gpt-transcribe"
+    model, notice = openai_models.replace_retired(retired, ["gpt-transcribe"])
+    assert model == "gpt-transcribe" and retired in notice and "gpt-transcribe" in notice
+
+
+def test_a_current_model_is_left_alone() -> None:
+    for name in ("gpt-transcribe", "gpt-live-transcribe", ""):
+        assert not openai_models.is_retired(name)
+        assert openai_models.current_model(name) == name
+        assert openai_models.replace_retired(name, ["gpt-transcribe"]) == (name, "")
+    # No replacement the key can use: the old "say so and ask" path still holds.
+    assert openai_models.replace_retired("whisper-1", []) == ("whisper-1", "")
+
+
+def test_gpt_transcribe_is_told_its_languages_and_never_both_fields() -> None:
+    assert openai_models.language_fields("gpt-transcribe", "fr") == [("languages[]", "fr")]
+    assert openai_models.language_fields("gpt-live-transcribe", "fr") == [("language", "fr")]
+    assert openai_models.language_fields("gpt-transcribe", "") == []
+
+
+def test_a_queued_job_naming_a_retired_model_is_sent_as_gpt_transcribe(monkeypatch) -> None:
+    pytest.importorskip("numpy")
+    import urllib.request
+
+    sent: list[Any] = []
+
+    def fake(request: Any, **_kwargs: Any) -> _Response:
+        sent.append(request)
+        return _Response(b'{"text": "Hello."}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    text = openai_transcribe.transcribe_phrase(
+        _KEY, "gpt-4o-mini-transcribe", [0.0] * 1600, language="de"
+    )
+    assert text == "Hello."
+    body = sent[0].data
+    assert b"gpt-4o-mini-transcribe" not in body
+    assert b'name="model"\r\n\r\ngpt-transcribe' in body
+    assert b'name="languages[]"\r\n\r\nde' in body and b'name="language"' not in body
 
 
 def test_a_model_that_is_gone_is_its_own_error(monkeypatch) -> None:

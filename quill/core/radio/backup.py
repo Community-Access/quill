@@ -7,8 +7,8 @@ tags, schedules -- and, optionally, the recorded audio, into a single
 ``.qrbackup`` zip with a manifest. :func:`restore_backup` validates and restores
 them into the data dir.
 
-File-level (it copies the JSON verbatim rather than re-serialising), so a backup
-made by one version restores cleanly into another. Pure filesystem I/O, wx-free,
+State files are copied verbatim except for current Local Media resume positions,
+which travel in the existing playlist JSON. Pure filesystem I/O, wx-free,
 fully testable. Safe on restore: only the known state filenames are accepted and
 every entry is checked against zip-slip before extraction.
 
@@ -38,6 +38,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
 from quill.core.radio.backup_recordings import (
     RECORDINGS_PREFIX,
@@ -241,7 +242,12 @@ def _read_data_files(
             absent.append(item.label)
             continue
         try:
-            payloads[name] = path.read_bytes()
+            if name == "radio-local-media.json":
+                from quill.core.radio.local_media_resume import portable_bytes
+
+                payloads[name] = portable_bytes(path)
+            else:
+                payloads[name] = path.read_bytes()
         except OSError as exc:
             reason = classify_error(exc, path, stat=stat)
             if item.essential:
@@ -288,40 +294,41 @@ def create_backup_report(
     copied: list[str] = []
     incomplete: list[str] = []
     downloaded = 0
-    dest.parent.mkdir(parents=True, exist_ok=True)
     try:
-        with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
-            for name in present:
-                zf.writestr(_DATA_PREFIX + name, payloads[name])
-            total = len(plan.files)
-            for index, path in enumerate(plan.files, start=1):
-                if progress is not None:
-                    progress(index, total, path.name)
-                cloud = is_cloud_only(path, stat=stat)
-                if cloud and not may_download:
-                    skipped.append(SkippedFile(path.name, REASON_NO_SPACE_TO_DOWNLOAD))
-                    continue
-                left_out, partial = copy_recording(zf, path, cloud=cloud, stat=stat)
-                if left_out is not None:
-                    skipped.append(left_out)
-                    if partial:
-                        incomplete.append(path.name)
-                    continue
-                copied.append(path.name)
-                downloaded += int(cloud)
-            manifest = BackupManifest(
-                app_version=app_version,
-                created=_now_iso(),
-                data_files=present,
-                recordings=len(copied),
-                incomplete=incomplete,
-                skipped=[item.to_dict() for item in skipped],
-            )
-            zf.writestr(_MANIFEST_NAME, manifest.to_json())
-    except OSError as exc:
-        dest.unlink(missing_ok=True)
+        # A repeat backup can have the same name as the last good copy.
+        # Verify the manifest and saved profile before replacing that copy.
+        with atomic_output(dest, require_nonempty=True) as staged:
+            with zipfile.ZipFile(staged, "w", zipfile.ZIP_DEFLATED) as zf:
+                for name in present:
+                    zf.writestr(_DATA_PREFIX + name, payloads[name])
+                total = len(plan.files)
+                for index, path in enumerate(plan.files, start=1):
+                    if progress is not None:
+                        progress(index, total, path.name)
+                    cloud = is_cloud_only(path, stat=stat)
+                    if cloud and not may_download:
+                        skipped.append(SkippedFile(path.name, REASON_NO_SPACE_TO_DOWNLOAD))
+                        continue
+                    left_out, partial = copy_recording(zf, path, cloud=cloud, stat=stat)
+                    if left_out is not None:
+                        skipped.append(left_out)
+                        if partial:
+                            incomplete.append(path.name)
+                        continue
+                    copied.append(path.name)
+                    downloaded += int(cloud)
+                manifest = BackupManifest(
+                    app_version=app_version,
+                    created=_now_iso(),
+                    data_files=present,
+                    recordings=len(copied),
+                    incomplete=incomplete,
+                    skipped=[item.to_dict() for item in skipped],
+                )
+                zf.writestr(_MANIFEST_NAME, manifest.to_json())
+            _verify(staged, payloads)
+    except (OSError, ValueError, zipfile.LargeZipFile) as exc:
         raise RadioBackupError(f"Could not write the backup: {exc}") from exc
-    _verify(dest, payloads)
     return BackupReport(
         path=dest,
         data_files=tuple(present),
@@ -342,11 +349,7 @@ def _verify(dest: Path, payloads: dict[str, bytes]) -> None:
                 if zf.read(_DATA_PREFIX + name) != payload:
                     raise RadioBackupError(f"The backup did not save {name} correctly.")
     except (OSError, KeyError, zipfile.BadZipFile) as exc:
-        dest.unlink(missing_ok=True)
         raise RadioBackupError(f"The backup did not read back correctly: {exc}") from exc
-    except RadioBackupError:
-        dest.unlink(missing_ok=True)
-        raise
 
 
 def create_backup(
@@ -374,24 +377,40 @@ def _load_manifest(zf: zipfile.ZipFile) -> BackupManifest:
         raw = json.loads(zf.read(_MANIFEST_NAME).decode("utf-8"))
     except KeyError as exc:
         raise RadioBackupError("This file is not a Quill Radio backup.") from exc
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+    except (ValueError, RecursionError) as exc:
         raise RadioBackupError("The backup's manifest is corrupt.") from exc
     if not isinstance(raw, dict) or raw.get("app") != _APP_TAG:
         raise RadioBackupError("This file is not a Quill Radio backup.")
     schema = raw.get("schema")
-    if not isinstance(schema, int) or schema > _SCHEMA_VERSION:
+    if not isinstance(schema, int) or isinstance(schema, bool) or schema < 1:
+        raise RadioBackupError("The backup's manifest is corrupt.")
+    if schema > _SCHEMA_VERSION:
         raise RadioBackupError(
             "This backup was made by a newer version of Quill Radio and cannot be restored here."
         )
+    # An invalid incomplete list must never make a partial recording look complete.
+    data_files = raw.get("data_files", [])
+    incomplete = raw.get("incomplete", [])
+    recordings = raw.get("recordings", 0)
+    if (
+        not isinstance(recordings, int)
+        or isinstance(recordings, bool)
+        or recordings < 0
+        or any(
+            not isinstance(names, list) or not all(isinstance(name, str) for name in names)
+            for names in (data_files, incomplete)
+        )
+    ):
+        raise RadioBackupError("The backup's manifest is corrupt.")
     skipped_rows = raw.get("skipped", [])
     return BackupManifest(
         schema=schema,
         app=str(raw.get("app", "")),
         app_version=str(raw.get("app_version", "")),
         created=str(raw.get("created", "")),
-        data_files=[str(x) for x in raw.get("data_files", []) if isinstance(x, str)],
-        recordings=int(raw.get("recordings", 0) or 0),
-        incomplete=[str(x) for x in raw.get("incomplete", []) if isinstance(x, str)],
+        data_files=data_files,
+        recordings=recordings,
+        incomplete=incomplete,
         skipped=[
             {"name": str(row.get("name", "")), "reason": str(row.get("reason", ""))}
             for row in (skipped_rows if isinstance(skipped_rows, list) else [])
@@ -407,6 +426,10 @@ def read_manifest(src: Path) -> BackupManifest:
             return _load_manifest(zf)
     except zipfile.BadZipFile as exc:
         raise RadioBackupError("This file is not a valid Quill Radio backup.") from exc
+    except (RuntimeError, EOFError) as exc:
+        raise RadioBackupError("This backup could not be read. Choose another copy.") from exc
+    except OSError as exc:
+        raise RadioBackupError(f"Could not open the backup: {exc}") from exc
 
 
 def describe_data_files(names: list[str]) -> str:
@@ -435,6 +458,7 @@ def restore_backup(
     *,
     recordings_dir: Path | None = None,
     stat: StatFn | None = None,
+    only_data: frozenset[str] | None = None,
 ) -> RestoreResult:
     """Restore the state files (and any recordings) from *src* into the data dir.
 
@@ -447,6 +471,9 @@ def restore_backup(
     """
     data_dir = Path(data_dir)
     allowed = set(RADIO_DATA_FILES)
+    # A channel rollback can narrow the restore to files this app owns.
+    if only_data is not None:
+        allowed.intersection_update(only_data)
     restored_data: list[str] = []
     restored_recordings: list[str] = []
     skipped: list[SkippedFile] = []
@@ -488,6 +515,8 @@ def restore_backup(
                         skipped.append(left_out)
     except zipfile.BadZipFile as exc:
         raise RadioBackupError("This file is not a valid Quill Radio backup.") from exc
+    except (RuntimeError, EOFError) as exc:
+        raise RadioBackupError("This backup could not be read. Choose another copy.") from exc
     except OSError as exc:
         raise RadioBackupError(f"Could not restore the backup: {exc}") from exc
     return RestoreResult(tuple(restored_data), tuple(restored_recordings), tuple(skipped))

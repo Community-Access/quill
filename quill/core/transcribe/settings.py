@@ -64,6 +64,8 @@ TRANSCRIBE_DICTATION_DEFAULTS: dict[str, Any] = {
     # and where nothing on screen shows the wait, so it ticks by default; the
     # editors' status bar already says "hearing you".
     "windows_dictation_working_tick": True,
+    # For recording jobs only. Missing models never trigger a download on open.
+    "windows_dictation_find_speakers": True,
     # Strict mode (D-1): a bare "scratch that" is typed as words, and only
     # "QUILL scratch that" is a command. A command typed by mistake is cheap to
     # undo in an editor and expensive in somebody's email.
@@ -94,8 +96,14 @@ class TranscribeSettings:
     close_to_tray: bool = True
     #: Inkwell's Dictate Anywhere settings have been looked at (copied or not).
     inkwell_checked: bool = False
+    #: A desktop toast when a transcription or speech model download finishes
+    #: while QUILL Transcribe is not in front, and the switch for every toast:
+    #: the editors' names and defaults (quill.core.transcription_notify).
+    notify_transcription_finished: bool = True
+    toasts_enabled: bool = True
     #: The shared dictation settings, under their shared names.
     dictation: dict[str, Any] = field(default_factory=dict)
+    open_progress_on_start: bool = True
     #: Choose Your AI (codex.md 10A.6): "" is "not yet decided", migrated once.
     ai_connection: str = ""
     ai_own_key_provider: str = "openai"
@@ -132,7 +140,10 @@ def load_settings(data_dir: Path) -> TranscribeSettings:
         setattr(settings, name, str(raw.get(name, "") or "").strip())
     settings.start_in_tray = bool(raw.get("start_in_tray", False))
     settings.close_to_tray = bool(raw.get("close_to_tray", True))
+    settings.open_progress_on_start = bool(raw.get("open_progress_on_start", True))
     settings.inkwell_checked = bool(raw.get("inkwell_checked", False))
+    for name in _NOTIFY_FIELDS:
+        setattr(settings, name, bool(raw.get(name, True)))
     dictation = raw.get("dictation", {})
     if isinstance(dictation, dict):
         settings.dictation = {
@@ -175,13 +186,18 @@ def save_settings(data_dir: Path, settings: TranscribeSettings) -> None:
                 **{name: getattr(settings, name) for name in OPTIONAL_KEY_FIELDS},
                 "start_in_tray": settings.start_in_tray,
                 "close_to_tray": settings.close_to_tray,
+                "open_progress_on_start": settings.open_progress_on_start,
                 "inkwell_checked": settings.inkwell_checked,
+                **{name: getattr(settings, name) for name in _NOTIFY_FIELDS},
                 "dictation": dict(settings.dictation),
                 **{name: getattr(settings, name) for name in _AI_FIELDS},
             },
         ),
     )
 
+
+#: The two notification switches, each on unless the listener turned it off.
+_NOTIFY_FIELDS = ("notify_transcription_finished", "toasts_enabled")
 
 #: Choose Your AI's fields, saved as they are.
 _AI_FIELDS = (

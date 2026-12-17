@@ -1,4 +1,4 @@
-"""Episode > Listening Statistics... -- how much you listened, and to what.
+"""Tools > Listening Statistics... -- how much you listened, and to what.
 
 Shaped after the Player Information dialog, which is already the right answer
 for a report a screen-reader user needs to review: one read-only multiline
@@ -168,7 +168,7 @@ class PodcastStatsWindow:
         report_label = wx.StaticText(panel, label="Listening &report:")
         self._report = wx.TextCtrl(
             panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.BORDER_SIMPLE,
+            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SIMPLE,
         )
         self._report.SetHelpText(
             "Your listening figures for the chosen period. Read-only -- arrow "
@@ -335,7 +335,11 @@ class PodcastStatsWindow:
         )
         if answer != wx.YES:
             return
-        self._on_clear()
+        try:
+            self._on_clear()
+        except OSError:
+            self._announce("Could not clear listening history. Please try again.")
+            return
         self._sessions = []
         self._refresh()
 

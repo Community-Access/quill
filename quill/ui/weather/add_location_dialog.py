@@ -13,12 +13,16 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from quill.core.weather import geocoding
+from quill.core.weather import geocoding, ip_location
 from quill.core.weather import locations as loc_store
 from quill.core.weather.models import WeatherLocation
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.surface_lifetime import surface_tasks
+
+#: The box in Suggest My Location's question (the same shape as QUILL Scan's
+#: ask-before-sending question: Enter and Escape both mean Don't Look Up).
+DONT_ASK = "Don't ask me again"
 
 
 class AddLocationDialog:
@@ -43,6 +47,9 @@ class AddLocationDialog:
         self._announce = announce_cb or (lambda _m: None)
         self._added = False
         self._results: list[geocoding.GeocodeResult] = []
+        self._results_query = ""  # the search the results answer
+        self._add_single = False  # this search came from Enter
+        self._search_request = 0
 
         self.dialog = wx.Dialog(
             parent, title="Add Weather Location", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -70,18 +77,34 @@ class AddLocationDialog:
             "(56301), a city (Saint Cloud MN), a county, or a street "
             "address, or a forecast zone code (MDZ013). A bare "
             "latitude,longitude pair (45.56,-94.16) is used "
-            "exactly as typed, with no search. Enter searches; clearing the "
-            "field clears the results."
+            "exactly as typed, with no search. Enter searches, and a search "
+            "that finds one place adds it at once; with several, Enter again "
+            "adds the chosen one. Clearing the field clears the results."
         )
         search_row.Add(self._query, 1, wx.EXPAND | wx.RIGHT, 6)
         self._search_btn = wx.Button(self.dialog, label="&Search")
         self._search_btn.SetHelpText(
-            "Look the typed place up in the free OpenStreetMap search, "
+            "Look the typed place up with the free OpenStreetMap search, "
             "anywhere in the world, and fill the results list with the "
-            "matching places. The search "
-            "runs in the background; the status line below reports progress."
+            "matching places. Five-digit US ZIPs use a second keyless postal "
+            "service when OpenStreetMap is empty, times out or fails. The "
+            "search runs in the background; the status line below reports progress."
         )
         search_row.Add(self._search_btn, 0)
+        # Weather 3.0.3: one approximate place from this connection's internet
+        # address, offered as a result to add or ignore (ip_location.py).
+        self._suggest_btn = wx.Button(self.dialog, label="Suggest &My Location")
+        self._suggest_btn.SetHelpText(
+            "Offer the town your internet connection appears to come from, as an "
+            "approximate place at the top of the results. Nothing is saved unless you "
+            "choose Add Selected. It asks a location service, which sees your internet "
+            "address as any website does; nothing else is sent and nothing is kept. "
+            "With a VPN the town is wherever the VPN is."
+        )
+        # Never disabled, even in Safe Mode: a disabled button drops out of the Tab
+        # order and Alt+M would do nothing without a word. Pressing it explains.
+        self._suggesting = False
+        search_row.Add(self._suggest_btn, 0, wx.LEFT, 6)
         root.Add(search_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         results_label = wx.StaticText(self.dialog, label="&Results (choose one):")
@@ -132,13 +155,17 @@ class AddLocationDialog:
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)
         self.dialog.SetSizer(root)
 
-        self._query.Bind(wx.EVT_TEXT_ENTER, lambda _e: self._search())
+        self._query.Bind(wx.EVT_TEXT_ENTER, lambda _e: self._on_query_enter())
         from quill.ui.search_reset import bind_empty_query_reset
 
         bind_empty_query_reset(self._query, self._reset_results)
         self._search_btn.Bind(wx.EVT_BUTTON, lambda _e: self._search())
+        self._suggest_btn.Bind(wx.EVT_BUTTON, lambda _e: self._suggest())
         self._results_list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_result_selected())
         self._results_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._add_selected())
+        # On Windows the dialog takes Enter before the list's own key events,
+        # so Enter on a result is caught here, ahead of everything.
+        self.dialog.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
         self._add_btn.Bind(wx.EVT_BUTTON, lambda _e: self._add_selected())
 
     def show(self) -> bool:
@@ -164,19 +191,52 @@ class AddLocationDialog:
 
     def _reset_results(self) -> None:
         """Emptying the search field empties the results list (search_reset.py)."""
+        self._search_request += 1  # a late answer for the cleared query must not refill it
+        self._search_btn.Enable(True)
         if not self._results:
+            self._status.SetLabel("")
             return
         self._results = []
         self._results_list.Set([])
         self._add_btn.Enable(False)
         self._status.SetLabel("")
 
-    def _search(self) -> None:
+    def _on_query_enter(self) -> None:
+        """Enter in the search box: add the chosen match of this same search,
+        else search -- and a search started by Enter that finds exactly one
+        place adds it, so typing a ZIP and pressing Enter is enough."""
+        query = self._query.GetValue().strip()
+        if (
+            query
+            and query == self._results_query
+            and self._results
+            and self._results_list.GetSelection() >= 0
+        ):
+            self._add_selected()
+            return
+        self._search(add_single=True)
+
+    def _on_char_hook(self, event: Any) -> None:
+        """Enter on a chosen result adds it; every other key goes on as usual."""
+        wx = self._wx
+        if (
+            event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
+            and not event.HasAnyModifiers()
+            and wx.Window.FindFocus() is self._results_list
+        ):
+            self._add_selected()
+            return
+        event.Skip()
+
+    def _search(self, add_single: bool = False) -> None:
+        self._add_single = add_single
         query = self._query.GetValue().strip()
         if not query:
             self._announce("Type a ZIP code, city, county, or address to search.")
             self._query.SetFocus()
             return
+        self._search_request += 1
+        request = self._search_request
         self._search_btn.Enable(False)
         self._status.SetLabel(f"Searching for {query}...")
         self._announce(f"Searching for {query}.")
@@ -188,11 +248,19 @@ class AddLocationDialog:
                 return exc
 
         def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._searched, query, result)
+            self._wx.CallAfter(self._searched, request, query, result)
 
-        self._task_manager.submit("weather-search", _work, on_success=_ok, on_failure=None)
+        def _failed(_op: str, error: BaseException) -> None:
+            self._wx.CallAfter(self._searched, request, query, error)
 
-    def _searched(self, query: str, result: object) -> None:
+        try:
+            self._task_manager.submit("weather-search", _work, on_success=_ok, on_failure=_failed)
+        except RuntimeError as error:
+            self._searched(request, query, error)
+
+    def _searched(self, request: int, query: str, result: object) -> None:
+        if request != self._search_request:
+            return
         self._search_btn.Enable(True)
         if isinstance(result, geocoding.WeatherGeocodeError):
             self._results = []
@@ -201,8 +269,25 @@ class AddLocationDialog:
             self._status.SetLabel(str(result))
             self._announce(str(result))
             return
-        results = result if isinstance(result, list) else []
+        if isinstance(result, BaseException):
+            self._results = []
+            self._results_list.Set([])
+            self._add_btn.Enable(False)
+            message = f"Could not finish searching for '{query}'. Try again."
+            self._status.SetLabel(message)
+            self._announce(message)
+            return
+        if not isinstance(result, list):
+            self._results = []
+            self._results_list.Set([])
+            self._add_btn.Enable(False)
+            message = f"Could not read the search results for '{query}'. Try again."
+            self._status.SetLabel(message)
+            self._announce(message)
+            return
+        results = result
         self._results = results
+        self._results_query = query
         self._results_list.Set([r.display_name for r in results])
         self._add_btn.Enable(bool(results))
         if not results:
@@ -210,14 +295,137 @@ class AddLocationDialog:
             self._announce(f"No places found for {query}.")
             return
         self._results_list.SetSelection(0)
+        if len(results) == 1 and self._add_single:
+            self._add_selected()  # one match from Enter: nothing to choose
+            return
         self._status.SetLabel(
             f"{len(results)} result{'' if len(results) == 1 else 's'}. Choose one."
         )
         self._announce(
             f"{len(results)} result{'' if len(results) == 1 else 's'}. "
-            "Arrow to a place and press Add Selected."
+            "Arrow to a place and press Enter to add it."
         )
         self._results_list.SetFocus()
+
+    # -- Suggest My Location (3.0.3) -----------------------------------------------
+
+    def _ask_first(self) -> bool:
+        """True when the lookup may go ahead: not asked, or the answer was Look Up."""
+        from quill.core.weather import settings as settings_mod
+
+        settings = settings_mod.load_settings(self._data_dir)
+        if not settings.suggest_location_ask_first:
+            return True
+        wx = self._wx
+        from quill.ui.dialog_contract import show_modal_dialog
+
+        box = wx.RichMessageDialog(
+            self.dialog,
+            "Suggest your location from your internet address?",
+            "Suggest My Location",
+            wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION,
+        )
+        try:
+            box.SetExtendedMessage(
+                "ipapi.co (or ipwho.is) is asked where your internet address is; it sees "
+                "that address, as any website does, and nothing else. With a VPN the town "
+                "is wherever the VPN is. Nothing is kept unless you add the place.\n\n"
+                "To be asked again, use the Ask before each Suggest My Location request "
+                "box in Settings, General."
+            )
+            box.SetOKCancelLabels("Look Up", "Don't Look Up")
+            apply_modal_ids(box, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
+            box.ShowCheckBox(DONT_ASK)
+            answer = show_modal_dialog(box, "Suggest My Location")
+            stop = bool(box.IsCheckBoxChecked())
+        finally:
+            box.Destroy()
+        if answer not in (wx.ID_OK, wx.OK):
+            return False
+        if stop:
+            settings.suggest_location_ask_first = False
+            try:
+                settings_mod.save_settings(self._data_dir, settings)
+            except OSError:
+                pass  # it is still a yes for this press
+        return True
+
+    def _suggest(self) -> None:
+        if self._safe_mode:
+            self._announce("Weather is a network service and is turned off in Safe Mode.")
+            return
+        if self._suggesting:
+            self._announce("Still finding your approximate location.")
+            return
+        if not self._ask_first():
+            return  # Don't Look Up: nothing sent, and focus is back on the button
+        self._search_request += 1  # a late search answer must not replace the suggestion
+        request = self._search_request
+        # The search this supersedes will never answer, so its button comes back now.
+        # The Suggest button is not disabled: disabling the focused control moves focus.
+        self._search_btn.Enable(True)
+        self._suggesting = True
+        self._status.SetLabel("Finding your approximate location...")
+        self._announce("Finding your approximate location.")
+
+        def _work(**_kwargs: Any) -> object:
+            try:
+                return ip_location.suggest_location(safe_mode=self._safe_mode)
+            except geocoding.WeatherGeocodeError as exc:
+                return exc
+
+        def _ok(_op: str, result: object) -> None:
+            self._wx.CallAfter(self._suggested, request, result)
+
+        def _failed(_op: str, error: BaseException) -> None:
+            self._wx.CallAfter(self._suggested, request, error)
+
+        try:
+            self._task_manager.submit(
+                "weather-suggest-location", _work, on_success=_ok, on_failure=_failed
+            )
+        except RuntimeError as error:
+            self._suggested(request, error)
+
+    def _suggested(self, request: int, result: object) -> None:
+        self._suggesting = False
+        if request != self._search_request:
+            return
+        if not isinstance(result, geocoding.GeocodeResult):
+            # The plain sentence, not str(): a CodedError's str() leads with its code.
+            message = (
+                str(result.args[0])
+                if isinstance(result, geocoding.WeatherGeocodeError) and result.args
+                else ip_location.OFFLINE
+            )
+            self._status.SetLabel(message)
+            self._announce(message)
+            return
+        place = result.display_name.replace(f" {ip_location.APPROXIMATE}", "")
+        near = ip_location.nearby_saved(result, self._store.locations)
+        if near is not None:
+            message = (
+                f"Your approximate location, {place}, is near {near.display_name}, "
+                "which is already one of your places."
+            )
+            self._status.SetLabel(message)
+            self._announce(message)
+            return
+        # The suggestion leads the list; any matches already there stay below it.
+        self._results = [result] + [r for r in self._results if r.query != result.query]
+        self._results_list.Set([r.display_name for r in self._results])
+        self._results_list.SetSelection(0)
+        self._add_btn.Enable(True)
+        self._status.SetLabel(
+            f"Suggested from your internet address: {place} (approximate). Add Selected "
+            "saves it, or search for a place instead."
+        )
+        # Focus first: the reader says the selected place itself (GATE-13). Then,
+        # once it has, only what it cannot know: where the place came from.
+        self._results_list.SetFocus()
+        self._wx.CallLater(
+            150, self._announce, "Suggested from your internet address. Add Selected saves it."
+        )
 
     def _on_result_selected(self) -> None:
         self._add_btn.Enable(self._results_list.GetSelection() >= 0)
@@ -240,17 +448,21 @@ class AddLocationDialog:
             self._announce(f"Wind is shown in {_WIND_UNIT_WORDS[s.wind_unit]} for this country.")
 
     def _add_selected(self) -> None:
+        if self._added:  # Enter reaches here twice: the list key and the default button
+            return
         index = self._results_list.GetSelection()
         if not (0 <= index < len(self._results)):
             self._announce("Choose a place from the results first.")
             return
         result = self._results[index]
-        name = self._name.GetValue().strip() or result.display_name
+        # A suggestion is "approximate" in the list, never in the name it is saved under.
+        plain = result.display_name.replace(f" {ip_location.APPROXIMATE}", "")
+        name = self._name.GetValue().strip() or plain
         location = WeatherLocation(
             display_name=name,
             latitude=result.latitude,
             longitude=result.longitude,
-            resolved_name=result.display_name,
+            resolved_name=plain,
             state=result.state,
             query=result.query,
             zone_id=result.zone_id,

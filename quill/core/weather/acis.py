@@ -9,7 +9,13 @@ places Weather History asks ACIS for three things:
   daily record of high, low and precipitation. Chosen once a year per place.
 * **The 1991-2020 normals** for a calendar day (``StnData`` with ``normal``).
 * **The records** for a calendar day (``StnData``, one value per year on that
-  date, reduced to the extreme and the year it happened).
+  date, reduced to the extreme and the year it happened). The same reply also
+  carries each year's own values (``years``), so Weather History's "the same
+  date over the years" comes from the station that holds the record, and the
+  two can never disagree (Weather 3.0.1: a reader saw a record high of 74
+  beside a 20-year history whose warmest was 70, because the years came from
+  ERA5 reanalysis). One request, as before: the summary was only ever asked
+  for alone (``smry_only``); dropping that flag returns the rows too.
 
 Requests are GETs with ACIS's ``params`` query (so they go through the one
 weather egress chokepoint, ``_http.http_json``). Values come back in degrees
@@ -265,7 +271,9 @@ def records(
     """The station's records for a calendar day, through its last occurrence.
 
     Each record is ``{"value": metric, "year": int}``; temperatures in degrees
-    Celsius, precipitation in millimetres, snow in centimetres.
+    Celsius, precipitation in millimetres, snow in centimetres. ``years`` maps
+    each year (as text, for JSON) to that date's own high, low, precipitation
+    and snow at the station, in the same units; a missing value is ``None``.
     """
     end = last_completed(month, day, today)
     start = _calendar_date(month, day, max(station.first_year, 1850))
@@ -277,7 +285,6 @@ def records(
             "interval": [1, 0, 0],
             "duration": 1,
             "smry": {"reduce": reduce, "add": "date"},
-            "smry_only": 1,
         }
         for _key, name, reduce in _RECORD_ELEMS
     ]
@@ -315,4 +322,33 @@ def records(
         if name in ("pcpn", "snow") and raw <= TRACE_INCHES:
             continue  # a "record" of a trace is no record
         out[key] = {"value": value, "year": year}
+    out["years"] = _years(data.get("data"))
+    return out
+
+
+def _years(rows: Any) -> dict[str, dict[str, float | None]]:
+    """Each year's values on the date, from a StnData reply's ``data`` rows.
+
+    A row is ``[date, maxt, maxt, mint, mint, pcpn, snow]``, in the order of
+    :data:`_RECORD_ELEMS` (each element is asked for twice, for its highest and
+    its lowest, so the second copy is skipped).
+    """
+    out: dict[str, dict[str, float | None]] = {}
+    if not isinstance(rows, list):
+        return out
+    for row in rows:
+        if not (isinstance(row, list) and len(row) >= 7):
+            continue
+        year = _parse_year(row[0])
+        if year is None:
+            continue
+        high, low, rain, snow = (_value(row[i]) for i in (1, 3, 5, 6))
+        if high is None and low is None and rain is None:
+            continue  # the station did not report that day
+        out[str(year)] = {
+            "high_c": f_to_c(high),
+            "low_c": f_to_c(low),
+            "precip_mm": in_to_mm(rain),
+            "snow_cm": None if snow is None else snow * 2.54,
+        }
     return out

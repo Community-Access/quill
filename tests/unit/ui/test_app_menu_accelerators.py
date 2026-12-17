@@ -38,6 +38,9 @@ _APPS_DIR = Path(__file__).resolve().parents[3] / "quill" / "apps"
 #: coverage test at the bottom fails if a file under quill/apps grows a
 #: menu_bar and is not named here.
 APP_MENU_FILES = (
+    # The two split-out products (QUILL GitHub, QUILL Press), 2026-12.
+    "quillgithub.py",
+    "quillpress.py",
     "radio.py",
     # Radio's bar moved to its own mixin under F-08 (2026-10-03).
     "radio_menu_bar.py",
@@ -45,6 +48,12 @@ APP_MENU_FILES = (
     # Cast's View menu, split out of podcasts_menu.py (fef27b3); it appends
     # its own top-level menu, so it is scanned like any other bar module.
     "podcasts_view_menu.py",
+    # The menus R-MENUS split out of podcasts_menu.py (2026-12-15): Episode,
+    # Playback, Transcript and Tools each append their own top-level menu.
+    "podcasts_menu_episode.py",
+    "podcasts_menu_playback.py",
+    "podcasts_menu_transcript.py",
+    "podcasts_menu_tools.py",
     # The Media Player's bar moved to its own mixin under GATE-11 when the
     # output-device row arrived (2026-09-29); player.py no longer builds one.
     "player_menus.py",
@@ -57,12 +66,19 @@ APP_MENU_FILES = (
     "transcribe_menus.py",
     # Its AI menu, appended to that bar (codex.md Phase 3, 2026-11-01).
     "transcribe_ai.py",
+    # QuillVille's bar (2026-12-09). Every label comes from _menu_label, so the
+    # real bar is walked in test_menu_accelerators.py instead.
+    "quillville_menus.py",
     "weather.py",
     # Quill Weather's Places menu, built by its home screen (2026-12-01). Its
     # labels come from a table and its place rows are f-strings, so the walk in
     # tests/unit/apps/test_weather_home.py checks the real bar instead.
     "weather_home.py",
+    # Its View menu (Compact Report, 3.0.1 build 2), labelled through _menu_label.
+    "weather_view.py",
     "converter.py",
+    # Capture uses a dynamic table; test_capture_menus walks its real bar.
+    "capture.py",
     "beacon/app.py",
     # Its Assist menu: the three local helpers, then the AI rows (codex.md
     # Phase 3, 2026-11-01).
@@ -168,5 +184,9 @@ def test_every_app_with_a_menu_bar_is_covered() -> None:
 
 def test_the_scanner_is_actually_looking_at_something() -> None:
     """A gate that finds no bar menus passes everything."""
-    tree = ast.parse((_APPS_DIR / "podcasts_menu.py").read_text(encoding="utf-8"))
-    assert len(_bar_menu_vars(tree)) >= 4
+    # Cast's bar, which is built across several modules since R-MENUS.
+    found: set[tuple[str, str]] = set()
+    for path in sorted(_APPS_DIR.glob("podcasts_*menu*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        found |= {(path.name, var) for var in _bar_menu_vars(tree)}
+    assert len(found) >= 4, found

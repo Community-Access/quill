@@ -97,3 +97,30 @@ def test_a_favorite_without_a_directory_id_heals_by_its_old_address() -> None:
     assert favorite.station is healed
     assert frame._saved == [True]
     assert frame._played == [healed]
+
+
+def test_a_result_after_the_listener_tuned_elsewhere_heals_but_does_not_play() -> None:
+    """#3808: recovery used to play the healed station over the listener's choice."""
+    from quill.ui.radio.playback_state import RadioPlayerState
+
+    favorite = SimpleNamespace(station=None)
+    frame = _frame(favorite)
+    failed = RadioStation(name="KSPN", stream_url="https://dead/live", station_uuid="u1")
+    other = RadioStation(name="Other", stream_url="https://other/live")
+    frame._radio_controller.state = SimpleNamespace(state=RadioPlayerState.PLAYING, station=other)
+    healed = RadioStation(name="KSPN", stream_url="https://good/live", station_uuid="u1")
+    frame._radio_apply_recovery(RecoveryResult(station=healed, message="Trying it."), failed)
+    assert frame._played == []
+    assert frame._announced == []
+    assert favorite.station is healed
+
+
+def test_a_result_for_the_station_still_in_error_plays() -> None:
+    from quill.ui.radio.playback_state import RadioPlayerState
+
+    frame = _frame()
+    failed = RadioStation(name="KSPN", stream_url="https://dead/live")
+    frame._radio_controller.state = SimpleNamespace(state=RadioPlayerState.ERROR, station=failed)
+    healed = RadioStation(name="KSPN", stream_url="https://good/live")
+    frame._radio_apply_recovery(RecoveryResult(station=healed, message="Trying it."), failed)
+    assert frame._played == [healed]

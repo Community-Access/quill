@@ -136,8 +136,14 @@ def test_switching_place_fetches_off_thread_and_says_only_the_headline(home) -> 
     _land(home, _report(places[1], alerts=1))
     text = home._home_report.GetValue()
     assert text.startswith("Weather for Denver.")
-    assert "Active alerts: 1 in effect." in text and "Current conditions:" in text
-    assert "Forecast:\n\nTonight: 55 degrees Fahrenheit" in text  # a paragraph per period
+    assert "Active alerts:" not in text and "Current conditions:" in text
+    assert "Tonight:" not in text
+    assert home._home_alert_button.GetLabel() == "1 active alert: Flood Warning"
+    home._home_view.SetSelection(1)
+    home._home_redraw(reset_caret=True)
+    assert "Forecast:\nForecast from Open-Meteo, for this location.\n\nTonight: 55" in (
+        home._home_report.GetValue()
+    )
     assert home.said == ["Denver: 70 degrees Fahrenheit, sunny. 1 alert, Flood Warning."]
 
 
@@ -202,17 +208,72 @@ def test_an_automatic_refresh_is_quiet_unless_the_alerts_change(home) -> None:
     ]
 
 
-def test_weather_now_and_active_alerts_focus_the_report(home, monkeypatch) -> None:
-    place = home._home_places[0]
+def test_weather_now_and_active_alerts_have_distinct_destinations(home, monkeypatch) -> None:
+    from quill.ui.weather import alert_window
+
     home.home_refresh(say_place=False)
-    _land(home, _report(place, alerts=1))
-    focused: list[bool] = []
-    monkeypatch.setattr(home._home_report, "SetFocus", lambda: focused.append(True))
+    _land(home, _report(home._home_places[0], alerts=2))
+    expected = []
+    returned = []
+
+    class AlertView:
+        alive = True
+
+        def __init__(self, _wx, *, on_closed, **_kwargs):
+            self.on_closed = on_closed
+
+        def add(self, alerts, place, *, summaries):
+            assert summaries == {}
+            expected.append(([alert.id for alert in alerts], place))
+
+        def present(self):
+            expected.append("opened")
+
+    monkeypatch.setattr(alert_window, "WeatherAlertWindow", AlertView)
+    monkeypatch.setattr(wx.Window, "FindFocus", lambda: home._home_alert_button)
+    monkeypatch.setattr(home._home_alert_button, "SetFocus", lambda: returned.append("button"))
+    monkeypatch.setattr(home._home_report, "SetFocus", lambda: returned.append("report"))
+    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, home._home_alert_button.GetId())
+    home._home_alert_button.GetEventHandler().ProcessEvent(event)
+    assert expected == [(["a0", "a1"], "Tucson"), "opened"]
+    assert "Flood Warning issued" not in home._home_report.GetValue()
+    home._home_alert_view.on_closed()
+    assert returned == ["button"]
+
+    home._home_view.SetSelection(1)
+    home.open_weather_center()
+    assert home._home_view.GetSelection() == 0
+    assert home._home_report.GetInsertionPoint() == 0
+    assert returned == ["button", "report"]
+
+
+def test_native_choice_updates_same_pane_without_moving_focus(home, monkeypatch) -> None:
+    home.home_refresh(say_place=False)
+    _land(home, _report(home._home_places[0]))
+    box = home._home_report
+    focused = []
+    monkeypatch.setattr(box, "SetFocus", lambda: focused.append(True))
+    assert not home._home_alert_button.IsShown()
+    home._home_view.SetSelection(2)
+    event = wx.CommandEvent(wx.EVT_CHOICE.typeId, home._home_view.GetId())
+    home._home_view.GetEventHandler().ProcessEvent(event)
+    assert home._home_report is box
+    assert "hourly forecast is unavailable" in box.GetValue()
+    assert not focused
+
+
+def test_unavailable_alert_feed_is_not_no_alerts(home) -> None:
+    from quill.ui.weather.status_bar import _alert_text
+
+    home.home_refresh(say_place=False)
+    report = _report(home._home_places[0])
+    report.notes.append("Active alerts could not be checked -- try Refresh.")
+    _land(home, report)
+    assert _alert_text(home) == "Unavailable"
+    assert not home._home_alert_button.IsShown()
+    assert "No alerts" not in home.said[-1]
     home.open_weather_center(focus_alerts=True)
-    assert focused == [True]
-    caret = home._home_report.GetInsertionPoint()
-    line = home._home_report.GetValue()[caret:].splitlines()[0]
-    assert line == "Active alerts: 1 in effect."
+    assert "could not be checked" in home.said[-1]
 
 
 def test_safe_mode_says_so_in_the_report_and_fetches_nothing(home) -> None:
@@ -246,7 +307,8 @@ def test_places_menu_lists_every_place_with_its_key(home) -> None:
     assert "&3 Boise\tAlt+3" in labels
     assert "Make This the &Primary Place\tCtrl+Alt+Shift+Home" in labels
     weather = [item.GetItemLabelText() for item in _items(bar.GetMenu(2))]
-    assert "Weather Now" in weather and "Active Alerts" in weather  # no window: no "..."
+    assert "Weather Now" in weather  # switches the current pane
+    assert "Active Alerts..." in weather  # opens a separate report
 
 
 def test_every_enabled_menu_item_and_tray_item_has_a_handler(
@@ -548,3 +610,107 @@ def test_a_failure_for_a_new_place_does_not_claim_an_earlier_reading(home) -> No
     home.home_show_place(1)
     _land(home, nws.WeatherError("down"))
     assert "Still showing" not in home._home_report.GetValue()
+
+
+def test_view_compact_report_switches_redraws_and_says_the_style(home) -> None:
+    """Weather 3.0.1: View > Compact Report (Ctrl+Shift+K) for braille readers."""
+    location = home._home_location()
+    home.home_refresh(say_place=False)
+    home.jobs.jobs[-1]["on_success"]("weather-home", _report(location))
+    assert "Right now it is 70 degrees" in home._home_report.GetValue()
+    item = home.frame.GetMenuBar().FindItemById(home._report_style_item_id)
+    assert "\tCtrl+Shift+K" in item.GetItemLabel()
+    assert not item.IsChecked()
+    home.toggle_report_style()
+    text = home._home_report.GetValue()
+    assert "Temperature: 70 degrees Fahrenheit" in text.splitlines()
+    assert settings_mod.load_settings(home.data_dir).report_style == "compact"
+    assert item.IsChecked()
+    assert home.said[-1] == "Compact report, one figure to a line. At the top of the report."
+    assert home._home_report.GetInsertionPoint() == 0
+    home.toggle_report_style()
+    assert "Right now it is 70 degrees" in home._home_report.GetValue()
+    assert home.said[-1] == "Report in sentences. At the top of the report."
+
+
+def test_tab_reaches_show_weather_between_location_and_the_report(home) -> None:
+    """3.1 bug: Tab skipped Show weather, because the status row's Tab list
+    named only Location and the report. Only Alt+S reached the dropdown."""
+    controls = home._weather_app_tab_controls()
+    assert home._home_view in controls
+    order = [c for c in controls if c in (home._home_choice, home._home_view, home._home_report)]
+    assert order == [home._home_choice, home._home_view, home._home_report]
+    home._home_alert_button.Show(False)
+    assert home._home_alert_button not in home._weather_app_tab_controls()
+    home._home_alert_button.Show(True)
+    controls = home._weather_app_tab_controls()
+    assert controls.index(home._home_view) < controls.index(home._home_alert_button)
+    assert controls.index(home._home_alert_button) < controls.index(home._home_report)
+
+
+def test_native_refresh_and_tray_keep_the_window_tree_and_ids_bounded(home, monkeypatch) -> None:
+    """Use actual wx menus, controls and reservations without a blocking tray popup."""
+    import gc
+    import weakref
+
+    from quill.ui.weather import home_context
+
+    def tree(window):
+        return (int(window.GetId()), tuple(tree(child) for child in window.GetChildren()))
+
+    def windows():
+        return sorted(int(top.GetId()) for top in wx.GetTopLevelWindows()), tree(home.frame)
+
+    # Reuse the fixture's inert task manager and return synthetic results directly.
+    # No OS icon or provider call. Navigate the live menu before it is destroyed.
+    monkeypatch.setattr(home_context, "probe", lambda *_: None)
+    monkeypatch.setattr(home, "_weather_monitoring_active", lambda: False)
+    monkeypatch.setattr(
+        home, "weather_place_label_states", lambda: [("Tucson", True), ("Denver", False)]
+    )
+    selected = []
+    monkeypatch.setattr(home, "toggle_weather_place_by_index", selected.append)
+    seen = []
+
+    def inspect_menu(menu):
+        labels = [row.GetItemLabelText() for row in menu.GetMenuItems() if not row.IsSeparator()]
+        assert "Quick Weather" in labels and "Watched Places" in labels
+        places = next(row.GetSubMenu() for row in menu.GetMenuItems() if row.GetSubMenu())
+        event = wx.CommandEvent(wx.wxEVT_MENU, places.GetMenuItems()[1].GetId())
+        assert menu.ProcessEvent(event)
+        seen.append(len(labels))
+
+    previous = home._tray_icon
+    home._tray_icon = SimpleNamespace(PopupMenu=inspect_menu)
+    report = _report(home._home_location())
+
+    def run_cycle():
+        home.home_refresh(automatic=True)
+        _land(home, report)
+        home.jobs.jobs.clear()
+        home._home_rebuild_place_rows()
+        home._on_tray_right_click(home._build_weather_tray_menu)
+
+    try:
+        run_cycle()
+        expected = windows()
+        pinned = len(home._menu_id_refs)
+        native = wx.NewIdRef
+        refs = []
+
+        def tracked():
+            ref = native()
+            refs.append(weakref.ref(ref))
+            return ref
+
+        monkeypatch.setattr(wx, "NewIdRef", tracked)
+        for _ in range(1000):
+            run_cycle()
+        gc.collect()
+        assert len(seen) == 1001
+        assert selected == [1] * 1001
+        assert len(refs) >= 8000 and not any(ref() is not None for ref in refs)
+        assert len(home._menu_id_refs) == pinned
+        assert windows() == expected
+    finally:
+        home._tray_icon = previous

@@ -134,6 +134,14 @@ class ChapterReviewDialog:
         delete_btn.Bind(wx.EVT_BUTTON, self._on_delete)
         save_btn.Bind(wx.EVT_BUTTON, self._on_save)
         self._list.Bind(wx.EVT_LISTBOX_DCLICK, self._on_preview)
+        # Enter on the list previews the mark, as the comment above promises.
+        # A char hook, because the dialog's default button (Save) would
+        # otherwise take Enter first and close the dialog mid-review.
+        from quill.ui.list_enter_hook import bind_enter_on_list
+
+        self._list_enter_hook = bind_enter_on_list(
+            self.dialog, self._list, lambda: self._on_preview(None)
+        )
         self._list.Bind(wx.EVT_LISTBOX, self._on_select)
 
         self._refill(select=0)

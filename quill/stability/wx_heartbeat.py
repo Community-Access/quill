@@ -127,6 +127,14 @@ class WxHeartbeatWatchdog:
             return False
         return age >= self.warn_dump_after_seconds and not self._warn_dumped_this_episode
 
+    def _safe_dump(self, reason: str) -> None:
+        # One I/O error (disk full, log folder gone) used to kill the watchdog
+        # thread silently, leaving the session unwatched (#2497).
+        try:
+            self.dump_callback(reason)
+        except Exception:
+            logger.exception("wx UI heartbeat: stack dump failed; watchdog continues")
+
     def _run(self) -> None:
         last_dump_time = 0.0
         self._warn_dumped_this_episode = False
@@ -143,9 +151,9 @@ class WxHeartbeatWatchdog:
             # never reach the 15 s hard-dump threshold (e.g. a ~7 s startup block).
             if self._should_warn_dump(age):
                 logger.warning("wx UI heartbeat: capturing stacks at %.1f s stall", age)
-                self.dump_callback(f"wx UI heartbeat stale for {age:.1f} seconds (warn-level)")
+                self._safe_dump(f"wx UI heartbeat stale for {age:.1f} seconds (warn-level)")
                 self._warn_dumped_this_episode = True
             if self._should_dump(age, now, last_dump_time):
                 logger.error("wx UI appears blocked for %.1f seconds", age)
-                self.dump_callback(f"wx UI heartbeat stale for {age:.1f} seconds")
+                self._safe_dump(f"wx UI heartbeat stale for {age:.1f} seconds")
                 last_dump_time = now

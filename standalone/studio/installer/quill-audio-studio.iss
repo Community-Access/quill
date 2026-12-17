@@ -258,3 +258,5 @@ begin
   Result := True;
   LaunchIfChosen(CurPageID);
 end;
+
+#include "..\..\..\installer\license-radio-group.isi"

@@ -73,6 +73,11 @@ def register_weather_commands(host: Any) -> None:
         ("weather.tropical_storms", "Weather: Tropical Storms", host.weather_tropical_storms),
         ("weather.report_fields", "Weather: Report Fields...", host.open_weather_report_fields),
         ("weather.around", "Weather: Weather Around Me...", host.weather_around_me),
+        (
+            "weather.report_style",
+            "Weather: Compact Report On or Off",
+            host.toggle_report_style,
+        ),
     ):
         host.commands.try_register(
             command_id, title, handler, host._binding_for(command_id), feature_id="core.weather"

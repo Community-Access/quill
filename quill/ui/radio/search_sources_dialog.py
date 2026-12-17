@@ -109,6 +109,11 @@ class SearchSourcesDialog:
 
         self._toggle_btn.Bind(wx.EVT_BUTTON, lambda _e: self._toggle())
         self._list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._toggle())
+        # Enter on a source flips it. A char hook, because Close is the
+        # dialog's default button and would otherwise take Enter first.
+        from quill.ui.list_enter_hook import bind_enter_on_list
+
+        self._list_enter_hook = bind_enter_on_list(self.dialog, self._list, self._toggle)
         all_btn.Bind(wx.EVT_BUTTON, lambda _e: self._set_all(search_sources.SOURCE_IDS))
         reset_btn.Bind(wx.EVT_BUTTON, lambda _e: self._set_all(search_sources.DEFAULT_ENABLED))
         close_btn.Bind(wx.EVT_BUTTON, lambda _e: self.dialog.EndModal(wx.ID_CLOSE))

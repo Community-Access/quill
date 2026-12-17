@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import os
 import sys
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 
@@ -112,12 +113,11 @@ def install_mpv(
             "Automatic mpv download is Windows-only. On macOS install mpv with "
             "Homebrew (brew install mpv) and point QUILL_LIBMPV at its library."
         )
-    dest = Path(dest_dir) if dest_dir is not None else managed_mpv_dir()
-    dest.mkdir(parents=True, exist_ok=True)
-
     from quill.core import release_assets
 
     try:
+        dest = Path(dest_dir) if dest_dir is not None else managed_mpv_dir()
+        dest.mkdir(parents=True, exist_ok=True)
         # Verified, atomic and SHA-pinned in the shared core: nothing lands in
         # *dest* unless the checksum passed, so a failed download can never
         # leave a half-written DLL for ctypes to load.
@@ -129,6 +129,12 @@ def install_mpv(
         )
     except release_assets.ReleaseAssetError as exc:
         raise MpvInstallError(str(exc)) from exc
+    except zipfile.BadZipFile as exc:
+        raise MpvInstallError("The mpv download could not be opened. Download it again.") from exc
+    except OSError as exc:
+        raise MpvInstallError(
+            "Could not install mpv. Check free space and folder permissions, then try again."
+        ) from exc
 
     dll = dest / DLL_NAME
     if not dll.is_file():

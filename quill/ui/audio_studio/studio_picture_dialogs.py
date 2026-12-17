@@ -44,14 +44,16 @@ class PictureChoices:
     folder: str = ""
     subfolders: bool = False
     target: int = 0
+    retry_declined: bool = False
 
 
 class _StyleAndDetails:
-    """The rows both windows share: prompt style, photo details, location, ceiling."""
+    """The rows both windows share: prompt style, photo details, location, retry, ceiling."""
 
     style: wx.Choice
     details: wx.CheckBox
     location: wx.CheckBox
+    retry: wx.CheckBox
     ceiling: wx.SpinCtrl
     _styles: list[dict[str, str]]
 
@@ -88,6 +90,18 @@ class _StyleAndDetails:
         )
         self.location.SetValue(False)
         layout.Add(self.location, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+        self.retry = wx.CheckBox(
+            owner, label="&Try a declined picture again in the Technical, then the Artistic style"
+        )
+        self.retry.SetHelpText(
+            "Off unless you check it. When the AI declines to describe a picture, ask it again "
+            "with a differently worded prompt: each try is one more request. Never used with a "
+            "prompt you wrote yourself."
+        )
+        self.retry.SetValue(False)
+        self.style.Bind(wx.EVT_CHOICE, self._style_changed)
+        layout.Add(self.retry, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+        self._style_changed(None)
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.Add(
             wx.StaticText(owner, label="At most this many pictures in one &run"),
@@ -98,11 +112,21 @@ class _StyleAndDetails:
         self.ceiling = wx.SpinCtrl(owner, min=1, max=MAX_CEILING, initial=max(1, ceiling))
         set_accessible_name(self.ceiling, "At most this many pictures in one run")
         self.ceiling.SetHelpText(
-            "The run stops after this many pictures. Run it again for the rest; pictures already "
-            "described are never sent twice."
+            "The run stops after this many pictures are described; a picture the AI declines "
+            "does not count. Run it again for the rest; pictures already described are never "
+            "sent twice."
         )
         row.Add(self.ceiling, 0)
         layout.Add(row, 0, wx.ALL, 10)
+
+    def _style_changed(self, _event: wx.Event | None) -> None:
+        from quill.core.ai.picture_declines import retry_styles
+
+        chosen = self._styles[max(0, self.style.GetSelection())]["id"]
+        can_retry = bool(retry_styles(chosen))  # never for a custom prompt
+        self.retry.Enable(can_retry)
+        if not can_retry:
+            self.retry.SetValue(False)
 
     def _details_changed(self, _event: wx.Event | None) -> None:
         self.location.Enable(self.details.GetValue())
@@ -117,6 +141,7 @@ class _StyleAndDetails:
             "prompt": resolve_prompt_text(chosen["id"]),
             "details": self.details.GetValue(),
             "location": self.details.GetValue() and self.location.GetValue(),
+            "retry_declined": self.retry.IsEnabled() and self.retry.GetValue(),
             "ceiling": int(spin_value(self.ceiling)),
         }
 

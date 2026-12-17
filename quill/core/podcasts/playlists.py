@@ -9,7 +9,7 @@ list in the app. wx-free, strict-typed.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -52,7 +52,9 @@ def _resolve_manual(
     return result
 
 
-def _predicates(rules: PlaylistRules) -> list[Callable[[PodcastShow, PodcastEpisode], bool]]:
+def _predicates(
+    rules: PlaylistRules, library: PodcastLibrary | None = None
+) -> list[Callable[[PodcastShow, PodcastEpisode], bool]]:
     """One callable per rule the listener actually set.
 
     Built as a list rather than a chain of ``continue`` statements because the
@@ -69,7 +71,12 @@ def _predicates(rules: PlaylistRules) -> list[Callable[[PodcastShow, PodcastEpis
     elif rules.episode_status == "played":
         checks.append(lambda _show, episode: bool(episode.played))
     elif rules.episode_status == "in_progress":
-        checks.append(lambda _show, episode: episode.position_ms > 0 and not episode.played)
+        # The one meaning of "in progress" (finish_window.is_in_progress), so a
+        # smart playlist -- and the AI that writes its rules -- agrees with the
+        # In progress filter and Continue Listening about the closing credits.
+        from quill.core.podcasts.finish_window import is_in_progress, window_for
+
+        checks.append(lambda show, episode: is_in_progress(episode, window_for(library, show)))
 
     if rules.progress == "unstarted":
         checks.append(lambda _show, episode: not episode.position_ms and not episode.played)
@@ -128,33 +135,22 @@ def _predicates(rules: PlaylistRules) -> list[Callable[[PodcastShow, PodcastEpis
     return checks
 
 
-def _in_scope(library: PodcastLibrary, rules: PlaylistRules, show: PodcastShow) -> bool:
-    """Whether *show* is one of the ones this playlist is even about.
-
-    Scope is always AND, whatever the match mode says. "Any of these rules, but
-    only within these shows" is what somebody naming a folder means; a folder
-    that ORed with the other rules would pull in the whole library the moment a
-    second rule matched anything.
-    """
-    if rules.show_ids and show.id in set(rules.show_ids):
-        return True
+def _smart_matches(
+    library: PodcastLibrary,
+    rules: PlaylistRules,
+    *,
+    check_cancelled: Callable[[], None] | None = None,
+) -> Iterator[tuple[PodcastShow, PodcastEpisode]]:
+    """Share all predicates between the live count and the sorted playlist."""
+    # Scope is always AND with the other rules, even in Any mode. Compute
+    # folder membership once per query instead of walking the tree per show.
+    scope = set(rules.show_ids)
     if rules.folder_ids:
         from quill.core.podcasts.folder_actions import subtree_show_ids
 
         for folder_id in rules.folder_ids:
-            if show.id in set(subtree_show_ids(library, folder_id)):
-                return True
-    return not (rules.show_ids or rules.folder_ids)
+            scope.update(subtree_show_ids(library, folder_id))
 
-
-def _resolve_smart(
-    library: PodcastLibrary, playlist: Playlist
-) -> list[tuple[PodcastShow, PodcastEpisode]]:
-    """Re-ask the playlist's question. Sorted, then limited -- in that order.
-
-    "The ten newest" has to be the ten newest, not ten arbitrary matches that
-    were afterwards sorted.
-    """
     # Episode Filters, when the podcast's own rules were given the
     # "playlists" scope. Asked per show and before the per-episode checks, so
     # a smart playlist never quietly reintroduces the segment somebody filtered
@@ -163,7 +159,6 @@ def _resolve_smart(
     from quill.core.podcasts.episode_filter_maintenance import hide_predicate
     from quill.core.podcasts.models_filters import SCOPE_PLAYLISTS
 
-    rules = playlist.rules
     # Labels (7.17): the answer to "this podcast is both news and short"
     # without making a folder tree into a graph. A rule naming labels narrows
     # to podcasts carrying **any** of them, which is what "or" means everywhere
@@ -173,11 +168,12 @@ def _resolve_smart(
         for name in getattr(rules, "labels", ()) or ()
         if str(name).strip()
     }
-    checks = _predicates(rules)
+    checks = _predicates(rules, library)
     combine = any if rules.match_mode == "any" else all
-    pairs: list[tuple[PodcastShow, PodcastEpisode]] = []
     for show in library.shows:
-        if not _in_scope(library, rules, show):
+        if check_cancelled:
+            check_cancelled()
+        if (rules.show_ids or rules.folder_ids) and show.id not in scope:
             continue
         if wanted_labels and not wanted_labels & {
             name.casefold() for name in library.labels_for(show.id)
@@ -185,16 +181,40 @@ def _resolve_smart(
             continue
         hidden = hide_predicate(library, show, SCOPE_PLAYLISTS)
         for episode in show.episodes:
-            if hidden is not None and hidden(episode):
+            if check_cancelled:
+                check_cancelled()
+            if episode.hidden or (hidden is not None and hidden(episode)):
                 continue
             # No rules set at all matches everything, under either mode: an
             # empty ``any()`` is False, which would make a brand-new playlist
             # look broken rather than unfiltered.
             if checks and not combine(check(show, episode) for check in checks):
                 continue
-            pairs.append((show, episode))
+            yield show, episode
+
+
+def count_smart_matches(
+    library: PodcastLibrary,
+    rules: PlaylistRules,
+    *,
+    check_cancelled: Callable[[], None] | None = None,
+) -> int:
+    """Sorting cannot change the count. Stop as soon as the limit is met."""
+    count = 0
+    for _ in _smart_matches(library, rules, check_cancelled=check_cancelled):
+        count += 1
+        if count == rules.item_limit:
+            break
+    return count
+
+
+def _resolve_smart(
+    library: PodcastLibrary, playlist: Playlist
+) -> list[tuple[PodcastShow, PodcastEpisode]]:
+    """Choose the first N after sorting, so newest means newest across all matches."""
+    rules = playlist.rules
     key, reverse = _episode_sort_key(rules.sort_mode)
-    ordered = sorted(pairs, key=lambda pair: key(pair[1]), reverse=reverse)
+    ordered = sorted(_smart_matches(library, rules), key=lambda pair: key(pair[1]), reverse=reverse)
     return ordered[: rules.item_limit] if rules.item_limit > 0 else ordered
 
 

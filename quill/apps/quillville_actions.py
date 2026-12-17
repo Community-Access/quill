@@ -1,0 +1,488 @@
+"""Open, install, update, repair and uninstall, from the window (``quillville-hub.md`` section 6).
+
+The actions themselves are the core's (:mod:`quill.core.quillville.actions`):
+each returns one sentence and never raises. What this adds is the window's
+half:
+
+* **On the task manager.** A download and an installer can take minutes, so
+  each runs on a worker; its progress goes to the status bar and the row says
+  *Working* until it ends, through ``wx.CallAfter``. One action at a time per
+  app.
+* **One sentence at the end**, spoken through the announcement service (so it
+  is brailled too, GATE-BRAILLE) -- the result the reader cannot know.
+* **Asked first.** Uninstall names the app, and a portable copy's folder is
+  named again in a second question. An update of an app that is open asks
+  "Quill Radio is open. Close it and update?" and only then runs with
+  ``confirmed_close=True``. Every question answers No by default.
+* **Safe Mode downloads nothing.** Open and Uninstall still work.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import wx
+
+from quill.apps.quillville_model import AppRow
+from quill.core.quillville.actions import ActionResult, UpdateAllResult, UpdateItem
+
+__all__ = ["QuillVilleActionsMixin"]
+
+_SAFE_MODE_DOWNLOADS = "Safe Mode: QuillVille does not download apps."
+
+_PAST = {
+    "install": "installed",
+    "update": "updated",
+    "repair": "repaired",
+    "uninstall": "removed",
+}
+
+_GERUNDS = {
+    "install": "installing",
+    "update": "updating",
+    "repair": "repairing",
+    "uninstall": "removing",
+}
+
+
+class QuillVilleActionsMixin:
+    """The Apps menu, the buttons and the list's keys. Mixed into ``QuillVilleFrame``."""
+
+    # -- helpers --------------------------------------------------------------- #
+
+    def _row_or_say(self) -> AppRow | None:
+        row = self.selected_row()  # type: ignore[attr-defined]
+        if row is None:
+            self._announce("Select an app in the list first.")  # type: ignore[attr-defined]
+        return row
+
+    def _busy_keys(self) -> set[str]:
+        return set(self._working)  # type: ignore[attr-defined]
+
+    def _ask(self, question: str, caption: str) -> bool:
+        """A Yes/No question whose default is No; True only for Yes."""
+        answer = self._show_message_box(  # type: ignore[attr-defined]
+            question, caption, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION
+        )
+        return bool(answer == wx.YES)
+
+    def _progress(self, row: AppRow, verb: str) -> Callable[[int, int], None]:
+        """A progress callback for a worker: whole percents, to the status bar."""
+        last = {"shown": -1}
+        name = row.app.name
+
+        def report(done: int, total: int) -> None:
+            percent = int(done * 100 / total) if total > 0 else -1
+            step = percent // 5 if percent >= 0 else done // (1024 * 1024)
+            if step == last["shown"]:
+                return
+            last["shown"] = step
+            text = (
+                f"{verb.capitalize()} {name}: {percent}%"
+                if percent >= 0
+                else f"{verb.capitalize()} {name}: {done // (1024 * 1024)} MB"
+            )
+            wx.CallAfter(self._set_status, text)  # type: ignore[attr-defined]
+
+        return report
+
+    def _run(
+        self,
+        row: AppRow,
+        action: str,
+        work: Callable[[Callable[[int, int], None]], ActionResult],
+        *,
+        after: Callable[[ActionResult], bool] | None = None,
+    ) -> bool:
+        """Run *work* on the task manager with *row* Working; say its sentence at the end.
+
+        *after* may take the result over (an update that must ask first) and
+        return True to say nothing more.
+        """
+        if row.key in self._working:  # type: ignore[attr-defined]
+            self._announce(f"{row.app.name} is already being worked on.")  # type: ignore[attr-defined]
+            return False
+        gerund = _GERUNDS.get(action, action)
+        self._working[row.key] = gerund  # type: ignore[attr-defined]
+        self._rebuild(select_key=row.key)  # type: ignore[attr-defined]
+        self._set_status(f"{gerund.capitalize()} {row.app.name}...")  # type: ignore[attr-defined]
+        progress = self._progress(row, gerund)
+
+        def job(**_kw: Any) -> ActionResult:
+            return work(progress)
+
+        def done(_name: str, result: ActionResult) -> None:
+            self._working.pop(row.key, None)  # type: ignore[attr-defined]
+            if after is not None and after(result):
+                self._rebuild(select_key=row.key)  # type: ignore[attr-defined]
+                return
+            self._finish(row.key, result.message)
+
+        def failed(_name: str, error: BaseException) -> None:
+            self._working.pop(row.key, None)  # type: ignore[attr-defined]
+            self._finish(
+                row.key, f"{row.app.name} could not be {_PAST.get(action, action)}: {error}"
+            )
+
+        self._task_manager.submit(  # type: ignore[attr-defined]
+            f"quillville-{action}-{row.key}", job, on_success=done, on_failure=failed
+        )
+        return True
+
+    def _finish(self, key: str, sentence: str) -> None:
+        self._rebuild(select_key=key)  # type: ignore[attr-defined]
+        self._announce(sentence)  # type: ignore[attr-defined]
+        self._refresh_local(select_key=key)  # type: ignore[attr-defined]
+
+    def _apps(self) -> tuple[Any, ...]:
+        return self._catalogue.apps  # type: ignore[attr-defined]
+
+    # -- the primary button and Enter ------------------------------------------------ #
+
+    def cmd_primary(self) -> None:
+        """The button named for what the selected app needs most."""
+        row = self._row_or_say()
+        if row is None:
+            return
+        action = row.status.primary_action
+        if action == "open":
+            self.cmd_open_app()
+        elif action == "install":
+            self.cmd_install_app()
+        elif action == "update":
+            self.cmd_update_app()
+        elif action == "update_quillville":
+            self.check_for_updates()  # type: ignore[attr-defined]
+        else:
+            self._announce(row.status.status)  # type: ignore[attr-defined]
+
+    def cmd_open_app(self) -> None:
+        """Apps > Open, and Enter on the list."""
+        row = self._row_or_say()
+        if row is None:
+            return
+        if not row.status.can_open:
+            hint = " Install it first." if row.status.can_install else ""
+            self._announce(f"{row.app.name} is not installed.{hint}")  # type: ignore[attr-defined]
+            return
+        from quill.core.quillville.actions import launch_app
+
+        result = launch_app(
+            row.app,
+            row.local,
+            local_env=self._local_env,  # type: ignore[attr-defined]
+            env=self._services.action_env,  # type: ignore[attr-defined]
+        )
+        self._announce(result.message)  # type: ignore[attr-defined]
+        if result.ok:
+            self._refresh_local(select_key=row.key)  # type: ignore[attr-defined]
+
+    # -- install, update, repair ------------------------------------------------------- #
+
+    def _no_downloads(self) -> bool:
+        if self._safe_mode:  # type: ignore[attr-defined]
+            self._announce(_SAFE_MODE_DOWNLOADS)  # type: ignore[attr-defined]
+            return True
+        return False
+
+    def cmd_install_app(self) -> None:
+        """Apps > Install."""
+        row = self._row_or_say()
+        if row is None or self._no_downloads():
+            return
+        if row.local.installed:
+            self._announce(f"{row.app.name} is already installed.")  # type: ignore[attr-defined]
+            return
+        if not row.status.can_install or row.latest is None:
+            self._announce(row.status.status)  # type: ignore[attr-defined]
+            return
+        from quill.core.quillville.actions import install_app
+
+        release = self._release_for(row)
+        if release is None:
+            self._announce(row.status.status)  # type: ignore[attr-defined]
+            return
+        services = self._services  # type: ignore[attr-defined]
+        env = self._local_env  # type: ignore[attr-defined]
+        self._run(
+            row,
+            "install",
+            lambda progress: install_app(
+                row.app, release, local_env=env, env=services.action_env, progress=progress
+            ),
+        )
+
+    def _release_for(self, row: AppRow, *, version: str = "") -> Any:
+        """The release this app's own edition takes: the newest, or *version*."""
+        from quill.core.quillville.actions import choose_release
+
+        if self._payload is None:  # type: ignore[attr-defined]
+            return None
+        return choose_release(
+            row.app,
+            self._apps(),
+            self._payload,  # type: ignore[attr-defined]
+            row.local,
+            self._local_env,  # type: ignore[attr-defined]
+            version=version,
+            include_prereleases=row.prereleases,
+        )
+
+    def cmd_update_app(self, *, confirmed_close: bool = False) -> None:
+        """Apps > Update. An app that is open is asked about first."""
+        row = self._row_or_say()
+        if row is None or self._no_downloads():
+            return
+        if not row.status.can_update:
+            self._announce(  # type: ignore[attr-defined]
+                f"{row.app.name} is not installed."
+                if not row.local.installed
+                else f"There is no update for {row.app.name}. {row.status.status}"
+            )
+            return
+        release = self._release_for(row)
+        if release is None:
+            self._announce(row.status.status)  # type: ignore[attr-defined]
+            return
+        from quill.core.quillville.actions import update_app
+
+        services = self._services  # type: ignore[attr-defined]
+        env = self._local_env  # type: ignore[attr-defined]
+
+        def ask_first(result: ActionResult) -> bool:
+            if not result.needs_confirmation:
+                return False
+            wx.CallAfter(self._confirm_running_update, row.key, result.message)
+            return True
+
+        self._run(
+            row,
+            "update",
+            lambda progress: update_app(
+                row.app,
+                release,
+                row.local,
+                local_env=env,
+                env=services.action_env,
+                progress=progress,
+                confirmed_close=confirmed_close,
+            ),
+            after=ask_first,
+        )
+
+    def _confirm_running_update(self, key: str, question: str) -> None:
+        row = next((item for item in self._rows if item.key == key), None)  # type: ignore[attr-defined]
+        if row is None:
+            return
+        if not self._ask(question, f"Update {row.app.name}"):
+            self._announce(f"{row.app.name} was not updated.")  # type: ignore[attr-defined]
+            return
+        self.select_app(key)  # type: ignore[attr-defined]
+        self.cmd_update_app(confirmed_close=True)
+
+    def cmd_repair_app(self) -> None:
+        """Apps > Repair: reinstall the version that is installed."""
+        row = self._row_or_say()
+        if row is None or self._no_downloads():
+            return
+        if not row.status.can_repair:
+            self._announce(  # type: ignore[attr-defined]
+                f"{row.app.name} is not installed."
+                if not row.local.installed
+                else f"{row.app.name} cannot be repaired from here. {row.status.status}"
+            )
+            return
+        from quill.core.quillville.actions import repair_app
+        from quill.core.quillville.fetch import app_releases
+
+        services = self._services  # type: ignore[attr-defined]
+        env = self._local_env  # type: ignore[attr-defined]
+        from quill.core.quillville.actions import release_edition_portable
+
+        releases = app_releases(
+            row.app,
+            self._apps(),
+            self._payload,  # type: ignore[attr-defined]
+            portable=release_edition_portable(row.local, env),
+        )
+        self._run(
+            row,
+            "repair",
+            lambda progress: repair_app(
+                row.app,
+                releases,
+                row.local,
+                local_env=env,
+                env=services.action_env,
+                progress=progress,
+            ),
+        )
+
+    # -- uninstall ---------------------------------------------------------------------- #
+
+    def cmd_uninstall_app(self) -> None:
+        """Apps > Uninstall, and Delete on the list: asked first, by name."""
+        row = self._row_or_say()
+        if row is None:
+            return
+        if not row.status.can_uninstall:
+            self._announce(f"{row.app.name} is not installed.")  # type: ignore[attr-defined]
+            return
+        name = row.app.name
+        caption = f"Uninstall {name}"
+        if not self._ask(f"Uninstall {name}? Your settings and documents are kept.", caption):
+            return
+        folder: Path | None = None
+        if row.local.kind == "portable":
+            folder = row.local.folder
+            if folder is None or not self._ask(
+                f"This deletes the folder {folder} and everything in it. Delete it?", caption
+            ):
+                return
+        from quill.core.quillville.actions import uninstall_app
+
+        services = self._services  # type: ignore[attr-defined]
+        env = self._local_env  # type: ignore[attr-defined]
+        self._run(
+            row,
+            "uninstall",
+            lambda _progress: uninstall_app(
+                row.app,
+                row.local,
+                local_env=env,
+                env=services.action_env,
+                confirm_portable_folder=folder,
+            ),
+        )
+
+    # -- Update All ------------------------------------------------------------------------ #
+
+    def _update_items(self, *, running_too: bool = True) -> list[UpdateItem]:
+        items: list[UpdateItem] = []
+        for row in self._rows:  # type: ignore[attr-defined]
+            if not row.status.can_update or row.key in self._working:  # type: ignore[attr-defined]
+                continue
+            if not running_too and row.local.running is not False:
+                continue
+            release = self._release_for(row)
+            if release is not None:
+                items.append(UpdateItem(row.app, release, row.local))
+        return items
+
+    def cmd_update_all(self) -> None:
+        """Apps > Update All: every update, one after another, and one summary."""
+        if self._no_downloads():
+            return
+        items = self._update_items()
+        if not items:
+            self._announce("Every installed app is up to date.")  # type: ignore[attr-defined]
+            return
+        self._run_update_all(items)
+
+    def _install_updates_automatically(self) -> None:
+        """Install Updates Automatically: only apps known not to be running."""
+        items = self._update_items(running_too=False)
+        if items:
+            self._run_update_all(items)
+
+    def _run_update_all(self, items: list[UpdateItem]) -> None:
+        from quill.core.quillville.actions import update_all
+
+        if self._update_all_running:  # type: ignore[attr-defined]
+            self._announce("Update All is already running.")  # type: ignore[attr-defined]
+            return
+        self._update_all_running = True
+        for item in items:
+            self._working[item.app.key] = "updating"  # type: ignore[attr-defined]
+        self._rebuild()  # type: ignore[attr-defined]
+        count = len(items)
+        self._set_status(  # type: ignore[attr-defined]
+            f"Updating {count} {'app' if count == 1 else 'apps'}..."
+        )
+        services = self._services  # type: ignore[attr-defined]
+        env = self._local_env  # type: ignore[attr-defined]
+        reporters: dict[str, Callable[[int, int], None]] = {}
+
+        def on_progress(item: UpdateItem, done: int, total: int) -> None:
+            report = reporters.get(item.app.key)
+            if report is None:
+                row = next((r for r in self._rows if r.key == item.app.key), None)  # type: ignore[attr-defined]
+                if row is None:
+                    return
+                report = reporters[item.app.key] = self._progress(row, "updating")
+            report(done, total)
+
+        def job(**_kw: Any) -> UpdateAllResult:
+            return update_all(
+                items, local_env=env, env=services.action_env, on_progress=on_progress
+            )
+
+        def finish(sentence: str) -> None:
+            self._update_all_running = False
+            for item in items:
+                self._working.pop(item.app.key, None)  # type: ignore[attr-defined]
+            self._rebuild()  # type: ignore[attr-defined]
+            self._announce(sentence)  # type: ignore[attr-defined]
+            self._refresh_local()  # type: ignore[attr-defined]
+
+        self._task_manager.submit(  # type: ignore[attr-defined]
+            "quillville-update-all",
+            job,
+            on_success=lambda _n, result: finish(result.summary),
+            on_failure=lambda _n, error: finish(f"Update All stopped: {error}"),
+        )
+
+    # -- what's new, the guide ---------------------------------------------------------------- #
+
+    def cmd_app_whats_new(self) -> None:
+        """Apps > What's New for This App: notes for every version newer than this one."""
+        row = self._row_or_say()
+        if row is None:
+            return
+        if not self._releases_checked:  # type: ignore[attr-defined]
+            self._announce(  # type: ignore[attr-defined]
+                "QuillVille has not been able to read the releases yet. "
+                "Refresh, on the View menu, tries again."
+            )
+            return
+        from quill.core.quillville.fetch import release_notes_since
+
+        installed = row.status.installed_version if row.local.installed else ""
+        notes = release_notes_since(row.releases, installed, include_prereleases=row.prereleases)
+        if not notes:
+            self._announce(  # type: ignore[attr-defined]
+                f"Nothing is newer than {row.app.name} {installed}."
+                if installed
+                else f"No release of {row.app.name} is published for this edition yet."
+            )
+            return
+        blocks = [
+            f"{row.app.name} {item.version}, published {item.published_at[:10] or 'date not given'}"
+            f"\n\n{item.notes or 'No notes were published with this release.'}"
+            for item in notes
+        ]
+        intro = (
+            f"What changed after version {installed}, newest first."
+            if installed
+            else "Every release, newest first."
+        )
+        self.show_text_report(  # type: ignore[attr-defined]
+            f"What's New in {row.app.name}",
+            intro,
+            "\n\n".join(blocks),
+            box_name="Release notes",
+        )
+
+    def cmd_app_user_guide(self) -> None:
+        """Apps > User Guide for This App: in the browser."""
+        row = self._row_or_say()
+        if row is None:
+            return
+        url = row.app.user_guide_url
+        if not url:
+            self._announce(f"{row.app.name} has no user guide online yet.")  # type: ignore[attr-defined]
+            return
+        if not self._services.open_url(url):  # type: ignore[attr-defined]
+            self._announce(f"Could not open the browser. The guide is at {url}")  # type: ignore[attr-defined]

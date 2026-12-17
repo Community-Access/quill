@@ -148,6 +148,22 @@ def test_converter_with_a_file_that_is_not_json_keeps_it_and_says_so(tmp_path: P
     assert len(_damaged_copies(tmp_path)) == 1
 
 
+@pytest.mark.parametrize("bad", [float("inf"), float("nan"), 10**400])
+def test_converter_drops_non_finite_or_overflowing_numbers(bad: object) -> None:
+    from quill.core.converter_settings import ConverterSettings
+
+    loaded = ConverterSettings.from_json({
+        "fmt": "wav",
+        "start_s": bad,
+        "end_s": 12.5,
+        "custom_effects": {"gain_db": bad, "fade_out_s": bad},
+    })
+    assert loaded.fmt == "wav"
+    assert loaded.start_s == 0.0 and loaded.end_s == 12.5
+    assert loaded.custom_effects.gain_db == 0.0
+    assert loaded.custom_effects.fade_out_s == 0.0
+
+
 def test_inkwell_with_a_file_that_is_not_json_keeps_it_and_says_so(tmp_path: Path) -> None:
     from quill.core.expansion import settings as inkwell
 

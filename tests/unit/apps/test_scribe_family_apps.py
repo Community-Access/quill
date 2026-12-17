@@ -197,6 +197,23 @@ def test_add_to_the_converter_queue_says_it_once(tmp_path: Path) -> None:
     assert frame.said[-1] == "Notes.mp3 is already in the Converter queue."
 
 
+def test_a_daisy_book_queues_numbered_audio_in_reading_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.apps.converter_scribe import daisy_audio
+    from quill.core.scribe import results
+
+    book = tmp_path / "book.zip"
+    for name in ("track10.mp3", "track2.mp3", "track1.mp3"):
+        (tmp_path / name).write_bytes(b"ID3")
+    monkeypatch.setattr(results, "daisy_entry", lambda _path: book)
+    assert [path.name for path in daisy_audio(book)] == [
+        "track1.mp3",
+        "track2.mp3",
+        "track10.mp3",
+    ]
+
+
 # ------------------------------------------------------------------ Studio
 
 

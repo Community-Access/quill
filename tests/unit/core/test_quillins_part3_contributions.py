@@ -1,7 +1,7 @@
 """Validation + model tests for the Part-3 per-app contribution types.
 
-Covers the four new host-mediated contributions -- ``directory_providers``
-(radio), ``alert_sources`` (weather), ``pipeline_steps`` (studio), and
+Covers the three remaining host-mediated contributions -- ``directory_providers``
+(radio), ``pipeline_steps`` (studio), and
 ``location_resolvers`` (beacon): a well-formed manifest is accepted and parsed
 into the expected model, and malformed shapes (missing capability, missing main,
 bad id, unknown key, out-of-range values) are rejected.
@@ -33,7 +33,7 @@ def _base(**extra: object) -> dict[str, object]:
 
 
 def test_new_capabilities_registered() -> None:
-    for cap in ("radio.directory", "weather.alerts", "studio.pipeline", "beacon.resolver"):
+    for cap in ("radio.directory", "studio.pipeline", "beacon.resolver"):
         assert cap in CAPABILITIES
 
 
@@ -90,43 +90,6 @@ def test_directory_provider_bad_id_rejected() -> None:
     )
     errors = validate_manifest(manifest)
     assert any("ext." in e for e in errors)
-
-
-# -- weather.alerts ----------------------------------------------------------
-
-
-def test_alert_source_valid() -> None:
-    manifest = _base(
-        targets=["weather"],
-        capabilities=["weather.alerts", "storage"],
-        main="ext.py",
-        contributes={
-            "alert_sources": [{"id": "ext.q.src", "handler": "alerts", "interval_seconds": 600}]
-        },
-    )
-    assert validate_manifest(manifest) == []
-    src = parse_manifest(manifest).contributes.alert_sources[0]
-    assert src.id == "ext.q.src"
-    assert src.interval_seconds == 600
-
-
-def test_alert_source_requires_capability() -> None:
-    manifest = _base(
-        targets=["weather"],
-        main="ext.py",
-        contributes={"alert_sources": [{"id": "ext.q.src", "handler": "alerts"}]},
-    )
-    assert any("weather.alerts" in e for e in validate_manifest(manifest))
-
-
-def test_alert_source_bad_interval_rejected() -> None:
-    manifest = _base(
-        targets=["weather"],
-        capabilities=["weather.alerts", "storage"],
-        main="ext.py",
-        contributes={"alert_sources": [{"id": "ext.q.src", "handler": "a", "interval_seconds": 5}]},
-    )
-    assert any("interval_seconds" in e for e in validate_manifest(manifest))
 
 
 # -- studio.pipeline ---------------------------------------------------------
@@ -221,7 +184,6 @@ def test_location_resolver_unknown_key_rejected() -> None:
 def test_bundled_part3_samples_validate() -> None:
     for name in (
         "radio-community-directory",
-        "weather-extra-alerts",
         "studio-normalizer",
         "beacon-transit-resolver",
         "daily-stamp",
@@ -238,3 +200,14 @@ def test_daily_stamp_targets_editor_and_beacon() -> None:
     # Layer-1: no capabilities, no main module.
     assert manifest.capabilities == ()
     assert manifest.main is None
+
+
+def test_weather_alert_sources_are_not_a_contribution_type() -> None:
+    """Quill Weather hosts no Quillins, so the alert-source type was removed (#3933)."""
+    assert "weather.alerts" not in CAPABILITIES
+    manifest = _base(
+        targets=["weather"],
+        main="ext.py",
+        contributes={"alert_sources": [{"id": "ext.q.src", "handler": "alerts"}]},
+    )
+    assert validate_manifest(manifest) != []

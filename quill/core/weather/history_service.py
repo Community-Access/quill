@@ -11,7 +11,10 @@ Three kinds of lookup (:class:`Query`):
 For US places, a calendar-day lookup also asks RCC-ACIS for the nearest
 station's 1991-2020 normals and its records for that day; those are cached
 with the place, and a failure there only loses the station sentence, never
-the rest of the answer (and is said, not hidden).
+the rest of the answer (and is said, not hidden). The records reply also
+holds each year's values at that station, and those replace the reanalysis
+figures for the years the station covers (:func:`station_rows`), so the
+"over the years" figures and the record come from the same thermometer.
 """
 
 from __future__ import annotations
@@ -79,7 +82,7 @@ def climate_for(
             normals = acis.normals(station, month, day, get=get)
             cache.put_normals(month_day, normals)
         records = cache.get_records(month_day, station.sid, now)
-        if records is None:
+        if records is None or "years" not in records:  # cached before 3.0.1: no years
             records = acis.records(station, month, day, today=today, get=get)
             cache.put_records(month_day, records, now)
     except (*HTTP_ERRORS, KeyError, TypeError) as error:
@@ -89,6 +92,43 @@ def climate_for(
     if health is not None:
         health.record_success("rcc_acis", now)
     return history_text.Climate(station.display_name, normals, records), ""
+
+
+def station_rows(
+    rows: list[DayRecord], years: dict[str, Any], wanted: list[date]
+) -> list[DayRecord]:
+    """*rows* (Open-Meteo) with each year the station reported taken from it.
+
+    A year the station covers gets the station's high, low, precipitation and
+    snow (``source="station"``); the sky and the wind, which the station's daily
+    record does not hold, stay from the reanalysis row when there is one. A
+    year it does not cover -- before its record began, or this year's date
+    still to come or today, which is a forecast -- keeps the Open-Meteo row.
+    Newest first, like *wanted*.
+    """
+    by_date = {r.date: r for r in rows}
+    out: list[DayRecord] = []
+    for day in wanted:
+        iso = day.isoformat()
+        model = by_date.get(iso)
+        station = years.get(str(day.year))
+        if not isinstance(station, dict) or (model is not None and model.source == "recent"):
+            if model is not None:
+                out.append(model)
+            continue
+        out.append(
+            DayRecord(
+                date=iso,
+                code=model.code if model else None,
+                high_c=station.get("high_c"),
+                low_c=station.get("low_c"),
+                precip_mm=station.get("precip_mm"),
+                snow_cm=station.get("snow_cm"),
+                wind_max_kmh=model.wind_max_kmh if model else None,
+                source="station",
+            )
+        )
+    return out
 
 
 def look_up(
@@ -183,15 +223,23 @@ def look_up(
             get=get_acis or http_json,
             health=health,
         )
+        rows = result.days
+        failed_count = len(result.failed)
+        years = climate.records.get("years") if climate and climate.records else None
+        if isinstance(years, dict) and years:
+            rows = station_rows(result.days, years, wanted)
+            # A year the station supplied is not missing, whatever Open-Meteo said.
+            failed_count = sum(1 for iso in result.failed if iso[:4] not in years)
+        result.days = rows
         summary = history_text.same_date_summary(
             place,
             query.month,
             query.day,
-            result.days,
+            rows,
             today=today,
             unit=unit,
             climate=climate,
-            failed_count=len(result.failed),
+            failed_count=failed_count,
             failure_text=failure_text,
             years_asked=len(wanted),
         )

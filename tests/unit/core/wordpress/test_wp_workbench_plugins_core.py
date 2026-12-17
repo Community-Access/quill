@@ -520,9 +520,9 @@ def test_new_nodes_and_kinds_have_f1_help() -> None:
 # -- the Forms key (wordpress.md 19, "a key for the Forms commands") ----------------------
 
 
-def test_responses_has_f_on_the_wordpress_layer_in_both_editors() -> None:
-    from quill.core.forms import menu as forms_menu
+def test_responses_has_f_on_the_wordpress_layer_in_quill() -> None:
     from quill.core.keymap import DEFAULT_ALIASES, DEFAULT_KEYMAP
+    from quill.core.lite.commands import COMMANDS
     from quill.core.wordpress import keys
     from quill.core.wordpress.menu import LAYER_KEYS
 
@@ -534,6 +534,5 @@ def test_responses_has_f_on_the_wordpress_layer_in_both_editors() -> None:
     layer.start()
     outcome = layer.press("F", keys.layer_from_bindings(DEFAULT_KEYMAP))
     assert outcome.command == "forms.responses"
-    lite = {row[3]: row[2] for row in forms_menu.lite_rows("tools")}
-    assert lite["cmd_forms_responses"] == chord
-    assert all(not key for handler, key in lite.items() if handler != "cmd_forms_responses")
+    # QUILL Lite has had no Forms since #3986, so the key is QUILL's alone.
+    assert [row for row in COMMANDS if row[3] == "cmd_forms_responses" or row[2] == chord] == []

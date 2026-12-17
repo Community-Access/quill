@@ -50,6 +50,7 @@ from quill.apps.lite_services import LiteServicesMixin
 from quill.apps.lite_session import LiteSessionMixin
 from quill.apps.lite_settings_persistence import LiteSettingsPersistenceMixin
 from quill.apps.lite_shell import QuillLiteShell
+from quill.apps.lite_spell_language import apply_spell_language
 from quill.apps.lite_sr_watchdog import LiteSrWatchdogMixin
 from quill.apps.lite_startup import LiteStartupMixin
 from quill.apps.lite_voice import ScreenReaderVoice
@@ -72,11 +73,11 @@ _TITLE = APP_NAME
 _VERSION = APP_VERSION
 _REPO = "Community-Access/quill"
 
-#: ffmpeg (and ffprobe) for Make a Listening Version's MP3 (Jeff, 2026-11-23),
-#: staged by QUILL Lite's own build in both downloads; no libmpv. Mirrored in
+#: None: ffmpeg served only Make a Listening Version, which left QUILL Lite
+#: with WordPress (#3986); no libmpv either. Mirrored in
 #: ``standalone/runtime/app-profiles.json``, which
 #: ``tests/unit/structure/test_app_profiles.py`` checks cannot drift.
-REQUIRED_COMPONENTS: tuple[str, ...] = ("ffmpeg",)
+REQUIRED_COMPONENTS: tuple[str, ...] = ()
 OPTIONAL_COMPONENTS: tuple[str, ...] = ()
 
 #: How often the inbox is checked for a request from a second launch. Half a
@@ -149,6 +150,7 @@ class QuillLiteApp(
         # than the wx.App, and the one thing that does construct it is the live
         # probe, which is run by hand.
         self.voice.throttle_ms = int(getattr(self.settings, "announcement_throttle_ms", 0) or 0)
+        apply_spell_language(self.settings)  # before the first check or Word save (#4467)
         self._startup_phase("settings loaded")
         # F1 help for the whole app, with QUILL Lite's own purpose catalogue.
         # Without activate() every SetHelpText in the app stores nothing, because
@@ -157,10 +159,6 @@ class QuillLiteApp(
         from quill.ui import app_context_help
 
         app_context_help.activate(lite_surface_help.purpose_for_title)
-        from quill.apps.lite_guides import register_lite_github_guide_help
-
-        register_lite_github_guide_help(self)  # F1 in a GitHub window: the GitHub Guide
-
         # Never say "Entered Preferences dialog" / "Exited Preferences dialog".
         # The shared modal contract offers those cues and QUILL makes them a
         # setting; QUILL Lite answers no, once, for every dialog it will ever
@@ -457,6 +455,7 @@ class QuillLiteApp(
         # somebody has just set should apply to the very next thing said rather
         # than from the next launch (bad.md A5).
         self.voice.throttle_ms = int(getattr(self.settings, "announcement_throttle_ms", 0) or 0)
+        apply_spell_language(self.settings)
         for frame in self.frames:
             frame._apply_editor_font()
             frame.apply_theme()

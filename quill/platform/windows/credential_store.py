@@ -26,7 +26,10 @@ from __future__ import annotations
 import logging
 import os
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
+
+from quill.core.error_codes import CodedError
 
 logger = logging.getLogger(__name__)
 
@@ -84,38 +87,130 @@ def _keys_enc_path() -> Path:
         return Path.home() / ".quill" / "keys.enc"
 
 
-def _read_store() -> dict[str, str]:
+class CredentialStoreError(CodedError, OSError):
+    """A secret could not be stored, so the caller must not report it saved.
+
+    An ``OSError`` too, so a caller that already catches ``OSError`` from a
+    store write keeps working. ``reason`` is the plain sentence to put after
+    "Your key was not saved:" -- it never contains the secret (#2427, #2353).
+    """
+
+    code = "QUILL-PLATFORM-CREDSTORE-SAVE-FAILED"
+    user_hint = "Nothing else you had stored was changed."
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+#: Windows Credential Manager's limit on one generic credential's blob
+#: (CRED_MAX_CREDENTIAL_BLOB_SIZE, 5 * 512 bytes). A longer one is refused.
+CREDENTIAL_BLOB_LIMIT = 5 * 512
+
+
+class _StoreUnreadable(Exception):
+    """keys.enc exists but could not be used; *damaged* when its bytes are bad."""
+
+    def __init__(self, message: str, *, damaged: bool) -> None:
+        super().__init__(message)
+        self.damaged = damaged
+
+
+def _read_store_strict() -> dict[str, str]:
+    """The stored credentials; ``{}`` only when keys.enc does not exist.
+
+    A file that is there but cannot be read (locked by a sync client or a
+    virus scan) or cannot be understood raises :class:`_StoreUnreadable`, so a
+    save never writes a one-entry store over keys it could not see (#2427).
+    """
     path = _keys_enc_path()
-    if not path.exists():
-        return {}
     try:
-        import json as _json
+        raw = path.read_bytes()
+    except FileNotFoundError:
+        return {}
+    except OSError as exc:
+        raise _StoreUnreadable(
+            f"the key file could not be read right now ({exc.strerror or exc})", damaged=False
+        ) from exc
+    import json as _json
 
-        from quill.core.storage import read_json
+    try:
+        data = _json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise _StoreUnreadable("the key file is damaged", damaged=True) from exc
+    creds = data.get("credentials", {}) if isinstance(data, dict) else None
+    if not isinstance(creds, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in creds.items()
+    ):
+        raise _StoreUnreadable("the key file is damaged", damaged=True)
+    return creds
 
+
+def _read_store() -> dict[str, str]:
+    """Lenient read for loading: an unusable store reads as empty (and is logged)."""
+    try:
+        return _read_store_strict()
+    except _StoreUnreadable as exc:
+        logger.warning("portable key store unusable (%s): %s", exc, _keys_enc_path())
+        return {}
+
+
+def _set_damaged_store_aside(path: Path) -> Path | None:
+    """Rename a damaged keys.enc to ``keys.enc.damaged-<time>``; the bytes are kept."""
+    stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
+    for number in range(100):
+        suffix = f"-{number}" if number else ""
+        target = path.with_name(f"{path.name}.damaged-{stamp}{suffix}")
+        if target.exists():
+            continue
         try:
-            _json.loads(path.read_text(encoding="utf-8"))
-        except ValueError:
-            # Unparseable: keep the bytes, or the next save writes a one-entry file over them.
-            from quill.core.migration_backup import backup_corrupt_file
+            path.replace(target)
+        except OSError:
+            return None
+        return target
+    return None
 
-            backup_corrupt_file("keys-enc", path)
-        data = read_json(path, default={})
-        if isinstance(data, dict):
-            creds = data.get("credentials", {})
-            return creds if isinstance(creds, dict) else {}
-    except Exception:
-        logger.warning("portable key store unreadable: %s", path)
-    return {}
+
+def _store_for_update() -> dict[str, str]:
+    """The store to change and write back, or :class:`CredentialStoreError`.
+
+    Unreadable: nothing is touched, try again later. Damaged: the file is moved
+    aside under a new name -- never deleted or overwritten -- and this save is
+    refused, so the user hears that the old keys were not carried over; the
+    next save starts a fresh store.
+    """
+    try:
+        return _read_store_strict()
+    except _StoreUnreadable as exc:
+        path = _keys_enc_path()
+        if not exc.damaged:
+            raise CredentialStoreError(
+                f"{exc}, so nothing was changed. Close any program that may be using "
+                f"{path.name} (such as a sync client) and try again."
+            ) from exc
+        kept = _set_damaged_store_aside(path)
+        if kept is None:
+            raise CredentialStoreError(
+                f"{exc} and could not be set aside, so nothing was changed. It is {path}."
+            ) from exc
+        logger.warning("portable key store damaged; moved aside to %s", kept)
+        raise CredentialStoreError(
+            f"{exc}. QUILL kept it as {kept.name} in the same folder; the keys it held "
+            "could not be read. Save the key again to start a new key file."
+        ) from exc
 
 
 def _write_store(credentials: dict[str, str]) -> None:
+    """Write keys.enc atomically; :class:`CredentialStoreError` when that fails."""
     try:
         from quill.core.storage import write_json_atomic
 
         write_json_atomic(_keys_enc_path(), {"version": 1, "credentials": credentials})
-    except Exception:
-        logger.error("portable key store write failed")
+    except OSError as exc:
+        logger.error("portable key store write failed: %s", exc.strerror or type(exc).__name__)
+        raise CredentialStoreError(
+            f"the key file could not be written ({exc.strerror or exc})"
+        ) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -220,65 +315,100 @@ def load_secret(cred_name: str) -> str:
     return ""
 
 
-def save_secret(cred_name: str, secret: str) -> None:
-    """Persist *secret* under *cred_name*.  Deletes the entry when *secret* is empty."""
+def save_secret(cred_name: str, secret: str) -> bool:
+    """Persist *secret* under *cred_name*.  Deletes the entry when *secret* is empty.
+
+    Returns True when the store now holds what was asked, False when nothing
+    was written because an environment variable overrides this name, or this
+    platform has no secure store. Raises :class:`CredentialStoreError` when a
+    save was attempted and failed -- the caller must say so, never "saved"
+    (#2427, #2353).
+    """
     secret = secret.strip()
-    if os.environ.get(_cred_to_env_var(cred_name), "").strip():
-        return  # never overwrite an env-var override
+    env_name = _cred_to_env_var(cred_name)
+    if os.environ.get(env_name, "").strip():
+        logger.info("not saving %s: the %s environment variable overrides it", cred_name, env_name)
+        return False  # never overwrite an env-var override
 
     if is_portable_mode():
         if _IS_WINDOWS:
-            store = _read_store()
+            store = _store_for_update()
             if secret:
-                from quill.platform.windows.dpapi import protect_secret
+                try:
+                    from quill.platform.windows.dpapi import protect_secret
 
-                store[cred_name] = protect_secret(secret, entropy=_PORTABLE_STORE_ENTROPY)
+                    store[cred_name] = protect_secret(secret, entropy=_PORTABLE_STORE_ENTROPY)
+                except Exception as exc:  # noqa: BLE001 - reported, never the secret
+                    raise CredentialStoreError(
+                        "Windows could not encrypt it for this account"
+                    ) from exc
             else:
                 store.pop(cred_name, None)
             _write_store(store)
-            return
+            return True
         # Portable mode off Windows: route macOS to the Keychain with a warning
         # rather than silently dropping the save (#35).
         if _IS_MACOS:
             _portable_macos_warn()
             _macos_keychain_save(cred_name, secret)
-        return
+            return True
+        return False
 
     if not _IS_WINDOWS:
         # macOS: persist to the login Keychain (#160). Empty secret clears it.
         if _IS_MACOS:
             _macos_keychain_save(cred_name, secret)
-        return
+            return True
+        return False
     try:
         from quill.platform.windows.credential_manager import (
             credential_manager_available,
             delete_generic_credential,
             save_generic_credential,
         )
+    except Exception as exc:  # noqa: BLE001 - reported to the caller
+        raise CredentialStoreError("Windows Credential Manager could not be reached") from exc
 
-        if not credential_manager_available():
-            return
-        if secret:
-            save_generic_credential(cred_name, secret)
-        else:
-            try:
+    if not secret:
+        try:
+            if credential_manager_available():
                 delete_generic_credential(cred_name)
-            except OSError:
-                pass
-    except Exception:
-        pass
+        except Exception:  # noqa: BLE001 - nothing to remove is not a failure
+            pass
+        return True
+    if not credential_manager_available():
+        raise CredentialStoreError("Windows Credential Manager is not available")
+    size = len(secret.encode("utf-8"))
+    if size > CREDENTIAL_BLOB_LIMIT:
+        logger.error("secret %s is %d bytes, over the Credential Manager limit", cred_name, size)
+        raise CredentialStoreError(
+            f"it is too long for Windows Credential Manager ({size} bytes; "
+            f"the limit is {CREDENTIAL_BLOB_LIMIT})"
+        )
+    try:
+        save_generic_credential(cred_name, secret)
+    except Exception as exc:  # noqa: BLE001 - reported, never the secret
+        logger.error("Credential Manager refused %s: %s", cred_name, type(exc).__name__)
+        raise CredentialStoreError("Windows Credential Manager refused to store it") from exc
+    return True
 
 
 def delete_secret(cred_name: str) -> bool:
     """Remove *cred_name* from the active store.  Returns True when found."""
     if is_portable_mode():
         if _IS_WINDOWS:
-            store = _read_store()
-            if cred_name in store:
+            try:
+                store = _read_store_strict()
+                if cred_name not in store:
+                    return False
                 del store[cred_name]
                 _write_store(store)
-                return True
-            return False
+            except (_StoreUnreadable, CredentialStoreError) as exc:
+                # Never rewrite a store that could not be read; a delete is not
+                # worth the other keys.
+                logger.warning("could not remove %s from the portable store: %s", cred_name, exc)
+                return False
+            return True
         # Portable mode off Windows: route macOS to the Keychain with a warning
         # rather than silently reporting nothing-to-delete (#35).
         if _IS_MACOS:

@@ -636,7 +636,7 @@ def test_build_log_summary_redacts_and_bounds(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     summary = build_log_summary(logs, max_chars=500)
-    assert summary.startswith("Newest log: quill.log")
+    assert summary.startswith("Newest log with text: quill.log")
     assert len(summary) < 1000
 
 
@@ -647,3 +647,35 @@ def test_build_log_summary_redacts_a_credential_inside_the_tail(tmp_path: Path) 
 
 def test_build_log_summary_empty_when_no_logs(tmp_path: Path) -> None:
     assert build_log_summary(tmp_path) == ""
+
+
+def test_build_log_summary_skips_an_empty_newest_log(tmp_path: Path) -> None:
+    """#4077: an empty quill.log hid the rotated log that held the crash."""
+    import os
+    import time
+
+    rotated = tmp_path / "quill.log.1"
+    rotated.write_text("ERROR the session that crashed\n", encoding="utf-8")
+    newest = tmp_path / "quill.log"
+    newest.write_text("", encoding="utf-8")
+    now = time.time()
+    os.utime(rotated, (now - 600, now - 600))
+    os.utime(newest, (now, now))
+    summary = build_log_summary(tmp_path)
+    assert summary.startswith("Newest log with text: quill.log.1")
+    assert "the session that crashed" in summary
+
+
+def test_build_log_summary_says_so_when_every_log_is_empty(tmp_path: Path) -> None:
+    from quill.stability.crash_email import EMPTY_LOGS_NOTE
+
+    (tmp_path / "quill.log").write_text("  \n", encoding="utf-8")
+    (tmp_path / "quill.log.1").write_text("", encoding="utf-8")
+    assert build_log_summary(tmp_path) == EMPTY_LOGS_NOTE
+
+
+def test_build_log_summary_redacts_a_home_folder_in_a_rotated_log(tmp_path: Path) -> None:
+    (tmp_path / "quill.log.2").write_text(
+        r"opened C:\Users\zelda\Documents\notes.txt" + "\n", encoding="utf-8"
+    )
+    assert "zelda" not in build_log_summary(tmp_path)

@@ -809,10 +809,11 @@ def gather_optional_components() -> list[OptionalComponent]:
         OptionalComponent(
             "braille",
             "Braille pack (translation and BRF export)",
-            "liblouis translation tables and BRF profiles that power the Translation "
-            "submenu and BRF/embossing export. Reading with a braille display works "
-            "without it (that is your screen reader); this adds QUILL's own "
-            "translation and embossing.",
+            "Grade 1 and Grade 2 braille translation, back-translation, and BRF "
+            "export for embossing, from the liblouis tables. You do not need it to "
+            "use a braille display: your screen reader shows QUILL on the display, "
+            "in computer or contracted braille, with or without this pack. Get it "
+            "only if you want QUILL itself to translate text or make braille files.",
             TOOL,
             _safe(_braille_pack_installed),
             "~9 MB",
@@ -920,9 +921,14 @@ def gather_optional_components() -> list[OptionalComponent]:
             OptionalComponent(
                 "mathcat",
                 "MathCAT math speech engine",
-                "Real natural-language speech for equations — used by Insert > Explore "
-                'Equation Structure...\'s "Read this part aloud". Equations are still '
-                "readable without it, via a simpler built-in template reading.",
+                "Natural speech for equations when QUILL itself reads them: "
+                'Insert > Explore Equation Structure...\'s "Read this part aloud", and '
+                "math in an EPUB that QUILL turns into text. Without it QUILL uses a "
+                "simpler built-in reading. This is QUILL's own copy, separate from the "
+                "MathCAT that recent versions of NVDA include: NVDA's copy is not "
+                "changed by this download, and NVDA users still gain the natural "
+                "reading in these two QUILL features. It does not change braille: "
+                "math braille comes from your screen reader.",
                 SPEECH_ENGINE,
                 _safe(_mathcat_installed),
                 "~3 MB",

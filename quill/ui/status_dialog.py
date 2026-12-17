@@ -87,7 +87,7 @@ class HelpStatusDialog:
         ap_sizer = wx.BoxSizer(wx.VERTICAL)
         self._actions_ctrl = wx.TextCtrl(
             actions_panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
         self._actions_ctrl.SetName("Recent actions")
         set_spoken_name(self._actions_ctrl, "Recent actions")

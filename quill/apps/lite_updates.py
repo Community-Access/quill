@@ -349,7 +349,6 @@ class DocumentUpdatesMixin(DocumentGuidesMixin):
     """``cmd_check_updates``, mixed into the QUILL Lite document window.
 
     It brings the Help menu's guide rows with it (``cmd_user_guide``,
-    ``cmd_github_guide``, :mod:`quill.apps.lite_guides`): like What's New, each
     opens a page in the browser, and ``lite_window.py`` is at its GATE-11 cap.
     """
 

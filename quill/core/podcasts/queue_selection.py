@@ -29,6 +29,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
+from quill.core.podcasts.published_date import published_key
 from quill.core.podcasts.queue import resolve
 
 __all__ = [
@@ -95,19 +96,12 @@ def move_block_next_to(
     return list(range(at, at + len(moving)))
 
 
-def _published(library: Any, item: Any) -> str:
-    """The episode's published date, or ``""`` when the slot is stale.
-
-    An empty string sorts before every real date, which puts slots that cannot
-    be resolved at the start of an oldest-first sort. They are about to be
-    dropped by the next step through the queue anyway, and inventing a date for
-    them would put them somewhere arbitrary instead of somewhere predictable.
-    """
+def _published(library: Any, item: Any) -> float:
+    """Resolve mixed RSS and Atom dates, keeping stale slots with undated episodes."""
     resolved = resolve(library, item)
     if resolved is None:
-        return ""
-    _show, episode = resolved
-    return str(getattr(episode, "published", "") or "")
+        return 0.0
+    return published_key(str(getattr(resolved[1], "published", "") or ""))
 
 
 def sort_selection_by_date(library: Any, indexes: list[int], *, newest_first: bool) -> list[int]:

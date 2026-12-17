@@ -21,7 +21,7 @@ from typing import Any
 
 from quill.core.list_follow import gone_sentence
 from quill.core.weather import locations as loc_store
-from quill.core.weather import nws, render, report_extras
+from quill.core.weather import render
 from quill.core.weather import settings as settings_mod
 from quill.core.weather.models import WeatherLocation, WeatherReport
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
@@ -36,10 +36,11 @@ from quill.ui.weather.center_text import (
     _alert_list_label,
     _period_detail_text,
     _temp_words,
-    failed_status,
+    failed_report_status,
     local_time_line,
     status_line,
 )
+from quill.ui.weather.fetch_task import submit_report_fetch
 
 
 class WeatherCenterDialog:
@@ -409,22 +410,19 @@ class WeatherCenterDialog:
         # Only the newest fetch fills the window; a slow earlier answer must not (FUX-06).
         self._fetch_request = request = getattr(self, "_fetch_request", 0) + 1
 
-        def _work(**_kwargs: Any) -> object:
-            try:
-                return report_extras.fetch_report(
-                    location, self._settings, self._data_dir, safe_mode=self._safe_mode
-                )
-            except nws.WeatherError as exc:
-                return exc
-
         def _landed(result: object) -> None:
             if request == self._fetch_request:
                 self._render_report(location, result, quiet=automatic)
 
-        def _ok(_op: str, result: object) -> None:
-            self._wx.CallAfter(_landed, result)
-
-        self._task_manager.submit("weather-fetch", _work, on_success=_ok, on_failure=None)
+        submit_report_fetch(
+            self._task_manager,
+            location,
+            self._settings,
+            self._data_dir,
+            self._safe_mode,
+            self._wx.CallAfter,
+            _landed,
+        )
 
     def _render_report(
         self,
@@ -437,14 +435,15 @@ class WeatherCenterDialog:
         """Show *result*. *fetched* is False for a redraw of the same report
         (after Settings), which says the summary only if what it says changed."""
         place = location.label
-        if isinstance(result, nws.WeatherError):  # the old reading is not called current
+        if not isinstance(result, WeatherReport):
+            # Failed or unusable workers replace Loading with a failure state.
             shown = getattr(self, "_shown_location", ("", ""))[1] if self._report else ""
-            said = failed_status(result, checked=self._checked_at, shown_place=shown, place=place)
+            said = failed_report_status(
+                result, checked=self._checked_at, shown_place=shown, place=place
+            )
             self._status.SetValue(said)
             if not quiet:
                 self._announce(said)
-            return
-        if not isinstance(result, WeatherReport):
             return
         self._report = result
         self._checked_at = datetime.now(UTC) if fetched else self._checked_at  # FUX-13

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 
+from quill.core.quillins.host_patterns import host_pattern_ok
 from quill.core.quillins.model import (
     APP_IDS,
     CAP_BEACON_RESOLVER,
@@ -34,7 +35,6 @@ from quill.core.quillins.model import (
     CAP_STUDIO_PIPELINE,
     CAP_UI_COMMAND,
     CAP_UI_STATUS,
-    CAP_WEATHER_ALERTS,
     CAPABILITIES,
     CONTEXT_WHEN_ALWAYS,
     CONTEXT_WHEN_VALUES,
@@ -47,7 +47,6 @@ from quill.core.quillins.model import (
     RUNTIMES,
     SCHEMA_ID,
     TRANSCRIPTION_PROVIDER_KINDS,
-    AlertSourceContribution,
     AudioPipelineStepContribution,
     ContextMenuContribution,
     Contributions,
@@ -67,20 +66,22 @@ from quill.core.quillins.model import (
     StatusBarContribution,
     TranscriptionProviderContribution,
 )
+from quill.core.quillins.smart_triggers import (
+    SMART_TRIGGER_NAME_PATTERN,
+    SMART_TRIGGER_NAME_RULE,
+    smart_trigger_contract_problems,
+)
 
 #: The pipeline stages a studio.pipeline step may attach to (schema enum mirror).
 _PIPELINE_STAGES: frozenset[str] = frozenset({"pre", "master", "post"})
 
 _ID_PATTERN = re.compile(r"^[a-z0-9]+([._-][a-z0-9]+)*$")
-_HOSTNAME_PATTERN = re.compile(
-    r"^(\*\.)?[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*$"
-)
 _COMMAND_ID_PATTERN = re.compile(r"^ext\.[a-z0-9]+([._-][a-z0-9]+)*$")
 _VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+$")
 _MAIN_PYTHON_PATTERN = re.compile(r"^[A-Za-z0-9_./-]+\.py$")
 _MAIN_JS_PATTERN = re.compile(r"^[A-Za-z0-9_./-]+\.js$")
 _MAIN_PATTERN = re.compile(r"^[A-Za-z0-9_./-]+\.(py|js)$")
-_SMART_TRIGGER_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9._-]*$")
+_SMART_TRIGGER_NAME_PATTERN = SMART_TRIGGER_NAME_PATTERN
 
 _TOP_LEVEL_KEYS = frozenset({
     "schema",
@@ -118,7 +119,6 @@ _CONTRIBUTES_KEYS = frozenset({
     "transcription_providers",
     "feed_auth_providers",
     "directory_providers",
-    "alert_sources",
     "pipeline_steps",
     "location_resolvers",
 })
@@ -136,12 +136,6 @@ _DIRECTORY_PROVIDER_KEYS = frozenset({
     "categories_handler",
     "stations_handler",
     "resolve_handler",
-})
-_ALERT_SOURCE_KEYS = frozenset({
-    "id",
-    "handler",
-    "interval_seconds",
-    "description",
 })
 _PIPELINE_STEP_KEYS = frozenset({
     "id",
@@ -513,7 +507,9 @@ def _validate_smart_triggers(raw: object, errors: list[str]) -> tuple[object, ..
         trigger = _require_str(item.get("trigger"), f"{label}.trigger", errors)
         if trigger is not None:
             if not _SMART_TRIGGER_NAME_PATTERN.match(trigger):
-                errors.append(f"{label}.trigger must match '^[a-z][a-z0-9._-]*$' (got '{trigger}')")
+                errors.append(
+                    f"{label}.trigger must match '{SMART_TRIGGER_NAME_RULE}' (got '{trigger}')"
+                )
             elif len(trigger) > 64:
                 errors.append(f"{label}.trigger must be at most 64 characters")
             elif trigger in seen_names:
@@ -525,10 +521,8 @@ def _validate_smart_triggers(raw: object, errors: list[str]) -> tuple[object, ..
         desc = _require_str(item.get("description"), f"{label}.description", errors)
         if desc is not None and len(desc) > 200:
             errors.append(f"{label}.description must be at most 200 characters")
-        min_args = item.get("min_args")
-        max_args = item.get("max_args")
-        if isinstance(min_args, int) and isinstance(max_args, int) and min_args > max_args:
-            errors.append(f"{label}.min_args ({min_args}) must not exceed max_args ({max_args})")
+        for problem in smart_trigger_contract_problems(item):
+            errors.append(f"{label}.{problem}")
         if "file_extensions" in item:
             _validate_file_extensions_list(
                 item["file_extensions"], f"{label}.file_extensions", errors
@@ -723,7 +717,7 @@ def _validate_feed_auth_providers(
                 hlabel = f"{label}.match_hosts[{hi}]"
                 if not isinstance(host, str):
                     errors.append(f"{hlabel} must be a string")
-                elif not _HOSTNAME_PATTERN.match(host):
+                elif not host_pattern_ok(host):
                     errors.append(
                         f"{hlabel} must be a hostname or *.hostname pattern (got '{host}')"
                     )
@@ -837,40 +831,6 @@ def _validate_directory_providers(
                     categories_handler=categories_handler,
                     stations_handler=stations_handler,
                     resolve_handler=resolve_handler,
-                )
-            )
-    return tuple(result)
-
-
-def _validate_alert_sources(raw: object, errors: list[str]) -> tuple[AlertSourceContribution, ...]:
-    if not isinstance(raw, list):
-        errors.append("contributes.alert_sources must be an array")
-        return ()
-    result: list[AlertSourceContribution] = []
-    seen_ids: set[str] = set()
-    for index, item in enumerate(raw):
-        label = f"contributes.alert_sources[{index}]"
-        if not isinstance(item, dict):
-            errors.append(f"{label} must be an object")
-            continue
-        _check_unknown_keys(item, _ALERT_SOURCE_KEYS, label, errors)
-        provider_id = _validate_ext_id(item.get("id"), label, seen_ids, errors)
-        handler = _validate_handler(item.get("handler"), label, errors)
-        interval = 300
-        if "interval_seconds" in item:
-            value = item.get("interval_seconds")
-            if not isinstance(value, int) or isinstance(value, bool) or not (60 <= value <= 86400):
-                errors.append(f"{label}.interval_seconds must be an integer 60-86400")
-            else:
-                interval = value
-        description = _validate_optional_desc(item, label, errors)
-        if provider_id is not None and handler is not None:
-            result.append(
-                AlertSourceContribution(
-                    id=provider_id,
-                    handler=handler,
-                    interval_seconds=interval,
-                    description=description,
                 )
             )
     return tuple(result)
@@ -1235,7 +1195,7 @@ def _validate_net_allowed_hosts(raw: object, errors: list[str]) -> tuple[str, ..
         if not isinstance(item, str):
             errors.append(f"net_allowed_hosts[{index}] must be a string")
             continue
-        if not _HOSTNAME_PATTERN.match(item):
+        if not host_pattern_ok(item):
             errors.append(
                 f"net_allowed_hosts[{index}] must be a hostname or *.hostname pattern"
                 f" (got '{item}')"
@@ -1375,10 +1335,6 @@ def _validate_contributes(
     if "directory_providers" in raw:
         directory_providers = _validate_directory_providers(raw["directory_providers"], errors)
 
-    alert_sources: tuple[AlertSourceContribution, ...] = ()
-    if "alert_sources" in raw:
-        alert_sources = _validate_alert_sources(raw["alert_sources"], errors)
-
     pipeline_steps: tuple[AudioPipelineStepContribution, ...] = ()
     if "pipeline_steps" in raw:
         pipeline_steps = _validate_pipeline_steps(raw["pipeline_steps"], errors)
@@ -1405,7 +1361,6 @@ def _validate_contributes(
         transcription_providers=transcription_providers,
         feed_auth_providers=feed_auth_providers,
         directory_providers=directory_providers,
-        alert_sources=alert_sources,
         pipeline_steps=pipeline_steps,
         location_resolvers=location_resolvers,
     )
@@ -1645,15 +1600,6 @@ def validate_manifest(
             )
         if main is None:
             errors.append("contributes.directory_providers requires a top-level 'main' module")
-
-    # Weather alert sources (Quill Weather) are host-mediated: the handler
-    # returns extra active alerts merged into the watch. They require the
-    # weather.alerts capability and a main module.
-    if contributions.alert_sources:
-        if CAP_WEATHER_ALERTS not in capabilities:
-            errors.append("contributes.alert_sources requires the 'weather.alerts' capability")
-        if main is None:
-            errors.append("contributes.alert_sources requires a top-level 'main' module")
 
     # Audio-processing steps (Audio Studio) are host-mediated: the handler
     # returns an ffmpeg filter fragment the host appends to the graph. They

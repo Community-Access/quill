@@ -36,6 +36,7 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 
+from quill.core.audio.convert_channels import channel_filter as _channel_filter
 from quill.core.audio.convert_plan_guard import prior_output_root
 from quill.core.audio.convert_plan_guard import queue_from_paths as queue_from_paths
 from quill.core.audio.exact_optilab import ExactOptilab
@@ -51,6 +52,7 @@ from quill.core.audio.formats import (
     VIDEO_EXTENSIONS,
     VIDEO_OUTPUT_FORMATS,
     VideoQuality,
+    bitrate_arg,
     fit_sample_rate,
     is_video_format,
     output_extension,
@@ -445,6 +447,8 @@ def build_convert_command(
         from quill.core.audio.exact_optilab import build_pcm_input_args
 
         args += build_pcm_input_args(pcm_input[0], pcm_input[1])
+        if chapters_meta is not None:  # the source is not an input here: marks come by list
+            args += ["-i", str(chapters_meta), "-map_chapters", "1"]
     else:
         args += _clip_args(spec)
         args += ["-i", str(job.source)]
@@ -488,7 +492,7 @@ def build_convert_command(
     # Quality: explicit CBR bitrate wins where a bit rate means something;
     # else VBR for mp3; else the format's own default extra args.
     if spec.bitrate_kbps and fmt not in LOSSLESS_FORMATS | FIXED_BITRATE_FORMATS:
-        args += ["-b:a", f"{int(spec.bitrate_kbps)}k"]
+        args += ["-b:a", bitrate_arg(codec, spec.bitrate_kbps)]
     elif fmt == "mp3":
         args += ["-q:a", str(spec.vbr_quality)]
     else:
@@ -498,19 +502,16 @@ def build_convert_command(
     if fmt in ("flac", "mka") and spec.bit_depth in _BIT_DEPTH_SAMPLE_FMT:
         args += ["-sample_fmt", _BIT_DEPTH_SAMPLE_FMT[spec.bit_depth]]
 
-    # With a PCM input the spec's own DSP filters have already run, in the
-    # decode step, ahead of the OptiLab engine -- the same order the live
-    # chain uses (everything else first, broadcast polish last). Only the
-    # channel layout is left to do here.
+    # With a PCM input the spec's DSP and channel selection already ran in the
+    # decode step, ahead of the OptiLab engine.
+    channels = _resolved_channels(spec)
     filters = [] if pcm_input is not None else list(spec.filters)
-    channels = (
-        Channels.MONO
-        if fmt in MONO_ONLY_FORMATS and spec.channels in (Channels.KEEP, Channels.STEREO)
-        else spec.channels
-    )
     chan = _channel_filter(channels)
     if chan:
-        filters.append(chan)
+        if pcm_input is None:
+            filters.insert(0, chan)
+        else:
+            filters.append(chan)
     if filters:
         args += ["-af", ",".join(filters)]
 
@@ -518,7 +519,7 @@ def build_convert_command(
     # the layout (mono/left/right imply 1 channel via the filter).
     if channels is Channels.STEREO:
         args += ["-ac", "2"]
-    elif fmt in MONO_ONLY_FORMATS:
+    elif channels in (Channels.MONO, Channels.LEFT, Channels.RIGHT):
         args += ["-ac", "1"]
     elif spec.force_channels:
         args += ["-ac", str(int(spec.force_channels))]
@@ -578,15 +579,14 @@ def _finish(args: list[str], spec: ConversionSpec, target: Path) -> list[str]:
     return args
 
 
-def _channel_filter(channels: Channels) -> str:
-    """The ``pan``/downmix -af fragment for a channel choice (empty for Keep)."""
-    if channels is Channels.MONO:
-        return "pan=mono|c0=0.5*c0+0.5*c1"
-    if channels is Channels.LEFT:
-        return "pan=mono|c0=c0"
-    if channels is Channels.RIGHT:
-        return "pan=mono|c0=c1"
-    return ""  # KEEP / STEREO handled by -ac (or nothing)
+def _resolved_channels(spec: ConversionSpec) -> Channels:
+    """The requested layout, including output formats that can only be mono."""
+    if spec.fmt.strip().lower() in MONO_ONLY_FORMATS and spec.channels in (
+        Channels.KEEP,
+        Channels.STEREO,
+    ):
+        return Channels.MONO
+    return spec.channels
 
 
 # --------------------------------------------------------------------------- #

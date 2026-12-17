@@ -532,6 +532,31 @@ returns <code>False</code>. Every account request carries a generation
 number, so an answer to an older request (or one that arrives after Sign
 Out) is dropped, and Refresh from Auphonic merges into the history file
 on the UI thread only if it is still the newest refresh.</li>
+<li><strong>Auphonic (beta)</strong> (unreleased, added 2026-12-15;
+owner’s request: “Auphonic should be put behind a beta checkbox for
+Converter and hide all Auphonic features unless checked”). One setting,
+<code>ConverterSettings.auphonic_beta</code>, drawn as the
+<strong>Auphonic (beta)</strong> checkbox (Alt+A) in File &gt;
+Preferences and declared in
+<code>quill/core/app_settings_index.py</code> so Find a setting reaches
+it. Off by default. Off, the four Auphonic rows and the separator after
+them are taken out of the Convert menu
+(<code>converter_menu.show_auphonic_rows</code>, the way QUILL Scan’s
+beta rows are), so their keys are unbound and Keyboard Shortcuts and
+Find a Setting or Command do not list them; the four commands decline
+with one sentence saying how to turn it on; the launch notice about
+waiting work is silent; and F1, About and the AI’s description of the
+app do not name Auphonic. Checked, everything returns in place at once,
+with no restart. The switch only hides: the credential,
+<code>auphonic_history.json</code> and
+<code>auphonic_pending.json</code> are never touched by it. Migration,
+decided once and saved when a <code>converter.json</code> has no
+<code>auphonic_beta</code> yet
+(<code>converter_settings.auphonic_used_before</code>): on when any
+local sign of earlier use exists – remembered Auphonic choices that
+differ from the defaults, a Production History entry, waiting work, or
+the family’s Auphonic token in the credential store (shared with QUILL
+Studio); off otherwise. Nothing is contacted to decide.</li>
 <li><strong>Running a batch.</strong> Off the UI thread, multi-worker
 for sound and one at a time for video. Convert becomes Stop; Stop kills
 the encode in progress (its temp file is removed), starts nothing after
@@ -577,9 +602,8 @@ QUILL Lite’s keys: F1 help for the window and control, User Guide,
 Release Notes, What’s New (the changelog), Product Requirements,
 Keyboard Shortcuts (a read-only list of every key), Get Help from
 Support, Get FFmpeg (repair), Check for Updates, Release Channel, and
-About. Find a Setting or Command (Ctrl+Alt+Shift+S) searches every menu
-row and runs the one chosen
-(<code>quill/ui/menu_palette.py</code>).</li>
+About. Find a Setting or Command (Ctrl+Shift+P) searches every menu row
+and runs the one chosen (<code>quill/ui/menu_palette.py</code>).</li>
 <li><strong>Version and build.</strong> About shows
 <code>1.0.0 (build 1)</code> (<code>_VERSION</code> and
 <code>_BUILD</code> in <code>quill/apps/converter.py</code>). The

@@ -138,6 +138,27 @@ Everything lands in `dist\release-builds\<date-time>\upload`, with
    Set `Result: pass` only when the tester has done the checks it lists; the
    open screen-reader checks are in `docs/qa/screen-reader-checks-2026-10.md`.
    Commit and push the sheets.
+3. **QUILL Cast's field check against a real library**, after the signed build
+   and before publishing to Beta, and again before promoting to Stable if
+   anything in Cast changed since. It runs a real listener's podcasts through
+   Cast's own feed reader, OPML import check and episode connection, with curl
+   as the referee:
+
+   ```powershell
+   python -m quill.tools.podcast_field_check D:\private\library.opml --out D:\private\field-check.md --compare D:\private\field-check-last.json --stream
+   ```
+
+   - **The OPML stays outside the repository**, and so do the reports (the
+     Markdown and the JSON twin written beside it). A library is somebody's
+     listening history, and a private feed's address can carry a token.
+   - **The bar is zero Cast bugs and zero regressions.** The tool exits 1 when
+     there is either; a failure curl also gets is the publisher's, not
+     Cast's, and does not block.
+   - **`--compare` against the last run's JSON**, so a feed that used to work
+     and now does not stands out. Keep the new JSON for the next release.
+   - It uses the network, so it is never a CI gate. `--sample N` checks part of
+     a large library; `--stream` also opens the newest episode the way the
+     player streams it.
 
 ## Step 5: publish all four to Beta
 

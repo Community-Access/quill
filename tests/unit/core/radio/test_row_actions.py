@@ -233,6 +233,84 @@ def test_no_menu_claims_one_access_key_twice() -> None:
         assert not duplicates, f"{kind} claims {duplicates} twice: {[a.label for a in actions]}"
 
 
+@dataclass
+class _FullRow:
+    homepage: str = ""
+    is_recording: bool = False
+    stream_url: str = "http://example.invalid/stream"
+    notes_html: str = ""
+
+
+def _every_playable_menu():
+    """The popup ``actions_for`` really builds, over every flag that adds a part.
+
+    ``_every_menu`` checks the parts one at a time; the collisions of #3484
+    (Rena&me / Re&minder, &Edit Website / Not&es, &Next / &Note, Speed &Up /
+    Line&up, P&revious / Slowe&r) only exist once the parts are put together.
+    """
+    import itertools
+
+    kinds = ("tunein", "ytvideo", *sorted(row_actions.TRANSCRIPT_IN_ID_KINDS))
+    flags = (True, False)
+    for (
+        kind,
+        playing,
+        saved,
+        recording,
+        download,
+        chapters,
+        captions,
+        reminder,
+    ) in itertools.product(kinds, *([flags] * 7)):
+        for played, downloaded, record, notes, youtube, homepage in itertools.product(
+            (None, True, False), *([flags] * 5)
+        ):
+            row = _FullRow(
+                homepage="https://example.org" if homepage else "",
+                is_recording=recording,
+                notes_html="<p>notes</p>" if notes else "",
+                stream_url=(
+                    "https://www.youtube.com/watch?v=abcdefghijk"
+                    if youtube
+                    else "http://example.invalid/stream"
+                ),
+            )
+            yield actions_for(
+                kind,
+                station=row,
+                playing=playing,
+                saved=saved,
+                can_download=download,
+                can_report=True,
+                has_chapters=chapters,
+                has_captions=captions,
+                has_reminder=reminder,
+                episode_played=played,
+                downloaded=downloaded,
+                can_record=record,
+            )
+
+
+def test_no_assembled_row_menu_claims_one_access_key_twice() -> None:
+    for actions in _every_playable_menu():
+        keys = _mnemonics([a.label for a in actions])
+        duplicates = {k for k in keys if keys.count(k) > 1}
+        assert not duplicates, f"claims {duplicates} twice: {[a.label for a in actions]}"
+
+
+def test_the_first_item_keeps_a_contested_key_and_the_later_one_goes_without() -> None:
+    from quill.core.radio import row_mnemonics
+
+    actions = row_mnemonics.first_claim_wins([
+        row_actions.RowAction("a", "Rena&me Favorite..."),
+        row_actions.RowAction("b", "Set a Re&minder..."),
+        row_actions.RowAction("c", "R&&D &Notes"),
+    ])
+    assert [a.label for a in actions] == ["Rena&me Favorite...", "Set a Reminder...", "R&&D &Notes"]
+    assert row_mnemonics.mnemonic("R&&D &Notes") == "n"
+    assert row_mnemonics.mnemonic("R&&D") == ""
+
+
 def test_every_item_in_every_menu_offers_an_access_key() -> None:
     for kind, actions in _every_menu():
         for action in actions:

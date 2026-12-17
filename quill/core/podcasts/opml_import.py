@@ -35,6 +35,7 @@ wx-free, strict-typed. The probe is a reviewed egress site (GATE-9).
 
 from __future__ import annotations
 
+import http.client
 import ssl
 import time
 import urllib.error
@@ -42,7 +43,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterable
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from quill.core import http_client
@@ -165,6 +166,10 @@ class ImportPlan:
     folders: list[list[str]] = field(default_factory=list)
     folder_placements: dict[str, list[list[str]]] = field(default_factory=dict)
     copied_placements: int = 0
+    #: Each show the file lists that is already followed, once, as the file
+    #: describes it -- so the import window can list it ("already followed")
+    #: and the listener can choose to file it into the file's folders too.
+    already_followed: list[ImportCandidate] = field(default_factory=list)
 
     @property
     def total_seen(self) -> int:
@@ -215,6 +220,7 @@ def plan_import(
     #: one copy was dead. Only the library was compared before (check.md bug 11).
     titles_in_file: dict[str, tuple[str, str]] = {}
     flagged: set[str] = set()
+    followed_once: set[str] = set()
 
     def flag(label: str) -> None:
         if label not in flagged:
@@ -241,6 +247,16 @@ def plan_import(
             paths.append(entry_path)
         if key in subscribed:
             plan.duplicates_in_library.append(f"{title} ({feed_url})")
+            if key not in followed_once:
+                followed_once.add(key)
+                plan.already_followed.append(
+                    ImportCandidate(
+                        title=title,
+                        feed_url=feed_url,
+                        homepage=(entry.homepage or "").strip(),
+                        folder_path=entry_path,
+                    )
+                )
             continue
         if key in seen_in_file:
             first = seen_in_file[key]
@@ -375,7 +391,7 @@ def probe_feed(url: str, *, timeout: float = PROBE_TIMEOUT_SECONDS) -> OpmlValid
 
     title = url
     if not url.lower().startswith(("http://", "https://")):
-        return OpmlValidationResult(title, url, False, _NOT_WEB)
+        return OpmlValidationResult(title, url, False, _NOT_WEB, kind=feed_problems.BAD_ADDRESS)
     request = urllib.request.Request(
         url,
         headers={
@@ -392,7 +408,9 @@ def probe_feed(url: str, *, timeout: float = PROBE_TIMEOUT_SECONDS) -> OpmlValid
                 head: bytes = response.read(_PROBE_READ_BYTES)
         verdict = sniff(head)
         if verdict:
-            return OpmlValidationResult(title, url, False, feed_problems.sentence_for(verdict))
+            return OpmlValidationResult(
+                title, url, False, feed_problems.sentence_for(verdict), kind=verdict
+            )
         landed = permanent_landing(url, list(hops))
         corrected = (
             landed if landed and normalize_feed_url(landed) != normalize_feed_url(url) else ""
@@ -405,9 +423,19 @@ def probe_feed(url: str, *, timeout: float = PROBE_TIMEOUT_SECONDS) -> OpmlValid
         problem = feed_problems.classify(error)
         if problem.kind == feed_problems.SIGN_IN:
             return OpmlValidationResult(title, url, True, "", "")
-        return OpmlValidationResult(title, url, False, problem.sentence)
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError, ValueError) as error:
-        return OpmlValidationResult(title, url, False, feed_problems.plain(error))
+        return OpmlValidationResult(title, url, False, problem.sentence, kind=problem.kind)
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+        ValueError,
+        # A truncated or malformed reply that outlived its retries (#3062):
+        # urllib does not wrap these, so without this they escape the sweep.
+        http.client.HTTPException,
+    ) as error:
+        problem = feed_problems.classify(error)
+        return OpmlValidationResult(title, url, False, problem.sentence, kind=problem.kind)
 
 
 def sniff(head: bytes) -> str:
@@ -454,7 +482,13 @@ def validate_feeds(
         return []
     if safe_mode:
         return [
-            OpmlValidationResult(title, url, False, "not checked: Safe Mode blocks the network")
+            OpmlValidationResult(
+                title,
+                url,
+                False,
+                "not checked: Safe Mode blocks the network",
+                kind=feed_problems.SAFE_MODE,
+            )
             for title, url in feeds
         ]
     results: list[OpmlValidationResult] = []
@@ -501,10 +535,11 @@ def validate_feeds(
                 try:
                     result = future.result()
                 except Exception as error:  # noqa: BLE001 - one bad probe never stops the sweep
-                    result = OpmlValidationResult(title, url, False, feed_problems.plain(error))
-                recorded = OpmlValidationResult(
-                    title, result.feed_url, result.ok, result.error, result.corrected_url
-                )
+                    problem = feed_problems.classify(error)
+                    result = OpmlValidationResult(
+                        title, url, False, problem.sentence, kind=problem.kind
+                    )
+                recorded = replace(result, title=title)
                 results.append(recorded)
                 if on_result is not None:
                     on_result(recorded)

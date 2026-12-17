@@ -20,6 +20,7 @@ from datetime import UTC, datetime, timedelta
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastFolder, PodcastShow
 from quill.core.podcasts.models_filters import SCOPE_INBOX
+from quill.core.podcasts.published_date import parse_published, published_key
 from quill.core.podcasts.subscriptions import PodcastLibrary, new_id
 
 
@@ -76,7 +77,10 @@ def effective_inbox_folder_id(
     remembered = show.inbox_default_folder_id
     if remembered and find_inbox_folder(library, remembered) is not None:
         return remembered
-    return None
+    from quill.core.podcasts.inbox_folder_copy import copied_folder
+
+    copied = copied_folder(library, show, episode)
+    return copied if copied and find_inbox_folder(library, copied) is not None else None
 
 
 def file_episode(
@@ -202,7 +206,7 @@ def iter_inbox_pairs(library: PodcastLibrary) -> Iterator[tuple[PodcastShow, Pod
             continue
         hidden = hide_predicate(library, show, SCOPE_INBOX)
         for episode in show.episodes:
-            if episode.played:
+            if not episode.unheard:  # played, or hidden (Hide Episode)
                 continue
             if library.inbox_assignments.get(inbox_key(show.id, episode.guid)) in (
                 TRIMMED_MARKER,
@@ -258,14 +262,6 @@ TRIMMED_MARKER = "\x00trimmed"
 #: episode somebody dismissed by hand is not, and bringing it back would read
 #: as Cast forgetting the decision. See ``core/podcasts/inbox_removal.py``.
 REMOVED_MARKER = "\x00removed"
-
-
-def _episode_moment(episode: PodcastEpisode) -> datetime | None:
-    try:
-        parsed = datetime.fromisoformat((episode.published or "").strip())
-    except ValueError:
-        return None
-    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
 
 
 def is_trimmed(library: PodcastLibrary, show: PodcastShow, episode: PodcastEpisode) -> bool:
@@ -365,11 +361,11 @@ def trim_inbox(
             if assigned == TRIMMED_MARKER:
                 continue  # already out
             candidates.append(episode)
-        candidates.sort(key=lambda e: (e.published, e.title), reverse=True)
+        candidates.sort(key=lambda e: (published_key(e.published), e.title), reverse=True)
         cutoff = moment - timedelta(hours=age_hours) if age_hours > 0 else None
         for index, episode in enumerate(candidates):
             too_many = max_episodes > 0 and index >= max_episodes
-            stamped = _episode_moment(episode)
+            stamped = parse_published(episode.published)
             too_old = cutoff is not None and stamped is not None and stamped < cutoff
             if not (too_many or too_old):
                 continue

@@ -1,6 +1,6 @@
 # Quill Converter 1.0: every sound and video format, from the keyboard
 
-**September 28, 2026 -- from Community Access**
+**Announcement draft from Community Access**
 
 **Right-click a file, choose Convert with Quill Converter, press Ctrl+Enter.
 Hear how far it has got, hear when it is done, and hear why if anything went
@@ -13,9 +13,33 @@ whose buttons a screen reader cannot name.
 
 **Quill Converter** is the other answer. It is a free converter for Windows,
 part of the QuillVille family, built for screen readers from the first line.
-It runs entirely on your own computer, and nothing you convert ever leaves it.
+Conversion and picture comparison run on your own computer.
 
 ---
+
+## A gift tag for the right frame
+
+Suppose you want a still of someone turning over a gift tag. Select the video
+and press **Ctrl+Alt+P**. Enter the moment to check, in seconds. The arrow keys
+switch between the original and the matching converted frame, and the picture
+fits the window for anyone looking with you, without ever being a Tab stop.
+Press **Alt+Enter** back in the queue to check which audio and subtitle tracks
+the chosen format can keep.
+
+Choose **Save safe copy of selected frame** to cover a private detail with a
+solid rectangle. Say what the picture is for first -- Informative,
+Decorative, Functional, Image of text or Complex -- then give it a description
+in your own words, or save the words separately. A decorative picture gets
+empty alternative text on purpose, so screen readers skip it. The copy starts with fresh pixels and no inherited
+metadata. If you choose to embed reviewed words, they travel with the PNG.
+The original recording stays where it was.
+
+The keyboard walkthrough, manual writing and saving all work offline. If you
+choose suggestions, you review the exact picture, named service and model
+before approving a single request on your signed-in ChatGPT plan or your
+billing-enabled API key, and
+the purpose you chose steers what it writes. You can decline and keep
+writing.
 
 ## What it does
 
@@ -25,15 +49,16 @@ It runs entirely on your own computer, and nothing you convert ever leaves it.
   players" -- so you choose by purpose, not by acronym.
 - **Fast video.** H.264 and H.265 are encoded on your graphics chip when it
   can, several times faster than the processor alone.
-- **Video, with every track that matters.** A film's described-audio track and
-  its second language come through, and MKV keeps the subtitles. Video presets
+- **Video with multiple audio tracks.** MP4, MKV, MOV and WebM keep multiple
+  audio tracks. Other video formats keep the first audio track. MKV can also
+  keep compatible subtitle tracks. Video presets
   are named for the result: Same quality, Phones and the web, Smaller file,
   Smallest file, and Change the container only.
 - **Effects named for the problem.** Clean up speech, Podcast ready, Audiobook
   ACX ready, Louder dialogue for films and TV, Night listening and more. You
   should not need to know what a de-esser is to fix sibilance.
 - **Hear it first.** Preview (Ctrl+P) plays fifteen seconds exactly as the
-  result will sound; Hear Original (Ctrl+Shift+P) plays the same fifteen
+  result will sound; Hear Original (Ctrl+Alt+O) plays the same fifteen
   seconds untouched.
 - **Chapters, kept.** A file's own chapter marks survive every conversion, and
   Quill Converter can make them for you -- at the pauses, every few minutes, or
@@ -70,8 +95,7 @@ into an email.
 
 Nothing downloads the first time you use a feature. FFmpeg, the mpv playback
 engine, the URL downloader and the tagging library are all inside both
-downloads. Conversion never touches the network; only Check for Updates and
-Convert from URL do, and only when you ask.
+downloads. Conversion never touches the network; network features such as updates, URL downloads and optional picture suggestions run when you ask.
 
 Two downloads, choose one:
 

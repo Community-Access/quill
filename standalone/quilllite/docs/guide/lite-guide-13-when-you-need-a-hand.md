@@ -305,12 +305,11 @@ A good first lesson is *Open a file, and give it back unchanged*. For help
 inside the app any time, *What to press when you are lost* teaches the three
 keys that explain where you are: **F1**, **F6** and **Ctrl+F1**.
 
-After this chapter comes Chapter 14, WordPress, for anyone who looks after a
-website, and Chapter 15, Forms, for writing accessible forms. Then the
-Keyboard reference: every key QUILL Lite has, menu by menu.
+After this chapter comes the Keyboard reference: every key QUILL Lite has,
+menu by menu.
 
 ---
 
 - Previous: [Chapter 12: Your files, updates and QUILL for All](lite-guide-12-your-files-updates-and-quill-for-all.html)
-- Next: [Chapter 14: WordPress](lite-guide-14-wordpress.html)
+- Next: [Keyboard reference](lite-guide-keyboard-reference.html)
 - [Contents](../userguide.html)

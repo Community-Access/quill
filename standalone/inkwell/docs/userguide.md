@@ -902,10 +902,10 @@ did, and the AI has no part in it.
 ## Finding a setting or a command
 
 Quill Inkwell keeps its options in its menus, so there is no settings window to search.
-Instead, **Help > Find a Setting or Command** (**Ctrl+Alt+Shift+S**) searches
+Instead, **Help > Find a Setting or Command** (**Ctrl+Shift+P**) searches
 every menu at once.
 
-1. Press **Ctrl+Alt+Shift+S**.
+1. Press **Ctrl+Shift+P**.
 2. Type part of what you are looking for, such as "announce". The list
    below narrows as you type, and each row says which menu the command is in.
    An option also says whether it is on or off.

@@ -122,21 +122,56 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
 
     convert_menu = wx.Menu()
     host._convert_item = add(convert_menu, "&Convert Now\tCtrl+Enter", host.convert_or_stop)
+    from quill.apps.converter_picture import preview_picture
+
+    add(convert_menu, "Compare Converted &Picture...\tCtrl+Alt+P", lambda: preview_picture(host))
+    # The last comparison's frames, in QUILL Studio's Inspector (#4154). Its key
+    # is in APP_KEYMAPS["converter"], so the label follows a rebinding.
+    from quill.apps.converter_studio import inspect_last_comparison
+
+    add(
+        convert_menu,
+        host._menu_label("&Inspect Compared Frames in Studio...", "converter.frames_to_studio"),
+        lambda: inspect_last_comparison(host),
+    )
     add(convert_menu, "Pre&view with Your Settings\tCtrl+P", lambda: host.preview(original=False))
-    add(convert_menu, "Preview &Original\tCtrl+Shift+P", lambda: host.preview(original=True))
+    # Ctrl+Alt+O, O for original: Ctrl+Shift+P is the family's Command Palette
+    # (Help > Find a Setting or Command), and this row held it until 2026-12-14.
+    add(convert_menu, "Preview &Original\tCtrl+Alt+O", lambda: host.preview(original=True))
     convert_menu.AppendSeparator()
     add(convert_menu, "Custom &Effects...\tCtrl+E", lambda: host._on_custom_effects(None))
     add(convert_menu, "&Join into One File...\tCtrl+J", host.join_into_one)
     add(convert_menu, "&Split by Chapters\tCtrl+Shift+S", host.split_by_chapters)
     convert_menu.AppendSeparator()
     # The one online command (docs/planning/QUILL-Converter-Auphonic-Integration-PRD.md):
-    # nothing is sent before its confirmation, and Safe Mode declines both.
-    add(convert_menu, "Process with &Auphonic...\tCtrl+Shift+A", host.process_with_auphonic)
+    # nothing is sent before its confirmation, and Safe Mode declines both. These
+    # four rows and the separator after them are Auphonic (beta)'s: in the menu,
+    # keys and all, only while File > Preferences > Auphonic (beta) is checked.
+    from quill.apps.converter_auphonic import WORK_IN_PROGRESS
+
+    first_auphonic_row = convert_menu.GetMenuItemCount()
+
+    # Marked a work in progress until its live run passes (#2248). Two literal
+    # rows, so the family chord snapshot can read the label.
+    if WORK_IN_PROGRESS:
+        add(
+            convert_menu,
+            "Process with &Auphonic (Work in Progress)...\tCtrl+Shift+A",
+            host.process_with_auphonic,
+        )
+    else:
+        add(convert_menu, "Process with &Auphonic...\tCtrl+Shift+A", host.process_with_auphonic)
     add(convert_menu, "Auphonic Wor&k Waiting...\tCtrl+Alt+A", host.show_auphonic_work)
     # Post-MVP (PRD section 14): both read locally on opening; their buttons ask.
     add(convert_menu, "Auphonic Production &History...\tCtrl+Alt+H", host.show_auphonic_history)
     add(convert_menu, "Auphonic Accou&nt...\tCtrl+Alt+Shift+A", host.show_auphonic_account)
     convert_menu.AppendSeparator()
+    host._auphonic_rows = [
+        (convert_menu, convert_menu.FindItemByPosition(position), position)
+        for position in range(first_auphonic_row, convert_menu.GetMenuItemCount())
+    ]
+    host._auphonic_shown = True
+    host._auphonic_bar = bar
     add(convert_menu, "Conversion &Report...\tCtrl+R", host.show_report)
     open_item = wx.NewIdRef()
     convert_menu.AppendCheckItem(open_item, "Open Output Folder &When Done\tCtrl+Shift+W")
@@ -196,7 +231,83 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     bar.Append(help_menu, "&Help")
 
     host._keep_menu_ids(*ids)
+    show_auphonic_rows(host)
     return bar
+
+
+def show_auphonic_rows(host: Any) -> None:
+    """Take Auphonic's rows out of the Convert menu, or put them back where they were.
+
+    QUILL Scan's beta rows, the same way (``scan_menu_table.show_beta_rows``):
+    removed rather than rebuilt, so each row keeps its item, its ID and its
+    binding. A row out of the menu is out of the Keyboard Shortcuts list and
+    Find a Setting or Command too, because both are read from the menu bar.
+
+    Its key needs one more step. wxMSW builds a menu bar's keys when the bar is
+    attached to its window, and a row removed from a bar already attached kept
+    answering its key (checked by pressing it, 2026-12-15). So when the bar is
+    on a window, it is taken off and put back, which rebuilds its keys from
+    the rows it now has; while the bar is being built there is nothing to do.
+    """
+    wanted = bool(host._settings.auphonic_beta)
+    if wanted == host._auphonic_shown:
+        return
+    if wanted:
+        for menu, item, position in host._auphonic_rows:
+            menu.Insert(position, item)
+    else:
+        for menu, item, _position in reversed(host._auphonic_rows):
+            menu.Remove(item)
+    host._auphonic_shown = wanted
+    frame = getattr(host, "frame", None)
+    if frame is not None and frame.GetMenuBar() is host._auphonic_bar:
+        frame.SetMenuBar(None)
+        frame.SetMenuBar(host._auphonic_bar)
+
+
+def queue_row_entries(host: Any) -> list[tuple[str, Any]]:
+    """The queue's row menu: the Queue menu's verbs for one file, on their real keys.
+
+    The keys are the ones the queue itself answers to (Delete rather than the
+    menu bar's Ctrl+Delete), because the menu opens from the queue.
+    """
+    return [
+        ("File &Properties...	Alt+Enter", host.show_properties),
+        ("&Remove from Queue	Delete", lambda: host._on_remove(None)),
+        ("Move &Up	Alt+Up", lambda: host.move_entry(-1)),
+        ("Move &Down	Alt+Down", lambda: host.move_entry(1)),
+    ]
+
+
+def show_queue_menu(host: Any, wx: Any) -> None:
+    """The Applications key, Shift+F10 or a right-click on the queue."""
+    index = host._list.GetSelection()
+    if not host._entries:
+        host._announce("The queue is empty. Add Files or paste files to fill it.")
+        return
+    if index == wx.NOT_FOUND or not 0 <= index < len(host._entries):
+        host._announce("Highlight a file in the queue first.")
+        return
+    menu = wx.Menu()
+    ids = []
+    for label, handler in queue_row_entries(host):
+        item_id = wx.NewIdRef()
+        ids.append(item_id)
+        menu.Append(item_id, label)
+        menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
+    host._keep_menu_ids(*ids)
+    host._list.PopupMenu(menu)
+    menu.Destroy()
+
+
+def bind_queue(host: Any, wx: Any) -> None:
+    """The queue's own keys (Delete, Alt+Up, Alt+Down) and its row menu.
+
+    ``EVT_CONTEXT_MENU`` is what the Applications key, Shift+F10 and a
+    right-click all raise, so one binding serves all three.
+    """
+    host._list.Bind(wx.EVT_KEY_DOWN, host._on_list_key)
+    host._list.Bind(wx.EVT_CONTEXT_MENU, lambda _e: show_queue_menu(host, wx))
 
 
 def shortcut_list(bar: Any, show_hide_key: str = "") -> str:
@@ -218,7 +329,8 @@ def shortcut_list(bar: Any, show_hide_key: str = "") -> str:
             lines += rows
             lines.append("")
     lines.append(
-        "In the queue: Delete removes the highlighted row; Alt+Up and Alt+Down reorder it."
+        "In the queue: Delete removes the highlighted row; Alt+Up and Alt+Down reorder it; "
+        "the Applications key or Shift+F10 opens its row menu."
     )
     if show_hide_key:
         lines.append(f"Anywhere: {show_hide_key} shows or hides Quill Converter from the tray.")

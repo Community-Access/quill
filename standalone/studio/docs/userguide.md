@@ -89,7 +89,7 @@ The status bar reads "Ready - use the menu bar to begin" when idle. During a lon
 You can read the bar rather than wait for it to speak. Press **F6** to move focus into it, then **Left** and **Right** to move between its cells:
 
 - **Activity** - what the Studio is doing right now.
-- **Progress** - a live narration or build run: the percentage, how many files are done, and the current step.
+- **Progress** shows a narration or build and any background download. Enter opens the shared Progress window during a download. At other times it reads the details of your Studio run.
 - **Sleep timer** - the timer's state, when one is set.
 - **Your books** - how many books are in your library (informational; the home window does not show a book list by default).
 - **Time** - the current time.
@@ -225,7 +225,7 @@ The built-in player anchors everything. All controls are buttons with access key
 - **Previous chapter** and **Next chapter** - within the first three seconds of a chapter, Previous means the one before.
 - **Rewind** and **Forward** - ten-second skips, position spoken after each.
 - **Where am I?** - the full audible glance: "Chapter 4 of 24: The Long Road. 3:12 into the chapter, 9:28 left in it. 1:02:03 of 7:41:00 in the book, 6:38:57 remaining."
-- **Speed** - 0.75x to 2x, pitch preserved.
+- **Speed** - 0.25x to 5x in quarter steps, pitch preserved. To go faster, set **Fastest Speed...** in Preferences (any speed up to 100 times, shared by every Quill app), and the Speed choice goes on in whole numbers up to it.
 - A **Position** slider that speaks human time, and a **Volume** slider.
 - A **Mute** button (and **Ctrl+M** from the shell) - caches your current volume, drops to zero while muted, and restores it when you unmute. The button label follows the state and the change is announced.
 - The current chapter is announced as playback crosses into it, and the player **remembers where you stopped** in each book and resumes there next time, however you leave the Workbench: the Close button, Escape or closing the window.
@@ -291,10 +291,44 @@ Opens the Publish dialog for this book - save your chapter edits first. See "Pub
 - **DECtalk** - the classic formant synthesizer, usable if you have installed it separately. QUILL does not distribute it or its preview samples.
 - **Piper** - neural voices that run entirely offline; download individual voices from a catalog.
 - **Kokoro** - modern neural voices, entirely on your machine, in several languages; a one-time model download.
-- **Phonon** - 37 English neural voices that come with Studio, so there is nothing to download. Quick to start, good with numbers and email addresses, and its speed runs from 0.85 to 1.3 times normal. It needs a processor from about 2015 or later; on an older one the voices are marked "needs a newer computer" and Studio suggests Piper instead. Phonon 31m is by Gradium, free under Apache 2.0, and builds on Pocket TTS and the Mimi codec by Kyutai.
+- **Phonon** gives you the default voice and 37 more English voices.
+  Use a speed from 0.85 to 1.3 times normal. Phonon 31m by Gradium uses
+  the Apache 2.0 licence and builds on Pocket TTS and the Mimi codec by Kyutai.
 - **eSpeak-NG** - compact and fast, speaks a very large number of languages.
 - **macOS (system voice)** - on a Mac, the system `say` voices.
-- **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and OpenAI / Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
+- **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
+
+### Get the Phonon English voices
+
+1. Press **Ctrl+Shift+H** for the Speech Hub. On **Speech (Offline)**,
+   choose **Phonon (neural, offline)**. A copy that came with an older
+   version of Studio or QUILL still works. Both apps use the same voices.
+2. If the list says **not downloaded**, press **Enter** on the voice or
+   choose **Download Phonon English** (Alt+D). Check the folder and licence.
+   Choose **No** to keep the current voice. **Yes** gets all the voices
+   in one download of about 75 MB from Gradium on huggingface.co. No account
+   is needed. Studio sends no text or audio.
+3. Press **Ctrl+Shift+PageDown** to hear the download status.
+   **Ctrl+Shift+PageUp** opens **Progress**. Use **Pause**, **Resume** or
+   **Stop** there. If a file fails its check, Studio deletes it. Check the
+   connection and allow 100 MB of free space, then choose **Retry** to get a fresh copy.
+4. When the voices are ready, reopen the Speech Hub. Press **Enter** to try
+   a voice. Choose the voice you want for narration. It works offline.
+
+When a voice download finishes in Studio, you hear one result. If you are
+using another program, Windows can show it instead. Choose the notification to
+go to that download in **Progress**. Quiet Hours can hold a successful result.
+A failure still reaches you. Studio uses the notification switches in QUILL's
+Transcription settings.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
+
+Safe Mode blocks new downloads. If the list says **engine missing**, reinstall
+Studio to restore the speech engine. If it says **needs AVX2**, this processor
+cannot run Phonon. You can use Piper or the Windows system voice instead.
 
 ### The Speech Hub
 
@@ -318,7 +352,7 @@ Narration is the Studio speaking. A few features need the opposite: the Studio l
 
 The listening is done by a speech-recognition engine and a model, which is the file of speech knowledge the engine uses. There are three engines to choose from:
 
-- **Whisper.cpp** - the recommended default: light and fast, and works on any computer. The engine is a small download (about 8 MB) from QUILL's own verified release, fetched the first time you need it if your copy does not have it yet. Its models then download in Manage Speech Models: Tiny (75 MB), Base (145 MB), Small (465 MB, a good place to start), a Small English model that can tell speakers apart, and larger ones. Bigger models make fewer mistakes and take longer.
+- **Whisper.cpp** remains available for older models. The engine is a small download (about 8 MB) from QUILL's own verified release, fetched the first time you need it if your copy does not have it yet. Its models then download in Manage Speech Models: Tiny (75 MB), Base (145 MB), Small (465 MB, a good place to start), a Small English model that can tell speakers apart, and larger ones. Bigger models make fewer mistakes and take longer.
 - **QUILL speech models (Parakeet, Nemotron and more)** - the same models QUILL Transcribe, QUILL Lite and QUILL's live dictation use. A model you downloaded for any of them is already here, and is never downloaded twice. NVIDIA Parakeet understands 25 European languages and never invents text from silence, which matters on a long recording with pauses.
 - **Faster Whisper** - the most accurate, a larger download that uses more memory, and the only engine that can use a graphics card. It installs on demand, and is offered only where this copy of the Studio can install it.
 
@@ -332,12 +366,24 @@ Every engine keeps the audio on your computer. Nothing is uploaded, and the Stud
 
 If you would rather be walked through it, **Voices > Download Optional Components...** (Ctrl+Alt+Shift+D) has a row called **Dictation (offline speech)**. Choose it and you are offered the three engines in the order above, recommended first, then a model. **Test** on that row proves the engine works once it is installed.
 
-The Studio shares its speech settings with QUILL, so an engine you choose in either one is used by both. If the engine you chose is not ready, the Studio uses Whisper.cpp instead, so captions still work.
+QUILL and Studio use the same local caption command. An installed
+whisper.cpp or Faster Whisper model you chose stays available. With no
+saved preference, Studio looks first for a shared local model for your
+speech language. It checks for models in the background. The command never
+asks a cloud service to listen. If the selected engine needs a model, press
+**Ctrl+Shift+M** to review the local choices.
+
+A caption keeps the start and end of the original phrase. WebVTT carries
+speaker names when available, even if a name includes **&**. When you
+make captions beside a recording, Studio keeps any existing files and
+reports the names of the new ones. If there was no speech, it tells you
+and writes no captions.
 
 #### Example: captions for a finished chapter
 
 1. Press **Ctrl+Shift+C** (Voices > Generate Captions (Offline)...).
-2. If no model is installed yet, the Studio asks "No offline speech model is installed yet. Open Manage Speech Models to download one?" Choose Yes, download Whisper.cpp's Small model, close the window, and press Ctrl+Shift+C again.
+2. If Studio offers to open Manage Speech Models, choose **Yes**, pick
+   a local model, then press **Ctrl+Shift+C** again.
 3. Choose the audio or video file, such as chapter 3 of your book.
 4. Wait while it works. The Studio tells you how it is getting on, and says when it has finished. Captions made beside a recording are named one by one, with their folder, for example "Saved Chapter 3.srt, Chapter 3.vtt and Chapter 3.transcript.txt in Book."
 5. Choose the caption format, **SubRip captions (.srt)** or **WebVTT captions (.vtt)**, then choose where to save. The file is named after the recording to begin with.
@@ -365,7 +411,7 @@ The run happens in the background with several files at once, so the window stay
 
 Everything heavy downloads on demand, with progress and a working Cancel:
 
-- The Speech Hub offers **Download Voice** for Piper voices and the Kokoro model pack, and engine downloads for Piper and eSpeak-NG right where you would use them. DECtalk must be installed separately.
+- The Speech Hub offers individual Piper voices, the Kokoro pack and **Download Phonon English** where you choose a voice. It also offers engine downloads for Piper and eSpeak-NG. DECtalk must be installed separately.
 - **Voices > Manage Speech Models...** (Ctrl+Shift+M) manages the speech-recognition engines and models used by Generate Captions and AI chapter titles: Whisper.cpp, the QUILL speech models and Faster Whisper. See "Speech recognition: the engines that listen" above.
 - **Voices > Download Optional Components...** (Ctrl+Alt+Shift+D) is the hub for everything else: see what is installed versus available, download, **Test** it in place, or **Remove** it. The audio pack here bundles the mpv player engine and ffmpeg in one download.
 - **Voices > Get FFmpeg...** is the safety net for ffmpeg alone - the tool behind compressed formats, audiobook assembly, loudness measurement, and silence detection. Both packaged flavors already bundle it.
@@ -388,7 +434,8 @@ The rest of the AI menu:
 - **Which AI Am I Using** (Ctrl+8) says the AI in use and its model in one line. Press it twice quickly to open Choose Your AI.
 - **Recording Pre-flight Check...** (Ctrl+3) and **Narrate a Recording...** (Ctrl+Shift+3) are tasks an AI works through in steps. See Recording pre-flight check and Narrate a recording, below.
 - **Describe a Picture...** (Ctrl+F5) asks you for a picture, or a video and then the moment in it, like 2:10. Studio takes that one picture on this computer, fits it to the AI in use and reads the description aloud; the description of a video frame starts with its time. The photo's date, camera and lens go with it, read from the picture on this computer, the same as Describe a Folder sends, so the description can say when it was taken; you hear which of them went. Its GPS location never goes with Describe a Picture. To send that, use Describe a Folder or Describe Again and check the location box. Asking about the same picture again in the same session sends nothing. When the AI in use cannot see, the menu row says "(needs a connection that sees)", and pressing it sends nothing and offers to switch to one that can.
-- **Describe a Folder...** (Ctrl+Shift+F5), **Stop Describing the Folder** (Alt+Shift+F5), **Describe Again...** (Ctrl+Alt+F5) and **Save Described Copies...** (Ctrl+Alt+F6) work on a whole folder of pictures. See Describing a folder of pictures, below.
+- **Describe from Camera...** (Ctrl+Alt+C) reads what you hold up to the camera: a letter, a parcel label, a tin or a packet. Every time, before the camera turns on, Studio says which camera it will use and which company the picture goes to, and asks first, with No as the default; the first picture on a connection also asks where pictures go, as Describe a Picture does. If your computer has more than one camera, you choose one the first time, and that one is used until you close Studio. When the camera comes on you hear "Camera on. Hold the page or package steady in front of the camera. Taking the picture in 3 seconds." Then you hear "Picture taken. The camera is off." with the camera shutter sound, if your sound scheme has one. The AI reads any words first, says what the thing is, and tells you if the picture was blurred, dark or cut off. The description is read to you and shown in a window with Copy and **Save the Picture...**. The picture is kept nowhere on your computer unless you press Save the Picture and choose where; until you close Studio, Describe Again can ask about it in another style. A camera that does not start within 15 seconds, or starts but sends no picture within a few seconds more, is turned off again and you are told what happened; nothing is sent. In Safe Mode the camera never turns on.
+- **Describe a Folder...** (Ctrl+Shift+F5), **Stop Describing the Folder** (Alt+Shift+F5), **Describe Again...** (Ctrl+Alt+F5) and **Save Described Copies...** (Ctrl+Alt+F6) work on a whole folder of pictures, and **Copy Picture with Description...** (Ctrl+Shift+F6) copies one described picture with its description as alt text. See Describing a folder of pictures, below.
 - **Start Watching for Changes** (Ctrl+F9) and **Stop Watching for Changes** (Ctrl+Shift+F9) tell you when something on screen changes. See Watching for changes, below.
 - **Use My ChatGPT Subscription...** (Alt+F5) opens Choose Your AI on the ChatGPT row, ready to sign in. It used to be on the Capture menu.
 - **Use My Own AI Key...** (Alt+F2), **AI Usage...** (Ctrl+Alt+Shift+F2) and **Privacy Agreement...** (Alt+Shift+F2).
@@ -407,19 +454,36 @@ The window asks for:
 - **Prompt style**: how the pictures are described. Accessibility suits most people. Concise is short, Detailed is long, and AI Alt Text writes alt text at three lengths. These are the same twelve styles QUILL's Ask About an Image offers.
 - **Send the photo details with each picture: date, camera and lens.** Checked to begin with. Studio reads these from the picture on this computer and sends one line with it, so a description can say "taken on Christmas morning". A picture with no details just goes without that line.
 - **Also send where it was taken (GPS location).** Not checked, and it starts that way every time. Check it only if you want the picture's coordinates to go to the AI too. They go to the same AI as the picture and to nobody else, and Studio never looks up a place name. Without this box, the location never leaves your computer, not even inside the picture: every picture is shrunk and saved fresh before it is sent, which leaves the camera's hidden details behind.
-- **At most this many pictures in one run.** The run stops after that many. It starts at 25 on a ChatGPT plan, Copilot or Codex, because a plan is shared with everything else you do on it; 200 on your own key; and 1000 on a model running on this computer.
+- **Try a declined picture again in the Technical, then the Artistic style.** Not checked to begin with. Sometimes an AI declines to describe a picture, often a harmless one, because of how the request was worded. Asking the same way again never helps; asking differently often does. When this is checked and the AI declines, Studio asks again in the Technical style and, if that is declined too, in the Artistic style. Each try is one more request, and the question before sending says so. It is not offered for a prompt style you wrote yourself, because those words are yours.
+- **At most this many pictures in one run.** The run stops after that many are described. A picture the AI declines does not count; the next picture takes its place. It starts at 25 on a ChatGPT plan, Copilot or Codex, because a plan is shared with everything else you do on it; 200 on your own key; and 1000 on a model running on this computer.
 
 Press **Continue** and Studio counts the pictures. Nothing has been sent yet. Then one question names the count and who receives them, for example: "50 pictures will go to OpenAI on your ChatGPT plan, with each picture's date, camera and lens, one at a time. 12 are described already and not sent again. This run stops after 50; 150 are left for the next run. Send them?" No is the default. The first time pictures go to a connection, Studio also asks where pictures go, as Describe a Picture does.
 
-While it works, you hear how far it has got now and then, like "20 of 200 described", never once per picture. When it is done you hear the count, any pictures it couldn't read by name, and how many are left, and the descriptions open in QUILL. **Stop Describing the Folder** (Alt+Shift+F5) stops after the picture being described; what was described is kept, and the document is written but not opened.
+**What it may cost, on your own key.** When the pictures go to your own key, the question also says what the run is likely to cost, because nothing on screen shows the bill going up. Ollama on this computer says "no charge"; Ollama Cloud says "your plan"; a service of your own, or a model Studio's price list does not know, says "no price known" rather than guessing; and a model it knows gets an estimate, for example "Estimated cost: about $0.14 for 50 pictures on your OpenAI account with gpt-6.1-terra, from QUILL's price list of 2026-12-09. It is an estimate, not a bill." The estimate counts each picture, the prompt and a paragraph back at the company's list price on that date; the company's own usage page has the real figure. Nothing about cost is said on QUILL's free AI, a ChatGPT plan or Copilot, which do not charge you by the picture, and the line never stops a run.
+
+While it works, you hear how far it has got now and then, like "20 of 200 described", never once per picture. When it is done you hear the count of pictures described, the ones described after a retry and in which style, the ones the AI declined with its reason, any pictures it couldn't read by name, and how many are left, and the descriptions open in QUILL. **Stop Describing the Folder** (Alt+Shift+F5) stops after the picture being described; what was described is kept, and the document is written but not opened.
+
+**When the AI declines a picture.** A declined picture is not a failure and is never silently missing. It is kept as declined, listed in the document under its own heading with what the AI said, and left out of described copies. Studio notices a decline carefully: only a short answer that opens by refusing counts, so a description that begins "I can't tell who this is, but" is still a description. A provider that refuses on a content or safety policy is counted as declined too, and the run carries on. Describe Again in another style is always there to try once more. **Stop Describing the Folder** (Alt+Shift+F5) stops after the picture being described; what was described is kept, and the document is written but not opened.
 
 **Picking up where it stopped.** Studio keeps each description in a small file of its own, under Studio's own data folder, never in your picture folder. Run Describe a Folder on the same folder again and only the pictures without a description, or pictures that changed since, are sent. A run cut short by Stop, a lost connection or a plan limit carries on where it ended, and nothing is paid for twice.
 
-**Describe Again** (Ctrl+Alt+F5) adds another description and keeps the earlier ones, so you can compare them. Choose what to describe again: the picture you last described with Describe a Picture, every picture in the folder you last described, one picture from that folder, or a folder you described another time. Then choose a prompt style. It uses the AI in use; to compare two AIs, choose the other one in Choose Your AI first. For one picture, you hear the new description and both are kept in the result window, newest first. For a folder, the same count-and-receiver question comes first, and the document lists every description of each picture, labelled with its style and AI, like "Description 2: Concise style, My own key (Anthropic Claude)".
+**Correcting a description: Edited by you.** The document that opens in QUILL is yours to change. Correct a name, add who is in the picture, then save the document. The next time Studio uses that folder (Describe Again, Save Described Copies, or the end of another run), it reads your words back and keeps them as **Edited by you**, with the date, beside what the AI first wrote. Your edit is then the description saved into copies. Change only the words under a picture's heading; the heading and the "Described with" line tell Studio which picture and which description you changed.
 
-**Save Described Copies** (Ctrl+Alt+F6) puts each description into a copy of its picture, so the words travel with the photo into Windows Explorer's details, photo libraries and anything that reads picture metadata. Choose the folder you described, then a different folder for the copies. Your pictures are never changed: the copies can't go in the same folder, and an existing file is never replaced. JPEG and PNG pictures get the description; other kinds are left out and named. When a picture has more than one description, the copy gets the newest. If the picture already carries details from a photo library, like a rating, keywords or people's names, the copy keeps every one of them; only a description already there is replaced by the new one. Nothing is sent.
+**Describe Again** (Ctrl+Alt+F5) adds another description and keeps the earlier ones, so you can compare them. When pictures you are describing again have a description you edited, Studio asks once whether the new descriptions should take the place of your edits in described copies. No is the default and keeps your edits; the new descriptions are kept beside them either way, marked so in the document. Choose what to describe again: the picture you last described with Describe a Picture, every picture in the folder you last described, one picture from that folder, or a folder you described another time. Then choose a prompt style. It uses the AI in use; to compare two AIs, choose the other one in Choose Your AI first. For one picture, you hear the new description and both are kept in the result window, newest first. For a folder, the same count-and-receiver question comes first, and the document lists every description of each picture, labelled with its style and AI, like "Description 2: Concise style, My own key (Anthropic Claude)".
+
+**Save Described Copies** (Ctrl+Alt+F6) puts each description into a copy of its picture, so the words travel with the photo into Windows Explorer's details, photo libraries and anything that reads picture metadata. Choose the folder you described, then a different folder for the copies. Your pictures are never changed: the copies can't go in the same folder, and an existing file is never replaced. JPEG, PNG, TIFF and WebP pictures get the description, without their pixels being changed; every page of a TIFF and every frame of an animated picture is kept. HEIC pictures are left out and named, because no writer can add a description to one without changing the picture itself; save a JPEG copy of it and describe that. GIF and BMP have no place for a description and are left out too.
+
+Each copy carries the description where other apps look for it: the IPTC **Alt Text (Accessibility)** field that websites and publishing tools read, with the full text in **Extended Description (Accessibility)** when the description is longer than 250 characters (the alt text is then the whole sentences that fit, never a word cut in half); XMP dc:description; and, in JPEG and TIFF, the Comments Windows Explorer shows. It also says who wrote the words: which AI and model, which prompt style, when, and when you edited them, so anyone reading the file can tell the text is AI-written.
+
+When a picture has more than one description, the copy gets the newest, unless you edited an earlier one and chose to keep your edit. A declined answer is never written. If the picture already carries details from a photo library, like a rating, keywords or people's names, the copy keeps every one of them. If a picture already carries a description that QUILL did not write, perhaps from a camera app or a photo library, Studio asks once before replacing it; No leaves those pictures out, named. The descriptions document also lists what each picture's file already said. Nothing is sent.
+
+**Copy Picture with Description** (Ctrl+Shift+F6) copies a described picture so its description arrives as alt text when you paste it into Word, an Outlook email or a web editor, instead of pasting the picture and the words separately and setting the alt text by hand. Choose the picture: the one you described last with Describe a Picture, or one from the folder you described last; when there is only one, Studio does not ask. It copies the newest description. Choose how to copy it: **Picture with its description as alt text** (for Word, Outlook and web editors, the first choice), **Picture only, as a bitmap**, **Picture only, as PNG**, **Description only, as text**, **Picture as a file** (for File Explorer or an email attachment), or **All of these at once**, where each program takes what it understands. The list opens on the choice you made last. You hear once what was copied, such as "Copied the picture with its description as alt text." Picture as a file copies your picture itself, which File Explorer pastes as a new copy. A picture marked Decorative copies with empty alt text, so screen readers skip it, and has no description to copy as text. A picture with no description yet copies with empty alt text too, and you hear that it has no description. Nothing is sent; the picture itself is never changed. The idea is from Kelly Ford's QuickDescribe.
 
 Describe a Folder follows the approach of Kelly Ford's Image Description Toolkit, and the twelve prompt styles are his. Thank you, Kelly.
+
+### Checking that your AI can describe pictures
+
+**Check AI Description...** (Alt+Shift+F3) tells you whether the AI you chose can describe pictures at all, so when descriptions come back empty or wrong you know whether the picture, the account or the model is at fault. It sends one small sample picture that comes with QUILL -- a red circle, a blue square and a green triangle on white, nothing of yours -- to the AI in use, and checks that the answer names each shape and each colour. Words that mean the same count: a crimson disc is a red circle. Before anything is sent it asks, No being the default; the first time pictures go to an AI it also asks where pictures go. You hear the result once: passed, partly passed (and what it missed), failed, or why it could not finish. The last result is kept for bug reports: the diagnostic bundle (Help > Save Diagnostics in QUILL and Studio) includes which AI and model answered, what it named and the answer itself. When the AI in use cannot see, the menu row says "(needs a connection that sees)" and pressing it offers to switch instead of sending. Check AI Description follows Kelly Ford's MyPhotoLibraryDescribed, which has the same check. Thank you, Kelly.
 
 ### Recording pre-flight check
 
@@ -462,7 +526,7 @@ Set Up AI is separate from Choose Your AI. The provider it sets up powers three 
 
 - **AI chapter titles** - the Workbench's "Propose AI titles..." (local transcription first; only text goes to the AI).
 - **Translated editions** - "Translate with: AI provider" on the voices page. LibreTranslate remains the local, no-AI alternative.
-- **Cloud narration voices** - the OpenAI / Gemini / ElevenLabs voices offered as translation targets, each using its provider's key.
+- **Cloud narration voices** - the Gemini / ElevenLabs voices offered as translation targets, each using its provider's key.
 
 All AI features are unavailable in Safe Mode.
 
@@ -619,6 +683,8 @@ channel at a time.
 | View menu | Alt+V |
 | Help menu | Alt+H |
 | What's New (the changelog, in your browser) | Ctrl+Shift+F1 |
+| Open Progress for background work (Help menu) | Ctrl+Shift+PageUp |
+| Say Progress (Help menu) | Ctrl+Shift+PageDown |
 | Activity: this session's results, with Open Folder (Help menu) | Shift+F9 |
 | Repeat Last Result (Help menu) | F9 |
 | Build From Recordings button (main window) | Alt+R |
@@ -628,16 +694,21 @@ channel at a time.
 | Studio Mixer | Ctrl+Alt+Shift+M |
 | Broadcast live | Ctrl+Alt+Shift+G |
 | Mute everything public (while live) | Ctrl+Alt+Shift+Z |
+| Who is listening (while live) | Ctrl+Alt+Shift+A |
+| Hear the broadcast (while live) | Alt+Shift+H |
 | Ask (AI) | Ctrl+6 |
 | Which AI Am I Using | Ctrl+8 |
 | Choose Your AI | Ctrl+4 |
 | Recording Pre-flight Check | Ctrl+3 |
 | Narrate a Recording | Ctrl+Shift+3 |
 | Describe a Picture | Ctrl+F5 |
+| Describe from Camera | Ctrl+Alt+C |
 | Describe a Folder | Ctrl+Shift+F5 |
 | Stop Describing the Folder | Alt+Shift+F5 |
 | Describe Again | Ctrl+Alt+F5 |
 | Save Described Copies | Ctrl+Alt+F6 |
+| Check AI Description | Alt+Shift+F3 |
+| Copy Picture with Description | Ctrl+Shift+F6 |
 | Start Watching for Changes | Ctrl+F9 |
 | Stop Watching for Changes | Ctrl+Shift+F9 |
 | Use My ChatGPT Subscription | Alt+F5 |
@@ -745,7 +816,7 @@ Choose an absolute save folder and a delay, then activate **Start capture**. For
 
 **Screenshot active window now** and **Screenshot full desktop now** are immediate actions. **Repeat last selected target** uses the target, folder and delay you chose in Capture screen. It asks you to choose a target first when none has been selected this session.
 
-Screenshots are saved as uniquely named PNG files, with a JSON verification report and readable Markdown report. File decoding, dimensions and the file hash are objective checks. They do not prove that the intended content is visible or private. Protected content can still be blank. **Screenshot Inspector** opens the latest screenshot; **Open saved screenshot** opens a saved PNG for review.
+Screenshots are saved as uniquely named PNG files, with a JSON verification report and readable Markdown report. File decoding, dimensions and the file hash are objective checks. They do not prove that the intended content is visible or private. Protected content can still be blank. **Screenshot Inspector** opens the latest screenshot; **Open picture in Inspector** opens a supported still picture.
 
 ### Guided regions: no pixel calculations required
 
@@ -768,7 +839,7 @@ These shortcuts operate inside Studio. System-wide screenshot keys are separate,
 | Action | Default in-app shortcut |
 |---|---|
 | Capture screen: choose source and delay | Ctrl+Alt+Shift+S |
-| Open saved screenshot | Ctrl+Alt+Shift+O |
+| Open picture in Inspector | Ctrl+Alt+Shift+O |
 | Screenshot Inspector | Ctrl+Alt+Shift+I |
 | Cancel pending capture | Ctrl+Alt+Shift+X |
 | Screenshot active window now | Ctrl+Alt+Shift+F5 |
@@ -891,7 +962,7 @@ Two check boxes decide the picture, and the Sound sources list decides the sound
 
 - **The program's own sound** (for example "msedge sound") is in by default when you chose a window. It is that program's sound and nothing else, so your screen reader is not in it. Windows records it directly from the program, so it does not matter which sound card the program plays on, or whether you have muted it for yourself.
 - **System sound** is everything your computer plays. It starts left out. With **Leave the screen reader out of system sound** checked, which is the default, Studio records everything except your screen reader. Studio's own sounds are switched off while it records the system and come back when you stop.
-- **Microphone** starts left out, every time. Studio never remembers that it was on, so you never record your voice by accident. Choose which microphone under **Microphone device**, and under **Microphone channels** whether to record input 1, input 2 or both inputs mixed; use one input when your interface has the microphone plugged into only that one. If another QUILL app is dictating, the check tells you which one.
+- **Microphone** starts left out, every time. Studio never remembers that it was on, so you never record your voice by accident. Choose which microphone under **Microphone device**, and under **Microphone channels** whether to record input 1, input 2 or both inputs mixed; use one input when your interface has the microphone plugged into only that one. **Microphone sound...**, the button after it, sets how your voice sounds in recordings and when you broadcast: gain, a rumble filter below 80 hertz, a gate that turns the sound down between phrases (never off), a compressor, and a limiter so a shout cannot distort. The rumble filter and limiter are on to begin with; the rest are off. Each number follows its part's check box and is always reachable with Tab; F1 says which part it belongs to. Changes are heard at once by a microphone already recording or live. **OK** saves them for every recording and broadcast after; **Cancel** or Escape puts back what was there. It is the same window as QUILL Capture's. If another QUILL app is dictating, the check tells you which one.
 - **Screen reader speech** (for example "JAWS speech") starts left out. Putting it in asks you to confirm, because everything your screen reader says while you record ends up in the file. While it is in, Studio stops talking to you through it except to report a failure; confirmations become sounds instead.
 - **Add a program's sound...** adds any other program that is playing sound, such as a media player, as a row of its own. The same list ends with **Everything playing on** each sound card, to record all a card plays, such as your headphones. If your screen reader speaks on that card, its speech is recorded too, and the check says so. **Remove program** takes a row off again.
 
@@ -918,7 +989,7 @@ Tips for good framing: sit an arm's length from the camera, put a light in front
 - **Include the mouse pointer** is on by default.
 - **Countdown** is how many seconds Studio counts aloud before it starts, so you have time to move to the program you are demonstrating.
 - **Save in** is your Videos folder, in a QUILL Studio folder, unless you choose another one. The name is "Demo -", the target, and the date and time. An existing file is never replaced.
-- **Also keep each sound source as its own WAV file** keeps a separate file per source beside the video, so the microphone and the program can be edited separately later.
+- **Sound tracks** is **One mixed track** (the default), **Separate tracks**, or **Both: one mixed track and separate tracks**. With either of the last two, each sound source is also saved as its own WAV file beside the video, such as "Demo - Track 2 - Microphone.wav". Every track starts at the same moment as the recording and lasts exactly as long, silent where its sources were, so they line up in any multitrack editor, including QUILL Studio. The video always keeps its mixed sound. (This was **Also keep each sound source as its own WAV file**; that setting becomes Both.)
 
 ### Keeping the computer awake and notifications quiet
 
@@ -961,7 +1032,7 @@ When you start, pause, mark, mute or stop from a menu or the tray icon's menu, S
 |---|---|---|
 | Record a demonstration, or stop and save | Ctrl+Alt+Shift+V | |
 | Pause or resume | Ctrl+Alt+Shift+P | A pause is a gap in the file, not a frozen picture |
-| Add a marker | Ctrl+Alt+Shift+B | Saved beside the video as a markers file |
+| Add a marker | Ctrl+Alt+Shift+B | Saved beside the video as a markers file and a CUE sheet |
 | Mute or unmute the microphone in the recording | Ctrl+Alt+Shift+U | The microphone stays open; the muted stretch is marked |
 | Recording status | Ctrl+Alt+Shift+T | Elapsed time, sounds in and the device behind each, screen reader in or out, dropped frames, space left |
 | Where Is the Sound? | Alt+Shift+A | Where Studio plays, the recording, the microphone and whether it is connected |
@@ -988,13 +1059,11 @@ If something goes wrong while you record, you hear it once and it is marked at t
 - The screen capture, the camera or one sound source stops: you hear which one, and everything else keeps recording. The result is Needs review and names it. Studio stops and saves only if nothing is left recording.
 - The disk runs low: a warning at two minutes left, then a stop and save before it runs out.
 
-**Known limitations.** Some of this does not yet work reliably, and is being fixed. Thanks to Tony Gebhard (TG Studios), who wrote TG Drop Deck (MIT licence, [github.com/tonygeb23/tg-drop-deck](https://github.com/tonygeb23/tg-drop-deck)) and published the measurements and fixes that showed us these gaps:
+**When a program, your screen reader or a sound card goes away.** Thanks to Tony Gebhard (TG Studios), who wrote TG Drop Deck (MIT licence, [github.com/tonygeb23/tg-drop-deck](https://github.com/tonygeb23/tg-drop-deck)) and published the measurements that showed us how Windows behaves here:
 
-- If a program you are recording, or your screen reader, quits, Studio may not notice. That sound stays silent for the rest of the recording, nothing is said, and it is not picked up again when the program starts again.
-- If your screen reader is left out of the recording and it restarts, its speech can get into the recording.
-- If the sound card you record system sound from disconnects or changes its settings, that sound is not reopened when the card comes back.
-
-Until these are fixed, if a program or your screen reader restarts while you record, stop and start a new recording.
+- If a program you are recording quits, Studio says so within a couple of seconds, marks the gap, and picks the program up again when it starts again.
+- If your screen reader is left out of the recording and it restarts, its sound is muted at once and that is said, and the recording goes on leaving the new copy out. Your reader never gets into the recording in the meantime.
+- If the sound card you record system sound from disconnects or changes its settings, Studio says which device, keeps silence in its place, and reopens it when it comes back.
 
 ### When you stop
 
@@ -1016,7 +1085,7 @@ Beside each recording:
 
 - the video (MP4) or sound file;
 - a readable report and a JSON report of the checks;
-- a markers file, when you added markers;
+- a markers file and a CUE sheet with the same name (such as `Lesson 3.cue`), when you added markers. Opening the recording in the Chapter Workbench offers the CUE sheet's marks as chapters;
 - one WAV file per sound source, when you asked for them;
 - captions (SRT and VTT) and a transcript, when you made them.
 
@@ -1284,7 +1353,7 @@ The interface's inputs then appear under **Microphone device** in Record a demon
 
 **Capture > New picture with AI...** (Ctrl+Alt+Shift+J) makes a picture from your description, such as a cover for a podcast or the picture for a YouTube video. You describe it in words and change it in words; you never have to see it.
 
-It uses the AI provider you set up in **AI > Accounts and Usage > Set Up AI**, when that provider makes pictures: OpenAI or Google Gemini. Other providers are told plainly that they cannot.
+Choose a supported image provider under **My own key** and configure a billing-enabled API key. Local picture review is available without an account.
 
 ### Making the first picture
 
@@ -1292,13 +1361,11 @@ It uses the AI provider you set up in **AI > Accounts and Usage > Set Up AI**, w
 2. Choose **Shape**: wide for a YouTube video (16 by 9), square for a cover or social post, or tall for Shorts or a phone (9 by 16).
 3. Press **Make the picture**. Studio asks first, naming the provider, model and address the description goes to, and that charges may apply.
 
-The picture is saved in a "QUILL Studio Pictures" folder beside your recordings folder. Then your vision model looks at it separately and describes it: subject, layout, colours, any text exactly as written, and anything odd. You hear that description, not the generator's claim about what it drew, so a misspelt title or an extra hand is reported to you.
+Studio saves the picture in **QUILL Studio Pictures** beside your recordings folder. Choose **Inspect selected version** to read text locally or approve a separate question about the result.
 
-### Changing it
+### Making another version
 
-Type only the change, such as "make the background darker" or "add the title QUILL Talk at the top in large white letters", and press **Make the change**. Every earlier request is kept, so the change is applied to the picture you have rather than starting again.
-
-Every version stays in **Versions**; choose one to hear its description again in **Description of the chosen version**. **Make a video with this picture...** opens the YouTube video window with that picture. **Open folder** opens the pictures folder. A text file beside each picture holds what you asked for and its description.
+Add instructions such as “make the background darker” and press **Make another from text**. The generator receives the accumulated text. Choose **Compare with first version** to measure pixel changes locally, or **Inspect selected version > Edit a copy** to edit the selected pixels. **Make a video with this picture** uses that specific version.
 
 ### Privacy and cost
 
@@ -1308,7 +1375,7 @@ Your description is sent to the provider you approved; nothing is sent until you
 
 1. Describe: "A square podcast cover. A vintage microphone in warm gold light on a deep blue background. The words QUILL Talk in large white letters across the top."
 2. Shape: Square. Make the picture.
-3. Listen to the description. If it says the words read "QUIL Talk", type "the title must read QUILL Talk, spelled Q U I L L" and make the change.
+3. Choose Inspect selected version and review the result. If it says the words read "QUIL Talk", type "the title must read QUILL Talk, spelled Q U I L L" and make the change.
 4. When the description matches what you want, choose **Make a video with this picture...** to pair it with your episode.
 
 ## Make a YouTube video from a picture and sound (unreleased)
@@ -1371,6 +1438,21 @@ You need a server: one you run, or one from a streaming host. Your host gives yo
 - **Password**: the source password. Studio keeps it in Windows Credential Manager, never in its settings or logs, and fills it in next time.
 - **Use a secure connection** only if your server offers it.
 
+### Send the show to several servers at once
+
+One show can go to more than one server or mount at the same time: your own Icecast server and a station's, a backup server, or a smaller stream for listeners on phones. The server above is the main one. **Other servers, sent the same show at the same time** lists the rest, with columns **Server**, **Where**, **State** and **Quality**.
+
+- **Add a server...**, or Insert in the list, opens **Add a server**. It starts from the main server's address on the next mount, so a second mount on the same server is quick. Fill in **Name said aloud** (such as Backup or Phone stream), **Server type**, **Server address**, **Port**, **Mount** or **Stream number**, **User name** and this server's own **Password**, and **Use a secure connection** if this server offers it.
+- **Sound quality** in that window is **Same as the show** unless you choose otherwise. Choose a preset, or Custom for every setting, to give this server its own stream, such as Speech for phones beside Music for the main stream.
+- **Send the show to this server (on)** keeps a server in the list without sending to it, for the shows that do not need it. Space in the list turns the selected server on or off.
+- **Edit the server...**, or Enter, changes the selected server; **Remove the server**, or Delete, takes it off the list.
+
+Each server's password is kept in Windows Credential Manager under its own address and mount, never in a settings file. QUILL Capture uses the same passwords, so a server you set up in Studio is ready there too.
+
+Each server gets its own connection. A server that drops, refuses the password or is too slow costs only its own listeners: the others, and the saved copy, carry on. Every sentence about one server starts with its name, such as "Backup: On air." With one server, nothing changes: Studio says exactly what it always has.
+
+**Check** stops you going live when a server has no password, or when two rows are the same server and mount (the server would refuse the second, in the middle of the show). It warns when all the servers together need more upload than your connection measured, or about 1,000 kilobits a second or more. **Test the connection** tests every server that is on and says each result by name.
+
 ### About the show
 
 **Show title**, **Description**, **Genre** and **Website** are what listeners' players and directories show. **List this stream in public directories** asks the server to list it; leave it off for a private stream.
@@ -1395,9 +1477,17 @@ You need a server: one you run, or one from a streaming host. Your host gives yo
 - Even, for music (minus 14 LUFS), the usual music-service level.
 - Broadcast standard (minus 23 LUFS), the European broadcast level.
 
+The saved copy gets the same loudness as the stream, so it sounds like what listeners heard.
+
 ### What goes into the stream
 
 **What goes into the stream** is a list like the recording one: your microphone, system sound without the screen reader, the screen reader's speech, and every program playing sound. Space puts a sound in or leaves it out. **Level in the stream, decibels** sets each one's level, separately from any recording. Everything starts left out, and the screen reader asks first. Studio's own sounds can never reach listeners.
+
+**Microphone for the stream** chooses the microphone listeners hear. The first time it is the one Windows is using, named in the window and in the check. It is remembered by name; if it is not connected when you press Check, the check stops and names it, rather than using a different microphone.
+
+**Hear the broadcast on** chooses headphones on which to hear exactly what listeners hear, a moment behind, while you are live. It is **Off** to begin with. Do not choose speakers: the microphone would pick them up and listeners would hear an echo.
+
+**Your screen reader stays off the air.** System sound leaves out the screen reader running when you go live, and keeps leaving it out if it restarts. If a second screen reader is running, or one starts during the show, system sound goes silent for listeners at once and Studio says why; it comes back when that reader closes. If none was running when you went live and one starts, system sound is reopened leaving it out.
 
 ### Stream a call: Zoom, ClubDeck and a soundboard, without cables
 
@@ -1439,11 +1529,21 @@ Studio does not yet send the stream's mix back into a call itself; that takes a 
 
 ### A saved copy
 
-**Save a copy of the show on this computer** keeps a FLAC copy in **Folder for the saved copy**, even through a dropped connection or a slow one. The copy has its own writer, so a slow upload can hold up only the stream, never the copy. It is off by default: you decide each time, and the check reminds you when no copy is being saved.
+**Save a copy of the show on this computer** keeps a copy in **Folder for the saved copy**, even through a dropped connection or a slow one. The copy has its own writer, so a slow upload can hold up only the stream, never the copy. It is off by default: you decide each time, and the check reminds you when no copy is being saved.
+
+- **Saved copy format**: FLAC keeps the full sound at about half the size of WAV and is the usual choice. **WAV** is the full sound in the largest files, for editors that want it. **MP3, 320 kilobits a second** is the smallest and plays everywhere.
+- **Start a new file**: **Never: one file for the whole show**, or every 15, 30, 60 or 120 minutes. Each part is a complete file, numbered in order (`part 000`, `part 001` and so on), and nothing is lost between parts. When the show ends you hear "The copy was saved in 3 parts", and Activity keeps the first part with **Open Folder**.
+- **List every title, with its time in the show, beside the saved copy** writes a text file next to the copy, named like it and ending in `titles.txt`. Each line is a time in the show and the title sent then, such as `00:14:32  Artist - Song`, for show notes and music reporting. It is on by default and needs the saved copy.
+
+### Titles from a now-playing file
+
+**Now-playing text file, optional** takes titles from a file another program keeps up to date, such as the now-playing file a music player, DJ program or automation system writes. **Choose the file...** finds it. Studio reads it every 2 seconds and, whenever its first line changes, sends that line as the title to every server that takes titles. A title typed in the live window is sent the same way. The status bar shows each new title without reading it aloud. A title that cannot be sent is said once.
+
+Icecast takes a new title for MP3 and AAC streams only, so a server sending Ogg Vorbis, Opus or FLAC keeps the show's name; the check warns about it, and Studio says so instead of claiming it worked. SHOUTcast takes titles for its MP3 and AAC streams.
 
 ### Check, test and go live
 
-Press **Check**: you hear where the stream goes, what is in it, and every problem. A **Stop** blocks going live, for example no password stored or nothing in the stream. A **Warn** does not, for example the microphone not being in the stream, the screen reader being in it, or a quality needing more upload speed than your connection measured.
+Press **Check**: you hear where the stream goes, whether your screen reader is kept out, what is in it and which microphone, and every problem. A **Stop** blocks going live, for example no password stored or nothing in the stream. A **Warn** does not, for example the microphone not being in the stream, the screen reader being in it, or a quality needing more upload speed than your connection measured.
 
 **Test the connection** sends two seconds of silence privately to check the address and password, without going live.
 
@@ -1455,8 +1555,12 @@ The **Live broadcast** window, which does not take focus, shows the **Status**: 
 
 Studio says "On air" only once the server has taken 2 seconds of your sound, not when the connection opens, because a connection that carries nothing is not a broadcast. Until then the status says Connecting. If the server stops taking sound later, Studio says so once and the status says Off air.
 
+With several servers, the status starts "On air on 2 of 3 servers", then gives each server's own state and reconnects by name, and the title now playing. Each server says "On air" by name when it really is, and a server that stops for good says so with "The other servers continue."
+
 - **Now playing** and **Update the title** change the title listeners see, such as the name of the current segment.
-- **Mute everything public** (Ctrl+Alt+Shift+Z) gives listeners silence at once without disconnecting. Press it again to bring the sound back. Use it for a cough, a phone call, or anything you do not want broadcast.
+- **Mute everything public** (Ctrl+Alt+Shift+Z) gives listeners silence at once without disconnecting. Press it again to bring the sound back. Use it for a cough, a phone call, or anything you do not want broadcast. The saved copy keeps recording everything, so the moment is still in your own copy.
+- **Hear the broadcast** (Alt+Shift+H) starts or stops hearing what listeners hear, on the headphones chosen under **Hear the broadcast on**. It is silent while public sound is muted.
+- **Who is listening** (Ctrl+Alt+Shift+A) asks each server how many people are listening and says the total, then each server by name. It reads the server's public statistics page and never sends your password.
 - **Stop broadcasting** (Ctrl+Alt+Shift+E) ends the show. You hear "Broadcast ended", and "A copy was saved" when one was; the saved copy's full path is in the status bar rather than read aloud, and **Activity** (Shift+F9) keeps its name and folder with **Open Folder**.
 
 Both keys work while Studio has focus. Give them system-wide keys in **Capture > Capture global hotkeys...** so they work from any program; Mute everything public is the one to have under your fingers.
@@ -1484,4 +1588,18 @@ If the connection is too slow for the quality, listeners fall behind first. Stud
 - **Listeners hear your screen reader.** Take it out of the stream list. System sound without the screen reader leaves it out automatically.
 - **The stream keeps dropping.** Choose a lower quality. The check warns when a quality needs more than about 70 percent of your measured upload speed.
 - **The password is not remembered.** Windows Credential Manager may be unavailable; enter it each time.
+- **"Backup is the same server and mount as..."** Two rows point at one mount. Give one a different mount, or turn one off.
+- **One server keeps saying it dropped.** Only that server's listeners are affected. Check its address and password with **Test the connection**, give it a lower **Sound quality** of its own, or turn it off for this show.
+- **The title does not change for listeners.** That server streams Ogg, which takes no new titles on Icecast; choose MP3 or AAC for it. If titles come from a file, check that the program writes the title on the file's first line.
 
+## Inspect and describe a still picture (development build)
+
+Open **Capture > Open picture in Inspector** from the keyboard or command palette. Choose a single-frame PNG, JPEG, BMP, WebP or TIFF. Under **Advanced**, review the filename, origin, dimensions and fingerprint. **Read text locally** uses local OCR. Treat OCR and AI answers as observations. To inspect a crop or flattened redaction, use **Edit a copy**, export the result and open that file in Inspector.
+
+In Picture Maker, arrow through **Versions**, then Tab to **Inspect selected version** or **Compare with first version**. The comparison measures pixel changes locally. **Make another from text** uses the accumulated instructions. For a source-guided edit, select the original or a version, type the edit instructions, and activate **Revise this copy**. From Inspector, **Revise this copy** opens Picture Maker with the current still selected. Review the provider, model, endpoint, image fingerprints, exact instructions and separate API billing before approving. Cancellation keeps the source local. A supported connection returns a new version, with its source identified in the version description. An unsupported connection explains the limitation.
+
+Choose **Suggest alt text**. Short is selected initially. Choose a purpose: Informative, Decorative, Functional (a link or button, described by what it does), Image of text (its exact words) or Complex (a chart or diagram, with the detail in the long description). Decorative needs nothing more: its alternative text is empty on purpose so screen readers skip it, nothing is sent, and any words you wrote are kept in case you change your mind. Otherwise enter optional nearby context, then choose Concise, Short, Medium or Long / extended description. Write in the **Alternative text** box (Alt+T), or approve one image request and the suggestions for all four lengths arrive in that same box, ready to read and change; if it already held words of your own, Studio asks before replacing them. Switch the length to read each one. The words stay with this picture during the session. A decorative picture may use empty text. Use **Save alternative text as** to create a local text file.
+
+Local work needs no key. Optional image questions and suggestions require a supported image-capable provider under **My own key** and a billing-enabled API key. API charges are separate from a chat subscription. Review the named provider, endpoint, picture and instructions before approving. Cancel to keep everything local.
+
+**Capture > Review temporary desktop screenshot** opens Inspector before you decide whether to keep, retake or discard. **Capture > Inspect a video frame** asks for a video and time in seconds and opens the resulting still. In a contact sheet prepared this session, **Open cited frame** lists numbered times and opens the chosen frame at full resolution. F1 provides contextual help.

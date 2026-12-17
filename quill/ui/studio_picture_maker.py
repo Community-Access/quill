@@ -25,14 +25,19 @@ from quill.core.ai.image_generation import IMAGE_SIZES
 from quill.core.ai.picture_maker import BACKGROUNDS, PictureSuggestion
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.picture_maker_keep import CHECK_MARK, PictureKeepMixin
+from quill.ui.picture_preview import PicturePreview
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
 
 Request = Callable[..., None]
+#: ``check(path, question, answered, failed)``: one question to the app's picture AI.
+Check = Callable[[Path, str, Callable[[str], None], Callable[[str], None]], None]
+#: Where a version's check answer starts in its description.
 
 
-class PictureMakerDialog(wx.Dialog):
+class PictureMakerDialog(PictureKeepMixin, wx.Dialog):
     def __init__(
         self,
         parent: wx.Window,
@@ -40,16 +45,33 @@ class PictureMakerDialog(wx.Dialog):
         request: Request,
         make_video: Callable[[Path], None] | None,
         announce: Callable[[str], None],
+        inspect_version: Callable[..., None] | None = None,
+        revise: Request | None = None,
         title: str = "Make a picture with AI",
         page: PageExtras | None = None,
+        check: Check | None = None,
+        start: Path | None = None,
     ) -> None:
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        from quill.stability.task_manager import UiLifetimeToken
+
+        self._revise = revise
+        #: Asks the app's own picture AI one question about a version's file
+        #: (:func:`~quill.core.ai.picture_maker.check_question`): what was asked of
+        #: it, and was it done. Every new version is checked; ``None`` never checks.
+        self._check = check
+        #: What each version was asked to be, for its check ("" for a brought picture).
+        self.version_asked: list[str] = []
+        self.revision_lifetime = UiLifetimeToken()
+        self._inspect_version = inspect_version
         self._request = request
         self._make_video = make_video
         self._announce = announce
         self._page = page
+        self._save_as = page.save_as if page is not None else None
         self.turns: list[str] = []
         self.versions: list[tuple[Path, str]] = []
+        self.version_evidence = []
         self._busy = False
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(
@@ -77,6 +99,11 @@ class PictureMakerDialog(wx.Dialog):
             "Send the description to your AI provider after you approve it, then have the "
             "picture described to you."
         )
+        if inspect_version is not None:
+            self.make.SetHelpText(
+                "Generate from text after approval with a billing-enabled API key. "
+                "Inspect the result separately."
+            )
         self.make.Bind(wx.EVT_BUTTON, self._on_make)
         row.Add(self.make, 0)
         layout.Add(row, 0, wx.LEFT | wx.RIGHT, 10)
@@ -103,7 +130,69 @@ class PictureMakerDialog(wx.Dialog):
             "generator's own claim."
         )
         layout.Add(self.description, 0, wx.EXPAND | wx.ALL, 10)
+        self.preview = PicturePreview(self, "Chosen version", (560, 300))
+        self.preview.SetHelpText(
+            "The chosen version, for anyone who can see the screen. Its description is above."
+        )
+        layout.Add(self.preview, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         row = wx.BoxSizer(wx.HORIZONTAL)
+        self.inspect = wx.Button(self, label="&Inspect selected version...")
+        self.inspect.SetHelpText(
+            "Open this version in Screenshot Inspector. Local OCR and editing work offline."
+        )
+        self.inspect.Bind(wx.EVT_BUTTON, self._on_inspect)
+        self.compare = wx.Button(self, label="Compare with first versi&on")
+        self.compare.SetHelpText(
+            "Measure pixel differences between the first and selected versions locally."
+        )
+        self.compare.Bind(wx.EVT_BUTTON, self._on_compare)
+        self.compare.Show(inspect_version is not None)
+        row.Add(self.compare, 0, wx.RIGHT, 8)
+        self.revise = wx.Button(self, label="&Revise this copy...")
+        self.revise.SetHelpText(
+            "Preview sending the selected version and edit instructions "
+            "to your supported image-edit provider. A billing-enabled API key is required."
+        )
+        self.revise.Bind(wx.EVT_BUTTON, lambda event: self._on_make(event, revision=True))
+        self.revise.Show(revise is not None)
+        row.Add(self.revise, 0, wx.RIGHT, 8)
+        self.checker = wx.Button(self, label="&Check with AI")
+        self.checker.SetHelpText(
+            "Ask your picture AI, separately, about the chosen version: did it do what was "
+            "asked, Yes, Partly or No, and what does it show now. Every new version is "
+            "checked by itself; this checks the chosen one again."
+        )
+        self.checker.Bind(wx.EVT_BUTTON, lambda _e: self.check_version(self.list.GetSelection()))
+        self.checker.Show(check is not None)
+        row.Add(self.checker, 0, wx.RIGHT, 8)
+        self.opener = wx.Button(self, label="Open a pic&ture...")
+        self.opener.SetHelpText(
+            "Start from a picture on this computer: it becomes a new version, is described, "
+            "and can then be changed with Revise this copy as often as you like."
+        )
+        self.opener.Bind(wx.EVT_BUTTON, self._on_open_picture)
+        self.opener.Show(revise is not None or check is not None)
+        row.Add(self.opener, 0, wx.RIGHT, 8)
+        self.saver = wx.Button(self, label="Save &As...")
+        self.saver.SetHelpText("Save a copy of the chosen version wherever you like.")
+        self.saver.Bind(wx.EVT_BUTTON, self._on_save_as)
+        row.Add(self.saver, 0, wx.RIGHT, 8)
+        self.tagger = wx.Button(self, label="Picture tag and alt te&xt...")
+        self.tagger.SetHelpText(
+            "The web tag for the chosen version: Short, Medium or Long alternative text from "
+            "your picture AI (Try again for new drafts), a width, and Copy Tag."
+        )
+        self.tagger.Bind(wx.EVT_BUTTON, self._on_tag)
+        row.Add(self.tagger, 0, wx.RIGHT, 8)
+        self.viewer = wx.Button(self, label="View in &browser")
+        self.viewer.SetHelpText(
+            "Open a simple page on this computer with the chosen version and its description, "
+            "for anyone who can see the screen. Nothing is sent."
+        )
+        self.viewer.Bind(wx.EVT_BUTTON, self._on_view)
+        row.Add(self.viewer, 0, wx.RIGHT, 8)
+        self.inspect.Show(inspect_version is not None)
+        row.Add(self.inspect, 0, wx.RIGHT, 8)
         self.video = wx.Button(self, label="Make a video &with this picture...")
         self.video.SetHelpText("Use the chosen version as the picture of a YouTube video.")
         self.video.Bind(wx.EVT_BUTTON, self._on_video)
@@ -124,6 +213,8 @@ class PictureMakerDialog(wx.Dialog):
         self.SetSizerAndFit(layout)
         self._sync()
         self.words.SetFocus()
+        if start is not None:
+            self.add_picture_file(start)
 
     # -- the page's extras (wordpress.md 6.9) ------------------------------ #
 
@@ -177,7 +268,6 @@ class PictureMakerDialog(wx.Dialog):
                 "Open the chosen version in the picture viewer Windows uses.",
                 page.open_viewer,
             ),
-            ("Save &As...", "Save a copy of the chosen version somewhere else.", page.save_as),
             (page.insert_label, page.insert_help, page.insert),
         ]
         for label, help_text, run in actions:
@@ -221,22 +311,33 @@ class PictureMakerDialog(wx.Dialog):
 
     def _sync(self) -> None:
         has = bool(self.versions)
+        self.preview.show_file(self.chosen())
+        self.revise.Enable(has and not self._busy)
+        self.checker.Enable(has and not self._busy)
+        self.opener.Enable(not self._busy)
+        for button in (self.saver, self.tagger, self.viewer):
+            button.Enable(has)
+        self.compare.Enable(self.list.GetSelection() > 0)
+        self.inspect.Enable(has)
         self.video.Enable(has)
         self.folder.Enable(has)
         for button in getattr(self, "page_buttons", []):
             button.Enable(has)
         if self.colour is not None:
             self.colour.Enable(self.background_choice()[0] == "solid")
-        self.make.SetLabel("&Make the change" if self.turns else "&Make the picture")
+        again = "&Make another from text" if self._inspect_version else "&Make the change"
+        self.make.SetLabel(again if self.turns else "&Make the picture")
         self.make.Enable(not self._busy)
 
-    def _on_make(self, _event: wx.Event) -> None:
+    def _on_make(self, _event: wx.Event, *, revision: bool = False) -> None:
         words = self.words.GetValue().strip()
         if not words:
             self._announce(
                 "Describe the picture first." if not self.turns else "Say what to change first."
             )
             self.words.SetFocus()
+            return
+        if self._busy:
             return
         turns = [*self.turns, words]
         size = list(IMAGE_SIZES)[max(0, self.shape.GetSelection())]
@@ -247,14 +348,27 @@ class PictureMakerDialog(wx.Dialog):
             if not self:
                 return
             self._busy = False
-            self.turns = turns
-            self.versions.append((path, description))
-            self.list.Append(f"Version {len(self.versions)}: {path.name}")
-            self.list.SetSelection(len(self.versions) - 1)
-            self.description.ChangeValue(description)
+            if self._inspect_version is not None:
+                from quill.core.studio_capture import verify_still_picture
+
+                try:
+                    evidence = verify_still_picture(
+                        path, f"Picture Maker version {len(self.versions) + 1}"
+                    )
+                except (ValueError, OSError) as error:
+                    failed(str(error))
+                    return
+                self.add_version(evidence, description)
+            else:
+                self._append_version(path, description)
+            if not revision:
+                self.turns = turns
+            self.version_asked.append(words if revision else "; ".join(turns))
             self.words.ChangeValue("")
             self._sync()
             self.description.SetFocus()
+            if self._check is not None:
+                self.check_version(len(self.versions) - 1)
 
         def failed(message: str) -> None:
             if not self:
@@ -263,20 +377,106 @@ class PictureMakerDialog(wx.Dialog):
             self._sync()
             self._announce(message)
 
+        if revision:
+            index = self.list.GetSelection()
+            if self._revise is None or not 0 <= index < len(self.versions):
+                failed("Choose a source version first.")
+                return
+            # Studio's versions carry checked evidence; every other app's are files.
+            source = (
+                self.version_evidence[index]
+                if index < len(self.version_evidence)
+                else self.versions[index][0]
+            )
+            self._revise(source, words, self.revision_lifetime, done, failed)
+            return
         if self._page is None:
             self._request(turns, size, done, failed)
             return
         background, colour = self.background_choice()
         self._request(turns, size, done, failed, background=background, colour=colour)
 
+    def check_version(self, index: int) -> None:
+        """Ask the picture AI about version *index*; its answer joins the description."""
+        if self._check is None or self._busy or not 0 <= index < len(self.versions):
+            return
+        from quill.core.ai.picture_maker import check_question, check_verdict, first_sentence
+
+        path, _description = self.versions[index]
+        asked = self.version_asked[index] if index < len(self.version_asked) else ""
+        number = index + 1
+        self._busy = True
+        self._sync()
+        self._announce(f"Checking version {number} with your picture AI.")
+
+        def answered(answer: str) -> None:
+            if not self:
+                return
+            self._busy = False
+            verdict, seen = check_verdict(answer)
+            seen = seen or "No answer came back."
+            words = f"{verdict}. {seen}" if verdict else seen
+            base = self.versions[index][1].split(CHECK_MARK, 1)[0]
+            self.versions[index] = (path, f"{base}{CHECK_MARK}{words}")
+            if self.list.GetSelection() == index:
+                self.description.ChangeValue(self.versions[index][1])
+            self._sync()
+            first = first_sentence(seen).rstrip(".")
+            said = f"{verdict}. {first}" if verdict else first
+            self._announce(f"Version {number} checked: {said}.")
+
+        def failed(message: str) -> None:
+            if not self:
+                return
+            self._busy = False
+            self._sync()
+            self._announce(f"Version {number} was not checked: {message}")
+
+        self._check(path, check_question(asked), answered, failed)
+
+    def add_version(self, evidence, description):
+        self.version_evidence.append(evidence)
+        self._append_version(Path(evidence.path), description)
+        self._sync()
+
+    def _append_version(self, path, description):
+        self.versions.append((path, description))
+        self.list.Append(f"Version {len(self.versions)}: {path.name}")
+        self.list.SetSelection(len(self.versions) - 1)
+        self.description.ChangeValue(description)
+
     def _on_version(self, _event: wx.Event) -> None:
         index = self.list.GetSelection()
         if 0 <= index < len(self.versions):
             self.description.ChangeValue(self.versions[index][1])
+            self._sync()
 
     def chosen(self) -> Path | None:
         index = self.list.GetSelection()
         return self.versions[index][0] if 0 <= index < len(self.versions) else None
+
+    def _on_compare(self, _event: wx.Event) -> None:
+        from quill.core.screenshot_project import compare_screenshots
+
+        index = self.list.GetSelection()
+        if index <= 0:
+            return
+        try:
+            result = compare_screenshots(self.version_evidence[0], self.version_evidence[index])
+            summary = result["status"]
+            if result["same_dimensions"]:
+                summary += f". {result['changed_pixels']} pixels differ"
+                summary += f" ({result['changed_percent']:.2f}%)."
+        except (OSError, ValueError) as error:
+            summary = str(error)
+        self.description.ChangeValue(f"Version 1 compared with version {index + 1}. {summary}")
+        self.description.SetFocus()
+
+    def _on_inspect(self, _event: wx.Event) -> None:
+        path = self.chosen()
+        if path is not None and self._inspect_version is not None:
+            self._inspect_version(self.version_evidence[self.list.GetSelection()])
+            self.list.SetFocus()
 
     def _on_video(self, _event: wx.Event) -> None:
         picture = self.chosen()
@@ -309,7 +509,7 @@ class PageExtras:
         open_viewer: Callable[[Path], None] | None = None,
         save_as: Callable[[Path], None] | None = None,
         insert: Callable[[Path], None] | None = None,
-        insert_label: str = "Inse&rt into Document...",
+        insert_label: str = "I&nsert into Document...",
         insert_help: str = (
             "Open the picture dialog for the chosen version: alternative text, caption and "
             "width. It is uploaded to the Media Library when you press Insert."

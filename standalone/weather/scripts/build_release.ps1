@@ -38,7 +38,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$version = "3.0.0"
+$version = "3.1.1"
 if ($DevVersion) { $version = $DevVersion }
 
 # Authenticode code signing is opt-in (docs/code-signing.md). -Sign turns it on
@@ -140,10 +140,10 @@ if (-not (Test-Path (Join-Path $appDir "pythonw.exe"))) {
 }
 
 # -- code signing (payload) ---------------------------------------------------
-# Sign every exe/dll in the shared runtime and the portable app BEFORE they are
-# zipped or embedded in the installer. Opt-in via -Sign / QUILL_SIGN; else no-op.
+# Sign the shared runtime, portable app and separate installer launcher before
+# packaging. Opt-in via -Sign / QUILL_SIGN; otherwise this is a no-op.
 $signer = Join-Path $QuillRepo "scripts\code_signing.py"
-& $Python $signer sign-build $sharedRuntimeDist $appDir --label "weather payload"
+& $Python $signer sign-build $sharedRuntimeDist $appDir (Join-Path $repoRoot "dist\QuillWeather-installer\QuillWeather.exe") --label "weather payload"
 if ($LASTEXITCODE -ne 0) { throw "Code signing (payload) failed." }
 
 # Give the portable copy the version that the updater expects, including Dev
@@ -155,7 +155,10 @@ if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Write-Host "Compressing portable bundle -> $zipPath ..."
 # Every shipped .md leaves with its .html and .epub (scripts\complete_docs_folder.py).
 Complete-QuillDocsFolders -Python $Python -Root (Join-Path (Split-Path -Parent $PSScriptRoot) "dist") -QuillRepo $QuillRepo
-Compress-Archive -Path $appDir -DestinationPath $zipPath
+# Windows' own tar, not Compress-Archive, whose entry names use backslashes under
+# Windows PowerShell 5.1 (unzippers then flatten the folder; QUILL Scan, 2026-12-08).
+& "$env:SystemRoot\System32\tar.exe" -a -c -f $zipPath -C (Split-Path -Parent $appDir) (Split-Path -Leaf $appDir)
+if ($LASTEXITCODE -ne 0) { throw "Could not make the portable ZIP." }
 
 # -- strip staged media tools from the runtime payload -----------------------
 # Weather declares no media components, but the shared runtime dist is a

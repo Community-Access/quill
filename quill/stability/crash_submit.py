@@ -201,7 +201,9 @@ def build_crash_report_payload(
         "quill_version": app_version or "",
         "portable": portable,
         "exception_class": exc_type.__name__,
-        "exception_value": str(exc_value)[:_MAX_VALUE_CHARS],
+        # Redacted like the summary: an OSError's text is often a path
+        # under the user folder.
+        "exception_value": redact_outbound_line(str(exc_value)[:_MAX_VALUE_CHARS]),
     }
     error_code = getattr(exc_value, "code", None)
     if error_code:

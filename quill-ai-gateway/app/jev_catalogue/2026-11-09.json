@@ -13,6 +13,10 @@
         "criterion": "Close this document. For example: \"close this document\".",
         "stepped": false
       },
+      "lite.cmd_cloud_transcription_setup": {
+        "criterion": "Open the window for adding or removing a transcription service. For example: \"set up cloud transcription\".",
+        "stepped": false
+      },
       "lite.cmd_command_palette": {
         "criterion": "Show every command, to search them. For example: \"show me every command\".",
         "stepped": false
@@ -23,42 +27,6 @@
       },
       "lite.cmd_find_next": {
         "criterion": "Find the next match of what you last searched for. For example: \"find the next one\".",
-        "stepped": false
-      },
-      "lite.cmd_forms_responses": {
-        "criterion": "Read the responses people sent to a form on your WordPress site. For example: \"show my form responses\".",
-        "stepped": false
-      },
-      "lite.cmd_github_comment_on_line": {
-        "criterion": "Leave a review comment on this line in the pull request for this branch. For example: \"comment on this line in the pull request\".",
-        "stepped": false
-      },
-      "lite.cmd_github_copy_line_link": {
-        "criterion": "Copy a link to this line on GitHub that keeps pointing at the same text. For example: \"copy the github link to this line\".",
-        "stepped": false
-      },
-      "lite.cmd_github_issue_from_selection": {
-        "criterion": "Start a GitHub issue that quotes the selected text and links to it. For example: \"file an issue about the selected code\".",
-        "stepped": false
-      },
-      "lite.cmd_github_issues_mentioning_file": {
-        "criterion": "List the GitHub issues that mention this file. For example: \"which issues mention this file\".",
-        "stepped": false
-      },
-      "lite.cmd_github_open_line": {
-        "criterion": "Open this line on GitHub in your browser. For example: \"open this line on github\".",
-        "stepped": false
-      },
-      "lite.cmd_github_open_line_pull": {
-        "criterion": "Open the pull request that brought this line's last change. For example: \"open the pull request that changed this line\".",
-        "stepped": false
-      },
-      "lite.cmd_github_open_reference_at_cursor": {
-        "criterion": "Open the issue, pull request, person or commit written where the cursor is. For example: \"open the issue the cursor is on\".",
-        "stepped": false
-      },
-      "lite.cmd_github_who_changed_line": {
-        "criterion": "Say who last changed this line, when, and why. For example: \"who changed this line\".",
         "stepped": false
       },
       "lite.cmd_go_to_anything": {
@@ -106,7 +74,7 @@
         "stepped": false
       },
       "lite.cmd_open_transcriptions": {
-        "criterion": "Open the durable queue for recording transcriptions. For example: \"show the transcription queue\".",
+        "criterion": "Open the Progress window: transcriptions and model downloads in the background. For example: \"show the transcription queue\".",
         "stepped": false
       },
       "lite.cmd_parameter_hints": {
@@ -119,6 +87,10 @@
       },
       "lite.cmd_print": {
         "criterion": "Print this document. For example: \"print this\".",
+        "stepped": false
+      },
+      "lite.cmd_read_transcript": {
+        "criterion": "Choose a local transcript to read by speaker, section or time. For example: \"read transcript\".",
         "stepped": false
       },
       "lite.cmd_recent_documents": {
@@ -135,6 +107,10 @@
       },
       "lite.cmd_save_as": {
         "criterion": "Save a copy of this document under a new name or in another place. For example: \"save this under a new name\".",
+        "stepped": false
+      },
+      "lite.cmd_say_progress": {
+        "criterion": "Say how far the background work has got: transcriptions and model downloads. For example: \"how far has the transcription got\".",
         "stepped": false
       },
       "lite.cmd_say_selection": {
@@ -201,14 +177,6 @@
         "criterion": "The full statistics: words, sentences, paragraphs and more. For example: \"give me the word summary\".",
         "stepped": false
       },
-      "lite.cmd_wp_this_post_in_workbench": {
-        "criterion": "Open the WordPress Workbench with this document's post selected. For example: \"show this post in the wordpress workbench\".",
-        "stepped": false
-      },
-      "lite.cmd_wp_workbench": {
-        "criterion": "Open the window for your WordPress sites. For example: \"open the wordpress workbench\".",
-        "stepped": false
-      },
       "lite.cmd_zoom_in": {
         "criterion": "Magnify the view on screen, without changing the document. For example: \"zoom in\".",
         "stepped": true
@@ -225,6 +193,10 @@
     "quill": {
       "app.command_palette": {
         "criterion": "Show every command, to search them. For example: \"show me every command\".",
+        "stepped": false
+      },
+      "app.say_progress": {
+        "criterion": "Say how far the background work has got: transcriptions and model downloads. For example: \"how far has the transcription got\".",
         "stepped": false
       },
       "edit.find": {
@@ -407,6 +379,10 @@
         "criterion": "Say where you are and the state of the document. For example: \"where am I\".",
         "stepped": false
       },
+      "tools.cloud_transcription_setup": {
+        "criterion": "Open the window for adding or removing a transcription service. For example: \"set up cloud transcription\".",
+        "stepped": false
+      },
       "tools.next_misspelling": {
         "criterion": "Move to the next misspelled word. For example: \"go to the next spelling mistake\".",
         "stepped": false
@@ -419,6 +395,10 @@
         "criterion": "Stop reading the document aloud. For example: \"stop reading to me\".",
         "stepped": false
       },
+      "tools.read_transcript": {
+        "criterion": "Choose a local transcript to read by speaker, section or time. For example: \"read transcript\".",
+        "stepped": false
+      },
       "tools.sound_toggle": {
         "criterion": "Turn QUILL's sounds on or off. For example: \"turn the sounds off\".",
         "stepped": false
@@ -428,7 +408,7 @@
         "stepped": false
       },
       "tools.windows_dictation_transcriptions": {
-        "criterion": "Open the durable queue for recording transcriptions. For example: \"show the transcription queue\".",
+        "criterion": "Open the Progress window: transcriptions and model downloads in the background. For example: \"show the transcription queue\".",
         "stepped": false
       },
       "tools.word_count": {
@@ -481,6 +461,10 @@
       }
     },
     "radio": {
+      "app.say_progress": {
+        "criterion": "Say how far the background work has got: transcriptions and model downloads. For example: \"how far has the transcription got\".",
+        "stepped": false
+      },
       "app.undo_last": {
         "criterion": "Undo the last thing you did. For example: \"undo the last thing\".",
         "stepped": false
@@ -577,6 +561,10 @@
         "criterion": "Say each song's title when it starts, or stop. For example: \"tell me each song title\".",
         "stepped": false
       },
+      "radio.transport.set_speed": {
+        "criterion": "Type a speed, or a change to the speed. For example: \"set the speed to 2.5\".",
+        "stepped": false
+      },
       "radio.transport.speed_down": {
         "criterion": "Play slower. For example: \"play it slower\".",
         "stepped": true
@@ -611,6 +599,10 @@
       },
       "radio.where_is_sound": {
         "criterion": "Say what is playing or recording, and which sound card it is on. For example: \"where is the sound going\".",
+        "stepped": false
+      },
+      "tools.windows_dictation_transcriptions": {
+        "criterion": "Open the Progress window: transcriptions and model downloads in the background. For example: \"show the transcription queue\".",
         "stepped": false
       }
     }

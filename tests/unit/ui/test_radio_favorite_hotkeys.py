@@ -45,6 +45,12 @@ class _Frame:
     def Bind(self, _event, handler, id: int) -> None:  # noqa: A002, N802
         self.bound[id] = handler
 
+    def Unbind(self, _event, *, handler, id: int) -> bool:  # noqa: A002, N802
+        if self.bound.get(id) is not handler:
+            return False
+        del self.bound[id]
+        return True
+
 
 class _Controller:
     def __init__(self) -> None:
@@ -183,3 +189,67 @@ def test_nothing_is_registered_off_windows(tmp_path: Path) -> None:
     favorite_hotkeys.set_hotkey(tmp_path, favorite.key, "Ctrl+Alt+PageUp")
     assert favorite_hotkeys_ui.register_all(app, wx, platform="linux") == []
     assert app.frame.registered == {}
+
+
+class _AccumulatingFrame(_Frame):
+    """Like wx, keep each binding until its exact handler is removed."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.handlers = []
+
+    def Bind(self, event, handler, id):  # noqa: A002, N802
+        self.handlers.append((event, handler, id))
+
+    def Unbind(self, event, *, handler, id):  # noqa: A002, N802
+        self.handlers.remove((event, handler, id))
+        return True
+
+
+def test_changing_and_removing_a_key_drops_only_its_own_handlers(monkeypatch):
+    frame = _AccumulatingFrame()
+    app = _app(frame)
+    first, second = app._radio_favorites.favorites
+    register = favorite_hotkeys_ui.register_all
+    monkeypatch.setattr(
+        favorite_hotkeys_ui, "register_all", lambda host, api: register(host, api, platform="win32")
+    )
+    unrelated = (wx.EVT_HOTKEY, object(), 42)
+    frame.handlers.append(unrelated)
+
+    def choose(favorite, chord):
+        assert favorite_hotkeys_ui.choose_key(
+            app, favorite, parent=None, ask=lambda *_: chord, claimed=lambda _: False
+        )
+
+    choose(first, "Ctrl+Alt+PageUp")
+    previous_handler = frame.handlers[-1][1]
+    choose(first, "Ctrl+Alt+PageDown")
+    assert len(frame.handlers) == 2
+    choose(first, "")
+    assert frame.handlers == [unrelated]
+    assert not frame.registered
+    choose(second, "Ctrl+Alt+PageUp")
+    previous_handler(None)  # a late callback after its id has been reused
+    frame.handlers[-1][1](None)
+    assert app._radio_controller.played == ["KQED"]
+    favorite_hotkeys_ui.unregister_all(app)
+    favorite_hotkeys_ui.unregister_all(app)
+    assert frame.handlers == [unrelated]
+    assert not frame.registered
+
+
+def test_failed_os_cleanup_still_detaches_the_callback(tmp_path: Path, monkeypatch):
+    frame = _AccumulatingFrame()
+    app = _app(frame)
+    first = app._radio_favorites.favorites[0]
+    favorite_hotkeys.set_hotkey(tmp_path, first.key, "Ctrl+Alt+PageUp")
+    favorite_hotkeys_ui.register_all(app, wx, platform="win32")
+    assert len(frame.handlers) == 1
+
+    def gone(_id):
+        raise RuntimeError("closing")
+
+    monkeypatch.setattr(frame, "UnregisterHotKey", gone)
+    favorite_hotkeys_ui.unregister_all(app)
+    assert not frame.handlers

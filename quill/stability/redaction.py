@@ -50,11 +50,63 @@ _SECRET_NAME_RE = re.compile(
 # One backslash, two (a path inside JSON or a Python repr, as the crash
 # reports in #1838 and #1841 quoted them) or a forward slash: all three
 # reach a report, and the user folder's name is cut from each.
+#
+# A user folder's name can hold spaces (C:\Users\John Smith). Until 2026-12
+# the name stopped at the first space, so "John" went and "Smith" stayed in
+# the report. A name of up to four words is now taken whole when a path
+# separator or a quote follows it -- which is what shows it is a folder and
+# not a sentence -- and otherwise only the first word is, as before, so
+# "C:\Users\bob is missing" keeps its "is missing".
+_WIN_NAME_WORD = r"[^\\/\s\"'<>|:*?]+"
 _WINDOWS_PATH_RE = re.compile(
-    r"(?i)\b[A-Z]:(?:\\{1,2}|/)(?:Users|Documents and Settings)(?:\\{1,2}|/)[^\\/\s\"']+"
+    r"(?i)\b[A-Z]:(?:\\{1,2}|/)(?:Users|Documents and Settings)(?:\\{1,2}|/)"
+    r"(?:" + _WIN_NAME_WORD + r"(?:\x20" + _WIN_NAME_WORD + r"){1,3}(?=[\\/\"'])"
+    r"|[^\\/\s\"']+)"
 )
-_POSIX_PATH_RE = re.compile(r"\b/(?:home|Users)/[^/\s\"']+(?:/[^/\s\"']+)*")
-_MACOS_PATH_RE = re.compile(r"\b/Users/[^/\s\"']+(?:/[^/\s\"']+)*")
+# The POSIX and macOS home folders. Until 2026-12 both began with a word
+# boundary before "/", and there is no word boundary between a space (or the
+# start of the text) and "/", so "File /Users/jane/x.py" -- the shape of a
+# traceback line -- was never matched; only a "/" glued to a word was. A home
+# path now starts anywhere except after a word character, a dot or a dash,
+# so a URL's "example.com/Users/x" and a relative "src/home/x" are left alone.
+_POSIX_NAME_WORD = r"[^/\s\"']+"
+_POSIX_HOME_NAME = (
+    r"(?:" + _POSIX_NAME_WORD + r"(?:\x20" + _POSIX_NAME_WORD + r"){1,3}(?=[/\"'])"
+    r"|" + _POSIX_NAME_WORD + r")"
+)
+_POSIX_PATH_RE = re.compile(
+    r"(?<![\w.\-])/(?:home|Users)/" + _POSIX_HOME_NAME + r"(?:/[^/\s\"']+)*"
+)
+_MACOS_PATH_RE = re.compile(r"(?<![\w.\-])/Users/" + _POSIX_HOME_NAME + r"(?:/[^/\s\"']+)*")
+
+
+def _home_folder_re() -> re.Pattern[str] | None:
+    """This machine's own home folder, in every spelling a report quotes it.
+
+    The patterns above have to guess where a name with spaces ends; the real
+    home folder needs no guess, so it is cut exactly -- even at the end of a
+    line, where no separator follows to show the name is a folder.
+    """
+    try:
+        home = os.path.expanduser("~")
+    except Exception:  # noqa: BLE001 - no home folder is nothing to redact
+        return None
+    parts = [part for part in re.split(r"[\\/]+", home or "") if part]
+    if home == "~" or len(parts) < 2:
+        return None
+    sep = r"(?:\\{1,2}|/)"
+    lead = sep if home[:1] in "\\/" else ""
+    flags = re.IGNORECASE if os.name == "nt" else 0
+    return re.compile(
+        lead + sep.join(re.escape(part) for part in parts) + r"(?=[\\/\"'\s]|$)", flags
+    )
+
+
+def redact_home_folder(text: str) -> str:
+    """Replace this machine's own home folder in *text* with ``[PATH]``."""
+    pattern = _home_folder_re()
+    return pattern.sub("[PATH]", text) if pattern is not None else text
+
 
 # Simple email regex — used to drop addresses from the bundle.
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
@@ -101,6 +153,27 @@ _COOKIE_NAME_RE = re.compile(
 _NETSCAPE_COOKIE_RE = re.compile(
     r"^#?(?:HttpOnly_)?\.?[A-Za-z0-9.-]+\t(?:TRUE|FALSE)\t/[^\t]*\t(?:TRUE|FALSE)\t\d+\t"
 )
+
+# A short secret carried as a URL query value: ``?key=abc123``, ``?code=xyz``
+# (an OAuth authorization code), ``&sig=...`` and ``&sas=...`` (signed storage
+# links). "key", "code", "sig" and "sas" are not in ``_SECRET_NAME_RE`` -- alone
+# they are ordinary words -- and a short value is not token-shaped, so until
+# 2026-12 it reached a bundle and quill.log whole (review #2365). Only after a
+# "?" or "&", which is what makes it a query value and not a sentence.
+_QUERY_SECRET_RE = re.compile(
+    r"(?i)([?&](?:key|code|sig|sas|apikey|api_key|access_token|id_token|"
+    r"refresh_token|token|signature|auth|password|secret)=)[^&\s\"'#<>]+"
+)
+
+
+def redact_url_query_secrets(text: str) -> str:
+    """*text* with the value of every secret-named URL query field cut.
+
+    The field name stays (``?code=[REDACTED]``), so a report still shows which
+    request it was.
+    """
+    return _QUERY_SECRET_RE.sub(r"\1[REDACTED]", text)
+
 
 _MAX_LINE_BYTES = 4096
 
@@ -150,7 +223,7 @@ def remember_secret(value: str) -> None:
 
 def redact_known_secrets(text: str) -> str:
     """*text* with every remembered secret replaced by ``[SECRET]``."""
-    for secret in sorted(_KNOWN_SECRETS, key=len, reverse=True):
+    for secret in sorted(tuple(_KNOWN_SECRETS), key=len, reverse=True):
         if secret in text:
             text = text.replace(secret, "[SECRET]")
     return text
@@ -167,7 +240,7 @@ def redact_source_tokens(text: str) -> str:
     text = _JWT_RE.sub("[JWT]", text)
     text = _PREFIXED_KEY_RE.sub("[TOKEN]", text)
     text = _URL_USERINFO_RE.sub(r"\1", text)
-    return text
+    return redact_url_query_secrets(text)
 
 
 def redact_url_userinfo(text: str) -> str:
@@ -187,7 +260,7 @@ def redact_command_arg(arg: str) -> str:
 
     if not arg:
         return arg
-    arg = redact_known_secrets(arg)
+    arg = redact_url_query_secrets(redact_known_secrets(arg))
     original = arg
     if _SECRET_NAME_RE.search(arg):
         return "[REDACTED]"
@@ -197,6 +270,7 @@ def redact_command_arg(arg: str) -> str:
         arg = _JWT_RE.sub("[JWT]", arg)
         arg = _PREFIXED_KEY_RE.sub("[TOKEN]", arg)
     arg = _URL_USERINFO_RE.sub(r"\1", arg)
+    arg = redact_home_folder(arg)
     arg = _WINDOWS_PATH_RE.sub("[PATH]", arg)
     arg = _POSIX_PATH_RE.sub("[PATH]", arg)
     arg = _MACOS_PATH_RE.sub("[PATH]", arg)
@@ -263,6 +337,27 @@ def redact_user_name(text: str, name: str | None = None) -> str:
         return text
     pattern = rf"(?<![\w]){re.escape(name)}(?![\w])"
     return re.sub(pattern, "<user>", text, flags=re.IGNORECASE)
+
+
+def home_folder_name() -> str:
+    """The home folder's own name when it holds a space, else ``""``.
+
+    A home folder named "Jane Doe" is cut as a path, but the sign-in name the
+    bare-name pass knows (``USERNAME``) is usually a different, single word, so
+    "Jane Doe" written on its own -- "profile of Jane Doe", a OneDrive folder
+    named after the person -- stayed in a report (review #2497). Only a name
+    with a space is returned: a one-word folder is either the sign-in name,
+    which is already cut, or a word such as "admin" whose removal would damage
+    every line that uses it.
+    """
+    try:
+        home = os.path.expanduser("~")
+    except Exception:  # noqa: BLE001 - no home folder is nothing to redact
+        return ""
+    if not home or home == "~":
+        return ""
+    name = re.split(r"[\\/]+", home.rstrip("\\/"))[-1].strip()
+    return name if " " in name else ""
 
 
 def redact_text_for_bundle(
@@ -342,7 +437,10 @@ def _line_is_pure_secret(line: str) -> bool:
     stripped = line.strip()
     if not stripped:
         return False
-    if any(secret in stripped for secret in _KNOWN_SECRETS):
+    # A snapshot: remember_secret can add from another thread while a bundle is
+    # being built, and iterating the live set then raises "Set changed size
+    # during iteration" from inside the crash reporter (review #2365).
+    if any(secret in stripped for secret in tuple(_KNOWN_SECRETS)):
         return True
     if _SECRET_NAME_RE.search(stripped):
         return True
@@ -364,6 +462,7 @@ def redact_text_for_bundle_with_stats(
     """Redact ``text`` line-by-line and return (text, stats)."""
 
     stats = BundleRedactionStats()
+    folder_name = home_folder_name()
     out: list[str] = []
     for line in text.splitlines():
         stats.lines_in += 1
@@ -372,6 +471,8 @@ def redact_text_for_bundle_with_stats(
             stats.tokens_dropped += 1
             continue
         redacted = redact_user_name(redact_command_arg(line))
+        if folder_name:
+            redacted = redact_user_name(redacted, folder_name)
         if redacted != line:
             stats.tokens_dropped += 1
         if len(redacted) > line_cap:

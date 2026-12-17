@@ -249,38 +249,15 @@ file.</p>
 href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and
 this project adheres to <a
 href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
-<h2 id="unreleased">Unreleased</h2>
-<ul>
-<li><p><strong>Auphonic never overwrites a file, and handles long
-recordings.</strong> Results that arrive when a file of the same name is
-already in the folder are saved beside it as “name (2).mp3” instead of
-replacing it, a cancelled download leaves no half-written file, and a
-name Auphonic sends can never place a file outside the folder. Uploads
-and downloads now stream a piece at a time instead of holding the whole
-recording in memory. The Auphonic token you store here is now also the
-one Quill Converter’s new Process with Auphonic uses, so it is entered
-once for both.</p></li>
-<li><p><strong>Where Audio Studio’s own sounds play, and Alt+Shift+M to
-turn them off.</strong> <strong>Studio &gt; Preferences &gt; App Sounds
-Play On…</strong> offers System default, None (no sounds), or any sound
-card or headset by name. After a change one sound plays on the new card,
-so you hear where it went. If that card is unplugged the sounds play on
-the system default until it is back, and Audio Studio says so once.
-<strong>Alt+Shift+M</strong> turns Audio Studio’s sounds off and back on
-where they were, and <strong>Studio &gt; App Sounds</strong> shows a
-check mark while they are on. Each QUILL app keeps its own choice;
-“Share these choices with my other Quill apps” keeps them in step. Your
-screen reader is never moved. Asked for on QUILLVille by Rick
-Lewis.</p></li>
-</ul>
-<h3 id="changed">Changed</h3>
-<ul>
-<li><strong>Two downloads, nothing else</strong> (2026-10-11). QUILL
-Audio Studio now comes as the installer and the portable zip. The small
-Lite installer and the Companion zip are gone. If you used the Lite
-installer, take the installer; if you used the Companion zip, take the
-portable zip. Check for Updates already offers the right one.</li>
-</ul>
+<h2 id="200---built-not-yet-released">[2.0.0] - built, not yet
+released</h2>
+<p>QUILL Studio 2.0.0 is the next Studio release after Audio Studio
+1.0.0. The previously unpublished 2.2.0 build is renumbered to 2.0.0 for
+the QUILL Studio rename. Shared-runtime compatibility does not require
+matching the other apps’ version numbers.</p>
+<p>This version is built but not yet published: Audio Studio is not
+offered in the QuillVille menu, and there is no 2.0.0 download page.
+Everything below is in the build.</p>
 <h3 id="added">Added</h3>
 <ul>
 <li><p><strong>Copy Sections</strong> (Voices &gt; Copy Sections…, or
@@ -315,24 +292,18 @@ a whole sentence – “1. The good bit, from 4 minutes 12 seconds to 5
 minutes 30 seconds, 1 minute 18 seconds long” – rather than columns to
 arrow across, and every position is spoken in words rather than as a
 timecode.</p></li>
-</ul>
-<h3 id="changed-1">Changed</h3>
-<ul>
-<li><strong>Generate Captions (Offline) moved to its own module</strong>
-(<code>ui/audio_studio/captions_command.py</code>) so the app shell
-stayed inside its size budget. No behaviour change.</li>
-</ul>
-<h2 id="200---built-not-yet-released">[2.0.0] - built, not yet
-released</h2>
-<p>QUILL Studio 2.0.0 is the next Studio release after Audio Studio
-1.0.0. The previously unpublished 2.2.0 build is renumbered to 2.0.0 for
-the QUILL Studio rename. Shared-runtime compatibility does not require
-matching the other apps’ version numbers.</p>
-<p>This version is built but not yet published: Audio Studio is not
-offered in the QuillVille menu, and there is no 2.0.0 download page.
-Everything below is in the build.</p>
-<h3 id="added-1">Added</h3>
-<ul>
+<li><p><strong>Where Audio Studio’s own sounds play, and Alt+Shift+M to
+turn them off.</strong> <strong>Studio &gt; Preferences &gt; App Sounds
+Play On…</strong> offers System default, None (no sounds), or any sound
+card or headset by name. After a change one sound plays on the new card,
+so you hear where it went. If that card is unplugged the sounds play on
+the system default until it is back, and Audio Studio says so once.
+<strong>Alt+Shift+M</strong> turns Audio Studio’s sounds off and back on
+where they were, and <strong>Studio &gt; App Sounds</strong> shows a
+check mark while they are on. Each QUILL app keeps its own choice;
+“Share these choices with my other Quill apps” keeps them in step. Your
+screen reader is never moved. Asked for on QUILLVille by Rick
+Lewis.</p></li>
 <li><p><strong>QUILL Audio Studio has its own icon.</strong> It used to
 ship a byte-identical copy of Quill Radio’s broadcast-wave icon, carried
 over when the standalone shell was scaffolded, so two products wore one
@@ -453,43 +424,64 @@ severities interrupt speech. They live in the store the Studio shares
 with QUILL, so setting them in QUILL’s Preferences applies here
 too.</p></li>
 </ul>
-<h3 id="changed-2">Changed</h3>
+<h3 id="changed">Changed</h3>
 <ul>
-<li><strong>Fewer antivirus false positives.</strong> The app’s launcher
-is now a genuine, tiny native program, and the bundled Python is the
-official unmodified build. Earlier versions used a renamed and modified
-copy of Python’s <code>pythonw.exe</code> as the launcher, which some
-antivirus tools flagged as a false positive. That pattern is completely
-gone, so the Quill apps are far less likely to be flagged.</li>
-<li><strong>Audio Studio is now built straight from QUILL’s own
+<li><p><strong>Auphonic never overwrites a file, and handles long
+recordings.</strong> Results that arrive when a file of the same name is
+already in the folder are saved beside it as “name (2).mp3” instead of
+replacing it, a cancelled download leaves no half-written file, and a
+name Auphonic sends can never place a file outside the folder. Uploads
+and downloads now stream a piece at a time instead of holding the whole
+recording in memory. The Auphonic token you store here is now also the
+one Quill Converter’s new Process with Auphonic uses, so it is entered
+once for both.</p></li>
+<li><p><strong>Two downloads, nothing else</strong> (2026-10-11). QUILL
+Audio Studio now comes as the installer and the portable zip. The small
+Lite installer and the Companion zip are gone. If you used the Lite
+installer, take the installer; if you used the Companion zip, take the
+portable zip. Check for Updates already offers the right one.</p></li>
+<li><p><strong>Generate Captions (Offline) moved to its own
+module</strong> (<code>ui/audio_studio/captions_command.py</code>) so
+the app shell stayed inside its size budget. No behaviour
+change.</p></li>
+<li><p><strong>Fewer antivirus false positives.</strong> The app’s
+launcher is now a genuine, tiny native program, and the bundled Python
+is the official unmodified build. Earlier versions used a renamed and
+modified copy of Python’s <code>pythonw.exe</code> as the launcher,
+which some antivirus tools flagged as a false positive. That pattern is
+completely gone, so the Quill apps are far less likely to be
+flagged.</p></li>
+<li><p><strong>Audio Studio is now built straight from QUILL’s own
 source.</strong> The app used to be assembled from a copy of QUILL’s
 audio code kept in a separate repository and re-synced by hand. It is
 now built directly from the QUILL package, so the Studio and QUILL’s
 built-in Audio Studio can never drift apart and a fix upstream is in the
 next Studio build with nothing to copy across. Nothing changes for you
-except that the two stay in step.</li>
-<li><strong>Updates come from one place, per app.</strong> <strong>Help
-&gt; Check for Updates…</strong> now looks at the shared QUILL project
-releases and picks out Audio Studio’s own download for the flavor you
-run, so each Quill app updates on its own schedule without needing a
-repository of its own. An update to Quill Radio is never mistaken for an
-update to the Studio.</li>
-<li><strong>Piper voices download from the project’s own
+except that the two stay in step.</p></li>
+<li><p><strong>Updates come from one place, per app.</strong>
+<strong>Help &gt; Check for Updates…</strong> now looks at the shared
+QUILL project releases and picks out Audio Studio’s own download for the
+flavor you run, so each Quill app updates on its own schedule without
+needing a repository of its own. An update to Quill Radio is never
+mistaken for an update to the Studio.</p></li>
+<li><p><strong>Piper voices download from the project’s own
 mirror.</strong> All 39 Piper voices are now served from the project’s
 signed component mirror rather than a third-party model host, so voice
 downloads no longer depend on an outside service being up or reachable
-from your network.</li>
-<li><strong>Shared components are counted, not guessed.</strong> Audio
-Studio declares the components it needs (ffmpeg) when it starts, and the
-shared store keeps a count per component, so uninstalling one Quill app
-can never take away something another app still needs.</li>
-<li><strong>A smaller download.</strong> The build now leaves out the
+from your network.</p></li>
+<li><p><strong>Shared components are counted, not guessed.</strong>
+Audio Studio declares the components it needs (ffmpeg) when it starts,
+and the shared store keeps a count per component, so uninstalling one
+Quill app can never take away something another app still
+needs.</p></li>
+<li><p><strong>A smaller download.</strong> The build now leaves out the
 large libraries the Studio never loads, so the installer and the
-portable zip are meaningfully lighter without giving anything up.</li>
-<li><strong>A choice at install time.</strong> The installer offers
+portable zip are meaningfully lighter without giving anything
+up.</p></li>
+<li><p><strong>A choice at install time.</strong> The installer offers
 Full, Compact (program only, no bundled documentation), and Custom
 setups; the shared runtime and the app itself are always installed, and
-only the packaged documentation is optional.</li>
+only the packaged documentation is optional.</p></li>
 </ul>
 <h3 id="fixed">Fixed</h3>
 <ul>
@@ -513,7 +505,7 @@ than only inside the dialog.</li>
 <p>First release: the QUILL editor’s Audio Studio as a self-contained
 standalone app for Windows and macOS, screen-reader-first
 throughout.</p>
-<h3 id="added-2">Added</h3>
+<h3 id="added-1">Added</h3>
 <ul>
 <li>Standalone app frame (<code>quillas.apps.studio</code>): home window
 with the three journey buttons and a “Your books” library, menu bar,

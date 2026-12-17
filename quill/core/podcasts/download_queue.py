@@ -34,14 +34,13 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
-from dataclasses import dataclass, field
-from datetime import UTC
 from pathlib import Path
-from typing import Literal
 
-from quill.core import http_client
+from quill.core import http_client, net_public
 from quill.core.error_codes import CodedError
-from quill.core.podcasts import feed_auth, transport
+from quill.core.podcasts import feed_auth, feed_problems, transport
+from quill.core.podcasts.download_support import DownloadItem as DownloadItem
+from quill.core.podcasts.download_support import DownloadStatus as DownloadStatus
 from quill.core.podcasts.download_support import (
     content_length,
     discard,
@@ -52,7 +51,10 @@ from quill.core.podcasts.download_support import (
     range_total,
     read_text,
     reason,
+    reorder_waiting,
+    waiting_items,
 )
+from quill.core.podcasts.download_support import utc_timestamp as _now_iso
 
 _log = logging.getLogger(__name__)
 
@@ -65,15 +67,6 @@ _CHUNK_BYTES = 65536
 #: Nova, 2026-11-18). Twice a second is still a live progress readout.
 PROGRESS_INTERVAL_SECONDS = 0.5
 _MAX_CONCURRENT = 3
-
-
-def _now_iso() -> str:
-    from datetime import datetime
-
-    return datetime.now(UTC).isoformat(timespec="seconds")
-
-
-DownloadStatus = Literal["queued", "downloading", "paused", "completed", "failed", "cancelled"]
 
 
 class DownloadError(CodedError):
@@ -99,7 +92,7 @@ class DownloadDiskError(DownloadError):
 
 
 class DownloadRefusedError(DownloadError):
-    """The server answered, and refused: not found, forbidden, gone.
+    """A prohibited destination or a server refusal, such as not found or gone.
 
     Not retried either; the same request gets the same answer.
     """
@@ -112,37 +105,6 @@ class DownloadRefusedError(DownloadError):
 _RETRYABLE_HTTP = frozenset({408, 425, 429, 500, 502, 503, 504})
 
 
-@dataclass(slots=True)
-class DownloadItem:
-    """One queued/in-flight/finished episode download."""
-
-    item_id: str
-    show_id: str
-    episode_guid: str
-    url: str
-    destination: Path
-    status: DownloadStatus = "queued"
-    bytes_downloaded: int = 0
-    total_bytes: int = 0
-    error_message: str = ""
-    #: ISO timestamps for the Status page's task rows ("" until reached).
-    started_at: str = ""
-    finished_at: str = ""
-    #: How many reconnect attempts this item has used after a dropped
-    #: connection (0 = still on the first, uninterrupted attempt).
-    reconnect_attempts: int = 0
-    #: The last failure's kind: "" (none), "network", "disk" or "refused".
-    error_kind: str = ""
-    #: Ready "Authorization" header value for private feeds ("" = none).
-    #: Computed by the enqueueing UI via feed_auth.auth_header_for_url, so
-    #: the same-host gate has already been applied by the time it's here.
-    #: Session-only by construction (DownloadItem is never persisted), and
-    #: repr=False so a logged/debugged item can never print the credential.
-    auth_header: str = field(default="", repr=False)
-    _pause_event: threading.Event = field(default_factory=threading.Event, repr=False)
-    _cancel_event: threading.Event = field(default_factory=threading.Event, repr=False)
-
-
 def _fetch_chunked(
     url: str,
     destination: Path,
@@ -152,7 +114,7 @@ def _fetch_chunked(
     cancel_event: threading.Event,
     on_progress: Callable[[int, int], None],
 ) -> DownloadStatus:
-    """One resumable HTTPS download -- the reviewed egress site.
+    """One resumable public HTTP(S) download -- the reviewed egress site.
 
     Reads in bounded chunks so pause/cancel take effect within one chunk,
     not only between whole-file attempts.
@@ -179,17 +141,15 @@ def _fetch_chunked(
     if resume_from:
         headers["Range"] = f"bytes={resume_from}-"
         headers["If-Range"] = validator
-    request = urllib.request.Request(url, headers=headers)
-    from quill.core.net import verified_ssl_context
-
-    context = verified_ssl_context()
     written = resume_from
     total = 0
     resumed = False
     try:
-        with feed_auth.urlopen_auth_safe(
-            request, timeout=_TIMEOUT_SECONDS, context=context
-        ) as resp:
+        try:
+            request = urllib.request.Request(url, headers=headers)
+        except ValueError as error:
+            raise DownloadRefusedError("The episode address is not valid.") from error
+        with feed_auth.urlopen_auth_safe(request, timeout=_TIMEOUT_SECONDS, enclosure=True) as resp:
             resumed = bool(resume_from) and getattr(resp, "status", 200) == 206
             if resumed and range_start(resp.headers.get("Content-Range")) not in (
                 None,
@@ -236,6 +196,8 @@ def _fetch_chunked(
         return "completed"
     except DownloadError:
         raise
+    except net_public.RefusedAddress as error:
+        raise DownloadRefusedError(str(error)) from error
     except urllib.error.HTTPError as error:
         if error.code == 416 and resume_from:
             # Range Not Satisfiable: the partial is as long as the file, or longer.
@@ -256,9 +218,18 @@ def _fetch_chunked(
             raise DownloadError(
                 f"The podcast's server was busy or failed (HTTP {error.code})."
             ) from error
+        if error.code in (404, 410):
+            # The publisher took this one episode down (Boom: A Serial Drama's
+            # newest answered 410, iACast's 404, while older ones downloaded).
+            # Said as what it is, so nobody waits for a retry that cannot help.
+            raise DownloadRefusedError(
+                "This episode is no longer on the publisher's server "
+                f"(HTTP {error.code}). Older episodes may still download; "
+                "the publisher may put it back. Hide Episode (Ctrl+Delete) takes "
+                "it out of the list; Show Hidden Episodes brings it back."
+            ) from error
         raise DownloadRefusedError(
-            f"The podcast's server refused the episode (HTTP {error.code}"
-            f"{', not found' if error.code == 404 else ''})."
+            f"The podcast's server refused the episode (HTTP {error.code})."
         ) from error
     except (
         urllib.error.URLError,
@@ -268,6 +239,8 @@ def _fetch_chunked(
         http.client.HTTPException,
     ) as error:
         log_failure(url, destination, error, written, total, resume_from, resumed)
+        if feed_problems.classify(error).kind == feed_problems.CERTIFICATE:  # not a dropped line
+            raise DownloadError(feed_problems.sentence_for(feed_problems.CERTIFICATE)) from error
         raise DownloadError(f"The download connection dropped: {reason(error)}") from error
 
 
@@ -294,8 +267,7 @@ def _disk_error(destination: Path, error: OSError) -> DownloadDiskError:
 class PodcastDownloadQueue:
     """Owns the one background download worker for the whole app.
 
-    **Every state question is O(1)** (F-09). A row asks about its own download
-    through :meth:`get` (a dict lookup); the status bar's "3 of 40" asks
+    The status row asks about its own download through :meth:`get`; the status bar asks
     :meth:`count` rather than copying and scanning the whole session's history
     on every progress tick; and the worker finds the next item to start from a
     heap of queued items in enqueue order, rather than walking past every
@@ -328,7 +300,9 @@ class PodcastDownloadQueue:
         self._reconnect_max_attempts = max(0, reconnect_max_attempts)
         self._reconnect_wait_seconds = max(1.0, reconnect_wait_seconds)
         self._items: dict[str, DownloadItem] = {}
-        self._order: list[str] = []
+        # A replacement can be queued while its cancelled predecessor still
+        # owns the file. Only the worker releasing it may schedule that retry.
+        self._writing: set[str] = set()
         #: How many items are in each status, kept by :meth:`_set_status`.
         self._counts: dict[str, int] = {}
         #: Queued items as ``(enqueue sequence, item id)``; stale entries (the
@@ -355,8 +329,6 @@ class PodcastDownloadQueue:
         self._reconnect_max_attempts = max(0, max_attempts)
         self._reconnect_wait_seconds = max(1.0, wait_seconds)
 
-    # -- public API -----------------------------------------------------
-
     def enqueue(
         self,
         item_id: str,
@@ -376,24 +348,46 @@ class PodcastDownloadQueue:
             auth_header=auth_header,
         )
         with self._lock:
-            replaced = self._items.get(item_id)
+            # Reinsert at the end so the Status page follows the same order
+            # as the worker, with just one row for each current item.
+            replaced = self._items.pop(item_id, None)
             if replaced is not None:
+                replaced._cancel_event.set()
                 self._counts[replaced.status] = self._counts.get(replaced.status, 1) - 1
             self._items[item_id] = item
-            self._order.append(item_id)
             self._sequence[item_id] = self._next_sequence
             self._next_sequence += 1
             self._counts[item.status] = self._counts.get(item.status, 0) + 1
-            heapq.heappush(self._queued_heap, (self._sequence[item_id], item_id))
+            if item_id not in self._writing:
+                heapq.heappush(self._queued_heap, (self._sequence[item_id], item_id))
         self._wake.set()
         self._on_status_changed(item)
         return item
 
     def snapshot(self) -> list[DownloadItem]:
-        """Every item ever enqueued this session, in enqueue order (the
+        """The latest entry for each item this session, in enqueue order (the
         Status page's download-task rows read this)."""
         with self._lock:
-            return [self._items[item_id] for item_id in self._order if item_id in self._items]
+            return list(self._items.values())
+
+    def waiting_items(self) -> list[DownloadItem]:
+        """Waiting transfers in the order the scheduler will start them."""
+        with self._lock:
+            return waiting_items(self._items.values(), self._sequence)
+
+    def prioritize_waiting(self, item_id: str, action: str) -> tuple[int, int] | None:
+        """Move a waiting item without changing paused or active transfers."""
+        with self._lock:
+            moved = reorder_waiting(
+                item_id,
+                action,
+                self._items.values(),
+                self._sequence,
+                self._writing,
+                self._queued_heap,
+            )
+        self._wake.set()
+        return moved
 
     def move_waiting(self, move: Callable[[DownloadItem], Path | None]) -> int:
         """Re-point each queued or paused download to *move*'s path (None leaves
@@ -467,7 +461,7 @@ class PodcastDownloadQueue:
             for item in items:
                 item._cancel_event.set()
                 if item.status in ("queued", "paused"):
-                    item.status = "cancelled"
+                    self._set_status(item, "cancelled")
         for item in items:
             self._on_status_changed(item)
         return len(items)
@@ -492,7 +486,7 @@ class PodcastDownloadQueue:
         if self._items.get(item.item_id) is item:
             self._counts[item.status] = self._counts.get(item.status, 1) - 1
             self._counts[status] = self._counts.get(status, 0) + 1
-            if status == "queued":
+            if status == "queued" and item.item_id not in self._writing:
                 sequence = self._sequence.get(item.item_id, self._next_sequence)
                 heapq.heappush(self._queued_heap, (sequence, item.item_id))
         item.status = status
@@ -504,8 +498,6 @@ class PodcastDownloadQueue:
                 if item.status not in ("completed", "failed", "cancelled"):
                     item._cancel_event.set()
         self._wake.set()
-
-    # -- worker -----------------------------------------------------------
 
     def _next_startable(self) -> DownloadItem | None:
         with self._lock:
@@ -522,6 +514,7 @@ class PodcastDownloadQueue:
                     continue  # started, paused, cancelled or replaced since
                 self._set_status(item, "downloading")
                 item.started_at = _now_iso()
+                self._writing.add(item_id)
                 self._active_count += 1
                 return item
             return None
@@ -569,7 +562,9 @@ class PodcastDownloadQueue:
             # often: at most every progress_interval, and always at the last byte.
             now = self._clock()
             finished = bool(total) and written >= total
-            if finished or now - last_report[0] >= self._progress_interval:
+            if not item._cancel_event.is_set() and (
+                finished or now - last_report[0] >= self._progress_interval
+            ):
                 last_report[0] = now
                 self._on_status_changed(item)
 
@@ -614,7 +609,13 @@ class PodcastDownloadQueue:
             with self._lock:
                 self._set_status(item, result)
                 self._active_count = max(0, self._active_count - 1)
+                self._writing.discard(item.item_id)
+                current = self._items.get(item.item_id)
+                if current is not None and current is not item and current.status == "queued":
+                    heapq.heappush(self._queued_heap, (self._sequence[item.item_id], item.item_id))
             self._wake.set()
+        if current is not item:
+            return
         self._on_status_changed(item)
         if result == "completed":
             self._on_completed(item)

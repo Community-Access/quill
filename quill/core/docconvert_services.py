@@ -44,7 +44,8 @@ never uploads anything.
 - **Best for:** scanned letters, handouts, forms, and photographed pages.
 - **Local or cloud?** Local. Your document never leaves this computer.
 - **Cost:** free. The engine is a one-time download of about 48 MB.
-- **Setup:** Tools > OCR and Document Conversion > Install Local OCR Engine.
+- **Setup:** Tools > Reading and Dictation > OCR and Document Conversion >
+  Install Local OCR Engine (Tesseract).
   QUILL downloads the official installer, verifies it byte-for-byte, and
   opens it for you to complete. If Tesseract is already installed on this
   computer, QUILL finds and uses it — no download needed.

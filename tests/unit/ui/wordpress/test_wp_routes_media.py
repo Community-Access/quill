@@ -268,7 +268,7 @@ def test_download_design_saves_the_zip(wpr, wp_site, wp_response, monkeypatch, t
     assert asked["name"] == "radio-theme.zip"
     assert "saved as theme.zip" in wpr.host.announced[-1]
     sent = wp_site.sent("GET", "/wp-json/wp-block-editor/v1/export")[0]
-    assert sent.headers["Authorization"].startswith("Basic ")
+    assert sent.get_header("Authorization", "").startswith("Basic ")
 
 
 def test_download_design_cancel_and_not_a_zip(wpr, wp_site, wp_response, monkeypatch) -> None:

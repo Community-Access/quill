@@ -266,32 +266,34 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 <li>Quill Inkwell</li>
 <li>Quill Converter</li>
 <li>QUILL Transcribe</li>
+<li>QuillVille</li>
 <li>QuillBeacon</li>
 <li>QUILL Social</li>
-<li>Quill Media Player</li>
+<li>QUILL Player</li>
 <li>QuillVille Runtime</li>
+<li>QUILL Capture</li>
 </ul>
 <h2 id="summary-by-licence">Summary by licence</h2>
 <ul>
-<li>MIT License: 75 components</li>
-<li>BSD 3-Clause License: 23 components</li>
-<li>Apache License, version 2.0: 18 components</li>
+<li>MIT License: 79 components</li>
+<li>BSD 3-Clause License: 25 components</li>
+<li>Apache License, version 2.0: 23 components</li>
 <li>GNU General Public License, version 2: 10 components</li>
 <li>GNU General Public License, version 3: 7 components</li>
+<li>GNU Lesser General Public License, version 2.1: 6 components</li>
 <li>Python Software Foundation License, version 2: 6 components</li>
-<li>GNU Lesser General Public License, version 2.1: 5 components</li>
 <li>Mozilla Public License, version 2.0: 5 components</li>
 <li>The Unlicense (public domain dedication): 4 components</li>
 <li>BSD 2-Clause License: 3 components</li>
 <li>GNU Lesser General Public License, version 3: 3 components</li>
 <li>Public domain: 3 components</li>
 <li>No single licence: 3 components</li>
+<li>Creative Commons Zero 1.0 (public domain dedication): 2
+components</li>
 <li>ISC License: 2 components</li>
 <li>BSD Zero Clause License: 1 component</li>
 <li>GNU Affero General Public License, version 3: 1 component</li>
 <li>BASS licence (Un4seen Developments, proprietary freeware): 1
-component</li>
-<li>Creative Commons Zero 1.0 (public domain dedication): 1
 component</li>
 <li>Commons Clause License Condition v1.0, with Apache-2.0: 1
 component</li>
@@ -304,6 +306,7 @@ component</li>
 bundled libraries: 1 component</li>
 <li>Microsoft Visual C++ Redistributable licence terms: 1 component</li>
 <li>NVIDIA Open Model License: 1 component</li>
+<li>OpenMDW License Agreement, version 1.1: 1 component</li>
 <li>SCOWL word-list licence (Kevin Atkinson) and the affix-file licence
 (Geoff Kuenning, BSD-style): 1 component</li>
 <li>Unicode License v3: 1 component</li>
@@ -1643,7 +1646,8 @@ notice and the permission notice with every copy.</li>
 <h3 id="python-sounddevice-with-portaudio">python-sounddevice (with
 PortAudio)</h3>
 <ul>
-<li><strong>What it is:</strong> Microphone capture for dictation.</li>
+<li><strong>What it is:</strong> Microphone capture for dictation, and
+QUILL Scan’s guiding tone for the camera, played as it is made.</li>
 <li><strong>Included in:</strong> Every product in the family.</li>
 <li><strong>Version:</strong> 0.5.6</li>
 <li><strong>Licence:</strong> MIT; PortAudio is MIT-style</li>
@@ -1851,8 +1855,8 @@ Runtime)</h3>
 <ul>
 <li><strong>What it is:</strong> Runs the offline dictation and speech
 models on the processor, without a graphics card.</li>
-<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL
-Transcribe.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
 <li><strong>Version:</strong> 1.13.8</li>
 <li><strong>Licence:</strong> Apache-2.0; the bundled ONNX Runtime is
 MIT</li>
@@ -2178,6 +2182,24 @@ it only when that app’s declared dependencies require it.</li>
 and keep copyright notices. Pass on any NOTICE file the component
 carries. Say so if we changed the component.</li>
 </ul>
+<h3 id="onnx-runtime-python-package">ONNX Runtime (Python package)</h3>
+<ul>
+<li><strong>What it is:</strong> Runs Find speakers’ Nemotron model on
+the processor. QUILL for All carries it already; in QUILL Lite, QUILL
+Cast and QUILL Transcribe the pinned package is downloaded from PyPI
+with that model, only when you ask.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> 1.32.0</li>
+<li><strong>Licence:</strong> MIT</li>
+<li><strong>Copyright:</strong> Copyright (c) Microsoft Corporation</li>
+<li><strong>Upstream:</strong> <a
+href="https://onnxruntime.ai/">https://onnxruntime.ai/</a></li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice and the permission notice with every copy.</li>
+</ul>
 <h3 id="ptts-phonon-text-to-speech-runtime">ptts (Phonon text-to-speech
 runtime)</h3>
 <ul>
@@ -2395,6 +2417,119 @@ alongside it or by a written offer valid for at least three years. Any
 program that is a derivative work must also be offered under
 GPL-2.0-compatible terms.</li>
 </ul>
+<h3 id="opencv-opencv-python-headless">OpenCV
+(opencv-python-headless)</h3>
+<ul>
+<li><strong>What it is:</strong> Image processing. Part of QUILL Scan’s
+local OCR stack, carried in the shared runtime.</li>
+<li><strong>Included in:</strong> QuillVille Runtime, QUILL
+Capture.</li>
+<li><strong>Version:</strong> 5.1.0.95</li>
+<li><strong>Licence:</strong> Apache-2.0; the wheel’s bundled libraries
+carry their own permissive licences, listed in the package</li>
+<li><strong>Copyright:</strong> Copyright (c) OpenCV team and
+contributors</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/opencv/opencv-python">https://github.com/opencv/opencv-python</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Ship the licence text
+and keep copyright notices. Pass on any NOTICE file the component
+carries. Say so if we changed the component.</li>
+</ul>
+<h3 id="openvino">OpenVINO</h3>
+<ul>
+<li><strong>What it is:</strong> Runs OCR models on the processor. Part
+of QUILL Scan’s local OCR stack, carried in the shared runtime.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 2026.3.0</li>
+<li><strong>Licence:</strong> Apache-2.0</li>
+<li><strong>Copyright:</strong> Copyright (c) Intel Corporation</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/openvinotoolkit/openvino">https://github.com/openvinotoolkit/openvino</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Ship the licence text
+and keep copyright notices. Pass on any NOTICE file the component
+carries. Say so if we changed the component.</li>
+</ul>
+<h3 id="pyclipper">pyclipper</h3>
+<ul>
+<li><strong>What it is:</strong> Polygon clipping for text detection.
+Part of QUILL Scan’s local OCR stack, carried in the shared
+runtime.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 1.4.0</li>
+<li><strong>Licence:</strong> MIT; the wrapped Clipper library is under
+the Boost Software License 1.0</li>
+<li><strong>Copyright:</strong> Copyright (c) Maxime Schoemans, Angus
+Johnson and contributors</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/fonttools/pyclipper">https://github.com/fonttools/pyclipper</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice and the permission notice with every copy.</li>
+</ul>
+<h3 id="segno">Segno</h3>
+<ul>
+<li><strong>What it is:</strong> Draws the QR code in QUILL Scan’s
+Receive from phone window, so a phone’s camera can open the address.
+Pure Python; runs on this computer.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 1.6.6</li>
+<li><strong>Licence:</strong> BSD-3-Clause</li>
+<li><strong>Copyright:</strong> Copyright (c) 2016 - 2025, Lars
+Heuer</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/heuer/segno">https://github.com/heuer/segno</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice, the conditions and the disclaimer in the documentation that
+ships with the binary. Do not use the authors’ names to promote the
+product without permission.</li>
+</ul>
+<h3 id="zxing-cpp">zxing-cpp</h3>
+<ul>
+<li><strong>What it is:</strong> Reads barcodes and QR codes on a page
+in QUILL Scan, such as a shipping label’s tracking barcode or the QR
+code on a bill. Runs on this computer; nothing is sent.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 3.2.1</li>
+<li><strong>Licence:</strong> Apache-2.0</li>
+<li><strong>Copyright:</strong> Copyright 2016 Nu-book Inc.; Copyright
+2016 ZXing authors; Copyright 2020 Axel Waggershauser</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/zxing-cpp/zxing-cpp">https://github.com/zxing-cpp/zxing-cpp</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Ship the licence text
+and keep copyright notices. Pass on any NOTICE file the component
+carries. Say so if we changed the component.</li>
+</ul>
+<h3 id="shapely">Shapely</h3>
+<ul>
+<li><strong>What it is:</strong> Geometry for text detection. Part of
+QUILL Scan’s local OCR stack, carried in the shared runtime.</li>
+<li><strong>Included in:</strong> QuillVille Runtime.</li>
+<li><strong>Version:</strong> 2.2.0</li>
+<li><strong>Licence:</strong> BSD-3-Clause; the bundled GEOS library
+(shapely.libs) is LGPL-2.1</li>
+<li><strong>Copyright:</strong> Copyright (c) 2007, Sean C. Gillies and
+contributors; GEOS: Copyright (c) the GEOS contributors</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/shapely/shapely">https://github.com/shapely/shapely</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice, the conditions and the disclaimer in the documentation that
+ships with the binary. Do not use the authors’ names to promote the
+product without permission. Ship the licence text. Keep the library a
+separate, replaceable file (all are shipped as separate DLLs or
+modules). Offer the library’s source, or point to the exact upstream
+source of the version we ship.</li>
+</ul>
 <h2 id="audio-and-video">Audio and video</h2>
 <p>Separate programs and engines for playing, recording and converting
 media.</p>
@@ -2424,7 +2559,8 @@ and video. Run as a separate, unmodified program. LICENSE.GPLv3.txt and
 README-SOURCE.txt (the source offer) ship beside every ffmpeg.exe;
 scripts/check_ffmpeg_notices.py fails a build otherwise.</li>
 <li><strong>Included in:</strong> QUILL for All, Quill Radio, QUILL
-Cast, QUILL Studio, Quill Converter, QuillVille Runtime.</li>
+Cast, QUILL Studio, Quill Converter, QuillVille Runtime, QUILL
+Capture.</li>
 <li><strong>Version:</strong> 8.1.2 (gyan.dev essentials build, SHA-256
 pinned)</li>
 <li><strong>Licence:</strong> GPL-3.0-or-later (this build is configured
@@ -2448,7 +2584,7 @@ recording-while-playing, output-device routing, volume boost and stream
 titles. Its licence texts and source offer ship beside the DLL in
 tools\mpv.</li>
 <li><strong>Included in:</strong> QUILL for All, Quill Radio, QUILL
-Studio, Quill Converter, QuillBeacon, Quill Media Player, QuillVille
+Studio, Quill Converter, QuillBeacon, QUILL Player, QuillVille
 Runtime.</li>
 <li><strong>Version:</strong> mpv v0.41.0-era (shinchiro mpv-winbuild,
 git a58dd8a, 2025-12-28)</li>
@@ -2511,6 +2647,22 @@ installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
 </ul>
+<h3 id="windows-capture">Windows Capture</h3>
+<ul>
+<li><strong>What it is:</strong> Provides the native Windows Graphics
+Capture backend for Capture’s opt-in isolated-window experiments.</li>
+<li><strong>Included in:</strong> QUILL Capture.</li>
+<li><strong>Version:</strong> 2.0.1</li>
+<li><strong>Licence:</strong> MIT</li>
+<li><strong>Copyright:</strong> Copyright (c) 2023 NiiightmareXD.</li>
+<li><strong>Upstream:</strong> <a
+href="https://pypi.org/project/windows-capture/2.0.1/">https://pypi.org/project/windows-capture/2.0.1/</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright and
+permission notice. The wheel’s upstream LICENCE and metadata ship with
+the module.</li>
+</ul>
 <h2 id="speech-and-dictation">Speech and dictation</h2>
 <p>Speech engines, voices and recognition models.</p>
 <h3 id="dectalk">DECtalk</h3>
@@ -2547,8 +2699,8 @@ Silero VAD</h3>
 <ul>
 <li><strong>What it is:</strong> Offline dictation. A NOTICE file beside
 the models names each one and its licence.</li>
-<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL
-Transcribe.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
 <li><strong>Version:</strong> sherpa-onnx conversions, SHA-256 pinned in
 quill/core/windows_dictation/engines.py</li>
 <li><strong>Licence:</strong> MIT (each model); converted and
@@ -2562,6 +2714,86 @@ href="https://github.com/k2-fsa/sherpa-onnx">https://github.com/k2-fsa/sherpa-on
 installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
+</ul>
+<h3 id="find-speakers-for-local-recording-transcripts">Find speakers for
+local recording transcripts</h3>
+<ul>
+<li><strong>What it is:</strong> Labels the voices in a recording
+locally after the words are recognized. The optional pair is a separate
+download from Hugging Face.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> pyannote segmentation 3.0 and NVIDIA
+TitaNet-S 1.19.0, converted to ONNX by sherpa-onnx</li>
+<li><strong>Licence:</strong> MIT (pyannote segmentation 3.0) and
+Apache-2.0 (NVIDIA TitaNet-S, NeMo Toolkit terms)</li>
+<li><strong>Copyright:</strong> Segmentation model copyright (c) 2022
+CNRS. TitaNet-S by NVIDIA. ONNX conversions by the sherpa-onnx
+project.</li>
+<li><strong>Upstream:</strong> <a
+href="https://k2-fsa.github.io/sherpa/onnx/nemo/index.html">https://k2-fsa.github.io/sherpa/onnx/nemo/index.html</a></li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep the pyannote MIT
+licence beside the segmentation model. See <a
+href="https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE">https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE</a>
+and the NVIDIA TitaNet-S card at <a
+href="https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0">https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0</a>
+which refers to <a
+href="https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE">https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE</a>.
+The converted files, their source revisions and their checksums are
+listed in model_catalog_speakers.py.</li>
+</ul>
+<h3 id="find-speakers-nvidia-nemotron-3-diarization">Find speakers:
+NVIDIA Nemotron-3-Diarization</h3>
+<ul>
+<li><strong>What it is:</strong> Finds who is speaking, up to eight
+people, locally and before the words are recognized, so a transcript
+changes speaker in the right place. An optional download from Hugging
+Face.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> Nemotron 3 Diarization (General Access,
+2026-09-23), ONNX conversion by onnx-community at commit
+353b6f8ad2cac3580e982d7fbdf0a010786b0406</li>
+<li><strong>Licence:</strong> OpenMDW-1.1</li>
+<li><strong>Copyright:</strong> NVIDIA Corporation. ONNX conversion by
+the onnx-community project.</li>
+<li><strong>Upstream:</strong> <a
+href="https://huggingface.co/nvidia/Nemotron-3-Diarization">https://huggingface.co/nvidia/Nemotron-3-Diarization</a></li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep a copy of the
+OpenMDW-1.1 agreement and NVIDIA’s notices of origin with any copy of
+the model. QUILL writes the agreement beside the downloaded files, and
+NVIDIA’s model card (<a
+href="https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md">https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md</a>)
+is one of the pinned files. The files, their source revisions and their
+checksums are listed in model_catalog_speakers.py.</li>
+</ul>
+<h3
+id="find-speakers-speaker-cache-and-audio-front-end-adapted-code">Find
+speakers: speaker cache and audio front end (adapted code)</h3>
+<ul>
+<li><strong>What it is:</strong> About 200 lines in
+quill/core/transcription/sortformer.py: a numpy port of the offline
+speaker cache and log-mel feature extractor that run
+Nemotron-3-Diarization, so it needs no torch.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> Hugging Face Transformers 5.27.1, adapted
+2026-12-16</li>
+<li><strong>Licence:</strong> Apache-2.0</li>
+<li><strong>Copyright:</strong> Copyright 2026 The HuggingFace Inc.
+team. Copyright 2023 The HuggingFace Inc. team and the librosa &amp;
+torchaudio authors.</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/huggingface/transformers">https://github.com/huggingface/transformers</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+lines and the licence text, and say the files were changed. The module’s
+header does: torch replaced by numpy, offline path only.</li>
 </ul>
 <h3 id="espeak-ng">eSpeak NG</h3>
 <ul>
@@ -2610,10 +2842,10 @@ source manifest and the archives it names.</li>
 <h3 id="phonon-31m-english-model-and-voices">Phonon 31m English model
 and voices</h3>
 <ul>
-<li><strong>What it is:</strong> Offline neural English voices for Read
-Aloud and Studio narration, in the shared runtime at phonon-models\en.
-Unmodified; the voice catalogue is filtered to the English voices.</li>
-<li><strong>Included in:</strong> Every product in the family.</li>
+<li><strong>What it is:</strong> Optional English voices for Read Aloud
+and Studio narration. Downloaded on request and verified before local
+use. The voice catalogue contains the English entries only.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Studio.</li>
 <li><strong>Version:</strong> phonon-31m-en 8c64b55; phonon-voices
 da6c9ec (37 English voices)</li>
 <li><strong>Licence:</strong> Apache-2.0</li>
@@ -2621,8 +2853,8 @@ da6c9ec (37 English voices)</li>
 Pocket TTS and the Mimi codec, developed by Kyutai.</li>
 <li><strong>Upstream:</strong> <a
 href="https://huggingface.co/gradium/phonon-31m-en">https://huggingface.co/gradium/phonon-31m-en</a></li>
-<li><strong>How it reaches you:</strong> Bundled: it is inside the
-installer or the portable zip.</li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
 <li><strong>What the licence asks of us:</strong> Keep the Apache-2.0
 text and the model card, which ships beside the weights as MODEL-CARD.md
 because neither repository carries a LICENSE file. Credit: Phonon 31m by
@@ -3113,8 +3345,8 @@ notice and the permission notice with every copy.</li>
 packs (Ink and the indent-tone packs)</h3>
 <ul>
 <li><strong>What it is:</strong> Interface sounds, synthesised by
-scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. No
-third-party recordings.</li>
+scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. The one
+recording among them, the camera shutter, is listed on its own.</li>
 <li><strong>Included in:</strong> Every product in the family.</li>
 <li><strong>Version:</strong> generated</li>
 <li><strong>Licence:</strong> MIT (QUILL’s own work)</li>
@@ -3125,6 +3357,25 @@ href="https://github.com/Community-Access/quill">https://github.com/Community-Ac
 installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
+</ul>
+<h3
+id="camera-shutter-sound-quillassetssound_packsinkscan_camera_shutterwav">Camera
+shutter sound
+(quill/assets/sound_packs/ink/scan_camera_shutter.wav)</h3>
+<ul>
+<li><strong>What it is:</strong> The sound QUILL Scan plays when its
+camera takes a picture: one shot from a recording of a digital SLR
+camera’s shutter.</li>
+<li><strong>Included in:</strong> Every product in the family.</li>
+<li><strong>Version:</strong> one shot, trimmed and levelled</li>
+<li><strong>Licence:</strong> CC0 1.0 (public domain dedication)</li>
+<li><strong>Copyright:</strong> Recorded by Smial (Wikimedia Commons),
+dedicated to the public domain</li>
+<li><strong>Upstream:</strong> <a
+href="https://commons.wikimedia.org/wiki/File:Ausl%C3%B6seger%C3%A4usch_SLR_Serienaufnahme_mit_AF_Sch%C3%A4rfepriorit%C3%A4t.ogg">https://commons.wikimedia.org/wiki/File:Ausl%C3%B6seger%C3%A4usch_SLR_Serienaufnahme_mit_AF_Sch%C3%A4rfepriorit%C3%A4t.ogg</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> None.</li>
 </ul>
 <h3
 id="vs-code-accessibility-signal-sounds-the-vs-code-signals-sound-pack">VS
@@ -3953,11 +4204,13 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 <p>Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with
 libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests,
 sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex
-app-server (codex-app-server.exe), Kokoro-82M voices and kokoro-onnx,
-ptts (Phonon text-to-speech runtime), Phonon 31m English model and
-voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk
-speech recognition (with Kaldi), typescript-language-server, TypeScript
-(tsserver).</p>
+app-server (codex-app-server.exe), Find speakers for local recording
+transcripts, Find speakers: speaker cache and audio front end (adapted
+code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech
+runtime), Phonon 31m English model and voices, Vosk small English model
+(vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi),
+typescript-language-server, TypeScript (tsserver), OpenCV
+(opencv-python-headless), OpenVINO, zxing-cpp.</p>
 <p>What it asks of us: Ship the licence text and keep copyright notices.
 Pass on any NOTICE file the component carries. Say so if we changed the
 component.</p>
@@ -4223,7 +4476,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</code></pre
 httpx2, idna, isodate, lxml, MarkupSafe, NumPy, pillow-heif, psutil,
 pycparser, pypdf, pypdfium2 (with PDFium), pyreadline3, python-dateutil,
 python-soundfile (with libsndfile), python-zstandard, websockets,
-Werkzeug.</p>
+Werkzeug, Segno, Shapely.</p>
 <p>What it asks of us: Keep the copyright notice, the conditions and the
 disclaimer in the documentation that ships with the binary. Do not use
 the authors’ names to promote the product without permission.</p>
@@ -4258,7 +4511,8 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</code></pre>
 <h3 id="creative-commons-zero-10-public-domain-dedication">Creative
 Commons Zero 1.0 (public domain dedication)</h3>
-<p>Used by: Radio station catalog seed.</p>
+<p>Used by: Radio station catalog seed, Camera shutter sound
+(quill/assets/sound_packs/ink/scan_camera_shutter.wav).</p>
 <p>What it asks of us: None.</p>
 <pre class="text"><code>CC0 1.0 Universal
 
@@ -5800,7 +6054,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</code></pre>
 <h3 id="gnu-lesser-general-public-license-version-21">GNU Lesser General
 Public License, version 2.1</h3>
 <p>Used by: Prism (prismatoid), PyEnchant, python-soundfile (with
-libsndfile), pywin32, liblouis (QUILL Braille Pack).</p>
+libsndfile), pywin32, liblouis (QUILL Braille Pack), Shapely.</p>
 <p>What it asks of us: Ship the licence text. Keep the library a
 separate, replaceable file (all are shipped as separate DLLs or
 modules). Offer the library’s source, or point to the exact upstream
@@ -6495,8 +6749,9 @@ projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX
 Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm,
 truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG
 Drop Deck (adapted code), Dictation models: Moonshine tiny (English),
-Whisper tiny.en and tiny (ONNX), Silero VAD, Kokoro-82M voices and
-kokoro-onnx, ptts (Phonon text-to-speech runtime), MathCAT, Piper
+Whisper tiny.en and tiny (ONNX), Silero VAD, Find speakers for local
+recording transcripts, ONNX Runtime (Python package), Kokoro-82M voices
+and kokoro-onnx, ptts (Phonon text-to-speech runtime), MathCAT, Piper
 text-to-speech engine, Whisper models (GGML format), whisper.cpp, Emoji
 catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data),
 BlindRadio network table, Image Description Toolkit (ideas and image
@@ -6508,7 +6763,8 @@ signal sounds (the VS Code Signals sound pack), Weather alert sound
 (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest,
 ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS,
 JSON and Markdown language servers (vscode-langservers-extracted),
-Pyright, Prettier, GitHub REST API description.</p>
+Pyright, Prettier, GitHub REST API description, pyclipper, Windows
+Capture.</p>
 <p>What it asks of us: Keep the copyright notice and the permission
 notice with every copy.</p>
 <pre class="text"><code>MIT License
@@ -8652,6 +8908,32 @@ Governing Law. This Agreement will be governed in all respects by the laws of th
 Trade and Compliance. You agree to comply with all applicable export, import, trade and economic sanctions laws and regulations, as amended, including without limitation U.S. Export Administration Regulations and Office of Foreign Assets Control regulations. These laws include restrictions on destinations, end-users and end-use.
 
 Version Release Date: October 24, 2025</code></pre>
+<h3 id="openmdw-license-agreement-version-11">OpenMDW License Agreement,
+version 1.1</h3>
+<p>Used by: Find speakers: NVIDIA Nemotron-3-Diarization.</p>
+<p>What it asks of us: Keep a copy of this agreement and the model’s
+notices of origin with any copy of the model distributed. No obligations
+on outputs. Rights end for anyone who sues claiming the model infringes
+a patent or copyright.</p>
+<pre class="text"><code>OpenMDW License Agreement, version 1.1 (OpenMDW-1.1)
+
+By exercising rights granted to you under this agreement, you accept and agree to its terms.
+
+As used in this agreement, &quot;Model Materials&quot; means the materials provided to you under this agreement, consisting of: (1) one or more machine learning models (including architecture and parameters); and (2) all related artifacts (including associated data, documentation and software) that are provided to you hereunder.
+
+Subject to your compliance with this agreement, permission is hereby granted, free of charge, to deal in the Model Materials without restriction, including under all copyright, patent, database, and trade secret rights included or embodied therein.
+
+If you distribute any portion of the Model Materials, you shall retain in your distribution (1) a copy of this agreement, and (2) all copyright notices and other notices of origin included in the Model Materials that are applicable to your distribution.
+
+If you file, maintain, or voluntarily participate in a lawsuit against any person or entity asserting that the Model Materials directly or indirectly infringe any patent or copyright, then all rights and grants made to you hereunder are terminated, unless that lawsuit was in response to a corresponding lawsuit first brought against you.
+
+This agreement does not impose any restrictions or obligations with respect to any use, modification, or sharing of any outputs generated by using the Model Materials.
+
+THE MODEL MATERIALS ARE PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NONINFRINGEMENT, ACCURACY, OR THE ABSENCE OF LATENT OR OTHER DEFECTS OR ERRORS, WHETHER OR NOT DISCOVERABLE, ALL TO THE GREATEST EXTENT PERMISSIBLE UNDER APPLICABLE LAW.
+
+YOU ARE SOLELY RESPONSIBLE FOR (1) CLEARING RIGHTS OF OTHER PERSONS THAT MAY APPLY TO THE MODEL MATERIALS OR ANY USE THEREOF, INCLUDING WITHOUT LIMITATION ANY PERSON&#39;S COPYRIGHTS OR OTHER RIGHTS INCLUDED OR EMBODIED IN THE MODEL MATERIALS; (2) OBTAINING ANY NECESSARY CONSENTS, PERMISSIONS OR OTHER RIGHTS REQUIRED FOR ANY USE OF THE MODEL MATERIALS; OR (3) PERFORMING ANY DUE DILIGENCE OR UNDERTAKING ANY OTHER INVESTIGATIONS INTO THE MODEL MATERIALS OR ANYTHING INCORPORATED OR EMBODIED THEREIN.
+
+IN NO EVENT SHALL THE PROVIDERS OF THE MODEL MATERIALS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE MODEL MATERIALS, THE USE THEREOF OR OTHER DEALINGS THEREIN.</code></pre>
 <h3 id="python-software-foundation-license-version-2">Python Software
 Foundation License, version 2</h3>
 <p>Used by: audioop-lts, defusedxml, feedparser-sgmllib, Python

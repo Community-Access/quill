@@ -14,9 +14,7 @@
 ; See standalone\radio\installer\quill-radio.iss for the full rationale.
 ;
 ; QUILL Lite's per-app payload is just the icon, the C launcher, and
-; (optionally) the docs. Its one media tool, ffmpeg (Make a Listening Version,
-; 2026-11-23), lives in the shared runtime's tools\ffmpeg (ToolFfmpeg below);
-; it uses no libmpv.
+; (optionally) the docs. It uses no media tool: no ffmpeg, no libmpv.
 ;
 ; Build inputs (must exist before ISCC runs):
 ;   - the shared runtime at ..\..\runtime\dist\QuillVilleRuntime
@@ -59,12 +57,8 @@
 #define RuntimeVersion "3.14.8"
 #define RuntimeSourceDir "..\..\runtime\dist\QuillVilleRuntime"
 #define AppRefId "quilllite"
-; The media tools QUILL Lite declares (quill.apps.lite REQUIRED_COMPONENTS =
-; ("ffmpeg",)). shared-runtime.iss installs it unconditionally, so Make a
-; Listening Version works whatever order the apps were installed in.
-#define ToolFfmpeg
 ; The Node.js tools QUILL Lite uses (quill.core.lite.portable_needs: Navigate >
-; Code language servers, the WordPress Practice Site; ripgrep is excluded there).
+; Code language servers; ripgrep is excluded there).
 ; Without these the installed copy reported them missing (#2503).
 #define ToolNode
 #define ToolLanguageServers
@@ -308,6 +302,7 @@ var
 procedure InitializeWizard;
 var
   TasksPage: TWizardPage;
+  ScribeSendToNote: TNewStaticText;
 begin
   { The page the [Tasks] section used to produce, in the same place in the
     wizard (after the Start Menu folder page), rebuilt from announcing
@@ -326,12 +321,23 @@ begin
   ScribeSendToCheck.Left := 0;
   ScribeSendToCheck.Top := DesktopIconCheck.Top + DesktopIconCheck.Height + ScaleY(8);
   ScribeSendToCheck.Width := TasksPage.SurfaceWidth;
-  ScribeSendToCheck.Height := ScaleY(32);
-  ScribeSendToCheck.WordWrap := True;
+  { A short caption and a wrapped note beneath it, as installer\quill.iss's
+    AddTaskCheck does: Inno Setup 7's TNewCheckBox has no WordWrap, so the
+    long one-control caption stopped the compile (2026-12-15). }
   ScribeSendToCheck.Caption :=
-    'Add "&Convert with Scribe for Documents in QUILL Lite" to Send To. It sends the files you ' +
-    'choose to an online service, and QUILL Lite shows what will be sent and asks first.';
+    'Add "&Convert with Scribe for Documents in QUILL Lite" to Send To';
   ScribeSendToCheck.Checked := False;
+  ScribeSendToNote := TNewStaticText.Create(TasksPage);
+  ScribeSendToNote.AutoSize := False;
+  ScribeSendToNote.WordWrap := True;
+  ScribeSendToNote.Left := ScaleX(18);
+  ScribeSendToNote.Top := ScribeSendToCheck.Top + ScribeSendToCheck.Height + ScaleY(2);
+  ScribeSendToNote.Width := TasksPage.SurfaceWidth - ScribeSendToNote.Left;
+  ScribeSendToNote.Caption :=
+    'It sends the files you choose to an online service, and QUILL Lite shows what ' +
+    'will be sent and asks first.';
+  ScribeSendToNote.Parent := TasksPage.Surface;
+  ScribeSendToNote.AdjustHeight;
 end;
 
 function WantsScribeSendTo(): Boolean;
@@ -453,3 +459,5 @@ begin
       ewWaitUntilTerminated, ResultCode);
   end;
 end;
+
+#include "..\..\..\installer\license-radio-group.isi"

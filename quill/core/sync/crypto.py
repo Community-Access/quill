@@ -36,6 +36,11 @@ class VaultKey:
 
     key: bytes
     salt: bytes
+    #: The scrypt cost this key was derived with; stored beside the salt so a
+    #: later build that raises the default still derives the same key.
+    n: int = _SCRYPT_N
+    r: int = _SCRYPT_R
+    p: int = _SCRYPT_P
 
     def to_envelope(self) -> dict:
         """Serialize the derivation parameters (NOT the key) for storage.
@@ -46,25 +51,43 @@ class VaultKey:
         return {
             "kdf": "scrypt",
             "salt": _b64(self.salt),
-            "n": _SCRYPT_N,
-            "r": _SCRYPT_R,
-            "p": _SCRYPT_P,
+            "n": self.n,
+            "r": self.r,
+            "p": self.p,
         }
 
 
-def derive_vault_key(passphrase: str, *, salt: bytes | None = None) -> VaultKey:
-    """Derive a 256-bit vault key from a passphrase via scrypt."""
+#: scrypt's working memory is 128 * n * r bytes; a stored cost past this is refused.
+SCRYPT_MAXMEM = 256 * 1024 * 1024
+
+
+def derive_vault_key(
+    passphrase: str,
+    *,
+    salt: bytes | None = None,
+    n: int | None = None,
+    r: int | None = None,
+    p: int | None = None,
+) -> VaultKey:
+    """Derive a 256-bit vault key from a passphrase via scrypt.
+
+    *n*, *r* and *p* default to this build's cost; pass the ones stored with
+    an existing vault to derive the key it was made with (#2316).
+    """
     salt = salt if salt is not None else os.urandom(16)
+    n = _SCRYPT_N if n is None else n
+    r = _SCRYPT_R if r is None else r
+    p = _SCRYPT_P if p is None else p
     key = hashlib.scrypt(
         passphrase.encode("utf-8"),
         salt=salt,
-        n=_SCRYPT_N,
-        r=_SCRYPT_R,
-        p=_SCRYPT_P,
+        n=n,
+        r=r,
+        p=p,
         dklen=_KEY_LEN,
-        maxmem=256 * 1024 * 1024,
+        maxmem=SCRYPT_MAXMEM,
     )
-    return VaultKey(key=key, salt=salt)
+    return VaultKey(key=key, salt=salt, n=n, r=r, p=p)
 
 
 def new_dek() -> bytes:

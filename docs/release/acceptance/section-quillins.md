@@ -20,9 +20,9 @@ The **bundled editor Quillins** that ship (the ones this section walks) are:
 **Insert Tools**, **Insert Character**, **Line Tools**, **Markdown Helpers**,
 **Text Tools**, **Math Equations**, **Smart Insert**, **Word Count (Node)**,
 **Status Scribe**, **Document Guardian**, **Journal Stamp**, **BRF Tools**,
-**Daily Stamp**, **AI Writing Prompts**, and **AI Writing Skills**. Five more
+**Daily Stamp**, **AI Writing Prompts**, and **AI Writing Skills**. Four more
 bundled Quillins ship for the **companion apps** (Radio Community Directory, Cast
-Premium Auth, Weather Extra Alerts, Studio Normalizer, Beacon Transit Resolver)
+Premium Auth, Studio Normalizer, Beacon Transit Resolver)
 plus three cloud transcription providers; those do **not** appear in the editor's
 Manager because they target other apps.
 
@@ -86,7 +86,7 @@ status, capabilities, and contributed commands.
   **Enabled: yes/no** line, and a **Signature** line — for a shipped bundled
   Quillin this should say **"Signature: verified, signed by …"** (or, if the build
   is unsigned, "Signature: unsigned. This Quillin is not publisher-attested.").
-- The companion-app Quillins (Radio/Cast/Weather/Studio/Beacon) and the cloud
+- The companion-app Quillins (Radio/Cast/Studio/Beacon) and the cloud
   transcription providers do **not** appear here — correct, because they target
   other apps, not the editor.
 

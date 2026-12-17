@@ -40,6 +40,7 @@ from quill.core.radio.youtube_search import (
     parse_results,
     to_node,
 )
+from quill.core.radio.youtube_urls import is_youtube_host_url
 
 #: One page of a feed or a live tab.
 PAGE_SIZE = 50
@@ -94,7 +95,6 @@ def _signed_in(safe_mode: bool) -> bool:
 
 def browse_channel(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
     """A found channel: Uploads, Live, then its playlists."""
-    from quill.core.radio import youtube_channels as yt
 
     if not args or not args[0]:
         return []
@@ -106,9 +106,33 @@ def browse_channel(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
     from quill.core.radio.browse_youtube_extra import shorts_row
 
     nodes.append(shorts_row(url))
-    for title, playlist_url in yt.playlists(url, safe_mode=safe_mode):
-        nodes.append(folder(make_id("youtubevideos", playlist_url, "1"), title, note="playlist"))
+    nodes.extend(playlist_folders(url, page=1, safe_mode=safe_mode, note="playlist"))
     return nodes
+
+
+def playlist_folders(url: str, *, page: int, safe_mode: bool, note: str = "") -> list[BrowseNode]:
+    """One page of a channel's playlists, then More... when there are more.
+
+    #3543: the channel branch used to stop at the first 50 with nothing to
+    say there were others.
+    """
+    from quill.core.radio import youtube_channels as yt
+
+    found = yt.playlists(url, page=page, safe_mode=safe_mode)
+    nodes = [
+        folder(make_id("youtubevideos", playlist_url, "1"), title, note=note)
+        for title, playlist_url in found[: yt.PAGE_SIZE]
+    ]
+    if len(found) > yt.PAGE_SIZE:
+        nodes.append(folder(make_id("ytchplaylists", url, str(page + 1)), "More playlists..."))
+    return nodes
+
+
+def browse_channel_playlists(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
+    """``ytchplaylists:<url>	<page>``: the next page of a channel's playlists."""
+    if not args or not args[0]:
+        return []
+    return playlist_folders(args[0], page=_page(args), safe_mode=safe_mode, note="playlist")
 
 
 def browse_streams(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
@@ -118,6 +142,8 @@ def browse_streams(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
     if not args or not args[0] or safe_mode:
         return []
     base = normalize_channel_url(args[0]) or args[0].rstrip("/")
+    if not is_youtube_host_url(base):
+        return []  # #3574: a favourites file must not aim yt-dlp elsewhere
     page = _page(args)
     try:
         info = _flat(f"{base}/streams", page=page)
@@ -199,6 +225,7 @@ def browse_my_playlists(args: list[str], *, safe_mode: bool) -> list[BrowseNode]
 HANDLERS: dict[str, Callable[..., list[BrowseNode]]] = {
     "ytchannel": browse_channel,
     "ytstreams": browse_streams,
+    "ytchplaylists": browse_channel_playlists,
     "myyoutube": browse_my_youtube,
     "myytsubs": browse_my_subscriptions,
     "myytfeed": browse_feed,

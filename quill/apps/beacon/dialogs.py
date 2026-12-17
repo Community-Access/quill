@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import wx
 
+from quill.apps.beacon.list_keys import bind_list_keys
 from quill.apps.beacon.model import ALL_TYPES
 from quill.apps.beacon.sync_conflicts import add_conflict_detail, show_selected_conflict
 from quill.apps.beacon.sync_snapshots import confirm_rollback, snapshot_label
@@ -634,186 +635,6 @@ class PublishDialog(wx.Dialog):
             wx.TheClipboard.Close()
 
 
-class TrailEditorDialog(wx.Dialog):
-    """Create or edit a Trail -- an ordered learning path (PRD 16.3).
-
-    A trail is a title, description, and an ordered list of steps. Each step
-    references a beacon by id with a note and a completed flag. The editor
-    presents steps as an editable list (add/remove/reorder) plus a note field.
-    """
-
-    def __init__(self, parent, store, *, trail=None):
-        super().__init__(
-            parent, title="Trail Editor", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
-        )
-        self._store = store
-        self._result: dict | None = None
-        editing = trail is not None
-        # steps: list of {beacon_id, note, completed}
-        self._steps = list(trail.steps) if editing else []
-        self._trail_id = trail.trail_id if editing else None
-
-        sizer = wx.BoxSizer(wx.VERTICAL)
-        form = wx.FlexGridSizer(cols=2, vgap=6, hgap=8)
-        form.AddGrowableCol(1, proportion=1)
-        self.title = self._row(
-            form,
-            "&Title:",
-            trail.title if editing else "",
-            help_text=("The trail's name, shown in the sidebar with its progress count. Required."),
-        )
-        self.description = self._row(
-            form,
-            "&Description:",
-            trail.description if editing else "",
-            style=wx.TE_MULTILINE,
-            size=dip_size(None, 360, 60),
-            help_text=("Text shown at the top of the trail when you step through it. Optional."),
-        )
-        sizer.Add(form, 1, wx.EXPAND | wx.ALL, 10)
-
-        steps_box = wx.StaticBoxSizer(wx.VERTICAL, self, "&Steps")
-        self.step_list = wx.ListBox(steps_box.GetStaticBox(), style=wx.LB_SINGLE)
-        _name(self.step_list, "Trail steps. Select to edit note or remove.")
-        set_spoken_name(self.step_list, "Trail steps")
-        self.step_list.SetHelpText(
-            "The trail's steps in order: each row shows its number, a "
-            "[done] mark when completed, and the bookmark it points to. "
-            "Select a row, then use Up, Down, or Remove."
-        )
-        steps_box.Add(self.step_list, 1, wx.EXPAND | wx.ALL, 6)
-        self._refresh_step_list()
-        sizer.Add(steps_box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-
-        step_row = wx.BoxSizer(wx.HORIZONTAL)
-        self.step_note = wx.TextCtrl(self, size=dip_size(self, 240, -1))
-        _name(self.step_note, "Note for the selected step")
-        set_spoken_name(self.step_note, "Note for the selected step")
-        self.step_note.SetHelpText(
-            "The note for the next step you add: fill it in before pressing "
-            "Add Selected Beacon. It is shown when stepping through the "
-            "trail. Optional."
-        )
-        step_row.Add(self.step_note, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-        add_btn = wx.Button(self, label="&Add Selected Beacon")
-        _name(add_btn, "Add selected beacon as a step")
-        add_btn.SetHelpText(
-            "Add the bookmark currently selected in the main window's list "
-            "as the trail's next step, carrying the note from the note "
-            "field."
-        )
-        step_row.Add(add_btn, 0, wx.RIGHT, 6)
-        up_btn = wx.Button(self, label="&Up")
-        _name(up_btn, "Move step up")
-        up_btn.SetHelpText("Move the selected step one position earlier in the trail.")
-        down_btn = wx.Button(self, label="&Down")
-        _name(down_btn, "Move step down")
-        down_btn.SetHelpText("Move the selected step one position later in the trail.")
-        rm_btn = wx.Button(self, label="&Remove")
-        _name(rm_btn, "Remove selected step")
-        rm_btn.SetHelpText(
-            "Remove the selected step from the trail. The bookmark itself is not touched."
-        )
-        for b in (up_btn, down_btn, rm_btn):
-            step_row.Add(b, 0, wx.RIGHT, 6)
-        sizer.Add(step_row, 0, wx.EXPAND | wx.ALL, 10)
-
-        buttons = wx.BoxSizer(wx.HORIZONTAL)
-        save = wx.Button(self, label="&Save")
-        _name(save, "Save")
-        save.SetHelpText("Save the trail with its steps in their shown order, and close.")
-        save.SetDefault()
-        cancel = wx.Button(self, label="Cancel", id=wx.ID_CANCEL)
-        _name(cancel, "Cancel")
-        cancel.SetHelpText("Close without saving.")
-        buttons.Add(save, 0, wx.RIGHT, 8)
-        buttons.Add(cancel, 0)
-        sizer.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 10)
-
-        self.SetSizer(sizer)
-        sizer.Fit(self)
-        self.title.SetFocus()
-
-        add_btn.Bind(wx.EVT_BUTTON, self._on_add_step)
-        up_btn.Bind(wx.EVT_BUTTON, lambda _e: self._move(-1))
-        down_btn.Bind(wx.EVT_BUTTON, lambda _e: self._move(1))
-        rm_btn.Bind(wx.EVT_BUTTON, self._on_remove_step)
-        save.Bind(wx.EVT_BUTTON, self._done)
-        apply_modal_ids(self, cancel_id=wx.ID_CANCEL)
-        _context_help(self)
-
-    def _row(self, sizer, label, value, *, style=0, size=None, help_text="") -> wx.TextCtrl:
-        lbl = wx.StaticText(self, label=label)
-        ctrl = wx.TextCtrl(self, value=value, style=style, size=size or (320, -1))
-        _name(ctrl, label.replace("&", "").replace(":", "").strip())
-        if help_text:
-            ctrl.SetHelpText(help_text)
-        sizer.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL)
-        sizer.Add(ctrl, 1, wx.EXPAND)
-        return ctrl
-
-    def _refresh_step_list(self) -> None:
-        self.step_list.Clear()
-        for i, st in enumerate(self._steps):
-            b = self._store.get_beacon(st.get("beacon_id", ""))
-            label = b.title if b else st.get("beacon_id", "?")
-            mark = "[done] " if st.get("completed") else ""
-            self.step_list.Append(f"{i + 1}. {mark}{label}")
-
-    def _on_add_step(self, _e) -> None:
-        # Use the parent shell's currently selected beacon, if reachable.
-        parent = self.GetParent()
-        sel = getattr(parent, "_selected_beacon", lambda: None)()
-        if sel is None:
-            show_message_box(
-                "Select a beacon in the main list first, then Add.",
-                "QuillBeacon",
-                style=wx.ICON_INFORMATION,
-            )
-            return
-        self._steps.append({
-            "beacon_id": sel.beacon_id,
-            "note": self.step_note.GetValue().strip(),
-            "completed": False,
-        })
-        self.step_note.Clear()
-        self._refresh_step_list()
-
-    def _move(self, delta: int) -> None:
-        i = self.step_list.GetSelection()
-        if i < 0:
-            return
-        j = i + delta
-        if 0 <= j < len(self._steps):
-            self._steps[i], self._steps[j] = self._steps[j], self._steps[i]
-            self._refresh_step_list()
-            self.step_list.SetSelection(j)
-
-    def _on_remove_step(self, _e) -> None:
-        i = self.step_list.GetSelection()
-        if i < 0:
-            return
-        del self._steps[i]
-        self._refresh_step_list()
-
-    def _done(self, _e) -> None:
-        title = self.title.GetValue().strip()
-        if not title:
-            show_message_box("Enter a trail title.", "QuillBeacon", style=wx.ICON_WARNING)
-            self.title.SetFocus()
-            return
-        self._result = {
-            "trail_id": self._trail_id,
-            "title": title,
-            "description": self.description.GetValue().strip(),
-            "steps": list(self._steps),
-        }
-        self.EndModal(wx.ID_OK)
-
-    def result(self) -> dict | None:
-        return self._result
-
-
 class RepairReviewDialog(wx.Dialog):
     """Broken-location repair review (PRD 17.4).
 
@@ -839,7 +660,7 @@ class RepairReviewDialog(wx.Dialog):
 
         info = wx.TextCtrl(
             self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, 420, 160),
         )
         _name(info, "Repair details. Previous location and proposed repair.")
@@ -1036,7 +857,7 @@ class StatusCenterDialog(wx.Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.text = wx.TextCtrl(
             self,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, 420, 240),
         )
         _name(self.text, "Status center. Capture bridge, sync, and library health.")
@@ -1759,8 +1580,8 @@ class SmartCollectionsDialog(wx.Dialog):
         set_spoken_name(self.list, "Smart collections")
         self.list.SetHelpText(
             "Your saved searches, one per row with the query each one "
-            "runs. Double-click or Edit opens the editor for the selected "
-            "row."
+            "runs. Enter, double-click or Edit opens the editor for the "
+            "selected row; Delete removes it after asking."
         )
         sizer.Add(self.list, 1, wx.EXPAND | wx.ALL, 10)
 
@@ -1789,7 +1610,7 @@ class SmartCollectionsDialog(wx.Dialog):
         sizer.Fit(self)
         self.edit_btn.Bind(wx.EVT_BUTTON, self._on_edit)
         self.delete_btn.Bind(wx.EVT_BUTTON, self._on_delete)
-        self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._on_edit(None))
+        bind_list_keys(self, self.list, self._on_edit, self._on_delete)
         self._refresh()
         apply_modal_ids(self, escape_id=wx.ID_CLOSE)
         _context_help(self)
@@ -1980,14 +1801,14 @@ class TrailStepDialog(wx.Dialog):
         self.list.SetHelpText(
             "The trail's steps in order. The * marks your current step and "
             "[x] a completed one; selecting a row makes it current, and "
-            "double-clicking opens its bookmark."
+            "Enter or double-click opens its bookmark."
         )
         sizer.Add(self.list, 1, wx.EXPAND | wx.ALL, 10)
 
         note_box = wx.StaticBoxSizer(wx.VERTICAL, self, "Current step &note")
         self.note = wx.TextCtrl(
             note_box.GetStaticBox(),
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(None, 440, 90),
         )
         _name(self.note, "Note for the current step")
@@ -2037,7 +1858,7 @@ class TrailStepDialog(wx.Dialog):
         self.complete_btn.Bind(wx.EVT_BUTTON, self._on_toggle_complete)
         self.open_btn.Bind(wx.EVT_BUTTON, self._on_open_current)
         self.list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_list_select())
-        self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._on_open_current(None))
+        bind_list_keys(self, self.list, self._on_open_current)
         self._refresh()
         apply_modal_ids(self, escape_id=wx.ID_CLOSE)
         _context_help(self)
@@ -2157,12 +1978,12 @@ class AttachmentsDialog(wx.Dialog):
 
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.list = wx.ListBox(self, size=dip_size(self, 420, 180))
-        _name(self.list, "Attachments list")
+        _name(self.list, "Attachments list. Enter to open, Delete to remove.")
         set_spoken_name(self.list, "Attachments")
         self.list.SetHelpText(
             "The files, URLs, and notes attached to this bookmark, one per "
-            "row with its kind in brackets. Double-click or View opens the "
-            "selected one."
+            "row with its kind in brackets. Enter, double-click or View opens "
+            "the selected one; Delete removes it after asking."
         )
         sizer.Add(self.list, 1, wx.EXPAND | wx.ALL, 10)
 
@@ -2197,7 +2018,7 @@ class AttachmentsDialog(wx.Dialog):
         self.add_btn.Bind(wx.EVT_BUTTON, self._on_add)
         self.view_btn.Bind(wx.EVT_BUTTON, self._on_view)
         self.remove_btn.Bind(wx.EVT_BUTTON, self._on_remove)
-        self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._on_view(None))
+        bind_list_keys(self, self.list, self._on_view, self._on_remove)
         self._refresh()
         apply_modal_ids(self, escape_id=wx.ID_CLOSE)
         _context_help(self)

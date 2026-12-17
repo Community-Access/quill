@@ -225,7 +225,7 @@ def same_date_summary(
     if records:
         sentences.append(_station_records_sentence(records, station, unit))
     if past:
-        sentences.extend(_years_sentences(past, unit, have_station=bool(records)))
+        sentences.extend(_years_sentences(past, unit, station=station if records else ""))
     elif not rows and not failed_count:
         sentences.append("Open-Meteo had no data for this date.")
     if failed_count:
@@ -233,7 +233,45 @@ def same_date_summary(
         sentences.append(
             f"{_plural(failed_count, 'year')} of {asked} could not be fetched. {failure_text}"
         )
-    return " ".join(s for s in sentences if s).strip()
+    text = " ".join(s for s in sentences if s).strip()
+    return "\n".join([text, *source_lines(rows, climate)])
+
+
+#: Said once, under the sources, only when the figures come from two of them.
+DIFFERENT_SOURCES_NOTE = (
+    "Figures in different sections can differ because they come from different sources."
+)
+
+
+def source_lines(rows: list[DayRecord], climate: Climate | None) -> list[str]:
+    """Where each kind of figure in a calendar-day summary came from.
+
+    One line for the station's records and normals, one for the years, and
+    :data:`DIFFERENT_SOURCES_NOTE` only when station figures and reanalysis
+    figures are both shown. A forecast row (``recent``, this year's date) is
+    named in the summary itself ("Today's forecast high"), so it is not counted.
+    """
+    station = climate.station_name if climate else ""
+    from_station = bool(climate and (climate.records or climate.normals) and station)
+    lines: list[str] = []
+    if from_station:
+        lines.append(f"Records and normals: {station} (NOAA Regional Climate Centers).")
+    kinds = {r.source for r in rows if r.has_data}
+    reanalysis = "archive" in kinds
+    if "station" in kinds and reanalysis:
+        lines.append(
+            f"Each year's figures: {station} for the years it reported (NOAA Regional "
+            "Climate Centers), ERA5 reanalysis for this location for the others (Open-Meteo)."
+        )
+    elif "station" in kinds:
+        lines.append(f"Each year's figures: {station} (NOAA Regional Climate Centers).")
+    elif reanalysis:
+        lines.append("Each year's figures: ERA5 reanalysis for this location (Open-Meteo).")
+    if "station" in kinds and any(r.code is not None for r in rows if r.source == "station"):
+        lines.append("The sky each year, in the list: ERA5 reanalysis (Open-Meteo).")
+    if from_station and reanalysis:
+        lines.append(DIFFERENT_SOURCES_NOTE)
+    return lines
 
 
 def _station_records_sentence(records: dict[str, Any], station: str, unit: str) -> str:
@@ -260,7 +298,7 @@ def _station_records_sentence(records: dict[str, Any], station: str, unit: str) 
     return f"{head}: {', '.join(parts)}."
 
 
-def _years_sentences(past: list[DayRecord], unit: str, *, have_station: bool) -> list[str]:
+def _years_sentences(past: list[DayRecord], unit: str, *, station: str) -> list[str]:
     count = len(past)
     span = f"the {_plural(count, 'year')} looked up" if count > 1 else "the one year looked up"
     out: list[str] = []
@@ -280,7 +318,12 @@ def _years_sentences(past: list[DayRecord], unit: str, *, have_station: bool) ->
     if wet and wet[1] > 0:
         bits.append(f"wettest {precip_text(wet[1], unit)} in {wet[0].date[:4]}")
     if bits and count >= 2:
-        label = f"In Open-Meteo's data for {span}" if have_station else f"In {span}"
+        if station and all(r.source == "station" for r in past):
+            label = f"At {station}, in {span}"
+        elif station:
+            label = f"In the data for {span}"
+        else:
+            label = f"In {span}"
         out.append(f"{label}: {', '.join(bits)}.")
     wet_days = sum(1 for r in past if (r.precip_mm or 0) >= 0.2 or (r.snow_cm or 0) > 0)
     if count >= 2:

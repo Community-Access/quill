@@ -69,7 +69,10 @@ class WeatherQuickMixin:
         def _failed(_op: str, error: BaseException) -> None:
             self._wx.CallAfter(self._weather_quick_done, error, settings)
 
-        self._task_manager.submit("weather-quick", _work, on_success=_ok, on_failure=_failed)
+        try:
+            self._task_manager.submit("weather-quick", _work, on_success=_ok, on_failure=_failed)
+        except RuntimeError as error:
+            self._weather_quick_done(error, settings)
 
     def _weather_quick_done(self, result: object, settings: Any) -> None:
         from quill.core.weather.models import WeatherReport
