@@ -449,9 +449,10 @@ gates green, then push:</label>
 <h3 id="phase-3-rename-and-merge-speakers-prd-57">Phase 3: rename and
 merge speakers (PRD 5.7)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" /><strong>T10</strong> Design reviewed
-by the accessibility lead, then built as shared UI in the transcript
-views of QUILL, QUILL Lite, Cast and Transcribe.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>T10</strong>
+Design reviewed by the accessibility lead, then built as shared UI in
+the transcript views of QUILL, QUILL Lite, Cast and
+Transcribe.</label></li>
 </ul>
 <h3 id="later-not-in-this-program">Later (not in this program)</h3>
 <ul class="task-list">
@@ -806,6 +807,35 @@ and errors passed when rerun serially, except
 <code>test_repo_layout</code>’s root-Markdown check, which fails only
 because of Jeff’s untracked notes files at the repository root.</li>
 </ul></li>
+</ul></li>
+<li>2026-12-16, <strong>T10 found already met</strong> by the shared
+transcript reader (<code>quill/ui/transcript_reader_commands.py</code>,
+used by QUILL, QUILL Lite, Cast, Transcribe and Radio):
+<ul>
+<li><strong>F2 Rename Speaker</strong> names the speaker on this line
+everywhere in the transcript and keeps the name for next time.</li>
+<li><strong>Merge:</strong> typing a name another speaker already has
+offers to merge the two, behind a No-default confirmation
+(<code>edit.merge_speakers</code>, which joins adjacent turns that now
+share a speaker).</li>
+<li><strong>Tests:</strong>
+<code>test_reader_choices_and_merge_require_confirmation</code>.</li>
+<li><strong>Not built:</strong> PRD 5.7’s optional name suggestions, now
+<strong>T10b</strong>.</li>
+</ul></li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>T10b</strong> (optional) In
+Cast, offer the feed’s <code>podcast:person</code> hosts as suggestions
+in the Rename Speaker box, never applied silently.</label>
+<ul>
+<li><strong>Where to start:</strong> <code>rename_speaker</code> in
+<code>transcript_reader_commands.py</code> uses
+<code>prompt_for_text</code>, and the episode’s people would come from
+Cast’s feed parser.</li>
+<li><strong>Before building:</strong> the accessibility lead reviews it
+first, since it changes the box from a text field into a combo box.
+QUILL must get the same ability (the Lite-never-ahead rule).</li>
 </ul></li>
 </ul>
 </main>

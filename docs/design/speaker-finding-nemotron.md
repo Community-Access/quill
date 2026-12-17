@@ -112,7 +112,7 @@ This file is the **progress log**. Every item is checked off in the same commit 
 
 ### Phase 3: rename and merge speakers (PRD 5.7)
 
-- [ ] **T10** Design reviewed by the accessibility lead, then built as shared UI in the transcript views of QUILL, QUILL Lite, Cast and Transcribe.
+- [x] **T10** Design reviewed by the accessibility lead, then built as shared UI in the transcript views of QUILL, QUILL Lite, Cast and Transcribe.
 
 ### Later (not in this program)
 
@@ -236,3 +236,11 @@ This file is the **progress log**. Every item is checked off in the same commit 
     - mypy (scoped): clean.
     - `platform_report`: 62 of 62.
     - Full suite (parallel): 53,397 passed. Every one of its 54 failures and errors passed when rerun serially, except `test_repo_layout`'s root-Markdown check, which fails only because of Jeff's untracked notes files at the repository root.
+- 2026-12-16, **T10 found already met** by the shared transcript reader (`quill/ui/transcript_reader_commands.py`, used by QUILL, QUILL Lite, Cast, Transcribe and Radio):
+  - **F2 Rename Speaker** names the speaker on this line everywhere in the transcript and keeps the name for next time.
+  - **Merge:** typing a name another speaker already has offers to merge the two, behind a No-default confirmation (`edit.merge_speakers`, which joins adjacent turns that now share a speaker).
+  - **Tests:** `test_reader_choices_and_merge_require_confirmation`.
+  - **Not built:** PRD 5.7's optional name suggestions, now **T10b**.
+- [ ] **T10b** (optional) In Cast, offer the feed's `podcast:person` hosts as suggestions in the Rename Speaker box, never applied silently.
+  - **Where to start:** `rename_speaker` in `transcript_reader_commands.py` uses `prompt_for_text`, and the episode's people would come from Cast's feed parser.
+  - **Before building:** the accessibility lead reviews it first, since it changes the box from a text field into a combo box. QUILL must get the same ability (the Lite-never-ahead rule).
