@@ -47,11 +47,17 @@ def test_memory_tiers_follow_the_measurements() -> None:
     assert estimated_peak_mb(100_000_000) == 300  # small models: weights plus working memory
 
 
+#: Whisper on sherpa-onnx, and Whisper with names on CTranslate2 (T12): both
+#: multilingual, both translate through the same job.task.
+WHISPER_KINDS = frozenset({"whisper", "whisper_ct2"})
+
+
 def test_only_multilingual_whisper_translates_and_nothing_has_hotwords_yet() -> None:
     translators = {model.id for model in CATALOGUE if "translate" in model.tasks}
     assert translators
     assert all(
-        downloadable(i).kind == "whisper" and "es" in downloadable(i).languages for i in translators
+        downloadable(i).kind in WHISPER_KINDS and "es" in downloadable(i).languages
+        for i in translators
     )
     assert not HOTWORD_MODELS
     assert not any("hotwords" in model.tasks for model in CATALOGUE)
