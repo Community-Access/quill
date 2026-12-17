@@ -397,6 +397,17 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         apps=_R,
     ),
     CommandSpec(
+        "radio.transport.set_speed",
+        "Set Speed",
+        "Type a speed, or a change to the speed",
+        aliases=("set speed", "exact speed", "type a speed", "custom speed"),
+        examples=("set the speed to 2.5", "play at exactly 1.3", "double the speed"),
+        risk=_S,
+        kind=Kind.OPENS_DIALOG,
+        group="Playback",
+        apps=_R,
+    ),
+    CommandSpec(
         "radio.transport.speed_reset",
         "Normal Speed",
         "Play at normal speed again",

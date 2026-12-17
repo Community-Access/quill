@@ -432,10 +432,12 @@ def _confirm_on_own_key(studio, monkeypatch, tmp_path, provider: str, model: str
 def test_on_the_persons_own_key_the_question_says_what_it_may_cost(
     studio, monkeypatch, tmp_path
 ) -> None:
-    started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-4.1-mini")
+    started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-6.1-terra")
     question = studio.boxes[-1]
     assert question.startswith("2 pictures will go to OpenAI with your own key, one at a time.")
-    assert "Estimated cost: " in question and "on your OpenAI account with gpt-4.1-mini" in question
+    assert (
+        "Estimated cost: " in question and "on your OpenAI account with gpt-6.1-terra" in question
+    )
     assert question.endswith("It is an estimate, not a bill. Send them?")
     assert len(started) == 1
 
@@ -451,7 +453,7 @@ def test_a_broken_cost_line_never_blocks_the_run(studio, monkeypatch, tmp_path) 
         raise RuntimeError("no table")
 
     monkeypatch.setattr("quill.core.ai.picture_cost.cost_line", boom)
-    started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-4o")
+    started = _confirm_on_own_key(studio, monkeypatch, tmp_path, "openai", "gpt-6-luna")
     assert studio.boxes[-1].endswith("one at a time. Send them?")
     assert len(started) == 1
 

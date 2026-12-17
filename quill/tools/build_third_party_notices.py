@@ -87,8 +87,6 @@ _ALIASES = {
     "shapely.libs": "shapely",
     # The Microsoft Copilot SDK imports as ``copilot`` (its package data folder).
     "copilot": "microsoft-copilot-sdk",
-    # The Phonon 31m model and voices, data folder in the shared runtime.
-    "phonon-models": "phonon-31m",
     "nacl": "pynacl",
     "github": "pygithub",
     "jwt": "pyjwt",

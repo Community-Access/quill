@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from quill.core.media.speed_scale import SPEED_LIMIT, SPEED_MIN
 from quill.core.podcasts import episode_alerts, refresh_policy, settings_help
 from quill.core.podcasts.models_queue import coerce_int
 from quill.core.podcasts.settings_types import (
@@ -57,15 +58,18 @@ SETTINGS: tuple[SettingDef, ...] = (
     define(
         "speed",
         "Playback &speed:",
-        "How fast a podcast plays, from half speed to five times. It is "
+        "How fast a podcast plays, from a quarter of normal speed up to your "
+        "Fastest speed (5 times unless you chose more in Preferences). It is "
         "remembered between episodes and never changes the audio on disk -- a "
         "downloaded file is the same file whatever this says.",
         kind=KIND_FLOAT,
         category=CATEGORY_PLAYBACK,
         default=1.0,
-        minimum=0.5,
-        maximum=5.0,
-        step=0.05,  # SPEED_STEP, so it matches Speed Up and Speed Down
+        minimum=SPEED_MIN,
+        # The scale's absolute top: a speed above the listener's Fastest speed
+        # is kept as typed and plays at the Fastest speed.
+        maximum=SPEED_LIMIT,
+        step=0.05,  # the fine step, so every speed the keys can reach is reachable here
         digits=2,
         settings_field="speed",
         aliases=("rate", "faster", "slower", "tempo"),

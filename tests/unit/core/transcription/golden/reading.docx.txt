@@ -1,0 +1,22 @@
+Title: Episode 212: Screen Readers at Work
+Subtitle: The Accessible Desk · 58 minutes · recorded 2026-12-10 · English
+Normal: This transcript was made automatically from the audio, so expect mistakes.
+Heading 1: Speakers
+List Bullet: Dana Lee, host
+List Bullet: Sam Ortiz, guest
+List Bullet: Speaker 3
+Heading 1: Summary
+Normal: Dana and Sam compare how NVDA and JAWS handle long documents, then answer listener questions about braille displays at work.
+Heading 1: Actions
+List Bullet: Send Sam the slides.
+Heading 1: Transcript
+Heading 2: Welcome (0:00)
+Transcript Turn: Dana Lee: Welcome back to The Accessible Desk. Today I'm joined by Sam Ortiz.
+Transcript Turn: Sam Ortiz: Thanks, Dana. Glad to be here. [laughter]
+Heading 2: Long documents (3:42)
+Transcript Turn: Dana Lee: Let's start with the thing everybody asks about.
+Transcript Turn: Sam Ortiz: Headings, every time. If the author used real headings, H takes you through.
+Transcript Continuation: The second thing is paragraphs.
+Transcript Turn: Speaker 3: Can I jump in there?
+Heading 2: Listener questions (31:05)
+Transcript Turn: Dana Lee: Our first listener question.

@@ -38,7 +38,7 @@ def test_openai_request_shape():
     assert headers["Authorization"] == "Bearer sk-test"
     data = json.loads(body)
     assert data == {
-        "model": "gpt-image-2",
+        "model": "gpt-image-2.6-flare",
         "prompt": "A suitcase and a cane",
         "size": "1024x1024",
         "n": 1,
@@ -51,7 +51,7 @@ def test_gemini_request_shape():
     )
     assert endpoint == (
         "https://generativelanguage.googleapis.com"
-        "/v1beta/models/gemini-2.5-flash-image:generateContent"
+        "/v1beta/models/gemini-3.1-flash-lite-image:generateContent"
     )
     assert headers["x-goog-api-key"] == "g-key"
     assert json.loads(body) == {

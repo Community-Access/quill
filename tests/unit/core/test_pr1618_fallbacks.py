@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import sys
 
+import pytest
+
 
 def test_an_escaped_less_than_in_epub_mathml_is_spoken_not_lost() -> None:
     from quill.core.epub import _convert_mathml_to_speech
@@ -75,3 +77,36 @@ def test_safe_regex_falls_back_to_the_standard_library() -> None:
         """,
     )
     assert out == "['1', '22'] ('a#b#', 2)"
+
+
+def test_safe_regex_fallback_refuses_nested_repeats_instead_of_hanging() -> None:
+    # #2497: stdlib re has no timeout, so (a+)+$ on a long non-match would hang.
+    out = _run_without(
+        "regex",
+        """
+        from quill.stability import safe_regex
+        text = "a" * 40 + "!"
+        refused = []
+        for pattern in (r"(a+)+$", r"(a*)*b", r"(?:x|a+)*$", r"(a{1,5})+$"):
+            try:
+                safe_regex.safe_finditer(pattern, text)
+            except safe_regex.RegexTimeoutError as error:
+                assert error.code == "QUILL-STABILITY-REGEX-REFUSED"
+                refused.append(pattern)
+        try:
+            safe_regex.safe_subn(r"(a+)+", "#", text)
+        except safe_regex.RegexRefusedError:
+            refused.append("subn")
+        ok = [m.group(0) for m in safe_regex.safe_finditer(r"(ab)+|a{2}", "ababaa")]
+        print(len(refused), ok)
+        """,
+    )
+    assert out == "5 ['abab', 'aa']"
+
+
+def test_safe_regex_with_the_package_does_not_refuse_nested_repeats() -> None:
+    from quill.stability import safe_regex
+
+    if not safe_regex._HAVE_REGEX:
+        pytest.skip("regex package not installed")
+    assert [m.group(0) for m in safe_regex.safe_finditer(r"(a+)+", "aa b")] == ["aa"]

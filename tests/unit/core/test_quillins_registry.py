@@ -166,6 +166,43 @@ def test_command_conflicts_are_not_listed_as_hotkey_conflicts() -> None:
     registry = build_registry([first, second])
     assert registry.hotkey_conflicts_for("com.example.b") == ()
     (lost,) = [c for c in registry.conflicts if c.kind == "command"]
-    assert lost.explanation() == (
-        "Command ext.x is not active: the Quillin com.example.a already contributes it."
+    assert lost.explanation() == "Another Quillin, com.example.a, already provides this command."
+
+
+def test_command_conflict_names_the_winner_by_display_name() -> None:
+    """The Manager's words name the Quillin that kept the id, as people know it."""
+    first = ExtensionManifest(
+        id="com.example.a",
+        name="Alpha Tools",
+        version="1.0.0",
+        contributes=Contributions(commands=(ExtensionCommand(id="ext.x", title="A", snippet="a"),)),
     )
+    second = _manifest(
+        "com.example.b", commands=(ExtensionCommand(id="ext.x", title="B", snippet="b"),)
+    )
+    (lost,) = build_registry([first, second]).conflicts
+    assert lost.winner_name == "Alpha Tools"
+    assert lost.explanation() == "Another Quillin, Alpha Tools, already provides this command."
+
+
+def test_command_loser_keeps_no_menu_context_or_hotkey() -> None:
+    """#3278: the Quillin that lost a command id loses its entries for it too."""
+    first = _manifest(
+        "com.example.a",
+        commands=(ExtensionCommand(id="ext.x", title="A", snippet="a"),),
+        menus=(MenuContribution(parent="Tools", command="ext.x"),),
+        context_menu=(ContextMenuContribution(command="ext.x", when="always"),),
+        hotkeys=(HotkeyContribution(command="ext.x", binding="Ctrl+Alt+Shift+F11"),),
+    )
+    second = _manifest(
+        "com.example.b",
+        commands=(ExtensionCommand(id="ext.x", title="B", snippet="b"),),
+        menus=(MenuContribution(parent="Tools", command="ext.x"),),
+        context_menu=(ContextMenuContribution(command="ext.x", when="always"),),
+        hotkeys=(HotkeyContribution(command="ext.x", binding="Ctrl+Alt+Shift+F12"),),
+    )
+    registry = build_registry([first, second])
+    assert [m.extension_id for m in registry.menus] == ["com.example.a"]
+    assert [c.extension_id for c in registry.context_menu] == ["com.example.a"]
+    assert registry.keymap_additions() == {"ext.x": "Ctrl+Alt+Shift+F11"}
+    assert registry.hotkeys_for("com.example.b") == ()

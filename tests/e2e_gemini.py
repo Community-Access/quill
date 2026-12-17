@@ -47,7 +47,7 @@ from quill.core.assistant_ai import (  # noqa: E402
 SETTINGS = AssistantConnectionSettings(
     provider="gemini",
     host="https://generativelanguage.googleapis.com",
-    model="gemini-2.5-flash",
+    model="gemini-3.8-flash",
 )
 
 # ---------------------------------------------------------------------------
@@ -60,7 +60,7 @@ _check("model list is non-empty", bool(models), f"got {len(models) if models els
 if models:
     gemini_flash = next((m for m in models if "flash" in m.lower()), None)
     _check(
-        "gemini-2.5-flash (or variant) present in list",
+        "a Flash model present in list",
         gemini_flash is not None,
         gemini_flash or "not found",
     )

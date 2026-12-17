@@ -75,7 +75,7 @@ def save_device_pref(filename: str, key: str, device: str) -> bool:
         return dict(data) if isinstance(data, dict) else {}
 
     return save_reported(
-        "Quill Media Player's settings",
+        "QUILL Player's settings",
         path,
         lambda: storage.write_json_atomic(path, {**current(), key: device}),
     )
@@ -103,7 +103,7 @@ def own_audio_device(host: Any) -> str | None:
 
 
 def media_player_binding(app: Any) -> OutputDeviceBinding | None:
-    """Quill Media Player: the transport panel holds the engine and the device.
+    """QUILL Player: the transport panel holds the engine and the device.
 
     None while the panel is still being built -- the command then falls through
     to the routes :func:`~quill.ui.media.output_device.choose_output_device`
@@ -118,7 +118,7 @@ def media_player_binding(app: Any) -> OutputDeviceBinding | None:
         player.set_output_device(device)
 
     return OutputDeviceBinding(
-        app_name="Quill Media Player",
+        app_name="QUILL Player",
         engine=player.output_engine(),
         current=player.output_device(),
         save=_save,

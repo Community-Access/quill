@@ -49,7 +49,7 @@ def tip(engine_id: str, speech_language: str) -> str:
         return ""  # a Spanish model of its own, or Windows doing the recognising
     from quill.core.windows_dictation.model_advice import for_this_computer
     from quill.core.windows_dictation.model_catalog import downloadable
-    from quill.core.windows_dictation.model_types import MEASURED
+    from quill.core.windows_dictation.model_types import MEASURED, MEASURED_AS
 
     try:
         advice = for_this_computer("es")
@@ -68,6 +68,11 @@ def tip(engine_id: str, speech_language: str) -> str:
         if installed(model)
         else f"It is a {_megabytes(model.download_bytes)} download in the model list."
     )
+    if advice.model_id in MEASURED_AS:  # not measured itself: its predecessor was
+        return (
+            f"For Spanish, {model.name} improves on a model that got about {round(better)} "
+            f"percent of words wrong, against {round(built_in)} for the built-in model. {where}"
+        )
     return (
         f"For Spanish, {model.name} gets about {round(better)} percent of words wrong, "
         f"against {round(built_in)} for the built-in model. {where}"

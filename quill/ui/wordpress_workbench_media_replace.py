@@ -20,6 +20,7 @@ Every network call runs through ``self.background``; every outcome is one senten
 from __future__ import annotations
 
 from collections.abc import Callable
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +37,20 @@ _REPOINT = "Upload it as a new file and point every use at it (the address chang
 _EMR = "Open Enable Media Replace in wp-admin (the address stays the same)"
 _KEEP = "Keep the old file in the library"
 _DELETE = "Delete the old file permanently once every use is moved (cannot be undone)"
+
+
+class _ScaledPicture(BytesIO):
+    """Hold the already encoded image for the deferred upload, without a disk copy."""
+
+    def __init__(self, name: str, content: bytes) -> None:
+        super().__init__(content)
+        self.name = name
+
+    def read_bytes(self) -> bytes:
+        return self.getvalue()
+
+
+_Replacement = Path | _ScaledPicture
 
 
 class WorkbenchMediaReplace:
@@ -61,11 +76,13 @@ class WorkbenchMediaReplace:
             return
         self.replace_with(row, path)
 
-    def replace_with(self, row: WbRow, path: Path, after: Callable[[], None] | None = None) -> None:
+    def replace_with(
+        self, row: WbRow, path: _Replacement, after: Callable[[], None] | None = None
+    ) -> None:
         """Send *path* in place of *row*'s file; *after* runs once an in-place swap lands."""
         from quill.core.wordpress import media_tools as mt
 
-        size = path.stat().st_size
+        size = path.stat().st_size if isinstance(path, Path) else len(path.getvalue())
         if size > mt.MAX_DOWNLOAD_BYTES:
             self.say(f"{path.name} is larger than the 64 MB QUILL sends in one file.")
             return
@@ -104,7 +121,7 @@ class WorkbenchMediaReplace:
     def _replace_chosen(
         self,
         row: WbRow,
-        path: Path,
+        path: _Replacement,
         new: Any,
         found: dict[str, Any],
         after: Callable[[], None] | None = None,
@@ -150,7 +167,7 @@ class WorkbenchMediaReplace:
     def _replace_in_place(
         self,
         row: WbRow,
-        path: Path,
+        path: _Replacement,
         new: Any,
         facts: Any,
         old_url: str,
@@ -223,8 +240,6 @@ class WorkbenchMediaReplace:
             return ms.change_picture(got.content, wanted)
 
         def made(scaled: Any) -> None:
-            import tempfile
-
             if not wdlg.ask_preview(
                 self.parent,
                 self.show_modal,
@@ -235,10 +250,11 @@ class WorkbenchMediaReplace:
             ):
                 return
             name = source.rsplit("/", 1)[-1].split("?", 1)[0] or f"{row.key}.png"
-            folder = Path(tempfile.mkdtemp(prefix="quill-picture-"))
-            path = folder / name
-            path.write_bytes(scaled.data)
-            self.replace_with(row, path, after=lambda: self._remake_sizes(row))
+            # Keep the bytes reachable through either asynchronous Replace route.
+            # A cancellation or failed lookup now has no local file to remove.
+            self.replace_with(
+                row, _ScaledPicture(name, scaled.data), after=lambda: self._remake_sizes(row)
+            )
 
         self.background(f"changing {row.title} on this computer", work, made)
 
@@ -260,7 +276,7 @@ class WorkbenchMediaReplace:
     def _repoint(
         self,
         row: WbRow,
-        path: Path,
+        path: _Replacement,
         new: Any,
         facts: Any,
         old_url: str,
@@ -319,7 +335,7 @@ class WorkbenchMediaReplace:
     def _send_repoint(
         self,
         row: WbRow,
-        path: Path,
+        path: _Replacement,
         new: Any,
         plan: mr.Repoint,
         *,

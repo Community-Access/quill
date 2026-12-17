@@ -11,12 +11,16 @@ Stdlib and Pillow, no wx.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import StoreUnreadableError, read_json, write_json_atomic
 from quill.core.wordpress.page_capture import Capture, image_state
+from quill.core.wordpress.store_guard import CHANGE_LOCK, read_for_change
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "LOGO_SETTINGS",
@@ -238,9 +242,16 @@ def remember_logo(
     root: Path, site_id: str, *, key: str, media_id: int, label: str, when: str
 ) -> None:
     """Keep the value a replace took away, so Restore Earlier can put it back."""
-    rows = load_logo_history(root, site_id)
-    rows.insert(0, {"key": key, "media_id": int(media_id), "label": label, "when": when})
-    write_json_atomic(_history_path(root, site_id), rows[:20])
+    path = _history_path(root, site_id)
+    with CHANGE_LOCK:
+        try:
+            rows = [row for row in read_for_change(path, list) if isinstance(row, dict)]
+        except StoreUnreadableError as exc:
+            # The earlier logos Restore Earlier offers are in that file (#3269).
+            logger.warning("logo history: %s Not saving over it.", exc)
+            return
+        rows.insert(0, {"key": key, "media_id": int(media_id), "label": label, "when": when})
+        write_json_atomic(path, rows[:20])
 
 
 # --------------------------------------------------------------------------- #

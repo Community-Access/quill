@@ -97,7 +97,9 @@ class AiMenuMixin:
             self._id_hosted_ai_usage,
             self._menu_label(_("AI Usa&ge..."), "tools.hosted_ai_usage"),
         )
-        self._append_hosted_rows(accounts, ("tools.hosted_ai_web_searches",))
+        self._append_hosted_rows(
+            accounts, ("tools.hosted_ai_web_searches", "tools.cloud_transcription_setup")
+        )
         # Reachable with the feature switched off, deliberately: the agreement is
         # how somebody turns it on, and a row that appears only once you have
         # already agreed is a door on the inside of the room.
@@ -233,8 +235,8 @@ class AiMenuMixin:
 
         # -- Transcribe audio -------------------------------------------------
         transcribe_menu = wx.Menu()
-        # One entry: the dialog's "Translate audio to English" checkbox covers
-        # translation, so a separate Translate menu item would open the same dialog.
+        # Keep this route for people who know it. The shared recording dialog
+        # offers translation only for models and languages that support it.
         transcribe_menu.Append(
             self._id_ai_transcribe_audio,
             self._menu_label(_("Transcri&be Audio File..."), "tools.ai_transcribe_audio"),

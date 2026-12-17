@@ -216,7 +216,7 @@ class CaptureTray:
                 control = (
                     self.owner.stop_btn if self.owner.stop_btn.IsEnabled() else self.owner.mode
                 )
-            control.SetFocus()
+            self.owner._reveal(control)
 
         restore_window(self.frame, focus)
 

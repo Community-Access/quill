@@ -8,7 +8,8 @@ retryable by today's handler. Cast claims two kinds:
   Refresh Feed the context menu offers, which is deliberately the path that
   ignores pause (0.7).
 * **download** -- the target is ``<show id>|<episode guid>``, which is exactly
-  what the download queue needs to be handed the episode again.
+  what the download queue needs to be handed the episode again. A download
+  row can also Copy Details (:mod:`failure_details_copy`).
 """
 
 from __future__ import annotations
@@ -47,3 +48,7 @@ def register(host: Any) -> None:
 
     problems_dialog.register_retry(problem_log.KIND_FEED, _retry_feed)
     problems_dialog.register_retry(problem_log.KIND_DOWNLOAD, _retry_download)
+    # Copy Details on a Download row (podcastfix.md item 10).
+    from quill.ui.podcasts import failure_details_copy
+
+    failure_details_copy.register(host)

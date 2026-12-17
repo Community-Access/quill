@@ -18,7 +18,10 @@ by the standalone Media Player and Cast without a second implementation.
   the elapsed/remaining toggle moves to plain ``T``, which is otherwise unused.
 * Up/Down are list navigation, not volume. That is what Winamp itself does in
   the Playlist Editor, and the recordings list *is* a playlist editor; volume
-  keeps Ctrl+Up/Ctrl+Down, which already worked.
+  keeps Ctrl+Up/Ctrl+Down, which already worked. QUILL Player's **Deck** is
+  the one place Up and Down are volume, as on Winamp's main window: it is not
+  a list, so nothing is taken from anyone (player.md 3.4). That lives in the
+  Deck layer below, which no other surface resolves.
 
 Shuffle (``R``), repeat (``S``) and stop-after-current (``Ctrl+V``) were
 deliberately absent at first, because all three describe a play queue and the
@@ -145,6 +148,193 @@ def normalize_key_code(code: int, wx: object) -> str:
     if 97 <= code <= 122:  # a-z, defensively
         return chr(code).upper()
     return ""
+
+
+# -- QUILL Player's Deck layer (player.md sections 3.2 and 4) ------------------
+#
+# Winamp's main window answered more keys than its playlist editor did: Up and
+# Down were volume, the numpad ran the transport, Home went to the start. QUILL
+# Player's Deck is that main window, so it resolves this layer first and falls
+# back to the shared map above. Quill Radio and QUILL Cast never call
+# :func:`resolve_player_action`, so nothing here changes what their keys do.
+
+#: The Deck's own actions.
+ACTION_PLAY_PAUSE: Final = "play_pause"
+ACTION_WHERE_AM_I: Final = "where_am_i"
+ACTION_TO_START: Final = "to_start"
+ACTION_TO_END: Final = "to_end"
+ACTION_TOTAL_LENGTH: Final = "total_length"
+ACTION_PREVIOUS_CHAPTER: Final = "previous_chapter"
+ACTION_NEXT_CHAPTER: Final = "next_chapter"
+ACTION_BACK_10_TRACKS: Final = "back_10_tracks"
+ACTION_FORWARD_10_TRACKS: Final = "forward_10_tracks"
+ACTION_OPEN_FOLDER: Final = "open_folder"
+#: Speed, on the family's scale and Speed Steps (player.md 7).
+ACTION_SPEED_UP: Final = "speed_up"
+ACTION_SPEED_DOWN: Final = "speed_down"
+ACTION_SPEED_NORMAL: Final = "speed_normal"
+#: ``percent_0`` to ``percent_90``: the top-row digits, like a video player.
+ACTION_PERCENT_PREFIX: Final = "percent_"
+
+#: Keys only the Deck answers, because anywhere else they belong to the
+#: control (a list's Up, Down, Home, End, Space and Enter).
+_DECK_MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
+    ("UP", False, False, False): ACTION_VOLUME_UP,
+    ("DOWN", False, False, False): ACTION_VOLUME_DOWN,
+    ("HOME", False, False, False): ACTION_TO_START,
+    ("END", False, False, False): ACTION_TO_END,
+    ("PAGEUP", False, False, False): ACTION_PREVIOUS,
+    ("PAGEDOWN", False, False, False): ACTION_NEXT,
+    ("SPACE", False, False, False): ACTION_PLAY_PAUSE,
+    ("ENTER", False, False, False): ACTION_WHERE_AM_I,
+    ("LEFT", True, False, True): ACTION_PREVIOUS_CHAPTER,
+    ("RIGHT", True, False, True): ACTION_NEXT_CHAPTER,
+    # Shift+Up and Shift+Down: the speed keys' alias on the Deck only;
+    # in a list they extend the selection (rule 5).
+    ("UP", False, True, False): ACTION_SPEED_UP,
+    ("DOWN", False, True, False): ACTION_SPEED_DOWN,
+    ("BACK", False, False, False): ACTION_SPEED_NORMAL,
+    **{(str(n), False, False, False): f"{ACTION_PERCENT_PREFIX}{n * 10}" for n in range(10)},
+}
+
+#: Winamp's numpad, with Num Lock on: from the Deck and from the Playlist.
+_NUMPAD_MAP: Final[dict[str, str]] = {
+    "NUM0": ACTION_OPEN,
+    "NUM1": ACTION_BACK_10_TRACKS,
+    "NUM2": ACTION_VOLUME_DOWN,
+    "NUM3": ACTION_FORWARD_10_TRACKS,
+    "NUM4": ACTION_PREVIOUS,
+    "NUM5": ACTION_PLAY,
+    "NUM6": ACTION_NEXT,
+    "NUM7": ACTION_BACK_5,
+    "NUM8": ACTION_VOLUME_UP,
+    "NUM9": ACTION_FORWARD_5,
+}
+
+#: Letters QUILL Player adds to the shared map wherever its letters work.
+_PLAYER_MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
+    ("L", False, True, False): ACTION_OPEN_FOLDER,
+    ("T", False, True, False): ACTION_TOTAL_LENGTH,
+    # QUILL Cast's and Quill Radio's speed keys, so one habit works in all three.
+    ("UP", True, True, False): ACTION_SPEED_UP,
+    ("DOWN", True, True, False): ACTION_SPEED_DOWN,
+    ("PERIOD", False, False, False): ACTION_SPEED_UP,
+    ("COMMA", False, False, False): ACTION_SPEED_DOWN,
+}
+
+#: What the Deck's actions are called when they are spoken or written down.
+DECK_ACTION_LABELS: Final[dict[str, str]] = {
+    ACTION_PLAY_PAUSE: "Play or pause",
+    ACTION_WHERE_AM_I: "Where am I?",
+    ACTION_TO_START: "Start of the item",
+    ACTION_TO_END: "The last 10 seconds",
+    ACTION_TOTAL_LENGTH: "Total length",
+    ACTION_PREVIOUS_CHAPTER: "Previous chapter",
+    ACTION_NEXT_CHAPTER: "Next chapter",
+    ACTION_BACK_10_TRACKS: "Back 10 tracks",
+    ACTION_FORWARD_10_TRACKS: "Forward 10 tracks",
+    ACTION_OPEN_FOLDER: "Open folder",
+    ACTION_SPEED_UP: "Faster",
+    ACTION_SPEED_DOWN: "Slower",
+    ACTION_SPEED_NORMAL: "Normal speed",
+    **{f"{ACTION_PERCENT_PREFIX}{n * 10}": f"Jump to {n * 10} percent" for n in range(10)},
+}
+
+
+def resolve_player_action(
+    key: str,
+    *,
+    ctrl: bool = False,
+    shift: bool = False,
+    alt: bool = False,
+    on_deck: bool = False,
+    in_playlist: bool = False,
+) -> str | None:
+    """What *key* means in QUILL Player, or None to pass it through.
+
+    The Deck layer first (only *on_deck*), then the numpad (on the Deck or in
+    the Playlist), then Player's own letters, then the shared map -- so a key
+    the shared map knows means the same thing here as in Radio and Cast.
+    *key* is a token from :func:`normalize_player_key_code`.
+    """
+    token = key.upper()
+    chord = (token, bool(ctrl), bool(shift), bool(alt))
+    if on_deck and chord in _DECK_MAP:
+        return _DECK_MAP[chord]
+    if (on_deck or in_playlist) and not (ctrl or shift or alt) and token in _NUMPAD_MAP:
+        return _NUMPAD_MAP[token]
+    if chord in _PLAYER_MAP:
+        return _PLAYER_MAP[chord]
+    return resolve_winamp_action(token, ctrl=ctrl, shift=shift, alt=alt)
+
+
+def normalize_player_key_code(code: int, wx: object) -> str:
+    """Like :func:`normalize_key_code`, with the keys only QUILL Player resolves.
+
+    Adds ``HOME``, ``END``, ``PAGEUP``, ``PAGEDOWN``, ``SPACE``, ``ENTER``,
+    the top-row digits ``0`` to ``9`` and the numpad's ``NUM0`` to ``NUM9``.
+    """
+    base = normalize_key_code(code, wx)
+    if base:
+        return base
+    named = {
+        "WXK_HOME": "HOME",
+        "WXK_END": "END",
+        "WXK_PAGEUP": "PAGEUP",
+        "WXK_PAGEDOWN": "PAGEDOWN",
+        "WXK_SPACE": "SPACE",
+        "WXK_RETURN": "ENTER",
+        "WXK_NUMPAD_ENTER": "ENTER",
+        "WXK_BACK": "BACK",
+    }
+    for attr, token in named.items():
+        if code == getattr(wx, attr, None):
+            return token
+    for digit in range(10):
+        if code == getattr(wx, f"WXK_NUMPAD{digit}", None):
+            return f"NUM{digit}"
+    if 48 <= code <= 57:  # the top-row digits
+        return chr(code)
+    if code == 44:
+        return "COMMA"
+    if code == 46:
+        return "PERIOD"
+    return ""
+
+
+def player_keymap_rows() -> list[tuple[str, str]]:
+    """QUILL Player's whole key map, in documentation order: the Deck, the
+    numpad, then the letters it shares with Radio and Cast.
+
+    One source for Help > Winamp Keys and the tests that keep the user guide
+    in agreement with it.
+    """
+    deck = DECK_ACTION_LABELS
+    return [
+        ("Up / Down (on the Deck)", "Volume up / down"),
+        ("Home", deck[ACTION_TO_START]),
+        ("End", deck[ACTION_TO_END]),
+        ("Page Up / Page Down", "Previous / next track"),
+        ("0 to 9 (top row)", "Jump to 0, 10, ... 90 percent"),
+        ("Space (on the Deck)", deck[ACTION_PLAY_PAUSE]),
+        ("Enter (on the Deck)", deck[ACTION_WHERE_AM_I]),
+        ("Ctrl+Alt+Left / Ctrl+Alt+Right", "Previous / next chapter"),
+        ("Shift+T", deck[ACTION_TOTAL_LENGTH]),
+        ("Shift+L", deck[ACTION_OPEN_FOLDER]),
+        ("Ctrl+Shift+Up / Ctrl+Shift+Down", "Faster / slower, by your Speed Steps"),
+        ("Period / Comma", "Faster / slower"),
+        ("Shift+Up / Shift+Down (on the Deck)", "Faster / slower"),
+        ("Backspace (on the Deck)", deck[ACTION_SPEED_NORMAL]),
+        ("Ctrl+Alt+Shift+Up", "Set Speed: type a speed or a change such as x2 or +20%"),
+        ("Numpad 0", ACTION_LABELS[ACTION_OPEN]),
+        ("Numpad 1 / Numpad 3", "Back / forward 10 tracks"),
+        ("Numpad 4 / Numpad 6", "Previous / next track"),
+        ("Numpad 5", ACTION_LABELS[ACTION_PLAY]),
+        ("Numpad 7 / Numpad 9", "Back / forward 5 seconds"),
+        ("Numpad 8 / Numpad 2", "Volume up / down"),
+        # The shared rows name Radio's recordings; in the Player they are tracks.
+        *((key, label.replace("recording", "track")) for key, label in keymap_rows()),
+    ]
 
 
 def parse_time_to_ms(text: str) -> int | None:

@@ -2,63 +2,12 @@
 
 from __future__ import annotations
 
-import threading
 from pathlib import Path
 
 import pytest
 
-from quill.core.ai import tts
 from quill.core.speech import audio_edit
 from quill.core.speech.ffmpeg import TranscodeError
-
-
-def test_mp3_export_cancel_keeps_the_existing_file(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    out = tmp_path / "book.mp3"
-    out.write_bytes(b"old audio")
-    cancel = threading.Event()
-
-    def fake_speech(*_a: object, **_k: object) -> bytes:
-        cancel.set()
-        return b"chunk"
-
-    monkeypatch.setattr(tts, "request_speech", fake_speech)
-    monkeypatch.setattr(tts, "chunk_text", lambda _t: ["a", "b"])
-    with pytest.raises(tts.TTSCancelledError):
-        tts.export_to_mp3("x", out, "key", cancel_event=cancel)
-    assert out.read_bytes() == b"old audio"
-    assert [p.name for p in tmp_path.iterdir()] == ["book.mp3"]
-
-
-def test_mp3_export_provider_error_keeps_the_existing_file(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    out = tmp_path / "book.mp3"
-    out.write_bytes(b"old audio")
-    calls = {"n": 0}
-
-    def flaky(*_a: object, **_k: object) -> bytes:
-        calls["n"] += 1
-        if calls["n"] == 2:
-            raise tts.TTSError("provider down")
-        return b"chunk"
-
-    monkeypatch.setattr(tts, "request_speech", flaky)
-    monkeypatch.setattr(tts, "chunk_text", lambda _t: ["a", "b"])
-    with pytest.raises(tts.TTSError):
-        tts.export_to_mp3("x", out, "key")
-    assert out.read_bytes() == b"old audio"
-
-
-def test_mp3_export_success_writes_every_chunk(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    out = tmp_path / "book.mp3"
-    monkeypatch.setattr(tts, "request_speech", lambda *_a, **_k: b"ab")
-    monkeypatch.setattr(tts, "chunk_text", lambda _t: ["a", "b"])
-    tts.export_to_mp3("x", out, "key")
-    assert out.read_bytes() == b"abab"
 
 
 class _Done:

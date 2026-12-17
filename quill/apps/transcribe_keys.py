@@ -62,7 +62,7 @@ OPTIONAL_KEYS: dict[str, tuple[int, str, str, str, str, str]] = {
         "writes held words into their field and carries on dictating",
         "Resume",
         "resume_dictation",
-        "Res&ume Key...\tCtrl+Alt+Shift+U",
+        "R&esume Key...\tCtrl+Alt+Shift+U",
     ),
     "discard_hotkey": (
         0x51B5,

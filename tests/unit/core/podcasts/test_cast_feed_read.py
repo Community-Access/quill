@@ -221,7 +221,7 @@ def test_the_spoken_notice_says_why_and_only_suggests_a_search_when_it_helps() -
     said = check_state.failure_notice(library, show)
     assert "The host took too long to answer." in said
     assert "address may have changed" not in said
-    assert "New Feed" not in said
+    assert "New Address" not in said
 
     library2, show2 = _imported()
     set_value(library2, definition, 1, level=LEVEL_SHOW, scope_id=show2.id)
@@ -230,7 +230,7 @@ def test_the_spoken_notice_says_why_and_only_suggests_a_search_when_it_helps() -
     )
     said2 = check_state.failure_notice(library2, show2)
     assert "removed for good" in said2
-    assert "Find This Show's New Feed" in said2
+    assert "Find New Address" in said2
 
 
 def test_a_success_clears_the_reason() -> None:

@@ -216,6 +216,20 @@ def opened_windows(monkeypatch, wx_session_app, wx_call_after) -> list[str]:
     return shown
 
 
+@pytest.fixture(autouse=True)
+def _own_clipboard(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An empty clipboard of the sweep's own, never the machine's.
+
+    The clipboard commands (Clear, Open from, Save, Say, Paste File) reach
+    ``wx.TheClipboard`` directly. Run against the real one, Clear Clipboard
+    emptied it under a machine_global test on another worker that was reading
+    back what it had just copied (CI, 2026-12-13).
+    """
+    from tests.real_output_guard import FakeClipboard
+
+    monkeypatch.setattr(wx, "TheClipboard", FakeClipboard())
+
+
 @pytest.mark.parametrize("handler", HANDLERS)
 def test_no_command_is_silent_in_an_empty_document(
     handler, lite_window, lite_dialogs, opened_windows

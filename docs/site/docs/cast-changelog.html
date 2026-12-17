@@ -243,13 +243,635 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
-<p>All notable changes to QUILL Cast are documented here. QUILL Cast 2.0
-is the first release most people will meet, so its release notes
-(<code>docs/release-notes-2.0.md</code>, Help &gt; Release Notes in the
-app) are written as a welcome for new users rather than a list of
-changes; this file keeps the engineering record. The 1.x release notes
-were retired on 2026-10-03.</p>
-<h2 id="unreleased">Unreleased</h2>
+<p><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens this
+record. <strong>Help &gt; Release Notes</strong> (Ctrl+Alt+R) introduces
+QUILL Cast 2.0. Check <strong>Help &gt; About QUILL Cast</strong> for
+the build you are running.</p>
+<h2 id="200">2.0.0</h2>
+<p>QUILL Cast 2.0 brings one window, every list from the keyboard, and a
+plain sentence whenever something happens. For a friendly tour, open
+<strong>Help &gt; Release Notes</strong> (Ctrl+Alt+R). This page is the
+full record. The newest work comes first, and the rest is grouped by
+subject, so you can move through it by heading.</p>
+<p>When 2.0 is available, install it over the version you have. Your
+podcasts, folders, places in episodes, notes, bookmarks and settings all
+carry over.</p>
+<h3
+id="find-speakers-a-more-accurate-model-and-who-talked-how-long-2026-12-16">Find
+speakers: a more accurate model, and who talked how long
+(2026-12-16)</h3>
+<ul>
+<li><strong>A new speaker model.</strong> Find speakers now uses
+NVIDIA’s Nemotron-3 speaker model, an optional download of about 121 MB
+in <strong>Speech Models</strong>. Where QUILL Cast does not already
+have onnxruntime, the library that runs it, about 17 MB more comes with
+it; the confirmation names both sources and licences before anything
+downloads. In QUILL’s tests it gave 94 percent of turns to the right
+speaker with two voices and 93 percent with three or four, up from 88,
+70 and 73. On an 80-minute podcast with two hosts it found two speakers;
+the older models found six.</li>
+<li><strong>A change of speaker lands where it was said.</strong> The
+model works out who is talking every 10 milliseconds, before the words
+are written, so a new speaker starts a new paragraph at the right word,
+even in the middle of a sentence. A quick “yes” from the other person is
+kept as theirs.</li>
+<li><strong>Faster.</strong> About 3 minutes for an hour of recording on
+the test computer, down from about 7. Progress says <strong>Finding
+speakers</strong>, then <strong>Transcribing</strong>. Stop works in
+both.</li>
+<li><strong>Your count is kept.</strong> Choose 2 to 8 in <strong>How
+many speakers</strong> and it never finds more voices than that.</li>
+<li><strong>The older models still work.</strong> If you have them and
+not the new one, Find speakers uses them as before. Their Speech Models
+row appears only where they are installed. You need only one.</li>
+<li><strong>Speakers List (Ctrl+Shift+F)</strong> in the transcript
+reader (<strong>Alt+Shift+R</strong> opens an episode’s transcript):
+every speaker with how long they talk, their share of the talking, their
+number of turns and when they were first heard. <strong>Enter</strong>
+goes to their next turn.</li>
+<li><strong>Where Am I (W)</strong> now also says how long the turn you
+are on runs.</li>
+<li><strong>Cancel Download</strong> stops the whole download,
+onnxruntime included. A download that is missing a part says which part,
+and is never called ready.</li>
+</ul>
+<h3 id="switch-menus-during-a-long-session-2026-12-16">Switch menus
+during a long session (2026-12-16)</h3>
+<p>When you switch between Simple and Advanced or customize features,
+Cast releases the old menu commands. Earlier builds could run out of
+window IDs or send a choice to an old command. Temporary tray and status
+bar commands stay available until their menu closes.</p>
+<h3 id="listen-for-chapters-with-local-models-2026-12-16">Listen for
+chapters with local models (2026-12-16)</h3>
+<p>When you ask Cast to listen for chapters, it can use a shared local
+recording model if the chapter model is unavailable. It keeps timed
+words for playback and search. Stopping the pass prevents another
+attempt.</p>
+<h3 id="make-a-transcript-of-an-episode-or-chapter-2026-12-16">Make a
+transcript of an episode or chapter (2026-12-16)</h3>
+<p>Select a downloaded episode. Press <strong>Alt+Shift+T</strong> to
+transcribe it or <strong>Alt+Shift+H</strong> to choose one chapter.
+Pick the model and <strong>Alt+U</strong> for output and sections. Check
+<strong>Progress</strong> (<strong>Ctrl+Shift+PageUp</strong>). Use
+<strong>Alt+Shift+R</strong> to read the episode.
+<strong>Ctrl+Shift+F3</strong> offers an optional AI preview of speaker
+names, sections and a summary.</p>
+<p>Both editions include Moonshine and Whisper for local transcripts.
+The speaker model for speaker labels is optional. Check <strong>Find
+speakers</strong> (<strong>Alt+F</strong>) to get it. In <strong>Output
+and Sections</strong>, <strong>Alt+F</strong> lets you choose Word even
+on a computer without Microsoft Office.</p>
+<p>Press <strong>Alt+D</strong> in <strong>Transcribe a
+Recording</strong> to get more models for your language.
+<strong>Download</strong> keeps your episode or chapter selected. Only
+<strong>Download and Transcribe</strong> starts it after verification.
+You can cancel, retry or choose another model. <strong>Alt+V</strong>
+opens cloud setup. Sending audio needs separate approval. Check the
+provider and estimated US dollar cost before you agree. Charges may
+apply even when no estimate is available. Safe Mode blocks downloads and
+cloud use.</p>
+<p>To try the first minute of a recording, choose a local model and
+press <strong>Alt+I</strong>. No preview audio is sent. In cloud setup,
+Test and Remove keep focus on a control you can use.</p>
+<h3 id="read-by-speaker-or-section-2026-12-16">Read by speaker or
+section (2026-12-16)</h3>
+<p>Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.</p>
+<p>Cast’s Transcript menu adds <strong>Show Speakers</strong>
+(Alt+Shift+K), <strong>Rename Speakers</strong> (Alt+Shift+N) and
+<strong>Timestamps</strong> (Ctrl+Shift+1 through Ctrl+Shift+5). In the
+reader, use <strong>Ctrl+.</strong> to go to the part playing. Your
+cursor stays put while you listen.</p>
+<p>Press <strong>Alt+N</strong> in a read-only transcript to explore the
+commands. Use <strong>S</strong> to skip to a change of speaker or
+<strong>Alt+S</strong> to stay with one person. Press <strong>W</strong>
+to ask where you are. <strong>F2</strong> renames a speaker.
+<strong>V</strong> controls names and <strong>T</strong> chooses
+timestamps. <strong>Alt+A</strong> saves every turn in your chosen
+format. Timed captions keep their times.</p>
+<h3 id="chapters-from-a-transcript-2026-12-15">Chapters from a
+transcript (2026-12-15)</h3>
+<ul>
+<li><strong>Chapters found from a transcript now favour natural
+pauses.</strong> A gap of two seconds or more in the transcript can mark
+a change of topic. When two possible breaks are close together, Cast
+keeps the clearer one. Cast still uses the podcast’s own chapters
+first.</li>
+</ul>
+<h3 id="subrip-transcripts-2026-12-15">SubRip transcripts
+(2026-12-15)</h3>
+<ul>
+<li>A SubRip transcript with one named speaker keeps that name when
+saved and reopened.</li>
+</ul>
+<h3 id="new-in-the-final-days-before-release">New in the final days
+before release</h3>
+<h4 id="progress-in-the-status-bar">Progress in the status bar</h4>
+<ul>
+<li><p><strong>Pause</strong> (Alt+P) holds a job at its next safe
+break. <strong>Resume</strong> (Alt+E) continues from that point.
+Details and F1 explain what you can do.</p></li>
+<li><p><strong>A Progress cell</strong> says what is running in the
+background on this computer in any QuillVille app, such as a recording
+being transcribed or a speech model downloading. Enter opens the
+family’s Progress window, and the cell’s menu (Shift+F10) has
+<strong>Say Progress</strong>.</p></li>
+<li><p><strong>Help &gt; Progress…</strong> (Ctrl+Shift+PageUp) and
+<strong>Help &gt; Say Progress</strong> (Ctrl+Shift+PageDown), beside
+Activity: the family’s keys, as in QUILL, QUILL Lite, QUILL Transcribe
+and Quill Radio.</p></li>
+</ul>
+<h4 id="the-menus-rearranged-so-none-is-a-long-walk">The menus,
+rearranged so none is a long walk</h4>
+<p>Your menu shortcuts still work. Episode had grown to 49 rows and Help
+to 46, so they were split up, and four menus are new.</p>
+<ul>
+<li><strong>Playback</strong> (Alt+B) holds everything you press while
+listening, which used to be on Episode: play, stop, mute, volume, skip,
+Go to Position, Back to Where I Was, Skip Silence, the chapters, Play
+Queue Run and Stop After This Episode, with <strong>Speed</strong>,
+<strong>Sleep</strong> and <strong>Sound</strong> submenus.</li>
+<li><strong>Transcript</strong> (Alt+T) has Read Transcript…
+(Alt+Shift+R), Save Transcript As… (Alt+Shift+S) and Open Transcript in
+Editor (Alt+Shift+O). They act on the selected episode, or the one
+playing, and say so plainly when it has no transcript. They are still on
+the episode’s own menu too.</li>
+<li><strong>Tools</strong> (Alt+O) gathers what you set up now and then:
+Scribe for Documents, Watched Folders, Carry My Place Between Machines
+and Resume Last Episode on Launch (from Podcasts), Listening Statistics
+(from Episode), and Global Hotkeys, Quiet Hours, Export My Setup and
+Import My Setup (from Help).</li>
+<li><strong>AI</strong> (Alt+A) is what AI Features on the Help menu
+was, now a menu of its own.</li>
+<li><strong>Episode</strong> keeps what is about the episode itself, and
+gains Bookmarks… from Help.</li>
+<li><strong>View</strong> gains Sort Podcasts (from Podcasts), Lineups
+(from Episode) and a <strong>Library and Inbox</strong> submenu for Hide
+Caught-Up Podcasts, Inbox Folder Mode, Inbox Folder and Rearrange
+Library and Inbox.</li>
+<li><strong>Podcasts</strong> gains a <strong>Spotify</strong> submenu
+for the two Spotify rows that were on Help.</li>
+<li>In the main window, Stop and Add Podcast gave up Alt+T and Alt+A to
+the new menus; Ctrl+. stops and Ctrl+N adds a podcast from anywhere.
+Show notes moved from Alt+O to Alt+N, which Find gave up because Ctrl+F
+reaches it from anywhere.</li>
+<li>Press Alt+V, then F for Find or N for Library and Inbox. Restore
+from a Backup, Follow ACB Media Podcasts, Preferences, Get FFmpeg and
+Product Requirements have access letters, and the Advanced rows of the
+Podcasts menu sit in groups, with Clear All Podcast Data last.</li>
+<li>The user guide’s chapter 2 has a “Where did it go?” table.</li>
+</ul>
+<h4 id="transcripts-keep-their-speakers">Transcripts keep their
+speakers</h4>
+<ul>
+<li><strong>Speaker names in a transcript are kept.</strong> A WebVTT
+transcript that names its speakers, as most published ones do, used to
+lose every name on the way in. Now each line in the Transcript window
+starts with its speaker, such as “Dana Lee: Welcome back.” A SubRip
+transcript’s “Dana Lee:” at the start of a line counts too, but only
+when it looks like a name and appears on the first line or on more than
+one line, so “Note: recorded in March” is never taken for a person.</li>
+<li><strong>Saved transcripts keep the speakers.</strong> Save As in the
+Transcript window writes WebVTT speakers as voice tags rather than as
+words in the line, and SubRip names the speaker where the speaker
+changes.</li>
+<li><strong>Podcast transcript JSON</strong>, the podcast world’s own
+transcript format, is a new choice in Save As, with the times and the
+speakers.</li>
+<li><strong>A transcript made for Post This Episode to WordPress is
+kept.</strong> It used to go into the post and nowhere else. Now Cast
+keeps it for the episode too, so reading, search, clips, chapters and
+the AI features can use it without making it again.</li>
+</ul>
+<h4 id="open-a-transcription-notice">Open a transcription notice</h4>
+<p>In <strong>Preferences &gt; Telling you</strong>, press
+<strong>Alt+H</strong> for <strong>Pop up a notification when a
+transcription finishes</strong>. This seventh switch starts on. The
+desktop notification switch applies too. If you turn off pop-ups, the
+entry remains in Notifications.</p>
+<p>Press <strong>Enter</strong> on a shared notification to open the
+transcript reader or select the exact failed job or download in
+<strong>Progress</strong>. <strong>Shift+F9</strong> shows recent
+downloads across sessions.</p>
+<h4 id="one-speed-scale-for-every-quill-app">One speed scale for every
+Quill app</h4>
+<ul>
+<li><strong>Speeds above 4 times really play now.</strong> Cast has
+always let you choose up to 5 times, but the player quietly stayed at 4
+times above that while Cast announced the faster speed. Now 4.5 plays at
+4.5, and 5 at 5.</li>
+<li><strong>Speed goes from 0.25 to 5 times</strong>, the same in Cast,
+Quill Radio, Quill Media Player, QUILL Studio and QUILL. The speed
+lists, such as the Speed choice in Now Playing and in the Podcast
+Manager, offer twenty speeds a quarter step apart: 0.25, 0.5, 0.75 and
+so on up to 5. A speed you reached with the keys, such as 1.35, is still
+shown, announced and kept exactly.</li>
+<li><strong>You choose how far Speed Up and Speed Down move.</strong>
+Preferences &gt; <strong>Speed Steps…</strong> offers quarter steps
+(0.25), <strong>Fine speed steps (0.05)</strong>, a step of your own
+from 0.01 to 1, or a percentage of the current speed. If you used Cast
+before this change you start on fine steps, so the keys move exactly as
+they always have; new listeners start on quarter steps. The choice is
+shared: change it in any Quill app and every other app follows.</li>
+<li><strong>Set Speed…</strong> (Ctrl+Alt+Shift+Up, in Playback &gt;
+Speed and in the Command Palette) takes a speed or a formula. Type 2.5,
+or x2, /2, +0.5, +20% or 150%, and Cast says what it set, such as “Speed
+3.6x for this podcast”. The Custom… row of the Now Playing speed choice
+takes the same formulas.</li>
+<li><strong>Faster than 5 times, if you want it.</strong> Preferences
+&gt; <strong>Fastest Speed…</strong> raises the top to any speed up to
+100 times, with the pitch kept all the way up; the speed lists then go
+on in whole numbers to it.</li>
+<li>Every speed you saved before loads as it was: a podcast at 1.35
+stays at 1.35.</li>
+</ul>
+<h4
+id="browse-the-charts-and-open-the-exact-episode-someone-sent-you">Browse
+the charts, and open the exact episode someone sent you</h4>
+<ul>
+<li><strong>Podcasts &gt; Browse Podcasts…</strong> (Ctrl+Alt+Shift+F9),
+also a button in Add Podcast, opens a tree of podcast directories and
+charts: Apple Top Podcasts, Apple Top Episodes, Categories and Podcast
+Index Trending. <strong>Apple chart country</strong> (Alt+C) chooses
+whose charts you hear. A category holds its own chart, its subcategories
+and <strong>Combined Shows</strong>, a sample from both directories with
+each show listed once. Every row says where it came from, and a show you
+already follow says “Following”.</li>
+<li>On a show, Enter previews it; Shift+F10 offers
+<strong>Preview…</strong>, <strong>Follow</strong> and
+<strong>Recommended by This Show</strong>, the shows its creator
+recommends. Nothing is followed until you choose Follow.</li>
+<li><strong>Play or queue an episode without following its
+show.</strong> In a preview opened from Browse Podcasts, Enter or
+<strong>Play Episode</strong> (Alt+P) plays the selected recent episode
+in Cast’s own player, and <strong>Add to Play Queue</strong> (Alt+Q)
+keeps it for later, still queued after a restart. On a ranked episode
+under Apple Top Episodes, Enter plays it, and Shift+F10 offers Play in
+Cast, Add to Play Queue, Copy QUILL Cast Link and Open Episode in Apple
+Podcasts. Cast checks the exact episode against the publisher’s feed
+first, and says so plainly rather than play a different one.</li>
+<li><strong>Podcasts &gt; Open Episode Link…</strong>
+(Ctrl+Alt+Shift+F8) opens one episode from a link someone sent you: an
+Apple Podcasts episode link or a QUILL Cast link. Paste it and press
+Enter; Cast names the episode and its show, then waits for
+<strong>Play</strong> (Alt+P) or <strong>Add to Play Queue</strong>
+(Alt+Q). Opening a link never plays, queues or follows anything by
+itself.</li>
+<li><strong>Copy QUILL Cast Link</strong>, on a ranked episode’s menu
+and in Open Episode Link (Alt+Y), copies a one-click link to that exact
+episode. With the installed Cast, clicking one opens Open Episode Link
+with the episode already checked; the portable edition can paste it
+instead. The link holds only the Apple country and the show’s and
+episode’s numbers, never an address or any audio.</li>
+</ul>
+<h4
+id="chapters-at-hand-a-tidier-queue-and-an-inbox-in-folders">Chapters at
+hand, a tidier queue, and an Inbox in folders</h4>
+<ul>
+<li><strong>Chapter buttons in the main window.</strong>
+<strong>Previous Chapter</strong>, <strong>Next Chapter</strong> and
+<strong>Chapter List…</strong> sit below the playback buttons. They work
+on the playing or paused episode once its chapters are ready, and are
+dimmed, and skipped by Tab, when it has none.</li>
+<li><strong>Chapters on an episode’s menu.</strong> Shift+F10 on the
+episode that is playing offers Previous Chapter and Next Chapter, and
+every episode’s menu has <strong>Chapter List…</strong> (it was called
+Chapters…).</li>
+<li><strong>Remove from Play Queue</strong> is on an episode’s menu in
+every list whenever that episode is queued. It leaves the episode, its
+download and playback alone. In the Play Queue, the menu also has
+<strong>Move to Top</strong> and <strong>Move to Bottom</strong>, which
+send the episode to either end without starting it.</li>
+<li><strong>Arrange in the Play Queue Window…</strong>, on an episode’s
+menu in the Play Queue and on the Play Queue’s own menu in Places, opens
+the Play Queue window on that episode. There the row menu (Shift+F10)
+and the buttons offer Play Now, Move Up and Down, Move to Top, Move to
+Bottom, Mark for Move (Alt+M), Move Marked Above and Below, sorting,
+shuffling and grouping, for one episode, a selection or a whole group;
+Ctrl+Home and Ctrl+End in its list send a selection to either end. Until
+now that window, and the row menu it gained this release, could not be
+reached from Cast at all.</li>
+<li><strong>Queue View</strong> in the Play Queue can copy podcast
+folder paths as an expandable tree. Switch back to <strong>Flat
+List</strong> at any time. <strong>Filter episodes</strong> narrows the
+view by episode or podcast name. Neither the view nor the filter changes
+what plays next.</li>
+<li><strong>Downloads &gt; Download Queue Order…</strong> lists the
+downloads still waiting, in the order they will start. <strong>Move
+Up</strong> (Alt+U), <strong>Move Down</strong> (Alt+D) and <strong>Move
+to Front</strong> (Alt+F), also on the row’s menu, change what downloads
+next, and Cast says the new place. <strong>Refresh</strong> is Alt+R; it
+had shared Alt+F with Move to Front, so Alt+F only cycled between the
+two. A download already running carries on, and one you paused stays
+paused. The Play Queue is not changed.</li>
+<li><strong>Copy podcast folder structure to Inbox</strong>, in
+Preferences &gt; The Inbox, files each newly arriving Inbox episode
+under a copy of its podcast’s folders. It starts off, and turning it on
+or off never moves what is already there.</li>
+<li><strong>View &gt; Inbox Folder Mode</strong> shows the Inbox as its
+own folder tree; Right and Left Arrow open and close folders. Uncheck it
+for one list.</li>
+<li><strong>Filter episodes</strong>, just above the Inbox list, narrows
+the Inbox by episode title or podcast name as you type. In the tree it
+keeps the matches and the folders they are in. Clear it to see
+everything again. Shift+Tab from the list reaches it; it has no Alt key,
+because Alt+F stays with <strong>Add to Favorites</strong> and every
+other letter in its name is taken.</li>
+<li><strong>Open Episode Link</strong>’s Close button has no Alt key.
+Escape closes the window, as before, and Alt+C is free.</li>
+</ul>
+<h4
+id="copy-episodes-to-a-player-hide-the-ones-you-never-want-and-see-what-is-half-heard">Copy
+episodes to a player, hide the ones you never want, and see what is
+half-heard</h4>
+<ul>
+<li><strong>Copy Files</strong> (Alt+Shift+F) and <strong>Copy All
+Files</strong> (Alt+Shift+A), on the Edit menu, put downloaded episodes
+on the clipboard as files, so Ctrl+V in File Explorer copies them to a
+Victor Reader Stream, a USB stick or a folder. On a podcast they copy
+all of its downloads; Copy All Files copies every download in the list
+you are in. Only files go on the clipboard, never text, and Ctrl+C is
+still Copy in every text box. Cast says how many it copied and how big
+they are, counts any that are not downloaded, and says so plainly when
+nothing is.</li>
+<li><strong>Copy Files to a Drive or Folder…</strong> (Alt+Shift+D) does
+the copying in the background and says once when it is done. Files
+already there are skipped, so copying a podcast again copies only what
+is new.</li>
+<li><strong>Hide Episode</strong>, on an episode’s menu, now does what
+hiding should: the episode stops counting as unplayed, leaves the Play
+Queue, and any download waiting for it is cancelled. In a list or the
+library tree, Ctrl+Delete hides the episode, or every selected one.
+Ctrl+Z puts it back, in the queue too. <strong>Show Hidden
+Episodes…</strong> on the podcast’s menu brings back one hidden episode
+or all of them.</li>
+<li><strong>Partly played episodes say so.</strong> The Status reads
+“Downloaded, in progress, 23 min left” or “Streaming, in progress, 23
+min left”, and a podcast reads “3 unplayed, 1 in progress”. The In
+progress filter, Continue Listening, the Status, the counts and smart
+playlists now share one rule, so a place in the closing credits counts
+as finished everywhere.</li>
+<li><strong>Start from the Beginning</strong> (Alt+Shift+B, Episode
+menu) forgets a saved place without marking the episode played; Ctrl+Z
+brings the place back. <strong>Mark as Unplayed</strong> now forgets the
+place as well.</li>
+<li><strong>Refresh all podcasts automatically</strong>, in Preferences
+&gt; Fetching: Off, When Cast opens, or every 1, 2, 4, 6, 12 or 24
+hours. It sets the same schedule the rest of Fetching shows, two feeds
+at a time, with one sentence at the end.</li>
+<li><strong>After an OPML import, the imported podcasts refresh on their
+own</strong>, in the background, with one summary sentence, whether or
+not automatic checking is on. <strong>Refresh new podcasts right after
+an import</strong> turns it off. The check when Cast opens is now one
+quiet run with one sentence too, rather than a sentence per
+podcast.</li>
+<li>The menu on a row, opened with Shift+F10 or the Applications key,
+offers the same commands for an episode or a podcast wherever its row
+is, the library tree included, each with its key. New rows: Cancel
+Download, Copy Files, Copy Files to a Drive or Folder, Go to Podcast,
+Refresh All Podcasts, Show Download Folder in File Explorer and Remove
+All Downloads. A command that cannot run is dimmed, and every row has
+its own underlined letter.</li>
+<li>Fixed: the Podcasts place’s own menu named a command that did not
+exist, so the menu did not open. It opens, and its <strong>Refresh All
+Now</strong> works.</li>
+</ul>
+<h4 id="when-a-podcast-moves-cast-finds-it">When a podcast moves, Cast
+finds it</h4>
+<p>Podcasts change hosts all the time, and the old address often stops
+working without saying where the show went. Cast now goes looking for
+it.</p>
+<ul>
+<li><strong>Podcasts &gt; Review Feed Repairs…</strong>
+(Ctrl+Alt+Shift+O) lists every podcast whose feed has stopped working,
+with what Cast found for each: a new address and how sure Cast is, or
+that it found nothing and the show may have ended.</li>
+<li><strong>Cast looks on its own.</strong> When a feed has failed for
+good three checks in a row over a week, Cast searches the podcast
+directories’ records of the old address, the show’s own website, and its
+name. A name alone is never enough. Cast reads every address it finds
+and makes sure its episodes really download, then says once that the
+podcast is waiting for you to review.</li>
+<li><strong>Findings</strong> (Alt+F) explains why, under a heading for
+each question: what happened to the old feed, what Cast found, the
+evidence, old and new side by side, your listening history, and anything
+to know before you update.</li>
+<li><strong>Enter, or Update to New Address</strong> (Alt+U), switches
+the podcast to its new address. What you have heard, downloaded and
+started carries over, and <strong>Ctrl+Z</strong> puts the old address
+back.</li>
+<li><strong>Keep Old Address</strong> (Alt+K) leaves it alone, and Cast
+does not suggest a new address for a month. <strong>Remind Me
+Later</strong> (Alt+L) takes it off the list for a week. <strong>More
+Actions…</strong> (Alt+M, or the Applications key) has the rest: another
+address Cast found, one you know, the show’s website, Copy Findings,
+Look Again and Stop Following This Podcast.</li>
+<li>Nothing changes until you choose. Podcasts waiting for review are
+not refreshed, so they do not repeat the same failure in your
+notifications, and a private feed’s sign-in is never sent to a new
+address.</li>
+<li><strong>Needs Review</strong>, at the top of your podcasts, lists
+every podcast waiting for you, with a count: “Needs Review (3)”. Each
+podcast also stays in its own folder. Enter on it, or on a podcast under
+it, opens Review Feed Repairs on that podcast, and it disappears when
+nothing is left in it.</li>
+<li><strong>Find New Address…</strong> is on every podcast’s
+Applications key menu, and in Feed Check (Alt+N). It looks for that one
+podcast now and says what it found in one sentence. If it found
+somewhere, the podcast goes into Needs Review; if not, Cast says the
+show may have ended. A private feed’s address is never sent to a podcast
+directory. It is the same command as Feed Check’s, under one name, so
+there is one way to do this, not two.</li>
+<li><strong>When a refresh you asked for finishes</strong>, its last
+sentence says how many podcasts wait, such as “7 feeds have moved; they
+are in Needs Review.”</li>
+<li><strong>A feed whose episodes are all gone no longer looks
+healthy.</strong> Once a day at most, after a refresh, Cast opens the
+newest episode’s first kilobyte, and the second only when the first does
+not start. When both are gone, Feed Check says “Episodes gone”, Cast
+says so once, and if they are still gone a day later it looks for the
+show’s new address.</li>
+<li><strong>Feed Check lists podcasts in Needs Review first</strong>, as
+“In review, not refreshed”, so you can see which feeds Cast is not
+reading and why.</li>
+<li><strong>Update to New Address leaves a saved sign-in behind</strong>
+when the new address is on another host, and Ctrl+Z gives it back.</li>
+<li><strong>An episode that is no longer on the publisher’s
+server</strong> now suggests Mark as Played to set it aside until the
+publisher puts it back.</li>
+<li>To stop Cast looking by itself, clear <strong>Look for a new address
+when a feed stops working</strong> in Preferences &gt; Fetching.</li>
+</ul>
+<h4 id="choose-which-podcasts-an-opml-import-brings-in">Choose which
+podcasts an OPML import brings in</h4>
+<ul>
+<li><strong>Importing everything is still one key.</strong> The Import
+OPML window opens with every podcast in the file listed and included,
+and Enter imports the lot.</li>
+<li><strong>Each row says what will happen to it</strong>: “Included:
+Accessible Podcast, in Tech” or “Left out: Front Burner, in News”. There
+are no checkboxes to hunt for.</li>
+<li><strong>Space</strong> includes or leaves out the podcast you are
+on. <strong>Ctrl+A</strong> includes every podcast shown and
+<strong>Ctrl+Shift+A</strong> leaves them all out. The <strong>Include
+All</strong>, <strong>Leave All Out</strong> and <strong>Invert</strong>
+buttons do the same. Typing a letter jumps to the next podcast whose
+name starts with it.</li>
+<li><strong>Filter podcasts</strong> (Alt+F) narrows the list by name,
+folder or address as you type, and says how many match when you pause.
+The buttons then act on exactly the podcasts shown, so to leave out
+every CBC show, type “cbc” and press <strong>Leave All These
+Out</strong>. Escape clears the filter.</li>
+<li><strong>Folder</strong> (Alt+D) shows one of the file’s folders at a
+time, so a whole folder can be left behind. A folder whose podcasts are
+all left out is not created.</li>
+<li><strong>Podcasts you already follow</strong> start left out, and
+their rows say so. Including one files it into the file’s folder without
+following it twice.</li>
+<li><strong>The Import button names the count</strong>, such as Import
+128 Podcasts, and tells you if nothing is included. Every change is
+spoken and brailled with the count for the whole import.</li>
+</ul>
+<h4 id="smaller-changes">Smaller changes</h4>
+<ul>
+<li><strong>Import OPML opens the file picker.</strong> Import OPML…
+(Ctrl+Alt+I, an Advanced row on the Podcasts menu) and the empty
+library’s Import Podcasts from OPML row used to open the Add Podcast
+window. They now go straight to choosing your file.</li>
+<li><strong>An empty library’s three rows each do their own
+thing.</strong> Enter on <strong>Add a Podcast by URL…</strong> puts you
+in the address field, <strong>Find a Podcast…</strong> puts you in the
+search box, and <strong>Import Podcasts from OPML…</strong> opens the
+file picker. Each row’s context menu now starts with that row’s own
+action.</li>
+<li><strong>You choose how many redirects an episode link may
+follow.</strong> Preferences &gt; Fetching &gt; <strong>Most redirects
+an episode link may follow</strong>: 15 unless you change it, anywhere
+from 5 to 50. Raise it if a download says “That episode redirected too
+many times”. Every step is still checked.</li>
+<li><strong>An episode the publisher removed says so.</strong> A
+download the server answers with “not found” or “gone” now says the
+episode is no longer on the publisher’s server, rather than that the
+server refused it, and Cast does not keep retrying it.</li>
+<li><strong>A podcast that has moved for good is followed by
+default.</strong> Cast saves the new address, so the show is not lost
+when the old host stops forwarding, and tells you once. A podcast with a
+saved sign-in is never moved to another host this way. Turn it off with
+<strong>Follow permanent feed redirects</strong> in Preferences &gt;
+Fetching.</li>
+<li><strong>A feed an OPML import finds gone for good goes to Needs
+Review at once.</strong> When the import’s check finds a feed removed,
+or an address that no longer leads to a feed, Cast starts looking for
+the podcast’s new address right away, instead of after a week of failed
+refreshes, and says how many went to Needs Review. A feed that was only
+slow or busy is left to the refreshes.</li>
+<li><strong>Copy Details on a failed download.</strong> When an
+episode’s download has failed, its row’s context menu (Applications key
+or Shift+F10) in the main window and in the Podcast Manager has
+<strong>Copy Details</strong>, and so does a Download row in Help &gt;
+Recent Problems, as a button and on the row’s own menu. It copies a
+short note to paste into a message to support: what Cast said, the
+podcast and episode, the name of the server, the time and Cast’s
+version. Never a full address, a user name or a password. Cast says
+“Details copied”.</li>
+</ul>
+<h4 id="more-of-your-podcasts-just-work">More of your podcasts just
+work</h4>
+<p>Before release, Cast was run against a real library of 1,307
+podcasts, and everything that failed in Cast while a web browser could
+play it was fixed.</p>
+<ul>
+<li><strong>Episode links that pass through several listener-measurement
+services</strong>, as many Megaphone and Art19 shows do, now download.
+Cast used to give up after five steps.</li>
+<li><strong>Shows on CloudFront</strong> (Buzzsprout, Spreaker,
+Audioboom, Anchor and Simplecast) no longer fail now and then with
+“connection forcibly closed”. When one of a site’s addresses does not
+answer, Cast tries the next, the way a browser does, and gives up on a
+silent one after 8 seconds rather than 30.</li>
+<li><strong>Every Eyes on Success episode downloads again.</strong> A
+site address written with capital letters now connects, for feeds as
+well as episodes.</li>
+<li><strong>WordPress.com podcasts</strong>, such as iAccessibility’s,
+are no longer turned away by a “checking your browser” page, and an OPML
+import no longer calls them unreachable.</li>
+<li><strong>A public episode that moves from a secure address to a plain
+one</strong> now downloads. A private feed’s episode still never does,
+so a password is never sent unprotected.</li>
+<li><strong>An episode on a server whose security certificate has
+expired says so</strong>, in the same plain sentence a feed gets,
+instead of calling it a dropped connection and quoting Windows’ own
+message.</li>
+<li><strong>Episodes behind a long chain of measurement services now
+play when streamed</strong>, not only when downloaded. The player stops
+after 8 steps, so when one will not open, Cast follows the chain itself,
+the way its downloads do, and plays the episode from where it ends, at
+the same place. This never happens for a podcast with a saved
+sign-in.</li>
+</ul>
+<h4 id="keys-and-windows">Keys and windows</h4>
+<ul>
+<li><strong>Enter on a “more” row does what it says.</strong> In the
+library, Enter on “N more” under a view opens that view’s episode list,
+and Enter on “N more” at the end of a Find goes back to the Find box so
+you can type more of the name.</li>
+<li><strong>The library’s row menu starts with what Enter does.</strong>
+On a view, a “more” row or a “Loading” row, the Applications key now
+offers Open, Open the Episode List, Type More of the Name or Load
+Episodes first, with Add Podcast after it.</li>
+<li><strong>Enter previews a chapter in Review Chapters</strong>,
+instead of saving and closing the window.</li>
+<li><strong>Enter on a test edits it</strong> in an Episode Filter rule
+and in a Lineup’s Edit Rule window, instead of saving the whole
+rule.</li>
+<li><strong>Smart Playlist Rules</strong>: <strong>Alt+I</strong> sets
+Published within days and <strong>Alt+U</strong> Minimum minutes. Cast
+counts the matching episodes when you pause typing, so you can keep
+editing.</li>
+<li><strong>Play Queue</strong>: <strong>Alt+M</strong> marks an episode
+to move, and <strong>Alt+V</strong> moves the selection straight to the
+bottom.</li>
+<li><strong>Now Playing</strong> keeps responding while it saves your
+note. If the note cannot be saved, the field keeps what you wrote so you
+can try again.</li>
+<li><strong>Restore from a Backup</strong> starts on No, checks the
+incoming files before it replaces your library, and puts things back if
+a write fails. If it leaves a recovery folder, it names it.</li>
+<li><strong>Choosing a folder</strong> in Move to Folder: type part of a
+name in <strong>Find folders</strong> and press Enter to review the
+matches, then choose the destination in the tree and press Enter there.
+To take a podcast out of a folder, clear the search and choose
+<strong>Library (top level)</strong>. File to Inbox Folder works the
+same way, with <strong>Inbox (top level)</strong>.</li>
+<li><strong>Chapter List</strong> (Episode menu) reads each chapter’s
+title before its time, and Enter plays from there. On a chapter,
+Shift+F10 offers <strong>Skip &gt; Skip While Playing</strong> to pass
+over it, and <strong>Skip &gt; Stop Skipping Any</strong> to clear those
+marks. Changing episodes clears them too.</li>
+<li><strong>Clips</strong>: in Now Playing, press <code>[</code> for the
+start and <code>]</code> for the end (outside a text field). Back in the
+main window, <strong>Episode &gt; Make Clip…</strong> lets you adjust
+the times, and <strong>Episode &gt; Clips…</strong> lists what you
+saved. If they are missing, turn on <strong>Transcripts and
+chapters</strong> in View &gt; Customize Features.</li>
+<li><strong>Every key does one thing, even with every feature
+on.</strong> Three keys were each shown beside two commands, so one of
+the pair never worked. Chapter List keeps <strong>Ctrl+Alt+L</strong>
+and <strong>Add Personal Audio…</strong> moves to
+<strong>Alt+Shift+P</strong>. Recent Problems keeps
+<strong>Ctrl+Alt+Shift+P</strong> and <strong>Clips…</strong> moves to
+<strong>Alt+Shift+C</strong>. Make Clip keeps
+<strong>Ctrl+Alt+Shift+M</strong> and <strong>Media Tools</strong> (an
+Advanced row) moves to <strong>Ctrl+Alt+Shift+F1</strong>. On the Help
+menu, no two rows share a letter: <strong>Command Palette</strong> is
+now Alt+H, then E, and <strong>User Guide</strong> is Alt+H, then
+D.</li>
+<li><strong>Offline books</strong>: choose Full setup, or keep
+Documentation selected in Custom, to keep the user guide, release notes
+and this page on your computer. Compact leaves them out. Desktop and
+start-up options in the installer start unchecked.</li>
+</ul>
 <h3
 id="an-episode-says-when-its-download-failed-or-its-file-has-gone-2026-11-28">An
 episode says when its download failed or its file has gone
@@ -262,7 +884,7 @@ downloaded episode whose file was deleted or moved outside Cast used to
 read “Downloaded”, a promise that it plays without a connection; it now
 reads “File missing, will stream. Download to get it back”, and the
 Downloaded column says “File missing, streams”. Nothing is spoken; the
-row says it when you reach it (FUX-13).</p>
+row says it when you reach it.</p>
 <h3 id="a-now-playing-box-in-now-playing-2026-11-28">A Now playing box
 in Now Playing (2026-11-28)</h3>
 <ul>
@@ -372,11 +994,10 @@ from the Transcript window also names the moment your cursor is on,
 lists your bookmarks in that episode with their notes, and opens in
 QUILL with the cursor on that line. Sending the same thing again reopens
 the copy you have; a copy you edited is never written over. Without
-QUILL or QUILL Lite, the document stays saved and Cast says so (FUX-02,
-journey A).</p>
+QUILL or QUILL Lite, the document stays saved and Cast says so.</p>
 <h3 id="back-to-where-you-were-before-a-jump-2026-11-24">Back to where
 you were before a jump (2026-11-24)</h3>
-<p><strong>Episode &gt; Back to Where I Was</strong> (Alt+Left) returns
+<p><strong>Playback &gt; Back to Where I Was</strong> (Alt+Left) returns
 to where you were before Go to Position, Next or Previous Chapter, or a
 chapter chosen in the Now Playing window, and says the time. Press it
 again to return. Before, a jump was one-way, and the place you jumped
@@ -388,7 +1009,7 @@ one true sentence when handing to Quill Radio (2026-11-24)</h3>
 Radio.” and then “Sent to Quill Radio to play.”, and when Quill Radio
 was not installed it offered to install it and still said it was sent.
 Now it says one sentence; without Quill Radio it says “Quill Radio is
-not installed with this copy, so nothing was sent.” (FUX-02).</p>
+not installed with this copy, so nothing was sent.”</p>
 <h3
 id="an-empty-library-says-how-to-fill-it-after-the-welcome-2026-11-24">An
 empty library says how to fill it, after the welcome (2026-11-24)</h3>
@@ -402,7 +1023,7 @@ Your First Podcast opens that window with nothing said over it. Podcasts
 now names the key and the internet: “No podcasts yet. Add Podcast
 (Ctrl+N), in the Podcasts menu, finds one by name or by its address,
 over the internet.” It no longer names Import OPML, which the default
-Simple menus do not show (FUX-09).</p>
+Simple menus do not show.</p>
 <h3
 id="sound-enhancements-hear-a-change-before-you-keep-it-2026-11-24">Sound
 Enhancements: hear a change before you keep it (2026-11-24)</h3>
@@ -469,16 +1090,15 @@ order you made the changes, and Retry in Activity never brings back an
 older save.</p>
 <h3 id="quill-cast-says-what-really-happened-once-2026-11-19">Quill Cast
 says what really happened, once (2026-11-19)</h3>
-<p>Part of the family UX pilot (FUX-04). A speed change is reported
-after it is saved, and when the episode playing kept its own rate (a
-scan, or a file with a speed of its own) Cast says so, as “The episode
-playing stays at 1x.” Chris’s report of “saved” while the old speed
-played is the reason. Preferences says one sentence for one OK
-(“Preferences changed: 2 changes, in use now.”) instead of three.
-Backups, exported audio, OPML exports, import reports and saved
-transcripts say the folder as well as the file. A restored backup that
-could not refresh the view says so aloud instead of ending in
-silence.</p>
+<p>A speed change is reported after it is saved, and when the episode
+playing kept its own rate (a scan, or a file with a speed of its own)
+Cast says so, as “The episode playing stays at 1x.” Chris’s report of
+“saved” while the old speed played is the reason. Preferences says one
+sentence for one OK (“Preferences changed: 2 changes, in use now.”)
+instead of three. Backups, exported audio, OPML exports, import reports
+and saved transcripts say the folder as well as the file. A restored
+backup that could not refresh the view says so aloud instead of ending
+in silence.</p>
 <h3
 id="downloading-an-episode-no-longer-stalls-cast-2026-11-18">Downloading
 an episode no longer stalls Cast (2026-11-18)</h3>
@@ -548,17 +1168,11 @@ password), the kind of error, how much had arrived, whether the server
 let the download carry on from where it stopped, how many downloads were
 running, and the free space.</li>
 </ul>
-<h2 id="200--2026-10-03">2.0.0 – 2026-10-03</h2>
-<p>QUILL Cast 2.0. The main window, Find in library and the rest of this
-release are described for listeners in
-<code>docs/release-notes-2.0.md</code>. (The app had carried 1.1.0 in
-its own menus until this release; 2.0.0 is the version everywhere
-now.)</p>
-<p>Testing rebuild: <strong>2.0.0 (build 6)</strong>. Builds 3 to 6 have
-not been published. Build 6 keeps everything from build 5 and adds
-Slider Keys and Help &gt; What’s New; build 5 brought the Python 3.14
-runtime and the work on large libraries and long refreshes described
-under “Speed and reliability”.</p>
+<h3 id="the-20-preview-2026-10-03">The 2.0 preview (2026-10-03)</h3>
+<p>The first preview of QUILL Cast 2.0 went to testers in October 2026.
+The release notes (Help &gt; Release Notes, Ctrl+Alt+R) describe it for
+listeners. The app’s own menus said 1.1.0 until then; 2.0.0 is the
+version everywhere now.</p>
 <p>The changes are grouped by subject, so you can move through them by
 heading: the main window, listening, sound and volume, your library,
 feeds, dictation and AI, help and notifications, Preferences and keys,
@@ -683,8 +1297,8 @@ OpenRouter, Ollama Cloud, a service of your own, or Ollama on this
 computer, which is free and sends nothing. It used to say only
 OpenAI.</li>
 </ul>
-<h3 id="since-build-6-2026-10-27-to-2026-10-31">Since build 6
-(2026-10-27 to 2026-10-31)</h3>
+<h3 id="late-october-and-early-november">Late October and early
+November</h3>
 <ul>
 <li><p><strong>A second sound scheme: VS Code Signals</strong>
 [2026-11-02]. QUILL Cast plays the QUILL family’s sound scheme, and
@@ -694,17 +1308,17 @@ licence. Choose in the Sound Scheme window of QUILL or QUILL Lite, or in
 QUILL’s setup wizard, and QUILL Cast plays it from the next time it
 starts. Anything it has no sound for stays quiet, or is spoken
 instead.</p></li>
-<li><p><strong>Find and Follow</strong> [2026-11-01]. Help &gt; AI
-Features &gt; Find and Follow (Ctrl+F3) takes a request in plain words,
-such as “find a podcast about birds, follow it and put it in a Nature
-folder”, and carries it out with Cast’s own directory search, follow,
-folder and Play Queue code. Reading what you follow never asks;
-following, making a folder, moving a podcast and queueing an episode
-each ask first, and the first three show the change as text before
-anything happens. It never unfollows, deletes or downloads. It needs My
-GitHub Copilot or Codex; with another AI the row says “(needs Copilot or
-Codex)” and nothing is sent. Build Me a Listening Run’s access key is
-now B, to make room.</p></li>
+<li><p><strong>Find and Follow</strong> [2026-11-01]. AI &gt; Find and
+Follow (Ctrl+F3) takes a request in plain words, such as “find a podcast
+about birds, follow it and put it in a Nature folder”, and carries it
+out with Cast’s own directory search, follow, folder and Play Queue
+code. Reading what you follow never asks; following, making a folder,
+moving a podcast and queueing an episode each ask first, and the first
+three show the change as text before anything happens. It never
+unfollows, deletes or downloads. It needs My GitHub Copilot or Codex;
+with another AI the row says “(needs Copilot or Codex)” and nothing is
+sent. Build Me a Listening Run’s access key is now B, to make
+room.</p></li>
 <li><p><strong>Choose Your AI and Ask</strong> [2026-11-01]. Cast keeps
 its own AI choice, with the five rows the editors have; <strong>Choose
 Your AI</strong> is Ctrl+Shift+F8, <strong>Which AI Am I Using</strong>
@@ -721,8 +1335,8 @@ default, before anything is fetched (2026-11-01). Free AI Usage is now
 problem</strong> (2026-10-31). A temporary failure on OpenAI’s side
 while renewing the sign-in no longer signs you out, a renewed sign-in
 that cannot be saved is reported, the plan’s model list keeps OpenAI’s
-order, and Open ChatGPT Usage goes to chatgpt.com/settings/usage
-(#1715).</p></li>
+order, and Open ChatGPT Usage goes to
+chatgpt.com/settings/usage.</p></li>
 <li><p><strong>Shared-runtime licensing.</strong> Installed editions use
 the QuillVille Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0
 through the shared GLOW dependency; Cast does not itself expose GLOW.
@@ -747,10 +1361,8 @@ alone.</p></li>
 QUILL Cast now handles each monitor’s scaling itself instead of letting
 Windows stretch it, so text stays sharp at 125, 150 and 200 percent and
 on monitors with different scaling, and windows and list columns keep
-their proportions. Setting the environment variable
-<code>QUILL_DPI_UNAWARE</code> to <code>1</code> turns this off, for
-diagnosing a display problem (#1702). User guide: “Text looks blurry, or
-a window is the wrong size”.</p></li>
+their proportions. If something still looks wrong, see “Text looks
+blurry, or a window is the wrong size” in the user guide.</p></li>
 <li><p><strong>Pygments in the notices</strong> (2026-10-31). The shared
 runtime now bundles Pygments, which QUILL and QUILL Lite use to read
 code and web pages for spell check, so QUILL Cast’s third-party notices
@@ -795,7 +1407,7 @@ Selecting Podcasts in Places does not automatically move focus into the
 tree, and Up Arrow at the first list row stays in that list. Podcast
 context menus expose Refresh Feed. Opening an empty podcast starts a
 check before treating it as genuinely empty.</li>
-<li>Playback letters now work only in Now Playing. Main library, Places,
+<li>Winamp playback letters work in Now Playing. Main library, Places,
 and episode lists keep their letter typeahead; Shift+Right scanning
 moves with the other player keys. This fixes C announcing “Nothing is
 playing” when trying to jump to a podcast.</li>
@@ -841,9 +1453,8 @@ step. Nothing is graded and every step still has Next.</p></li>
 leave it open, work in the app, and hear the lesson move on behind you.
 Your place is kept per lesson, and typing “here” in the filter narrows
 the contents to the tutorials about the window you came from.</p></li>
-<li><p><strong>The book is generated from the lessons</strong>
-(<code>docs/tutorials.md</code>, GATE-TUTDOC), so the document and the
-app cannot drift.</p></li>
+<li><p><strong>The tutorials book is made from the lessons
+themselves</strong>, so the book and the app always agree.</p></li>
 </ul>
 <h4 id="the-menus-are-yours">The menus are yours</h4>
 <ul>
@@ -876,24 +1487,20 @@ Manager, a forced restart. You came back to your last pause, which after
 an uninterrupted hour is an hour ago. It now saves every fifteen seconds
 while an episode plays, so the worst an unclean exit can cost is a
 sentence.</li>
-<li><strong>Episode &gt; Play Queue Run &gt; Mark as Played and Next is
+<li><strong>Playback &gt; Play Queue Run &gt; Mark as Played and Next is
 Ctrl+Alt+Shift+Down</strong>, Next in Queue’s key with Shift added. Its
 old key, Ctrl+Alt+Shift+Q, is QUILL’s show-and-hide key for the whole of
 Windows, so while QUILL ran the key went to QUILL and the row never
-fired. The key now lives in <code>APP_KEYMAPS["cast"]</code>, so the
-menu shows whatever it is bound to, and Alt+Shift+Up and Down in the
-places list no longer catch it with Ctrl held.</li>
-<li><strong>Play/Pause checks backend acceptance.</strong> Rejected
-transport requests report a playback error instead of changing the
-reported state to Playing or Paused. A press while an episode loads
-changes whether it should start paused; pause reaches the audio engine
-before position bookkeeping. Stopping an mpv episode unloads it without
-destroying the reusable player; shutdown releases both active and
-inactive native engines, with parent destruction as a fallback.</li>
-<li><strong>Embedded playback does not load standalone mpv
-scripts.</strong> Cast disables mpv’s default script loading for its
-embedded player, avoiding an unnecessary startup and shutdown path while
-leaving the standalone mpv configuration untouched.</li>
+fired. The menu now shows whatever key it is bound to, and Alt+Shift+Up
+and Down in the places list no longer catch it with Ctrl held.</li>
+<li><strong>Play/Pause tells you when the player refused.</strong> If
+the audio engine does not accept a play or pause, Cast says so instead
+of claiming it is playing or paused. Pressing Play/Pause while an
+episode loads decides whether it starts paused, and pausing takes effect
+at once.</li>
+<li><strong>Cast’s player leaves your own mpv setup alone.</strong>
+Scripts you installed for the mpv player no longer load inside Cast, so
+they cannot slow it down.</li>
 </ul>
 <h4 id="deciding-what-happens-next">Deciding what happens next</h4>
 <ul>
@@ -930,29 +1537,6 @@ down and on the Episode menu, and it also undoes any fade already in
 progress, because the point of extending is that you are still
 listening.</li>
 </ul>
-<h4 id="winamp-keys-and-chapters-you-can-skip">Winamp keys and chapters
-you can skip</h4>
-<ul>
-<li><strong>The classic transport letters work in QUILL Cast.</strong>
-<code>X</code> play, <code>C</code> pause, <code>V</code> stop,
-<code>B</code> next, <code>Z</code> previous; Left/Right seek 5 seconds
-and Shift+Left/Right seek 30; <code>T</code> switches between elapsed
-and remaining; <code>J</code> jumps to an episode by name and
-<code>Ctrl+J</code> to a time; <code>L</code> opens what is selected.
-Exactly the keys Quill Radio’s recordings player uses, from the same
-shared map – the whole value of muscle memory is that it does not have
-to be relearned per app. On by default, with one Preferences checkbox to
-turn the letters off if you would rather use them for list
-typeahead.</li>
-<li><strong>Mark chapters to skip.</strong> In the Chapters dialog for
-the episode you are playing, <strong>Skip This Chapter</strong> marks
-the ad break, the sponsor read, or the outro; playback jumps past it and
-says “Skipping chapter:” and its name. Marks last for the listening
-session only – a chapter you skipped in yesterday’s episode says nothing
-about today’s. Consecutive marked chapters are stepped over together,
-and marking everything to the end simply finishes the episode normally,
-so auto-advance and delete-after-play still fire.</li>
-</ul>
 <h4 id="bookmarks-and-your-notes">Bookmarks and your notes</h4>
 <p><strong>Bookmark This Moment</strong> on the Episode menu marks where
 you are in one keystroke, and <strong>Bookmarks…</strong> on Help is the
@@ -988,10 +1572,9 @@ with no way back to the moment they mark. A note whose podcast you have
 since unsubscribed from still copies – the parts that are gone are
 simply left out.</li>
 <li><strong>Fixed: Player Information said “0 notes” for every
-episode.</strong> The count was gathered by a call with the wrong number
-of arguments, and the error it raised every single time was swallowed –
-so an episode with fifty notes read as having none. A confident wrong
-number is worse than an absent one.</li>
+episode.</strong> A mistake in how the notes were counted meant an
+episode with fifty notes read as having none. A confident wrong number
+is worse than an absent one.</li>
 </ul>
 <h3 id="sound-and-volume">Sound and volume</h3>
 <ul>
@@ -1001,22 +1584,18 @@ Auto-Adapt in Sound Enhancements answered Up with less, because a
 Windows slider on its own treats Up as “towards the start”, the left
 end, and a Quill Radio listener reported the volume slider as backwards.
 The fix is family-wide: Up and Page Up raise every slider in every
-QuillVille app and Down and Page Down lower it
-(<code>quill/ui/slider_keys.py</code>, with a gate that fails the build
-for a new slider without it). Build 6 finishes it. Home and End now go
-with Up and Down, where until then they kept the Windows meaning: Home
-is the top of a volume slider, 100 percent, and End the bottom, 0. And
+QuillVille app and Down and Page Down lower it. Home and End now go with
+Up and Down too, where until then they kept the Windows meaning: Home is
+the top of a volume slider, 100 percent, and End the bottom, 0. And
 Preferences &gt; When Cast opens has a <strong>Slider Keys…</strong>
 button: <strong>Up is more</strong> (the default) or <strong>As Windows
 sliders</strong>, where Down, Page Down and End raise a slider and Up,
 Page Up and Home lower it. Right is more and Left is less in both. It is
-one choice for the whole family, kept in <code>slider_keys.json</code>
-in the shared data folder, so changing it in Quill Radio changes it in
-Cast at the next key press
-(<code>quill/core/slider_key_layout.py</code>). Ctrl+Up and Ctrl+Down,
-the volume keys that work from anywhere, are not changed. Each key press
-also tells the screen reader the new value, so it is never read from
-before the key.</li>
+one choice for the whole family, so changing it in Quill Radio changes
+it in Cast at the next key press. Ctrl+Up and Ctrl+Down, the volume keys
+that work from anywhere, are not changed. Each key press also tells the
+screen reader the new value, so it is never read from before the
+key.</li>
 <li><strong>Where QUILL Cast’s own sounds play, and Alt+Shift+M to turn
 them off.</strong> <strong>Preferences &gt; App Sounds Play On…</strong>
 offers System default, None (no sounds), or any sound card or headset by
@@ -1026,11 +1605,11 @@ After a change one sound plays on the new card, so you hear where it
 went. If that card is unplugged the sounds play on the system default
 until it is back, and QUILL Cast says so once.
 <strong>Alt+Shift+M</strong> turns QUILL Cast’s sounds off and back on
-where they were, and <strong>Episode &gt; App Sounds</strong> shows a
-check mark while they are on. Each QUILL app keeps its own choice;
-“Share these choices with my other Quill apps” keeps them in step. Your
-screen reader is never moved. Asked for on QUILLVille by Rick
-Lewis.</li>
+where they were, and <strong>Playback &gt; Sound &gt; App
+Sounds</strong> shows a check mark while they are on. Each QUILL app
+keeps its own choice; “Share these choices with my other Quill apps”
+keeps them in step. Your screen reader is never moved. Asked for on
+QUILLVille by Rick Lewis.</li>
 </ul>
 <h4
 id="volume-boost-per-podcast-the-right-transcript-and-f1-in-settings">Volume
@@ -1068,13 +1647,13 @@ say when asked – 42 controls now answer with the same sentence they
 announce.</p>
 <h3 id="your-library">Your library</h3>
 <ul>
-<li><strong>View &gt; Rearrange Library and Inbox…
-(Ctrl+Shift+R).</strong> Folders first, folders only, podcasts only, or
-all together by name; five ways to sort podcasts and folders each;
-folders open or closed; what the counts say; and whether empty folders
-are listed. Each choice takes effect as you make it. The Inbox can list
-your folders first, or only your folders. The same choices are in a new
-Preferences section, <strong>The library</strong>.</li>
+<li><strong>View &gt; Library and Inbox &gt; Rearrange Library and
+Inbox… (Ctrl+Shift+R).</strong> Folders first, folders only, podcasts
+only, or all together by name; five ways to sort podcasts and folders
+each; folders open or closed; what the counts say; and whether empty
+folders are listed. Each choice takes effect as you make it. The Inbox
+can list your folders first, or only your folders. The same choices are
+in a new Preferences section, <strong>The library</strong>.</li>
 <li><strong>Copy a podcast to another folder without following it
 twice.</strong> Folder copies share one subscription, episode list,
 listening history and downloads. Move changes the selected placement.
@@ -1096,11 +1675,11 @@ followed on one device is followed on the others, in the same folder;
 unfollowing elsewhere removes only the follow, never your downloads or
 history. Private feeds are never shared, and every podcast added or
 removed is named.</li>
-<li><strong>Podcasts &gt; Carry My Place Between Machines…</strong> has
-a menu row of its own, and <strong>Bookmark This Moment</strong>
+<li><strong>Tools &gt; Carry My Place Between Machines…</strong> has a
+menu row of its own, and <strong>Bookmark This Moment</strong>
 (Ctrl+Alt+A) and <strong>Skip Silence</strong> (Ctrl+Shift+9) gained
 Episode rows so their keys work.</li>
-<li><strong>Podcasts &gt; Watched Folders… (Ctrl+Alt+W).</strong> Point
+<li><strong>Tools &gt; Watched Folders… (Ctrl+Alt+W).</strong> Point
 Cast at a folder and what lands there turns up in Personal Audio,
 announced once, with your original left where it was.</li>
 <li><strong>Settings for This Podcast…</strong> collects everything that
@@ -1216,17 +1795,16 @@ items in and say when they go (While it matches, Until finished, For a
 number of days, Until finished or a number of days, Always, and Max
 kept), and your own hands outrank them: Keep This Item, Remove from
 Lineup into Removed Items, Recently Left with reasons, Bring Back, Why
-Is This Here and Undo. One shared file, <code>lineups.json</code>, so
-the same Lineups appear in both apps and both can edit at once. Open it
-with Episode &gt; Lineups… (Ctrl+U, the same key as in Quill Radio), Go
-To or the Command Palette; Add to Lineup… is on every episode and
-podcast menu and is a Quick Action. Playing an episode puts it and the
-Lineup’s later episodes at the front of the Play Queue and plays it, so
-the queue carries on by itself; stations, YouTube and Local Media are
-sent to Quill Radio. Start Here (Ctrl+Alt+H) opens a Lineup when Cast
-starts. A Customize Features area, QUILL Lineups, under Playing;
-<code>lineups.json</code> is in Cast’s backup. User guide Chapter 9, PRD
-section 23.27, and a new tutorial, <strong>Build a lineup that fills
+Is This Here and Undo. Lineups are shared, so the same ones appear in
+both apps and both can edit them at once. Open it with View &gt;
+Lineups… (Ctrl+U, the same key as in Quill Radio), Go To or the Command
+Palette; Add to Lineup… is on every episode and podcast menu and is a
+Quick Action. Playing an episode puts it and the Lineup’s later episodes
+at the front of the Play Queue and plays it, so the queue carries on by
+itself; stations, YouTube and Local Media are sent to Quill Radio. Start
+Here (Ctrl+Alt+H) opens a Lineup when Cast starts. A Customize Features
+area, QUILL Lineups, under Playing; Lineups are in Cast’s backup. User
+guide Chapter 9 and a new tutorial, <strong>Build a lineup that fills
 itself</strong>.</li>
 <li><strong>Save Lineup and Apply Lineup on the Play Queue are QUILL
 Lineups now.</strong> Save Lineup… saves the queue’s order as a Lineup
@@ -1274,11 +1852,11 @@ episodes you already have and says what each would be – decision first,
 then title and length. It changes nothing, and it runs even while the
 filter is switched off, which is how you check a keep-only rule before
 it is in force.</p></li>
-<li><p><strong>Saving is gated.</strong> Cast refuses a filter that is
-on with no rule on, one whose regular expression cannot be read (it
-quotes the reason), one with nowhere to apply, or a minimum-length rule
-against a feed that publishes no lengths. Partial length coverage asks,
-with the exact count.</p></li>
+<li><p><strong>Cast checks a filter before saving it.</strong> It
+refuses a filter that is on with no rule on, one whose regular
+expression cannot be read (it quotes the reason), one with nowhere to
+apply, or a minimum-length rule against a feed that publishes no
+lengths. Partial length coverage asks, with the exact count.</p></li>
 <li><p><strong>Two ways back, always.</strong> <strong>Filtered
 out</strong> is a new entry in the episode list’s own filter and shows
 exactly what the rules are catching; and any episode’s menu offers
@@ -1300,9 +1878,7 @@ episode: its trailer or bonus type, a series name it shares, or an
 unusual length, each checked against the 50 newest. Missing facts never
 match a number test, an unreadable test makes its rule match nothing,
 and a filter that uses none of this is still stored exactly as older
-builds read it (<code>core/podcasts/filter_conditions.py</code>,
-<code>filter_suggestions.py</code>,
-<code>ui/podcasts/episode_filter_test_dialog.py</code>).</p></li>
+builds read it.</p></li>
 </ul>
 <h4 id="getting-episodes-without-asking">Getting episodes without
 asking</h4>
@@ -1420,11 +1996,10 @@ downloaded episode with the file selected. (It genuinely selects it now
 menu items, so they can be reordered, made the Enter default, or reached
 on Ctrl+1 through Ctrl+9 like everything else.</li>
 <li><strong>Fixed: Show in File Explorer opened the wrong
-folder.</strong> Windows Explorer wants <code>/select,</code> and the
-path as one argument; passed as two it quietly ignores the switch and
-opens Documents. A window appeared, so it looked like it had worked –
-with nothing to tell a screen-reader user otherwise. There is one tested
-implementation now, shared with QUILL and Quill Radio.</li>
+folder.</strong> It opened Documents instead, and because a window
+appeared, nothing told a screen reader user it had gone wrong. It now
+opens the right folder with the file selected, in QUILL and Quill Radio
+too.</li>
 <li><strong>Refresh Episode Audio…</strong> on an episode’s menu, and in
 the Command Palette. Cast reads the podcast’s feed again, says whether
 the audio has moved, asks once, and downloads a fresh copy. Your place,
@@ -1500,33 +2075,29 @@ Check</h3>
 <ul>
 <li><strong>A podcast host having a bad minute no longer looks like a
 dead feed.</strong> Refreshing a feed, searching the directory, and the
-OPML reachability sweep retry twice on a transient failure – a 5xx, a
-dropped connection, a timeout – a second and then two seconds later. A
-404, an address that does not resolve, and a sign-in failure still fail
-immediately, because asking again cannot change those answers. It
-matters most in the reachability sweep, whose verdict is what the import
-report offers to prune from your OPML file: one busy moment must never
-be the reason a live subscription gets deleted.</li>
+OPML reachability sweep retry twice on a passing failure – a server
+error, a dropped connection, a timeout – a second and then two seconds
+later. “Not found”, an address that does not resolve, and a sign-in
+failure still fail immediately, because asking again cannot change those
+answers. It matters most in the reachability sweep, whose verdict is
+what the import report offers to prune from your OPML file: one busy
+moment must never be the reason a live subscription gets deleted.</li>
 <li>Podcast Index messages name the window that takes a key, the Podcast
 Index Credentials window, and a key the service rejects is reported as
 not accepted rather than as a connection failure.</li>
 </ul>
 <h4 id="importing-a-real-subscription-list">Importing a real
 subscription list</h4>
-<p>A real Downcast export (1,307 feeds) was imported into an isolated
-library and checked with Cast’s own code; every bug it found is fixed
-here. Before and after numbers are in the test report.</p>
+<p>A real library of 1,307 podcasts, exported from Downcast, was
+imported into a test copy of Cast, and every problem it found is fixed
+here.</p>
 <ul>
-<li><strong>One honest User-Agent for the whole family.</strong> Cast’s
-feed, episode, chapter, transcript and directory requests now send
-<code>QUILL Cast/2.0.0 (podcast app; +https://www.quillforall.org)</code>;
-each app sends its own name and version. All 18 CBC podcasts in the test
-timed out on every check: CBC stalls any User-Agent of the crawler shape
-<code>Name/1.0 (+https://site)</code>, whatever the site, and answers in
-half a second one that says it is a podcast app. About forty modules
-carried their own GitHub-bearing copy; they now all call
-<code>quill.core.http_client.user_agent()</code> or
-<code>podcast_user_agent()</code>, and a test rejects a new copy.</li>
+<li><strong>CBC podcasts play again.</strong> Cast now introduces itself
+to podcast hosts as QUILL Cast, a podcast app, with its version, and
+every Quill app introduces itself by its own name. CBC stalls anything
+that introduces itself the way a web crawler does, which is how Cast
+used to, so all 18 CBC podcasts in the test timed out on every check.
+Now they answer in half a second.</li>
 <li><strong>A show’s first read is a starting point.</strong> An
 imported show has no episodes, so its first check used to report the
 whole back catalogue as new (360,316 episodes in the test), feeding
@@ -1534,39 +2105,35 @@ Episode Filters, routing and the new-episode notice. It now applies only
 the show’s own “also fetch” setting. <strong>“Last new episode” is the
 newest episode’s own date</strong>, not the time of the check, so
 gone-quiet works for imported shows and an older library heals on its
-next check (<code>quill/core/podcasts/feed_read.py</code>,
-<code>check_state.py</code>). Quill Radio’s podcast check follows the
-same rule.</li>
+next check. Quill Radio’s podcast check follows the same rule.</li>
 <li><strong>A web page or an empty feed is no longer “OK”.</strong> A
 web page where the feed was is a failure; a feed with no episodes has
 its own Feed Check status, “Empty”, ranked under failing feeds. The
 import check looks at what it reads too.</li>
-<li><strong>Only a permanent redirect changes an address.</strong> A
-redirect handler records every hop; the address is updated only when
-every hop was 301 or 308, and only when Follow permanent feed redirects
-is on. Libsyn’s and FeedBurner’s temporary bounces no longer rewrite
-subscriptions.</li>
+<li><strong>Only a permanent move changes an address.</strong> Cast
+updates a podcast’s address only when the server says every step of the
+move is permanent, and only while Follow permanent feed redirects is on.
+Libsyn’s and FeedBurner’s temporary forwarding no longer rewrites the
+podcasts you follow.</li>
 <li><strong>The import report tells the truth.</strong> “Corrected feed
 URLs (found working replacements via iTunes)” is gone: no lookup ever
 ran. The report now lists feeds that moved for good, says whether each
 was updated, and reads “now at” rather than an arrow.</li>
-<li><strong>Every failure is a plain sentence</strong>
-(<code>quill/core/podcasts/feed_problems.py</code>): removed, no longer
-exists, refusing connections, broken certificate, web page, empty,
-locked behind a subscription, refusing podcast apps, too slow. A sign-in
-problem is reported only when the podcast has saved credentials or the
-server asked for them. The technical text goes to the log.</li>
+<li><strong>Every failure is a plain sentence</strong>: removed, no
+longer exists, refusing connections, broken certificate, web page,
+empty, locked behind a subscription, refusing podcast apps, too slow. A
+sign-in problem is reported only when the podcast has saved credentials
+or the server asked for them. The technical text goes to the log.</li>
 <li><strong>Feed Check says why, and can find a show’s new
-feed.</strong> Find This Show’s New Feed looks the title up in the
-directories Add Podcast uses, verifies each candidate, and Replace Feed
-keeps the show’s history. The next read of the new address is a starting
-point, and episodes it shares with the old feed are not listed
+feed.</strong> Find New Address looks for where the show went, verifies
+each candidate, and Update to New Address keeps the show’s history.
+Episodes it shares with the old feed are matched, so they are not listed
 twice.</li>
-<li><strong>Conditional requests</strong>: each show keeps its feed’s
-ETag and Last-Modified and sends them back, so an unchanged feed answers
-304.</li>
-<li><strong>Feed checks have their own pool</strong> of four workers, so
-Refresh All Now never holds up downloads and other background work.</li>
+<li><strong>Checking is light on your connection.</strong> Cast asks
+each host whether a feed has changed since the last check, and an
+unchanged feed costs almost nothing to check.</li>
+<li><strong>Feed checks run on their own</strong>, so Refresh All Now
+never holds up downloads or anything else you are doing.</li>
 <li><strong>Import planning</strong>: different feeds sharing a name
 inside one file are flagged; an address with no real host
 (“http://feed/”) is not imported; description, language and category
@@ -1579,9 +2146,8 @@ tried over https first.</li>
 <li>Spoken counts say “1 entry” and “2 entries”, never “entr(ies)”. A
 refresh undoes a double-escaped title such as “We're Alive”.</li>
 <li><strong>Import OPML rebuilt for lists in the thousands.</strong>
-Tested against a 1,307-feed export. Reading, parsing, and adding now
-happen off the UI thread instead of inside a button handler, so the
-window never freezes. Duplicate detection matches on a normalized
+Tested against a 1,307-feed export. Reading and adding happen in the
+background, so the window never freezes. Duplicates are matched by
 address, so the <code>http://</code> and <code>https://</code> forms of
 one feed are correctly one feed – and a file listing the same show twice
 imports it once. Two shows that merely share a <em>title</em> are both
@@ -1633,26 +2199,21 @@ Both now ask one shared policy, including for what zero means:
 <strong>manually only</strong>, an answer rather than the absence of
 one.</p>
 <ul>
-<li><strong>Refresh All Now batches library work.</strong> Cast defers
-library-tree and Podcast Manager refreshes until the requested feeds
-have finished, then runs maintenance once, rather than repeating that
-work for each feed. Periodic saves during a run do not redraw the tree
-or lose its final pending update.</li>
+<li><strong>Refresh All Now tidies up once, at the end</strong>, instead
+of after every podcast, so a big refresh finishes sooner and the library
+does not keep redrawing while it runs.</li>
 <li><strong>Refresh All and OPML import stay responsive.</strong>
-All-feed refresh has a reusable, modeless progress window that can be
-reached without leaving the main window disabled. Closing it hides it.
-Stop ends the run without waiting for outstanding network requests, and
-late results from that run are ignored; updates already completed are
-kept. OPML reading and planning run on a worker, while additions to the
-live library yield between bounded batches. Stopping the optional
-reachability check keeps the subscriptions already imported.</li>
-<li><strong>Feed results preserve the live listening state.</strong>
-Feed merging and routing decisions run on detached data. Applying the
-result retains the live episode objects, playback positions and
-listener-owned names. A late result cannot restore an unfollowed show or
-episodes removed while that request was running. Refresh All uses two
-dedicated feed workers rather than filling the shared background
-pool.</li>
+Refresh All has a progress window you can leave open beside the library.
+Closing it does not stop the run. Stop ends it straight away, and
+updates already finished are kept. An OPML file is read and planned in
+the background, and a big import adds podcasts a batch at a time so the
+window keeps answering. Stopping the optional reachability check keeps
+the podcasts already imported.</li>
+<li><strong>A late feed check never undoes what you did
+meanwhile.</strong> Your place in an episode and the names you gave
+episodes are kept, and a podcast you unfollowed, or episodes you
+removed, while it ran do not come back. Refresh All no longer crowds out
+other background work.</li>
 </ul>
 <h4 id="secure-connections-and-readable-text">Secure connections and
 readable text</h4>
@@ -1662,9 +2223,7 @@ text twice (<code>&amp;amp;#8217;</code>, common with WordPress podcast
 plugins) left <code>&amp;#8217;</code> in show notes, titles and the
 feed preview, and a screen reader spelled it out. Notes published as
 escaped HTML (<code>&amp;lt;p&amp;gt;</code>) showed their tags. Both
-are read properly now, through one shared cleaner, and a test fails if a
-new reader of publisher text decodes it by hand
-(<code>quill/core/display_text.py</code>).</li>
+are read properly now, everywhere Cast shows publisher text.</li>
 <li><strong>Feeds over http and https, explained.</strong> The user
 guide has a new section, “Feeds over http and https” under Feed Check:
 https is tried first, Player Information marks a feed that really is
@@ -1672,18 +2231,15 @@ plain http, a password is never sent over plain http, and what to do
 when a certificate cannot be verified. Feed Check’s list of reasons now
 quotes the certificate sentence Cast actually says.</li>
 <li><strong>One certificate check for everything.</strong> Podcast
-searches, downloads and Check for Updates now check certificates through
-the same shared check as feeds, and the certificate sentence comes from
-one place for every app (<code>quill/core/net.py</code>), so Feed Check,
-Check for Updates and every other app say it in the same words.</li>
+searches, downloads and Check for Updates now check certificates the
+same way feeds do, so Feed Check, Check for Updates and every other app
+say it in the same words.</li>
 <li><strong>HTTPS uses the Windows certificate store.</strong> Feed
 checks, downloads, chapters, transcripts, podcast directories and OPML
-reachability checks use the shared native certificate-trust helper.
-Trusted Windows and organization-managed roots can be recognized without
-disabling hostname or certificate verification. Invalid certificates
-still fail; diagnostic reports include certificate-verification details
-without feed credentials. This does not claim to resolve a particular
-listener’s feed without testing that exact URL on their computer.</li>
+reachability checks trust the same certificates Windows does, including
+ones your organization installs. A certificate that is really invalid
+still fails, and a diagnostic report includes the details without any
+feed password.</li>
 </ul>
 <h3 id="dictation-and-ai">Dictation and AI</h3>
 <ul>
@@ -1694,7 +2250,7 @@ running. Cast has no speech engine of its own; your words and dictation
 commands are QUILL Transcribe’s. The key works in dialogs as well as the
 main window. Shown when QUILL Transcribe is part of your copy of the
 family, which is every public build from QUILL Transcribe’s release on 1
-November 2026 (dict.md D-16).</li>
+November 2026.</li>
 <li><strong>QUILL Transcribe is released on 1 November 2026, so Dictate
 Here is in every copy.</strong> QUILL Transcribe joins QUILL, Quill
 Radio, Quill Weather, Quill Converter and Quill Inkwell as a released
@@ -1717,38 +2273,35 @@ its limits: Ctrl+F11 starts dictation but does not stop it. The chapters
 section now says which engine listens for <strong>As long as it
 takes</strong>: the small Vosk English engine that comes with Cast, used
 for chapters only.</li>
-<li><strong>Help &gt; AI Features</strong>, the AI QUILL and QUILL Lite
-share, on the show notes of the episode you are on: Free AI Assistant
+<li><strong>The AI menu</strong>, the AI QUILL and QUILL Lite share, on
+the show notes of the episode you are on: Free AI Assistant
 (Ctrl+Alt+G), Ask About These Show Notes (Ctrl+Alt+Z), Ask About an
 Image (Ctrl+F5), Use My Own AI Key (Alt+F2) and Use My ChatGPT
 Subscription (Alt+F5), among others. Off until <strong>AI help</strong>
 is checked in Preferences. Your own key can be an OpenAI or a Google
 Gemini key, chosen in a Provider list; with a Gemini key or a ChatGPT
-plan, Ask About an Image works too
-(<code>quill/ui/podcasts/cast_ai_host.py</code>).</li>
+plan, Ask About an Image works too.</li>
 <li><strong>Each app keeps its own ChatGPT sign-in.</strong> Cast signs
 in as “QUILL Cast”, signing out of another Quill app leaves Cast signed
 in, and the window says when another app on this computer is already
-signed in (<code>quill/core/ai/chatgpt_state.py</code>).</li>
+signed in.</li>
 <li><strong>Tidy the Podcasts I Follow</strong> (renamed from Tidy My
 Subscriptions) finds podcasts that stopped, ones you follow twice, and
 feeds that keep failing, without sending anything anywhere. It sits on
-Help &gt; AI Features beside Cast’s own AI verbs: Organise My Podcasts,
-What Is This Podcast About, Is This Episode for Me, Summarise This
-Episode, Build Me a Listening Run, Smart Playlist from a Sentence and
-Name These Chapters. Every suggestion is reviewed before anything
-changes.</li>
+the AI menu beside Cast’s own AI verbs: Organise My Podcasts, What Is
+This Podcast About, Is This Episode for Me, Summarise This Episode,
+Build Me a Listening Run, Smart Playlist from a Sentence and Name These
+Chapters. Every suggestion is reviewed before anything changes.</li>
 </ul>
 <h3 id="help-notifications-and-undo">Help, notifications and undo</h3>
 <ul>
 <li><strong>Help &gt; What’s New (Ctrl+Shift+F1)</strong> opens this
-changelog in your browser, as HTML (build 6). Every standalone Quill app
-has the same row on the same key (<code>quill/ui/whats_new.py</code>);
-the release notes stay on Help &gt; Release Notes (Ctrl+Alt+R).</li>
+changelog in your browser, as a web page. Every standalone Quill app has
+the same row on the same key; the release notes stay on Help &gt;
+Release Notes (Ctrl+Alt+R).</li>
 <li><strong>Help &gt; Notifications… says how many are unread</strong>,
 such as “Notifications (3 new)…”, read again each time the Help menu
-opens. Shared with Quill Radio
-(<code>quill/ui/support_menu.py</code>).</li>
+opens. Shared with Quill Radio.</li>
 <li><strong>Notifications</strong> as a place, a status-bar cell and a
 window, with Play Now and Add to Queue on a new-episode notice, and one
 sentence at launch about what came in overnight.</li>
@@ -1758,8 +2311,7 @@ Retry, Open Folder and Copy Details. The same two keys in QUILL, QUILL
 Lite and Quill Radio.</li>
 <li><strong>A settings or library save that fails is said once</strong>,
 with the reason, and Activity offers Retry and Open Folder; a later save
-that works is said too
-(<code>quill/core/persistence_outcome.py</code>).</li>
+that works is said too.</li>
 <li><strong>If Cast could not save your library while closing</strong>,
 it says so once at the next launch, and Recent Problems offers
 Retry.</li>
@@ -1776,9 +2328,7 @@ every background failure is spoken or written to Recent Problems.</li>
 <li><strong>Edit &gt; Undo History… (Ctrl+Shift+Z).</strong> The last
 ten things you can take back, newest first, each with Undo This One.
 Ctrl+Z still takes back the newest, and the one before when pressed
-again. Quill Radio has the same list
-(<code>quill/core/undo_last.py</code>,
-<code>quill/ui/undo_history_dialog.py</code>).</li>
+again. Quill Radio has the same list.</li>
 <li><strong>The user guide now matches the menus a new install
 shows.</strong> Three things it taught were wrong, and are fixed.
 <strong>New Folder</strong> is <strong>Ctrl+Shift+E</strong> (Podcasts
@@ -1796,9 +2346,8 @@ only while <strong>View &gt; Advanced Features</strong>
 (Ctrl+Alt+Shift+G) is on. For example, in Simple mode Ctrl+Alt+Shift+B
 does nothing; press Ctrl+Shift+P for the Command Palette, type “back up”
 and press Enter instead, or turn Advanced Features on and press it
-again. A check now builds Cast’s menus exactly as a new install has
-them, in both modes, and fails when the guide or this changelog names a
-menu path or key they do not keep.</li>
+again. The guide is now checked against Cast’s real menus, in both
+modes, before every release.</li>
 <li><strong>Every Advanced command is in the Command Palette, as the
 guide always said.</strong> Simple menus leave the Advanced rows off,
 and the guide promised the Command Palette (Ctrl+Shift+P) still reaches
@@ -1814,14 +2363,10 @@ only while View &gt; Advanced Features is on. Clear All Podcast Data
 from This Computer is in the palette under the name Delete All Podcast
 Data.</li>
 <li><strong>Fixed: QUILL Cast would not start at all.</strong> On some
-builds the app closed before its window ever appeared, so there was
-nothing to report and nothing to work around. The library tree asks
-Windows to expand its top level; because the tree deliberately hides its
-invisible root node (so the first thing you arrow to is a real folder or
-show, not a meaningless “root”), Windows refused the request and took
-the app down with it. The request was never needed – a hidden root’s
-children already <em>are</em> the visible top level – so it is now
-skipped. A regression test keeps the guard in place.</li>
+computers the app closed before its window ever appeared, so there was
+nothing to report and nothing to work around. A request Cast made to
+Windows while building the library list was the cause; it was never
+needed, and it is gone.</li>
 <li><strong>Announcements now reach a braille display.</strong>
 Everything QUILL Cast says through your screen reader is also written to
 your braille display, which the standalone apps never did before –
@@ -1840,8 +2385,8 @@ settings, so they are set once in QUILL and apply here.</li>
 <strong>Remove All Episodes</strong>, and <strong>Delete Downloaded
 Files</strong> all used to open with Yes as the default button, so
 pressing Enter reflexively destroyed the thing. Enter is now always the
-safe answer, and Yes is a deliberate choice. An automated build check
-fails if a destructive Yes-default is ever added again.</li>
+safe answer, and Yes is a deliberate choice, and it will stay that
+way.</li>
 </ul>
 <h4 id="undo-recent-problems-quiet-hours-and-a-setup-that-travels">Undo,
 Recent Problems, quiet hours, and a setup that travels</h4>
@@ -1863,13 +2408,13 @@ you: if marking a show played fired your delete-after-play rule, the
 undo brings those files back too. It is one step, not a stack, and where
 something cannot come back (a private feed’s stored password is deleted
 deliberately) the offer says so in the same breath.</p></li>
-<li><p><strong>Recent Problems (Help, Ctrl+Alt+Shift+P).</strong> Feeds
-that failed and downloads that died, each with its reason, its time, and
-a Retry. Announcements are transient by design, which is right until the
-sentence you needed went past while you were in another window or
-asleep; that was the single place this app was not screen-reader-first.
-A feed failing on each of six checks reads as one row with a fresh time,
-but a <em>different</em> reason gets its own row. Copy All is for a bug
+<li><p><strong>Help &gt; Recent Problems.</strong> Feeds that failed and
+downloads that died, each with its reason, its time, and a Retry.
+Announcements are transient by design, which is right until the sentence
+you needed went past while you were in another window or asleep; that
+was the single place this app was not screen-reader-first. A feed
+failing on each of six checks reads as one row with a fresh time, but a
+<em>different</em> reason gets its own row. Copy All is for a bug
 report: addresses and error messages, never passwords. Nothing leaves
 this computer.</p></li>
 <li><p><strong>Quiet hours (Help, Ctrl+Alt+Shift+Z).</strong> A window –
@@ -1932,14 +2477,14 @@ mean the same moment in both apps.</p></li>
 <li><p><strong>F1 answers with Cast’s own words, and a dimmed item says
 why.</strong> Every Cast window had been opening its help with a generic
 sentence – true, and useless – while Quill Radio’s said what the window
-was for; a build gate now means a new Cast window cannot ship without
-one. And a dimmed menu item carries its reason (“Analyse Chapters: this
-episode is not downloaded yet, so there is nothing to analyse”), on the
-item, on the Quick Action number keys, and in the command palette.
-Adding a podcast you already follow now names it, <em>announces</em> it
-– the refusal used to be a line of text a screen reader does not read
-when it changes – and moves the Manager’s cursor to the row you already
-have. Pause All Downloads says how many are waiting.</p></li>
+was for. Now every Cast window has its own, and every new one must. And
+a dimmed menu item carries its reason (“Analyse Chapters: this episode
+is not downloaded yet, so there is nothing to analyse”), on the item, on
+the Quick Action number keys, and in the command palette. Adding a
+podcast you already follow now names it, <em>announces</em> it – the
+refusal used to be a line of text a screen reader does not read when it
+changes – and moves the Manager’s cursor to the row you already have.
+Pause All Downloads says how many are waiting.</p></li>
 </ul>
 <h4 id="every-setting-says-what-it-does-not-do">Every setting says what
 it does <em>not</em> do</h4>
@@ -1967,9 +2512,7 @@ remove something you have queued or half-played.</li>
 <li><strong>The Inbox limit</strong> trims the Inbox, not the library:
 episodes stay unplayed in their show’s own list.</li>
 </ul>
-<p>The strings moved into one table so they could be <em>checked</em>,
-and a new test asserts that every one of them carries the second half. A
-setting added without it fails the build.</p>
+<p>Every new setting is held to the same rule.</p>
 <h3 id="preferences-and-keys">Preferences and keys</h3>
 <ul>
 <li><strong>Preferences in eight sections</strong>, with refresh
@@ -1977,24 +2520,21 @@ schedules for every podcast or one at a time.</li>
 <li><strong>Find a setting reaches every section of
 Preferences</strong>, not only the one that is open; choosing a match
 shows its section first. The same box is in Quill Radio’s and QUILL
-Lite’s Preferences (<code>quill/ui/preferences_search.py</code>).</li>
+Lite’s Preferences.</li>
 <li><strong>Share these choices with my other Quill apps</strong>
 (Preferences, The window; off). Announce dialog transitions and what a
 one-key action answers with stay the same in every Quill app that also
 shares, and Cast says when it picks up a shared choice. Nothing about
-keys, focus or the screen reader is shared
-(<code>quill/core/family_preferences.py</code>).</li>
+keys, focus or the screen reader is shared.</li>
 <li><strong>Start QUILL Cast with Windows.</strong> An opt-in setting
 under Preferences &gt; When Cast opens starts the installed copy when
-you sign in to this Windows account. It is machine-local, uses per-user
-startup settings, and is unavailable to portable copies; it needs no
-administrator rights.</li>
-<li><strong>Preferences avoid unnecessary library reloads.</strong>
-Saving only refreshes the current library place when the changed setting
-can alter its visible rows (Hide caught-up podcasts).
-Application-history and family-sharing writes run on the ordered
-bookkeeping worker too. Cast distinguishes applying the changes from
-successfully saving them and reports persistence failures.</li>
+you sign in to this Windows account. It applies to this computer and
+your Windows account only, is not offered in portable copies, and needs
+no administrator rights.</li>
+<li><strong>Saving Preferences is quicker.</strong> Cast redraws the
+library only when a changed setting affects what it shows, such as Hide
+caught-up podcasts, and tells you if a change took effect but could not
+be saved.</li>
 <li><strong>Record Key in Show and Hide Key.</strong> The key box has a
 <strong>Record Key…</strong> button (Alt+R): press the combination you
 want and it is written into the box for you. Typing it still works, and
@@ -2004,14 +2544,13 @@ reaches the window.</li>
 so it no longer takes Ctrl+Alt+Shift+Q, QUILL’s show and hide key, while
 Cast runs.</li>
 <li><strong>Podcasts &gt; Restore from a Backup (an Advanced row) moves
-from Ctrl+Alt+Shift+R to Ctrl+Alt+F12</strong>, the key both editors
-give Restore Settings (family rules 2 and 9). Ctrl+Alt+Shift+R is Quill
-Radio’s system-wide show and hide key, so with Radio running, Restore
-never fired (<code>quill/core/app_keymaps.py</code>).</li>
+from Ctrl+Alt+Shift+R to Ctrl+Alt+F12</strong>, the key QUILL and QUILL
+Lite give Restore Settings. Ctrl+Alt+Shift+R is Quill Radio’s
+system-wide show and hide key, so with Radio running, Restore never
+fired.</li>
 <li>Quill Cast’s QuillVille row in the other apps is now
 Ctrl+Alt+Shift+F12, Cast’s own show and hide key, so the launcher and
-the hotkey are one key
-(<code>SIBLING_APP_FIXED_ACCELERATORS</code>).</li>
+the hotkey are one key</li>
 </ul>
 <h4 id="preferences-that-group-what-belongs-together">Preferences that
 group what belongs together</h4>
@@ -2021,27 +2560,19 @@ reader, where there is no visual proximity to infer grouping from.
 Related settings now sit in named groups that are announced when you
 enter them, rather than in a run you have to hold in your head.</p>
 <p>Every control in them says what it does <em>and</em> what it does
-not, under the same rule the rest of the settings were rewritten to
-earlier today.</p>
+not, under the same rule as every other setting.</p>
 <h3 id="updates-release-channels-and-installing">Updates, release
 channels and installing</h3>
 <ul>
 <li><strong>Help &gt; Release Channel…</strong> (no key; Alt+H, L), and
 Change release channel… under When Cast opens in Preferences, open the
-family’s shared window (<code>quill/ui/updates/</code>): the choices
-only explain as you arrow, Beta and Dev ask first and need “I
-understand” checked, and a <code>.qcbackup</code> of your library and
-settings (no episodes) is saved before anything moves. Cast shares the
-QuillVille engine with Quill Radio and QUILL Lite, so for now they join
-Beta together. Coming back never installs an older version; Cast waits
-for Stable.</li>
-<li><strong>Check for Updates compares the version the installer
-recorded</strong> (<code>installed_version</code>), not the shared
-runtime’s code constant, and both installers
-(<code>quill-cast-shared.iss</code>, <code>quill-cast-lite.iss</code>)
-now write <code>quill-app-version.ini</code>. Cast is in GATE-APPVER and
-GATE-SIBVER. The check honours the channel and picks the newest release
-by version.</li>
+window every Quill app shares. The choices only explain as you arrow,
+Beta and Dev ask first and need “I understand” checked, and a backup of
+your library and settings (not your episodes) is saved before anything
+moves.</li>
+<li><strong>Check for Updates knows which version you
+installed</strong>, so it offers the right update for your release
+channel, and always the newest one.</li>
 <li><strong>Coming back to Stable can now go straight back</strong> when
 Stable can read everything Cast has saved. When it can’t, the window
 says so and offers to wait for Stable or to put back the copy saved when
@@ -2051,28 +2582,12 @@ never install without asking; they wait on a metered connection, during
 Quiet Hours and while Quill Radio records.</li>
 <li><strong>Beta and Dev get their own copy of the shared
 engine</strong> (about 335 MB, gone when the last app returns to
-Stable), so moving one app never touches the others. The “move together”
-rule is lifted for installs that have it.</li>
-<li><strong>A failed update undoes itself</strong> and says so the next
-time Cast starts; Update History records it.</li>
-<li>Updates come from a signed list of versions, with downloads checked
-against it and resumed when interrupted.</li>
-<li><strong>Updating keeps your library where QUILL Cast looks for
-it.</strong> A portable copy now updates by putting the new version in
-the old folder’s place and moving your <code>data</code> folder across.
-Run for the first time before release, the new way would have put your
-data one folder too deep, and the old in-place copy would have deleted
-it, because every portable zip carries its own small <code>data</code>
-folder. Both are fixed.</li>
-<li><strong>A failed update undoes itself properly.</strong> If the new
-version is stuck, it is closed before the old one is put back, and an
-undo that can’t finish leaves things as they were instead of saying it
-went back. The installer runs quietly as you, with no administrator
-prompt; if it doesn’t finish, Cast opens again as the version you had
-and tells you the update could not be installed.</li>
-<li><strong>The Beta engine’s 335 MB come back.</strong> When the last
-app on Beta returns to Stable, its separate copy of the shared engine is
-removed, as the Release Channel window promised.</li>
+Stable), so moving one app never touches the others.</li>
+<li><strong>Upgrade and recovery.</strong> The updater attempts to
+restore the earlier version if the new one fails to start. Check Update
+History and verify your library after restarting. For a portable copy,
+keep your backup and any recovery folders until you have checked your
+data.</li>
 <li><strong>Runs on Python 3.14, and older runtimes are cleaned
 up.</strong> The shared QuillVille runtime this build installs is Python
 3.14. The installer then removes older runtimes (Python 3.13) that no
@@ -2082,9 +2597,7 @@ and change nothing outside their folder.</li>
 <li><strong>The installers are current-user only.</strong> The Cast
 installers no longer offer an all-users installation that requires
 administrator approval. Cast and its shared runtime install for the
-current Windows account. The release builder applies <code>-Sign</code>
-before deciding the signing policy, so required signing is not
-accidentally downgraded to optional signing.</li>
+current Windows account.</li>
 <li><strong>FFmpeg’s licence comes with it.</strong> The QUILL Cast
 installer that carries its own copy of FFmpeg, and the folder it
 installs from, now have FFmpeg’s licence (the GNU General Public
@@ -2092,130 +2605,57 @@ License, version 3) and the note on where to get FFmpeg’s source, in
 <code>tools\ffmpeg</code> beside the program. They were missing before.
 The build now stops if either is ever missing, and so does the
 installer.</li>
-<li>The QuillVille launcher passed its own path to Python unquoted, so a
-portable copy in a folder whose name has a space in it did not start,
-and a file opened from such a folder arrived as two arguments
-(<code>quill/native/launcher/cmdline.c</code>).</li>
+<li><strong>A portable copy in a folder with a space in its name now
+starts.</strong> Before, it did not start at all, and a file opened from
+such a folder arrived in two pieces.</li>
 </ul>
 <h3 id="speed-and-reliability">Speed and reliability</h3>
 <ul>
-<li><p><strong>A big library no longer stalls the app.</strong> With a
-thousand-plus shows fully refreshed, saving the library takes about
-seven seconds and writes a 164 MB file – and that save used to run on
-every pause, every stop, and every episode change. Above a size
-threshold, saves and the library-tree rebuild now settle onto a short
-timer instead of running in the middle of your keystroke; below it
-nothing changes and saves stay immediate. Closing the app always writes
-everything out first.</p></li>
-<li><p><strong>Expanding a podcast is no longer the whole
-library.</strong> A show’s episodes are built when you expand it, not
-for every show up front. That was around 196,000 tree items on a large
-library, rebuilt on every save.</p></li>
-<li><p><strong>Long lists say what they are not showing.</strong> A
-cross-show view (New Episodes, the Inbox) fills the newest thousand rows
-and the status line says so and what to do about it, instead of trying
-to list two hundred thousand episodes.</p></li>
-<li><p><strong>Library saves no longer write files on the UI
-thread.</strong> Detached JSON generations are prepared in bounded turns
-and written atomically on a worker. Episode records are encoded directly
-instead of allocating another complete catalogue of episode and
-empty-tag model objects. Writes are serialized so an older save cannot
-overwrite a newer one. Playback-position updates catch up individual
-records instead of restarting the whole copy. Long feed-check runs can
-save periodically, but a snapshot waits for a yielding feed commit to
-finish before copying its changes.</p></li>
-<li><p><strong>Arrowing and closing do less work in one turn.</strong>
-Selection changes update button targets on the next UI turn, coalescing
-rapid moves into the latest selection instead of relabeling inside
-native tree selection. They do not reread notifications or recount
-status cells. Closing yields between teardown steps and waits for final
-file work through asynchronous polling, keeping Windows able to process
-events.</p></li>
-<li><p><strong>The library cursor stays put while feeds change.</strong>
-Expanded podcasts update their episode rows in place, keeping unchanged
-native rows and the selected folder copy. New episodes and updated
-titles do not briefly select the parent podcast. A necessary tree
-rebuild restores the expanded episode, and an arrow press during drawing
-takes precedence over the saved selection. Moving a podcast leaves the
-cursor on its next sibling, then the previous sibling or containing
-folder when there is no next row.</p></li>
-<li><p><strong>Folder moves no longer clear the entire podcast
-tree.</strong> Unchanged native rows remain in place, and the
-next/previous-row anchor survives an overlapping counts refresh.
-Explicit moves are shown even during Refresh All. Neighbor lookup uses
-adjacent siblings, and read-only drawing turns no longer trigger native
-repaint cycles. Regression tests exercise the actual folder picker, not
-only the anchor helper.</p></li>
-<li><p><strong>Unfollow and downloaded-file Undo use background file
-jobs.</strong> Removing the subscription updates the library without
-waiting for file moves or deletion. Undo waits asynchronously for any
-pending file hold, preserves recovery copies after a restore failure,
-and reports the completed outcome rather than claiming success before
-the file job finishes. Unfollow removes the show’s local queue,
-playlist, Inbox and folder-copy references; Undo restores that show’s
-references without replacing unrelated current changes.</p></li>
-<li><p><strong>Global hotkeys retain their wx identifiers.</strong> The
-host keeps the allocated ID references while the routes exist,
-preventing another control or hotkey from recycling an identifier that
-is still registered with Windows.</p></li>
-<li><p><strong>Storage checks avoid cloning unrelated feed
-entries.</strong> Detached storage generations retain every download,
-queued/recently expired episode, and eligible Inbox-cap candidate,
-including opt-out Inbox membership. Unrelated catalogue entries are
-scanned in bounded blocks without allocating duplicate episode/tag
-graphs or scheduling a separate wx timer turn for each small group. The
-shared QUILL podcast storage report also uses a native virtual list,
-avoiding a Windows row insertion/deletion for every podcast when
-All/Unheard changes. Cast itself continues to open its Downloads place,
-not that dialog.</p></li>
-<li><p><strong>Large views use a lightweight detached
-catalogue.</strong> View preparation no longer deep-copies every episode
-and its namespace-tag graph. It captures the fields needed by the
-existing view rules in bounded UI turns, retains person names for
-Episode Filters, and streams cross-podcast candidates into bounded
-sorting. Result publication resolves only the displayed episodes, checks
-their live identities, and rejects stale generations. Queued selection
-and notes updates stop when the main window is closing. Opening a large
-place, publishing native rows, and refreshing transport/status controls
-yield between UI operations. A delayed opening does not reclaim focus
-after the listener moves it. Status cells no longer rewrite unchanged
-labels, names, or help; interrupted refreshes still finish any required
-layout. The worker shares the interpreter between bounded scan turns and
-releases its detached episode input and show metadata in bounded batches
-before delivery. A canceled partial capture retains that input for a
-separate cleanup worker, including during shutdown, instead of freeing
-the catalogue on the UI thread.</p>
-<p><strong>Responsiveness measurements.</strong> The visible-window
-native test prepares Downloads for 1,300 podcasts / 195,000 episodes in
-about four to five seconds rather than the original 24 seconds. One
-complete run stayed below the 16 ms diagnostic target: All took 4.64
-seconds with a 12.85 ms maximum callback, Unheard took 3.88 seconds /
-8.67 ms, and partial-capture cancellation took 6.25 ms. The next repeat
-exceeded that diagnostic target: All took 5.16 seconds / 16.70 ms, with
-the longest callback in the native loading-heading update; Unheard took
-4.33 seconds / 7.39 ms and cancellation took 5.26 ms. An earlier run
-also caught a 36.82 ms native item-count update. Startup and
-phase-specific queued responses remain separately measured, not hidden
-by these view results. An isolated 16.7 ms native update is not a “Not
-Responding” freeze and does not by itself hold up packaging. Release
-checks instead focus on sustained blocking, usable background
-operations, safe saving/cancellation, and the installer/portable
-payload. The native view regression retains 16 ms as a diagnostic target
-and rejects callbacks above 100 ms to catch meaningful main-thread
-stalls without failing a normal 16.7 ms update.</p>
-<p>Functional, installer/portable and signing checks remain required;
-the 16 ms diagnostic target is not a release-blocking cutoff for an
-isolated native UI update.</p></li>
+<li><strong>A big library no longer stalls the app.</strong> With more
+than a thousand podcasts, saving the library used to hold up the window
+every time you paused, stopped or changed episode. Saves now happen in
+the background, an older save can never overwrite a newer one, and
+closing Cast always writes everything out first.</li>
+<li><strong>A podcast’s episodes are listed when you open it</strong>,
+rather than every podcast’s list being built up front, which was close
+to 200,000 rows in a large library.</li>
+<li><strong>Long lists say what they are not showing.</strong> New
+Episodes and the Inbox list the newest thousand episodes, and the status
+line says so and what to do to see more, instead of trying to list two
+hundred thousand.</li>
+<li><strong>Arrowing stays quick.</strong> Moving through a list updates
+the buttons once you settle rather than on every press, and Windows
+keeps answering while Cast closes and finishes saving.</li>
+<li><strong>The library cursor stays put while feeds change.</strong>
+New episodes and changed titles no longer move your place, and an arrow
+key you press while the list redraws wins. After you move a podcast, the
+cursor lands on the next one, or the previous one or its folder when
+there is no next.</li>
+<li><strong>Moving a podcast between folders no longer redraws the whole
+library.</strong></li>
+<li><strong>Unfollow and its Undo no longer wait for files.</strong>
+Unfollowing removes the podcast at once and moves its files in the
+background. Undo puts the podcast back in your queue, playlists, Inbox
+and folders without disturbing anything else you changed, and tells you
+how it went once its files are back.</li>
+<li><strong>System-wide keys stay reliable.</strong> A show-and-hide key
+can no longer stop working because another part of Cast reused its
+slot.</li>
+<li><strong>Big places open quickly.</strong> With 1,300 podcasts and
+195,000 episodes, Downloads now opens in about four to five seconds
+instead of 24, and the window keeps answering your keys while it fills.
+If you move somewhere else while a place is still opening, Cast does not
+pull you back. Checking disk space no longer holds up the window
+either.</li>
 </ul>
 <h3 id="also">Also</h3>
 <ul>
 <li><strong>Quillins in QUILL Cast.</strong> A <strong>Quillins</strong>
 menu runs QUILL’s small, sandboxed, permission-gated add-ons inside
 QUILL Cast. A Quillin declares which apps it targets, so only add-ons
-written for QUILL Cast appear. The bundled
-<code>cast-premium-auth</code> sample supplies a sign-in header for a
-private subscriber-only feed. Off in Safe Mode; third-party Quillins
-stay disabled in this release.</li>
+written for QUILL Cast appear. A sample Quillin that comes with Cast
+signs in to a private, subscriber-only feed. Off in Safe Mode;
+third-party Quillins stay disabled in this release.</li>
 <li><strong>Spotify podcasts (experimental, off by default).</strong>
 Groundwork for playing Spotify-hosted podcasts, shipped hidden behind a
 feature flag. Turning it on needs a signed unlock code, a Spotify
@@ -2225,13 +2665,9 @@ User Guide.</li>
 </ul>
 <h2 id="107">1.0.7</h2>
 <ul>
-<li><strong>Update in one click – QUILL Cast installs it and restarts
-itself.</strong> When an update is available, choose Download, then
-<strong>Install and restart now</strong>: QUILL Cast applies the update
-(extracting the new portable files over your folder, or running the
-installer silently) and relaunches automatically, keeping all your
-shows, downloads, and settings. No more closing the app, unzipping, and
-swapping folders by hand. Shared across every Quill app.</li>
+<li><strong>Install and restart now</strong> closes Cast and starts the
+update. Save a backup before updating and check the installed version
+afterward.</li>
 </ul>
 <h2 id="106">1.0.6</h2>
 <ul>
@@ -2344,16 +2780,16 @@ had.</li>
 </ul>
 <h2 id="102">1.0.2</h2>
 <ul>
-<li>Sound Enhancements (Episode &gt; Sound Enhancements…): an equalizer
-preset (Flat/Bass Boost/Voice Clarity/Podcast), a compressor (“Even Out
-Volume”), and Smart Speed (trims silence between words/sentences during
-playback) – applied live via ffmpeg, no new audio engine, no new install
-step. Off by default; needs FFmpeg (Help &gt; Get FFmpeg…, now an
-Advanced row). Full seek/scrub-bar support while enhanced, not a
-degraded mode. Distinct from the existing download-time silence trim
-(which permanently shortens the saved file’s leading/trailing silence
-once); Smart Speed is a live, reversible, mid-episode filter you can
-toggle on any episode at any time.</li>
+<li>Sound Enhancements (Playback &gt; Sound &gt; Sound Enhancements…):
+an equalizer preset (Flat/Bass Boost/Voice Clarity/Podcast), a
+compressor (“Even Out Volume”), and Smart Speed (trims silence between
+words/sentences during playback) – applied live via ffmpeg, no new audio
+engine, no new install step. Off by default; needs FFmpeg (Help &gt; Get
+FFmpeg…, now an Advanced row). Full seek/scrub-bar support while
+enhanced, not a degraded mode. Distinct from the existing download-time
+silence trim (which permanently shortens the saved file’s
+leading/trailing silence once); Smart Speed is a live, reversible,
+mid-episode filter you can toggle on any episode at any time.</li>
 <li>Download All Episodes and Remove All Episodes, on every show’s
 context menu (Podcast Manager and the main library tree alike): Download
 All queues everything not already downloaded or in progress; Remove All

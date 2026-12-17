@@ -2,6 +2,320 @@
 
 ## 1.0.0
 
+### Find speakers: a more accurate model, and who talked how long (2026-12-16)
+
+- **A new speaker model.** Find speakers now uses NVIDIA's Nemotron-3
+  speaker model, an optional download of about 121 MB in **Speech Models**.
+  Where QUILL does not already have onnxruntime, the library that runs it,
+  about 17 MB more comes with it; the confirmation names both sources and
+  licences before anything downloads. In QUILL's tests it gave 94 percent of
+  turns to the right speaker with two voices and 93 percent with three or
+  four, up from 88, 70 and 73. On an 80-minute podcast with two hosts it
+  found two speakers; the older models found six.
+- **A change of speaker lands where it was said.** The model works out who
+  is talking every 10 milliseconds, before the words are written, so a new
+  speaker starts a new paragraph at the right word, even in the middle of a
+  sentence. A quick "yes" from the other person is kept as theirs.
+- **Faster.** About 3 minutes for an hour of recording on the test computer,
+  down from about 7. Progress says **Finding speakers**, then
+  **Transcribing**. Stop works in both.
+- **Your count is kept.** Choose 2 to 8 in **How many speakers** and it
+  never finds more voices than that.
+- **The older models still work.** If you have them and not the new one,
+  Find speakers uses them as before. Their Speech Models row appears only
+  where they are installed. You need only one.
+- **Speakers List (Ctrl+Shift+F)** in the transcript reader: every
+  speaker with how long they talk, their share of the talking, their number
+  of turns and when they were first heard. **Enter** goes to their next turn.
+- **Where Am I (W)** now also says how long the turn you are on runs.
+- **Cancel Download** stops the whole download, onnxruntime included. A
+  download that is missing a part says which part, and is never called ready.
+
+### Check an image description
+
+**Tools > Advanced > Describe Image at Cursor** now announces an empty
+description as decorative. For an HTML image without an `alt` attribute,
+QUILL announces missing alt text. Descriptions keep quotation marks and
+apostrophes.
+
+### Phonon English voices when you choose them
+
+**QUILL** keeps the local speech engine and offers a one-time download
+of about 75 MB for the default voice and 37 English voices. If an older
+copy is already on the computer, you can use it as before. Open **Tools > Speech > Speech and Dictation...**.
+On **Speech (Offline)** choose **Phonon**, then press **Enter** in Voices.
+**No** keeps your current voice. **Yes** gets the files from Gradium on
+huggingface.co. Your text and audio stay on the computer.
+
+Press **Ctrl+Shift+PageUp** to stop or retry the download in Progress.
+**Ctrl+Shift+PageDown** reads the status. You can keep using the system
+voice while you wait. Once downloaded, the voices work offline.
+
+### Progress: one window for long work in the background (2026-12-15)
+
+**Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+Speech Models, offline speech setup, Whisperer and voice model downloads
+also report progress. Each shows the steps its provider can report.
+
+**Tools > Dictation > Progress...** (Ctrl+Shift+PageUp) replaces Transcriptions
+on This Computer. It is the family's window for every long job in the
+background, in every QuillVille app: recordings being transcribed and speech
+models downloading. Running work comes first, then what waits in the order it
+will run, then the last fifty finished jobs; each row says its kind, state,
+percent, time taken, time left and engine, and **Details** tells the rest,
+including why a job failed and what to try. **Move Up** and **Move Down** change
+the order the queue runs in, in every app; **Stop**, **Retry**, **Open Result**,
+**Open Folder**, **Copy Details** and **Forget** are beside them. It opens by
+itself when work starts, with the new job selected (**Show this window when
+work starts** turns that off). **Minimize to Status Bar** (Alt+M) or Escape
+hides it while the work carries on. A **Progress** cell in the status bar says
+the work in one line while it runs, and Enter on it brings the window back.
+**Help > Say Progress** (Ctrl+Shift+PageDown, the same key in every app) speaks
+it in full words, and **Activity** (Shift+F9) lists work another app is
+running. A transcription now writes how far it has got about every two seconds
+and on each step, so every app shows the same live percent.
+
+After an accessibility review, the window keeps focus on the job's row after
+Stop, Retry, Forget or Move (a button that turns itself off no longer drops
+focus somewhere else and cuts the sentence short), answers F1, is titled
+"Progress - QUILL", holds one row saying "Nothing is running in the background."
+when idle, and says where a moved job now waits ("2nd of 4 waiting"). Hiding it
+returns you to the window you came from. A job another app finished is said
+once, quietly, and only when that app has closed or the window is in front.
+Times are in whole words ("6 minutes left"), the status bar keeps the focused
+cell when the Progress cell comes or goes, and the Progress cell holds still
+while you are on it. Retrying a model download makes the same free-space and
+metered-connection checks as Speech Models, and Speech Models does not offer
+Download for a model already downloading. When a recording's transcription
+reaches **Finding speakers**, the status bar, Activity, the Progress window
+and the notification say so, and you hear it once. Help > Say Progress has no
+access key now: every letter of it was already taken in Help.
+
+### Find speakers in a recording
+
+Use **Shift+F5**, then **Alt+F** to label a conversation by who spoke
+first. **Alt+H** lets you choose **Not sure** or 2 to 8 speakers. Find speakers starts off. This editor remembers your choice.
+
+The speaker model is an optional download of about 121 MB in **Speech
+Models**. The Progress window reports the speaker step before transcription. Labels
+follow the phrases into timed cues. The words survive a failed speaker step.
+Review the labels, especially with three or more voices.
+
+### Choose where recordings and words go (2026-12-16)
+
+Captions and offline Watch Folders can use an installed shared recording
+model. An older engine you selected stays available. For automatic OpenAI
+transcription, read **AI consent details** in the watch profile and agree
+there. **Then make** can send transcript words to the selected AI. Preview
+the action before saving.
+
+For local speaker labels, choose **Find speakers** in **Transcribe a
+Recording** (**Shift+F5**). If you used a Deepgram key in AI Hub, open
+**Dictation Settings** (**Alt+Shift+F6**), press **Alt+V** and choose
+**Deepgram**. Leave **Key** blank and press **Alt+S**. If a key can move,
+QUILL asks before transferring it for live dictation.
+
+### Choose the sections and format for a recording (2026-12-16)
+
+Press **Shift+F5**, then **Alt+U** for **Output and Sections**.
+Open your transcript in a new document or insert it at the cursor when
+you open the result. A selection stays intact. Pick a format, use existing
+chapters or find them on this computer, then choose the speaker labels
+and times you want to read.
+
+**Transcribe a Recording** is directly under **Tools > Speech**.
+The offline audio or video row and the AI menu's Transcribe Audio File
+open the same recording window. WordPress captions and audio transcripts
+use the same local models and return to the WordPress review.
+
+### Read by speaker or section (2026-12-16)
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. **Open Result** opens a
+copy of older jobs that have no saved destination.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+### Choose a service for each recording (2026-12-16)
+
+- **Shift+F5**, then **Alt+V**, opens **Set Up Cloud Transcription**.
+  You can also reach it from AI > Accounts and Usage or Progress > Settings.
+- Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or Microsoft
+  Azure Fast Transcription and MAI-Transcribe-2 with your own key. Test
+  asks before sending three seconds of generated silence. Safe Mode blocks
+  cloud setup and transcription.
+- **Try the First Minute** uses a local model only. Cloud setup keeps
+  focus on an available control during Test and after Remove.
+- A local model remains the default. Review the cost estimate, company and
+  privacy details before sending each recording. No is selected by default.
+  Retry asks again. Keys stay in the system's secure store.
+- Google and Microsoft can supply speaker labels. With OpenAI, Find
+  speakers runs locally. Which AI Am I Using names the current or last
+  recording engine.
+
+### More retired AI models are gone: read-aloud, chat and pictures (2026-12-15)
+
+The companies behind these models are shutting them down, so QUILL stops
+offering them now and moves a saved choice to the replacement each company
+names:
+
+- **Gemini read-aloud voices** use **Gemini 3.8 Flash** (the default) or
+  **Gemini 3.8 Flash-Lite** (costs less). Google shuts down the Gemini 2.5
+  Flash and Pro voices on 18 December 2026. A saved 2.5 choice uses 3.8 Flash;
+  the voices keep their names. Read-aloud now asks Gemini the way Google's
+  speech guide shows for the 3.8 voices (its Interactions API), rather than
+  the older request the 2.5 voices took.
+- **OpenAI is no longer a read-aloud choice.** OpenAI shuts down all of its
+  read-aloud voices (tts-1, tts-1-hd and gpt-4o-mini-tts) on 6 January 2027,
+  and the only replacement it names needs a live voice connection that QUILL
+  does not use. AI Voice set to OpenAI moves to Google Gemini the next time you
+  use it, and says so once. Voice replies in Ask Quill that were set to an
+  OpenAI voice are read in QUILL's own voice until you choose another, and say
+  why. A translated audio export that named an OpenAI voice is read with your
+  Read Aloud voice instead. Ask Quill's answers are no longer spoken in an
+  OpenAI voice; they come through your screen reader.
+- **OpenAI chat** uses **gpt-6-luna**. OpenAI shuts down gpt-4o, gpt-4o-mini,
+  gpt-4.1 and gpt-4.1-mini on 14 January 2027 and names gpt-6-luna for all
+  four. It is the new OpenAI default (and the default for a custom
+  OpenAI-compatible service), the suggested models are gpt-6-luna,
+  gpt-6.1-terra and gpt-6.2-sol, and a saved choice of a retiring model, on
+  OpenAI or OpenRouter, asks for gpt-6-luna. Translate Audio File's
+  translation step uses it too. Picture descriptions sent to OpenAI now name
+  their length limit the way GPT-6 requires.
+- **GPT-6 answers are not cut short.** GPT-6 models think before they answer,
+  and the thinking comes out of the same allowance as the answer, so a short
+  allowance could leave nothing to say. QUILL now asks OpenAI's models for the
+  least thinking each one accepts (none for gpt-6-luna, low for the others),
+  gives every answer room for OpenAI's recommended 25,000 tokens (you pay only
+  for what is used), and if the model still runs out before writing anything,
+  says so in a sentence instead of staying silent.
+- **Gemini pictures** use **gemini-3.1-flash-lite-image**. Google shuts down
+  gemini-2.5-flash-image, the old default, on 15 March 2027.
+- **OpenAI pictures** use **gpt-image-2.6-flare**, for making and for changing
+  a picture. OpenAI shuts down gpt-image-2, the old default, on 10 February
+  2027 and names gpt-image-2.6-flare (fast) or gpt-image-2.6-sunburst
+  (detailed editing). A saved older OpenAI picture model, including ones
+  OpenAI has already shut down, asks for gpt-image-2.6-flare.
+
+### Word and web pages say what they are (2026-12-15)
+
+Rich-mode HTML saves and new Word files use the document’s declared language or your spelling language.
+
+Every Word document QUILL saved said it was written by "python-docx" on 23
+December 2013, had no title, said it was in US English whatever language it
+was in, and had an empty paragraph wherever the text had a blank line. Word's
+Accessibility Checker flagged all of it, and a screen reader read "blank"
+between paragraphs. Now a Word document from QUILL has a title (its first
+heading, or the file name), your Windows user name as its author, today's
+date, and your spelling language (or the language of the book it came from)
+as its language, so screen readers and Word's proofing use the right one. The
+space between paragraphs comes from Word's paragraph styles instead of empty
+paragraphs; blank lines in a code block stay, and so does an empty paragraph
+you made in a Word document edited in rich mode. Saving over a Word document
+keeps its title, author, date and language. Saving as a web page now gives
+the page your language instead of always English, a main landmark, and the
+same readable styles as Export as HTML.
+
+### Retired AI and speech models are gone (2026-12-15)
+
+QUILL no longer offers or sends AI and speech models their makers have shut
+down or deprecated. A choice you saved of one moves to its replacement on its
+own:
+
+- **OpenAI transcription** uses **gpt-transcribe**. whisper-1,
+  gpt-4o-transcribe and gpt-4o-mini-transcribe (and its dated versions) shut
+  down on 26 February 2027 and are never listed. OpenAI dictation that was set
+  to one of them uses gpt-transcribe, and More Dictation Settings says so once.
+  A queued transcription that names one runs with gpt-transcribe.
+- **AI > Transcribe Audio File** sends gpt-transcribe in place of whisper-1.
+  The transcript is plain text, without timestamps, which gpt-transcribe does
+  not give. **Translate Audio File** now transcribes with gpt-transcribe and
+  then translates the words into English with the same OpenAI key, because
+  OpenAI's audio translation only ever worked with whisper-1.
+- **Google Gemini**: gemini-2.5-pro and gemini-2.5-flash, which Google shut
+  down on 1 December 2026, are no longer listed; a saved choice of either now
+  asks for **gemini-3.8-flash**, the new Gemini default. Google no longer lists
+  gemini-3.5-flash, the old default, either.
+- **ElevenLabs**: transcription uses **Scribe v2** (scribe_v2) in place of the
+  deprecated Scribe v1, and the fast read-aloud voice model is **Flash v2.5**
+  in place of the deprecated Turbo v2.5. A saved Turbo v2.5 is sent as Flash
+  v2.5.
+- **Google Cloud dictation** no longer offers the Global location, where
+  Google does not run Chirp 3, the model it uses. A saved Global location is
+  sent to the United States multi-region (us).
+
+### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
+
+**Parakeet Ultra 0.6B** joins the speech models you can download (671 MB). It
+is NVIDIA's Parakeet TDT 0.6B v3 trained further by Moondream, with fewer
+mistakes than v3 in each of its 25 European languages (9.55 percent on average
+on FLEURS against 11.62, Moondream's model card). It is now the suggestion for
+Spanish, and for English on a computer with 8 GB and two cores.
+
+**No longer offered for download:** Parakeet TDT 0.6B v3, Whisper medium and
+Whisper large-v3. If you already have one, nothing breaks: it stays in your
+list and works as before, and nothing is deleted (Remove in Speech Models gives
+the space back: 670 MB, 946 MB and 1.8 GB). Why: Whisper large-v3-turbo is the
+same model as large-v3 with a much smaller decoder and takes about half as
+long; for English, Parakeet Unified makes fewer mistakes than any Whisper and
+is about twenty times quicker than turbo; Parakeet Ultra covers Spanish and 23
+other European languages; and turbo stays for every other language. Everything
+still runs on your computer, with no account and no internet after the
+download. The user guide's "Models no longer offered for download" has the
+numbers and what to choose instead.
+
+**Transcribe a Recording suggests by language.** For English, Parakeet Unified
+comes first (an Open ASR average of 5.91 percent of words wrong against 6.34
+for v3, and the fewest mistakes in our own test); for Spanish, Parakeet Ultra.
+Nemotron's description now names the 28 languages NVIDIA rates ready to use,
+and Whisper large-v3 names both its licences (MIT from OpenAI, Apache-2.0 on
+its Hugging Face card).
+
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Find the record in **Tools > Customize and Support > Show Notifications**.
+Open **Settings > Transcription** to change the two notification switches.
+Press **Shift+F9** to review recent downloads even after a restart.
+
+### One speed scale for every Quill app (2026-12-15)
+
+Podcasts and every player in QUILL now play from 0.25 to 5 times, the same as
+QUILL Cast, Quill Radio, Quill Media Player and QUILL Studio, with the pitch
+kept. Speeds above 4 times really play now: before, the player stayed at 4
+times while announcing the faster speed. **Podcasts: Set Speed...** in the Command Palette
+(Ctrl+Shift+P) takes a speed such as 2.5 or a change such as x2, /2, +0.5 or
++20%. How far Speed Up and Speed Down move (quarter steps, fine steps of 0.05, a
+step of your own or a percentage) and the fastest speed (up to 100 times) are
+chosen once for every Quill app: **Podcasts: Speed Steps...** and **Podcasts:
+Fastest Speed...** in the Command Palette, or the same buttons in the
+Preferences of Cast, Radio, the Media Player or Studio. If you used podcasts
+before this change, the keys keep their fine 0.05 steps.
+
+### Workbench Options is on Ctrl+Comma (2026-12-14)
+
+In the GitHub Workbench and the WordPress Workbench, **Tools > Workbench
+Options...** now opens on Ctrl+Comma, the key that opens the settings in
+every QUILL app and window, as Preferences does in the editor. It was
+Ctrl+Shift+O. Across the family, Ctrl+Comma opens each app's settings and
+Ctrl+Shift+P its Command Palette, and a test now holds every app to both.
+
 ### The status bar keeps its arrow keys (2026-12-11)
 
 In the interactive status bar (F6), an arrow on the first or last cell used to
@@ -603,7 +917,7 @@ brings a whole folder." and takes focus. QUILL Studio, before its first book,
 says "No books yet. Narrate Documents (Ctrl+Shift+N) reads documents into a
 book, or Build From Recordings (Ctrl+Shift+B) makes one from your recordings." on a
 line that takes focus, where focus used to fall to the status bar. QUILL
-Transcribe's Set Up ends, whether finished or skipped, with "Practice Dictation (Ctrl+Shift+P) types only into its own box, a safe place to begin."
+Transcribe's Set Up ends, whether finished or skipped, with "Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin."
 
 ### The first useful task has a clear beginning in Cast, Radio and Media Player (2026-11-24)
 
@@ -4704,7 +5018,7 @@ Played and Next does the whole finish. The plan of record is
   Guide walks through it.
 - **The classic windows are still there, for one release.** If you would
   rather keep GitHub Items and Explore GitHub for now, open the Workbench, then
-  **Tools > Workbench Options...** (**Ctrl+Shift+O**), and on the Privacy page
+  **Tools > Workbench Options...** (**Ctrl+,**), and on the Privacy page
   check **Use the classic GitHub windows**. They will be retired in the release
   after this one.
 - Inside the Workbench, an action it does not do itself yet still opens GitHub
@@ -4786,7 +5100,7 @@ be lived in.
   rebuilt yet, such as merging, opens GitHub Items on that one item.
 - **It remembers where you were**: the last node, the open branches and the
   repositories you visited, for each account.
-- **Workbench Options** (**Tools**, **Ctrl+Shift+O**) is where GitHub preferences
+- **Workbench Options** (**Tools**, **Ctrl+,**) is where GitHub preferences
   live now: where the window opens, the default list, sort and state, how
   often notifications are checked, whether a check plays a sound or interrupts
   speech, pinned repositories and favorites, and privacy. The three GitHub
@@ -5766,9 +6080,10 @@ of these in the same change.
 
 ### Phonon voices (2026-11-02)
 
-- **Phonon, a new offline Read Aloud voice.** Gradium's Phonon 31m now comes
-  with QUILL and QUILL Studio: 37 English voices plus its own default, nothing
-  to download, and nothing sent anywhere. Choose **Phonon (neural, offline)**
+- **Phonon, a new offline Read Aloud voice.** This version bundled Gradium's
+  Phonon 31m with QUILL and QUILL Studio: 37 English voices plus its default.
+  New installs now offer the English pack as an optional download.
+  Choose **Phonon (neural, offline)**
   in Manage Voices. It starts speaking quickly and reads numbers, dates and
   email addresses well. Speed runs from 0.85 to 1.3 times normal. It needs a
   processor from about 2015 or later; on an older one the voices are marked
@@ -7998,7 +8313,7 @@ dict.md section 4, "Modes" and "Coach". Design record section 29.
   the profile (Alt+A) and the lock (Alt+B).
 - **QUILL Transcribe**: Dictation > Dictation Profile... (Ctrl+Shift+F,
   `ProfileDialog`), Lock Profile (Ctrl+Shift+L), Practice Dictation...
-  (Ctrl+Shift+P, new `transcribe_practice.py`), Help > Tutorials...
+  (Ctrl+Alt+P, new `transcribe_practice.py`), Help > Tutorials...
   (Ctrl+Alt+F1); tray read-out and row; profile in the window, tray name and
   Dictation Status. New `transcribe_coach.py`.
 - **Recognition test**: `quill/core/transcribe/practice.py`; the word-error
@@ -9817,7 +10132,7 @@ Quill Converter has not been published yet, so this lands in 1.0.0 (build 1).
   308) redirect changes a feed's address; every failure is a plain sentence;
   conditional requests (ETag and Last-Modified); feed checks on their own
   pool; https first for plain-http feeds; a 48 MB feed cap with a note when a
-  feed is cut off. Feed Check gains Find This Show's New Feed. Details in
+  feed is cut off. Feed Check gains Find New Address. Details in
   QUILL Cast's changelog.
 - **OPML import** keeps empty folders and file order, flags same-name feeds
   within one file, refuses addresses with no real host, keeps description,

@@ -53,7 +53,8 @@ def test_the_winamp_key_answers_none_rather_than_seeking_to_zero(text: str) -> N
 
 def test_both_apps_reach_it_from_a_menu_and_not_only_a_letter_key() -> None:
     """The gap 11.8 closed in Cast: no menu item, no command, no palette row."""
-    cast_menu = (REPO / "quill" / "apps" / "podcasts_menu.py").read_text(encoding="utf-8")
+    # Cast's Go to Position is on the Playback menu since R-MENUS.
+    cast_menu = (REPO / "quill" / "apps" / "podcasts_menu_playback.py").read_text(encoding="utf-8")
     radio_menu = (REPO / "quill" / "apps" / "radio_video_menu.py").read_text(encoding="utf-8")
     palette = (REPO / "quill" / "ui" / "podcasts" / "palette_commands.py").read_text(
         encoding="utf-8"

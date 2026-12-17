@@ -103,12 +103,45 @@ def cameras_from(mf: list[str], ds: list[str]) -> list[Camera]:
     # Two cameras with one name: "Integrated Webcam" and "Integrated Webcam 2".
     seen: dict[str, int] = {}
     named = []
-    for camera in cameras:
+    for camera in _without_private_pearl(cameras):
         base = camera.name or "Camera"
         seen[base] = seen.get(base, 0) + 1
         label = base if seen[base] == 1 else f"{base} {seen[base]}"
-        named.append(Camera(label, camera.ways, label))
+        if _is_private_pearl(base):
+            named.append(Camera(PEARL_NEEDS_BRIDGE, camera.ways, label))
+        else:
+            named.append(Camera(label, camera.ways, label))
     return named
+
+
+#: Freedom Scientific's own PEARL device, which only OpenBook and JAWS may open.
+#: Other programs reach the PEARL through FS's free Document Camera Driver
+#: (FSCamDSBridge), which lists it as "PEARL Proxy". pagescan leaves the private
+#: device out the same way (PneumaSolutions/pagescan#36).
+PRIVATE_PEARL = "pearl"
+PEARL_NEEDS_BRIDGE = (
+    "PEARL (install Freedom Scientific's Document Camera Driver, 64-bit, to use it)"
+)
+
+
+def _is_private_pearl(name: str) -> bool:
+    return name.strip().casefold() == PRIVATE_PEARL
+
+
+def _without_private_pearl(cameras: list[Camera]) -> list[Camera]:
+    """Drop the private PEARL when the bridge's PEARL is listed; otherwise keep it.
+
+    With the bridge installed both appear, and only "PEARL Proxy" gives pictures.
+    Without it the private device is the only sign of the camera, so it stays,
+    labelled with what to install, rather than vanishing from the list.
+    """
+    bridged = any(
+        "pearl" in camera.name.casefold() and not _is_private_pearl(camera.name)
+        for camera in cameras
+    )
+    if not bridged:
+        return cameras
+    return [camera for camera in cameras if not _is_private_pearl(camera.name)]
 
 
 def _safely(lister) -> list[str]:  # type: ignore[no-untyped-def]

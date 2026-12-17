@@ -36,6 +36,7 @@ from typing import Any
 from quill.core.counted import plural
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import kind_route
+from quill.core.wordpress.workbench_site_copy_order import term_id
 from quill.core.workbench.export import export_rows, markdown_table  # shared since 2026-11-17
 from quill.core.workbench.spreadsheet import header_name as _header
 from quill.core.workbench.spreadsheet import read_spreadsheet
@@ -154,14 +155,10 @@ def _term_ids(api: WordPressApi, route: str, names: str) -> list[int]:
     for name in (n.strip() for n in names.split(",")):
         if not name:
             continue
-        found = api.get(route, search=name, _fields="id,name")
-        match = next(
-            (t for t in found or [] if str(t.get("name", "")).casefold() == name.casefold()), None
-        )
-        if match is None:
-            match = api.post(route, {"name": name})
-        if isinstance(match, dict) and match.get("id"):
-            ids.append(int(match["id"]))
+        # Exact name past the first page of search, term_exists reused (#2636).
+        ident = term_id(api, route, {"name": name})[0]
+        if ident:
+            ids.append(ident)
     return ids
 
 

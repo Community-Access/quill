@@ -159,8 +159,19 @@ def test_my_playlists_pages_and_sorts() -> None:
     assert opener.query(1)["pageToken"] == "p2"
 
 
-def test_quota_exceeded_is_one_sentence_and_never_retried() -> None:
-    body = {"error": {"code": 403, "message": "quota", "errors": [{"reason": "quotaExceeded"}]}}
+@pytest.mark.parametrize("reason", ["rateLimitExceeded", "userRateLimitExceeded"])
+def test_rate_limit_is_temporary_and_never_retried(reason):
+    opener = _Opener((403, {"error": {"errors": [{"reason": reason}]}}))
+    with pytest.raises(oauth.YouTubeOAuthError) as caught:
+        api.rate("tok", "vid", api.LIKE, opener=opener)
+    assert not isinstance(caught.value, api.QuotaExceeded)
+    assert "wait a minute" in api.plain(caught.value).lower()
+    assert len(opener.requests) == 1
+
+
+@pytest.mark.parametrize("reason", ["quotaExceeded", "dailyLimitExceeded"])
+def test_quota_exceeded_is_one_sentence_and_never_retried(reason) -> None:
+    body = {"error": {"code": 403, "message": "quota", "errors": [{"reason": reason}]}}
     opener = _Opener((403, body))
     with pytest.raises(api.QuotaExceeded) as caught:
         api.subscribe("tok", "UCabc", opener=opener)
@@ -168,6 +179,13 @@ def test_quota_exceeded_is_one_sentence_and_never_retried() -> None:
         "YouTube's daily limit for QUILL has been reached; try again tomorrow."
     )
     assert len(opener.requests) == 1
+
+
+def test_quota_class_uses_the_reason_not_a_provider_message():
+    opener = _Opener((403, {"error": {"message": api.QUOTA_SENTENCE}}))
+    with pytest.raises(oauth.YouTubeOAuthError) as caught:
+        api.subscribe("tok", "UCabc", opener=opener)
+    assert not isinstance(caught.value, api.QuotaExceeded)
 
 
 def test_other_errors_are_plain_sentences() -> None:
