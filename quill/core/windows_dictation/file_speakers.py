@@ -27,7 +27,12 @@ from dataclasses import replace
 from typing import Any
 
 from quill.core.error_codes import CodedError
-from quill.core.transcription.speakers import VoiceSpan, speaker_numbers
+from quill.core.transcription.speakers import (
+    VoiceSpan,
+    fold_small_voices,
+    smooth_short_flips,
+    speaker_numbers,
+)
 from quill.core.windows_dictation.file_transcript import FileTranscript, Paragraph, Phrase
 
 __all__ = [
@@ -37,9 +42,11 @@ __all__ = [
     "STOPPED_WITH_ERROR",
     "Diarize",
     "SpeakerFindingError",
+    "VoicePrint",
     "find_speakers",
     "label_transcript",
     "real_diarizer",
+    "real_voice_printer",
     "speaker_step",
     "speakers_missing_sentence",
 ]
@@ -55,6 +62,11 @@ ONE_VOICE = "Find speakers found only one voice, so the transcript has no speake
 #: ``(samples, step) -> voices``: *step(done, total)* reports progress and
 #: returns True to stop.
 Diarize = Callable[[Any, Callable[[int, int], bool]], list[VoiceSpan]]
+#: ``(start_s, end_s) -> voice print`` for a stretch of the recording, or None
+#: when that stretch is too short or the print could not be made.
+VoicePrint = Callable[[float, float], "Sequence[float] | None"]
+#: The shortest stretch worth a voice print (a shorter one says too little).
+_SHORTEST_PRINT_SECONDS = 0.5
 #: Said when the diarizer fails; the error itself goes to the log, never the notice.
 STOPPED_WITH_ERROR = (
     "Speakers were not found: speaker finding stopped with an error. The words are kept."
@@ -70,16 +82,15 @@ class SpeakerFindingError(CodedError):
 
 
 def speakers_missing_sentence() -> str:
-    """How to get the two models, for a person who asked for speakers."""
-    from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING
+    """How to get the newer model, for a person who asked for speakers."""
+    from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING_NEMOTRON
     from quill.core.windows_dictation.model_types import megabytes
 
-    size = megabytes(SPEAKER_FINDING.download_bytes)
+    size = megabytes(SPEAKER_FINDING_NEMOTRON.download_bytes)
     return (
-        "Speakers were not found: speaker finding needs its two models "
-        f"({size} together), which are not on this computer. Check "
-        "Find speakers in Transcribe a Recording to download them, or download them in "
-        "Dictation Settings, Speech Models."
+        f"Speakers were not found: speaker finding needs its model ({size}), which is not "
+        "on this computer. Check Find speakers in Transcribe a Recording to download it, "
+        "or download it in Dictation Settings, Speech Models."
     )
 
 
@@ -117,6 +128,41 @@ def real_diarizer(speakers: int = 0) -> Diarize:
     return run
 
 
+def real_voice_printer(samples: Any) -> VoicePrint | None:
+    """Voice prints for stretches of *samples*, from the downloaded TitaNet
+    small model through sherpa-onnx, for the cleanup's fold
+    (:func:`~quill.core.transcription.speakers.fold_small_voices`). None when
+    the model is not here or will not load: the fold then goes by talk time."""
+    from quill.core.windows_dictation.post_passes import speaker_model_paths
+
+    paths = speaker_model_paths()
+    if paths is None:
+        return None
+    try:
+        from quill.core.windows_dictation.local_recognizer import _import_sherpa
+
+        sherpa = _import_sherpa()
+        extractor = sherpa.SpeakerEmbeddingExtractor(
+            sherpa.SpeakerEmbeddingExtractorConfig(model=str(paths[1]), num_threads=2)
+        )
+    except Exception as error:  # noqa: BLE001 - the fold falls back to talk time
+        _log.warning("voice prints unavailable: %s", type(error).__name__)
+        return None
+
+    def voice_print(start: float, end: float) -> Sequence[float] | None:
+        if end - start < _SHORTEST_PRINT_SECONDS:
+            return None
+        try:
+            stream = extractor.create_stream()
+            stream.accept_waveform(16000, samples[int(start * 16000) : int(end * 16000)])
+            stream.input_finished()
+            return [float(v) for v in extractor.compute(stream)]
+        except Exception:  # noqa: BLE001 - one missing print only weakens the fold
+            return None
+
+    return voice_print
+
+
 def _with_notice(transcript: FileTranscript, sentence: str) -> FileTranscript:
     notice = " ".join(part for part in (transcript.notice, sentence) if part)
     return replace(transcript, notice=notice)
@@ -131,6 +177,7 @@ def find_speakers(
     cancelled: Callable[[], bool] = lambda: False,
     check: Callable[[], None] = lambda: None,
     report: Callable[[float], None] = lambda _fraction: None,
+    printer: Callable[[Any], VoicePrint | None] | None = None,
 ) -> FileTranscript:
     """The step itself: *blocks* (the decoded 16 kHz recording, emptied here
     to free the memory) through the diarizer, then :func:`label_transcript`.
@@ -164,7 +211,14 @@ def find_speakers(
             # This engine may run to completion after Stop. Do not label
             # words or pass its result back to the writer.
             voices = []
-        labelled = label_transcript(transcript, voices) if voices else transcript
+        if voices:
+            make_prints = printer or (real_voice_printer if diarizer is None else None)
+            prints = make_prints(samples) if make_prints is not None else None
+            labelled = label_transcript(
+                transcript, voices, keep_at_least=speakers, voice_print=prints
+            )
+        else:
+            labelled = transcript
     except SpeakerFindingError as error:
         check()
         return _with_notice(transcript, str(error.args[0]) if error.args else str(error))
@@ -234,9 +288,23 @@ def _capitalised(text: str) -> str:
     return text[:1].upper() + text[1:] if text[:1].islower() else text
 
 
-def label_transcript(transcript: FileTranscript, voices: Sequence[VoiceSpan]) -> FileTranscript:
+def label_transcript(
+    transcript: FileTranscript,
+    voices: Sequence[VoiceSpan],
+    *,
+    keep_at_least: int = 0,
+    voice_print: VoicePrint | None = None,
+    cleanup: bool = True,
+) -> FileTranscript:
     """*transcript* with each phrase given to a speaker, and paragraphs split
-    where the speaker changes. Unchanged when fewer than two voices speak."""
+    where the speaker changes. Unchanged when fewer than two voices speak.
+
+    Before numbering, the cleanup runs (PRD 5.6): a voice with under 4 percent
+    of the talk time joins the voice closest to it by *voice_print* (by talk
+    time without one), never below *keep_at_least* voices, and a phrase under
+    two seconds between two phrases of one other voice takes theirs. The
+    newer model's exact pieces skip it (*cleanup* False): it would undo a
+    quick reply that model hears correctly."""
     units: list[tuple[int, Phrase | None]] = []  # (paragraph index, phrase)
     spans: list[tuple[float, float]] = []
     for index, (paragraph, span) in enumerate(
@@ -252,6 +320,17 @@ def label_transcript(transcript: FileTranscript, voices: Sequence[VoiceSpan]) ->
     filled = _filled(speaker_numbers(spans, voices)) if units else None
     if filled is None:
         return transcript
+    durations = [max(0.0, end - start) for start, end in spans]
+    span_print = None
+    if voice_print is not None:
+        printer = voice_print
+
+        def span_print(index: int) -> Sequence[float] | None:
+            return printer(*spans[index])
+
+    if cleanup:
+        filled = fold_small_voices(filled, durations, span_print, keep_at_least=keep_at_least)
+        filled = smooth_short_flips(filled, durations)
     order: dict[int, str] = {}
     for number in filled:
         order.setdefault(number, f"Speaker {len(order) + 1}")

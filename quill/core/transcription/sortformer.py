@@ -567,8 +567,10 @@ def open_session(model_dir: Path, *, threads: int | None = None) -> Any:
     except (OSError, ValueError) as error:
         raise SortformerUnavailable("The speaker model's settings could not be read.") from error
     check_config(config)
-    model = model_dir / MODEL_FILE
-    if not model.is_file() or not (model_dir / f"{MODEL_FILE}_data").is_file():
+    # As downloaded, the graph sits in onnx/ beside config.json (the repository's layout).
+    folder = model_dir / "onnx" if (model_dir / "onnx" / MODEL_FILE).is_file() else model_dir
+    model = folder / MODEL_FILE
+    if not model.is_file() or not (folder / f"{MODEL_FILE}_data").is_file():
         raise SortformerUnavailable("The speaker model's files are not all there.")
     try:
         import onnxruntime  # type: ignore[import-not-found,import-untyped,unused-ignore]

@@ -1930,8 +1930,9 @@ a portable copy, keep the **dictation-models** folder beside the program.
    **No** sends nothing. Safe Mode blocks downloads and cloud use.
 
 2. For a local transcript, press **Alt+F** to change **Find speakers**.
-   Cast remembers your choice. If two small models are missing, you can
-   get them from Hugging Face (about 42 MB). Choose **Yes** to open
+   Cast remembers your choice. If the speaker model is missing, you can
+   get it from Hugging Face (about 121 MB, plus about 17 MB of supporting
+   software where Cast needs it). Choose **Yes** to open
    **Speech Models**. Choose **Download** (**Alt+D**) and wait there
    until it finishes. Close Speech Models. Or choose **No** and continue
    without labels. Safe Mode blocks new downloads. Speaker finding runs
