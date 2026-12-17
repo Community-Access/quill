@@ -1,0 +1,125 @@
+# Speaker finding with Nemotron-3: implementation tracker
+
+The plan of record is [speaker-finding-nemotron-prd.md](speaker-finding-nemotron-prd.md), written on 2026-12-16 from a day of measurements. Its section numbers are cited below as "PRD 5.2" and so on.
+
+This file is the **progress log**. Every item is ticked in the same commit that lands it, so anyone, person or AI, can pick the work up from the last tick. Started 2026-12-16 by Claude Code for Jeff.
+
+## How to pick this up
+
+1. Run `git log --oneline -- docs/design/speaker-finding-nemotron.md` to see the commits of this program. Each commit message names the tracker item it lands, for example "T3".
+2. Read the first unticked item below. Each item names its files, its tests and its definition of done.
+3. Before each commit, run the item's tests and the fast checks:
+   - `ruff check <files>`
+   - `ruff format --check <files>`
+   - `mypy quill\core quill\io`, scoped, never unscoped
+4. Before pushing a milestone, also run `pytest -q` (authoritative) and `python -m quill.tools.platform_report`.
+5. Markdown under `docs/` must be committed with its `.html` and `.epub` renderings. CI's `check_docs_artifacts.py` enforces this. Render one file exactly as `scripts/release_readiness.py` does:
+   - HTML: `pandoc X.md -f gfm+smart -t html5 -s --template docs/pandoc/quill-accessible.html5 --metadata pagetitle=... -o X.html`
+   - EPUB: `pandoc X.md -f gfm+smart -t epub3 --metadata identifier=... -o X.epub`, with `SOURCE_DATE_EPOCH` set
+6. House rules that bite here:
+   - no torch, ever
+   - system Python only, no virtual environments
+   - `quill/core` stays wx-free and mypy-strict
+   - new exceptions inherit `CodedError`
+   - each file keeps its existing line-ending style
+
+## Reference material outside the repository (Jeff's machine)
+
+- `C:\demo\speaker-test-kit\`: the working scripts (`nemotron3_reference.py` is the proven port; `corpus_bench.py` is the benchmark).
+- `C:\demo\paul.txt`: the 80-minute episode with speakers found by Nemotron-3 and words by Whisper large-v3-turbo.
+- The model files used in testing, pinned as in PRD 5.3, were downloaded to a scratch folder. Phase 2 downloads them through Speech Models like any model.
+
+## Decisions taken while implementing (newest last)
+
+- **2026-12-16, onnxruntime arrives as a pinned wheel, not through pip.**
+  - **Why:** the shared QuillVille runtime and the portable bundle carry no pip (`quill/core/speech/yt_dlp_update.py` explains this), and they exclude onnxruntime (`standalone/runtime/quillville-runtime.spec`). The full QUILL installer bundles onnxruntime already, through the `ocr` group.
+  - **What:** where `import onnxruntime` fails, the Nemotron speaker model's download also fetches the onnxruntime 1.32.0 wheel for this Python (cp311 to cp314, win_amd64) from files.pythonhosted.org. It is pinned by size and SHA-256 and verified by `download_verified`. Only the `onnxruntime/` package and its `.dist-info` are unzipped into `engine-packs/onnxruntime`, which `activate_engine_packs` adds to `sys.path`.
+  - **Checked:** on 2026-12-16 the extracted cp314 wheel imported and loaded the model with only numpy present (flatbuffers, packaging, protobuf and sympy blocked), so the wheel's other declared dependencies are not needed at run time.
+- **2026-12-16, the old speaker models stay, as the fallback** (PRD 5.8). New downloads are offered the Nemotron model.
+
+## Items
+
+### Phase 2a: the port (PRD 5.2, Appendix A)
+
+- [ ] **T1** `quill/core/transcription/sortformer.py`:
+  - `log_mel` (computed per chunk)
+  - `SpeakerCache`
+  - `diarize`
+  - `dominant`
+  - `voice_spans`
+  - `open_session`, with a `config.json` constants check
+  - `SortformerUnavailable` and `SortformerFailed`, both `CodedError`s
+  
+  Tests in `tests/unit/core/transcription/test_sortformer.py`, with pinned `.npy` fixtures generated once from the proven reference. Also an AST check that it imports no torch, transformers or nemo.
+
+### Phase 1: cleanup for the old pipeline (PRD 5.6, Appendix C)
+
+- [ ] **T2** Add `fold_small_voices` and `smooth_short_flips` to `quill/core/transcription/speakers.py`. Wire them into `file_speakers.find_speakers`, using TitaNet voice prints when it can and folding by talk time when it cannot. They must never fold below a user-given count. Tests included.
+
+### Phase 2b: download, runtime, notices (PRD 5.3, 5.4, 4.5, 4.6)
+
+- [ ] **T3** `quill/core/speech/onnxruntime_pack.py`:
+  - pinned wheels
+  - `onnxruntime_available()`
+  - `install_onnxruntime()`, blocked in Safe Mode
+  - the pack folder added to `engine_install._known_pack_dirs`
+  
+  Tests, plus the network egress row text.
+- [ ] **T4** Catalogue entry `SPEAKER_FINDING_NEMOTRON` in `model_catalog_speakers.py`, plus:
+  - `quill/assets/licences/OpenMDW-1.1.txt`
+  - NVIDIA's pinned model card
+  - `model_store.download` fetching onnxruntime when needed
+  - `model_store.remove` and `speaker_model()` knowing the new id
+  - `speakers_ready()` true with either model
+  
+  Tests included.
+- [ ] **T5** Third-party notices: the two entries of PRD 4.5 in `docs/legal/THIRD_PARTY_NOTICES.md` and its renderings, `THIRD-PARTY-NOTICES-QUILL.txt`, and the per-app notices that ship Find speakers.
+
+### Phase 2c: speakers first (PRD 5.1, 5.5)
+
+- [ ] **T6** `file_speakers.plan_speakers` and `FileTranscriber._run`:
+  - run Nemotron first
+  - cut phrases at speaker changes (`pieces`)
+  - carry the speaker into each `Phrase`
+  - number speakers in order first heard
+  - follow the fallback order and its sentences
+  - merge down to a user-given speaker count
+  - keep cloud units to one speaker
+  - progress share and stage order
+  - Stop during the speaker pass
+  
+  Tests included.
+
+### UI (needs the accessibility lead's review first)
+
+- [ ] **T7** Find speakers offer and Speech Models:
+  - offer the Nemotron model
+  - a new row in Speech Models
+  - help text, the estimate and the old row's wording
+  
+  The accessibility lead reviews first. Regenerate the F1 help reference if any help text changes.
+
+### Proof
+
+- [ ] **T8** A real-model test, skipped unless the model is installed: the corpus benchmark from PRD 7.2. Run it here with the model and record the numbers in this file.
+- [ ] **T9** All gates green, then push:
+  - `pytest -q`
+  - ruff
+  - scoped mypy
+  - `platform_report`
+  - check_docs_artifacts
+  - the house pre-push checks
+
+### Phase 3: rename and merge speakers (PRD 5.7)
+
+- [ ] **T10** Design reviewed by the accessibility lead, then built as shared UI in the transcript views of QUILL, QUILL Lite, Cast and Transcribe.
+
+### Later (not in this program)
+
+- [ ] **T11** One release after T6 ships, retire the old pipeline (PRD 5.8), about 400 lines.
+- [ ] **T12** Words: hint the engine with the feed's title and hosts, and recognise whole speaker turns (PRD 9 and 9a).
+- [ ] **T13** Port fidelity against NVIDIA's torch code (PRD 7.2), on a machine outside QUILL.
+
+## Progress log
+
+- 2026-12-16: tracker and PRD added (T0).
