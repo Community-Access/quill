@@ -1164,6 +1164,21 @@ announce only the outcome, such as “Renamed 31 turns to Bryce”</li>
 <strong>before</strong> it is written.</p></li>
 </ul>
 <h3 id="58-code-that-goes-away">5.8 Code that goes away</h3>
+<p><strong>Done early, on 2026-12-17 (T11), before any release.</strong>
+The plan below waited one release so that people with only the old
+models kept a working path. That turned out to be nobody: the old pair
+arrived on 2026-12-16 (#4471) and no published release ever contained
+it, so only test builds could have it. Jeff asked for it before the Cast
+build. What was removed, and the little that was kept, is in the
+tracker’s T11 entry:</p>
+<ul>
+<li><code>label_transcript</code> and <code>_filled</code> stayed,
+because speakers-first labels with them.</li>
+<li>A retired catalogue record stayed, so Speech Models can still remove
+a test build’s copy.</li>
+<li>The Gemini overlap matcher was moved onto Nemotron.</li>
+</ul>
+<p>The original plan follows, for the record.</p>
 <p><strong>At first, nothing is deleted.</strong> Phase 2 adds about 400
 lines (the port, about 200; the wiring, about 120; the catalogue and
 installer, about 80). The old path stays as the fallback for people who

@@ -116,7 +116,7 @@ This file is the **progress log**. Every item is checked off in the same commit 
 
 ### Later (not in this program)
 
-- [ ] **T11** One release after T6 ships, retire the old pipeline (PRD 5.8), about 400 lines.
+- [x] **T11** Retire the old pipeline (PRD 5.8). Done early, on 2026-12-17, before any release; see the log below.
 - [ ] **T12** Words: hint the engine with the feed's title and hosts, and recognise whole speaker turns (PRD 9 and 9a).
 - [ ] **T13** Port fidelity against NVIDIA's torch code (PRD 7.2), on a machine outside QUILL.
 
@@ -246,6 +246,31 @@ This file is the **progress log**. Every item is checked off in the same commit 
   - **Before building:** the accessibility lead reviews it first, since it changes the box from a text field into a combo box. QUILL must get the same ability (the Lite-never-ahead rule).
 - 2026-12-17, closing out what can be done now:
   - **T10b was already built.** `quill/ui/podcasts/recording.py` `people()` passes an episode's `podcast:person` names to the transcript reader. Rename Speaker offers them as "Use an episode credit", never applied silently (`transcript_reader_commands.rename_speaker`).
-  - **T11 waits on purpose.** It retires the old pipeline one release *after* this ships; nothing has shipped yet.
+  - **T11 waits on purpose.** It retires the old pipeline one release *after* this ships; nothing has shipped yet. (Superseded the same day: Jeff asked for it now, so it was done early; see below.)
   - **T12 is issue #4595.** File transcription runs the sherpa recognizers, which take no prompt (`PROMPT_UNSUPPORTED`). An engine decision has to come first, and PRD section 9 marks it out of scope.
   - **T13 cannot be done on this machine.** It needs NVIDIA's torch code, and torch is banned here. Run it on a machine outside QUILL.
+- 2026-12-17, **T11 done early**, on branch `t11-retire-old-speakers`. Jeff asked for it before the Cast build ("we don't need them any longer"). It was safe because the old pair arrived on 2026-12-16 (#4471, f85dcd7ee) and no published release contains it, so nobody outside a test build can have it.
+  - **Removed (about 510 lines of product code, net):**
+    - `post_passes.py`: `build_diarizer`, `speaker_model_paths`, `speaker_turns`, `Turn`, `label_spans`, `SPEAKERS_ADOPTED` and `SPEAKERS_FOLDER`. `speakers_ready()` is `nemotron_ready()`.
+    - `file_speakers.py`: the post-hoc path (`real_diarizer`, `real_voice_printer`, `find_speakers`, `speaker_step`, `SpeakerFindingError`, `SPEAKERS_FROM`) and `label_transcript`'s cleanup. It went from 365 lines to about 160.
+    - `transcription/speakers.py`: `fold_small_voices`, `smooth_short_flips` and `as_voice_spans`. Nothing else used them.
+    - `file_transcribe.py`: the `speaker_step` call and the `diarizer` field. Find speakers always runs speakers first. Without Nemotron the words are kept, and the notice says how to get it.
+    - `model_catalog_speakers.py`: `SPEAKER_FINDING` as a download, its measured constants, `PLURAL_SPEAKER_MODELS` and the older branch of `speaker_minutes`.
+    - `scripts/bench_post_passes.py`: the `speakers` subcommand.
+    - The notices: the `recording-speakers` component. MIT and Apache-2.0 are still used elsewhere, so no licence went.
+  - **Kept, and why:**
+    - `label_transcript`, `_filled` and `_with_notice`. Speakers-first labels with them, and `_filled` gives an uncovered phrase its neighbour's voice.
+    - A minimal retired record, `EARLIER_SPEAKER_FINDING`, so Speech Models can find a copy a test build downloaded and remove it. `speaker_model()` does not return it. `model_store.download` refuses it. Retry ignores it.
+  - **Ported:** the Gemini overlap matcher (`gemini_speaker_match.py`) now uses `file_speakers.nemotron_diarizer()` rather than the old pair.
+  - **Speech Models:** the old row appears only where its files are. It reads "Earlier speaker finding models: Replaced by Speaker finding (Nemotron). 42 MB. Downloaded, not used." Download and Use are disabled, and the dialog never starts on it.
+    - Remove asks "Remove the earlier speaker finding models? Find speakers no longer uses them. QUILL and QUILL Lite share these files, so this frees 42 MB for both." No is the default.
+    - Then the progress field changes silently and focus returns to the list before Remove is disabled. The selection is restored, because wxMSW's `SetString` re-inserts the row. One announcement follows, after the focus move: "Earlier speaker finding models removed. 42 MB freed."
+    - The accessibility lead reviewed every string before it was written. All seven points were taken.
+    - The removal lives in `quill/ui/dictation_retired_speakers.py`, so the dialog stays under the default cap (598 to 597 lines).
+  - **Tests:**
+    - The real-voice helpers moved to `tests/unit/core/speaker_conversations.py` before `test_speaker_models_real.py`, `test_speaker_models_catalog.py` and `test_speaker_cleanup.py` were deleted.
+    - New regression tests: Find speakers without Nemotron offers Nemotron and never uses the old pair, even when its files are whole on disk (`test_file_speakers.py`, `test_speaker_download_path.py`, `test_transcribe_find_speakers.py`); the row is remove-only, and the default selection is never the old row (`test_speech_models_retired_row.py`); and the retired record is never downloaded or retried (`test_speaker_models_retired.py`).
+  - **Docs:** the "older models still work" and "you need only one" text is gone from the QUILL guide (chapter 9), and from the QUILL, QUILL Lite, Cast and Transcribe changelogs. The release notes and the what's-new pages were already clean.
+    - The QUILL Lite guide (chapter 9) and the Transcribe user guide still described the old pair throughout, so their Find speakers steps now match the QUILL guide's.
+    - The Cast user guide never mentioned the old pair. The Cast README's "two models, 42 MB" now says one model, 121 MB.
+    - Each says once that a copy from a test build can be removed in Speech Models.

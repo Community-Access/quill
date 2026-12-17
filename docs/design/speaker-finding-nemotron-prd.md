@@ -368,6 +368,14 @@ Nemotron-3's typical error is one extra speaker. The user's typical wish is real
 
 ### 5.8 Code that goes away
 
+**Done early, on 2026-12-17 (T11), before any release.** The plan below waited one release so that people with only the old models kept a working path. That turned out to be nobody: the old pair arrived on 2026-12-16 (#4471) and no published release ever contained it, so only test builds could have it. Jeff asked for it before the Cast build. What was removed, and the little that was kept, is in the tracker's T11 entry:
+
+- `label_transcript` and `_filled` stayed, because speakers-first labels with them.
+- A retired catalogue record stayed, so Speech Models can still remove a test build's copy.
+- The Gemini overlap matcher was moved onto Nemotron.
+
+The original plan follows, for the record.
+
 **At first, nothing is deleted.** Phase 2 adds about 400 lines (the port, about 200; the wiring, about 120; the catalogue and installer, about 80). The old path stays as the fallback for people who already downloaded the old speaker models.
 
 **One release after phase 2,** once telemetry-free field reports and Jeff's own use are happy, open a follow-up issue to retire the old pipeline:
