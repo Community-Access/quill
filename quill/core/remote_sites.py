@@ -168,7 +168,11 @@ def load_sites(*, for_change: bool = False) -> list[RemoteSite]:
     """
 
     path = _sites_path()
-    raw = read_json_strict(path, []) if for_change else read_json(path, [])
+    raw = (
+        read_json_strict(path, [], expected_type=(dict, list))
+        if for_change
+        else read_json(path, [])
+    )
     # Accept the versioned envelope {"schema_version", "sites": [...]} and the
     # legacy bare list, so old files keep loading.
     items = raw.get("sites", []) if isinstance(raw, dict) else raw

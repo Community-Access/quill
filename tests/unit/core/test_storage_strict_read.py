@@ -34,8 +34,9 @@ def test_read_json_or_default_is_explicitly_lenient(tmp_path: Path) -> None:
 def test_strict_read_rejects_a_wrong_top_level_shape(tmp_path: Path) -> None:
     path = tmp_path / "a.json"
     path.write_text("[]", encoding="utf-8")
+    assert read_json_strict(path, {}) == []
     with pytest.raises(StoreUnreadableError) as caught:
-        read_json_strict(path, {})
+        read_json_strict(path, {}, expected_type=dict)
     assert caught.value.damaged
     assert path.read_text(encoding="utf-8") == "[]"
 

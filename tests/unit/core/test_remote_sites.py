@@ -91,6 +91,26 @@ def test_save_and_load_round_trips_sorted() -> None:
     assert {entry["id"] for entry in raw["sites"]} == {"alpha", "beta"}
 
 
+def test_versioned_remote_sites_load_for_change(tmp_path: Path) -> None:
+    path = tmp_path / "remote-sites.json"
+    path.write_text(
+        json.dumps({
+            "schema_version": 1,
+            "sites": [
+                {
+                    "id": "alpha",
+                    "name": "Alpha",
+                    "protocol": "ftp",
+                    "host": "ftp.example.com",
+                }
+            ],
+        }),
+        encoding="utf-8",
+    )
+    loaded = load_sites(for_change=True)
+    assert [site.id for site in loaded] == ["alpha"]
+
+
 def test_upsert_replaces_existing_id() -> None:
     upsert_site(RemoteSite(id="x", name="X", protocol=PROTOCOL_SFTP, host="host"))
     upsert_site(RemoteSite(id="x", name="X2", protocol=PROTOCOL_SFTP, host="host"))
