@@ -142,3 +142,19 @@ def test_nothing_anywhere_is_none() -> None:
         .on("GET", f"{API}/events", _slug_lookup(False))
     )
     assert find_by_address(_api(site), "https://radio.example/nowhere/") is None
+
+
+def test_category_and_tag_archives_never_resolve_to_same_slug_posts() -> None:
+    site = (
+        _Site()
+        .on("GET", f"{API}/posts", _slug_lookup(True))
+        .on("GET", f"{API}/pages", _slug_lookup(True))
+    )
+    assert find_by_address(_api(site), "https://radio.example/category/open-day/") is None
+    assert find_by_address(_api(site), "https://radio.example/tag/open-day/") is None
+
+
+def test_category_and_tag_query_archives_never_resolve_to_items() -> None:
+    site = _Site()
+    assert find_by_address(_api(site), "https://radio.example/?cat=3") is None
+    assert find_by_address(_api(site), "https://radio.example/?tag=open-day") is None
