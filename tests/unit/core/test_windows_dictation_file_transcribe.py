@@ -399,6 +399,9 @@ def test_unknown_duration_without_readers_on_non_windows(monkeypatch, tmp_path) 
 
 @pytest.fixture
 def downloaded(monkeypatch):
+    from quill.core.windows_dictation import recording_models
+
+    monkeypatch.setattr(recording_models, "bundled", lambda language: ("whisper", "moonshine"))
     from quill.core.windows_dictation import model_store, openai_models
     from quill.core.windows_dictation.model_catalog import downloadable
 

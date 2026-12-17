@@ -13,6 +13,9 @@ import pytest
 
 from quill.core.windows_dictation import cloud_files, cloud_files_run
 from quill.core.windows_dictation.cloud_files import AZURE, GEMINI, GEMINI_MODEL, KeyStore
+from tests.recording_models import bundled_speech as bundled_speech
+from tests.recording_models import speech_files as speech_files
+from tests.recording_models import wait_for_models
 from tests.wx_session import patch_call_after, shared_wx_app
 
 wx = pytest.importorskip("wx")
@@ -218,7 +221,9 @@ def test_get_a_key_opens_the_company_page(keys):
 # -- Transcribe a Recording's side -------------------------------------------------
 
 
-def test_transcribe_dialog_lists_set_up_services_and_reaches_setup(keys, monkeypatch, tmp_path):
+def test_transcribe_dialog_lists_set_up_services_and_reaches_setup(
+    keys, monkeypatch, tmp_path, bundled_speech
+):
     from quill.core.windows_dictation import model_store, openai_models
     from quill.ui.dictation_transcribe_dialog import TranscribeFileDialog
 
@@ -232,6 +237,7 @@ def test_transcribe_dialog_lists_set_up_services_and_reaches_setup(keys, monkeyp
 
     dialog = TranscribeFileDialog(None, load_openai=False, weak=True, setup_cloud=setup)
     try:
+        wait_for_models(dialog)
         assert dialog.add_cloud.GetHelpText()
         assert "&" in dialog.add_cloud.GetLabel()
         assert GEMINI_MODEL not in [model.id for model in dialog._models]
@@ -247,7 +253,7 @@ def test_transcribe_dialog_lists_set_up_services_and_reaches_setup(keys, monkeyp
         dialog.Destroy()
 
 
-def test_removing_openai_hides_its_rows(keys, monkeypatch):
+def test_removing_openai_hides_its_rows(keys, monkeypatch, bundled_speech):
     from quill.core.windows_dictation import model_store, openai_models
     from quill.ui.dictation_transcribe_dialog import TranscribeFileDialog
 
@@ -255,6 +261,7 @@ def test_removing_openai_hides_its_rows(keys, monkeypatch):
     monkeypatch.setattr(openai_models, "cloud_problem", lambda **_k: "")
     dialog = TranscribeFileDialog(None, load_openai=False, weak=True)
     try:
+        wait_for_models(dialog)
         dialog.show_openai(["gpt-transcribe"])
         assert "openai:gpt-transcribe" in [model.id for model in dialog._models]
         dialog.show_cloud([], openai_off=True)

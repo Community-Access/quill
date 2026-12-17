@@ -250,6 +250,8 @@ def transcribe_whole(
     job: Any,
     progress: Progress | None = None,
     cancelled: Callable[[], bool] = lambda: False,
+    *,
+    permitted: Callable[[], bool] | None = None,
 ) -> CloudFileResult:
     """Transcribe *job*'s recording with Google Gemini or Microsoft Azure. Blocking.
 
@@ -280,10 +282,13 @@ def transcribe_whole(
         )
     if progress is not None:
         progress(0.02, 0.0)
+    location = "" if found.id == GEMINI else _azure_location()
+    if permitted is not None and not permitted():
+        raise CloudFileError("The recording or account changed. Approve it again before sending.")
     try:
         if found.id == GEMINI:
             return _run_gemini(job, path, key, progress, cancelled)
-        return _run_azure(job, path, key, progress, cancelled)
+        return _run_azure(job, path, key, progress, cancelled, location)
     except (CloudFileError, TranscriptionCancelled):
         raise
     except Exception as error:  # noqa: BLE001 - every failure becomes a sentence
@@ -353,11 +358,11 @@ def _run_azure(
     key: str,
     progress: Progress | None,
     cancelled: Callable[[], bool],
+    location: str,
 ) -> CloudFileResult:
     from quill.core.speech import azure_fast_transcribe as azure
     from quill.core.windows_dictation.file_transcribe import TranscriptionCancelled
 
-    location = _azure_location()
     if not location:
         raise CloudFileError(
             "Microsoft Azure needs the region or address of your Speech resource. Open "
