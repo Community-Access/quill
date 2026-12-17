@@ -110,6 +110,5 @@ def finish_download(
         install(progress)
     except onnxruntime_pack.OnnxRuntimeInstallError as error:
         raise ModelDownloadError(
-            f"{model.name} downloaded, but the onnxruntime it runs on did not: {error} "
-            "Choose Download again to finish."
+            f"{model.name} downloaded, but onnxruntime, which it needs, did not. {error}"
         ) from error

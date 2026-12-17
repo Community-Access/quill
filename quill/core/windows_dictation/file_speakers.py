@@ -82,16 +82,15 @@ class SpeakerFindingError(CodedError):
 
 
 def speakers_missing_sentence() -> str:
-    """How to get the two models, for a person who asked for speakers."""
-    from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING
+    """How to get the newer model, for a person who asked for speakers."""
+    from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING_NEMOTRON
     from quill.core.windows_dictation.model_types import megabytes
 
-    size = megabytes(SPEAKER_FINDING.download_bytes)
+    size = megabytes(SPEAKER_FINDING_NEMOTRON.download_bytes)
     return (
-        "Speakers were not found: speaker finding needs its two models "
-        f"({size} together), which are not on this computer. Check "
-        "Find speakers in Transcribe a Recording to download them, or download them in "
-        "Dictation Settings, Speech Models."
+        f"Speakers were not found: speaker finding needs its model ({size}), which is not "
+        "on this computer. Check Find speakers in Transcribe a Recording to download it, "
+        "or download it in Dictation Settings, Speech Models."
     )
 
 
