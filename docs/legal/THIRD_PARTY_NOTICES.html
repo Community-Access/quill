@@ -275,7 +275,7 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 </ul>
 <h2 id="summary-by-licence">Summary by licence</h2>
 <ul>
-<li>MIT License: 78 components</li>
+<li>MIT License: 81 components</li>
 <li>BSD 3-Clause License: 25 components</li>
 <li>Apache License, version 2.0: 22 components</li>
 <li>GNU General Public License, version 2: 10 components</li>
@@ -2200,6 +2200,24 @@ only when you ask. QUILL checks the pinned files before use.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
 </ul>
+<h3 id="ctranslate2-python-package">CTranslate2 (Python package)</h3>
+<ul>
+<li><strong>What it is:</strong> Runs Whisper with names on the
+processor. The pinned package is downloaded from PyPI with the first
+Whisper with names model, only when you ask.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> 4.8.2</li>
+<li><strong>Licence:</strong> MIT</li>
+<li><strong>Copyright:</strong> Copyright (c) 2019-2026 The CTranslate2
+Authors (OpenNMT)</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/OpenNMT/CTranslate2">https://github.com/OpenNMT/CTranslate2</a></li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice and the permission notice with every copy.</li>
+</ul>
 <h3 id="ptts-phonon-text-to-speech-runtime">ptts (Phonon text-to-speech
 runtime)</h3>
 <ul>
@@ -2765,6 +2783,55 @@ installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 lines and the licence text, and say the files were changed. The module’s
 header does: torch replaced by numpy, offline path only.</li>
+</ul>
+<h3
+id="whisper-with-names-whisper-base-small-large-v3-turbo-and-distil-whisper-large-v3-ctranslate2">Whisper
+with names: Whisper base, small, large-v3-turbo and Distil-Whisper
+large-v3 (CTranslate2)</h3>
+<ul>
+<li><strong>What it is:</strong> Optional models for transcribing
+recordings that are told the names to listen for: in QUILL Cast the
+show, the episode and its people, and everywhere My Words and Phrases.
+Downloaded from Hugging Face only when you choose one.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> faster-whisper conversions pinned by
+commit and SHA-256 in
+quill/core/windows_dictation/model_catalog_hinted.py</li>
+<li><strong>Licence:</strong> MIT (each model); converted by SYSTRAN
+(faster-whisper) and, for turbo, deepdml</li>
+<li><strong>Copyright:</strong> Whisper: Copyright (c) 2022 OpenAI;
+Distil-Whisper: Copyright (c) 2023 The HuggingFace Team</li>
+<li><strong>Upstream:</strong> <a
+href="https://huggingface.co/Systran">https://huggingface.co/Systran</a></li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice and the permission notice with every copy.</li>
+</ul>
+<h3
+id="whisper-with-names-feature-extractor-and-decoding-adapted-code">Whisper
+with names: feature extractor and decoding (adapted code)</h3>
+<ul>
+<li><strong>What it is:</strong> About 250 lines in
+quill/core/transcription/whisper_ct2.py and whisper_tokens.py: the
+log-mel features, the byte-level tokenizer, the list of non-speech
+tokens and the temperature fallback, ported to numpy so Whisper with
+names needs neither faster-whisper nor torch.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> faster-whisper 1.2 and OpenAI Whisper,
+adapted 2026-12-17</li>
+<li><strong>Licence:</strong> MIT</li>
+<li><strong>Copyright:</strong> Copyright (c) 2023 SYSTRAN; Copyright
+(c) 2022 OpenAI</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/SYSTRAN/faster-whisper">https://github.com/SYSTRAN/faster-whisper</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+lines and the MIT licence text with the code; the modules’ headers name
+their sources.</li>
 </ul>
 <h3 id="espeak-ng">eSpeak NG</h3>
 <ul>
@@ -6720,12 +6787,15 @@ Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm,
 truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG
 Drop Deck (adapted code), Dictation models: Moonshine tiny (English),
 Whisper tiny.en and tiny (ONNX), Silero VAD, ONNX Runtime (Python
-package), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech
-runtime), MathCAT, Piper text-to-speech engine, Whisper models (GGML
-format), whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR
-annotations, iamcal/emoji-data), BlindRadio network table, Image
-Description Toolkit (ideas and image prompt text), App icons, Page-turn
-sound (quill/assets/audio/page_turn.wav), Dial tuning hiss
+package), CTranslate2 (Python package), Whisper with names: Whisper
+base, small, large-v3-turbo and Distil-Whisper large-v3 (CTranslate2),
+Whisper with names: feature extractor and decoding (adapted code),
+Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime),
+MathCAT, Piper text-to-speech engine, Whisper models (GGML format),
+whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR annotations,
+iamcal/emoji-data), BlindRadio network table, Image Description Toolkit
+(ideas and image prompt text), App icons, Page-turn sound
+(quill/assets/audio/page_turn.wav), Dial tuning hiss
 (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL
 sound packs (Ink and the indent-tone packs), VS Code accessibility
 signal sounds (the VS Code Signals sound pack), Weather alert sound

@@ -338,8 +338,11 @@ class SherpaSharedProvider:
                 "Translating into English needs a recording in another language and a "
                 "multilingual Whisper model."
             )
+        from quill.core.windows_dictation.hinted_engine import takes_names
+
         warnings: list[str] = []
-        if request.initial_prompt:
+        hinted = takes_names(model_id)  # Whisper with names hears the prompt
+        if request.initial_prompt and not hinted:
             warnings.append(PROMPT_UNSUPPORTED)
         speakers = bool(request.diarize) and self._speakers_ready()
         if request.diarize and not speakers:
@@ -353,6 +356,7 @@ class SherpaSharedProvider:
             timestamps=request.output_timestamps,
             translate=request.translate_to_english,
             find_speakers=speakers,
+            hint=(request.initial_prompt or "") if hinted else "",
         )
         self._cancel.clear()
 

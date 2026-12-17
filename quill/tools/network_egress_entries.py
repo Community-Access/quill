@@ -520,7 +520,15 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "(quill/core/speech/onnxruntime_pack.py), fetched within the same consented "
         "Download. No audio is ever sent. (The earlier pyannote 3.0 and TitaNet small "
         "pair was retired on 2026-12-17 and is never fetched again; model_store.download "
-        "refuses it.)"
+        "refuses it.) "
+        "Also Whisper with names (2026-12-17, model_catalog_hinted.py, speaker finding "
+        "T12): MIT CTranslate2 conversions of Whisper base, small, Distil-Whisper "
+        "large-v3 and large-v3-turbo from huggingface.co/Systran and "
+        "huggingface.co/deepdml, pinned to a commit and SHA-256 like the others; and, "
+        "only where the app has no ctranslate2, the ctranslate2 4.8.2 wheel for this "
+        "Python from files.pythonhosted.org, pinned by size and SHA-256 "
+        "(quill/core/speech/ctranslate2_pack.py), fetched within the same consented "
+        "Download. The hint (show, episode, people, My Words) stays on the computer."
     ),
     "core/datalab_ocr.py::_default_opener": (
         "Consent-gated Tier-3 cloud OCR (Datalab Chandra Convert API; PRD §5.93). "

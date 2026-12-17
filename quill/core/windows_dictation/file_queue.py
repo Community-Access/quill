@@ -63,6 +63,8 @@ class TranscriptionJob:
     dash: str = "em"
     translate: bool = False
     keywords: list[str] = field(default_factory=list)
+    #: Words to listen for, for Whisper with names (hinted_engine.py).
+    hint: str = ""
     #: Find Speakers: who said what, as a stage after transcribing. Kept so a
     #: job resumed after a restart still does it; older entries read False.
     find_speakers: bool = False
@@ -113,6 +115,7 @@ class TranscriptionJob:
         values["keywords"] = [
             str(word) for word in values.get("keywords", ()) or () if str(word).strip()
         ]
+        values["hint"] = " ".join(str(values.get("hint") or "").split())
         count = _int(values.get("speaker_count"))
         values["speaker_count"] = count if 2 <= count <= 8 else 0
         values["progress"] = max(0.0, min(1.0, _float(values.get("progress"))))
@@ -145,6 +148,7 @@ class TranscriptionJob:
             remove_fillers=self.remove_fillers,
             dash=self.dash,
             keywords=tuple(self.keywords),
+            hint=self.hint,
             translate=self.translate,
             find_speakers=self.find_speakers,
             speaker_count=self.speaker_count if self.find_speakers else 0,

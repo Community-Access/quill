@@ -461,7 +461,25 @@ Retire the old pipeline (PRD 5.8). Done early, on 2026-12-17, before any
 release; see the log below.</label></li>
 <li><label><input type="checkbox" /><strong>T12</strong> Words: hint the
 engine with the feed’s title and hosts, and recognise whole speaker
-turns (PRD 9 and 9a).</label></li>
+turns (PRD 9 and 9a).</label>
+<ul>
+<li>2026-12-17, branch <code>speaker-t12-whisper-hints</code>,
+<strong>code done, docs and review open</strong>. Built:
+<ul>
+<li>Whisper with names in four optional tiers: a CTranslate2 engine plus
+a pinned ctranslate2 wheel;</li>
+<li>Cast’s hint (show, episode, people) and My Words in every app;</li>
+<li>grouping of one voice up to 28 s.</li>
+</ul></li>
+<li>Measured in PRD 9b. Not measured: the distil and turbo full runs
+were stopped at the usage limit.</li>
+<li>Still open:
+<ul>
+<li>the user guides, changelogs, release notes and what’s new;</li>
+<li>the accessibility lead’s review;</li>
+<li>mirroring the models to assets-v1, which needs Jeff’s go.</li>
+</ul></li>
+</ul></li>
 <li><label><input type="checkbox" /><strong>T13</strong> Port fidelity
 against NVIDIA’s torch code (PRD 7.2), on a machine outside
 QUILL.</label></li>
