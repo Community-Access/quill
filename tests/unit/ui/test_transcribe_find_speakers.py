@@ -179,9 +179,6 @@ def test_the_stored_choice_changes_only_when_the_person_changes_it() -> None:
 
 
 def test_checking_it_adds_the_cost_to_the_estimate(wx_app, quiet, tmp_path, monkeypatch) -> None:
-    from quill.core.windows_dictation import post_passes
-
-    monkeypatch.setattr(post_passes, "speaker_model_paths", lambda *_a: None)
     recording = tmp_path / "talk.wav"
     recording.write_bytes(b"RIFF")
     dialog = _dialog(paths=[recording])
@@ -191,7 +188,7 @@ def test_checking_it_adds_the_cost_to_the_estimate(wx_app, quiet, tmp_path, monk
         assert "Finding speakers adds" not in dialog.about.GetValue()
         dialog.speakers._ready = lambda: True
         _tick(dialog.speakers)
-        # Neither model here: the estimate is the newer one's, which the offer gets.
+        # Nemotron's estimate: the only model Find speakers runs.
         assert "Finding speakers adds about 3 minutes." in dialog.about.GetValue()
         _tick(dialog.speakers, False)
         assert "Finding speakers adds" not in dialog.about.GetValue()
@@ -306,15 +303,51 @@ def test_speech_models_lists_and_downloads_the_speaker_row(wx_app, monkeypatch, 
         dialog.Destroy()
 
 
-def test_the_estimate_follows_the_model_that_will_run(wx_app, monkeypatch) -> None:
-    from quill.core.windows_dictation import post_passes, speakers_nemotron
+def test_the_estimate_is_nemotrons_even_where_the_earlier_pair_is_here(
+    wx_app, monkeypatch, tmp_path
+) -> None:
+    """Regression (T11): the retired pair's slower estimate is gone with it."""
+    from quill.core.windows_dictation import model_store
+    from quill.core.windows_dictation.model_catalog_speakers import EARLIER_SPEAKER_FINDING
 
-    monkeypatch.setattr(speakers_nemotron, "nemotron_ready", lambda: False)
-    monkeypatch.setattr(post_passes, "speaker_model_paths", lambda *_a: ("seg", "emb"))
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    folder = model_store.model_folder(EARLIER_SPEAKER_FINDING)
+    folder.mkdir(parents=True)
+    for item in EARLIER_SPEAKER_FINDING.files:
+        (folder / item.name).write_bytes(b"\0" * item.size)
     frame, option = _option(ready=lambda: True, value=True)
     try:
-        assert option.estimate_lines(3600.0) == ["Finding speakers adds about 7 minutes."]
-        monkeypatch.setattr(speakers_nemotron, "nemotron_ready", lambda: True)
         assert option.estimate_lines(3600.0) == ["Finding speakers adds about 3 minutes."]
     finally:
         frame.Destroy()
+
+
+def test_find_speakers_without_nemotron_offers_nemotron_not_the_earlier_pair(
+    tmp_path, monkeypatch
+) -> None:
+    """Regression (T11): with the earlier pair whole on disk and Nemotron
+    missing, checking Find speakers offers Nemotron's download, opens Speech
+    Models on Nemotron's row, and never counts the earlier pair as ready."""
+    from unittest.mock import Mock
+
+    from quill.core.windows_dictation import model_store
+    from quill.core.windows_dictation.model_catalog_speakers import (
+        EARLIER_SPEAKER_FINDING,
+        SPEAKER_FINDING_NEMOTRON,
+    )
+    from quill.ui import dialog_contract
+    from quill.ui.transcribe_find_speakers import _ready, offer_speaker_models
+
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+    folder = model_store.model_folder(EARLIER_SPEAKER_FINDING)
+    folder.mkdir(parents=True)
+    for item in EARLIER_SPEAKER_FINDING.files:
+        (folder / item.name).write_bytes(b"\0" * item.size)
+    assert not _ready()
+    prompt = Mock(return_value=wx.YES)
+    monkeypatch.setattr(dialog_contract, "show_message_box", prompt)
+    opened = Mock()
+    assert offer_speaker_models(None, open_models=opened) == "missing"
+    assert "121 MB" in prompt.call_args.args[0]
+    assert opened.call_args.kwargs["select"] == SPEAKER_FINDING_NEMOTRON.id
