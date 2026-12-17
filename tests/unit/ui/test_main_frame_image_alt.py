@@ -70,7 +70,7 @@ def test_describe_image_at_cursor_reports_present_alt_text() -> None:
 
 
 def test_describe_image_at_cursor_reports_missing_alt_text() -> None:
-    text = "![](photo.jpg)"
+    text = '<img src="photo.jpg">'
     host = _Host(text, pos=2)
     host.describe_image_at_cursor()
     assert host.status == ["Image: photo.jpg, alt text MISSING"]
@@ -158,3 +158,14 @@ def test_insert_image_cancels_when_format_choice_dismissed(monkeypatch) -> None:
     host.insert_image()
     assert host.editor.GetValue() == "unchanged"
     assert host.status == ["Image insertion cancelled"]
+
+
+def test_describe_image_distinguishes_decorative_and_complete_quoted_text():
+    for source, expected in [
+        ("![](photo.jpg)", "Image: photo.jpg, decorative (empty alt text)"),
+        ('<img src="photo.jpg" alt="">', "Image: photo.jpg, decorative (empty alt text)"),
+        ("""<img src="Bob's.png" alt="Bob's dog">""", "Image: Bob's.png, alt text: Bob's dog"),
+    ]:
+        host = _Host(source, pos=2)
+        host.describe_image_at_cursor()
+        assert host.status == [expected]

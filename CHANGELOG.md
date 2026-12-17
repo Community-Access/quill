@@ -31,6 +31,13 @@
 - **Cancel Download** stops the whole download, onnxruntime included. A
   download that is missing a part says which part, and is never called ready.
 
+### Check an image description
+
+**Tools > Advanced > Describe Image at Cursor** now announces an empty
+description as decorative. For an HTML image without an `alt` attribute,
+QUILL announces missing alt text. Descriptions keep quotation marks and
+apostrophes.
+
 ### Phonon English voices when you choose them
 
 **QUILL** keeps the local speech engine and offers a one-time download
