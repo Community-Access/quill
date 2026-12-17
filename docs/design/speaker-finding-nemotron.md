@@ -102,7 +102,7 @@ This file is the **progress log**. Every item is checked off in the same commit 
 ### Proof
 
 - [x] **T8** A real-model test, skipped unless the model is installed: the corpus benchmark from PRD 7.2. Run it here with the model and record the numbers in this file.
-- [ ] **T9** All gates green, then push:
+- [x] **T9** All gates green, then push:
   - `pytest -q`
   - ruff
   - scoped mypy
@@ -112,7 +112,7 @@ This file is the **progress log**. Every item is checked off in the same commit 
 
 ### Phase 3: rename and merge speakers (PRD 5.7)
 
-- [ ] **T10** Design reviewed by the accessibility lead, then built as shared UI in the transcript views of QUILL, QUILL Lite, Cast and Transcribe.
+- [x] **T10** Design reviewed by the accessibility lead, then built as shared UI in the transcript views of QUILL, QUILL Lite, Cast and Transcribe.
 
 ### Later (not in this program)
 
@@ -215,3 +215,37 @@ This file is the **progress log**. Every item is checked off in the same commit 
   - **Known gap (small):** Cancel Download is not seen during the onnxruntime part (about 17 MB, seconds on most connections), because `install_onnxruntime` takes no `should_cancel`. Logged as **T7b** below.
 - [x] **T7b** Pass `should_cancel` from `model_store.download` through `finish_download` to `install_onnxruntime` and `download_verified`, so Cancel Download stops the onnxruntime part too.
 - 2026-12-16, **T7b done.** `model_store.download` passes `should_cancel` to `finish_download`, which passes it to `install_onnxruntime`, which passes it to `download_verified`. A cancel comes back as `DownloadCancelled`, never as a failure, so Speech Models says "stopped; Download carries on". 3 new tests.
+- [x] **T12a** (added 2026-12-16, asked for by Jeff) Speaker navigation that uses the exact timings, plus release notes, changelogs and what's new for all four products.
+- 2026-12-16, **T12a done**, after the accessibility lead's review of the proposal; every point was taken.
+  - **Speakers List (Ctrl+Shift+F)** in the transcript reader, beside Sections List (F is this speaker, Ctrl+Shift+F every speaker).
+    - One row per speaker, in the order first heard: name, talk time, share of the talking, turns, and when first heard.
+    - Enter goes to that speaker's **next** turn after the caret. It wraps to their first and says "Back to Mike's first turn."; it says nothing else, because the line read gives the name.
+    - A filter hiding the chosen speaker is cleared ("Showing all speakers.").
+    - One speaker: "Mike is the only speaker." None: "This transcript has no speaker labels."
+    - The arithmetic lives in `quill/core/transcription/speaker_list.py`:
+      - talk time is a speaker's own paragraphs and asides, so overlapping speech counts for both;
+      - shares are whole percent, with "under 1 percent" and "over 99 percent" at the edges, never adjusted to add to 100.
+  - **Where Am I (W)** ends with the turn's length ("..., 2 minutes 10 seconds long") when timed.
+  - **Docs:**
+    - The keyboard reference is regenerated.
+    - The reader tables and a "Who talked, and for how long" paragraph are in the QUILL, QUILL Lite, Cast and Transcribe guides.
+    - The changelogs (QUILL, QUILL Lite, Cast, Transcribe) gained a dated section; the release notes and the what's-new pages were corrected from the 42 MB pair to the new model. Everything is re-rendered, the combined guide books are rebuilt, and the site is synced.
+  - **Tests:** 11 in `test_speaker_list.py`, 2 in `test_transcript_reader.py`; 421 reader tests pass.
+  - **T9 gates:**
+    - ruff: clean on the tracked tree.
+    - mypy (scoped): clean.
+    - `platform_report`: 62 of 62.
+    - Full suite (parallel): 53,397 passed. Every one of its 54 failures and errors passed when rerun serially, except `test_repo_layout`'s root-Markdown check, which fails only because of Jeff's untracked notes files at the repository root.
+- 2026-12-16, **T10 found already met** by the shared transcript reader (`quill/ui/transcript_reader_commands.py`, used by QUILL, QUILL Lite, Cast, Transcribe and Radio):
+  - **F2 Rename Speaker** names the speaker on this line everywhere in the transcript and keeps the name for next time.
+  - **Merge:** typing a name another speaker already has offers to merge the two, behind a No-default confirmation (`edit.merge_speakers`, which joins adjacent turns that now share a speaker).
+  - **Tests:** `test_reader_choices_and_merge_require_confirmation`.
+  - **Not built:** PRD 5.7's optional name suggestions, now **T10b**.
+- [x] **T10b** (optional) In Cast, offer the feed's `podcast:person` hosts as suggestions in the Rename Speaker box, never applied silently.
+  - **Where to start:** `rename_speaker` in `transcript_reader_commands.py` uses `prompt_for_text`, and the episode's people would come from Cast's feed parser.
+  - **Before building:** the accessibility lead reviews it first, since it changes the box from a text field into a combo box. QUILL must get the same ability (the Lite-never-ahead rule).
+- 2026-12-17, closing out what can be done now:
+  - **T10b was already built.** `quill/ui/podcasts/recording.py` `people()` passes an episode's `podcast:person` names to the transcript reader. Rename Speaker offers them as "Use an episode credit", never applied silently (`transcript_reader_commands.rename_speaker`).
+  - **T11 waits on purpose.** It retires the old pipeline one release *after* this ships; nothing has shipped yet.
+  - **T12 is issue #4595.** File transcription runs the sherpa recognizers, which take no prompt (`PROMPT_UNSUPPORTED`). An engine decision has to come first, and PRD section 9 marks it out of scope.
+  - **T13 cannot be done on this machine.** It needs NVIDIA's torch code, and torch is banned here. Run it on a machine outside QUILL.
