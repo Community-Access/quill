@@ -277,7 +277,10 @@ class ManagerVerbsMixin:
     def _on_toggle_favorite(self, show: PodcastShow) -> None:
         show.is_favorite = not show.is_favorite
         self._on_library_changed()
-        self.refresh_tree()
+        # Favorite is a virtual-view membership change, not a structural
+        # tree rebuild: preserve tree expansion and the listener's selection.
+        if getattr(self, "_maybe_fill_virtual_selection", None) is not None:
+            self._maybe_fill_virtual_selection()
         self._announce(
             f"Added {show.title} to Favorites"
             if show.is_favorite
@@ -295,7 +298,10 @@ class ManagerVerbsMixin:
 
         show.route_to_inbox = not show.route_to_inbox
         self._on_library_changed()
-        self.refresh_tree()
+        # Route to Inbox changes virtual Inbox membership only.  Refill that
+        # view in place instead of deleting and rebuilding the whole tree.
+        if getattr(self, "_maybe_fill_virtual_selection", None) is not None:
+            self._maybe_fill_virtual_selection()
         inside = in_inbox(self._library, show)
         self._announce(
             f"New {show.title} episodes will appear in the Inbox"

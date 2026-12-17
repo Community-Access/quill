@@ -23,6 +23,17 @@ if TYPE_CHECKING:
 class PodcastSpotifyEngineMixin:
     """Lazily builds and selects the Spotify engine for the player."""
 
+    def _poll_spotify_state(self) -> None:
+        """Request one fresh SDK snapshot only while the Spotify engine is active."""
+        if self._engine is not self._spotify_engine:
+            return
+        state = getattr(getattr(self, "_state", None), "state", None)
+        if getattr(state, "name", "") != "PLAYING":
+            return
+        request = getattr(self._engine, "request_state", None)
+        if callable(request):
+            request()
+
     def _ensure_spotify_engine(self) -> SpotifyWebEngine | None:
         """Lazily create the Spotify engine, or None if no token source (not
         signed in to Spotify)."""
