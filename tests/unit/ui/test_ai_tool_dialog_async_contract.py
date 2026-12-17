@@ -21,6 +21,16 @@ from pathlib import Path
 _UI = Path(__file__).resolve().parents[3] / "quill" / "ui"
 
 
+def test_review_findings_modal_sites_use_the_shared_contract() -> None:
+    braille = (_UI / "main_frame_braille.py").read_text(encoding="utf-8")
+    mastodon = (_UI / "main_frame_mastodon_social.py").read_text(encoding="utf-8")
+
+    assert "dialog.ShowModal()" not in braille
+    assert '_show_modal_dialog(dialog, "Convert BRF File to Document")' in braille
+    assert "dlg.ShowModal()" not in mastodon
+    assert "_show_modal_dialog(dlg, title)" in mastodon
+
+
 def _read(name: str) -> str:
     return (_UI / name).read_text(encoding="utf-8")
 
