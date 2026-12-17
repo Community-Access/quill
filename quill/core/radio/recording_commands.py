@@ -14,6 +14,7 @@ import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from quill.core import http_client
 from quill.core.safe_filename import safe_file_stem
@@ -122,6 +123,31 @@ RECORDING_FILE_SUFFIXES = frozenset(
 #: anything else falls back to ``"error"``. Debug mode uses ``"verbose"``.
 #: The only protocols a recording may open: the network ones, never file/smb.
 _PROTOCOL_WHITELIST = "http,https,tcp,tls,crypto,hls,httpproxy,udp,rtp,rtsp,rtmp,rtmps,icecast"
+
+
+def is_recording_address(value: str) -> bool:
+    """Accept direct station addresses. FFmpeg also needs internal protocols for HLS."""
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or "\\" in value
+        or not value.isprintable()
+    ):
+        return False
+    try:
+        parts = urlsplit(value)
+        return (
+            parts.scheme
+            in {"http", "https", "rtmp", "rtmps", "rtsp", "udp", "rtp", "icecast", "tcp", "tls"}
+            and bool(parts.hostname)
+            and " " not in parts.netloc
+            and parts.port != 0
+        )
+    except ValueError:
+        return False
+
+
 _FFMPEG_LOGLEVELS = frozenset({"quiet", "error", "warning", "info", "verbose", "debug"})
 
 #: Default ffmpeg ``-rw_timeout`` for network recordings (#1222): abort a read
