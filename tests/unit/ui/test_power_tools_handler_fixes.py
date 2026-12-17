@@ -7,6 +7,9 @@ stand-ins (no live wx needed).
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+from unittest.mock import Mock
+
 from quill.ui.main_frame_power_tools import PowerToolsActionsMixin
 
 
@@ -117,12 +120,26 @@ class _CopyEditor:
     def __init__(self, name: str) -> None:
         self.name = name
         self.bound: list[str] = []
+        self.handlers: list = []
 
     def Bind(self, event: object, handler: object) -> None:
         self.bound.append("bind")
+        self.handlers.append(handler)
 
-    def Unbind(self, event: object) -> None:
+    def Unbind(self, event: object, *, handler=None) -> None:
         self.bound.append("unbind")
+        if handler is None:
+            self.handlers.clear()
+        else:
+            assert any(h is handler for h in self.handlers)
+            self.handlers.remove(handler)
+
+    def Copy(self) -> None:
+        # The Edit menu and keyboard shortcut both deliver EVT_TEXT_COPY.
+        for handler in reversed(self.handlers):
+            event = Mock()
+            handler(event)
+            event.Skip.assert_called_once_with()
 
 
 class _CollectorHarness(PowerToolsActionsMixin):
@@ -153,3 +170,73 @@ def test_collector_toggle_unbinds_the_editor_it_bound() -> None:
     assert "unbind" in first.bound
     assert harness.editor.bound == []
     assert harness._power_tools_collector_editor is None
+
+
+def test_copy_listeners_survive_collector_sessions_and_late_delivery(monkeypatch) -> None:
+    from quill.ui import main_frame_clipboard_collector as collector
+
+    monkeypatch.setattr(collector, "_clipboard_change_counter", lambda: 1)
+    host = _CollectorHarness()
+    queued = []
+    timer = Mock()
+    host.frame = Mock()
+    host._wx = Mock(EVT_TEXT_COPY=object(), EVT_TIMER=object(), CallAfter=queued.append)
+    host._wx.Timer.return_value = timer
+    host.collect_clipboard_now = Mock()
+    first = host.editor
+    second = _CopyEditor("tab2")
+    library = Mock(side_effect=lambda event: event.Skip())
+    cues = Mock(side_effect=lambda event: event.Skip())
+    for editor in (first, second):
+        editor.Bind(host._wx.EVT_TEXT_COPY, library)
+        editor.Bind(host._wx.EVT_TEXT_COPY, cues)
+
+    for current, other in ((first, second), (second, first), (first, second)):
+        host.editor = current
+        host.toggle_clipboard_collector()
+        assert len(current.handlers) == 3
+        current.Copy()
+        assert len(queued) == 1
+        queued.pop()()
+        host.collect_clipboard_now.assert_called_once_with(announce_refusals=False)
+        host.collect_clipboard_now.reset_mock()
+
+        # An in-flight Copy must not collect after switching tabs and stopping.
+        current.Copy()
+        host.editor = other
+        host.toggle_clipboard_collector()
+        timer.Stop.assert_called_once_with()
+        assert current.handlers == [library, cues]
+        current.Copy()
+        assert len(queued) == 1
+        host._on_collector_tick(None)
+        host.collect_clipboard_now.assert_not_called()
+
+        # A rapid Off/On must not revive the previous copy either.
+        host.toggle_clipboard_collector()
+        queued.pop()()
+        host.collect_clipboard_now.assert_not_called()
+        host.toggle_clipboard_collector()
+        assert other.handlers == [library, cues]
+        timer.Stop.reset_mock()
+    assert library.call_count == cues.call_count == 9
+    host.frame.Bind.assert_called_once()
+
+
+def test_wx_copy_event_still_reaches_the_other_listener_after_toggle():
+    import wx
+
+    host = _CollectorHarness()
+    host._wx = SimpleNamespace(EVT_TEXT_COPY=wx.EVT_TEXT_COPY)
+    # The real wx binding table without a text widget or the OS clipboard.
+    host.editor = wx.EvtHandler()
+    host.collect_clipboard_now = Mock()
+    other = Mock(side_effect=lambda event: event.Skip())
+    host.editor.Bind(wx.EVT_TEXT_COPY, other)
+    for _ in range(4):
+        host.toggle_clipboard_collector()
+        event = wx.CommandEvent(wx.EVT_TEXT_COPY.typeId, 1)
+        event.SetEventObject(host.editor)
+        host.editor.ProcessEvent(event)
+    assert other.call_count == 4
+    assert host.collect_clipboard_now.call_count == 2
