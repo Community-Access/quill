@@ -96,7 +96,7 @@ def fill_family_prompt(
 ) -> str:
     """*text* with every family field filled; ``{context}`` is the app's facts."""
     return fill_prompt(
-        text.replace("{context}", context), selection=selection, document=document, title=title
+        text, selection=selection, document=document, title=title, context=context
     ).strip()
 
 
