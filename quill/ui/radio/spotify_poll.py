@@ -8,6 +8,10 @@ from quill.ui.radio.playback_state import RadioPlayerState
 
 
 def install_spotify_poll(controller: Any, parent: object) -> None:
+    if parent is None:
+        controller._spotify_poll_timer = None
+        return
+
     import wx  # noqa: PLC0415 - UI-only module
 
     timer = wx.Timer(parent)
