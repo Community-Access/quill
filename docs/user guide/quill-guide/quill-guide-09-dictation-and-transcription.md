@@ -2816,8 +2816,9 @@ between sentences. A few more things happen on the way:
 Press **Shift+F5** to open **Transcribe a Recording**. Choose a recording
 and check **Find speakers** with **Alt+F**. Find speakers starts off. This editor remembers your choice.
 
-1. If the two models are missing, you can open **Speech Models** on the
-   **Speaker finding models** row. Choose **No** to carry on without labels.
+1. If no speaker model is on this computer, you can open **Speech Models**
+   on the **Speaker finding (Nemotron)** row. Choose **No** to carry on
+   without labels.
    Nothing downloads when you open either window.
 2. To get the models, choose **Download...**, check the source, size,
    licence and folder, and confirm. Keep **Speech Models** open until the
@@ -2825,15 +2826,20 @@ and check **Find speakers** with **Alt+F**. Find speakers starts off. This edito
    Safe Mode blocks downloads. Close Speech Models to return to the recording.
 3. Press **Alt+H** for **How many speakers**. Use the arrow keys to choose
    **Not sure** or a number from **2** to **8**. If you know the count, give
-   it. This helps keep two voices apart and avoids splitting one voice in
-   two. The count applies to the selected recordings. It survives a queue
+   it. Speaker finding never finds more voices than the number you give.
+   The count applies to the selected recordings. It survives a queue
    restart and resets to **Not sure** when you open a new dialog.
-4. Press **F1** on either control for help. Choose **Transcribe**. After
-   the words, **Progress** shows **Finding speakers**. Press
+4. Press **F1** on either control for help. Choose **Transcribe**.
+   **Progress** shows **Finding speakers** first, then **Transcribing**.
+   (With only the older speaker models, **Finding speakers** comes after
+   the words.) Press
    **Ctrl+Shift+PageUp** to check the job. Stop can take time to finish
    while the local engine is busy. A stopped job saves no transcript.
 
-The first person to speak is Speaker 1. A new voice starts a new paragraph.
+The first person to speak is Speaker 1. A new voice starts a new paragraph,
+even in the middle of a sentence: the speaker model works out who is talking
+before the words are written, so each piece is written already knowing who
+said it.
 A speaker who continues into a second paragraph keeps the same label without
 having it repeated. If you asked for timestamps, the time comes first.
 
@@ -2847,22 +2853,37 @@ Progress and choose **Retry**. On a metered connection, go back to **Speech
 Models** to confirm first.
 
 **Check the labels before sharing.** QUILL's December tests used short turns
-from ten readers. With two voices, about 89 percent of turns went to the
-right speaker. With three, about 74 percent did. The model found the right
-count in about 6 of 10 three-voice tests. Overlapping or similar voices and
-background noise can make results worse. On the test computer this step took
-about 7 minutes per hour of recording. Slower computers can take longer.
+from ten readers. With the Nemotron model, about 94 percent of turns went to
+the right speaker with two voices, and about 93 percent with three or four.
+On an 80-minute podcast with two hosts it found two speakers. Overlapping or
+similar voices and background noise can make results worse. On the test
+computer it took about 3 minutes per hour of recording. Slower computers can
+take longer.
+
+**The older speaker models.** Before December 2026 Find speakers used two
+smaller models (about 42 MB). If you already have them and not the Nemotron
+model, Find speakers still uses them, after the words: about 89 percent of
+turns right with two voices and 74 with three, and about 7 minutes per hour.
+Their row appears in **Speech Models** only on a computer that has them.
+You need only one; Nemotron is used when both are there.
 
 **What stays on your computer.** Speaker finding runs locally. If you
 separately choose cloud transcription and approve it, the transcription
-service receives audio. No recording is needed to download the two local
-models, about 42 MB together from Hugging Face. The download uses sherpa-onnx
-conversions of [pyannote segmentation 3.0 (MIT)](https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE)
+service receives audio. No recording is sent to download the local model,
+about 121 MB from Hugging Face: NVIDIA's
+[Nemotron-3-Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization)
+in onnx-community's ONNX conversion, under the
+[OpenMDW-1.1 licence](https://openmdw.ai/license/1-1/), which QUILL saves
+beside the model. Where the program does not already have onnxruntime, the
+library that runs it, about 17 MB more comes from PyPI (pypi.org) with the
+same download, under the MIT licence; the confirmation says so before
+anything downloads. The older pair are sherpa-onnx conversions of
+[pyannote segmentation 3.0 (MIT)](https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE)
 and [NVIDIA TitaNet-S](https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0)
 under the [NeMo Toolkit licence (Apache 2.0)](https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE).
-Remove the pair together in **Dictation Settings**, **Speech Models**.
-The apps sharing this models folder will all lose access to the pair.
-Removing them leaves saved transcripts intact.
+Remove either in **Dictation Settings**, **Speech Models**.
+The apps sharing this models folder will all lose access to it.
+Removing a model leaves saved transcripts intact.
 
 The editor saves this choice as `windows_dictation_find_speakers`.
 

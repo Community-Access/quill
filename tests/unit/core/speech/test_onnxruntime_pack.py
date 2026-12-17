@@ -118,3 +118,34 @@ def test_the_pack_is_activated_at_every_start() -> None:
 
 def test_the_error_is_coded() -> None:
     assert pack.OnnxRuntimeInstallError.code == "QUILL-SPEECH-ONNXRUNTIME-INSTALL"
+
+
+def test_cancel_is_a_cancel_not_a_failure(tmp_path: Path) -> None:
+    from quill.core.release_assets import DownloadCancelled
+
+    wheel, _source = _pinned(tmp_path)
+
+    def download(*_args: Any) -> None:
+        raise DownloadCancelled("stopped")
+
+    with pytest.raises(DownloadCancelled):
+        pack.install_onnxruntime(dest=tmp_path / "p", download=download, wheel=wheel)
+
+
+def test_should_cancel_reaches_the_verified_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core import release_assets
+
+    seen: dict[str, Any] = {}
+
+    def verified(url: str, dest: Path, **kwargs: Any) -> None:
+        seen.update(kwargs)
+        raise release_assets.DownloadCancelled("stopped")
+
+    monkeypatch.setattr(release_assets, "download_verified", verified)
+    wheel, _source = _pinned(tmp_path)
+    stop = lambda: True  # noqa: E731
+    with pytest.raises(release_assets.DownloadCancelled):
+        pack.install_onnxruntime(dest=tmp_path / "p", wheel=wheel, should_cancel=stop)
+    assert seen["should_cancel"] is stop and seen["sha256"] == wheel.sha256

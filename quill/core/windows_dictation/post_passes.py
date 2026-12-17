@@ -76,8 +76,8 @@ SPEAKERS_FOLDER = SPEAKER_FINDING.folder
 #: Said (as a transcription warning) when somebody asks for speaker labels and
 #: the two models are not on this computer.
 SPEAKERS_UNAVAILABLE = (
-    "Speaker labels need the two speaker finding models, which are not on this computer, "
-    "so the transcript has none. Download them in Dictation Settings, Speech Models, "
+    "Speaker labels need the speaker finding model, which is not on this computer, "
+    "so the transcript has none. Download it in Dictation Settings, Speech Models, "
     "or check Find speakers in Transcribe a Recording."
 )
 

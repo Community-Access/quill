@@ -38,7 +38,8 @@ def test_consent_has_both_sources_and_is_separate_from_opening_speech_models(tmp
     assert result == "declined"
     opened.assert_not_called()
     text, _, style, _ = prompt.call_args.args
-    assert "42 MB" in text and "Hugging Face" in text and style & wx.NO_DEFAULT
+    assert "121 MB" in text and "Hugging Face" in text and style & wx.NO_DEFAULT
+    assert "needs a model" in text and "download it?" in text
     for text in (
         dictation_model_text.confirmation(SPEAKER_FINDING, None),
         dictation_model_text.details_text(SPEAKER_FINDING, None),

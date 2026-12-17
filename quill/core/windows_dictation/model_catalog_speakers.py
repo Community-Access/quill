@@ -56,6 +56,8 @@ __all__ = [
     "SPEAKER_FINDING",
     "SPEAKER_KIND",
     "SPEAKER_MODELS",
+    "PLURAL_SPEAKER_MODELS",
+    "speaker_downloaded",
     "is_speaker_model",
     "speaker_details",
     "speaker_minutes",
@@ -115,10 +117,12 @@ MINUTES_PER_HOUR = 7
 SECONDS_PER_AUDIO_SECOND = 0.12
 
 
-def speaker_minutes(audio_seconds: float) -> int:
+def speaker_minutes(audio_seconds: float, *, newer: bool = False) -> int:
     """About how many minutes Find speakers adds for *audio_seconds* of recording
-    (at least 1, so a short recording is never promised "0 minutes")."""
-    return max(1, round(audio_seconds * SECONDS_PER_AUDIO_SECOND / 60))
+    (at least 1, so a short recording is never promised "0 minutes"), with the
+    newer model when *newer*, else the older pair."""
+    rate = NEMOTRON_SECONDS_PER_AUDIO_SECOND if newer else SECONDS_PER_AUDIO_SECOND
+    return max(1, round(audio_seconds * rate / 60))
 
 
 SPEAKER_FINDING = DownloadableModel(
@@ -256,6 +260,14 @@ SPEAKER_FINDING_NEMOTRON = DownloadableModel(
 
 #: Every speaker finding download, newest first.
 SPEAKER_MODELS = (SPEAKER_FINDING_NEMOTRON, SPEAKER_FINDING)
+#: The downloads whose name is plural ("Speaker finding models are downloaded").
+PLURAL_SPEAKER_MODELS = frozenset({SPEAKER_FINDING.id})
+
+
+def speaker_downloaded(model: DownloadableModel) -> str:
+    """Said when a speaker finding download finishes."""
+    verb = "are" if model.id in PLURAL_SPEAKER_MODELS else "is"
+    return f"{model.name} {verb} downloaded. Find speakers can now be used."
 
 
 def speaker_model(model_id: object) -> DownloadableModel | None:

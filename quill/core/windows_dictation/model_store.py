@@ -227,7 +227,7 @@ def download(
         done += item.size
     from quill.core.windows_dictation.speakers_nemotron import finish_download
 
-    finish_download(model, folder, progress)
+    finish_download(model, folder, progress, should_cancel=should_cancel)
     if progress is not None:
         progress(1.0, f"{model.name} is ready")
     return folder

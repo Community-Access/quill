@@ -248,17 +248,17 @@ finding with Nemotron-3: implementation tracker</h1>
 href="speaker-finding-nemotron-prd.md">speaker-finding-nemotron-prd.md</a>,
 written on 2026-12-16 from a day of measurements. Its section numbers
 are cited below as “PRD 5.2” and so on.</p>
-<p>This file is the <strong>progress log</strong>. Every item is ticked
-in the same commit that lands it, so anyone, person or AI, can pick the
-work up from the last tick. Started 2026-12-16 by Claude Code for
-Jeff.</p>
+<p>This file is the <strong>progress log</strong>. Every item is checked
+off in the same commit that lands it, so anyone, person or AI, can pick
+the work up from the last item checked. Started 2026-12-16 by Claude
+Code for Jeff.</p>
 <h2 id="how-to-pick-this-up">How to pick this up</h2>
 <ol type="1">
 <li>Run
 <code>git log --oneline -- docs/design/speaker-finding-nemotron.md</code>
 to see the commits of this program. Each commit message names the
 tracker item it lands, for example “T3”.</li>
-<li>Read the first unticked item below. Each item names its files, its
+<li>Read the first unchecked item below. Each item names its files, its
 tests and its definition of done.</li>
 <li>Before each commit, run the item’s tests and the fast checks:
 <ul>
@@ -419,8 +419,8 @@ ship Find speakers.</label></p></li>
 <h3 id="ui-needs-the-accessibility-leads-review-first">UI (needs the
 accessibility lead’s review first)</h3>
 <ul class="task-list">
-<li><p><label><input type="checkbox" /><strong>T7</strong> Find speakers
-offer and Speech Models:</label></p>
+<li><p><label><input type="checkbox" checked="" /><strong>T7</strong>
+Find speakers offer and Speech Models:</label></p>
 <ul>
 <li>offer the Nemotron model</li>
 <li>a new row in Speech Models</li>
@@ -431,10 +431,10 @@ reference if any help text changes.</p></li>
 </ul>
 <h3 id="proof">Proof</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" /><strong>T8</strong> A real-model
-test, skipped unless the model is installed: the corpus benchmark from
-PRD 7.2. Run it here with the model and record the numbers in this
-file.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>T8</strong> A
+real-model test, skipped unless the model is installed: the corpus
+benchmark from PRD 7.2. Run it here with the model and record the
+numbers in this file.</label></li>
 <li><label><input type="checkbox" /><strong>T9</strong> All gates green,
 then push:</label>
 <ul>
@@ -626,6 +626,129 @@ all and found 2 speakers. “Welcome to the talking scripture, I’m Mike” /
 “And I’m Bryce” split exactly at the handover. The script is
 <code>e2e_first.py</code> in the scratchpad; T8 makes it a test.</li>
 </ul></li>
+<li><p>2026-12-16, <strong>T8 done.</strong>
+<code>tests/unit/core/test_speaker_nemotron_real.py</code> builds the
+same conversations as <code>test_speaker_models_real.py</code>, labels
+them the way the product does (<code>dominant</code>, then
+<code>merge_to_count</code>, then <code>speaker_pieces</code>, then
+<code>label_transcript(cleanup=False)</code>), and skips unless
+<code>nemotron_ready()</code>.</p>
+<ul>
+<li><p><strong>Recorded here</strong>, with the model staged under
+<code>QUILL_DICTATION_DOWNLOADS</code>, over every set of the six
+English readers:</p>
+<table>
+<thead>
+<tr>
+<th>Voices</th>
+<th>Sets</th>
+<th>Mean</th>
+<th>Worst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>15</td>
+<td>91.7%</td>
+<td>75.0%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>20</td>
+<td>91.7%</td>
+<td>83.3%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>15</td>
+<td>91.7%</td>
+<td>87.5%</td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>Thresholds:</strong> 85 percent for pairs and 80 percent
+for the three- and four-voice sample.</p></li>
+<li><p><strong>The count:</strong> a known count of 2 never yields more
+than two labels.</p></li>
+<li><p><strong>Time:</strong> 3 tests in 11 s.</p></li>
+</ul></li>
+<li><p>2026-12-16, <strong>T7 done</strong>, after the accessibility
+lead’s review. That review was of the proposal, before any code; every
+point was taken.</p>
+<ul>
+<li><strong>Speech Models:</strong>
+<ul>
+<li>Rows come from <code>dictation_model_text.speaker_rows()</code>. The
+Nemotron row is always there; the older pair’s row appears only where it
+is whole or partly downloaded, so it can still be removed.</li>
+<li>The list’s help names the rows rather than counting them.</li>
+<li>The finished sentence comes from <code>speaker_downloaded()</code>,
+so the verb agrees with the name: “is” for Nemotron, “are” for the older
+pair (<code>PLURAL_SPEAKER_MODELS</code>).</li>
+<li>The dialog is 598 of its 600 lines; the logic lives in
+<code>dictation_model_text.py</code>.</li>
+</ul></li>
+<li><strong>Consent:</strong> where onnxruntime must come too,
+<code>confirmation()</code> names it with its size, source (PyPI,
+pypi.org) and MIT licence, and the size line includes it.</li>
+<li><strong>Partial downloads:</strong>
+<ul>
+<li>Files without onnxruntime are not <code>complete()</code>. The row
+says “Partly downloaded; Download adds onnxruntime”, Download stays
+enabled and Remove works.</li>
+<li>A failed onnxruntime step is a <code>ModelDownloadError</code>
+sentence that names the missing part (“… downloaded, but onnxruntime,
+which it needs, did not.”), so the UI never says “Find speakers can now
+be used”.</li>
+<li><code>speakers_ready()</code> needs both the files and
+onnxruntime.</li>
+</ul></li>
+<li><strong>The offer</strong> gets the Nemotron model. It mentions the
+17 MB only when onnxruntime is actually missing.</li>
+<li><strong>Other wording:</strong>
+<ul>
+<li><code>NOT_DOWNLOADED</code>, <code>SPEAKERS_UNAVAILABLE</code> and
+<code>speakers_missing_sentence</code> are now singular.</li>
+<li>The check box help gives no figures that could go stale; it says
+“the estimate below says how many”.</li>
+<li>The estimate follows the model that will run: the newer one when
+ready or when neither is, else the older one.</li>
+</ul></li>
+<li><strong>Docs:</strong>
+<ul>
+<li>F1 reference regenerated.</li>
+<li>The QUILL guide (chapter 9) and Cast’s guide are updated and
+re-rendered.</li>
+<li>The release notes are history and stay as they are.</li>
+<li>Cast’s <code>userguide.epub</code> had pandoc-version churn in the
+working tree before this; re-rendering it is part of this commit.</li>
+</ul></li>
+<li><strong>Tests:</strong> new ones cover the older row’s visibility,
+consent naming onnxruntime only when needed, “complete” meaning files
+plus onnxruntime, verb agreement, and the per-model estimate. 205 docs,
+menu and help gate tests pass.</li>
+<li><strong>Known gap (small):</strong> Cancel Download is not seen
+during the onnxruntime part (about 17 MB, seconds on most connections),
+because <code>install_onnxruntime</code> takes no
+<code>should_cancel</code>. Logged as <strong>T7b</strong> below.</li>
+</ul></li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" /><strong>T7b</strong> Pass
+<code>should_cancel</code> from <code>model_store.download</code>
+through <code>finish_download</code> to <code>install_onnxruntime</code>
+and <code>download_verified</code>, so Cancel Download stops the
+onnxruntime part too.</label></li>
+</ul>
+<ul>
+<li>2026-12-16, <strong>T7b done.</strong>
+<code>model_store.download</code> passes <code>should_cancel</code> to
+<code>finish_download</code>, which passes it to
+<code>install_onnxruntime</code>, which passes it to
+<code>download_verified</code>. A cancel comes back as
+<code>DownloadCancelled</code>, never as a failure, so Speech Models
+says “stopped; Download carries on”. 3 new tests.</li>
 </ul>
 </main>
 </body>

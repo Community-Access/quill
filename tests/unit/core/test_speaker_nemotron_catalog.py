@@ -106,7 +106,7 @@ def test_download_makes_the_onnx_folder_and_writes_the_licence(
     calls: list[str] = []
     real_finish = speakers_nemotron.finish_download
 
-    def finish(model: Any, folder: Path, progress: Any = None) -> None:
+    def finish(model: Any, folder: Path, progress: Any = None, **_kw: Any) -> None:
         calls.append(model.id)
         real_finish(model, folder, progress, runtime_available=lambda: True)
 
@@ -146,7 +146,9 @@ def test_a_failed_onnxruntime_fetch_is_a_download_error(tmp_path: Path) -> None:
     def fail(_progress: object) -> None:
         raise OnnxRuntimeInstallError("Check the internet connection and try again.")
 
-    with pytest.raises(model_store.ModelDownloadError, match="Download again"):
+    with pytest.raises(
+        model_store.ModelDownloadError, match="onnxruntime, which it needs, did not"
+    ):
         speakers_nemotron.finish_download(
             MODEL, tmp_path, runtime_available=lambda: False, install_runtime=fail
         )
@@ -174,3 +176,66 @@ def test_remove_knows_the_new_model(root: Path) -> None:
     (folder / "config.json").write_text("{}", encoding="utf-8")
     model_store.remove(MODEL.id)
     assert not folder.exists()
+
+
+def test_speech_models_shows_the_older_pair_only_where_it_is(root: Path) -> None:
+    from quill.ui import dictation_model_text as text
+
+    assert text.speaker_rows() == [MODEL]
+    folder = model_store.model_folder(SPEAKER_FINDING)
+    folder.mkdir(parents=True)
+    first = SPEAKER_FINDING.files[0]
+    (folder / f"{first.name}.part").write_bytes(b"\0" * 10)
+    assert text.speaker_rows() == [MODEL, SPEAKER_FINDING]
+
+
+def test_onnxruntime_is_named_in_the_consent_only_when_it_comes_too(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.speech import onnxruntime_pack
+    from quill.ui import dictation_model_text as text
+
+    monkeypatch.setattr(onnxruntime_pack, "onnxruntime_available", lambda: False)
+    asked = text.confirmation(MODEL, None)
+    assert "pypi.org" in asked and "MIT licence" in asked and "OpenMDW-1.1" in asked
+    assert text.download_bytes(MODEL) > MODEL.download_bytes
+    assert "139 MB" in asked or "138 MB" in asked
+    monkeypatch.setattr(onnxruntime_pack, "onnxruntime_available", lambda: True)
+    assert "pypi.org" not in text.confirmation(MODEL, None)
+    assert "pypi.org" not in text.confirmation(SPEAKER_FINDING, None)
+
+
+def test_files_without_onnxruntime_are_not_complete(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.speech import onnxruntime_pack
+    from quill.ui import dictation_model_text as text
+
+    monkeypatch.setattr(model_store, "installed", lambda _model: True)
+    monkeypatch.setattr(onnxruntime_pack, "onnxruntime_available", lambda: False)
+    assert not text.complete(MODEL)
+    assert text.status(MODEL).startswith("Partly downloaded")
+    monkeypatch.setattr(onnxruntime_pack, "onnxruntime_available", lambda: True)
+    assert text.complete(MODEL) and text.status(MODEL) == "Downloaded"
+
+
+def test_the_finished_sentence_agrees_with_the_name() -> None:
+    from quill.core.windows_dictation.model_catalog_speakers import speaker_downloaded
+
+    assert speaker_downloaded(MODEL).startswith("Speaker finding (Nemotron) is downloaded.")
+    assert speaker_downloaded(SPEAKER_FINDING).startswith("Speaker finding models are downloaded.")
+
+
+def test_cancel_download_reaches_onnxruntime(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core.speech import onnxruntime_pack
+
+    seen: list[object] = []
+    monkeypatch.setattr(onnxruntime_pack, "onnxruntime_available", lambda: False)
+    monkeypatch.setattr(
+        onnxruntime_pack,
+        "install_onnxruntime",
+        lambda _report=None, *, should_cancel=None: seen.append(should_cancel),
+    )
+    stop = lambda: False  # noqa: E731
+    model_store.download(MODEL, fetch=_fake_fetch([]), should_cancel=stop)
+    assert seen == [stop]
