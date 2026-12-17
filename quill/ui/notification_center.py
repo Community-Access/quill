@@ -240,13 +240,17 @@ def open_notification_center(host: Any, *, on_open: Any = None, path: Path | Non
     shower = getattr(host, "_show_modal_dialog", None)
     if not callable(shower):
         shower = getattr(host, "_dictation_run_modal", None)
-    if callable(shower):
-        shower(dialog, TITLE)
-    else:
-        try:
+    # Destroyed on every route, the host's included: the hardened show path
+    # runs the modal loop but never owns the window, so without this each
+    # visit left a hidden dialog parented to the frame (tracker #3816).
+    # Open's on_open is queued with CallAfter and never touches the dialog.
+    try:
+        if callable(shower):
+            shower(dialog, TITLE)
+        else:
             dialog.ShowModal()
-        finally:
-            dialog.Destroy()
+    finally:
+        dialog.Destroy()
 
 
 class NotificationCenterMixin:

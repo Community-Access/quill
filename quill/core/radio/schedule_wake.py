@@ -54,7 +54,7 @@ def _next_moments(entries: list[Any], now: datetime) -> list[datetime]:
     contributes nothing rather than raising: this runs on a UI timer, and a
     single malformed entry must not cost the whole feature.
     """
-    from quill.core.radio.recording_schedule import next_occurrence
+    from quill.core.radio.recording_schedule import is_due, next_occurrence
 
     moments: list[datetime] = []
     for entry in entries or []:
@@ -62,10 +62,18 @@ def _next_moments(entries: list[Any], now: datetime) -> list[datetime]:
             continue
         try:
             moment = next_occurrence(entry, now)
+            if moment is None:
+                continue
+            if entry.recurrence == "once":
+                # next_occurrence returns the original target even after it passes.
+                # Keep a late start only while the scheduler can still fire it.
+                if entry.last_fired_date or (
+                    _as_absolute(moment, now) <= now and not is_due(entry, now)
+                ):
+                    continue
+            moments.append(moment)
         except Exception:  # noqa: BLE001 - one bad entry is not a failed schedule
             continue
-        if moment is not None:
-            moments.append(moment)
     return moments
 
 

@@ -12,14 +12,15 @@ point the UI calls; it routes by the target file extension.
 
 from __future__ import annotations
 
-import html
 import re
 from pathlib import Path
 
-from quill.core.browser_preview import render_preview_body
+# Re-exported: the vault renders note bodies through ``quill.io.export``.
+from quill.core.browser_preview import render_preview_body  # noqa: F401
 from quill.core.document import Document
 from quill.core.error_codes import CodedError
 from quill.core.storage import write_text_atomic
+from quill.io.html_page import standalone_html
 from quill.io.rtf import write_rtf_document
 from quill.io.text import _emit_save_warning, _normalize_line_endings, write_text_document
 
@@ -243,8 +244,14 @@ def markdown_to_plain_text(markdown: str, link_style: str = "text") -> str:
     return re.sub(r"\n{3,}", "\n\n", text)
 
 
-def markdown_to_html(markdown: str, title: str, *, charset: str = "utf-8") -> str:
+def markdown_to_html(markdown: str, title: str, *, charset: str = "utf-8", lang: str = "en") -> str:
     """Render QUILL Markdown-style markup as a standalone HTML document.
+
+    The page is :func:`quill.io.html_page.standalone_html`'s, the one Export as
+    HTML writes: a ``lang`` from *lang* (normalised, ``en`` when unusable), a
+    ``main`` landmark and the accessible stylesheet. Until 2026-12-15 this
+    built its own page with ``lang="en"`` whatever the language, no landmark
+    and no styles (transcription plan, appendix C.5.7).
 
     ``charset`` is written into the meta tag and must be the encoding the file
     is actually written in. It used to be the literal "utf-8" while the writer
@@ -254,18 +261,19 @@ def markdown_to_html(markdown: str, title: str, *, charset: str = "utf-8") -> st
     """
     # Math arrives from the renderer as MathML, so the page loads no script and
     # needs no network to show the math or have it read.
-    body = render_preview_body(markdown, "markdown")
-    return (
-        "<!doctype html>\n"
-        '<html lang="en">\n'
-        "<head>\n"
-        f'<meta charset="{html.escape(charset)}">\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{html.escape(title)}</title>\n"
-        "</head>\n"
-        f"<body>\n{body}\n</body>\n"
-        "</html>\n"
-    )
+    return standalone_html(markdown, "markdown", title, lang=lang, charset=charset)
+
+
+def _export_language(document: Document, language: str | None) -> str | None:
+    """The language the document's own file declared, else the caller's.
+
+    An EPUB or Kindle book says what language it is in; that outranks the
+    spelling-language setting the caller passes, which is only a guess about
+    this particular text.
+    """
+    from quill.io.docx_properties import metadata_language
+
+    return metadata_language(document.source_metadata) or language or None
 
 
 def _write_export(document: Document, target: Path, text: str) -> Path:
@@ -311,21 +319,33 @@ def write_plain_text_document(
     return _write_export(document, target, markdown_to_plain_text(document.text, link_style))
 
 
-def write_html_document(document: Document, path: Path | None = None) -> Path:
-    """Write a document's markup out as a standalone HTML file."""
+def write_html_document(
+    document: Document, path: Path | None = None, *, language: str | None = None
+) -> Path:
+    """Write a document's markup out as a standalone HTML file.
+
+    *language* is the caller's fallback (the spelling language); a language
+    the document's own source declared comes first.
+    """
     target = path or document.path
     if target is None:
         raise ValueError("A path is required to save this document.")
     title = target.stem or "Document"
-    return _write_export(
-        document,
-        target,
-        markdown_to_html(document.text, title, charset=document.encoding or "utf-8"),
+    page = markdown_to_html(
+        document.text,
+        title,
+        charset=document.encoding or "utf-8",
+        lang=_export_language(document, language) or "en",
     )
+    return _write_export(document, target, page)
 
 
 def write_docx_document(
-    document: Document, path: Path | None = None, *, engine: str = "auto"
+    document: Document,
+    path: Path | None = None,
+    *,
+    engine: str = "auto",
+    language: str | None = None,
 ) -> Path:
     """Write a document's Markdown markup out as a Word (.docx) file.
 
@@ -344,6 +364,11 @@ def write_docx_document(
     result is a properly structured, screen-reader-navigable document, and the
     document is marked saved at the target like every other writer here — so the
     window title, the modified flag, and the next plain Save stay truthful.
+
+    *language* is the caller's fallback language (the spelling language); the
+    native writer gives the file a title, the person as author, today's dates
+    and the language, and writes no empty paragraphs for Markdown's blank
+    lines (:func:`quill.io.docx_writer.write_docx`).
     """
     if engine not in {"auto", "native", "pandoc"}:
         raise ValueError(f"Unknown docx engine {engine!r}; use auto, native, or pandoc.")
@@ -355,7 +380,7 @@ def write_docx_document(
     from quill.io.docx_writer import python_docx_available, write_docx
 
     if engine != "pandoc" and python_docx_available():
-        write_docx(document, target)
+        write_docx(document, target, language=language)
         document.mark_saved(target)
         return target
     if engine == "native":
@@ -380,8 +405,17 @@ def write_docx_document(
         # previous file if the conversion failed partway (non-atomic save).
         tmp_out = target.with_name(f".{target.name}.{uuid.uuid4().hex}.tmp")
         try:
+            # The language, as the native writer gives it. Not the title: Pandoc
+            # would print a title metadata field as a paragraph of its own.
+            from quill.io.docx_properties import docx_language
+
+            lang = docx_language(_export_language(document, language))
             convert_file_with_pandoc(
-                source, tmp_out, from_format="gfm+hard_line_breaks", to_format="docx"
+                source,
+                tmp_out,
+                from_format="gfm+hard_line_breaks",
+                to_format="docx",
+                extra_args=(f"--metadata=lang:{lang}",),
             )
             os.replace(tmp_out, target)
         finally:
@@ -396,6 +430,7 @@ def write_document_as(
     *,
     plain_text_link_style: str = "text",
     docx_engine: str = "auto",
+    language: str | None = None,
 ) -> Path:
     """Write ``document`` to ``path``, converting to the format of its extension.
 
@@ -408,7 +443,9 @@ def write_document_as(
     flattens markup. ``plain_text_link_style`` is accepted for call-site symmetry
     and applies only on that explicit plain-text path (see :data:`LINK_STYLES`).
     ``docx_engine`` is forwarded to :func:`write_docx_document` (the
-    ``docx_write_engine`` setting).
+    ``docx_write_engine`` setting). ``language`` is the fallback language for
+    Word and HTML (the spelling language), used when the document's own source
+    declared none.
     """
     target = path or document.path
     if target is None:
@@ -432,9 +469,9 @@ def write_document_as(
     if suffix in _RTF_SUFFIXES:
         return write_rtf_document(document, target)
     if suffix in _DOCX_SUFFIXES:
-        return write_docx_document(document, target, engine=docx_engine)
+        return write_docx_document(document, target, engine=docx_engine, language=language)
     if suffix in _HTML_SUFFIXES:
-        return write_html_document(document, target)
+        return write_html_document(document, target, language=language)
     # A plain-text file the user opened (or saves to by extension) must round-trip
     # verbatim: no Markdown stripping and, critically, no collapsing of blank-line
     # runs (#649). The explicit "Save as plain text" command (save_as_plain_text)

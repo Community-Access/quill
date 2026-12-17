@@ -140,10 +140,10 @@ class LiveExtras:
         title = self._title()
         if not title or title == self._last_title:
             return
-        self._last_title = title
         position = self.playhead()
         if position is None:
-            return
+            return  # Retry this title on the next poll after load or seek.
+        self._last_title = title
         start = self.buffer_start()
         self.marks.mark(title, position, buffer_start=start)
         if start is not None:

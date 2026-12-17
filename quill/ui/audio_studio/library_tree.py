@@ -205,6 +205,38 @@ def selected_key(tree: wx.TreeCtrl) -> TreeKey | None:
     return data if isinstance(data, tuple) and len(data) == 2 else None
 
 
+def _within(path: str, folder: str) -> bool:
+    return path == folder or path.startswith(folder + "/")
+
+
+def rename_folder_paths(store: LibraryState, old: str, new: str) -> None:
+    """Rename folder *old* to *new*, carrying its subfolders and books."""
+
+    def moved(path: str) -> str:
+        return new + path[len(old) :] if path and _within(path, old) else path
+
+    store.folders = list(dict.fromkeys(moved(f) for f in store.folders))
+    for book in store.books:
+        book.folder = moved(book.folder)
+
+
+def remove_folder_paths(store: LibraryState, folder: str) -> int:
+    """Remove *folder* and its subfolders; their books move to its parent.
+
+    Returns how many books moved. No book leaves the library.
+    """
+    parent = folder.rsplit("/", 1)[0] if "/" in folder else ""
+    store.folders = [f for f in store.folders if not _within(f, folder)]
+    moved = 0
+    for book in store.books:
+        if book.folder and _within(book.folder, folder):
+            book.folder = parent
+            moved += 1
+    if parent and parent not in store.folders:
+        store.folders.append(parent)
+    return moved
+
+
 class LibraryTreeActions:
     """Shared book/folder actions behind every library-tree surface."""
 
@@ -244,6 +276,60 @@ class LibraryTreeActions:
             return False
         store.folders.append(name)
         announce(f"Created folder {name}")
+        return True
+
+    @staticmethod
+    def rename_folder(
+        parent: object,
+        store: LibraryState,
+        folder: str,
+        *,
+        announce: Callable[[str], None],
+    ) -> bool:
+        """Ask for a new name for *folder*; its subfolders and books go with it."""
+        leaf = folder.rsplit("/", 1)[-1]
+        entry = wx.TextEntryDialog(parent, "New folder name:", f"Rename Folder {leaf}", leaf)
+        try:
+            if entry.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
+                return False
+            name = entry.GetValue().strip().strip("/")
+        finally:
+            entry.Destroy()
+        if not name or name == leaf:
+            return False
+        new = f"{folder.rsplit('/', 1)[0]}/{name}" if "/" in folder else name
+        if new in store.folders:
+            announce(f"There is already a folder called {name}; nothing was renamed.")
+            return False
+        rename_folder_paths(store, folder, new)
+        announce(f"Renamed folder {leaf} to {name}")
+        return True
+
+    @staticmethod
+    def delete_folder(
+        parent: object,
+        store: LibraryState,
+        folder: str,
+        *,
+        announce: Callable[[str], None],
+    ) -> bool:
+        """Delete *folder* after asking; its books move up a level, none is removed."""
+        leaf = folder.rsplit("/", 1)[-1]
+        where = "the folder above it" if "/" in folder else "the top level"
+        confirm = wx.MessageDialog(
+            parent,
+            f"Delete the folder {leaf}? Its books move to {where}; no book or file is removed.",
+            "Delete Folder",
+            style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+        )
+        try:
+            if confirm.ShowModal() != wx.ID_YES:  # dialog_button_contract: exempt
+                return False
+        finally:
+            confirm.Destroy()
+        moved = remove_folder_paths(store, folder)
+        books = "1 book" if moved == 1 else f"{moved} books"
+        announce(f"Deleted folder {leaf}" + (f"; {books} moved to {where}" if moved else ""))
         return True
 
     @staticmethod

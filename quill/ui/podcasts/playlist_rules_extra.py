@@ -59,7 +59,6 @@ class ExtraRules:
 
         self._wx = wx
         self._announce = announce or (lambda _m: None)
-        self._preview_source: Callable[[], int] | None = None
 
         box = wx.StaticBoxSizer(wx.VERTICAL, dialog, "More rules")
         grid = wx.FlexGridSizer(cols=2, gap=(6, 8))
@@ -136,11 +135,6 @@ class ExtraRules:
         box.Add(self._preview, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         root.Add(box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
-        for control in (self._match, self._download, self._note, self._progress):
-            control.Bind(wx.EVT_CHOICE, lambda _e: self.refresh_preview())
-        self._text.Bind(wx.EVT_TEXT, lambda _e: self.refresh_preview())
-        self._limit.Bind(wx.EVT_SPINCTRL, lambda _e: self.refresh_preview())
-
     def _choice(
         self,
         dialog: Any,
@@ -158,20 +152,26 @@ class ExtraRules:
         grid.Add(control, 1, wx.EXPAND)
         return control
 
-    def set_preview_source(self, source: Callable[[], int]) -> None:
-        """Hand in the thing that can count, and show a first number."""
-        self._preview_source = source
-        self.refresh_preview()
+    def bind_preview(self, handler: Callable[[Any], None]) -> None:
+        """Typing into a spin control and using its arrows both edit a rule."""
+        wx = self._wx
+        for control in (self._match, self._download, self._note, self._progress):
+            control.Bind(wx.EVT_CHOICE, handler)
+        self._text.Bind(wx.EVT_TEXT, handler)
+        self._limit.Bind(wx.EVT_SPINCTRL, handler)
+        self._limit.Bind(wx.EVT_TEXT, handler)
 
-    def refresh_preview(self) -> None:
-        """Recount and relabel. Silent about a count it cannot get."""
-        if self._preview_source is None:
-            return
-        count = self._preview_source()
-        if count < 0:
-            self._preview.SetLabel("")
-            return
-        self._preview.SetLabel(f"Matches {count} episode{'' if count == 1 else 's'} right now.")
+    def pending(self) -> None:
+        self._preview.SetLabel("Counting matches...")
+
+    def show_count(self, count: int | None) -> None:
+        message = (
+            "Preview unavailable."
+            if count is None
+            else f"Matches {count} episode{'' if count == 1 else 's'} right now."
+        )
+        self._preview.SetLabel(message)
+        self._announce(message)
 
     def values(self) -> dict[str, Any]:
         """The extra rules, ready to hand to ``PlaylistRules``."""

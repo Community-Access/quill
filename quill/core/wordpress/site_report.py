@@ -15,6 +15,7 @@ Stdlib only, no wx.
 
 from __future__ import annotations
 
+import logging
 import re
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
@@ -23,9 +24,12 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.counted import plural
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import StoreUnreadableError, read_json, write_json_atomic
 from quill.core.wordpress.checks import Finding
 from quill.core.wordpress.site_fixes import SAFE_FIXES
+from quill.core.wordpress.store_guard import CHANGE_LOCK, read_for_change
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "CheckHistory",
@@ -171,8 +175,20 @@ class CheckHistory:
         return entries[0] if entries else None
 
     def add(self, site_id: str, entry: HistoryEntry) -> None:
-        entries = [entry, *self.load(site_id)][: self.LIMIT]
-        write_json_atomic(self._path(site_id), [asdict(e) for e in entries])
+        with CHANGE_LOCK:
+            try:
+                raw = read_for_change(self._path(site_id), list)
+            except StoreUnreadableError as exc:
+                logger.warning("site check history: %s Not saving over it.", exc)
+                return
+            known = set(HistoryEntry.__dataclass_fields__)
+            earlier = [
+                {k: v for k, v in item.items() if k in known}
+                for item in raw
+                if isinstance(item, dict)
+            ]
+            rows = [asdict(entry), *earlier][: self.LIMIT]
+            write_json_atomic(self._path(site_id), rows)
 
 
 def history_entry(

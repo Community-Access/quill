@@ -23,6 +23,7 @@ from quill.core.browser_preview import (
     browser_choice_label_for_value,
     browser_choice_value_for_label,
 )
+from quill.core.feature_store import profile_import_failure
 from quill.core.features import (
     export_feature_profile_file,
     import_feature_profile_file,
@@ -754,11 +755,11 @@ class PreferencesMixin:
                     control_index[spec.key] = (page_index, cb)
                     cb.Bind(wx.EVT_CHECKBOX, _mark_dirty)
                     if spec.key == "braille_editor_hide_border":
-                        # Unchecking breaks braille cell alignment; warn at
-                        # decision time and re-check unless the user confirms.
-                        def _on_border_toggle(_event: object, _cb=cb) -> None:
+                        # Warn before unchecking (cells misalign); Skip lets _mark_dirty run.
+                        def _on_border_toggle(event: object, _cb=cb) -> None:
                             if not _cb.GetValue() and not self._confirm_show_editor_border():
                                 _cb.SetValue(True)
+                            event.Skip()  # else Apply never enables (#3835)
 
                         cb.Bind(wx.EVT_CHECKBOX, _on_border_toggle)
                     return
@@ -803,11 +804,12 @@ class PreferencesMixin:
                         c.SetName(_sl)
                         set_spoken_name(c, _sl)
                         c.SetStringSelection(_lv.get(_cv, _ls[0]))
+                        # Caption first, with the unit: a spin's edit is named only
+                        # by the static text just before it (GATE-CTLLABEL).
+                        ms_label = wx.StaticText(_pp, label="Custom value, milliseconds:")
                         spin = wx.SpinCtrl(_pp, min=_cmin, max=_cmax, value=str(_cur))
                         set_accessible_name(spin, _custom_sl)
                         set_spoken_name(spin, _custom_sl)
-                        ms_label = wx.StaticText(_pp, label="ms")
-                        ms_label.SetName(_custom_sl + " (milliseconds)")
                         # Wire enable/disable of the spin to the chooser.
                         spin.Enable(_lv.get(_cv, _ls[0]) == _custom_label_value)
                         c.Bind(
@@ -830,8 +832,8 @@ class PreferencesMixin:
                     )
                     choice, spin, ms_label = _make_timeout_row()
                     row.Add(choice, 1, wx.EXPAND | wx.RIGHT, 8)
-                    row.Add(spin, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4)
-                    row.Add(ms_label, 0, wx.ALIGN_CENTER_VERTICAL)
+                    row.Add(ms_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4)
+                    row.Add(spin, 0, wx.ALIGN_CENTER_VERTICAL)
                     sizer.Add(row, 0, wx.EXPAND | wx.ALL, 6)
                     readers[spec.key] = lambda c=choice, m=value_for_label, d=str(current): m.get(
                         c.GetStringSelection(), d
@@ -1244,10 +1246,8 @@ class PreferencesMixin:
                                 source = Path(file_dialog.GetPath())
                             try:
                                 warnings = import_feature_profile_file(self.features, source)
-                            except (OSError, ValueError):
-                                self._set_status(
-                                    f"Could not read a feature profile from {source.name}"
-                                )
+                            except (OSError, ValueError) as exc:  # #2643: says which
+                                self._set_status(profile_import_failure(exc, source.name))
                                 return
                             self._apply_accelerators()
                             self._build_menu()

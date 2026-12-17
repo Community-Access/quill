@@ -60,10 +60,12 @@ class Config:
     # The model the ``web_search`` feature calls (2026-10-15). Web search is a
     # feature flag that ships off (app/prompts.py::OPT_IN_FEATURES); this is
     # only read once an operator turns it on. A search-capable model, because
-    # the ordinary one cannot search.
-    OPENAI_SEARCH_MODEL = os.environ.get(
-        "GATEWAY_OPENAI_SEARCH_MODEL", "gpt-4o-mini-search-preview"
-    )
+    # the ordinary one cannot search. gpt-4o-mini-search-preview, the first
+    # default, shut down on 2026-07-23; OpenAI's web search guide
+    # (developers.openai.com/api/docs/guides/tools-web-search, read 2026-12-15)
+    # says "use gpt-5-search-api if you must stay on Chat Completions", which
+    # search() does. Its token prices are higher (pricing page: $1.25 in, $10 out).
+    OPENAI_SEARCH_MODEL = os.environ.get("GATEWAY_OPENAI_SEARCH_MODEL", "gpt-5-search-api")
 
     # --- Jev, for the Command Key (QUILL docs/design/command-key.md 7.6, 7.7) ----
     # The TypeSafe key for POST /v1/decide. Optional: without it the route

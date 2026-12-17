@@ -62,7 +62,7 @@ def notices_candidates(app: str, *, folders: list[Path] | None = None) -> list[P
     else:
         found.append(_REPO_ROOT / "standalone" / app / NOTICES_FILE)
     # The family document lists every product, so an app without a file of
-    # its own (Quill Media Player has no installer) still has an answer.
+    # its own (one with no Windows installer) still has an answer.
     found.append(_LEGAL / "THIRD_PARTY_NOTICES.txt")
     return found
 
@@ -116,8 +116,14 @@ def quill_notices_text(project_root: Path, pyproject_path: Path) -> str:
     candidates = [folder / NOTICES_FILE for folder in app_folders()]
     candidates.append(project_root / "docs" / "legal" / "THIRD-PARTY-NOTICES-QUILL.txt")
     for candidate in candidates:
-        if candidate.is_file():
-            return candidate.read_text(encoding="utf-8")
+        # A locked file, an offline drive or a file that is not UTF-8 is not
+        # a usable notices file: try the next one rather than raise out of
+        # the Help menu, as find_notices does (#3502).
+        try:
+            if candidate.is_file():
+                return candidate.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
     if not pyproject_path.exists():
         return "# Third-Party Notices\n\nDependency metadata is not available in this build.\n"
     return compliance.render_full_third_party_notices(pyproject_path, project_root)

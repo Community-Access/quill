@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw
 from quill.apps.scan import ScanWindow
 from quill.apps.scan_book import RESULT_LIMIT, document_matches
 from quill.io.scanning.document import ScanPage
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class BookWorkflow(unittest.TestCase):
@@ -38,7 +39,7 @@ class BookWorkflow(unittest.TestCase):
             frame.editor.SetFocus()
             frame.editor.SetSelection(0, 3)
             with (
-                patch("quill.apps.scan_book.show_modal_dialog", return_value=wx.ID_OK),
+                answer_modal("quill.apps.scan_book.show_modal_dialog", wx.ID_OK),
                 patch.object(wx.SingleChoiceDialog, "GetSelection", return_value=2),
             ):
                 frame.ProcessCommand(frame.commands["preset_save"].GetId())
@@ -71,7 +72,7 @@ class BookWorkflow(unittest.TestCase):
             self.assertEqual(frame.editor.GetSelection(), (0, 3))
             frame.select_page(1)
             with (
-                patch("quill.apps.scan_book.show_modal_dialog", return_value=wx.ID_OK),
+                answer_modal("quill.apps.scan_book.show_modal_dialog", wx.ID_OK),
                 patch.object(wx.TextEntryDialog, "GetValue", return_value="CORRECTION"),
                 patch.object(wx.SingleChoiceDialog, "GetSelection", return_value=0),
             ):

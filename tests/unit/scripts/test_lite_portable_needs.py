@@ -305,3 +305,45 @@ def test_the_release_script_no_longer_stages_ffmpeg() -> None:
     assert "--ffmpeg-dir $FfmpegDir" not in text
     # libmpv is still stripped from the communal runtime.
     assert 'foreach ($tool in @("mpv"))' in text
+
+
+# -- Windows OCR only (Jeff, 2026-12-15) -------------------------------------
+
+#: What QUILL Scan's half of the ocr group brings, by the names its packages
+#: take in site-packages. None of it may reach QUILL Lite's portable.
+_SCAN_ONLY_OCR = ("rapidocr", "openvino", "onnxruntime", "cv2", "opencv", "shapely", "pyclipper")
+
+
+def _optional_groups() -> dict[str, list[str]]:
+    project = tomllib.loads((_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    return project["optional-dependencies"]
+
+
+def test_the_portable_takes_windows_ocr_and_not_scans_engines() -> None:
+    assert "ocr-windows" in LITE.dep_groups
+    assert "ocr" not in LITE.dep_groups
+    assert "ocr" in needs.EXCLUDED_GROUPS
+
+
+def test_ocr_windows_is_the_winrt_half_of_ocr() -> None:
+    """[ocr] repeats [ocr-windows] line for line, and [ocr-windows] is winrt only."""
+    groups = _optional_groups()
+    assert set(groups["ocr-windows"]) <= set(groups["ocr"])
+    assert all(spec.startswith("winrt-") for spec in groups["ocr-windows"])
+    installed = " ".join(bp._runtime_dependencies(_ROOT / "pyproject.toml", LITE.dep_groups))
+    for name in ("rapidocr", "onnxruntime", "opencv", "openvino"):
+        assert name not in installed.lower(), name
+
+
+def test_the_portable_inventory_carries_no_scan_ocr_engine() -> None:
+    """The committed baseline the build is gated against pins their absence."""
+    import json
+
+    inventory = json.loads(
+        (_ROOT / "standalone" / "quilllite" / "portable-inventory.json").read_text(encoding="utf-8")
+    )
+    site = [name.lower() for name in inventory["site-packages"]]
+    for engine in _SCAN_ONLY_OCR:
+        assert not [name for name in site if engine in name], engine
+    # Windows OCR itself is there.
+    assert "winrt-windows-media-ocr" in site

@@ -373,3 +373,19 @@ def test_an_undo_that_fails_never_claims_it_went_back(rig: Rig, fakeproc: Path) 
     assert len(ch.calls(kept)) == 1
     assert not rig.result.exists()
     assert "could not go back" in rig.helper_log()
+
+
+@pytest.mark.parametrize("suffix", [".previous", ".failed", ".new"])
+def test_portable_profile_appearing_after_staging_aborts_the_swap(rig: Rig, suffix: str) -> None:
+    script, _ = _portable(rig, new_starts=True)
+    saved = Path(f"{rig.install}{suffix}") / "data" / "favorites.json"
+    saved.parent.mkdir(parents=True)
+    saved.write_text('["Earlier station"]', encoding="utf-8")
+    assert rig.run(script, expect_launches=1) == ["1.0.0"]
+    assert saved.read_text(encoding="utf-8") == '["Earlier station"]'
+    assert (rig.install / "data" / "favorites.json").read_text("utf-8") == '["WQXR"]'
+    assert rig.result_data() == {
+        "version": "1.0.0",
+        "install_failed": True,
+        "failed_version": "2.0.0",
+    }

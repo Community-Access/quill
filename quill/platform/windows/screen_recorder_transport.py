@@ -116,7 +116,7 @@ class RecorderTransport:
 
     def set_apps_muted(self, muted: bool) -> int:
         """Mute All App Audio: every app, never the microphone. How many changed."""
-        apps = [s for s in self.sources if s.source.kind == "application"]
+        apps = [s for s in self.sources if s.source.kind in ("application", "system")]
         for source in apps:
             source.set_muted(muted)
         if apps:
@@ -141,6 +141,9 @@ class RecorderTransport:
         parts.append("sound: " + (" and ".join(live) if live else "none"))
         if self.mic_muted:
             parts.append("microphone muted")
+        system = self.plan.source("system")
+        if reader == "out" and system is not None and not system.exclude_process_id:
+            reader = "may be heard in system audio"
         parts.append(f"screen reader {reader}")
         return parts
 

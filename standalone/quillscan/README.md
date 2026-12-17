@@ -1,6 +1,6 @@
 # QUILL Scan
 
-QUILL Scan 1.0 turns paper on a scanner into a page image and editable text,
+QUILL Scan 1.1 turns paper on a scanner into a page image and editable text,
 for Windows x64. Scanning and recognition run on your computer, and every
 online command asks first. Perspective Connect jobs, a beta
 feature behind **Scan > Scanning options > Show beta features**, receive pages
@@ -12,7 +12,7 @@ and changelog are in `docs/`.
 
 From the repository root, with QUILL's wxPython dependencies installed, run
 `python -m standalone.quillscan.launcher`. The workspace opens without a
-scanner. Acquisition needs the pneuma-pagescan 0.1.0 wheel built by the
+scanner. Acquisition needs the pneuma-pagescan 0.1.1 wheel built by the
 `quillscan-pagescan.yml` workflow.
 
 ## Build

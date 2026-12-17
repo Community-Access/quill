@@ -19,6 +19,46 @@ video to sound and video to video, on your own computer. The app was first
 built in July 2026 as an audio converter; that build was never published, and
 everything it had is part of 1.0.0, along with everything below.
 
+### Added in the last testing builds (2026-12-14 and 2026-12-15)
+
+- **Auphonic is now a beta you switch on.** File > Preferences (Ctrl+,) has a
+  new **Auphonic (beta)** checkbox (Alt+A), off unless you check it. While it
+  is off, Process with Auphonic, Auphonic Work Waiting, Auphonic Production
+  History and Auphonic Account are not in the Convert menu, their keys
+  (Ctrl+Shift+A, Ctrl+Alt+A, Ctrl+Alt+H and Ctrl+Alt+Shift+A) do nothing, and
+  Find a Setting or Command does not list them. Check it and they all come
+  back at once, with no restart. Turning it off only hides Auphonic: your
+  stored token, Production History and any waiting work are kept. If you had
+  already used Auphonic here -- a token stored on this computer, a production
+  in your history, or work waiting -- it starts on for you, so nothing you
+  rely on disappears (2026-12-15).
+
+- **Find a Setting or Command is on Ctrl+Shift+P**, the key that opens the Command Palette in every QUILL app; it was Ctrl+Alt+Shift+S (2026-12-14). **Convert > Preview Original**, which had Ctrl+Shift+P,
+  is now Ctrl+Alt+O, O for original.
+
+- **The queue has a row menu.** The Applications key, Shift+F10 or a
+  right-click on a file in the queue offers File Properties, Remove from
+  Queue, Move Up and Move Down, each showing its key (2026-12-14).
+- **Suggest alt text works on your ChatGPT plan.** In **Review or suggest alt
+  text...**, Suggest alt text now uses a signed-in ChatGPT subscription (AI > Accounts
+  and Usage > Use My ChatGPT Subscription, Alt+F5) with a model that accepts pictures,
+  after the same approval, which names your account, the model, the endpoint
+  and the picture's fingerprint. No API key is needed; your own key still
+  works. This is the family's one shared route, the one QUILL Scan and QUILL
+  Capture use (2026-12-14).
+- **More secure sites connect.** A site address with capital letters in its
+  name now connects, and a site whose first address drops the connection is
+  tried at its next address, the way a web browser does (2026-12-14).
+- **Inspect the compared frames in QUILL Studio.** In **Compare pictures**,
+  **Inspect in QUILL Studio...** (Alt+I) opens the selected frame in QUILL
+  Studio's picture inspector, then the other frame when you close it.
+  **Convert > Inspect Compared Frames in Studio...** (Ctrl+Alt+Shift+O) does
+  the same for the last comparison, starting with the converted frame. A
+  Studio already running is handed the frames. Nothing is described, captioned
+  or sent by Quill Converter; everything after the handover is Studio's. If
+  Studio is not installed, you are told so and offered a PNG copy of the
+  selected frame instead. (#4154)
+
 ### In brief
 
 - **Two downloads.** `Quill-Converter-Setup-Shared-1.0.0.exe` (the installer,
@@ -160,7 +200,7 @@ shows its key. The Quill Converter Keyboard Reference
 - Effects apply to the sound of video conversions too.
 - Preview (Ctrl+P) plays fifteen seconds of the highlighted or first file
   exactly as it will sound after conversion -- encoded in the chosen format with
-  the chosen effects, then decoded. Preview Original (Ctrl+Shift+P, the Hear
+  the chosen effects, then decoded. Preview Original (Ctrl+Alt+O, the Hear
   Original button) plays the same fifteen seconds untouched. Both start a
   quarter of the way in, at most 30 seconds, and pressing again stops. Each
   preview's sound file is removed when it is done, and starting a second
@@ -482,7 +522,7 @@ shows its key. The Quill Converter Keyboard Reference
   and refuses a key any QuillVille app uses as a command or as its own show and
   hide key, in one sentence naming the app. Somebody who had Ctrl+Alt+Shift+C
   from a test copy is moved to none and told once.
-- **Find a Setting or Command** (Help menu, Ctrl+Alt+Shift+S) searches every
+- **Find a Setting or Command** (Help menu, Ctrl+Shift+P) searches every
   menu at once and runs the row you choose.
 - **Your own sounds, where you want them.** The **App Sounds Play On...**
   button in **File > Preferences...** offers System default, None (no sounds), or any sound card or

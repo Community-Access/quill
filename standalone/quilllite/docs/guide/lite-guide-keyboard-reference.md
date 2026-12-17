@@ -8,6 +8,13 @@ and come back when you wonder whether there is a key for something.
 name to narrow it. If a key does not suit you, *Changing what a key does*, in
 Chapter 11, shows you how to pick another.
 
+Press **Alt+H, N** to open Notifications. Press **Enter** to review a result
+or open the original job in Progress. Use **Ctrl+Shift+PageUp** to open
+Progress directly. **Shift+F9** opens Activity, including recent downloads.
+
+In **Transcribe a Recording** (**Shift+F5**), use **Alt+F** for **Find speakers**.
+When it is checked, **Alt+H** moves to **How many speakers**.
+
 <!-- keys:start -->
 
 Generated from the same table that builds the menus, so it cannot drift from
@@ -416,7 +423,7 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Shift+F11** | Recent Phrases... |
 | **Alt+Shift+F10** | My Words and Phrases... |
 | **Shift+F5** | Transcribe a Recording... |
-| **Ctrl+Shift+PageUp** | Transcriptions on This Computer... |
+| **Ctrl+Shift+PageUp** | Progress... |
 | **Ctrl+Shift+F11** | Switch Dictation Language |
 | **Ctrl+Alt+Shift+PageDown** | Start or Stop Live Transcript |
 | **Ctrl+Alt+Shift+PageUp** | Dictation Context for This Document... |
@@ -485,6 +492,7 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Ctrl+Shift+F1** | Open User Guide |
 | **Shift+F9** | Activity... |
 | **F9** | Repeat Last Result |
+| **Ctrl+Shift+PageDown** | Say Progress |
 | **Ctrl+Alt+F2** | Get Help from Support... |
 | **Ctrl+Alt+U** | Check for Updates... |
 | **Shift+F1** | About QUILL Lite |

@@ -1,4 +1,4 @@
-"""Find the Part Where: Quill Media Player's agent task (codex.md 6.11, Phase 4c).
+"""Find the Part Where: QUILL Player's agent task (codex.md 6.11, Phase 4c).
 
 The person says what they want ("take me to the chapter about the storm", "go
 back to where I left the note about Ahab"), and a task-capable AI engine finds
@@ -107,7 +107,7 @@ def player_task_facts(host: Any) -> str:
 
 
 def player_task_tools(host: Any, ctx: AppTaskHost) -> list[FamilyTool]:
-    """Quill Media Player's tools for one task."""
+    """QUILL Player's tools for one task."""
 
     def is_open() -> bool:
         return bool(ctx.on_ui(lambda: host._book_path is not None or bool(host._book_key), False))

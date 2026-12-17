@@ -44,6 +44,7 @@ from quill.ui.dialog_contract import (
     bind_close_button,
     readable_min_size,
 )
+from quill.ui.radio.playback_state import current_station
 from quill.ui.spoken_name import set_spoken_name
 
 #: The buttons, in reaching order, as ``(command id, label)``. The labels are
@@ -78,6 +79,8 @@ BUTTONS: tuple[tuple[str, str], ...] = (
     (tc.SPEED_DOWN, "Slo&wer"),
     (tc.SPEED_UP, "Fas&ter"),
     (tc.SPEED_RESET, "Norma&l Speed"),
+    # E, because S, P and D are spoken for here (Stop, Pause, Volume Down).
+    (tc.SET_SPEED, "S&et Speed..."),
     # Skip Silence sits with the speed buttons because that is what it is for:
     # getting through the same hour faster (11.7). K, because S is Stop, F is
     # Skip Forward and every letter of "silence" that reads well was taken.
@@ -449,10 +452,8 @@ class PlayerPanel:
         button = getattr(self, "_fav_btn", None)
         if button is None:
             return
-        station = None
         controller = getattr(self._host, "_radio_controller", None)
-        if controller is not None:
-            station = getattr(getattr(controller, "state", None), "station", None)
+        station = current_station(getattr(controller, "state", None))
         favorites = getattr(self._host, "_radio_favorites", None)
         saved = bool(station is not None and favorites is not None and favorites.contains(station))
         label = "Remove from Favorites" if saved else "Add to Favorites"

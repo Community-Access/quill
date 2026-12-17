@@ -2452,7 +2452,7 @@ dictation setting.
 ### D-25: lessons, a practice field and a recognition test
 
 **Practice Dictation** (`quill/apps/transcribe_practice.py`, Dictation >
-Practice Dictation..., Ctrl+Shift+P) is a modeless window: the sentence to
+Practice Dictation..., Ctrl+Alt+P) is a modeless window: the sentence to
 read, the **practice field**, the result, and Start Dictation Here (Alt+H),
 Read This Sentence (Alt+T), Score the Field (Alt+S), Next Sentence (Alt+N) and
 Close (Escape; no access key, GATE-14). Ctrl+F11 in the window starts and stops

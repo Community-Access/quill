@@ -245,6 +245,28 @@
 <h1 id="quill-studio-200---release-notes">QUILL Studio 2.0.0 - Release
 Notes</h1>
 <p>Built, not yet released.</p>
+<h3 id="caption-a-recording-with-local-speech-models">Caption a
+recording with local speech models</h3>
+<p><strong>Generate Captions (Offline)</strong>
+(<strong>Ctrl+Shift+C</strong>) uses the same local recording models as
+QUILL. It respects an installed model you chose. Review models with
+<strong>Ctrl+Shift+M</strong>. WebVTT keeps supplied times and speaker
+names. When you save beside a recording, existing files stay in place
+and Studio reports each new name.</p>
+<h3 id="phonon-english-voices-when-you-choose-them">Phonon English
+voices when you choose them</h3>
+<p><strong>Studio</strong> keeps the local speech engine and offers a
+one-time download of about 75 MB for the default voice and 37 English
+voices. If an older copy is already on the computer, you can use it as
+before. Open <strong>Voices &gt; Speech Hub (Ctrl+Shift+H)</strong>. On
+<strong>Speech (Offline)</strong> choose <strong>Phonon</strong>, then
+press <strong>Enter</strong> in Voices. <strong>No</strong> keeps your
+current voice. <strong>Yes</strong> gets the files from Gradium on
+huggingface.co. Your text and audio stay on the computer.</p>
+<p>Press <strong>Ctrl+Shift+PageUp</strong> to stop or retry the
+download in Progress. <strong>Ctrl+Shift+PageDown</strong> reads the
+status. You can keep using the system voice while you wait. Once
+downloaded, the voices work offline.</p>
 <h2
 id="since-build-2-speech-engines-licensing-and-the-chapter-sound">Since
 build 2: speech engines, licensing and the chapter sound</h2>
@@ -543,6 +565,25 @@ and End raise it). It is one choice for every Quill app at once. Right
 is always more and Left less, and each key press tells your screen
 reader the new value. Ctrl+Up and Ctrl+Down, the volume keys that work
 from anywhere in the apps that have them, are not changed.</p>
+<h2 id="speed-from-a-quarter-to-five-times">Speed from a quarter to five
+times</h2>
+<p>The player’s <strong>Speed</strong> choice now goes from 0.25 to 5
+times, a quarter step at a time, with the voice at its own pitch; it
+went from 0.5 to 3. To go faster, choose <strong>Fastest Speed…</strong>
+in <strong>Studio &gt; Preferences…</strong> (Ctrl+,): any speed up to
+100 times, and the Speed choice goes on in whole numbers up to it.
+<strong>Speed Steps…</strong> beside it chooses how far the speed keys
+move in the Quill apps that have them. Both are one choice for every
+Quill app.</p>
+<h2 id="copy-sections-keep-the-good-parts">Copy Sections: keep the good
+parts</h2>
+<p><strong>Voices &gt; Copy Sections…</strong> (Ctrl+Shift+S) lets you
+pull the pieces you want out of a recording while you listen. Mark where
+a piece starts and where it ends, hear exactly what you marked, add it
+to the list, and go and find the next one. Four quotes from a long
+interview, or six songs from a four-hour broadcast, become one new file
+in the order you choose, or go on the end of a file you already have.
+The original is never changed.</p>
 <h2 id="the-studios-own-sounds-where-you-want-them">The Studio’s own
 sounds, where you want them</h2>
 <p>The <strong>App Sounds Play On…</strong> button in <strong>Studio
@@ -740,6 +781,11 @@ first attempt with five bars merged into a solid slab. There are three,
 with real gaps between them, because gaps are what make a waveform read
 as bars rather than as a block.</p>
 <h2 id="fixed">Fixed</h2>
+<p><strong>Auphonic never overwrites a file.</strong> A result whose
+name is already in the folder is saved beside it, a cancelled download
+leaves nothing half written, and long recordings upload and download a
+piece at a time. The Auphonic token you store here is the one Quill
+Converter uses too, so you enter it once.</p>
 <p><strong>Alt+B opens the Book Tools menu again.</strong> The main
 window’s Build From Recordings button also claimed Alt+B, so Alt+B
 started a new book. The button is now <strong>Build From
@@ -787,6 +833,17 @@ screen-reader verification are pending.</p>
 separate approval for an image-guided edit. Choose a source in Versions,
 type instructions and Tab to Revise this copy. The response becomes a
 new version. Windows screen-reader verification remains pending.</p>
+<h2 id="finding-a-finished-job">Finding a finished job</h2>
+<p>When a voice download finishes in Studio, you hear one result. If you
+are using another program, Windows can show it instead. Choose the
+notification to go to that download in <strong>Progress</strong>. Quiet
+Hours can hold a successful result. A failure still reaches you. Studio
+uses the notification switches in QUILL’s Transcription settings.</p>
+<p>Press <strong>Shift+F9</strong> for <strong>Activity</strong>. Recent
+speech model downloads are still there after you restart. <strong>Clear
+List</strong> clears the session. To remove a saved download record,
+select it in <strong>Progress</strong> and choose
+<strong>Forget</strong>. This keeps the installed files.</p>
 </main>
 </body>
 </html>

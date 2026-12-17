@@ -31,11 +31,13 @@ from __future__ import annotations
 
 import copy
 import logging
+import threading
 from typing import Any
 
 from quill import __version__
 from quill.core.net import ssl_trust_configured
 from quill.core.podcasts import feed_auth
+from quill.ui.podcasts import feed_repair_hooks
 from quill.ui.podcasts.feed_refresh_snapshot import (
     SNAPSHOT_EPISODES_PER_TURN,
     _copy_show_for_refresh,
@@ -108,6 +110,9 @@ def _enqueue_prepared_auto_downloads(host: Any, show: Any, episodes: list[Any]) 
 def shutdown_feed_checks(host: Any) -> None:
     """On close: stop the feed-check pool, dropping checks not yet started."""
     host._podcast_feed_generation = host.__dict__.get("_podcast_feed_generation", 0) + 1
+    read_stop = host.__dict__.pop("_podcast_read_stop", None)
+    if read_stop is not None:
+        read_stop.set()
     for cancel in list(host.__dict__.get("_podcast_feed_commit_cancellations", [])):
         cancel()
     for timer in host.__dict__.get("_podcast_feed_snapshot_timers", []):
@@ -125,9 +130,10 @@ def shutdown_feed_checks(host: Any) -> None:
 def _follow_redirect(host: Any, show: Any, redirected_to: list[str]) -> None:
     """Update a podcast's stored address when it asked to, and it may.
 
-    Off by default and per podcast, because it is a security-shaped decision
-    dressed as a convenience: a feed that has genuinely moved is saved by it,
-    and a feed that has been taken over is not something to follow silently.
+    On by default since 2026-12-14 (a show whose old host stops redirecting is
+    lost if its address was never updated), still per podcast, and never
+    silent: each move is said once, because the address actually changes and
+    the next read never meets the redirect again.
     **A saved username and password are never carried to a new host** -- a
     private feed that moves is re-authenticated deliberately, not by a
     redirect.
@@ -202,6 +208,8 @@ def _schedule_manager_refresh(host: Any) -> None:
 
 def refresh_feed(host: Any, show_id: str) -> None:
     from quill.core.podcasts import feed_reader
+    from quill.ui.podcasts import check_run
+    from quill.ui.podcasts.feed_check_dialog import feed_answered
 
     show = host._podcast_library.find_show(show_id)
     generation = host.__dict__.get("_podcast_feed_generation", 0)
@@ -215,8 +223,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
     # must always work. A pause that could strand a show behind a dead
     # Refresh would be a trap; see core/podcasts/refresh_policy.py.
     if show is None or not show.feed_url or host._safe_mode:
-        from quill.ui.podcasts import check_run
-
         reason = (
             "Podcast no longer in the library"
             if show is None
@@ -274,8 +280,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
                 exc_info=(type(error), error, error.__traceback__),
             )
             host._announce(f"Could not prepare a refresh for {show.title}. {error}")
-            from quill.ui.podcasts import check_run
-
             check_run.step(host, str(show.id), failed_title=str(show.title))
 
         _copy_show_for_refresh(
@@ -290,9 +294,10 @@ def refresh_feed(host: Any, show_id: str) -> None:
             host._podcast_library, show
         )
 
-    from quill.ui.podcasts import check_run
-
     check_run.started(host, show_id, str(show.title))
+
+    # Signal this generation of readers without consulting wx from a worker.
+    read_stop = host.__dict__.setdefault("_podcast_read_stop", threading.Event())
 
     def _do_refresh(**_kwargs: object) -> feed_reader.FeedInfo:
         return feed_reader.fetch_and_parse_feed(
@@ -302,6 +307,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
             safe_mode=safe_mode,
             redirected_to=redirected_to,
             notes=notes,
+            is_cancelled=read_stop.is_set,
         )
 
     def _schedule_prepare(
@@ -378,8 +384,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
             if not active():
                 return
             if current_show is None:
-                from quill.ui.podcasts import check_run
-
                 check_run.step(host, str(show.id))
                 return
 
@@ -391,6 +395,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
             from quill.core.podcasts import check_state
 
             _follow_redirect(host, current_show, redirected_to)
+            feed_repair_hooks.after_success(host, current_show)
             quiet = check_state.quiet_notice(host._podcast_library, current_show)
             if quiet and not read.baseline:
                 host._announce(quiet)
@@ -415,6 +420,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
             from quill.ui.podcasts.save_snapshot import save_show
 
             save_show(host, str(current_show.id))
+            feed_answered(host, current_show)
             if not belongs_to_check_run:
                 _schedule_manager_refresh(host)
 
@@ -440,8 +446,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
                 host._announce(
                     f"Downloading {started} episode(s) of {current_show.title} automatically"
                 )
-            from quill.ui.podcasts import check_run
-
             check_run.step(host, str(show.id), new_episodes=new_count)
             if not belongs_to_check_run:
                 host.podcast_run_maintenance()
@@ -454,8 +458,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
                 exc_info=(type(error), error, error.__traceback__),
             )
             host._announce(f"Could not process the refreshed feed for {show.title}. {error}")
-            from quill.ui.podcasts import check_run
-
             check_run.step(host, str(show.id), failed_title=str(show.title))
 
         feed_check_pool(host).submit(
@@ -470,8 +472,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
             return
         current = host._podcast_library.find_show(show_id)
         if current is not show or current.feed_url != feed_url:
-            from quill.ui.podcasts import check_run
-
             check_run.step(host, show_id)
             return
         _schedule_prepare(snapshot, assignment_before, playlist_items_before, info)
@@ -481,8 +481,6 @@ def refresh_feed(host: Any, show_id: str) -> None:
     def _on_failure(_op: str, exc: BaseException) -> None:
         if not active():
             return
-        from quill.ui.podcasts import check_run
-
         current = host._podcast_library.find_show(show_id)
         if current is not show or current.feed_url != feed_url:
             check_run.step(host, show_id)
@@ -493,7 +491,9 @@ def refresh_feed(host: Any, show_id: str) -> None:
         problem = feed_read.record_failure(
             host._podcast_library, show, exc, had_credentials=bool(username)
         )
+        feed_repair_hooks.after_failure(host, show, problem.kind, problem.sentence)
         host._save_podcast_library()
+        feed_answered(host, show)
         logger.info(
             "Feed check failed for %s: %s [QUILL %s; truststore injected=%s]",
             feed_url,

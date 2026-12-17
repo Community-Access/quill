@@ -194,11 +194,12 @@
       "supports_start_with_windows": false
     },
     "player": {
-      "summary": "Play audiobooks and audio files with chapters, bookmarks and resume.",
-      "description": "Quill Media Player plays audiobooks and audio files with chapter navigation, bookmarks and a precise Go to Position command. It remembers where you stopped, and because it shares QUILL's library, a book you start in QUILL continues here.",
+      "summary": "Play music and audiobooks on the Winamp keys, with a playlist, chapters, bookmarks and resume.",
+      "description": "QUILL Player plays music, audiobooks and audio files on the Winamp keys, with a playlist, chapter navigation, bookmarks and a precise Go to Position command. It remembers where you stopped, and because it shares QUILL's library, a book you start in QUILL continues here.",
       "tasks": [
         "listen to an audiobook",
         "play an audio file",
+        "play music from a playlist",
         "jump to a chapter",
         "bookmark a place in a book",
         "go to a time in a recording"
@@ -206,7 +207,7 @@
       "category": "Listen",
       "order": 45,
       "user_guide_url": "https://community-access.github.io/quill/docs/player-userguide.html",
-      "uninstall_display_name": "Quill Media Player",
+      "uninstall_display_name": "QUILL Player",
       "supports_start_with_windows": false
     },
     "inkwell": {

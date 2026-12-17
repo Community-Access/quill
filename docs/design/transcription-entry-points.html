@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Where QUILL starts transcription</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="where-quill-starts-transcription">Where QUILL starts
+transcription</h1>
+<p>Phase 7 engineering review, 15 December 2026. <a
+href="https://github.com/Community-Access/quill/issues/4466">Work item
+4466</a> and <a
+href="https://github.com/Community-Access/quill/issues/4450">parent
+4450</a>.</p>
+<h2 id="consolidation-update-for-4476-16-december-2026">Consolidation
+update for #4476, 16 December 2026</h2>
+<p>The call index below is the earlier survey for #4466. Its line
+numbers belong to that snapshot. Use the following table for the
+recording branch. A shared model runs one recognition pass. No caption,
+preview or background client gains permission to send audio from a saved
+key.</p>
+<table>
+<thead>
+<tr>
+<th>Earlier finding</th>
+<th>Current route and evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queue, preview and private review (A)</td>
+<td><code>transcription.service.recognize</code> builds one
+FileTranscriber per request. <code>service.transcribe</code> and the
+private save both use <code>recording_result.structure</code>. The queue
+still owns its leases, stage events, recovery and result path. See
+<code>test_recording_service.py</code> and
+<code>test_transcription_queue_runtime.py</code>.</td>
+</tr>
+<tr>
+<td>QUILL’s separate file commands (B, C)</td>
+<td>Superseded by #4475. The offline entry filters out cloud choices.
+The AI entry opens Transcribe a Recording. The old audio picker and
+speaker upload have been removed. The unrelated AI progress window
+remains.</td>
+</tr>
+<tr>
+<td>Older offline providers (B)</td>
+<td><code>speech.transcribe.transcribe_audio_file</code> is a
+compatibility call. Local selection checks the network flag before
+availability, ranks the shared models for the language, and honours an
+explicit installed choice. The Sherpa adapter calls the recording engine
+directly. It never goes back through the provider selector.</td>
+</tr>
+<tr>
+<td>Captions, Watch Folders, WordPress, probes and voice clips (B)</td>
+<td>QUILL and Studio share <code>ui.recording_captions</code>. Both
+caption writers use the existing cue serializers. Watch profiles pass
+timing, language and model preferences. WordPress gets local phrases for
+review. Helpers for short clips, installed-component checks and the
+diagnostic probe keep their caller’s format. The microphone lifecycle
+stays with its host.</td>
+</tr>
+<tr>
+<td>Cast’s extra chapter pass</td>
+<td><code>service.chapter_pass</code> first tries the chapter-only Vosk
+model. Missing or unusable Vosk falls back to a local recording model.
+Stopping never tries another model. See the chapter command and cache
+tests in <code>test_recording_service.py</code>.</td>
+</tr>
+<tr>
+<td>Unattended OpenAI and extensions (C, D)</td>
+<td>Profile consent and host approval are separate. The 25 MB adapters
+use the existing OpenAI phrase transport with an invocation-local
+credential. They recheck authority on retry. Other REST kinds keep their
+reviewed adapter. See <code>test_transcription.py</code>,
+<code>test_quillin_providers.py</code> and
+<code>test_watch_transcription_profile.py</code>.</td>
+</tr>
+<tr>
+<td>Two Deepgram stores and a second speaker path (C)</td>
+<td>Speech Providers owns the live key. The optional move verifies the
+destination before removing the matched old key. Reading, testing,
+removing and saving a different key never import it. Recording speakers
+use the local pass from #4471. See
+<code>test_deepgram_key.py</code>.</td>
+</tr>
+<tr>
+<td>Duplicate egress and oversized modules</td>
+<td>The old OpenAI file POST and Deepgram diarization POST no longer
+exist. The network audit loses both entries. The size budgets for the
+editor and AI Hub are lower.</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="retirement-conditions-for-whispercpp-and-faster-whisper">Retirement
+conditions for whisper.cpp and Faster Whisper</h3>
+<p>Keep both adapters for people who installed them. An explicit
+selection, an existing model or a guided self-test must keep working. A
+missing model must lead to setup or a clear error. It must never cause
+an upload.</p>
+<ol type="1">
+<li>Route new recording work through the service. Prefer a suitable
+shared model when the person has no saved preference. Keep the two older
+providers available in Manage Speech Models during the transition.</li>
+<li>Before changing any saved choice, verify the replacement on Windows
+for that language and task. Include translation, labels, silence, long
+recordings, captions, stopping, CPU performance and memory. Compare the
+same synthetic material on both engines. Check portable and installed
+builds with a screen reader.</li>
+<li>Offer a named replacement with its size, licence and a way back.
+Keep the previous files and choice until the person accepts. Retire a
+download or adapter only after its users have an equivalent route,
+installer and support documentation agree, and an owner approves
+removal.</li>
+</ol>
+<p>Windows assistive technology, live capture and packaged engines
+remain separate verification steps. The cross-platform checks use
+synthetic phrases and mock transports.</p>
+<h2 id="read-this-before-moving-an-engine">Read this before moving an
+engine</h2>
+<p>Start with the local file adapter. A change to the recording queue
+first would also affect the offline provider that already calls it.
+Moving the AI uploader first would change an extension and an unattended
+watch action as well as the editor. The three dependencies are visible
+at <code>core/speech/providers/sherpa_shared.py:96</code>,
+<code>core/speech/quillin_providers.py:206</code> and
+<code>core/watch_transcribe.py:302</code>.</p>
+<p><strong>Source and limits.</strong> Paths below start at
+<code>quill/</code> unless they begin with <code>tests/</code>,
+<code>standalone/</code> or <code>docs/</code>. Line numbers refer to
+the Round 2 tree through the speaker edits, on main at <a
+href="https://github.com/Community-Access/quill/tree/3f1c2f3ea2dfd50629587ec8c632695cdff4fd84">3f1c2f3e</a>.
+The audit used no speech service. This static map still needs a Windows
+walkthrough. “Not traced” marks a missing connection or shortcut. It
+does not mean that no binding exists.</p>
+<p>I used ripgrep for menu text, command IDs, settings, manifest
+contributions, engine names and endpoint strings. I walked Python call
+expressions with the standard library AST, recorded enclosing functions
+and followed callbacks, imports and aliases by hand. The call index
+below includes background work and probes. I excluded image recognition,
+song identification, keyword detection unrelated to dictation, speech
+synthesis and UI messages that happen to use the same method names.
+Dynamic third-party extension code beyond its declared host adapter is
+not traced.</p>
+<h3 id="working-key-for-the-four-routes">Working key for the four
+routes</h3>
+<p>The full plan’s section 2 was not in this checkout. The <a
+href="https://github.com/Community-Access/quill/issues/4450">parent’s
+service description</a> identifies A, and the retirement notes identify
+the AI upload in C. The letter for the extension path is provisional.
+The module and call site in each row identify the route independently of
+those labels.</p>
+<ul>
+<li><strong>A — recording and live dictation.</strong>
+<code>core/windows_dictation/file_transcribe.py:383</code> runs a file
+job. Live phrases and streams are a separate branch of the same engine
+family, at <code>core/windows_dictation/recognizer_worker.py:284</code>
+and <code>core/windows_dictation/cloud/recognizer.py:154</code>.</li>
+<li><strong>B — speech providers.</strong>
+<code>core/speech/transcribe.py:70–134</code> selects an available
+offline engine and calls its file method. Other clients construct a
+request directly. The registry is in
+<code>core/speech/service.py:50–105</code>.</li>
+<li><strong>C — AI file upload.</strong>
+<code>core/ai/transcription.py:99–164</code> and
+<code>core/ai/diarization.py:52–67</code> take different paths. A
+request for speaker identification can bypass the ordinary transcription
+call altogether at <code>ui/main_frame.py:10830–10842</code>.</li>
+<li><strong>D — declared cloud providers.</strong> The host accepts a
+manifest, registers an adapter in B and calls either C or a host-owned
+HTTP client. See <code>core/quillins/validation.py:628–633</code>,
+<code>ui/main_frame_quillins.py:236–267</code> and
+<code>core/speech/quillin_providers.py:183–268</code>. The plan’s exact
+D designation is not traced.</li>
+</ul>
+<h2 id="files-and-recordings">Files and recordings</h2>
+<h3 id="one-recording-command-in-three-apps">One recording command in
+three apps</h3>
+<table>
+<thead>
+<tr>
+<th>Entry and default key</th>
+<th>Handler and destination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QUILL, Tools &gt; Speech &gt; Live Dictation &gt; Transcribe a
+Recording, Shift+F5</td>
+<td><code>ui/main_frame_menu.py:2241</code>,
+<code>ui/main_frame_windows_dictation.py:61–62,320</code> and
+<code>core/keymap.py:614</code> lead to
+<code>cmd_transcribe_audio_file</code>. The host opens a saved file at
+<code>ui/main_frame_windows_dictation.py:179</code>.</td>
+</tr>
+<tr>
+<td>Lite, Tools &gt; Dictation &gt; Transcribe a Recording,
+Shift+F5</td>
+<td><code>core/lite/commands_dictation.py:59–64</code> binds the same
+handler. Notification and private-file behavior are exercised at
+<code>tests/unit/apps/test_lite_transcribe_audio_file.py:156</code>.</td>
+</tr>
+<tr>
+<td>Transcribe, File &gt; Transcribe a Recording, Shift+F5 or legacy
+Ctrl+O. Also available from the tray.</td>
+<td><code>apps/transcribe_menus.py:62–71,225,279</code>,
+<code>core/transcribe/parity.py:63,83</code> and
+<code>apps/transcribe_files.py:133–160</code>. The notice opens Review
+Transcript with copy, save and editor actions.</td>
+</tr>
+<tr>
+<td>Recording dialog, drop a file or use Try the First Minute. Separate
+shortcut not traced.</td>
+<td><code>ui/dictation_transcribe_dialog.py:65–89</code> and
+<code>ui/transcribe_first_minute.py:129</code>. The preview runs a
+clipped A job outside the full queue.</td>
+</tr>
+</tbody>
+</table>
+<p>All three use <strong>A</strong>.
+<code>ui/windows_dictation_transcribe.py:76–132</code> reads the speech
+language and rewrite preference, checks cloud eligibility and consent,
+prepares keywords and enqueues jobs.
+<code>ui/dictation_transcribe_dialog.py:71–81</code> records path,
+model, language, timestamps, spoken commands, translation, filler
+removal, dash preference and keywords. The worker calls the engine,
+saves the text and posts a notice at
+<code>ui/transcription_queue_runtime.py:355,377,398</code>. Its durable
+terminal record is separate at
+<code>ui/transcription_queue_runtime.py:446–474</code>.</p>
+<p><strong>Model boundary.</strong> The local list includes Moonshine
+tiny and Whisper tiny, installed language-compatible models and eligible
+OpenAI file models. Live-only entries are excluded. See
+<code>core/windows_dictation/file_models.py:191–256</code> and its
+ranking at lines 79–92. A file uses the local recognizer or the OpenAI
+phrase path. The latter refuses translation here. See
+<code>core/windows_dictation/file_transcribe.py:224–271,549–557</code>.
+Do not infer that all live cloud providers are selectable for a
+recording.</p>
+<h3 id="other-ways-to-start-from-a-file">Other ways to start from a
+file</h3>
+<table>
+<thead>
+<tr>
+<th>Command and key</th>
+<th>Handler, choice and result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QUILL, Tools &gt; Speech &gt; Transcribe Audio or Video (Offline).
+Key not traced.</td>
+<td><strong>B</strong>. <code>ui/main_frame_menu.py:2243–2248</code> →
+<code>ui/main_frame_speech.py:211–239,268,291–302</code>. Chooses model,
+optional speakers and format. Creates a text, Markdown or HTML tab.</td>
+</tr>
+<tr>
+<td>QUILL, Tools &gt; Speech &gt; Generate Captions (Offline). Key not
+traced.</td>
+<td><strong>B</strong>. <code>ui/main_frame_menu.py:2249–2251</code> →
+<code>ui/main_frame_speech.py:311–345,348–388</code>. Default installed
+model, timestamp request and a save dialog.</td>
+</tr>
+<tr>
+<td>Studio, Voices &gt; Generate Captions (Offline), Ctrl+Shift+C. Also
+the demo completion action.</td>
+<td><strong>B</strong>.
+<code>apps/studio.py:1041–1043,1067,1126,1715–1720</code> and
+<code>apps/studio_demo_finish.py:200–202</code> →
+<code>ui/audio_studio/captions_command.py:21–78,95,110</code>. Saves
+captions or writes beside a supplied source. Provider and default model
+come from <code>apps/studio.py:1664,1710</code>.</td>
+</tr>
+<tr>
+<td>QUILL, AI &gt; Transcribe Audio File. English translation is an
+option in that dialog. Key not traced.</td>
+<td><strong>C</strong>. <code>ui/main_frame_ai_menu.py:234–240</code> →
+<code>ui/main_frame_menu_bindings.py:613–614</code> →
+<code>ui/main_frame.py:10777–10806,10830–10842,10875</code>. OpenAI key,
+language, translate flag, speaker checkbox, maximum speakers and a
+second key when identifying speakers. The result opens for review.</td>
+</tr>
+<tr>
+<td>Watch Folder Profiles, automatic when a rule matches. Key not
+traced.</td>
+<td><code>ui/main_frame_menu.py:2672–2684</code> and
+<code>ui/main_frame_watch_profile.py:201–224</code>. <strong>B</strong>
+uses model ID, language and output format at
+<code>core/watch_transcribe.py:153–162,197–221</code>.
+<strong>C</strong> checks file size and the OpenAI key, reads language
+and writes a free sibling path at
+<code>core/watch_transcribe.py:270–324</code>. Both can run outside the
+interactive dialog.</td>
+</tr>
+<tr>
+<td>WordPress, Media &gt; Captions for Video or Transcript for Audio.
+Keys not traced.</td>
+<td><strong>B</strong>. <code>core/wordpress/menu.py:172–173</code> →
+<code>ui/wordpress_listen_commands.py:59–79,123–131,227–241</code>. A
+media profile supplies the download. The local file gets a timed request
+and review before use. See
+<code>core/wordpress/listen_engines.py:81–84</code>.</td>
+</tr>
+<tr>
+<td>WordPress, Post This Episode when the transcript is missing. Key not
+traced.</td>
+<td><strong>B</strong>.
+<code>ui/wordpress_listen_pages.py:459–497</code>. Confirmation can
+request a local transcript for the episode draft via the same listen
+engine.</td>
+</tr>
+</tbody>
+</table>
+<p>QUILL reads <code>speech_whisper_path</code> and
+<code>speech_provider</code> in
+<code>ui/main_frame_speech.py:36–52</code>. Offline selection rejects a
+network-backed provider. <code>speech_default_model_id</code> is read at
+<code>ui/main_frame_speech_models.py:78–85</code>. A helper call with no
+preferences uses installed models from the available offline providers
+at <code>core/speech/transcribe.py:70–103</code>. These paths can choose
+differently.</p>
+<h2 id="chapters-media-and-microphone-input">Chapters, media and
+microphone input</h2>
+<table>
+<thead>
+<tr>
+<th>Entry and key</th>
+<th>Handler, engine and result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cast, Episode &gt; Chapter List, Ctrl+Alt+L, then Make a Transcript
+of This Chapter. A chapter AI action can offer the same command.</td>
+<td><strong>B</strong>. <code>apps/podcasts_menu_episode.py:22</code>,
+<code>ui/podcasts/chapter_list_window.py:397–398</code>,
+<code>ui/podcasts/chapter_list_ai.py:48–56</code> →
+<code>ui/podcasts/chapter_list_actions.py:123–148</code>.
+<code>core/podcasts/chapter_audio.py:327–391</code> checks the chapter
+cache, cuts the selected interval, passes language and timestamps,
+shifts back to episode time and caches VTT.</td>
+</tr>
+<tr>
+<td>Cast, Ctrl+Shift+P, Find Chapters in This Episode or Analyse
+Chapters in This Episode.</td>
+<td><strong>B</strong> when the budget permits it.
+<code>standalone/cast/docs/userguide.md:1355–1359</code> and
+<code>ui/main_frame_podcasts.py:557–570,1008–1010</code> distinguish
+keeping from reviewing. <code>ui/podcasts/chapter_cues.py:169–237</code>
+checks cached and available words first. The per-show setting falls back
+to Thorough at <code>ui/podcasts/chapter_inference_ui.py:331–342</code>.
+Deep can run the chapter provider and cache text plus timed VTT at
+<code>ui/podcasts/chapter_cues.py:116–149</code>. Provider choice is at
+<code>core/speech/service.py:179–204</code>.</td>
+</tr>
+<tr>
+<td>QUILL or Studio recording chapter workbench, propose AI titles.
+Studio opens Find Chapters with Ctrl+Shift+R. Proposal key not
+traced.</td>
+<td><strong>B</strong>.
+<code>ui/main_frame_recording_chapters.py:41–51</code> and
+<code>apps/studio.py:947</code> lead to the workbench. The title action
+at <code>ui/audio_studio/chapter_workbench.py:797–801</code> uses
+offline excerpts and passes text to the title task at
+<code>core/speech/chapter_titles.py:6,107–130</code>. Silence detection
+alone does not request this text.</td>
+</tr>
+<tr>
+<td>Studio, Add a spoken screenshot note. Key not traced.</td>
+<td><strong>B</strong>.
+<code>ui/studio_capture_note.py:18–58,107–136</code> →
+<code>core/screenshot_note.py:39–60</code>. Chosen microphone, local
+model and reviewable text stored with source hash and engine
+identifiers.</td>
+</tr>
+<tr>
+<td>Media recap when text is missing. Exact host menu and key not
+traced.</td>
+<td><strong>B</strong>.
+<code>ui/media/recap_actions.py:36–40,62–83</code> injects a clip
+transcriber into <code>core/media/recap.py:123</code>. Uses an installed
+offline model and a recap cache.</td>
+</tr>
+<tr>
+<td>Radio, Playback &gt; Transcript, Ctrl+Shift+T. Cast, Read
+Transcript.</td>
+<td>These routes can open existing text without running a speech engine.
+<code>apps/radio_video_menu.py:80–81</code> →
+<code>ui/radio/transcript_command.py:38–51</code> reads a caption track.
+<code>ui/podcasts/transcript_actions.py:22–45</code> reads cached or
+fetched material and the detail preference. Cast’s direct read key is
+not traced.</td>
+</tr>
+<tr>
+<td>Cast and Radio, Edit &gt; Dictate Here, Ctrl+F11.</td>
+<td><strong>A</strong> via the current dictation owner or Transcribe.
+<code>core/windows_dictation/dictate_here.py:1–16,132–173</code> checks
+the destination field. This is dictated input into a field, separate
+from the playing media.</td>
+</tr>
+<tr>
+<td>QUILL Live Dictation, Lite Tools &gt; Dictation, and Transcribe
+Dictation &gt; Start Dictation, Ctrl+F11.</td>
+<td><strong>A</strong>. <code>core/keymap.py:610</code>,
+<code>core/lite/commands_dictation.py:55</code>,
+<code>apps/transcribe_menus.py:85–94</code>,
+<code>core/transcribe/parity.py:52</code> and
+<code>ui/windows_dictation_commands.py:198</code>. Live engine settings
+and provider storage are listed below.</td>
+</tr>
+<tr>
+<td>QUILL and Lite, Start or Stop Live Transcript,
+Ctrl+Alt+Shift+PageDown.</td>
+<td><strong>A</strong>. <code>core/keymap.py:617</code>,
+<code>core/lite/commands_dictation.py:80–85</code> and
+<code>ui/windows_dictation_extras.py:150–178</code>. Writes to a new
+document. The separate Transcribe app excludes this command at
+<code>core/transcribe/parity.py:97–98</code>.</td>
+</tr>
+<tr>
+<td>QUILL, Tools &gt; Speech &gt; Locked Dictation, Ctrl+F9, or Dictate
+(Offline), Ctrl+Shift+Grave then Shift+D.</td>
+<td><strong>B</strong>. <code>core/keymap.py:554,604</code>,
+<code>ui/main_frame_menu.py:2174–2175,2240</code>. The locked session
+calls <code>core/speech/dictation/controller.py:438</code> →
+<code>ui/dictation_live_services.py:135</code> →
+<code>ui/dictation_transcription.py:35–59,148</code>. One-shot insertion
+uses <code>ui/main_frame_speech_voice.py:68–79</code>.</td>
+</tr>
+<tr>
+<td>QUILL, Tools &gt; Speech &gt; Voice Command, Voice Conversation Mode
+or Listen for Hey QUILL. Default keys are empty.</td>
+<td><strong>B</strong> provider interface.
+<code>ui/main_frame_menu.py:2179–2194</code>,
+<code>core/keymap.py:362–364</code>,
+<code>ui/main_frame_speech_voice.py:173–195,434,623–673</code>. The
+results dispatch a command, conversation turn or wake decision using
+<code>ui/main_frame_speech_models.py:90–114</code>.</td>
+</tr>
+<tr>
+<td>Assistant voice question, Ctrl+F9 in the panel, or media Listen
+command, key not traced.</td>
+<td><strong>B</strong> interface.
+<code>ui/assistant_panel.py:457–498</code> and
+<code>ui/media/listen_mixin.py:46–62,111–150</code> use
+<code>ui/voice_services.py:26–36,72–109</code> with an injected
+provider, model and microphone. The caller consumes the text.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="engine-boundaries-and-duplicates">Engine boundaries and
+duplicates</h2>
+<h3 id="local-and-live-engines">Local and live engines</h3>
+<p><strong>B</strong> registers whisper.cpp, Faster Whisper, Vosk and
+the shared Sherpa provider conditionally at
+<code>core/speech/service.py:50–105</code>. Their execution sites are in
+the call index. Shared Sherpa converts the request to an A job at
+<code>core/speech/providers/sherpa_shared.py:299–349,93–96</code>. A
+separate Moonshine adapter calls the local dictation model at
+<code>core/speech/providers/moonshine_tiny.py:83–89,216</code>. Its
+activation in the default registry is not traced. A shared service must
+avoid B calling A calling B recursively.</p>
+<p><strong>A live</strong> reads <code>windows_dictation_engine</code>,
+<code>windows_dictation_speech_language</code>,
+<code>windows_dictation_speech_providers</code> and
+<code>windows_dictation_speech_provider_consent</code> at
+<code>core/windows_dictation/settings_fields.py:91–93,149–150,171–174</code>.
+These are independent of the file job’s model. See
+<code>core/windows_dictation/cloud/registry.py:46–79,92–112</code> and
+<code>core/windows_dictation/cloud/recognizer.py:154,173</code>. In the
+following table all paths start at
+<code>core/windows_dictation/cloud/</code>. The registry holds the
+provider list, while the provider methods read the actual settings. A
+model chosen on a server at runtime is not traced.</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Live or phrase implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure and Google</td>
+<td><code>azure.py:418,438</code> and <code>google.py:445</code></td>
+</tr>
+<tr>
+<td>Amazon and IBM</td>
+<td><code>amazon.py:469</code> and <code>ibm.py:202,262</code></td>
+</tr>
+<tr>
+<td>Deepgram, AssemblyAI and Speechmatics</td>
+<td><code>streaming_providers.py:146–165,257,391</code>. Deepgram
+defaults to nova-3.</td>
+</tr>
+<tr>
+<td>ElevenLabs, Gladia and Rev AI</td>
+<td><code>streaming_more.py:182,324,466</code></td>
+</tr>
+<tr>
+<td>Groq and Mistral</td>
+<td><code>rest_providers.py:104–119,172–184</code></td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td><code>openai_provider.py:142–168</code>. The phrase path is also
+used by the file engine at
+<code>core/windows_dictation/file_transcribe.py:271</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="extension-and-ai-calls">Extension and AI calls</h3>
+<p>The bundled manifests declare providers in
+<code>quillins_bundled/openai-whisper-transcription/manifest.json:12–17</code>,
+<code>quillins_bundled/groq-transcription/manifest.json:12–17</code> and
+<code>quillins_bundled/elevenlabs-transcription/manifest.json:12–17</code>.
+They contribute engines to the host. An independent transcription
+command or accelerator in those manifests is not traced. The generic
+offline helper excludes network engines at
+<code>core/speech/transcribe.py:34–36,85–89</code>. Registration alone
+cannot prove a user can choose a provider from an offline menu.</p>
+<ul>
+<li><strong>D to C.</strong> The legacy OpenAI adapter name remains, but
+it invokes the AI implementation at
+<code>core/speech/quillin_providers.py:183–209</code>. The current
+default is gpt-transcribe. Translation follows transcription with a
+separate text step at
+<code>core/ai/transcription.py:99,121–164</code>.</li>
+<li><strong>D to REST.</strong> The other adapter calls the host at
+<code>core/speech/quillin_providers.py:225–242</code>. Groq uses
+whisper-large-v3-turbo and ElevenLabs uses scribe_v2. Azure MAI needs
+its own endpoint, with the text route at
+<code>core/speech/cloud_transcribers.py:100–138,278–286</code>. Timed
+Fast and MAI clients are at
+<code>core/speech/azure_fast_transcribe.py:270–328</code>. A shipped UI
+caller of those two timed methods was not traced.</li>
+<li><strong>C speaker branch.</strong> The dialog checks for an OpenAI
+key before dispatch, then separately requests Deepgram when speakers are
+checked. That branch precedes the translation branch at
+<code>ui/main_frame.py:10794–10842</code>. The file service chooses
+Nova-3 or an alternate local diarizer at
+<code>core/ai/diarization.py:52–67,100–114,197</code>. A UI path to that
+local alternative is not traced.</li>
+<li><strong>Two Deepgram key identities.</strong> AI reads
+<code>QUILL_DEEPGRAM_API_KEY</code> at
+<code>ui/main_frame.py:10919–10929</code>. Dictation derives the target
+from the provider and field at
+<code>core/windows_dictation/cloud/credentials.py:106–111,133–154</code>
+for the provider at
+<code>core/windows_dictation/cloud/streaming_providers.py:97–118</code>.
+Test both present, only one present, different keys and explicit
+removal. Never move a key or copy consent automatically.</li>
+<li><strong>Separate choices for similar jobs.</strong> Compare file
+model and language in
+<code>ui/dictation_transcribe_dialog.py:71–81</code>, the offline
+preferences in <code>ui/main_frame_speech.py:36–52</code> and
+<code>ui/main_frame_speech_models.py:85</code>, watch options in
+<code>core/watch_transcribe.py:160–162</code> and the chapter override
+at <code>ui/podcasts/chapter_cues.py:120–129</code>. Preserve each
+explicit selection before considering a shared default.</li>
+</ul>
+<h3 id="network-audit-after-retirement">Network audit after
+retirement</h3>
+<p>Two C rows are <strong>conditional removal candidates</strong>, both
+in <code>tools/network_egress_entries.py</code>. Neither can safely be
+deleted as part of this research.</p>
+<ol type="1">
+<li>Line 714, <code>core/ai/transcription.py::_post_audio</code>. Move
+the dialog, translation, cloud watch action and OpenAI Quillin first.
+See <code>ui/main_frame.py:10838–10842</code>,
+<code>core/ai/transcription.py:164</code>,
+<code>core/watch_transcribe.py:302</code> and
+<code>core/speech/quillin_providers.py:206</code>.</li>
+<li>Line 722, <code>core/ai/diarization.py::_diarize_deepgram</code>.
+Preserve file speaker turns before removing the branch at
+<code>ui/main_frame.py:10833</code>. Live WebSocket recognition at
+<code>tools/network_egress_entries_speech.py:85</code> is a different
+operation.</li>
+</ol>
+<p>Retain the A phrase and realtime rows at
+<code>tools/network_egress_entries.py:440,454</code> and the Azure and
+REST rows at lines 541 and 546 while the transports remain. Any new
+transport needs an audited replacement row before deleting the old
+one.</p>
+<h2 id="proposed-order-and-tests-to-add-first">Proposed order and tests
+to add first</h2>
+<p>These recommendations cite existing tests. No migration has run.</p>
+<ol type="1">
+<li><strong>Freeze the offline helper contract.</strong> Start at
+<code>core/speech/transcribe.py:70–134</code>. Existing provider choice
+and network exclusion tests are in
+<code>tests/unit/core/speech/test_transcribe.py:70,82</code> and
+<code>tests/unit/core/speech/test_quillin_providers.py:175</code>. Add a
+contract matrix for missing models, explicit offline choice,
+cancellation, silent audio and timestamp precision. Verify that a
+network adapter cannot be selected by fallback.</li>
+<li><strong>Move clip and document consumers one at a time.</strong>
+Start with <code>core/podcasts/chapter_audio.py:374–391</code>, then
+<code>ui/audio_studio/captions_command.py:67–95</code>,
+<code>ui/main_frame_speech.py:268–302</code>,
+<code>core/watch_transcribe.py:205–221</code> and
+<code>core/wordpress/listen_engines.py:81–84</code>. The episode-time
+cache is covered at
+<code>tests/unit/core/podcasts/test_chapter_audio.py:93</code>. Add
+cross-host tests for offsets, caption languages, save paths, partial
+writes and transcript review. Compare clean, timed and speaker-aware
+output.</li>
+<li><strong>Keep B’s shared bridge one way.</strong> Inspect
+<code>core/speech/providers/sherpa_shared.py:96,349</code> and
+<code>core/windows_dictation/file_transcribe.py:444–466</code>. Existing
+checks are at
+<code>tests/unit/core/speech/test_sherpa_shared_provider.py:76</code>
+and
+<code>tests/unit/core/test_windows_dictation_file_transcribe.py:123</code>.
+Add a single-execution assertion across the bridge and tests for safely
+cancelling a preview without cancelling an unrelated queue item.</li>
+<li><strong>Move D and C together behind explicit consent.</strong>
+Target <code>core/speech/quillin_providers.py:206,233</code>,
+<code>core/watch_transcribe.py:302</code> and
+<code>ui/main_frame.py:10830–10842</code>. Existing mocked routing tests
+are at
+<code>tests/unit/core/speech/test_quillin_providers.py:60,80,103</code>,
+<code>tests/unit/core/speech/test_cloud_transcribers.py:38</code> and
+<code>tests/unit/core/ai/test_transcription.py:164,179,201</code>. Add a
+mocked four-way speaker and translation matrix, separate credential and
+consent cases, upload refusal, retry cancellation and an assertion that
+the cloud watch path never silently substitutes a provider. Remove C
+only when its last caller has moved.</li>
+<li><strong>Leave queue ownership and live microphone lifetimes until
+last.</strong> Preserve
+<code>ui/transcription_queue_runtime.py:355–408</code> and
+<code>ui/windows_dictation_extras.py:150–178</code>. Existing coverage
+includes
+<code>tests/unit/ui/test_transcription_queue_runtime.py:30</code>,
+<code>tests/unit/ui/test_transcribe_first_minute.py:33</code> and
+<code>tests/unit/apps/test_lite_transcribe_audio_file.py:156</code>. Add
+Windows tests with two hosts, recovery after a crash, loss of focus,
+cancellation, private review, one spoken completion and one saved result
+per job.</li>
+</ol>
+<h2 id="call-index">Call index</h2>
+<p>Each row names the enclosing caller and the target expression at the
+cited line. The letter identifies the route at that call. Intermediate
+calls and diagnostic probes are included so they are not accidentally
+deleted with an old user command. For example, the component check at
+<code>core/optional_components.py:524–546</code> and the timing probe at
+<code>core/footprint/live_probe.py:66–102</code> both run an engine.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>File and line</th>
+<th>Caller</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td><code>core/ai/diarization.py:65</code></td>
+<td><code>diarize_file</code></td>
+<td><code>_diarize_deepgram</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>core/ai/diarization.py:67</code></td>
+<td><code>diarize_file</code></td>
+<td><code>_diarize_pyannote</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>core/ai/transcription.py:149</code></td>
+<td><code>transcribe_file</code></td>
+<td><code>_post_audio</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>core/ai/transcription.py:164</code></td>
+<td><code>translate_file</code></td>
+<td><code>transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/footprint/live_probe.py:102</code></td>
+<td><code>probe_speech_provider</code></td>
+<td><code>provider.transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/media/recap.py:123</code></td>
+<td><code>RecapService.text_for</code></td>
+<td><code>self._transcriber</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/optional_components.py:546</code></td>
+<td><code>_verify_stt</code></td>
+<td><code>transcribe_audio_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/podcasts/chapter_audio.py:374</code></td>
+<td><code>transcribe_chapter</code></td>
+<td><code>engine</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/screenshot_note.py:51</code></td>
+<td><code>ScreenshotNoteSession.finish</code></td>
+<td><code>transcribe_audio_file</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>core/speech/azure_fast_transcribe.py:232</code></td>
+<td><code>_transcribe</code></td>
+<td><code>_send</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>core/speech/azure_fast_transcribe.py:292</code></td>
+<td><code>transcribe_fast</code></td>
+<td><code>_transcribe</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>core/speech/azure_fast_transcribe.py:313</code></td>
+<td><code>transcribe_mai</code></td>
+<td><code>_transcribe</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>core/speech/azure_fast_transcribe.py:328</code></td>
+<td><code>mai_text</code></td>
+<td><code>_transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/chapter_titles.py:116</code></td>
+<td><code>propose_chapter_titles._default_transcribe</code></td>
+<td><code>transcribe_audio_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/chapter_titles.py:130</code></td>
+<td><code>propose_chapter_titles</code></td>
+<td><code>transcriber</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>core/speech/cloud_transcribers.py:286</code></td>
+<td><code>transcribe_rest</code></td>
+<td><code>mai_text</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/dictation/controller.py:438</code></td>
+<td><code>DictationController._finish</code></td>
+<td><code>self._services.transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/providers/fasterwhisper.py:255</code></td>
+<td><code>FasterWhisperProvider.transcribe_file</code></td>
+<td><code>model.transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/providers/moonshine_tiny.py:89</code></td>
+<td><code>_dictation_transcribe</code></td>
+<td><code>transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/providers/moonshine_tiny.py:216</code></td>
+<td><code>MoonshineTinyProvider.transcribe_file</code></td>
+<td><code>self._transcriber</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/speech/providers/sherpa_shared.py:96</code></td>
+<td><code>_run_file</code></td>
+<td><code>FileTranscriber</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/providers/sherpa_shared.py:349</code></td>
+<td><code>SherpaSharedProvider.transcribe_file</code></td>
+<td><code>self._run_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/providers/vosk.py:297</code></td>
+<td><code>VoskProvider.transcribe_file</code></td>
+<td><code>_recognize</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/providers/vosk.py:348</code></td>
+<td><code>_recognize</code></td>
+<td><code>recognizer.AcceptWaveform</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/providers/whispercpp.py:447</code></td>
+<td><code>WhisperCppProvider.transcribe_file</code></td>
+<td><code>_run_cancellable</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>core/speech/quillin_providers.py:206</code></td>
+<td><code>OpenAiWhisperProvider.transcribe_file</code></td>
+<td><code>transcribe_file</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>core/speech/quillin_providers.py:233</code></td>
+<td><code>RestCloudProvider.transcribe_file</code></td>
+<td><code>transcribe_rest</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/speech/transcribe.py:134</code></td>
+<td><code>transcribe_audio_file</code></td>
+<td><code>provider.transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/watch_transcribe.py:162</code></td>
+<td><code>WhispererTranscribeAction._resolve_transcriber._default</code></td>
+<td><code>transcribe_audio_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/watch_transcribe.py:205</code></td>
+<td><code>WhispererTranscribeAction.run</code></td>
+<td><code>transcriber</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>core/watch_transcribe.py:302</code></td>
+<td><code>CloudTranscribeAction.run</code></td>
+<td><code>transcribe_file</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/chunked_offline.py:143</code></td>
+<td><code>ChunkedOffline._hear</code></td>
+<td><code>self._recognizer.decode_stream</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/cloud/openai_provider.py:168</code></td>
+<td><code>OpenAIProvider.phrase</code></td>
+<td><code>openai_transcribe.transcribe_phrase</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/cloud/recognizer.py:154</code></td>
+<td><code>CloudDictationRecognizer._prepare_engine</code></td>
+<td><code>self._provider.live</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/cloud/recognizer.py:173</code></td>
+<td><code>CloudDictationRecognizer._transcribe_healing</code></td>
+<td><code>self._provider.phrase</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/cloud/ws_base.py:152</code></td>
+<td><code>SocketSession.open</code></td>
+<td><code>self._send</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/cloud/ws_base.py:173</code></td>
+<td><code>SocketSession._flush</code></td>
+<td><code>self._send</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/cloud/ws_base.py:185</code></td>
+<td><code>SocketSession.commit</code></td>
+<td><code>self._send</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/cloud/ws_base.py:240</code></td>
+<td><code>SocketSession._keep_alive</code></td>
+<td><code>self._send</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/file_transcribe.py:251</code></td>
+<td><code>local_engine</code></td>
+<td><code>transcribe</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/file_transcribe.py:271</code></td>
+<td><code>openai_engine.recognise</code></td>
+<td><code>transcribe_phrase</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/file_transcribe.py:444</code></td>
+<td><code>FileTranscriber._run.flush_unit</code></td>
+<td><code>recognise</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/file_transcribe.py:466</code></td>
+<td><code>FileTranscriber._run.take</code></td>
+<td><code>recognise</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/local_recognizer.py:281</code></td>
+<td><code>transcribe</code></td>
+<td><code>recognizer.decode_stream</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/local_recognizer.py:368</code></td>
+<td><code>record_and_hear</code></td>
+<td><code>transcribe</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/model_loader.py:134</code></td>
+<td><code>PhraseModeOnline.decode_stream</code></td>
+<td><code>self._recognizer.decode_stream</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/model_loader.py:184</code></td>
+<td><code>StreamingSession.accept</code></td>
+<td><code>self._recognizer.decode_stream</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/model_loader.py:201</code></td>
+<td><code>StreamingSession.finish</code></td>
+<td><code>self._recognizer.decode_stream</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/openai_recognizer.py:160</code></td>
+<td><code>OpenAIDictationRecognizer._transcribe_healing</code></td>
+<td><code>transcribe_phrase</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/openai_transcribe.py:320</code></td>
+<td><code>LiveTranscription.open</code></td>
+<td><code>self._send</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/openai_transcribe.py:340</code></td>
+<td><code>LiveTranscription.append</code></td>
+<td><code>self._send</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/openai_transcribe.py:347</code></td>
+<td><code>LiveTranscription.commit</code></td>
+<td><code>self._send</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/openai_transcribe.py:357</code></td>
+<td><code>LiveTranscription.clear</code></td>
+<td><code>self._send</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/recognizer_worker.py:289</code></td>
+<td><code>WorkerMixin._transcribe_healing</code></td>
+<td><code>lr.transcribe</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/recognizer_worker.py:293</code></td>
+<td><code>WorkerMixin._transcribe_healing</code></td>
+<td><code>lr.transcribe</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/recognizer_worker.py:307</code></td>
+<td><code>WorkerMixin.second_opinion.run</code></td>
+<td><code>lr.transcribe</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/speed_check.py:159</code></td>
+<td><code>_time_tiny</code></td>
+<td><code>recognizer.decode_stream</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>core/windows_dictation/streaming.py:82</code></td>
+<td><code>NemotronLive._accept</code></td>
+<td><code>self._recognizer.decode_stream</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>core/wordpress/listen_engines.py:84</code></td>
+<td><code>_transcribe</code></td>
+<td><code>transcribe_audio_file</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>ui/ai_transcribe_dialog.py:192</code></td>
+<td><code>AITranscribeDialog._on_ok</code></td>
+<td><code>self._on_transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/assistant_panel.py:488</code></td>
+<td><code>AskQuillChatDialog._toggle_voice_question.worker</code></td>
+<td><code>self._voice.stop_and_transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/audio_studio/captions_command.py:67</code></td>
+<td><code>_generate_captions_with_models._work</code></td>
+<td><code>provider.transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/audio_studio/chapter_workbench.py:801</code></td>
+<td><code>ChapterWorkbenchDialog._on_propose_ai_titles.work</code></td>
+<td><code>propose_chapter_titles</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/dictation_transcription.py:148</code></td>
+<td><code>start_transcription._run</code></td>
+<td><code>provider.transcribe_file</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>ui/main_frame.py:10833</code></td>
+<td><code>MainFrame._ai_open_transcribe_dialog._on_transcribe._run</code></td>
+<td><code>diarize_file</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>ui/main_frame.py:10838</code></td>
+<td><code>MainFrame._ai_open_transcribe_dialog._on_transcribe._run</code></td>
+<td><code>translate_file</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>ui/main_frame.py:10842</code></td>
+<td><code>MainFrame._ai_open_transcribe_dialog._on_transcribe._run</code></td>
+<td><code>transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/main_frame_speech.py:268</code></td>
+<td><code>SpeechCommandsMixin._transcribe_audio_offline_with_models._run</code></td>
+<td><code>provider.transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/main_frame_speech.py:342</code></td>
+<td><code>SpeechCommandsMixin._generate_captions_with_models._work</code></td>
+<td><code>provider.transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/main_frame_speech_models.py:114</code></td>
+<td><code>SpeechModelsMixin._transcribe_recording</code></td>
+<td><code>provider.transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/main_frame_speech_voice.py:79</code></td>
+<td><code>VoiceInteractionMixin._stop_and_insert_dictation._work</code></td>
+<td><code>self._transcribe_recording</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/main_frame_speech_voice.py:184</code></td>
+<td><code>VoiceInteractionMixin._stop_and_dispatch_voice_command._work</code></td>
+<td><code>self._transcribe_recording</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/main_frame_speech_voice.py:434</code></td>
+<td><code>VoiceInteractionMixin._conv_finish_capture._work</code></td>
+<td><code>self._transcribe_recording</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/main_frame_speech_voice.py:645</code></td>
+<td><code>VoiceInteractionMixin._wake_transcribe._work</code></td>
+<td><code>self._transcribe_recording</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/main_frame_speech_voice.py:663</code></td>
+<td><code>VoiceInteractionMixin._wake_finish_window</code></td>
+<td><code>self._wake_transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/main_frame_speech_voice.py:671</code></td>
+<td><code>VoiceInteractionMixin._wake_finish_command</code></td>
+<td><code>self._wake_transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/media/listen_mixin.py:134</code></td>
+<td><code>MediaListenMixin._stop_listening._work</code></td>
+<td><code>services.stop_and_transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/media/recap_actions.py:76</code></td>
+<td><code>_make_transcriber.transcribe</code></td>
+<td><code>transcribe_audio_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/podcasts/chapter_cues.py:129</code></td>
+<td><code>_transcribe_cues</code></td>
+<td><code>provider.transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/podcasts/chapter_cues.py:234</code></td>
+<td><code>_cue_source._get</code></td>
+<td><code>_transcribe_cues</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/podcasts/chapter_list_actions.py:135</code></td>
+<td><code>make_transcript.work</code></td>
+<td><code>ca.transcribe_chapter</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>ui/transcribe_first_minute.py:129</code></td>
+<td><code>FirstMinute.press.work</code></td>
+<td><code>FileTranscriber</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td><code>ui/transcription_queue_runtime.py:355</code></td>
+<td><code>_start_next.work</code></td>
+<td><code>FileTranscriber</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/voice_services.py:109</code></td>
+<td><code>VoiceServices.stop_and_transcribe</code></td>
+<td><code>provider.transcribe_file</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/wordpress_listen_commands.py:123</code></td>
+<td><code>WordPressListenCommands._choose_and_transcribe.work</code></td>
+<td><code>engines.transcribe</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>ui/wordpress_listen_pages.py:497</code></td>
+<td><code>WordPressListenPages.post_episode.transcribe</code></td>
+<td><code>engines.transcribe</code></td>
+</tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

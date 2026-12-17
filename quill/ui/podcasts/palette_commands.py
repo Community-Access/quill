@@ -25,10 +25,25 @@ CAST_PALETTE_TITLES: dict[str, str | None] = {
 
 
 def register_podcast_commands(host: Any) -> None:
+    from quill.ui import speed_prefs
+
     for command_id, title, handler in (
         ("podcasts.speed_up", "Podcasts: Speed Up", host.podcast_speed_up),
         ("podcasts.speed_down", "Podcasts: Speed Down", host.podcast_speed_down),
         ("podcasts.speed_reset", "Podcasts: Reset Speed to Normal", host.podcast_speed_reset),
+        ("podcasts.set_speed", "Podcasts: Set Speed...", host.podcast_set_speed),
+        # The family's speed choices, also in each app's Preferences: here so
+        # QUILL, which has no Preferences button for them, reaches them too.
+        (
+            "podcasts.speed_steps",
+            "Podcasts: Speed Steps...",
+            lambda: speed_prefs.choose_steps(host),
+        ),
+        (
+            "podcasts.fastest_speed",
+            "Podcasts: Fastest Speed...",
+            lambda: speed_prefs.choose_fastest(host),
+        ),
         (
             "podcasts.go_to_position",
             "Podcasts: Go to Position...",
@@ -76,19 +91,12 @@ def register_podcast_commands(host: Any) -> None:
         ),
         # Feed Check (R2).
         ("podcasts.feed_check", "Podcasts: Feed Check...", host.open_cast_feed_check),
+        (
+            "podcasts.feed_repairs",
+            "Podcasts: Review Feed Repairs...",
+            host.open_cast_feed_repairs,
+        ),
         # Every feed at once, as one bounded batch -- and the one stop for it (F-09).
-        (
-            "podcasts.check_all_feeds",
-            "Podcasts: Check All Feeds Now",
-            host.podcast_check_all_feeds,
-        ),
-        (
-            "podcasts.stop_feed_checks",
-            "Podcasts: Stop Checking Feeds",
-            host.podcast_stop_feed_checks,
-        ),
-        # Every feed at once, paced and followed in Feed Check -- and the one
-        # stop for it (F-09).
         (
             "podcasts.check_all_feeds",
             "Podcasts: Check All Feeds Now",

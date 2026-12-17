@@ -19,7 +19,7 @@ def test_image_at_position_finds_markdown_image_with_alt_text() -> None:
     assert record.alt_text == "a sunset over the lake"
 
 
-def test_image_at_position_finds_markdown_image_with_missing_alt_text() -> None:
+def test_image_at_position_finds_markdown_image_with_empty_alt_text() -> None:
     text = "![](photo.jpg)"
     record = image_at_position(text, 2)
     assert record is not None
@@ -58,7 +58,7 @@ def test_describe_image_reports_present_alt_text() -> None:
 
 
 def test_describe_image_reports_missing_alt_text_loudly() -> None:
-    record = image_at_position("![](cat.png)", 2)
+    record = image_at_position('<img src="cat.png">', 2)
     assert record is not None
     assert describe_image(record) == "Image: cat.png, alt text MISSING"
 
@@ -116,3 +116,35 @@ def test_build_image_html_escapes_attribute_and_caption() -> None:
 def test_build_image_html_can_disable_lazy() -> None:
     html = build_image_html("cat.png", "a cat", lazy=False)
     assert "loading=" not in html
+
+
+def test_empty_alt_is_decorative_in_both_insert_formats():
+    for text in (
+        build_image_markdown("cat.png", "", decorative=True),
+        build_image_html("cat.png", "", decorative=True),
+        "<img alt='' src='cat.png'>",
+    ):
+        record = image_at_position(text, 2)
+        assert record is not None
+        assert describe_image(record) == "Image: cat.png, decorative (empty alt text)"
+
+
+def test_markdown_titles_and_paths_with_spaces_do_not_become_alt_or_filename():
+    for image in (
+        '![Map](<two words.png> "Title")',
+        "![Map](two words.png 'Title')",
+        "![Map](two words.png)",
+        '![Map](two words.png "Title")',
+    ):
+        text = "Before " + image + " after"
+        record = image_at_position(text, text.index("words"))
+        assert record is not None
+        assert record.source == "two words.png" and record.alt_text == "Map"
+        assert text[record.start : record.end] == image
+
+
+def test_quoted_attributes_keep_apostrophes_quotes_and_entities():
+    text = """<IMG alt = 'The "view" &amp; the sky' src="/img/Bob's.png">"""
+    record = image_at_position(text, 5)
+    assert record is not None and record.source == "/img/Bob's.png"
+    assert record.alt_text == 'The "view" & the sky'

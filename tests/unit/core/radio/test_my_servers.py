@@ -136,3 +136,92 @@ def test_safe_mode_refuses() -> None:
         my_servers.refuse_in_safe_mode(True)
     with pytest.raises(MyServersError):
         my_servers.mounts("http://x.example", safe_mode=True)
+
+
+def test_only_the_host_and_port_are_stored_and_displayed(tmp_path) -> None:
+    address = "https://listener@ice.example:8000/talk"
+    assert normalize_root(address) == "https://ice.example:8000"
+    assert my_servers.Server(address).display_name == "ice.example:8000"
+    assert my_servers.Server("https://listener@[::1]:8443").display_name == "[::1]:8443"
+    assert my_servers.Server("https://listener@ice.example:invalid").display_name == "Server"
+    store = ServerStore(tmp_path)
+    added = store.add(address)
+    assert added == store.add("https://ice.example:8000")
+    assert len(store.all()) == 1
+    store.rename(address, "Local Radio")
+    assert store.all()[0].display_name == "Local Radio"
+    store.remove(address)
+    assert not store.all()
+
+
+def test_legacy_browse_scrubs_account_and_preserves_opaque_profile_data(monkeypatch, tmp_path):
+    from quill.core.radio import browse_yours
+
+    path = tmp_path / "radio-my-servers.json"
+    old = [
+        {"root": "http://listener@ice.example:8080", "name": "", "extra": 1},
+        {"root": "https://book.example", "name": "Books"},
+        {"other": "opaque"},
+    ]
+    path.write_text(json.dumps(old), encoding="utf-8")
+    monkeypatch.setattr(my_servers, "app_data_dir", lambda: tmp_path)
+    nodes = browse_yours.browse_my_servers([], safe_mode=False)
+    assert [n.label for n in nodes[:-1]] == ["ice.example:8080", "Books"]
+    assert "listener" not in repr(nodes)
+    old[0]["root"] = "http://ice.example:8080"
+    assert json.loads(path.read_text(encoding="utf-8")) == old
+    store = ServerStore(tmp_path)
+    store.add("https://another.example")
+    store.rename("https://book.example", "Books and music")
+    store.remove("https://another.example")
+    old[1]["name"] = "Books and music"
+    assert json.loads(path.read_text(encoding="utf-8")) == old
+
+
+def test_unwritable_legacy_profile_is_safe_to_display_and_retries_cleanup(monkeypatch, tmp_path):
+    path = tmp_path / "radio-my-servers.json"
+    original = json.dumps([{"root": "http://listener@ice.example", "name": "Radio"}])
+    path.write_text(original, encoding="utf-8")
+
+    def locked(*args):
+        raise PermissionError
+
+    store = ServerStore(tmp_path)
+    with monkeypatch.context() as patch:
+        patch.setattr(my_servers, "write_json_atomic", locked)
+        assert store.all() == [my_servers.Server("http://ice.example", "Radio")]
+        assert path.read_text(encoding="utf-8") == original
+    assert store.all()[0].root == "http://ice.example"
+    assert "listener" not in path.read_text(encoding="utf-8")
+
+
+def test_wrong_profile_shape_cannot_be_overwritten(tmp_path):
+    path = tmp_path / "radio-my-servers.json"
+    original = '{"future": "format"}'
+    path.write_text(original, encoding="utf-8")
+    store = ServerStore(tmp_path)
+    assert not store.all()
+    assert store.add("https://ice.example") is None
+    assert path.read_text(encoding="utf-8") == original
+
+
+def test_cleanup_preserves_an_edit_made_since_first_read(monkeypatch, tmp_path):
+    path = tmp_path / "radio-my-servers.json"
+    rows = [{"root": "http://listener@ice.example:8080", "name": "Jazz"}]
+    path.write_text(json.dumps(rows), encoding="utf-8")
+    read = my_servers.read_json_strict
+
+    def racing_read(path, default):
+        data = read(path, default)
+        if len(data) == 1:
+            path.write_text(
+                json.dumps([*data, {"root": "https://music.example"}]), encoding="utf-8"
+            )
+        return data
+
+    monkeypatch.setattr(my_servers, "read_json_strict", racing_read)
+    assert [s.display_name for s in ServerStore(tmp_path).all()] == ["Jazz", "music.example"]
+    assert json.loads(path.read_text(encoding="utf-8")) == [
+        {"root": "http://ice.example:8080", "name": "Jazz"},
+        {"root": "https://music.example"},
+    ]

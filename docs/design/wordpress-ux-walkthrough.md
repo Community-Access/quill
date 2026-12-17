@@ -97,7 +97,7 @@ The site and the window:
 - Alt+Shift+Enter - Site Properties; Shift+F1 - What Can I Do Here?; Ctrl+Alt+V - View As Role; Ctrl+Alt+A - Workbench Access; Ctrl+Alt+R - Roles and What They May Do
 - Ctrl+Alt+E - Empty Spam; Ctrl+Alt+Shift+E - Empty Comment Trash; Ctrl+Alt+Shift+C - Comment Counts; Ctrl+Alt+Shift+P - Your Profile
 - Ctrl+Alt+K - Compare Sites; Ctrl+Alt+T - Site Sets; Ctrl+Alt+Y - Across Sites Scope; Ctrl+Alt+S - Take a Snapshot; Ctrl+Alt+Shift+S - Put Back from a Snapshot; Ctrl+Alt+D - Read Site as Document
-- Ctrl+Shift+O - Workbench Options; Ctrl+Shift+T - REST Console; Ctrl+Alt+Q - Run a Saved Request; Ctrl+Alt+Shift+F - Forget a Saved Request; Ctrl+Alt+B - Plain-Language Batch; Ctrl+Alt+P - Practice Site
+- Ctrl+, - Workbench Options; Ctrl+Shift+T - REST Console; Ctrl+Alt+Q - Run a Saved Request; Ctrl+Alt+Shift+F - Forget a Saved Request; Ctrl+Alt+B - Plain-Language Batch; Ctrl+Alt+P - Practice Site
 - Ctrl+Shift+E - Switch to Editor; Alt+F4 - Close Workbench; F1 - Help for This View
 
 Review notes:
@@ -2283,7 +2283,7 @@ The WordPress Workbench is one top-level window (title "WordPress Workbench") bu
 
 ### Menu bar: Tools
 
-- Workbench Options... - Alt+T, O - Ctrl+Shift+O - which Watches run (below).
+- Workbench Options... - Alt+T, O - Ctrl+, - which Watches run (below).
 - REST Console... - Alt+T, R - Ctrl+Shift+T - any route on the site (below).
 - Run a Saved Request... - Alt+T, Q - Ctrl+Alt+Q - pick a saved request, then the console (below).
 - Saved Requests (submenu) - Alt+T, V - then 1 to 9 - your saved requests (below).
@@ -2374,7 +2374,7 @@ The WordPress Workbench is one top-level window (title "WordPress Workbench") bu
 
 ### Workbench Options
 
-- How to reach it: Ctrl+Shift+O, Tools > Workbench Options... (Alt+T, O).
+- How to reach it: Ctrl+,, Tools > Workbench Options... (Alt+T, O).
 - What opens: a dialog "Workbench Options" with a group "Options:" of check boxes, one per Watch: "Watch: New comments waiting", "Watch: New form responses", "Watch: Plugin updates available", "Watch: Scheduled posts going live", "Watch: A site not answering, and answering again", "Watch: Items with a reviewer leaving the queue", "Watch: Site Health status changes", "Watch: Form spam questions, once a week"; OK and Cancel. All off until checked.
 - F1: "Every Watch is off until you check it: nothing is asked of your sites for Watches before then. A checked Watch asks each connected site over the internet at most every fifteen minutes while the editor is open, and says only what changed; its first look is silent. Space checks or unchecks."
 - Announced after OK: "Workbench options saved." Saved in workbench_options.json beside the site list.
@@ -5228,7 +5228,7 @@ Needs My Attention is the account-level node that gathers, from every connected 
 
 ### Workbench Options (choosing Watches)
 
-- How to reach it: Tools menu, Workbench Options (Alt+T, O); chord Ctrl+Shift+O. Menu help "Choose which Watches the Workbench announces."
+- How to reach it: Tools menu, Workbench Options (Alt+T, O); chord Ctrl+,. Menu help "Choose which Watches the Workbench announces."
 - What opens: a check-box list titled "Workbench Options", labelled "Options" (the access key is stripped). Eight check boxes, one per kind: "Watch: New comments waiting", "Watch: New form responses", "Watch: Plugin updates available", "Watch: Scheduled posts going live", "Watch: A site not answering, and answering again", "Watch: Items with a reviewer leaving the queue", "Watch: Site Health status changes", "Watch: Form spam questions, once a week". Then OK (the default) and Cancel.
 - Help (F1): "Every Watch is off until you check it: nothing is asked of your sites for Watches before then. A checked Watch asks each connected site over the internet at most every fifteen minutes while the editor is open, and says only what changed; its first look is silent. Space checks or unchecks."
 - Announced after: "Workbench options saved."

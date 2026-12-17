@@ -44,6 +44,30 @@ class Episode:
     #: Where the episode already lives online, when there is no local file.
     audio_url: str = ""
     extra: dict[str, str] = field(default_factory=dict)
+    #: Which podcast and episode this is in QUILL Cast's library, when it came
+    #: from there: a transcript made while posting is kept for Cast too.
+    show_id: str = ""
+    episode_guid: str = ""
+
+
+def keep_transcript(episode: Episode, result: object) -> bool:
+    """Keep a transcript made while posting *episode* in QUILL Cast's transcript cache.
+
+    Post This Episode's Make a Transcript used to put its transcript in the post
+    and nowhere else (transcription plan, section 11 item 8), so Cast's clips,
+    search, AI and chapters went on without one the listener had already waited
+    for. Only an episode Cast knows (a podcast id and a guid) is kept; Studio's,
+    which has no place in Cast's library, is not. Best effort: returns whether
+    anything was kept, and a cache that cannot be written never stops the post.
+    """
+    if not (episode.show_id and episode.episode_guid):
+        return False
+    from quill.core.podcasts.transcripts import cache_transcription
+
+    try:
+        return cache_transcription(episode.show_id, episode.episode_guid, result)
+    except Exception:  # noqa: BLE001 - the post goes on without the cache
+        return False
 
 
 def clock(seconds: float) -> str:

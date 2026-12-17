@@ -14,6 +14,8 @@ from typing import Any
 
 import pytest
 
+from tests.recording_models import bundled_speech as bundled_speech
+from tests.recording_models import speech_files as speech_files
 from tests.wx_session import shared_wx_app
 
 wx = pytest.importorskip("wx")
@@ -26,7 +28,7 @@ def wx_app():
 
 
 @pytest.fixture
-def models(monkeypatch):
+def models(monkeypatch, bundled_speech):
     from quill.core.windows_dictation import model_store, openai_models
     from quill.core.windows_dictation.model_catalog import downloadable
 
@@ -35,6 +37,7 @@ def models(monkeypatch):
     monkeypatch.setattr(
         model_store, "installed_models", lambda: [downloadable(name) for name in have]
     )
+    monkeypatch.setattr(model_store, "installed", lambda model: model.id in have)
     monkeypatch.setattr(openai_models, "cloud_problem", lambda **_k: key["problem"])
     return have, key
 
@@ -101,6 +104,7 @@ def test_timestamps_are_off_until_checked_and_both_states_come_back(
     for checked in (False, True):
         dialog, _warned = _dialog(paths=[recording])
         try:
+            _wait_for_installed_models(dialog)
             assert dialog.timestamps.GetValue() is False  # off for everyone, every time
             assert dialog.timestamps.GetLabel() == "Add &timestamps"
             assert dialog.timestamps.GetHelpText().startswith("Off unless you check it.")
@@ -159,6 +163,7 @@ def test_openai_joins_when_its_list_arrives_and_is_never_preselected(wx_app, mod
     key["problem"] = ""
     dialog, _warned = _dialog()
     try:
+        _wait_for_installed_models(dialog)
         before = dialog.selected_model().id
         dialog.show_openai(["gpt-live-transcribe", "gpt-transcribe"])
         labels = [model.label for model in dialog._models]
@@ -221,6 +226,7 @@ def test_several_recordings_and_a_running_one(wx_app, models, tmp_path) -> None:
     dialog, _warned = _dialog(running="meeting.mp3, 40 percent done.")
     try:
         assert dialog.running.GetValue() == "meeting.mp3, 40 percent done."
+        _wait_for_installed_models(dialog)
         dialog.set_paths([first, second])
         assert dialog.file.GetValue().startswith("2 recordings: a.wav; b.wav")
         assert _ok(dialog)
@@ -322,4 +328,67 @@ def test_the_recording_length_is_read_off_the_ui_thread_and_kept(
         assert len(seen) == count  # kept, not read again
         assert "The recording is 2 seconds long." in dialog.about.GetValue()
     finally:
+        dialog.Destroy()
+
+
+def test_output_controls_keep_editor_choices_local_until_ok(wx_app, models, tmp_path, monkeypatch):
+    import wx
+
+    from quill.core.transcription import reader_store
+    from quill.core.transcription.options import TIMESTAMP_CHOICES
+    from quill.ui import transcribe_options as options
+
+    monkeypatch.setattr(reader_store, "_data_dir", lambda: tmp_path)
+    dialog, _warned = _dialog()
+    initial = dialog.result
+
+    def choose(output, title):
+        assert title == options.TITLE and output.place is not None
+        assert output.place.GetName() == "Put the transcript"
+        assert output.format.GetHelpText() and output.sections.GetHelpText()
+        assert not output.minutes.IsEnabled()
+        output.place.SetSelection(1)
+        output.sections.SetSelection(1)
+        output.format.SetSelection(tuple(output.formats).index("docx"))
+        output.times.SetSelection(TIMESTAMP_CHOICES.index("interval"))
+        output._interval()
+        assert output.minutes.IsEnabled()
+        output.minutes.SetValue(12)
+        return result
+
+    monkeypatch.setattr(options, "show_modal_dialog", choose)
+    try:
+        result = wx.ID_CANCEL
+        options.change_options(dialog)
+        assert dialog.result == initial
+        result = wx.ID_OK
+        options.change_options(dialog)
+        chosen = dialog.result
+        assert chosen.destination == "cursor" and chosen.output.format == "docx"
+        assert chosen.output.sections == "find" and chosen.output.timestamps == "interval"
+        assert chosen.output.interval_minutes == 12
+        assert not reader_store._preferences_path().exists()
+    finally:
+        dialog.Destroy()
+
+
+def test_episode_choice_has_no_cursor_or_way_to_replace_the_recording(
+    wx_app, models, tmp_path, monkeypatch
+):
+    from quill.core.transcription import reader_store
+    from quill.ui import transcribe_options as options
+
+    monkeypatch.setattr(reader_store, "_data_dir", lambda: tmp_path)
+    episode = options.Episode("show", "guid", "A test")
+    choice = options.OutputChoice.defaults("QUILL Cast", episode)
+    path = tmp_path / "test.synthetic"
+    dialog, _warned = _dialog(result=choice, paths=(path,))
+    output = options.OutputDialog(dialog, choice)
+    try:
+        dialog.set_paths([tmp_path / "other.synthetic"])
+        assert list(dialog._paths) == [path] and not dialog.file.IsEditable()
+        assert output.place is None and "document" not in output.formats
+        assert output.value() == choice and choice.output.format == "md"
+    finally:
+        output.Destroy()
         dialog.Destroy()

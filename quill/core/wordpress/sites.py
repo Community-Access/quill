@@ -22,7 +22,12 @@ from urllib.parse import urlparse
 from uuid import uuid4
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json_strict,
+    write_json_atomic,
+)
 from quill.core.wordpress.api import Opener, SiteAddress, SiteAuth, WordPressApi
 
 SiteKind = Literal["self_hosted", "wpcom"]
@@ -158,9 +163,29 @@ def sites_path(base: Path | None = None) -> Path:
     return (base or app_data_dir()) / SITES_FILE
 
 
+#: Sites files that exist but could not be read this session: never saved over.
+_UNSAVABLE: set[Path] = set()
+
+
 def load_sites(base: Path | None = None) -> SiteStore:
+    """The saved sites; a file that failed to read is never replaced (#3269).
+
+    Only a missing file brings in the older publishing connections and saves
+    them. A damaged file is kept aside as ``.bad-<n>`` first; a file that could
+    not be read (a lock) gives the connections for this session but refuses
+    every :func:`save_sites` until it reads again.
+    """
     path = sites_path(base)
-    raw = read_json(path, default=None)
+    try:
+        raw = read_json_strict(path, None)
+    except StoreUnreadableError as exc:
+        raw = exc
+    if raw is not None and not isinstance(raw, dict):
+        damaged = not isinstance(raw, StoreUnreadableError) or raw.damaged
+        if not damaged or quarantine_damaged(path) is None:
+            _UNSAVABLE.add(path)
+            return _import_publishing_connections()
+    _UNSAVABLE.discard(path)
     if not isinstance(raw, dict):
         store = _import_publishing_connections()
         if store.sites:
@@ -171,8 +196,14 @@ def load_sites(base: Path | None = None) -> SiteStore:
 
 
 def save_sites(store: SiteStore, base: Path | None = None) -> None:
+    """Write *store*; :class:`StoreUnreadableError` for a file that failed to read."""
+    path = sites_path(base)
+    if path in _UNSAVABLE:
+        raise StoreUnreadableError(
+            f"{path.name} could not be read; it was left as it is and nothing was saved."
+        )
     write_json_atomic(
-        sites_path(base),
+        path,
         {"sites": [asdict(s) for s in store.sites], "default_id": store.default_id},
     )
 

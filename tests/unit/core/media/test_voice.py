@@ -124,3 +124,43 @@ def test_units_are_honoured(phrase: str, action: str, value: int) -> None:
 
 def test_go_ahead_is_not_a_command() -> None:
     assert parse_voice_command("go ahead") is None
+
+
+@pytest.mark.parametrize(
+    ("phrase", "hundredths"),
+    [
+        ("speed 2.5", 250),
+        ("set speed to three", 300),
+        ("set the speed to 1.75", 175),
+        ("play at 4 and a half times", 450),
+        ("speed five", 500),
+        ("speed 5x", 500),
+        ("playback speed 10", 1000),
+        ("speed 0.1", 25),  # the slowest the family plays
+    ],
+)
+def test_a_spoken_speed_up_to_five_times_and_beyond(phrase: str, hundredths: int) -> None:
+    assert parse_voice_command(phrase) == VoiceIntent("speed", hundredths)
+
+
+@pytest.mark.parametrize("phrase", ["speed to zero", "speed banana", "speed up"])
+def test_a_speed_with_no_number_is_not_a_speed(phrase: str) -> None:
+    intent = parse_voice_command(phrase)
+    assert intent is None or intent.action != "speed"
+
+
+def test_a_spoken_speed_reaches_the_player() -> None:
+    from types import SimpleNamespace
+
+    from quill.ui.media.voice_control import apply_voice_intent
+
+    chosen: list[float] = []
+
+    def set_speed(rate: float) -> float:
+        chosen.append(rate)
+        return rate
+
+    host = SimpleNamespace(_player=SimpleNamespace(set_speed=set_speed, step_speed=lambda d: None))
+    assert apply_voice_intent(host, VoiceIntent("speed", 450)) == "Speed 4.5"
+    assert chosen == [4.5]
+    assert apply_voice_intent(host, VoiceIntent("faster")) == "Already at the fastest speed"

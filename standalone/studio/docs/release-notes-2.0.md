@@ -2,6 +2,27 @@
 
 Built, not yet released.
 
+### Caption a recording with local speech models
+
+**Generate Captions (Offline)** (**Ctrl+Shift+C**) uses the same local
+recording models as QUILL. It respects an installed model you chose.
+Review models with **Ctrl+Shift+M**. WebVTT keeps supplied times and
+speaker names. When you save beside a recording, existing files stay in
+place and Studio reports each new name.
+
+### Phonon English voices when you choose them
+
+**Studio** keeps the local speech engine and offers a one-time download
+of about 75 MB for the default voice and 37 English voices. If an older
+copy is already on the computer, you can use it as before. Open **Voices > Speech Hub (Ctrl+Shift+H)**.
+On **Speech (Offline)** choose **Phonon**, then press **Enter** in Voices.
+**No** keeps your current voice. **Yes** gets the files from Gradium on
+huggingface.co. Your text and audio stay on the computer.
+
+Press **Ctrl+Shift+PageUp** to stop or retry the download in Progress.
+**Ctrl+Shift+PageDown** reads the status. You can keep using the system
+voice while you wait. Once downloaded, the voices work offline.
+
 ## Since build 2: speech engines, licensing and the chapter sound
 
 QUILL no longer downloads or distributes DECtalk while its redistribution
@@ -127,6 +148,14 @@ These features are built and tested with real FFmpeg runs and with stand-in serv
 
 Up and Page Up raise the player's Position and Volume sliders and Down and Page Down lower them, in every Quill app. Home and End go with them: Home is the top of a volume slider, 100 percent, and End the bottom. If you would rather have the keys a standard Windows slider uses, open **Studio > Preferences...** (Ctrl+,) and choose the **Slider Keys...** button: **Up is more** (the default) or **As Windows sliders** (Down, Page Down and End raise it). It is one choice for every Quill app at once. Right is always more and Left less, and each key press tells your screen reader the new value. Ctrl+Up and Ctrl+Down, the volume keys that work from anywhere in the apps that have them, are not changed.
 
+## Speed from a quarter to five times
+
+The player's **Speed** choice now goes from 0.25 to 5 times, a quarter step at a time, with the voice at its own pitch; it went from 0.5 to 3. To go faster, choose **Fastest Speed...** in **Studio > Preferences...** (Ctrl+,): any speed up to 100 times, and the Speed choice goes on in whole numbers up to it. **Speed Steps...** beside it chooses how far the speed keys move in the Quill apps that have them. Both are one choice for every Quill app.
+
+## Copy Sections: keep the good parts
+
+**Voices > Copy Sections...** (Ctrl+Shift+S) lets you pull the pieces you want out of a recording while you listen. Mark where a piece starts and where it ends, hear exactly what you marked, add it to the list, and go and find the next one. Four quotes from a long interview, or six songs from a four-hour broadcast, become one new file in the order you choose, or go on the end of a file you already have. The original is never changed.
+
 ## The Studio's own sounds, where you want them
 
 The **App Sounds Play On...** button in **Studio > Preferences...** (Ctrl+,) sends the Studio's own sounds to the system default, to any sound card or headset by name, or nowhere. **Alt+Shift+M** turns them off and back on where they were, and **Studio > App Sounds** shows a check mark while they are on. Your screen reader is never moved.
@@ -221,6 +250,8 @@ The drawing was made for the size that actually matters. At 16 by 16 pixels -- t
 
 ## Fixed
 
+**Auphonic never overwrites a file.** A result whose name is already in the folder is saved beside it, a cancelled download leaves nothing half written, and long recordings upload and download a piece at a time. The Auphonic token you store here is the one Quill Converter uses too, so you enter it once.
+
 **Alt+B opens the Book Tools menu again.** The main window's Build From Recordings button also claimed Alt+B, so Alt+B started a new book. The button is now **Build From Recordings...** on Alt+R, and Alt+B opens Book Tools.
 
 **Edit a Book opens again.** It stopped with an error before its window appeared. It opens, and Ctrl+Shift+T (Sleep Timer) and Ctrl+Shift+Q (Play Queue) now work inside it.
@@ -242,3 +273,16 @@ The drawing was made for the size that actually matters. At 16 by 16 pixels -- t
 Still-picture inspection and version-bound alternative-text review are in development. AI suggestions require a billing-enabled API key and separate approval. Shared safe-copy metadata integration and Windows screen-reader verification are pending.
 
 In the development build, **Revise this copy** opens a separate approval for an image-guided edit. Choose a source in Versions, type instructions and Tab to Revise this copy. The response becomes a new version. Windows screen-reader verification remains pending.
+
+## Finding a finished job
+
+When a voice download finishes in Studio, you hear one result. If you are
+using another program, Windows can show it instead. Choose the notification to
+go to that download in **Progress**. Quiet Hours can hold a successful result.
+A failure still reaches you. Studio uses the notification switches in QUILL's
+Transcription settings.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.

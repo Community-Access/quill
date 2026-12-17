@@ -22,7 +22,7 @@ def _open(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, editor: str, opens: b
     path.write_text("the whole talk", encoding="utf-8")
 
     class _Dialog:
-        def __init__(self, _parent: Any, text: str) -> None:
+        def __init__(self, _parent: Any, text: str, **_reader: Any) -> None:
             self.action, self.chosen_text = "quill", text
 
         def Destroy(self) -> None:  # noqa: N802

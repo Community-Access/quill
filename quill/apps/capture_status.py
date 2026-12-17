@@ -190,7 +190,10 @@ class CaptureStatus:
             else ("selected" if request.target and request.mode != "audio" else "off")
         )
         camera = "on" if request.camera_device and request.mode != "audio" else "off"
-        return f"Screen {screen}; camera {camera}; microphone {microphone}"
+        status = f"Screen {screen}; camera {camera}; microphone {microphone}"
+        if getattr(request, "system_audio", False):
+            return status + "; all system audio selected, including possible screen-reader speech"
+        return status
 
     def _output_status(self):
         return self._path.name if self._path else str(self._folder)
@@ -211,8 +214,8 @@ class CaptureStatus:
 
     def _focus_recording_control(self):
         control = self.stop_btn if self.stop_btn.IsEnabled() else self.record_btn
-        (control if control.IsEnabled() else self.details).SetFocus()
+        self._reveal(control if control.IsEnabled() else self.details)
 
     def _focus_sources(self):
-        control = self.target if self.target.IsEnabled() else self.mode
-        (control if control.IsEnabled() else self.details).SetFocus()
+        control = self.app_audio if self.app_audio.IsShown() else self.target
+        self._reveal(control if control.IsEnabled() else self.summary)

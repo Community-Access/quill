@@ -59,6 +59,9 @@ _DELIVERY = {
         "A standalone portable includes it only when that app's declared "
         "dependencies require it."
     ),
+    "on-request-upstream": (
+        "Downloaded from the publisher only when you ask. QUILL checks the pinned files before use."
+    ),
     "on-request": (
         "Downloaded only when you ask for it, from QUILL's own pinned release, "
         "so QUILL still redistributes it."

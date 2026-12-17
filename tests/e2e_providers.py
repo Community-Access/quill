@@ -191,7 +191,7 @@ else:
         AssistantConnectionSettings(
             provider="gemini",
             host="https://generativelanguage.googleapis.com",
-            model="gemini-2.5-flash",
+            model="gemini-3.8-flash",
         ),
         GEMINI_KEY,
     )
@@ -225,7 +225,7 @@ else:
         AssistantConnectionSettings(
             provider="openai",
             host="https://api.openai.com",
-            model="gpt-4o-mini",
+            model="gpt-6-luna",
         ),
         OPENAI_KEY,
     )

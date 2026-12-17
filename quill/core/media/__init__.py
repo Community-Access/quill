@@ -1,4 +1,4 @@
-"""QUILL Media Player -- core domain layer (``player.md``).
+"""QUILL Player -- core domain layer (``player.md``).
 
 Phase 1: the pure, wx-free foundation -- the :class:`MediaController` state
 machine over an injected :class:`PlaybackEngine`, source-agnostic

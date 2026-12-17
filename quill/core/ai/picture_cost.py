@@ -105,10 +105,9 @@ PRICES: dict[str, dict[str, Price]] = {
         "gpt-5": Price(1.25, 10.0),
         "gpt-5-mini": Price(0.25, 2.0),
         "gpt-5-nano": Price(0.05, 0.40),
-        "gpt-4.1": Price(2.0, 8.0),
-        "gpt-4.1-mini": Price(0.40, 1.60),
-        "gpt-4o": Price(2.50, 10.0),
-        "gpt-4o-mini": Price(0.15, 0.60),
+        # gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini shut down on 2027-01-14
+        # (OpenAI's deprecations page, read 2026-12-15); a saved choice of one
+        # is sent as gpt-6-luna (model_fallback.RETIRED), priced above.
     },
     # Checked against aistudio.google.com/docs/pricing on 2026-12-09 (paid
     # tier, text and image input, prompts up to 200k). Gemini 2.5 Pro, 2.5 Flash
@@ -146,7 +145,7 @@ IMAGE_TOKENS: dict[str, int] = {"openai": 800, "gemini": 1_100, "claude": 1_600}
 PROMPT_TOKENS = 150
 OUTPUT_TOKENS = 350
 
-#: A dated snapshot id ("gpt-4o-2024-08-06", "claude-sonnet-5-20260101") or a
+#: A dated snapshot id ("gpt-6-luna-2026-09-01", "claude-sonnet-5-20260101") or a
 #: "-latest" alias prices as the model it names.
 _SUFFIX = re.compile(r"(-\d{4}-\d{2}-\d{2}|-\d{8}|-latest|-\d{3})$")
 

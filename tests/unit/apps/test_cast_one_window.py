@@ -796,7 +796,21 @@ def test_feed_progress_is_modeless_nonactivating_traversable_and_stoppable(cast_
     assert "Show 1" in peer.status.GetValue()
     host._windows.activate(host._windows.key_for(peer.frame))
     _pump_cast_until(lambda: wx.Window.FindFocus() is peer.status)
-    check_run.cancel_remaining(host)
+    assert peer.close_btn.GetLabel() == "Close"
+    assert "without stopping" in peer.close_btn.GetHelpText()
+    peer.close_btn.SetFocus()
+    _pump_cast_until(lambda: wx.Window.FindFocus() is peer.close_btn)
+    peer.close_btn.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, peer.close_btn.GetId()))
+    _pump_cast_until(lambda: not peer.frame.IsShown())
+    _pump_cast_until(lambda: wx.Window.FindFocus() is host._places.box)
+    assert host._check_run is run and not run.cancelled
+    check_run.step(host, "s1")
+    host._windows.activate(host._windows.key_for(peer.frame))
+    _pump_cast_until(lambda: peer.frame.IsShown())
+    _pump_cast_until(lambda: wx.Window.FindFocus() is peer.status)
+    assert peer.gauge.GetValue() == 1
+    assert "Checked 1 of 2 feeds" in peer.status.GetValue()
+    peer.stop.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, peer.stop.GetId()))
     assert run.cancelled and not run.pending
     assert "Stopped" in peer.status.GetValue()
     assert not peer.stop.IsEnabled()
@@ -833,7 +847,7 @@ def test_opml_import_and_report_reuse_window_numbers_and_keep_cast_enabled(
     _pump_cast_until(lambda: not window._running, timeout=5)
     assert host.frame.IsEnabled()
     assert host._podcast_library.shows[-1].feed_url == "https://import.example/feed"
-    assert refreshes[-1][1]["only_if_automatic_checks_enabled"] is True
+    assert refreshes[-1][1]["after_import"] is True
     report = host._opml_import_report_window
     report_identifier = report.frame.GetId()
     assert "No feed checks" in report._list.GetString(0)
@@ -1066,8 +1080,9 @@ def test_player_information_and_carry_my_place_have_menu_rows(cast_frame) -> Non
     bar = cast_frame.frame.GetMenuBar()
     for index in range(bar.GetMenuCount()):
         labels += [item.GetItemLabel() for item in bar.GetMenu(index).GetMenuItems()]
-    assert any(label.startswith("Player Information...\tCtrl+I") for label in labels)
-    assert any("Carry My Place Between Mac&hines..." in label for label in labels)
+    # Episode and Tools since R-MENUS, each with a letter of its own there.
+    assert any(label.startswith("Player In&formation...\tCtrl+I") for label in labels)
+    assert any("&Carry My Place Between Machines..." in label for label in labels)
 
 
 def test_delete_lands_on_the_row_that_moved_into_its_place(cast_frame) -> None:
@@ -1621,3 +1636,84 @@ def test_the_continue_listening_window_is_not_moved_by_a_refresh(
         assert _new_episode_lines(frame) == ["3 new episodes in The Daily."]
     finally:
         window.dialog.Destroy()
+
+
+def test_the_main_window_claims_each_access_key_once(cast_frame) -> None:
+    """GATE-14 at run time, Inbox filter included (2026-12-15).
+
+    The filter is built by a helper only once the Inbox shows, so the
+    source-level gate never saw it beside Add to Favorites: both claimed Alt+F.
+    This walks every control the main panel really has, plus the other label
+    the Favorites button can show, against each other and the menu bar.
+    """
+    from quill.ui.podcasts import inbox_browse_ui
+    from tests.unit.ui.test_menu_bar_versus_controls import (
+        _control_labels,
+        _letter,
+        _menu_letters,
+        duplicates,
+    )
+
+    frame = cast_frame
+    assert frame.show_place("inbox", focus=False)
+    if not getattr(frame, "_inbox_filter_widgets", ()):
+        inbox_browse_ui.add_filter(frame, *frame._inbox_filter_parent)
+    panel = frame._places.box.GetParent()
+    labels = _control_labels(panel)
+    assert "Filter episodes:" in labels, "the walk must reach the Inbox filter"
+    assert "Add to &Favorites" in labels
+    assert duplicates(panel, ("Remove from &Favorites",)) == []
+    menus = _menu_letters(frame.frame)
+    taken = [
+        f"{label!r} takes Alt+{_letter(label)} from {menus[_letter(label)]!r}"
+        for label in (*labels, "Remove from &Favorites")
+        if _letter(label) in menus
+    ]
+    assert taken == []
+
+
+def test_the_play_queue_place_reaches_the_shared_row_actions(still_cast_frame, monkeypatch) -> None:
+    """#4436's row menu lived in a window Cast never opened (2026-12-15).
+
+    The place's own row menu now moves an episode to either end, and opens
+    that one Play Queue window on the same episode, where Mark for Move, Move
+    Marked Above and Below, group headers and the window's Shift+F10 menu live.
+    """
+    from quill.ui.podcasts import queue_row_context
+    from quill.ui.podcasts.context_menus import place_menu_rows
+    from quill.ui.podcasts.play_queue_dialog import PlayQueueDialog
+
+    frame = still_cast_frame
+    assert frame.show_place("queue", focus=False)
+    library = frame._podcast_library
+    show = library.find_show(DAILY)
+    episode = next(ep for ep in show.episodes if ep.guid == "d3")
+    rows = {
+        label.replace("&", ""): run
+        for label, run in queue_row_context.episode_queue_rows(frame, show, episode)
+    }
+    assert {"Move to Top", "Move to Bottom", "Arrange in the Play Queue Window..."} <= set(rows)
+
+    rows["Move to Bottom"]()
+    assert library.queue[-1].episode_guid == "d3"
+    assert frame.said[-1] == "Moved Daily 3 to the bottom of the Play Queue."
+
+    opened: list[list[str]] = []
+
+    def capture(dialog: Any) -> None:
+        try:
+            opened.append([
+                label.replace("&", "") for label, _row in queue_row_context.dialog_rows(dialog)
+            ])
+            assert dialog._selected_indexes() == [len(library.queue) - 1], "opens on d3"
+        finally:
+            dialog.dialog.Destroy()
+
+    monkeypatch.setattr(PlayQueueDialog, "show", capture)
+    rows["Arrange in the Play Queue Window..."]()
+    assert opened, "the shared Play Queue window opened"
+    assert "Mark for Move" in opened[0]
+    assert "Move to Bottom\tCtrl+End" in opened[0]
+
+    place_rows = [label.replace("&", "") for label, _run in place_menu_rows(frame, "queue")]
+    assert "Arrange in the Play Queue Window..." in place_rows

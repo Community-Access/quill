@@ -329,14 +329,21 @@ for undo, or sent. That includes:</p>
 <li><code>.npmrc</code>, <code>.pypirc</code>, <code>.netrc</code>,
 <code>_netrc</code>, <code>.git-credentials</code> and
 <code>.htpasswd</code>;</li>
+<li>Docker’s registry logins, <code>.docker/config.json</code>;</li>
+<li>Terraform state and variable files: <code>*.tfstate</code>,
+<code>*.tfstate.backup</code>, <code>*.tfvars</code> and
+<code>*.tfvars.json</code>;</li>
+<li>ASP.NET’s per-environment settings, <code>appsettings.*.json</code>
+(such as <code>appsettings.Development.json</code>); the shared
+<code>appsettings.json</code> stays readable;</li>
 <li>everything inside <code>.ssh</code>, <code>.aws</code>,
 <code>.gnupg</code>, <code>.azure</code> and git’s own <code>.git</code>
 folder.</li>
 </ul>
 <p>When a listing skips some, the agent is told how many: “3 files
-hidden by QUILL because they look like secrets; ask the person if you
-need what is in them.” So it knows something is there, and asks you
-rather than guessing.</p>
+hidden because they look like secrets; ask the person if you need what
+is in them.” So it knows something is there, and asks you rather than
+guessing.</p>
 <p>On top of that, every excerpt of a file that is sent is scrubbed for
 keys and tokens that live in ordinary files.</p>
 <h3 id="folders-that-are-skipped">Folders that are skipped</h3>

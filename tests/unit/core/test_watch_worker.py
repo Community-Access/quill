@@ -224,3 +224,125 @@ def test_output_written_into_the_watched_folder_is_not_queued_again(tmp_path: Pa
     assert output not in list(iter_matching_files(profile, now=1e12))
     assert worker.drain_once() is False
     assert action.runs == [source]
+
+
+def _poll(queue: WatchQueue, profile: WatchProfile) -> int:
+    """One scan of *profile*'s folder, as the poller does; returns how many were queued."""
+    from quill.core.watch_profiles import iter_matching_files
+
+    return sum(
+        1
+        for path in iter_matching_files(profile, now=1e12)
+        if queue.enqueue(path, profile.profile_id, profile.action_id) is not None
+    )
+
+
+def test_post_action_move_into_a_subfolder_is_not_processed_again(tmp_path: Path) -> None:
+    """#3117 (a): Inbox watched with subfolders, processed files moved to Inbox\\Done."""
+    inbox = tmp_path / "Inbox"
+    done_dir = inbox / "Done"
+    done_dir.mkdir(parents=True)
+    runs: list[Path] = []
+    store = tmp_path / "queue.json"
+    queue = WatchQueue(storage_path=store)
+    profile = WatchProfile(
+        profile_id="p1",
+        folder_path=str(inbox),
+        include_subfolders=True,
+        suffixes=[".pdf"],
+        action_id="open",
+        post_action=POST_MOVE,
+        post_action_destination=str(done_dir),
+        min_age_seconds=0,
+    ).normalized()
+    worker = _worker(queue, _registry(on_open=runs.append), {"p1": profile})
+    (inbox / "x.pdf").write_bytes(b"%PDF")
+
+    assert _poll(queue, profile) == 1
+    assert worker.drain_once() is True
+    assert (done_dir / "x.pdf").exists()
+    for _ in range(3):
+        assert _poll(queue, profile) == 0
+        assert worker.drain_once() is False
+    # Nor after a restart.
+    assert _poll(WatchQueue(storage_path=store), profile) == 0
+    assert len(runs) == 1
+    assert sorted(p.name for p in done_dir.iterdir()) == ["x.pdf"]
+
+
+def test_post_action_move_target_is_claimed_even_if_scanned(tmp_path: Path) -> None:
+    """#3117 (a): the moved file is recorded as QUILL's own, not a new arrival."""
+    inbox = tmp_path / "Inbox"
+    done_dir = inbox / "Done"
+    done_dir.mkdir(parents=True)
+    queue = WatchQueue()
+    profile = WatchProfile(
+        profile_id="p1",
+        folder_path=str(inbox),
+        include_subfolders=True,
+        suffixes=[".pdf"],
+        action_id="open",
+        post_action=POST_MOVE,
+        post_action_destination=str(done_dir),
+        min_age_seconds=0,
+    ).normalized()
+    worker = _worker(queue, _registry(), {"p1": profile})
+    source = inbox / "x.pdf"
+    source.write_bytes(b"%PDF")
+    assert queue.enqueue(source, "p1", "open") is not None
+    assert worker.drain_once() is True
+    assert queue.enqueue(done_dir / "x.pdf", "p1", "open") is None
+
+
+def test_copy_destination_inside_the_watched_folder_does_not_copy_forever(
+    tmp_path: Path,
+) -> None:
+    """#3117 (b): a Copy whose destination is the watched folder itself."""
+    from quill.core.watch_actions import CopyAction
+
+    inbox = tmp_path / "Inbox"
+    inbox.mkdir()
+    registry = WatchActionRegistry()
+    registry.register(CopyAction())
+    store = tmp_path / "queue.json"
+    queue = WatchQueue(storage_path=store)
+    profile = WatchProfile(
+        profile_id="p1",
+        folder_path=str(inbox),
+        suffixes=[".txt"],
+        action_id="copy",
+        action_options={"destination": str(inbox)},
+        post_action=POST_LEAVE,
+        min_age_seconds=0,
+    ).normalized()
+    worker = _worker(queue, registry, {"p1": profile})
+    (inbox / "a.txt").write_text("body", encoding="utf-8")
+
+    assert _poll(queue, profile) == 1
+    assert worker.drain_once() is True
+    for _ in range(3):
+        assert _poll(queue, profile) == 0
+        assert worker.drain_once() is False
+    assert _poll(WatchQueue(storage_path=store), profile) == 0
+    assert sorted(p.name for p in inbox.iterdir()) == ["a (2).txt", "a.txt"]
+
+
+def test_copy_destination_in_a_subfolder_is_never_scanned(tmp_path: Path) -> None:
+    """#3117 (b): copies into a watched subfolder are QUILL's output, not new arrivals."""
+    from quill.core.watch_profiles import iter_matching_files
+
+    inbox = tmp_path / "Inbox"
+    copies = inbox / "Copies"
+    copies.mkdir(parents=True)
+    (copies / "old.txt").write_text("x", encoding="utf-8")
+    (inbox / "new.txt").write_text("x", encoding="utf-8")
+    profile = WatchProfile(
+        profile_id="p1",
+        folder_path=str(inbox),
+        include_subfolders=True,
+        suffixes=[".txt"],
+        action_id="copy",
+        action_options={"destination": str(copies)},
+        min_age_seconds=0,
+    ).normalized()
+    assert [p.name for p in iter_matching_files(profile, now=1e12)] == ["new.txt"]

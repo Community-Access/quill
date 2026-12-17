@@ -156,7 +156,7 @@ def test_list_assistant_models_reads_openai_shape(monkeypatch: pytest.MonkeyPatc
         assistant_ai,
         "urlopen",
         lambda *_args, **_kwargs: _FakeResponse({
-            "data": [{"id": "gpt-4o-mini"}, {"id": "gpt-4.1"}]
+            "data": [{"id": "gpt-6-luna"}, {"id": "gpt-6.1-terra"}, {"id": "gpt-4o-mini"}]
         }),
     )
     settings = assistant_ai.AssistantConnectionSettings(
@@ -164,7 +164,8 @@ def test_list_assistant_models_reads_openai_shape(monkeypatch: pytest.MonkeyPatc
     )
     models, error = assistant_ai.list_assistant_models(settings, api_key="x")
     assert error is None
-    assert models == ["gpt-4o-mini", "gpt-4.1"]
+    # gpt-4o-mini shuts down 2027-01-14 (model_fallback.RETIRED), so it is not offered.
+    assert models == ["gpt-6-luna", "gpt-6.1-terra"]
 
 
 def test_verify_assistant_connection_reports_auth_error(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -324,7 +325,7 @@ def test_recommended_models_for_provider_cloud_and_local(
     local = assistant_ai.recommended_models_for_provider("ollama")
     assert local[0] == "llama3.2:1b-instruct-q4_K_M"
     cloud = assistant_ai.recommended_models_for_provider("openai")
-    assert "gpt-4o-mini" in cloud
+    assert cloud[0] == "gpt-6-luna" and "gpt-4o-mini" not in cloud
 
 
 def test_ollama_cloud_default_and_recommended_models_are_real_ids() -> None:
@@ -444,7 +445,7 @@ def test_list_models_retries_while_warming_up_then_succeeds(
         calls["n"] += 1
         if calls["n"] == 1:
             raise _http_error(503)
-        return _FakeResponse({"data": [{"id": "gpt-4o-mini"}]})
+        return _FakeResponse({"data": [{"id": "gpt-6-luna"}]})
 
     monkeypatch.setattr(assistant_ai, "urlopen", _maybe_warm)
     settings = assistant_ai.AssistantConnectionSettings(
@@ -452,7 +453,7 @@ def test_list_models_retries_while_warming_up_then_succeeds(
     )
     models, error = assistant_ai.list_assistant_models(settings, api_key="k")
     assert error is None
-    assert models == ["gpt-4o-mini"]
+    assert models == ["gpt-6-luna"]
     assert calls["n"] >= 2
 
 

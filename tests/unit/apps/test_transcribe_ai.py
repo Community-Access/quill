@@ -84,6 +84,7 @@ def test_the_ai_menu_sits_before_quillville_on_the_fallback_keys(transcribe) -> 
         "Use My &Own AI Key...\tAlt+F2",
         "Use My Chat&GPT Subscription...\tAlt+F5",
         "AI U&sage...\tCtrl+Alt+Shift+F2",
+        "Set Up Cloud &Transcription...",
         "&Privacy Agreement...\tAlt+Shift+F2",
     ]
     assert transcribe.commands.get("tools.hosted_ai_choose") is not None

@@ -216,18 +216,18 @@ class MergeConflictDialog:
         self._status.SetName("Conflict position")
         root.Add(self._status, 0, wx.ALL, 10)
 
+        root.Add(wx.StaticText(panel, label="Your version:"), 0, wx.LEFT, 10)
         self._ours_box = wx.TextCtrl(
             panel, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(panel, 500, 100)
         )
         self._ours_box.SetName("Your version")
-        root.Add(wx.StaticText(panel, label="Your version:"), 0, wx.LEFT, 10)
         root.Add(self._ours_box, 0, wx.EXPAND | wx.ALL, 10)
 
+        root.Add(wx.StaticText(panel, label="Their version:"), 0, wx.LEFT, 10)
         self._theirs_box = wx.TextCtrl(
             panel, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(panel, 500, 100)
         )
         self._theirs_box.SetName("Their version")
-        root.Add(wx.StaticText(panel, label="Their version:"), 0, wx.LEFT, 10)
         root.Add(self._theirs_box, 0, wx.EXPAND | wx.ALL, 10)
 
         self._choice = GroupedRadioBox(
@@ -239,7 +239,7 @@ class MergeConflictDialog:
         root.Add(self._choice, 0, wx.EXPAND | wx.ALL, 10)
 
         self._manual_ctrl = wx.TextCtrl(panel, style=wx.TE_MULTILINE, size=dip_size(panel, 500, 80))
-        self._manual_ctrl.SetName("Manual replacement text")
+        set_spoken_name(self._manual_ctrl, "Manual replacement text")
         root.Add(self._manual_ctrl, 0, wx.EXPAND | wx.ALL, 10)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)

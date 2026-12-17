@@ -77,3 +77,56 @@ def test_ai_hub_reload_folds_datalab_settings_back_into_the_live_object() -> Non
         "datalab_paginate",
     ):
         assert field_name in body
+
+
+def test_audio_tab_has_a_visible_label_before_the_read_only_directions() -> None:
+    """Windows gets the edit's name from the preceding static text in z-order."""
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from quill.ui.ai_hub_dialog import AIHubDialog
+
+    wx = MagicMock()
+    wx.TE_MULTILINE, wx.TE_READONLY = 1, 2
+    controls: list[tuple[str, object, str]] = []
+
+    def label(parent, *, label):
+        controls.append(("label", parent, label))
+        return MagicMock()
+
+    def directions(parent, *, value, style):
+        assert style == wx.TE_MULTILINE | wx.TE_READONLY
+        controls.append(("directions", parent, value))
+        return MagicMock()
+
+    wx.StaticText.side_effect = label
+    wx.TextCtrl.side_effect = directions
+    panel = AIHubDialog._build_audio_tab(SimpleNamespace(_wx=wx, _notebook=object()))
+    assert controls[0] == ("label", panel, "Recording and dictation settings")
+    assert controls[1][:2] == ("directions", panel)
+    assert len(controls) == 2
+    assert "Shift+F5" in controls[1][2]
+    assert "Deepgram" in controls[1][2]
+    assert "Alt+V" in controls[1][2]
+    assert "Alt+S" in controls[1][2]
+    wx.Button.assert_not_called()
+
+
+def test_advanced_privacy_text_distinguishes_recording_approval_from_cloud_ai() -> None:
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from quill.ui.ai_hub_dialog import AIHubDialog
+
+    for app in ("QUILL", "QUILL Lite"):
+        wx = MagicMock()
+        AIHubDialog._build_advanced_tab(
+            SimpleNamespace(
+                _wx=wx, _notebook=object(), _app_name=app, _lite_mode=app == "QUILL Lite"
+            )
+        )
+        notice = str(wx.StaticText.call_args_list[0].kwargs["label"])
+        assert app in notice
+        assert "Recordings need separate permission." in notice
+        assert "offline model keeps your audio here" in notice
+        assert "Translate Audio" not in notice

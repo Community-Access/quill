@@ -1,8 +1,8 @@
 """Gemini model names from Gemini's own list reach a real endpoint (qc.md X-07).
 
-Gemini's ``GET /v1beta/models`` answers ``"name": "models/gemini-2.5-flash"``.
+Gemini's ``GET /v1beta/models`` answers ``"name": "models/gemini-3.6-flash"``.
 QUILL put that name straight into ``/v1beta/models/{model}:generateContent`` and
-asked for ``/v1beta/models/models/gemini-2.5-flash``, which Gemini answers 404 --
+asked for ``/v1beta/models/models/gemini-3.6-flash``, which Gemini answers 404 --
 so a model chosen from QUILL's own list could not be used. Reported in PR #1615;
 the fix reviewed into ``quill/core/ai/endpoints.gemini_model_id``.
 
@@ -58,8 +58,8 @@ class _GeminiLike(BaseHTTPRequestHandler):
                 200,
                 {
                     "models": [
-                        {"name": "models/gemini-2.5-flash"},
-                        {"name": "models/gemini-2.5-pro"},
+                        {"name": "models/gemini-3.6-flash"},
+                        {"name": "models/gemini-3.6-pro"},
                     ]
                 },
             )
@@ -78,11 +78,11 @@ class _GeminiLike(BaseHTTPRequestHandler):
         if "/models/models/" in self.path:
             self._send(404, {"error": {"message": "models/models/... is not found"}})
             return
-        if self.path.startswith("/v1beta/models/gemini-2.5-flash:streamGenerateContent"):
+        if self.path.startswith("/v1beta/models/gemini-3.6-flash:streamGenerateContent"):
             chunk = {"candidates": [{"content": {"parts": [{"text": "streamed hello"}]}}]}
             self._send(200, f"data: {json.dumps(chunk)}\n\n".encode(), "text/event-stream")
             return
-        if self.path.startswith("/v1beta/models/gemini-2.5-flash:generateContent"):
+        if self.path.startswith("/v1beta/models/gemini-3.6-flash:generateContent"):
             self._send(200, {"candidates": [{"content": {"parts": [{"text": "hello back"}]}}]})
             return
         self._send(404, {"error": {"message": "not found"}})
@@ -111,20 +111,20 @@ def _settings(host: str, model: str) -> assistant_ai.AssistantConnectionSettings
 
 
 def test_the_prefix_is_stripped_once_and_only_the_prefix() -> None:
-    assert gemini_model_id("models/gemini-2.5-flash") == "gemini-2.5-flash"
-    assert gemini_model_id("gemini-2.5-flash") == "gemini-2.5-flash"
-    assert gemini_model_id("  models/gemini-2.5-pro ") == "gemini-2.5-pro"
+    assert gemini_model_id("models/gemini-3.6-flash") == "gemini-3.6-flash"
+    assert gemini_model_id("gemini-3.6-flash") == "gemini-3.6-flash"
+    assert gemini_model_id("  models/gemini-3.6-pro ") == "gemini-3.6-pro"
     assert gemini_model_id("tunedModels/my-model") == "tunedModels/my-model"
 
 
 def test_no_builder_can_produce_a_doubled_models_segment() -> None:
-    for model in ("models/gemini-2.5-flash", "gemini-2.5-flash"):
+    for model in ("models/gemini-3.6-flash", "gemini-3.6-flash"):
         for url in (
             chat_endpoint("gemini", "https://g.example/", model),
             stream_chat_endpoint("gemini", "https://g.example", model),
         ):
             assert "/models/models/" not in url
-            assert "/v1beta/models/gemini-2.5-flash:" in url
+            assert "/v1beta/models/gemini-3.6-flash:" in url
 
 
 def test_other_providers_are_untouched() -> None:
@@ -138,26 +138,26 @@ def test_other_providers_are_untouched() -> None:
 
 def test_the_model_list_gives_names_a_request_can_use(gemini_host: str) -> None:
     names, error = assistant_ai.list_assistant_models(
-        _settings(gemini_host, "gemini-2.5-flash"), GOOD_KEY, max_attempts=1
+        _settings(gemini_host, "gemini-3.6-flash"), GOOD_KEY, max_attempts=1
     )
     assert error is None
-    assert names[:2] == ["gemini-2.5-flash", "gemini-2.5-pro"]
+    assert names[:2] == ["gemini-3.6-flash", "gemini-3.6-pro"]
 
 
 def test_a_model_name_with_the_prefix_still_generates(gemini_host: str) -> None:
     text, error = assistant_ai.generate_assistant_response(
-        _settings(gemini_host, "models/gemini-2.5-flash"), GOOD_KEY, "hello", max_attempts=1
+        _settings(gemini_host, "models/gemini-3.6-flash"), GOOD_KEY, "hello", max_attempts=1
     )
     assert error is None
     assert text == "hello back"
     posted = [p for p in _GeminiLike.paths if ":generateContent" in p]
-    assert posted == ["/v1beta/models/gemini-2.5-flash:generateContent"]
+    assert posted == ["/v1beta/models/gemini-3.6-flash:generateContent"]
 
 
 def test_a_model_name_with_the_prefix_still_streams(gemini_host: str) -> None:
     deltas: list[str] = []
     text, error = assistant_ai.generate_assistant_response_stream(
-        _settings(gemini_host, "models/gemini-2.5-flash"),
+        _settings(gemini_host, "models/gemini-3.6-flash"),
         GOOD_KEY,
         "hello",
         deltas.append,
@@ -167,7 +167,7 @@ def test_a_model_name_with_the_prefix_still_streams(gemini_host: str) -> None:
     assert text == "streamed hello"
     assert deltas == ["streamed hello"]
     assert any(
-        p.startswith("/v1beta/models/gemini-2.5-flash:streamGenerateContent")
+        p.startswith("/v1beta/models/gemini-3.6-flash:streamGenerateContent")
         for p in _GeminiLike.paths
     )
 
@@ -175,7 +175,7 @@ def test_a_model_name_with_the_prefix_still_streams(gemini_host: str) -> None:
 def test_a_wrong_key_is_a_safe_error_that_never_repeats_the_key(gemini_host: str) -> None:
     wrong = "synthetic-WRONG-key-999"
     text, error = assistant_ai.generate_assistant_response(
-        _settings(gemini_host, "gemini-2.5-flash"), wrong, "hello", max_attempts=1
+        _settings(gemini_host, "gemini-3.6-flash"), wrong, "hello", max_attempts=1
     )
     assert text is None
     assert error

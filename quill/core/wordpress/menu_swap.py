@@ -16,9 +16,23 @@ from quill.core.wordpress.api import WordPressApi, WordPressApiError
 
 
 def delete_menu_items(api: WordPressApi, items: Sequence[Mapping[str, Any]]) -> None:
-    """Force-delete each menu item (a REST row with an ``id``) in *items*."""
+    """Force-delete each menu item (a REST row with an ``id``) in *items*.
+
+    Runs after the new links exist, so it goes on past a refusal and then says
+    how many old links are left: stopping at the first one used to leave the
+    menu holding both sets behind a bare error (#3302).
+    """
+    stuck = 0
     for item in items:
-        api.delete(f"wp/v2/menu-items/{int(item.get('id', 0) or 0)}", force=True)
+        try:
+            api.delete(f"wp/v2/menu-items/{int(item.get('id', 0) or 0)}", force=True)
+        except WordPressApiError:
+            stuck += 1
+    if stuck:
+        raise WordPressApiError(
+            f"the new links are in place, but {stuck} of the old ones could not be "
+            "removed, so the menu shows both; remove the old ones in the site's menu editor"
+        )
 
 
 @contextmanager

@@ -112,6 +112,8 @@ def braille_pack_version() -> str | None:
                 data = json.loads(path.read_text(encoding="utf-8"))
             except Exception:  # noqa: BLE001
                 continue
+            if not isinstance(data, dict):
+                continue  # hand-edited or damaged: not a crash (#2643)
             version = data.get("liblouis_version")
             return str(version) if version else "unknown"
     return "unknown"
@@ -202,7 +204,10 @@ def get_brf_profiles() -> list[dict]:
         if path.exists():
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
-                return list(data.get("profiles", []))
+                profiles = data.get("profiles", []) if isinstance(data, dict) else None
+                if not isinstance(profiles, list):
+                    continue
+                return [row for row in profiles if isinstance(row, dict)]
             except Exception:  # noqa: BLE001
                 continue
     return []

@@ -31,9 +31,6 @@ from quill.core.spellcheck import (
 from quill.core.spellcheck import (
     backend_info as spellcheck_backend_info,
 )
-from quill.platform.sr_announce import (
-    announce,
-)
 from quill.ui.dialog_contract import (
     apply_modal_ids,
 )
@@ -286,17 +283,6 @@ class SpellcheckCommandsMixin:
                 sentence = f"{sentence}..."
         return sentence or item.word
 
-    def _speak_spellcheck_word(self, word: str, suggestions: list[str]) -> None:
-        single_suggestion = suggestions[0] if len(suggestions) == 1 else None
-        message = self._spellcheck_speech_message(word, single_suggestion)
-        self._speak_with_announcement_backend(message)
-        if single_suggestion is None:
-            self._set_status(f'Spoke misspelling "{word}" and spelling')
-        else:
-            self._set_status(
-                f'Spoke misspelling "{word}" and single suggestion "{single_suggestion}"'
-            )
-
     def _spellcheck_speech_message(self, word: str, single_suggestion: str | None = None) -> str:
         parts = [
             f'Misspelled word: "{word}".',
@@ -323,17 +309,6 @@ class SpellcheckCommandsMixin:
             else:
                 spoken_letters.append(character.upper())
         return ", ".join(spoken_letters)
-
-    def _speak_with_announcement_backend(self, message: str) -> None:
-        backend = getattr(self, "_announcement_engine", None)
-        if backend is not None:
-            backend_error = backend.announce(message)
-            if backend_error and backend_error != self._announcement_error_reported:
-                self._announcement_error_reported = backend_error
-                self._record_notification(backend_error, "accessibility")
-            if backend_error is None and backend.state().active_backend != "status_only":
-                return  # a real backend (prism / accessible_output2 / speech) already spoke
-        announce(message)
 
     def open_misspelling_list(self) -> None:
         dictionary = self._spell_dictionary()
