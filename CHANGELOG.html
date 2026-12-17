@@ -244,6 +244,44 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3
+id="find-speakers-a-more-accurate-model-and-who-talked-how-long-2026-12-16">Find
+speakers: a more accurate model, and who talked how long
+(2026-12-16)</h3>
+<ul>
+<li><strong>A new speaker model.</strong> Find speakers now uses
+NVIDIA’s Nemotron-3 speaker model, an optional download of about 121 MB
+in <strong>Speech Models</strong>. Where QUILL does not already have
+onnxruntime, the library that runs it, about 17 MB more comes with it;
+the confirmation names both sources and licences before anything
+downloads. In QUILL’s tests it gave 94 percent of turns to the right
+speaker with two voices and 93 percent with three or four, up from 88,
+70 and 73. On an 80-minute podcast with two hosts it found two speakers;
+the older models found six.</li>
+<li><strong>A change of speaker lands where it was said.</strong> The
+model works out who is talking every 10 milliseconds, before the words
+are written, so a new speaker starts a new paragraph at the right word,
+even in the middle of a sentence. A quick “yes” from the other person is
+kept as theirs.</li>
+<li><strong>Faster.</strong> About 3 minutes for an hour of recording on
+the test computer, down from about 7. Progress says <strong>Finding
+speakers</strong>, then <strong>Transcribing</strong>. Stop works in
+both.</li>
+<li><strong>Your count is kept.</strong> Choose 2 to 8 in <strong>How
+many speakers</strong> and it never finds more voices than that.</li>
+<li><strong>The older models still work.</strong> If you have them and
+not the new one, Find speakers uses them as before. Their Speech Models
+row appears only where they are installed. You need only one.</li>
+<li><strong>Speakers List (Ctrl+Shift+F)</strong> in the transcript
+reader: every speaker with how long they talk, their share of the
+talking, their number of turns and when they were first heard.
+<strong>Enter</strong> goes to their next turn.</li>
+<li><strong>Where Am I (W)</strong> now also says how long the turn you
+are on runs.</li>
+<li><strong>Cancel Download</strong> stops the whole download,
+onnxruntime included. A download that is missing a part says which part,
+and is never called ready.</li>
+</ul>
 <h3 id="check-an-image-description">Check an image description</h3>
 <p><strong>Tools &gt; Advanced &gt; Describe Image at Cursor</strong>
 now announces an empty description as decorative. For an HTML image
@@ -317,11 +355,11 @@ it was already taken in Help.</p>
 conversation by who spoke first. <strong>Alt+H</strong> lets you choose
 <strong>Not sure</strong> or 2 to 8 speakers. Find speakers starts off.
 This editor remembers your choice.</p>
-<p>The local speaker models are an optional 42 MB download in
+<p>The speaker model is an optional download of about 121 MB in
 <strong>Speech Models</strong>. The Progress window reports the speaker
-step after transcription. Labels follow the phrases into timed cues. The
-words survive a failed speaker step. Review the labels, especially with
-three or more voices.</p>
+step before transcription. Labels follow the phrases into timed cues.
+The words survive a failed speaker step. Review the labels, especially
+with three or more voices.</p>
 <h3 id="choose-where-recordings-and-words-go-2026-12-16">Choose where
 recordings and words go (2026-12-16)</h3>
 <p>Captions and offline Watch Folders can use an installed shared
@@ -10105,9 +10143,9 @@ names the stand-in); the AI Action Builder’s reference files;
 <code>converted.docx</code> LibreOffice never writes.</li>
 <li><strong>Announcements and intake:</strong> Import / Convert says
 “Opened X as editable text, read by QUILL’s own Excel reader. 2 sheets.
-Nothing was uploaded.”; the open summary says “read by &lt;reader&gt;”
-instead of an engine id; the Document Intake Report adds Read by,
-Contents, MarkItDown not used (why) and per-sheet truncation notes.
+Nothing was uploaded.”; the open summary says “read by <reader>” instead
+of an engine id; the Document Intake Report adds Read by, Contents,
+MarkItDown not used (why) and per-sheet truncation notes.
 <code>extraction_pack_missing</code> is stamped only for a PDF or an
 unreadable <code>.xls</code>.</li>
 <li><strong>Spreadsheet bounds</strong> (PERF-11) are 2,000 rows by 50
@@ -11480,8 +11518,8 @@ default) in both <code>Settings</code> classes;
 holds the rule and the words for both editors:
 <code>saves_after_collect</code> (only a named document),
 <code>COLLECTED_AND_SAVED</code> (“Collected and saved”, one sentence
-instead of collect-then-“Saved &lt;name&gt;”, the double announcement
-bad.md C4 removed), <code>collected_but_not_saved</code> plus
+instead of collect-then-“Saved <name>”, the double announcement bad.md
+C4 removed), <code>collected_but_not_saved</code> plus
 <code>disk_changed_reason</code> / <code>encoding_reason</code>.</li>
 <li>QUILL: <code>ClipboardCollectorMixin._collector_save</code> saves
 through <code>WriteSafetyMixin._write_named_document</code>, Save’s own
@@ -12356,30 +12394,29 @@ read-back</strong> (<code>windows_dictation_readback_marks</code>, on),
 in More Dictation Settings.</li>
 <li><strong>Clips, snippets, abbreviations and copying by voice</strong>
 (<code>voice_commands.py</code>): “copy all”, “copy that”, “show clips”,
-“show snippets”, “paste clip N” (1 to 12), “insert snippet &lt;name&gt;”
+“show snippets”, “paste clip N” (1 to 12), “insert snippet <name>”
 (exact, then a unique start, then contained words; several open the
 list, none says “No snippet called X.”), “insert abbreviation” / “expand
 abbreviation”. One phrase, one undo step; the read-back names it
-(“Snippet sign off”, “Pasted slot 3”). Bare “expand &lt;word&gt;” was
-rejected as a command: it is ordinary English.</li>
+(“Snippet sign off”, “Pasted slot 3”). Bare “expand <word>” was rejected
+as a command: it is ordinary English.</li>
 <li><strong>Characters and Markdown</strong>
 (<code>vocabulary.py</code>): spelling mode writes punctuation with no
-spaces; “spell &lt;letters&gt;” spells one word; “spell that” respells
-the last phrase; “caps on/off”, “all caps on/off”, “no space on/off”
-last until turned off or dictation stops and show in the status bar. New
+spaces; “spell <letters>” spells one word; “spell that” respells the
+last phrase; “caps on/off”, “all caps on/off”, “no space on/off” last
+until turned off or dictation stops and show in the status bar. New
 “Markdown and code” marks (backtick by count on the line, code fence,
 tilde, vertical bar, caret, greater/less than sign) and phrase-start
 line marks (bullet, numbered item, block quote, heading one to
 six).</li>
 <li><strong>Moving and selecting by words</strong>
-(<code>editing.py</code>): “select &lt;words&gt;”, “select &lt;words&gt;
-through &lt;words&gt;”, “go to / go before / go after &lt;words&gt;”,
-“correct &lt;words&gt;”, “select again / next / previous”, “select
-sentence / line / paragraph”, “go to start / end of paragraph”. Matching
-ignores case, punctuation and accents, and numbers match both ways;
-outcome said once (“Selected: the cat”, with “, line 40” when three or
-more lines away). Not found: the phrase is written and “Not found,
-written as text.” is said.</li>
+(<code>editing.py</code>): “select <words>”, “select <words> through
+<words>”, “go to / go before / go after <words>”, “correct <words>”,
+“select again / next / previous”, “select sentence / line / paragraph”,
+“go to start / end of paragraph”. Matching ignores case, punctuation and
+accents, and numbers match both ways; outcome said once (“Selected: the
+cat”, with “, line 40” when three or more lines away). Not found: the
+phrase is written and “Not found, written as text.” is said.</li>
 <li><strong>Live transcripts</strong> (<code>transcript.py</code>,
 <code>windows_dictation_extras.py</code>): Start or Stop Live Transcript
 (Ctrl+Alt+Shift+PageDown) writes into a new untitled document, always at
@@ -12402,9 +12439,8 @@ is never taken back.</li>
 description and saved contexts with five starters, kept in
 <code>dictation-contexts.json</code> beside <code>dictation.md</code>;
 the OpenAI engine’s prompt and part of Tidy Dictated Text’s
-instructions; voice “dictation context &lt;name&gt;”. Local engines
-cannot use it and the window says so. The OpenAI consent text now
-mentions it.</li>
+instructions; voice “dictation context <name>”. Local engines cannot use
+it and the window says so. The OpenAI consent text now mentions it.</li>
 <li><strong>Dictation Status</strong> (Alt+F9): QUILL Lite gains the
 row; in QUILL, Alt+F9 answers for Live Dictation whenever Locked
 Dictation is idle.</li>
@@ -14259,12 +14295,11 @@ id="the-transport-button-says-its-object-in-radio-and-cast-2026-10-01">The
 transport button says its object, in Radio and Cast (2026-10-01)</h3>
 <ul>
 <li>Quill Radio’s main-window Stop button is the one transport control
-again, and its label carries its object: Play &lt;selected favorite&gt;
-(Alt+L), Stop &lt;what is playing&gt; (Alt+T), Resume &lt;it&gt;
-(Alt+U), or “Play – nothing selected”, which explains itself when
-pressed. The Playback &gt; Play row reads the same word. The Volume
-slider’s access key moved to Alt+O to free U
-(<code>quill/ui/radio/main_transport_button.py</code>;
+again, and its label carries its object: Play <selected favorite>
+(Alt+L), Stop <what is playing> (Alt+T), Resume <it> (Alt+U), or “Play –
+nothing selected”, which explains itself when pressed. The Playback &gt;
+Play row reads the same word. The Volume slider’s access key moved to
+Alt+O to free U (<code>quill/ui/radio/main_transport_button.py</code>;
 <code>stop_button.py</code> removed).</li>
 <li>QUILL Cast’s Play/Pause/Resume button names its object in its label
 rather than in an accessible name, which wxMSW never reads on a button;
@@ -14536,7 +14571,7 @@ beside a portable copy;
 <code>%APPDATA%\Quill\logs\&lt;App&gt;-launch.log</code> next to
 <code>quill.log</code> for an installed one, truncated on every launch)
 and, on a non-zero exit, shows one MessageBox – the surface every screen
-reader reads unaided – with “&lt;App&gt; did not start” (or “stopped
+reader reads unaided – with “<App> did not start” (or “stopped
 unexpectedly” after a minute), the reason in words, the log’s path and
 the support address. Windows’ silent endings are translated
 (<code>STATUS_DLL_NOT_FOUND</code>, <code>STATUS_DLL_INIT_FAILED</code>,
@@ -16463,9 +16498,9 @@ now honours the same <strong>wrap_find</strong> setting QUILL does, in
 both directions, with a checkbox in Preferences.</p>
 <p>The two kinds of miss are worded differently on purpose, because the
 fixes differ. With wrapping on you get <strong>“Not found:
-&lt;word&gt;”</strong> – change what you are looking for. With wrapping
-off you get <strong>“No more matches. Reached the end of the document,
-and wrapping is off.”</strong> – go to the other end and press again.
+<word>”</strong> – change what you are looking for. With wrapping off
+you get <strong>“No more matches. Reached the end of the document, and
+wrapping is off.”</strong> – go to the other end and press again.
 Hearing the first when the second is true sends somebody looking for a
 word that is in the document.</p>
 <h3
@@ -18520,7 +18555,7 @@ gates watch the gates (2026-08-17)</h3>
 feels first:</p>
 <ul>
 <li><strong>Six keyboard chords stopped silently fighting.</strong> The
-QuillVille menu’s “Open &lt;app&gt;” rows claimed
+QuillVille menu’s “Open <app>” rows claimed
 <strong>Ctrl+Alt+Shift+1–3</strong> and Quill Radio’s Sort Favorites
 claimed <strong>4–6</strong> — the same chords the quick-play favorites
 (<code>radio.play_favorite_1..10</code>) and QUILL’s own
@@ -21427,11 +21462,11 @@ this text is <em>spoken</em> ride along: a reply opening with a wall of
 real word immediately, emoji and decorative characters are stripped from
 names and posts (accented letters, other alphabets and ordinary
 punctuation are kept, and an all-emoji name falls back to the handle),
-and each post is summarised as “3 minutes ago: &lt;first sentence&gt;” —
-a spoken time instead of a timestamp, and one post per key press when
-you arrow the list. <strong>View Mastodon Profile…</strong> now also
-shows the account’s bio and recent posts.
-(<code>core/speech_text.py</code>, <code>core/mastodon/social.py</code>,
+and each post is summarised as “3 minutes ago: <first sentence>” — a
+spoken time instead of a timestamp, and one post per key press when you
+arrow the list. <strong>View Mastodon Profile…</strong> now also shows
+the account’s bio and recent posts. (<code>core/speech_text.py</code>,
+<code>core/mastodon/social.py</code>,
 <code>ui/mastodon_social_dialogs.py</code>)</p></li>
 <li><p><strong>Every destructive question now defaults to No — across
 the whole family, and enforced forever.</strong> Twenty-seven

@@ -512,7 +512,14 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "quill/io/scanning/face_model.py): OpenCV's 227 KB MIT YuNet from "
         "huggingface.co/opencv/face_detection_yunet, pinned to a commit and SHA-256, "
         "fetched only after the person chooses Face in View and agrees to a question "
-        "naming source, size and licence; no picture or face data is ever sent."
+        "naming source, size and licence; no picture or face data is ever sent. "
+        "Also Find speakers' newer model (2026-12-16, model_catalog_speakers.py): NVIDIA "
+        "Nemotron-3-Diarization's ONNX conversion from huggingface.co/onnx-community, "
+        "OpenMDW-1.1, pinned to a commit and SHA-256 like the others; and, only where the "
+        "app has no onnxruntime, the onnxruntime 1.32.0 wheel for this Python from "
+        "files.pythonhosted.org, pinned by size and SHA-256 "
+        "(quill/core/speech/onnxruntime_pack.py), fetched within the same consented "
+        "Download. No audio is ever sent."
     ),
     "core/datalab_ocr.py::_default_opener": (
         "Consent-gated Tier-3 cloud OCR (Datalab Chandra Convert API; PRD §5.93). "
