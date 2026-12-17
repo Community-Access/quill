@@ -68,6 +68,8 @@ SKIP_BACK = "transport.skip_back"
 SPEED_UP = "transport.speed_up"
 SPEED_DOWN = "transport.speed_down"
 SPEED_RESET = "transport.speed_reset"
+#: Type a speed or a formula (x2, /2, +0.5, +20%, 150%): the family's Set Speed.
+SET_SPEED = "transport.set_speed"
 #: 11.7: shorten the long pauses in a recording, a YouTube row or an episode.
 SKIP_SILENCE = "transport.skip_silence"
 NEXT_CHAPTER = "transport.next_chapter"
@@ -123,6 +125,12 @@ COMMANDS: tuple[TransportCommand, ...] = (
     TransportCommand(SPEED_DOWN, "Speed Do&wn", "Ctrl+Shift+Down", "slow_down", needs_bounded=True),
     TransportCommand(
         SPEED_RESET, "Reset Speed to Norma&l", "Ctrl+Shift+0", "reset_speed", needs_bounded=True
+    ),
+    # Ctrl+Alt+Shift+Up, beside the speed keys (Ctrl+Shift+Up and Down): every
+    # shorter chord near them is taken in Radio, Cast or QUILL, which hosts both
+    # players, and Ctrl+Alt+Shift+R is Radio's system-wide show/hide key.
+    TransportCommand(
+        SET_SPEED, "Set Spee&d...", "Ctrl+Alt+Shift+Up", "set_speed", needs_bounded=True
     ),
     # Skip Silence sits with the speed verbs because that is what it is: a
     # way of getting through the same hour faster, the one the engine could

@@ -2,7 +2,7 @@
 
 Quill Radio, QUILL Cast, QUILL Studio and QUILL Transcribe each reach the shared
 hosted AI (:mod:`quill.ui.hosted_ai_commands`) through an adapter of their own.
-Quill Weather, Quill Converter, Quill Media Player, Quill Inkwell and QuillBeacon
+Quill Weather, Quill Converter, QUILL Player, Quill Inkwell and QuillBeacon
 need exactly the same five answers -- who the app is, where its settings live,
 which window is its parent, what its AI line says, and what Ask is about -- so
 they share this one, and each app's own module is a few constants and its facts.

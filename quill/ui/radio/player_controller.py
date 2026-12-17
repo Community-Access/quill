@@ -579,12 +579,15 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         return self._playback_rate
 
     def set_playback_rate(self, rate: float) -> float:
-        """Set playback speed, clamped to mpv's usable 0.25x-4x. Returns it.
+        """Set playback speed on the family's scale, up to its Fastest speed. Returns it.
 
         Remembered across stations so a listener who prefers 1.5x keeps it,
         and re-applied after each bounded load.
         """
-        self._playback_rate = max(0.25, min(4.0, float(rate)))
+        from quill.core.media.speed_scale import clamp_speed
+        from quill.ui.speed_prefs import fastest
+
+        self._playback_rate = clamp_speed(rate, fastest=fastest())
         if self.is_seekable():
             self._engine.set_rate(self._playback_rate)
         return self._playback_rate

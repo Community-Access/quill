@@ -357,6 +357,15 @@ def _letters(menu, out) -> None:
             out[key].append(item.GetItemLabel().split(chr(9))[0].replace("&", ""))
 
 
+def test_radio_progress_access_letters_each_have_one_target(radio_menu_bar) -> None:
+    menu = radio_menu_bar.GetMenu(radio_menu_bar.FindMenu("Help"))
+    letters = collections.defaultdict(list)
+    _letters(menu, letters)
+    assert letters["o"] == ["Progress..."]
+    assert letters["e"] == ["Say Progress"]
+    assert letters["f"] == ["Repair FFmpeg..."]
+
+
 # -- the Alt paths the guide teaches ------------------------------------------
 
 #: The guides a listener is handed for each app. Help > User Guide and Help >

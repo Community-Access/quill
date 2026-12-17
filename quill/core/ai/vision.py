@@ -19,6 +19,7 @@ import json
 import time
 from pathlib import Path
 
+from quill.core.ai import model_fallback, openai_reasoning
 from quill.core.ai.description_text import clean_description
 from quill.core.assistant_ai import (
     _DEFAULT_MAX_TOKENS,
@@ -145,10 +146,13 @@ def build_image_description_body(
         {"type": "text", "text": prompt},
         {"type": "image_url", "image_url": {"url": data_uri}},
     ]
+    # OpenAI's own models (GPT-6, which replaced gpt-4o) refuse max_tokens and
+    # take max_completion_tokens with the lowest reasoning effort, as
+    # build_chat_body sends; other OpenAI-compatible hosts keep the older name.
     return {
         "model": model,
         "messages": [{"role": "user", "content": content}],
-        "max_tokens": max_tokens,
+        **openai_reasoning.completion_fields(normalized, model, max_tokens),
     }
 
 
@@ -185,6 +189,7 @@ def describe_image(
     if policy_error:
         return None, policy_error
     model = (settings.model or "").strip() or default_model_for_provider(provider)
+    model = model_fallback.remembered(provider, model)  # a retired model's successor
     # Pre-flight (dynamic, no hardcoded model list): ask Ollama /api/show for the
     # model's real capabilities. If it confirms the model lacks "vision", fail
     # fast with an actionable message before a doomed request. If capabilities

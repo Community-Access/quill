@@ -15,7 +15,7 @@ testable without a window and written once:
 * **QuillBeacon, Describe a Saved Picture** (10B.5): what this computer's OCR
   read goes with the picture, so the description can lean on it.
 
-Quill Media Player's two recaps keep their own words
+QUILL Player's two recaps keep their own words
 (:func:`quill.core.media.recap.recap_prompt`).
 
 wx-free and strict-typed.

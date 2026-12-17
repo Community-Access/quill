@@ -6,13 +6,10 @@ anonymous download rate limits and would be required if QUILL ever offered a
 gated model. The token is kept in the OS credential store — never in settings
 JSON — and reused by both the whisper.cpp and Faster Whisper download paths.
 
-wx-free; the credential store is the only platform dependency, mirroring how
-``quill/core/ai/diarization.py`` already reads this same credential.
+wx-free. The credential store is the only platform dependency.
 """
 
-from __future__ import annotations
-
-# The credential name is shared with the diarization token so a user sets it once.
+# Keep the existing target for previously saved tokens.
 HF_TOKEN_CRED = "QUILL:huggingface:token"
 
 # Where a user creates a free access token (a "Read" token is enough for downloads).

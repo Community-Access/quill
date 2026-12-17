@@ -1,6 +1,34 @@
-# QUILL Scan 1.0 release notes
+# QUILL Scan 1.2 release notes
+
+## What is new in 1.2
+
+- **Your ChatGPT plan describes pictures and writes alternative text.** Sign in with **AI > Use My ChatGPT Subscription** (**Alt+F5**), choose the plan and a model that accepts pictures in **Choose Your AI** (**Ctrl+4**), and **Suggest alt text**, **Describe this page** (**Ctrl+D**) and **Ask About This Page** (**Ctrl+F5**) use it. Before anything is sent, Scan names your account, the model, the address and the exact picture, and asks. It counts toward your plan's allowance and needs no API key. Your own AI key still works as before, and sensitive card sides still never leave the computer.
+- **More secure sites connect.** A site address with capital letters in its name now connects, and a site whose first address drops the connection is tried at its next address, the way a web browser does.
+
+## What is new in 1.1
+
+QUILL Scan 1.1 is about trust: a page with something on it is read, a page called blank says why, and a file you did not choose is never replaced.
+
+- **Diagnose blank page** (Read menu, **Ctrl+Shift+B**). When Scan says a page looks blank, it now says which check judged it: its own blank check, before your reading model ran. Diagnose blank page shows the facts about that picture: its size, colour mode and resolution, how dark its darkest pixels are, how much of it is darker than the blank limit, where it came from and which reading model never got to run. Then it says what to try. If your scanner handed Scan a completely white picture of a printed page, the report says so, and walks you through testing the scanner's Windows driver and working round it. **Read it anyway** reads the page with the blank check ignored, **Turn off Skip blank pages** makes Scan read every page, and **Save diagnostic files** writes the report for someone helping you, with the page picture only if you check the box for it. Nothing is sent anywhere.
+- **TWAIN scanners, as a preview.** Press **F4** and Scan now also lists the 64-bit TWAIN sources installed on this computer, after your WIA scanners, through the TWAIN Data Source Manager (TWAINDSM) that scanner software installs. That can help a scanner whose maker offers only a TWAIN driver, or one whose WIA driver hands Scan white pages. A TWAIN source is never chosen for you: pick it with **Alt+C** and the arrows. It scans one greyscale page at 300 DPI from the glass. Only x64 sources work, and Scan installs no drivers. This is new and has not yet been tried on a real scanner, so please tell us how it goes; your WIA scanner works exactly as it did in 1.0.
+- **Add files** (Batch menu, **Ctrl+Shift+O**) opens the file picker for pictures and PDFs from anywhere in Scan; choose as many as you like.
+- **The status window** (**F9**) now names the reading model you chose and the one that read the selected page, and its **Copy Text** button copies that page's recognized text.
+- **Faint and sparse pages are read, not skipped as blank.** Scan now checks the whole original page, every colour and the margins included, before deciding it is blank, and skips only a sheet that is white throughout. A page number, a faint line or a yellow highlight is enough to keep a page for reading. Because Scan now errs on the side of reading, a shadow or dust can keep an empty sheet too; check the page count after a feeder scan. **Page > Arrange > Undo last arrangement** still brings back a skipped page, and **Scan > Scanning options > Skip blank pages** turns skipping off: then every page is read, even one that looks blank.
+- **Granite Docling in one step.** On Windows x64, **Read > Reading models and settings** now installs Granite Docling, the experimental model for pages with tables, formulas and code. Select it and choose **Install Granite Docling** (**Alt+S**).
+  - Scan checks for 12 GB free before it asks you anything. If the room isn't there, nothing is downloaded and it suggests RapidOCR instead.
+  - It installs only CPU-only software from a fixed, checksum-verified list, and it tests your processor before it fetches the model.
+  - A Docling you installed yourself still comes first.
+  - Pictures inside a page now come back as a short marker rather than a wall of encoded data.
+- **Save as searchable PDF never replaces a file you did not agree to replace.** If a file of the same name appears while Scan is still reading the pages, Scan says "PDF not saved" and why, rather than writing over it.
+- **Steadier keys and help.** In the status bar (F6), the arrow keys stay in the bar at either end, and the numeric keypad's arrows, Home and End work there too. F1 help no longer heads a control with a toolkit word such as "searchCtrl". And a damaged saved window size no longer stops Scan from starting.
+
+The full list is in the changelog (**Help > What’s new**). Everything else below is the 1.0 tour, and all of it still holds.
+
+## Earlier updates
 
 **1.0.1, 10 December 2026:** a Google Gemini key works again for new accounts. Google stopped offering the model Scan asked for by default, so every AI command failed with a good key; now Scan uses the closest model your account offers whenever a provider retires one. Using a Freedom Scientific PEARL? It needs Freedom Scientific's free Document Camera Driver (FSCamDSBridge), 64-bit, before Scan can see it; the user guide says how. Everything below is unchanged from 1.0.0.
+
+## The 1.0 tour
 
 Paper, meet words. QUILL Scan 1.0 turns the page on your scanner into text you can read, correct and keep, with a screen reader, a braille display or your own eyes. Lay a page on the glass, press **F5**, press **Ctrl+E**, and you are reading. Scanning, recognition, editing and saving all happen on your own Windows x64 computer, and nothing goes online unless you ask it to and say yes.
 

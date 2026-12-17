@@ -77,7 +77,13 @@ class EpisodeSearchMixin:
         episodes = visible_episodes(self._library, show, episodes)
         if mode == "filtered_out":
             return [episode for episode in episodes if self._episode_filter_rejects(show, episode)]
-        return filter_episodes(visible(self._library, show, episodes, SCOPE_LIBRARY), mode)
+        from quill.core.podcasts.finish_window import window_for
+
+        return filter_episodes(
+            visible(self._library, show, episodes, SCOPE_LIBRARY),
+            mode,
+            window_seconds=window_for(self._library, show),
+        )
 
     def _apply_episode_filter(self, episodes: list[PodcastEpisode]) -> list[PodcastEpisode]:
         """The podcast's own filter, then the state filter, then the search.

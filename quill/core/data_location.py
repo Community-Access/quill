@@ -13,11 +13,14 @@ or anything else resolves :func:`quill.core.paths.app_data_dir` -- by
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
+import sys
 from pathlib import Path
 
-from quill.core import storage_mode
+from quill.core import data_location_copy, storage_mode
+from quill.core.error_codes import CodedError
 from quill.core.paths import app_data_dir
 from quill.core.storage import read_json, retry_on_transient_lock, write_json_atomic
 
@@ -47,6 +50,20 @@ _LEGACY_IMPORT_SKIP = frozenset({
 })
 
 _VALID_MODES = {"appdata", "portable", "custom"}
+
+logger = logging.getLogger(__name__)
+
+#: How long a second app waits for another app's move to finish (polling the
+#: move lock) before telling the user. Bounded: a launch never hangs on it.
+MOVE_WAIT_SECONDS = 5.0
+MOVE_IN_PROGRESS_MESSAGE = "QUILL is moving your data, try again in a moment."
+
+
+class DataMoveInProgressError(CodedError):
+    """Another QuillVille app is still moving the shared data folder."""
+
+    code = "QUILL-CORE-DATAFOLDER-MOVE-BUSY"
+    user_hint = "Try again in a moment."
 
 
 def _appdata_target() -> Path:
@@ -123,34 +140,89 @@ def apply_pending_data_location_migration() -> None:
     will actually use afterwards, for :func:`pop_pending_migration_notice`
     to surface once the UI exists.
     """
+    from contextlib import suppress
+
+    from quill.core.file_lock import guarded_write
+
     current = app_data_dir()
     marker = current / _PENDING_MARKER_NAME
     if not marker.exists():
         return
-
-    document = read_json(marker, default={})
-    marker.unlink(missing_ok=True)
-    if not isinstance(document, dict):
-        return
-
-    mode = document.get("mode")
-    target_raw = document.get("target")
-    if not isinstance(mode, str) or mode not in _VALID_MODES or not isinstance(target_raw, str):
-        return
-    target = Path(target_raw)
-
+    locked = False
     try:
-        _move_directory_contents(current, target)
-    except OSError as error:
-        _write_migration_notice(
-            current, f"Could not move Quill's data to {target}: {error}. Staying at {current}."
-        )
+        # The lock is held for the whole move by whichever app is applying
+        # it, so a timeout here means that move is still running.
+        with guarded_write(marker, require_lock=True, timeout_s=MOVE_WAIT_SECONDS):
+            locked = True
+            document = read_json(marker, default=None)
+            if not isinstance(document, dict):
+                return
+            mode = document.get("mode")
+            raw = document.get("target")
+            if not isinstance(mode, str) or mode not in _VALID_MODES or not isinstance(raw, str):
+                return
+            target = Path(raw)
+            if not target.is_absolute():
+                return
+            try:
+                leftovers = _change_location(current, target, mode)
+            except (OSError, ValueError, RuntimeError) as error:
+                _write_migration_notice(
+                    current,
+                    f"Could not move Quill's data to {target}: {error}. "
+                    f"The active folder is {current}. The move is still pending.",
+                )
+                return
+            # The location has committed. A locked notice or marker must not
+            # roll it back or prevent startup in the new location.
+            with suppress(OSError):
+                marker.unlink(missing_ok=True)
+            message = f"Quill's data is now stored at {target}."
+            if leftovers:
+                message += (
+                    f" Some old files could not be removed from {current}: "
+                    f"{', '.join(leftovers)}. You can delete them yourself."
+                )
+            _write_migration_notice(target, message)
+    except TimeoutError as error:
+        if not locked:
+            raise DataMoveInProgressError(f"Another app is moving {current}") from error
+    except OSError:
+        # The lock or the notice is unavailable; the move stays pending.
         return
 
-    custom_value = document.get("custom_path")
-    custom_path = Path(str(custom_value)) if mode == "custom" and custom_value else None
-    storage_mode.save_storage_mode(mode, path=custom_path)
-    _write_migration_notice(target, f"Quill's data is now stored at {target}.")
+
+def _change_location(current: Path, target: Path, mode: str) -> list[str]:
+    """Copy, verify, switch, then delete the originals (``data_location_copy``).
+
+    The old data is never touched before the switch, so every failure up to
+    and including the switch leaves the active folder exactly as it was and
+    the move still pending. A retry after a partial copy redoes it: the
+    destination's manifest marks the half-copied entries as this move's own.
+    Returns the names of old entries that could not be removed afterwards.
+    """
+    current, target = current.resolve(), target.resolve()
+    if target.is_relative_to(current) or current.is_relative_to(target):
+        raise ValueError("Choose a separate data folder")
+    if target != resolve_target(mode, target).resolve():
+        raise ValueError("The selected location has changed")
+    controls = {
+        _PENDING_MARKER_NAME,
+        _PENDING_MARKER_NAME + ".lock",
+        _PENDING_MARKER_NAME + ".lock.guard",
+        _MIGRATION_NOTICE_NAME,
+        "storage-mode.json",
+        data_location_copy.MOVE_MANIFEST_NAME,
+    }
+    names = sorted(p.name for p in current.iterdir() if p.name.lower() not in controls)
+    data_location_copy.copy_into(current, target, names)
+    try:
+        storage_mode.save_storage_mode(mode, path=target if mode == "custom" else None)
+    except (OSError, RuntimeError, ValueError):
+        data_location_copy.discard_copy(target, names)
+        raise
+    data_location_copy.finish_copy(target)
+    return data_location_copy.delete_originals(current, names)
 
 
 def apply_pending_at_launch() -> None:
@@ -162,9 +234,40 @@ def apply_pending_at_launch() -> None:
     reads a single data file. Without this, only a QUILL launch applied the
     move, and a Radio-only user's queued Data Folder change simply never
     happened.
+
+    A move another app is still applying is waited for (up to
+    :data:`MOVE_WAIT_SECONDS`); if it is still running, the user is told and
+    this app exits rather than carrying on in the old folder, whose contents
+    are about to stop being the active ones.
     """
-    apply_pending_data_location_migration()
+    try:
+        apply_pending_data_location_migration()
+    except DataMoveInProgressError as error:
+        logger.warning("Startup stopped: %s", error)
+        _tell_user_move_in_progress(MOVE_IN_PROGRESS_MESSAGE)
+        raise SystemExit(0) from None  # told the user; not a crash to report
     apply_pending_legacy_import()
+
+
+def _tell_user_move_in_progress(message: str) -> None:
+    """Say so before any window exists: a native message box.
+
+    This runs before ``wx.App`` (and so before the announcement service), so
+    the native box is the app's message path here, as for the crash floor
+    and the Convert verb: every screen reader speaks and brailles it.
+    """
+    if sys.platform != "win32":
+        print(message, file=sys.stderr)
+        return
+    try:
+        import ctypes
+
+        user32 = getattr(ctypes, "windll").user32  # noqa: B009 - Windows only
+        # MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST: launched from a
+        # shortcut, the box must not open behind whatever had focus.
+        user32.MessageBoxW(0, message, "QUILL", 0x40 | 0x10000 | 0x40000)
+    except Exception:  # noqa: BLE001 - a message never blocks the exit
+        print(message, file=sys.stderr)
 
 
 def pop_pending_migration_notice() -> str | None:

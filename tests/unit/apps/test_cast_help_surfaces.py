@@ -51,7 +51,8 @@ def test_the_keys_are_declared_where_the_app_keys_live() -> None:
     cast = APP_KEYMAPS["cast"]
 
     assert cast["app.shortcut_sheet"] == "Ctrl+Alt+Shift+K"
-    assert cast["app.media_tools"] == "Ctrl+Alt+Shift+M"
+    # Not Ctrl+Alt+Shift+M: that is Make Clip's (test_cast_all_areas_menu_keys.py).
+    assert cast["app.media_tools"] == "Ctrl+Alt+Shift+F1"
 
 
 def test_the_sheet_uses_the_same_key_in_both_apps() -> None:

@@ -16,6 +16,7 @@ Two surfaces:
 from __future__ import annotations
 
 import webbrowser
+from collections.abc import Callable
 
 from quill.core.mastodon import accounts as account_store
 from quill.core.mastodon import client
@@ -382,7 +383,10 @@ class MastodonAccountsDialog:
         if account_id is None:
             return
         enabled = bool(self._spellcheck_check.GetValue())
-        account_store.set_spell_check_before_post(account_id, enabled)
+        if not self._changed(
+            lambda: account_store.set_spell_check_before_post(account_id, enabled)
+        ):
+            return
         self._announce(
             "Spell-check before posting turned on for this account."
             if enabled
@@ -473,8 +477,9 @@ class MastodonAccountsDialog:
                 access_token=token,
                 scopes=client.SCOPES,
             )
-        except OSError as error:
-            # The sign-in could not be stored (#2427): nothing was added, and
+        except (OSError, account_store.StoreUnreadableError) as error:
+            # The sign-in could not be stored (#2427), or the accounts file
+            # could not be read and was not rewritten (#2764): nothing was added, and
             # saying "Added" would leave an account that fails at the next post.
             from quill.core.error_codes import user_facing_message
 
@@ -504,7 +509,8 @@ class MastodonAccountsDialog:
         confirm.Destroy()
         if result != wx.ID_YES:
             return
-        account_store.remove_account(account_id)
+        if not self._changed(lambda: account_store.remove_account(account_id)):
+            return
         self._refresh()
         self._announce("Account removed.")
 
@@ -512,9 +518,22 @@ class MastodonAccountsDialog:
         account_id = self._selected_id()
         if account_id is None:
             return
-        account_store.set_default_account(account_id)
+        if not self._changed(lambda: account_store.set_default_account(account_id)):
+            return
         self._refresh()
         self._announce("Default account set.")
+
+    def _changed(self, change: Callable[[], object]) -> bool:
+        """Run one accounts change; say so and return False when it was refused.
+
+        A file that could not be read is never rewritten (#2764, family #3843).
+        """
+        try:
+            change()
+        except account_store.StoreUnreadableError as error:
+            self._announce(f"{error.args[0]} Nothing was changed.")
+            return False
+        return True
 
     def show(self) -> int:
         return show_modal_dialog(self.dialog, "Mastodon Accounts", announce=self._announce)

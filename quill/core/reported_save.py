@@ -1,6 +1,6 @@
 """A settings save whose failure is said, and never mistaken for success.
 
-The family settings audit (2026-11-20) found QUILL Studio, Quill Media Player
+The family settings audit (2026-11-20) found QUILL Studio, QUILL Player
 and QUILL Transcribe catching a failed settings write and carrying on as if
 it had worked -- ``except Exception: pass`` around the save, then "Preferences
 saved". A choice that is gone at the next launch then sounds exactly like one

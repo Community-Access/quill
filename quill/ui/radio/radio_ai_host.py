@@ -184,8 +184,8 @@ class RadioAiMixin(RadioAiFeaturesMixin, RadioWatchMixin, HostedAiMixin):
             import wx
 
             ids = {cid: wx.NewIdRef() for cid, _label, _h in (ASK_ROW, *AI_ROWS)}
+            # Bound once on the frame. This dictionary owns the IDs across bar rebuilds.
             self._radio_ai_menu_ids = ids
-            self._keep_menu_ids(*ids.values())  # type: ignore[attr-defined]
         return ids
 
     def _append_radio_ai_rows(self, menu: Any) -> None:

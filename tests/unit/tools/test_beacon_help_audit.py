@@ -34,7 +34,7 @@ REPO = Path(__file__).resolve().parents[3]
 BEACON = REPO / "quill" / "apps" / "beacon"
 
 #: The modules that construct Beacon's windows (frames and dialogs).
-_WINDOW_MODULES = ("app.py", "dialogs.py", "commands.py", "player.py")
+_WINDOW_MODULES = ("app.py", "dialogs.py", "trail_editor.py", "commands.py", "player.py")
 
 
 def test_every_beacon_window_title_has_an_authored_purpose() -> None:
@@ -92,7 +92,9 @@ def test_the_f1_wiring_is_in_place() -> None:
     assert "app_context_help.activate(surface_help.purpose_for_title)" in app
     assert "app_context_help.install(self)" in app
 
-    dialogs = (BEACON / "dialogs.py").read_text(encoding="utf-8")
+    dialogs = "\n".join(  # the Trail Editor has its own module (2026-12-14)
+        (BEACON / name).read_text(encoding="utf-8") for name in ("dialogs.py", "trail_editor.py")
+    )
     dialog_classes = len(re.findall(r"^class \w+\(wx\.Dialog\):", dialogs, flags=re.MULTILINE))
     bound = dialogs.count("_context_help(self)")
     assert dialog_classes > 0

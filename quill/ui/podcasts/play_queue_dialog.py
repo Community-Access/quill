@@ -18,7 +18,8 @@ from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
-from quill.ui.podcasts import queue_catch_up
+from quill.ui.podcasts import queue_catch_up, queue_row_context
+from quill.ui.podcasts.play_queue_view import QueueView, fill_rows
 
 
 class PlayQueueDialog:
@@ -80,7 +81,7 @@ class PlayQueueDialog:
         self._list.SetHelpText(
             "The queue in play order; Enter plays the selected episode now. "
             "Shift and arrow extend the selection, Ctrl and Space adds one, "
-            "and Remove takes everything selected."
+            "and Remove takes everything selected. Shift+F10 opens the row actions."
         )
         root.Add(queue_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         root.Add(self._list, 1, wx.EXPAND | wx.ALL, 8)
@@ -184,6 +185,10 @@ class PlayQueueDialog:
         self._group_choice.Bind(wx.EVT_CHOICE, lambda _e: self._on_group_changed())
         self._list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._on_play_now())
         self._list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
+        self._list.Bind(
+            wx.EVT_CONTEXT_MENU, lambda event: queue_row_context.show_dialog_menu(self, event)
+        )
+        self._queue_view = QueueView(self, root)
         self._reload()
 
     # -- rendering -------------------------------------------------------------
@@ -264,21 +269,7 @@ class PlayQueueDialog:
         self._select_only(len(labels) - 1)
 
     def _fill_rows(self) -> list[str]:
-        """Draw the queue as it is now, and remember which queue that was (FUX-06)."""
-        mode = queue_ops.GROUP_MODES[max(0, self._group_choice.GetSelection())]
-        labels: list[str] = []
-        self._rows: list[tuple[int | None, str]] = []
-        for group_label, indices in queue_ops.group_queue_by(self._library, mode):
-            if group_label:
-                count = len(indices)
-                labels.append(f"{group_label}, group, {count} episode{'' if count == 1 else 's'}")
-                self._rows.append((None, group_label))
-            for index in indices:
-                labels.append(("    " if group_label else "") + self._slot_label(index))
-                self._rows.append((index, group_label))
-        self._list.Set(labels)
-        self._shown_keys = queue_catch_up.queue_keys(self._library)
-        return labels
+        return fill_rows(self)
 
     def _select_rows(self, rows: list[int]) -> None:
         """Select every row in *rows*, landing the caret on the first.
@@ -342,6 +333,9 @@ class PlayQueueDialog:
         Mark for Move (earshot.md E10), never for the row beneath it.
         """
         queue_catch_up.catch_up(self)
+        view = getattr(self, "_queue_view", None)
+        if view is not None and view.tree_active():
+            return view.heading()
         rows = getattr(self, "_rows", [])
         selections = list(self._list.GetSelections())
         if len(selections) != 1 or not (0 <= selections[0] < len(rows)):
@@ -548,6 +542,9 @@ class PlayQueueDialog:
         wx = self._wx
         code = event.GetKeyCode()
         ctrl, shift = event.ControlDown(), event.ShiftDown()
+        if (shift and code == wx.WXK_F10) or code == getattr(wx, "WXK_WINDOWS_MENU", -1):
+            queue_row_context.show_dialog_menu(self, None)
+            return
         if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             from quill.ui.podcasts import queue_group_commands as group
 

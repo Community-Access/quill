@@ -24,14 +24,18 @@ from quill.core.media.events import (
     PlayerListener,
 )
 from quill.core.media.models import MediaChapter, MediaItem, PlayerState
+from quill.core.media.speed_scale import SPEED_LIMIT, SPEED_MIN, clamp_speed
 from quill.core.media.timecode import parse_timecode
 
 #: Pressing "previous chapter" within this many ms of the current chapter's start
 #: jumps to the previous chapter; later than this, it restarts the current one.
 _PREV_CHAPTER_THRESHOLD_MS = 3000
 
-_MIN_RATE = 0.5
-_MAX_RATE = 4.0
+#: The family's speed scale (:mod:`quill.core.media.speed_scale`). The controller
+#: holds any speed the scale has; the engine plays it up to the listener's
+#: Fastest speed, which is where the pitch-keeping filter is told to reach.
+_MIN_RATE = SPEED_MIN
+_MAX_RATE = SPEED_LIMIT
 
 
 def clamp_position(ms: int, duration_ms: int) -> int:
@@ -232,9 +236,9 @@ class MediaController:
 
     # -- rate & volume -------------------------------------------------------
 
-    def set_speed(self, rate: float) -> float:
-        """Set playback speed (clamped to 0.5-4.0); returns the applied rate."""
-        self._speed = max(_MIN_RATE, min(_MAX_RATE, float(rate)))
+    def set_speed(self, rate: float, *, fastest: float = _MAX_RATE) -> float:
+        """Set playback speed on the family's scale, up to *fastest*; returns it."""
+        self._speed = clamp_speed(rate, fastest=fastest)
         self._engine.set_rate(self._speed)
         return self._speed
 

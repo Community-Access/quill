@@ -273,6 +273,54 @@ def test_cancel_waiting_says_what_it_means(controller: Any) -> None:
     assert "Scribe will still finish it and may use pages" in controller.host.said[-1]
 
 
+# ------------------------------------------------------------- sign out
+
+
+def _inline_background(controller: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    def run(work: Any, done: Any, failed: Any = None) -> None:
+        try:
+            result = work()
+        except Exception as error:  # noqa: BLE001 - routed like the task pool does
+            (failed or controller._failed)(error)
+            return
+        done(result)
+
+    monkeypatch.setattr(controller, "_background", run)
+
+
+@pytest.mark.parametrize("unreadable", [False, True])
+def test_a_sign_out_the_vault_cannot_confirm_is_never_said_as_signed_out(
+    controller: Any, monkeypatch: pytest.MonkeyPatch, unreadable: bool
+) -> None:
+    from quill.core.secrets import SecretsWipeIncomplete
+
+    def sign_out() -> None:
+        remaining = [] if unreadable else ["tokens"]
+        raise SecretsWipeIncomplete("scribe", remaining, 0, index_unreadable=unreadable)
+
+    monkeypatch.setattr(controller._session, "sign_out", sign_out, raising=False)
+    _inline_background(controller, monkeypatch)
+    refreshed: list[bool] = []
+
+    controller.sign_out(done=lambda: refreshed.append(True))
+
+    said = controller.host.said[-1]
+    assert not said.startswith("Signed out")
+    assert said.startswith(scribe.PRODUCT_NAME)
+    assert ("could not confirm" if unreadable else "Sign Out again") in said
+    assert "tokens" not in said  # no secret name, and never a value
+    assert refreshed == [True]  # the Options window re-reads where things stand
+
+
+def test_a_sign_out_that_finishes_is_still_said_once(
+    controller: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(controller._session, "sign_out", lambda: None, raising=False)
+    _inline_background(controller, monkeypatch)
+    controller.sign_out()
+    assert controller.host.said == [f"Signed out of {scribe.PRODUCT_NAME}."]
+
+
 # ------------------------------------------------------------- the dialog
 
 

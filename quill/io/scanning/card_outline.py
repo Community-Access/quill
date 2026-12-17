@@ -22,7 +22,8 @@ def estimate_bounds(source: Path) -> CardBounds | None:
         if image.width * image.height > 40_000_000:
             return None
         gray = image.convert("L").resize((100, 100)).filter(ImageFilter.MedianFilter(5))
-    corners = [gray.getpixel((x, y)) for x in (0, 99) for y in (0, 99)]
+    pixels = gray.tobytes()  # Mode L stores one unsigned byte per pixel.
+    corners = [pixels[100 * y + x] for x in (0, 99) for y in (0, 99)]
     if max(corners) - min(corners) > 18:
         return None
     background = median(corners)

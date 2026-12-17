@@ -17,7 +17,7 @@ def test_only_explicit_confirmation_allows_system_recording(answer, enabled):
     host = SimpleNamespace(
         system_audio=box,
         _included_apps=lambda: (),
-        reader_audio=Mock(GetSelection=lambda: 0),
+        _included_reader=lambda: None,
         _show_message_box=Mock(return_value=answer),
         _enable_controls=Mock(),
         _show_selection=Mock(),
@@ -56,7 +56,7 @@ def test_existing_individual_selection_blocks_the_system_choice(apps, reader):
     host = Mock()
     host.system_audio.GetValue.return_value = True
     host._included_apps.return_value = apps
-    host.reader_audio.GetSelection.return_value = reader
+    host._included_reader.return_value = object() if reader else None
     CaptureAppAudio._choose_system_audio(host, None)
     host.system_audio.SetValue.assert_called_once_with(False)
     host._show_message_box.assert_not_called()

@@ -100,6 +100,7 @@ def test_docx_export_writes_real_header_footer_parts(tmp_path: Path, monkeypatch
             footer_right="Page {page}",
             page_number_style=PageNumberStyle.ROMAN,
             start_page_number=2,
+            first_page_different=True,
         ),
     )
     write_docx(Document(text="Hello world", path=target), target)
@@ -113,6 +114,30 @@ def test_docx_export_writes_real_header_footer_parts(tmp_path: Path, monkeypatch
     assert "ROMAN" in footer_xml
     sect_xml = section._sectPr.xml
     assert "lowerRoman" in sect_xml and 'w:start="2"' in sect_xml
+    names = [child.tag.split("}")[-1] for child in section._sectPr]
+    assert names.count("pgNumType") == 1
+    numbering = names.index("pgNumType")
+    assert names.index("pgMar") < numbering
+    assert all(numbering < names.index(tag) for tag in ("cols", "titlePg", "docGrid"))
+
+
+def test_docx_reuses_numbering_before_later_section_properties():
+    docx = pytest.importorskip("docx")
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    from quill.io.header_footer_export import _docx_set_page_number_format
+
+    section = docx.Document().sections[0]
+    props = section._sectPr
+    old = OxmlElement("w:pgNumType")
+    old.set(qn("w:chapStyle"), "1")
+    props.append(old)
+    _docx_set_page_number_format(section, roman=False, start=5)
+    assert props.findall(qn("w:pgNumType")) == [old]
+    assert props.index(old) < props.index(props.find(qn("w:cols")))
+    assert old.get(qn("w:chapStyle")) == "1"
+    assert old.get(qn("w:start")) == "5"
 
 
 def test_docx_export_without_a_spec_stays_clean(tmp_path: Path, monkeypatch) -> None:

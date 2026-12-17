@@ -5,6 +5,7 @@ from functools import partial
 import wx
 
 from quill.apps.scan_edit import can_redo, redo_text, undo_text
+from quill.apps.scan_flatbeds import interface_words
 from quill.io.scanning.models import model as model_spec
 from quill.io.scanning.models import ocr_status
 from quill.io.scanning.recognition import available_engines
@@ -177,7 +178,10 @@ class ScanContext:
         index = f.scanners.GetSelection()
         if 0 <= index < len(f.devices):
             name, device, source = f.devices[index]
-            text = f"{name}\nDevice: {device}\nSource: {source}\nAvailable at the last refresh."
+            text = (
+                f"{name}\nInterface: {interface_words(device, source)}\nDevice: {device}\n"
+                f"Source: {source}\nAvailable at the last refresh."
+            )
         else:
             text = "No scanner selected. Refresh scanners or choose a listed flatbed."
         show_message_box(text, "Scanner details", wx.OK, f)

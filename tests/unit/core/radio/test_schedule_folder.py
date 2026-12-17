@@ -259,3 +259,29 @@ def test_missing_folder_variable_never_redirects_into_the_launch_folder(
     with pytest.raises(RecordingError):
         settings_for_folder(RecordingSettings(), "$QUILL_TEST_RECORDINGS/Jazz")
     assert not list(tmp_path.iterdir())
+
+
+def test_transcribe_and_the_shelf_scan_the_expanded_schedule_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``recording_folders`` is the one list both the Recordings shelf and a
+    recording handed to Transcribe resolve against: it holds the expanded
+    folder the listener validated, never the raw text, and never a folder
+    whose variable has gone missing (which would read as the launch folder)."""
+    from quill.core.radio.recordings_index import recording_folders
+
+    home = tmp_path / "Home Directory"
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("QUILL_TEST_RECORDINGS", str(home))
+    monkeypatch.delenv("QUILL_TEST_MISSING", raising=False)
+    roots = [
+        where
+        for where, _detail in recording_folders(
+            RecordingSettings(destination_root=str(tmp_path / "Default")),
+            [
+                _entry(folder="$QUILL_TEST_RECORDINGS/Jazz"),
+                _entry(id="e2", folder="$QUILL_TEST_MISSING/Talk"),
+            ],
+        )
+    ]
+    assert roots == [tmp_path / "Default", home / "Jazz"]

@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 
-from quill.core.ai import model_fallback
+from quill.core.ai import model_fallback, openai_reasoning
 from quill.core.ai.endpoints import (
     chat_endpoint as chat_endpoint,
 )
@@ -537,8 +537,8 @@ def _extract_names_from_model_item(item: dict[str, object]) -> list[str]:
     # Gemini's list names every model "models/<id>"; the id is what a person
     # chooses and what every other provider's list already gives.
     primary = [gemini_model_id(v) for v in id_candidates if v]
-    if primary:
-        return primary
+    if primary:  # a model its provider shut down is never offered (model_fallback.RETIRED)
+        return [name for name in primary if not model_fallback.successor("", name)]
     display = str(item.get("display_name", "")).strip()
     return [display] if display else []
 
@@ -852,7 +852,7 @@ def load_keyed_provider_api_key(provider: str) -> str:
 
     Prefers the per-provider stored key; falls back to the active assistant key
     only when *provider* is the active provider. A feature that always calls one
-    specific provider (e.g. OpenAI Whisper transcription or OpenAI TTS) must use
+    specific provider (e.g. OpenAI transcription) must use
     this rather than :func:`load_assistant_api_key`, so it never sends another
     provider's active key to OpenAI and gets a confusing 401.
     """
@@ -1062,16 +1062,14 @@ def build_chat_body(
             messages.append({"role": "system", "content": system_prompt})
         messages.append(user_message)
         return {"model": model, "messages": messages, "stream": stream}
-    # OpenAI-compatible: openai, openrouter, custom, ollama_cloud. A role="system"
-    # message keeps OpenAI's cached prompt prefix stable. OpenAI's newer models
-    # (GPT-6) refuse max_tokens; all of its chat models take max_completion_tokens.
+    # OpenAI-compatible (openai, openrouter, custom, ollama_cloud): a system message
+    # keeps the cached prefix stable; openai_reasoning sets the length and effort.
     messages_oa: list[dict[str, str]] = []
     if system_prompt:
         messages_oa.append({"role": "system", "content": system_prompt})
     messages_oa.append(user_message)
-    limit = "max_completion_tokens" if normalized == "openai" else "max_tokens"
     body_oa: dict[str, object] = {"model": model, "messages": messages_oa}
-    body_oa.update({} if max_tokens is None else {limit: max_tokens})  # None: no ceiling
+    body_oa.update(openai_reasoning.completion_fields(normalized, model, max_tokens))
     body_oa.update({"stream": True} if stream else {})
     return body_oa
 
@@ -1202,6 +1200,8 @@ def _post_chat(
         payload = None
     if check_payload is not None and (reason := check_payload(payload)):
         return None, _FetchError("bad_response", reason)
+    if spent := openai_reasoning.spent_thinking(payload):  # a sentence, never silence
+        return None, _FetchError("bad_response", spent)
     text = parse_chat_response(provider, payload)
     if text is not None:
         return text, None

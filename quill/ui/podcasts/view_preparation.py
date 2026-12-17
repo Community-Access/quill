@@ -47,11 +47,16 @@ def _record_pairs(result: PreparedView, pairs: Iterable[tuple[Any, Any]]) -> Non
         )
 
 
-def _filtered_pairs(pairs: Iterable[tuple[Any, Any]], mode: str) -> Iterator[tuple[Any, Any]]:
+def _filtered_pairs(
+    pairs: Iterable[tuple[Any, Any]], mode: str, library: Any = None
+) -> Iterator[tuple[Any, Any]]:
     from quill.core.podcasts.filtering import filter_episodes
+    from quill.core.podcasts.finish_window import window_for
 
     for show, episode in pairs:
-        if mode == "all" or filter_episodes([episode], mode):
+        if mode == "all" or filter_episodes(
+            [episode], mode, window_seconds=window_for(library, show)
+        ):
             yield show, episode
 
 
@@ -64,12 +69,14 @@ def prepare_view(
     show_id: str = "",
     playlist_id: str = "",
     inbox_folder: str = "",
+    inbox_query: str | None = None,
     limit: int = 1000,
 ) -> PreparedView:
     from quill.core.notifications import load_notifications, newest_first, unread_count
     from quill.core.podcasts import library_view
     from quill.core.podcasts.episode_filter_maintenance import visible
     from quill.core.podcasts.filtering import filter_episodes
+    from quill.core.podcasts.finish_window import window_for
     from quill.core.podcasts.models_filters import SCOPE_LIBRARY
     from quill.core.podcasts.playlists import resolve_playlist
     from quill.core.podcasts.queue import resolve
@@ -93,6 +100,7 @@ def prepare_view(
                     library, show, visible_episodes(library, show, show.episodes), SCOPE_LIBRARY
                 ),
                 episode_filter,
+                window_seconds=window_for(library, show),
             )
             _record_pairs(
                 result,
@@ -131,6 +139,10 @@ def prepare_view(
         pairs = iter_virtual_view_pairs(library, place_id)
         if inbox_folder:
             pairs = library_view.iter_inbox_folder_pairs(library, pairs, inbox_folder)
+        elif place_id == "inbox" and inbox_query is not None:
+            from quill.core.podcasts.inbox_browse import filter_pairs
+
+            pairs = filter_pairs(pairs, inbox_query)
         elif place_id == "inbox":
 
             def inbox_episodes() -> Iterator[tuple[Any, Any]]:
@@ -151,7 +163,7 @@ def prepare_view(
         result,
         sort_pairs(
             library,
-            _filtered_pairs(pairs, episode_filter),
+            _filtered_pairs(pairs, episode_filter, library),
             view_mode=library.settings.episode_list_view_mode,
             limit=limit,
         ),
@@ -431,6 +443,10 @@ class CastViewPreparationMixin:
                 return
             self._cast_view_snapshot = None
 
+            from quill.ui.podcasts.inbox_browse_ui import query
+
+            inbox_query = query(self) if place_id == "inbox" else None
+
             def work(**_kwargs: Any) -> PreparedView:
                 try:
                     prepare_worker_snapshot(snapshot, _kwargs.get("cancellation_token"))
@@ -442,6 +458,7 @@ class CastViewPreparationMixin:
                         show_id="" if counts_only else context[1],
                         playlist_id="" if counts_only else context[2],
                         inbox_folder="" if counts_only else context[3],
+                        inbox_query=inbox_query,
                     )
                 finally:
                     discard_view_snapshot(snapshot)
@@ -486,6 +503,16 @@ class CastViewPreparationMixin:
         try:
             if place_id == "podcasts" and not (show_id or playlist_id or inbox_folder):
                 self._reload_library_tree(keep_key=keep)  # type: ignore[attr-defined]
+            elif place_id == "inbox" and not (show_id or playlist_id or inbox_folder):
+                from quill.ui.podcasts import inbox_browse_ui
+
+                if inbox_browse_ui.has_folder_view(library):
+                    inbox_browse_ui.fill(self, pairs, keep=keep, prepared=True)
+                else:
+                    self._content.show(self._content.LIST)  # type: ignore[attr-defined]
+                    rows = self._episode_pair_row_chunks(  # type: ignore[attr-defined]
+                        pairs, prepared=True
+                    )
             elif place_id == "favorites" and not show_id:
                 self._fill_podcast_rows(  # type: ignore[attr-defined]
                     [
@@ -525,8 +552,10 @@ class CastViewPreparationMixin:
                 self._cast_list_mutating = mutating
         yield
         show = library.find_show(show_id) if show_id else None
+        from quill.core.podcasts.library_view import show_count_words
+
         heading = (
-            f"{show.title} ({result.unheard[show_id]} unplayed)"
+            f"{show.title} ({show_count_words(library, show, result.unheard[show_id])})"
             if show is not None and show_id in result.unheard
             else self._place_heading(place_id)  # type: ignore[attr-defined]
         )

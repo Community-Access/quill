@@ -8,7 +8,7 @@ of its own, it only maps payloads to :class:`StationRow`.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 from quill.core.radio.catalog.keys import canonical_key, normalize_stream_url
 from quill.core.radio.catalog.refresh import SourceSpec
@@ -73,17 +73,20 @@ def row_from_radio_browser(entry: dict[str, object]) -> StationRow | None:
     )
 
 
-def _radio_browser_pages() -> Iterator[list[StationRow]]:
+def _radio_browser_pages(
+    fetch_page: Callable[[int, int], list[dict[str, object]]] | None = None,
+) -> Iterator[list[StationRow]]:
     import time
 
     from quill.core.radio import radio_browser
 
+    fetch = fetch_page if fetch_page is not None else radio_browser.fetch_station_page
     offset = 0
     seen: set[str] = set()
     for page in range(MAX_DUMP_PAGES + 1):
         # Mirrors can cap the requested limit. Only an empty page confirms
         # completion. Advance by the raw count, including any filtered rows.
-        raw = radio_browser.fetch_station_page(offset, PAGE_SIZE)
+        raw = fetch(offset, PAGE_SIZE)
         if not raw:
             return
         if page == MAX_DUMP_PAGES:

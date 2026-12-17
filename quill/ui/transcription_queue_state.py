@@ -24,6 +24,14 @@ class Entry:
     notice_future: Future[bool] | None = None
     queue_job: TranscriptionJob | None = None
     suspended: bool = False
+    #: The live progress writer (quill.ui.transcription_queue_progress), once it runs.
+    tracker: Any = None
+    after_download: str = ""
+
+    def start_sentence(self) -> str:
+        if self.after_download:
+            return f"Model ready. Transcribing your {self.after_download}."
+        return f"Transcribing {self.job.path.name} in the background."
 
 
 @dataclass

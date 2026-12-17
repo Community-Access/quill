@@ -1,4 +1,4 @@
-"""Episode > Listening Statistics... -- how much you listened, and to what.
+"""Tools > Listening Statistics... -- how much you listened, and to what.
 
 Shaped after the Player Information dialog, which is already the right answer
 for a report a screen-reader user needs to review: one read-only multiline

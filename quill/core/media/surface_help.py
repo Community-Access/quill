@@ -1,4 +1,4 @@
-"""What every Quill Media Player window is *for* -- F1's opening paragraph.
+"""What every QUILL Player window is *for* -- F1's opening paragraph.
 
 Quill Radio authored the first catalogue (:mod:`quill.core.radio.surface_help`,
 2026-08-23) and QUILL Cast the second (:mod:`quill.core.podcasts.surface_help`,
@@ -53,12 +53,32 @@ PURPOSES: dict[str, str] = {
         "doing it switches it and says the new state."
     ),
     # -- the windows -------------------------------------------------------------
-    "Quill Media Player": (
-        "The main window: what is playing, the transport, and three pages "
-        "under it -- Chapters, Bookmarks, and the Audio equalizer. Open a "
-        "file, a folder, a DAISY book, or a free LibriVox title; your place "
-        "is saved as you listen, so a book resumes where you left it. "
-        "Nothing here needs an account, and playback stays on this computer."
+    "QUILL Player": (
+        "The main window. Focus starts on the Deck, which is the player: its "
+        "name is what is playing and its value is where you are, and the Winamp "
+        "keys run it -- X play, C pause, V stop, Z and B the previous and next "
+        "track, Left and Right to seek, Up and Down for the volume. Tab goes to "
+        "the Playlist, then the transport buttons, then three pages -- Chapters, "
+        "Bookmarks, and the Audio equalizer. Open a file, a folder, a web "
+        "address, a DAISY book, or a free LibriVox title; your place is saved "
+        "as you listen, so a book resumes where you left it. Nothing here "
+        "needs an account, and playback stays on this computer."
+    ),
+    "Open Location": (
+        "Play a file or a stream from the web. Type or paste its address, "
+        "which must start with https; an https link on the clipboard is "
+        "already in the box, so Enter plays it. Nothing is downloaded or saved."
+    ),
+    "File Info": (
+        "What is playing, as text you can review line by line and copy: the "
+        "title, position and length, the file's name, folder, kind and size, "
+        "its title, artist and album tags, its chapters and the effects in use. "
+        "Copy puts it all on the clipboard. It changes nothing."
+    ),
+    "Winamp Keys": (
+        "Every key QUILL Player answers, one to a line, made from the key map "
+        "itself so it is always current. Review it with the arrow keys; Copy "
+        "puts the list on the clipboard."
     ),
     "Mini Player": (
         "A small always-on-top window carrying just the transport -- "
@@ -87,7 +107,7 @@ PURPOSES: dict[str, str] = {
         "of at most five minutes, made on this computer. Copy puts it on the clipboard."
     ),
     "Choose Your AI": (
-        "Choose where Quill Media Player's AI comes from: QUILL's free AI, your ChatGPT "
+        "Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT "
         "plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as "
         "QUILL Media Player. The list says which is in use; Enter uses the selected one "
         "or signs in to it, and Delete signs a signed-in one out."
@@ -128,8 +148,7 @@ PURPOSES: dict[str, str] = {
     ),
     "Jump to File": (
         "Type any part of a track's title and the first track that matches "
-        "starts playing. It searches the open book's own track list, "
-        "nothing on disk."
+        "starts playing. It searches the Playlist, nothing on disk."
     ),
     "Add Bookmark": (
         "A note to keep with the bookmark being added at the current "
@@ -177,7 +196,7 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
 #: exists so a brand-new window still answers F1 with something true rather
 #: than nothing.
 GENERIC_PURPOSE: str = (
-    "A Quill Media Player window. Tab moves between its controls, Escape "
+    "A QUILL Player window. Tab moves between its controls, Escape "
     "closes it, and F1 on any control explains that control."
 )
 

@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 import wx
 from quill.ui.dpi import dip_size
+from quill.ui.spoken_name import set_spoken_name
 
 
 @dataclass
@@ -60,6 +61,7 @@ class CommandPalette(wx.Dialog):
 
         self.list = wx.ListBox(self, style=wx.LB_SINGLE)
         self.list.SetName("Commands")
+        set_spoken_name(self.list, "Commands")  # SetName alone is never spoken on Windows
         sizer.Add(self.list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         self.reason = wx.StaticText(self, label="")

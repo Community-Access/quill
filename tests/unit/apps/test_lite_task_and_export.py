@@ -50,6 +50,7 @@ def test_export_html_writes_a_page_and_keeps_the_document(
     win = lite_window(text, cursor=0)
     win._language_override = "markdown"
     target = tmp_path / "plan"
+    win.app.settings.spellcheck_language = "en_GB"
     fake_wx_dialog("FileDialog", wx.ID_OK, GetPath=str(target))
     asked: list[str] = []
     win._host_ask_yes_no = lambda m, _c: asked.append(m) or False
@@ -58,7 +59,7 @@ def test_export_html_writes_a_page_and_keeps_the_document(
 
     page = (tmp_path / "plan.html").read_text(encoding="utf-8")
     assert page.startswith("<!doctype html>")
-    assert '<html lang="en">' in page and "<title>Untitled</title>" in page
+    assert '<html lang="en-GB">' in page and "<title>Untitled</title>" in page
     assert '<input type="checkbox" disabled checked>' in page
     assert "<del>old</del>" in page
     assert "private review" not in page, "notes stay out unless asked for"

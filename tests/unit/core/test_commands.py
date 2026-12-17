@@ -219,3 +219,14 @@ def test_unavailable_reason_is_empty_for_unknown_commands_and_probe_errors() -> 
     registry.set_availability_probe(_boom)
     assert registry.unavailable_reason("test.cmd") == ""
     assert registry.unavailable_reason("test.missing") == ""
+
+
+def test_unregister_removes_exactly_one_command() -> None:
+    registry = CommandRegistry()
+    registry.register("ext.a.hello", "Hello", lambda: None)
+    registry.register("ext.a.hello_world", "Hello World", lambda: None)
+
+    assert registry.unregister("ext.a.hello") is True
+    assert registry.get("ext.a.hello") is None
+    assert registry.get("ext.a.hello_world") is not None
+    assert registry.unregister("ext.a.hello") is False

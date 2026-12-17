@@ -313,7 +313,7 @@ class SitePlan:
 
 
 def _exact(api: WordPressApi, route: str, name: str, field_name: str = "name") -> int:
-    found = api.get(route, search=name, _fields=f"id,{field_name}")
+    found = api.get(route, search=name, _fields=f"id,{field_name}", per_page=100)  # #2636
     for raw in found if isinstance(found, list) else []:
         if str(raw.get(field_name, "")).casefold() == name.casefold():
             return int(raw.get("id", 0) or 0)

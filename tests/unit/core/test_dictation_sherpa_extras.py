@@ -251,10 +251,20 @@ def test_the_persons_spelling_comes_back_after_upper_case_hotwords() -> None:
 # -- D-29: punctuation and speaker labels ----------------------------------------------
 
 
-def test_punctuation_and_speakers_are_off_until_adopted(tmp_path) -> None:
-    assert post_passes.PUNCTUATION_ADOPTED is False and post_passes.SPEAKERS_ADOPTED is False
+def test_punctuation_is_off_and_speakers_are_on_once_downloaded(tmp_path) -> None:
+    # Speakers adopted 2026-12-15 (transcription plan, phase 1); punctuation still off.
+    assert post_passes.PUNCTUATION_ADOPTED is False and post_passes.SPEAKERS_ADOPTED is True
     assert not post_passes.punctuation_ready(lambda folder, name: tmp_path)
-    assert not post_passes.speakers_ready(lambda folder, name: tmp_path)
+    assert post_passes.speakers_ready(lambda folder, name: tmp_path / folder / name)
+    assert not post_passes.speakers_ready(lambda folder, name: None)
+    paths = post_passes.speaker_model_paths(lambda folder, name: tmp_path / folder / name)
+    assert paths is not None
+    assert [p.name for p in paths] == ["model.int8.onnx", "nemo_en_titanet_small.onnx"]
+    # a missing licence file means an incomplete download, not a ready one
+    missing = post_passes.speaker_model_paths(
+        lambda folder, name: None if name == "LICENSE" else tmp_path / name
+    )
+    assert missing is None
 
 
 def test_punctuate_never_loses_words() -> None:
@@ -301,5 +311,11 @@ def test_speakers_are_numbered_by_first_voice_and_matched_by_overlap() -> None:
         ]
     )
     turns = post_passes.speaker_turns(SimpleNamespace(process=lambda samples: result), [])
+    stepped = post_passes.speaker_turns(
+        SimpleNamespace(process=lambda samples, callback: callback(1, 2) or result),
+        [],
+        lambda done, total: False,
+    )
+    assert stepped == turns
     labels = post_passes.label_spans([(0.0, 3.5), (3.8, 8.0), (9.5, 11.0), (20.0, 21.0)], turns)
     assert labels == ["Speaker 1", "Speaker 2", "Speaker 1", ""]

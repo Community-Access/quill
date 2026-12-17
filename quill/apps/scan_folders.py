@@ -27,7 +27,7 @@ class Cancelled(Exception):
 
 def question(name: str) -> str:
     return (
-        f"{name} has folders inside it with pictures or PDFs too. Add those as well?\n\n"
+        f"{name} has folders inside it with files Scan can read too. Add those as well?\n\n"
         f"Yes adds the pictures in {name} and in every folder inside it. "
         f"No adds only the ones directly in {name}. Cancel adds nothing."
     )

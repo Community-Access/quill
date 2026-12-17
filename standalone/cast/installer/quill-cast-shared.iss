@@ -24,10 +24,10 @@
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
 ; /dAppBuild= and /dAppFileVersion=; these literals are only the fallback.
 #ifndef AppBuild
-  #define AppBuild "6"
+  #define AppBuild "1"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "2.0.0.6"
+  #define AppFileVersion "2.0.0.1"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill-cast"
@@ -126,6 +126,9 @@ Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Components: main; Flags:
 Source: "..\LICENSE.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\assets\quill-cast.ico"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillCast-shared\QuillCast.exe"; DestDir: "{app}"; Components: main; Flags: ignoreversion
+; The local recording models, notices and recognizer belong beside the
+; launcher. They must also be present when the optional guides are omitted.
+Source: "..\dist\QUILLCast\dictation-models\*"; DestDir: "{app}\dictation-models"; Components: main; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Which edition this is, so Check for Updates offers THIS installer back
 ; (see core/install_edition.py).
 Source: "..\installer\edition-installer-full.txt"; DestDir: "{app}"; DestName: "quill-edition.txt"; Components: main; Flags: ignoreversion
@@ -238,3 +241,5 @@ begin
   Result := True;
   LaunchIfChosen(CurPageID);
 end;
+
+#include "cast-episode-link.isi"

@@ -326,6 +326,20 @@ def _capture(background):
     return image
 
 
+def _player(background):
+    """A play triangle over a progress bar with the playhead part-way along:
+    listening to something long and knowing where you are in it, which is what
+    the Media Player is for. The triangle is the one silhouette in the family
+    with a single point facing right; the bar under it keeps it from reading as
+    Converter's arrowheads."""
+    image, drawer = _tile(background)
+    drawer.polygon([(356, 196), (356, 636), (736, 416)], fill=WHITE)
+    drawer.rounded_rectangle([196, 744, 828, 820], radius=38, fill=WHITE)
+    drawer.rounded_rectangle([196, 744, 540, 820], radius=38, fill=AMBER)
+    drawer.ellipse([490, 712, 630, 852], fill=AMBER)
+    return image
+
+
 _GLYPHS = {
     "capture": _capture,
     "quillscan": _quillscan,
@@ -334,6 +348,7 @@ _GLYPHS = {
     "quillgithub": _quillgithub,
     "cast": _cast,
     "converter": _converter,
+    "player": _player,
     "inkwell": _inkwell,
     "studio": _studio,
     "weather": _weather,
@@ -390,6 +405,12 @@ APPS: tuple[App, ...] = (
         "standalone/converter/assets/quill-converter.ico",
         (107, 63, 228, 255),
         "two arrows passing in opposite directions",
+    ),
+    App(
+        "player",
+        "standalone/player/assets/quill-player.ico",
+        (33, 33, 41, 255),
+        "a play triangle over a progress bar: a long listen, and where you are in it",
     ),
     App(
         "inkwell",

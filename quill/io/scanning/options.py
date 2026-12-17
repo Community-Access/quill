@@ -26,7 +26,7 @@ class ScanOptions:
     auto_turn: bool = True
     #: Check placement after each scan and say when the paper looks cut off or tilted.
     placement_warnings: bool = True
-    #: Skip blank pages from the feeder (they can be brought back); off only flags them.
+    #: Skip pages that look blank (they can be brought back); off reads every page.
     skip_blank: bool = True
     #: Say a short summary (who from, date, amount due) before the text.
     summary_first: bool = True
@@ -60,6 +60,13 @@ class ScanOptions:
     beta_features: bool = False
     #: Where F5 gets the next page (scan_source): flatbed, camera, phone or files.
     source: str = "flatbed"
+    #: The PDF kind File > Export as PDF opens on: the last one chosen,
+    #: "searchable" or "images" (scan_pdf_export).
+    pdf_kind: str = "searchable"
+    #: Also ask the TWAIN drivers installed on this computer for scanners, in a
+    #: child process, beside Windows scanning (WIA). Off never starts a TWAIN
+    #: driver or the TWAIN helper. Scan > Scanners > Also list TWAIN drivers.
+    use_twain: bool = True
 
     @classmethod
     def load(cls, path: Path) -> Self:

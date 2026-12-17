@@ -31,7 +31,7 @@ def episode_for(notice: Any) -> tuple[Any, Any] | None:
     from quill.core.podcasts.sorting import sort_episodes
 
     for episode in sort_episodes(list(show.episodes), "newest_first"):
-        if not episode.played:
+        if episode.unheard:
             return show, episode
     return None
 

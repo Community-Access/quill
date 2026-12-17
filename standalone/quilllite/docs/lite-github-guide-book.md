@@ -556,7 +556,7 @@ back to the editor and they are AI keys again.
 ## Reading a list
 
 Each row reads as one line, the way the columns show it: "42, Fix the crash
-on start, open". **Tools > Workbench Options...** (`Ctrl+Shift+O`) chooses
+on start, open". **Tools > Workbench Options...** (`Ctrl+,`) chooses
 between Quick lists, a few columns that are fast to arrow through, and Full
 lists, with every column. On the Lists page, **Say column names before
 values** puts each column's name in front of its value.
@@ -1069,7 +1069,7 @@ has changed since the last read. An unchanged inbox comes back in a moment
 and costs nothing from your hourly allowance.
 
 While QUILL is open, it can also check for new notifications in the
-background. **Tools > Workbench Options...** (`Ctrl+Shift+O`), on the
+background. **Tools > Workbench Options...** (`Ctrl+,`), on the
 **Notifications and Inbox** page, sets how often, from 5 minutes to a day,
 whether each check plays a short sound, and whether a new notification may
 interrupt what is being said. GitHub may ask for longer between checks, and
@@ -3545,7 +3545,7 @@ QUILL says so and still lists the contributors.
 
 **Health Snapshot** is a set of counts that stays on this computer and ranks
 nobody. It loads only when **Load the repository Health Snapshot** is checked
-on the Privacy page of **Workbench Options** (`Ctrl+Shift+O`).
+on the Privacy page of **Workbench Options** (`Ctrl+,`).
 It says how many ready pull requests are waiting for a review and how long
 the oldest has waited, without naming who was asked.
 
@@ -5274,7 +5274,7 @@ Their rows have letters, not keys.
 | `Ctrl+Shift+P` | GitHub Permissions |
 | `Ctrl+Shift+H` | Change History |
 | `Ctrl+Alt+S` | Set Your Status |
-| `Ctrl+Shift+O` | Workbench Options |
+| `Ctrl+,` | Workbench Options |
 | `Ctrl+Alt+D` | Dry Run on or off |
 | `Ctrl+Shift+S` | Plain-Language Batch |
 | `Ctrl+Shift+J` | GitHub API Console |
@@ -6855,7 +6855,7 @@ kept aside and the usual wording is used until you save again.
 ## Workbench Options
 
 GitHub's preferences live in the Workbench, not in the editor's Options:
-**Tools > Workbench Options...**, `Ctrl+Shift+O`. It has five pages:
+**Tools > Workbench Options...**, `Ctrl+,`. It has five pages:
 
 - **General:** where the window opens (Inbox, Start Here, or wherever you
   were last time), whether lists show a few columns or every column, and the

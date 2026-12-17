@@ -181,9 +181,13 @@ class BRFSidecar:
     proofing: SidecarProofing = field(default_factory=SidecarProofing)
     anchors: list[SidecarAnchor] = field(default_factory=list)
     notes: list[SidecarNote] = field(default_factory=list)
+    #: Top-level keys this build does not know (a newer build's), kept as they
+    #: were so a proofing action never drops them (#2908, GATE-DATAFMT).
+    extra: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            **self.extra,
             "document_type": self.document_type,
             "schema_version": self.schema_version,
             "profile": dict(self.profile),
@@ -214,7 +218,19 @@ class BRFSidecar:
             proofing=SidecarProofing.from_dict(data.get("proofing", {})),
             anchors=[SidecarAnchor.from_dict(a) for a in anchors],
             notes=[SidecarNote.from_dict(n) for n in notes],
+            extra={k: v for k, v in data.items() if k not in _KNOWN_KEYS},
         )
+
+
+_KNOWN_KEYS = frozenset({
+    "document_type",
+    "schema_version",
+    "profile",
+    "position",
+    "proofing",
+    "anchors",
+    "notes",
+})
 
 
 def read_sidecar(brf_path: Path) -> BRFSidecar | None:
