@@ -44,6 +44,13 @@ def test_known_gate_modules_are_on_the_roster() -> None:
         # Not a gate: the Scribe suite on demand (docs/qa/scribe-live-regression.md),
         # whose tests already run in CI; "check" is only in its name.
         "scribe_check",
+        # Not gates: QUILL Cast's real-feed field check and its report and
+        # streaming halves. A release step against a real library over the
+        # network (docs/release/release-plan-lite-radio-cast-transcribe.md,
+        # Step 4), never CI; its tests use fakes.
+        "podcast_field_check",
+        "podcast_field_check_report",
+        "podcast_field_check_stream",
     }
     missing = {m for m in gate_modules if m not in exempt and m not in rostered}
     assert missing == set(), (

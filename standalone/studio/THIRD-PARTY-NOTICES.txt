@@ -1254,12 +1254,12 @@ What the licence asks of us: Keep the Apache-2.0 and MIT notices. Ship the GPL-3
 Phonon 31m English model and voices
 -----------------------------------
 
-What it is: Offline neural English voices for Read Aloud and Studio narration, in the shared runtime at phonon-models\en. Unmodified; the voice catalogue is filtered to the English voices.
+What it is: Optional English voices for Read Aloud and Studio narration. Downloaded on request and verified before local use. The voice catalogue contains the English entries only.
 Version: phonon-31m-en 8c64b55; phonon-voices da6c9ec (37 English voices)
 Licence: Apache-2.0
 Copyright: Copyright Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
 Upstream: https://huggingface.co/gradium/phonon-31m-en
-How it reaches you: Bundled: it is inside the installer or the portable zip.
+How it reaches you: Downloaded from the publisher only when you ask. QUILL checks the pinned files before use.
 What the licence asks of us: Keep the Apache-2.0 text and the model card, which ships beside the weights as MODEL-CARD.md because neither repository carries a LICENSE file. Credit: Phonon 31m by Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
 
 Piper text-to-speech engine

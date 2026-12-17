@@ -47,6 +47,8 @@ class AddLocationDialog:
         self._announce = announce_cb or (lambda _m: None)
         self._added = False
         self._results: list[geocoding.GeocodeResult] = []
+        self._results_query = ""  # the search the results answer
+        self._add_single = False  # this search came from Enter
         self._search_request = 0
 
         self.dialog = wx.Dialog(
@@ -75,8 +77,9 @@ class AddLocationDialog:
             "(56301), a city (Saint Cloud MN), a county, or a street "
             "address, or a forecast zone code (MDZ013). A bare "
             "latitude,longitude pair (45.56,-94.16) is used "
-            "exactly as typed, with no search. Enter searches; clearing the "
-            "field clears the results."
+            "exactly as typed, with no search. Enter searches, and a search "
+            "that finds one place adds it at once; with several, Enter again "
+            "adds the chosen one. Clearing the field clears the results."
         )
         search_row.Add(self._query, 1, wx.EXPAND | wx.RIGHT, 6)
         self._search_btn = wx.Button(self.dialog, label="&Search")
@@ -152,7 +155,7 @@ class AddLocationDialog:
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)
         self.dialog.SetSizer(root)
 
-        self._query.Bind(wx.EVT_TEXT_ENTER, lambda _e: self._search())
+        self._query.Bind(wx.EVT_TEXT_ENTER, lambda _e: self._on_query_enter())
         from quill.ui.search_reset import bind_empty_query_reset
 
         bind_empty_query_reset(self._query, self._reset_results)
@@ -160,6 +163,9 @@ class AddLocationDialog:
         self._suggest_btn.Bind(wx.EVT_BUTTON, lambda _e: self._suggest())
         self._results_list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_result_selected())
         self._results_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._add_selected())
+        # On Windows the dialog takes Enter before the list's own key events,
+        # so Enter on a result is caught here, ahead of everything.
+        self.dialog.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
         self._add_btn.Bind(wx.EVT_BUTTON, lambda _e: self._add_selected())
 
     def show(self) -> bool:
@@ -195,7 +201,35 @@ class AddLocationDialog:
         self._add_btn.Enable(False)
         self._status.SetLabel("")
 
-    def _search(self) -> None:
+    def _on_query_enter(self) -> None:
+        """Enter in the search box: add the chosen match of this same search,
+        else search -- and a search started by Enter that finds exactly one
+        place adds it, so typing a ZIP and pressing Enter is enough."""
+        query = self._query.GetValue().strip()
+        if (
+            query
+            and query == self._results_query
+            and self._results
+            and self._results_list.GetSelection() >= 0
+        ):
+            self._add_selected()
+            return
+        self._search(add_single=True)
+
+    def _on_char_hook(self, event: Any) -> None:
+        """Enter on a chosen result adds it; every other key goes on as usual."""
+        wx = self._wx
+        if (
+            event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
+            and not event.HasAnyModifiers()
+            and wx.Window.FindFocus() is self._results_list
+        ):
+            self._add_selected()
+            return
+        event.Skip()
+
+    def _search(self, add_single: bool = False) -> None:
+        self._add_single = add_single
         query = self._query.GetValue().strip()
         if not query:
             self._announce("Type a ZIP code, city, county, or address to search.")
@@ -253,6 +287,7 @@ class AddLocationDialog:
             return
         results = result
         self._results = results
+        self._results_query = query
         self._results_list.Set([r.display_name for r in results])
         self._add_btn.Enable(bool(results))
         if not results:
@@ -260,12 +295,15 @@ class AddLocationDialog:
             self._announce(f"No places found for {query}.")
             return
         self._results_list.SetSelection(0)
+        if len(results) == 1 and self._add_single:
+            self._add_selected()  # one match from Enter: nothing to choose
+            return
         self._status.SetLabel(
             f"{len(results)} result{'' if len(results) == 1 else 's'}. Choose one."
         )
         self._announce(
             f"{len(results)} result{'' if len(results) == 1 else 's'}. "
-            "Arrow to a place and press Add Selected."
+            "Arrow to a place and press Enter to add it."
         )
         self._results_list.SetFocus()
 
@@ -410,6 +448,8 @@ class AddLocationDialog:
             self._announce(f"Wind is shown in {_WIND_UNIT_WORDS[s.wind_unit]} for this country.")
 
     def _add_selected(self) -> None:
+        if self._added:  # Enter reaches here twice: the list key and the default button
+            return
         index = self._results_list.GetSelection()
         if not (0 <= index < len(self._results)):
             self._announce("Choose a place from the results first.")

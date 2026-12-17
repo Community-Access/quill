@@ -226,7 +226,7 @@ The rest of the **Accessibility and Announcements** page in Settings:
   such as an abbreviation expanding, a save or a search. On to begin with.
 - **Sound pack path** picks a sound pack with **Choose Sound Pack...**. Leave
   it blank for the Ink pack that comes with QUILL.
-- **Sound notification volume** runs from 0, silent, to 100. The default is
+- **Sound notification volume (percent)** runs from 0, silent, to 100. The default is
   80.
 - **Silenced sound events** is the list of sounds you have turned off. The
   Sound Scheme window, in Chapter 7, is the easy way to change it.
@@ -948,10 +948,14 @@ the window adds a **Size and layout** section:
 These options are hidden in Markdown documents, which cannot hold them. There
 you get the familiar `![alt](path)`.
 
-For any image already in your document, whether typed by hand, pasted or
-brought in from another format, **Tools > Advanced > Describe Image at Cursor** tells you
-what a screen reader will hear there: "Image: sunset.png, alt text: a sunset
-over the lake," or "Image: sunset.png, alt text MISSING" if it has none.
+Place the cursor on an image and choose **Tools > Advanced > Describe Image at Cursor**.
+QUILL reads the file name and description, including any
+quotation marks or apostrophes in the description.
+
+- If the author left the description empty, as in `![](sunset.png)` or
+  `<img src="sunset.png" alt="">`, you hear "decorative (empty alt text)".
+- If an HTML image has no `alt` attribute, you hear "alt text MISSING".
+  Check whether the image needs a description.
 
 ## What you learned, and where to go next
 

@@ -155,11 +155,29 @@ def test_skipping_moves_relative_to_the_playhead() -> None:
 # -- speed -------------------------------------------------------------------
 
 
-def test_speed_is_clamped_to_what_mpv_can_do() -> None:
+def test_speed_is_clamped_to_the_family_scale(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The family's one scale: 0.25 up to the Fastest speed (5 by default)."""
+    from quill.ui import speed_prefs
+
+    monkeypatch.setattr(speed_prefs, "fastest", lambda: 5.0)
     engine = _FakeEngine(bounded=True)
     controller = _controller(engine, _Stream())
-    assert controller.set_playback_rate(99.0) == pytest.approx(4.0)
+    assert controller.set_playback_rate(99.0) == pytest.approx(5.0)
+    assert engine.rate == pytest.approx(5.0)
     assert controller.set_playback_rate(0.01) == pytest.approx(0.25)
+    assert engine.rate == pytest.approx(0.25)
+
+
+def test_speed_is_clamped_to_the_listeners_fastest_speed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A Fastest speed above the default is honoured, and still a ceiling."""
+    from quill.ui import speed_prefs
+
+    monkeypatch.setattr(speed_prefs, "fastest", lambda: 12.0)
+    engine = _FakeEngine(bounded=True)
+    controller = _controller(engine, _Stream())
+    assert controller.set_playback_rate(10.0) == pytest.approx(10.0)
+    assert controller.set_playback_rate(99.0) == pytest.approx(12.0)
+    assert engine.rate == pytest.approx(12.0)
 
 
 def test_speed_is_remembered_even_when_nothing_seekable_is_playing() -> None:

@@ -15,16 +15,34 @@ Transcribe a Recording offers **every engine the person has**, and only those:
 Windows speech recognition and Windows voice typing are not offered: both
 listen to a microphone and cannot be handed a file.
 
-**The suggestion is the most accurate local model they have** (:data:`FILE_RANK`).
-A file is not live dictation: nobody is waiting at the end of each phrase, so
-a model too slow to keep up with a talker is fine here as long as the wait is
-said up front. The order follows the published accuracy each model's
-catalogue entry cites, with a preference for models that hear a whole phrase
-at once (Parakeet TDT and Whisper) over streaming ones: Parakeet TDT 0.6B v3
-first (best published accuracy of the set and about four times faster than
-Whisper large), then Parakeet Unified, Nemotron, and the Whisper family large
-to small, the built-in two last. OpenAI is never suggested: it costs money and
-sends the recording away, so it is only ever chosen.
+**The suggestion is the most accurate local model they have for the
+recording's language** (:func:`file_rank`). A file is not live dictation:
+nobody is waiting at the end of each phrase, so a model too slow to keep up
+with a talker is fine here as long as the wait is said up front. The order
+follows published accuracy, with a preference for models that hear a whole
+phrase at once (Parakeet TDT and Whisper) over streaming ones:
+
+* **English** (:data:`FILE_RANK`): Parakeet Unified first. It has the best
+  published English accuracy of the set -- an Open ASR Leaderboard average of
+  5.91 percent of words wrong on NVIDIA's card, against 6.34 for Parakeet TDT
+  v3, whose own sherpa-onnx package measures it at 11.16 on FLEURS English --
+  and it made the fewest mistakes in QUILL's own real-speech test (2026-10-22:
+  3.2 percent on the held-out audiobooks, against v3's 3.8). Then Parakeet
+  Ultra and v3, Nemotron, and Whisper turbo before the rest of the Whisper
+  family, large to small.
+* **Every other language** (:data:`FILE_RANK_OTHER`): Parakeet Ultra first
+  (25-language FLEURS average 9.55 against v3's 11.62, on Moondream's card),
+  then v3 for a computer that still has it, Nemotron, and Whisper turbo. Parakeet
+  Unified is English only and never listed here.
+
+Parakeet v3, Whisper medium and Whisper large-v3 are no longer offered for
+download (``superseded_by`` in the catalogue); a computer that has one still
+transcribes with it, and each ranks below its successor, never above.
+
+The built-in two are last either way. A cloud service -- OpenAI, Google Gemini
+or Microsoft Azure, each set up in Set Up Cloud Transcription -- is never
+suggested: it costs money and sends the recording away, so it is only ever
+chosen.
 
 **The estimate** (:func:`estimate_seconds`) is the measured speed of each model
 (seconds of computing per second of speech on one processor thread, 2026-10-05
@@ -38,13 +56,14 @@ Pure and wx-free, apart from asking the model store what is downloaded.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from quill.core.windows_dictation.model_catalog import DownloadableModel, downloadable
 
 __all__ = [
     "FILE_CONSENT_TEXT",
     "FILE_RANK",
+    "FILE_RANK_OTHER",
     "FileModel",
     "OPENAI_PREFIX",
     "default_model",
@@ -52,20 +71,22 @@ __all__ = [
     "estimate_seconds",
     "estimate_sentence",
     "file_models",
+    "file_rank",
     "openai_file_models",
     "spoken_length",
 ]
 
 OPENAI_PREFIX = "openai:"
 
-#: Most accurate first. Ids not listed (a model added to the catalogue later)
-#: rank after these and before the built-in two.
+#: Most accurate first, for English. Ids not listed (a model added to the
+#: catalogue later) rank after these and before the built-in two.
 FILE_RANK: tuple[str, ...] = (
-    "parakeet",
     "parakeet_unified",
+    "parakeet_ultra",
+    "parakeet",
     "nemotron",
-    "whisper_large_v3",
     "whisper_turbo",
+    "whisper_large_v3",
     "whisper_medium",
     "whisper_small",
     "moonshine_base",
@@ -74,6 +95,31 @@ FILE_RANK: tuple[str, ...] = (
     "whisper",
     "moonshine",
 )
+
+#: Most accurate first, for every language but English: the multilingual
+#: Parakeets lead, and Whisper turbo comes before the superseded large-v3 and
+#: medium, which are no more accurate for their far greater wait.
+FILE_RANK_OTHER: tuple[str, ...] = (
+    "parakeet_ultra",
+    "parakeet",
+    "nemotron",
+    "whisper_turbo",
+    "whisper_large_v3",
+    "whisper_medium",
+    "whisper_small",
+    "whisper_base",
+    "parakeet_unified",
+    "moonshine_base",
+    "whisper_base_en",
+    "whisper",
+    "moonshine",
+)
+
+
+def file_rank(language: str = "en") -> tuple[str, ...]:
+    """The suggestion order for a recording in *language*, most accurate first."""
+    return FILE_RANK if language == "en" else FILE_RANK_OTHER
+
 
 #: The built-in engines' cost, as a multiple of Moonshine tiny's: Whisper
 #: tiny.en measured 0.20 against Moonshine tiny's 0.05 (2026-10-05).
@@ -120,14 +166,19 @@ class FileModel:
     cost_factor: float | None
     #: Can translate into English (multilingual Whisper; D-26's dialog parity).
     translates: bool = False
+    #: The recording's language it was listed for, which decides its rank.
+    language: str = "en"
 
     @property
     def cloud(self) -> bool:
-        return self.id.startswith(OPENAI_PREFIX)
+        """Whether it sends the recording away: OpenAI, Google Gemini or Microsoft Azure."""
+        from quill.core.windows_dictation.cloud_files import is_cloud_model
+
+        return is_cloud_model(self.id)
 
     @property
     def openai_model(self) -> str:
-        return self.id[len(OPENAI_PREFIX) :] if self.cloud else ""
+        return self.id[len(OPENAI_PREFIX) :] if self.id.startswith(OPENAI_PREFIX) else ""
 
     @property
     def name(self) -> str:
@@ -136,18 +187,19 @@ class FileModel:
 
     @property
     def rank(self) -> int:
+        order = file_rank(self.language)
         if self.cloud:
-            return len(FILE_RANK) + 10
-        if self.id in FILE_RANK:
-            return FILE_RANK.index(self.id)
-        return FILE_RANK.index("whisper") - 1
+            return len(order) + 10
+        if self.id in order:
+            return order.index(self.id)
+        return order.index("whisper") - 1
 
 
 _BUILT_IN = (
     FileModel(
         "moonshine",
         "Moonshine tiny (built in, fastest; Lightweight)",
-        "Built into every copy. The fastest model, good on clear speech from one "
+        "The fastest bundled model, good on clear speech from one "
         "person close to the microphone: a voice note, a dictated letter. English only.",
         ("en",),
         _BUILT_IN_COST["moonshine"],
@@ -155,7 +207,7 @@ _BUILT_IN = (
     FileModel(
         "whisper",
         "Whisper tiny (built in; Lightweight)",
-        "Built into every copy. A little slower than Moonshine and a little more "
+        "A little slower than Moonshine and a little more "
         "forgiving of accents; for Spanish it is the multilingual Whisper tiny.",
         ("en", "es"),
         _BUILT_IN_COST["whisper"],
@@ -165,10 +217,10 @@ _BUILT_IN = (
 
 
 def openai_file_models(available: Sequence[str]) -> list[str]:
-    """OpenAI's models that take a file: the dictation list less the live-only ones."""
-    from quill.core.windows_dictation.openai_models import is_live_model
+    """Offer gpt-transcribe only if returned for this account."""
+    from quill.core.windows_dictation.openai_models import REPLACEMENT
 
-    return [model for model in available if not is_live_model(model)]
+    return [REPLACEMENT] if REPLACEMENT in available else []
 
 
 def file_models(
@@ -176,13 +228,17 @@ def file_models(
     openai_models: Sequence[str] = (),
     *,
     installed: Sequence[DownloadableModel] | None = None,
+    built_in: Sequence[str] | None = None,
+    cloud: Sequence[tuple[str, str, str]] = (),
 ) -> list[FileModel]:
     """Every model that can transcribe *language* here, most accurate first.
 
     *openai_models* is OpenAI's live list for the person's key (empty until it
     has been read, or where there is no key); they are added only where
     :func:`~quill.core.windows_dictation.openai_models.cloud_problem` has no
-    objection.
+    objection. *cloud* is the Google Gemini and Microsoft Azure rows set up in
+    Set Up Cloud Transcription (:func:`~quill.core.windows_dictation.cloud_files.offered_models`),
+    ``(id, label, description)``; they come last, after OpenAI's.
     """
     from quill.core.windows_dictation.openai_models import cloud_problem
 
@@ -190,7 +246,15 @@ def file_models(
         from quill.core.windows_dictation.model_store import installed_models
 
         installed = installed_models()
-    rows = [model for model in _BUILT_IN if language in model.languages]
+    if built_in is None:
+        from quill.core.windows_dictation.recording_models import bundled
+
+        built_in = bundled(language)
+    rows = [
+        replace(model, language=language)
+        for model in _BUILT_IN
+        if model.id in built_in and language in model.languages
+    ]
     for model in installed:
         if language in model.languages:
             rows.append(
@@ -201,6 +265,7 @@ def file_models(
                     model.languages,
                     model.cost_factor,
                     translates="translate" in model.tasks,
+                    language=language,
                 )
             )
     rows.sort(key=lambda row: row.rank)
@@ -215,13 +280,16 @@ def file_models(
                     "OpenAI and billed to your OpenAI account; you are asked first.",
                     ("en", "es"),
                     None,
+                    language=language,
                 )
             )
+    for model_id, label, description in cloud:
+        rows.append(FileModel(model_id, label, description, ("en", "es"), None, language=language))
     return rows
 
 
 def default_model(models: Sequence[FileModel]) -> FileModel | None:
-    """The most accurate model on this computer: never OpenAI."""
+    """The most accurate model on this computer: never a cloud service."""
     local = [model for model in models if not model.cloud]
     return min(local, key=lambda model: model.rank) if local else None
 
@@ -260,9 +328,16 @@ def estimate_sentence(model: FileModel, audio_seconds: float, *, weak: bool) -> 
         return "The recording's length could not be read, so there is no estimate."
     length = f"The recording is {spoken_length(audio_seconds)} long."
     if model.cloud:
+        from quill.core.windows_dictation.cloud_file_consent import estimate
+        from quill.core.windows_dictation.cloud_files import service_for_model
+
+        found = service_for_model(model.id)
+        company = found.name if found is not None else "The service"
+        price = estimate(model.id, audio_seconds)
         return (
-            f"{length} OpenAI's speed depends on your internet connection; it is "
-            "usually much quicker than the recording itself."
+            f"{length} {company}'s speed depends on your internet connection; it is "
+            f"usually much quicker than the recording itself. {price} "
+            "Please check the company's current price."
         )
     seconds = estimate_seconds(model, audio_seconds, weak=weak) or 0.0
     wait = "under a minute" if seconds < 60 else f"about {spoken_length(seconds)}"

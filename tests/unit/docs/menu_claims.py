@@ -156,6 +156,11 @@ _WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’.,&+/:()\-…]*")
 
 def _segment_from(text: str) -> str:
     """The title-ish run at the start of *text*: words until prose begins."""
+    # A marked-up dialog command has an explicit end. Its comma is part of
+    # the title, unlike the comma in plain prose such as "Edit > Lines, then".
+    if marked := re.match(r"(?:\*\*|`)?([^*`]+?,[^*`]+?(?:\.\.\.|…))(?:\*\*|`)", text):
+        return marked[1]
+    text = text.replace("**", "").replace("`", "")
     words: list[str] = []
     for raw in text.split():
         word = raw.strip('*`_"“”')
@@ -196,7 +201,14 @@ def _logical_lines(text: str) -> list[tuple[int, str]]:
     index = 0
     while index < len(raw):
         number, line = index + 1, raw[index]
-        while line.rstrip().endswith((">", "▸", "→")) and index + 1 < len(raw):
+        while index + 1 < len(raw) and (
+            line.rstrip().endswith((">", "▸", "→"))
+            # A comma inside a bold command needs the end of the label to
+            # distinguish it from a comma introducing the next instruction.
+            or (
+                line.count("**") % 2 and re.search(r"\s(?:>|▸|→)\s[^*]*,", line.rsplit("**", 1)[-1])
+            )
+        ):
             following = raw[index + 1].strip()
             if not following or following.startswith((">", "#", "|", "-", "*")):
                 break
@@ -212,8 +224,8 @@ def path_claims(text: str, top_level: Iterable[str]) -> list[tuple[int, tuple[st
     tops = {normalise(t) for t in top_level}
     found: list[tuple[int, tuple[str, ...]]] = []
     for number, line in _logical_lines(text):
-        clean = line.replace("**", "").replace("`", "")
-        pieces = _ARROW.split(clean)
+        raw_pieces = _ARROW.split(line)
+        pieces = [piece.replace("**", "").replace("`", "") for piece in raw_pieces]
         if len(pieces) < 2:
             continue
         index = 0
@@ -235,7 +247,7 @@ def path_claims(text: str, top_level: Iterable[str]) -> list[tuple[int, tuple[st
             path = [first]
             cursor = index + 1
             while cursor < len(pieces):
-                segment = _segment_from(pieces[cursor])
+                segment = _segment_from(raw_pieces[cursor])
                 if not segment:
                     break
                 # "Edit > Clipboard and Tools > Spelling" is two paths: a joiner

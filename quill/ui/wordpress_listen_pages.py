@@ -480,6 +480,11 @@ class WordPressListenPages:
         ):
             self._post_episode_audio(profile, episode)
             return
+        from quill.ui.wordpress_recording import select
+
+        chosen = select(self.host, audio, cast=bool(episode.show_id and episode.episode_guid))
+        if chosen is None:
+            return
         self.host.announce(
             f"Making a transcript of {episode.title} on this computer. This can take a few minutes."
         )
@@ -493,8 +498,13 @@ class WordPressListenPages:
 
             self._post_episode_audio(profile, replace(episode, transcript=body))
 
+        def transcribe() -> Any:
+            result = engines.transcribe(chosen)
+            ep.keep_transcript(episode, result)  # Cast's cache too, not only the post
+            return result
+
         self.background(  # type: ignore[attr-defined]
-            f"transcribing {episode.title}", lambda: engines.transcribe(audio), transcribed
+            f"transcribing {episode.title}", transcribe, transcribed
         )
 
     def _post_episode_audio(self, profile: st.SiteProfile, episode: ep.Episode) -> None:

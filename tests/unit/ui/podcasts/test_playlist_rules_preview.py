@@ -178,9 +178,9 @@ def test_rapid_typing_counts_once_off_thread_without_sorting(host, monkeypatch):
     threads = []
     original = playlists._predicates
 
-    def predicates(rules):
+    def predicates(rules, library=None):
         threads.append(get_ident())
-        return original(rules)
+        return original(rules, library)
 
     monkeypatch.setattr(playlists, "_predicates", predicates)
     window = host.edit()

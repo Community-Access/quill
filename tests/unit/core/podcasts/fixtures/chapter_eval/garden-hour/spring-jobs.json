@@ -1,0 +1,2480 @@
+{
+ "format": "quill-chapter-eval/1",
+ "episode_id": "synthetic-1",
+ "show_title": "Garden Hour",
+ "episode_title": "Spring jobs",
+ "feed_url": "",
+ "duration_ms": 2052000,
+ "chapters": [
+  {
+   "start_ms": 0,
+   "title": "Tomatoes from seed"
+  },
+  {
+   "start_ms": 423000,
+   "title": "Making compost"
+  },
+  {
+   "start_ms": 786000,
+   "title": "Keeping bees"
+  },
+  {
+   "start_ms": 1269000,
+   "title": "Pruning apple trees"
+  },
+  {
+   "start_ms": 1632000,
+   "title": "Testing your soil"
+  }
+ ],
+ "cues": [
+  {
+   "start_ms": 0,
+   "end_ms": 4644,
+   "text": "vine harvest sauce how you know seedling ripen thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 5000,
+   "end_ms": 9730,
+   "text": "blight you greenhouse know ripen so vine heirloom is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 10000,
+   "end_ms": 14939,
+   "text": "harvest heirloom talking we you cherry greenhouse stake is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 15000,
+   "end_ms": 19788,
+   "text": "were really cherry blight trellis stake greenhouse know how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 20000,
+   "end_ms": 24760,
+   "text": "it harvest how and is cherry sauce blight seedling",
+   "speaker": ""
+  },
+  {
+   "start_ms": 25000,
+   "end_ms": 29663,
+   "text": "tomato it ripen then sauce seedling we so trellis",
+   "speaker": ""
+  },
+  {
+   "start_ms": 30000,
+   "end_ms": 34752,
+   "text": "know we it sauce seedling tomato trellis cherry thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 35000,
+   "end_ms": 39958,
+   "text": "trellis tomato how so sauce blight really we stake",
+   "speaker": ""
+  },
+  {
+   "start_ms": 40000,
+   "end_ms": 44664,
+   "text": "and thing ripen greenhouse heirloom tomato really were stake",
+   "speaker": ""
+  },
+  {
+   "start_ms": 45000,
+   "end_ms": 49627,
+   "text": "how so ripen and harvest heirloom stake know blight",
+   "speaker": ""
+  },
+  {
+   "start_ms": 50000,
+   "end_ms": 54678,
+   "text": "greenhouse then about so tomato we trellis sauce cherry",
+   "speaker": ""
+  },
+  {
+   "start_ms": 55000,
+   "end_ms": 59964,
+   "text": "talking greenhouse really tomato cherry heirloom about stake is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 60000,
+   "end_ms": 64807,
+   "text": "really harvest then seedling were ripen trellis vine so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 65000,
+   "end_ms": 69856,
+   "text": "and blight really vine greenhouse stake how trellis we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 70000,
+   "end_ms": 74967,
+   "text": "were tomato talking blight we greenhouse harvest about seedling",
+   "speaker": ""
+  },
+  {
+   "start_ms": 75000,
+   "end_ms": 79691,
+   "text": "we seedling tomato stake were it vine cherry then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 80000,
+   "end_ms": 84961,
+   "text": "cherry talking vine stake about heirloom and seedling so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 85000,
+   "end_ms": 89954,
+   "text": "it vine ripen were talking sauce greenhouse really cherry",
+   "speaker": ""
+  },
+  {
+   "start_ms": 90000,
+   "end_ms": 94778,
+   "text": "greenhouse trellis tomato cherry really thing then about vine",
+   "speaker": ""
+  },
+  {
+   "start_ms": 95000,
+   "end_ms": 99770,
+   "text": "sauce cherry and ripen talking how trellis the harvest",
+   "speaker": ""
+  },
+  {
+   "start_ms": 100000,
+   "end_ms": 104868,
+   "text": "trellis talking stake vine know really how cherry blight",
+   "speaker": ""
+  },
+  {
+   "start_ms": 105000,
+   "end_ms": 109843,
+   "text": "ripen were talking greenhouse sauce we seedling and cherry",
+   "speaker": ""
+  },
+  {
+   "start_ms": 110000,
+   "end_ms": 114718,
+   "text": "seedling ripen we and talking tomato it harvest blight",
+   "speaker": ""
+  },
+  {
+   "start_ms": 115000,
+   "end_ms": 119909,
+   "text": "stake sauce thing know how ripen vine tomato talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 120000,
+   "end_ms": 124909,
+   "text": "it the really were seedling vine stake ripen blight",
+   "speaker": ""
+  },
+  {
+   "start_ms": 125000,
+   "end_ms": 129725,
+   "text": "ripen is we cherry you seedling the trellis tomato",
+   "speaker": ""
+  },
+  {
+   "start_ms": 130000,
+   "end_ms": 134930,
+   "text": "blight is seedling tomato trellis were so heirloom how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 135000,
+   "end_ms": 139878,
+   "text": "stake how really sauce and we seedling trellis ripen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 140000,
+   "end_ms": 144841,
+   "text": "heirloom really talking harvest the it blight greenhouse trellis",
+   "speaker": ""
+  },
+  {
+   "start_ms": 145000,
+   "end_ms": 149872,
+   "text": "you cherry ripen blight the know seedling how stake",
+   "speaker": ""
+  },
+  {
+   "start_ms": 150000,
+   "end_ms": 154870,
+   "text": "know tomato sauce trellis the greenhouse heirloom about is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 155000,
+   "end_ms": 159834,
+   "text": "ripen harvest thing seedling stake know really is vine",
+   "speaker": ""
+  },
+  {
+   "start_ms": 160000,
+   "end_ms": 164903,
+   "text": "greenhouse heirloom stake really it sauce and seedling about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 165000,
+   "end_ms": 169701,
+   "text": "cherry really were is stake heirloom we sauce tomato",
+   "speaker": ""
+  },
+  {
+   "start_ms": 170000,
+   "end_ms": 174721,
+   "text": "harvest and we blight how ripen heirloom seedling about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 175000,
+   "end_ms": 179633,
+   "text": "were harvest vine ripen seedling blight thing really about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 180000,
+   "end_ms": 184858,
+   "text": "trellis heirloom ripen is thing cherry talking blight the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 185000,
+   "end_ms": 189653,
+   "text": "it harvest you sauce really about greenhouse cherry heirloom",
+   "speaker": ""
+  },
+  {
+   "start_ms": 190000,
+   "end_ms": 194676,
+   "text": "blight harvest really trellis stake the you know sauce",
+   "speaker": ""
+  },
+  {
+   "start_ms": 195000,
+   "end_ms": 199739,
+   "text": "thing the trellis talking seedling vine ripen tomato were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 200000,
+   "end_ms": 204691,
+   "text": "vine cherry and is talking trellis ripen tomato know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 205000,
+   "end_ms": 209666,
+   "text": "cherry and talking ripen were sauce harvest know greenhouse",
+   "speaker": ""
+  },
+  {
+   "start_ms": 210000,
+   "end_ms": 214662,
+   "text": "about stake blight cherry ripen then it greenhouse know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 215000,
+   "end_ms": 219690,
+   "text": "harvest tomato trellis were we thing know sauce blight",
+   "speaker": ""
+  },
+  {
+   "start_ms": 220000,
+   "end_ms": 224633,
+   "text": "the how cherry ripen heirloom seedling then sauce thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 225000,
+   "end_ms": 229747,
+   "text": "sauce about and ripen talking greenhouse how harvest vine",
+   "speaker": ""
+  },
+  {
+   "start_ms": 230000,
+   "end_ms": 234616,
+   "text": "stake and blight is you heirloom were cherry sauce",
+   "speaker": ""
+  },
+  {
+   "start_ms": 235000,
+   "end_ms": 239977,
+   "text": "greenhouse really it seedling we ripen harvest heirloom about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 240000,
+   "end_ms": 244926,
+   "text": "were trellis blight tomato stake you we heirloom really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 245000,
+   "end_ms": 249601,
+   "text": "tomato trellis then cherry and is how harvest ripen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 250000,
+   "end_ms": 254867,
+   "text": "vine trellis the stake is then how greenhouse tomato",
+   "speaker": ""
+  },
+  {
+   "start_ms": 255000,
+   "end_ms": 259725,
+   "text": "sauce greenhouse stake harvest know then tomato thing really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 260000,
+   "end_ms": 264973,
+   "text": "know and vine the really cherry greenhouse trellis ripen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 265000,
+   "end_ms": 269988,
+   "text": "so blight cherry talking vine and heirloom harvest then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 270000,
+   "end_ms": 274867,
+   "text": "cherry and vine sauce ripen thing were talking stake",
+   "speaker": ""
+  },
+  {
+   "start_ms": 275000,
+   "end_ms": 279666,
+   "text": "vine we trellis it thing stake ripen you harvest",
+   "speaker": ""
+  },
+  {
+   "start_ms": 280000,
+   "end_ms": 284824,
+   "text": "know cherry heirloom you tomato were the sauce harvest",
+   "speaker": ""
+  },
+  {
+   "start_ms": 285000,
+   "end_ms": 289731,
+   "text": "tomato seedling sauce ripen it is vine thing you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 290000,
+   "end_ms": 294932,
+   "text": "seedling cherry and vine sauce really blight were how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 295000,
+   "end_ms": 299986,
+   "text": "cherry tomato greenhouse know really heirloom ripen talking the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 300000,
+   "end_ms": 304966,
+   "text": "thing about stake the greenhouse then vine ripen seedling",
+   "speaker": ""
+  },
+  {
+   "start_ms": 305000,
+   "end_ms": 309888,
+   "text": "we sauce thing vine is stake harvest you cherry",
+   "speaker": ""
+  },
+  {
+   "start_ms": 310000,
+   "end_ms": 314618,
+   "text": "sauce trellis is it heirloom greenhouse how talking stake",
+   "speaker": ""
+  },
+  {
+   "start_ms": 315000,
+   "end_ms": 319724,
+   "text": "you vine about trellis it heirloom stake cherry really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 320000,
+   "end_ms": 324719,
+   "text": "know vine it thing ripen cherry blight harvest about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 325000,
+   "end_ms": 329600,
+   "text": "talking sauce you tomato trellis about were ripen seedling",
+   "speaker": ""
+  },
+  {
+   "start_ms": 330000,
+   "end_ms": 334935,
+   "text": "trellis and thing know blight harvest stake heirloom how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 335000,
+   "end_ms": 339954,
+   "text": "sauce trellis cherry know ripen harvest were the about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 340000,
+   "end_ms": 344782,
+   "text": "sauce were the seedling harvest vine so and greenhouse",
+   "speaker": ""
+  },
+  {
+   "start_ms": 345000,
+   "end_ms": 349909,
+   "text": "trellis tomato greenhouse cherry sauce talking is so and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 350000,
+   "end_ms": 354803,
+   "text": "tomato greenhouse and is trellis heirloom vine how were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 355000,
+   "end_ms": 359613,
+   "text": "greenhouse about sauce were seedling ripen the cherry it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 360000,
+   "end_ms": 364934,
+   "text": "is stake how were it blight tomato ripen harvest",
+   "speaker": ""
+  },
+  {
+   "start_ms": 365000,
+   "end_ms": 369891,
+   "text": "ripen tomato greenhouse it cherry really know you trellis",
+   "speaker": ""
+  },
+  {
+   "start_ms": 370000,
+   "end_ms": 374839,
+   "text": "stake then talking blight you greenhouse heirloom sauce really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 375000,
+   "end_ms": 379885,
+   "text": "were know harvest the sauce vine then heirloom blight",
+   "speaker": ""
+  },
+  {
+   "start_ms": 380000,
+   "end_ms": 384863,
+   "text": "so you thing cherry greenhouse talking sauce ripen trellis",
+   "speaker": ""
+  },
+  {
+   "start_ms": 385000,
+   "end_ms": 389629,
+   "text": "cherry tomato know then sauce and talking trellis vine",
+   "speaker": ""
+  },
+  {
+   "start_ms": 390000,
+   "end_ms": 394860,
+   "text": "so harvest it vine you talking greenhouse blight ripen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 395000,
+   "end_ms": 399726,
+   "text": "know cherry is thing you tomato vine sauce blight",
+   "speaker": ""
+  },
+  {
+   "start_ms": 400000,
+   "end_ms": 404729,
+   "text": "so seedling really trellis and it ripen harvest greenhouse",
+   "speaker": ""
+  },
+  {
+   "start_ms": 405000,
+   "end_ms": 409772,
+   "text": "trellis heirloom seedling ripen and talking vine the is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 410000,
+   "end_ms": 414940,
+   "text": "harvest you sauce vine we seedling stake how is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 415000,
+   "end_ms": 419791,
+   "text": "it ripen is tomato then sauce stake seedling so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 423000,
+   "end_ms": 427718,
+   "text": "moving on how compost turning castings worms so thing is heap",
+   "speaker": ""
+  },
+  {
+   "start_ms": 428000,
+   "end_ms": 432784,
+   "text": "turning really leaves nitrogen carbon we thing know castings",
+   "speaker": ""
+  },
+  {
+   "start_ms": 433000,
+   "end_ms": 437656,
+   "text": "carbon compost manure heap leaves were know talking about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 438000,
+   "end_ms": 442949,
+   "text": "bin thing turning know talking the scraps worms moisture",
+   "speaker": ""
+  },
+  {
+   "start_ms": 443000,
+   "end_ms": 447864,
+   "text": "the leaves scraps nitrogen turning talking you how manure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 448000,
+   "end_ms": 452732,
+   "text": "is and bin so moisture thing heap compost manure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 453000,
+   "end_ms": 457825,
+   "text": "thing compost the know carbon heap worms is turning",
+   "speaker": ""
+  },
+  {
+   "start_ms": 458000,
+   "end_ms": 462874,
+   "text": "about bin worms then scraps nitrogen really moisture so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 463000,
+   "end_ms": 467858,
+   "text": "compost worms and it is turning manure heap know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 468000,
+   "end_ms": 472858,
+   "text": "bin thing manure is castings heap leaves it how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 473000,
+   "end_ms": 477858,
+   "text": "leaves castings the scraps really carbon bin and thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 478000,
+   "end_ms": 482800,
+   "text": "castings were compost we turning you moisture bin and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 483000,
+   "end_ms": 487877,
+   "text": "so manure worms bin nitrogen thing castings know is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 488000,
+   "end_ms": 492894,
+   "text": "talking bin heap the we nitrogen then carbon manure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 493000,
+   "end_ms": 497943,
+   "text": "carbon talking really how turning compost thing manure worms",
+   "speaker": ""
+  },
+  {
+   "start_ms": 498000,
+   "end_ms": 502633,
+   "text": "about heap and castings scraps moisture it know nitrogen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 503000,
+   "end_ms": 507607,
+   "text": "were we heap nitrogen turning really it castings worms",
+   "speaker": ""
+  },
+  {
+   "start_ms": 508000,
+   "end_ms": 512876,
+   "text": "and manure turning heap is then carbon scraps thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 513000,
+   "end_ms": 517826,
+   "text": "we worms it really manure compost turning then heap",
+   "speaker": ""
+  },
+  {
+   "start_ms": 518000,
+   "end_ms": 522799,
+   "text": "you manure how compost bin moisture were turning so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 523000,
+   "end_ms": 527788,
+   "text": "compost leaves carbon were really about castings turning so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 528000,
+   "end_ms": 532752,
+   "text": "moisture so worms it heap castings compost and really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 533000,
+   "end_ms": 537794,
+   "text": "turning scraps thing leaves know worms so it moisture",
+   "speaker": ""
+  },
+  {
+   "start_ms": 538000,
+   "end_ms": 542707,
+   "text": "talking manure scraps heap really you were moisture leaves",
+   "speaker": ""
+  },
+  {
+   "start_ms": 543000,
+   "end_ms": 547976,
+   "text": "then about bin scraps castings and worms carbon were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 548000,
+   "end_ms": 552787,
+   "text": "worms moisture it talking you nitrogen manure carbon were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 553000,
+   "end_ms": 557767,
+   "text": "we heap manure you compost and then bin moisture",
+   "speaker": ""
+  },
+  {
+   "start_ms": 558000,
+   "end_ms": 562893,
+   "text": "nitrogen manure then so how castings know leaves compost",
+   "speaker": ""
+  },
+  {
+   "start_ms": 563000,
+   "end_ms": 567686,
+   "text": "turning about and is leaves talking carbon nitrogen manure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 568000,
+   "end_ms": 572689,
+   "text": "is castings thing leaves manure turning compost know and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 573000,
+   "end_ms": 577690,
+   "text": "castings is manure really turning moisture scraps know the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 578000,
+   "end_ms": 582829,
+   "text": "moisture how scraps thing castings compost carbon really so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 583000,
+   "end_ms": 587834,
+   "text": "heap so scraps bin talking and is moisture manure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 588000,
+   "end_ms": 592881,
+   "text": "leaves you nitrogen compost talking the and castings carbon",
+   "speaker": ""
+  },
+  {
+   "start_ms": 593000,
+   "end_ms": 597684,
+   "text": "leaves bin were moisture scraps compost know about thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 598000,
+   "end_ms": 602655,
+   "text": "then we scraps castings manure really nitrogen about heap",
+   "speaker": ""
+  },
+  {
+   "start_ms": 603000,
+   "end_ms": 607841,
+   "text": "heap bin it thing leaves how castings compost you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 608000,
+   "end_ms": 612934,
+   "text": "you manure the is worms scraps turning really nitrogen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 613000,
+   "end_ms": 617687,
+   "text": "nitrogen scraps about worms is so the compost carbon",
+   "speaker": ""
+  },
+  {
+   "start_ms": 618000,
+   "end_ms": 622716,
+   "text": "really nitrogen compost turning were know moisture castings it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 623000,
+   "end_ms": 627950,
+   "text": "really leaves manure moisture about so and turning compost",
+   "speaker": ""
+  },
+  {
+   "start_ms": 628000,
+   "end_ms": 632660,
+   "text": "leaves bin so worms we the compost then turning",
+   "speaker": ""
+  },
+  {
+   "start_ms": 633000,
+   "end_ms": 637630,
+   "text": "worms know bin thing and compost the castings nitrogen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 638000,
+   "end_ms": 642691,
+   "text": "leaves is moisture how nitrogen castings carbon really thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 643000,
+   "end_ms": 647759,
+   "text": "scraps it worms heap nitrogen were manure you know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 648000,
+   "end_ms": 652687,
+   "text": "then really moisture carbon were bin compost leaves know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 653000,
+   "end_ms": 657650,
+   "text": "how were carbon castings leaves bin know you nitrogen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 658000,
+   "end_ms": 662906,
+   "text": "turning leaves worms we the bin compost is so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 663000,
+   "end_ms": 667900,
+   "text": "scraps we were talking compost heap carbon nitrogen you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 668000,
+   "end_ms": 672900,
+   "text": "nitrogen bin worms then and leaves we know carbon",
+   "speaker": ""
+  },
+  {
+   "start_ms": 673000,
+   "end_ms": 677688,
+   "text": "thing then moisture we worms you nitrogen carbon heap",
+   "speaker": ""
+  },
+  {
+   "start_ms": 678000,
+   "end_ms": 682718,
+   "text": "know we worms scraps nitrogen really turning manure is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 683000,
+   "end_ms": 687788,
+   "text": "turning it manure compost how leaves and castings then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 688000,
+   "end_ms": 692917,
+   "text": "then carbon worms we leaves manure talking you compost",
+   "speaker": ""
+  },
+  {
+   "start_ms": 693000,
+   "end_ms": 697835,
+   "text": "carbon scraps worms were really compost heap we about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 698000,
+   "end_ms": 702960,
+   "text": "scraps worms bin it really leaves you the heap",
+   "speaker": ""
+  },
+  {
+   "start_ms": 703000,
+   "end_ms": 707718,
+   "text": "the worms manure how moisture really turning compost talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 708000,
+   "end_ms": 712612,
+   "text": "bin you manure turning leaves talking moisture the so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 713000,
+   "end_ms": 717688,
+   "text": "nitrogen you so leaves talking castings turning bin know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 718000,
+   "end_ms": 722881,
+   "text": "compost moisture about talking how and turning bin nitrogen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 723000,
+   "end_ms": 727783,
+   "text": "it really you moisture heap then turning castings carbon",
+   "speaker": ""
+  },
+  {
+   "start_ms": 728000,
+   "end_ms": 732930,
+   "text": "it scraps moisture turning know you heap bin how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 733000,
+   "end_ms": 737908,
+   "text": "it heap turning moisture bin you so really manure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 738000,
+   "end_ms": 742831,
+   "text": "know nitrogen talking manure you compost worms moisture how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 743000,
+   "end_ms": 747885,
+   "text": "heap moisture manure know really worms the bin how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 748000,
+   "end_ms": 752846,
+   "text": "moisture so turning how nitrogen worms bin then about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 753000,
+   "end_ms": 757726,
+   "text": "leaves castings manure you thing heap then were carbon",
+   "speaker": ""
+  },
+  {
+   "start_ms": 758000,
+   "end_ms": 762726,
+   "text": "scraps turning leaves manure really it moisture the talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 763000,
+   "end_ms": 767893,
+   "text": "thing castings compost leaves so manure nitrogen really know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 768000,
+   "end_ms": 772804,
+   "text": "leaves heap carbon then nitrogen so moisture is thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 773000,
+   "end_ms": 777777,
+   "text": "heap talking nitrogen about and thing compost carbon worms",
+   "speaker": ""
+  },
+  {
+   "start_ms": 778000,
+   "end_ms": 782830,
+   "text": "you then we moisture nitrogen carbon leaves it scraps",
+   "speaker": ""
+  },
+  {
+   "start_ms": 786000,
+   "end_ms": 790711,
+   "text": "moving on nectar wax talking thing colony we bees then honey",
+   "speaker": ""
+  },
+  {
+   "start_ms": 791000,
+   "end_ms": 795895,
+   "text": "know and nectar queen drones pollen honey talking the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 796000,
+   "end_ms": 800659,
+   "text": "you colony we drones pollen wax it and bees",
+   "speaker": ""
+  },
+  {
+   "start_ms": 801000,
+   "end_ms": 805878,
+   "text": "you swarm nectar pollen about honey frames know thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 806000,
+   "end_ms": 810645,
+   "text": "queen frames and really swarm beekeeper so bees then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 811000,
+   "end_ms": 815777,
+   "text": "nectar how drones then swarm wax bees it the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 816000,
+   "end_ms": 820935,
+   "text": "nectar were bees so drones frames is how honey",
+   "speaker": ""
+  },
+  {
+   "start_ms": 821000,
+   "end_ms": 825819,
+   "text": "colony drones how swarm wax it frames about we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 826000,
+   "end_ms": 830800,
+   "text": "it queen drones colony about hive and we bees",
+   "speaker": ""
+  },
+  {
+   "start_ms": 831000,
+   "end_ms": 835863,
+   "text": "bees wax know how thing colony really pollen drones",
+   "speaker": ""
+  },
+  {
+   "start_ms": 836000,
+   "end_ms": 840844,
+   "text": "beekeeper frames honey pollen colony really then know talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 841000,
+   "end_ms": 845772,
+   "text": "honey you beekeeper talking were bees hive wax thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 846000,
+   "end_ms": 850629,
+   "text": "the colony then nectar it beekeeper so wax frames",
+   "speaker": ""
+  },
+  {
+   "start_ms": 851000,
+   "end_ms": 855904,
+   "text": "really frames and colony is swarm hive bees talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 856000,
+   "end_ms": 860647,
+   "text": "you were honey it and bees wax colony hive",
+   "speaker": ""
+  },
+  {
+   "start_ms": 861000,
+   "end_ms": 865777,
+   "text": "thing really swarm pollen and honey we colony drones",
+   "speaker": ""
+  },
+  {
+   "start_ms": 866000,
+   "end_ms": 870772,
+   "text": "talking bees swarm hive you about honey queen thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 871000,
+   "end_ms": 875866,
+   "text": "pollen wax about nectar honey know the it queen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 876000,
+   "end_ms": 880898,
+   "text": "swarm queen is about honey so pollen drones thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 881000,
+   "end_ms": 885614,
+   "text": "frames hive nectar queen drones really then how and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 886000,
+   "end_ms": 890865,
+   "text": "bees about then honey swarm colony were wax so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 891000,
+   "end_ms": 895792,
+   "text": "it know pollen so frames nectar honey is hive",
+   "speaker": ""
+  },
+  {
+   "start_ms": 896000,
+   "end_ms": 900873,
+   "text": "bees know swarm thing about drones honey beekeeper it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 901000,
+   "end_ms": 905954,
+   "text": "really hive talking beekeeper pollen wax so you bees",
+   "speaker": ""
+  },
+  {
+   "start_ms": 906000,
+   "end_ms": 910841,
+   "text": "then frames thing is beekeeper drones colony nectar you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 911000,
+   "end_ms": 915930,
+   "text": "know bees is were pollen how frames nectar drones",
+   "speaker": ""
+  },
+  {
+   "start_ms": 916000,
+   "end_ms": 920739,
+   "text": "about the nectar colony then hive frames we honey",
+   "speaker": ""
+  },
+  {
+   "start_ms": 921000,
+   "end_ms": 925766,
+   "text": "beekeeper you nectar wax hive frames and we know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 926000,
+   "end_ms": 930995,
+   "text": "frames queen swarm know we were hive it bees",
+   "speaker": ""
+  },
+  {
+   "start_ms": 931000,
+   "end_ms": 935681,
+   "text": "hive bees is how were wax talking queen beekeeper",
+   "speaker": ""
+  },
+  {
+   "start_ms": 936000,
+   "end_ms": 940705,
+   "text": "bees it beekeeper drones how we wax colony then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 941000,
+   "end_ms": 945908,
+   "text": "wax hive frames so were pollen it queen about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 946000,
+   "end_ms": 950743,
+   "text": "queen you so beekeeper honey know colony swarm it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 951000,
+   "end_ms": 955709,
+   "text": "about were swarm it know honey bees frames hive",
+   "speaker": ""
+  },
+  {
+   "start_ms": 956000,
+   "end_ms": 960980,
+   "text": "queen honey and know how colony we pollen frames",
+   "speaker": ""
+  },
+  {
+   "start_ms": 961000,
+   "end_ms": 965748,
+   "text": "honey swarm beekeeper you drones how really we colony",
+   "speaker": ""
+  },
+  {
+   "start_ms": 966000,
+   "end_ms": 970908,
+   "text": "about frames nectar swarm wax queen were how you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 971000,
+   "end_ms": 975829,
+   "text": "nectar wax bees hive so really about colony how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 976000,
+   "end_ms": 980939,
+   "text": "pollen really wax about frames bees then know nectar",
+   "speaker": ""
+  },
+  {
+   "start_ms": 981000,
+   "end_ms": 985674,
+   "text": "it bees know then drones pollen is nectar hive",
+   "speaker": ""
+  },
+  {
+   "start_ms": 986000,
+   "end_ms": 990684,
+   "text": "hive wax really colony and is drones so beekeeper",
+   "speaker": ""
+  },
+  {
+   "start_ms": 991000,
+   "end_ms": 995909,
+   "text": "nectar talking thing wax beekeeper bees we drones you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 996000,
+   "end_ms": 1000904,
+   "text": "so honey talking how hive bees queen swarm it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1001000,
+   "end_ms": 1005722,
+   "text": "swarm about frames colony how wax were bees it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1006000,
+   "end_ms": 1010817,
+   "text": "wax frames drones were pollen honey the how about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1011000,
+   "end_ms": 1015919,
+   "text": "queen frames is so and wax drones you pollen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1016000,
+   "end_ms": 1020974,
+   "text": "queen and so beekeeper honey about wax then hive",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1021000,
+   "end_ms": 1025637,
+   "text": "about you and queen nectar beekeeper frames wax talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1026000,
+   "end_ms": 1030926,
+   "text": "swarm so pollen colony honey talking drones you then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1031000,
+   "end_ms": 1035669,
+   "text": "frames drones queen how we wax the hive talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1036000,
+   "end_ms": 1040754,
+   "text": "swarm bees and so it talking drones beekeeper nectar",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1041000,
+   "end_ms": 1045901,
+   "text": "the hive bees honey know you nectar colony it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1046000,
+   "end_ms": 1050628,
+   "text": "beekeeper swarm the pollen frames drones is you were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1051000,
+   "end_ms": 1055645,
+   "text": "is nectar bees so talking swarm honey were drones",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1056000,
+   "end_ms": 1060793,
+   "text": "colony the bees beekeeper about hive know and drones",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1061000,
+   "end_ms": 1065926,
+   "text": "pollen you bees drones honey is really swarm then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1066000,
+   "end_ms": 1070802,
+   "text": "it honey and beekeeper nectar really swarm wax is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1071000,
+   "end_ms": 1075945,
+   "text": "wax and is pollen you hive bees drones thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1076000,
+   "end_ms": 1080913,
+   "text": "colony were then talking wax drones about hive bees",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1081000,
+   "end_ms": 1086000,
+   "text": "talking frames colony and swarm honey it is nectar",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1086000,
+   "end_ms": 1090740,
+   "text": "colony were frames pollen bees really wax know thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1091000,
+   "end_ms": 1095715,
+   "text": "then frames beekeeper about is thing nectar bees hive",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1096000,
+   "end_ms": 1100633,
+   "text": "about colony then bees queen drones beekeeper is talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1101000,
+   "end_ms": 1105954,
+   "text": "about queen we nectar colony frames the drones you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1106000,
+   "end_ms": 1110823,
+   "text": "frames about and colony hive know pollen queen then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1111000,
+   "end_ms": 1115963,
+   "text": "were we honey bees pollen how colony drones really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1116000,
+   "end_ms": 1120605,
+   "text": "swarm nectar really queen talking hive wax about so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1121000,
+   "end_ms": 1125605,
+   "text": "swarm really hive talking were how queen colony nectar",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1126000,
+   "end_ms": 1130670,
+   "text": "about beekeeper frames drones really and so swarm pollen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1131000,
+   "end_ms": 1135777,
+   "text": "queen honey wax thing were it so beekeeper pollen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1136000,
+   "end_ms": 1140924,
+   "text": "nectar queen really so frames were drones it pollen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1141000,
+   "end_ms": 1145684,
+   "text": "so and swarm about beekeeper honey pollen know colony",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1146000,
+   "end_ms": 1150987,
+   "text": "talking nectar it honey we wax drones bees really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1151000,
+   "end_ms": 1155975,
+   "text": "were colony pollen is so swarm queen then honey",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1156000,
+   "end_ms": 1160964,
+   "text": "queen beekeeper swarm drones nectar and is it really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1161000,
+   "end_ms": 1165844,
+   "text": "wax so thing queen drones you were swarm pollen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1166000,
+   "end_ms": 1170999,
+   "text": "were pollen we it honey beekeeper you hive bees",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1171000,
+   "end_ms": 1175888,
+   "text": "we drones the hive pollen then really nectar swarm",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1176000,
+   "end_ms": 1180687,
+   "text": "know bees then drones wax colony thing really swarm",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1181000,
+   "end_ms": 1185636,
+   "text": "frames beekeeper really were pollen wax we nectar it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1186000,
+   "end_ms": 1190666,
+   "text": "queen drones it thing you nectar we pollen wax",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1191000,
+   "end_ms": 1195813,
+   "text": "were colony is queen bees we wax know swarm",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1196000,
+   "end_ms": 1200964,
+   "text": "know swarm queen nectar you pollen were colony thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1201000,
+   "end_ms": 1205784,
+   "text": "so beekeeper hive queen colony know were pollen you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1206000,
+   "end_ms": 1210937,
+   "text": "nectar and swarm queen about were you beekeeper colony",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1211000,
+   "end_ms": 1215835,
+   "text": "queen hive the swarm how bees we drones you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1216000,
+   "end_ms": 1220998,
+   "text": "really wax so honey frames beekeeper then it swarm",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1221000,
+   "end_ms": 1225609,
+   "text": "is know nectar thing then bees wax queen pollen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1226000,
+   "end_ms": 1230688,
+   "text": "queen swarm wax it honey you then how colony",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1231000,
+   "end_ms": 1235936,
+   "text": "really colony know pollen talking frames hive thing honey",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1236000,
+   "end_ms": 1240812,
+   "text": "swarm how frames colony drones talking hive we is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1241000,
+   "end_ms": 1245856,
+   "text": "wax talking colony beekeeper then honey nectar how we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1246000,
+   "end_ms": 1250682,
+   "text": "swarm it we drones were wax queen hive is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1251000,
+   "end_ms": 1255752,
+   "text": "we nectar and is swarm beekeeper about queen bees",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1256000,
+   "end_ms": 1260776,
+   "text": "colony bees it swarm frames about we nectar so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1261000,
+   "end_ms": 1265981,
+   "text": "beekeeper it about frames wax were drones the honey",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1269000,
+   "end_ms": 1273937,
+   "text": "moving on cut we bud canopy it you winter spur then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1274000,
+   "end_ms": 1278837,
+   "text": "shears it limb spur then thing orchard pruning is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1279000,
+   "end_ms": 1283952,
+   "text": "cut and canopy thing orchard winter limb how you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1284000,
+   "end_ms": 1288693,
+   "text": "is branch apple spur we winter canopy know the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1289000,
+   "end_ms": 1293803,
+   "text": "and we orchard bud is apple the pruning winter",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1294000,
+   "end_ms": 1298694,
+   "text": "canopy really you it cut apple about shears bud",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1299000,
+   "end_ms": 1303695,
+   "text": "the limb really cut spur then bud branch about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1304000,
+   "end_ms": 1308614,
+   "text": "apple branch and saw orchard pruning the you so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1309000,
+   "end_ms": 1313999,
+   "text": "were winter saw limb then so you orchard apple",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1314000,
+   "end_ms": 1318716,
+   "text": "really you we bud were limb cut canopy branch",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1319000,
+   "end_ms": 1323649,
+   "text": "orchard bud the cut winter and saw thing know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1324000,
+   "end_ms": 1328903,
+   "text": "and winter spur you is shears saw we canopy",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1329000,
+   "end_ms": 1333917,
+   "text": "and talking the limb orchard how bud winter canopy",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1334000,
+   "end_ms": 1338748,
+   "text": "is pruning spur really shears apple limb and then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1339000,
+   "end_ms": 1343969,
+   "text": "bud shears really apple orchard about then canopy is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1344000,
+   "end_ms": 1348739,
+   "text": "we limb saw the cut pruning orchard know it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1349000,
+   "end_ms": 1353818,
+   "text": "then thing it bud pruning so branch saw shears",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1354000,
+   "end_ms": 1358850,
+   "text": "spur is pruning bud limb the so talking winter",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1359000,
+   "end_ms": 1363854,
+   "text": "and saw about spur shears you we pruning limb",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1364000,
+   "end_ms": 1368788,
+   "text": "how about and spur cut the bud saw winter",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1369000,
+   "end_ms": 1373820,
+   "text": "you know limb bud spur branch the how canopy",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1374000,
+   "end_ms": 1378977,
+   "text": "know about shears spur winter so cut we saw",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1379000,
+   "end_ms": 1383889,
+   "text": "you winter cut how were saw is spur bud",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1384000,
+   "end_ms": 1388735,
+   "text": "is cut were spur winter really apple about saw",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1389000,
+   "end_ms": 1393957,
+   "text": "branch orchard the bud we saw then cut were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1394000,
+   "end_ms": 1398648,
+   "text": "were really about spur canopy know winter cut branch",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1399000,
+   "end_ms": 1403844,
+   "text": "branch know bud shears pruning it canopy thing then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1404000,
+   "end_ms": 1408835,
+   "text": "orchard apple the pruning know winter then were cut",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1409000,
+   "end_ms": 1413706,
+   "text": "winter branch so thing it apple pruning were orchard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1414000,
+   "end_ms": 1418759,
+   "text": "talking you really pruning canopy winter shears we spur",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1419000,
+   "end_ms": 1423767,
+   "text": "thing about how canopy it bud winter apple shears",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1424000,
+   "end_ms": 1428749,
+   "text": "limb you saw we shears orchard really talking spur",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1429000,
+   "end_ms": 1433910,
+   "text": "bud canopy limb spur talking winter it thing is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1434000,
+   "end_ms": 1438722,
+   "text": "limb then branch the cut we spur how saw",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1439000,
+   "end_ms": 1443921,
+   "text": "how is thing bud apple canopy limb then winter",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1444000,
+   "end_ms": 1448963,
+   "text": "then really pruning orchard canopy cut winter is were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1449000,
+   "end_ms": 1453791,
+   "text": "spur pruning branch saw we shears so it were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1454000,
+   "end_ms": 1458658,
+   "text": "you saw it talking winter canopy orchard and shears",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1459000,
+   "end_ms": 1463681,
+   "text": "winter thing were really the branch pruning bud orchard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1464000,
+   "end_ms": 1468920,
+   "text": "shears apple we branch were orchard pruning is thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1469000,
+   "end_ms": 1473848,
+   "text": "winter branch shears you really limb we cut so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1474000,
+   "end_ms": 1478985,
+   "text": "you bud apple spur limb and it branch were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1479000,
+   "end_ms": 1483643,
+   "text": "pruning we canopy winter talking how limb apple then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1484000,
+   "end_ms": 1488765,
+   "text": "and limb we so orchard winter talking saw cut",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1489000,
+   "end_ms": 1493623,
+   "text": "orchard so limb were is winter we spur saw",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1494000,
+   "end_ms": 1498660,
+   "text": "know you spur saw cut is limb canopy were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1499000,
+   "end_ms": 1503969,
+   "text": "branch orchard pruning shears saw the really about thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1504000,
+   "end_ms": 1508620,
+   "text": "the thing about branch limb canopy shears cut then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1509000,
+   "end_ms": 1513623,
+   "text": "were saw canopy know shears orchard pruning so is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1514000,
+   "end_ms": 1518711,
+   "text": "about it so then winter spur bud limb cut",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1519000,
+   "end_ms": 1523928,
+   "text": "really saw we spur apple shears the were branch",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1524000,
+   "end_ms": 1528665,
+   "text": "spur canopy the bud winter so you pruning it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1529000,
+   "end_ms": 1533917,
+   "text": "limb thing pruning so were apple canopy bud really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1534000,
+   "end_ms": 1538652,
+   "text": "apple and bud shears branch canopy know it how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1539000,
+   "end_ms": 1543962,
+   "text": "bud apple shears is we winter branch and so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1544000,
+   "end_ms": 1548642,
+   "text": "limb talking orchard spur saw were apple thing about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1549000,
+   "end_ms": 1553923,
+   "text": "winter saw limb it so apple canopy really were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1554000,
+   "end_ms": 1558817,
+   "text": "bud then is cut about orchard shears limb thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1559000,
+   "end_ms": 1563836,
+   "text": "spur so shears canopy you apple were winter about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1564000,
+   "end_ms": 1568777,
+   "text": "saw branch winter so then how bud you limb",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1569000,
+   "end_ms": 1573983,
+   "text": "we cut shears canopy pruning orchard you thing were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1574000,
+   "end_ms": 1578971,
+   "text": "shears cut apple so and saw spur talking were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1579000,
+   "end_ms": 1583824,
+   "text": "you pruning shears is know canopy how winter orchard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1584000,
+   "end_ms": 1588824,
+   "text": "limb thing cut winter were saw pruning know is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1589000,
+   "end_ms": 1593748,
+   "text": "orchard pruning and talking shears then canopy we winter",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1594000,
+   "end_ms": 1598714,
+   "text": "know the and apple branch shears spur about bud",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1599000,
+   "end_ms": 1603847,
+   "text": "bud shears spur limb talking and saw is know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1604000,
+   "end_ms": 1608952,
+   "text": "branch saw limb really about know winter how canopy",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1609000,
+   "end_ms": 1613971,
+   "text": "pruning limb about so talking orchard spur branch then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1614000,
+   "end_ms": 1618629,
+   "text": "bud talking pruning is branch about then cut winter",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1619000,
+   "end_ms": 1623607,
+   "text": "thing how bud saw is pruning winter cut talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1624000,
+   "end_ms": 1628814,
+   "text": "cut saw orchard were it bud shears about then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1632000,
+   "end_ms": 1636634,
+   "text": "moving on sandy texture thing humus testing structure it about so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1637000,
+   "end_ms": 1641668,
+   "text": "the drainage loam then texture clay how and tilth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1642000,
+   "end_ms": 1646914,
+   "text": "tilth acidity texture were you we sandy structure so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1647000,
+   "end_ms": 1651856,
+   "text": "humus is acidity about loam testing structure and how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1652000,
+   "end_ms": 1656887,
+   "text": "then lime loam we so testing you humus acidity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1657000,
+   "end_ms": 1661638,
+   "text": "you loam so sandy then humus structure clay we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1662000,
+   "end_ms": 1666865,
+   "text": "and soil thing humus loam how acidity we sandy",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1667000,
+   "end_ms": 1671828,
+   "text": "loam lime so talking then soil structure know clay",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1672000,
+   "end_ms": 1676874,
+   "text": "talking humus know lime and loam clay the drainage",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1677000,
+   "end_ms": 1681892,
+   "text": "talking clay and drainage thing tilth acidity structure it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1682000,
+   "end_ms": 1686945,
+   "text": "about texture loam really and then drainage testing clay",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1687000,
+   "end_ms": 1691864,
+   "text": "humus really we structure lime know talking testing texture",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1692000,
+   "end_ms": 1696858,
+   "text": "loam talking tilth is clay drainage how really lime",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1697000,
+   "end_ms": 1701802,
+   "text": "clay loam acidity talking know thing we humus tilth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1702000,
+   "end_ms": 1706758,
+   "text": "about structure soil it lime really thing testing loam",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1707000,
+   "end_ms": 1711688,
+   "text": "lime acidity know thing the it sandy testing soil",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1712000,
+   "end_ms": 1716877,
+   "text": "acidity about and so texture how testing structure clay",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1717000,
+   "end_ms": 1721726,
+   "text": "soil then really know tilth loam testing drainage we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1722000,
+   "end_ms": 1726807,
+   "text": "and drainage thing tilth talking structure lime about testing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1727000,
+   "end_ms": 1731734,
+   "text": "acidity loam you the texture clay humus were so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1732000,
+   "end_ms": 1736823,
+   "text": "humus were clay loam soil talking really we drainage",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1737000,
+   "end_ms": 1741875,
+   "text": "were and testing how it humus acidity sandy structure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1742000,
+   "end_ms": 1746709,
+   "text": "tilth and testing acidity how clay were humus really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1747000,
+   "end_ms": 1751927,
+   "text": "we soil lime you how clay and sandy structure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1752000,
+   "end_ms": 1756724,
+   "text": "really testing were tilth so texture humus loam know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1757000,
+   "end_ms": 1761753,
+   "text": "so talking structure is loam soil testing sandy then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1762000,
+   "end_ms": 1766786,
+   "text": "testing acidity really were tilth we soil clay the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1767000,
+   "end_ms": 1771746,
+   "text": "how really acidity you texture sandy soil tilth then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1772000,
+   "end_ms": 1776719,
+   "text": "tilth then talking structure texture humus how about loam",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1777000,
+   "end_ms": 1781730,
+   "text": "and you testing tilth humus it thing lime drainage",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1782000,
+   "end_ms": 1786933,
+   "text": "were tilth is loam sandy clay structure you so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1787000,
+   "end_ms": 1791978,
+   "text": "loam soil humus were thing testing we tilth talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1792000,
+   "end_ms": 1796745,
+   "text": "drainage loam soil then it clay humus so were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1797000,
+   "end_ms": 1801623,
+   "text": "we how acidity talking texture clay were loam structure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1802000,
+   "end_ms": 1806722,
+   "text": "drainage about lime texture we acidity tilth know thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1807000,
+   "end_ms": 1811615,
+   "text": "we really structure sandy and humus testing how clay",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1812000,
+   "end_ms": 1816957,
+   "text": "testing you lime talking structure acidity it thing clay",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1817000,
+   "end_ms": 1821923,
+   "text": "testing about texture acidity structure so drainage were is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1822000,
+   "end_ms": 1826603,
+   "text": "is were loam sandy talking acidity lime texture about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1827000,
+   "end_ms": 1831965,
+   "text": "lime clay know it drainage structure loam then the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1832000,
+   "end_ms": 1836761,
+   "text": "we clay how is drainage structure know tilth testing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1837000,
+   "end_ms": 1841692,
+   "text": "soil texture really sandy know loam talking clay so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1842000,
+   "end_ms": 1846645,
+   "text": "texture drainage acidity it the lime soil then how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1847000,
+   "end_ms": 1851740,
+   "text": "it clay then testing you loam were acidity soil",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1852000,
+   "end_ms": 1856980,
+   "text": "talking drainage lime tilth so testing about soil is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1857000,
+   "end_ms": 1861878,
+   "text": "structure tilth it talking texture sandy really lime the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1862000,
+   "end_ms": 1866903,
+   "text": "how you lime tilth is texture acidity sandy so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1867000,
+   "end_ms": 1871973,
+   "text": "structure soil is testing thing how humus drainage talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1872000,
+   "end_ms": 1876883,
+   "text": "sandy drainage thing so lime texture you soil how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1877000,
+   "end_ms": 1881700,
+   "text": "soil how were drainage thing testing know clay acidity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1882000,
+   "end_ms": 1886782,
+   "text": "lime drainage were it soil sandy how acidity the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1887000,
+   "end_ms": 1891682,
+   "text": "talking know thing structure acidity about loam lime soil",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1892000,
+   "end_ms": 1896985,
+   "text": "thing testing really sandy know clay acidity tilth and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1897000,
+   "end_ms": 1901710,
+   "text": "sandy tilth structure we were loam texture it so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1902000,
+   "end_ms": 1906850,
+   "text": "loam is talking you testing know soil drainage texture",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1907000,
+   "end_ms": 1911926,
+   "text": "clay really loam tilth it you texture drainage so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1912000,
+   "end_ms": 1916815,
+   "text": "is really lime drainage how testing thing structure humus",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1917000,
+   "end_ms": 1921619,
+   "text": "we testing soil about know tilth loam so drainage",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1922000,
+   "end_ms": 1926794,
+   "text": "and about structure texture know drainage soil lime it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1927000,
+   "end_ms": 1931810,
+   "text": "sandy then lime structure you the soil testing really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1932000,
+   "end_ms": 1936838,
+   "text": "loam then so clay you lime testing the soil",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1937000,
+   "end_ms": 1941788,
+   "text": "talking really tilth then loam testing drainage were texture",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1942000,
+   "end_ms": 1946711,
+   "text": "really structure acidity soil drainage sandy know and it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1947000,
+   "end_ms": 1951751,
+   "text": "drainage lime acidity know soil clay we then and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1952000,
+   "end_ms": 1956966,
+   "text": "clay testing how loam humus tilth talking so is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1957000,
+   "end_ms": 1961685,
+   "text": "acidity clay is then sandy lime it you tilth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1962000,
+   "end_ms": 1966771,
+   "text": "know structure so sandy lime how clay soil is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1967000,
+   "end_ms": 1971822,
+   "text": "tilth clay so you lime thing sandy loam really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1972000,
+   "end_ms": 1976775,
+   "text": "sandy and it clay were texture loam you structure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1977000,
+   "end_ms": 1981634,
+   "text": "structure were know acidity texture really then sandy humus",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1982000,
+   "end_ms": 1986871,
+   "text": "humus really texture loam and acidity were about lime",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1987000,
+   "end_ms": 1991982,
+   "text": "and structure soil lime were know about drainage acidity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1992000,
+   "end_ms": 1996643,
+   "text": "loam then drainage you tilth about acidity so testing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1997000,
+   "end_ms": 2001730,
+   "text": "know tilth the structure about drainage texture sandy talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2002000,
+   "end_ms": 2006734,
+   "text": "texture how drainage sandy know and humus tilth you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2007000,
+   "end_ms": 2011744,
+   "text": "were really how texture tilth it drainage clay sandy",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2012000,
+   "end_ms": 2016984,
+   "text": "acidity clay thing the structure humus about texture it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2017000,
+   "end_ms": 2021993,
+   "text": "you is sandy testing tilth the clay how lime",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2022000,
+   "end_ms": 2026989,
+   "text": "drainage how tilth loam and sandy we about structure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2027000,
+   "end_ms": 2031848,
+   "text": "testing the we it loam soil about texture sandy",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2032000,
+   "end_ms": 2036865,
+   "text": "it really acidity humus tilth structure were talking soil",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2037000,
+   "end_ms": 2041843,
+   "text": "we talking structure acidity texture so soil testing thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2042000,
+   "end_ms": 2046695,
+   "text": "texture it about really know lime soil humus structure",
+   "speaker": ""
+  },
+  {
+   "start_ms": 2047000,
+   "end_ms": 2051911,
+   "text": "it know is structure humus sandy thing lime testing",
+   "speaker": ""
+  }
+ ]
+}

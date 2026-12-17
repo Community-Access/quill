@@ -1,4 +1,4 @@
-"""GATE-DOCMENU for Quill Media Player: what its guide promises, its menus keep.
+"""GATE-DOCMENU for QUILL Player: what its guide promises, its menus keep.
 
 Built from the real :class:`~quill.apps.player.QuillMediaPlayerFrame` over an
 empty data folder with the release gate closed (``_app_menu_bar``). The player
@@ -35,8 +35,10 @@ def test_player_guide_promises_only_what_its_menus_show(
         tops = [item.path[0] for item in items if len(item.path) == 1]
         assert tops == [
             "&File",
+            "&Play",
+            "&Sound",
+            "Pla&ylist",
             "&Navigation",
-            "&Playback",
             "&View",
             "A&I",
             "&Help",

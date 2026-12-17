@@ -21,3 +21,41 @@ def test_quillpress_profile_is_declared() -> None:
     app = profile["apps"]["quillpress"]
     assert app["entry"] == "quill/apps/quillpress.py"
     assert app["standalone"] == "standalone/quillpress"
+
+
+def test_quillpress_host_timer_repeats_until_stopped(wx_session_app, monkeypatch) -> None:
+    """The host contract says "every *seconds*": autosave and the offline-queue
+    retry (#4123, #4138) must fire again after the first interval, not once."""
+    from types import SimpleNamespace
+    from typing import Any
+
+    import wx
+
+    from quill.apps.quillpress import QuillPressHost
+
+    made: list[Any] = []
+
+    class RecordingTimer(wx.Timer):
+        def __init__(self, owner: Any) -> None:
+            super().__init__(owner)
+            made.append(self)
+
+    monkeypatch.setattr(wx, "Timer", RecordingTimer)
+    frame = wx.Frame(None)
+    calls: list[int] = []
+    host = QuillPressHost(SimpleNamespace(frame=frame))  # type: ignore[arg-type]
+    stop = host.start_repeating(120, lambda: calls.append(1))
+    try:
+        assert made, "QuillPress must use a repeating wx.Timer"
+        timer = made[0]
+        assert timer.IsRunning() and not timer.IsOneShot()
+        assert timer.GetInterval() == 120_000
+        timer.Notify()
+        timer.Notify()
+        assert calls == [1, 1]
+        assert timer.IsRunning()
+        stop()
+        assert not timer.IsRunning()
+    finally:
+        stop()
+        frame.Destroy()

@@ -147,6 +147,8 @@ class PodcastHistory:
     notify_download_finished: bool = True
     notify_sleep_last_minute: bool = True
     notify_import_finished: bool = True
+    #: The seventh (complete.md section 7): a transcription Cast ran finished.
+    notify_transcription_finished: bool = True
     launch_digest: bool = True
     toasts_enabled: bool = True
     #: Say what plays next about ten seconds before an episode ends (qc.md 18.4).
@@ -188,6 +190,12 @@ class PodcastHistory:
     #: Let what a check found cut across whatever is being spoken. Off by
     #: default -- new episodes are news, not an emergency.
     podcast_check_interrupt_speech: bool = False
+    #: Refresh every podcast an OPML import (or Add Podcast's import) has just
+    #: followed, in the background, with one sentence when it is done. On by
+    #: default and separate from the schedule above: a library of 125 podcasts
+    #: imported at 11 p.m. should not sit with empty episode lists until
+    #: somebody presses Ctrl+F5, whether or not they ever want a timer.
+    refresh_after_import: bool = True
     #: Simple or Advanced menus (see core/podcasts/menu_mode.py). Simple is
     #: the shipped default, which is safe here in a way it would not be in a
     #: released app: Cast is not in RELEASED_APPS yet, so there is nobody whose
@@ -234,6 +242,7 @@ _SWITCHES: tuple[str, ...] = (
     "notify_download_finished",
     "notify_sleep_last_minute",
     "notify_import_finished",
+    "notify_transcription_finished",
     "launch_digest",
     "toasts_enabled",
     "announce_up_next",
@@ -297,6 +306,7 @@ def load_history(data_dir: Path) -> PodcastHistory:
             raw.get("podcast_check_interval_minutes")
         )
         history.podcast_check_audible_tick = bool(raw.get("podcast_check_audible_tick", False))
+        history.refresh_after_import = bool(raw.get("refresh_after_import", True))
         history.podcast_check_interrupt_speech = bool(
             raw.get("podcast_check_interrupt_speech", False)
         )
@@ -393,6 +403,7 @@ def _write(path: Path, history: PodcastHistory) -> None:
             "podcast_check_interval_minutes": history.podcast_check_interval_minutes,
             "podcast_check_audible_tick": history.podcast_check_audible_tick,
             "podcast_check_interrupt_speech": history.podcast_check_interrupt_speech,
+            "refresh_after_import": history.refresh_after_import,
             "menu_mode": history.menu_mode,
             "show_status_bar": history.show_status_bar,
             "hide_caught_up": history.hide_caught_up,

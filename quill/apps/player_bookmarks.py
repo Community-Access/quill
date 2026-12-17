@@ -1,4 +1,4 @@
-"""Quill Media Player's bookmarks: add, note, edit, copy, export, remove, jump.
+"""QUILL Player's bookmarks: add, note, edit, copy, export, remove, jump.
 
 Moved out of ``player.py`` (2026-11-04), which sat at its GATE-11 budget, to make
 room for opening a web address. Every method reads the frame's ``_player``,
@@ -20,7 +20,7 @@ from quill.core.structure_landing import describe_boundary, describe_landing
 
 __all__ = ["PlayerBookmarksMixin"]
 
-_PLAYER_TITLE = "Quill Media Player"
+_PLAYER_TITLE = "QUILL Player"
 
 #: How close to a bookmark still counts as "on" it, so Next after landing on
 #: one moves on rather than finding the same one again.

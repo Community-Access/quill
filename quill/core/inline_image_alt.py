@@ -16,6 +16,7 @@ HTML images, the same two ``link_inventory.py`` already parses).
 
 from __future__ import annotations
 
+import html
 import os
 import re
 from dataclasses import dataclass
@@ -28,9 +29,10 @@ __all__ = [
     "image_at_position",
 ]
 
-_MD_IMAGE_PATTERN = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
-_HTML_IMG_PATTERN = re.compile(r"<img[^>]*>", re.IGNORECASE)
-_HTML_ATTR_PATTERN = re.compile(r"([a-zA-Z_:][-a-zA-Z0-9_:.]*)=['\"]([^'\"]*)['\"]")
+_MD_IMAGE_PATTERN = re.compile(r"!\[([^\]\n]*)\]\(([^)\n]*)\)")
+_MD_TITLE = re.compile(r"""[ \t](?:"[^"]*"|'[^']*')$""")
+_HTML_IMG_PATTERN = re.compile(r"""<img\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.IGNORECASE)
+_HTML_ATTR_PATTERN = re.compile(r"""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,24 +41,40 @@ class ImageAtCursor:
     alt_text: str
     start: int
     end: int
+    decorative: bool = False
 
 
 def image_at_position(text: str, pos: int) -> ImageAtCursor | None:
     """Return the image reference the caret at *pos* is inside or touching."""
     for match in _MD_IMAGE_PATTERN.finditer(text):
         if match.start() <= pos <= match.end():
+            source = _MD_TITLE.sub("", match.group(2).strip()).rstrip()
+            if source.startswith("<") and source.endswith(">"):
+                source = source[1:-1]
+            if not source:
+                continue
             return ImageAtCursor(
-                source=match.group(2), alt_text=match.group(1), start=match.start(), end=match.end()
+                source=source,
+                alt_text=match.group(1),
+                start=match.start(),
+                end=match.end(),
+                decorative=match.group(1) == "",
             )
     for match in _HTML_IMG_PATTERN.finditer(text):
         if match.start() <= pos <= match.end():
             found = _HTML_ATTR_PATTERN.findall(match.group(0))
-            attrs = {name.lower(): value for name, value in found}
+            attrs = {
+                name.lower(): html.unescape(double or single) for name, double, single in found
+            }
             source = attrs.get("src", "")
             if not source:
                 continue
             return ImageAtCursor(
-                source=source, alt_text=attrs.get("alt", ""), start=match.start(), end=match.end()
+                source=source,
+                alt_text=attrs.get("alt", ""),
+                start=match.start(),
+                end=match.end(),
+                decorative=attrs.get("alt") == "",
             )
     return None
 
@@ -66,6 +84,8 @@ def describe_image(record: ImageAtCursor) -> str:
     name = os.path.basename(record.source) or record.source
     if record.alt_text.strip():
         return f"Image: {name}, alt text: {record.alt_text}"
+    if record.decorative:
+        return f"Image: {name}, decorative (empty alt text)"
     return f"Image: {name}, alt text MISSING"
 
 

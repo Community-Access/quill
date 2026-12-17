@@ -154,7 +154,7 @@ class CastPlacesMixin:
             if not show.episodes:
                 kept.append(show)
                 continue
-            if any(not episode.played for episode in show.episodes):
+            if any(episode.unheard for episode in show.episodes):
                 kept.append(show)
         return kept
 
@@ -270,6 +270,13 @@ class CastPlacesMixin:
 
     # -- Feed Check --------------------------------------------------------- #
 
+    def open_cast_feed_repairs(self) -> None:
+        """Podcasts > Review Feed Repairs...: shows whose feeds stopped working,
+        and where Cast found them (Feed Repair)."""
+        from quill.ui.podcasts.feed_repair_window import open_feed_repairs
+
+        open_feed_repairs(self)
+
     def open_cast_feed_check(self) -> None:
         """Podcasts > Feed Check...: which feeds are healthy (ear.md R2).
 
@@ -339,6 +346,9 @@ class CastPlacesMixin:
         if stop_btn is not None:
             stop_btn.Enable(state != PodcastPlayerState.STOPPED)
         yield
+        from quill.ui.podcasts.main_chapter_controls import refresh_main_chapter_controls
+
+        refresh_main_chapter_controls(self)
         self._refresh_favorite_toggle()
         yield
         if include_status:

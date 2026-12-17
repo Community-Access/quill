@@ -207,7 +207,7 @@ def test_cast_pause_download_says_why_it_is_dimmed(monkeypatch) -> None:
     monkeypatch.setattr(context_menus, "_append_selection_items", lambda *_a: None)
     monkeypatch.setattr(context_menus, "resolved_episode_actions", lambda _h: [])
     monkeypatch.setattr(context_menus, "_popup", lambda *_a: None)
-    monkeypatch.setattr(manager_menus, "build_menu", lambda *_a: None)
+    monkeypatch.setattr(manager_menus, "build_menu", lambda *_a, **_k: None)
     context_menus.episode_row_menu(host)
     pause = next(item for item in items if item.label.startswith("Pause"))
     assert not pause.enabled

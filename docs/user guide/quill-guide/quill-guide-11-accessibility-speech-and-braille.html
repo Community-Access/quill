@@ -473,8 +473,8 @@ search. On to begin with.</li>
 <li><strong>Sound pack path</strong> picks a sound pack with
 <strong>Choose Sound Pack…</strong>. Leave it blank for the Ink pack
 that comes with QUILL.</li>
-<li><strong>Sound notification volume</strong> runs from 0, silent, to
-100. The default is 80.</li>
+<li><strong>Sound notification volume (percent)</strong> runs from 0,
+silent, to 100. The default is 80.</li>
 <li><strong>Silenced sound events</strong> is the list of sounds you
 have turned off. The Sound Scheme window, in Chapter 7, is the easy way
 to change it.</li>
@@ -1251,11 +1251,18 @@ readers know the caption belongs to the image.</li>
 </ul>
 <p>These options are hidden in Markdown documents, which cannot hold
 them. There you get the familiar <code>![alt](path)</code>.</p>
-<p>For any image already in your document, whether typed by hand, pasted
-or brought in from another format, <strong>Tools &gt; Advanced &gt;
-Describe Image at Cursor</strong> tells you what a screen reader will
-hear there: “Image: sunset.png, alt text: a sunset over the lake,” or
-“Image: sunset.png, alt text MISSING” if it has none.</p>
+<p>Place the cursor on an image and choose <strong>Tools &gt; Advanced
+&gt; Describe Image at Cursor</strong>. QUILL reads the file name and
+description, including any quotation marks or apostrophes in the
+description.</p>
+<ul>
+<li>If the author left the description empty, as in
+<code>![](sunset.png)</code> or
+<code>&lt;img src="sunset.png" alt=""&gt;</code>, you hear “decorative
+(empty alt text)”.</li>
+<li>If an HTML image has no <code>alt</code> attribute, you hear “alt
+text MISSING”. Check whether the image needs a description.</li>
+</ul>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
 <p>You can now ask QUILL what a document is and what just changed, set

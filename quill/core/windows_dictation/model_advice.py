@@ -46,6 +46,7 @@ from quill.core.windows_dictation.model_catalog import CATALOGUE, downloadable
 from quill.core.windows_dictation.model_types import (
     LIGHTWEIGHT,
     MEASURED,
+    MEASURED_AS,
     RAM_TIERS,
     TIER_MEANINGS,
     megabytes,
@@ -168,6 +169,11 @@ def engine_tier(engine_id: str) -> str:
     return tier_for(cost, MEASURED[engine_id].word_errors)
 
 
+def _measured_name(model_id: str) -> str:
+    model = downloadable(model_id)
+    return model.name if model is not None else model_id
+
+
 def _errors(engine_id: str, language: str) -> float:
     """Percent of words wrong for *language*: Spanish has its own figure."""
     measured = MEASURED[engine_id]
@@ -185,7 +191,8 @@ def _candidates(language: str) -> list[_Candidate]:
     found += [
         _Candidate(model.id, model.name, model.cost_factor, False, model.download_bytes)
         for model in CATALOGUE
-        if model.id in MEASURED and language in model.languages
+        # A superseded model is never advised: its successor is the download.
+        if model.id in MEASURED and language in model.languages and not model.superseded_by
     ]
     if language == "es":  # a Spanish reason needs a Spanish number
         found = [c for c in found if MEASURED[c.id].word_errors_es is not None]
@@ -307,11 +314,18 @@ def recommend(
     )
 
     reasons: list[str] = [_CHOSEN_FOR[priority], TIER_MEANINGS[chosen.tier]]
-    if language == "es":
-        errors = _errors(chosen.id, language)
+    errors = _errors(chosen.id, language)
+    stand_in = MEASURED_AS.get(chosen.id)
+    if stand_in is not None:  # not measured itself: say whose figure it is
+        reasons.append(
+            f"Not tested on its own yet: {_measured_name(stand_in)}, which it improves on, "
+            f"got {errors:g} percent of words wrong "
+            + ("with real Spanish speakers" if language == "es" else "in our test")
+            + ", so expect fewer."
+        )
+    elif language == "es":
         reasons.append(f"With real Spanish speakers, it got {errors:g} percent of words wrong.")
     else:
-        errors = MEASURED[chosen.id].word_errors
         reasons.append(f"In our test it got {errors:g} percent of words wrong.")
     if pace > BUDGET and not may_lag:
         reasons.append(

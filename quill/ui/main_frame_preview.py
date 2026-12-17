@@ -44,6 +44,7 @@ class PreviewMixin:
             return
         splitter = tab.splitter
         if tab.preview is not None and splitter.IsSplit():
+            self._cancel_side_preview(tab)
             splitter.Unsplit(tab.preview.control)
             self._set_status("Preview hidden")
             self.editor.SetFocus()
@@ -97,12 +98,35 @@ class PreviewMixin:
             return
         # Debounce: refresh shortly after typing pauses so each keystroke stays
         # snappy (re-rendering on every character can stutter the editor).
+        self._cancel_side_preview()
+        self._side_preview_owner = tab
+
+        def deliver() -> None:
+            # Stop cannot retract a notification already in the event queue.
+            if getattr(self, "_side_preview_timer", None) is not timer:
+                return
+            self._side_preview_owner = self._side_preview_timer = None
+            self._update_side_preview(tab)
+
+        timer = self._wx.CallLater(250, deliver)
+        self._side_preview_timer = timer
+
+    def _cancel_side_preview(self, tab=None) -> None:
+        if tab is not None and getattr(self, "_side_preview_owner", None) is not tab:
+            return
         timer = getattr(self, "_side_preview_timer", None)
+        self._side_preview_owner = self._side_preview_timer = None
         if timer is not None and timer.IsRunning():
             timer.Stop()
-        self._side_preview_timer = self._wx.CallLater(250, self._update_side_preview, tab)
+
+    def _preview_tab_is_open(self, tab) -> bool:
+        return not getattr(self, "_previews_closing", False) and any(
+            current is tab for current in self._document_tabs
+        )
 
     def _update_side_preview(self, tab) -> None:
+        if not self._preview_tab_is_open(tab) or tab.preview is None:
+            return
         raw = tab.editor.GetValue()
         kind = guess_preview_kind(tab.document.path, raw)
         text = self._vault_preview_text(raw, kind, tab.document.path)

@@ -19,17 +19,23 @@ activated.
 * one sentence when it starts ("Transcribing meeting.mp3 in the background");
 * the percentage at each quarter, quietly, and the same percentage in the
   status bar as it moves (never spoken more often than that);
-* one sentence when it finishes ("Transcribed meeting.mp3: 12 minutes, 1,804
-  words, in 3 minutes.") or fails, with the plain reason;
+* the ending, told once (:mod:`quill.ui.transcription_notify`): spoken and
+  brailled when the app is in front ("Transcribed meeting.mp3: 12 minutes,
+  1,804 words, 3 speakers, in 3 minutes. Open Notifications (Help,
+  Notifications) to read the transcript."), a Windows notification when it is
+  not, and spoken without cutting in when no notification could be shown;
+  a failure carries its plain reason and the next step;
 * the error tone on failure.
 
 Every result, finished or failed, is also kept in Activity, so a sentence said
 while the person was elsewhere is still there to read.
 
-**OpenAI** is offered only with the person's own key, outside Safe Mode, and
-asks before each recording is sent
-(:data:`~quill.core.windows_dictation.file_models.FILE_CONSENT_TEXT`; No is the
-default).
+**OpenAI, Google Gemini and Microsoft Azure** are offered only with the
+person's own key, outside Safe Mode, and each asks before a recording is sent
+(:func:`~quill.core.windows_dictation.cloud_files.consent_for`; No is the
+default). **Set Up Cloud Transcription** (:meth:`cmd_cloud_transcription_setup`)
+is where the keys are saved, tested and removed; the window is
+:mod:`quill.ui.cloud_transcription_setup`.
 """
 
 from __future__ import annotations
@@ -39,7 +45,9 @@ from typing import Any
 
 import wx
 
+from quill.core.transcription.recording_output import Episode
 from quill.ui import transcription_queue_runtime as queue_runtime
+from quill.ui.transcribe_find_speakers import should_remember
 
 __all__ = ["DictationTranscribeMixin", "queue_text"]
 
@@ -73,25 +81,46 @@ class DictationTranscribeMixin:
 
     # -- the command ----------------------------------------------------------- #
 
-    def cmd_transcribe_audio_file(self, paths: list[Path] | None = None) -> None:
+    def cmd_transcribe_audio_file(
+        self,
+        paths: list[Path] | None = None,
+        *,
+        episode: Episode | None = None,
+        speaker_count: int = 0,
+        purpose: str = "",
+    ) -> None:
         """Choose a recording and a model; the text arrives when it is ready."""
+        from quill.core.transcription import reader_store
         from quill.ui.dictation_transcribe_dialog import (
             STOP_TRANSCRIBING,
             TranscribeFileDialog,
             job_for,
         )
+        from quill.ui.transcribe_options import OutputChoice
+        from quill.ui.transcription_queue_host import safe_mode
 
         preferences = self._dictation_preferences()  # type: ignore[attr-defined]
+        initial = OutputChoice.defaults(self._dictation_app_name(), episode)
         dialog = TranscribeFileDialog(
             self._dictation_parent(),  # type: ignore[attr-defined]
             language=preferences.speech_language,
+            saved_model=getattr(preferences, "engine", ""),
+            safe_mode=lambda: purpose == "radio-safe" or safe_mode(self),
             paths=paths or (),
+            result=initial,
+            speaker_count=speaker_count,
+            purpose=purpose,
+            load_openai=purpose != "offline",
             running=queue_text(self),
             sample_job=lambda choice, path: (
                 job_for(choice, path, preferences),
                 preferences.rewrite,
             ),
             announce=self._dictation_say,  # type: ignore[attr-defined]
+            find_speakers=bool(getattr(preferences, "find_speakers", False)),
+            setup_cloud=None
+            if purpose in ("offline", "wordpress")
+            else lambda parent: self.cmd_cloud_transcription_setup(parent=parent),
         )
         try:
             answer = self._dictation_run_modal(dialog, "Transcribe a Recording")  # type: ignore[attr-defined]
@@ -103,25 +132,62 @@ class DictationTranscribeMixin:
             return
         if choice is None:
             return
-        if choice.model.cloud:
-            from quill.core.windows_dictation.openai_models import cloud_problem
+        from quill.core.windows_dictation.cloud_file_consent import terms_for
+        from quill.ui.transcription_queue_record import ask_to_send
 
-            problem = cloud_problem()
-            if problem:
-                self._dictation_say(problem)  # type: ignore[attr-defined]
-                return
-            if not self._transcribe_consent():
-                return
+        if not choice.model.cloud and should_remember(
+            choice.find_speakers, bool(getattr(preferences, "find_speakers", False))
+        ):
+            self._transcribe_remember_speakers(choice.find_speakers)
         keywords: tuple[str, ...] = ()
         if choice.model.cloud:
-            keywords = self._transcribe_keywords()
-        jobs = [job_for(choice, path, preferences, keywords) for path in choice.paths]
-        queue_runtime.enqueue_many(
+            keywords = terms_for(choice.model.id, self._transcribe_keywords())
+        jobs, scopes = [], []
+        sources = dict(getattr(choice, "sources", ()))
+        lengths = dict(getattr(choice, "lengths", ()))
+        for path in choice.paths:
+            job = job_for(choice, path, preferences, keywords)
+            scope = (
+                ask_to_send(
+                    self, job, measured_seconds=lengths.get(path, 0.0), source=sources.get(path, ())
+                )
+                if choice.model.cloud
+                else ""
+            )
+            if choice.model.cloud and not scope:
+                continue
+            jobs.append(job)
+            scopes.append(scope)
+        if not jobs:
+            return
+        if getattr(choice, "output", None) is not None and not reader_store.remember_format(
+            self._dictation_app_name(), choice.output.format
+        ):
+            self._dictation_say("The output format could not be remembered.")  # type: ignore[attr-defined]
+        if getattr(choice, "output", None) is not None:
+            # The Cast library reopens the shared reader from the episode.
+            # Persist only display changes the user made in this dialog.
+            current = reader_store.load_options()
+            chosen = choice.output.render_options(current)
+            if chosen != initial.output.render_options(current) and chosen != current:
+                try:
+                    reader_store.save_options(chosen)
+                except OSError:
+                    self._dictation_say("The display options could not be remembered.")  # type: ignore[attr-defined]
+        after_download = getattr(choice, "after_download", "")
+        entries = queue_runtime.enqueue_many(
             jobs,
             self,
             preferences.rewrite,
             cloud_approved=choice.model.cloud,
+            scopes=scopes,
+            after_download=after_download,
         )
+        if after_download:
+            if entries and not entries[0].operation:
+                entries[0].after_download = ""
+                self._dictation_say(f"Model ready. Your {after_download} is queued.")  # type: ignore[attr-defined]
+            return
         if _QUEUE.current is not None:
             count = len(_QUEUE.waiting)
             self._dictation_say(  # type: ignore[attr-defined]
@@ -132,17 +198,35 @@ class DictationTranscribeMixin:
 
     # -- pieces ------------------------------------------------------------------ #
 
-    def _transcribe_consent(self) -> bool:
-        from quill.core.windows_dictation.file_models import FILE_CONSENT_TEXT
-        from quill.ui.dialog_contract import show_message_box
+    def _transcribe_remember_speakers(self, value: bool) -> None:
+        """Keep Find speakers for next time, in this program only (it is one of
+        the family-local dictation settings). QUILL Transcribe overrides this."""
+        settings = self._dictation_settings()  # type: ignore[attr-defined]
+        settings.windows_dictation_find_speakers = bool(value)
+        self._dictation_save_settings()  # type: ignore[attr-defined]
 
-        answer = show_message_box(
-            FILE_CONSENT_TEXT,
-            "Send this recording to OpenAI?",
-            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-            self._dictation_parent(),  # type: ignore[attr-defined]
+    def cmd_cloud_transcription_setup(self, parent: Any = None, *, service_id: str = "") -> None:
+        """Set Up Cloud Transcription: save, test or remove a cloud service's key.
+
+        Refused in Safe Mode with one sentence, before the window opens.
+        """
+        from quill.core.windows_dictation.cloud_files import SAFE_MODE_SENTENCE
+        from quill.ui.transcription_queue_host import safe_mode
+
+        if safe_mode(self):
+            self._dictation_say(SAFE_MODE_SENTENCE)  # type: ignore[attr-defined]
+            return
+        from quill.ui.cloud_transcription_setup import TITLE, CloudTranscriptionSetupDialog
+
+        dialog = CloudTranscriptionSetupDialog(
+            parent if parent is not None else self._dictation_parent(),  # type: ignore[attr-defined]
+            service_id=service_id,
+            announce=self._dictation_say,  # type: ignore[attr-defined]
         )
-        return bool(answer == wx.YES)
+        try:
+            self._dictation_run_modal(dialog, TITLE)  # type: ignore[attr-defined]
+        finally:
+            dialog.Destroy()
 
     def _transcribe_keywords(self) -> tuple[str, ...]:
         from quill.core.windows_dictation.profile import load
@@ -194,7 +278,45 @@ class DictationTranscribeMixin:
         return "QUILL"
 
     def _dictation_open_transcript(self, path: Path) -> None:
-        self._dictation_open_file(path)  # type: ignore[attr-defined]
+        from quill.ui.recording_delivery import open_result
+
+        if not open_result(self, path):
+            self._dictation_open_file(path)  # type: ignore[attr-defined]
+
+    # -- how a result is told (quill.ui.transcription_notify) ------------------ #
+
+    def _notification_settings(self) -> Any:
+        """Whose switches and ``action_feedback`` answer: this editor's own."""
+        return self._dictation_settings()  # type: ignore[attr-defined]
+
+    def _dictation_say_background(self, text: str) -> None:
+        """A result that arrived while the person was elsewhere: spoken and
+        brailled without cutting off whatever they are listening to."""
+        self._announce(text, interrupt=False)  # type: ignore[attr-defined]
+
+    def _dictation_notifications_where(self) -> str:
+        """Where Notifications is, for the sentence that sends you there."""
+        return "Help, Notifications"
+
+    def _dictation_new_document(self, text: str, name: str) -> None:
+        """*text* in a new, untitled document, said with the recording's name."""
+        _host, control = self._dictation_open_transcript_document()  # type: ignore[attr-defined]
+        control.SetValue(text)
+        control.SetInsertionPoint(0)
+        self._dictation_say(f"Transcript of {name} opened in a new document.")  # type: ignore[attr-defined]
+
+    def _dictation_job_name(self, job_id: str) -> str:
+        """ "Episode 212.mp3": the recording a queued job transcribed, or ``""``."""
+        if not job_id:
+            return ""
+        try:
+            from quill.core.windows_dictation.file_queue import TranscriptionQueue
+
+            job = TranscriptionQueue(self._dictation_data_dir()).get(job_id)
+        except Exception:  # noqa: BLE001 - an unreadable queue is a job we cannot name
+            return ""
+        source = str(getattr(job, "source_path", "") or "")
+        return Path(source).name if source else ""
 
     def open_dictation_notifications(self) -> None:
         from quill.ui.notification_center import open_notification_center
@@ -205,30 +327,67 @@ class DictationTranscribeMixin:
             path=self._dictation_notification_path(),
         )
 
-    def cmd_open_transcriptions(self) -> None:
-        """Open the durable queue and saved transcripts for this computer."""
-        from quill.ui.transcription_queue_window import open_transcriptions
+    def cmd_read_transcript(self) -> None:
+        """Read a local transcript without starting a job or changing a document."""
+        from quill.ui.transcript_reader_open import choose_file
 
-        open_transcriptions(self)
+        choose_file(self)
+
+    def cmd_open_transcriptions(self) -> None:
+        """Progress...: every long background job, in the shared Progress window."""
+        from quill.ui.work_progress_commands import open_progress_window
+
+        open_progress_window(self)
+
+    def cmd_say_progress(self) -> None:
+        """Say Progress: what the Progress cell says, in full words, opening nothing."""
+        from quill.ui.work_progress_commands import say_progress
+
+        say_progress(self)
 
     def open_notification_target(self, target: str) -> None:
-        """Open a saved dictation transcript only after its notice is activated."""
-        prefix = "dictation-transcript:"
+        """Open a saved dictation transcript only after its notice is activated.
+
+        Failures and model downloads lead to the exact job in Progress.
+        """
+        from quill.core import notification_targets
+
         target = str(target)
         opener = getattr(self, "open_github_accounts_notice", None)  # github_token_expiry
         if target == "github-accounts" and callable(opener):
             return opener()
-        identifier = target[len(prefix) :].lower() if target.startswith(prefix) else ""
-        if len(identifier) != 32 or any(
-            char not in "0123456789abcdef" for char in identifier.lower()
-        ):
+        kind, value = notification_targets.parse(target)
+        jobs = {
+            notification_targets.KIND_TRANSCRIPTION_JOB: "transcription",
+            notification_targets.KIND_MODEL_DOWNLOAD: "download",
+        }
+        if kind in jobs:
+            from quill.ui.notification_open import NOTHING_TO_OPEN
+            from quill.ui.transcription_notify import open_job_progress
+
+            if not open_job_progress(self, value, jobs[kind]):
+                self._dictation_say(NOTHING_TO_OPEN)  # type: ignore[attr-defined]
+            return None
+        identifier, job_id = notification_targets.transcript_parts(target)
+        if not identifier:
             self._dictation_say("This notification has no transcript to open.")  # type: ignore[attr-defined]
             return
         path = self._dictation_data_dir() / "dictation" / "transcripts" / f"{identifier}.txt"
-        if not path.is_file():
-            self._dictation_say("That transcript is no longer available.")  # type: ignore[attr-defined]
+        from quill.ui.recording_delivery import open_result, read_saved_text
+
+        if open_result(self, path, job_id=job_id):
             return
-        self._dictation_open_transcript(path)
+        text = read_saved_text(path, self._dictation_say)  # type: ignore[attr-defined]
+        if text is None:
+            return
+        # The text, in a new untitled document named for the recording -- never
+        # the private store's own file, whose name is 32 hex digits.
+        name = self._dictation_job_name(job_id) or "the recording"
+        review = getattr(self, "_review_saved_transcript", None)
+        if callable(review):
+            review(text, name, path)
+        else:
+            self._dictation_new_document(text, name)
 
     def _dictation_save_transcript(self, text: str) -> str:
         from quill.ui.transcription_queue_host import save_transcript

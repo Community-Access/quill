@@ -99,9 +99,9 @@ def probe_speech_provider(provider: object) -> EngineTiming:
         with tempfile.TemporaryDirectory() as tmp:
             wav = write_silent_wav(Path(tmp) / "probe.wav")
             first0 = perf_counter()
-            provider.transcribe_file(  # type: ignore[attr-defined]
-                TranscriptionRequest(source_path=wav, model_id=model_id)
-            )
+            from quill.core.transcription.service import transcribe_provider
+
+            transcribe_provider(provider, TranscriptionRequest(source_path=wav, model_id=model_id))
             timing.first_output_s = round(perf_counter() - first0, 3)
         timing.total_s = round(perf_counter() - started, 3)
     except Exception as exc:  # noqa: BLE001 - degrade to a note, never crash the run

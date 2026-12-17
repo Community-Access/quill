@@ -179,11 +179,14 @@ class DictationKeep:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             text = self._unseal(str(data["text"]))
+            # Inside the try: a hand-edited timestamp skips this entry rather
+            # than raising into the list and hiding every other one (#2710).
+            saved_at = float(data.get("saved_at", 0))
         except Exception:  # noqa: BLE001 - unreadable (another account, damaged): skipped
             return None
         if not text.strip():
             return None
-        return Kept(entry_id, str(data.get("kind", "held")), text, float(data.get("saved_at", 0)))
+        return Kept(entry_id, str(data.get("kind", "held")), text, saved_at)
 
     # -- history (opt-in) ------------------------------------------------------ #
 

@@ -84,7 +84,8 @@ def test_a_folder_is_added_in_order_after_one_question(tmp_path, letters, monkey
     assert asked == ["Letters"] and len(window.pages) == 2
     assert [Path(p.source_file).name for p in window.pages] == ["page 2.png", "page 10.png"]
     assert window.said[-1] == (
-        "Added 2 pages from the folder Letters. 1 file was not a picture or PDF and was skipped."
+        "Added 2 pages from the folder Letters. "
+        "1 file was not a picture, PDF or Kurzweil document and was skipped."
     )
 
 
@@ -116,9 +117,12 @@ def test_an_empty_folder_and_a_lone_document_say_why(tmp_path):
     (empty / "a.docx").write_text("x")
     window = Window(tmp_path)
     window.add_pictures([empty])
-    assert window.said[-1] == "The folder Empty has no pictures or PDFs Scan can read."
+    assert (
+        window.said[-1]
+        == "The folder Empty has no pictures, PDFs or Kurzweil documents Scan can read."
+    )
     window.add_pictures([empty / "a.docx"])
-    assert window.said[-1] == "Those are not pictures or PDFs Scan can read."
+    assert window.said[-1] == "Those are not pictures, PDFs or Kurzweil documents Scan can read."
 
 
 def test_a_mix_of_pictures_and_a_document_says_what_was_skipped(tmp_path):
@@ -126,7 +130,8 @@ def test_a_mix_of_pictures_and_a_document_says_what_was_skipped(tmp_path):
     window = Window(tmp_path)
     window.add_pictures([one, tmp_path / "letter.docx"], "by drop")
     assert (
-        window.said[-1] == "Added 1 page by drop. 1 file was not a picture or PDF and was skipped."
+        window.said[-1] == "Added 1 page by drop. "
+        "1 file was not a picture, PDF or Kurzweil document and was skipped."
     )
 
 
@@ -153,6 +158,6 @@ def test_the_question_is_yes_no_cancel_defaulting_to_no_with_the_box_unticked(mo
     assert (include, keep) == (False, True)
     assert made["style"] & wx.NO_DEFAULT and made["style"] & wx.CANCEL
     assert made["box"] == ("&Do not ask again", False) and made["destroyed"]
-    assert made["message"].startswith("Letters has folders inside it with pictures or PDFs too.")
+    assert made["message"].startswith("Letters has folders inside it with files Scan can read too.")
     with pytest.raises(scan_folders.Cancelled):
         scan_folders.ask_subfolders(None, "Letters", show=lambda box, title: wx.ID_CANCEL)

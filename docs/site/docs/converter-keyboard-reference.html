@@ -274,7 +274,7 @@ more.</li>
 (Alt+C), <strong>AI</strong> (Alt+I), <strong>Help</strong> (Alt+H) and
 <strong>Window</strong> (Alt+W). Every command shows its key beside its
 name, and every command without one is reached by its underlined letter
-or by <strong>Find a Setting or Command</strong> (Ctrl+Alt+Shift+S).</p>
+or by <strong>Find a Setting or Command</strong> (Ctrl+Shift+P).</p>
 <h3 id="file-menu">File menu</h3>
 <table>
 <thead>
@@ -426,12 +426,16 @@ or by <strong>Find a Setting or Command</strong> (Ctrl+Alt+Shift+S).</p>
 <td>Ctrl+Alt+P</td>
 </tr>
 <tr>
+<td>Inspect Compared Frames in Studio…</td>
+<td>Ctrl+Alt+Shift+O</td>
+</tr>
+<tr>
 <td>Preview with Your Settings</td>
 <td>Ctrl+P</td>
 </tr>
 <tr>
 <td>Preview Original</td>
-<td>Ctrl+Shift+P</td>
+<td>Ctrl+Alt+O</td>
 </tr>
 <tr>
 <td>Custom Effects…</td>
@@ -446,19 +450,20 @@ or by <strong>Find a Setting or Command</strong> (Ctrl+Alt+Shift+S).</p>
 <td>Ctrl+Shift+S</td>
 </tr>
 <tr>
-<td>Process with Auphonic (Work in Progress)…</td>
+<td>Process with Auphonic (Work in Progress)… (only with Auphonic (beta)
+on)</td>
 <td>Ctrl+Shift+A</td>
 </tr>
 <tr>
-<td>Auphonic Work Waiting…</td>
+<td>Auphonic Work Waiting… (only with Auphonic (beta) on)</td>
 <td>Ctrl+Alt+A</td>
 </tr>
 <tr>
-<td>Auphonic Production History…</td>
+<td>Auphonic Production History… (only with Auphonic (beta) on)</td>
 <td>Ctrl+Alt+H</td>
 </tr>
 <tr>
-<td>Auphonic Account…</td>
+<td>Auphonic Account… (only with Auphonic (beta) on)</td>
 <td>Ctrl+Alt+Shift+A</td>
 </tr>
 <tr>
@@ -471,6 +476,10 @@ or by <strong>Find a Setting or Command</strong> (Ctrl+Alt+Shift+S).</p>
 </tr>
 </tbody>
 </table>
+<p>The four Auphonic rows, and their keys, are there only while
+<strong>Auphonic (beta)</strong> is checked in Preferences (Ctrl+,). It
+is off unless you check it, and while it is off those four keys do
+nothing.</p>
 <h3 id="ai-menu">AI menu</h3>
 <table>
 <thead>
@@ -539,7 +548,7 @@ of sending the sample.</p>
 <tbody>
 <tr>
 <td>Find a Setting or Command…</td>
-<td>Ctrl+Alt+Shift+S</td>
+<td>Ctrl+Shift+P</td>
 </tr>
 <tr>
 <td>Help for This Window</td>
@@ -943,6 +952,10 @@ opens:</p>
 <td>Alt+F</td>
 </tr>
 <tr>
+<td>Inspect in QUILL Studio…</td>
+<td>Alt+I</td>
+</tr>
+<tr>
 <td>OK (close)</td>
 <td>Enter or Escape</td>
 </tr>
@@ -1021,15 +1034,11 @@ opens <strong>Review safe picture copy</strong>:</p>
 <td>Alt+S</td>
 </tr>
 <tr>
-<td>AI draft for review</td>
-<td>Alt+D</td>
+<td>Alternative text</td>
+<td>Alt+T</td>
 </tr>
 <tr>
-<td>Reviewed text</td>
-<td>Alt+R; Ctrl+A, then Ctrl+C, copies it</td>
-</tr>
-<tr>
-<td>Save reviewed text as…</td>
+<td>Save alternative text as…</td>
 <td>Alt+A</td>
 </tr>
 <tr>
@@ -1132,6 +1141,10 @@ Playlist or Channel (from Convert from URL)</h3>
 <td>Alt+S</td>
 </tr>
 <tr>
+<td>Auphonic (beta): shows or hides every Auphonic row</td>
+<td>Alt+A</td>
+</tr>
+<tr>
 <td>App Sounds Play On…</td>
 <td>Tab</td>
 </tr>
@@ -1150,6 +1163,8 @@ setting</strong>. Down moves into the matches, and Enter goes to the
 setting without changing it. Escape clears the search first, then closes
 the window.</p>
 <h2 id="auphonic">Auphonic</h2>
+<p>Every window in this part opens only while <strong>Auphonic
+(beta)</strong> is checked in Preferences (Ctrl+,).</p>
 <h3 id="process-with-auphonic-ctrlshifta">Process with Auphonic
 (Ctrl+Shift+A)</h3>
 <table>
@@ -1548,8 +1563,8 @@ lists</td>
 </table>
 <p>Retry, Undo, Open and Open Folder are available only when they can do
 something for the result you have selected.</p>
-<h3 id="find-a-setting-or-command-ctrlaltshifts">Find a Setting or
-Command (Ctrl+Alt+Shift+S)</h3>
+<h3 id="find-a-setting-or-command-ctrlshiftp">Find a Setting or Command
+(Ctrl+Shift+P)</h3>
 <table>
 <thead>
 <tr>

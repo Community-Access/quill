@@ -17,7 +17,8 @@ Opening either window contacts nobody; every request is a button press, and
 each goes through the shared client's one reviewed egress site. The token is
 the family's one credential (``quill:publish:auphonic``), read and written by
 :func:`quill.apps.converter_auphonic.load_token` and ``save_token``.
-Unavailable in Safe Mode, like Process with Auphonic.
+Unavailable in Safe Mode, like Process with Auphonic, and hidden with every
+other Auphonic row until File > Preferences > Auphonic (beta) is checked.
 """
 
 from __future__ import annotations
@@ -31,6 +32,8 @@ from typing import Any
 import wx
 
 _SAFE_MODE = "Processing with Auphonic is unavailable in Safe Mode."
+#: Said if an Auphonic command is reached while Auphonic (beta) is off.
+BETA_OFF = "Auphonic is off. To use it, check Auphonic (beta) in File, Preferences (Ctrl+,)."
 _TITLE = "Auphonic Production History"
 _log = logging.getLogger(__name__)
 #: The newest Refresh from Auphonic's number (touched only on the UI thread).
@@ -40,6 +43,17 @@ _refreshes = [0]
 class ConverterAuphonicHistoryMixin:
     """Production History and the account view. Mixed into the Converter window."""
 
+    def _auphonic_hidden(self) -> bool:
+        """True, after saying how to turn it on, while Auphonic (beta) is off.
+
+        Its rows are out of the menu bar then, so only something that kept hold
+        of a command can get here; it is answered rather than opening a window.
+        """
+        if getattr(getattr(self, "_settings", None), "auphonic_beta", False):
+            return False
+        self._announce(BETA_OFF)
+        return True
+
     # -- Production History ----------------------------------------------------------
 
     def show_auphonic_history(self) -> None:
@@ -47,6 +61,8 @@ class ConverterAuphonicHistoryMixin:
         from quill.core.publish.auphonic_history import history_path, load_history, remove_entry
         from quill.ui.converter_auphonic_history_dialog import ask_history
 
+        if self._auphonic_hidden():
+            return
         if getattr(self, "_safe_mode", False):
             self._show_message_box(_SAFE_MODE, _TITLE)
             return
@@ -102,6 +118,8 @@ class ConverterAuphonicHistoryMixin:
         from quill.apps.converter_auphonic import load_token, save_token
         from quill.ui.converter_auphonic_history_dialog import ACCOUNT_TITLE, show_account
 
+        if self._auphonic_hidden():
+            return
         if getattr(self, "_safe_mode", False):
             self._show_message_box(_SAFE_MODE, ACCOUNT_TITLE)
             return

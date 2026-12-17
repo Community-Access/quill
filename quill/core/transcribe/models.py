@@ -34,7 +34,7 @@ from quill.core.windows_dictation.engines import (
     language_model_problem,
     model_dir,
 )
-from quill.core.windows_dictation.model_catalog import CATALOGUE, downloadable
+from quill.core.windows_dictation.model_catalog import CATALOGUE, downloadable, offered
 from quill.core.windows_dictation.model_types import megabytes
 
 __all__ = [
@@ -117,6 +117,8 @@ def model_rows() -> list[ModelRow]:
             )
         )
     for model in CATALOGUE:
+        if not offered(model, installed=installed(model)):
+            continue  # superseded: listed only where it is already downloaded
         rows.append(
             ModelRow(
                 id=model.id,

@@ -187,7 +187,7 @@ def capture_chunks(
         required.add((entry.show_id, entry.episode_guid))
         snapshot.recently_expired.append(replace(entry))
         yield
-    for show in library.shows:
+    for show in [*library.shows, *getattr(library, "browse_shows", {}).values()]:
         copied_show = PodcastShow(
             id=show.id,
             title=show.title,
@@ -197,7 +197,10 @@ def capture_chunks(
             inbox_default_folder_id=show.inbox_default_folder_id,
             settings=copy.deepcopy(show.settings),
         )
-        snapshot.shows.append(copied_show)
+        if show.id in getattr(library, "browse_shows", {}):
+            snapshot.browse_shows[show.id] = copied_show
+        else:
+            snapshot.shows.append(copied_show)
         captured.shows[show.id] = show
         yield
         trim_inbox = (

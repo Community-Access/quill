@@ -150,13 +150,13 @@ class PublishDialog(PublishSupportMixin, wx.Dialog):
             _("&Host:"),
             help_text="The SFTP server's host name or address, such as sftp.example.com.",
         )
+        grid.Add(wx.StaticText(self, label=_("P&ort:")), 0, wx.ALIGN_CENTER_VERTICAL)
         self._dest_port = wx.SpinCtrl(self, min=1, max=65535, initial=22)
         set_accessible_name(self._dest_port, _("Port"))
         self._dest_port.SetHelpText(
             "The server's SSH port, 1 to 65535. 22 is the standard and the "
             "default; change it only if your host says to."
         )
-        grid.Add(wx.StaticText(self, label=_("P&ort:")), 0, wx.ALIGN_CENTER_VERTICAL)
         grid.Add(self._dest_port, 0)
         self._dest_user = self._field(
             grid,
@@ -180,6 +180,7 @@ class PublishDialog(PublishSupportMixin, wx.Dialog):
                 "media URL can be derived from it automatically."
             ),
         )
+        grid.Add(wx.StaticText(self, label=_("&Password:")), 0, wx.ALIGN_CENTER_VERTICAL)
         self._dest_password = wx.TextCtrl(self, style=wx.TE_PASSWORD)
         self._dest_password.SetName(_("Password"))
         self._dest_password.SetHelpText(
@@ -187,13 +188,12 @@ class PublishDialog(PublishSupportMixin, wx.Dialog):
             "system's credential store -- never in QUILL's settings -- and "
             "recalls it when the destination is picked."
         )
-        grid.Add(wx.StaticText(self, label=_("&Password:")), 0, wx.ALIGN_CENTER_VERTICAL)
         grid.Add(self._dest_password, 0, wx.EXPAND)
         root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         dest_row = wx.BoxSizer(wx.HORIZONTAL)
         self._dest_pick = wx.Choice(self, choices=[d.name for d in self._store.destinations])
-        self._dest_pick.SetName(_("Saved destinations"))
+        set_accessible_name(self._dest_pick, _("Saved destinations"))
         self._dest_pick.SetHelpText(
             "Your saved SFTP destinations. Picking one fills the fields above "
             "with its details, including its stored password."

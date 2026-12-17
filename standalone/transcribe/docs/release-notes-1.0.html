@@ -290,8 +290,8 @@ to it.</p>
 into text in the background, and can even translate Spanish into
 English.</p>
 <h3 id="learn-it-in-minutes">Learn it in minutes</h3>
-<p><strong>Practice Dictation</strong> (<strong>Ctrl+Shift+P</strong>)
-has its own field and a recognition test, and <strong>Help &gt;
+<p><strong>Practice Dictation</strong> (<strong>Ctrl+Alt+P</strong>) has
+its own field and a recognition test, and <strong>Help &gt;
 Tutorials</strong> (<strong>Ctrl+Alt+F1</strong>) has five short
 lessons.</p>
 <p>Your speech stays on your computer unless you choose an internet
@@ -363,6 +363,16 @@ Quill Cast and Quill Radio</h3>
 Edit &gt; Dictate Here (Ctrl+F11) asks QUILL Transcribe to dictate into
 the box you are in, starting it in the tray if it is not running.</p>
 <hr />
+<h3 id="check-a-background-job-without-losing-your-place">Check a
+background job without losing your place</h3>
+<p>Press <strong>Ctrl+Shift+PageDown</strong> to hear progress while you
+work. Press <strong>Ctrl+Shift+PageUp</strong> to open Progress. Select
+the job and Tab to Details. When Pause is available,
+<strong>Alt+P</strong> holds the job at its next safe break.
+<strong>Alt+E</strong> resumes it. <strong>F1</strong> explains each
+control. <strong>Escape</strong> returns you to your work. You can
+reopen Progress to find a result or read how to recover from a
+failure.</p>
 <h2 id="if-you-tried-a-test-build">If you tried a test build</h2>
 <p>Everything in QUILL Transcribe is new, but if you tried a test build,
 these are the things that arrived since. The full list, grouped by area,
@@ -460,7 +470,7 @@ the space. To use Parakeet Unified, open the Model Library
 Dictation</strong> (<strong>Alt+U</strong>). See “Models removed in
 October 2026”.</p>
 <p><strong>Practice.</strong> <strong>Practice Dictation</strong>
-(<strong>Ctrl+Shift+P</strong>) has a field of its own and a recognition
+(<strong>Ctrl+Alt+P</strong>) has a field of its own and a recognition
 test, and <strong>Help &gt; Tutorials…</strong>
 (<strong>Ctrl+Alt+F1</strong>) has five lessons. See “Practice and
 lessons”.</p>
@@ -520,6 +530,88 @@ includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW. Transcribe does not
 itself expose GLOW. The exact source of PyMuPDF, and of every other GPL
 part, is published with each release, and the portable package leaves it
 out.</p>
+<h2 id="finding-a-finished-job">Finding a finished job</h2>
+<p>Open <strong>File &gt; Notifications</strong>
+(<strong>Ctrl+Shift+N</strong>). A completed transcript opens in
+<strong>Review Transcript</strong>. Read it privately, then choose Copy,
+Save As, or Open in QUILL. Opening the notice alone makes no extra file.
+<strong>Open in QUILL</strong> creates a separate editable copy.</p>
+<p>While you work in the app, you hear the result once and can read it
+on a braille display. In another program, you get a Windows
+notification. If Windows cannot show it, the app speaks instead. Quiet
+Hours can hold a background success for later. Failures always get
+through.</p>
+<p>Choose a notification to read the transcript or reach the exact
+failed recording or download in <strong>Progress</strong>. Press
+<strong>Ctrl+Shift+PageUp</strong> to open Progress, or
+<strong>Shift+F9</strong> to review recent speech model downloads after
+a restart.</p>
+<h2 id="choose-the-sections-and-format-for-a-recording">Choose the
+sections and format for a recording</h2>
+<p>In <strong>Transcribe a Recording</strong>
+(<strong>Shift+F5</strong>), press <strong>Alt+U</strong> to choose a
+format, find sections on this computer and control speaker labels and
+timestamps. Word is the initial save format. With a timed recording and
+Review Dictation closed, <strong>Ctrl+F3</strong> lets you review an AI
+summary, headings and names before applying them. Audio stays out of the
+AI review.</p>
+<h2 id="follow-one-voice-in-a-transcript">Follow one voice in a
+transcript</h2>
+<p>Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.</p>
+<p>In <strong>Progress</strong> (<strong>Ctrl+Shift+PageUp</strong>),
+select a finished recording. Press <strong>Alt+A</strong> for
+<strong>Read Transcript</strong>. Opening the reader leaves your current
+document alone. <strong>Open Result</strong> still opens the result in
+its usual place.</p>
+<p>Press <strong>Alt+N</strong> in a read-only transcript to explore the
+commands. Use <strong>S</strong> to skip to a change of speaker or
+<strong>Alt+S</strong> to stay with one person. Press <strong>W</strong>
+to ask where you are. <strong>F2</strong> renames a speaker.
+<strong>V</strong> controls names and <strong>T</strong> chooses
+timestamps. <strong>Alt+A</strong> saves every turn in your chosen
+format. Timed captions keep their times.</p>
+<h2 id="choose-who-transcribes-a-recording">Choose who transcribes a
+recording</h2>
+<p>Use <strong>Alt+I</strong> to try the first minute with a model on
+this computer. The preview never sends audio. In cloud setup you can
+keep reading the details during Test. Removing a service returns focus
+to <strong>Service</strong>.</p>
+<p>Press <strong>Shift+F5</strong>, then <strong>Alt+V</strong> to set
+up Google Gemini, OpenAI or Microsoft Azure with your own key. Test asks
+before sending three seconds of generated silence. Check the estimated
+cost and privacy details first. Choose Yes or No separately for each
+file. A model on your computer is still the default. Safe Mode blocks
+cloud transcription.</p>
+<h2 id="follow-a-conversation-by-speaker">Follow a conversation by
+speaker</h2>
+<p>Press <strong>Shift+F5</strong> and use <strong>Alt+F</strong> for
+<strong>Find speakers</strong>. The first time, you can download the
+speaker model in <strong>Speech Models</strong> (about 121 MB, plus
+about 17 MB of supporting software if the program needs it). If the
+model is installed, Find speakers starts checked in QUILL Transcribe.
+Clear it to switch it off. The app remembers your choice. Use
+<strong>Alt+H</strong> to give the number of speakers, from 2 to 8, or
+choose <strong>Not sure</strong>. Review the labels before sharing,
+especially with three or more voices.</p>
+<p>The speaker step runs locally, before the words. It notices who is
+talking every 10 milliseconds, so a new speaker starts a new paragraph
+at the right word, even in the middle of a sentence. In our tests it
+gave 94 percent of turns to the right speaker with two voices and 93
+percent with three or four. On the test computer it took about 3 minutes
+for an hour of recording. Press <strong>Ctrl+Shift+PageUp</strong> to
+review Progress. You can stop a job at any point. If speaker finding
+fails, the words are kept. If only one voice is heard, you get plain
+text without speaker labels.</p>
+<p>Then read the transcript by person. In the reader, <strong>S</strong>
+jumps to the next change of speaker and <strong>Alt+S</strong> follows
+one person. <strong>Ctrl+Shift+F</strong> opens the Speakers List:
+everyone, with how long they talk, their share of the talking and their
+number of turns. Press <strong>Enter</strong> on a name to go to their
+next turn. <strong>W</strong> tells you who is speaking, where you are
+and how long this turn runs. The user guide explains the test results,
+the licences and how to remove the download.</p>
 </main>
 </body>
 </html>

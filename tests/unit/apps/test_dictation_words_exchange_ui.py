@@ -214,3 +214,36 @@ def test_the_preview_puts_the_counts_on_the_list_label(parent) -> None:
         assert labels["Add Them"].GetHelpText() and labels["Cancel"].GetHelpText()
     finally:
         dialog.Destroy()
+
+
+@pytest.mark.parametrize("case", ["csv", "large", "parser"])
+def test_bad_import_keeps_the_current_list_and_explains_once(case, tmp_path, monkeypatch):
+    import csv
+
+    from quill.core.windows_dictation import words_exchange
+
+    words = WordsFile(words=["retain"])
+    current = tmp_path / "current.md"
+    save_words(current, words)
+    before = current.read_bytes()
+    source = tmp_path / ("words.csv" if case == "csv" else "words.md")
+    if case == "csv":
+        source.write_text("say,write\n" + "a" * (csv.field_size_limit() + 1) + ",word\n")
+    else:
+        save_words(source, WordsFile(words=["example"]))
+        if case == "large":
+            monkeypatch.setattr(words_exchange, "_MAX_IMPORT_BYTES", source.stat().st_size - 1)
+        else:
+
+            def invalid(_text):
+                raise ValueError("invalid row")
+
+            monkeypatch.setattr(words_exchange, "parse_words", invalid)
+    said, seen = _Said(), []
+    assert not exchange.run_import(
+        None, current, words, said, choose=lambda _: source, confirm=_confirm(True, seen)
+    )
+    assert not seen and len(said) == 1 and source.name in said[0]
+    assert words.words == ["retain"]
+    assert current.read_bytes() == before
+    assert not (tmp_path / BACKUP_NAME).exists()

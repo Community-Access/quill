@@ -6,7 +6,7 @@ from typing import Any
 
 __all__ = ["state_word"]
 
-_BUSY_WORDS = {"Save recording": "Saving", "Start recording": "Starting"}
+_BUSY_WORDS = {"Save recording": "Saving", "Save": "Saving", "Start recording": "Starting"}
 
 
 def state_word(owner: Any) -> str:

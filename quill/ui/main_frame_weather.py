@@ -97,12 +97,15 @@ class WeatherMixin(
         self._append_weather_sources_items(menu)
         if self._weather_area_enabled("noaa_radio"):
             menu.AppendSeparator()
-            if self._NOAA_CAN_PLAY:
-                menu.Append(noaa_listen_id, "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N")
-            else:  # no radio engine here: it finds the station and says where to hear it
-                menu.Append(
-                    noaa_listen_id, "Find your Local NOAA Weather &Radio Station\tCtrl+Alt+N"
-                )
+            # One row or the other, never both, so both keep L: with no radio
+            # engine it finds the station and says where to hear it (R is
+            # Weather Around Me's).
+            listen_label = (
+                "&Listen to your Local NOAA Weather Radio\tCtrl+Alt+N"
+                if self._NOAA_CAN_PLAY
+                else "Find your &Local NOAA Weather Radio Station\tCtrl+Alt+N"
+            )
+            menu.Append(noaa_listen_id, listen_label)
             menu.Append(noaa_update_id, "&Update NOAA Weather Radio Directory\tCtrl+Alt+Shift+N")
             self.frame.Bind(
                 wx.EVT_MENU, lambda _e: self.listen_local_noaa_radio(), id=noaa_listen_id
@@ -160,7 +163,7 @@ class WeatherMixin(
                 wx.EVT_MENU, lambda _e: self.toggle_weather_monitoring_pause(), id=pause_id
             )
 
-        menu_bar.Append(menu, "&Weather")
+        menu_bar.Append(menu, self._WEATHER_MENU_TITLE)
 
     # -- guards / helpers -------------------------------------------------------
 

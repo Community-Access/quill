@@ -671,6 +671,12 @@ class VoiceInteractionMixin:
         self._wake_transcribe(self._wake_on_command)
 
     def _wake_on_command(self, transcript: str) -> None:
+        # The command window is transcribed in the background; if always-
+        # listening was switched off meanwhile, the command must not run
+        # (#3835 row 7).
+        wake = getattr(self, "_wake", None)
+        if wake is None or wake.state == "off":
+            return
         self._wake_dispatch_inline(transcript)
 
     def _wake_dispatch_inline(self, body: str) -> None:

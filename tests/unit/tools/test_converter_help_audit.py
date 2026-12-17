@@ -53,7 +53,7 @@ def test_control_inventory_matches_source_with_nothing_missing() -> None:
 
 def test_the_f1_wiring_is_in_place() -> None:
     converter_app = (REPO / "quill" / "apps" / "converter.py").read_text(encoding="utf-8")
-    assert "app_context_help.activate(converter_surface_help.purpose_for_title)" in converter_app
+    assert "app_context_help.activate(self._converter_purpose)" in converter_app
 
 
 def test_the_main_window_and_shared_surfaces_are_answered() -> None:

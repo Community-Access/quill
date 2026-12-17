@@ -188,7 +188,7 @@ class CastExtensionsMixin(CastDomainAiMixin):  # with Cast's AI verbs (ear.md A2
                 return step.show, step.episode
         if choice == "folder" and show is not None:
             for episode in sort_episodes(show.episodes, "unplayed_first"):
-                if not episode.played and episode.guid != guid:
+                if episode.unheard and episode.guid != guid:
                     return show, episode
         return None
 

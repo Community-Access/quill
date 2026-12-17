@@ -279,7 +279,7 @@ Ctrl+V pastes. Changes belong to the selected page.</p>
 </tr>
 <tr>
 <td>F4</td>
-<td>Refresh scanners.</td>
+<td>Refresh scanners, including installed TWAIN sources.</td>
 </tr>
 <tr>
 <td>F5</td>
@@ -335,6 +335,11 @@ picture with its description as alt text for Word.</td>
 <td>Paste a picture as a page, from anywhere.</td>
 </tr>
 <tr>
+<td>Ctrl+Shift+O</td>
+<td>Add files: choose pictures, PDFs or Kurzweil 1000 documents on this
+computer to add as pages.</td>
+</tr>
+<tr>
 <td>Ctrl+Shift+Q</td>
 <td>Open the text of every page in QUILL (or QUILL Lite).</td>
 </tr>
@@ -366,7 +371,12 @@ letter.</td>
 </tr>
 <tr>
 <td>F9</td>
-<td>Report status.</td>
+<td>Report status, with the reading model chosen and Copy Text.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+B</td>
+<td>Diagnose blank page: why Scan judged a page blank, and what to
+try.</td>
 </tr>
 <tr>
 <td>Shift+F12</td>
@@ -383,6 +393,11 @@ letter.</td>
 <tr>
 <td>Ctrl+F</td>
 <td>Find text in all pages.</td>
+</tr>
+<tr>
+<td>Ctrl+N</td>
+<td>Start a new session with no pages, asking first to save unsaved
+work.</td>
 </tr>
 <tr>
 <td>Ctrl+O</td>
@@ -454,8 +469,16 @@ letter.</td>
 Scan and check the answer, sent only after you confirm.</td>
 </tr>
 <tr>
-<td>Ctrl+Alt+Shift+S</td>
+<td>Ctrl+Shift+P</td>
 <td>Find a Setting or Command.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+U</td>
+<td>Check for updates.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+F2</td>
+<td>Report an issue to QUILL support, in your own mail program.</td>
 </tr>
 <tr>
 <td>Shift+F10 or the Menu key</td>
@@ -504,7 +527,8 @@ is chosen), Alt+G to the <strong>Pages</strong> list and Alt+T to the
 <td>F4</td>
 <td>Refresh flatbed sources. Scan says how many it found, and selects a
 lone scanner and saves it as your default; with several, choose one
-(Alt+C reaches the list).</td>
+(Alt+C reaches the list). TWAIN sources are added after the others when
+found and are never chosen for you.</td>
 </tr>
 <tr>
 <td>F5</td>
@@ -529,7 +553,9 @@ model; with it off, Scan keeps the picture only.</td>
 </tr>
 <tr>
 <td>F9</td>
-<td>Open a readable status report.</td>
+<td>Open the status window: the stage, the reading model chosen and
+which model read this page. Copy Text (Alt+T) copies the page’s
+text.</td>
 </tr>
 <tr>
 <td>Shift+F12</td>
@@ -612,12 +638,16 @@ searched for.</td>
 <p>F3 and Shift+F3 wrap around, select the match and say the page and
 position, such as “Page 3, match 2 of 7.”</p>
 <h2 id="search-and-help">Search and help</h2>
-<p>Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search
-term, press Down to enter the results, and press Enter to invoke a
-command. Escape returns to the workspace. F1 explains the current
-control, and Ctrl+F1 opens the user guide. Help also opens the local
-guide and this reference. Browser heading navigation and Ctrl+F work in
-their HTML editions.</p>
+<p>Press Ctrl+Shift+P for Find a Setting or Command. Type a search term,
+press Down to enter the results, and press Enter to invoke a command.
+Escape returns to the workspace. F1 explains the current control, and
+Ctrl+F1 opens the user guide. Help also opens the local guide and this
+reference, checks for updates (Ctrl+Alt+U), and reaches support:
+<strong>Report an issue</strong> (Ctrl+Alt+F2) writes a report in your
+mail program, and <strong>Email support</strong> opens a blank message
+to <a
+href="mailto:support@community-access.org">support@community-access.org</a>.
+Browser heading navigation and Ctrl+F work in their HTML editions.</p>
 <h2 id="recover-an-interrupted-session">Recover an interrupted
 session</h2>
 <p>After Scan stops unexpectedly, the next launch asks whether to
@@ -1012,12 +1042,12 @@ Alt+O.</td>
 </tbody>
 </table>
 <h2 id="batch-inbox">Batch Inbox</h2>
-<p>Open the Batch menu or command palette for <strong>Add pictures or
-PDFs from this computer</strong>, <strong>Read selected pages</strong>,
-<strong>Read all waiting pages</strong>, and <strong>Review batch
-pages</strong>. Escape stops the current queue. Enter in page review
-jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the
-session after the queue finishes; Ctrl+O reopens it.</p>
+<p>Open the Batch menu or command palette for <strong>Add files</strong>
+(Ctrl+Shift+O), <strong>Read selected pages</strong>, <strong>Read all
+waiting pages</strong>, and <strong>Review batch pages</strong>. Escape
+stops the current queue. Enter in page review jumps to the selected
+editor. F9 reports status. Ctrl+Shift+S saves the session after the
+queue finishes; Ctrl+O reopens it.</p>
 <h2 id="book-find-and-feeder">Book, Find and feeder</h2>
 <ul>
 <li><strong>F8</strong> captures one page using the saved Book preset.
@@ -1056,13 +1086,13 @@ during the open session. Save and reopen the session to continue with
 the same page order, acquired and replacement images, and edited text.
 Reopening starts a new undo history.</p>
 <h2 id="exports-card-sides-and-masks">Exports, card sides and masks</h2>
-<p>Save as searchable PDF, Save all text, the sensitive pair commands,
-the border diagram, the crop and mask suggestions and <strong>Check
-redacted copy with AI</strong> have no keys of their own. Reach them
-from the File menu and <strong>Page &gt; Card sides</strong>, or from
-the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow
-keys, Space to toggle a page, Enter to accept and Escape to cancel. The
-user guide gives the steps for each.</p>
+<p>Export as PDF, Save all text, the sensitive pair commands, the border
+diagram, the crop and mask suggestions and <strong>Check redacted copy
+with AI</strong> have no keys of their own. Reach them from the File
+menu and <strong>Page &gt; Card sides</strong>, or from the command
+palette (Ctrl+Shift+P). Their dialogs use Tab, the arrow keys, Space to
+toggle a page, Enter to accept and Escape to cancel. The user guide
+gives the steps for each.</p>
 <h2 id="windows-notification-area">Windows notification area</h2>
 <p>Use <strong>View &gt; Minimize to tray</strong> for one session. With
 <strong>Windows+B</strong>, find QUILL Scan among the notification
@@ -1078,8 +1108,10 @@ scanner, page, text editor or status cell. Escape dismisses a menu.</li>
 items. Arrow keys move between them. Home and End select the first and
 last. Enter or Space opens the cell actions. Escape returns to the
 previous control.</li>
-<li><strong>F9</strong> reads the whole status. Use <strong>View &gt;
-Copy status</strong> to copy it.</li>
+<li><strong>F9</strong> opens the whole status, with the reading model
+chosen and which model read the selected page. <strong>Copy
+Text</strong> (Alt+T) there copies the page’s recognized text;
+<strong>View &gt; Copy status</strong> copies the status itself.</li>
 </ul>
 <h2 id="online-ocr-review">Online OCR review</h2>
 <p>Open the Read menu or command palette and choose <strong>Try online

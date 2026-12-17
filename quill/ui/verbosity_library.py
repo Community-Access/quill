@@ -160,7 +160,7 @@ class VerbosityLibraryDialog:
             wx.YES_NO | wx.ICON_QUESTION | wx.NO_DEFAULT,
             self.dialog,
         )
-        if confirm != wx.ID_YES:
+        if confirm not in (wx.YES, wx.ID_YES):
             return
         try:
             self._library.delete(name)
