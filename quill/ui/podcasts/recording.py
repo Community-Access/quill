@@ -67,9 +67,15 @@ def make_transcript(host: Any, show: Any, episode: Any, row: Any = None) -> None
     except ValueError:
         host._announce("Check the episode details and chapter times before transcribing.")
         return
-    count = len(people(episode))
+    from quill.core.windows_dictation.hinted_engine import episode_hint
+
+    names = people(episode)
+    count = len(names)
     host.cmd_transcribe_audio_file(
-        [source], episode=target, speaker_count=count if 2 <= count <= 8 else 0
+        [source],
+        episode=target,
+        speaker_count=count if 2 <= count <= 8 else 0,
+        hint=episode_hint(_name(show), _name(episode), names),
     )
 
 

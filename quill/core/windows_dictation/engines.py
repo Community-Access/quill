@@ -357,6 +357,7 @@ def engine_choices(saved: str = "") -> list[tuple[str, str]]:
     downloaded model, OpenAI where an OpenAI key is saved, and *saved* when it
     names one no longer here. Every model row ends with its tier (D-22):
     "Moonshine (fast, punctuates for you), Lightweight"."""
+    from quill.core.windows_dictation.hinted_engine import HINTED_KIND
     from quill.core.windows_dictation.model_advice import engine_tier
     from quill.core.windows_dictation.model_store import installed_models
     from quill.core.windows_dictation.openai_models import cloud_problem
@@ -366,7 +367,9 @@ def engine_choices(saved: str = "") -> list[tuple[str, str]]:
         return f"{label}, {tier}" if tier else label
 
     rows = [(engine.id, tiered(engine.id, engine.label)) for engine in ENGINES]
-    rows += [(model.id, tiered(model.id, model.engine_label)) for model in installed_models()]
+    # Whisper with names transcribes recordings only: far too slow for a talker.
+    live = [model for model in installed_models() if model.kind != HINTED_KIND]
+    rows += [(model.id, tiered(model.id, model.engine_label)) for model in live]
     problem = cloud_problem()
     if not problem:
         rows.append((OPENAI_ENGINE.id, OPENAI_ENGINE.label))

@@ -524,7 +524,7 @@ def caption_settings(host: Any) -> None:
         engine.apply_caption_style(chosen)
 
 
-def set_video_size(host: Any, percent: int) -> None:
+def set_video_size(host: Any, percent: int | None) -> None:
     """**Video Size**: fit, 50%, 100%, 200%, or full screen.
 
     A keyboard command rather than a drag, because every capability in this
@@ -533,6 +533,10 @@ def set_video_size(host: Any, percent: int) -> None:
     window = getattr(host, "_video_window", None)
     if window is None:
         host._announce("There is no picture to resize. Show the video first.")
+        return
+    if percent is None:
+        window.fit_to_display()
+        host._announce("Video fitted to the available screen area.")
         return
     if percent <= 0:
         window.toggle_full_screen()
