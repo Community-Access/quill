@@ -1,7 +1,7 @@
 """The embedded and standalone WordPress timer share the same owner lifecycle."""
 
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 import wx
@@ -50,3 +50,43 @@ def test_stop_is_scoped_and_leaves_no_late_work(monkeypatch, owner_closes, stand
         callback.assert_called_once_with()
         timer.Stop.assert_called_once_with()
         assert listeners == [(wx.EVT_WINDOW_DESTROY, other, None)]
+
+
+@pytest.mark.parametrize("standalone", [False, True])
+def test_native_timer_is_scoped_to_the_page_and_stops_on_disposal(wx_session_app, standalone):
+    from quill.apps.quillpress import QuillPressHost
+
+    frame = wx.Frame(None, title="Media library test")
+    owner = wx.Panel(frame)
+    shell = SimpleNamespace(frame=owner)
+    host = QuillPressHost(shell) if standalone else QuillWordPressHost(shell)
+    other = Mock()
+    owner.Bind(wx.EVT_WINDOW_DESTROY, other)
+    try:
+        for _ in range(3):
+            callback = Mock()
+            with patch.object(owner, "Bind", wraps=owner.Bind) as registered:
+                stop = host.start_repeating(60, callback)
+            timer = next(
+                call.args[2] for call in registered.call_args_list if call.args[0] == wx.EVT_TIMER
+            )
+            assert timer.IsRunning()
+            owner.GetEventHandler().ProcessEvent(wx.TimerEvent(timer))
+            callback.assert_called_once_with()
+            stop()
+            stop()
+            assert not timer.IsRunning()
+            owner.GetEventHandler().ProcessEvent(wx.TimerEvent(timer))
+            callback.assert_called_once_with()
+
+        with patch.object(owner, "Bind", wraps=owner.Bind) as registered:
+            stop = host.start_repeating(60, Mock())
+        timer = next(
+            call.args[2] for call in registered.call_args_list if call.args[0] == wx.EVT_TIMER
+        )
+        owner.Destroy()
+        other.assert_called_once()
+        assert not timer.IsRunning()
+        stop()
+    finally:
+        frame.Destroy()
