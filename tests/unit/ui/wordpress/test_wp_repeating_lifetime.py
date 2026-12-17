@@ -70,14 +70,17 @@ def test_native_timer_is_scoped_to_the_page_and_stops_on_disposal(wx_session_app
             timer = next(
                 call.args[2] for call in registered.call_args_list if call.args[0] == wx.EVT_TIMER
             )
-            assert timer.IsRunning()
-            owner.GetEventHandler().ProcessEvent(wx.TimerEvent(timer))
-            callback.assert_called_once_with()
-            stop()
-            stop()
-            assert not timer.IsRunning()
-            owner.GetEventHandler().ProcessEvent(wx.TimerEvent(timer))
-            callback.assert_called_once_with()
+            try:
+                assert timer.IsRunning()
+                timer.Notify()  # let wx create and route its native event
+                callback.assert_called_once_with()
+                stop()
+                stop()
+                assert not timer.IsRunning()
+                timer.Notify()
+                callback.assert_called_once_with()
+            finally:
+                stop()
 
         with patch.object(owner, "Bind", wraps=owner.Bind) as registered:
             stop = host.start_repeating(60, Mock())
