@@ -3,7 +3,27 @@ name: Security CI
 on:
   push:
     branches: [main]
+    paths:
+      - "quill/**"
+      - "quill-ai-gateway/**"
+      - "standalone/**"
+      - "scripts/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/security-ci.yml"
+      - ".github/workflows/pr-ci.yml"
   pull_request:
+    paths:
+      - "quill/**"
+      - "quill-ai-gateway/**"
+      - "standalone/**"
+      - "scripts/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/security-ci.yml"
+      - ".github/workflows/pr-ci.yml"
 
 permissions:
   contents: read
