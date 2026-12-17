@@ -1,0 +1,170 @@
+name: Isolated Windows Progress order comparison 4450
+
+# Temporary diagnostic only. Never merge this file.
+on:
+  push:
+    branches:
+      - "codex/4450-progress-order-738436aa-0a40d771"
+
+permissions:
+  contents: read
+
+jobs:
+  ordered:
+    name: "Progress and Details Fit (${{ matrix.label }})"
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: main
+            revision: "738436aa6982a63f18f0bbedf206ebc1a5dfe8da"
+          - label: candidate
+            revision: "0a40d771ffa538e86bbdda741f8b4ab1d168561c"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the same test dependencies as PR CI
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[dev,ui]
+      - name: Compare the isolated control and the logged gw1 order
+        timeout-minutes: 20
+        env:
+          EXPECTED_REVISION: ${{ matrix.revision }}
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import xml.etree.ElementTree as ET
+
+          revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          if revision != os.environ["EXPECTED_REVISION"]:
+              raise RuntimeError("Unexpected checkout: " + revision)
+          print("Pinned checkout", revision, "Python", sys.version, flush=True)
+          # Exact gw1 span from job 154060444970. Pass each ID as an argv item,
+          # preserving angle brackets in the two parameterized IDs.
+          sequence = [
+              "tests/unit/ui/test_progress_user_actions.py::test_transcribe_command_drives_the_queue_and_saves_only_finished_output[cancel]",
+              "tests/unit/ui/test_progress_user_actions.py::test_transcribe_command_drives_the_queue_and_saves_only_finished_output[accept]",
+              "tests/unit/ui/test_progress_user_actions.py::test_transcribe_command_drives_the_queue_and_saves_only_finished_output[failure]",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_an_imported_shows_first_read_brings_nothing_new",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_last_published_is_the_newest_episodes_own_date_not_the_clock",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_a_clock_stamp_from_an_older_cast_is_healed_by_the_next_read",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_the_second_read_reports_only_what_is_genuinely_new",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_the_first_read_collects_only_what_the_back_catalogue_setting_asks_for",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_with_the_default_setting_the_first_read_collects_nothing",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_an_emptied_feed_is_reported_as_empty_not_ok",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_an_empty_feeds_first_episode_is_news",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_validators_are_kept_and_sent_only_once_the_show_has_episodes",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_not_modified_is_a_success_with_nothing_new",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_a_failure_keeps_its_plain_reason_for_feed_check",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_a_slow_host_is_not_offered_a_search_for_a_new_feed",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_the_spoken_notice_says_why_and_only_suggests_a_search_when_it_helps",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_a_success_clears_the_reason",
+              "tests/unit/core/podcasts/test_cast_feed_read.py::test_a_refresh_heals_a_title_left_escaped_by_an_older_import",
+              "tests/unit/core/test_remote_sites.py::test_default_port_returns_conventional_ports",
+              "tests/unit/core/test_remote_sites.py::test_remote_site_normalisation_canonicalises_protocol_and_id",
+              "tests/unit/core/test_remote_sites.py::test_save_and_load_round_trips_sorted",
+              "tests/unit/core/test_remote_sites.py::test_upsert_replaces_existing_id",
+              "tests/unit/core/test_remote_sites.py::test_delete_site_drops_matching_id",
+              "tests/unit/core/test_remote_sites.py::test_password_store_falls_back_to_dpapi",
+              "tests/unit/core/test_remote_sites.py::test_delete_password_is_idempotent",
+              "tests/unit/core/test_remote_sites.py::test_save_sites_handles_empty_list",
+              "tests/unit/core/test_remote_sites.py::test_load_reads_legacy_bare_list",
+              "tests/unit/core/test_remote_sites.py::test_new_site_named_like_existing_gets_own_id_and_no_inherited_password",
+              "tests/unit/core/test_remote_sites.py::test_editing_host_without_new_password_drops_the_old_password",
+              "tests/unit/core/test_remote_sites.py::test_editing_without_host_change_keeps_password",
+              "tests/unit/core/test_remote_sites.py::test_one_bad_port_skips_its_row_not_the_list",
+              "tests/unit/core/test_remote_sites.py::test_an_unreadable_sites_file_is_never_rewritten[<lambda>0]",
+              "tests/unit/core/test_remote_sites.py::test_an_unreadable_sites_file_is_never_rewritten[<lambda>1]",
+              "tests/unit/ui/test_list_studio_dialog.py::test_renders_flat_markdown_by_default",
+              "tests/unit/ui/test_list_studio_dialog.py::test_renders_flat_html_when_format_is_html",
+              "tests/unit/ui/test_list_studio_dialog.py::test_definition_model_selects_definition_type",
+              "tests/unit/ui/test_list_studio_dialog.py::test_resolve_source_prompts_and_renders_chosen_fallback",
+              "tests/unit/ui/test_list_studio_dialog.py::test_resolve_source_returns_none_when_prompt_cancelled",
+              "tests/unit/ui/test_list_studio_dialog.py::test_resolve_source_skips_prompt_when_profile_configured",
+              "tests/unit/ui/test_list_studio_dialog.py::test_checklist_render_reflects_checked_state",
+              "tests/unit/ui/test_list_studio_dialog.py::test_multiple_terms_render_as_multiple_dt",
+              "tests/unit/ui/test_list_studio_dialog.py::test_multiple_definitions_render_as_multiple_dd",
+              "tests/unit/ui/test_list_studio_dialog.py::test_lossless_flat_to_definition_conversion_carries_content",
+              "tests/unit/ui/test_list_studio_dialog.py::test_lossy_conversion_blocked_when_declined",
+              "tests/unit/ui/test_list_studio_dialog.py::test_lossy_conversion_proceeds_when_approved",
+              "tests/unit/ui/test_list_studio_dialog.py::test_approve_loss_without_hook_proceeds",
+              "tests/unit/ui/test_list_studio_dialog.py::test_validation_issues_clean_for_a_normal_list",
+              "tests/unit/ui/test_list_studio_dialog.py::test_validation_issues_flags_injected_markup",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_latex_is_wrapped_inline_or_block",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_the_core_command_and_the_quillin_share_one_builder",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_an_inserted_equation_is_one_word_export_recognises",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_mathml_is_inserted_verbatim",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_empty_input_produces_nothing",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_a_selected_inline_equation_comes_back_without_its_delimiters",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_a_selected_block_equation_preselects_block_mode",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_ordinary_selected_text_is_offered_as_is",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_insert_equation_inserts_inline_latex",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_insert_equation_inserts_block_latex",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_insert_equation_prefills_the_selection_for_editing",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_cancelling_inserts_nothing",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_an_empty_equation_inserts_nothing",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_the_command_is_registered_with_a_chord_and_a_feature",
+              "tests/unit/ui/test_main_frame_insert_equation.py::test_main_frame_exposes_the_command",
+              "tests/unit/ui/test_workbench_details_fit.py::test_details_stays_inside_the_window_at_every_size[980x680]",
+          ]
+          # A worker earlier in the suite has already created the session wx.App.
+          # Repeat the full span once with an actual earlier gw1 native test and
+          # every preceding case from the same Progress module.
+          prelude = [
+              "tests/unit/ui/test_menu_routes.py::test_reapply_routes_a_frames_bar",
+              "tests/unit/ui/test_progress_user_actions.py::test_pause_from_a_second_app_waits_for_acknowledgement_and_wakes[True]",
+              "tests/unit/ui/test_progress_user_actions.py::test_pause_from_a_second_app_waits_for_acknowledgement_and_wakes[False]",
+              "tests/unit/ui/test_progress_user_actions.py::test_resume_during_request_and_interrupted_restart_do_not_hang",
+              "tests/unit/ui/test_progress_user_actions.py::test_paused_model_download_honours_its_original_cancel_control",
+              "tests/unit/ui/test_progress_user_actions.py::test_transcribe_progress_preference_survives_restart",
+              "tests/unit/ui/test_progress_user_actions.py::test_speaker_stage_reaches_the_row_status_and_quiet_route_once",
+              "tests/unit/ui/test_progress_user_actions.py::test_cast_and_radio_help_rows_dispatch_the_named_shortcuts",
+              "tests/unit/ui/test_progress_user_actions.py::test_provider_transfer_reports_outcome_without_storing_provider_messages[done]",
+              "tests/unit/ui/test_progress_user_actions.py::test_provider_transfer_reports_outcome_without_storing_provider_messages[stopped]",
+              "tests/unit/ui/test_progress_user_actions.py::test_provider_transfer_reports_outcome_without_storing_provider_messages[failed]",
+              "tests/unit/ui/test_progress_user_actions.py::test_whisperer_and_voice_workers_publish_truthful_controls",
+              "tests/unit/ui/test_progress_user_actions.py::test_transcribe_f6_enter_and_caret_do_not_interfere",
+              "tests/unit/ui/test_progress_user_actions.py::test_running_app_honours_cross_app_move_stop_and_consent",
+          ]
+          cases = [
+              ("details-alone", sequence[-1:]),
+              ("exact-64", sequence),
+              ("native-session-then-exact", prelude + sequence),
+          ]
+          failed = False
+          for label, nodes in cases:
+              output = Path(os.environ["RUNNER_TEMP"]) / (label + ".xml")
+              print("START", label, revision, len(nodes), flush=True)
+              proc = subprocess.run([
+                  sys.executable, "-m", "pytest", "-vv", "-n", "0",
+                  "--timeout=300", "--timeout-method=thread",
+                  "--cov=quill.core", "--cov=quill.io", "--cov-report=",
+                  "--junitxml=" + str(output), *nodes,
+              ], check=False)
+              if not output.is_file():
+                  print("Missing pytest report for", label, flush=True)
+                  failed = True
+                  continue
+              results = list(ET.parse(output).iter("testcase"))
+              actual = [r.attrib["name"] for r in results]
+              expected = [n.split("::")[-1] for n in nodes]
+              errors = [(r.attrib["name"], x.tag) for r in results for x in r
+                        if x.tag in {"error", "failure", "skipped"}]
+              print("RESULT", label, revision, "returned", proc.returncode,
+                    "executed", len(actual), "ordered", actual == expected,
+                    "exceptions", errors, flush=True)
+              if proc.returncode or actual != expected or errors:
+                  failed = True
+          if failed:
+              raise SystemExit(1)
