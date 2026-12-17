@@ -659,3 +659,68 @@ def test_every_scope_has_a_label_a_summary_and_its_own_access_key() -> None:
         assert marker >= 0, f"{scope} has no access key"
         keys.append(label[marker + 1].lower())
     assert len(set(keys)) == len(keys), f"duplicate scope access keys: {keys}"
+
+
+@pytest.mark.parametrize("target", ["title", "notes", "negative", "wildcard"])
+def test_slow_match_keeps_episodes_and_does_not_repeat_for_each_row(
+    target, library_and_show, monkeypatch, request
+):
+    from unittest.mock import Mock
+
+    import regex
+
+    from quill.core.podcasts import filter_patterns
+
+    clock = Mock(return_value=1.0)
+    monkeypatch.setattr(filter_patterns, "monotonic", clock)
+    request.addfinalizer(filter_patterns.matcher.cache_clear)
+
+    from quill.core.podcasts.filter_conditions import (
+        FIELD_NOTES,
+        OP_NOT_REGEX,
+        OP_REGEX,
+        FilterCondition,
+        condition_matches,
+    )
+
+    library, show = library_and_show
+    # A normal phrase and a controlled timeout, never a pathological expression.
+    phrase = f"Morning {target}"
+    operation = Mock(side_effect=TimeoutError)
+    compiled = Mock(search=operation, fullmatch=operation)
+    compile_pattern = regex.compile
+
+    def compile_test(pattern, *args, **kwargs):
+        if isinstance(pattern, str) and "Morning" in pattern and target in pattern:
+            return compiled
+        return compile_pattern(pattern, *args, **kwargs)
+
+    monkeypatch.setattr(regex, "compile", compile_test)
+    if target in ("title", "wildcard"):
+        rule = EpisodeFilterRule(
+            name="Daily",
+            pattern=phrase,
+            pattern_kind=PATTERN_REGEX if target == "title" else PATTERN_WILDCARD,
+        )
+    else:
+        condition = FilterCondition(
+            field=FIELD_NOTES, op=OP_NOT_REGEX if target == "negative" else OP_REGEX, value=phrase
+        )
+        rule = EpisodeFilterRule(name="Daily", conditions=[condition])
+    config = _config(rule, mode=MODE_KEEP_MATCHING, scopes={SCOPE_LIBRARY})
+    maintenance.set_filter(library, show, config)
+    items = show.episodes * 500
+    assert maintenance.visible(library, show, items, SCOPE_LIBRARY) == items
+    assert operation.call_count == 1
+    assert 0 < operation.call_args.kwargs["timeout"] <= 0.05
+    assert all(row.kept for row in filters.preview(config, show.episodes))
+    assert not filters.rule_matches(rule, show.episodes[0])
+    if rule.conditions:
+        assert not condition_matches(rule.conditions[0], show.episodes[0])
+    # Editing the rule must have an immediate effect during recovery.
+    assert filters.rule_matches(_wildcard("*Main*"), show.episodes[0])
+    operation.side_effect = None
+    operation.return_value = None
+    clock.return_value = 10.0
+    assert filters.rule_matches(rule, show.episodes[0]) is (target == "negative")
+    assert operation.call_count == 2
