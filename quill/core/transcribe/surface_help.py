@@ -106,9 +106,11 @@ PURPOSES: dict[str, str] = {
         "Credential Manager. Then choose it as the speech engine in Dictation Settings."
     ),
     "Speech Models": (
-        "The Model Library: download, check or remove the optional speech models. "
-        "Each download shows its size first, is checked before it is used, and can "
-        "be cancelled. A model that did not finish is never marked ready."
+        "Check each model's size and licence before downloading. From a recording, "
+        "Alt+D downloads only, Alt+B downloads and transcribes one recording, and "
+        "Alt+U selects an installed model. Alt+L stops a download. Retry Download "
+        "or Use Another Model keeps the recording selected. Use the Model Library "
+        "to remove models. A model that did not finish is never marked ready."
     ),
     "Dictation Commands": (
         "Everything dictation understands, to read with the arrow keys. In another "
