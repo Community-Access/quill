@@ -180,9 +180,10 @@ def _list(project: Project, args: dict[str, Any]) -> str:
     notes: list[str] = []
     if result.hidden_secrets:
         n = result.hidden_secrets
+        reason = "it looks like a secret" if n == 1 else "they look like secrets"
         notes.append(
-            f"{n} file{'s' if n != 1 else ''} hidden by QUILL because they look like "
-            "secrets; ask the person if you need what is in them."
+            f"{n} file{'s' if n != 1 else ''} hidden because {reason}; "
+            "ask the person if you need what is in them."
         )
     if result.ignored:
         notes.append(f"{result.ignored} ignored by .gitignore and not listed.")

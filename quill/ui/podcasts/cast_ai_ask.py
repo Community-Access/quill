@@ -5,7 +5,7 @@ the adapter (:mod:`quill.ui.podcasts.cast_ai_host`) keeps having no command of
 its own. Everything goes to the AI in use through the shared service, behind
 the same switch and agreement as the rest of Cast's AI.
 
-**Ask** (Ctrl+Shift+8, Help > AI Features > Ask...) is the family's one
+**Ask** (Ctrl+Shift+8, AI > Ask...) is the family's one
 conversation window (:mod:`quill.ui.hosted_ai_app_ask`) about the episode in
 front of you: the show, the episode, where you are in it, the chapter you are
 in, the chapter list and the show notes, read fresh every turn -- never the

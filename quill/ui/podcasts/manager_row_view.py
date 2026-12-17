@@ -162,11 +162,17 @@ class ManagerRowViewMixin:
             )
             if item_id:
                 item = self._download_queue.get(item_id)
+        from quill.core.podcasts.episode_availability import progress_words
+        from quill.core.podcasts.finish_window import window_for
+
+        owner = show if show is not None else getattr(self, "_current_show", None)
         return status_words(
             downloaded_path=str(episode.downloaded_path or ""),
             played=bool(episode.played),
             item_status=item.status if item is not None else "",
             item_error=item.error_message if item is not None else "",
+            # "in progress, 23 min left": the same rule as the In progress filter.
+            progress=progress_words(episode, window_for(getattr(self, "_library", None), owner)),
         )
 
     def _row_show(self, row: int) -> PodcastShow | None:

@@ -134,9 +134,27 @@ class TaskManager:
                 return
             deliver(on_progress, payload)
 
+        def time_out() -> None:
+            logger.warning(
+                "Task timed out operation_id=%s name=%s timeout=%s; cancelling",
+                operation_id,
+                name,
+                timeout_seconds,
+            )
+            token.cancel()
+
         def wrapped() -> Any:
             started = time.monotonic()
             logger.info("Task started operation_id=%s name=%s", operation_id, name)
+            # Enforced cooperatively (review #2497: it was stored and never used).
+            # A thread cannot be killed, so the deadline cancels the token the
+            # task already polls; the timer starts when the work does, not when
+            # it was queued behind other tasks.
+            deadline = None
+            if timeout_seconds is not None and timeout_seconds > 0:
+                deadline = threading.Timer(timeout_seconds, time_out)
+                deadline.daemon = True
+                deadline.start()
             try:
                 result = func(
                     cancellation_token=token,
@@ -181,6 +199,9 @@ class TaskManager:
                 else:
                     task.result_summary = RESULT_FAILED
                 raise
+            finally:
+                if deadline is not None:
+                    deadline.cancel()
 
         # Bind ``task`` *before* submitting so ``wrapped``'s except block (which
         # pre-tags ``task.result_summary``) never runs against an unbound name:

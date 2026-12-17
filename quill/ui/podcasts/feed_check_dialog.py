@@ -32,9 +32,9 @@ Four decisions in the window worth naming:
 
 A failing row says **why**, in a plain sentence, and a feed that is not coming back
 at its address -- removed, a domain gone, a web page where the feed was, an empty
-feed -- offers **Find This Show's New Feed** (check.md bug 8): a search of the
-podcast directories by the show's title, verified candidates, and Replace Feed,
-which keeps everything the podcast already has.
+feed, a feed whose episodes are gone -- offers **Find New Address** (check.md bug
+8, podcastfix.md item 8): Feed Repair's one search, the same command the show's
+own menu has, and a show it finds a home for waits in Needs Review.
 """
 
 from __future__ import annotations
@@ -78,7 +78,7 @@ class FeedCheckWindow:
         retry: Callable[[str], None],
         safe_mode: bool = False,
         change_schedule: Callable[[str], bool] | None = None,
-        find_new_feed: Callable[[str], None] | None = None,
+        find_new_address: Callable[[str], None] | None = None,
     ) -> None:
         import wx
 
@@ -88,7 +88,7 @@ class FeedCheckWindow:
         self._retry = retry
         self._safe_mode = safe_mode
         self._change_schedule = change_schedule
-        self._find_new_feed = find_new_feed
+        self._find_new_address = find_new_address
         self._rows: list[Any] = []
         self._retrying: set[str] = set()
         self._retry_batch: set[str] = set()
@@ -109,9 +109,11 @@ class FeedCheckWindow:
         root.Add(list_label, 0, wx.LEFT | wx.RIGHT, 10)
         self._list = wx.ListCtrl(panel, style=wx.LC_REPORT | wx.BORDER_SIMPLE)
         self._list.SetHelpText(
-            "Every podcast you follow, worst first: the ones failing to check, with "
-            "the reason, then any whose feed is empty, any never checked, any that "
-            "have gone quiet, and then the healthy ones. Nothing here has been "
+            "Every podcast you follow, worst first: any waiting in Needs Review, "
+            "which are not refreshed; the ones failing to check, with the reason; "
+            "any whose feed loads but whose episodes are gone; then any whose feed "
+            "is empty, any never checked, any that have gone quiet, and then the "
+            "healthy ones. Nothing here has been "
             "unfollowed and nothing has stopped being checked -- Cast keeps trying a "
             "failing feed. Shift+F10 opens what you can do to a row."
         )
@@ -135,13 +137,14 @@ class FeedCheckWindow:
             "open it in a browser and see what the publisher is actually sending."
         )
         self._copy_btn.Enable(False)
-        self._find_btn = wx.Button(panel, label="Find This Show's &New Feed...")
+        self._find_btn = wx.Button(panel, label="Find &New Address...")
         self._find_btn.SetHelpText(
             "For a feed that is not coming back at its address -- removed by the "
             "host, a web address that no longer exists, a web page where the feed "
-            "was, or an empty feed: look up this show's title in the podcast "
-            "directories and offer the feeds that answer, with their newest episode's "
-            "date. Replace Feed keeps everything the podcast already has."
+            "was, an empty feed, or a feed whose episodes are gone: look for where "
+            "the show went, in the podcast directories' records, on the show's own "
+            "website and by its name. What Cast finds waits in Needs Review, at "
+            "the top of your podcasts, and nothing changes until you choose."
         )
         self._find_btn.Enable(False)
         # No access key on Close: Escape already serves it, and the letter it gives
@@ -171,7 +174,7 @@ class FeedCheckWindow:
         self._retry_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_retry())
         self._retry_all_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_retry_all())
         self._copy_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_copy())
-        self._find_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_find_new_feed())
+        self._find_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_find_new_address())
 
         self.frame.CentreOnParent()
         self._reload()
@@ -270,14 +273,14 @@ class FeedCheckWindow:
         return bool(
             row is not None
             and row.worth_a_search
-            and self._find_new_feed is not None
+            and self._find_new_address is not None
             and not self._safe_mode
         )
 
-    def _on_find_new_feed(self) -> None:
-        """Find This Show's New Feed on the selected row."""
+    def _on_find_new_address(self) -> None:
+        """Find New Address on the selected row."""
         row = self._selected_row()
-        if row is None or self._find_new_feed is None:
+        if row is None or self._find_new_address is None:
             return
         if self._safe_mode:
             self._announce("Finding podcasts is disabled in Safe Mode.")
@@ -288,7 +291,7 @@ class FeedCheckWindow:
                 "Retry checks it again."
             )
             return
-        self._find_new_feed(row.show_id)
+        self._find_new_address(row.show_id)
 
     # -- the actions ------------------------------------------------------- #
 
@@ -368,7 +371,7 @@ class FeedCheckWindow:
         retry_id, copy_id, schedule_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
         find_id = wx.NewIdRef()
         menu.Append(retry_id, "Chec&k Now")
-        menu.Append(find_id, "Find This Show's &New Feed...")
+        menu.Append(find_id, "Find &New Address...")
         menu.Append(schedule_id, "Change Sc&hedule...")
         menu.Append(copy_id, "&Copy Feed Address")
         menu.Enable(retry_id, not row.is_local and not self._safe_mode)
@@ -376,7 +379,7 @@ class FeedCheckWindow:
         menu.Enable(schedule_id, not row.is_local and self._change_schedule is not None)
         menu.Enable(copy_id, bool(row.feed_url))
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_retry(), id=retry_id)
-        menu.Bind(wx.EVT_MENU, lambda _e: self._on_find_new_feed(), id=find_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._on_find_new_address(), id=find_id)
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_change_schedule(), id=schedule_id)
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_copy(), id=copy_id)
         try:
@@ -421,18 +424,14 @@ def _change_schedule(host: Any, show_id: str) -> bool:
     return bool(show is not None and change_schedule(host, show))
 
 
-def _find_new_feed(host: Any, show_id: str) -> None:
-    from quill.ui.podcasts.new_feed_dialog import find_new_feed_for
+def _find_new_address(host: Any, show_id: str) -> None:
+    """Find New Address from Feed Check: the show menu's own command
+    (podcastfix.md item 8 -- one search, one name, one sentence)."""
+    from quill.ui.podcasts.feed_repair_hooks import find_new_address
 
-    def _replaced() -> None:
-        window = getattr(host, "_feed_check_window", None)
-        if window is not None:
-            try:
-                window.refresh()
-            except RuntimeError:  # the window was closed while the search ran
-                pass
-
-    find_new_feed_for(host, show_id, on_replaced=_replaced)
+    show = host._podcast_library.find_show(show_id)
+    if show is not None:
+        find_new_address(host, show)
 
 
 def open_feed_check(host: Any, *, focus: bool = True, opener: Any = None) -> FeedCheckWindow:
@@ -448,7 +447,7 @@ def open_feed_check(host: Any, *, focus: bool = True, opener: Any = None) -> Fee
             retry=lambda show_id: refresh_feed(owner, show_id),
             safe_mode=bool(getattr(owner, "_safe_mode", False)),
             change_schedule=lambda show_id: _change_schedule(owner, show_id),
-            find_new_feed=lambda show_id: _find_new_feed(owner, show_id),
+            find_new_address=lambda show_id: _find_new_address(owner, show_id),
         )
 
     window: FeedCheckWindow = open_peer(

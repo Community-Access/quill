@@ -2,6 +2,27 @@
 
 QUILL Capture is a small local recorder for short tutorials, demos and voice recordings, and now a live broadcaster too. Record audio, video or both without opening QUILL Studio, or go live to Icecast and SHOUTcast servers. Both applications reuse the same recording engine and the same broadcasting.
 
+## New: save the recording as your own file
+
+- **File > Save recording as…** (Ctrl+Shift+S or F12) opens the standard Save As window. **Save as type** chooses the format and quality together: WAV 16 or 24-bit, FLAC, MP3 from 32 kbps for speech to 320, M4A, Opus, Ogg Vorbis, or MP4 as recorded for a take with a picture. A take with separate tracks can be saved as one mixed file, a file per track, or both.
+- **Stop a save** with Escape or File > Cancel save; only the unfinished file is removed. Closing during a save asks whether to stop it or keep saving.
+- **File > Save recording** (Ctrl+S) saves again where you last saved; **Save a copy…** writes another file.
+- Saving runs in the background and ends with one sentence, such as "Saved interview.mp3, MP3 64 kbps, 12 minutes." Capture remembers your folder and format.
+- **A take you have not saved is asked about** before closing and before recording another: Save, Don't Save or Cancel. Don't Save never deletes the take.
+- **Effects…** now has two named groups, which your screen reader says as you Tab into them.
+
+## New: a calmer window, and your screen reader in the list
+
+- **NVDA, JAWS and Narrator are listed** whenever they run, as rows in the Sources list. Before, Capture missed a screen reader that had not spoken, and always missed JAWS, which speaks through its own speech engine.
+- **Four tabs:** What to Record, Mix and Rehearse, Recordings and Options (Alt+O). Ctrl+Tab moves between them. The first tab has the summary, the sources and Record, and nothing else.
+- **Only what applies is shown:** Stop and save and the other recording buttons appear while you record, Stop rehearsal while a rehearsal plays.
+- **Filter apps** before the list, and rows that say their state and place: "Zoom, Recorded, 2 of 3".
+- **Put sources in order** with Alt+Up and Alt+Down, and hear what each sits between; Ctrl+I says the whole order.
+- **Each row has a menu** (Applications key): include, exclude, move, start muted, level, track, stereo position.
+- **Hear my microphone** while you test, on headphones.
+- **Guided Setup** walks you to a first recording; it is on the Help menu.
+- Choose app file is gone.
+
 ## New: your microphone, marks, and warnings while you record
 
 - **Microphone channels:** record both inputs of a two-input interface mixed (the default), or only the input your microphone is on.
@@ -48,7 +69,8 @@ QUILL Capture is a small local recorder for short tutorials, demos and voice rec
 - Assign optional global recording shortcuts: start or rehearse a checked setup, pause or resume, hide or show the screen, mute or unmute the microphone, ask for status, and stop and save. Nothing is assigned by default.
 - Use Pause to leave both picture and sound out of the saved recording until you resume. Hide Picture still leaves the enabled camera and sound running. Configure the separate start and stop sounds. Native Windows hotkey delivery, focus retention, capture continuity, and cue routing still need hands-on verification.
 
-- Check what was recorded: Recording > Check last recording (Ctrl+Shift+F5) reads the saved file's check, looks at a few moments of the picture, and finds the words you expect on screen, all on this computer. Ask About a Moment (Ctrl+F5) can ask an AI about one moment, only after you approve the exact picture and question. Safe Mode and AI turned off send nothing.
+- Check what was recorded: Recording > Check last recording (Ctrl+Shift+F5) reads the saved file's check, looks at a few moments of the picture, and finds the words you expect on screen, all on this computer. Ask About a Moment (Ctrl+F5) can ask an AI about one moment, only after you approve the exact picture and question, on your signed-in ChatGPT plan (no API key) or your own AI key. Safe Mode and AI turned off send nothing.
+- More secure sites connect: a site address with capital letters in its name now connects, and a site whose first address drops the connection is tried at its next address, the way a web browser does.
 - The family AI menu: Ask (Ctrl+6) about the last check, Which AI Am I Using (Ctrl+8), Choose Your AI (Ctrl+4), and an Accounts and Usage submenu. Copy Report in Check last recording copies the result for a bug report.
 
 ## Experimental: recording one window

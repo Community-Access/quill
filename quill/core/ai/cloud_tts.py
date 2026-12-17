@@ -1,10 +1,16 @@
 """Provider-neutral cloud TTS: catalog, cost estimate, and synthesis dispatch.
 
-The AI Voice feature can read aloud or export through OpenAI TTS
-(:mod:`quill.core.ai.tts`) or Google Gemini TTS (:mod:`quill.core.ai.gemini_tts`).
-This module is the thin selection layer the UI talks to: it lists the providers,
-their models and voices, estimates the cost of a synthesis before it runs, and
-dispatches read-aloud / export to the right backend. wx-free.
+The AI Voice feature can read aloud or export through Google Gemini TTS
+(:mod:`quill.core.ai.gemini_tts`) or, for export, ElevenLabs
+(:mod:`quill.core.ai.elevenlabs_tts`). This module is the thin selection layer
+the UI talks to: it lists the providers, their models and voices, estimates the
+cost of a synthesis before it runs, and dispatches read-aloud / export to the
+right backend. wx-free.
+
+**OpenAI is no longer a provider.** OpenAI shuts down tts-1, tts-1-hd and
+gpt-4o-mini-tts on 2027-01-06 and offers no other model on its speech endpoint
+(see :mod:`quill.core.ai.tts`). A saved ``"openai"`` choice moves on through
+:func:`current_provider`, and the person is told once, where the choice is used.
 """
 
 from __future__ import annotations
@@ -14,27 +20,85 @@ from collections.abc import Callable
 from pathlib import Path
 
 from quill.core.ai import elevenlabs_tts, gemini_tts
-from quill.core.ai import tts as openai_tts
+from quill.core.ai.tts import TTSError
 
-PROVIDERS: tuple[str, ...] = ("openai", "gemini", "elevenlabs")
+PROVIDERS: tuple[str, ...] = ("gemini", "elevenlabs")
+
+#: The AI Voice provider when none, or a retired one, was chosen.
+DEFAULT_PROVIDER = "gemini"
+
+#: Read-aloud providers that no longer have a model to ask for, and why, in the
+#: words the person hears once when their saved choice moves on.
+RETIRED_PROVIDERS: dict[str, str] = {
+    "openai": (
+        "OpenAI shuts down its read-aloud voices on 6 January 2027 and offers no "
+        "replacement QUILL can use"
+    ),
+}
 
 _PROVIDER_LABELS = {"openai": "OpenAI", "gemini": "Google Gemini", "elevenlabs": "ElevenLabs"}
 
-# Pricing for the live cost estimate. OpenAI bills per-character; Gemini bills by
-# tokens, approximated from characters. Figures mirror the AI_TTS_Studio sample
-# and are intentionally conservative -- the estimate is guidance, not a quote.
-_OPENAI_PER_MILLION_CHARS = {"tts-1": 15.0, "tts-1-hd": 30.0}
+# Pricing for the live cost estimate. Gemini bills by tokens, approximated from
+# characters. Google's pricing page (aistudio.google.com/docs/pricing, read
+# 2026-12-15) doubles both 3.8 TTS models from 2027-01-01; these are the 2027
+# prices, so the estimate is never low -- it is guidance, not a quote.
 _GEMINI_INPUT_PER_MILLION_TOKENS = {
-    "gemini-2.5-flash-preview-tts": 0.50,
-    "gemini-2.5-pro-preview-tts": 1.00,
+    gemini_tts.DEFAULT_MODEL: 1.00,
+    gemini_tts.LITE_MODEL: 1.00,
 }
 _GEMINI_OUTPUT_PER_MILLION_TOKENS = {
-    "gemini-2.5-flash-preview-tts": 10.0,
-    "gemini-2.5-pro-preview-tts": 20.0,
+    gemini_tts.DEFAULT_MODEL: 18.0,
+    gemini_tts.LITE_MODEL: 12.0,
 }
 # ~4 chars/token for input; audio output tokens estimated from speaking duration.
 _CHARS_PER_TOKEN = 4.0
 _AUDIO_TOKENS_PER_CHAR = 0.45
+
+
+def current_provider(provider: str) -> str:
+    """*provider*, or :data:`DEFAULT_PROVIDER` when it is retired or unknown."""
+    name = str(provider or "").strip().lower()
+    return name if name in PROVIDERS else DEFAULT_PROVIDER
+
+
+def retired_notice(provider: str) -> str:
+    """The one sentence that says a saved *provider* moved on; "" when it did not."""
+    reason = RETIRED_PROVIDERS.get(str(provider or "").strip().lower(), "")
+    if not reason:
+        return ""
+    return f"{reason}, so AI Voice now uses {provider_label(DEFAULT_PROVIDER)}."
+
+
+def current_model(provider: str, model: str) -> str:
+    """*model* for *provider*, moved to its replacement when the vendor retired it."""
+    if provider == "gemini":
+        return gemini_tts.current_model(model)
+    if provider == "elevenlabs":
+        return elevenlabs_tts.current_model(model)
+    return model
+
+
+def move_retired_choice(settings: object) -> str:
+    """Move a saved AI Voice choice off anything retired; return what to say, or "".
+
+    Changes ``ai_tts_provider``, ``ai_tts_model`` and ``ai_tts_voice`` on
+    *settings* in place. A retired provider moves to :data:`DEFAULT_PROVIDER`
+    and loses its model and voice, which were its own; a retired model of a
+    current provider moves to the vendor's replacement, silently, because the
+    voice the person hears is the one they chose. The caller saves the settings,
+    so the sentence is said once.
+    """
+    saved = str(getattr(settings, "ai_tts_provider", "") or "").strip().lower()
+    provider = current_provider(saved)
+    model = str(getattr(settings, "ai_tts_model", "") or "").strip()
+    if provider != saved:
+        settings.ai_tts_provider = provider  # type: ignore[attr-defined]
+        settings.ai_tts_model = ""  # type: ignore[attr-defined]
+        settings.ai_tts_voice = ""  # type: ignore[attr-defined]
+        return retired_notice(saved)
+    if model and current_model(provider, model) != model:
+        settings.ai_tts_model = current_model(provider, model)  # type: ignore[attr-defined]
+    return ""
 
 
 def provider_label(provider: str) -> str:
@@ -42,18 +106,14 @@ def provider_label(provider: str) -> str:
 
 
 def models_for(provider: str) -> list[str]:
-    if provider == "openai":
-        return [openai_tts.DEFAULT_MODEL, openai_tts.HD_MODEL]
     if provider == "gemini":
-        return [gemini_tts.DEFAULT_MODEL, gemini_tts.PRO_MODEL]
+        return [gemini_tts.DEFAULT_MODEL, gemini_tts.LITE_MODEL]
     if provider == "elevenlabs":
         return [model_id for model_id, _label in elevenlabs_tts.MODELS]
     return []
 
 
 def voices_for(provider: str) -> list[tuple[str, str]]:
-    if provider == "openai":
-        return list(openai_tts.VOICES)
     if provider == "gemini":
         return list(gemini_tts.VOICES)
     if provider == "elevenlabs":
@@ -62,8 +122,6 @@ def voices_for(provider: str) -> list[tuple[str, str]]:
 
 
 def default_voice(provider: str) -> str:
-    if provider == "openai":
-        return openai_tts.DEFAULT_VOICE
     if provider == "gemini":
         return gemini_tts.DEFAULT_VOICE
     if provider == "elevenlabs":
@@ -83,10 +141,8 @@ def estimate_cost_usd(provider: str, model: str, char_count: int) -> float | Non
     rather than implying free).
     """
     chars = max(0, int(char_count))
-    if provider == "openai":
-        rate = _OPENAI_PER_MILLION_CHARS.get(model)
-        return None if rate is None else (chars / 1_000_000.0) * rate
     if provider == "gemini":
+        model = gemini_tts.current_model(model)
         in_rate = _GEMINI_INPUT_PER_MILLION_TOKENS.get(model)
         out_rate = _GEMINI_OUTPUT_PER_MILLION_TOKENS.get(model)
         if in_rate is None or out_rate is None:
@@ -118,17 +174,7 @@ def speak_text(
     stop_event: threading.Event | None = None,
 ) -> None:
     """Read *text* aloud through the selected provider (chunked, cancelable)."""
-    if provider == "openai":
-        openai_tts.speak_text(
-            text,
-            api_key,
-            model=model,
-            voice=voice,
-            speed=speed,
-            on_chunk_complete=on_chunk_complete,
-            stop_event=stop_event,
-        )
-    elif provider == "gemini":
+    if provider == "gemini":
         gemini_tts.speak_text(
             text,
             api_key,
@@ -140,12 +186,12 @@ def speak_text(
     elif provider == "elevenlabs":
         # 1.0 scope is export only; live per-sentence Read Aloud via ElevenLabs
         # (streaming + continuous consent) is roadmap §4.2 (2.0).
-        raise openai_tts.TTSError(
+        raise TTSError(
             "ElevenLabs is available for audio export. Live Read Aloud through "
             "ElevenLabs is planned for a future release — use Export Document as Audio."
         )
     else:
-        raise openai_tts.TTSError(f"Unknown TTS provider: {provider}")
+        raise TTSError(_unknown(provider))
 
 
 def export_audio(
@@ -162,7 +208,7 @@ def export_audio(
 ) -> Path:
     """Export *text* to an audio file, returning the written path.
 
-    OpenAI and ElevenLabs export MP3; Gemini exports WAV (its native PCM output).
+    ElevenLabs exports MP3; Gemini exports WAV (its native PCM output).
     The caller's chosen extension is honoured where the provider supports it.
     """
     out = Path(output_path)
@@ -177,18 +223,6 @@ def export_audio(
             cancel_event=cancel_event,
             on_progress=on_progress,
         )
-    if provider == "openai":
-        openai_tts.export_to_mp3(
-            text,
-            out,
-            api_key,
-            model=model,
-            voice=voice,
-            speed=speed,
-            cancel_event=cancel_event,
-            on_progress=on_progress,
-        )
-        return out
     if provider == "gemini":
         wav_out = out if out.suffix.lower() == ".wav" else out.with_suffix(".wav")
         gemini_tts.export_to_wav(
@@ -201,4 +235,8 @@ def export_audio(
             on_progress=on_progress,
         )
         return wav_out
-    raise openai_tts.TTSError(f"Unknown TTS provider: {provider}")
+    raise TTSError(_unknown(provider))
+
+
+def _unknown(provider: str) -> str:
+    return retired_notice(provider) or f"Unknown TTS provider: {provider}"

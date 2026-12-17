@@ -2,7 +2,9 @@
 
 While work is unsaved, the window keeps one checkpoint in the signed-in
 person's own profile and replaces it, off the UI thread, when the pages or
-their text change. Saving, discarding or closing normally removes it. If one is
+their text change. Saving, discarding or closing normally removes it, except
+that File, New session's Don't Save sets it aside until Scan closes, so pages
+let go of a moment too soon can still come back (scan_sessions). If one is
 still there at the next launch, the person is asked, in words, whether to
 restore it, delete it or decide later. Nothing is restored or deleted without
 that answer, and a person who does not want copies kept can turn them off.
@@ -31,6 +33,14 @@ NOT_SAVED = (
 )
 
 
+def discard_folder(storage):
+    """Remove one of Scan's private picture folders; a locked file is left to Windows."""
+    try:
+        storage.cleanup()
+    except OSError:
+        pass
+
+
 class SessionRecovery:
     recovery = None  # the checkpoint this window owns, when the folder is usable
     recovery_keep = True  # the person's choice; off means nothing is ever copied
@@ -41,6 +51,8 @@ class SessionRecovery:
     recovery_warned = False
     recovery_root = None
     recovery_timer = None
+    recovery_set_aside = ()  # copies New session's Don't Save kept, until Scan closes
+    recovery_handovers = 0  # set-asides still being written
 
     def recovery_commands(self):
         return [
@@ -91,9 +103,15 @@ class SessionRecovery:
         if orphan is None or self.busy:
             return
         when = datetime.fromtimestamp(orphan.modified).strftime("%Y-%m-%d at %H:%M")
+        opening = (
+            f"You started a new session without saving the pages from {when}. A copy is "
+            "kept on this computer until QUILL Scan closes."
+            if orphan.path in self.recovery_set_aside
+            else f"QUILL Scan did not close normally. A recovery copy of unsaved pages from "
+            f"{when} is on this computer."
+        )
         answer = show_message_box(
-            f"QUILL Scan did not close normally. A recovery copy of unsaved pages from {when} "
-            "is on this computer.\n\nYes restores the pages, their order and your edits as "
+            f"{opening}\n\nYes restores the pages, their order and your edits as "
             "unsaved work. No deletes the recovery copy. Cancel keeps it for later; use File, "
             "Recover interrupted session.",
             TITLE,
@@ -151,6 +169,66 @@ class SessionRecovery:
 
         self.worker(lambda: checkpoint.restore(orphan.path, Path(staged.name)), restored)
 
+    def set_aside_recovery(self, keep, storage):
+        """File, New session: hand this session's checkpoint over, then drop *storage*.
+
+        *keep* (Don't Save) writes the pages as they are now and leaves the
+        copy for File, Recover interrupted session until Scan closes normally;
+        otherwise (saved, or nothing unsaved) the copy is removed as a save
+        removes it. A fresh checkpoint takes over for the new session. The
+        old picture folder goes last, on the checkpoint's own thread, because
+        a checkpoint write still in progress is reading from it.
+        """
+        old = self.recovery
+        pool = getattr(self, "recovery_pool", None)
+        if old is None or pool is None:
+            discard_folder(storage)
+            return
+        keep = keep and self.recovery_keep and bool(self.pages)
+        snapshot = [replace(page) for page in self.pages] if keep else []
+        index = next((i for i, page in enumerate(self.pages) if page is self.current), 0)
+        if keep and self.current is not None:
+            snapshot[index].selection = self.editor.GetSelection()
+        restored, self.recovery_restored, self.recovery_mark = self.recovery_restored, None, None
+        try:
+            self.recovery = checkpoint.Checkpoint(self.recovery_root)
+        except (OSError, checkpoint.CheckpointError):
+            self.recovery = None
+
+        def hand_over():
+            kept = False
+            try:
+                if keep:
+                    try:
+                        old.write(snapshot, index)
+                    except checkpoint.CheckpointError:
+                        pass  # the last copy written, if any, is what is kept
+                    kept = old.path.is_file()
+                old.close(keep=kept)
+                if restored is not None and (kept or not keep):
+                    checkpoint.discard(restored)
+            finally:
+                discard_folder(storage)
+            return kept
+
+        if keep:  # listed now, so a close before the write ends still removes it
+            self.recovery_set_aside = (*self.recovery_set_aside, old.path)
+        self.recovery_handovers += 1
+        future = pool.submit(hand_over)
+        future.add_done_callback(lambda done: wx.CallAfter(self.set_aside_done, old, keep, done))
+
+    def set_aside_done(self, old, keep, done):
+        self.recovery_handovers -= 1
+        if self.closed:
+            return
+        kept = done.exception() is None and done.result()
+        if keep and not kept:
+            self.recovery_set_aside = tuple(p for p in self.recovery_set_aside if p != old.path)
+        self.next_interrupted()
+        self.update()
+        if keep and not kept:
+            self.say("The pages you did not save could not be kept for recovery.")
+
     def drop_restored(self):
         if self.recovery_restored is not None:
             checkpoint.discard(self.recovery_restored)
@@ -199,7 +277,8 @@ class SessionRecovery:
         message = (
             "Recovery checkpoints are on. While work is unsaved, QUILL Scan keeps a private "
             "copy of the pages and your edits in your Windows profile, and removes it when "
-            "you save, discard or close normally. Turn them off before working with "
+            "you save, discard or close normally. A new session started without saving "
+            "keeps it until QUILL Scan closes. Turn them off before working with "
             "documents you do not want copied there.\n\nTurn recovery checkpoints off?"
             if on
             else "Recovery checkpoints are off. Nothing is kept if QUILL Scan stops "
@@ -216,6 +295,11 @@ class SessionRecovery:
             self.say("Could not save the recovery setting. Check settings folder permissions.")
             return
         self.recovery_keep = not on
+        if on:  # off: the copies New session set aside go too
+            for path in self.recovery_set_aside:
+                checkpoint.discard(path)
+            self.recovery_set_aside = ()
+            self.next_interrupted()
         self.recovery_tick()
         self.say(
             "Recovery checkpoints off. No private copy is kept."
@@ -227,6 +311,11 @@ class SessionRecovery:
         """Stop on close. *keep* leaves the checkpoint for a close nobody could refuse."""
         if self.recovery_timer is not None:
             self.recovery_timer.Stop()
-            self.recovery_pool.shutdown(wait=False)
+            # A copy New session is still setting aside is finished first, so a
+            # normal close can remove it rather than leave it for the next launch.
+            self.recovery_pool.shutdown(wait=bool(self.recovery_handovers) and not keep)
         if self.recovery is not None:
             self.recovery.close(keep=keep)
+        if not keep:
+            for path in self.recovery_set_aside:
+                checkpoint.discard(path)

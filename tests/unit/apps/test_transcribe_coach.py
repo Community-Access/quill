@@ -290,7 +290,7 @@ def test_the_lesson_host_resolves_and_runs_commands(host: Host) -> None:
     lessons = _LessonHost(host)
     assert lessons.commands.get("transcribe.practice") == host.open_practice
     assert lessons.commands.get("nothing.here") is None
-    assert lessons._binding_for("transcribe.practice") == "Ctrl+Shift+P"
+    assert lessons._binding_for("transcribe.practice") == "Ctrl+Alt+P"
     lessons.commands.run("transcribe.practice")
     assert host._practice_window() is not None
 

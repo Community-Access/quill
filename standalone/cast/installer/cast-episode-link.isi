@@ -1,0 +1,30 @@
+[Registry]
+; Installed editions only. The older quill-cast Share This Moment scheme
+; remains separate. No unconditional undo flag: a different Cast install
+; can replace this association after this instance has been installed.
+; The comment sits under the section header on purpose: both installers
+; include this file at the end of their [Code] section, where a leading ";"
+; line is Pascal, not a comment, and aborted the compile ("'BEGIN' expected").
+Root: HKA; Subkey: "Software\Classes\quillcast"; ValueType: string; ValueName: ""; ValueData: "URL:QUILL Cast episode link"
+Root: HKA; Subkey: "Software\Classes\quillcast"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\quillcast\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" --episode-link ""%1"""
+
+[Code]
+<event('CurUninstallStepChanged')>
+procedure RemoveOwnedCastEpisodeProtocol(Step: TUninstallStep);
+var
+  RootKey: Integer;
+  Actual, Expected: String;
+begin
+  if Step <> usUninstall then
+    Exit;
+  if IsAdminInstallMode then
+    RootKey := HKLM
+  else
+    RootKey := HKCU;
+  Expected := ExpandConstant('"{app}\{#AppExeName}" --episode-link "%1"');
+  if RegQueryStringValue(RootKey, 'Software\Classes\quillcast\shell\open\command',
+                         '', Actual) then
+    if CompareText(Actual, Expected) = 0 then
+      RegDeleteKeyIncludingSubkeys(RootKey, 'Software\Classes\quillcast');
+end;

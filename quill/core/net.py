@@ -38,15 +38,18 @@ turns the error into the one sentence every app says about it.
 
 from __future__ import annotations
 
+import socket
 import ssl
 import threading
 import urllib.error
+from typing import Any
 
 __all__ = [
     "CERTIFICATE_SENTENCE",
     "certificate_problem",
     "configure_ssl_trust",
     "context_for",
+    "http_ssl_context",
     "is_certificate_failure",
     "ssl_trust_configured",
     "verified_ssl_context",
@@ -82,19 +85,177 @@ def ssl_trust_configured() -> bool:
     return _SSL_TRUST_CONFIGURED
 
 
+#: Errors during a handshake that mean "this address, not this site": the
+#: next address of the same name is worth a try. A certificate that does not
+#: verify is never one of them -- it is the same name everywhere.
+_ADDRESS_ERRORS: tuple[type[BaseException], ...] = (
+    ConnectionResetError,
+    ConnectionAbortedError,
+    ssl.SSLEOFError,
+    TimeoutError,
+)
+#: The most addresses of one name a handshake tries, the first included.
+MAX_ADDRESS_ATTEMPTS = 4
+
+_FAMILY_CLASS: type[ssl.SSLContext] | None = None
+
+
+def _interleaved(addresses: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """IPv6 and IPv4 alternately (RFC 8305), so one bad family is not tried
+    over and over before the other gets a turn."""
+    six = [a for a in addresses if a[0] == socket.AF_INET6]
+    four = [a for a in addresses if a[0] != socket.AF_INET6]
+    out: list[tuple[int, str]] = []
+    while six or four:
+        if six:
+            out.append(six.pop(0))
+        if four:
+            out.append(four.pop(0))
+    return out
+
+
+def _family_context_class() -> type[ssl.SSLContext]:
+    """truststore's context, with the three things a browser does that a bare
+    ``http.client`` handshake does not (C:\\root\\podcastfix.md items 1-4).
+
+    1. **The name in lower case.** Host names ignore case, but ``http.client``
+       sends the server name exactly as the link spells it, and some servers
+       refuse a mixed-case one with a TLS "internal error":
+       ``https://www.EyesOnSuccess.net/feed`` failed in QUILL Cast while curl
+       and every browser read it.
+    2. **ALPN ``http/1.1``** (see :func:`http_ssl_context`): WordPress.com's bot
+       check answers a handshake that names no protocol with a 403 page.
+    3. **The next address when one resets.** A name with several addresses
+       (CloudFront, and every IPv6-and-IPv4 host) can have one that resets the
+       handshake: here CloudFront's IPv6 route reset about one in two, and
+       ``socket.create_connection`` moves on only when the *connection* fails,
+       never when the handshake after it does. So the handshake itself tries the
+       name's other addresses. Only when the socket it was given is connected
+       to one of that name's own addresses: through a proxy, or on a connection
+       pinned to checked addresses (:mod:`quill.core.net_public`), it never
+       goes anywhere else.
+    """
+    global _FAMILY_CLASS
+    if _FAMILY_CLASS is not None:
+        return _FAMILY_CLASS
+    import truststore
+
+    class FamilySSLContext(truststore.SSLContext):  # type: ignore[misc]
+        #: False on a connection that must stay on the addresses it was given.
+        address_fallback = True
+
+        def wrap_socket(  # type: ignore[override]
+            self,
+            sock: socket.socket,
+            server_side: bool = False,
+            do_handshake_on_connect: bool = True,
+            suppress_ragged_eofs: bool = True,
+            server_hostname: str | None = None,
+            session: ssl.SSLSession | None = None,
+        ) -> ssl.SSLSocket:
+            name = server_hostname.lower() if isinstance(server_hostname, str) else None
+            options: dict[str, Any] = {
+                "server_side": server_side,
+                "do_handshake_on_connect": do_handshake_on_connect,
+                "suppress_ragged_eofs": suppress_ragged_eofs,
+                "session": session,
+            }
+            try:
+                peer = sock.getpeername()
+                timeout = sock.gettimeout()
+            except OSError:
+                peer, timeout = None, None
+            try:
+                return super().wrap_socket(sock, server_hostname=name, **options)  # type: ignore[no-any-return]
+            except ssl.SSLCertVerificationError:
+                raise
+            except _ADDRESS_ERRORS as error:
+                if (
+                    server_side
+                    or not self.address_fallback
+                    or not do_handshake_on_connect
+                    or not name
+                    or not isinstance(peer, tuple)
+                ):
+                    raise
+                return self._next_address(name, peer, timeout, error, options)
+
+        def _next_address(
+            self,
+            name: str,
+            peer: tuple[object, ...],
+            timeout: float | None,
+            error: BaseException,
+            options: dict[str, Any],
+        ) -> ssl.SSLSocket:
+            host, port = str(peer[0]), int(str(peer[1]))
+            try:
+                infos = socket.getaddrinfo(name, port, type=socket.SOCK_STREAM)
+            except OSError:
+                raise error from None
+            listed = [(int(i[0]), str(i[4][0])) for i in infos]
+            if host not in {address for _family, address in listed}:
+                raise error  # a proxy or a pinned address: never go elsewhere
+            others = [a for a in _interleaved(listed) if a[1] != host]
+            seen: set[str] = set()
+            for family, address in others[: MAX_ADDRESS_ATTEMPTS - 1]:
+                if address in seen:
+                    continue
+                seen.add(address)
+                raw = socket.socket(family, socket.SOCK_STREAM)
+                try:
+                    raw.settimeout(timeout)
+                    raw.connect((address, port))
+                    return super().wrap_socket(raw, server_hostname=name, **options)  # type: ignore[no-any-return]
+                except ssl.SSLCertVerificationError:
+                    raw.close()
+                    raise
+                except OSError:
+                    raw.close()
+            raise error
+
+        def wrap_bio(  # type: ignore[override]
+            self,
+            incoming: ssl.MemoryBIO,
+            outgoing: ssl.MemoryBIO,
+            server_side: bool = False,
+            server_hostname: str | None = None,
+            session: ssl.SSLSession | None = None,
+        ) -> ssl.SSLObject:
+            name = server_hostname.lower() if isinstance(server_hostname, str) else None
+            return super().wrap_bio(  # type: ignore[no-any-return]
+                incoming, outgoing, server_side=server_side, server_hostname=name, session=session
+            )
+
+    _FAMILY_CLASS = FamilySSLContext
+    return FamilySSLContext
+
+
 def verified_ssl_context() -> ssl.SSLContext:
     """Return a native-store SSL context that always verifies certificates.
 
     The operating-system store can include organization-managed roots and
     retrieve missing intermediates. Certificate and hostname verification
-    remain enabled.
+    remain enabled. The context also handshakes the way a browser does:
+    the server name in lower case, ALPN ``http/1.1``, and the name's next
+    address when one resets the handshake (:func:`_family_context_class`).
+    Every caller speaks HTTP/1.1 or a WebSocket upgraded from it, which is
+    what makes ALPN ``http/1.1`` right for all of them; a client that wants
+    HTTP/2 (httpx) sets its own protocols on the context, which replaces these.
     """
-    import truststore
-
-    context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context = _family_context_class()(ssl.PROTOCOL_TLS_CLIENT)
     context.check_hostname = True
     context.verify_mode = ssl.CERT_REQUIRED
+    context.set_alpn_protocols(["http/1.1"])
     return context
+
+
+def http_ssl_context() -> ssl.SSLContext:
+    """:func:`verified_ssl_context`, named for the HTTP/1.1 callers that asked
+    for ALPN before every context had it (WordPress.com's bot check answers a
+    handshake with no ALPN with a "Checking your browser" page and a 403:
+    iaccessibility.net's podcast feeds failed in QUILL Cast that way)."""
+    return verified_ssl_context()
 
 
 def context_for(url: str) -> ssl.SSLContext | None:

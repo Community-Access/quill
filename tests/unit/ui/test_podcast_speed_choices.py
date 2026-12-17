@@ -71,8 +71,8 @@ class TestFindingTheRightRow:
         assert choices_for(2.4)[-1] == "2.4x (custom)"
 
     def test_a_speed_beyond_the_range_is_clamped_rather_than_invented(self):
-        assert speed_at(index_for(9.0), 9.0) <= max(5.0, max(_SPEED_VALUES))
-        assert speed_at(index_for(0.1), 0.1) >= 0.5
+        assert speed_at(index_for(150.0), 150.0) <= 100.0
+        assert speed_at(index_for(0.1), 0.1) >= 0.25
 
     def test_the_selection_is_read_back_as_a_number_not_a_string(self):
         """Parsing the label back was the other half of the same mistake."""

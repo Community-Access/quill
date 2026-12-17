@@ -57,3 +57,17 @@ def test_committed_snapshot_parses_real_stations():
     playable = [s for s in snap.stations if s.feeds]
     assert len(playable) >= 100  # ~144 have feeds
     assert all(p.feeds[0].startswith("http") for p in playable[:5])
+
+
+def test_nonfinite_counts_do_not_drop_good_states():
+    from quill.core.radio.wxindex_models import parse_states
+
+    for bad in (float("inf"), float("-inf"), float("nan")):
+        rows = parse_states([
+            {"state_slug": "aa", "station_count": bad, "stations_with_feeds": bad},
+            {"state_slug": "bb", "station_count": 7, "stations_with_feeds": "2"},
+        ])
+        assert [(r.slug, r.station_count, r.stations_with_feeds) for r in rows] == [
+            ("aa", 0, 0),
+            ("bb", 7, 2),
+        ]

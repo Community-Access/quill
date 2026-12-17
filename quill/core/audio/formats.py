@@ -542,3 +542,31 @@ def format_label(fmt: str) -> str:
     """The chooser label for a format id (falls back to the id in capitals)."""
     key = fmt.strip().lower()
     return FORMAT_LABELS.get(key, key.upper())
+
+
+#: The Advanced bit-rate choices in kbps, after the "use the preset" sentinel.
+#: 32 to 80 are for speech (a voice recording or a podcast); 128 up for music.
+BITRATE_CHOICES: tuple[tuple[str, str], ...] = (
+    ("", "Auto (use preset)"),
+    ("32", "32 kbps (speech, smallest)"),
+    ("48", "48 kbps (speech)"),
+    ("64", "64 kbps (voice, podcasts)"),
+    ("80", "80 kbps"),
+    ("96", "96 kbps"),
+    ("128", "128 kbps"),
+    ("192", "192 kbps"),
+    ("256", "256 kbps"),
+    ("320", "320 kbps"),
+)
+
+#: libvorbis will not start below about 48 kbps for stereo at 44.1 kHz
+#: ("encoder setup failed", measured 2026-12-14), while MP3, AAC and Opus all
+#: take the speech rates above, so Ogg Vorbis is raised to this floor.
+VORBIS_MIN_KBPS = 48
+
+
+def bitrate_arg(codec: str, kbps: int) -> str:
+    """ffmpeg's ``-b:a`` value for *kbps*, raised where the encoder needs it."""
+    if codec == "libvorbis":
+        kbps = max(int(kbps), VORBIS_MIN_KBPS)
+    return f"{int(kbps)}k"

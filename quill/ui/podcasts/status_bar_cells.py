@@ -41,6 +41,7 @@ from typing import Any
 
 from quill.core.podcasts.speed_scale import speed_label
 from quill.ui.podcasts.window_title import inbox_count
+from quill.ui.work_progress_commands import progress_cell_spec
 
 __all__ = ["CellSpec", "build_specs", "call_host"]
 
@@ -190,6 +191,9 @@ def build_specs(host: Any, wx: Any) -> list[CellSpec]:
             live_help=lambda: downloads_help(host),
             build_menu=lambda menu: _append(host, wx, menu, _DOWNLOAD_ROWS),
         ),
+        # Long background work across the family (transcription plan 6): a
+        # recording QUILL or Transcribe is transcribing, a speech model coming
+        # down. Enter opens the Progress window; its menu has Say Progress.
         CellSpec(
             key="notifications",
             name="Notifications",
@@ -221,6 +225,8 @@ def build_specs(host: Any, wx: Any) -> list[CellSpec]:
             activate=lambda: announce_clock(host),
             help="The current time. Press Enter to hear the full date and time.",
         ),
+        # Progress just before AI, which stays last.
+        progress_cell_spec(CellSpec, host, wx, bar="_cast_status_bar"),
         CellSpec(
             key="ai",
             name="AI",
@@ -524,8 +530,10 @@ def _append(host: Any, wx: Any, menu: Any, rows: tuple[tuple[str, str], ...]) ->
     nothing announces the loss (GATE-14). Lists this short are quicker to arrow
     than to remember a letter for.
     """
+    from quill.ui.menu_lifetime import popup_id
+
     for label, method in rows:
-        item_id = wx.NewIdRef()
+        item_id = popup_id(menu, wx)
         menu.Append(item_id, label)
         menu.Bind(wx.EVT_MENU, lambda _e, m=method: call_host(host, m), id=item_id)
 

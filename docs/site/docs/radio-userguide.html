@@ -992,6 +992,14 @@ Recording</strong>, with the time, while a recording runs.</li>
 <li><strong>Notifications</strong>, with how many you have not read,
 such as “3 new”, or “None new”.</li>
 <li><strong>Time</strong>, the time of day.</li>
+<li><strong>Progress</strong>, at the end before the AI cell, with long
+work running in the background on this computer, such as “Transcribing
+meeting, 42%, 6 minutes left” or a speech model downloading; blank when
+nothing is running. Enter opens the family’s <strong>Progress</strong>
+window, and its menu has <strong>Progress…</strong> and <strong>Say
+Progress</strong>, each with its key. While you are on the cell it
+changes only for a new step or another ten percent, so it is not read
+again every second.</li>
 </ol>
 <p>To use it:</p>
 <ol type="1">
@@ -1030,6 +1038,20 @@ stations.”</li>
 <p>To hide or show the whole bar, press
 <strong>Ctrl+Shift+Alt+B</strong> (<strong>View &gt; Show Status
 Bar</strong>).</p>
+<p><strong>Say Progress</strong> (<strong>Ctrl+Shift+PageDown</strong>,
+in the Help menu beside Activity) speaks what the Progress cell says, in
+full words, without moving you: “Nothing is running in the background”,
+or “Transcribing meeting, 42 percent, about 6 minutes left.”
+<strong>Progress…</strong> (<strong>Ctrl+Shift+PageUp</strong>, beside
+it) opens the Progress window. They are the same keys in every
+QuillVille app. Neither has an access key: every letter of both is taken
+in the Help menu.</p>
+<p>Choose a running job. <strong>Pause</strong> (Alt+P) waits for the
+next safe break. The row changes from <strong>Pausing</strong> to
+<strong>Paused</strong>. <strong>Resume</strong> (Alt+E) carries on.
+Some downloads can report only start and finish. Tab to
+<strong>Details</strong> for the next step after a failure. Escape
+returns you to Radio.</p>
 <h4 id="what-the-status-line-is-telling-you">What the status line is
 telling you</h4>
 <p>The Now playing box, the tray icon’s tooltip and the first line of
@@ -2147,13 +2169,20 @@ podcast episode, a recording or a downloaded file.</p>
 <ul>
 <li><strong>Play Faster</strong> (Ctrl+Shift+Up), <strong>Play
 Slower</strong> (Ctrl+Shift+Down) and <strong>Normal Speed</strong>
-(Ctrl+Shift+0) step through round speeds from a quarter of normal up to
-four times. Quill Radio remembers the speed for that kind of thing: a
-speed you choose for a recording applies to every recording, and one you
-choose on a YouTube row applies to YouTube rows. While a <strong>podcast
-episode</strong> plays, the speed is remembered for that show, and you
-hear “Remembered for this show”. Normal Speed forgets it and tells you
-so.</li>
+(Ctrl+Shift+0) change the speed from a quarter of normal up to five
+times, a quarter step at a time. <strong>Set Speed…</strong>
+(Ctrl+Alt+Shift+Up) lets you type a speed, such as 2.5, or a change such
+as x2, /2, +0.5 or +20%; it says what it set, and if it cannot read what
+you typed it says why and changes nothing. How far each press goes, and
+the fastest speed (up to 100 times, with the pitch kept), are
+<strong>Speed Steps…</strong> and <strong>Fastest Speed…</strong> in
+Preferences, shared by every Quill app: choose fine steps of 0.05 there
+and Play Faster moves 1 to 1.05. Quill Radio remembers the speed for
+that kind of thing: a speed you choose for a recording applies to every
+recording, and one you choose on a YouTube row applies to YouTube rows.
+While a <strong>podcast episode</strong> plays, the speed is remembered
+for that show, and you hear “Remembered for this show”. Normal Speed
+forgets it and tells you so.</li>
 <li><strong>Rewind</strong> and <strong>Forward</strong> move you along,
 the same way as on live radio: 12 seconds for one tap, a minute for two
 quick taps, five minutes for three, 5 seconds a repeat while you hold
@@ -5175,6 +5204,31 @@ being made it offers <strong>Stop Recording</strong>. Its menus are
 Songs</strong>, Alt+Shift+T, and <strong>Close</strong>, Ctrl+W),
 <strong>Station</strong> and <strong>Window</strong>. To choose what
 each row says, see “What each row says” in Chapter 14.</p>
+<h4 id="transcribe-a-saved-recording">Transcribe a saved recording</h4>
+<ol type="1">
+<li>Press <strong>Ctrl+Shift+R</strong> (<strong>Record &gt;
+Recordings…</strong>). Select one finished local recording and clear any
+other marks. Press <strong>Shift+F10</strong>, then <strong>T</strong>
+for <strong>Transcribe Recording</strong>. This command appears only
+when Radio finds QUILL Transcribe. For portable copies keep the
+<code>QuillRadio</code> and <code>QuillTranscribe</code> folders side by
+side.</li>
+<li><strong>Transcribe a Recording</strong> opens in QUILL Transcribe
+with that file selected. Choose the language and a local model, or use
+<strong>Get More Models</strong>. <strong>Download</strong> keeps the
+recording selected. <strong>Download and Transcribe</strong> starts that
+job after verification. <strong>Escape</strong> closes the dialog
+without starting a job.</li>
+<li>To use a cloud service, choose <strong>Add a Cloud Service</strong>
+to set up your own account or refresh the OpenAI model list. Select a
+cloud model and choose <strong>Transcribe</strong>. Review the service
+and estimated cost, or the notice that a price is unavailable. Only
+<strong>Yes</strong> sends the recording. Safe Mode blocks cloud use and
+downloads.</li>
+</ol>
+<p>Opening the dialog leaves your file in place and sends no audio. It
+cannot transcribe a live stream. If the file changed, select it again in
+Radio.</p>
 <h4 id="winamp-keys-in-radio-recordings">Winamp keys in Radio
 Recordings</h4>
 <p>If Winamp’s classic keys are second nature to you, they work in the
@@ -7186,20 +7240,21 @@ opens.</li>
 <li>Your cursor is in the transcript, an ordinary box you can read but
 not change. Arrow through it, select text, or use your screen reader’s
 review cursor.</li>
-<li>Press <strong>Enter</strong> on any line to play from the moment
-that line was spoken. The <strong>Play from Here</strong> button does
-the same.</li>
+<li>Press <strong>Enter</strong> on a timed line to play from the moment
+it was spoken. The <strong>Play from Here</strong> button does the
+same.</li>
 <li>Press <strong>Ctrl+F</strong> (or <strong>Find…</strong>) to search.
 Each match tells you where it is, such as “Found at 12 minutes 8
 seconds”.</li>
 <li>The other buttons are <strong>Copy</strong>, <strong>Links…</strong>
-(Ctrl+Shift+L, every web address in the transcript), <strong>Save
-As…</strong> (plain text, WebVTT or SubRip), and <strong>Open in
-QUILL</strong> (Alt+Q). Open in QUILL saves the transcript in your
-Documents folder, in a folder called Quill Radio, names the video and
-the moment your cursor is on, and opens it in QUILL with the cursor on
-that line. Radio says where it saved it first. Without QUILL it opens in
-QUILL Lite; with neither, it stays saved and Radio says so.</li>
+(Ctrl+Shift+L, every web address in the visible text), <strong>Save
+As…</strong> (Word, Markdown, HTML, plain text, WebVTT, SubRip or
+Podcast transcript JSON), and <strong>Open in QUILL</strong> (Alt+Q).
+Open in QUILL saves the transcript in your Documents folder, in a folder
+called Quill Radio, names the video and the moment your cursor is on,
+and opens it in QUILL with the cursor on that line. Radio says where it
+saved it first. Without QUILL it opens in QUILL Lite; with neither, it
+stays saved and Radio says so.</li>
 <li>Press <strong>Escape</strong> to close.</li>
 </ol>
 <p>If the captions were made automatically, the heading says so. A live
@@ -7207,6 +7262,169 @@ stream has no transcript and tells you so, and so does a video with no
 captions. For a podcast episode whose feed publishes a transcript, use
 <strong>View Transcript…</strong> on the episode’s menu in Browse
 Stations.</p>
+<h4 id="move-through-a-transcript">Move through a transcript</h4>
+<p>In the read-only transcript, <strong>Alt+N</strong> opens
+<strong>Navigate</strong>. Press <strong>D</strong> to explore the
+reader keys without running them. Try <strong>S</strong>, then press
+<strong>Escape</strong> to stop describing keys. In a document or a text
+entry box, these letters still type normally. Press <strong>F1</strong>
+for help on a control.</p>
+<p>Try following one guest. Find a phrase with <strong>Ctrl+F</strong>,
+then press <strong>W</strong> to hear the speaker, time, section and
+turn when available. Press <strong>Alt+S</strong> to move to that
+person’s next turn. Press <strong>F</strong> to read only that person’s
+turns. Press <strong>F</strong> again or <strong>Escape</strong> to show
+everyone. Your place stays on the words you were reading. A section list
+needs chapter headings. A plain text transcript has no audio times.</p>
+<table>
+<thead>
+<tr>
+<th>Reader key</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Down</td>
+<td>Moves to the next line: the next turn, or the next paragraph of a
+long one.</td>
+</tr>
+<tr>
+<td>Up</td>
+<td>Moves to the line above.</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Moves to the next time somebody else starts speaking, skipping the
+rest of this speaker’s paragraphs.</td>
+</tr>
+<tr>
+<td>Shift+S</td>
+<td>Moves back to where the previous speaker started.</td>
+</tr>
+<tr>
+<td>Alt+S</td>
+<td>Moves to the next turn by the person speaking on this line.</td>
+</tr>
+<tr>
+<td>Alt+Shift+S</td>
+<td>Moves to the previous turn by the person speaking on this line.</td>
+</tr>
+<tr>
+<td>H</td>
+<td>Moves to the next section heading, which says when the section
+starts.</td>
+</tr>
+<tr>
+<td>Shift+H</td>
+<td>Moves to the heading of the section you are in, or the one before
+it.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+H</td>
+<td>Lists every section with its time. Enter goes to the one you
+choose.</td>
+</tr>
+<tr>
+<td>Ctrl+G</td>
+<td>Goes to a time you type: minutes (“10”), minutes and seconds
+(“10:00”), or hours, minutes and seconds (“1:02:30”).</td>
+</tr>
+<tr>
+<td>Ctrl+.</td>
+<td>Moves to the line being played now. Playback never moves your place
+by itself.</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Plays from the line you are on, when this transcript’s recording is
+playing.</td>
+</tr>
+<tr>
+<td>W</td>
+<td>Says who is speaking, the section, the time and which turn this
+is.</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Finds words in the transcript and says when they were said and by
+whom.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Finds the same words again, further on.</td>
+</tr>
+<tr>
+<td>Shift+F3</td>
+<td>Finds the same words again, further back.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+L</td>
+<td>Lists every web address in the transcript, to open or copy.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Names the speaker on this line everywhere in the transcript, and
+keeps the name for next time. A name another speaker has offers to merge
+the two.</td>
+</tr>
+<tr>
+<td>V</td>
+<td>Show or hide speaker names without moving off the current
+words.</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Choose none, section headings, each turn, each paragraph or a
+regular interval.</td>
+</tr>
+<tr>
+<td>Shift+T</td>
+<td>Hide times or restore the last visible timestamp setting.</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Shows only the turns of the speaker on this line. F again, or
+Escape, shows everyone.</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Describe a reader key without running it. D or Escape exits.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+N</td>
+<td>Starts every paragraph with the speaker’s name, not only the first
+one of each turn. Off unless you turn it on; kept for every
+transcript.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Names and times</strong></p>
+<p>Press <strong>V</strong> to show or hide speakers. Press
+<strong>T</strong> to choose no timestamps, section headings only, each
+speaker turn, each paragraph, or every 1 to 1,440 minutes.
+<strong>Shift+T</strong> hides times or restores the last visible
+choice. Names and times are independent. Hiding either keeps the data.
+You can still jump to a turn or a time and ask where you are. These
+choices carry over to the next transcript in the family of apps.</p>
+<p>On a speaker’s line press <strong>F2</strong>. Enter the name once to
+change it throughout this transcript. Clear the name to restore its
+number. A name already in use offers to merge the two voices.
+<strong>No</strong> is selected. Check carefully before choosing
+<strong>Yes</strong> because the merge has no Undo command. If there are
+no speaker labels to begin with, a rename cannot add them.</p>
+<p><strong>Save a copy</strong></p>
+<p>Press <strong>Alt+A</strong> for <strong>Save As</strong>. Choose
+Word, Markdown, plain text or HTML. For a timed source, WebVTT, SubRip
+and podcast JSON are available too. You can choose names and times for
+just this file. Captions always keep times. Export always includes all
+turns, even during a speaker filter. The original recording and
+transcript stay as they were unless you deliberately replace a file.</p>
+<p>Local name edits go into a companion file ending in
+.quill-transcript.json beside the original. For an online episode or
+video the edited copy stays in the local transcript-edits folder. A
+changed source can make previous edits inapplicable. Keep the companion
+file private, just as you would the original transcript.</p>
 <h4 id="read-a-videos-comments-step-by-step">Read a video’s comments,
 step by step</h4>
 <ol type="1">
@@ -7759,6 +7977,31 @@ record of being told, never the episodes or stations themselves.</li>
 </ol>
 <p>QUILL Cast shares the same list, so whichever app you have open can
 show you what the other one found.</p>
+<p>Open <strong>Help &gt; Notifications…</strong> with
+<strong>Ctrl+Alt+Shift+F3</strong>. Press Enter on a notice from QUILL
+or QUILL Transcribe.</p>
+<p>Choose a completed transcript to open the read-only transcript
+reader. Use <strong>Find</strong>, <strong>Copy</strong>, <strong>Save
+As</strong> or <strong>Open in QUILL</strong>. Open in QUILL saves a
+copy under Documents. Transcripts from the shared profile are available
+here. Lite keeps its own profile.</p>
+<p>If a shared notice says the file is unreadable, keep the original. In
+the app that last saved it, save a separate copy as UTF-8 text, up to 32
+MB. You can open the copy with <strong>Read Transcript…</strong> in
+QUILL or QUILL Transcribe. For a missing or empty file, use a
+backup.</p>
+<p>Choose the notification or press Enter on its entry in
+<strong>Notifications</strong>. A failed transcription or a model
+download opens <strong>Progress</strong> on that attempt. Read
+<strong>Details</strong> and choose <strong>Retry</strong> if offered.
+If a dialog is in front, finish or close it first. Press
+<strong>Ctrl+Shift+PageUp</strong> to return to Progress at any
+time.</p>
+<p>Press <strong>Shift+F9</strong> for <strong>Activity</strong>. Recent
+speech model downloads are still there after you restart. <strong>Clear
+List</strong> clears the session. To remove a saved download record,
+select it in <strong>Progress</strong> and choose
+<strong>Forget</strong>. This keeps the installed files.</p>
 <h4 id="whats-new-in-one-key">What’s New, in one key</h4>
 <p><strong>Community &gt; What’s New</strong> (Alt+Shift+N) tells you,
 in one sentence, what arrived since you last looked, without opening

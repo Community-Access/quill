@@ -246,7 +246,7 @@ def cast_task_tools(
             shown_ids.clear()
             for index, show in enumerate(library.shows, start=1):
                 shown_ids[f"F{index}"] = show.id
-                unplayed = sum(1 for e in show.episodes if not e.played)
+                unplayed = sum(1 for e in show.episodes if e.unheard)
                 line = f"F{index}. {show.title}. In {_folder_name(library, show.folder_id)}"
                 line += f". {_plural(unplayed, 'episode')} not played"
                 if getattr(show, "is_local", False):

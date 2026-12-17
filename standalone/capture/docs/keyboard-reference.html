@@ -269,23 +269,68 @@ control.</li>
 <li><strong>Ctrl+F1:</strong> open the user guide.</li>
 <li><strong>Ctrl+Shift+P:</strong> open the command palette.</li>
 </ul>
-<h2 id="main-window-buttons">Main window buttons</h2>
-<p>Each button has its own Alt key. A button that does not apply right
-now is unavailable.</p>
+<h2 id="the-tabs">The tabs</h2>
 <ul>
-<li><strong>Refresh sources:</strong> Alt+E.</li>
-<li><strong>Change save folder:</strong> Alt+G.</li>
-<li><strong>Save choices as preset:</strong> Alt+S.</li>
-<li><strong>Check Camera Framing:</strong> Alt+A.</li>
-<li><strong>Check:</strong> Alt+C.</li>
-<li><strong>Five-second rehearsal:</strong> Alt+O.</li>
-<li><strong>Record:</strong> Alt+D.</li>
-<li><strong>Mute microphone / Unmute microphone:</strong> Alt+M.</li>
-<li><strong>Pause / Resume:</strong> Alt+U.</li>
-<li><strong>Hide screen / Show screen:</strong> Alt+N.</li>
-<li><strong>Stop and save:</strong> Alt+T.</li>
-<li><strong>Discard last rehearsal:</strong> Alt+L.</li>
-<li><strong>Play last file:</strong> Alt+P.</li>
+<li><strong>Ctrl+Tab</strong> and <strong>Ctrl+Shift+Tab</strong>, or
+<strong>Ctrl+Page Down</strong> and <strong>Ctrl+Page Up:</strong> move
+between <strong>What to Record</strong>, <strong>Mix and
+Rehearse</strong>, <strong>Recordings</strong> and
+<strong>Options</strong>. Focus lands on the tab’s first control.</li>
+<li><strong>Alt+O:</strong> go to <strong>Options</strong> (View &gt;
+Options).</li>
+<li><strong>Record</strong> and <strong>Stop and save</strong> are also
+<strong>Recording &gt; Record</strong> and <strong>Recording &gt; Stop
+and save</strong>, so they work from every tab. F9 and Shift+F9 are not
+theirs: in every QuillVille app those keys are Activity and Repeat Last
+Result.</li>
+</ul>
+<h2 id="the-sources-list-what-to-record">The Sources list (What to
+Record)</h2>
+<ul>
+<li><strong>Filter apps:</strong> type to narrow the list; the number
+that match is spoken when you pause. Type <strong>recorded</strong> or
+<strong>playing</strong> for those views. <strong>Down Arrow</strong>
+goes to the list; <strong>Escape</strong> clears the filter.</li>
+<li><strong>Space:</strong> record the selected app or screen reader, or
+leave it out. During a take, mute or unmute it in the recording.</li>
+<li><strong>Alt+Up, Alt+Down, Alt+Home, Alt+End:</strong> move a
+recorded source up, down, to the top or to the bottom of the order;
+Capture says where it landed and its neighbours.</li>
+<li><strong>Ctrl+I:</strong> say the whole recording order.</li>
+<li><strong>Applications key, Shift+F10:</strong> the row’s menu:
+Include (record), Exclude (do not record), the four moves, Say the
+recording order, Start this app muted, Level, Track and Stereo
+position.</li>
+<li><strong>Delete:</strong> forget a saved app file that is left
+out.</li>
+</ul>
+<h2 id="buttons">Buttons</h2>
+<p>Each button has its own Alt key, on its own tab. A button that does
+not apply right now is not shown.</p>
+<ul>
+<li><strong>What to Record:</strong> Check (Alt+C), Record (Alt+D);
+while recording, Stop and save (Alt+T), Pause or Resume (Alt+U), Mute or
+Unmute microphone (Alt+M), Hide or Show screen (Alt+N).</li>
+<li><strong>Mix and Rehearse:</strong> Five-second rehearsal has no Alt
+key on the tab (Alt+O is Options); use <strong>Recording &gt;
+Five-second rehearsal</strong> (Alt+R, V). <strong>Rehearse the
+mix:</strong> Ctrl+F8. <strong>Stop rehearsal:</strong> Ctrl+Shift+F8 or
+Escape. <strong>Hear my microphone:</strong> Mix &gt; Hear my microphone
+(Alt+X, E).</li>
+<li><strong>Recordings:</strong> Play last file (Alt+P), Save recording
+as… (no Alt key; Ctrl+Shift+S or F12 anywhere), Edit in Studio (Alt+S),
+Record again (Alt+G), Check last recording (Alt+K; Ctrl+Shift+F5
+anywhere), Ask about a moment (Ctrl+F5 anywhere), Discard last rehearsal
+(Alt+L), Open save folder.</li>
+<li><strong>Options:</strong> Check Camera Framing (Alt+A), Choose
+windows (Alt+W), Change save folder and Save choices as preset (no Alt
+key: Alt+G and Alt+S are Record again and Edit in Studio; use the File
+menu), Refresh sources (Alt+E).</li>
+<li><strong>Effects… window</strong> (Mix and Rehearse): two groups,
+<strong>Heard while rehearsing and recording</strong> and
+<strong>Applied when the recording is saved, not heard while
+rehearsing</strong>; the group’s name is spoken as Tab moves into
+it.</li>
 <li><strong>Microphone sound…:</strong> no Alt key, because Alt+I opens
 the AI menu; Tab to it after <strong>Microphone channels</strong>. In
 its window: Gain (Alt+A), Take out rumble below 80 hertz (Alt+T), Gate
@@ -293,6 +338,31 @@ its window: Gain (Alt+A), Take out rumble below 80 hertz (Alt+T), Gate
 (Alt+R). <strong>Shift+Up</strong> or <strong>Shift+Down</strong> moves
 a number in bigger steps. <strong>Enter</strong> keeps the changes;
 <strong>Escape</strong> puts back what you had.</li>
+</ul>
+<h2 id="saving-a-recording">Saving a recording</h2>
+<ul>
+<li><strong>Ctrl+S:</strong> File &gt; Save recording: save the take
+again where you last saved it; the first time, it is Save As.</li>
+<li><strong>Ctrl+Shift+S or F12:</strong> File &gt; Save recording as…:
+the standard Save As window. <strong>Save as type</strong> is the format
+and its quality (WAV 16 or 24-bit, FLAC, MP3 32 to 320 kbps, M4A, Opus,
+Ogg Vorbis, and MP4 as recorded for a take with a picture). A take with
+separate tracks then asks: one mixed file, one file per track, or
+both.</li>
+<li><strong>File &gt; Save a copy…</strong> (Alt+F, then C): another
+file, without changing where Save puts the take.</li>
+<li><strong>Escape while saving</strong>, or <strong>File &gt; Cancel
+save</strong> (Alt+F, then V): stop the save. Only the unfinished file
+is removed; “Save cancelled.” While a rehearsal plays, Escape stops the
+rehearsal instead.</li>
+<li><strong>Closing while saving</strong> asks: <strong>Stop the save
+and close</strong> (Alt+S) or <strong>Keep saving</strong> (Alt+K), the
+default for Enter and Escape.</li>
+<li><strong>Unsaved recording</strong> question, when closing or
+pressing Record or Record again with a take you have not saved:
+<strong>Save</strong>, <strong>Don’t Save</strong> and
+<strong>Cancel</strong>; Tab moves between them, and Enter and Escape
+are Cancel. Don’t Save deletes nothing.</li>
 </ul>
 <h2 id="actions-to-look-for">Actions to look for</h2>
 <ul>
@@ -329,8 +399,8 @@ sheet beside the recording. Also in the tray menu, and you can give it a
 global shortcut.</li>
 <li><strong>Mute every app (Alt+Shift+M):</strong> while recording, mute
 every program in the recording and keep the microphone; again to bring
-them back. Space on a program in Application audio mutes just that one.
-You can also give it a global shortcut.</li>
+them back. Space on a program in Sources mutes just that one. You can
+also give it a global shortcut.</li>
 <li><strong>What’s Being Recorded? (Alt+Shift+A):</strong> says the
 microphone and each included app: contributing (its sound is reaching
 the recording now), quiet, muted, disconnected or not running. Before a
@@ -345,25 +415,27 @@ sent.</li>
 <li><strong>AI menu (Alt+I):</strong> Ask (Ctrl+6) about the last check,
 Which AI Am I Using (Ctrl+8) and Choose Your AI (Ctrl+4). Its Accounts
 and Usage submenu holds Use My ChatGPT Subscription (Alt+F5), Use My Own
-AI Key (Alt+F2, needed for Ask About a Moment), AI Usage
-(Ctrl+Alt+Shift+F2) and Privacy Agreement (Ctrl+Alt+Shift+K).</li>
+AI Key (Alt+F2; Ask About a Moment needs this or a signed-in ChatGPT
+plan with a model that accepts pictures), AI Usage (Ctrl+Alt+Shift+F2)
+and Privacy Agreement (Ctrl+Alt+Shift+K).</li>
 <li><strong>In the Check Last Recording window:</strong> Result (Alt+R),
 Words to look for (Alt+F; Enter looks), Look (Alt+L), Moments (Alt+M),
 Question about the selected moment (Alt+Q), Ask About This Moment
 (Alt+A), Answer (Alt+N), Copy Report (Alt+C), and Escape to close.</li>
-<li><strong>Change save folder</strong> is Alt+G and <strong>Five-second
-rehearsal</strong> is Alt+O, so that Alt+I opens the AI menu as in the
-other QuillVille apps.</li>
+<li><strong>Help &gt; Guided Setup:</strong> four short steps to a first
+recording; offered once on first run.</li>
 <li><strong>Check for updates:</strong> check the Capture channel
 without silently installing anything.</li>
-<li><strong>Menu commands without a key:</strong> File has <strong>Open
-save folder</strong> and <strong>Exit</strong>. View has
-<strong>Recording details</strong>, <strong>Minimize to system
-tray</strong> and <strong>System tray preferences</strong>. Recording
-has <strong>Focus capture sources</strong>, <strong>Announce recording
-status</strong>, and separate <strong>Hide screen picture</strong> and
-<strong>Show screen picture</strong>. Help has <strong>Repeat last
-announcement</strong>. All of them are also in the command palette.</li>
+<li><strong>Menu commands without a key:</strong> File has <strong>Save
+a copy</strong>, <strong>Cancel save</strong> (Escape while saving),
+<strong>Open save folder</strong> and <strong>Exit</strong>. View has
+<strong>Recording details</strong>, <strong>Options</strong> (Alt+O),
+<strong>Minimize to system tray</strong> and <strong>System tray
+preferences</strong>. Recording has <strong>Focus capture
+sources</strong>, <strong>Announce recording status</strong>, and
+separate <strong>Hide screen picture</strong> and <strong>Show screen
+picture</strong>. Help has <strong>Repeat last announcement</strong>.
+All of them are also in the command palette.</li>
 <li><strong>In Global Recording Shortcuts:</strong>
 <strong>Assign</strong> (Alt+A), <strong>Clear</strong> (Alt+L),
 <strong>Save</strong> (Alt+S).</li>

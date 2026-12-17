@@ -33,7 +33,9 @@ def ordered(lines: Sequence[Any]) -> list[Any]:
 
 def _by_name(target: WordPressApi, route: str, name: str) -> Mapping[str, Any] | None:
     try:
-        found = target.get(route, search=name, _fields="id,name")
+        # 100, WordPress's cap: the default 10 missed the exact name among
+        # longer ones ("News" behind "News 1" to "News 12") (#2636).
+        found = target.get(route, search=name, _fields="id,name", per_page=100)
     except WordPressApiError:
         return None
     rows = [f for f in found if isinstance(f, dict)] if isinstance(found, list) else []

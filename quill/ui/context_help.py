@@ -246,6 +246,11 @@ def quill_window_purpose(title: str) -> str:
         return channel
     if stripped in lite_surface_help.SHARED_WITH_QUILL:
         return lite_surface_help.purpose_for_title(stripped)
+    from quill.core.windows_dictation.surface_help import PROGRESS_PREFIX_PURPOSES
+
+    for prefix, purpose in PROGRESS_PREFIX_PURPOSES:  # "Progress - QUILL"
+        if stripped.startswith(prefix):
+            return purpose
     return ""
 
 

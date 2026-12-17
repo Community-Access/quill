@@ -81,7 +81,7 @@ class Pick:
 
 def _unstarted(episode: PodcastEpisode) -> bool:
     """Genuinely unheard: not played, and not part-way through."""
-    return not episode.played and int(getattr(episode, "position_ms", 0) or 0) <= 0
+    return episode.unheard and int(getattr(episode, "position_ms", 0) or 0) <= 0
 
 
 def _sort_key(pair: tuple[PodcastShow, PodcastEpisode]) -> tuple[float, str]:

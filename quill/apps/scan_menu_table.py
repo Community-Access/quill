@@ -23,6 +23,7 @@ import wx
 
 from quill.apps.scan_about import show_about
 from quill.apps.scan_afterwards import open_label
+from quill.apps.scan_flatbeds import twain_switched
 from quill.io.scanning.options import ScanOptions
 from quill.ui import app_context_help, menu_palette
 
@@ -80,7 +81,7 @@ TOGGLE_SPEECH = {
     ),
     "skip_blank": (
         "Blank pages will be skipped. Ctrl+Z brings one back.",
-        "Blank pages will be kept and flagged.",
+        "Every page will be read, even ones that look blank.",
     ),
     "book_mode": (
         "Book mode on. F5 scans the next book page.",
@@ -110,6 +111,10 @@ TOGGLE_SPEECH = {
         "Beta features are on. Perspective Connect jobs is in the Scan menu.",
         "Beta features are off.",
     ),
+    "use_twain": (
+        "Scan will also list TWAIN drivers. Press F4 to look for them.",
+        "Scan will use Windows scanning (WIA) only, and will not start TWAIN drivers.",
+    ),
     "read_after_scan": (
         "Pages will be read after scanning.",
         "Pages will be kept as pictures only. Shift+F5 scans and reads one page.",
@@ -128,6 +133,7 @@ class ScanMenus:
     def feature_rows(self):
         """Every row the features offer, by key: (label, handler)."""
         rows = [
+            *self.session_commands(),
             *self.recovery_commands(),
             *self.alt_text_commands(),
             *self.revise_commands(),
@@ -146,6 +152,7 @@ class ScanMenus:
             *self.camera_commands(),
             *self.phone_wifi_commands(),
             *self.connect_commands(),
+            *self.diagnose_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -161,12 +168,13 @@ class ScanMenus:
             (
                 "&File",
                 [
+                    row("new_session", "&New session\tCtrl+N"),
                     ("open", "&Open session...\tCtrl+O", lambda: self.session(False)),
                     ("session", "Save &session...\tCtrl+Shift+S", lambda: self.session(True)),
                     row("recover", "&Recover interrupted session..."),
                     None,
                     ("text", "Save page &text...\tCtrl+S", lambda: self.save(False)),
-                    ("pdf", "Save as searchable &PDF...", self.export_pdf),
+                    ("pdf", "Export as &PDF...", self.export_pdf),
                     ("document_text", "Save &all text...", self.export_document_text),
                     row("open_quill", open_label(self.editor_found())),
                     Sub(
@@ -310,6 +318,8 @@ class ScanMenus:
                                 lambda: self.source.open_printers(),
                             ),
                             row("preset_save", "Save this scanner as a &preset..."),
+                            None,
+                            Toggle("twain_toggle", "Also list &TWAIN drivers", "use_twain"),
                         ],
                     ),
                 ],
@@ -391,6 +401,7 @@ class ScanMenus:
                     row("previous_heading", "Previous h&eading\tShift+F11"),
                     None,
                     row("compare", "&Compare reading models on this page..."),
+                    row("diagnose_blank", "&Diagnose blank page...\tCtrl+Shift+B"),
                     None,
                     row("revise", "Re&vise this copy with AI..."),
                     row("online_ocr", "Try &online OCR..."),
@@ -408,7 +419,7 @@ class ScanMenus:
             (
                 "&Batch",
                 [
-                    row("import_images", "&Add pictures or PDFs from this computer..."),
+                    row("import_images", "&Add files...\tCtrl+Shift+O"),
                     row("paste_picture", "&Paste a picture as a page\tCtrl+Shift+V"),
                     row("batch_report", "&Batch report..."),
                     row("ocr_chosen", "&Read selected pages..."),
@@ -429,6 +440,11 @@ class ScanMenus:
                     ("changes", "What’s &new...", lambda: self.open_doc("CHANGELOG")),
                     row("check_pc", "Check this &PC..."),
                     row("face_model", "Get the &face model for Face in View..."),
+                    None,
+                    ("updates", "Check for up&dates...\tCtrl+Alt+U", self.check_for_updates),
+                    ("report_issue", "Report an &issue...\tCtrl+Alt+F2", self.report_issue),
+                    ("email_support", "&Email support...", self.email_support),
+                    None,
                     ("about", "&About QUILL Scan...", lambda: show_about(self)),
                 ],
             ),
@@ -514,7 +530,10 @@ class ScanMenus:
         self.show_toggles()
         self.show_beta_rows()
         on, off = TOGGLE_SPEECH.get(option, ("On.", "Off."))
-        self.say(on if value else off)
+        message = on if value else off
+        if option == "use_twain":
+            message += twain_switched(self, value)
+        self.say(message)
 
     def open_doc(self, stem):
         base = (

@@ -491,6 +491,42 @@ open. “Opening the Web page for offline reading in your browser.”
 <strong>Open</strong> in Documents in My Scribe Account opens what Open
 Result would, Word before the Kindle book, not just the file downloaded
 last.</p>
+<h3 id="what-to-know-about-each-format">What to know about each
+format</h3>
+<p>Scribe’s output is what it is today, and the apps plan around it
+rather than wait for it to change. These are the things worth knowing
+before you ask for a format. The same words are the F1 help on that
+format’s check box in the Convert dialog.</p>
+<ul>
+<li><strong>Accessible HTML.</strong> The pictures are not in the file,
+only their names; the Web page for offline reading has them.</li>
+<li><strong>Tagged PDF.</strong> QUILL opens it as text only when you
+choose Open in QUILL; Word or the accessible HTML read better.</li>
+<li><strong>EPUB.</strong> QUILL opens it. QUILL Lite does not read
+EPUB, so it goes to QUILL or your own ebook reader.</li>
+<li><strong>Kindle (MOBI).</strong> It is for older Kindles, copied over
+USB. No QUILL app reads it, and Amazon’s Send to Kindle takes the EPUB
+instead.</li>
+<li><strong>DAISY (text and audio).</strong> DAISY 3, its audio split
+into one file for each section. The book begins with its title spoken,
+which the MP3 leaves out, so the two differ in length by that
+title.</li>
+<li><strong>MP3 audio.</strong> One audio file. It leaves out the spoken
+title the DAISY book begins with, so it is a little shorter than the
+DAISY audio.</li>
+<li><strong>Braille (BRF).</strong> American English grade 2 braille
+(EBAE), not UEB, unless you choose another table. Characters that are
+not braille cells are kept, and Validate BRF Layout lists them.</li>
+<li><strong>Web page for offline reading.</strong> One HTML file with
+its pictures inside. Open it in your browser, not an editor, where each
+picture would be one very long line.</li>
+</ul>
+<p><strong>Scribe’s own limits.</strong> Scribe does not publish how
+many documents it takes at once or how fast. Only one document is sent
+at a time, and if Scribe asks for a pause, the app waits a minute, says
+so once, and tries again. The Mathematics setting is in beta and makes
+no MathML in any format; an equation comes as a picture whose
+description reads it in words.</p>
 <h2 id="the-scribe-commands">The Scribe commands</h2>
 <ul>
 <li><strong>Convert a File…</strong> opens a file picker that shows only
@@ -603,8 +639,11 @@ print.</li>
 <li><strong>Pictures and maths</strong>: Describe the pictures,
 Mathematics (beta), and Email me when it is finished (Scribe’s own
 email). Mathematics does not make MathML today: equations come as
-pictures whose alt text reads the equation in words. The email, one for
-each format, starts unchecked unless you checked it last time.</li>
+pictures whose alt text reads the equation in words. It is in beta at
+Scribe, so results may differ with it on and off, and Scribe welcomes
+feedback. The email, one for each format, starts unchecked unless you
+checked it last time, and it applies to that conversion only: it never
+changes your Scribe account’s own email setting.</li>
 <li><strong>Also save as my Scribe account defaults</strong>, off every
 time.</li>
 <li><strong>Password for</strong> the file, only when a PDF needs one,
@@ -645,6 +684,13 @@ for Human Review…</strong>, <strong>Copy Details</strong>,
 </ul>
 <p>In the list, Enter opens the result, Delete removes the row, and the
 Applications key lists every command. Escape closes the window.</p>
+<p>The time left is Scribe’s latest estimate, not a guess made from the
+file size. QUILL Lite shows it only while Scribe is converting. If the
+live connection has been quiet for 15 seconds, it reads the output again
+for the latest stage, percent and estimate, without uploading the
+document again. The latest line uses plain words, such as “MP3 audio:
+converting, 26 percent.” Downloads and finished jobs do not show an old
+conversion estimate.</p>
 <h3 id="what-you-hear">What you hear</h3>
 <p>To start with, QUILL Lite says nothing about a conversion while you
 write. Its progress is in Conversions and Scribe Status, for when you
@@ -783,6 +829,28 @@ password-protected PDF: press <strong>Send and Convert</strong>, type
 the password in <strong>Password for</strong> the file, and press it
 again. If it was wrong, the job waits in Conversions on This Computer;
 use <strong>Enter Password…</strong> there.</p>
+<h2 id="sending-files-from-file-explorer">Sending files from File
+Explorer</h2>
+<p>QUILL Lite’s installer can add <strong>Convert with Scribe for
+Documents in QUILL Lite</strong> to File Explorer’s Send To menu. It is
+a check box on the installer’s page of options, and it is not checked
+until you check it. Select one or more files in File Explorer, open the
+context menu, choose Send To, then Convert with Scribe for Documents in
+QUILL Lite.</p>
+<p>QUILL Lite starts, or comes to the front if it is running, and the
+Convert dialog opens once for all the files you sent. It shows
+<strong>What will be sent</strong> and asks before anything is: choosing
+the item sends nothing by itself. Files Scribe does not take are named
+there, after “Not sent:”.</p>
+<p>If a dialog is open in QUILL Lite when the files arrive, the Convert
+dialog does not open on top of it. You hear once, for example, “Convert
+with Scribe for Documents is waiting until you close Preferences.”, and
+it opens when you close that window. If Scribe for Documents is turned
+off, nothing is sent, and you hear how to turn it on: Tools, Customize
+Features.</p>
+<p>To take the item off the Send To menu, run the installer again and
+clear its check box, or delete the shortcut from your Send To
+folder.</p>
 <h2 id="scribe-for-documents-in-the-other-quill-apps">Scribe for
 Documents in the other QUILL apps</h2>
 <p>QUILL Lite shares Scribe for Documents with the rest of the QUILL

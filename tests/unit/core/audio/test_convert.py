@@ -40,6 +40,38 @@ def test_build_command_mp3_cbr_bitrate_wins_over_vbr() -> None:
     assert "-q:a" not in cmd
 
 
+def test_speech_bit_rates_below_96_reach_the_encoder() -> None:
+    # Voice at 64 kbps (or 32 and 48) is a real choice for MP3, AAC and Opus.
+    for fmt, dest in (("mp3", "out.mp3"), ("m4a", "out.m4a"), ("opus", "out.opus")):
+        for kbps in (32, 48, 64):
+            cmd = cv.build_convert_command(
+                "ffmpeg", _job("in.wav", dest, ConversionSpec(fmt=fmt, bitrate_kbps=kbps))
+            )
+            assert cmd[cmd.index("-b:a") + 1] == f"{kbps}k", (fmt, kbps)
+
+
+def test_ogg_vorbis_is_raised_to_its_lowest_working_rate() -> None:
+    # libvorbis will not start below about 48 kbps for stereo 44.1 kHz, so a
+    # speech rate must not fail the whole file.
+    cmd = cv.build_convert_command(
+        "ffmpeg", _job("in.wav", "out.ogg", ConversionSpec(fmt="ogg", bitrate_kbps=32))
+    )
+    assert cmd[cmd.index("-b:a") + 1] == "48k"
+    cmd = cv.build_convert_command(
+        "ffmpeg", _job("in.wav", "out.ogg", ConversionSpec(fmt="ogg", bitrate_kbps=64))
+    )
+    assert cmd[cmd.index("-b:a") + 1] == "64k"
+
+
+def test_the_bit_rate_list_offers_speech_rates() -> None:
+    from quill.ui.audio_studio.convert_audio_dialog import _BITRATE_CHOICES
+
+    values = [value for value, _label in _BITRATE_CHOICES]
+    assert values[0] == ""
+    assert {"32", "48", "64", "80"} <= set(values)
+    assert [int(v) for v in values[1:]] == sorted(int(v) for v in values[1:])
+
+
 def test_build_command_wav_bit_depth_selects_pcm_codec() -> None:
     cmd = cv.build_convert_command(
         "ffmpeg", _job("in.mp3", "out.wav", ConversionSpec(fmt="wav", bit_depth=24))

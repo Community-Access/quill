@@ -30,9 +30,10 @@ def test_cloud_voices_are_multilingual_premium_tier() -> None:
     cloud = vl.cloud_voices_for_language("es")
     assert cloud, "cloud providers should offer voices for any language"
     assert all(v.tier == "cloud" and v.dialect == "multilingual" for v in cloud)
-    # ElevenLabs / OpenAI / Gemini all appear.
+    # ElevenLabs and Gemini appear; OpenAI read-aloud is retired (6 January 2027).
     engines = {v.engine for v in cloud}
-    assert {"openai", "gemini", "elevenlabs"} <= engines
+    assert {"gemini", "elevenlabs"} <= engines
+    assert "openai" not in engines
 
 
 def test_voices_for_language_local_first_then_cloud() -> None:

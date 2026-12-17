@@ -174,7 +174,24 @@ def _docx_set_page_number_format(section: Any, *, roman: bool, start: int) -> No
         from docx.oxml import OxmlElement
 
         pg_num = OxmlElement("w:pgNumType")
-        sect_pr.append(pg_num)
+    else:
+        # Reuse any chapter settings, even if an earlier export appended this late.
+        sect_pr.remove(pg_num)
+    # CT_SectPr puts numbering after line numbers and before columns.
+    sect_pr.insert_element_before(
+        pg_num,
+        "w:cols",
+        "w:formProt",
+        "w:vAlign",
+        "w:noEndnote",
+        "w:titlePg",
+        "w:textDirection",
+        "w:bidi",
+        "w:rtlGutter",
+        "w:docGrid",
+        "w:printerSettings",
+        "w:sectPrChange",
+    )
     if roman:
         pg_num.set(qn("w:fmt"), "lowerRoman")
     if start != 1:
