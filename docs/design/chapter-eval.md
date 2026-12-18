@@ -12,6 +12,7 @@ A clue is kept only if it moves these numbers. A clue that does not is dropped, 
 
 - `quill/core/podcasts/chapter_eval.py` is the scorer. It is pure and strict-typed.
 - `quill/core/podcasts/chapter_eval_cases.py` holds the case format and the corpus loader.
+- `quill/core/podcasts/chapter_segment.py` is the shipped tier 3 segmenter. `chapter_inference.py` re-exports it.
 - `quill/core/podcasts/chapter_finders_experimental.py` holds the finder registry and the variants under test. **Nothing in the app imports it.**
 - `quill/tools/chapter_eval_corpus.py` is the corpus builder. It needs the network.
 - `quill/tools/chapter_eval_feeds.json` is the committed feed list: show names and feed addresses only.
@@ -63,6 +64,7 @@ python -m quill.tools.chapter_eval list
 
 - `--corpus DIR` points at another corpus. The default is the folder above.
 - `--tier transcript|silence|cascade` picks the baseline. The default, `transcript`, is the shipped tier 3.
+- `--candidate transcript-old` scores tier 3 as it was before 15 December 2026, for comparison.
 - `--candidate NAME`, which may be repeated, adds a finder from the registry. Each one is printed beside the baseline with the differences.
 - `--json` prints the same numbers, plus one row per episode, as JSON.
 
@@ -150,3 +152,52 @@ Limits of this measurement:
 - Some hosting platforms offer machine-made chapters. The corpus does not record which publishers wrote theirs by hand.
 - Only Practical AI and Build Your SaaS mark speakers, so a speaker-change clue cannot be measured here yet.
 - No audio was downloaded, so the silence tier was not scored.
+
+## Promoted: depth thinning and the pause clue, 15 December 2026 (#4464)
+
+The `pause` variant is now the shipped tier 3, in `chapter_segment.py`:
+
+- Close candidate breaks are settled by depth, deepest first, not by time order.
+- A gap of 2 s or more between one line's end and the next line's start lowers the cohesion score there by one spread.
+- The parser now keeps each cue's end time (WebVTT, SRT and Podcasting 2.0 JSON). A transcript without end times gets no pause clue, and the finder then behaves like `depth`.
+
+The old finder stays in the registry as `transcript-old`. `test_the_pause_variant_is_the_shipped_finder` holds `pause` and `transcript` together. Nothing changes for an episode with chapters of its own: the feed's chapters, ID3 chapters and show-note times are still asked first, and an inferred list never replaces them.
+
+**Before and after, micro, on the same 27 episodes.**
+
+| Finder | F1 at 15 s | F1 at 30 s | F1 at 60 s | Pk | WindowDiff | Breaks proposed | Title overlap |
+|---|---|---|---|---|---|---|---|
+| Before (`transcript-old`) | 12.6 | 20.1 | 35.0 | 0.475 | 0.519 | 396 | 4.6% |
+| After (`transcript`) | 18.0 (+5.4) | 26.5 (+6.4) | 37.2 (+2.1) | 0.445 | 0.480 | 363 | 5.8% |
+
+- Precision at 30 s rose from 21.7 to 30.0, and recall from 18.7 to 23.7. Macro F1 at 30 s rose from 19.2 to 25.6.
+- At 30 s it is still just below the `even` floor (27.9), but 1.4 points from it rather than 7.8.
+- Title overlap rose only because different breaks were matched. The titles are made the same way.
+- The three synthetic fixtures score 100 before and after.
+
+### Rebuild and verification on 16 December 2026
+
+The nine rolling feeds yielded three cases each, with 460 published breaks.
+I saved the timed text and chapter marks once and ran both versions against
+that same local copy. Feed contents can change. Treat this as a repeat of
+the evaluation on current examples, not a new independent test set.
+No audio was fetched.
+
+| Finder | F1 at 15 s | F1 at 30 s | F1 at 60 s | Pk | WindowDiff | Breaks proposed | Title overlap |
+|---|---|---|---|---|---|---|---|
+| Earlier finder (`transcript-old`) | 13.3 | 20.4 | 35.1 | 0.472 | 0.517 | 395 | 4.6% |
+| Depth only | 15.3 | 23.0 | 36.3 | 0.454 | 0.487 | 350 | 5.2% |
+| Depth and pauses (`transcript` or `pause`) | 18.0 | 26.6 | 37.1 | 0.442 | 0.477 | 360 | 5.8% |
+| Equal slices given the published count | 13.3 | 27.9 | 49.1 | 0.495 | 0.508 | 456 | — |
+
+At 30 seconds, 109 of 360 proposed breaks matched a published one, up
+from 87 of 395. Micro F1 rose by 6.2 points. Seven shows improved, while
+School of Podcasting and The Audacity to Podcast lost 1.5 and 3.9 points
+respectively. Equal slices still beat the finder on F1 at 30 and 60
+seconds when given a count that Cast does not know.
+
+The candidate and the new default returned the same starts and titles
+on all 27 episodes. The old default and `transcript-old` also agreed.
+The three synthetic episodes kept all ten matches. A missing or invalid
+end time supplies no pause clue. A pause on its own cannot create a
+section in a transcript whose vocabulary stays the same.

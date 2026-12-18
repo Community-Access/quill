@@ -258,7 +258,9 @@ def test_silero_segmenter_feeds_whole_windows_and_flushes() -> None:
             self.flushed = True
 
     vad = Vad()
-    segmenter = file_transcribe._SileroSegmenter(vad)
+    from quill.core.windows_dictation.file_segments import _SileroSegmenter
+
+    segmenter = _SileroSegmenter(vad)
     found = segmenter.accept(np.zeros(1600, dtype=np.float32))
     assert set(vad.windows) == {512} and len(vad.windows) == 3
     assert found[0].start == 512 and found[0].end == 1024
@@ -399,6 +401,9 @@ def test_unknown_duration_without_readers_on_non_windows(monkeypatch, tmp_path) 
 
 @pytest.fixture
 def downloaded(monkeypatch):
+    from quill.core.windows_dictation import recording_models
+
+    monkeypatch.setattr(recording_models, "bundled", lambda language: ("whisper", "moonshine"))
     from quill.core.windows_dictation import model_store, openai_models
     from quill.core.windows_dictation.model_catalog import downloadable
 

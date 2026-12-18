@@ -105,7 +105,7 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "now_playing",
         "Now Playing window",
         "The console for the playing episode: the slider, chapters, your note, the "
-        "show notes. Off, the status bar and the Episode menu still play everything.",
+        "show notes. Off, the status bar and the Playback menu still play everything.",
     ),
     _area(
         "playing",
@@ -368,7 +368,7 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "around",
         "ai_features",
         "AI features",
-        "Help > AI Features: the family's AI on the show notes. Each AI feature is "
+        "The AI menu: the family's AI on the show notes. Each AI feature is "
         "also behind the AI help switch in Preferences and the privacy agreement.",
     ),
 )
@@ -442,6 +442,13 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.previous_chapter": "transcripts",
     "podcasts.find_chapters": "transcripts",
     "podcasts.analyze_chapters": "transcripts",
+    # The Transcript menu (R-MENUS, apps/podcasts_menu_transcript.py).
+    "podcasts.make_transcript": "transcripts",
+    "podcasts.make_chapter_transcript": "transcripts",
+    "podcasts.recording_outline": "ai_features",
+    "podcasts.read_transcript": "transcripts",
+    "podcasts.save_transcript": "transcripts",
+    "podcasts.open_transcript": "transcripts",
     "podcasts.episode_extras": "notes",
     "podcasts.episode_notes": "notes",
     "podcasts.add_note": "notes",

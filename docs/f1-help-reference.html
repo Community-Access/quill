@@ -517,7 +517,10 @@ screen.</p>
 live: the capture being written right now with its size growing, every
 finished file newest first, and upcoming scheduled recordings. Enter
 plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive
-playback if you have them on.</p>
+playback if you have them on. With QUILL Transcribe installed, select
+one finished local recording, press Shift+F10 and choose Transcribe
+Recording. Choose a model in Transcribe. Nothing starts or uploads when
+the dialog opens.</p>
 <p><strong>Recent Problems.</strong> Everything that has failed
 recently, in one list that outlives the announcement: feeds that could
 not be read, downloads that died, streams that dropped – each with its
@@ -684,6 +687,13 @@ words do not follow along. Escape closes it.</p>
 about what is playing, as reviewable, copyable text: the station’s own
 details, the current track, and the live playback status. It is a
 snapshot – open it again for fresh facts.</p>
+<p><strong>Windows titled “Progress - …”.</strong> Every long job in the
+background, in every QuillVille app: recordings being transcribed and
+speech models downloading, running first, then waiting in turn, then the
+last fifty finished. Pause at the next safe break and resume without
+starting over. Stop, retry or reorder a job, open its result or folder,
+or hide this window and follow the work with Say Progress,
+Ctrl+Shift+PageDown.</p>
 <p><strong>Windows titled “Rules for …”.</strong> The rules of one
 lineup, each as a sentence: what it brings in, how long its items stay,
 and what it finds now. Anything any rule finds is in the lineup. Below
@@ -1723,6 +1733,11 @@ your podcasts. Suggestions from AI help, for you to decide. Each row
 starts accepted; Space switches it between Accept and Skip, and Accept
 All and Skip All change every row. Apply Selected does only the accepted
 rows; Cancel or Escape changes nothing.</p>
+<p><strong>Output and Sections.</strong> Choose where the transcript
+opens, how it looks and the first format offered when saving. Use
+existing chapters, find them locally from speech and pauses or omit
+them. Escape keeps your previous choices. Nothing changes in an editor
+until you open the result.</p>
 <p><strong>Places.</strong> The order of the places in the main window,
 and which of them it shows. Up and Down move a place, Hide and Show take
 it out of the list or put it back, Rename gives it your own name, and
@@ -1745,6 +1760,14 @@ follow, the episodes in each, and every verb that acts on them – play,
 download, mark played, file into a folder, unsubscribe. One list chooses
 the show, the other holds its episodes, and Shift+F10 on any row offers
 everything that can be done to it.</p>
+<p><strong>Progress.</strong> Every long job in the background, in every
+QuillVille app: recordings being transcribed and speech models
+downloading, running first, then waiting in turn, then the last fifty
+finished. Pause at the next safe break and resume without starting over.
+Stop, retry or reorder a job, open its result or folder, or hide this
+window and follow the work with Say Progress, Ctrl+Shift+PageDown.</p>
+<p><strong>Progress Settings.</strong> Choose this app’s settings or set
+up your own cloud transcription account.</p>
 <p><strong>QUILL Cast.</strong> One window: Find at the top, the Places
 list – Inbox, New Episodes, Continue Listening, Favorites, Personal
 Audio, the Play Queue, Downloads, Notifications, Podcasts – and beside
@@ -1836,6 +1859,10 @@ Cancel leaves things as they were.</p>
 knows: your shows, their episodes, show notes and transcripts. Each
 result says which show and which episode it came from, and Enter opens
 the row it names.</p>
+<p><strong>Set Up Cloud Transcription.</strong> Save, test or remove
+your own key for Google Gemini, OpenAI or Microsoft Azure transcription.
+Test asks before sending three seconds of generated silence. You must
+agree separately for every recording.</p>
 <p><strong>Sign In to Scribe for Documents.</strong> Your browser is
 open at Scribe’s own sign-in page; sign in there and come back. QUILL
 never sees what you type. Copy Sign-in Link copies the address for
@@ -1864,6 +1891,14 @@ Nothing is sent anywhere for this. Suggestions from AI help, for you to
 decide. Each row starts accepted; Space switches it between Accept and
 Skip, and Accept All and Skip All change every row. Apply Selected does
 only the accepted rows; Cancel or Escape changes nothing.</p>
+<p><strong>Transcribe a Recording.</strong> Choose a language with Alt+L
+and a speech model with Alt+M. Alt+D opens Get More Models. Download
+keeps your selection. Only Download and Transcribe starts the job after
+downloading. Alt+V opens cloud setup where available. Check the estimate
+and confirm each upload. Safe Mode blocks downloads and cloud use. Find
+speakers can separate the voices. Press Alt+U for Output and Sections
+where available. Use Progress or Notifications to open the result when
+you are ready.</p>
 <p><strong>Turn On Scribe for Documents.</strong> Scribe for Documents
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
@@ -1983,6 +2018,13 @@ slowly stays sped up without setting it each time.</p>
 follow it: what it is about, and its most recent episodes. Nothing joins
 your library until you say so, and you can play an episode from here to
 try it first.</p>
+<p><strong>Windows titled “Progress - …”.</strong> Every long job in the
+background, in every QuillVille app: recordings being transcribed and
+speech models downloading, running first, then waiting in turn, then the
+last fifty finished. Pause at the next safe break and resume without
+starting over. Stop, retry or reorder a job, open its result or folder,
+or hide this window and follow the work with Say Progress,
+Ctrl+Shift+PageDown.</p>
 <p><strong>Windows titled “Queue Expiry…”.</strong> How long this one
 podcast’s episodes wait in the Play Queue before they drop out. Zero
 means they wait indefinitely. Dropping out of the queue does not delete
@@ -2392,7 +2434,8 @@ episode when stopped, pauses current playback, or resumes it from the
 saved position when paused. The label names what it would play, pause or
 resume.</li>
 <li><code>self._stop_btn</code>: Stops the current episode. Enabled only
-while something is playing or paused; Play starts playback again.</li>
+while something is playing or paused; Play starts playback again. Ctrl+.
+stops from anywhere.</li>
 <li><code>self._favorite_toggle_btn</code>: Adds the playing podcast to
 Favorites, or removes it if already there. Disabled when there is no
 playing podcast.</li>
@@ -2400,7 +2443,8 @@ playing podcast.</li>
 on the button, the one selected in the library. Asks first, says what
 happens to anything downloaded, and Ctrl+Z puts it back.</li>
 <li><code>add_button</code>: Opens Add Podcast, to find a podcast by
-name in a directory or follow one by its feed address.</li>
+name in a directory or follow one by its feed address. Ctrl+N opens it
+from anywhere.</li>
 </ul>
 <h4
 id="mainqueuecontrols-quilluipodcastsmain_queue_controlspy">MainQueueControls
@@ -3205,7 +3249,7 @@ with Note (Navigation menu) adds words to it.</li>
 from this book; the audio and your place stay.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
-<p>Control coverage: 335 audited sites (11 help-elsewhere, 324
+<p>Control coverage: 348 audited sites (11 help-elsewhere, 337
 helped).</p>
 <h3 id="every-window-and-what-it-is-for-3">Every window, and what it is
 for</h3>
@@ -3372,6 +3416,10 @@ Versions. Inspect opens the selected picture. Compare measures pixel
 differences from the first version. For source-guided changes, enter
 instructions and choose Revise this copy to review the recipient,
 picture and cost.</p>
+<p><strong>Manage Voices &amp; Reading Aloud.</strong> Choose an engine,
+filter the list and press Enter on a voice. For Phonon, review the
+download before it starts. To stop or retry a download after closing
+this dialog, press Ctrl+Shift+PageUp.</p>
 <p><strong>Picture alternative text.</strong> Choose purpose, optional
 context and length. Short is the default. Type reviewed text locally or
 request an AI draft with a billing-enabled API key. Use Ctrl+A and
@@ -3495,10 +3543,11 @@ closes itself once you are signed in.</p>
 on and give it a delay in minutes, or choose to stop at the end of the
 current chapter instead. It fires once and then turns itself off –
 arming it again is a fresh visit here.</p>
-<p><strong>Speech Settings.</strong> The Speech Hub: every speech engine
-and voice in one place – preview them, download the offline ones, and
-set the defaults. What you choose here is shared with QUILL and the
-other Quill apps, so a voice configured once reads everywhere.</p>
+<p><strong>Speech Settings.</strong> Choose an engine and voice for
+QUILL and Studio. Press Enter on a voice to preview it. If Phonon says
+not downloaded, Enter lets you review the size and licence; No keeps
+your current voice. If it says needs AVX2, choose Piper or the system
+voice instead.</p>
 <p><strong>Stream a call.</strong> Set up a call (Zoom, ClubDeck) and
 your soundboard for the stream without a virtual cable. Say which
 program is which, read what will happen, and follow the steps. Studio
@@ -4182,6 +4231,42 @@ opens the chosen book instead.</li>
 anything.</li>
 </ul>
 <h4
+id="voicebrowserdialog-quilluivoice_browser_dialogpy">VoiceBrowserDialog
+(<code>quill/ui/voice_browser_dialog.py</code>)</h4>
+<ul>
+<li><code>self._engine_rb</code>: Use the arrow keys to choose an
+engine, then Tab to filter or browse its voices.</li>
+<li><code>self._filter_ctrl</code>: Type part of a name, accent or
+style. Clear the text to show all voices for this engine.</li>
+<li><code>self._voice_lb</code>: Press Enter to preview a voice. On a
+missing Phonon voice, Enter offers a one-time download. Choosing No
+leaves your voice unchanged.</li>
+<li><code>self._rate_spin</code>: Set the reading rate in words per
+minute. Use Preview to hear this rate.</li>
+<li><code>self._vol_spin</code>: Choose a volume from 0 for silence to
+100 for full volume.</li>
+<li><code>self._pitch_spin</code>: Choose a pitch from 0 to 100. The
+middle setting is 50.</li>
+<li><code>self._kok_spin</code>: Choose a speed multiplier. Use 1 for
+normal speed. Phonon supports 0.85 to 1.3.</li>
+<li><code>self._variant_choice</code>: Choose an eSpeak voice character
+to combine with the selected accent.</li>
+<li><code>self._preview_btn</code>: Hear the selected voice with the
+rate, speed and volume set here, before you keep them. Press it again,
+or Escape, to stop. Nothing is saved until OK.</li>
+<li><code>self._download_btn</code>: Review the download before it
+starts. Phonon offers all 37 English voices in one download of about 75
+MB. No keeps your current voice. Ctrl+Shift+PageUp opens Progress to
+stop or retry the download.</li>
+<li><code>self._export_btn</code>: Choose an audio file for the document
+using this voice.</li>
+<li><code>self._set_default_btn</code>: Use this engine and voice by
+default for Read Aloud.</li>
+<li><code>ok_btn</code>: Save the current voice settings and close.</li>
+<li><code>cancel_btn</code>: Close without applying further
+changes.</li>
+</ul>
+<h4
 id="screenshotchatdialog-quilluistudio_capture_chatpy">ScreenshotChatDialog
 (<code>quill/ui/studio_capture_chat.py</code>)</h4>
 <ul>
@@ -4858,7 +4943,7 @@ added unless you check it. You can change or delete it later in Manage
 Abbreviations.</li>
 </ul>
 <h2 id="quill-transcribe">QUILL Transcribe</h2>
-<p>Control coverage: 44 audited sites (44 helped).</p>
+<p>Control coverage: 47 audited sites (47 helped).</p>
 <h3 id="every-window-and-what-it-is-for-5">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4928,13 +5013,27 @@ Move.</p>
 corrections dictation uses, the same list as QUILL. Import adds the new
 entries from a Markdown or CSV file after showing them; Export saves the
 list to one.</p>
-<p><strong>Notifications.</strong> Finished, failed and cancelled
-transcriptions. Open one to review its transcript.</p>
+<p><strong>Notifications.</strong> Press Enter to review a finished
+transcript. A failure or a speech model download opens the job in
+Progress, where you can check the details and retry.</p>
+<p><strong>Output and Sections.</strong> Choose where the transcript
+opens, how it looks and the first format offered when saving. Use
+existing chapters, find them locally from speech and pauses or omit
+them. Escape keeps your previous choices. Nothing changes in an editor
+until you open the result.</p>
 <p><strong>Practice Dictation.</strong> A field of QUILL Transcribe’s
 own that dictation types into, so you can learn and test dictation
 without writing into another program. Start Dictation Here starts it in
 the field; Read This Sentence reads a sentence aloud and says how many
 words were heard as you said them.</p>
+<p><strong>Progress.</strong> Every long job in the background, in every
+QuillVille app: recordings being transcribed and speech models
+downloading, running first, then waiting in turn, then the last fifty
+finished. Pause at the next safe break and resume without starting over.
+Stop, retry or reorder a job, open its result or folder, or hide this
+window and follow the work with Say Progress, Ctrl+Shift+PageDown.</p>
+<p><strong>Progress Settings.</strong> Choose this app’s settings or set
+up your own cloud transcription account.</p>
 <p><strong>QUILL Transcribe.</strong> QUILL Transcribe types what you
 say into the program you are using. This window shows whether dictation
 is on, which model and microphone it uses, and what happened last. Start
@@ -4965,6 +5064,10 @@ No is the default and sends nothing.</p>
 transcript as a plain text file.</p>
 <p><strong>Send this recording to OpenAI?.</strong> Before a recording
 goes to OpenAI, this says what is sent. No sends nothing.</p>
+<p><strong>Set Up Cloud Transcription.</strong> Save, test or remove
+your own key for Google Gemini, OpenAI or Microsoft Azure transcription.
+Test asks before sending three seconds of generated silence. You must
+agree separately for every recording.</p>
 <p><strong>Set Up QUILL Transcribe.</strong> Choose your microphone, the
 speech model and, if you want one, the key that starts and stops
 dictation from any program. Finish keeps your choices; Skip changes
@@ -4976,10 +5079,12 @@ and you are told whose it is.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
-<p><strong>Speech Models.</strong> The Model Library: download, check or
-remove the optional speech models. Each download shows its size first,
-is checked before it is used, and can be cancelled. A model that did not
-finish is never marked ready.</p>
+<p><strong>Speech Models.</strong> Check each model’s size and licence
+before downloading. From a recording, Alt+D downloads only, Alt+B
+downloads and transcribes one recording, and Alt+U selects an installed
+model. Alt+L stops a download. Retry Download or Use Another Model keeps
+the recording selected. Use the Model Library to remove models. A model
+that did not finish is never marked ready.</p>
 <p><strong>Speech Providers.</strong> Use a speech service you already
 have an account with – Azure, Google, Amazon, Deepgram and others – for
 dictation. Choose one to see what it can do and what it needs, enter
@@ -4990,12 +5095,14 @@ stops dictation from any program. It is Alt+Shift+Backslash unless you
 change it. Type another, press Record Key to press it instead, or leave
 the box empty for no key; a key another QuillVille app already uses is
 refused, and you are told whose it is.</p>
-<p><strong>Transcribe a Recording.</strong> Choose a recording and
-model; transcription runs in the background and the finished text stays
-in Notifications.</p>
-<p><strong>Transcriptions on This Computer.</strong> Queued, running and
-finished recordings stay here across restarts. Open a transcript, retry
-or stop work, or forget a finished row.</p>
+<p><strong>Transcribe a Recording.</strong> Choose a language with Alt+L
+and a speech model with Alt+M. Alt+D opens Get More Models. Download
+keeps your selection. Only Download and Transcribe starts the job after
+downloading. Alt+V opens cloud setup where available. Check the estimate
+and confirm each upload. Safe Mode blocks downloads and cloud use. Find
+speakers can separate the voices. Press Alt+U for Output and Sections
+where available. Use Progress or Notifications to open the result when
+you are ready.</p>
 <p><strong>Update History: QUILL Transcribe.</strong> A plain record of
 what the updater did for this app: checks, downloads, channel changes
 and the copies of your settings it saved. Read-only; nothing here
@@ -5009,6 +5116,13 @@ unless you agree.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the purpose of the window you were in, then the control you were
 on. Escape returns you to it.</p>
+<p><strong>Windows titled “Progress - …”.</strong> Every long job in the
+background, in every QuillVille app: recordings being transcribed and
+speech models downloading, running first, then waiting in turn, then the
+last fifty finished. Pause at the next safe break and resume without
+starting over. Stop, retry or reorder a job, open its result or folder,
+or hide this window and follow the work with Say Progress,
+Ctrl+Shift+PageDown.</p>
 <h3 id="every-authored-control-help-sentence-5">Every authored control
 help sentence</h3>
 <h4 id="quilltranscribeframe-quillappstranscribepy">QuillTranscribeFrame
@@ -5134,16 +5248,29 @@ id="transcriptreviewdialog-quillappstranscribe_filespy">TranscriptReviewDialog
 <li><code>self.text</code>: The transcript, read-only. Read it with the
 arrow keys; select part of it and press Ctrl+C to copy just that
 part.</li>
+<li><code>navigate</code>: Find, go to a speaker, rename speakers, show
+timestamps or learn the keys.</li>
 <li><code>type_in</code>: Type the transcript, or only the part you
 selected, into another program. Switch to the field you want and it is
 typed there, with the same checks as dictation: never into a password
 field or a program on your never-type list.</li>
 <li><code>copy</code>: Put the whole transcript on the clipboard.</li>
-<li><code>save</code>: Save the transcript as a text file where you
-choose.</li>
+<li><code>save</code>: Choose a format. Word is first. Include all
+turns, even when filtered.</li>
 <li><code>quill</code>: Open the transcript in QUILL to edit it.</li>
 <li><code>close</code>: Close the transcript. It stays in
 Notifications.</li>
+</ul>
+<h4
+id="transcribefilesmixin-quillappstranscribe_filespy">TranscribeFilesMixin
+(<code>quill/apps/transcribe_files.py</code>)</h4>
+<ul>
+<li><code>self._background_text</code>: Long work running in the
+background, such as a recording being transcribed or a speech model
+downloading, and how far it has got; shown while work is active. F6
+moves here. Enter or Ctrl+Shift+PageUp opens the Progress window.</li>
+<li><code>self._progress_button</code>: Opens the Progress window on the
+running job. Ctrl+Shift+PageUp does the same.</li>
 </ul>
 <h4
 id="practicedictationframe-quillappstranscribe_practicepy">PracticeDictationFrame
@@ -10280,7 +10407,7 @@ id="workbenchstatusbar-quilluiworkbench_status_barpy">WorkbenchStatusBar
 across its cells.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 299 audited sites (299 helped).</p>
+<p>Control coverage: 304 audited sites (304 helped).</p>
 <h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -10561,6 +10688,11 @@ edit that Control Z takes back.</p>
 <p><strong>Open Project Folder.</strong> Choose a folder to work on as a
 project. Your recent projects are listed first; Browse for a Folder
 picks any other.</p>
+<p><strong>Output and Sections.</strong> Choose where the transcript
+opens, how it looks and the first format offered when saving. Use
+existing chapters, find them locally from speech and pauses or omit
+them. Escape keeps your previous choices. Nothing changes in an editor
+until you open the result.</p>
 <p><strong>Paste Copied Files.</strong> Choose what goes in for the
 files you copied in File Explorer: each file’s text, read the way the
 editor opens it, or each file’s full path. Files that are too large or
@@ -10574,6 +10706,14 @@ window. Two of them live only here: what Control N creates, and how
 often unsaved work is copied aside. The rest – theme, word wrap, and the
 editor font – are also on the View menu, where you will reach them
 faster.</p>
+<p><strong>Progress.</strong> Every long job in the background, in every
+QuillVille app: recordings being transcribed and speech models
+downloading, running first, then waiting in turn, then the last fifty
+finished. Pause at the next safe break and resume without starting over.
+Stop, retry or reorder a job, open its result or folder, or hide this
+window and follow the work with Say Progress, Ctrl+Shift+PageDown.</p>
+<p><strong>Progress Settings.</strong> Choose this app’s settings or set
+up your own cloud transcription account.</p>
 <p><strong>Prompt Library.</strong> Prompts you keep for the AI: QUILL’s
 own and the ones you write. Choose one and Run with AI to send it with
 your selection filled in where it says {selection}. New, Edit, Disable
@@ -10661,6 +10801,10 @@ command from doing what your account can do.</p>
 newest first. Every conversation with the AI is saved on this computer
 as it goes. Press Enter on one to open it and carry on where it left
 off; Delete removes one after asking.</p>
+<p><strong>Set Up Cloud Transcription.</strong> Save, test or remove
+your own key for Google Gemini, OpenAI or Microsoft Azure transcription.
+Test asks before sending three seconds of generated silence. You must
+agree separately for every recording.</p>
 <p><strong>Shorter.</strong> What the AI sent back. It is read-only on
 purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
@@ -10703,12 +10847,14 @@ Control Z takes back.</p>
 recogniser’s mistakes corrected – misheard words, punctuation, fillers –
 and nothing else changed. Replace My Selection puts it where the
 dictated text was; Control Z takes it back.</p>
-<p><strong>Transcribe a Recording.</strong> Choose a recording and
-model; transcription runs in the background and the finished text stays
-in Notifications.</p>
-<p><strong>Transcriptions on This Computer.</strong> Queued, running and
-finished recordings stay here across restarts. Open a transcript, retry
-or stop work, or forget a finished row.</p>
+<p><strong>Transcribe a Recording.</strong> Choose a language with Alt+L
+and a speech model with Alt+M. Alt+D opens Get More Models. Download
+keeps your selection. Only Download and Transcribe starts the job after
+downloading. Alt+V opens cloud setup where available. Check the estimate
+and confirm each upload. Safe Mode blocks downloads and cloud use. Find
+speakers can separate the voices. Press Alt+U for Output and Sections
+where available. Use Progress or Notifications to open the result when
+you are ready.</p>
 <p><strong>Translation.</strong> What the AI sent back. It is read-only
 on purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
@@ -10743,6 +10889,13 @@ on. Escape returns you to it.</p>
 <p><strong>Windows titled “Key for …”.</strong> Press the key
 combination you want, and it appears in the box. Pressing another
 replaces it. Escape leaves the command on the key it has now.</p>
+<p><strong>Windows titled “Progress - …”.</strong> Every long job in the
+background, in every QuillVille app: recordings being transcribed and
+speech models downloading, running first, then waiting in turn, then the
+last fifty finished. Pause at the next safe break and resume without
+starting over. Stop, retry or reorder a job, open its result or folder,
+or hide this window and follow the work with Say Progress,
+Ctrl+Shift+PageDown.</p>
 <h3 id="every-authored-control-help-sentence-11">Every authored control
 help sentence</h3>
 <h4 id="module-level-quillappslite_dialogspy">(module level)
@@ -11676,32 +11829,21 @@ so it does not show this box.</li>
 id="speechmodelsdialog-quilluidictation_models_dialogpy">SpeechModelsDialog
 (<code>quill/ui/dictation_models_dialog.py</code>)</h4>
 <ul>
-<li><code>self.priority</code>: What the recommendation below aims for:
-a balance of speed and accuracy, the quickest response after you pause,
-or the fewest mistakes this computer can keep up with. It only changes
-the advice, never your model.</li>
-<li><code>self.advice</code>: The model that suits this computer and
-why: whether it keeps up, about how soon your words appear after you
-pause, its tier and its download size. The figures are estimates.
-Nothing changes until you choose a model.</li>
-<li><code>self.show_recommended</code>: Move to the recommended model in
-the list below, to read its details and download or use it. It does not
-download or choose anything.</li>
-<li><code>self.switch_recommended</code>: Choose the recommended model
-as the speech engine, changing nothing else. From Dictation Settings,
-press OK there to keep it. A model not yet on this computer is not
-downloaded: you are told, and taken to its row.</li>
 <li><code>self.models</code>: The optional speech models, the ones VS
 Code offers first and then the rest of the Whisper family. Each row says
 its tier (Lightweight, Balanced or High accuracy), what the model is
 good for, its size and whether it is on this computer. Details below say
-more.</li>
+more. Speaker finding (Nemotron) is used only by Find speakers in
+Transcribe a Recording, never for dictation. A computer that ran a test
+build may also list Earlier speaker finding models: Find speakers no
+longer uses them, and Remove frees their space.</li>
 <li><code>self.details</code>: About the chosen model: what it is better
 at, its languages, download and disk size, what computer suits it and
 whether this one should keep up, its published accuracy, its licence and
 where it is saved.</li>
 <li><code>self.progress</code>: How far the current download has got, or
-how it ended.</li>
+how it ended. Open a download notification to find the job in Progress.
+If it failed, check the details there and choose Retry.</li>
 <li><code>self.gauge</code>: How far the current download has got.</li>
 <li><code>self.download</code>: Download the chosen model, after a
 question that names where it comes from, its size, its licence and where
@@ -11716,6 +11858,58 @@ engine. Dictation Settings shows it chosen; press OK there to keep
 it.</li>
 <li><code>close</code>: Close this window. A download in progress is
 stopped and kept.</li>
+<li><code>self.models</code>: This model works with the selected
+language. Read Details, then choose Download.</li>
+</ul>
+<h4 id="module-level-quilluidictation_model_advicepy">(module level)
+(<code>quill/ui/dictation_model_advice.py</code>)</h4>
+<ul>
+<li><code>dialog.priority</code>: What the recommendation below aims
+for: a balance of speed and accuracy, the quickest response after you
+pause, or the fewest mistakes this computer can keep up with. It only
+changes the advice, never your model.</li>
+<li><code>dialog.advice</code>: The model that suits this computer and
+why: whether it keeps up, about how soon your words appear after you
+pause, its tier and its download size. The figures are estimates.
+Nothing changes until you choose a model.</li>
+<li><code>dialog.show_recommended</code>: Move to the recommended model
+in the list below, to read its details and download or use it. It does
+not download or choose anything.</li>
+<li><code>dialog.switch_recommended</code>: Choose the recommended model
+as the speech engine, changing nothing else. From Dictation Settings,
+press OK there to keep it. A model not yet on this computer is not
+downloaded: you are told, and taken to its row.</li>
+</ul>
+<h4 id="recordingoffer-quilluidictation_model_advicepy">RecordingOffer
+(<code>quill/ui/dictation_model_advice.py</code>)</h4>
+<ul>
+<li><code>self.start_button</code>: Confirm the download, then
+transcribe just this recording or chapter on this computer. This
+requires one selected file and compatible settings.</li>
+<li><code>close</code>: Return to your selection. This stops a download
+in progress.</li>
+<li><code>dialog.use</code>: Select this installed model. Choose
+Transcribe to start.</li>
+</ul>
+<h4
+id="recordingmodels-quilluitranscribe_local_modelspy">RecordingModels
+(<code>quill/ui/transcribe_local_models.py</code>)</h4>
+<ul>
+<li><code>self.button</code>: Open Speech Models to browse compatible
+models, sizes, sources and licences. Download keeps your selection. Use
+for Recording selects a model. Download and Transcribe also starts this
+job. All three keep your audio on this computer.</li>
+</ul>
+<h4
+id="transcribecloudrows-quilluidictation_transcribe_cloudpy">TranscribeCloudRows
+(<code>quill/ui/dictation_transcribe_cloud.py</code>)</h4>
+<ul>
+<li><code>self.add_cloud</code>: Opens Set Up Cloud Transcription, where
+you save your own key for Google Gemini, OpenAI or Microsoft Azure. When
+you close it, the services you set up join the Speech model list. Sign
+in with the provider to obtain an API key. Azure also needs your Speech
+region or address. Choose a model yourself. Setup never sends your
+recording. Approve the cost and upload separately.</li>
 </ul>
 <h4
 id="speechprovidersdialog-quilluispeech_providers_dialogpy">SpeechProvidersDialog
@@ -11759,23 +11953,21 @@ several recordings; they are transcribed one after another with the same
 choices.</li>
 <li><code>self.language</code>: English or Spanish. The model list shows
 only the models that know the language chosen here.</li>
-<li><code>self.model</code>: Every speech model on this computer, most
-accurate first, with the most accurate one chosen for you: the two built
-into QUILL, any you downloaded in Dictation Settings, Speech Models, and
-OpenAI’s models when your own OpenAI key is saved. A slower model is
-fine for a recording: nobody is waiting for each phrase, and you can
-keep working.</li>
+<li><code>self.model</code>: Choose a model for the language of the
+recording. The recommended model runs on this computer. Use Get More
+Models to browse local models. Add a Cloud Service opens setup. If this
+window offers Google Gemini, OpenAI or Microsoft Azure, you must select
+a cloud model and approve each recording before any audio is sent. Try
+the First Minute uses a local model only.</li>
 <li><code>self.about</code>: What the chosen model is good for, how long
 the recording is, and about how long transcribing it should take on this
 computer.</li>
 <li><code>self.output</code>: The editor stays where it is while
 transcription runs. Open Notifications and activate the completed result
 when you are ready to read it.</li>
-<li><code>self.timestamps</code>: Off unless you check it. A new
-paragraph starts wherever the recording pauses for two seconds or more;
-with timestamps checked, each paragraph begins with the hours, minutes
-and seconds into the recording where it was said, like [00:01:23], so
-you can find it again.</li>
+<li><code>self.timestamps</code>: Off unless you check it. Start
+paragraphs in the private text copy with times. For times in the
+document or reader, use Output and Sections.</li>
 <li><code>self.obey</code>: Off by default: in a recording, somebody who
 says new paragraph or comma usually means the words. Turn it on for a
 recording you dictated on purpose, and comma, period, new line, new
@@ -11791,6 +11983,26 @@ how far it has got, and how many recordings are waiting after it.</li>
 <li><code>stop</code>: Stops the transcription that is running and
 cancels any recordings waiting after it. The outcomes remain in
 Notifications; nothing is written into a document.</li>
+</ul>
+<h4
+id="findspeakersoption-quilluitranscribe_find_speakerspy">FindSpeakersOption
+(<code>quill/ui/transcribe_find_speakers.py</code>)</h4>
+<ul>
+<li><code>self.box</code>: Remembers your choice in this app. Works out
+who is speaking. Wherever the speaker changes, a new paragraph starts
+with Speaker 1:, Speaker 2: and so on, even in the middle of a sentence.
+Check the labels. It runs on this computer before transcribing, adding a
+few minutes for each hour of recording; the estimate below says how
+many. For this step nothing is sent online. Cloud transcription sends
+audio separately if you agree. Finding speakers needs a model on this
+computer. If it is missing, checking this offers to download it.</li>
+<li><code>self.count</code>: Choose Not sure to let Find speakers
+estimate the number of voices. If you know, choose 2 to 8. The right
+number helps avoid merging two voices or splitting one into several.
+This applies to the selected recordings only.</li>
+<li><code>self.box</code>: Ask this service to label speakers as part of
+transcription. It chooses the number of voices. Check the labels
+afterwards.</li>
 </ul>
 <h4
 id="dictationreviewframe-quilluidictation_review_framepy">DictationReviewFrame

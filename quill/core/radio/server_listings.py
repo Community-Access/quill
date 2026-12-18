@@ -35,6 +35,7 @@ from __future__ import annotations
 import json
 import re
 import urllib.parse
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from quill.core.display_text import decode_entities
@@ -63,10 +64,10 @@ ICECAST_JSON = "/status-json.xsl"
 SHOUTCAST_JSON = "/statistics?json=1"
 
 _ROOT_PATHS = ("", "/", "/index.html", "/status.xsl")
-_TAG_RE = re.compile(r"<[^>]+>")
+_TAG_RE = re.compile(r"<[^<>]+>")
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]+")
 _MOUNT_HEADING_RE = re.compile(r"Mount\s+Point\s+(/[^\s<:]*)", re.IGNORECASE)
-_CELL_PAIR_RE = re.compile(r"<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>", re.IGNORECASE | re.DOTALL)
+_TABLE_TAG = re.compile(r"<(/?)(td|tr)\b[^<>]*>", re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,8 +158,10 @@ def _int(value: object) -> int | None:
         return None
     if isinstance(value, int):
         return value
-    if isinstance(value, str) and value.strip().isdigit():
-        return int(value.strip())
+    if isinstance(value, str):
+        digits = value.strip()
+        if len(digits) <= 19 and digits.isdecimal():
+            return int(digits)
     return None
 
 
@@ -195,7 +198,7 @@ class _Listing:
 def _json(text: str) -> object:
     try:
         return json.loads(text)
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, RecursionError):
         return None
 
 
@@ -218,7 +221,10 @@ def parse_icecast_json(text: str, root: str) -> list[ServerMount]:
         if kind and not is_audio_type(kind):
             continue
         listen = str(entry.get("listenurl") or "")
-        path = urllib.parse.urlsplit(listen).path if listen else str(entry.get("mount") or "")
+        try:
+            path = urllib.parse.urlsplit(listen).path if listen else str(entry.get("mount") or "")
+        except ValueError:
+            continue
         listing.add(
             ServerMount(
                 url=_mount_url(root, path),
@@ -227,6 +233,8 @@ def parse_icecast_json(text: str, root: str) -> list[ServerMount]:
                 listeners=_listeners(entry.get("listeners")),
             )
         )
+        if len(listing.mounts) >= MAX_MOUNTS:
+            break
     return listing.mounts
 
 
@@ -250,11 +258,45 @@ def parse_shoutcast_json(text: str, root: str) -> list[ServerMount]:
                 listeners=_listeners(entry.get("currentlisteners")),
             )
         )
+        if len(listing.mounts) >= MAX_MOUNTS:
+            break
     return listing.mounts
 
 
 def _cell_text(fragment: str) -> str:
     return _clean(decode_entities(_TAG_RE.sub(" ", fragment)))
+
+
+def _cards(page: str) -> Iterator[tuple[str, str]]:
+    """Look ahead by one heading, keeping only the current card."""
+    headings = _MOUNT_HEADING_RE.finditer(page)
+    current = next(headings, None)
+    while current is not None:
+        following = next(headings, None)
+        end = following.start() if following is not None else len(page)
+        yield current.group(1), page[current.end() : end]
+        current = following
+
+
+def _facts(card: str) -> dict[str, str]:
+    """Read disjoint cells once. A new table row abandons an incomplete pair."""
+    facts: dict[str, str] = {}
+    start = None
+    label = None
+    for tag in _TABLE_TAG.finditer(card):
+        if tag[2].lower() == "tr":
+            start = label = None
+        elif not tag[1]:
+            start = tag.end()
+        elif start is not None:
+            cell = _cell_text(card[start : tag.start()])
+            start = None
+            if label is None:
+                label = cell.rstrip(":").lower()
+            else:
+                facts.setdefault(label, cell)
+                label = None
+    return facts
 
 
 def parse_icecast_html(page: str, url: str) -> list[ServerMount]:
@@ -266,22 +308,20 @@ def parse_icecast_html(page: str, url: str) -> list[ServerMount]:
     offered; the page's ``.m3u`` links remain the caller's fallback.
     """
     root = server_root(url)
-    headings = list(_MOUNT_HEADING_RE.finditer(page))
     listing = _Listing()
-    for index, heading in enumerate(headings):
-        end = headings[index + 1].start() if index + 1 < len(headings) else len(page)
-        facts: dict[str, str] = {}
-        for label, value in _CELL_PAIR_RE.findall(page[heading.end() : end]):
-            facts.setdefault(_cell_text(label).rstrip(":").lower(), _cell_text(value))
+    for path, card in _cards(page):
+        facts = _facts(card)
         if not is_audio_type(facts.get("content type", "")):
             continue
         listeners = facts.get("current listeners") or facts.get("listeners (current)") or ""
         listing.add(
             ServerMount(
-                url=_mount_url(root, heading.group(1)),
+                url=_mount_url(root, path),
                 name=facts.get("stream title") or facts.get("stream name") or "",
                 bitrate_kbps=_kbps(facts.get("bitrate", "")),
                 listeners=_listeners(listeners),
             )
         )
+        if len(listing.mounts) >= MAX_MOUNTS:
+            break
     return listing.mounts

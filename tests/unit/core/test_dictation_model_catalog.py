@@ -33,6 +33,9 @@ def test_every_model_is_pinned_to_a_commit_a_size_and_a_checksum(model) -> None:
         assert f"/resolve/{model.commit}/" in url
         assert "/main/" not in url
     roles = {item.role for item in model.files}
+    if model.kind == "whisper_ct2":  # Whisper with names: one CTranslate2 model file
+        assert {"model", "tokens", "vocabulary", "settings"} <= roles
+        return
     assert {"encoder", "decoder", "tokens"} <= roles
     if model.kind in {"nemotron", "nemo_transducer"}:
         assert "joiner" in roles

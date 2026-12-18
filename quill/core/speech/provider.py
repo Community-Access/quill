@@ -107,6 +107,8 @@ class TranscriptionRequest:
     initial_prompt: str | None = None
     temperature: float | None = None
     diarize: bool = False  # mark speaker turns (needs a diarization-capable model)
+    # Set only by the host after explicit approval of this request. Never from a manifest.
+    cloud_approved: bool = False
 
 
 @dataclass(frozen=True, slots=True)

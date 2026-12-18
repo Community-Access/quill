@@ -468,6 +468,23 @@ def _slugify(name: str) -> str:
     return "".join(c if c.isalnum() else "_" for c in name.strip().lower()).strip("_")
 
 
+def _remove_audition(wav: Path) -> None:
+    """The Windows player can briefly hold the file after playback returns."""
+    import time
+
+    for delay in (0.0, 0.05, 0.1, 0.2):
+        if delay:
+            time.sleep(delay)
+        try:
+            wav.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            continue
+    raise PermissionError(
+        f"The temporary pronunciation preview is still in use. Close the player and remove {wav}."
+    )
+
+
 def _make_auditioner(frame: Any) -> Any:
     """Return ``audition(text)`` that speaks *text* with the user's current voice.
 
@@ -507,8 +524,11 @@ def _make_auditioner(frame: Any) -> Any:
             )
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as fh:
                 wav = Path(fh.name)
-            synth(text, wav)
-            frame._play_preview_asset(wav)
+            try:
+                synth(text, wav)
+                frame._play_preview_asset(wav)
+            finally:
+                _remove_audition(wav)
             return None
 
         frame._run_background_task(

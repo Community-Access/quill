@@ -1,4 +1,4 @@
-"""Cloud dictation providers' reviewed outbound call sites (D-31 to D-37).
+"""Speech model downloads and cloud dictation (D-31 to D-37).
 
 Split from :mod:`quill.tools.network_egress_entries` under GATE-11 -- extract,
 never rebaseline. Every provider in ``quill/core/windows_dictation/cloud/``
@@ -29,6 +29,14 @@ from __future__ import annotations
 _CLOUD = "core/windows_dictation/cloud/"
 
 SPEECH_EGRESS: dict[str, str] = {
+    "core/speech/piper_install.py::_download_zip": (
+        "User-initiated optional Piper TTS engine download (#669) from the pinned "
+        "rhasspy/piper GitHub release (piper_windows_amd64.zip). HTTPS enforced "
+        "(refuses non-https), verified TLS context, visible progress, blocked in "
+        "Safe Mode, Windows-only. No SHA-256 pin (relies on HTTPS + official GitHub "
+        "release asset). Triggered only by an explicit 'Download Piper Engine' action "
+        "from the Voice Browser dialog."
+    ),
     # -- Microsoft Azure AI Speech (D-32) -------------------------------------
     _CLOUD + "azure.py::_probe_azure": (
         "Test Connection for Azure: POST with an empty body to "
@@ -177,9 +185,9 @@ SPEECH_EGRESS: dict[str, str] = {
     # -- Google Gemini Transcribe 1, file transcription (plan 5a, appendix D) --
     "core/speech/gemini_transcribe_api.py::_exchange": (
         "Transcribing a recording with Google Gemini on the person's own Gemini key "
-        "(the one saved in Choose Your AI). Runs only when the person chooses Google "
-        "Gemini for a transcription and agrees to its consent text "
-        "(gemini_transcribe.CONSENT_TEXT); refused in Safe Mode before the file or "
+        "(shared with Choose Your AI). Versioned per-recording approval covers the "
+        "free and paid tiers. Test requires separate confirmation for three seconds "
+        "of generated silence only. Refused in Safe Mode before the file or "
         "key is read. HTTPS only, certificate-checked, to generativelanguage."
         "googleapis.com: the Files API upload (start, then the X-Goog-Upload-URL "
         "Google returns, host-checked as *.googleapis.com and sent no key), the "
@@ -188,5 +196,19 @@ SPEECH_EGRESS: dict[str, str] = {
         "speakers on, pieces of 14 minutes or less), the language hint and My Words "
         "as custom_vocabulary. The key only in the x-goog-api-key header, never in an "
         "address, and scrubbed from every error sentence. Stoppable between requests."
+    ),
+}
+
+# Explicitly reviewed use of the shared downloader, outside the direct HTTP scan.
+SPEECH_MODEL_EGRESS: dict[str, str] = {
+    "core/speech/phonon_language_packs.py::_fetch": (
+        "Phonon English, only after agreement in Speech Settings or on Retry. "
+        "Uses core/download.py's HTTPS-only download_to_file to get the 43 "
+        "SHA-256 pinned files in phonon_model_pins.json from huggingface.co/gradium/ "
+        "at phonon-31m-en revision 8c64b55 (q8 model, config, tokenizer, default "
+        "voice, model card) and phonon-voices revision da6c9ec (catalogue and "
+        "37 English voices). Size limited, stoppable, blocked in Safe Mode and on "
+        "unsupported CPUs. No account, document, audio, token or device data sent. "
+        "ptts receives only local paths."
     ),
 }

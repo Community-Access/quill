@@ -96,12 +96,8 @@ def _transcribe_cues(
     second time somebody asks about this episode -- for chapters, for search,
     to follow along -- the answer is already here.
 
-    The engine is chosen by :func:`speech.service.preferred_chapter_provider_id`,
-    **not** by the dictation ladder. Chapters want a transcript whose cues break
-    at natural pauses far more than they want the last few points of word
-    accuracy, and the engine that does that is the small one that ships in the
-    box. Returns [] rather than raising: an engine that cannot run is a tier
-    without an answer, exactly like a transcript nobody published.
+    Use the shared service's chapter pass. If no local engine can run,
+    the chapter finder still has its other evidence.
     """
     if audio_path is None or not audio_path.is_file():
         return []
@@ -113,22 +109,11 @@ def _transcribe_cues(
             save_cached_transcript,
             save_cached_transcript_vtt,
         )
-        from quill.core.speech.provider import TranscriptionRequest
-        from quill.core.speech.service import build_registry, preferred_chapter_provider_id
+        from quill.core.transcription.service import chapter_pass
 
-        registry = build_registry()
-        provider = registry.get(preferred_chapter_provider_id(registry))
-        if provider is None:
-            return []
-        installed = [m.model_id for m in provider.list_installed_models()]
-        model_id = installed[0] if installed else _default_model_for(provider)
-        if not model_id:
-            return []
         if progress is not None:
             progress("Listening to the episode. This is the slow part.")
-        result = provider.transcribe_file(
-            TranscriptionRequest(source_path=audio_path, model_id=model_id, output_timestamps=True)
-        )
+        result = chapter_pass(audio_path)
     except Exception:  # noqa: BLE001 - a tier that cannot run is one we do without
         return []
 
@@ -137,6 +122,7 @@ def _transcribe_cues(
             start_ms=int(segment.start_seconds * 1000),
             end_ms=int(segment.end_seconds * 1000),
             text=segment.text.strip(),
+            speaker=segment.speaker,
         )
         for segment in result.segments
         if segment.text.strip()
@@ -150,20 +136,6 @@ def _transcribe_cues(
     except Exception:  # noqa: BLE001 - a cache that cannot be written is not an error
         pass
     return parse_timed_cues(vtt, "text/vtt")
-
-
-def _default_model_for(provider: Any) -> str:
-    """The engine's own recommended model, when none is installed yet.
-
-    A bundled model is not "installed" in the model-manager's sense -- nothing
-    was downloaded -- so asking only for installed models would refuse to use
-    the very model the build shipped for this.
-    """
-    try:
-        supported = provider.list_supported_models()
-    except Exception:  # noqa: BLE001
-        return ""
-    return str(getattr(supported[0], "id", "")) if supported else ""
 
 
 def _cue_source(

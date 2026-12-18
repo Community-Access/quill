@@ -253,14 +253,48 @@ id="304--current-published-release-temporary-weather-release-hold">3.0.4
 built. The 4.0.0 and 3.2.0 changes below are not part of this release;
 neither has been published.</p>
 <h2 id="400---not-yet-released">[4.0.0] - not yet released</h2>
+<h3 id="read-by-speaker-or-section-2026-12-16">Read by speaker or
+section (2026-12-16)</h3>
+<p>Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.</p>
+<p>Press <strong>Alt+N</strong> in a read-only transcript to explore the
+commands. Use <strong>S</strong> to skip to a change of speaker or
+<strong>Alt+S</strong> to stay with one person. Press <strong>W</strong>
+to ask where you are. <strong>F2</strong> renames a speaker.
+<strong>V</strong> controls names and <strong>T</strong> chooses
+timestamps. <strong>Alt+A</strong> saves every turn in your chosen
+format. Timed captions keep their times.</p>
+<h3 id="open-a-transcription-notice">Open a transcription notice</h3>
+<p>Open <strong>Help &gt; Notifications…</strong> with
+<strong>Ctrl+Alt+Shift+F3</strong>. Press Enter on a notice from QUILL
+or QUILL Transcribe.</p>
+<p>Press <strong>Enter</strong> on a shared notification to open the
+transcript reader or select the exact failed job or download in
+<strong>Progress</strong>. <strong>Shift+F9</strong> shows recent
+downloads across sessions.</p>
 <h3 id="menus-in-long-listening-sessions-2026-12-16">Menus in long
 listening sessions (2026-12-16)</h3>
 <ul>
 <li>You can open <strong>Recently Played</strong>, your favorites and
 the tray menu repeatedly. Radio releases the old rows and keeps the
-Station menu list separate from the tray.</li>
-<li>Changing a shortcut rebuilds the menus without accumulating old
-commands.</li>
+station list in the Station menu separate from the tray.</li>
+<li>Changing a shortcut rebuilds the menus. The new choices replace the
+old ones. Old shortcuts no longer build up as you make changes.</li>
+</ul>
+<h3 id="progress-in-the-status-bar-2026-12-15">Progress in the status
+bar (2026-12-15)</h3>
+<ul>
+<li><p><strong>Pause</strong> (Alt+P) holds a job at its next safe
+break. <strong>Resume</strong> (Alt+E) continues from that point.
+Details and F1 explain what you can do.</p></li>
+<li><p><strong>A Progress cell</strong> in the status bar says what is
+running in the background on this computer in any QuillVille app, such
+as a recording being transcribed or a speech model downloading. Enter
+opens the family’s Progress window.</p></li>
+<li><p><strong>Help &gt; Say Progress</strong> (Ctrl+Shift+PageDown)
+speaks it in full words, the same key as in QUILL, QUILL Lite and QUILL
+Transcribe.</p></li>
 </ul>
 <h3 id="every-letter-in-a-menu-chooses-one-row-2026-12-14">Every letter
 in a menu chooses one row (2026-12-14)</h3>
@@ -1582,10 +1616,10 @@ Quill’s own bell, mirroring Notify Me About This Podcast: off for every
 channel until you turn it on, checked on the podcast schedule (the same
 timer, the same launch check, one channel at a time, a flat listing of
 the five newest uploads), the first look a baseline rather than news,
-and each new upload one Notifications entry, “New on <channel>:
-<title>”, with one desktop notice and one sound per check under the same
-quiet hours. Enter on the notice plays the video. Stop Following turns
-the bell off too
+and each new upload one Notifications entry, “New on &lt;channel&gt;:
+&lt;title&gt;”, with one desktop notice and one sound per check under
+the same quiet hours. Enter on the notice plays the video. Stop
+Following turns the bell off too
 (<code>quill/core/radio/youtube_channel_alerts.py</code>).</li>
 <li><strong>My YouTube, with your own sign-in (Preferences, off by
 default).</strong> <strong>Use my YouTube sign-in from my web
@@ -2736,7 +2770,7 @@ says per branch “Answers from your catalog, updated 2 hours ago” or
 announces itself once per session, then gets out of the way.</li>
 <li><strong>Rankings stay honest</strong>: Popular/Trending are
 live-first, and the catalog’s vote-snapshot fallback labels every row
-“as of <age>”.</li>
+“as of &lt;age&gt;”.</li>
 <li><strong>Your stations are structurally safe</strong>: favorites,
 custom stations, My Servers and YouTube channels live in their own
 files, no catalog code path touches them, and a byte-identity test
@@ -5433,9 +5467,9 @@ a recording; everything else reconnects within the existing attempt
 budget, and the recent-stderr tail is cleared whenever ffmpeg shows it
 reconnected, so a recovered-from error can’t strand a later drop.</li>
 <li><strong>It is now obvious when recording has begun.</strong> Record
-Now and Record Station announce “Recording started: <station>” (not the
-label-like “Recording <station>”), so pressing the command gives an
-unmistakable spoken confirmation.</li>
+Now and Record Station announce “Recording started: &lt;station&gt;”
+(not the label-like “Recording &lt;station&gt;”), so pressing the
+command gives an unmistakable spoken confirmation.</li>
 <li><strong>Review and copy What’s Playing.</strong> A new “What’s
 Playing - Review and Copy…” command (Media menu / Command Palette) opens
 a small accessible dialog showing the current title and artist in a

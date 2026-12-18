@@ -39,8 +39,10 @@ Parakeet v3, Whisper medium and Whisper large-v3 are no longer offered for
 download (``superseded_by`` in the catalogue); a computer that has one still
 transcribes with it, and each ranks below its successor, never above.
 
-The built-in two are last either way. OpenAI is never suggested: it costs
-money and sends the recording away, so it is only ever chosen.
+The built-in two are last either way. A cloud service -- OpenAI, Google Gemini
+or Microsoft Azure, each set up in Set Up Cloud Transcription -- is never
+suggested: it costs money and sends the recording away, so it is only ever
+chosen.
 
 **The estimate** (:func:`estimate_seconds`) is the measured speed of each model
 (seconds of computing per second of speech on one processor thread, 2026-10-05
@@ -169,11 +171,14 @@ class FileModel:
 
     @property
     def cloud(self) -> bool:
-        return self.id.startswith(OPENAI_PREFIX)
+        """Whether it sends the recording away: OpenAI, Google Gemini or Microsoft Azure."""
+        from quill.core.windows_dictation.cloud_files import is_cloud_model
+
+        return is_cloud_model(self.id)
 
     @property
     def openai_model(self) -> str:
-        return self.id[len(OPENAI_PREFIX) :] if self.cloud else ""
+        return self.id[len(OPENAI_PREFIX) :] if self.id.startswith(OPENAI_PREFIX) else ""
 
     @property
     def name(self) -> str:
@@ -194,7 +199,7 @@ _BUILT_IN = (
     FileModel(
         "moonshine",
         "Moonshine tiny (built in, fastest; Lightweight)",
-        "Built into every copy. The fastest model, good on clear speech from one "
+        "The fastest bundled model, good on clear speech from one "
         "person close to the microphone: a voice note, a dictated letter. English only.",
         ("en",),
         _BUILT_IN_COST["moonshine"],
@@ -202,7 +207,7 @@ _BUILT_IN = (
     FileModel(
         "whisper",
         "Whisper tiny (built in; Lightweight)",
-        "Built into every copy. A little slower than Moonshine and a little more "
+        "A little slower than Moonshine and a little more "
         "forgiving of accents; for Spanish it is the multilingual Whisper tiny.",
         ("en", "es"),
         _BUILT_IN_COST["whisper"],
@@ -212,10 +217,10 @@ _BUILT_IN = (
 
 
 def openai_file_models(available: Sequence[str]) -> list[str]:
-    """OpenAI's models that take a file: the dictation list less the live-only ones."""
-    from quill.core.windows_dictation.openai_models import is_live_model
+    """Offer gpt-transcribe only if returned for this account."""
+    from quill.core.windows_dictation.openai_models import REPLACEMENT
 
-    return [model for model in available if not is_live_model(model)]
+    return [REPLACEMENT] if REPLACEMENT in available else []
 
 
 def file_models(
@@ -223,13 +228,17 @@ def file_models(
     openai_models: Sequence[str] = (),
     *,
     installed: Sequence[DownloadableModel] | None = None,
+    built_in: Sequence[str] | None = None,
+    cloud: Sequence[tuple[str, str, str]] = (),
 ) -> list[FileModel]:
     """Every model that can transcribe *language* here, most accurate first.
 
     *openai_models* is OpenAI's live list for the person's key (empty until it
     has been read, or where there is no key); they are added only where
     :func:`~quill.core.windows_dictation.openai_models.cloud_problem` has no
-    objection.
+    objection. *cloud* is the Google Gemini and Microsoft Azure rows set up in
+    Set Up Cloud Transcription (:func:`~quill.core.windows_dictation.cloud_files.offered_models`),
+    ``(id, label, description)``; they come last, after OpenAI's.
     """
     from quill.core.windows_dictation.openai_models import cloud_problem
 
@@ -237,7 +246,15 @@ def file_models(
         from quill.core.windows_dictation.model_store import installed_models
 
         installed = installed_models()
-    rows = [replace(model, language=language) for model in _BUILT_IN if language in model.languages]
+    if built_in is None:
+        from quill.core.windows_dictation.recording_models import bundled
+
+        built_in = bundled(language)
+    rows = [
+        replace(model, language=language)
+        for model in _BUILT_IN
+        if model.id in built_in and language in model.languages
+    ]
     for model in installed:
         if language in model.languages:
             rows.append(
@@ -266,11 +283,13 @@ def file_models(
                     language=language,
                 )
             )
+    for model_id, label, description in cloud:
+        rows.append(FileModel(model_id, label, description, ("en", "es"), None, language=language))
     return rows
 
 
 def default_model(models: Sequence[FileModel]) -> FileModel | None:
-    """The most accurate model on this computer: never OpenAI."""
+    """The most accurate model on this computer: never a cloud service."""
     local = [model for model in models if not model.cloud]
     return min(local, key=lambda model: model.rank) if local else None
 
@@ -309,9 +328,16 @@ def estimate_sentence(model: FileModel, audio_seconds: float, *, weak: bool) -> 
         return "The recording's length could not be read, so there is no estimate."
     length = f"The recording is {spoken_length(audio_seconds)} long."
     if model.cloud:
+        from quill.core.windows_dictation.cloud_file_consent import estimate
+        from quill.core.windows_dictation.cloud_files import service_for_model
+
+        found = service_for_model(model.id)
+        company = found.name if found is not None else "The service"
+        price = estimate(model.id, audio_seconds)
         return (
-            f"{length} OpenAI's speed depends on your internet connection; it is "
-            "usually much quicker than the recording itself."
+            f"{length} {company}'s speed depends on your internet connection; it is "
+            f"usually much quicker than the recording itself. {price} "
+            "Please check the company's current price."
         )
     seconds = estimate_seconds(model, audio_seconds, weak=weak) or 0.0
     wait = "under a minute" if seconds < 60 else f"about {spoken_length(seconds)}"

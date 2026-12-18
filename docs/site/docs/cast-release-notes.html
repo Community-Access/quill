@@ -267,6 +267,62 @@ watch. Cast does the keeping watch, and you do the listening.</p>
 <p>I open it every morning with my protein drink. I hope you end up
 doing the same.</p>
 <p>Jeff</p>
+<h2 id="listen-for-chapters-with-local-models">Listen for chapters with
+local models</h2>
+<p>When you ask Cast to listen for chapters, it can use a shared local
+recording model if the chapter model is unavailable. It keeps timed
+words for playback and search. Stopping the pass prevents another
+attempt.</p>
+<h2 id="make-a-transcript-of-an-episode-or-chapter">Make a transcript of
+an episode or chapter</h2>
+<p>Select a downloaded episode. Press <strong>Alt+Shift+T</strong> to
+transcribe it or <strong>Alt+Shift+H</strong> to choose one chapter.
+Pick the model and <strong>Alt+U</strong> for output and sections. Check
+<strong>Progress</strong> (<strong>Ctrl+Shift+PageUp</strong>). Use
+<strong>Alt+Shift+R</strong> to read the episode.
+<strong>Ctrl+Shift+F3</strong> offers an optional AI preview of speaker
+names, sections and a summary.</p>
+<p>You can take a downloaded episode offline and still make a
+transcript. Both the installed and portable copies include English and
+Spanish speech models. To label voices, check <strong>Find
+speakers</strong> (<strong>Alt+F</strong>). The first time, Cast offers
+a separate download of about 121 MB. You can say no and still get the
+words. Speakers are found before the words, so a new speaker starts a
+new paragraph at the right word, even mid-sentence. In the transcript
+reader, <strong>Ctrl+Shift+F</strong> lists everyone with how long they
+talk; <strong>Enter</strong> goes to that person’s next turn. To save in
+Word format, press <strong>Alt+U</strong>, then <strong>Alt+F</strong>
+and choose <strong>Word document</strong>. Once you open the transcript,
+press <strong>Alt+A</strong> for <strong>Save As</strong>.</p>
+<p>Press <strong>Alt+D</strong> in <strong>Transcribe a
+Recording</strong> to get more models for your language.
+<strong>Download</strong> keeps your episode or chapter selected. Only
+<strong>Download and Transcribe</strong> starts it after verification.
+You can cancel, retry or choose another model. <strong>Alt+V</strong>
+opens cloud setup. Sending audio needs separate approval. Check the
+provider and estimated US dollar cost before you agree. Charges may
+apply even when no estimate is available. Safe Mode blocks downloads and
+cloud use.</p>
+<p>To try the first minute of a recording, choose a local model and
+press <strong>Alt+I</strong>. No preview audio is sent. In cloud setup,
+Test and Remove keep focus on a control you can use.</p>
+<h2 id="follow-one-voice-in-a-transcript">Follow one voice in a
+transcript</h2>
+<p>Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.</p>
+<p>Cast’s Transcript menu adds <strong>Show Speakers</strong>
+(Alt+Shift+K), <strong>Rename Speakers</strong> (Alt+Shift+N) and
+<strong>Timestamps</strong> (Ctrl+Shift+1 through Ctrl+Shift+5). In the
+reader, use <strong>Ctrl+.</strong> to go to the part playing. Your
+cursor stays put while you listen.</p>
+<p>Press <strong>Alt+N</strong> in a read-only transcript to explore the
+commands. Use <strong>S</strong> to skip to a change of speaker or
+<strong>Alt+S</strong> to stay with one person. Press <strong>W</strong>
+to ask where you are. <strong>F2</strong> renames a speaker.
+<strong>V</strong> controls names and <strong>T</strong> chooses
+timestamps. <strong>Alt+A</strong> saves every turn in your chosen
+format. Timed captions keep their times.</p>
 <h2 id="quill-cast-in-one-picture">QUILL Cast in one picture</h2>
 <p>Cast is a single window, and you can picture it as a short column of
 things, one under another. Tab moves you down the column and Shift+Tab
@@ -285,7 +341,7 @@ Ctrl+Shift+S for Podcasts, Ctrl+Shift+I for the Inbox, Ctrl+Shift+Q for
 the Play Queue, and so on. If you forget one, Go To (Ctrl+G) lists them
 all.</p>
 <p>Tab once more and you are in whatever that place holds, usually a
-list of episodes. One more Tab reaches the show notes (Alt+O) for the
+list of episodes. One more Tab reaches the show notes (Alt+N) for the
 episode under your cursor, so you can find out what it’s about before
 you play it. Below them are the buttons, and every one says what it will
 act on: you hear “Play Blind Abilities”, never a bare “Play”.</p>
@@ -403,8 +459,8 @@ plays its next unheard episode and tells you what it’s playing. To
 choose a particular episode, press Right Arrow to open the podcast,
 arrow to the one you want, and press Enter. Left Arrow takes you back
 up.</p>
-<p>A handful of keys do most of the work, and they live on the Episode
-menu (Alt+E) if you forget one:</p>
+<p>A handful of keys do most of the work, and they live on the Playback
+menu (Alt+B) if you forget one:</p>
 <ul>
 <li><strong>Ctrl+P</strong> pauses, and pressing it again carries on
 from the same spot.</li>
@@ -617,7 +673,7 @@ from a Backup…</strong> (Ctrl+Alt+F12) puts it back, and starts on No so
 a stray Enter can’t replace anything. Both are on the Podcasts menu once
 <strong>View &gt; Advanced Features</strong> (Ctrl+Alt+Shift+G) is on,
 and in the Command Palette (Ctrl+Shift+P) any time. When you get a new
-computer, <strong>Help &gt; Export My Setup</strong> (Ctrl+Alt+Shift+X)
+computer, <strong>Tools &gt; Export My Setup</strong> (Ctrl+Alt+Shift+X)
 moves your library, settings and keys across in one file.</p>
 <p>If you listen on more than one computer, <strong>Carry My Place
 Between Machines</strong> (Ctrl+Alt+F10) keeps your place in each
@@ -654,19 +710,45 @@ is in the Command Palette (Ctrl+Shift+P) whichever you choose.</p>
 Shortcuts…</strong> (Ctrl+Alt+Shift+W), and <strong>Help &gt; Keyboard
 Shortcuts Sheet…</strong> (Ctrl+Alt+Shift+K) lists the keys you have
 now.</p>
-<p><strong>Help &gt; Quiet Hours</strong> (Ctrl+Alt+Shift+Z) keeps Cast
+<p><strong>Tools &gt; Quiet Hours</strong> (Ctrl+Alt+Shift+Z) keeps Cast
 from talking on its own overnight; anything you ask for still answers.
 Close the window and Cast can keep playing from the system tray, and
 from any program, Ctrl+Alt+Shift+F12 shows and hides it.</p>
+<h2 id="menus-that-are-a-short-walk">Menus that are a short walk</h2>
+<p>The menu bar reads Podcasts, Edit, View, Episode,
+<strong>Playback</strong> (Alt+B), <strong>Transcript</strong> (Alt+T),
+Downloads, <strong>Tools</strong> (Alt+O), <strong>AI</strong> (Alt+A),
+Window and Help. Playback holds the listening controls. Tools has
+Watched Folders, Global Hotkeys and Quiet Hours.</p>
+<p>Select an episode and press <strong>Alt+Shift+R</strong> to read its
+transcript, <strong>Alt+Shift+S</strong> to save it or
+<strong>Alt+Shift+O</strong> to open it in your editor. If you have no
+episode selected, Cast uses the one playing.</p>
+<p>In the main window, <strong>Alt+N</strong> goes to the show notes.
+<strong>Ctrl+F</strong> finds a podcast or episode,
+<strong>Ctrl+.</strong> stops playback and <strong>Ctrl+N</strong> adds
+a podcast. The guide’s chapter 2 has a table called “Where did it go?”
+You can also press <strong>Ctrl+Shift+P</strong> and type a command’s
+name.</p>
 <h2 id="ai-help-only-when-you-ask">AI help, only when you ask</h2>
 <p>Cast can summarize an episode’s show notes or answer a question about
 them, suggest folders for a messy library, or tell you what a podcast is
 about. It is off until you turn it on, nothing is sent until you ask,
-and every suggestion waits in a list until you apply it. <strong>Help
-&gt; AI Features</strong> is where to start. <strong>Ask About These
-Show Notes</strong> is Ctrl+Alt+Z, and <strong>Choose Your AI</strong>
-(Ctrl+Shift+F8) lets you use QUILL’s free AI, your ChatGPT plan, or your
-own key.</p>
+and every suggestion waits in a list until you apply it. The
+<strong>AI</strong> menu (Alt+A) is where to start. <strong>Ask About
+These Show Notes</strong> is Ctrl+Alt+Z, and <strong>Choose Your
+AI</strong> (Ctrl+Shift+F8) lets you use QUILL’s free AI, your ChatGPT
+plan, or your own key.</p>
+<h3 id="check-a-background-job-without-losing-your-place">Check a
+background job without losing your place</h3>
+<p>Press <strong>Ctrl+Shift+PageDown</strong> to hear progress while you
+work. Press <strong>Ctrl+Shift+PageUp</strong> to open Progress. Select
+the job and Tab to Details. When Pause is available,
+<strong>Alt+P</strong> holds the job at its next safe break.
+<strong>Alt+E</strong> resumes it. <strong>F1</strong> explains each
+control. <strong>Escape</strong> returns you to your work. You can
+reopen Progress to find a result or read how to recover from a
+failure.</p>
 <h2 id="getting-help">Getting help</h2>
 <p><strong>F1</strong> works everywhere. In any window, it tells you
 what the window is for and what the control you’re on does. When you
@@ -760,6 +842,20 @@ messages made Cast better for the next listener.</p>
 <p>Start with Ctrl+N, follow something you love, and press F1 whenever
 you wonder where you are. Then let me know what you think. Happy
 listening.</p>
+<h2 id="finding-a-finished-job">Finding a finished job</h2>
+<p>Open <strong>Help &gt; Notifications…</strong> with
+<strong>Ctrl+Alt+Shift+F3</strong>. Cast also lists notices under
+<strong>View &gt; Notifications</strong>
+(<strong>Ctrl+Shift+N</strong>).</p>
+<p>Press <strong>Enter</strong> on a shared notification to open the
+transcript reader or select the exact failed job or download in
+<strong>Progress</strong>. <strong>Shift+F9</strong> shows recent
+downloads across sessions.</p>
+<p>In <strong>Preferences &gt; Telling you</strong>, press
+<strong>Alt+H</strong> for <strong>Pop up a notification when a
+transcription finishes</strong>. This seventh switch starts on. The
+desktop notification switch applies too. If you turn off pop-ups, the
+entry remains in Notifications.</p>
 </main>
 </body>
 </html>

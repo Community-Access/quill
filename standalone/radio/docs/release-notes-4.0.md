@@ -19,6 +19,20 @@ Here are the moments we think you'll love most. Each has its own section
 further down. If you are deciding whether to install an update, read
 "Before you update" first.
 
+### Follow one voice in a transcript
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
+Open the captions of a playing YouTube video with **Ctrl+Shift+T**.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
 ### "Who is this?" Just ask
 
 Every radio listener has asked the air a question. Now the radio answers.
@@ -122,6 +136,15 @@ Media window, **Add a Folder...** (**Ctrl+Alt+O**) takes a path you type or
 paste.
 
 ---
+
+### Check a background job without losing your place
+
+Press **Ctrl+Shift+PageDown** to hear progress while you work. Press
+**Ctrl+Shift+PageUp** to open Progress. Select the job and Tab to Details.
+When Pause is available, **Alt+P** holds the job at its next safe break.
+**Alt+E** resumes it. **F1** explains each control. **Escape** returns
+you to your work. You can reopen Progress to find a result or read how to
+recover from a failure.
 
 ## Before you update
 
@@ -799,6 +822,11 @@ This Station by name or by their keys for now. The full report is
 
 ## Recording
 
+- **Transcribe a saved recording.** With QUILL Transcribe installed, press
+  **Ctrl+Shift+R** (**Record > Recordings...**). Select one finished recording
+  and press **Shift+F10**, then **T** for **Transcribe Recording**. Choose a
+  model in Transcribe. You decide when to start and confirm any cloud upload
+  separately.
 - **Every recording says how it went.** When a recording is over you hear one
   message, once, with the station, when it started, how long it is and the
   folder it is in. If the station goes away for good before the end, you hear
@@ -1332,3 +1360,12 @@ Check **Help > About** (**Alt+F1**) for the version you are running.
 If you get stuck, choose **Help > Get Help from Support** (**Ctrl+Alt+F2**),
 or write to support@community-access.org. A person at Community Access reads
 every message.
+
+## Finding a finished job
+
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Press Enter on a
+notice from QUILL or QUILL Transcribe.
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.

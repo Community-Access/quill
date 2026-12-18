@@ -527,6 +527,7 @@ class PodcastPlayerController(
         listening-statistics accumulator rides."""
         if getattr(self, "_closed", False):
             return
+        self._poll_spotify_state()
         if self._on_second_tick is not None:
             try:
                 self._on_second_tick()

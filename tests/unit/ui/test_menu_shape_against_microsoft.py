@@ -21,6 +21,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+# QUILL Cast's real menu bar, built once per test by GATE-DOCMENU's fixture (a
+# public build's bar over an empty data folder, nothing reaching the machine).
+from tests.unit.docs.test_documented_menus_cast import cast_menus  # noqa: F401
+
 _ROOT = Path(__file__).resolve().parents[3]
 _MENU = _ROOT / "quill" / "ui" / "main_frame_menu.py"
 _LITE = _ROOT / "quill" / "core" / "lite" / "commands.py"
@@ -236,3 +240,57 @@ def test_the_github_menu_comes_and_goes_with_workbench_mode_after_tools() -> Non
     assert f'menu_bar.Append(menu, _("{GITHUB_MENU_TITLE}"))' in body
     titles = _appended_titles(mixin)
     assert titles == ["GitHub"] and "GitHub" not in _EXPECTED_ORDER
+
+
+#: QUILL Cast's menus in the roles Microsoft's menus play (R-MENUS, Jeff,
+#: 2026-12-15). Podcasts is Cast's File: it opens the things Cast works on and
+#: ends with Exit. Cast has no Insert or Format; its own menus (Episode,
+#: Playback, Transcript, Downloads) sit between View and Tools, and AI,
+#: Quillins and Window between Tools and Help, as in QUILL.
+_CAST_ROLES: dict[str, str] = {"Podcasts": "File", "Edit": "Edit", "View": "View"}
+
+
+def _plain(title: str) -> str:
+    return title.replace("&", "")
+
+
+def test_quill_cast_keeps_microsofts_order(cast_menus) -> None:  # noqa: F811
+    """Podcasts, Edit and View first, Tools before Help, Help the last shared menu.
+
+    Built from the running bar rather than read from source: Cast's Edit menu
+    is inserted by the shared support wiring at index 1, which no scan of
+    ``podcasts_menu.py`` would see.
+    """
+    for titles in cast_menus.titles:  # Simple, then Advanced
+        names = [_plain(title) for title in titles]
+        roles = [_CAST_ROLES.get(name, name) for name in names]
+        assert roles[:3] == ["File", "Edit", "View"], names
+        shared = [role for role in roles if role in _EXPECTED_ORDER]
+        assert shared == ["File", "Edit", "View", "Tools", "Help"], names
+        assert names[-1] == "Help", names
+        # Cast's own menus go between the shared ones, never ahead of View.
+        for own in ("Episode", "Playback", "Transcript", "Downloads"):
+            assert names.index("View") < names.index(own) < names.index("Tools"), names
+        assert names.index("Tools") < names.index("AI") < names.index("Window"), names
+
+
+def test_quill_cast_ends_its_file_menu_with_exit(cast_menus) -> None:  # noqa: F811
+    rows = [
+        item.path[1]
+        for item in cast_menus.simple
+        if item.path[:1] == ("&Podcasts",) and len(item.path) == 2
+    ]
+    assert rows and rows[-1] == "Exit", rows
+
+
+def test_quill_transcribe_keeps_file_first_and_help_last() -> None:
+    """QUILL Transcribe has File, its own menus and Help (its AI menu is
+    appended by ``transcribe_ai.py``, and Window after Help by the shared
+    window list, which is not one of Microsoft's menus)."""
+    source = (_ROOT / "quill" / "apps" / "transcribe_menus.py").read_text(encoding="utf-8")
+    pattern = r'bar\.Append\(\s*\w+,\s*"([^"]+)"'
+    titles = [match.replace("&", "") for match in re.findall(pattern, source)]
+    assert titles, "no menu-bar titles found in transcribe_menus.py"
+    shared = [title for title in titles if title in _EXPECTED_ORDER]
+    assert shared == ["File", "Help"], titles
+    assert titles[0] == "File" and titles[-1] == "Help", titles

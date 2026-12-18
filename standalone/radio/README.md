@@ -2,7 +2,9 @@
 
 Accessible, screen-reader-first internet radio for Windows, from the QUILL project by Community Access.
 
-Version 3.0.4, released September 2026. Source holds 3.0.4 while Quill Weather 3.0.0 ships (its shared runtime may not carry an unpublished Radio version); 4.0.0, in testing since November 2026, returns in its own release commit.
+Version 4.0.0
+
+In testing since November 2026. The published release is 3.0.4 (September 2026).
 
 Quill Radio is not a fork. The whole application lives in the [quill](https://github.com/Community-Access/quill) package (`quill.apps.radio`) and runs the same radio code QUILL itself uses: the same station browser, favorites, recorder, scheduler and dialogs. This folder (`standalone/radio` in the QUILL repository) holds only what exists because QUILL is not in the picture: the packaging wrapper (entry point), the installer, and this app's own documentation. Everything shared lives in the `quill` package, so Quill Radio tracks QUILL automatically.
 

@@ -80,6 +80,10 @@ STATUS_BAR_ITEMS: tuple[str, ...] = (
     # when the task needs you. Hidden by default; Open Project Folder shows it,
     # and only the Developer profile can open a project. QUILL Lite has it too.
     "project",
+    # Long background work (transcription plan 6): "Transcribing Episode 212, 42%,
+    # 6 min left". Hidden by default; comes onto the bar by itself while anything
+    # runs or waits (main_frame_progress_status). QUILL Lite has the same cell.
+    "progress",
     # Which AI is in use (codex.md decision 19): short, after every other cell,
     # before the message for the reason below. QUILL Lite has the same cell.
     "ai",
@@ -125,6 +129,7 @@ def _default_status_bar_hidden() -> list[str]:
         "ai_engine",
         "workbench",
         "project",
+        "progress",
         "radio_player",
         "podcast_player",
     ]

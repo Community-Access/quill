@@ -261,11 +261,34 @@ def test_translation_goes_to_multilingual_whisper_and_others_refuse(tmp_path) ->
     assert not can_translate("whisper_base_en", "es")
 
 
-def test_speaker_labels_are_a_warning_until_a_speaker_model_is_adopted(tmp_path) -> None:
-    provider = _provider(tmp_path, run_file=lambda job, p, c: _transcript("Hello."))
+def test_speaker_labels_are_a_warning_while_their_models_are_missing(tmp_path) -> None:
+    jobs: list[FileJob] = []
+    provider = _provider(
+        tmp_path,
+        run_file=lambda job, p, c: jobs.append(job) or _transcript("Hello."),
+        speakers_ready=lambda: False,
+    )
     result = provider.transcribe_file(_request(tmp_path, model_id="moonshine", diarize=True))
-    assert any("Speaker labels" in warning for warning in result.warnings)
-    assert result.segments[0].speaker == ""
+    assert any("Speech Models" in warning for warning in result.warnings)
+    assert result.segments[0].speaker == "" and jobs[0].find_speakers is False
+
+
+def test_speaker_labels_come_from_find_speakers_once_downloaded(tmp_path) -> None:
+    jobs: list[FileJob] = []
+    labelled = FileTranscript(
+        (Paragraph(0.0, "Hello.", speaker="Speaker 1"), Paragraph(5.0, "Hi.", speaker="Speaker 2")),
+        10.0,
+        1.0,
+    )
+    provider = _provider(
+        tmp_path,
+        run_file=lambda job, p, c: jobs.append(job) or labelled,
+        speakers_ready=lambda: True,
+    )
+    result = provider.transcribe_file(_request(tmp_path, model_id="moonshine", diarize=True))
+    assert jobs[0].find_speakers is True and not result.warnings
+    assert [s.speaker for s in result.segments] == ["Speaker 1", "Speaker 2"]
+    assert result.full_text == "Speaker 1: Hello.\n\nSpeaker 2: Hi."
 
 
 def test_failures_and_cancelling_are_speech_errors(tmp_path) -> None:

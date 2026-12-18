@@ -6,20 +6,54 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Quill Radio runs the same radio code as QUILL from the shared `quill` package, so features and fixes land in both at once; this repository carries only the wrapper, installer, icon, and docs.
 
-## [3.0.4] — current published release (temporary Weather release hold)
-
-Radio remains at its published version while Quill Weather 3.0.0 is built.
-The 4.0.0 and 3.2.0 changes below are not part of this release; neither has
-been published.
-
 ## [4.0.0] - not yet released
+
+### Transcribe Recording (2026-12-16)
+
+- Select one finished local recording and press **Shift+F10**, then **T**.
+  Radio opens the file in QUILL Transcribe when available. The dialog
+  waits for your choices and asks before sending audio to a cloud service.
 
 ### Menus in long listening sessions (2026-12-16)
 
 - You can open **Recently Played**, your favorites and the tray menu
-  repeatedly. Radio releases the old rows and keeps the Station menu list
-  separate from the tray.
-- Changing a shortcut rebuilds the menus without accumulating old commands.
+  repeatedly. Radio releases the old rows and keeps the station list in
+  the Station menu separate from the tray.
+- Changing a shortcut rebuilds the menus. The new choices replace the old
+  ones. Old shortcuts no longer build up as you make changes.
+
+### Progress in the status bar (2026-12-15)
+
+- **Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+
+- **A Progress cell** in the status bar says what is running in the background
+  on this computer in any QuillVille app, such as a recording being transcribed
+  or a speech model downloading. Enter opens the family's Progress window.
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, and
+  **Help > Progress...** (Ctrl+Shift+PageUp) opens the window: the same keys as
+  in QUILL, QUILL Lite and QUILL Transcribe.
+
+### Read by speaker or section (2026-12-16)
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+### Open a transcription notice
+
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Press Enter on a
+notice from QUILL or QUILL Transcribe.
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.
 
 ### One speed scale for every Quill app (2026-12-15)
 

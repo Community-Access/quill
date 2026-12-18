@@ -73,7 +73,11 @@ def workspace_target(name: str) -> tuple[CaptureTarget, int, int, int]:
     return result, delay, count, interval
 
 
-def remove_workspace(name: str) -> None:
+def remove_workspace(name: str) -> bool:
+    name = name.strip()
     raw = load_workspaces()
-    raw.pop(name, None)
+    if not name or name not in raw:
+        return False
+    raw.pop(name)
     write_json_atomic(app_data_dir() / "studio-capture-workspaces.json", raw)
+    return True

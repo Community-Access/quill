@@ -11,7 +11,8 @@ Pure and wx-free.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from bisect import bisect_right
+from dataclasses import dataclass, field
 
 from quill.core.counted import plural
 from quill.core.podcasts.transcript_export import timestamp
@@ -54,6 +55,8 @@ class Line:
     time: str
     text: str
     continuation: bool
+    #: Source turn and paragraph, even when the preceding section was empty.
+    position: tuple[int, int] | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,8 +160,13 @@ def layout(doc: TranscriptDocument, options: TranscriptRenderOptions) -> list[Bl
     """The transcript body, grouped by section, with labels and times decided."""
     interval_ms = options.interval_minutes * 60_000
     next_due = 0
-    lines: list[tuple[int, Line]] = []  # (start_ms, line)
-    for turn in doc.turns:
+    starts = [section.start_ms for section in doc.sections]
+    # Slot zero is the introduction. Keep a slot for every heading, including
+    # empty headings and those with the same start as the following one.
+    groups: list[list[Line]] = [[] for _ in range(len(starts) + 1)]
+    for turn_index, turn in enumerate(doc.turns):
+        # A turn stays whole, even when the next section begins mid-sentence.
+        group = groups[bisect_right(starts, turn.start_ms)]
         name = doc.display_name(turn.speaker_id) if options.show_speakers else ""
         for position, paragraph in enumerate(turn.paragraphs):
             continuation = position > 0
@@ -183,21 +191,13 @@ def layout(doc: TranscriptDocument, options: TranscriptRenderOptions) -> list[Bl
                 time=stamp(paragraph.start_ms) if timed else "",
                 text=_paragraph_text(paragraph.text, asides),
                 continuation=continuation,
+                position=(turn_index, position),
             )
-            # A turn stays whole under the section it starts in.
-            lines.append((turn.start_ms, line))
+            group.append(line)
 
     blocks: list[Block] = []
-    sections = doc.sections
-    before = [line for start, line in lines if not sections or start < sections[0].start_ms]
-    if before or not sections:
-        blocks.append(Block(None, tuple(before)))
-    for index, section in enumerate(sections):
-        end = sections[index + 1].start_ms if index + 1 < len(sections) else None
-        inside = tuple(
-            line
-            for start, line in lines
-            if start >= section.start_ms and (end is None or start < end)
-        )
-        blocks.append(Block(section, inside))
+    if groups[0] or not doc.sections:
+        blocks.append(Block(None, tuple(groups[0])))
+    for index, section in enumerate(doc.sections, start=1):
+        blocks.append(Block(section, tuple(groups[index])))
     return blocks

@@ -100,6 +100,50 @@ def _lineups_window_items() -> list[MenuItem]:
     return items
 
 
+def _titles(bar) -> list[str]:
+    """The menu bar's top-level titles, in order, as wx holds them (with &)."""
+    return [bar.GetMenuLabel(index) for index in range(bar.GetMenuCount())]
+
+
+def _control_clashes(frame) -> list[str]:
+    """GATE-15 and GATE-14 over the main window's own controls.
+
+    The shared walk (``test_menu_bar_versus_controls``) follows every child,
+    and Cast's peer windows -- Now Playing above all -- are children of the
+    main frame with menu bars of their own, so they are left out here: a
+    letter in another window cannot take a key from this one.
+    """
+    from tests.unit.ui.test_menu_bar_versus_controls import _CONTROL_TYPES, _letter, _menu_letters
+
+    def labels(window) -> list[str]:
+        found = []
+        for child in window.GetChildren():
+            if isinstance(child, wx.TopLevelWindow):
+                continue
+            if isinstance(child, _CONTROL_TYPES):
+                found.append(child.GetLabel())
+            found.extend(labels(child))
+        return found
+
+    from quill.core.podcasts import transport_intent
+
+    menus = _menu_letters(frame)
+    shown = labels(frame)
+    # A walk that saw nothing would pass everything; these are the four that moved.
+    assert {"Stop", "Add Podcast...", "Find:", "Show &notes:"} <= set(shown), shown
+    clashes = [
+        f"{label!r} takes Alt+{_letter(label)} from {menus[_letter(label)]!r}"
+        for label in [*shown, *transport_intent.label_samples()]
+        if _letter(label) in menus
+    ]
+    seen: dict[str, str] = {}
+    for label in shown:
+        letter = _letter(label)
+        if letter and seen.setdefault(letter, label) != label:
+            clashes.append(f"{label!r} and {seen[letter]!r} both claim Alt+{letter}")
+    return clashes
+
+
 @pytest.fixture
 def cast_menus(quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch):
     """The menu items a new public install shows, in each mode, and its commands."""
@@ -150,10 +194,17 @@ def cast_menus(quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch):
             normalise(command.title.removeprefix("Podcasts: "))
             for command in frame.commands.list(frame.features)
         }
+        simple_titles = _titles(frame.frame.GetMenuBar())
         frame._podcast_history.menu_mode = "advanced"
         frame._build_menu_bar()
         advanced = items_from_wx_menu_bar(frame.frame.GetMenuBar()) + lineups
-        yield SimpleNamespace(simple=simple, advanced=advanced, palette=palette)
+        yield SimpleNamespace(
+            simple=simple,
+            advanced=advanced,
+            palette=palette,
+            titles=(simple_titles, _titles(frame.frame.GetMenuBar())),
+            control_clashes=_control_clashes(frame.frame),
+        )
     finally:
         assert app is not None
         from quill.ui.dialog_contract import set_transition_announcement_policy
@@ -208,15 +259,52 @@ def test_every_row_simple_mode_hides_is_a_palette_command(cast_menus) -> None:
 
 
 def test_cast_native_menu_rows_have_unique_access_letters(cast_menus) -> None:
-    """Exercise Simple and Advanced labels after helper rows have been added."""
+    """Every menu and submenu, in both modes, after helper rows have been added.
+
+    Each menu is its own access-key namespace (GATE-14). The Lineups window's
+    rows are left out: they are another window's menu bar.
+    """
+    lineups = {item.path for item in _lineups_window_items()}
     for items in (cast_menus.simple, cast_menus.advanced):
-        for title in ("&Episode", "&Podcasts"):
-            labels = [row.path[1] for row in items if len(row.path) == 2 and row.path[0] == title]
-            assert labels, title
-            keys = {}
+        groups: dict[tuple[str, ...], list[str]] = {}
+        for row in items:
+            if row.path not in lineups:
+                groups.setdefault(row.path[:-1], []).append(row.path[-1])
+        assert groups.get(("&Episode",)) and groups.get(("Play&back",)), sorted(groups)
+        for parent, labels in groups.items():
+            keys: dict[str, str] = {}
             for label in labels:
                 _, _, suffix = label.replace("&&", "").partition("&")
                 if suffix:
                     key = suffix[0].casefold()
-                    assert key not in keys, (title, label, keys.get(key))
+                    assert key not in keys, (parent, label, keys.get(key))
                     keys[key] = label
+
+
+def test_the_bar_is_the_one_jeff_approved(cast_menus) -> None:
+    """R-MENUS (2026-12-15): the order and the Alt letter of every menu.
+
+    Quillins is an Advanced row, so it is on the second bar only.
+    """
+    simple, advanced = cast_menus.titles
+    approved = [
+        "&Podcasts",
+        "Ed&it",
+        "&View",
+        "&Episode",
+        "Play&back",
+        "&Transcript",
+        "&Downloads",
+        "T&ools",
+        "&AI",
+        "&Window",
+        "&Help",
+    ]
+    assert simple == approved
+    assert advanced == [*approved[:9], "&Quillins", *approved[9:]]
+
+
+def test_no_main_window_control_takes_a_menu_letter(cast_menus) -> None:
+    """GATE-15 at run time: Stop, Add Podcast and Show notes gave T, A and O
+    to the Transcript, AI and Tools menus; nothing else may claim one either."""
+    assert cast_menus.control_clashes == [], "\n".join(cast_menus.control_clashes)

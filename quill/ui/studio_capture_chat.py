@@ -128,7 +128,7 @@ class ScreenshotChatDialog(wx.Dialog):
             ("Copy &image", self._copy_image),
             ("Suggest a&lt text...", self._alt_text),
             ("Revise this cop&y...", lambda _e: self.host._open_picture_versions(self.evidence)),
-            ("&Edit a copy...", self._edit_copy),
+            ("Edit a cop&y...", self._edit_copy),
             ("Manage p&rompts...", self._manage_prompts),
             ("Use for a&utomatic AI...", self._use_automatic_prompt),
         ):
@@ -157,7 +157,8 @@ class ScreenshotChatDialog(wx.Dialog):
         root.Add(close, 0, wx.ALL, 8)
         self.SetSizer(root)
         area = wx.GetClientDisplayRect()
-        self.SetSize((min(850, area.width), min(720, area.height)))
+        desired = self.FromDIP(wx.Size(850, 720))
+        self.SetSize((min(desired.width, area.width), min(desired.height, area.height)))
         self.transcript.SetFocus()
         # a11y: needs manual verification — JAWS/NVDA/Narrator, high contrast,
         # scaling, multiline braille review, tab order and focus return.

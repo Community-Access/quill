@@ -47,11 +47,17 @@ def test_memory_tiers_follow_the_measurements() -> None:
     assert estimated_peak_mb(100_000_000) == 300  # small models: weights plus working memory
 
 
+#: Whisper on sherpa-onnx, and Whisper with names on CTranslate2 (T12): both
+#: multilingual, both translate through the same job.task.
+WHISPER_KINDS = frozenset({"whisper", "whisper_ct2"})
+
+
 def test_only_multilingual_whisper_translates_and_nothing_has_hotwords_yet() -> None:
     translators = {model.id for model in CATALOGUE if "translate" in model.tasks}
     assert translators
     assert all(
-        downloadable(i).kind == "whisper" and "es" in downloadable(i).languages for i in translators
+        downloadable(i).kind in WHISPER_KINDS and "es" in downloadable(i).languages
+        for i in translators
     )
     assert not HOTWORD_MODELS
     assert not any("hotwords" in model.tasks for model in CATALOGUE)
@@ -251,10 +257,15 @@ def test_the_persons_spelling_comes_back_after_upper_case_hotwords() -> None:
 # -- D-29: punctuation and speaker labels ----------------------------------------------
 
 
-def test_punctuation_and_speakers_are_off_until_adopted(tmp_path) -> None:
-    assert post_passes.PUNCTUATION_ADOPTED is False and post_passes.SPEAKERS_ADOPTED is False
+def test_punctuation_is_off_and_speakers_mean_nemotron(tmp_path) -> None:
+    # Punctuation still off; Find speakers runs only on Nemotron since the
+    # earlier pair was retired on 2026-12-17 (speaker-finding T11).
+    assert post_passes.PUNCTUATION_ADOPTED is False
     assert not post_passes.punctuation_ready(lambda folder, name: tmp_path)
-    assert not post_passes.speakers_ready(lambda folder, name: tmp_path)
+    assert post_passes.speakers_ready(lambda: True)
+    assert not post_passes.speakers_ready(lambda: False)
+    for gone in ("SPEAKERS_ADOPTED", "build_diarizer", "speaker_model_paths", "label_spans"):
+        assert not hasattr(post_passes, gone), gone
 
 
 def test_punctuate_never_loses_words() -> None:
@@ -268,7 +279,7 @@ def test_punctuate_never_loses_words() -> None:
     assert post_passes.punctuate(good, "  ") == "  "
 
 
-def test_the_sherpa_objects_are_built_with_cpu_and_threads(tmp_path) -> None:
+def test_the_punctuator_is_built_with_cpu_and_threads(tmp_path) -> None:
     made: dict[str, dict] = {}
 
     def record(name):
@@ -278,28 +289,8 @@ def test_the_sherpa_objects_are_built_with_cpu_and_threads(tmp_path) -> None:
 
         return build
 
-    names = (
-        "OfflinePunctuationConfig OfflinePunctuationModelConfig OfflinePunctuation "
-        "OfflineSpeakerDiarizationConfig OfflineSpeakerSegmentationModelConfig "
-        "OfflineSpeakerSegmentationPyannoteModelConfig SpeakerEmbeddingExtractorConfig "
-        "FastClusteringConfig OfflineSpeakerDiarization"
-    ).split()
+    names = "OfflinePunctuationConfig OfflinePunctuationModelConfig OfflinePunctuation".split()
     sherpa = SimpleNamespace(**{name: record(name) for name in names})
     post_passes.build_punctuator(sherpa, tmp_path / "p.onnx")
-    post_passes.build_diarizer(sherpa, tmp_path / "s.onnx", tmp_path / "e.onnx", speakers=2)
     assert made["OfflinePunctuationModelConfig"]["provider"] == "cpu"
-    assert made["FastClusteringConfig"]["num_clusters"] == 2
-    assert made["SpeakerEmbeddingExtractorConfig"]["num_threads"] == 2
-
-
-def test_speakers_are_numbered_by_first_voice_and_matched_by_overlap() -> None:
-    result = SimpleNamespace(
-        sort_by_start_time=lambda: [
-            SimpleNamespace(start=0.0, end=4.0, speaker=7),
-            SimpleNamespace(start=4.0, end=9.0, speaker=3),
-            SimpleNamespace(start=9.0, end=12.0, speaker=7),
-        ]
-    )
-    turns = post_passes.speaker_turns(SimpleNamespace(process=lambda samples: result), [])
-    labels = post_passes.label_spans([(0.0, 3.5), (3.8, 8.0), (9.5, 11.0), (20.0, 21.0)], turns)
-    assert labels == ["Speaker 1", "Speaker 2", "Speaker 1", ""]
+    assert made["OfflinePunctuationModelConfig"]["num_threads"] == 2

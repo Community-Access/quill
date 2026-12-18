@@ -191,3 +191,47 @@ def test_failed_published_transcript_is_tried_once_even_after_a_cache_miss(monke
         "s", "g", episode=episode, audio_path=None, total_ms=600_000, budget=for_budget("thorough")
     )
     assert fetch.call_count == 2
+
+
+def test_find_chapters_uses_the_pause_in_a_cached_transcript(monkeypatch: Any) -> None:
+    """Run the Cast command, including tier selection and the cache write."""
+    import json
+    from types import SimpleNamespace
+
+    from quill.ui.podcasts import chapter_inference_ui as command
+
+    rows = []
+    for i in range(240):
+        # The topic changes just before the pause. The finder should choose
+        # the pause, even though the vocabulary alone would cut earlier.
+        words = "bees hive honey queen" if i < 119 else "soil clay drainage lime"
+        rows.append({"start": i * 5, "end": i * 5 + (2 if i == 119 else 4.8), "text": words})
+    timed = json.dumps({"segments": rows})
+    monkeypatch.setattr(
+        "quill.core.podcasts.transcripts.load_cached_transcript_vtt", lambda *_: timed
+    )
+    monkeypatch.setattr("quill.core.podcasts.transcripts.load_cached_transcript", lambda *_: "")
+    monkeypatch.setattr("quill.core.speech.ffmpeg.find_ffmpeg", lambda: "")
+    monkeypatch.setattr(command, "local_audio_path", lambda *_: None)
+    monkeypatch.setattr(command, "_cached_answer", lambda *_: None)
+    saved = []
+
+    def save(show_id: str, guid: str, chapters: Any, source: str, **kwargs: Any) -> None:
+        saved.append((show_id, guid, [row.start_ms for row in chapters], source))
+
+    monkeypatch.setattr(command, "save_cached_inference", save)
+    episode = SimpleNamespace(guid="ep", duration_seconds=1200)
+    show = SimpleNamespace(id="show", find_episode=lambda _: episode)
+    spoken: list[str] = []
+    host = SimpleNamespace(
+        _announce=spoken.append,
+        _safe_mode=True,
+        _podcast_library=SimpleNamespace(find_show=lambda _: show),
+        _wx=SimpleNamespace(CallAfter=lambda fn, *args: fn(*args)),
+        _task_manager=SimpleNamespace(
+            submit=lambda name, work, **kw: kw["on_success"](name, work())
+        ),
+    )
+    command.find_chapters_for_episode(host, show, episode)
+    assert saved == [("show", "ep", [0, 600_000], command.SOURCE_TRANSCRIPT)], spoken
+    assert len(spoken) == 2

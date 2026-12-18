@@ -243,8 +243,12 @@ class DialogScript:
     # -- list windows and reports ------------------------------------------ #
 
     def _show_list_window(self, _parent: Any, _show_modal: Any, **kwargs: Any) -> Any:
+        window_holder = kwargs.pop("window_holder", None)
         self.list_windows.append(kwargs)
-        return _ClosedWindow()
+        closed = _ClosedWindow(kwargs)
+        if window_holder is not None:
+            window_holder["window"] = closed
+        return closed
 
     def _show_report(self, _parent: Any, _show_modal: Any, **kwargs: Any) -> None:
         self.reports.append(kwargs)
@@ -271,6 +275,17 @@ class DialogScript:
 
 
 class _ClosedWindow:
+    def __init__(self, kwargs: dict[str, Any]) -> None:
+        self._kwargs = kwargs
+        self._selection = 0
+
+    def set_rows(self, rows: list[str], keep: int | None = None) -> None:
+        self._kwargs["rows"] = list(rows)
+        self._selection = keep if keep is not None else 0
+
+    def selected(self) -> int | None:
+        return self._selection if self._kwargs.get("rows") else None
+
     def Destroy(self) -> None:  # noqa: N802 - wx's name
         return None
 
@@ -349,3 +364,41 @@ def wp(
     commands = WordPressCommands(wp_host, data_dir=tmp_path, opener=wp_site)
     commands.profile = profile  # for tests: the one site
     return commands
+
+
+@pytest.fixture
+def wp_recording(monkeypatch):
+    """Only replace the native picker. Exercise the actual offline selection and handoff."""
+    import wx
+
+    from quill.core.windows_dictation.file_models import FileModel
+    from quill.ui import dictation_transcribe_dialog as dialogs
+
+    original = FakeHost.show_modal
+    paths = []
+
+    class Picker:
+        answer = wx.ID_OK
+
+        def __init__(self, parent, **options):
+            assert not options["load_openai"] and options["purpose"] == "wordpress"
+            self.path = options["paths"][0]
+            assert self.path.is_file()
+            paths.append(self.path)
+
+        def choice(self):
+            model = FileModel("selected", "Chosen offline model", "", ("en",), 1.0)
+            return dialogs.TranscribeChoice((self.path,), model, "en", False, False)
+
+        def Destroy(self):
+            pass
+
+    def modal(self, dialog, label):
+        if isinstance(dialog, Picker):
+            assert label == "Transcribe a Recording"
+            return Picker.answer
+        return original(self, dialog, label)
+
+    monkeypatch.setattr(dialogs, "TranscribeFileDialog", Picker)
+    monkeypatch.setattr(FakeHost, "show_modal", modal)
+    return Picker, paths

@@ -147,6 +147,8 @@ class PodcastHistory:
     notify_download_finished: bool = True
     notify_sleep_last_minute: bool = True
     notify_import_finished: bool = True
+    #: The seventh (complete.md section 7): a transcription Cast ran finished.
+    notify_transcription_finished: bool = True
     launch_digest: bool = True
     toasts_enabled: bool = True
     #: Say what plays next about ten seconds before an episode ends (qc.md 18.4).
@@ -240,6 +242,7 @@ _SWITCHES: tuple[str, ...] = (
     "notify_download_finished",
     "notify_sleep_last_minute",
     "notify_import_finished",
+    "notify_transcription_finished",
     "launch_digest",
     "toasts_enabled",
     "announce_up_next",

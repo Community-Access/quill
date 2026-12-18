@@ -106,7 +106,9 @@ class VoiceServices:
                 model_id=model_id,
                 initial_prompt=profile.initial_prompt() or None,
             )
-            result = provider.transcribe_file(request)
+            from quill.core.transcription.service import transcribe_provider
+
+            result = transcribe_provider(provider, request)
             text = (getattr(result, "full_text", "") or "").strip()
             return profile.apply_replacements(text)
         finally:

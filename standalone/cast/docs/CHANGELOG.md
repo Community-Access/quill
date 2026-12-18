@@ -15,6 +15,36 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Find speakers: a more accurate model, and who talked how long (2026-12-16)
+
+- **A new speaker model.** Find speakers now uses NVIDIA's Nemotron-3
+  speaker model, an optional download of about 121 MB in **Speech Models**.
+  Where QUILL Cast does not already have onnxruntime, the library that runs it,
+  about 17 MB more comes with it; the confirmation names both sources and
+  licences before anything downloads. In QUILL's tests it gave 94 percent of
+  turns to the right speaker with two voices and 93 percent with three or
+  four, up from 88, 70 and 73. On an 80-minute podcast with two hosts it
+  found two speakers; the earlier test-build models found six.
+- **A change of speaker lands where it was said.** The model works out who
+  is talking every 10 milliseconds, before the words are written, so a new
+  speaker starts a new paragraph at the right word, even in the middle of a
+  sentence. A quick "yes" from the other person is kept as theirs.
+- **Faster.** About 3 minutes for an hour of recording on the test computer,
+  down from about 7. Progress says **Finding speakers**, then
+  **Transcribing**. Stop works in both.
+- **Your count is kept.** Choose 2 to 8 in **How many speakers** and it
+  never finds more voices than that.
+- **A copy from a test build can be removed.** The earlier speaker models,
+  which only test builds used, are no longer used. If a test build
+  downloaded them, **Speech Models** lists them as **Earlier speaker finding
+  models**; choose **Remove** to free about 42 MB.
+- **Speakers List (Ctrl+Shift+F)** in the transcript reader (**Alt+Shift+R** opens an episode's transcript): every
+  speaker with how long they talk, their share of the talking, their number
+  of turns and when they were first heard. **Enter** goes to their next turn.
+- **Where Am I (W)** now also says how long the turn you are on runs.
+- **Cancel Download** stops the whole download, onnxruntime included. A
+  download that is missing a part says which part, and is never called ready.
+
 ### Switch menus during a long session (2026-12-16)
 
 When you switch between Simple and Advanced or customize features, Cast
@@ -22,11 +52,113 @@ releases the old menu commands. Earlier builds could run out of window IDs
 or send a choice to an old command. Temporary tray and status bar commands
 stay available until their menu closes.
 
+### Listen for chapters with local models (2026-12-16)
+
+When you ask Cast to listen for chapters, it can use a shared local
+recording model if the chapter model is unavailable. It keeps timed words
+for playback and search. Stopping the pass prevents another attempt.
+
+### Make a transcript of an episode or chapter (2026-12-16)
+
+Select a downloaded episode. Press **Alt+Shift+T** to transcribe it
+or **Alt+Shift+H** to choose one chapter. Pick the model and **Alt+U**
+for output and sections. Check **Progress** (**Ctrl+Shift+PageUp**).
+Use **Alt+Shift+R** to read the episode. **Ctrl+Shift+F3** offers an
+optional AI preview of speaker names, sections and a summary.
+
+Both editions include Moonshine and Whisper for local transcripts. The
+speaker model for speaker labels is optional. Check **Find speakers**
+(**Alt+F**) to get it. In **Output and Sections**, **Alt+F** lets you
+choose Word even on a computer without Microsoft Office.
+
+Press **Alt+D** in **Transcribe a Recording** to get more models for
+your language. **Download** keeps your episode or chapter selected.
+Only **Download and Transcribe** starts it after verification. You can
+cancel, retry or choose another model. **Alt+V** opens cloud setup.
+Sending audio needs separate approval. Check the provider and estimated
+US dollar cost before you agree. Charges may apply even when no estimate
+is available. Safe Mode blocks downloads and cloud use.
+
+To try the first minute of a recording, choose a local model and press
+**Alt+I**. No preview audio is sent. In cloud setup, Test and Remove keep
+focus on a control you can use.
+
+### Read by speaker or section (2026-12-16)
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
+Cast's Transcript menu adds **Show Speakers** (Alt+Shift+K),
+**Rename Speakers** (Alt+Shift+N) and **Timestamps** (Ctrl+Shift+1 through
+Ctrl+Shift+5). In the reader, use **Ctrl+.** to go to the part playing.
+Your cursor stays put while you listen.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+### Chapters from a transcript (2026-12-15)
+
+- **Chapters found from a transcript now favour natural pauses.** A gap of
+  two seconds or more in the transcript can mark a change of topic. When
+  two possible breaks are close together, Cast keeps the clearer one.
+  Cast still uses the podcast's own chapters first.
+
 ### SubRip transcripts (2026-12-15)
 
 - A SubRip transcript with one named speaker keeps that name when saved and reopened.
 
 ### New in the final days before release
+
+#### Progress in the status bar
+
+- **Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+
+- **A Progress cell** says what is running in the background on this computer
+  in any QuillVille app, such as a recording being transcribed or a speech
+  model downloading. Enter opens the family's Progress window, and the cell's
+  menu (Shift+F10) has **Say Progress**.
+- **Help > Progress...** (Ctrl+Shift+PageUp) and **Help > Say Progress**
+  (Ctrl+Shift+PageDown), beside Activity: the family's keys, as in QUILL, QUILL
+  Lite, QUILL Transcribe and Quill Radio.
+
+#### The menus, rearranged so none is a long walk
+
+Your menu shortcuts still work. Episode had grown to 49 rows and
+Help to 46, so they were split up, and four menus are new.
+
+- **Playback** (Alt+B) holds everything you press while listening, which used
+  to be on Episode: play, stop, mute, volume, skip, Go to Position, Back to
+  Where I Was, Skip Silence, the chapters, Play Queue Run and Stop After This
+  Episode, with **Speed**, **Sleep** and **Sound** submenus.
+- **Transcript** (Alt+T) has Read Transcript... (Alt+Shift+R), Save Transcript
+  As... (Alt+Shift+S) and Open Transcript in Editor (Alt+Shift+O). They act on
+  the selected episode, or the one playing, and say so plainly when it has no
+  transcript. They are still on the episode's own menu too.
+- **Tools** (Alt+O) gathers what you set up now and then: Scribe for
+  Documents, Watched Folders, Carry My Place Between Machines and Resume Last
+  Episode on Launch (from Podcasts), Listening Statistics (from Episode), and
+  Global Hotkeys, Quiet Hours, Export My Setup and Import My Setup (from Help).
+- **AI** (Alt+A) is what AI Features on the Help menu was, now a menu of its own.
+- **Episode** keeps what is about the episode itself, and gains Bookmarks...
+  from Help.
+- **View** gains Sort Podcasts (from Podcasts), Lineups (from Episode) and a
+  **Library and Inbox** submenu for Hide Caught-Up Podcasts, Inbox Folder
+  Mode, Inbox Folder and Rearrange Library and Inbox.
+- **Podcasts** gains a **Spotify** submenu for the two Spotify rows that were
+  on Help.
+- In the main window, Stop and Add Podcast gave up Alt+T and Alt+A to the
+  new menus; Ctrl+. stops and Ctrl+N adds a podcast from anywhere. Show
+  notes moved from Alt+O to Alt+N, which Find gave up because Ctrl+F
+  reaches it from anywhere.
+- Press Alt+V, then F for Find or N for Library and Inbox. Restore from a Backup, Follow ACB Media Podcasts, Preferences, Get
+  FFmpeg and Product Requirements have access letters, and the Advanced
+  rows of the Podcasts menu sit in groups, with Clear All Podcast Data last.
+- The user guide's chapter 2 has a "Where did it go?" table.
 
 #### Transcripts keep their speakers
 
@@ -46,6 +178,17 @@ stay available until their menu closes.
   reading, search, clips, chapters and the AI features can use it without
   making it again.
 
+#### Open a transcription notice
+
+In **Preferences > Telling you**, press **Alt+H** for **Pop up a notification
+when a transcription finishes**. This seventh switch starts on. The desktop
+notification switch applies too. If you turn off pop-ups, the entry remains in
+Notifications.
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.
+
 #### One speed scale for every Quill app
 
 - **Speeds above 4 times really play now.** Cast has always let you choose up
@@ -62,7 +205,7 @@ stay available until their menu closes.
   you used Cast before this change you start on fine steps, so the keys move
   exactly as they always have; new listeners start on quarter steps. The
   choice is shared: change it in any Quill app and every other app follows.
-- **Set Speed...** (Ctrl+Alt+Shift+Up, on the Episode menu and in the Command
+- **Set Speed...** (Ctrl+Alt+Shift+Up, in Playback > Speed and in the Command
   Palette) takes a speed or a formula. Type 2.5, or x2, /2, +0.5, +20% or
   150%, and Cast says what it set, such as "Speed 3.6x for this podcast". The
   Custom... row of the Now Playing speed choice takes the same formulas.
@@ -489,7 +632,7 @@ QUILL or QUILL Lite, the document stays saved and Cast says so.
 
 ### Back to where you were before a jump (2026-11-24)
 
-**Episode > Back to Where I Was** (Alt+Left) returns to where you were before
+**Playback > Back to Where I Was** (Alt+Left) returns to where you were before
 Go to Position, Next or Previous Chapter, or a chapter chosen in the Now
 Playing window, and says the time. Press it again to return. Before, a jump
 was one-way, and the place you jumped from was saved over within fifteen
@@ -763,7 +906,7 @@ And some fixes you will be glad you never meet:
   of QUILL or QUILL Lite, or in QUILL's setup wizard, and QUILL Cast plays it
   from the next time it starts. Anything it has no sound for stays quiet, or
   is spoken instead.
-- **Find and Follow** [2026-11-01]. Help > AI Features > Find and Follow
+- **Find and Follow** [2026-11-01]. AI > Find and Follow
   (Ctrl+F3) takes a request in plain words, such as "find a podcast about
   birds, follow it and put it in a Nature folder", and carries it out with
   Cast's own directory search, follow, folder and Play Queue code. Reading
@@ -904,7 +1047,7 @@ again next launch would be overriding that with a guess.
 ### Listening and playback
 
 - **Your place is kept even if QUILL Cast never gets to shut down properly.** The resume position was only written when *you* did something -- pause, stop, change episode, or quit cleanly. Every other ending took it with you: a crash, a power cut, Task Manager, a forced restart. You came back to your last pause, which after an uninterrupted hour is an hour ago. It now saves every fifteen seconds while an episode plays, so the worst an unclean exit can cost is a sentence.
-- **Episode > Play Queue Run > Mark as Played and Next is Ctrl+Alt+Shift+Down**,
+- **Playback > Play Queue Run > Mark as Played and Next is Ctrl+Alt+Shift+Down**,
   Next in Queue's key with Shift added. Its old key, Ctrl+Alt+Shift+Q, is
   QUILL's show-and-hide key for the whole of Windows, so while QUILL ran the
   key went to QUILL and the row never fired. The menu now shows whatever key
@@ -972,7 +1115,7 @@ anybody keeping a listening log.
   Ctrl+Up and Ctrl+Down, the volume keys
   that work from anywhere, are not changed. Each key press also tells the
   screen reader the new value, so it is never read from before the key.
-- **Where QUILL Cast's own sounds play, and Alt+Shift+M to turn them off.** **Preferences > App Sounds Play On...** offers System default, None (no sounds), or any sound card or headset by name, and **Same as its audio**, where it starts: the sounds go wherever the episode plays, and follow it when you move it. After a change one sound plays on the new card, so you hear where it went. If that card is unplugged the sounds play on the system default until it is back, and QUILL Cast says so once. **Alt+Shift+M** turns QUILL Cast's sounds off and back on where they were, and **Episode > App Sounds** shows a check mark while they are on. Each QUILL app keeps its own choice; "Share these choices with my other Quill apps" keeps them in step. Your screen reader is never moved. Asked for on QUILLVille by Rick Lewis.
+- **Where QUILL Cast's own sounds play, and Alt+Shift+M to turn them off.** **Preferences > App Sounds Play On...** offers System default, None (no sounds), or any sound card or headset by name, and **Same as its audio**, where it starts: the sounds go wherever the episode plays, and follow it when you move it. After a change one sound plays on the new card, so you hear where it went. If that card is unplugged the sounds play on the system default until it is back, and QUILL Cast says so once. **Alt+Shift+M** turns QUILL Cast's sounds off and back on where they were, and **Playback > Sound > App Sounds** shows a check mark while they are on. Each QUILL app keeps its own choice; "Share these choices with my other Quill apps" keeps them in step. Your screen reader is never moved. Asked for on QUILLVille by Rick Lewis.
 
 #### Volume Boost per podcast, the right transcript, and F1 in settings
 
@@ -1008,7 +1151,7 @@ controls now answer with the same sentence they announce.
 
 ### Your library
 
-- **View > Rearrange Library and Inbox... (Ctrl+Shift+R).** Folders first,
+- **View > Library and Inbox > Rearrange Library and Inbox... (Ctrl+Shift+R).** Folders first,
   folders only, podcasts only, or all together by name; five ways to sort
   podcasts and folders each; folders open or closed; what the counts say; and
   whether empty folders are listed. Each choice takes effect as you make it.
@@ -1033,10 +1176,10 @@ controls now answer with the same sentence they announce.
   is followed on the others, in the same folder; unfollowing elsewhere
   removes only the follow, never your downloads or history. Private feeds are
   never shared, and every podcast added or removed is named.
-- **Podcasts > Carry My Place Between Machines...** has a menu row of its
+- **Tools > Carry My Place Between Machines...** has a menu row of its
   own, and **Bookmark This Moment** (Ctrl+Alt+A) and **Skip Silence**
   (Ctrl+Shift+9) gained Episode rows so their keys work.
-- **Podcasts > Watched Folders... (Ctrl+Alt+W).** Point Cast at a folder and
+- **Tools > Watched Folders... (Ctrl+Alt+W).** Point Cast at a folder and
   what lands there turns up in Personal Audio, announced once, with your
   original left where it was.
 - **Settings for This Podcast...** collects everything that only makes sense one show at a time -- auto-download, auto-queue, announcements, queue expiry, speed, Inbox caps, download age limit -- with **Follow the Shared Defaults** to drop every override at once. Leaving a field on the shared default stores no override, so changing the global later still reaches that show.
@@ -1132,7 +1275,7 @@ cannot read means "carry on as before", never "do less".
 
 #### QUILL Lineups
 
-- **QUILL Lineups.** Named lists of anything Quill Radio and QUILL Cast can play: podcasts you follow and their episodes, plus radio stations, saved places, YouTube videos, playlists and channels, and Radio's Local Media files and recordings. Rules you write bring items in and say when they go (While it matches, Until finished, For a number of days, Until finished or a number of days, Always, and Max kept), and your own hands outrank them: Keep This Item, Remove from Lineup into Removed Items, Recently Left with reasons, Bring Back, Why Is This Here and Undo. Lineups are shared, so the same ones appear in both apps and both can edit them at once. Open it with Episode > Lineups... (Ctrl+U, the same key as in Quill Radio), Go To or the Command Palette; Add to Lineup... is on every episode and podcast menu and is a Quick Action. Playing an episode puts it and the Lineup's later episodes at the front of the Play Queue and plays it, so the queue carries on by itself; stations, YouTube and Local Media are sent to Quill Radio. Start Here (Ctrl+Alt+H) opens a Lineup when Cast starts. A Customize Features area, QUILL Lineups, under Playing; Lineups are in Cast's backup. User guide Chapter 9 and a new tutorial, **Build a lineup that fills itself**.
+- **QUILL Lineups.** Named lists of anything Quill Radio and QUILL Cast can play: podcasts you follow and their episodes, plus radio stations, saved places, YouTube videos, playlists and channels, and Radio's Local Media files and recordings. Rules you write bring items in and say when they go (While it matches, Until finished, For a number of days, Until finished or a number of days, Always, and Max kept), and your own hands outrank them: Keep This Item, Remove from Lineup into Removed Items, Recently Left with reasons, Bring Back, Why Is This Here and Undo. Lineups are shared, so the same ones appear in both apps and both can edit them at once. Open it with View > Lineups... (Ctrl+U, the same key as in Quill Radio), Go To or the Command Palette; Add to Lineup... is on every episode and podcast menu and is a Quick Action. Playing an episode puts it and the Lineup's later episodes at the front of the Play Queue and plays it, so the queue carries on by itself; stations, YouTube and Local Media are sent to Quill Radio. Start Here (Ctrl+Alt+H) opens a Lineup when Cast starts. A Customize Features area, QUILL Lineups, under Playing; Lineups are in Cast's backup. User guide Chapter 9 and a new tutorial, **Build a lineup that fills itself**.
 - **Save Lineup and Apply Lineup on the Play Queue are QUILL Lineups now.** Save Lineup... saves the queue's order as a Lineup of hand-added episodes (saving over a name replaces it, keeping any rules), and says "Saved lineup Tuesday: 5 episodes, in this order." Apply Lineup... offers every Lineup with episodes and puts them at the front of the queue by the same rule as before, counting what it applied and skipped. Lineups saved the old way, as playlists, are copied into Lineups once at launch; the playlists stay where they were. One meaning of "lineup" across the family.
 
 #### Episode Filters
@@ -1420,7 +1563,7 @@ zero means: **manually only**, an answer rather than the absence of one.
 - **Edit > Dictate Here (Ctrl+F11).** Put the cursor in a search box, such as Add Podcast's name box, press Ctrl+F11, and QUILL Transcribe dictates into it, starting in the tray if it is not running. Cast has no speech engine of its own; your words and dictation commands are QUILL Transcribe's. The key works in dialogs as well as the main window. Shown when QUILL Transcribe is part of your copy of the family, which is every public build from QUILL Transcribe's release on 1 November 2026.
 - **QUILL Transcribe is released on 1 November 2026, so Dictate Here is in every copy.** QUILL Transcribe joins QUILL, Quill Radio, Quill Weather, Quill Converter and Quill Inkwell as a released member of the family. From then on **Edit > Dictate Here** (Ctrl+F11) is on Cast's Edit menu in every build, not only developer builds. For example, press Ctrl+N, then Ctrl+F11 in Podcast name, say "the daily", pause, and press Enter. If QUILL Transcribe is not installed yet, Ctrl+F11 says "Dictate Here needs QUILL Transcribe, which is not installed with this copy."; install it from its download page once it is published. User guide: "Dictating into a search box".
 - **The user guide explains Dictate Here in full** (2026-10-17). "Dictating into a search box" now says what happens in each case when you press Ctrl+F11 (QUILL Transcribe running, not running, Quill Inkwell dictating, not installed, or not answering), that the speech engine is the one chosen in QUILL Transcribe (Model > Choose Model, Ctrl+M there), that your voice stays on your computer unless you chose OpenAI or a speech provider in QUILL Transcribe, and its limits: Ctrl+F11 starts dictation but does not stop it. The chapters section now says which engine listens for **As long as it takes**: the small Vosk English engine that comes with Cast, used for chapters only.
-- **Help > AI Features**, the AI QUILL and QUILL Lite share, on the show
+- **The AI menu**, the AI QUILL and QUILL Lite share, on the show
   notes of the episode you are on: Free AI Assistant (Ctrl+Alt+G), Ask About
   These Show Notes (Ctrl+Alt+Z), Ask About an Image (Ctrl+F5), Use My Own AI
   Key (Alt+F2) and Use My ChatGPT Subscription (Alt+F5), among others. Off
@@ -1432,7 +1575,7 @@ zero means: **manually only**, an answer rather than the absence of one.
   when another app on this computer is already signed in.
 - **Tidy the Podcasts I Follow** (renamed from Tidy My Subscriptions) finds
   podcasts that stopped, ones you follow twice, and feeds that keep failing,
-  without sending anything anywhere. It sits on Help > AI Features beside
+  without sending anything anywhere. It sits on the AI menu beside
   Cast's own AI verbs: Organise My Podcasts, What Is This Podcast About, Is
   This Episode for Me, Summarise This Episode, Build Me a Listening Run, Smart
   Playlist from a Sentence and Name These Chapters. Every suggestion is
@@ -1744,7 +1887,7 @@ rule as every other setting.
 
 ## 1.0.2
 
-- Sound Enhancements (Episode > Sound Enhancements...): an equalizer preset (Flat/Bass Boost/Voice Clarity/Podcast), a compressor ("Even Out Volume"), and Smart Speed (trims silence between words/sentences during playback) -- applied live via ffmpeg, no new audio engine, no new install step. Off by default; needs FFmpeg (Help > Get FFmpeg..., now an Advanced row). Full seek/scrub-bar support while enhanced, not a degraded mode. Distinct from the existing download-time silence trim (which permanently shortens the saved file's leading/trailing silence once); Smart Speed is a live, reversible, mid-episode filter you can toggle on any episode at any time.
+- Sound Enhancements (Playback > Sound > Sound Enhancements...): an equalizer preset (Flat/Bass Boost/Voice Clarity/Podcast), a compressor ("Even Out Volume"), and Smart Speed (trims silence between words/sentences during playback) -- applied live via ffmpeg, no new audio engine, no new install step. Off by default; needs FFmpeg (Help > Get FFmpeg..., now an Advanced row). Full seek/scrub-bar support while enhanced, not a degraded mode. Distinct from the existing download-time silence trim (which permanently shortens the saved file's leading/trailing silence once); Smart Speed is a live, reversible, mid-episode filter you can toggle on any episode at any time.
 - Download All Episodes and Remove All Episodes, on every show's context menu (Podcast Manager and the main library tree alike): Download All queues everything not already downloaded or in progress; Remove All Episodes asks to confirm, then -- only if any episode has a downloaded file -- asks separately whether to delete those files too. The show stays subscribed either way.
 
 ## 1.0.1

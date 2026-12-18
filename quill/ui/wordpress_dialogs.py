@@ -468,8 +468,13 @@ class ListWindow(wx.Dialog):
 
 def show_list_window(parent: wx.Window, show_modal: ShowModal, **kwargs: Any) -> ListWindow:
     """Build and run a :class:`ListWindow`; the caller destroys it when done."""
+    window_holder = kwargs.pop("window_holder", None)
     window = ListWindow(parent, **kwargs)
+    if window_holder is not None:
+        window_holder["window"] = window
     show_modal(window, str(kwargs.get("title", "")))
+    if window_holder is not None:
+        window_holder["closed"] = True
     return window
 
 

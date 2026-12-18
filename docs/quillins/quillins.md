@@ -3487,7 +3487,10 @@ Missing either causes validation to fail.
 
 ## Transcription providers (cloud speech-to-text)
 
-A Quillin can add a **cloud transcription provider** to QUILL's speech engine — for example OpenAI's gpt-transcribe — so it appears wherever you transcribe an audio or video file (Tools → Speech → Whisperer). This is a **host-mediated, declarative** contribution: your Quillin *declares* the provider, and QUILL's host performs the upload using its own network-egress-audited transcription path.
+A Quillin can declare a **cloud transcription provider**. The host selects
+the reviewed adapter, endpoint and service credential. Only a host request
+with explicit permission may run. An extension cannot add an upload to
+offline transcription or select Azure or Gemini through this mechanism.
 
 That design is deliberate. The sandbox never hands an extension raw audio bytes, an API key, or arbitrary network access, so a transcription-provider Quillin:
 
@@ -3500,8 +3503,11 @@ Each `transcription_providers` entry declares:
 - `display_name` — shown in the engine/model picker.
 - `kind` — the host adapter that performs the call. Only host-vetted kinds are accepted; currently `openai_whisper` (OpenAI's gpt-transcribe: the kind keeps its old name so existing manifests still load, but whisper-1 is no longer sent, because OpenAI shuts it down on 26 February 2027), `groq` and `elevenlabs` (Scribe v2). (A manifest can therefore never point the host at an arbitrary endpoint.)
 - `description` — optional, ≤400 chars.
-- `credential` — optional credential-store label holding the API key. Empty uses the adapter's default (the OpenAI key configured in AI Hub).
-- `max_file_mb` — optional upload-size ceiling override.
+- `credential` is optional. Omit it to use the host's key for this service.
+  The Groq and ElevenLabs adapters also accept their bundled labels
+  `Groq API key` and `ElevenLabs API key`. Omit the field for OpenAI.
+  The host refuses a different label rather than looking up another service's key.
+- `max_file_mb` can lower the size ceiling. It cannot raise the service limit.
 
 ```json
 {
@@ -3528,6 +3534,12 @@ Each `transcription_providers` entry declares:
 
 - Cloud providers are **network-backed** and are **excluded from QUILL's offline paths** — the offline Watch Folder "Transcribe audio (offline)" action only ever uses on-device engines, so a cloud provider can never silently upload audio. Cloud transcription happens only through explicit, consented UI.
 - A cloud provider is **unavailable in Safe Mode** and when no API key is configured.
+- The host sets `cloud_approved` on the individual request after approval.
+  That flag is absent from the manifest. The OpenAI adapter accepts up to
+  25 MB and uses the recording service's phrase recognition. It checks the
+  file, permission and recording opt-out before retrying. To translate into
+  English, select a multilingual offline Whisper model.
+
 - The bundled `openai-whisper-transcription` Quillin is the reference implementation.
 
 ### Capability requirements

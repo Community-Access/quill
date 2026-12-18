@@ -28,9 +28,9 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 
 ## Summary by licence
 
-- MIT License: 77 components
+- MIT License: 81 components
 - BSD 3-Clause License: 25 components
-- Apache License, version 2.0: 21 components
+- Apache License, version 2.0: 22 components
 - GNU General Public License, version 2: 10 components
 - GNU General Public License, version 3: 7 components
 - GNU Lesser General Public License, version 2.1: 6 components
@@ -55,6 +55,7 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 - MIT-CMU (the historical PIL licence), with the licences of Pillow's bundled libraries: 1 component
 - Microsoft Visual C++ Redistributable licence terms: 1 component
 - NVIDIA Open Model License: 1 component
+- OpenMDW License Agreement, version 1.1: 1 component
 - SCOWL word-list licence (Kevin Atkinson) and the affix-file licence (Geoff Kuenning, BSD-style): 1 component
 - Unicode License v3: 1 component
 - WordNet 2.1 licence (Princeton University): 1 component
@@ -1028,7 +1029,7 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 ### sherpa-onnx (with ONNX Runtime)
 
 - **What it is:** Runs the offline dictation and speech models on the processor, without a graphics card.
-- **Included in:** QUILL for All, QUILL Lite, QUILL Transcribe.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
 - **Version:** 1.13.8
 - **Licence:** Apache-2.0; the bundled ONNX Runtime is MIT
 - **Copyright:** Copyright (c) Xiaomi Corporation and the sherpa-onnx development team; ONNX Runtime: Copyright (c) Microsoft Corporation
@@ -1222,6 +1223,28 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 - **Upstream:** https://github.com/openai/codex
 - **How it reaches you:** Bundled in the QuillVille Runtime used by installed app editions. A standalone portable includes it only when that app's declared dependencies require it.
 - **What the licence asks of us:** Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
+
+### ONNX Runtime (Python package)
+
+- **What it is:** Runs Find speakers' Nemotron model on the processor. QUILL for All carries it already; in QUILL Lite, QUILL Cast and QUILL Transcribe the pinned package is downloaded from PyPI with that model, only when you ask.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
+- **Version:** 1.32.0
+- **Licence:** MIT
+- **Copyright:** Copyright (c) Microsoft Corporation
+- **Upstream:** https://onnxruntime.ai/
+- **How it reaches you:** Downloaded from the publisher only when you ask. QUILL checks the pinned files before use.
+- **What the licence asks of us:** Keep the copyright notice and the permission notice with every copy.
+
+### CTranslate2 (Python package)
+
+- **What it is:** Runs Whisper with names on the processor. The pinned package is downloaded from PyPI with the first Whisper with names model, only when you ask.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
+- **Version:** 4.8.2
+- **Licence:** MIT
+- **Copyright:** Copyright (c) 2019-2026 The CTranslate2 Authors (OpenNMT)
+- **Upstream:** https://github.com/OpenNMT/CTranslate2
+- **How it reaches you:** Downloaded from the publisher only when you ask. QUILL checks the pinned files before use.
+- **What the licence asks of us:** Keep the copyright notice and the permission notice with every copy.
 
 ### ptts (Phonon text-to-speech runtime)
 
@@ -1489,13 +1512,57 @@ Speech engines, voices and recognition models.
 ### Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD
 
 - **What it is:** Offline dictation. A NOTICE file beside the models names each one and its licence.
-- **Included in:** QUILL for All, QUILL Lite, QUILL Transcribe.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
 - **Version:** sherpa-onnx conversions, SHA-256 pinned in quill/core/windows_dictation/engines.py
 - **Licence:** MIT (each model); converted and distributed by the sherpa-onnx project (Apache-2.0)
 - **Copyright:** Moonshine: Copyright (c) 2024 Useful Sensors; Whisper: Copyright (c) 2022 OpenAI; Silero VAD: Copyright (c) 2020-present Silero Team
 - **Upstream:** https://github.com/k2-fsa/sherpa-onnx
 - **How it reaches you:** Bundled: it is inside the installer or the portable zip.
 - **What the licence asks of us:** Keep the copyright notice and the permission notice with every copy.
+
+### Find speakers: NVIDIA Nemotron-3-Diarization
+
+- **What it is:** Finds who is speaking, up to eight people, locally and before the words are recognized, so a transcript changes speaker in the right place. An optional download from Hugging Face.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
+- **Version:** Nemotron 3 Diarization (General Access, 2026-09-23), ONNX conversion by onnx-community at commit 353b6f8ad2cac3580e982d7fbdf0a010786b0406
+- **Licence:** OpenMDW-1.1
+- **Copyright:** NVIDIA Corporation. ONNX conversion by the onnx-community project.
+- **Upstream:** https://huggingface.co/nvidia/Nemotron-3-Diarization
+- **How it reaches you:** Downloaded from the publisher only when you ask. QUILL checks the pinned files before use.
+- **What the licence asks of us:** Keep a copy of the OpenMDW-1.1 agreement and NVIDIA's notices of origin with any copy of the model. QUILL writes the agreement beside the downloaded files, and NVIDIA's model card (https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md) is one of the pinned files. The files, their source revisions and their checksums are listed in model_catalog_speakers.py.
+
+### Find speakers: speaker cache and audio front end (adapted code)
+
+- **What it is:** About 200 lines in quill/core/transcription/sortformer.py: a numpy port of the offline speaker cache and log-mel feature extractor that run Nemotron-3-Diarization, so it needs no torch.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
+- **Version:** Hugging Face Transformers 5.27.1, adapted 2026-12-16
+- **Licence:** Apache-2.0
+- **Copyright:** Copyright 2026 The HuggingFace Inc. team. Copyright 2023 The HuggingFace Inc. team and the librosa & torchaudio authors.
+- **Upstream:** https://github.com/huggingface/transformers
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Keep the copyright lines and the licence text, and say the files were changed. The module's header does: torch replaced by numpy, offline path only.
+
+### Whisper with names: Whisper base, small, large-v3-turbo and Distil-Whisper large-v3 (CTranslate2)
+
+- **What it is:** Optional models for transcribing recordings that are told the names to listen for: in QUILL Cast the show, the episode and its people, and everywhere My Words and Phrases. Downloaded from Hugging Face only when you choose one.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
+- **Version:** faster-whisper conversions pinned by commit and SHA-256 in quill/core/windows_dictation/model_catalog_hinted.py
+- **Licence:** MIT (each model); converted by SYSTRAN (faster-whisper) and, for turbo, deepdml
+- **Copyright:** Whisper: Copyright (c) 2022 OpenAI; Distil-Whisper: Copyright (c) 2023 The HuggingFace Team
+- **Upstream:** https://huggingface.co/Systran
+- **How it reaches you:** Downloaded from the publisher only when you ask. QUILL checks the pinned files before use.
+- **What the licence asks of us:** Keep the copyright notice and the permission notice with every copy.
+
+### Whisper with names: feature extractor and decoding (adapted code)
+
+- **What it is:** About 250 lines in quill/core/transcription/whisper_ct2.py and whisper_tokens.py: the log-mel features, the byte-level tokenizer, the list of non-speech tokens and the temperature fallback, ported to numpy so Whisper with names needs neither faster-whisper nor torch.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
+- **Version:** faster-whisper 1.2 and OpenAI Whisper, adapted 2026-12-17
+- **Licence:** MIT
+- **Copyright:** Copyright (c) 2023 SYSTRAN; Copyright (c) 2022 OpenAI
+- **Upstream:** https://github.com/SYSTRAN/faster-whisper
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Keep the copyright lines and the MIT licence text with the code; the modules' headers name their sources.
 
 ### eSpeak NG
 
@@ -1521,13 +1588,13 @@ Speech engines, voices and recognition models.
 
 ### Phonon 31m English model and voices
 
-- **What it is:** Offline neural English voices for Read Aloud and Studio narration, in the shared runtime at phonon-models\en. Unmodified; the voice catalogue is filtered to the English voices.
-- **Included in:** Every product in the family.
+- **What it is:** Optional English voices for Read Aloud and Studio narration. Downloaded on request and verified before local use. The voice catalogue contains the English entries only.
+- **Included in:** QUILL for All, QUILL Studio.
 - **Version:** phonon-31m-en 8c64b55; phonon-voices da6c9ec (37 English voices)
 - **Licence:** Apache-2.0
 - **Copyright:** Copyright Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
 - **Upstream:** https://huggingface.co/gradium/phonon-31m-en
-- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **How it reaches you:** Downloaded from the publisher only when you ask. QUILL checks the pinned files before use.
 - **What the licence asks of us:** Keep the Apache-2.0 text and the model card, which ships beside the weights as MODEL-CARD.md because neither repository carries a LICENSE file. Credit: Phonon 31m by Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
 
 ### MathCAT
@@ -2595,7 +2662,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 
 ### Apache License, version 2.0
 
-Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
+Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Find speakers: speaker cache and audio front end (adapted code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 
@@ -5152,7 +5219,7 @@ Library.
 
 ### MIT License
 
-Used by: ACB Large Print, quill-social, wx-accessible-webview, accessible_output2, annotated-types, AnyIO, attrs, autoupdate (vendored), Brotli, charset-normalizer, chat-downloader, colorlog, comtypes, curl_cffi, docstring_parser, et_xmlfile, Microsoft Copilot SDK (copilot), h11, Git for Windows (MinGit) and GitHub CLI, keyring, latex2mathml, libffi, libipld, libloader, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), openpyxl, pdfminer.six, pdfplumber, pip, platform_utils, platformdirs, pydantic, pydantic-core, PyJWT, python-docx, python-pptx, six, python-sounddevice (with PortAudio), typing-inspection, PyWinRT (winrt-runtime and the Windows.* projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm, truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG Drop Deck (adapted code), Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD, Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), MathCAT, Piper text-to-speech engine, Whisper models (GGML format), whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network table, Image Description Toolkit (ideas and image prompt text), App icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility signal sounds (the VS Code Signals sound pack), Weather alert sound (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest, ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS, JSON and Markdown language servers (vscode-langservers-extracted), Pyright, Prettier, GitHub REST API description, pyclipper, Windows Capture.
+Used by: ACB Large Print, quill-social, wx-accessible-webview, accessible_output2, annotated-types, AnyIO, attrs, autoupdate (vendored), Brotli, charset-normalizer, chat-downloader, colorlog, comtypes, curl_cffi, docstring_parser, et_xmlfile, Microsoft Copilot SDK (copilot), h11, Git for Windows (MinGit) and GitHub CLI, keyring, latex2mathml, libffi, libipld, libloader, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), openpyxl, pdfminer.six, pdfplumber, pip, platform_utils, platformdirs, pydantic, pydantic-core, PyJWT, python-docx, python-pptx, six, python-sounddevice (with PortAudio), typing-inspection, PyWinRT (winrt-runtime and the Windows.* projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm, truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG Drop Deck (adapted code), Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD, ONNX Runtime (Python package), CTranslate2 (Python package), Whisper with names: Whisper base, small, large-v3-turbo and Distil-Whisper large-v3 (CTranslate2), Whisper with names: feature extractor and decoding (adapted code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), MathCAT, Piper text-to-speech engine, Whisper models (GGML format), whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network table, Image Description Toolkit (ideas and image prompt text), App icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility signal sounds (the VS Code Signals sound pack), Weather alert sound (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest, ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS, JSON and Markdown language servers (vscode-langservers-extracted), Pyright, Prettier, GitHub REST API description, pyclipper, Windows Capture.
 
 What it asks of us: Keep the copyright notice and the permission notice with every copy.
 
@@ -7311,6 +7378,34 @@ Governing Law. This Agreement will be governed in all respects by the laws of th
 Trade and Compliance. You agree to comply with all applicable export, import, trade and economic sanctions laws and regulations, as amended, including without limitation U.S. Export Administration Regulations and Office of Foreign Assets Control regulations. These laws include restrictions on destinations, end-users and end-use.
 
 Version Release Date: October 24, 2025
+````
+
+### OpenMDW License Agreement, version 1.1
+
+Used by: Find speakers: NVIDIA Nemotron-3-Diarization.
+
+What it asks of us: Keep a copy of this agreement and the model's notices of origin with any copy of the model distributed. No obligations on outputs. Rights end for anyone who sues claiming the model infringes a patent or copyright.
+
+````text
+OpenMDW License Agreement, version 1.1 (OpenMDW-1.1)
+
+By exercising rights granted to you under this agreement, you accept and agree to its terms.
+
+As used in this agreement, "Model Materials" means the materials provided to you under this agreement, consisting of: (1) one or more machine learning models (including architecture and parameters); and (2) all related artifacts (including associated data, documentation and software) that are provided to you hereunder.
+
+Subject to your compliance with this agreement, permission is hereby granted, free of charge, to deal in the Model Materials without restriction, including under all copyright, patent, database, and trade secret rights included or embodied therein.
+
+If you distribute any portion of the Model Materials, you shall retain in your distribution (1) a copy of this agreement, and (2) all copyright notices and other notices of origin included in the Model Materials that are applicable to your distribution.
+
+If you file, maintain, or voluntarily participate in a lawsuit against any person or entity asserting that the Model Materials directly or indirectly infringe any patent or copyright, then all rights and grants made to you hereunder are terminated, unless that lawsuit was in response to a corresponding lawsuit first brought against you.
+
+This agreement does not impose any restrictions or obligations with respect to any use, modification, or sharing of any outputs generated by using the Model Materials.
+
+THE MODEL MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NONINFRINGEMENT, ACCURACY, OR THE ABSENCE OF LATENT OR OTHER DEFECTS OR ERRORS, WHETHER OR NOT DISCOVERABLE, ALL TO THE GREATEST EXTENT PERMISSIBLE UNDER APPLICABLE LAW.
+
+YOU ARE SOLELY RESPONSIBLE FOR (1) CLEARING RIGHTS OF OTHER PERSONS THAT MAY APPLY TO THE MODEL MATERIALS OR ANY USE THEREOF, INCLUDING WITHOUT LIMITATION ANY PERSON'S COPYRIGHTS OR OTHER RIGHTS INCLUDED OR EMBODIED IN THE MODEL MATERIALS; (2) OBTAINING ANY NECESSARY CONSENTS, PERMISSIONS OR OTHER RIGHTS REQUIRED FOR ANY USE OF THE MODEL MATERIALS; OR (3) PERFORMING ANY DUE DILIGENCE OR UNDERTAKING ANY OTHER INVESTIGATIONS INTO THE MODEL MATERIALS OR ANYTHING INCORPORATED OR EMBODIED THEREIN.
+
+IN NO EVENT SHALL THE PROVIDERS OF THE MODEL MATERIALS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE MODEL MATERIALS, THE USE THEREOF OR OTHER DEALINGS THEREIN.
 ````
 
 ### Python Software Foundation License, version 2

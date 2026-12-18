@@ -10,13 +10,8 @@ the transcript, which does not have focus -- the one case GATE-13 says the app
 must speak. The transcript is one Shift+Tab away for reading it again, word by
 word, and the last reply can be copied or put into the document from here.
 
-**What it costs, said once and plainly.** On QUILL's free AI every message is
-one request, and the conversation so far goes with it only as far as it fits
-the ordinary size limit (:mod:`quill.core.ai.hosted_chat`). When the oldest
-part of a conversation stops being sent, the window says so -- once, when it
-first happens -- rather than leaving somebody to work out why the AI forgot
-what they told it ten minutes ago. With the user's own API key there is no
-such limit, and it says that instead.
+For supported transcription setup questions, Ask offers the setup window
+locally before reading context or sending a chat request.
 
 Nothing here edits the document without a button press, and that edit goes
 through the ordinary undo stack like every other AI edit.
@@ -62,6 +57,7 @@ from quill.ui.ai_conversation_tools import (
 )
 from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on, show_problem
+from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 from quill.ui.read_only_text import size_window_for_reading
 
 __all__ = ["AiChatFrame", "follow_up_seed", "open_for"]
@@ -271,6 +267,10 @@ class AiChatFrame(wx.Frame):
         if not message:
             self._status.SetValue("Type a message first.")
             self._announce("Type a message first.")
+            return
+        from quill.ui.cloud_transcription_setup import offer_setup_in_ask
+
+        if offer_setup_in_ask(self, message):
             return
         reason = self._service.unavailable_reason("chat")
         if reason:
@@ -482,12 +482,10 @@ class AiChatFrame(wx.Frame):
         if not answer:
             self._announce("There is no reply yet.")
             return
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(answer))
-            finally:
-                wx.TheClipboard.Close()
+        if write_clipboard_text(wx, answer):
             self._announce("Copied.")
+        else:
+            self._announce(CLIPBOARD_FAILED)
 
     def _insert_last(self) -> None:
         answer = self._conversation.last_answer()
@@ -554,6 +552,7 @@ def _conversation_store(host: Any) -> Path | None:
 
 def _talk_to_it(frame: AiChatFrame, host: Any) -> None:
     """Dictation in the message box, on the Talking to AI profile (dict.md 3.2)."""
+    frame._setup_recordings = getattr(host, "cmd_cloud_transcription_setup", None)
     if not callable(getattr(host, "cmd_dictation_into", None)):
         return
     from quill.ui.windows_dictation_tools import bind_field_dictation

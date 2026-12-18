@@ -245,6 +245,187 @@
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
 <h3
+id="find-speakers-a-more-accurate-model-and-who-talked-how-long-2026-12-16">Find
+speakers: a more accurate model, and who talked how long
+(2026-12-16)</h3>
+<ul>
+<li><strong>A new speaker model.</strong> Find speakers now uses
+NVIDIA’s Nemotron-3 speaker model, an optional download of about 121 MB
+in <strong>Speech Models</strong>. Where QUILL does not already have
+onnxruntime, the library that runs it, about 17 MB more comes with it;
+the confirmation names both sources and licences before anything
+downloads. In QUILL’s tests it gave 94 percent of turns to the right
+speaker with two voices and 93 percent with three or four, up from 88,
+70 and 73. On an 80-minute podcast with two hosts it found two speakers;
+the earlier test-build models found six.</li>
+<li><strong>A change of speaker lands where it was said.</strong> The
+model works out who is talking every 10 milliseconds, before the words
+are written, so a new speaker starts a new paragraph at the right word,
+even in the middle of a sentence. A quick “yes” from the other person is
+kept as theirs.</li>
+<li><strong>Faster.</strong> About 3 minutes for an hour of recording on
+the test computer, down from about 7. Progress says <strong>Finding
+speakers</strong>, then <strong>Transcribing</strong>. Stop works in
+both.</li>
+<li><strong>Your count is kept.</strong> Choose 2 to 8 in <strong>How
+many speakers</strong> and it never finds more voices than that.</li>
+<li><strong>A copy from a test build can be removed.</strong> The
+earlier speaker models, which only test builds used, are no longer used.
+If a test build downloaded them, <strong>Speech Models</strong> lists
+them as <strong>Earlier speaker finding models</strong>; choose
+<strong>Remove</strong> to free about 42 MB.</li>
+<li><strong>Speakers List (Ctrl+Shift+F)</strong> in the transcript
+reader: every speaker with how long they talk, their share of the
+talking, their number of turns and when they were first heard.
+<strong>Enter</strong> goes to their next turn.</li>
+<li><strong>Where Am I (W)</strong> now also says how long the turn you
+are on runs.</li>
+<li><strong>Cancel Download</strong> stops the whole download,
+onnxruntime included. A download that is missing a part says which part,
+and is never called ready.</li>
+</ul>
+<h3 id="check-an-image-description">Check an image description</h3>
+<p><strong>Tools &gt; Advanced &gt; Describe Image at Cursor</strong>
+now announces an empty description as decorative. For an HTML image
+without an <code>alt</code> attribute, QUILL announces missing alt text.
+Descriptions keep quotation marks and apostrophes.</p>
+<h3 id="phonon-english-voices-when-you-choose-them">Phonon English
+voices when you choose them</h3>
+<p><strong>QUILL</strong> keeps the local speech engine and offers a
+one-time download of about 75 MB for the default voice and 37 English
+voices. If an older copy is already on the computer, you can use it as
+before. Open <strong>Tools &gt; Speech &gt; Speech and
+Dictation…</strong>. On <strong>Speech (Offline)</strong> choose
+<strong>Phonon</strong>, then press <strong>Enter</strong> in Voices.
+<strong>No</strong> keeps your current voice. <strong>Yes</strong> gets
+the files from Gradium on huggingface.co. Your text and audio stay on
+the computer.</p>
+<p>Press <strong>Ctrl+Shift+PageUp</strong> to stop or retry the
+download in Progress. <strong>Ctrl+Shift+PageDown</strong> reads the
+status. You can keep using the system voice while you wait. Once
+downloaded, the voices work offline.</p>
+<h3
+id="progress-one-window-for-long-work-in-the-background-2026-12-15">Progress:
+one window for long work in the background (2026-12-15)</h3>
+<p><strong>Pause</strong> (Alt+P) holds a job at its next safe break.
+<strong>Resume</strong> (Alt+E) continues from that point. Details and
+F1 explain what you can do. Speech Models, offline speech setup,
+Whisperer and voice model downloads also report progress. Each shows the
+steps its provider can report.</p>
+<p><strong>Tools &gt; Dictation &gt; Progress…</strong>
+(Ctrl+Shift+PageUp) replaces Transcriptions on This Computer. It is the
+family’s window for every long job in the background, in every
+QuillVille app: recordings being transcribed and speech models
+downloading. Running work comes first, then what waits in the order it
+will run, then the last fifty finished jobs; each row says its kind,
+state, percent, time taken, time left and engine, and
+<strong>Details</strong> tells the rest, including why a job failed and
+what to try. <strong>Move Up</strong> and <strong>Move Down</strong>
+change the order the queue runs in, in every app; <strong>Stop</strong>,
+<strong>Retry</strong>, <strong>Open Result</strong>, <strong>Open
+Folder</strong>, <strong>Copy Details</strong> and
+<strong>Forget</strong> are beside them. It opens by itself when work
+starts, with the new job selected (<strong>Show this window when work
+starts</strong> turns that off). <strong>Minimize to Status Bar</strong>
+(Alt+M) or Escape hides it while the work carries on. A
+<strong>Progress</strong> cell in the status bar says the work in one
+line while it runs, and Enter on it brings the window back. <strong>Help
+&gt; Say Progress</strong> (Ctrl+Shift+PageDown, the same key in every
+app) speaks it in full words, and <strong>Activity</strong> (Shift+F9)
+lists work another app is running. A transcription now writes how far it
+has got about every two seconds and on each step, so every app shows the
+same live percent.</p>
+<p>After an accessibility review, the window keeps focus on the job’s
+row after Stop, Retry, Forget or Move (a button that turns itself off no
+longer drops focus somewhere else and cuts the sentence short), answers
+F1, is titled “Progress - QUILL”, holds one row saying “Nothing is
+running in the background.” when idle, and says where a moved job now
+waits (“2nd of 4 waiting”). Hiding it returns you to the window you came
+from. A job another app finished is said once, quietly, and only when
+that app has closed or the window is in front. Times are in whole words
+(“6 minutes left”), the status bar keeps the focused cell when the
+Progress cell comes or goes, and the Progress cell holds still while you
+are on it. Retrying a model download makes the same free-space and
+metered-connection checks as Speech Models, and Speech Models does not
+offer Download for a model already downloading. When a recording’s
+transcription reaches <strong>Finding speakers</strong>, the status bar,
+Activity, the Progress window and the notification say so, and you hear
+it once. Help &gt; Say Progress has no access key now: every letter of
+it was already taken in Help.</p>
+<h3 id="find-speakers-in-a-recording">Find speakers in a recording</h3>
+<p>Use <strong>Shift+F5</strong>, then <strong>Alt+F</strong> to label a
+conversation by who spoke first. <strong>Alt+H</strong> lets you choose
+<strong>Not sure</strong> or 2 to 8 speakers. Find speakers starts off.
+This editor remembers your choice.</p>
+<p>The speaker model is an optional download of about 121 MB in
+<strong>Speech Models</strong>. The Progress window reports the speaker
+step before transcription. Labels follow the phrases into timed cues.
+The words survive a failed speaker step. Review the labels, especially
+with three or more voices.</p>
+<h3 id="choose-where-recordings-and-words-go-2026-12-16">Choose where
+recordings and words go (2026-12-16)</h3>
+<p>Captions and offline Watch Folders can use an installed shared
+recording model. An older engine you selected stays available. For
+automatic OpenAI transcription, read <strong>AI consent details</strong>
+in the watch profile and agree there. <strong>Then make</strong> can
+send transcript words to the selected AI. Preview the action before
+saving.</p>
+<p>For local speaker labels, choose <strong>Find speakers</strong> in
+<strong>Transcribe a Recording</strong> (<strong>Shift+F5</strong>). If
+you used a Deepgram key in AI Hub, open <strong>Dictation
+Settings</strong> (<strong>Alt+Shift+F6</strong>), press
+<strong>Alt+V</strong> and choose <strong>Deepgram</strong>. Leave
+<strong>Key</strong> blank and press <strong>Alt+S</strong>. If a key
+can move, QUILL asks before transferring it for live dictation.</p>
+<h3
+id="choose-the-sections-and-format-for-a-recording-2026-12-16">Choose
+the sections and format for a recording (2026-12-16)</h3>
+<p>Press <strong>Shift+F5</strong>, then <strong>Alt+U</strong> for
+<strong>Output and Sections</strong>. Open your transcript in a new
+document or insert it at the cursor when you open the result. A
+selection stays intact. Pick a format, use existing chapters or find
+them on this computer, then choose the speaker labels and times you want
+to read.</p>
+<p><strong>Transcribe a Recording</strong> is directly under
+<strong>Tools &gt; Speech</strong>. The offline audio or video row and
+the AI menu’s Transcribe Audio File open the same recording window.
+WordPress captions and audio transcripts use the same local models and
+return to the WordPress review.</p>
+<h3 id="read-by-speaker-or-section-2026-12-16">Read by speaker or
+section (2026-12-16)</h3>
+<p>Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. <strong>Open
+Result</strong> opens a copy of older jobs that have no saved
+destination.</p>
+<p>Press <strong>Alt+N</strong> in a read-only transcript to explore the
+commands. Use <strong>S</strong> to skip to a change of speaker or
+<strong>Alt+S</strong> to stay with one person. Press <strong>W</strong>
+to ask where you are. <strong>F2</strong> renames a speaker.
+<strong>V</strong> controls names and <strong>T</strong> chooses
+timestamps. <strong>Alt+A</strong> saves every turn in your chosen
+format. Timed captions keep their times.</p>
+<h3 id="choose-a-service-for-each-recording-2026-12-16">Choose a service
+for each recording (2026-12-16)</h3>
+<ul>
+<li><strong>Shift+F5</strong>, then <strong>Alt+V</strong>, opens
+<strong>Set Up Cloud Transcription</strong>. You can also reach it from
+AI &gt; Accounts and Usage or Progress &gt; Settings.</li>
+<li>Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or
+Microsoft Azure Fast Transcription and MAI-Transcribe-2 with your own
+key. Test asks before sending three seconds of generated silence. Safe
+Mode blocks cloud setup and transcription.</li>
+<li><strong>Try the First Minute</strong> uses a local model only. Cloud
+setup keeps focus on an available control during Test and after
+Remove.</li>
+<li>A local model remains the default. Review the cost estimate, company
+and privacy details before sending each recording. No is selected by
+default. Retry asks again. Keys stay in the system’s secure store.</li>
+<li>Google and Microsoft can supply speaker labels. With OpenAI, Find
+speakers runs locally. Which AI Am I Using names the current or last
+recording engine.</li>
+</ul>
+<h3
 id="more-retired-ai-models-are-gone-read-aloud-chat-and-pictures-2026-12-15">More
 retired AI models are gone: read-aloud, chat and pictures
 (2026-12-15)</h3>
@@ -375,6 +556,25 @@ our own test); for Spanish, Parakeet Ultra. Nemotron’s description now
 names the 28 languages NVIDIA rates ready to use, and Whisper large-v3
 names both its licences (MIT from OpenAI, Apache-2.0 on its Hugging Face
 card).</p>
+<h3 id="when-your-transcript-or-download-is-ready">When your transcript
+or download is ready</h3>
+<p>While you work in the app, you hear the result once and can read it
+on a braille display. In another program, you get a Windows
+notification. If Windows cannot show it, the app speaks instead. Quiet
+Hours can hold a background success for later. Failures always get
+through.</p>
+<p>Choose the notification or press Enter on its entry in
+<strong>Notifications</strong>. A failed transcription or a model
+download opens <strong>Progress</strong> on that attempt. Read
+<strong>Details</strong> and choose <strong>Retry</strong> if offered.
+If a dialog is in front, finish or close it first. Press
+<strong>Ctrl+Shift+PageUp</strong> to return to Progress at any
+time.</p>
+<p>Find the record in <strong>Tools &gt; Customize and Support &gt; Show
+Notifications</strong>. Open <strong>Settings &gt;
+Transcription</strong> to change the two notification switches. Press
+<strong>Shift+F9</strong> to review recent downloads even after a
+restart.</p>
 <h3 id="one-speed-scale-for-every-quill-app-2026-12-15">One speed scale
 for every Quill app (2026-12-15)</h3>
 <p>Podcasts and every player in QUILL now play from 0.25 to 5 times, the
@@ -7211,15 +7411,16 @@ document says the document is empty.</li>
 </ul>
 <h3 id="phonon-voices-2026-11-02">Phonon voices (2026-11-02)</h3>
 <ul>
-<li><strong>Phonon, a new offline Read Aloud voice.</strong> Gradium’s
-Phonon 31m now comes with QUILL and QUILL Studio: 37 English voices plus
-its own default, nothing to download, and nothing sent anywhere. Choose
-<strong>Phonon (neural, offline)</strong> in Manage Voices. It starts
-speaking quickly and reads numbers, dates and email addresses well.
-Speed runs from 0.85 to 1.3 times normal. It needs a processor from
-about 2015 or later; on an older one the voices are marked “needs a
-newer computer” and QUILL suggests Piper. Apache 2.0; Phonon builds on
-Pocket TTS and the Mimi codec by Kyutai.</li>
+<li><strong>Phonon, a new offline Read Aloud voice.</strong> This
+version bundled Gradium’s Phonon 31m with QUILL and QUILL Studio: 37
+English voices plus its default. New installs now offer the English pack
+as an optional download. Choose <strong>Phonon (neural,
+offline)</strong> in Manage Voices. It starts speaking quickly and reads
+numbers, dates and email addresses well. Speed runs from 0.85 to 1.3
+times normal. It needs a processor from about 2015 or later; on an older
+one the voices are marked “needs a newer computer” and QUILL suggests
+Piper. Apache 2.0; Phonon builds on Pocket TTS and the Mimi codec by
+Kyutai.</li>
 </ul>
 <h3 id="vs-code-signals-sound-pack-2026-11-02">VS Code Signals sound
 pack (2026-11-02)</h3>

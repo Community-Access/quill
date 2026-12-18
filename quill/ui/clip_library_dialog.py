@@ -326,8 +326,15 @@ class ClipLibraryDialog:
             dialog.apply_to(entry)
             library.abbreviations.append(entry)
             library.abbreviations.sort(key=lambda a: a.abbreviation.lower())
-            save_abbreviation_library(library)
-            self._set_status(f"Saved as the abbreviation {entry.abbreviation}.")
+            try:
+                save_abbreviation_library(library)
+            except OSError as exc:
+                reloaded = load_abbreviation_library()
+                library.version = reloaded.version
+                library.abbreviations = reloaded.abbreviations
+                self._set_status(f"Abbreviation could not be saved: {exc}")
+            else:
+                self._set_status(f"Saved as the abbreviation {entry.abbreviation}.")
         dialog.close()
 
     def _on_promote(self, _event: object) -> None:

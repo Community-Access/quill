@@ -252,13 +252,21 @@ class ManagerVerbsMixin:
                 lambda _e: open_episode_extras(self, show, episode),
                 about_item,
             )
-        if not episode.transcript_url:
+        from quill.ui.podcasts.transcript_actions import has_transcript
+
+        if callable(getattr(self, "cmd_transcribe_audio_file", None)):
+            from quill.ui.podcasts.recording import make_transcript
+
+            make = menu.Append(wx.ID_ANY, "Make a Transcript of This Episode...")
+            menu.Bind(wx.EVT_MENU, lambda _e: make_transcript(self, show, episode), make)
+        if not has_transcript(show, episode):
             return
-        save_tr_item = menu.Append(wx.ID_ANY, "Save &Transcript As...")
-        menu.Bind(wx.EVT_MENU, lambda _e: self._on_save_transcript(show, episode), save_tr_item)
-        read_tr_item = menu.Append(wx.ID_ANY, "&Read Transcript...")
+        # In the Transcript menu's order, with its keys (R-MENUS).
+        read_tr_item = menu.Append(wx.ID_ANY, "&Read Transcript...\tAlt+Shift+R")
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_read_transcript(show, episode), read_tr_item)
-        open_tr_item = menu.Append(wx.ID_ANY, "Open Transcript in &Editor")
+        save_tr_item = menu.Append(wx.ID_ANY, "Save &Transcript As...\tAlt+Shift+S")
+        menu.Bind(wx.EVT_MENU, lambda _e: self._on_save_transcript(show, episode), save_tr_item)
+        open_tr_item = menu.Append(wx.ID_ANY, "Open Transcript in &Editor\tAlt+Shift+O")
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_open_transcript(show, episode), open_tr_item)
 
     def _queue_and_announce(self, action: object, message: str) -> None:
@@ -269,7 +277,10 @@ class ManagerVerbsMixin:
     def _on_toggle_favorite(self, show: PodcastShow) -> None:
         show.is_favorite = not show.is_favorite
         self._on_library_changed()
-        self.refresh_tree()
+        # Favorite is a virtual-view membership change, not a structural
+        # tree rebuild: preserve tree expansion and the listener's selection.
+        if getattr(self, "_maybe_fill_virtual_selection", None) is not None:
+            self._maybe_fill_virtual_selection()
         self._announce(
             f"Added {show.title} to Favorites"
             if show.is_favorite
@@ -287,7 +298,10 @@ class ManagerVerbsMixin:
 
         show.route_to_inbox = not show.route_to_inbox
         self._on_library_changed()
-        self.refresh_tree()
+        # Route to Inbox changes virtual Inbox membership only.  Refill that
+        # view in place instead of deleting and rebuilding the whole tree.
+        if getattr(self, "_maybe_fill_virtual_selection", None) is not None:
+            self._maybe_fill_virtual_selection()
         inside = in_inbox(self._library, show)
         self._announce(
             f"New {show.title} episodes will appear in the Inbox"

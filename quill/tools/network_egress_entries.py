@@ -26,7 +26,7 @@ from quill.tools.network_egress_entries_radio_finding import RADIO_FINDING_EGRES
 from quill.tools.network_egress_entries_radio_listening import RADIO_LISTENING_EGRESS
 from quill.tools.network_egress_entries_scan import SCAN_EGRESS
 from quill.tools.network_egress_entries_scribe import SCRIBE_EGRESS
-from quill.tools.network_egress_entries_speech import SPEECH_EGRESS
+from quill.tools.network_egress_entries_speech import SPEECH_EGRESS, SPEECH_MODEL_EGRESS
 from quill.tools.network_egress_entries_weather import WEATHER_SOURCES_EGRESS
 from quill.tools.network_egress_entries_wordpress import WORDPRESS_EGRESS
 
@@ -428,28 +428,22 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "parses the JSON reply (including the OAuth error body on HTTP error)."
     ),
     "core/windows_dictation/openai_models.py::list_transcription_models": (
-        "OpenAI dictation, own key only (2026-10-05): reads the speech-to-text "
-        "models the person's own OpenAI key can use from OpenAI's /v1/models, so "
-        "they can choose one in More Dictation Settings and no model list is kept "
-        "in QUILL. Runs only when that window is opened on a computer where an "
-        "OpenAI key is saved in Use My Own AI Key (never with QUILL's free hosted "
-        "AI). Sends only the key, in the Authorization header, to api.openai.com "
-        "over verified TLS; nothing of the person's writing or speech. Refused in "
-        "Safe Mode (openai_models.cloud_problem)."
+        "List available OpenAI models at api.openai.com/v1/models, with the person's "
+        "saved OpenAI key only. More Dictation Settings and Transcribe a Recording "
+        "use the list, the latter only while OpenAI is enabled for recordings. "
+        "Authorization header over verified TLS, no writing or audio. Safe Mode refuses."
     ),
     "core/windows_dictation/openai_transcribe.py::transcribe_phrase": (
-        "OpenAI dictation, own key only (2026-10-05), a phrase at a time: each "
-        "phrase the voice detector heard is sent as a short WAV to OpenAI's "
-        "/v1/audio/transcriptions with the person's own key, and the words stream "
-        "back. Off by default; only after the person chose OpenAI as the speech "
-        "engine and agreed, in a plain consent naming what is sent, that their "
-        "speech goes to OpenAI (windows_dictation_openai_consent), and only while "
-        "dictation is on. Silence is never sent. With the person's words from My "
-        "Words and Phrases as keywords and, since 2026-10-05, the document's own "
-        "dictation context (a short description they wrote) as the prompt; "
-        "nothing else of the document. Verified TLS; the key travels "
-        "only in the Authorization header and is never logged. Refused in Safe "
-        "Mode, and with no key saved. Documented in docs/legal/PRIVACY.md."
+        "OpenAI /v1/audio/transcriptions, verified TLS, own key in the Authorization "
+        "header. Safe Mode refuses. While dictating with windows_dictation_openai_consent "
+        "send a short WAV per phrase, My Words and the optional dictation context. "
+        "For gpt-transcribe recordings send about a minute of speech at a time with "
+        "up to 100 vocabulary entries and no document context. Per-recording, versioned "
+        "consent in Transcribe a Recording. Watch Folders requires AI and explicit "
+        "profile consent. A Quillin requires host approval and its selected key. "
+        "Both adapters cap inputs at 25 MB and recheck permission before retries. "
+        "Redirects cannot forward the key. Separately confirmed Test uses three seconds "
+        "of generated silence with no vocabulary, microphone or document."
     ),
     "core/windows_dictation/openai_transcribe.py::open": (
         "OpenAI dictation, own key only (2026-10-05), live: one WebSocket to "
@@ -507,24 +501,34 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "bundling; capability never depends on it. Also the one path for "
         "dictation's optional speech models (2026-10-05, "
         "quill/core/windows_dictation/model_store.py via download_verified): "
-        "huggingface.co files pinned to a commit and SHA-256, fetched only when the "
-        "person presses Download in Dictation Settings, Speech Models and agrees to "
-        "a question naming source, size, licence and folder (asked first on a "
-        "metered connection); a .part file is kept so a cancelled download resumes. "
+        "huggingface.co files pinned to a commit and SHA-256. "
+        "The person chooses Download in Speech Models and agrees to a question "
+        "naming source, size, licence and folder (asked first on a metered "
+        "connection). Retry in Progress can resume the approved job on an "
+        "unmetered connection. A .part file retains an interrupted download. "
         "Sends nothing but the fixed URL; no audio or QUILL data ever leaves. "
         "Also QUILL Scan's Face in View model (2026-12-08, "
         "quill/io/scanning/face_model.py): OpenCV's 227 KB MIT YuNet from "
         "huggingface.co/opencv/face_detection_yunet, pinned to a commit and SHA-256, "
         "fetched only after the person chooses Face in View and agrees to a question "
-        "naming source, size and licence; no picture or face data is ever sent."
-    ),
-    "core/speech/piper_install.py::_download_zip": (
-        "User-initiated optional Piper TTS engine download (#669) from the pinned "
-        "rhasspy/piper GitHub release (piper_windows_amd64.zip). HTTPS enforced "
-        "(refuses non-https), verified TLS context, visible progress, blocked in "
-        "Safe Mode, Windows-only. No SHA-256 pin (relies on HTTPS + official GitHub "
-        "release asset). Triggered only by an explicit 'Download Piper Engine' action "
-        "from the Voice Browser dialog."
+        "naming source, size and licence; no picture or face data is ever sent. "
+        "Also Find speakers' model (2026-12-16, model_catalog_speakers.py): NVIDIA "
+        "Nemotron-3-Diarization's ONNX conversion from huggingface.co/onnx-community, "
+        "OpenMDW-1.1, pinned to a commit and SHA-256 like the others; and, only where the "
+        "app has no onnxruntime, the onnxruntime 1.32.0 wheel for this Python from "
+        "files.pythonhosted.org, pinned by size and SHA-256 "
+        "(quill/core/speech/onnxruntime_pack.py), fetched within the same consented "
+        "Download. No audio is ever sent. (The earlier pyannote 3.0 and TitaNet small "
+        "pair was retired on 2026-12-17 and is never fetched again; model_store.download "
+        "refuses it.) "
+        "Also Whisper with names (2026-12-17, model_catalog_hinted.py, speaker finding "
+        "T12): MIT CTranslate2 conversions of Whisper base, small, Distil-Whisper "
+        "large-v3 and large-v3-turbo from huggingface.co/Systran and "
+        "huggingface.co/deepdml, pinned to a commit and SHA-256 like the others; and, "
+        "only where the app has no ctranslate2, the ctranslate2 4.8.2 wheel for this "
+        "Python from files.pythonhosted.org, pinned by size and SHA-256 "
+        "(quill/core/speech/ctranslate2_pack.py), fetched within the same consented "
+        "Download. The hint (show, episode, people, My Words) stays on the computer."
     ),
     "core/datalab_ocr.py::_default_opener": (
         "Consent-gated Tier-3 cloud OCR (Datalab Chandra Convert API; PRD §5.93). "
@@ -541,7 +545,9 @@ _REVIEWED_EGRESS: dict[str, str] = {
     "core/speech/azure_fast_transcribe.py::_send": (
         "User-requested Fast/MAI-Transcribe-2 upload of one audio file to the user's own Azure "
         "Speech HTTPS endpoint; verified TLS, key in an unredirected header, Safe Mode blocks "
-        "it before the file is opened. Retries are bounded and limited to HTTP 429 and 503."
+        "it before opening. Bounded retries on HTTP 429 and 503. Separate Test consent "
+        "for three seconds of generated silence. Per-recording approval includes language, "
+        "optional speakers and up to 200 vocabulary hints for MAI."
     ),
     "core/speech/cloud_transcribers.py::transcribe_rest": (
         "User-initiated cloud transcription via a Quillin-declared, host-vetted "
@@ -711,20 +717,6 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "tests use); the key travels in the x-goog-api-key header, never in the URL, "
         "and is scrubbed from every error sentence. Stoppable mid-stream."
     ),
-    "core/ai/transcription.py::_post_audio": (
-        "OpenAI gpt-transcribe audio transcription (whisper-1 retired 2026-12-15; "
-        "Translate Audio File transcribes here, then translates the text through AI "
-        "Translate's reviewed request). Triggered only by an explicit "
-        "user action: AI > Transcribe Audio File or AI > Translate Audio File. The user "
-        "must have configured an OpenAI API key; the file is chosen interactively by the "
-        "user in AITranscribeDialog. HTTPS with a verified TLS context; 25 MB size guard."
-    ),
-    "core/ai/diarization.py::_diarize_deepgram": (
-        "Deepgram Nova-3 speaker diarization. Triggered only when the user explicitly "
-        "enables speaker diarization in AITranscribeDialog and invokes the transcription "
-        "action. A Deepgram API key is required. HTTPS with a verified TLS context; "
-        "no silent background calls."
-    ),
     "core/ai/translation.py::_translate_libretranslate": (
         "LibreTranslate local/self-hosted translation. Triggered only when the user "
         "explicitly selects LibreTranslate as the provider in AI Hub Translation settings "
@@ -804,6 +796,7 @@ _REVIEWED_EGRESS: dict[str, str] = {
 # to the AST scan. Entries are keyed "<path>::<function>" at the integration
 # point, and the audit test checks that each key still names a real function.
 _NON_AST_EGRESS: dict[str, str] = {
+    **SPEECH_MODEL_EGRESS,
     # The Copilot SDK native runtime and the commands a person approves for an agent.
     **AGENT_EGRESS,
     **SCAN_EGRESS,  # QUILL Scan's Granite Docling setup (uv) and offline runs

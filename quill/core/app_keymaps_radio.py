@@ -155,6 +155,9 @@ RADIO_KEYMAPS: dict[str, str] = {
     # qc.md F-10: the family's two result keys, the same everywhere.
     "app.repeat_last_result": "F9",
     "app.activity": "Shift+F9",
+    # Say Progress (transcription plan 6): every app's key for it (rule 2).
+    "app.say_progress": "Ctrl+Shift+PageDown",
+    "tools.windows_dictation_transcriptions": "Ctrl+Shift+PageUp",  # Progress...
     # Notifications: what the apps have told you, kept so a toast you
     # missed is still recoverable. A function key rather than a letter
     # because every Ctrl+Alt+Shift letter is already claimed somewhere in

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
+from pathlib import Path
 from typing import Any
 
 __all__ = ["LiteStartupMixin"]
@@ -105,6 +106,9 @@ class LiteStartupMixin:
 
     def _resume_transcription_queue(self) -> None:
         """Continue durable local recording work after the editor is ready."""
+        from quill.core.model_download_work import set_work_root
+
+        set_work_root(Path(self.data_dir), "QUILL Lite")  # its private root, for Progress
         if self.shutting_down or not self.feature_enabled("dictation"):  # type: ignore[attr-defined]
             return
         try:

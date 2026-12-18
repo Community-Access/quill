@@ -31,7 +31,7 @@ from quill.core.abbreviations import (
     AbbreviationLibrary,
     save_abbreviation_library,
 )
-from quill.core.abbreviations_store import entry_from_dict, entry_to_dict
+from quill.core.abbreviations_store import entry_from_dict, entry_to_dict, load_abbreviation_library
 
 __all__ = [
     "ImportCounts",
@@ -159,7 +159,14 @@ def import_abbreviations(parent: Any, library: AbbreviationLibrary, host: Any = 
         return False
     counts = merge_imported(library, list(incoming))
     if counts.added:
-        save_abbreviation_library(library)
+        try:
+            save_abbreviation_library(library)
+        except OSError as exc:
+            reloaded = load_abbreviation_library()
+            library.version = reloaded.version
+            library.abbreviations = reloaded.abbreviations
+            _error(parent, f"Abbreviations could not be saved: {exc}", "Import Failed")
+            return False
     _tell(
         parent, host, "Import abbreviations", import_sentence(path, counts), path, "Import Complete"
     )

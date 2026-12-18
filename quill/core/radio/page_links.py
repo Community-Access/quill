@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 
 from quill.core.radio.address_kind import is_listen_subdomain, is_player_page_url
+from quill.core.radio.page_url import split_address
 from quill.core.radio.server_listings import status_kind
 
 #: File extensions that are almost always a direct audio stream/playlist.
@@ -261,8 +262,18 @@ def _absolute(base: str, raw: str) -> str:
         return ""
     if not raw.startswith(("http://", "https://", "//", "/")):
         return ""
-    url = urllib.parse.urljoin(base, raw)
-    return url if url.startswith(("http://", "https://")) else ""
+    return _joined_link(base, raw)
+
+
+def _joined_link(base: str, raw: str) -> str:
+    """Skip one malformed link while preserving valid relative links on the page."""
+    try:
+        url = urllib.parse.urljoin(base, raw)
+    except ValueError:
+        return ""
+    if not url.startswith(("http://", "https://")) or split_address(url) is None:
+        return ""
+    return url
 
 
 def _is_player_markup(tag: str, attr_map: dict[str, str]) -> bool:
@@ -312,7 +323,7 @@ class StreamLinkParser(HTMLParser):
         attr_map = {name: (value or "") for name, value in attrs}
         if tag == "base" and attr_map.get("href") and not self._seen_base:
             self._seen_base = True
-            self._base_url = urllib.parse.urljoin(self._page_url, attr_map["href"])
+            self._base_url = _joined_link(self._page_url, attr_map["href"]) or self._page_url
         elif tag == "title":
             self._in_title = True
         elif tag == "script":
@@ -329,7 +340,7 @@ class StreamLinkParser(HTMLParser):
             elif url:  # http:// is fine: link_finder tries https first
                 self.iframe_urls.append(url)
         elif tag == "link" and "icon" in attr_map.get("rel", "").lower() and attr_map.get("href"):
-            self.favicon = urllib.parse.urljoin(self._base_url, attr_map["href"])
+            self.favicon = _joined_link(self._base_url, attr_map["href"])
         elif tag == "a" and attr_map.get("href"):
             self._pending_href = attr_map["href"]
             self._pending_text = []
@@ -401,7 +412,7 @@ class StreamLinkParser(HTMLParser):
         elif "://" in data:
             for match in _PLAIN_URL_RE.finditer(data):
                 url = match.group(0).rstrip(").,;]")
-                if is_stream_shaped(url):
+                if split_address(url) is not None and is_stream_shaped(url):
                     self._add(url, "address written on the page")
         if self._pending_href is not None:
             self._pending_text.append(data)
@@ -424,8 +435,8 @@ class StreamLinkParser(HTMLParser):
             if lowered.startswith("javascript:"):
                 self._read_window_open(href)
             return
-        joined = urllib.parse.urljoin(self._base_url, href)
-        if not joined.startswith(("https://", "http://")):
+        joined = _joined_link(self._base_url, href)
+        if not joined:
             return
         if is_player_page_url(joined):
             # issues #1087 and #1491: a portal/player page is a landing page,

@@ -189,6 +189,7 @@ def test_the_cells_appear_in_the_order_a_listening_session_does() -> None:
         "notifications",  # qc.md 5b: between Downloads and the sleep timer
         "sleep_timer",
         "clock",
+        "progress",  # transcription plan 6: before AI, which stays last
         "ai",  # codex.md decision 19: short and last, so nothing else moves
     ]
 

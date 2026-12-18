@@ -166,10 +166,8 @@ from quill.core.publishing_linkage import (
 from quill.core.quick_nav import (
     NavItem,
     build_nav_index,
-    filter_nav_items,
     include_nav_items,
     nav_category,
-    nav_item_display,
     nav_type_summary,
 )
 from quill.core.read_aloud import (
@@ -309,6 +307,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.editor_splitters import configure_editor_splitter
 from quill.ui.extend_selection_mode import ExtendSelectionMixin
 from quill.ui.html_paste_cleaner import analyze_paste
 from quill.ui.keybinding_parse import KeybindingParseMixin
@@ -2035,7 +2034,7 @@ class MainFrame(
         splitter.SetName("Editor area")
         splitter.Bind(wx.EVT_SET_FOCUS, self._on_container_focus)
         self._apply_silent_accessible(splitter)
-        splitter.SetMinimumPaneSize(160)
+        configure_editor_splitter(splitter, wx)
         # #616: TE_RICH2 and TE_NOHIDESEL are Windows-specific. On Windows,
         # TE_RICH2 forces a RichEdit control whose IAccessible value is
         # reported correctly to screen readers (see the comment near the
@@ -2337,6 +2336,8 @@ class MainFrame(
         self._wx.CallAfter(self._show_side_preview_for, tab)
 
     def _show_side_preview_for(self, tab) -> None:
+        if not self._preview_tab_is_open(tab):
+            return
         splitter = getattr(tab, "splitter", None)
         if splitter is None or splitter.IsSplit():
             return
@@ -2348,7 +2349,7 @@ class MainFrame(
                 on_return=self._focus_editor_from_preview,
                 on_goto_source=self._on_preview_goto_source,
             )
-        sash = max(splitter.GetClientSize().x // 2, 200)
+        sash = max(splitter.GetClientSize().x // 2, 1)
         splitter.SplitVertically(tab.editor, tab.preview.control, sash)
         self._update_side_preview(tab)
 
@@ -3383,6 +3384,8 @@ class MainFrame(
 
         # Quillin quill.shutdown event (best-effort; non-blocking). Fired before
         # teardown so a Quillin can persist its own state on exit.
+        self._previews_closing = True
+        _safely("side preview", self._cancel_side_preview)
         self._fire_quillin_event("quill.shutdown", {})
 
         def _shutdown_sound_manager() -> None:
@@ -4823,7 +4826,7 @@ class MainFrame(
             root = wx.BoxSizer(wx.VERTICAL)
 
             msg_label = wx.StaticText(dlg, label=message)
-            msg_label.Wrap(400)
+            msg_label.Wrap(dlg.FromDIP(400))
             root.Add(msg_label, 0, wx.EXPAND | wx.ALL, 12)
 
             hint_label = wx.StaticText(dlg, label="What to try next:")
@@ -5080,6 +5083,10 @@ class MainFrame(
             # stray cue can't fire after the failure was already reported.
             self._cancel_preview_cue_timer()
             self._track_background_task_finish(task_id, "failed", str(error))
+            from quill.ui.model_transfer_progress import ReportedDownloadFailure
+
+            if isinstance(error, ReportedDownloadFailure):
+                return  # Whisperer already told the user and kept its actionable notice.
             self._set_status(f"{label} failed")
             # FUX-16: plain words, the next step that fits, the error behind Copy Details.
             self._report_background_failure(label, error, retry)
@@ -5624,6 +5631,7 @@ class MainFrame(
             "title": getattr(closing_doc, "name", ""),
         }
         self._fire_quillin_event("document.before_close", close_context)
+        self._cancel_side_preview(self._document_tabs[index])
         self.notebook.DeletePage(index)
         self._discard_remote_download(self._document_tabs[index])
         del self._document_tabs[index]
@@ -7094,6 +7102,7 @@ class MainFrame(
         if index < 0:
             index = self._active_tab_index
         if 0 <= index < len(self._document_tabs):
+            self._cancel_side_preview(self._document_tabs[index])
             self.notebook.DeletePage(index)
             del self._document_tabs[index]
         self._finish_open_document(
@@ -8295,7 +8304,10 @@ class MainFrame(
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
             size=dip_size(self.frame, 640, 640),
         )
-        chosen: dict[str, NavItem | None] = {"item": None}
+        from quill.ui.quick_nav_results import QuickNavResults
+
+        matches: QuickNavResults | None = None
+        chosen: NavItem | None = None
         try:
             inner = wx.BoxSizer(wx.VERTICAL)
             inner.Add(
@@ -8336,59 +8348,22 @@ class MainFrame(
             inner.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
             dialog.SetSizer(inner)
 
-            filtered: list[NavItem] = []
-            # SET-2: only start matching once the query reaches the configured
-            # minimum length; shorter queries fall back to showing the whole
-            # (category-filtered) list rather than an empty result set.
-            min_chars = max(1, int(getattr(self.settings, "quick_nav_min_chars", 1) or 1))
-            # SET-2: debounce type-ahead filtering so large documents do not
-            # re-filter on every keystroke.
-            debounce_ms = int(getattr(self.settings, "quick_nav_debounce_ms", 250) or 0)
-            debounce_timer: dict[str, object] = {"handle": None}
-
-            def refresh() -> None:
-                nonlocal filtered
-                index = category_box.GetSelection()
-                category = category_values[index] if 0 <= index < len(category_values) else None
-                raw_query = search.GetValue()
-                query = raw_query if len(raw_query.strip()) >= min_chars else ""
-                filtered = filter_nav_items(items, query, category)
-                results.Set([nav_item_display(item) for item in filtered])
-                if filtered:
-                    results.SetSelection(0)
-
-            def schedule_refresh() -> None:
-                if debounce_ms <= 0:
-                    refresh()
-                    return
-                handle = debounce_timer.get("handle")
-                stop = getattr(handle, "Stop", None)
-                if callable(stop):
-                    stop()
-                call_later = getattr(wx, "CallLater", None)
-                if callable(call_later):
-                    debounce_timer["handle"] = call_later(debounce_ms, refresh)
-                else:
-                    refresh()
-
-            def on_text(_event: object) -> None:
-                schedule_refresh()
-
-            def on_category(_event: object) -> None:
-                refresh()
+            matches = QuickNavResults(
+                items, search, category_box, category_values, results, self.settings, wx
+            )
 
             def on_activate(_event: object) -> None:
-                index = results.GetSelection()
-                if 0 <= index < len(filtered):
-                    chosen["item"] = filtered[index]
+                nonlocal chosen
+                chosen = matches.accept()
+                if chosen is not None:
                     dialog.EndModal(wx.ID_OK)
 
-            search.Bind(wx.EVT_TEXT, on_text)
-            category_box.Bind(wx.EVT_LISTBOX, on_category)
+            search.Bind(wx.EVT_TEXT, matches.schedule)
+            category_box.Bind(wx.EVT_LISTBOX, matches.refresh)
             results.Bind(wx.EVT_LISTBOX_DCLICK, on_activate)
             go_button.SetDefault()
             apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
-            refresh()
+            matches.refresh()
             call_after = getattr(wx, "CallAfter", None)
             if callable(call_after):
                 call_after(search.SetFocus)
@@ -8397,18 +8372,12 @@ class MainFrame(
             # Held so the same key can close it -- see _close_open_quick_nav.
             self._quick_nav_dialog = dialog
             if self._show_modal_dialog(dialog, "Quick Nav") == wx.ID_OK:
-                if chosen["item"] is None:
-                    index = results.GetSelection()
-                    if 0 <= index < len(filtered):
-                        chosen["item"] = filtered[index]
-                return chosen["item"]
+                return chosen if chosen is not None else matches.accept()
             return None
         finally:
             self._quick_nav_dialog = None
-            handle = debounce_timer.get("handle")
-            stop = getattr(handle, "Stop", None)
-            if callable(stop):
-                stop()
+            if matches is not None:
+                matches.close()
             dialog.Destroy()
             self.editor.SetFocus()
 
@@ -10775,137 +10744,8 @@ class MainFrame(
         dlg.show()
 
     def ai_transcribe_audio_file(self) -> None:
-        self._ai_open_transcribe_dialog(translate_to_english=False)
-
-    def ai_translate_audio_file(self) -> None:
-        self._ai_open_transcribe_dialog(translate_to_english=True)
-
-    def _ai_open_transcribe_dialog(self, translate_to_english: bool = False) -> None:
-        import threading
-
-        from quill.ui.ai_transcribe_dialog import (
-            AIProgressDialog,
-            AITranscribeDialog,
-        )
-
-        openai_key = self._get_openai_api_key()
-        if not openai_key:
-            self._show_message_box(
-                "Cloud audio transcription uses OpenAI's gpt-transcribe, which needs an "
-                "OpenAI API key. Open the AI Hub to add an OpenAI key, or use "
-                "Tools > Speech > Transcribe Audio or Video (Offline) to "
-                "transcribe on this device with no key and no internet.",
-                "OpenAI Key Needed for Transcription",
-                self._wx.OK | self._wx.ICON_INFORMATION,
-            )
-            return
-
-        def _on_transcribe(path, lang_code, translate, diarize, max_speakers):
-            if diarize:
-                deepgram_key = self._get_deepgram_api_key()
-                if not deepgram_key:
-                    self._show_message_box(
-                        "Speaker identification uses Deepgram, which needs its own "
-                        "Deepgram API key. Add one in AI Hub > Audio, or clear the "
-                        "'Identify different speakers' checkbox to transcribe with "
-                        "OpenAI instead.",
-                        "Deepgram Key Needed for Speaker Identification",
-                        self._wx.OK | self._wx.ICON_INFORMATION,
-                    )
-                    return
-            else:
-                deepgram_key = ""
-            label = "Translating Audio" if translate else "Transcribing Audio"
-            progress = AIProgressDialog(
-                self.frame,
-                label,
-                f"{'Translating' if translate else 'Transcribing'} {path.name}...",
-            )
-            progress.show()
-
-            def _run():
-                import wx as _wx
-
-                try:
-                    if diarize:
-                        from quill.core.ai.diarization import diarize_file, format_diarization
-
-                        dr = diarize_file(path, "deepgram", deepgram_key, max_speakers)
-                        transcript = format_diarization(dr)
-                    elif translate:
-                        from quill.core.ai.transcription import translate_file
-
-                        transcript = translate_file(path, openai_key)
-                    else:
-                        from quill.core.ai.transcription import transcribe_file
-
-                        transcript = transcribe_file(path, openai_key, language=lang_code)
-                except Exception as exc:  # noqa: BLE001
-                    _wx.CallAfter(progress.close)
-                    detail = str(exc)
-                    lowered = detail.lower()
-                    if "401" in detail or "unauthor" in lowered or "invalid_api_key" in lowered:
-                        message = (
-                            "Transcription failed: OpenAI rejected the API key (401). "
-                            "Check your OpenAI key in the AI Hub."
-                        )
-                    else:
-                        message = f"Transcription failed: {detail}"
-                    _wx.CallAfter(self._set_status, message)
-                    return
-                _wx.CallAfter(progress.close)
-                _wx.CallAfter(self._show_transcription_result, transcript, path.name)
-
-            threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
-
-        dlg = AITranscribeDialog(self.frame, self._show_modal_dialog, _on_transcribe)
-        if translate_to_english:
-            dlg._translate_cb.SetValue(True)
-        dlg.show()
-
-    def _show_transcription_result(self, transcript: str, file_name: str) -> None:
-        # The Listening Companion: first ask "what would you like me to make of this?"
-        # and run the chosen Transcript Action. If AI is off/unreachable or the user
-        # opts out, fall back to the plain transcript result below.
-        from quill.ui.transcript_actions_ui import offer_transcript_actions
-
-        if offer_transcript_actions(self, transcript, file_name):
-            return
-
-        from quill.ui.ai_transcribe_dialog import AITranscriptionResultDialog
-
-        def _on_insert(text: str) -> None:
-            self.editor.WriteText(text)
-
-        def _on_new_doc(text: str) -> None:
-            self._power_tools_open_text_in_new_buffer(
-                text, f"Opened transcript ({file_name}) in new document"
-            )
-
-        dlg = AITranscriptionResultDialog(
-            self.frame,
-            transcript,
-            file_name,
-            self._show_modal_dialog,
-            _on_insert,
-            _on_new_doc,
-        )
-        dlg.show()
-
-    def _get_openai_api_key(self) -> str:
-        """Return the OpenAI API key, or '' if none.
-
-        OpenAI transcription and translation always call OpenAI, so
-        they need the OpenAI key specifically — not whatever provider the
-        assistant happens to be set to. Using the active assistant key here sent
-        (say) an Anthropic key to OpenAI and produced a confusing 401.
-        """
-        try:
-            from quill.core.assistant_ai import load_keyed_provider_api_key
-
-            return load_keyed_provider_api_key("openai")
-        except Exception:  # noqa: BLE001
-            return ""
+        """Keep the familiar AI row, with the shared queue and per-file consent."""
+        self.cmd_transcribe_audio_file(purpose="ai")
 
     def _get_gemini_api_key(self) -> str:
         """Return the stored Google Gemini API key, or '' if none."""
@@ -10913,20 +10753,6 @@ class MainFrame(
             from quill.core.assistant_ai import load_provider_api_key
 
             return load_provider_api_key("gemini") or ""
-        except Exception:  # noqa: BLE001
-            return ""
-
-    def _get_deepgram_api_key(self) -> str:
-        """Return the stored Deepgram API key (AI Hub > Audio), or '' if none.
-
-        Speaker diarization calls Deepgram, which needs its own key — not the
-        OpenAI key the rest of the transcribe flow uses.
-        """
-        try:
-            from quill.platform.windows.credential_manager import load_generic_credential
-
-            stored = load_generic_credential("QUILL_DEEPGRAM_API_KEY")
-            return (stored.secret if stored else "") or ""
         except Exception:  # noqa: BLE001
             return ""
 
@@ -14187,7 +14013,7 @@ class MainFrame(
             if not clipboard.Open():
                 return False
             try:
-                return bool(clipboard.SetData(wx.TextDataObject(text)) or True)
+                return bool(clipboard.SetData(wx.TextDataObject(text)))
             except Exception:  # noqa: BLE001 - a busy clipboard is not a crash
                 return False
             finally:

@@ -241,3 +241,23 @@ def test_a_name_that_turns_out_to_be_local_is_saved_as_typed_at_once() -> None:
     finally:
         dialog.dialog.Destroy()
         frame.Destroy()
+
+
+@pytest.mark.parametrize("address", ["https://station.example:port/live", "https://[station"])
+def test_an_incomplete_address_stays_editable_without_starting_a_lookup(address):
+    frame = wx.Frame(None)
+    resolver = _Resolver()
+    dialog, controller, said = _dialog(frame, resolver)
+    try:
+        dialog._name_ctrl.ChangeValue("Test")
+        dialog._url_ctrl.ChangeValue(address)
+        for command in (dialog._on_test, dialog._on_save):
+            command(None)
+            assert said[-1] == dialog._status.GetLabel()
+            assert "host name and port" in said[-1]
+            assert dialog._url_ctrl.GetValue() == address
+            assert resolver.asked == controller.played == []
+            assert dialog._result is None
+    finally:
+        dialog.dialog.Destroy()
+        frame.Destroy()

@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+### One result for each voice download
+
+When a voice download finishes in Studio, you hear one result. If you are
+using another program, Windows can show it instead. Choose the notification to
+go to that download in **Progress**. Quiet Hours can hold a successful result.
+A failure still reaches you. Studio uses the notification switches in QUILL's
+Transcription settings.
+
+### Caption a recording with local speech models (2026-12-16)
+
+**Generate Captions (Offline)** (**Ctrl+Shift+C**) uses the same local
+recording models as QUILL. It respects an installed model you chose.
+Review models with **Ctrl+Shift+M**. WebVTT keeps supplied times and
+speaker names. When you save beside a recording, existing files stay in
+place and Studio reports each new name.
+
+### Phonon English voices when you choose them
+
+**Studio** keeps the local speech engine and offers a one-time download
+of about 75 MB for the default voice and 37 English voices. If an older
+copy is already on the computer, you can use it as before. Open **Voices > Speech Hub (Ctrl+Shift+H)**.
+On **Speech (Offline)** choose **Phonon**, then press **Enter** in Voices.
+**No** keeps your current voice. **Yes** gets the files from Gradium on
+huggingface.co. Your text and audio stay on the computer.
+
+Press **Ctrl+Shift+PageUp** to stop or retry the download in Progress.
+**Ctrl+Shift+PageDown** reads the status. You can keep using the system
+voice while you wait. Once downloaded, the voices work offline.
+
 - **Copy Sections** (Voices > Copy Sections..., Ctrl+Shift+S). Play a file, **Mark Start** where a piece begins and **Mark End** where it stops, **Preview Marked** to hear exactly what you selected, and **Add to List**; then find the next piece and add that too. **Save as New File...** writes everything collected, in the order the list shows, and **Add to an Existing File...** puts it on the end of a file you already have. The original is never modified, and a save that fails part way leaves the destination as it was.
 
 - **Auphonic never overwrites a file, and handles long recordings.** Results that arrive when a file of the same name is already in the folder are saved beside it as "name (2).mp3" instead of replacing it, a cancelled download leaves no half-written file, and a name Auphonic sends can never place a file outside the folder. Uploads and downloads now stream a piece at a time instead of holding the whole recording in memory. The Auphonic token you store here is also the one Quill Converter's Process with Auphonic uses, so it is entered once for both.
@@ -177,7 +206,7 @@ Testing build: **2.0.0 (build 2)**. Builds since the first have not been publish
 
 ### Phonon voices (2026-11-02)
 
-- **Phonon, a new offline voice for narration** (2026-11-02). Gradium's Phonon 31m comes with Studio: 37 English voices plus its own default, nothing to download, and nothing sent anywhere. Pick **Phonon (neural, offline)** in the Speech Hub or the narration wizard. It starts speaking quickly and handles numbers, dates and email addresses on its own. Its speed runs from 0.85 to 1.3 times normal, because past that the voice breaks up. It needs a processor from about 2015 or later; on an older one the voices say "needs a newer computer" and Studio suggests Piper. Phonon is free under Apache 2.0 and builds on Pocket TTS and the Mimi codec by Kyutai.
+- **Phonon, a new offline voice for narration** (2026-11-02). This build bundled Gradium's Phonon 31m, its default voice and 37 English voices. New installs now offer the English pack as an optional download. Pick **Phonon (neural, offline)** in the Speech Hub or the narration wizard. It handles numbers, dates and email addresses and supports 0.85 to 1.3 times normal speed. It requires AVX2; on older processors, choose Piper or the system voice. Phonon is free under Apache 2.0 and builds on Pocket TTS and the Mimi codec by Kyutai.
 
 ### VS Code Signals sound scheme (2026-11-02)
 

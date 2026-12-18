@@ -12,7 +12,7 @@
 
 import os
 
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_all, collect_data_files
 
 # collect_all sweeps whatever is sitting in the package tree, and mypy, pytest
 # and ruff all leave caches *inside* quill/. They are gitignored, so invisible
@@ -56,12 +56,16 @@ try:
 except Exception:  # noqa: BLE001 - an absent optional engine is not a build failure
     vosk_datas, vosk_binaries, vosk_hiddenimports = [], [], []
 
+# Word transcripts need python-docx's default template and the lxml backend.
+word_datas = collect_data_files("docx")
+word_hiddenimports = ["docx", "lxml", "lxml.etree", "lxml._elementpath"]
+
 a = Analysis(
     ["launcher.py"],
     pathex=[],
     binaries=quill_binaries + nacl_binaries + vosk_binaries,
-    datas=drop_dev_caches(quill_datas + nacl_datas + vosk_datas),
-    hiddenimports=quill_hiddenimports + nacl_hiddenimports + vosk_hiddenimports,
+    datas=drop_dev_caches(quill_datas + nacl_datas + vosk_datas + word_datas),
+    hiddenimports=quill_hiddenimports + nacl_hiddenimports + vosk_hiddenimports + word_hiddenimports,
     hookspath=[],
     runtime_hooks=[],
     excludes=[
@@ -74,14 +78,10 @@ a = Analysis(
         # exclude the tracer would follow its import and ship the whole
         # extractor set into an app that can never call it.
         "yt_dlp",
-        # Basic app: QUILL fetches/uses these only for features Cast never
-        # touches (the heavier transcription engines, neural TTS, science
-        # stacks). Feed-provided transcripts are plain downloads and need none
-        # of them. **Vosk is deliberately absent from this list** as of
-        # 2026-08-20: it is Cast's chapter engine, collected above. Most
-        # podcasts publish no transcript, so without a local engine the honest
-        # answer to "find the chapters" is always "none could be found" -- and
-        # at 40 MB CPU-only it is the one engine small enough to ship for that.
+        # The portable includes Vosk for chapters. The shared recording
+        # engines load the pinned native package beside their models. Freezing
+        # a second copy here could shadow that package or omit its DLLs.
+        "sherpa_onnx",
         "faster_whisper",
         "kokoro_onnx",
         "onnxruntime",
@@ -102,7 +102,6 @@ a = Analysis(
         "psycopg",
         "psycopg2",
         "mypy",
-        "lxml",
         "PIL",
         "Pillow",
         "av",

@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 
 def _load_inventory() -> dict[str, str]:
@@ -80,3 +83,67 @@ def test_abbreviation_manager_has_search_field() -> None:
     ).read_text(encoding="utf-8")
     assert "_search_ctrl" in source, "Search field must be present"
     assert "_on_search" in source, "Search handler must be present"
+
+
+def test_abbreviation_manager_save_failure_reloads_and_announces(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pytest.importorskip("wx")
+    from quill.core.abbreviations import Abbreviation, AbbreviationLibrary
+    from quill.ui import abbreviation_manager_dialog as mod
+
+    original = Abbreviation(id="disk", abbreviation="disk", expansion="From disk")
+    library = AbbreviationLibrary(
+        version=1,
+        abbreviations=[Abbreviation(id="memory", abbreviation="memory", expansion="Unsaved")],
+    )
+    reloaded = AbbreviationLibrary(version=2, abbreviations=[original])
+    announcements: list[str] = []
+    host = SimpleNamespace(_announce=announcements.append)
+    manager = SimpleNamespace(
+        _library=library,
+        _host=host,
+        dialog=object(),
+    )
+
+    monkeypatch.setattr(
+        mod,
+        "save_abbreviation_library",
+        lambda _library: (_ for _ in ()).throw(OSError("sharing violation")),
+    )
+    monkeypatch.setattr(mod, "load_abbreviation_library", lambda: reloaded)
+
+    assert mod.AbbreviationManagerDialog._save_library(manager) is False
+    assert [item.id for item in library.abbreviations] == ["disk"]
+    assert library.version == 2
+    assert announcements and "could not be saved" in announcements[0]
+
+
+def test_usage_count_save_failure_reloads_and_announces(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from quill.core.abbreviations import Abbreviation, AbbreviationLibrary
+    from quill.ui import main_frame_abbreviations as mod
+
+    disk = Abbreviation(id="disk", abbreviation="disk", expansion="Disk", usage_count=3)
+    memory = Abbreviation(id="disk", abbreviation="disk", expansion="Disk", usage_count=9)
+    library = AbbreviationLibrary(version=1, abbreviations=[memory])
+    announcements: list[str] = []
+    host = SimpleNamespace(
+        _abbreviation_library=library,
+        _announce=announcements.append,
+    )
+    monkeypatch.setattr(
+        "quill.core.abbreviations_store.save_abbreviation_library",
+        lambda _library, _data_dir=None: (_ for _ in ()).throw(OSError("sharing violation")),
+    )
+    monkeypatch.setattr(
+        "quill.core.abbreviations_store.load_abbreviation_library",
+        lambda _data_dir=None: AbbreviationLibrary(version=2, abbreviations=[disk]),
+    )
+
+    mod.AbbreviationsMixin.save_abbreviation_usage(host)
+
+    assert library.abbreviations[0].usage_count == 3
+    assert library.version == 2
+    assert announcements == ["Abbreviation usage counts could not be saved"]

@@ -273,6 +273,8 @@ class SpecialCharacterDialog:
         Accepting would insert whatever happened to be first, which for a
         half-typed query is a character the user has not heard named yet.
         """
+        self._cancel_summary()
+        self._on_search(_event)
         if self._rows:
             self._results.SetFocus()
 

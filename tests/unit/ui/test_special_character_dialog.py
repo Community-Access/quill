@@ -51,6 +51,8 @@ def _picker(parent):
     try:
         yield dialog, said
     finally:
+        if getattr(dialog, "_search_timer", None) is not None:
+            dialog._search_timer.Stop()
         dialog.dialog.Destroy()
 
 
@@ -70,7 +72,7 @@ def test_it_opens_on_a_group_with_characters_in_it(parent) -> None:
 def test_a_code_point_search_reaches_the_character(parent) -> None:
     with _picker(parent) as (dialog, _said):
         dialog._search.SetValue("2014")
-        dialog._on_search(None)
+        dialog._apply_search()
         assert dialog._selected_char() == EM_DASH
 
 
@@ -89,3 +91,25 @@ def test_the_buttons_are_the_ones_the_modal_contract_looks_up(parent) -> None:
         cancel = dialog.dialog.FindWindowById(wx.ID_CANCEL)
         assert ok is not None and ok.GetLabel() == "Insert"
         assert cancel is not None
+
+
+def test_search_announces_count_and_no_matches(parent) -> None:
+    with _picker(parent) as (dialog, said):
+        dialog._search.SetValue("2014")
+        dialog._apply_search()
+        assert said[-1] == "1 character found."
+
+        dialog._search.SetValue("zzzzzz")
+        dialog._apply_search()
+        assert said[-1] == "No matches."
+
+        dialog._search.SetValue("")
+        dialog._apply_search()
+        assert said[-1] != "No matches."
+
+
+def test_enter_resolves_pending_search_before_moving_focus(parent) -> None:
+    with _picker(parent) as (dialog, _said):
+        dialog._search.SetValue("2014")
+        dialog._on_search_enter(None)
+        assert dialog._selected_char() == EM_DASH

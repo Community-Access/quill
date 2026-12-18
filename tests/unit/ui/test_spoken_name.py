@@ -110,3 +110,21 @@ def test_shared_show_notes_link_count_tracks_the_current_episode(panel: Any) -> 
     reader.set_notes("Plain notes", title="Two")
     assert _acc_name(reader.links_btn) == "Links, none in these notes"
     assert not reader.links_btn.IsEnabled()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="MSAA is Windows-only")
+def test_recording_interval_has_a_spoken_name_before_and_after_enabling(panel: Any) -> None:
+    from quill.core.transcription.options import TIMESTAMP_CHOICES
+    from quill.core.transcription.recording_output import RecordingOutput
+    from quill.ui.transcribe_options import OutputChoice, OutputDialog
+
+    dialog = OutputDialog(panel, OutputChoice("new", RecordingOutput()))
+    try:
+        assert not dialog.minutes.IsEnabled()
+        assert _acc_name(dialog.minutes) == "Every how many minutes"
+        dialog.times.SetSelection(TIMESTAMP_CHOICES.index("interval"))
+        dialog._interval()
+        assert dialog.minutes.IsEnabled()
+        assert _acc_name(dialog.minutes) == "Every how many minutes"
+    finally:
+        dialog.Destroy()

@@ -329,7 +329,7 @@ Dictation</strong></li>
 <strong>Dictation Settings</strong>, <strong>Dictation Profile</strong>
 and <strong>Model Library</strong></li>
 <li><strong>Transcribe a Recording</strong></li>
-<li><strong>Transcriptions on This Computer</strong></li>
+<li><strong>Progress</strong></li>
 <li><strong>User Guide</strong> and <strong>Check for
 Updates</strong></li>
 <li><strong>Show QUILL Transcribe</strong> and <strong>Exit QUILL
@@ -2171,10 +2171,9 @@ Dictation Settings (whose menu row shows Ctrl+,, the family’s settings
 key), Alt+Shift+F10 opens My Words and Phrases, Ctrl+Shift+F11 switches
 the language, Shift+F11 opens Recent Phrases, Shift+F4 is Review
 Dictation, Alt+F9 is Dictation Status, Shift+F5 transcribes a recording,
-and Ctrl+Shift+PageUp opens Transcriptions on This Computer. The keys
-from version 1.0 (Ctrl+D, Ctrl+, and Ctrl+O) still work. These work in
-the QUILL Transcribe window; from other programs, use your start and
-stop key.</p>
+and Ctrl+Shift+PageUp opens Progress. The keys from version 1.0 (Ctrl+D,
+Ctrl+, and Ctrl+O) still work. These work in the QUILL Transcribe
+window; from other programs, use your start and stop key.</p>
 <p>Three of the editors’ dictation commands are not in QUILL Transcribe,
 because they work on a document and QUILL Transcribe has none: Live
 Transcript, Dictation Context and Tidy Dictated Text.</p>
@@ -2213,7 +2212,14 @@ program, so neither can QUILL Transcribe.</p>
 opens it in the tray when you sign in.</li>
 <li><strong>Start minimized to the tray</strong> (Ctrl+Alt+M).</li>
 <li><strong>Close button keeps QUILL Transcribe running</strong>
-(Ctrl+Alt+C) - on by default.</li>
+(Ctrl+Alt+C) - on by default. Open <strong>Options</strong> with
+<strong>Alt+O</strong>. Press <strong>N</strong> for <strong>Notify When
+a Transcription or Model Download Finishes</strong> or
+<strong>D</strong> for <strong>Show Windows Notifications for
+Transcriptions and Downloads</strong>. Both start checked. Turn off the
+first to hear successes instead of seeing pop-ups. Turn off the second
+for speech even when a job fails. The notice stays in
+Notifications.</li>
 </ul>
 <h2 id="transcribing-a-recording">Transcribing a recording</h2>
 <p><strong>Transcribe a Recording</strong> (Shift+F5 in the window, as
@@ -2221,18 +2227,160 @@ in QUILL and QUILL Lite; Ctrl+O still works) turns an audio or video
 file into text with the same models, using the same window as QUILL.
 Choose the file and the model; it is transcribed in the background while
 you carry on.</p>
+<p>Check the language with <strong>Alt+L</strong> and the speech model
+with <strong>Alt+M</strong>. When a compatible local model is ready, it
+is selected for you.</p>
+<p>Press <strong>Alt+D</strong> for <strong>Get More Models</strong>,
+even if a local model is already available. Browse with the arrow keys.
+<strong>Details</strong> (<strong>Alt+T</strong>) shows size, source,
+licence and folder. The suggestion is a missing saved model or the
+smallest download for your language. No audio is sent.</p>
+<ul>
+<li><strong>Download</strong> (<strong>Alt+D</strong> in Speech Models)
+keeps your current selection. Use <strong>Alt+M</strong> back in the
+recording window to choose the new model. <strong>Use for
+Recording</strong> (<strong>Alt+U</strong> in Speech Models) selects an
+installed model without starting.</li>
+<li>For one file, set your options first. <strong>Download and
+Transcribe</strong> (<strong>Alt+B</strong>) starts that job once the
+model is ready and verified.</li>
+<li><strong>Alt+L</strong> cancels the download. On failure, choose
+<strong>Retry Download</strong> or <strong>Use Another Model</strong>.
+Your recording and options stay selected. A missing voice detector or
+runtime needs a repair or a fresh portable copy.</li>
+</ul>
+<p>For cloud transcription, <strong>Alt+V</strong> opens setup where
+available. Sign in with the provider to get an API key. Microsoft Azure
+also needs a Speech region or endpoint. Save or press
+<strong>Escape</strong> to return. Choose a service model with
+<strong>Alt+M</strong>. Setup alone sends no recording. Before each
+upload, check the provider and estimated cost in US dollars at list
+price. Actual charges may differ. An unknown duration or rate means
+there is no estimate and you may still be charged. Choose
+<strong>No</strong> to decline. Safe Mode blocks downloads and cloud
+use.</p>
 <p>Before a long recording, <strong>Try the First Minute</strong>
 (Alt+I) transcribes only its first minute with the model, language and
 options you chose, and shows the words and a measured estimate for the
 whole recording in <strong>About this model and this recording</strong>.
-Nothing is queued or saved. It is unavailable for OpenAI’s models, which
-charge for every minute.</p>
+Nothing is queued or saved. The preview works only with a model on this
+computer. If you selected a cloud model, press <strong>Alt+M</strong>
+and choose a local one first. No preview audio is sent.</p>
 <p>For a recording in Spanish, check <strong>Translate into
 English</strong> (Alt+E) and the transcript is written in English
 instead. It needs a model that translates: the built-in Whisper, or a
 multilingual Whisper you downloaded (not the ones marked English). With
 any other model, or for an English recording, the box is
 unavailable.</p>
+<h4 id="choose-the-sections-voices-and-times-to-show">Choose the
+sections, voices and times to show</h4>
+<p>Open a result to read it in <strong>Review Transcript</strong>.
+<strong>Save As</strong> starts with Word. To change the first format
+offered for this job, choose it before starting the recording. You can
+still change it when you save.</p>
+<p>Press <strong>Alt+U</strong> in <strong>Transcribe a
+Recording</strong> to open <strong>Output and Sections</strong>. Press
+<strong>Tab</strong> to move, use arrow keys in lists and
+<strong>Space</strong> on a checkbox. Press <strong>F1</strong> for
+help. <strong>Enter</strong> keeps the choices for the recordings in
+this job. <strong>Escape</strong> goes back without changing them.</p>
+<ul>
+<li><strong>Output format</strong> (<strong>Alt+F</strong>) chooses what
+to offer first when you save. Word, Markdown, plain text and HTML are
+for reading. WebVTT, SubRip and JSON need a timed transcript. Captions
+keep their timing even if you hide the times in the reader. Each app
+remembers its last format.</li>
+<li><strong>Sections</strong> (<strong>Alt+S</strong>) starts at
+<strong>Use existing chapters</strong>. If the recording has no
+chapters, this leaves the text together. For a long meeting, choose
+<strong>Find chapters from the words and pauses</strong> to use Cast’s
+chapter finder on this computer. Check its guesses by reading a little
+on either side of each heading. Choose <strong>No sections</strong> to
+omit headings.</li>
+<li><strong>Show speakers</strong> (<strong>Alt+H</strong>) changes the
+display. To tell voices apart in the first place, go back to the
+recording window and use <strong>Find speakers</strong>
+(<strong>Alt+F</strong>) and <strong>How many speakers</strong>
+(<strong>Alt+H</strong>).</li>
+<li><strong>Timestamps</strong> (<strong>Alt+T</strong>) starts with
+section headings. Choose none, section headings, each turn, each
+paragraph, or every few minutes. For the last choice press
+<strong>Alt+M</strong> and enter 1 to 1,440 minutes. The reader
+remembers your display choices. <strong>Add timestamps</strong> on the
+first screen is a separate switch for the private text copy.</li>
+</ul>
+<h4 id="finding-who-is-speaking">Finding who is speaking</h4>
+<p>Press <strong>Shift+F5</strong> to open <strong>Transcribe a
+Recording</strong>. Choose a recording and check <strong>Find
+speakers</strong> with <strong>Alt+F</strong>. If the model is
+installed, Find speakers starts checked in QUILL Transcribe. Clear it to
+switch it off. The app remembers your choice.</p>
+<ol type="1">
+<li>If no speaker model is on this computer, you can open <strong>Speech
+Models</strong> on the <strong>Speaker finding (Nemotron)</strong> row.
+Choose <strong>No</strong> to carry on without labels. Nothing downloads
+when you open either window.</li>
+<li>To get the models, choose <strong>Download…</strong>, check the
+source, size, licence and folder, and confirm. Keep <strong>Speech
+Models</strong> open until the download finishes. A metered connection
+needs a separate confirmation. Safe Mode blocks downloads. Close Speech
+Models to return to the recording.</li>
+<li>Press <strong>Alt+H</strong> for <strong>How many speakers</strong>.
+Use the arrow keys to choose <strong>Not sure</strong> or a number from
+<strong>2</strong> to <strong>8</strong>. If you know the count, give
+it. Speaker finding never finds more voices than the number you give.
+The count applies to the selected recordings. It survives a queue
+restart and resets to <strong>Not sure</strong> when you open a new
+dialog.</li>
+<li>Press <strong>F1</strong> on either control for help. Choose
+<strong>Transcribe</strong>. <strong>Progress</strong> shows
+<strong>Finding speakers</strong> first, then
+<strong>Transcribing</strong>. Press <strong>Ctrl+Shift+PageUp</strong>
+to check the job. Stop can take time to finish while the local engine is
+busy. A stopped job saves no transcript.</li>
+</ol>
+<p>The first person to speak is Speaker 1. A new voice starts a new
+paragraph, even in the middle of a sentence: the speaker model works out
+who is talking before the words are written, so each piece is written
+already knowing who said it. A speaker who continues into a second
+paragraph keeps the same label without having it repeated. If you asked
+for timestamps, the time comes first.</p>
+<pre><code>[00:00:00] Speaker 1: Welcome to the show.
+[00:00:05] Speaker 2: Thanks for having me.</code></pre>
+<p>If only one voice is detected, the text has no labels. If the model
+is missing or the speaker step fails, you still get the words. The
+completion notice explains what happened. For a failed model download,
+select it in Progress and choose <strong>Retry</strong>. On a metered
+connection, go back to <strong>Speech Models</strong> to confirm
+first.</p>
+<p><strong>Check the labels before sharing.</strong> QUILL’s December
+tests used short turns from ten readers. With the Nemotron model, about
+94 percent of turns went to the right speaker with two voices, and about
+93 percent with three or four. On an 80-minute podcast with two hosts it
+found two speakers. Overlapping or similar voices and background noise
+can make results worse. On the test computer it took about 3 minutes per
+hour of recording. Slower computers can take longer.</p>
+<p><strong>A copy from a test build.</strong> If a test build downloaded
+the earlier speaker finding models, <strong>Speech Models</strong> lists
+them as <strong>Earlier speaker finding models</strong>, marked not
+used. Find speakers never uses them. Select the row and choose
+<strong>Remove</strong> to free about 42 MB.</p>
+<p><strong>What stays on your computer.</strong> Speaker finding runs
+locally. If you separately choose cloud transcription and approve it,
+the transcription service receives audio. No recording is sent to
+download the local model, about 121 MB from Hugging Face: NVIDIA’s <a
+href="https://huggingface.co/nvidia/Nemotron-3-Diarization">Nemotron-3-Diarization</a>
+in onnx-community’s ONNX conversion, under the <a
+href="https://openmdw.ai/license/1-1/">OpenMDW-1.1 licence</a>, which
+QUILL saves beside the model. Where the program does not already have
+onnxruntime, the library that runs it, about 17 MB more comes from PyPI
+(pypi.org) with the same download, under the MIT licence; the
+confirmation says so before anything downloads. Remove it in
+<strong>Dictation Settings</strong>, <strong>Speech Models</strong>. The
+apps sharing this models folder will all lose access to it. Removing a
+model leaves saved transcripts intact.</p>
+<h4 id="reviewing-a-finished-recording">Reviewing a finished
+recording</h4>
 <p>When it finishes, you hear how long the recording was and how many
 words came out. Open <strong>Notifications</strong> (Ctrl+Shift+N) and
 press Enter on the transcript to review it. If you stop it, you hear
@@ -2246,28 +2394,431 @@ the part you selected, into another program. QUILL Transcribe says
 once you are there, with the same checks as dictation;</li>
 <li><strong>Copy All</strong> - puts the whole transcript on the
 clipboard;</li>
-<li><strong>Save As</strong> - saves it as a text file where you choose.
-You hear the file and its folder, for example “Saved meeting.txt in
-Documents.”, and the same sentence stays in <strong>Activity</strong>
-(Shift+F9), where <strong>Open Folder</strong> shows you the file.
-<strong>Repeat Last Result</strong> (F9) says it again;</li>
+<li><strong>Save As</strong> offers Word initially, then your last
+format. Choose a folder. You hear the file and its folder, for example
+“Saved meeting.txt in Documents.”, and the same sentence stays in
+<strong>Activity</strong> (Shift+F9), where <strong>Open Folder</strong>
+shows you the file. <strong>Repeat Last Result</strong> (F9) says it
+again;</li>
 <li><strong>Open in QUILL</strong> - opens it in QUILL to edit, or in
 QUILL Lite when QUILL is not installed. You hear “Opening the transcript
 in QUILL.” With neither editor installed, Transcribe says so, and Save
 As keeps a copy.</li>
 </ul>
-<p>Press <strong>Ctrl+Shift+PageUp</strong>, or choose <strong>File &gt;
-Transcriptions on This Computer…</strong>, to see durable queued,
-running, failed, stopped and finished recordings. Open a finished
-transcript, stop the selected active job, retry a failed or stopped job,
-or forget a finished row without deleting its saved transcript.
-Recordings chosen together keep one persistent set name. Closing QUILL
-Transcribe requeues the current local job for the next app start; QUILL
-can take it over from the same shared QUILL data folder. Only one app
-runs a recording at a time. The queue stores recording paths and
-choices, never transcript text, document content or an API key, and Safe
-Mode leaves cloud work queued.</p>
+<p><strong>Progress</strong> is the family’s window for every long job
+in the background: recordings being transcribed and speech models
+downloading. It opens by itself when a transcription starts, with the
+new job selected (turn that off with <strong>Show this window when work
+starts</strong> at its foot). Press <strong>Ctrl+Shift+PageUp</strong>,
+or choose <strong>File &gt; Progress…</strong>, to bring it back. It
+lists running work first, then what waits in the order it will run, then
+the last fifty finished jobs, each with its kind, state, percent, time
+taken, time left and engine; <strong>Details</strong> tells the rest,
+including why a job failed and what to try. <strong>Stop</strong>,
+<strong>Retry</strong>, <strong>Move Up</strong> and <strong>Move
+Down</strong> (which change the order the queue runs in), <strong>Open
+Result</strong>, <strong>Open Folder</strong>, <strong>Copy
+Details</strong> and <strong>Forget</strong> work on the selected job;
+forgetting a row never deletes its saved transcript. Choose
+<strong>Pause</strong> (Alt+P) to hold a job at its next safe break. The
+row changes from <strong>Pausing</strong> to <strong>Paused</strong>.
+<strong>Resume</strong> (Alt+E) carries on from that point. Stop and
+Retry start the recording over. <strong>Settings</strong> (Alt+T) opens
+Dictation Settings. <strong>Minimize to Status Bar</strong> (Alt+M) or
+Escape hides Progress and returns you to your work. F1 explains the
+focused control.</p>
+<p>While anything runs, the <strong>Background work</strong> field,
+after What happens next, says it in one line: “Transcribing meeting,
+42%, 6 minutes left.” It is a field of its own, so it never changes
+under you while you read the other one, and it waits while you are in
+it. Press <strong>F6</strong> to reach the field. <strong>Enter</strong>
+or the <strong>Progress…</strong> button opens the selected job. F6
+again goes back to Start. When the queue is idle, the field hides and F6
+says so. <strong>Say Progress</strong>
+(<strong>Ctrl+Shift+PageDown</strong>, Help menu) speaks it in full
+words without opening anything. Closing QUILL Transcribe requeues the
+current local job for the next app start; QUILL can take it over from
+the same shared QUILL data folder. Only one app runs a recording at a
+time. The queue stores recording paths and choices, never transcript
+text, document content or an API key, and Safe Mode leaves cloud work
+queued.</p>
 <p>Nothing is typed, copied or saved unless you choose it.</p>
+<h3 id="when-your-transcript-or-download-is-ready">When your transcript
+or download is ready</h3>
+<p>While you work in the app, you hear the result once and can read it
+on a braille display. In another program, you get a Windows
+notification. If Windows cannot show it, the app speaks instead. Quiet
+Hours can hold a background success for later. Failures always get
+through.</p>
+<p>For example, you might hear “Transcript ready, Episode 212, 58
+minutes, 3 speakers.” A missing count is left out. The speaker count
+appears only when at least two speakers were found. The app that did the
+work reports the result. Other apps can read the same history without
+announcing it again.</p>
+<p>Open <strong>File &gt; Notifications</strong>
+(<strong>Ctrl+Shift+N</strong>). A completed transcript opens in
+<strong>Review Transcript</strong>. Read it privately, then choose Copy,
+Save As, or Open in QUILL. Opening the notice alone makes no extra file.
+<strong>Open in QUILL</strong> creates a separate editable copy.</p>
+<p>Choose the notification or press Enter on its entry in
+<strong>Notifications</strong>. A failed transcription or a model
+download opens <strong>Progress</strong> on that attempt. Read
+<strong>Details</strong> and choose <strong>Retry</strong> if offered.
+If a dialog is in front, finish or close it first. Press
+<strong>Ctrl+Shift+PageUp</strong> to return to Progress at any
+time.</p>
+<p>Press <strong>Shift+F9</strong> for <strong>Activity</strong>. Recent
+speech model downloads are still there after you restart. <strong>Clear
+List</strong> clears the session. To remove a saved download record,
+select it in <strong>Progress</strong> and choose
+<strong>Forget</strong>. This keeps the installed files.</p>
+<p>Your sound pack may add a short completion tone. The words are still
+available. See <strong>Options</strong> above for the two notification
+settings.</p>
+<h3 id="read-a-transcript-by-speaker-section-or-time">Read a transcript
+by speaker, section or time</h3>
+<p>Open a completed notice for <strong>Review Transcript</strong>.
+<strong>Type into a Field</strong> uses your selection if you made one.
+<strong>Copy All</strong> takes every turn. <strong>Save As</strong>
+starts on Word and remembers the format you choose.</p>
+<p>To read a file you already have, choose <strong>File &gt; Read
+Transcript…</strong> (<strong>Alt+F, S</strong>). Choose a WebVTT,
+SubRip, JSON or UTF-8 text file. The reader opens locally without
+queuing a new transcription.</p>
+<p>In <strong>Progress</strong> (<strong>Ctrl+Shift+PageUp</strong>),
+select a finished recording. Press <strong>Alt+A</strong> for
+<strong>Read Transcript</strong>. Opening the reader leaves your current
+document alone. <strong>Open Result</strong> still opens the result in
+its usual place.</p>
+<p><strong>If a saved transcript will not open.</strong> You hear the
+problem once. Choose <strong>Open Folder</strong> in Progress and keep
+the original. If another program changed the file, open it in that
+program and save a separate copy as UTF-8 text. Choose <strong>Read
+Transcript…</strong> from the menu to open that copy. Use a file of at
+most 32 MB with at least one line of text. If the file is empty or
+missing, use a backup. These steps send no audio.</p>
+<p>In the read-only transcript, <strong>Alt+N</strong> opens
+<strong>Navigate</strong>. Press <strong>D</strong> to explore the
+reader keys without running them. Try <strong>S</strong>, then press
+<strong>Escape</strong> to stop describing keys. In a document or a text
+entry box, these letters still type normally. Press <strong>F1</strong>
+for help on a control.</p>
+<p>Try following one guest. Find a phrase with <strong>Ctrl+F</strong>,
+then press <strong>W</strong> to hear the speaker, time, section and
+turn when available. Press <strong>Alt+S</strong> to move to that
+person’s next turn. Press <strong>F</strong> to read only that person’s
+turns. Press <strong>F</strong> again or <strong>Escape</strong> to show
+everyone. Your place stays on the words you were reading. A section list
+needs chapter headings. A plain text transcript has no audio times.</p>
+<table>
+<thead>
+<tr>
+<th>Reader key</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Down</td>
+<td>Moves to the next line: the next turn, or the next paragraph of a
+long one.</td>
+</tr>
+<tr>
+<td>Up</td>
+<td>Moves to the line above.</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Moves to the next time somebody else starts speaking, skipping the
+rest of this speaker’s paragraphs.</td>
+</tr>
+<tr>
+<td>Shift+S</td>
+<td>Moves back to where the previous speaker started.</td>
+</tr>
+<tr>
+<td>Alt+S</td>
+<td>Moves to the next turn by the person speaking on this line.</td>
+</tr>
+<tr>
+<td>Alt+Shift+S</td>
+<td>Moves to the previous turn by the person speaking on this line.</td>
+</tr>
+<tr>
+<td>H</td>
+<td>Moves to the next section heading, which says when the section
+starts.</td>
+</tr>
+<tr>
+<td>Shift+H</td>
+<td>Moves to the heading of the section you are in, or the one before
+it.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+H</td>
+<td>Lists every section with its time. Enter goes to the one you
+choose.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+F</td>
+<td>Lists each speaker in the order first heard, with how long they
+talk, their share of the talking and their number of turns. Enter goes
+to their next turn.</td>
+</tr>
+<tr>
+<td>Ctrl+G</td>
+<td>Goes to a time you type: minutes (“10”), minutes and seconds
+(“10:00”), or hours, minutes and seconds (“1:02:30”).</td>
+</tr>
+<tr>
+<td>Ctrl+.</td>
+<td>Moves to the line being played now. Playback never moves your place
+by itself.</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Plays from the line you are on, when this transcript’s recording is
+playing.</td>
+</tr>
+<tr>
+<td>W</td>
+<td>Says who is speaking, the section, the time, which turn this is and
+how long the turn runs.</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Finds words in the transcript and says when they were said and by
+whom.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Finds the same words again, further on.</td>
+</tr>
+<tr>
+<td>Shift+F3</td>
+<td>Finds the same words again, further back.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+L</td>
+<td>Lists every web address in the transcript, to open or copy.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Names the speaker on this line everywhere in the transcript, and
+keeps the name for next time. A name another speaker has offers to merge
+the two.</td>
+</tr>
+<tr>
+<td>V</td>
+<td>Show or hide speaker names without moving off the current
+words.</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Choose none, section headings, each turn, each paragraph or a
+regular interval.</td>
+</tr>
+<tr>
+<td>Shift+T</td>
+<td>Hide times or restore the last visible timestamp setting.</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Shows only the turns of the speaker on this line. F again, or
+Escape, shows everyone.</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Describe a reader key without running it. D or Escape exits.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+N</td>
+<td>Starts every paragraph with the speaker’s name, not only the first
+one of each turn. Off unless you turn it on; kept for every
+transcript.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Who talked, and for how long.</strong> Press
+<strong>Ctrl+Shift+F</strong> for the Speakers List. Each row says a
+speaker’s name, how long they talk, their share of the talking, their
+number of turns and when they were first heard, in the order people
+first speak. For example: “Mike, 41 minutes, 52 percent, 63 turns, first
+heard at 24 seconds.” Press <strong>Enter</strong> to go to that
+person’s next turn after where you are reading. After their last turn it
+goes back to their first, and says so. If <strong>F</strong> is showing
+only someone else, the list shows everyone again so you can see the
+turn. <strong>W</strong> now also says how long the turn you are on
+runs, such as “2 minutes 10 seconds long”. A transcript without times
+lists turns only.</p>
+<p><strong>Names and times</strong></p>
+<p>Press <strong>V</strong> to show or hide speakers. Press
+<strong>T</strong> to choose no timestamps, section headings only, each
+speaker turn, each paragraph, or every 1 to 1,440 minutes.
+<strong>Shift+T</strong> hides times or restores the last visible
+choice. Names and times are independent. Hiding either keeps the data.
+You can still jump to a turn or a time and ask where you are. These
+choices carry over to the next transcript in the family of apps.</p>
+<p>On a speaker’s line press <strong>F2</strong>. Enter the name once to
+change it throughout this transcript. Clear the name to restore its
+number. A name already in use offers to merge the two voices.
+<strong>No</strong> is selected. Check carefully before choosing
+<strong>Yes</strong> because the merge has no Undo command. If there are
+no speaker labels to begin with, a rename cannot add them.</p>
+<p><strong>Save a copy</strong></p>
+<p>Press <strong>Alt+A</strong> for <strong>Save As</strong>. Choose
+Word, Markdown, plain text or HTML. For a timed source, WebVTT, SubRip
+and podcast JSON are available too. You can choose names and times for
+just this file. Captions always keep times. Export always includes all
+turns, even during a speaker filter. The original recording and
+transcript stay as they were unless you deliberately replace a file.</p>
+<p>Local name edits go into a companion file ending in
+.quill-transcript.json beside the original. For an online episode or
+video the edited copy stays in the local transcript-edits folder. A
+changed source can make previous edits inapplicable. Keep the companion
+file private, just as you would the original transcript.</p>
+<h3
+id="cloud-transcription-with-google-gemini-openai-or-microsoft-azure">Cloud
+transcription with Google Gemini, OpenAI or Microsoft Azure</h3>
+<p>Press <strong>Shift+F5</strong> for <strong>Transcribe a
+Recording</strong>. The suggested model runs on your computer at no
+charge. Choose a local model for private material. A cloud model sends
+audio to a company and may cost money.</p>
+<table>
+<thead>
+<tr>
+<th>Service and model</th>
+<th>Approximate US price per hour of audio</th>
+<th>Speaker labels</th>
+<th>Recording limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Gemini Transcribe 1</td>
+<td>20 cents on a paid account</td>
+<td>Up to 8 per request</td>
+<td>Up to 8 hours and 2 GB</td>
+</tr>
+<tr>
+<td>OpenAI gpt-transcribe</td>
+<td>27 cents</td>
+<td>Available through local Find speakers</td>
+<td>Speech goes in pieces of about one minute</td>
+</tr>
+<tr>
+<td>Microsoft Azure Fast Transcription</td>
+<td>36 cents</td>
+<td>Optional</td>
+<td>Less than 2 hours and less than 250 MB</td>
+</tr>
+<tr>
+<td>Microsoft MAI-Transcribe-2</td>
+<td>54 cents</td>
+<td>Optional for shorter recordings</td>
+<td>Less than 2 hours and less than 250 MB</td>
+</tr>
+</tbody>
+</table>
+<p>Estimates use December 2026 list prices. Check your account for
+current prices, availability, taxes and limits. Google bills for both
+audio and returned text. The amount depends on how much people say. Its
+free tier lists 300 requests a day per project. A single recording can
+take many requests.</p>
+<p><strong>Connect a service</strong></p>
+<ol type="1">
+<li>Open <strong>AI &gt; Accounts and Usage &gt; Set Up Cloud
+Transcription</strong>. You can also press <strong>Alt+V</strong> in
+Transcribe a Recording, or choose <strong>Settings</strong> in Progress
+and then <strong>Set Up Cloud Transcription</strong>.</li>
+<li>Press <strong>Alt+S</strong> for Service and use the arrow keys.
+Read <strong>About this service</strong> with <strong>Alt+A</strong> and
+<strong>Privacy</strong> with <strong>Alt+P</strong>. Press
+<strong>F1</strong> for help where you are. <strong>Alt+G</strong> opens
+the company’s key page.</li>
+<li>Press <strong>Alt+K</strong> and paste with <strong>Ctrl+V</strong>,
+or choose <strong>Paste Key</strong> with <strong>Alt+Y</strong>. The
+key stays hidden. Clear your clipboard afterwards. Leave Key empty to
+use a saved key. Never paste a key into Ask.</li>
+<li>For Azure, press <strong>Alt+R</strong>. Enter the Speech resource
+region such as eastus, or its HTTPS endpoint, from <strong>Keys and
+Endpoint</strong> in the Azure portal. Paste Key 1 in
+<strong>Key</strong>, never in the region box.</li>
+<li><strong>Alt+T</strong> tests the connection. Choose Yes to send
+three seconds of generated silence. This may use credit. Test uses
+neither your file nor the microphone. It does not save your key or
+approve a recording. If the control you are using becomes unavailable,
+focus moves to <strong>About this service</strong> before the test
+starts. You hear the result and can read it again with
+<strong>Alt+A</strong>.</li>
+<li>Press <strong>Alt+V</strong> to save. Press <strong>Escape</strong>
+to close. If you came from Transcribe a Recording, focus returns to
+Speech model. Give the list a moment to refresh. Pick the service
+yourself.</li>
+</ol>
+<p>Gemini shares the key from <strong>Choose Your AI</strong>. OpenAI
+shares the key from <strong>Use My Own AI Key</strong>. When OpenAI is
+enabled, opening the model list checks which models your key can use. No
+audio goes with that check. Keys use Windows Credential Manager or the
+portable copy’s encrypted store. <strong>Remove</strong>
+(<strong>Alt+M</strong>) asks first. If you confirm, focus returns to
+<strong>Service</strong>. Azure forgets the key and region. For Gemini
+or OpenAI this turns off recordings only. To forget a shared key, remove
+it in the AI account settings. Save turns recordings back on.</p>
+<p><strong>Choose who hears each recording</strong></p>
+<p>Check the price estimate in About this model and this recording.
+Choose <strong>Transcribe</strong> and review the file name, company,
+model and privacy notice. Only send a file you have the right to share,
+with the speakers’ agreement. The default is <strong>No</strong> for
+each file. You can decline one and approve the next. If you have
+vocabulary in <strong>My Words and Phrases</strong>, up to 1,000 entries
+can go to Gemini, 200 to MAI or 100 to OpenAI. Azure Fast gets no
+vocabulary. Choose a local model if those terms are private.</p>
+<ul>
+<li>Google may use free-tier recordings and transcripts to improve
+products. People at Google may read them. Keep sensitive, confidential
+and personal content off that tier. Use a paid account in the EEA, UK
+and Switzerland. With billing enabled, Google can retain data for abuse
+checks.</li>
+<li>OpenAI may keep data for abuse checks for up to 30 days by default.
+It does not train on API content by default.</li>
+<li>Microsoft processes the file at your Azure Speech resource. Check
+the selected region and your organization’s terms.</li>
+</ul>
+<p>Interrupted jobs may resume after restart. Changed files, settings or
+privacy terms can require new permission. <strong>Retry</strong> in
+Progress asks again and may incur another charge. <strong>Safe
+Mode</strong> blocks cloud setup and cloud transcription.</p>
+<p><strong>Find speakers</strong> (<strong>Alt+F</strong>) asks
+Microsoft or Google for labels. They choose the number of speakers. Use
+Azure Fast for longer conversations. Gemini gets pieces of up to 14
+minutes with overlaps. Check the labels where pieces join. With OpenAI,
+Find speakers uses the local speaker models after transcription. A
+single generic speaker label stays out of the plain text.</p>
+<p><strong>Which AI Am I Using</strong> names the active transcription
+engine or the one used for the last completed recording. In
+<strong>Ask</strong>, try “How do I get speaker labels from Microsoft?”
+QUILL recognizes this question locally and offers to open Azure setup.
+You choose whether to open it.</p>
+<p><strong>Messages you might hear:</strong></p>
+<ul>
+<li><strong>“… did not accept the saved key”</strong> or
+<strong>“Microsoft Azure did not accept the key, or the Speech resource
+has used up its allowance”</strong>: check the key, and for Azure the
+region and the resource’s pricing tier.</li>
+<li><strong>“OpenAI says the account is out of credit or sending too
+fast”</strong>, or <strong>“Google Gemini says this key has reached its
+rate limit or its daily quota”</strong>: wait, or check your account’s
+plan and credit.</li>
+<li><strong>“This recording is too large for …”</strong>: each service’s
+own limit, above. Split the recording, or choose a model on this
+computer.</li>
+<li><strong>“… could not be reached. Check the internet
+connection”</strong>: no connection, or the company is not
+answering.</li>
+<li><strong>“Microsoft Azure is limiting requests”</strong>: wait a
+minute and try again.</li>
+</ul>
 <h2 id="quill-inkwell-and-quill-transcribe">Quill Inkwell and QUILL
 Transcribe</h2>
 <p>Quill Inkwell also has Dictate Anywhere. Only one of the two dictates
@@ -2491,39 +3042,29 @@ and Choose Your AI use the same keys as in Quill Radio and QUILL Cast
 rather than the editors’ Ctrl+6, Ctrl+8 and Ctrl+4.</p>
 <h3 id="speakers-sections-and-summary">Speakers, sections and
 summary</h3>
-<p>A long transcript is hard to listen back to: one block of words, no
-idea who is talking or where the subject changes. <strong>Speakers,
-Sections and Summary…</strong> on the AI menu (Ctrl+F3) hands it to an
-AI that works through it in steps. It names the speakers where what they
-say makes the name clear (if Bo says “thanks, Ann”, Speaker 1 is
-probably Ann), adds a heading wherever the subject changes, and ends
-with a short summary and a list of who is doing what by when. It never
-makes up a name it cannot tell, and it keeps every word that was
-said.</p>
-<p>It works on the words in Review Dictation when that is open;
-otherwise on the transcript you last opened in Review Transcript;
-otherwise on what you dictated this session. If the transcript came from
-speaker detection, with lines like “Speaker 1 [00:01:05]:”, the AI is
-told which labels are in it.</p>
-<p>This needs GitHub Copilot or Codex. With another AI in use the menu
-row says “(needs Copilot or Codex)”, and pressing it offers to switch.
-The window that opens is the same one as Do a Document Task in QUILL.
-The instruction is already filled in, so Enter starts it; you can type
-something else first, like “the speakers are Ann and Bo, and leave out
-the small talk”.</p>
-<p>Before anything changes, you are asked whether the AI may write into
-Review Dictation (Allow once, Allow for this task, or Don’t allow), and
-then the whole new text is shown to you to read with the arrow keys.
-Enter applies it; Escape leaves everything as it was. Applied, it goes
-into Review Dictation as one change, so Undo Change (Ctrl+Z there) puts
-the words back. If Review Dictation was closed it opens on the
-transcript first, so Undo Change gets you back to the transcript as it
-was. If Review Dictation is holding words kept from last time, nothing
-is written: insert or discard those first.</p>
-<p>Only text goes to the AI. Turning speech into text still happens on
-this computer, or with the speech service you chose, and your voice
-never goes anywhere. The task ends with a sentence saying what was
-done.</p>
+<p>In the <strong>AI</strong> menu, choose <strong>Speakers, Sections
+and Summary…</strong> (<strong>Ctrl+F3</strong>). Close <strong>Review
+Dictation</strong> first if you want to work on the last timed recording
+opened in <strong>Review Transcript</strong>.</p>
+<p>For a timed recording, this optional task works on the transcript.
+When you start it, your chosen AI gets the words, numbered turns and
+speaker labels. The task does not send the audio. Review the transcript
+for private information before starting.</p>
+<p>Read the proposed summary, section headings and speaker names before
+accepting them. Each proposed name must come from an introduction in
+that speaker’s own turn. Check it against what you hear. You can decline
+the whole suggestion. Approval saves the summary at the top and
+preserves the words, timing and existing authored chapters. Reopen the
+transcript to read the changes. If another window saved an edit, reopen
+the latest copy before asking again.</p>
+<p>If <strong>Review Dictation</strong> is open, the command works on
+that text instead. For dictation or untimed text it offers the existing
+document task. Review the proposed text before allowing changes. In
+Review Dictation, <strong>Undo Change</strong> (<strong>Ctrl+Z</strong>)
+restores the previous words. If you have words kept from another
+session, insert or discard them first.</p>
+<p>The task requires GitHub Copilot or Codex. With a different AI
+selected, you can switch before starting.</p>
 <h2 id="safe-mode">Safe Mode</h2>
 <p>In Safe Mode, QUILL Transcribe does not listen, registers no keys,
 downloads no models, uses no AI and sends nothing over the internet. The
@@ -2654,8 +3195,28 @@ app.</p>
 <td>Shift+F5 (or Ctrl+O)</td>
 </tr>
 <tr>
-<td>Transcriptions on This Computer</td>
+<td>Find speakers in Transcribe a Recording</td>
+<td>Alt+F</td>
+</tr>
+<tr>
+<td>How many speakers, when Find speakers is checked</td>
+<td>Alt+H</td>
+</tr>
+<tr>
+<td>Progress</td>
 <td>Ctrl+Shift+PageUp</td>
+</tr>
+<tr>
+<td>Background work, then back to Start</td>
+<td>F6</td>
+</tr>
+<tr>
+<td>Pause or Resume in Progress</td>
+<td>Alt+P or Alt+E</td>
+</tr>
+<tr>
+<td>Say Progress (Help menu)</td>
+<td>Ctrl+Shift+PageDown</td>
 </tr>
 <tr>
 <td>Notifications</td>
