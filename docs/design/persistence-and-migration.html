@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Persistence and migration contract</title>
+  <title>persistence-and-migration</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -180,81 +180,21 @@
       vertical-align: middle;
     }
   </style>
-  <style>
-    /* Accessible skip link: off-screen until it receives keyboard focus. */
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: #ffffff;
-      color: #1a1a1a;
-      padding: 0.5em 1em;
-      border: 2px solid #1a1a1a;
-      z-index: 1000;
-    }
-    .skip-link:focus { left: 0; }
-    /* The skip link above targets main, and a focusable main needs a ring for
-       the sighted keyboard user. These pages load no external stylesheet, so it
-       has to be inline; the colour is the site theme's --focus, hardcoded
-       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
-       makes main the click-focus target for every paragraph inside it, so
-       :focus would box the whole page on any ordinary click. The offset is inset
-       because main is full-bleed and an outset ring gets clipped into two
-       vertical lines. */
-    main[tabindex="-1"]:focus-visible {
-      outline: 3px solid #b8540a;
-      outline-offset: -3px;
-    }
-    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
-       low-contrast default syntax-highlight token colors. */
-    code span.al, code span.er { color: #c00000; }
-    code span.an, code span.co, code span.cv { color: #5a5a5a; }
-    code span.ss { color: #8a3a5a; }
-    /* Pandoc's own styles.html partial, injected near the top of this template,
-       ships `table { display: block; overflow-x: auto; }`. display: block takes
-       the table role out of the accessibility tree in Blink and Gecko, and the
-       row and cell roles go with it, so every rendered table reads as a flat run
-       of words -- 62 of them in QUILL Lite's user guide alone, all of them
-       keyboard reference tables, on a site whose readers are overwhelmingly
-       screen-reader users. Restoring display: table is not a preference.
-
-       The scroll affordance it was there for is given up rather than moved,
-       because Pandoc emits a bare table with no wrapper element to hang overflow
-       on -- the wrapper pattern compare.html uses is not available here. So the
-       exchange is a certain and total loss of table semantics against a possible
-       sideways page scroll on the widest tables, and the cells are taught to
-       break so that stays possible rather than likely.
-
-       This override also covers the governance pages built by
-       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
-       version nobody pins -- whatever styles.html that ships, this wins. */
-    table {
-      display: table;
-      overflow-x: visible;
-    }
-    table th,
-    table td {
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
-  </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<main id="main-content" tabindex="-1">
 <h1 id="persistence-and-migration-contract">Persistence and migration
 contract</h1>
-<p>How QUILL stores user state so that upgrades “just work” release to
+<p>How QUILL stores user state so that upgrades "just work" release to
 release: customizations are preserved, new and changed defaults arrive
 automatically, and a bad migration is always recoverable. This is the
 design contract every persisted store follows; read it before adding a
-new store or changing an existing one’s on-disk shape.</p>
+new store or changing an existing one's on-disk shape.</p>
 <h2 id="the-three-rules">The three rules</h2>
 <ol type="1">
 <li><strong>Defaults live in code.</strong> The default value of every
 setting, keybinding, and feature flag is defined in the code, never
-baked into the user’s file.</li>
-<li><strong>Disk stores only the delta.</strong> A user’s file contains
+baked into the user's file.</li>
+<li><strong>Disk stores only the delta.</strong> A user's file contains
 <em>only</em> the fields they changed from the default, plus a
 schema/epoch version stamp.</li>
 <li><strong>Load migrates and protects.</strong> On load, a file that
@@ -265,13 +205,13 @@ shape exactly once.</li>
 upgrades safe:</p>
 <ul>
 <li><strong>New setting added in a release</strong> -&gt; it is absent
-from old files, so every user picks up its default automatically. (“New
-settings migrate in as we add features.”)</li>
+from old files, so every user picks up its default automatically. ("New
+settings migrate in as we add features.")</li>
 <li><strong>Default value changed</strong> -&gt; users who never
 overrode that field have no entry for it, so they get the new default.
 (A full snapshot would pin every field to its value at save time, so a
 changed default would never reach an existing user. That was a real bug;
-see “History” below.)</li>
+see "History" below.)</li>
 <li><strong>User customization</strong> -&gt; it is the only thing
 written, so it survives upgrades verbatim.</li>
 </ul>
@@ -308,7 +248,7 @@ written, so it survives upgrades verbatim.</li>
 </tr>
 </tbody>
 </table>
-<p>All three keep only the user’s overrides. New stores must do the
+<p>All three keep only the user's overrides. New stores must do the
 same.</p>
 <h2 id="shared-building-blocks">Shared building blocks</h2>
 <ul>
@@ -337,7 +277,7 @@ the current version?).</li>
 <li>In the loader, call
 <code>versioned_store.load_with_migration(path, store_name="...", parse=..., serialize=..., is_legacy=..., default=...)</code>.</li>
 </ol>
-<p>That’s it: forward-compatible defaults, one-time legacy conversion,
+<p>That's it: forward-compatible defaults, one-time legacy conversion,
 and a pre-migration backup all come for free.</p>
 <h2 id="recipe-change-a-default">Recipe: change a default</h2>
 <p>Just change it in code. Every user who has not overridden that field
@@ -345,7 +285,7 @@ gets the new value on the next launch. No migration entry is needed.</p>
 <h2 id="recipe-force-a-change-onto-users-who-did-override-it">Recipe:
 force a change onto users who DID override it</h2>
 <p>Some default changes matter enough to push even to users who already
-customized the field – the canonical case is restoring
+customized the field -- the canonical case is restoring
 <strong>Find</strong> to <code>Ctrl+F</code>. Use a <strong>recommended
 update</strong> (<code>quill/core/recommended_updates.py</code>):</p>
 <ul>
@@ -372,7 +312,7 @@ applied ids in <code>settings.applied_recommended_updates</code>.</p>
 <h2 id="recipe-rename--retype--split-a-field-schema-bump">Recipe: rename
 / retype / split a field (schema bump)</h2>
 <p>When a change cannot be expressed as a default change (a field is
-renamed, retyped, or split), bump the store’s version and transform the
+renamed, retyped, or split), bump the store's version and transform the
 old shape inside <code>parse</code> (or a dedicated ordered migration
 step). Because <code>is_legacy</code> now reports the old file as
 legacy, it is backed up before the rewrite automatically.</p>
@@ -382,12 +322,12 @@ legacy, it is backed up before the rewrite automatically.</p>
 recovery data are never touched by migration; only the small config
 files are rewritten, and always after a backup.</li>
 <li><strong>Corruption tolerant.</strong> A bad value in one field falls
-back to that field’s default without discarding the rest (settings
+back to that field's default without discarding the rest (settings
 validate field-by-field). A whole file that is <em>unparseable</em> is
 <strong>quarantined</strong> before reset: the loader catches the decode
 error, copies the original to
 <code>migration-backups/&lt;name&gt;-corrupt-*</code>, and returns
-defaults – so a corrupt config never crashes startup and is always
+defaults -- so a corrupt config never crashes startup and is always
 recoverable (<code>migration_backup.backup_corrupt_file</code>, used by
 <code>load_keymap</code> and
 <code>versioned_store.load_with_migration</code>).</li>
@@ -410,7 +350,7 @@ a new persisted store cannot be added without consciously tagging it
 <code>marker</code>, or <code>needs-versioning</code>. The
 <code>needs-versioning</code> tag is the tracked backlog of real config
 stores that should still adopt the contract; <strong>today it is
-empty</strong> – every config store carries a
+empty</strong> -- every config store carries a
 <code>schema_version</code> (dict stores stamp the key; bare-list / map
 / raw-dict stores wrap in a <code>{"schema_version", ...}</code>
 envelope with back-compatible reads). Run
@@ -422,14 +362,18 @@ still load), exactly like <code>features.json</code>. The stamp is what
 makes a <em>future</em> shape change expressible.</p>
 <p>Underpinning all of this, <code>storage.read_json</code> is
 <strong>corruption-tolerant</strong>: a present-but-unparseable file
-returns the caller’s default (and logs) instead of raising, so one bad
-config file can never crash a load path – and the critical stores
-(settings, keymap) additionally quarantine the bad file first.</p>
+returns the caller's default (and logs) instead of raising, so one bad
+config file can never crash a load path -- and the critical stores
+(settings, keymap) additionally quarantine the bad file first.
+Read-modify-write stores instead use <code>read_json_strict</code>, so
+an unreadable or wrong-shaped file is never overwritten. If a caller
+deliberately starts fresh, <code>quarantine_damaged</code> first
+preserves the bytes as <code>&lt;name&gt;.bad-&lt;n&gt;</code>.</p>
 <h2 id="installer-interaction">Installer interaction</h2>
 <p>The Windows installer does a clean payload replace (wipes the
 first-party <code>quill</code> package before laying down the new one)
 to prevent version-skew import crashes, but it does <strong>not</strong>
-delete user config – the migration contract above is what keeps config
+delete user config -- the migration contract above is what keeps config
 safe across releases. See
 <code>scripts/build_windows_distribution.py</code> (the
 <code>[InstallDelete]</code> section).</p>
@@ -437,7 +381,7 @@ safe across releases. See
 <ul>
 <li><code>schema_version</code> 1 (settings): nested
 <code>{schema_version, groups}</code> <strong>full snapshot</strong> of
-every field – pinned changed defaults, so they never reached existing
+every field -- pinned changed defaults, so they never reached existing
 users.</li>
 <li><code>schema_version</code> 2 (settings): nested <code>groups</code>
 hold only the <strong>delta</strong> from <code>Settings()</code>
@@ -445,6 +389,5 @@ defaults. Legacy v1 files are backed up and converted on load.</li>
 <li>Keymap moved from a full snapshot to a delta +
 <code>_defaults_epoch</code> for the same reason.</li>
 </ul>
-</main>
 </body>
 </html>
