@@ -24,6 +24,7 @@ class _FakeEngine:
         self.name = name
         self.loaded: list[str] = []
         self.load_result = True
+        self.request_state_calls = 0
 
     def load(self, source: str) -> bool:
         self.loaded.append(source)
@@ -55,6 +56,9 @@ class _FakeEngine:
 
     def is_playing(self) -> bool:
         return False
+
+    def request_state(self) -> None:
+        self.request_state_calls += 1
 
 
 def _make_controller() -> tuple[PodcastPlayerController, _FakeEngine, _FakeEngine]:
@@ -100,3 +104,22 @@ def test_no_token_provider_means_no_spotify_engine() -> None:
     frame = wx.Frame(None)
     controller = PodcastPlayerController(frame, spotify_token_provider=None)
     assert controller._ensure_spotify_engine() is None
+
+
+def test_podcast_polls_only_while_spotify_is_actively_playing() -> None:
+    from quill.ui.podcasts.player_controller import PodcastPlayerState
+
+    controller, stream_fake, spotify_fake = _make_controller()
+    _play(controller, "spotify:episode:5abc")
+    controller._set_state(PodcastPlayerState.PLAYING)
+    controller._on_outro_poll(None)
+    assert spotify_fake.request_state_calls == 1
+
+    controller._set_state(PodcastPlayerState.PAUSED)
+    controller._on_outro_poll(None)
+    assert spotify_fake.request_state_calls == 1
+
+    _play(controller, "https://example.test/ep2.mp3")
+    controller._set_state(PodcastPlayerState.PLAYING)
+    controller._on_outro_poll(None)
+    assert spotify_fake.request_state_calls == 1

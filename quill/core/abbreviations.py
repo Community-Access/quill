@@ -11,7 +11,8 @@ import datetime
 import os
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import Path
 
 _TRIGGER_CHARS: frozenset[str] = frozenset({
     " ",
@@ -142,6 +143,10 @@ class Abbreviation:
 class AbbreviationLibrary:
     version: int
     abbreviations: list[Abbreviation]
+    # Recovery state belongs to this read only. Never serialize it with entries.
+    _recovery: tuple[Path, Path | None] | None = field(
+        default=None, init=False, repr=False, compare=False
+    )
 
     def add(self, abbreviation: str, expansion: str, **kwargs: object) -> Abbreviation:
         abbr = Abbreviation(

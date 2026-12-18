@@ -39,9 +39,13 @@ __all__ = ["format_range_available", "print_rich_document", "print_rich_page"]
 
 # richedit.h
 _EM_FORMATRANGE = 0x0400 + 57
+_EM_GETTEXTLENGTHEX = 0x0400 + 95
 #: A twip is 1/1440 inch. The rectangle EM_FORMATRANGE takes is in twips while
 #: every DC measurement is in pixels, and the conversion needs the DC's own DPI.
 _TWIPS_PER_INCH = 1440
+_GTL_PRECISE = 0x02
+_GTL_NUMCHARS = 0x08
+_CP_UNICODE = 1200
 
 _AVAILABLE = False
 
@@ -69,6 +73,9 @@ if sys.platform == "win32":  # pragma: no cover - Windows + a real HWND only
                 ("rcPage", _RECT),
                 ("chrg", _CHARRANGE),
             ]
+
+        class _GetTextLengthEx(ctypes.Structure):
+            _fields_ = [("flags", wintypes.DWORD), ("codepage", wintypes.UINT)]
 
         _SendMessageW = ctypes.windll.user32.SendMessageW
         _SendMessageW.argtypes = (
@@ -143,6 +150,30 @@ def print_rich_page(
     return True
 
 
+def _document_length(hwnd: int) -> int | None:
+    """Return the precise Unicode character length, when EM_FORMATRANGE is live."""
+    if not format_range_available(hwnd):
+        return None
+    try:
+        request = _GetTextLengthEx(_GTL_NUMCHARS | _GTL_PRECISE, _CP_UNICODE)
+        length = int(
+            _SendMessageW(
+                hwnd,
+                _EM_GETTEXTLENGTHEX,
+                ctypes.addressof(request),
+                0,
+            )
+        )
+    except Exception:  # noqa: BLE001 - fall back to the format-range-only loop
+        return None
+    return length if length >= 0 else None
+
+
+def _offset_is_document_end(next_offset: int, document_length: int | None) -> bool:
+    """EM_FORMATRANGE answers the document end even when that is not a new page."""
+    return document_length is not None and next_offset >= document_length
+
+
 def _paginate(  # pragma: no cover - needs a live HWND and a printer DC
     hwnd: int,
     dc: Any,
@@ -184,6 +215,7 @@ def _paginate(  # pragma: no cover - needs a live HWND and a printer DC
         return [start]
 
     starts: list[int] = [start]
+    document_length = _document_length(hwnd)
     try:
         while True:
             next_offset = int(
@@ -193,7 +225,11 @@ def _paginate(  # pragma: no cover - needs a live HWND and a printer DC
             # means it cannot fit anything more -- a rectangle too small for one
             # line -- and looping on that is an infinite loop on somebody's
             # printer, so it stops.
-            if next_offset <= fr.chrg.cpMin or next_offset < 0:
+            if (
+                next_offset <= fr.chrg.cpMin
+                or next_offset < 0
+                or _offset_is_document_end(next_offset, document_length)
+            ):
                 break
             fr.chrg.cpMin = next_offset
             if fr.chrg.cpMax != -1 and next_offset >= fr.chrg.cpMax:

@@ -420,3 +420,147 @@ def test_build_lookup_items_definition_label_carries_part_of_speech() -> None:
 
 def test_build_lookup_items_empty_result_has_no_items() -> None:
     assert build_lookup_items(LexicalResult(word="zzz")) == ()
+
+
+def test_a_temporary_failure_does_not_poison_a_later_lookup():
+    attempts = []
+
+    class RecoveringProvider(LexicalProvider):
+        def lookup(self, word):
+            attempts.append(word)
+            if len(attempts) == 1:
+                raise TimeoutError
+            return LexicalResult(word=word, rhymes=("bright",))
+
+    offline = _StubOffline(LexicalResult(word="light", synonyms=("glow",)))
+    service = LexicalService(offline=offline, online=[RecoveringProvider()])
+    assert service.lookup("light", online=True).synonyms == ("glow",)
+    assert service.lookup("light", online=True).rhymes == ("bright",)
+    assert service.lookup("LIGHT", online=True).rhymes == ("bright",)
+    assert service.lookup("light", online=False).rhymes == ()
+    assert attempts == ["light", "light"]
+
+
+def test_a_real_miss_is_still_cached_and_does_not_hide_another_provider():
+    calls = []
+    service = LexicalService(
+        offline=_StubOffline(None),
+        online=[_StubOnline(None, calls=calls), _StubOnline(LexicalResult("a", rhymes=("day",)))],
+    )
+    assert service.lookup("a", online=True).rhymes == ("day",)
+    assert service.lookup("A", online=True).rhymes == ("day",)
+    assert calls == ["a"]
+
+
+def test_one_incomplete_relation_is_retried_without_losing_the_others(monkeypatch):
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        if "rel_syn" in url:
+            return [{"word": "glad"}]
+        if "rel_ant" in url:
+            return None if len(calls) <= 4 else [{"word": "sad"}]
+        return []
+
+    monkeypatch.setattr(lexical, "_http_get_json", fetch)
+    service = LexicalService(offline=_StubOffline(None), online=[DatamuseProvider()])
+    first = service.lookup("happy", online=True)
+    assert first.synonyms == ("glad",) and not first.antonyms
+    assert service.lookup("happy", online=True).antonyms == ("sad",)
+    assert service.lookup("happy", online=True).antonyms == ("sad",)
+    assert len(calls) == 8
+
+
+def test_path_providers_keep_one_word_in_one_segment(monkeypatch):
+    urls = []
+    monkeypatch.setattr(lexical, "_http_get_json", lambda url: urls.append(url))
+    FreeDictionaryProvider().lookup("and/or")
+    WikipediaProvider().lookup("and/or")
+    assert len(urls) == 2 and all(url.endswith("/and%2For") for url in urls)
+
+
+def test_clearing_during_a_lookup_keeps_the_late_reply_out_of_the_cache():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    started, resume = Event(), Event()
+    calls = []
+
+    class Delayed(LexicalProvider):
+        def lookup(self, word):
+            calls.append(word)
+            if len(calls) == 1:
+                started.set()
+                assert resume.wait(5)
+                return LexicalResult(word=word, synonyms=("old",))
+            return LexicalResult(word=word, synonyms=("new",))
+
+    service = LexicalService(offline=_StubOffline(None), online=[Delayed()])
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = pool.submit(service.lookup, "fast", online=True)
+        try:
+            assert started.wait(5)
+            pool.submit(service.clear_cache).result(timeout=5)
+            assert service.lookup("fast", online=True).synonyms == ("new",)
+        finally:
+            resume.set()
+        assert pending.result(timeout=5).synonyms == ("old",)
+    assert service.lookup("fast", online=True).synonyms == ("new",)
+    assert len(calls) == 2
+
+
+def test_cache_evicts_the_least_recent_lookup():
+    calls = []
+    service = LexicalService(offline=_StubOffline(None), online=[_StubOnline(None, calls=calls)])
+    for index in range(256):
+        service.lookup(str(index), online=True)
+    for word in ("0", "256", "0", "1"):
+        service.lookup(word, online=True)
+    assert calls.count("0") == 1
+    assert calls.count("1") == 2
+
+
+def test_the_builtin_provider_caches_a_miss_but_retries_a_temporary_service_error(monkeypatch):
+    from io import BytesIO
+    from unittest.mock import Mock
+    from urllib.error import HTTPError
+
+    opener = Mock()
+    opener.open.side_effect = [
+        HTTPError("https://example.org/", 503, "Unavailable", {}, BytesIO()),
+        BytesIO(b'{"entries":[{"synonyms":["green"]}]}'),
+        HTTPError("https://example.org/", 404, "Not found", {}, BytesIO()),
+    ]
+    monkeypatch.setattr(lexical, "build_opener", lambda *handlers: opener)
+    service = LexicalService(offline=_StubOffline(None), online=[FreeDictionaryProvider()])
+    assert service.lookup("fresh", online=True).is_empty
+    assert service.lookup("fresh", online=True).synonyms == ("green",)
+    assert service.lookup("fresh", online=True).synonyms == ("green",)
+    assert service.lookup("unknown", online=True).is_empty
+    assert service.lookup("unknown", online=True).is_empty
+    assert opener.open.call_count == 3
+
+
+def test_lookups_bound_the_read_and_keep_the_provider_on_https(monkeypatch):
+    from http.client import HTTPMessage
+    from io import BytesIO
+    from unittest.mock import Mock
+    from urllib.request import Request
+
+    opener = Mock()
+    stream = BytesIO(b'{"entries":[]}')
+    opener.open.return_value = stream
+    monkeypatch.setattr(lexical, "build_opener", lambda *handlers: opener)
+    monkeypatch.setattr(lexical, "_MAX_REPLY", 8)
+    url = "https://example.org/word"
+    assert lexical._http_get_json(url) is None
+    assert stream.closed
+    assert lexical._http_get_json("http://example.org/word") is None
+    assert opener.open.call_count == 1
+
+    redirect = lexical._ProviderRedirect()
+    args = (Request(url), BytesIO(), 302, "Moved", HTTPMessage())
+    assert redirect.redirect_request(*args, "https://example.org/word/") is not None
+    assert redirect.redirect_request(*args, "https://other.example.org/word") is None
+    assert redirect.redirect_request(*args, "http://example.org/word") is None

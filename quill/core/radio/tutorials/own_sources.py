@@ -109,7 +109,12 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "the stations go. That can be a folder you already have, or a "
                     "new one such as News/Local, which Quill Radio makes for you. "
                     "If you already have some of them, it asks whether to skip "
-                    "those."
+                    "those. To preserve StreamSift groups, sync in StreamSift first. "
+                    "In QUILL, choose the StreamSift shared favorites file type, then "
+                    "select any JSON revision in the StreamSift Shared Favourites folder. "
+                    "QUILL reads the latest complete revision without changing it or replacing "
+                    "existing favorites. A flat StreamSift M3U export lacks group names "
+                    "and imports into one folder as usual."
                 ),
                 keys=("Ctrl+I",),
                 hear="Imported, how many stations, and the folder they went into.",

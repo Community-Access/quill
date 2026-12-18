@@ -255,9 +255,9 @@ def _parse_cue_pairs(lines: list[str]) -> list[tuple[int, str]]:
             if len(parts) == 3:
                 try:
                     mm, ss, ff = (int(p) for p in parts)
-                except ValueError:
+                    ms = round((mm * 60 + ss + ff / 75.0) * 1000)
+                except (ValueError, OverflowError):
                     continue
-                ms = int(round((mm * 60 + ss + ff / 75.0) * 1000))
                 pairs.append((ms, title or f"Chapter {len(pairs) + 1}"))
                 title = ""
     return pairs
@@ -271,7 +271,7 @@ def _parse_pod2_entries(text: str) -> list[tuple[int, str, str, str]]:
     """Podcasting 2.0 entries as ``(ms, title, url, img)`` tuples."""
     try:
         data = json.loads(text)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):
         return []
     entries = data.get("chapters") if isinstance(data, dict) else None
     if not isinstance(entries, list):
@@ -281,16 +281,27 @@ def _parse_pod2_entries(text: str) -> list[tuple[int, str, str, str]]:
         if not isinstance(entry, dict):
             continue
         start = entry.get("startTime")
-        if not isinstance(start, (int, float)):
+        if not isinstance(start, (int, float)) or isinstance(start, bool):
+            continue
+        ms = _seconds_to_ms(start)
+        if ms is None:
             continue
         title = str(entry.get("title") or f"Chapter {len(parsed) + 1}")
         parsed.append((
-            int(round(float(start) * 1000)),
+            ms,
             title,
             str(entry.get("url") or ""),
             str(entry.get("img") or ""),
         ))
     return parsed
+
+
+def _seconds_to_ms(value: str | float) -> int | None:
+    """Ignore bad markers, including seconds that overflow when scaled to ms."""
+    try:
+        return round(float(value) * 1000)
+    except (ValueError, OverflowError):
+        return None
 
 
 def _is_float(token: str) -> bool:
@@ -328,13 +339,12 @@ def parse_chapter_text(text: str, total_ms: int) -> list[Chapter]:
             if not s or s.startswith((";", "#")):
                 continue
             cols = s.split("\t")
-            if len(cols) >= 3 and _is_float(cols[0]) and _is_float(cols[1]):
+            if len(cols) >= 3:
                 # Audacity label row: start<TAB>end<TAB>title (seconds).
-                pairs.append((
-                    int(round(float(cols[0]) * 1000)),
-                    cols[2].strip() or f"Chapter {len(pairs) + 1}",
-                ))
-                continue
+                start_ms = _seconds_to_ms(cols[0])
+                if start_ms is not None and _seconds_to_ms(cols[1]) is not None:
+                    pairs.append((start_ms, cols[2].strip() or f"Chapter {len(pairs) + 1}"))
+                    continue
             match = re.match(r"^(\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)\s*(.*)", s)
             if match:
                 ms = _ts_to_ms(match.group(1))

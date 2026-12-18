@@ -288,11 +288,21 @@ class WordPressMediaLibrary:
             ]
             return [m.spoken() for m in shown]
 
+        holder: dict[str, Any] = {}
+
+        def refresh() -> None:
+            from quill.ui.list_window_refresh import refresh_list_window
+
+            refresh_list_window(holder, [m.spoken() for m in shown])
+
         def replace(old: wpm.MediaItem, new: wpm.MediaItem) -> None:
+            if holder.get("closed"):
+                return
             for group in (items, shown):
                 for i, m in enumerate(group):
                     if m.id == old.id:
                         group[i] = new
+            refresh()
 
         def need_document(what: str) -> bool:
             if copy is None:
@@ -341,12 +351,12 @@ class WordPressMediaLibrary:
                     "then attach."
                 )
                 return None
-            title = copy.title or "this document"
 
             def done(updated: wpm.MediaItem) -> None:
                 replace(m, updated)
                 self.host.announce(
-                    f"{m.title or m.filename} attached to {title} on {profile.name}."
+                    f"{m.title or m.filename} attached to "
+                    f"{copy.title or 'this document'} on {profile.name}."
                 )
 
             self.background(  # type: ignore[attr-defined]
@@ -463,18 +473,25 @@ class WordPressMediaLibrary:
                 wpm.delete_media(api, m.id)
                 return saved
 
+            def removed(saved: Path) -> None:
+                if holder.get("closed"):
+                    return
+                items[:] = [item for item in items if item.id != m.id]
+                shown[:] = [item for item in shown if item.id != m.id]
+                refresh()
+                self.host.announce(f"Removed from the library. A copy is in {saved.parent}.")
+
             self.background(  # type: ignore[attr-defined]
                 "removing the file",
                 work,
-                lambda saved: self.host.announce(
-                    f"Removed from the library. A copy is in {saved.parent}."
-                ),
+                removed,
             )
             return None
 
         window = dlg.show_list_window(
             self.host.parent,
             self.host.show_modal,
+            window_holder=holder,
             title=f"Media Library: {profile.name}",
             purpose=f"Every file in {profile.name}'s Media Library, newest first.",
             list_label="Fi&les:",

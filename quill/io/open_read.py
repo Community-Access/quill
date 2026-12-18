@@ -164,15 +164,15 @@ def read_open_document(
         # single, typed snapshot.
         from quill.core.brf_ascii import (
             count_unshown,
+            decode_brf,
             detect_cell_width,
             find_non_brf_ascii_offsets,
             find_tab_offsets,
-            strip_bom,
         )
         from quill.core.brf_document import BRFDocument
 
         raw_bytes = selected_path.read_bytes()
-        text, had_bom = strip_bom(raw_bytes)
+        text, had_bom, encoding = decode_brf(raw_bytes)
         non_ascii = find_non_brf_ascii_offsets(text)
         tabs = find_tab_offsets(text)
         brf_doc = BRFDocument.from_text_and_suffix(
@@ -186,7 +186,7 @@ def read_open_document(
             text=text,
             path=selected_path,
             modified=False,
-            encoding=brf_doc.encoding,
+            encoding=encoding,
             line_ending=brf_doc.line_ending,
             source_metadata={
                 "source_kind": "brf",

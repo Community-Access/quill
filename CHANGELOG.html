@@ -269,7 +269,7 @@ the confirmation names both sources and licences before anything
 downloads. In QUILL’s tests it gave 94 percent of turns to the right
 speaker with two voices and 93 percent with three or four, up from 88,
 70 and 73. On an 80-minute podcast with two hosts it found two speakers;
-the older models found six.</li>
+the earlier test-build models found six.</li>
 <li><strong>A change of speaker lands where it was said.</strong> The
 model works out who is talking every 10 milliseconds, before the words
 are written, so a new speaker starts a new paragraph at the right word,
@@ -281,9 +281,11 @@ speakers</strong>, then <strong>Transcribing</strong>. Stop works in
 both.</li>
 <li><strong>Your count is kept.</strong> Choose 2 to 8 in <strong>How
 many speakers</strong> and it never finds more voices than that.</li>
-<li><strong>The older models still work.</strong> If you have them and
-not the new one, Find speakers uses them as before. Their Speech Models
-row appears only where they are installed. You need only one.</li>
+<li><strong>A copy from a test build can be removed.</strong> The
+earlier speaker models, which only test builds used, are no longer used.
+If a test build downloaded them, <strong>Speech Models</strong> lists
+them as <strong>Earlier speaker finding models</strong>; choose
+<strong>Remove</strong> to free about 42 MB.</li>
 <li><strong>Speakers List (Ctrl+Shift+F)</strong> in the transcript
 reader: every speaker with how long they talk, their share of the
 talking, their number of turns and when they were first heard.
@@ -294,6 +296,11 @@ are on runs.</li>
 onnxruntime included. A download that is missing a part says which part,
 and is never called ready.</li>
 </ul>
+<h3 id="check-an-image-description">Check an image description</h3>
+<p><strong>Tools &gt; Advanced &gt; Describe Image at Cursor</strong>
+now announces an empty description as decorative. For an HTML image
+without an <code>alt</code> attribute, QUILL announces missing alt text.
+Descriptions keep quotation marks and apostrophes.</p>
 <h3 id="phonon-english-voices-when-you-choose-them">Phonon English
 voices when you choose them</h3>
 <p><strong>QUILL</strong> keeps the local speech engine and offers a

@@ -166,10 +166,8 @@ from quill.core.publishing_linkage import (
 from quill.core.quick_nav import (
     NavItem,
     build_nav_index,
-    filter_nav_items,
     include_nav_items,
     nav_category,
-    nav_item_display,
     nav_type_summary,
 )
 from quill.core.read_aloud import (
@@ -185,6 +183,7 @@ from quill.core.recovery import (
     begin_session_for,
     mark_clean_exit,
 )
+from quill.core.reported_save import save_reported
 from quill.core.search import SearchOptions
 from quill.core.search_history import load_search_history
 from quill.core.selection import (
@@ -225,6 +224,7 @@ from quill.core.spoken_echo import (
     spoken_echo_text,
 )
 from quill.core.sticky_notes import save_sticky_note
+from quill.core.storage import StoreUnreadableError, read_json_strict, write_json_atomic
 from quill.core.structure_announce import describe_heading_arrival
 from quill.core.structure_nav import (
     describe_structure_target,
@@ -309,6 +309,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.editor_splitters import configure_editor_splitter
 from quill.ui.extend_selection_mode import ExtendSelectionMixin
 from quill.ui.html_paste_cleaner import analyze_paste
 from quill.ui.keybinding_parse import KeybindingParseMixin
@@ -2035,7 +2036,7 @@ class MainFrame(
         splitter.SetName("Editor area")
         splitter.Bind(wx.EVT_SET_FOCUS, self._on_container_focus)
         self._apply_silent_accessible(splitter)
-        splitter.SetMinimumPaneSize(160)
+        configure_editor_splitter(splitter, wx)
         # #616: TE_RICH2 and TE_NOHIDESEL are Windows-specific. On Windows,
         # TE_RICH2 forces a RichEdit control whose IAccessible value is
         # reported correctly to screen readers (see the comment near the
@@ -2337,6 +2338,8 @@ class MainFrame(
         self._wx.CallAfter(self._show_side_preview_for, tab)
 
     def _show_side_preview_for(self, tab) -> None:
+        if not self._preview_tab_is_open(tab):
+            return
         splitter = getattr(tab, "splitter", None)
         if splitter is None or splitter.IsSplit():
             return
@@ -2348,7 +2351,7 @@ class MainFrame(
                 on_return=self._focus_editor_from_preview,
                 on_goto_source=self._on_preview_goto_source,
             )
-        sash = max(splitter.GetClientSize().x // 2, 200)
+        sash = max(splitter.GetClientSize().x // 2, 1)
         splitter.SplitVertically(tab.editor, tab.preview.control, sash)
         self._update_side_preview(tab)
 
@@ -3383,6 +3386,8 @@ class MainFrame(
 
         # Quillin quill.shutdown event (best-effort; non-blocking). Fired before
         # teardown so a Quillin can persist its own state on exit.
+        self._previews_closing = True
+        _safely("side preview", self._cancel_side_preview)
         self._fire_quillin_event("quill.shutdown", {})
 
         def _shutdown_sound_manager() -> None:
@@ -4823,7 +4828,7 @@ class MainFrame(
             root = wx.BoxSizer(wx.VERTICAL)
 
             msg_label = wx.StaticText(dlg, label=message)
-            msg_label.Wrap(400)
+            msg_label.Wrap(dlg.FromDIP(400))
             root.Add(msg_label, 0, wx.EXPAND | wx.ALL, 12)
 
             hint_label = wx.StaticText(dlg, label="What to try next:")
@@ -5628,6 +5633,7 @@ class MainFrame(
             "title": getattr(closing_doc, "name", ""),
         }
         self._fire_quillin_event("document.before_close", close_context)
+        self._cancel_side_preview(self._document_tabs[index])
         self.notebook.DeletePage(index)
         self._discard_remote_download(self._document_tabs[index])
         del self._document_tabs[index]
@@ -7098,6 +7104,7 @@ class MainFrame(
         if index < 0:
             index = self._active_tab_index
         if 0 <= index < len(self._document_tabs):
+            self._cancel_side_preview(self._document_tabs[index])
             self.notebook.DeletePage(index)
             del self._document_tabs[index]
         self._finish_open_document(
@@ -8299,7 +8306,10 @@ class MainFrame(
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
             size=dip_size(self.frame, 640, 640),
         )
-        chosen: dict[str, NavItem | None] = {"item": None}
+        from quill.ui.quick_nav_results import QuickNavResults
+
+        matches: QuickNavResults | None = None
+        chosen: NavItem | None = None
         try:
             inner = wx.BoxSizer(wx.VERTICAL)
             inner.Add(
@@ -8340,59 +8350,22 @@ class MainFrame(
             inner.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
             dialog.SetSizer(inner)
 
-            filtered: list[NavItem] = []
-            # SET-2: only start matching once the query reaches the configured
-            # minimum length; shorter queries fall back to showing the whole
-            # (category-filtered) list rather than an empty result set.
-            min_chars = max(1, int(getattr(self.settings, "quick_nav_min_chars", 1) or 1))
-            # SET-2: debounce type-ahead filtering so large documents do not
-            # re-filter on every keystroke.
-            debounce_ms = int(getattr(self.settings, "quick_nav_debounce_ms", 250) or 0)
-            debounce_timer: dict[str, object] = {"handle": None}
-
-            def refresh() -> None:
-                nonlocal filtered
-                index = category_box.GetSelection()
-                category = category_values[index] if 0 <= index < len(category_values) else None
-                raw_query = search.GetValue()
-                query = raw_query if len(raw_query.strip()) >= min_chars else ""
-                filtered = filter_nav_items(items, query, category)
-                results.Set([nav_item_display(item) for item in filtered])
-                if filtered:
-                    results.SetSelection(0)
-
-            def schedule_refresh() -> None:
-                if debounce_ms <= 0:
-                    refresh()
-                    return
-                handle = debounce_timer.get("handle")
-                stop = getattr(handle, "Stop", None)
-                if callable(stop):
-                    stop()
-                call_later = getattr(wx, "CallLater", None)
-                if callable(call_later):
-                    debounce_timer["handle"] = call_later(debounce_ms, refresh)
-                else:
-                    refresh()
-
-            def on_text(_event: object) -> None:
-                schedule_refresh()
-
-            def on_category(_event: object) -> None:
-                refresh()
+            matches = QuickNavResults(
+                items, search, category_box, category_values, results, self.settings, wx
+            )
 
             def on_activate(_event: object) -> None:
-                index = results.GetSelection()
-                if 0 <= index < len(filtered):
-                    chosen["item"] = filtered[index]
+                nonlocal chosen
+                chosen = matches.accept()
+                if chosen is not None:
                     dialog.EndModal(wx.ID_OK)
 
-            search.Bind(wx.EVT_TEXT, on_text)
-            category_box.Bind(wx.EVT_LISTBOX, on_category)
+            search.Bind(wx.EVT_TEXT, matches.schedule)
+            category_box.Bind(wx.EVT_LISTBOX, matches.refresh)
             results.Bind(wx.EVT_LISTBOX_DCLICK, on_activate)
             go_button.SetDefault()
             apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
-            refresh()
+            matches.refresh()
             call_after = getattr(wx, "CallAfter", None)
             if callable(call_after):
                 call_after(search.SetFocus)
@@ -8401,18 +8374,12 @@ class MainFrame(
             # Held so the same key can close it -- see _close_open_quick_nav.
             self._quick_nav_dialog = dialog
             if self._show_modal_dialog(dialog, "Quick Nav") == wx.ID_OK:
-                if chosen["item"] is None:
-                    index = results.GetSelection()
-                    if 0 <= index < len(filtered):
-                        chosen["item"] = filtered[index]
-                return chosen["item"]
+                return chosen if chosen is not None else matches.accept()
             return None
         finally:
             self._quick_nav_dialog = None
-            handle = debounce_timer.get("handle")
-            stop = getattr(handle, "Stop", None)
-            if callable(stop):
-                stop()
+            if matches is not None:
+                matches.close()
             dialog.Destroy()
             self.editor.SetFocus()
 
@@ -12810,8 +12777,12 @@ class MainFrame(
                 self._set_status("Bad extraction report cancelled")
                 return
             target = Path(dialog.GetPath())
-        target.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        self._set_status(f"Saved extraction report to {target.name}")
+        if save_reported(
+            "QUILL extraction report",
+            target,
+            lambda: write_json_atomic(target, payload),
+        ):
+            self._set_status(f"Saved extraction report to {target.name}")
 
     def show_context_help(self) -> None:
         report = build_context_help(
@@ -13580,11 +13551,16 @@ class MainFrame(
                 if self._show_modal_dialog(file_dialog, "Export Profile") != wx.ID_OK:
                     return
                 target = Path(file_dialog.GetPath())
-            target.write_text(
-                json.dumps(self.features.export_profile_data(), indent=2, ensure_ascii=False),
-                encoding="utf-8",
-            )
-            self._set_status(f"Exported profile data to {target.name}")
+            if save_reported(
+                "QUILL feature profile",
+                target,
+                lambda: write_json_atomic(
+                    target,
+                    self.features.export_profile_data(),
+                    sort_keys=False,
+                ),
+            ):
+                self._set_status(f"Exported profile data to {target.name}")
 
         def import_profile() -> None:
             with wx.FileDialog(
@@ -13596,8 +13572,16 @@ class MainFrame(
                 if self._show_modal_dialog(file_dialog, "Import Profile") != wx.ID_OK:
                     return
                 source = Path(file_dialog.GetPath())
-            raw = json.loads(source.read_text(encoding="utf-8"))
-            warnings = self.features.import_profile_data(raw)
+            try:
+                raw = read_json_strict(source, None)
+            except StoreUnreadableError as exc:
+                self._set_status(f"Could not import profile data: {exc}")
+                return
+            try:
+                warnings = self.features.import_profile_data(raw)
+            except ValueError as exc:
+                self._set_status(f"Could not import profile data: {exc}")
+                return
             for warning in warnings:
                 self._record_notification(warning, "warning")
             self._refresh_profile_feature_runtime()
@@ -14048,7 +14032,7 @@ class MainFrame(
             if not clipboard.Open():
                 return False
             try:
-                return bool(clipboard.SetData(wx.TextDataObject(text)) or True)
+                return bool(clipboard.SetData(wx.TextDataObject(text)))
             except Exception:  # noqa: BLE001 - a busy clipboard is not a crash
                 return False
             finally:

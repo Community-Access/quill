@@ -50,6 +50,7 @@ class _Stream:
     got_text: bool = False
     finished_path: str = ""
     timer: Any = None
+    streamed_text: str = ""
 
 
 def tab_name(stem: str, state: str) -> str:
@@ -129,11 +130,12 @@ class ScribeStreamMixin:
         if not blocks:
             return
         editor = stream.tab.editor
-        text = block_lines(blocks, after_text=bool(editor.GetValue()))
+        text = block_lines(blocks, after_text=bool(stream.streamed_text))
         append_quietly(editor, text)
         stream.got_text = True
         document = stream.tab.document
-        document.set_text(editor.GetValue())
+        stream.streamed_text += text
+        document.set_text(stream.streamed_text)
         document.modified = False  # nothing of the person's to lose; the result is saved
 
     def _scribe_stream_event(self, kind: str, job: Any) -> None:
@@ -170,7 +172,8 @@ class ScribeStreamMixin:
         text = _read_text(Path(stream.finished_path))
         if text:
             append_quietly(stream.tab.editor, text)
-            stream.tab.document.set_text(stream.tab.editor.GetValue())
+            stream.streamed_text = text
+            stream.tab.document.set_text(text)
             stream.tab.document.modified = False
             stream.got_text = True
 

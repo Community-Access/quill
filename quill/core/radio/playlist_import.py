@@ -15,6 +15,7 @@ Pure and wx-free so it is unit-tested without files or a UI.
 from __future__ import annotations
 
 from pathlib import Path, PureWindowsPath
+from typing import Any
 from urllib.parse import urlparse
 
 from quill.core.radio.models import RadioStation
@@ -48,7 +49,7 @@ def parse_m3u(text: str) -> list[RadioStation]:
     seen: set[str] = set()
     pending_name = ""
     for raw in text.splitlines():
-        line = raw.strip()
+        line = raw.strip().removeprefix("\ufeff").strip()
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
@@ -84,6 +85,7 @@ IMPORT_WILDCARD = (
     "|PLS playlist (*.pls)|*.pls"
     "|XSPF playlist (*.xspf)|*.xspf;*.xspf.txt"
     "|ASX playlist (*.asx;*.wax;*.wvx)|*.asx;*.wax;*.wvx"
+    "|StreamSift shared favorites (*.json)|*.json"
     "|All files (*.*)|*.*"
 )
 
@@ -113,7 +115,7 @@ def read_playlist_file(path: Path) -> list[RadioStation]:
     Raises ``OSError`` when the file cannot be read and
     :class:`PlaylistFormatError` for hostile XML; the importer reports both.
     """
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
     return parse_playlist_file(text, path.name)
 
 
@@ -133,3 +135,101 @@ def split_new_and_duplicates(
     for station in stations:
         (duplicates if dedup_key(station) in existing_keys else new).append(station)
     return new, duplicates
+
+
+def import_streamsift_shared_folder(folder: Path, store: object) -> int:
+    """Import a read-only StreamSift v1 snapshot through the Favorites store."""
+    import json
+    from dataclasses import replace
+    from uuid import NAMESPACE_URL, UUID, uuid5
+
+    from quill.core.radio.favorites import RadioFavoritesStore
+
+    if not isinstance(store, RadioFavoritesStore):
+        raise TypeError("Expected a radio favorites store")
+    if folder.name.casefold() != "streamsift shared favourites":
+        folder = folder / "StreamSift Shared Favourites"
+    history: dict[UUID, tuple[set[UUID], list[Any]]] = {}
+    total_bytes = 0
+    for path in folder.glob("*.json"):
+        try:
+            revision = UUID(hex=path.stem)
+        except ValueError:
+            continue
+        if revision.hex != path.stem.casefold():
+            continue
+        with path.open("rb") as stream:
+            data = stream.read(4 * 1024 * 1024 + 1)
+        total_bytes += len(data)
+        if len(data) > 4 * 1024 * 1024 or total_bytes > 64 * 1024 * 1024 or len(history) >= 2048:
+            raise PlaylistFormatError("StreamSift history is too large.")
+        try:
+            row = json.loads(data)
+            if row["Version"] != 1 or UUID(row["Id"]) != revision:
+                raise ValueError
+            if not isinstance(row["Parents"], list) or not isinstance(row["Groups"], list):
+                raise ValueError
+            if revision in history:
+                raise ValueError
+            history[revision] = ({UUID(parent) for parent in row["Parents"]}, row["Groups"])
+        except (KeyError, TypeError, ValueError, RecursionError) as exc:
+            raise PlaylistFormatError("Invalid StreamSift favorites history.") from exc
+    if not history:
+        raise PlaylistFormatError("No StreamSift shared favorites history was found.")
+    parents = {parent for links, _ in history.values() for parent in links}
+    heads = history.keys() - parents
+    if parents - history.keys() or len(heads) != 1:
+        raise PlaylistFormatError("Finish syncing and resolve conflicts in StreamSift first.")
+    from graphlib import CycleError, TopologicalSorter
+
+    try:
+        tuple(TopologicalSorter({key: links for key, (links, _) in history.items()}).static_order())
+    except CycleError as exc:
+        raise PlaylistFormatError("Invalid StreamSift favorites history.") from exc
+    # Validate the entire snapshot before touching the destination.
+    batches = []
+    try:
+        for group in history[next(iter(heads))][1]:
+            name = group["Key"]
+            if not isinstance(name, str) or any(ord(char) < 32 for char in name):
+                raise ValueError
+            # StreamSift names are flat; don't turn a literal slash into nesting.
+            name = name.strip().replace("/", "／")
+            if not isinstance(group["Stations"], list):
+                raise ValueError
+            stations = []
+            for source in group["Stations"]:
+                url = source["Url"]
+                title = source["Name"]
+                parts = urlparse(url)
+                if (
+                    not isinstance(title, str)
+                    or not isinstance(url, str)
+                    or (
+                        parts.scheme != "https"
+                        or not parts.hostname
+                        or parts.username
+                        or parts.password
+                        or parts.query
+                        or parts.fragment
+                        or any(ord(char) < 33 for char in url)
+                    )
+                ):
+                    raise ValueError
+                stations.append(RadioStation(name=title or _name_from_url(url), stream_url=url))
+            batches.append((name, stations))
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise PlaylistFormatError("Invalid StreamSift favorites snapshot.") from exc
+    seen = {(row.folder.casefold(), row.station.stream_url) for row in store.favorites}
+    added = 0
+    for name, stations in batches:
+        for station in stations:
+            membership = (name.casefold(), station.stream_url)
+            if membership in seen:
+                continue
+            # QUILL keys must remain unique even if a station belongs to two folders.
+            key = "streamsift-" + str(uuid5(NAMESPACE_URL, repr(membership)))
+            if store.add(replace(station, station_uuid=key), folder=name, custom=True):
+                seen.add(membership)
+                added += 1
+    return added

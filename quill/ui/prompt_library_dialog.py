@@ -25,6 +25,7 @@ import wx
 
 from quill.core.prompt_fill import fill_prompt
 from quill.core.prompt_library import Prompt, PromptLibrary
+from quill.core.storage import StoreUnreadableError
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
     apply_modal_ids,
@@ -32,12 +33,15 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.prompt_edit_dialog import PromptEditDialog
+from quill.ui.prompt_library_mutations import PromptLibraryMutationMixin
+
+__all__ = ["PromptLibraryDialog", "PromptEditDialog"]
 
 if TYPE_CHECKING:
     from quill.core.settings import Settings
 
 
-class PromptLibraryDialog:
+class PromptLibraryDialog(PromptLibraryMutationMixin):
     """Browse, run, and manage prompts in the AI Prompt Library."""
 
     def __init__(
@@ -59,7 +63,6 @@ class PromptLibraryDialog:
         self._doc_title = title
         self._running = False
         self._announce = announce_cb or (lambda _: None)
-        #: Run fills the prompt and closes, for the caller to send on the free AI.
         self._hosted = hosted
         #: ``(prompt name, filled text)`` once Run is chosen in hosted mode.
         self.chosen: tuple[str, str] | None = None
@@ -174,10 +177,8 @@ class PromptLibraryDialog:
         btn_sz.AddStretchSpacer(1)
         btn_sz.Add(btn_close, 0)
         root.Add(btn_sz, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-
         self.dialog.SetSizer(root)
         self.dialog.Layout()
-
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_CANCEL,
@@ -220,15 +221,14 @@ class PromptLibraryDialog:
             )
 
     # -- public API -----------------------------------------------------------
-
     def show(self) -> int:
         return self.dialog.ShowModal()
 
     def close(self) -> None:
+        self._closed = True
         self.dialog.Destroy()
 
     # -- list management ------------------------------------------------------
-
     def _rebuild_list(self, keep_index: int = 0) -> None:
         query = self._search.GetValue().lower().strip()
         self._prompts = [
@@ -333,6 +333,8 @@ class PromptLibraryDialog:
         ).start()
 
     def _on_result(self, result: str, model_id: str, provider_id: str) -> None:
+        if getattr(self, "_closed", False):
+            return
         self._running = False
         self._set_status("")
         self._update_buttons()
@@ -343,6 +345,8 @@ class PromptLibraryDialog:
         dlg.close()
 
     def _on_run_error(self, message: str) -> None:
+        if getattr(self, "_closed", False):
+            return
         self._running = False
         self._set_status("")
         self._update_buttons()
@@ -354,47 +358,13 @@ class PromptLibraryDialog:
             announce=self._announce,
         )
 
-    def _on_new(self, _event: object) -> None:
-        dlg = PromptEditDialog(self.dialog)
-        if dlg.show() == wx.ID_OK:
-            name, text, category = dlg.get_values()
-            if name and text:
-                self._lib.add(name, text, category)
-                self._rebuild_list()
-                self._listbox.SetName(f"Prompt list — {name} added")
-        dlg.close()
-
-    def _on_edit(self, _event: object) -> None:
-        p = self._current_prompt()
-        if p is None:
-            return
-        dlg = PromptEditDialog(self.dialog, p)
-        if dlg.show() == wx.ID_OK:
-            name, text, category = dlg.get_values()
-            if name and text:
-                self._lib.update(p.id, name=name, text=text, category=category)
-                idx = self._listbox.GetSelection()
-                self._rebuild_list(keep_index=idx)
-        dlg.close()
-
-    def _on_toggle(self, _event: object) -> None:
-        p = self._current_prompt()
-        if p is None:
-            return
-        idx = self._listbox.GetSelection()
-        if p.enabled:
-            self._lib.disable(p.id)
-        else:
-            self._lib.enable(p.id)
-        self._rebuild_list(keep_index=idx)
-
     def _on_delete(self, _event: object) -> None:
-        p = self._current_prompt()
-        if p is None or p.is_builtin:
+        prompt = self._current_prompt()
+        if prompt is None or prompt.is_builtin:
             return
         confirm = wx.MessageDialog(
             self.dialog,
-            f"Delete the prompt '{p.name}'? This cannot be undone.",
+            f"Delete the prompt '{prompt.name}'? This cannot be undone.",
             "Delete Prompt",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
         )
@@ -406,8 +376,18 @@ class PromptLibraryDialog:
         finally:
             confirm.Destroy()
         if ok:
-            self._lib.remove(p.id)
-            self._rebuild_list()
+            try:
+                self._lib.remove(prompt.id)
+            except (OSError, StoreUnreadableError) as exc:
+                show_message_box(
+                    f"Prompt was not saved: {exc}",
+                    "Prompt Store",
+                    wx.OK | wx.ICON_ERROR,
+                    self.dialog,
+                    announce=self._announce,
+                )
+            else:
+                self._rebuild_list()
 
     def _on_import(self, _event: object) -> None:
         with wx.FileDialog(

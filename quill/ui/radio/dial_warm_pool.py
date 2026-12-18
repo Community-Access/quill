@@ -252,6 +252,9 @@ def can_promote(controller: Any, station: Any) -> bool:
             return False
         if controller._exact_live_spec() is not None:
             return False
+        resolver = getattr(controller, "_resolve_enhancement", None)
+        if callable(resolver) and resolver(station).optilab_exact_live:
+            return False
         return not controller._is_spotify_station(station)
     except Exception:  # noqa: BLE001
         return False

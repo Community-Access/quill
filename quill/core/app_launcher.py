@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import os
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 from quill.core.release_catalog import PRODUCTS
@@ -25,6 +26,7 @@ from quill.core.release_catalog import PRODUCTS
 #: app key -> (module for ``-m`` from source, candidate frozen exe basenames).
 _APPS: dict[str, tuple[str, tuple[str, ...]]] = {
     "quill": ("quill", ("QUILL.exe", "Quill.exe", "quill.exe")),
+    "quilllite": ("quill.apps.lite", ("QuillLite.exe",)),
     "radio": ("quill.apps.radio", ("QuillRadio.exe", "Quill Radio.exe")),
     "weather": ("quill.apps.weather", ("QuillWeather.exe", "Quill Weather.exe")),
     "cast": ("quill.apps.podcasts", ("QuillCast.exe", "QUILLCast.exe", "Quill Cast.exe")),
@@ -55,6 +57,7 @@ _APPS: dict[str, tuple[str, tuple[str, ...]]] = {
 #: same-folder and the adjacent-folder layouts are searched.
 _PORTABLE_DIRNAMES: dict[str, str] = {
     "quill": "QUILL",
+    "quilllite": "QuillLite",
     "radio": "QuillRadio",
     "weather": "QuillWeather",
     "cast": "QuillCast",
@@ -75,7 +78,9 @@ def portable_sibling_dirname(app_key: str) -> str | None:
 
 
 #: Friendly names, for menu labels and announcements.
-APP_NAMES: dict[str, str] = {item.key: item.name for item in PRODUCTS if item.key in _APPS}
+APP_NAMES: dict[str, str] = {
+    item.key: item.name for item in PRODUCTS if item.key in _APPS and item.key != "quilllite"
+}
 
 
 def app_name(app_key: str) -> str:
@@ -98,7 +103,7 @@ def app_name(app_key: str) -> str:
 #: companion-install offer. (The QuillVille menu and the trays' "Open <app>"
 #: rows, which listed every released app, were removed on 2026-12-01.)
 RELEASED_APPS: frozenset[str] = frozenset(
-    item.key for item in PRODUCTS if item.released and item.key in _APPS
+    item.key for item in PRODUCTS if item.released and item.key in _APPS and item.key != "quilllite"
 )
 
 
@@ -158,6 +163,14 @@ def build_launch_argv(app_key: str) -> list[str] | None:
                 candidate = folder / name
                 if candidate.exists():
                     return [str(candidate)]
+        if app_key == "quilllite":
+            from quill.core.runtime_apps import RUNTIME_APPS, installed_launcher
+
+            lite = next((app for app in RUNTIME_APPS if app.ref_id == "quilllite"), None)
+            if lite is not None:
+                found = installed_launcher(lite)
+                if found is not None:
+                    return [str(found)]
         return None  # sibling app is not installed alongside this one
     return [sys.executable, "-m", module]
 
@@ -193,6 +206,19 @@ def launch_app(app_key: str, *, extra_args: tuple[str, ...] = ()) -> bool:
     if argv is None:
         return False
     argv = [*argv, *extra_args]
+    return launch_argv(argv)
+
+
+def launch_argv(argv: Sequence[str]) -> bool:
+    """Spawn an already-built trusted argv through the shared Windows policy.
+
+    Unlike a raw :mod:`subprocess.Popen` call, this preserves one argument for
+    each literal path (including spaces and Unicode), detaches the child,
+    strips launcher-only environment values, and reports launch failure.
+    """
+    if not argv:
+        return False
+    arg_list = [str(part) for part in argv]
     import subprocess
 
     try:
@@ -204,7 +230,7 @@ def launch_app(app_key: str, *, extra_args: tuple[str, ...] = ()) -> bool:
                 subprocess, "CREATE_NEW_PROCESS_GROUP", 0
             )
         subprocess.Popen(  # noqa: S603
-            argv, close_fds=True, creationflags=creationflags, env=sibling_environment()
+            arg_list, close_fds=True, creationflags=creationflags, env=sibling_environment()
         )
         return True
     except Exception:  # noqa: BLE001 - a launch failure never disrupts the caller

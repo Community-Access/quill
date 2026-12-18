@@ -37,18 +37,25 @@ def is_brf_ascii_byte(byte: int) -> bool:
     return 0x09 <= byte <= 0x0D or 0x20 <= byte <= 0x7E
 
 
-def strip_bom(raw_bytes: bytes) -> tuple[str, bool]:
-    """Decode ``raw_bytes`` to text and strip a leading UTF-8 BOM.
+def decode_brf(raw_bytes: bytes) -> tuple[str, bool, str]:
+    """Return the editable text, BOM flag and lossless encoding of the body.
 
-    Returns ``(text, had_bom)``. The text is decoded as ``utf-8`` with
-    ``errors="replace"`` so a malformed BRF never crashes the open path;
-    the replaced characters show up in the non-BRF-ASCII warning list
-    anyway.
+    Prefer valid UTF-8. For legacy files Latin-1 maps each byte to one display
+    character, without guessing a code page or putting surrogates in wx.
     """
     had_bom = raw_bytes.startswith(_UTF8_BOM)
-    if had_bom:
-        raw_bytes = raw_bytes[len(_UTF8_BOM) :]
-    text = raw_bytes.decode("utf-8", errors="replace")
+    body = raw_bytes.removeprefix(_UTF8_BOM)
+    if body.isascii():
+        return body.decode("ascii"), had_bom, "ascii"
+    try:
+        return body.decode("utf-8"), had_bom, "utf-8"
+    except UnicodeDecodeError:
+        return body.decode("latin-1"), had_bom, "latin-1"
+
+
+def strip_bom(raw_bytes: bytes) -> tuple[str, bool]:
+    """Return the decoded text and whether a leading UTF-8 BOM was removed."""
+    text, had_bom, _encoding = decode_brf(raw_bytes)
     return text, had_bom
 
 

@@ -34,7 +34,7 @@ from typing import Any
 
 from quill.core.radio import dial_tuning as dial
 from quill.ui.radio.dial_hiss_player import HissPlayer
-from quill.ui.radio.dial_warm_pool import WarmPool, promote
+from quill.ui.radio.dial_warm_pool import WarmPool, can_promote, promote
 
 _log = logging.getLogger(__name__)
 
@@ -106,6 +106,8 @@ class DialTuningUI:
         self.pool = pool if pool is not None else WarmPool(app.frame)
         self.hiss = hiss if hiss is not None else HissPlayer()
         self._timer: Any = None
+        self._switch_timer: Any = None
+        self._switch_key = ""
         app._radio_controller._dial_tuning = self
 
     # -- settings and the command --------------------------------------------
@@ -119,6 +121,7 @@ class DialTuningUI:
         settings = dial.DialSettings.from_history(self._app._radio_history)
         self._run(self.tuner.update_settings(settings))
         if not settings.enabled:
+            self._cancel_switch()
             self._quiet(False)
         self._arm()
 
@@ -142,6 +145,8 @@ class DialTuningUI:
     ) -> None:
         if not self.enabled:
             return
+        if self._switch_key and (row is None or row.key != self._switch_key):
+            self._cancel_switch()
         if row is not None and self._already_playing(row.key):
             row = None  # the station you are hearing: nothing to tune, nothing to restart
         self._run(self.tuner.focus(row, before, after, recording=self._recording()))
@@ -159,6 +164,7 @@ class DialTuningUI:
     def left_list(self) -> None:
         if not self.enabled:
             return
+        self._cancel_switch()
         self._run(self.tuner.left_list())
         self._arm()
 
@@ -173,6 +179,7 @@ class DialTuningUI:
         name = str(getattr(getattr(state, "state", None), "name", ""))
         if key != current or name == "STOPPED":
             # Playback moved on outside the dial: a menu, a hotkey, Stop.
+            self._cancel_switch()
             self.tuner.forget()
             self.pool.clear()
             self._quiet(False)
@@ -195,6 +202,7 @@ class DialTuningUI:
         key = station_key(station)
         if not self.enabled or not self.tuner.commit(key):
             return False
+        self._cancel_switch()
         app = self._app
         self._quiet(False)
         # Recently Played, Song History and the rest start here: the history
@@ -209,6 +217,7 @@ class DialTuningUI:
         return True
 
     def shutdown(self) -> None:
+        self._cancel_switch()
         self._stop_timer()
         self.hiss.stop()
         self.pool.shutdown()
@@ -222,7 +231,8 @@ class DialTuningUI:
                     self._tune(action.row)
                 elif isinstance(action, dial.Warm):
                     controller = self._app._radio_controller
-                    self.pool.keep(action.rows, device=controller.output_device)
+                    if not self._switch_key:
+                        self.pool.keep(action.rows, device=controller.output_device)
                 elif isinstance(action, dial.Say):
                     self._app._announce(action.text)
             except Exception:  # noqa: BLE001 - the dial must never take playback down
@@ -233,8 +243,57 @@ class DialTuningUI:
         controller = self._app._radio_controller
         old_key = station_key(controller.state.station)
         self._quiet(True)
-        if not promote(controller, self.pool, row.key, row.station, old_key=old_key):
+        if promote(controller, self.pool, row.key, row.station, old_key=old_key):
+            return
+        from quill.ui.radio.playback_state import RadioPlayerState
+
+        if (
+            not old_key
+            or controller.state.state is not RadioPlayerState.PLAYING
+            or not can_promote(controller, row.station)
+        ):
             controller.play_station(row.station)
+            return
+        self._switch_key = row.key
+        token = controller.play_token
+        self.pool.keep((row,), device=controller.output_device)
+
+        def check(tries: int = 75) -> None:
+            self._switch_timer = None
+            if self._switch_key != row.key:
+                return
+            if controller.play_token != token:
+                self._cancel_switch()
+                return
+            if self.pool.is_ready(row.key):
+                self._switch_key = ""
+                if promote(controller, self.pool, row.key, row.station, old_key=old_key):
+                    return
+                self._switch_key = row.key
+            if tries and row.key in self.pool.keys:
+                self._switch_timer = self._wx.CallLater(100, lambda: check(tries - 1))
+                return
+            self._cancel_switch()
+            self.tuner.forget()
+            self._quiet(False)
+            self._sync_hiss()
+            name = getattr(row.station, "name", "") or "that station"
+            old = getattr(controller.state.station, "name", "") or "the previous station"
+            if controller.state.state is RadioPlayerState.PLAYING:
+                self._app._announce(f"Could not open {name}. Still playing {old}.")
+            else:
+                self._app._announce(f"Could not open {name}.")
+
+        check()
+
+    def _cancel_switch(self) -> None:
+        if not self._switch_key:
+            return
+        self._switch_key = ""
+        timer, self._switch_timer = self._switch_timer, None
+        if timer is not None:
+            timer.Stop()
+        self.pool.clear()
 
     def _quiet(self, on: bool) -> None:
         """While a station is only passed through, its earcons stay quiet:
@@ -245,7 +304,7 @@ class DialTuningUI:
     def _sync_hiss(self) -> None:
         controller = self._app._radio_controller
         self.hiss.apply(
-            self.tuner.hiss_wanted,
+            self.tuner.hiss_wanted and not self._switch_key,
             level=self.tuner.settings.hiss_level,
             muted=bool(getattr(controller.state, "muted", False)),
         )

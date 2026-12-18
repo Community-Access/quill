@@ -186,7 +186,7 @@ class FeedbackChoices:
             return made
         for moment in Moment:
             made.set_mode(moment, data.get(moment.value, _DEFAULTS[moment].value))
-        scope = data.get("stage_scope")
+        scope = str(data.get("stage_scope"))
         made.stage_scope = scope if scope in dict(STAGE_SCOPES) else DEFAULT_STAGE_SCOPE
         return made
 

@@ -243,7 +243,14 @@ class GitHubWorkbenchProvider(
 
     # -- rows ---------------------------------------------------------------------
 
-    def load_rows(self, ref: NodeRef, node: NodeSpec, query: Query) -> list[object]:
+    def load_rows(
+        self,
+        ref: NodeRef,
+        node: NodeSpec,
+        query: Query,
+        *,
+        limit_override: int | None = None,
+    ) -> list[object]:
         """Fetch a node's rows off the UI thread, with Items' and Explore's own calls."""
         self.local_note = ""
         if node.loader.startswith(EXPLORE_PREFIX):
@@ -252,7 +259,10 @@ class GitHubWorkbenchProvider(
 
                 self._explore = GitHubExploreClient(self.items)
             notes: list[str] = []
-            limit, where = self.page_limit(ref, EXPLORE_PAGE), ref.instance
+            limit, where = (
+                self.page_limit(ref, EXPLORE_PAGE, limit_override=limit_override),
+                ref.instance,
+            )
             found = load_explore(
                 self._explore, node, instance=where, query=query, limit=limit, notes=notes
             )
@@ -273,7 +283,7 @@ class GitHubWorkbenchProvider(
             folder = self._folders.get(place_key(node.key, ref.instance), "")
             return load_local(self.items, node, instance=ref.instance, folder=folder, host=self)
         view, repo, items = node.loader.removeprefix("items:"), ref.instance, self.items
-        limit = self.page_limit(ref, DEFAULT_PAGE_LIMIT)
+        limit = self.page_limit(ref, DEFAULT_PAGE_LIMIT, limit_override=limit_override)
         preset = dict(node.preset)
         if view == "issues":
             return self._load_issues(repo, preset, query, limit)

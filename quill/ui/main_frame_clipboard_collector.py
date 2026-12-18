@@ -32,7 +32,6 @@ table is unchanged.
 from __future__ import annotations
 
 import sys
-from functools import partial
 from pathlib import Path
 
 from quill.core.clipboard_collector import (
@@ -99,13 +98,18 @@ class ClipboardCollectorMixin:
         self._power_tools_clipboard_collector = active
         copy_event = getattr(self._wx, "EVT_TEXT_COPY", None)
         previous = getattr(self, "_power_tools_collector_editor", None)
-        if copy_event is not None and previous is not None:
-            previous.Unbind(copy_event)
-        self._power_tools_collector_editor = (
-            self.editor if (copy_event is not None and active) else None
-        )
-        if copy_event is not None and active:
-            self.editor.Bind(copy_event, self._on_power_tools_collect_copy)
+        handler = getattr(self, "_power_tools_collector_handler", None)
+        if copy_event is not None and previous is not None and handler is not None:
+            try:
+                previous.Unbind(copy_event, handler=handler)
+            except RuntimeError:
+                pass  # The tab's native control was already destroyed.
+        # Keep the exact binding. Clip Library and sound cues own the same event.
+        handler = self._on_power_tools_collect_copy if copy_event is not None and active else None
+        self._power_tools_collector_handler = handler
+        self._power_tools_collector_editor = self.editor if handler is not None else None
+        if handler is not None:
+            self.editor.Bind(copy_event, handler)
         # #964 (Dean Martineau): the collector is system-wide, EdSharp-style —
         # copy anywhere in Windows and it lands in the QUILL document. The
         # in-app EVT_TEXT_COPY bind above stays for instant response; this
@@ -155,7 +159,19 @@ class ClipboardCollectorMixin:
 
     def _on_power_tools_collect_copy(self, event: object) -> None:
         event.Skip()
-        collect = partial(self.collect_clipboard_now, announce_refusals=False)
+        handler = getattr(self, "_power_tools_collector_handler", None)
+        if handler is None:
+            return
+
+        def collect() -> None:
+            # Copy finishes after this event. Turning off, even briefly, must
+            # invalidate that queued read before it can reach a new document.
+            if (
+                self._power_tools_collector_handler is handler
+                and self._power_tools_collector_editor is self.editor
+            ):
+                self.collect_clipboard_now(announce_refusals=False)
+
         call_after = getattr(self._wx, "CallAfter", None)
         if callable(call_after):
             call_after(collect)

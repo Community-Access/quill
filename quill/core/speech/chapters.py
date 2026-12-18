@@ -30,9 +30,11 @@ error if it is absent.
 
 from __future__ import annotations
 
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
 from quill.core.speech import audio_tags_core as _core
 from quill.core.speech.audio_tags_core import (
@@ -59,6 +61,7 @@ __all__ = [
     "set_chapter_bounds",
     "set_chapter_start",
     "split_chapter",
+    "tag_exported_mp3",
     "write_mp3_chapters",
 ]
 
@@ -125,6 +128,26 @@ def write_mp3_chapters(
         from quill.core.speech.audio_tags import TagWriteError
 
         raise TagWriteError(str(exc)) from exc
+
+
+def tag_exported_mp3(
+    path: Path, chapters: list[Chapter], *, toc_title: str = "Chapters"
+) -> str | None:
+    """Add markers to a completed export, returning a warning on failure.
+
+    The ID3 writer can fail after modifying the file. Only replace the playable
+    MP3 once the copy has been tagged successfully. Explicit edits still use
+    write_mp3_chapters directly and report a failed save as an error.
+    """
+    from quill.core.speech.audio_tags import TagWriteError
+
+    try:
+        with atomic_output(path, require_nonempty=True) as staged:
+            shutil.copy(path, staged)
+            write_mp3_chapters(staged, chapters, toc_title=toc_title)
+    except (TagWriteError, OSError):
+        return "Chapter markers not written. The MP3 audio was saved."
+    return None
 
 
 def read_mp3_chapters(path: Path) -> list[Chapter]:

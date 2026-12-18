@@ -712,10 +712,10 @@ def _assemble_book(
         log.log(f"Audiobook sidecars not written: {exc}")
     # Post-build read-back: report what a player will actually see.
     verdict = verify_audiobook(out, expected_chapters=result.chapter_count)
-    if verdict.ok:
+    if verdict.ok and not result.notes:
         verified = f"verified {verdict.chapter_count} chapters"
     else:
-        verified = "; ".join(verdict.issues) or "verification failed"
+        verified = " ".join([*result.notes, *verdict.issues]).rstrip(".") or "verification failed"
     log.log(f"Audiobook built: {result.output_path} ({verified})")
     return f"audiobook {out.name} ({verified})"
 
@@ -879,6 +879,8 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
             log.log(f"Saved spoken text: {out.name}")
         except Exception as exc:  # noqa: BLE001 - sidecar capture must not break a run
             log.log(f"Could not save spoken text for {src.name}: {exc}")
+
+    warnings: set[str] = set()
 
     def work(_bg_progress: Any) -> object:
         from quill.core.speech.batch_export import (
@@ -1047,6 +1049,9 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                     deliverable = result.with_tones_path or result.output_path
                     final.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(deliverable, final)
+                    for note in result.notes:
+                        log.log(f"{final.name}: {note}")
+                        warnings.add(note)
                     if reuse_enabled:
                         try:
                             cache_entries[cache_key] = synth_fingerprint(src, cache_settings)
@@ -1180,7 +1185,9 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
             book_summary=book_summary, book=book_mode, dry_run=req.dry_run,
             substitutions=total_subs,
         )  # fmt: skip
-        report_run(frame, said, folder=out_folder, problem=bool(cancelled or errors))
+        if warnings:
+            said += " " + " ".join(sorted(warnings))
+        report_run(frame, said, folder=out_folder, problem=bool(cancelled or errors or warnings))
 
     frame._run_background_task(
         f"Batch speech export ({total} file(s))",

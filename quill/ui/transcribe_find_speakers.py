@@ -3,12 +3,13 @@
 One check box in the shared window (QUILL, QUILL Lite and QUILL Transcribe all
 open it with Shift+F5), off unless the person checks it and remembered after
 that. Checked, the transcript says who speaks -- "Speaker 1", "Speaker 2" -- at
-each change of speaker, found on this computer before the words with the newer
-model (:mod:`quill.core.windows_dictation.speakers_first`), or after them with
-the older pair (:mod:`quill.core.windows_dictation.file_speakers`).
+each change of speaker, found on this computer before the words with NVIDIA's
+Nemotron-3 model (:mod:`quill.core.windows_dictation.speakers_first`). The
+earlier pair that ran after the words was retired on 2026-12-17 and is never
+used, even where its files are still present.
 
 **Its model is a download.** Checking it when no speaker model is ready asks
-whether to get the newer one (with onnxruntime where the program has none),
+whether to get Nemotron (with onnxruntime where the program has none),
 and Yes opens the same Speech Models window
 every other model is downloaded in, on its row, so the source, size,
 licence, consent, progress and Cancel Download are the ones people already
@@ -69,7 +70,7 @@ def offer_speaker_models(
     ready: Callable[[], bool] = _ready,
     open_models: Callable[..., Any] | None = None,
 ) -> Offer:
-    """Ask to download speaker finding's newer model, through Speech Models."""
+    """Ask to download speaker finding's model (Nemotron), through Speech Models."""
     import os
 
     from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING_NEMOTRON
@@ -200,12 +201,8 @@ class FindSpeakersOption:
         if self._remote_labels or not self.value or audio_seconds <= 0:
             return []
         from quill.core.windows_dictation.model_catalog_speakers import speaker_minutes
-        from quill.core.windows_dictation.post_passes import speaker_model_paths
-        from quill.core.windows_dictation.speakers_nemotron import nemotron_ready
 
-        # The model that will run; with neither, the one the offer downloads.
-        newer = nemotron_ready() or speaker_model_paths() is None
-        minutes = speaker_minutes(audio_seconds, newer=newer)
+        minutes = speaker_minutes(audio_seconds)
         unit = "minute" if minutes == 1 else "minutes"
         return [f"Finding speakers adds about {minutes} {unit}."]
 

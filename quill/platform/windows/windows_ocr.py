@@ -19,6 +19,7 @@ change.
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 from pathlib import Path
 
 try:
@@ -38,7 +39,7 @@ except ImportError:
     _WINRT_AVAILABLE = False
     Language = BitmapDecoder = OcrEngine = FileAccessMode = StorageFile = None  # type: ignore[assignment,misc]
 
-from quill.io.ocr import OcrLine
+from quill.io.ocr import OcrLine, OcrUnavailableError
 
 
 def winrt_ocr_importable() -> bool:
@@ -62,8 +63,6 @@ def recognize_with_windows_ocr(
     ``AttributeError`` on a ``None`` name.
     """
     if not _WINRT_AVAILABLE:
-        from quill.io.ocr import OcrUnavailableError
-
         raise OcrUnavailableError(
             "The Windows OCR (winrt) packages are not installed. Install them with: "
             "pip install winrt-Windows.Media.Ocr winrt-Windows.Graphics.Imaging "
@@ -74,20 +73,27 @@ def recognize_with_windows_ocr(
 
     async def _run() -> tuple[str, list[OcrLine]]:
         storage_file = await StorageFile.get_file_from_path_async(str(path))
-        stream = await storage_file.open_async(FileAccessMode.READ)
-        decoder = await BitmapDecoder.create_async(stream)
-        bitmap = await decoder.get_software_bitmap_async()
-        if language:
-            engine = OcrEngine.try_create_from_language(Language(language))
-        else:
-            engine = OcrEngine.try_create_from_user_profile_languages()
-        if engine is None:
-            from quill.io.ocr import OcrUnavailableError
-
-            raise OcrUnavailableError(
-                "No Windows OCR language pack is installed for the requested language."
-            )
-        ocr_result = await engine.recognize_async(bitmap)
+        with ExitStack() as resources:
+            stream = await storage_file.open_async(FileAccessMode.READ)
+            resources.callback(stream.close)
+            decoder = await BitmapDecoder.create_async(stream)
+            bitmap = await decoder.get_software_bitmap_async()
+            resources.callback(bitmap.close)
+            if language:
+                try:
+                    requested = Language(language)
+                except (OSError, ValueError, RuntimeError) as error:
+                    raise OcrUnavailableError(
+                        f"Windows OCR could not use the language tag {language!r}."
+                    ) from error
+                engine = OcrEngine.try_create_from_language(requested)
+            else:
+                engine = OcrEngine.try_create_from_user_profile_languages()
+            if engine is None:
+                raise OcrUnavailableError(
+                    "No Windows OCR language pack is installed for the requested language."
+                )
+            ocr_result = await engine.recognize_async(bitmap)
         lines = []
         for line in ocr_result.lines:
             rectangles = [word.bounding_rect for word in line.words]

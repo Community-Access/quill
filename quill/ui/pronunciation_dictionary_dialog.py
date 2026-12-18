@@ -236,7 +236,7 @@ class PronunciationDictionaryDialog:
         set_accessible_name(self._dict_list, "Dictionaries")
         self._dict_list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_select_dict())
         left.Add(self._dict_list, 1, wx.EXPAND)
-        self._enabled = wx.CheckBox(self.dialog, label="&Enabled for export")
+        self._enabled = wx.CheckBox(self.dialog, label="Enabled for e&xport")
         self._enabled.Bind(wx.EVT_CHECKBOX, self._on_toggle_enabled)
         left.Add(self._enabled, 0, wx.TOP, 4)
         d_btns = wx.BoxSizer(wx.HORIZONTAL)
@@ -266,7 +266,10 @@ class PronunciationDictionaryDialog:
         ):
             b = wx.Button(self.dialog, label=lbl)
             b.Bind(wx.EVT_BUTTON, handler)
+            if handler == self._on_edit_entry:
+                self._edit = b
             e_btns.Add(b, 0, wx.RIGHT, 4)
+        self._entry_list.Bind(wx.EVT_LISTBOX, lambda _event: self._sync_edit())
         right.Add(e_btns, 0, wx.TOP, 4)
         cols.Add(right, 1, wx.EXPAND | wx.ALL, 6)
 
@@ -311,6 +314,10 @@ class PronunciationDictionaryDialog:
         self._entry_list.Set(
             [f"{e.term} -> {e.replacement or e.term}" for e in d.entries] if d else []
         )
+        self._sync_edit()
+
+    def _sync_edit(self) -> None:
+        self._edit.Enable(self._selected_entry_index() >= 0)
 
     def _selected_entry_index(self) -> int:
         return self._entry_list.GetSelection()
@@ -400,6 +407,8 @@ class PronunciationDictionaryDialog:
             d.entries[idx] = result
             self._on_select_dict()
             self._entry_list.SetSelection(idx)
+            self._sync_edit()
+            self._entry_list.SetFocus()
 
     def _on_remove_entry(self, _evt: object) -> None:
         d = self._selected_dict()
@@ -459,6 +468,23 @@ def _slugify(name: str) -> str:
     return "".join(c if c.isalnum() else "_" for c in name.strip().lower()).strip("_")
 
 
+def _remove_audition(wav: Path) -> None:
+    """The Windows player can briefly hold the file after playback returns."""
+    import time
+
+    for delay in (0.0, 0.05, 0.1, 0.2):
+        if delay:
+            time.sleep(delay)
+        try:
+            wav.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            continue
+    raise PermissionError(
+        f"The temporary pronunciation preview is still in use. Close the player and remove {wav}."
+    )
+
+
 def _make_auditioner(frame: Any) -> Any:
     """Return ``audition(text)`` that speaks *text* with the user's current voice.
 
@@ -498,8 +524,11 @@ def _make_auditioner(frame: Any) -> Any:
             )
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as fh:
                 wav = Path(fh.name)
-            synth(text, wav)
-            frame._play_preview_asset(wav)
+            try:
+                synth(text, wav)
+                frame._play_preview_asset(wav)
+            finally:
+                _remove_audition(wav)
             return None
 
         frame._run_background_task(

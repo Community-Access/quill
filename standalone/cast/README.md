@@ -46,8 +46,8 @@ approval.
 If you would rather not install anything, the portable zip runs from any
 folder or USB stick and keeps your library in its own `data` folder.
 Both editions include FFmpeg and the English and Spanish recording models.
-Keep the portable folder together. The two models for finding speakers are
-a separate, optional download (about 42 MB).
+Keep the portable folder together. The model for finding speakers is a
+separate, optional download (about 121 MB).
 
 ## Documentation
 
@@ -79,7 +79,7 @@ and the QUILL build interpreter with the live-dictation extra. The build
 checks the Word template and recognition imports. The shared recording
 script verifies each model file against its SHA-256 digest and stages the
 models, notices and Python package in `dictation-models` beside the launcher.
-The installer uses this same directory. The optional speaker models stay
+The installer uses this same directory. The optional speaker model stays
 out of both packages.
 
 ```powershell
