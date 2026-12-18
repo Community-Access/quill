@@ -43,6 +43,7 @@ __all__ = [
     "MESSAGE_TTL_SECONDS",
     "StatusMessage",
     "current_message",
+    "is_important_status",
 ]
 
 #: What the message cell reads when there is nothing to say. Not an empty
@@ -55,6 +56,34 @@ IDLE_MESSAGE = "Ready"
 #: several times longer than the "what did it just say?" it exists for, and
 #: well short of the "this has been here all afternoon" it is a bug for.
 MESSAGE_TTL_SECONDS = 60.0
+
+
+def is_important_status(message: str) -> bool:
+    """Whether a status outcome must bypass short announcement throttling."""
+    lowered = message.lower()
+    return any(
+        phrase in lowered
+        for phrase in (
+            "could not",
+            "cannot",
+            "failed",
+            "failure",
+            "error",
+            "refused",
+            "unavailable",
+            "not saved",
+            "cancelled",
+            "deleted",
+            "closed",
+            "saved",
+            "exported",
+            "completed",
+            "done",
+            "no more",
+            "nothing",
+            "no other",
+        )
+    )
 
 
 @dataclass(frozen=True, slots=True)

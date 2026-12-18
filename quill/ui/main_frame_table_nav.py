@@ -64,6 +64,29 @@ class TableNavMixin:
     _rich_capable: Any
     _prompt_table_shape: Any
 
+    _TABLE_NAV_WINDOW = 32 * 1024
+
+    def _table_navigation_text(self, editor: Any, caret: int) -> tuple[str, int, int]:
+        """Read only a bounded text window for ordinary arrows and Tab.
+
+        Full ``GetValue`` calls make every plain-text keypress cost the size of
+        the whole document.  A table cannot extend beyond the local window for
+        normal navigation; native rich tables carry row markers and fall back to
+        the full buffer because their offsets are maintained by the rich editor.
+        """
+        get_range = getattr(editor, "GetRange", None)
+        if not callable(get_range):
+            return str(editor.GetValue()), caret, 0
+        start = max(0, caret - self._TABLE_NAV_WINDOW)
+        end = caret + self._TABLE_NAV_WINDOW
+        try:
+            text = str(get_range(start, end))
+        except Exception:  # noqa: BLE001 - fallback for test doubles and other controls
+            return str(editor.GetValue()), caret, 0
+        if "\ufff9" in text or "\ufffb" in text or "\ufffc" in text:
+            return str(editor.GetValue()), caret, 0
+        return text, caret - start, start
+
     def table_next_cell(self) -> None:
         self._table_nav("next")
 
@@ -230,11 +253,13 @@ class TableNavMixin:
             start, end = editor.GetSelection()
             if start != end:
                 return False
-            step = table_nav.arrow_move(editor.GetValue(), start, key)
+            text, local_caret, base = self._table_navigation_text(editor, start)
+            step = table_nav.arrow_move(text, local_caret, key)
         except Exception:  # noqa: BLE001 - a non-text surface: the key is its own
             return False
         if step is None or step.offset is None:
             return False
+        step = type(step)(step.offset + base, step.announcement)
         editor.SetInsertionPoint(step.offset)
         # The caret crossed into the table on our say-so, and the sentence gave
         # its shape: the structure cue must not say it again.
@@ -257,9 +282,9 @@ class TableNavMixin:
         if editor is None:
             return False
         try:
-            step = table_nav.tab_move(
-                editor.GetValue(), editor.GetInsertionPoint(), backwards=backwards
-            )
+            caret = editor.GetInsertionPoint()
+            text, local_caret, base = self._table_navigation_text(editor, caret)
+            step = table_nav.tab_move(text, local_caret, backwards=backwards)
         except Exception:  # noqa: BLE001 - a non-text surface: Tab means Tab
             return False
         if step is None:
@@ -277,9 +302,10 @@ class TableNavMixin:
                 editor.SetInsertionPoint(landing)
         if step.insert is not None:
             position, text = step.insert
+            position += base
             replace_as_one_undo(editor, position, position, text)
         if step.offset is not None:
-            editor.SetInsertionPoint(step.offset)
+            editor.SetInsertionPoint(step.offset + base)
         self._announce(step.announcement)
         return True
 

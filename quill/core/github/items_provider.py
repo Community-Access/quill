@@ -396,13 +396,13 @@ def _logins_of(items: Any) -> tuple[str, ...]:
     return tuple(out)
 
 
-def _take(iterable: Any, limit: int) -> list[Any]:
+def _take(iterable: Any, limit: int | None) -> list[Any]:
     """Return up to *limit* items from *iterable* (PyGithub paginated lists)."""
     out: list[Any] = []
     try:
         for item in iterable or ():
             out.append(item)
-            if len(out) >= limit:
+            if limit is not None and len(out) >= limit:
                 break
     except Exception:  # noqa: BLE001
         pass
@@ -586,7 +586,7 @@ class GitHubItemsProvider(
         self,
         full_name: str,
         *,
-        limit: int = DEFAULT_PAGE_LIMIT,
+        limit: int | None = None,
     ) -> list[GitHubBranch]:
         repo = self._repo(full_name)
         try:

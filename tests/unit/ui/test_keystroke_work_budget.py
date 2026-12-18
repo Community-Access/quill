@@ -66,6 +66,8 @@ def _frame(text: str) -> tuple[MainFrame, _Editor, list[str]]:
     frame._abbreviation_expansion_guard = False
     frame._snippet_expansion_guard = False
     frame._suspend_persistent_undo = False
+    frame._active_tab_index = 0
+    frame._document_tabs = []  # type: ignore[attr-defined]
     frame._browse_navigation_cache = object()
     frame._refresh_title_bar = lambda: None  # type: ignore[method-assign]
     frame._set_status_quiet = lambda _m: None  # type: ignore[method-assign]

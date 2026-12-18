@@ -303,7 +303,7 @@ class GitHubAdminMixin:
         def fetch(_progress: object) -> object:
             provider = GitHubItemsProvider(token=token)
             try:
-                return [b.name for b in provider.fetch_branches(full_name, limit=100)]
+                return [b.name for b in provider.fetch_branches(full_name, limit=None)]
             finally:
                 provider.close()
 
@@ -358,7 +358,7 @@ class GitHubAdminMixin:
             items = GitHubItemsProvider(token=token)
             try:
                 repo = admin_repo_provider.get_repository(full_name)
-                names = tuple(b.name for b in items.fetch_branches(full_name, limit=100))
+                names = tuple(b.name for b in items.fetch_branches(full_name, limit=None))
                 return (repo.default_branch, names)
             finally:
                 admin_repo_provider.close()
@@ -434,7 +434,7 @@ class GitHubAdminMixin:
             items = GitHubItemsProvider(token=token)
             try:
                 default_branch = remote.get_repository(full_name).default_branch
-                names = [b.name for b in items.fetch_branches(full_name, limit=100)]
+                names = [b.name for b in items.fetch_branches(full_name, limit=None)]
                 return [n for n in names if n != default_branch]
             finally:
                 remote.close()

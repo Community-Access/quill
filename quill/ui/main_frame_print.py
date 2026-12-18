@@ -304,7 +304,7 @@ class PrintMixin:
         from quill.core.print_pagination import select_pages
         from quill.ui.print_studio_dialog import PrintStudioDialog
 
-        text = self.editor.GetValue()
+        text = self._printable_text()
         preview = self._compute_print_preview(text)
         dlg = PrintStudioDialog(self.frame, preview, announce_cb=self._announce)
         accepted = dlg.show()

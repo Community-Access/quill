@@ -96,7 +96,7 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
         # and named nothing: the combo boxes announced as bare "combo box" (Jeff,
         # 2026-09-30). SetName does not help; it sets wxWindow's own name, which no
         # screen reader reads. The gate for this is tools/check_control_labels.py.
-        episodes_label = wx.StaticText(self.dialog, label="Epi&sodes:")
+        episodes_label = wx.StaticText(self.dialog, label="Ep&isodes:")
         self._episode_filter_choice = wx.Choice(self.dialog, choices=list(_EPISODE_FILTER_LABELS))
         self._episode_filter_choice.SetHelpText(
             "Which episodes the list shows: all of them, only the unplayed ones, "
