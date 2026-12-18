@@ -94,6 +94,7 @@ def choose_pdf_kind(parent, kind, count, tesseract):
         kinds = GroupedRadioBox(
             dialog, label="PDF kind", choices=labels, majorDimension=1, style=wx.RA_SPECIFY_COLS
         )
+        kinds.SetName("PDF kind")
         kinds.SetHelpText(
             "Searchable PDF: the pictures with hidden text, for searching and reading "
             "aloud; it needs Tesseract. Images-only PDF: just the pictures, as scanned, "
@@ -107,7 +108,8 @@ def choose_pdf_kind(parent, kind, count, tesseract):
             cancel.SetLabel("Cancel")
         ok = dialog.FindWindow(wx.ID_OK)
         if ok is not None:
-            ok.SetLabel("Choose PDF kind")
+            ok.SetLabel("Save")
+            ok.SetName("Save")
             ok.SetDefault()
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
