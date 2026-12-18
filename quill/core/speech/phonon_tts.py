@@ -383,9 +383,14 @@ def synthesize_with_phonon(
         raise PhononUnavailableError(unavailable_message(phonon_status()))
     # A saved project can outlive its voice, including a file removed after
     # the model was cached. Never let ptts resolve a missing voice remotely.
+    from quill.core.speech.phonon_extra_voices import PREFIX as _EXTRA_PREFIX
+
+    # An optional Gradium voice is not in the catalogue; the check under the
+    # lock below names it precisely ("Download this Phonon voice").
     if not _has_model(directory) or (
         voice
         and voice != DEFAULT_VOICE
+        and not voice.startswith(_EXTRA_PREFIX)
         and not any(row.id == voice for row in list_phonon_voices(directory))
     ):
         from quill.core.read_aloud import PhononUnavailableError

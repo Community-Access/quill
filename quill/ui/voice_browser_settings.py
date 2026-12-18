@@ -89,26 +89,76 @@ def engine_voices(eng: str, *, piper_model_dir: Any = None, elevenlabs_api_key: 
     return listers.get(eng, ra.list_voices)()
 
 
-def voice_labels(voices: list[Any], engine: str, available: dict[str, bool]) -> list[str]:
-    labels = []
-    # Phonon ships with the app: a voice it cannot speak means this computer cannot run it.
+def row_labels(engine: str, voices: list[Any]) -> list[str]:
+    """Announce the actual state while browsing. A missing pack is not a CPU error."""
     missing = "  [not downloaded]"
     if engine == "phonon":
-        missing = "  [needs a newer computer]"
-    for v in voices:
-        accent = getattr(v, "accent", "")
-        desc = getattr(v, "description", "")
-        installed = getattr(v, "installed", True)
-        parts = [p for p in [accent, desc] if p]
-        meta = " · ".join(parts)
-        tag = (
-            ""
-            if installed
-            else (
-                "  [not downloaded]"
-                if v.id.startswith("phonon-extra:") and available.get("phonon")
-                else missing
-            )
-        )
-        labels.append(f"{v.name}  —  {meta}{tag}" if meta else f"{v.name}{tag}")
+        from quill.core.speech.phonon_tts import phonon_status
+
+        missing = {
+            "cpu": "  [needs AVX2]",
+            "engine": "  [engine missing]",
+            "downloading": "  [downloading]",
+            "model": "  [not downloaded, Enter for a one-time download of about 75 MB]",
+        }.get(phonon_status(), "")
+    labels = []
+    for voice in voices:
+        accent = getattr(voice, "accent", "")
+        description = getattr(voice, "description", "")
+        meta = " · ".join(value for value in (accent, description) if value)
+        tag = "" if getattr(voice, "installed", True) else missing
+        if tag and engine == "phonon" and voice.id.startswith("phonon-extra:"):
+            # An optional Gradium voice: Phonon itself works, this one voice
+            # is simply not downloaded yet (#4448).
+            if missing == "":
+                tag = "  [not downloaded]"
+        labels.append(f"{voice.name}  —  {meta}{tag}" if meta else f"{voice.name}{tag}")
     return labels
+
+
+def download_allowed(engine: str, voice: Any) -> bool:
+    """Phonon's own voices ship with it; only an optional Gradium voice downloads."""
+    if engine != "phonon":
+        return True
+    return str(voice.id).startswith("phonon-extra:") and not getattr(voice, "installed", True)
+
+
+def not_downloaded_hint(engine: str) -> str:
+    if engine == "phonon":
+        return "Not downloaded. Download Voice gets it from Gradium under Apache 2.0."
+    return "Not downloaded. Preview plays a sample; use Download Voice for full quality."
+
+
+def missing_hint(engine: str) -> str:
+    if engine == "phonon":
+        from quill.core.speech.phonon_tts import phonon_status, unavailable_message
+
+        return unavailable_message(phonon_status())
+    return {
+        "dectalk": "DECtalk is not installed. QUILL does not distribute it.",
+        "piper": "Piper is not installed. Use the download button to get it.",
+        "espeak": "eSpeak-NG is not installed. Use the download button to get it.",
+        "kokoro": "Kokoro models are not downloaded. Use the download button to get them.",
+    }.get(engine, f"{engine} is not available.")
+
+
+def current_voice_id(s: Any, eng: str) -> str:
+    from pathlib import Path as _Path
+
+    if eng == "dectalk":
+        return str(getattr(s, "read_aloud_dectalk_voice", "") or "paul")
+    if eng == "piper":
+        model = str(getattr(s, "read_aloud_piper_model", "") or "")
+        return _Path(model).stem if model else ""
+    if eng == "kokoro":
+        return str(getattr(s, "read_aloud_kokoro_voice", "") or "af_heart")
+    if eng == "phonon":
+        return str(getattr(s, "read_aloud_phonon_voice", "") or "default")
+    if eng == "espeak":
+        raw = str(getattr(s, "read_aloud_espeak_voice", "") or "en-gb")
+        return raw.split("+")[0]  # strip stored variant for list matching
+    if eng == "macos":
+        return str(getattr(s, "read_aloud_macos_voice", "") or "")
+    if eng == "elevenlabs":
+        return str(getattr(s, "read_aloud_elevenlabs_voice", "") or "")
+    return str(getattr(s, "read_aloud_voice", "") or "")
