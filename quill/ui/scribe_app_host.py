@@ -93,11 +93,6 @@ def _lite_launcher() -> list[str] | None:
     found = installed_launcher(lite)
     if found is not None:
         return [str(found)]
-    from quill.core.app_launcher import build_launch_argv
-
-    sibling = build_launch_argv("quilllite")
-    if sibling is not None:
-        return sibling
     if not getattr(sys, "frozen", False):
         return [sys.executable, "-m", "quill.apps.lite"]
     return None

@@ -78,7 +78,9 @@ def portable_sibling_dirname(app_key: str) -> str | None:
 
 
 #: Friendly names, for menu labels and announcements.
-APP_NAMES: dict[str, str] = {item.key: item.name for item in PRODUCTS if item.key in _APPS}
+APP_NAMES: dict[str, str] = {
+    item.key: item.name for item in PRODUCTS if item.key in _APPS and item.key != "quilllite"
+}
 
 
 def app_name(app_key: str) -> str:
@@ -101,7 +103,7 @@ def app_name(app_key: str) -> str:
 #: companion-install offer. (The QuillVille menu and the trays' "Open <app>"
 #: rows, which listed every released app, were removed on 2026-12-01.)
 RELEASED_APPS: frozenset[str] = frozenset(
-    item.key for item in PRODUCTS if item.released and item.key in _APPS
+    item.key for item in PRODUCTS if item.released and item.key in _APPS and item.key != "quilllite"
 )
 
 
