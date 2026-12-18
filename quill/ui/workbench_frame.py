@@ -72,7 +72,14 @@ class WorkbenchProvider(Protocol):
     def add_instance(self, template: str, address: str) -> NodeRef | None: ...
     def node_help(self, ref: NodeRef, node: NodeSpec) -> str: ...
     def unavailable(self, ref: NodeRef, node: NodeSpec) -> str: ...
-    def load(self, ref: NodeRef, node: NodeSpec, query: Query) -> list[object]: ...
+    def load(
+        self,
+        ref: NodeRef,
+        node: NodeSpec,
+        query: Query,
+        *,
+        limit_override: int | None = None,
+    ) -> list[object]: ...
     def columns(self, node: NodeSpec) -> tuple[str, ...]: ...
     def remote_words(self, node: NodeSpec) -> bool: ...
     def cells(self, row: object, columns: tuple[str, ...]) -> list[str]: ...
@@ -418,7 +425,13 @@ class WorkbenchFrame(
         for index, name in enumerate(self._columns or ("name",)):
             self.list.InsertColumn(index, name.replace("_", " ").capitalize())
 
-    def reload(self, *, report: bool = False, arrived: bool = False) -> None:
+    def reload(
+        self,
+        *,
+        report: bool = False,
+        arrived: bool = False,
+        limit_override: int | None = None,
+    ) -> None:
         """Load the current node again; *report* says how it ended when it ends.
 
         Refresh, Load More, Load All and a filter the service answers all start
@@ -441,7 +454,7 @@ class WorkbenchFrame(
         self.status.refresh()
         self._run_background(
             f"Workbench {node.key}",
-            lambda: self.provider.load(ref, node, query),
+            lambda: self.provider.load(ref, node, query, limit_override=limit_override),
             lambda rows: self._loaded_rows(generation, rows),
             lambda error: self._load_failed(generation, node, error),
         )

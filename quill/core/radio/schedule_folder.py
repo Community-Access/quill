@@ -13,9 +13,19 @@ from __future__ import annotations
 import os
 import tempfile
 from dataclasses import replace
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
-from quill.core.radio.recording import RecordingSettings
+from quill.core.radio.recording import RecordingError, RecordingSettings
+
+_FULL_PATH = "Type the full path of the folder, starting with a drive letter, or choose Browse."
+
+
+def expanded_folder(folder: str) -> str:
+    """Resolve a saved or newly entered path consistently, without probing the disk."""
+    try:
+        return os.path.expanduser(os.path.expandvars(folder.strip()))
+    except (OSError, RuntimeError, ValueError):
+        return ""
 
 
 def settings_for_folder(settings: RecordingSettings, folder: str) -> RecordingSettings:
@@ -23,7 +33,12 @@ def settings_for_folder(settings: RecordingSettings, folder: str) -> RecordingSe
     folder = folder.strip()
     if not folder:
         return settings
-    return replace(settings, destination_root=folder)
+    expanded = expanded_folder(folder)
+    # A scheduled variable can disappear between validation and recording.
+    # Do not fall back to the application's current directory.
+    if not Path(expanded).is_absolute() and not PureWindowsPath(expanded).is_absolute():
+        raise RecordingError(_FULL_PATH)
+    return replace(settings, destination_root=expanded)
 
 
 def folder_problem(folder: str) -> str | None:
@@ -37,9 +52,9 @@ def folder_problem(folder: str) -> str | None:
     folder = folder.strip()
     if not folder:
         return None
-    path = Path(os.path.expandvars(folder)).expanduser()
+    path = Path(expanded_folder(folder))
     if not path.is_absolute():
-        return "Type the full path of the folder, starting with a drive letter, or choose Browse."
+        return _FULL_PATH
     if path.exists() and not path.is_dir():
         return f"{path} is a file, not a folder. Choose a folder to save recordings in."
     try:

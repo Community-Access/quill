@@ -89,7 +89,6 @@ class PrintStudioDialog:
 
         self._btn_print.Bind(wx.EVT_BUTTON, self._on_print)
         self._preview_ctrl.SetFocus()
-        self._announce(describe_preview(preview))
 
     # -- public API --
 

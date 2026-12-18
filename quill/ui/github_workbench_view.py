@@ -202,7 +202,14 @@ class GitHubWorkbenchViewMixin(GitHubWorkbenchListOrderMixin):
         frame.filter.ChangeValue(show_only(frame.filter.GetValue(), qualifier, hide=hide))
         frame.apply_filter()
 
-    def load(self, ref: Any, node: Any, query: Query) -> list[object]:
+    def load(
+        self,
+        ref: Any,
+        node: Any,
+        query: Query,
+        *,
+        limit_override: int | None = None,
+    ) -> list[object]:
         """A node's rows (off the UI thread), filtered and in the list's chosen column order.
 
         The qualifiers this list answers are applied here (Appendix C). Issues
@@ -211,7 +218,7 @@ class GitHubWorkbenchViewMixin(GitHubWorkbenchListOrderMixin):
         """
         rows: list[object] = self.order_loaded(
             node,
-            self.load_rows(ref, node, query),  # type: ignore[attr-defined]
+            self.load_rows(ref, node, query, limit_override=limit_override),  # type: ignore[attr-defined]
         )
         if not query.conditions or not _filters_here(node):
             return rows
@@ -439,13 +446,16 @@ class GitHubWorkbenchViewMixin(GitHubWorkbenchListOrderMixin):
     def load_all(self) -> None:
         frame = self.frame
         self._load_all_for = frame.current
-        frame.reload(report=True)
+        frame.reload(report=True, limit_override=1000)
 
     def load_more(self) -> None:
         """Load More: one more page of this view, up to Load All's thousand."""
         frame = self.frame
         self.offer_tip("load_more_again")
         ref = frame.current
+        if ref is not None and ref == getattr(self, "_load_all_for", None):
+            self._say("Every page this view can hold is already loaded.")
+            return
         pages = getattr(self, "_more_pages", None)
         if pages is None:
             pages = self._more_pages = {}
@@ -469,10 +479,16 @@ class GitHubWorkbenchViewMixin(GitHubWorkbenchListOrderMixin):
             f"{count} or more" if count and count >= self.page_limit(ref, default) else str(count)
         )
 
-    def page_limit(self, ref: Any, default: int) -> int:
+    def page_limit(
+        self,
+        ref: Any,
+        default: int,
+        *,
+        limit_override: int | None = None,
+    ) -> int:
         """Rows to ask for: a page, a page more for each Load More, or Load All's thousand."""
-        if ref is not None and ref == self._load_all_for:
-            return 1000
+        if limit_override is not None:
+            return min(1000, limit_override)
         pages = (getattr(self, "_more_pages", None) or {}).get(ref, 1)
         return min(1000, default * pages)
 

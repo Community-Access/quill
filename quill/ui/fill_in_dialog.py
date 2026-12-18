@@ -35,7 +35,8 @@ class FillInDialog:
         self.dialog = wx.Dialog(
             parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(wx.Size(dip(self.dialog, 420), min(140 + 46 * len(specs), 480)))
+        height = min(140 + 46 * len(specs), 480)
+        self.dialog.SetMinSize(wx.Size(dip(self.dialog, 420), dip(self.dialog, height)))
 
         root = wx.BoxSizer(wx.VERTICAL)
         host: wx.Window = self.dialog
@@ -48,7 +49,9 @@ class FillInDialog:
         grid = wx.FlexGridSizer(cols=2, hgap=8, vgap=8)
         grid.AddGrowableCol(1)
         for spec in specs:
-            label = wx.StaticText(host, label=f"{spec.label}:")
+            # A field name comes from the template, not a wx mnemonic.
+            caption = spec.label.replace("&", "&&")
+            label = wx.StaticText(host, label=f"{caption}:")
             grid.Add(label, 0, wx.ALIGN_CENTER_VERTICAL)
             if spec.is_choice:
                 # A question whose answer is one of a known few offers them:

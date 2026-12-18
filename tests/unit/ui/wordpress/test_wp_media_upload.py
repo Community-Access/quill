@@ -218,6 +218,42 @@ def test_paste_image_uploads_named_from_alt_and_inserts(wp, wp_site, wp_dialogs)
     assert wp.host.announced[-1] == "Picture inserted: Volunteers at the fair."
 
 
+def test_paste_image_completion_never_changes_a_new_document(
+    wp, wp_site, wp_dialogs, monkeypatch, tmp_path
+):
+    open_document(wp, "Original")
+    wp.host.clipboard_image_png = png
+    wp_dialogs.answer(
+        "ask_image",
+        idlg.ImageAnswer(
+            alt="A fair",
+            decorative=False,
+            caption="",
+            width=0,
+            featured=True,
+            link="",
+        ),
+    )
+    original_text = wp.host.text
+    original_path = wp.host.current_path()
+    from quill.core.wordpress import site_media as wpm
+
+    media_item = wpm.media_from_payload(media(101, "a-fair.png"))
+
+    def finish_on_another_document(profile, api, entries, done):
+        other = tmp_path / "other-document.md"
+        other.write_text("New document\n", encoding="utf-8")
+        wp.host.open_path(other)
+        done([mup.UploadResult(entries[0], media_item)])
+
+    monkeypatch.setattr(wp, "_upload_batch", finish_on_another_document)
+    wp.cmd_paste_image()
+    assert wp.host.text == "New document\n"
+    assert wp.host.current_path() != original_path
+    assert wp.local.copy_for_path(original_path).text == original_text
+    assert "No document was changed" in wp.host.announced[-1]
+
+
 def test_paste_image_cancel_and_failure(wp, wp_site, wp_dialogs):
     open_document(wp)
     wp.host.clipboard_image_png = png

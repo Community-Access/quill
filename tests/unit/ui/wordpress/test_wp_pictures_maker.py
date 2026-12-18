@@ -401,6 +401,49 @@ def test_insert_uploads_on_insert_and_writes_the_picture(
     assert copy.properties["featured_media"] == 90
 
 
+def test_insert_completion_never_changes_a_new_document(
+    wp, ai, window, openai, tmp_path, wp_dialogs, wp_site, monkeypatch
+) -> None:
+    _wordpress_document(wp, wp_dialogs)
+    original_path = wp.host.current_path()
+    original_text = wp.host.text
+    wp_site.on("POST", f"{API}/media", MEDIA).on("POST", f"{API}/media/90", MEDIA)
+    wp_dialogs.answer(
+        "ask_image",
+        idlg.ImageAnswer(
+            alt="A radio mast at dawn",
+            decorative=False,
+            caption="",
+            width=0,
+            featured=True,
+            link="",
+        ),
+    )
+    from quill.core.wordpress import site_media as wpm
+
+    def upload_then_switch(api, filename, content, content_type, **kwargs):
+        from quill.core.wordpress import local as lc
+
+        copy = lc.WorkingCopy(
+            site_id="radio",
+            kind="page",
+            local_id=lc.new_local_id(),
+            remote_id=42,
+            title="Other page",
+            text="Other document",
+        )
+        wp.host.open_path(wp.local.write_document(copy))
+        return wpm.media_from_payload(MEDIA)
+
+    monkeypatch.setattr(wpm, "upload_media", upload_then_switch)
+    wp.cmd_picture_maker()
+    window["page"].insert(_png(tmp_path / "chosen.png"))
+    assert wp.host.current_path() != original_path
+    assert wp.host.text == "Other document"
+    assert wp.local.copy_for_path(original_path).text == original_text
+    assert "No document was changed" in wp.host.announced[-1]
+
+
 # --------------------------------------------------------------------------- #
 # the shared window itself
 

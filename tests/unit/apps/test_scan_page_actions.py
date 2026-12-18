@@ -87,6 +87,44 @@ def modals(monkeypatch):
             info.update(message=dialog.GetMessage(), style=dialog.GetWindowStyle())
         if kind == "Dialog":
             info.update(title=dialog.GetTitle())
+            labels = [c.GetLabel() for c in dialog.GetChildren() if isinstance(c, wx.StaticText)]
+            intro = next((label for label in labels if "will go into the PDF" in label), "")
+            from quill.ui.accessible_group import GroupedRadioBox
+
+            radio = next(
+                (c for c in dialog.GetChildren() if isinstance(c, GroupedRadioBox)),
+                None,
+            )
+            status = next(
+                (
+                    f"Local OCR engine: Tesseract. Status: {state}."
+                    for state in ("available", "not installed")
+                    if f"Status: {state}" in intro
+                ),
+                "",
+            )
+            info.update(
+                heading="Export as PDF" if "Export as PDF" in labels else "",
+                page_count=next(
+                    (intro.split(". Choose", 1)[0] + "." for _ in (0,) if intro),
+                    "",
+                ),
+                ocr_status=status,
+                opened_on=radio.GetSelection() if radio is not None else wx.NOT_FOUND,
+                choices=(
+                    [radio.GetString(i) for i in range(radio.GetCount())]
+                    if radio is not None
+                    else []
+                ),
+                save_label=next(
+                    (
+                        button.GetLabel()
+                        for button in dialog.GetChildren()
+                        if isinstance(button, wx.Button) and button.GetId() == wx.ID_OK
+                    ),
+                    "",
+                ),
+            )
         if isinstance(dialog, wx.TextEntryDialog):
             labels = [c.GetLabel() for c in dialog.GetChildren() if isinstance(c, wx.StaticText)]
             info.update(message=" ".join(labels), value=dialog.GetValue())
@@ -179,6 +217,9 @@ def test_without_tesseract_the_chooser_opens_on_images_only(scan, modals, monkey
     assert chooser["title"] == "Export as PDF"
     assert chooser["opened_on"] == 1
     assert chooser["choices"][0].endswith("(Tesseract is not installed)")
+    assert chooser.get("heading") == "Export as PDF"
+    assert chooser.get("page_count") == "1 page will go into the PDF."
+    assert chooser.get("ocr_status") == "Local OCR engine: Tesseract. Status: not installed."
     # Searchable chosen anyway: said once, and no file dialog after it.
     assert [shown["kind"] for shown in modals.shown] == ["Dialog"]
     assert scan.said == [
@@ -195,6 +236,89 @@ def test_cancelling_the_chooser_does_nothing(scan, modals, monkeypatch):
     assert [shown["kind"] for shown in modals.shown] == ["Dialog"]
     assert scan.said == [] and not scan.busy
     assert scan.options.pdf_kind == "searchable"
+
+
+def test_enter_in_chooser_opens_file_dialog(scan, modals, monkeypatch, tmp_path):
+    from quill.io.scanning import recognition
+
+    monkeypatch.setattr(recognition, "engine_available", lambda *_: True)
+    target = tmp_path / "three.pdf"
+    modals.answers["Dialog"] = [pick(1)]
+    modals.answers["FileDialog"] = [choose(target)]
+    for number in (2, 3):
+        from quill.io.scanning.document import ScanPage
+
+        image = tmp_path / f"page-{number}.png"
+        Image.new("RGB", (40, 20), "navy").save(image)
+        scan.pages.append(ScanPage(image, original=f"Page {number}", corrected=f"Page {number}"))
+    scan.export_pdf()
+    assert modals.shown[0]["opened_on"] == 0
+    assert modals.shown[1]["kind"] == "FileDialog"
+    assert scan.said[-1] == "Saved 3 pages as an images-only PDF, three.pdf."
+
+
+def test_tesseract_present_after_first_run_opens_pdf_kind_not_yes_no(
+    scan, modals, monkeypatch, tmp_path
+):
+    import wx
+
+    from quill.io.scanning import recognition
+
+    states = iter((False, True))
+    monkeypatch.setattr(recognition, "engine_available", lambda *_: next(states))
+    modals.answers["Dialog"] = [wx.ID_CANCEL]
+    scan.export_pdf()
+    assert modals.shown[0]["ocr_status"] == ("Local OCR engine: Tesseract. Status: not installed.")
+    assert modals.shown[0]["opened_on"] == 1
+    assert modals.shown[0]["save_label"] == "Save"
+    assert modals.boxes == []
+
+    modals.answers["Dialog"] = [pick(0)]
+    modals.answers["FileDialog"] = [choose(tmp_path / "installed.pdf")]
+    scan.export_pdf()
+    assert modals.shown[1]["ocr_status"] == "Local OCR engine: Tesseract. Status: available."
+    assert modals.shown[1]["opened_on"] == 0
+    assert modals.shown[1]["choices"] == [
+        "Searchable PDF: the page pictures with hidden text read by Tesseract",
+        "Images-only PDF: the page pictures exactly as scanned, with no text",
+    ]
+    assert modals.boxes == []
+    assert modals.shown[2]["kind"] == "FileDialog"
+
+
+def test_first_run_with_tesseract_present_opens_searchable_and_exports_all_three(
+    scan, modals, monkeypatch, tmp_path
+):
+    pytest.importorskip("pypdf")
+    from pypdf import PdfReader, PdfWriter
+
+    from quill.io.scanning import recognition, searchable_pdf
+    from quill.io.scanning.document import ScanPage
+
+    monkeypatch.setattr(recognition, "engine_available", lambda *_: True)
+    target = tmp_path / "three-pages.pdf"
+    modals.answers["Dialog"] = [pick(0)]
+    modals.answers["FileDialog"] = [choose(target)]
+    for number in (2, 3):
+        image = tmp_path / f"page-{number}.png"
+        Image.new("RGB", (40, 20), "navy").save(image)
+        scan.pages.append(ScanPage(image, original=f"Page {number}", corrected=f"Page {number}"))
+
+    def make_three(pages, output, _prefs, _stop, **_kwargs):
+        writer = PdfWriter()
+        for _page in pages:
+            writer.add_blank_page(width=72, height=72)
+        writer.write(output)
+
+    monkeypatch.setattr(searchable_pdf, "export_pdf", make_three)
+    scan.export_pdf()
+
+    assert modals.shown[0]["opened_on"] == 0
+    assert modals.shown[0]["page_count"] == "3 pages will go into the PDF."
+    assert modals.shown[0]["ocr_status"] == "Local OCR engine: Tesseract. Status: available."
+    assert modals.boxes == []
+    assert len(PdfReader(target).pages) == 3
+    assert scan.said[-1] == "Saved 3 pages as a searchable PDF, three-pages.pdf."
 
 
 def test_searchable_pdf_may_replace_and_is_titled(scan, modals, monkeypatch, tmp_path):
@@ -266,7 +390,7 @@ def test_a_failed_images_only_pdf_says_why_once(scan, modals, monkeypatch, tmp_p
     modals.answers["FileDialog"] = [choose(tmp_path / "x.pdf")]
     scan.export_pdf()
     assert scan.said[-1] == (
-        "PDF not saved. Windows would not let Scan write there. Choose another folder."
+        "PDF not saved: Windows would not let Scan write there. Choose another folder."
     )
     assert not scan.busy
 
@@ -278,12 +402,13 @@ def test_the_card_pair_export_asks_the_same_question_for_its_sides(scan, modals,
     back = tmp_path / "back.png"
     Image.new("L", (30, 50), 128).save(back)
     front = scan.current
-    scan.pages.append(ScanPage(back))
+    back_page = ScanPage(back)
+    scan.pages.append(back_page)
     modals.answers["Dialog"] = [pick(1)]
     modals.answers["FileDialog"] = [choose(tmp_path / "card.pdf")]
-    scan.export_pdf([front])
-    assert len(PdfReader(tmp_path / "card.pdf").pages) == 1
-    assert scan.said[-1] == "Saved 1 page as an images-only PDF, card.pdf."
+    scan.export_pdf([front, back_page])
+    assert len(PdfReader(tmp_path / "card.pdf").pages) == 2
+    assert scan.said[-1] == "Saved 2 pages as an images-only PDF, card.pdf."
 
 
 # Save all text: the dialog asks before replacing, and the writer then replaces.

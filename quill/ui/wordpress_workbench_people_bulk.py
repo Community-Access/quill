@@ -37,6 +37,7 @@ from quill.core.wordpress.workbench_people_bulk import (
     plan_lines,
     remove_each,
     remove_plan,
+    restore_role_sets,
     role_plan,
     set_password,
 )
@@ -122,7 +123,7 @@ class WorkbenchPeopleBulkCommands:
                 message += f"\nLeft as they are: {'; '.join(left)}."
             if not self._confirm("Change Role", message, "Change Role"):
                 return
-            old = {r.key: r.status for r in going}
+            old = {r.key: tuple(str(role) for role in (r.raw.get("roles") or [])) for r in going}
 
             def done(answer: tuple[list[WbRow], list[str]]) -> None:
                 changed, failed = answer
@@ -132,14 +133,22 @@ class WorkbenchPeopleBulkCommands:
                 self.say(said)
                 undo = None
                 if changed:
-                    undo = lambda: (  # noqa: E731
-                        [
-                            admin.update_user(ctx.api, r.object_id, roles=[old[r.key]])
-                            for r in changed
-                            if old[r.key]
-                        ],
-                        f"Put {_people(len(changed))} back in their old roles.",
-                    )[1]
+                    snapshots = [(r, old[r.key]) for r in changed]
+
+                    def undo_roles() -> str:
+                        restored, skipped, failed = restore_role_sets(ctx.api, snapshots, role)
+                        sentence = (
+                            f"Restored the prior role sets for {_people(len(restored))}."
+                            if restored
+                            else "No role sets were restored."
+                        )
+                        if skipped:
+                            sentence += " Not changed: " + "; ".join(skipped[:3]) + "."
+                        if failed:
+                            sentence += " Restore failed: " + "; ".join(failed[:3]) + "."
+                        return sentence
+
+                    undo = undo_roles
                 self.history.record(Change(f"Roles on {site}", said, undo=undo))
                 self.refresh()
 

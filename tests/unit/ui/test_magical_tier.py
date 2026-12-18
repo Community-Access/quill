@@ -17,21 +17,33 @@ from quill.ui.main_frame_magical import MagicalTierMixin
 
 
 class _Editor:
-    def __init__(self, text: str, *, can_undo: bool = True) -> None:
+    def __init__(self, text: str, *, can_undo: bool = True, undo_text: str | None = None) -> None:
         self.text = text
         self._can_undo = can_undo
         self.undos = 0
+        self.undo_text = undo_text
+
+    def GetValue(self) -> str:
+        return self.text
 
     def CanUndo(self) -> bool:
         return self._can_undo
 
     def Undo(self) -> None:
         self.undos += 1
+        if self.undo_text is not None:
+            self.text = self.undo_text
 
 
 class _Host(MagicalTierMixin):
-    def __init__(self, text: str = "hello world", *, can_undo: bool = True) -> None:
-        self.editor = _Editor(text, can_undo=can_undo)
+    def __init__(
+        self,
+        text: str = "hello world",
+        *,
+        can_undo: bool = True,
+        undo_text: str | None = None,
+    ) -> None:
+        self.editor = _Editor(text, can_undo=can_undo, undo_text=undo_text)
         self.announced: list[str] = []
         self.doc_text = DocumentText(lambda: self.editor.text)
         self._mode = "plain"
@@ -138,7 +150,7 @@ def test_an_undo_with_nothing_to_undo_says_so_and_does_nothing() -> None:
 
 
 def test_an_undo_undoes_and_says_what_it_took_back() -> None:
-    host = _Host()
+    host = _Host("a\nb", undo_text="a\na\nb")
     host.doc_text.record("Removed duplicate lines", "a\na\nb", "a\nb")
 
     host.undo_and_say_what_changed()
@@ -154,6 +166,16 @@ def test_an_undo_with_no_journal_still_confirms_it_happened() -> None:
     host.undo_and_say_what_changed()
     assert host.editor.undos == 1
     assert host.announced == ["Undone."]
+
+
+def test_manual_typing_after_an_app_edit_is_not_described_as_the_app_edit() -> None:
+    host = _Host("a\nb typed", undo_text="a\nb")
+    host.doc_text.record("Sorted lines", "b\na", "a\nb")
+
+    host.undo_and_say_what_changed()
+
+    assert host.editor.undos == 1
+    assert host.announced == ["Undid the latest edit."]
 
 
 # -- the wiring ----------------------------------------------------------------

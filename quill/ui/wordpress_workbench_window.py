@@ -339,7 +339,14 @@ class WordPressWorkbenchProvider(
     def remote_words(self, node: NodeSpec) -> bool:
         return node.loader.partition(":")[0] in _REMOTE
 
-    def load(self, ref: NodeRef, node: NodeSpec, query: Query) -> list[object]:
+    def load(
+        self,
+        ref: NodeRef,
+        node: NodeSpec,
+        query: Query,
+        *,
+        limit_override: int | None = None,
+    ) -> list[object]:
         """A node's rows, off the UI thread."""
         family, _sep, what = node.loader.partition(":")
         if family == "help":

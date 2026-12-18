@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from codecs import BOM_UTF8
 from collections.abc import Callable
 from pathlib import Path
 
 from quill.core.document import Document
 from quill.core.encoding_tools import save_encoding
-from quill.core.storage import write_text_atomic
+from quill.core.storage import write_bytes_atomic, write_text_atomic
 from quill.core.text_decoding import decode_as, decode_bytes, is_utf8_family
 
 # Braille text family (#226 / BR-004). Saving any of these must round-trip
@@ -141,27 +142,31 @@ def _write_brf_document(document: Document, target_path: Path) -> Path:
     """Save a braille text file byte-for-byte (#235 / BR-012).
 
     No line-ending normalization, no trailing-space trimming, form feeds and
-    the original text preserved exactly. ``newline=""`` stops Python from
-    translating ``\\n``. A soft, non-blocking warning is emitted (via the
-    save-warning hook) when the text contains non-NABCC characters; those
-    characters are still written unchanged, falling back to UTF-8 so the save
-    never crashes on a braille-unicode codepoint.
+    the original bytes preserved. A legacy file must not silently change
+    encoding. If an edit cannot be represented, the ordinary Save As prompt
+    handles UnicodeEncodeError and the source stays intact.
     """
     from quill.core.brf_ascii import find_non_brf_ascii_offsets
 
     text = document.text
     offsets = find_non_brf_ascii_offsets(text)
     encoding = document.encoding or "utf-8"
-    if offsets:
+    legacy_brf = document.source_metadata.get("source_kind") == "brf" and encoding == "latin-1"
+    if offsets and not legacy_brf:
         encoding = "utf-8"
+    if document.source_metadata.get("brf_had_bom") and encoding in {"ascii", "utf-8", "latin-1"}:
+        write_bytes_atomic(target_path, BOM_UTF8 + text.encode(encoding))
+    else:
+        write_text_atomic(target_path, text, encoding=encoding, newline="")
+    document.encoding = encoding
+    document.mark_saved(target_path)
+    if offsets:
         count = len(offsets)
         plural = "s" if count != 1 else ""
         _emit_save_warning(
             f"{target_path.name} was saved with {count} non-braille-ASCII "
             f"character{plural} preserved as-is."
         )
-    write_text_atomic(target_path, text, encoding=encoding, newline="")
-    document.mark_saved(target_path)
     return target_path
 
 

@@ -7,8 +7,8 @@ Verify Payment Setup's consent/report and Refresh Payment Status using the
 screen-reader acceptance remains unrecorded until that checklist is executed.
 
 This is the master manual regression checklist for every user-facing dialog in
-QUILL. Use it to verify that each dialog opens, is fully keyboard and
-screen-reader operable, has a working Escape and an explicit default, and
+QUILL. Use this checklist to verify that each dialog opens, is fully keyboard
+and screen-reader operable, has a working Escape and an explicit default, and
 returns focus to the editor on close.
 
 How to use this file:

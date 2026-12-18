@@ -122,6 +122,26 @@ def test_explore_views_ask_for_a_page_and_load_more_and_all_raise_it(bench) -> N
     assert seen[-1] == 1000
 
 
+def test_load_all_limit_does_not_persist_into_routine_refresh(bench) -> None:
+    seen: list[int] = []
+    explore = bench.provider._explore
+    plain = explore.fetch_with_status
+
+    def counted(view: str, **kw: Any):
+        seen.append(kw.get("limit", 0))
+        return plain(view, **kw)
+
+    explore.fetch_with_status = counted
+    _go(bench, NodeRef("", "assigned"))
+    bench.provider.load_all()
+    assert seen[-1] == 1000
+    bench.provider.load_more()
+    assert seen[-1] == 1000
+
+    bench.provider.frame.reload(report=True)
+    assert seen[-1] == 50
+
+
 def test_a_first_page_that_is_not_everything_says_so(bench) -> None:
     explore = bench.provider._explore
     explore.fetch_with_status = lambda view, **kw: SimpleNamespace(

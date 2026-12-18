@@ -107,17 +107,17 @@ class InlineNotesCommandsMixin(EditorHostMixin):
             self._inline_notes = notes
         return notes
 
-    def _save_inline_notes(self) -> None:
+    def _set_sidecar_notes(self, notes: list[InlineNote]) -> bool:
+        """Publish changes to the editor only after the private write succeeds."""
         key = InlineNoteVault.key_for(self._host_path())
         if key:
             try:
-                self._inline_vault().set_notes(key, list(self._sidecar_notes()))
-            except Exception:  # noqa: BLE001 - persistence is best-effort
-                pass
-
-    def _set_sidecar_notes(self, notes: list[InlineNote]) -> None:
+                self._inline_vault().set_notes(key, notes)
+            except Exception:  # noqa: BLE001 - keep the old notes available to retry
+                self._host_say("Private note changes not saved. Your previous notes are unchanged.")
+                return False
         self._inline_notes = list(notes)
-        self._save_inline_notes()
+        return True
 
     # ------------------------------------------------------------------ #
     # Where a new note goes
@@ -174,31 +174,36 @@ class InlineNotesCommandsMixin(EditorHostMixin):
         available = kind in IN_FILE_KINDS and not self._host_read_only()
         import wx
 
-        action, body, in_file = show_inline_note_dialog(
-            wx,
-            self._host_parent(),
-            self._host_show_modal,
-            title="Add Inline Note",
-            note_on=first_sentence(text[a_start:a_end]) or "a blank line",
-            in_file=self._notes_in_file_default(text, kind),
-            in_file_available=available,
-        )
-        if action != "save" or not body.strip():
-            self._host_say("Add inline note cancelled")
-            return
-        if available:
-            self._remember_notes_in_file(in_file)
-        if in_file and available:
-            offset, insertion = insert_file_note(text, end, body, kind)
-            self._apply_document_edit(offset, offset, insertion)
-            shift = len(insertion) if offset <= start else 0
-            control.SetSelection(start + shift, end + shift)
-            self._host_say("Inline note written into the file.")
-            return
-        notes = list(self._sidecar_notes())
-        notes.append(make_inline_note(body, text, start, end))
-        self._set_sidecar_notes(notes)
-        self._host_say("Inline note added.")
+        draft = ""
+        while True:
+            action, body, in_file = show_inline_note_dialog(
+                wx,
+                self._host_parent(),
+                self._host_show_modal,
+                title="Add Inline Note" if not draft else "Note not saved. Retry Add Inline Note",
+                initial=draft,
+                note_on=first_sentence(text[a_start:a_end]) or "a blank line",
+                in_file=False if draft else self._notes_in_file_default(text, kind),
+                in_file_available=available,
+            )
+            if action != "save" or not body.strip():
+                self._host_say("Add inline note cancelled")
+                return
+            if available:
+                self._remember_notes_in_file(in_file)
+            if in_file and available:
+                offset, insertion = insert_file_note(text, end, body, kind)
+                self._apply_document_edit(offset, offset, insertion)
+                shift = len(insertion) if offset <= start else 0
+                control.SetSelection(start + shift, end + shift)
+                self._host_say("Inline note written into the file.")
+                return
+            notes = list(self._sidecar_notes())
+            notes.append(make_inline_note(body, text, start, end))
+            if self._set_sidecar_notes(notes):
+                self._host_say("Inline note added.")
+                return
+            draft = body
 
     def cmd_next_inline_note(self) -> None:
         """Alt+Shift+J: the next note's text, wrapping at the end."""
@@ -366,42 +371,52 @@ class InlineNotesCommandsMixin(EditorHostMixin):
 
         from quill.ui.inline_note_dialog import show_inline_note_dialog
 
-        action, body, _in_file = show_inline_note_dialog(
-            wx,
-            self._host_parent(),
-            self._host_show_modal,
-            title="Edit Inline Note",
-            initial=row.text,
-            allow_delete=True,
-            note_on=row.on_label(),
-        )
-        if action == "cancel":
-            return
-        if action == "delete":
-            if self._confirm_and_delete(row):
-                self._host_say("Inline note deleted.")
-            return
-        if not body.strip():
-            self._host_say("A note cannot be empty. Use Delete to remove it.")
-            return
-        if row.sidecar is not None:
-            self._set_sidecar_notes([
-                replace(n, text=body) if n.note_id == row.note_id else n
-                for n in self._sidecar_notes()
-            ])
-        else:
-            note = self._current_file_note(row)
-            if note is None:
-                self._host_say("That note is no longer in the document.")
+        draft = None
+        while True:
+            action, body, _in_file = show_inline_note_dialog(
+                wx,
+                self._host_parent(),
+                self._host_show_modal,
+                title="Edit Inline Note"
+                if draft is None
+                else "Note not saved. Retry Edit Inline Note",
+                initial=row.text if draft is None else draft,
+                allow_delete=True,
+                note_on=row.on_label(),
+            )
+            if action == "cancel":
                 return
-            start, end, replacement = replace_file_note(self._host_control().GetValue(), note, body)
-            self._apply_document_edit(start, end, replacement)
-        self._host_say("Inline note updated.")
+            if action == "delete":
+                if self._confirm_and_delete(row):
+                    self._host_say("Inline note deleted.")
+                return
+            if not body.strip():
+                self._host_say("A note cannot be empty. Use Delete to remove it.")
+                return
+            if row.sidecar is not None:
+                if not self._set_sidecar_notes([
+                    replace(n, text=body) if n.note_id == row.note_id else n
+                    for n in self._sidecar_notes()
+                ]):
+                    draft = body
+                    continue
+            else:
+                note = self._current_file_note(row)
+                if note is None:
+                    self._host_say("That note is no longer in the document.")
+                    return
+                start, end, replacement = replace_file_note(
+                    self._host_control().GetValue(), note, body
+                )
+                self._apply_document_edit(start, end, replacement)
+            self._host_say("Inline note updated.")
+            return
 
     def _delete_row(self, row: NoteRow) -> bool:
         if row.sidecar is not None:
-            self._set_sidecar_notes([n for n in self._sidecar_notes() if n.note_id != row.note_id])
-            return True
+            return self._set_sidecar_notes([
+                n for n in self._sidecar_notes() if n.note_id != row.note_id
+            ])
         note = self._current_file_note(row)
         if note is None:
             return False
@@ -434,7 +449,8 @@ class InlineNotesCommandsMixin(EditorHostMixin):
             "Remove All Inline Notes",
         ):
             return 0
-        self._set_sidecar_notes([])
+        if self._sidecar_notes() and not self._set_sidecar_notes([]):
+            return 0
         kind = self._host_kind()
         if kind in IN_FILE_KINDS:
             from quill.core.selection import changed_span

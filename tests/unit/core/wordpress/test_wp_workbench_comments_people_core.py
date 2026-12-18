@@ -21,6 +21,7 @@ from quill.core.wordpress.workbench_people_bulk import (
     new_user_preview,
     password_problem,
     remove_plan,
+    restore_role_sets,
     role_plan,
 )
 from quill.core.wordpress.workbench_rows import WbRow
@@ -81,6 +82,37 @@ def test_bulk_remove_keeps_you_and_the_one_who_gets_the_posts() -> None:
     rows = [_person(3, "Jeff", "administrator"), _person(4, "Ann", "author")]
     plan = dict((r.title, p) for r, p in remove_plan(_ADMIN, rows, 4, users))
     assert "own account" in plan["Jeff"] and "receive the posts" in plan["Ann"]
+
+
+def test_restore_role_sets_preserves_multi_role_empty_and_skips_later_changes(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    row_multi = _person(4, "Ann", "editor")
+    row_empty = _person(5, "Bo", "editor")
+    row_changed = _person(6, "Cara", "editor")
+    snapshots = [
+        (row_multi, ("author", "subscriber")),
+        (row_empty, ()),
+        (row_changed, ("contributor",)),
+    ]
+    monkeypatch.setattr(
+        "quill.core.wordpress.workbench_people_bulk.admin.list_users",
+        lambda _api: [
+            SimpleNamespace(id=4, roles=("editor",)),
+            SimpleNamespace(id=5, roles=("editor",)),
+            SimpleNamespace(id=6, roles=("administrator",)),
+        ],
+    )
+    sent: list[tuple[int, list[str]]] = []
+    monkeypatch.setattr(
+        "quill.core.wordpress.workbench_people_bulk.admin.update_user",
+        lambda _api, user_id, **fields: sent.append((user_id, fields["roles"])),
+    )
+    restored, skipped, failed = restore_role_sets(object(), snapshots, "editor")
+    assert restored == ["Ann", "Bo"]
+    assert sent == [(4, ["author", "subscriber"]), (5, [])]
+    assert any("changed since" in note for note in skipped)
+    assert failed == []
 
 
 def test_add_new_body_validates_and_never_needs_a_typed_password() -> None:

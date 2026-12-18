@@ -1050,6 +1050,15 @@ def test_extract_list_manager_state_tracks_nested_items() -> None:
     assert [item.level for item in state.items] == [0, 1, 0]
 
 
+def test_list_manager_move_uses_sibling_subtree_operation() -> None:
+    from pathlib import Path
+
+    source = Path("quill/ui/main_frame_list_manager.py").read_text(encoding="utf-8")
+    assert "from quill.core.lists.nesting import move_subtree" in source
+    assert "move_subtree(working_items, index, -1)" in source
+    assert "move_subtree(working_items, index, 1)" in source
+
+
 def test_open_outline_navigator_routes_epub_to_epub_navigator() -> None:
     frame = _build_frame("# EPUB: Book", insertion_point=0)
     frame.document.path = Path("book.epub")
@@ -1537,6 +1546,42 @@ def test_find_next_wraps_when_setting_enabled() -> None:
 
     assert frame.editor.selection == (0, 5)
     assert frame._status_message.endswith("(wrapped)")
+
+
+def test_find_reuses_matches_until_text_document_query_or_options_change(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import quill.core.search as search_module
+
+    frame = _build_frame("alpha beta alpha", insertion_point=0)
+    frame._last_find_query = "alpha"
+    frame._last_search_options = SearchOptions()
+    frame.settings.wrap_find = True
+    calls = 0
+    real_find_matches = search_module.find_matches
+
+    def counted(text: str, query: str, options: SearchOptions) -> list[tuple[int, int]]:
+        nonlocal calls
+        calls += 1
+        return real_find_matches(text, query, options)
+
+    monkeypatch.setattr(search_module, "find_matches", counted)
+
+    frame.find_next()
+    frame.find_previous()
+    assert calls == 1
+
+    frame._last_search_options = SearchOptions(case_sensitive=True)
+    frame.find_next()
+    assert calls == 2
+
+    frame.editor._text = "alpha changed alpha"
+    frame.find_next()
+    assert calls == 3
+
+    frame.document = Document(path=Path("other.md"), text=frame.editor._text)
+    frame.find_next()
+    assert calls == 4
 
 
 def test_sort_lines_descending_uses_undo_preserving_replace_path() -> None:

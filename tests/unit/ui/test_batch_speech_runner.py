@@ -664,3 +664,46 @@ def test_engine_available_kokoro_uses_true_readiness(monkeypatch) -> None:
     # Model files present but the package cannot import -> not offered.
     monkeypatch.setattr(ra, "kokoro_engine_ready", lambda *_a, **_k: False)
     assert bsr._engine_available(frame)["kokoro"] is False
+
+
+def test_audio_studio_tells_the_user_when_only_chapter_markers_failed(tmp_path, monkeypatch):
+    import wave
+
+    from quill.core.speech import audio_tags_core, document_speech, ffmpeg
+    from quill.ui import ai_transcribe_dialog, audio_studio
+    from quill.ui import batch_speech_runner as runner
+    from quill.ui.audio_studio import run_result
+
+    (tmp_path / "sample.md").write_text("# First\n\nShort example.\n", encoding="utf-8")
+    request = _req(tmp_path)
+    monkeypatch.setattr(audio_studio, "show_audio_studio", lambda frame: request)
+    monkeypatch.setattr(runner, "_remember_sources", lambda request: None)
+    monkeypatch.setattr(runner, "_persist_choices", lambda frame, request: None)
+    monkeypatch.setattr(runner, "_save_project_profile", lambda frame, request: None)
+    monkeypatch.setattr(ai_transcribe_dialog, "AIProgressDialog", _FakeProgressDialog)
+    monkeypatch.setattr(runner, "_engine_available", lambda frame: {"sapi5": True})
+
+    def synth(text, output):
+        with wave.open(str(output), "wb") as wav:
+            wav.setparams((1, 2, 22050, 0, "NONE", ""))
+            wav.writeframes(bytes(4410))
+
+    def write(*args, **kwargs):
+        raise audio_tags_core.TagWriteError("writer unavailable")
+
+    monkeypatch.setattr(document_speech, "make_synthesizer", lambda spec: synth)
+    monkeypatch.setattr(ffmpeg, "ffmpeg_available", lambda: True)
+    monkeypatch.setattr(ffmpeg, "transcode_to_mp3", lambda wav, out: out.write_bytes(b"complete"))
+    monkeypatch.setattr(audio_tags_core, "write_mp3_chapters", write)
+    reports = []
+    monkeypatch.setattr(
+        run_result, "report_run", lambda frame, said, **kw: reports.append((said, kw["problem"]))
+    )
+    runner.run_batch_export_to_speech(_cancel_test_frame())
+
+    assert (tmp_path / "sample.mp3").read_bytes() == b"complete"
+    assert len(reports) == 1
+    assert reports[0][0].count("Chapter markers not written") == 1
+    assert reports[0][1]
+    log = next(tmp_path.glob("quill-batch-speech-*.log"))
+    assert "Chapter markers not written" in log.read_text(encoding="utf-8")

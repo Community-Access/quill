@@ -91,14 +91,28 @@ class WorkbenchQafSpamCommands:
             locked = {f.key: reason for f in edit.spam_fields()}
             return {"sheet": sheet, "values": values, "locked": locked}
         revision = str(state.get("revision", ""))
+        latest_revision = [revision]
 
         def on_save(sheet_state: SheetState) -> bool:
-            return self.save_spam_page(site, namespace, revision, sheet_state)
+            return self.save_spam_page(
+                site,
+                namespace,
+                latest_revision[0],
+                sheet_state,
+                on_saved=lambda after: latest_revision.__setitem__(
+                    0, str(after.get("revision", latest_revision[0]))
+                ),
+            )
 
         return {"sheet": sheet, "values": values, "on_save": on_save}
 
     def save_spam_page(
-        self, site: str, namespace: str, revision: str, sheet_state: SheetState
+        self,
+        site: str,
+        namespace: str,
+        revision: str,
+        sheet_state: SheetState,
+        on_saved: Callable[[dict[str, Any]], None] | None = None,
     ) -> bool:
         """The Spam page's OK or Apply: preview, then read again, send, read back."""
         try:
@@ -122,6 +136,8 @@ class WorkbenchQafSpamCommands:
 
         def done(result: tuple[str, dict[str, Any]]) -> None:
             self.say(result[0])
+            if on_saved is not None:
+                on_saved(result[1])
 
         # A refusal or a conflict is said by the window's own failure handler, in the
         # site's words or the conflict's; neither ever carries the key.
