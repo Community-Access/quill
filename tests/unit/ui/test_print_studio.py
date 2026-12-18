@@ -195,3 +195,12 @@ def test_paginate_for_dc_wraps_long_lines_instead_of_clipping_them() -> None:
     assert len(rows) > 20
     assert all(len(row) <= 20 for row in rows)
     assert len(pages) > 1
+
+
+def test_print_studio_uses_heading_marked_printable_text() -> None:
+    from pathlib import Path
+
+    source = Path("quill/ui/main_frame_print.py").read_text(encoding="utf-8")
+    studio = source.split("def print_studio(", 1)[1].split("def _run_print_job", 1)[0]
+    assert "text = self._printable_text()" in studio
+    assert "text = self.editor.GetValue()" not in studio
