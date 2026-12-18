@@ -23,6 +23,23 @@ class SearchPatternError(CodedError):
     code = "QUILL-SEARCH-PATTERN-INVALID"
 
 
+def find_matches_cached(
+    owner: Any,
+    text: str,
+    query: str,
+    options: SearchOptions,
+) -> list[tuple[int, int]]:
+    """Reuse matches for unchanged document, query and options."""
+    document = getattr(owner, "document", None)
+    cache_key = (document, text, query, options)
+    if getattr(owner, "_find_match_cache_key", None) == cache_key:
+        return getattr(owner, "_find_match_cache_matches", [])
+    matches = find_matches(text, query, options)
+    owner._find_match_cache_key = cache_key
+    owner._find_match_cache_matches = matches
+    return matches
+
+
 def find_matches(
     text: str,
     query: str,
