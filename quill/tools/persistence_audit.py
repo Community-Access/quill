@@ -55,8 +55,7 @@ _CLASSIFICATIONS: dict[str, str] = {
     "needs-versioning": "Real user config that should adopt the versioned contract (backlog).",
 }
 
-#: Every ``write_json_atomic`` site -> its classification, kept in sync with the source;
-#: ``needs-versioning`` entries are the backlog to route through ``versioned_store``.
+#: Persisted write classifications; backlog entries route through ``versioned_store``.
 _REVIEWED_PERSISTENCE: dict[str, str] = {
     # --- versioned (the contract) ---
     "core/settings.py::save_settings": "versioned",
@@ -121,8 +120,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # --- export / output (user picks the file) ---
     # "Move my setup to another machine" (11.10): the import writes each store
     # the user chose to bring, from a file they chose, over a declared
-    # inventory -- the read half of an export rather than a store of its own.
-    # Every file it writes is one the audit already classifies on its own line.
+    # inventory; the read half of an export rather than a store of its own.
     "core/setup_transfer.py::import_setup_report": "export",
     "core/keymap_kqp.py::export_keyboard_pack": "export",  # out of keymap.py (GATE-11)
     "core/keymap.py::export_keymap": "export",
@@ -132,6 +130,8 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/speech/job_file.py::save_job": "export",
     "core/brf_sidecar.py::write_sidecar": "export",
     "io/illumination.py::write_illumination": "export",
+    "ui/main_frame.py::export_profile": "export",
+    "ui/main_frame.py::report_bad_extraction": "export",
     # --- secret (credential store) ---
     "core/assistant_ai.py::save_assistant_api_key": "secret",
     "platform/windows/credential_store.py::_write_store": "secret",

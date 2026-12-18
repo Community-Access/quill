@@ -14,14 +14,20 @@ def install_spotify_poll(controller: Any, parent: object) -> None:
 
     import wx  # noqa: PLC0415 - UI-only module
 
-    timer = wx.Timer(parent)
+    try:
+        timer = wx.Timer(parent)
+    except (TypeError, RuntimeError):
+        timer = wx.Timer()
     controller._spotify_poll_timer = timer
-    parent.Bind(wx.EVT_TIMER, lambda event: _on_spotify_poll(controller, event, timer), timer)
+    bind = getattr(parent, "Bind", None)
+    if callable(bind):
+        bind(wx.EVT_TIMER, lambda event: _on_spotify_poll(controller, event, timer), timer)
     timer.Start(1000)
 
     from quill.ui.surface_lifetime import stop_timer_on_destroy
 
-    stop_timer_on_destroy(parent, timer)
+    if callable(getattr(parent, "Bind", None)):
+        stop_timer_on_destroy(parent, timer)
 
 
 def _on_spotify_poll(controller: Any, event: object, timer: object) -> None:

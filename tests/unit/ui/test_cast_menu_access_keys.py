@@ -42,7 +42,7 @@ def test_podcast_manager_dialog_has_distinct_composed_mnemonics() -> None:
     manager = (root / "quill/ui/podcasts/manager_dialog.py").read_text(encoding="utf-8")
     assert 'label="Epi&sodes:"' in phase4
     assert 'label="Fi&nd:"' in phase4
-    assert 'label="Search Ever&ywhere..."' in phase4
+    assert 'label="Search &Everywhere..."' in phase4
     assert 'label="&New Folder..."' in manager
     assert 'label="&Import OPML..."' in manager
 
