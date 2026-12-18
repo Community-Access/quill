@@ -215,6 +215,23 @@ def test_the_about_text_names_the_agent_and_the_model() -> None:
     assert USAGE_URL in text
 
 
+@pytest.mark.parametrize(
+    ("accepted", "message"),
+    [(False, "Could not copy to the clipboard. Try again."), (True, "Address copied.")],
+)
+def test_sign_in_address_copy_reports_the_real_clipboard_outcome(
+    wx_app, monkeypatch, accepted: bool, message: str
+) -> None:
+    monkeypatch.setattr(module, "write_clipboard_text", lambda _wx, text: accepted)
+    said = []
+    frame = module.ChatGptFrame(None, _Account(signed_in=False), said.append)
+    try:
+        frame._copy("https://example.test/sign-in")
+        assert said[-1] == message
+    finally:
+        frame.Destroy()
+
+
 def test_escape_closes_the_window(wx_app, run_now) -> None:
     frame = module.ChatGptFrame(None, _Account(signed_in=False), lambda _t: None)
     closed = []

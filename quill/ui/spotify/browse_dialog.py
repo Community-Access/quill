@@ -76,6 +76,7 @@ def build_browse_items(client: Any, query: str, *, kind: str) -> list[BrowseItem
 try:  # pragma: no cover - wx present in the app, absent in some test envs
     import wx
 
+    from quill.stability.task_manager import TaskManager
     from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
     from quill.ui.spoken_name import set_spoken_name
 
@@ -103,6 +104,10 @@ try:  # pragma: no cover - wx present in the app, absent in some test envs
             self._announce = announce
             self._kind = kind
             self._items: list[BrowseItem] = []
+            self._search_generation = 0
+            self._closed = False
+            self._search_tasks = TaskManager(max_workers=1)
+            self._last_search_task = None
 
             outer = wx.BoxSizer(wx.VERTICAL)
             row = wx.BoxSizer(wx.HORIZONTAL)
@@ -151,24 +156,56 @@ try:  # pragma: no cover - wx present in the app, absent in some test envs
             bind_empty_query_reset(self._search, lambda: self._on_search(None))
             play_btn.Bind(wx.EVT_BUTTON, self._on_play_selected)
             self._list.Bind(wx.EVT_LISTBOX_DCLICK, self._on_play_selected)
+            self.Bind(wx.EVT_CLOSE, self._on_close)
             self._search.SetFocus()
 
         def _on_search(self, _event: wx.CommandEvent) -> None:
             query = self._search.GetValue().strip()
-            try:
-                self._items = build_browse_items(self._client, query, kind=self._kind)
-            except Exception as exc:  # noqa: BLE001 - surfaced to the user
-                self._status.SetLabel(f"Spotify search failed: {exc}")
-                self._announce(f"Spotify search failed: {exc}")
-                return
-            self._list.Set([item.label for item in self._items])
-            count = len(self._items)
-            message = f"{count} result{'s' if count != 1 else ''}."
-            self._status.SetLabel(message)
-            self._announce(message)
-            if count:
-                self._list.SetSelection(0)
-                self._list.SetFocus()
+            self._search_generation += 1
+            generation = self._search_generation
+            kind = self._kind
+
+            def publish(
+                _task_name: str,
+                payload: tuple[list[BrowseItem], BaseException | None] | list[BrowseItem],
+            ) -> None:
+                if isinstance(payload, tuple):
+                    items, error = payload
+                else:
+                    items, error = payload, None
+                if self._closed or generation != self._search_generation:
+                    return
+                if error is not None:
+                    message = f"Spotify search failed: {error}"
+                    self._status.SetLabel(message)
+                    self._announce(message)
+                    return
+                self._items = items
+                self._list.Set([item.label for item in items])
+                count = len(items)
+                message = f"{count} result{'s' if count != 1 else ''}."
+                self._status.SetLabel(message)
+                self._announce(message)
+                if count:
+                    self._list.SetSelection(0)
+                    self._list.SetFocus()
+
+            def work() -> list[BrowseItem]:
+                return build_browse_items(self._client, query, kind=kind)
+
+            self._last_search_task = self._search_tasks.submit(
+                "spotify-browse-search",
+                work,
+                on_success=lambda _name, items: publish(_name, items),
+                on_failure=lambda _name, error: publish(_name, ([], error)),
+            )
+
+        def _on_close(self, event: wx.CloseEvent) -> None:
+            self._closed = True
+            self._search_generation += 1
+            if self._last_search_task is not None:
+                self._search_tasks.cancel(self._last_search_task.operation_id)
+            event.Skip()
 
         def _on_play_selected(self, event: wx.CommandEvent) -> None:
             index = self._list.GetSelection()

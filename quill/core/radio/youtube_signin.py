@@ -11,10 +11,14 @@ somebody entitled to it.
 
 Only *where* the sign-in comes from: the browser's name (``"firefox"``), or the
 path of a ``cookies.txt`` file the listener picked. **No cookie value is ever
-copied, stored or logged by Quill.** yt-dlp is handed the browser name or the
-file path at the moment of each request and reads the cookies itself, in
-memory; nothing it reads is written back (``cookiefile`` is opened read-only
-because yt-dlp is never asked to save it -- see :func:`cookie_options`).
+copied to disk, stored or logged by Quill.** For a browser, yt-dlp is handed
+the browser's name at the moment of each request and reads the cookies itself,
+in memory. For a ``cookies.txt`` file, Quill reads the file's text into memory
+and hands yt-dlp that text, never the path: yt-dlp writes its cookie jar back
+to whatever it was given every time a request finishes, and given the path it
+rewrote the listener's own file in place -- not atomically, and from several
+threads at once (review #2434). The file the listener picked is only ever
+read. See :func:`cookie_options`.
 
 The settings file is deliberately left out of Export My Setup: a browser name
 and a file path describe *this* computer, and moving them to another one would
@@ -33,6 +37,7 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
+import io
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -166,15 +171,48 @@ def cookie_options(
 ) -> dict[str, object]:
     """The yt-dlp options that carry the sign-in, or ``{}`` when it is off.
 
-    A browser name or a file path -- that is all yt-dlp is given, and all this
-    module ever holds. Safe Mode never signs in.
+    A browser name, or the text of the cookies.txt file as an in-memory stream.
+    Never the file's path: yt-dlp saves its cookie jar to ``cookiefile`` when a
+    request closes, and a stream takes that write in memory where the path
+    would take it on the listener's disk. The stream is read once, so build
+    the options afresh for every request -- every caller already does.
+    A file that is missing, unreadable or empty passes nothing, so the request
+    goes out as a guest: that is what yt-dlp made of a path it could not read,
+    whereas an empty stream makes it refuse the whole request ("does not look
+    like a Netscape format cookies file"). Safe Mode never signs in.
     """
     chosen = settings if settings is not None else load()
     if not is_on(chosen, safe_mode=safe_mode):
         return {}
     if chosen.source == FILE_SOURCE:
-        return {"cookiefile": chosen.cookies_file.strip()}
+        text = _cookies_text(chosen.cookies_file.strip())
+        return {"cookiefile": io.StringIO(text)} if text.strip() else {}
     return {"cookiesfrombrowser": (chosen.source,)}
+
+
+#: A cookies.txt export is a few kilobytes; anything past this is not one.
+_MAX_COOKIES_CHARS = 5_000_000
+
+
+def _cookies_text(path: str) -> str:
+    """The text of the cookies file at *path*; ``""`` when it cannot be read."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            return handle.read(_MAX_COOKIES_CHARS)
+    except OSError:
+        return ""
+
+
+def cookies_file_path(settings: SignInSettings | None = None, *, safe_mode: bool = False) -> str:
+    """The chosen cookies.txt path when that sign-in is on, else ``""``.
+
+    For a reader that takes a path and only ever loads it (the live chat
+    reader). yt-dlp must not be given this: see :func:`cookie_options`.
+    """
+    chosen = settings if settings is not None else load()
+    if not is_on(chosen, safe_mode=safe_mode) or chosen.source != FILE_SOURCE:
+        return ""
+    return chosen.cookies_file.strip()
 
 
 def describe_failure(error: object, settings: SignInSettings | None = None) -> str:
@@ -229,6 +267,7 @@ __all__ = [
     "SignInSettings",
     "choice_labels",
     "cookie_options",
+    "cookies_file_path",
     "describe_failure",
     "is_on",
     "load",

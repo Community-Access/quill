@@ -243,8 +243,12 @@ class DialogScript:
     # -- list windows and reports ------------------------------------------ #
 
     def _show_list_window(self, _parent: Any, _show_modal: Any, **kwargs: Any) -> Any:
+        window_holder = kwargs.pop("window_holder", None)
         self.list_windows.append(kwargs)
-        return _ClosedWindow()
+        closed = _ClosedWindow(kwargs)
+        if window_holder is not None:
+            window_holder["window"] = closed
+        return closed
 
     def _show_report(self, _parent: Any, _show_modal: Any, **kwargs: Any) -> None:
         self.reports.append(kwargs)
@@ -271,6 +275,17 @@ class DialogScript:
 
 
 class _ClosedWindow:
+    def __init__(self, kwargs: dict[str, Any]) -> None:
+        self._kwargs = kwargs
+        self._selection = 0
+
+    def set_rows(self, rows: list[str], keep: int | None = None) -> None:
+        self._kwargs["rows"] = list(rows)
+        self._selection = keep if keep is not None else 0
+
+    def selected(self) -> int | None:
+        return self._selection if self._kwargs.get("rows") else None
+
     def Destroy(self) -> None:  # noqa: N802 - wx's name
         return None
 

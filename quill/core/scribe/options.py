@@ -160,8 +160,7 @@ def load_options(path: Path | None = None) -> ScribeOptions:
         else from_speak_stages(data.get("speak_stages")),
         settings=_known_fields(data.get("settings")),
         last_settings={
-            str(app): _known_fields(fields)
-            for app, fields in (data.get("last_settings") or {}).items()
+            str(app): _known_fields(fields) for app, fields in data["last_settings"].items()
         }
         if isinstance(data.get("last_settings"), dict)
         else {},

@@ -93,7 +93,7 @@ class ConfirmOnceDialog:
         self.dialog = wx.Dialog(parent, title=title)
         root = wx.BoxSizer(wx.VERTICAL)
         intro = wx.StaticText(self.dialog, label=message)
-        intro.Wrap(380)
+        intro.Wrap(self.dialog.FromDIP(380))
         root.Add(intro, 0, wx.EXPAND | wx.ALL, 10)
 
         self._dont_ask_check = wx.CheckBox(self.dialog, label="&Don't ask me again")
