@@ -151,7 +151,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
             "you hear changes, only what is recorded."
         )
         for column, (title, width) in enumerate((("Source", 260), ("State", 140), ("Level", 90))):
-            self.source_list.InsertColumn(column, title, width=width)
+            self.source_list.InsertColumn(column, title, width=self.FromDIP(width))
         self.source_list.Bind(wx.EVT_KEY_DOWN, self._source_key)
         self.source_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._source_selected)
         self.source_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self._toggle_source())

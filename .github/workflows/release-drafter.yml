@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "quill/**"
+      - "quill-ai-gateway/**"
+      - "standalone/**"
+      - "scripts/**"
+      - "docs/**"
+      - ".github/release-drafter.yml"
+      - ".github/workflows/release-drafter.yml"
   workflow_dispatch:
 
 permissions:

@@ -48,6 +48,7 @@ from quill.core.spotify.models import is_spotify_uri
 from quill.ui.audio.audio_engine import create_windows_engine
 from quill.ui.companion_cues import post_cue
 from quill.ui.radio import media_preflight, output_device_guard, stream_stall
+from quill.ui.radio.buffered_switch import BufferedSwitchMixin
 from quill.ui.radio.mpv_radio_engine import MpvRadioEngine
 from quill.ui.radio.playback_state import (
     RESTARTABLE_STATES,
@@ -57,6 +58,7 @@ from quill.ui.radio.playback_state import (
 )
 from quill.ui.radio.playback_url import PlaybackUrlMixin
 from quill.ui.radio.player_tracks import PlayerTracksMixin
+from quill.ui.radio.spotify_poll import install_spotify_poll
 from quill.ui.radio.youtube_playback import begin_youtube_play, consent_granted, is_youtube_station
 
 if TYPE_CHECKING:
@@ -117,7 +119,7 @@ _STATE_SOUNDS: dict[RadioPlayerState, str] = {
 }
 
 
-class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
+class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksMixin):
     """Play/pause/stop/mute one internet-radio stream at a time.
 
     Audio renditions and captions come from :class:`PlayerTracksMixin`, split
@@ -256,6 +258,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         self._spotify_engine: SpotifyWebEngine | None = None
         self._spotify_token_provider = spotify_token_provider
         self._engine = self._wx_engine
+        install_spotify_poll(self, parent)
         #: Sound Enhancements (3-band EQ + compressor + mono + night mode):
         #: off by default, so normal playback never spawns the ffmpeg relay.
         #: On the mpv engine the same filter graph applies natively (af),
@@ -307,15 +310,10 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
     def play_station(self, station: RadioStation) -> None:
         """Start (or switch to) playing *station*.
 
-        Replaces whatever this controller was playing; the ``before_play``
-        hook additionally silences sibling media (the podcast player) so two
-        streams never play over each other.
-
-        A YouTube station (#1268) needs a network resolve first, so it takes the
-        asynchronous path: state goes to CONNECTING immediately, the resolve runs
-        on a worker thread, and playback starts when it lands. Every other
-        station plays synchronously, exactly as before.
+        Compatible live input buffers before taking over; YouTube resolves
+        asynchronously before reaching the ordinary playback path.
         """
+        self._cancel_buffered_switch()
         if is_retired_somafm_station(
             stream_url=station.stream_url,
             homepage=station.homepage,
@@ -337,6 +335,8 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         if is_youtube_station(station) and not consent_granted(self):
             return  # declined: the ask says so out loud, and nothing changes
         output_device_guard.cancel_rescue(self)
+        if not is_youtube_station(station) and self._stage_buffered_switch(station):
+            return
         self._play_token += 1
         self._playback_url_override = ""
         # Last play's video facts must not describe this one: a station tuned
@@ -638,31 +638,17 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
     def _ensure_spotify_engine(self) -> SpotifyWebEngine | None:
         """Lazily create the Spotify Web Playback engine, or None if the host
         provided no token source (Spotify not signed in)."""
-        if self._spotify_engine is not None:
-            return self._spotify_engine
-        if self._spotify_token_provider is None:
-            return None
-        from quill.ui.spotify.web_player import SpotifyWebEngine
+        from quill.ui.radio.spotify_engine import ensure_spotify_engine
 
-        self._spotify_engine = SpotifyWebEngine(
-            self._parent,
-            token_provider=self._spotify_token_provider,
-            on_playback=self._on_spotify_playback,
-            on_error=self._on_error,
-        )
-        return self._spotify_engine
+        return ensure_spotify_engine(self)
 
     def _on_spotify_playback(self, snapshot: object) -> None:
         """Reflect a Spotify SDK snapshot into the shared playback state so the
         status-bar mini-player and tray track play/pause exactly as for a
         stream (the station's own name is already the status label)."""
-        if self._engine is not self._spotify_engine:
-            return
-        is_playing = bool(getattr(snapshot, "is_playing", False))
-        if is_playing and self._state.state is not RadioPlayerState.PLAYING:
-            self._set_state(RadioPlayerState.PLAYING, message="")
-        elif not is_playing and self._state.state is RadioPlayerState.PLAYING:
-            self._set_state(RadioPlayerState.PAUSED, message="")
+        from quill.ui.radio.spotify_engine import reflect_spotify_playback
+
+        reflect_spotify_playback(self, snapshot)
 
     def _select_engine(self) -> None:
         """Point ``self._engine`` at the backend this station needs.
@@ -935,6 +921,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
             self.play_station(self._state.station)
 
     def stop(self) -> None:
+        self._cancel_buffered_switch()
         # Keep the place first: after the engine stops, there is no position to
         # read, and Stop is the most common way to leave a chapter part-heard.
         self._remember_resume_point()
@@ -1000,6 +987,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
 
     def shutdown(self) -> None:
         """Release the engine; called once, from the frame's close path."""
+        self._shutdown_buffered_switch()
         try:
             self._engine.close()
         except Exception:  # noqa: BLE001 - never block app close

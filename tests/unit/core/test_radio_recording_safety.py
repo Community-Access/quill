@@ -505,9 +505,8 @@ def test_stop_all_cancels_a_reconnect_at_every_step_of_the_hand_off(
     gate.release.set()
 
     assert _until(lambda: len(rig.reports) == 1)
-    assert _live(rig.launched) == []
-    assert recorder.active_count == 0
-    assert recorder.waiting_count == 0
+    assert _until(lambda: recorder.active_count == 0 and recorder.waiting_count == 0)
+    assert _until(lambda: _live(rig.launched) == [])
     assert rig.reports[0].how == "stopped"
     assert counts == [(0, 0)]
     for process in rig.launched[1:]:

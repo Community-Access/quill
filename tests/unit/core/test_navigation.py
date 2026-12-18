@@ -2,6 +2,7 @@ from quill.core.navigation import (
     estimate_page_count,
     estimate_page_for_position,
     estimate_page_start_for_number,
+    estimate_page_starts,
     next_block_start,
     next_heading_start,
     page_start_for_number,
@@ -104,3 +105,12 @@ def test_estimate_page_start_for_number_out_of_range_is_none() -> None:
     text = " ".join(["word"] * 10)  # 1 page at 300/page
     assert estimate_page_start_for_number(text, 2, 300) is None
     assert estimate_page_start_for_number(text, 0, 300) is None
+
+
+def test_estimate_page_starts_matches_per_page_helper_offsets() -> None:
+    words = ["word"] * 900
+    text = " ".join(words)
+    positions = estimate_page_starts(text, 300, 10)
+    assert positions == [
+        estimate_page_start_for_number(text, number, 300) for number in range(1, 4)
+    ]

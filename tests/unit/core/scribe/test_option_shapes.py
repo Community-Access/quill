@@ -28,3 +28,21 @@ def test_invalid_choice_only_resets_that_field(tmp_path, field, bad):
             == load_options(tmp_path / "missing.json").feedback.stage_scope
         )
     assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"open_results": [], "speak_stages": {}, "feedback": {"stage_scope": []}},
+        {"open_results": {}, "speak_stages": [], "last_settings": []},
+    ],
+)
+def test_wrong_typed_choice_and_mapping_fields_load_safely(tmp_path, bad):
+    path = tmp_path / "options.json"
+    path.write_text(json.dumps(bad), encoding="utf-8")
+
+    opts = load_options(path)
+
+    assert opts.open_results == "yes"
+    assert opts.speak_stages == "front"
+    assert opts.last_settings == {}

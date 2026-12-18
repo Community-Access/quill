@@ -68,6 +68,33 @@ class TestIsHtmlDetection:
 class TestCleanHtml:
     """Tests for HTML-to-text cleaning."""
 
+    def test_compact_list_items_keep_separate_lines(self) -> None:
+        html = "<ul><li>First</li><li>Second</li></ul>"
+        text = clean_html(html)
+        assert "First\nSecond" in text
+        assert "FirstSecond" not in text
+
+    def test_nested_list_items_keep_boundaries(self) -> None:
+        html = "<ul><li>Outer<ul><li>Inner one</li><li>Inner two</li></ul></li></ul>"
+        text = clean_html(html)
+        assert "Outer" in text
+        assert "Inner one" in text
+        assert "Inner two" in text
+        assert "OuterInner" not in text
+
+    def test_compact_table_cells_and_rows_keep_boundaries(self) -> None:
+        html = "<table><tr><td>A</td><td>B</td></tr><tr><td>C</td><td>D</td></tr></table>"
+        text = clean_html(html)
+        assert "A\tB" in text
+        assert "C\tD" in text
+        assert "A\tBC\tD" not in text
+
+    def test_empty_table_cells_keep_their_positions(self) -> None:
+        html = "<table><tr><td></td><td>Value</td></tr></table>"
+        text = clean_html(html)
+        assert text.startswith("\t")
+        assert "Value" in text
+
     def test_simple_paragraph_cleanup(self) -> None:
         """Clean simple paragraphs to plain text."""
         html = "<p>Hello world</p>"

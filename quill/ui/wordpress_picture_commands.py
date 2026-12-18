@@ -224,6 +224,7 @@ class WordPressPictureCommands(WordPressReviewCommands):
         if found is None:
             return
         copy, profile = found
+        captured_path = self.host.current_path()
         answer = idlg.ask_image(
             self.host.parent,
             self.host.show_modal,
@@ -247,6 +248,20 @@ class WordPressPictureCommands(WordPressReviewCommands):
             )
 
         def inserted(item: wpm.MediaItem) -> None:
+            current_path = self.host.current_path()
+            if self.local.upload_target_changed(captured_path, current_path):
+                self.host.announce(
+                    f"Picture uploaded to {profile.name}, but the original document is no longer "
+                    "active. No document was changed; reopen that document and insert "
+                    f"{item.filename} from its Media Library."
+                )
+                return
+            if self.local.copy_for_path(captured_path) is None:
+                self.host.announce(
+                    f"Picture uploaded to {profile.name}, but the original document is no longer "
+                    "available. No document was changed."
+                )
+                return
             self.host.insert_text(
                 vr.picture_markup(
                     copy.text_format, item.source_url, answer.alt, answer.caption, item.id

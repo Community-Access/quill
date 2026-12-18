@@ -5,6 +5,8 @@ fakes so no real WebView, network, or Spotify account is touched."""
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 import wx
 
@@ -26,6 +28,7 @@ class _FakeEngine:
         self.loaded: list[str] = []
         self.closed = False
         self.load_result = True
+        self.request_state_calls = 0
 
     def load(self, source: str) -> bool:
         self.loaded.append(source)
@@ -45,6 +48,9 @@ class _FakeEngine:
 
     def set_volume(self, _percent: int) -> None:
         pass
+
+    def request_state(self) -> None:
+        self.request_state_calls += 1
 
 
 def _make_controller() -> tuple[RadioPlayerController, _FakeEngine, _FakeEngine]:
@@ -104,6 +110,23 @@ def test_switching_from_spotify_back_to_a_stream_closes_the_spotify_engine() -> 
     assert spotify_fake.closed is True
     assert controller._engine is wx_fake
     assert controller._spotify_engine is None
+
+
+def test_radio_polls_only_active_spotify_playback() -> None:
+    controller, wx_fake, spotify_fake = _make_controller()
+    controller.play_station(_spotify_station())
+    from quill.ui.radio.playback_state import RadioPlayerState
+    from quill.ui.radio.spotify_poll import _on_spotify_poll
+
+    controller._set_state(RadioPlayerState.PLAYING, message="")
+    event = SimpleNamespace(GetId=lambda: controller._spotify_poll_timer.GetId())
+    _on_spotify_poll(controller, event, controller._spotify_poll_timer)
+    assert spotify_fake.request_state_calls == 1
+
+    controller.play_station(_stream_station())
+    _on_spotify_poll(controller, event, controller._spotify_poll_timer)
+    assert spotify_fake.request_state_calls == 1
+    assert wx_fake.request_state_calls == 0
 
 
 def test_no_token_provider_means_no_spotify_engine() -> None:

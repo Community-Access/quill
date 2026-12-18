@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from quill.core.prompt_library import PromptLibrary
+from quill.core.storage import StoreUnreadableError
 
 
 def _make_lib(tmp_path: Path) -> PromptLibrary:
@@ -112,6 +113,52 @@ class TestUserPrompts:
         lib.disable(p.id)
         enabled_ids = {q.id for q in lib.enabled_only()}
         assert p.id not in enabled_ids
+
+    @pytest.mark.parametrize(
+        "raw",
+        [
+            b"{not json",
+            b"[]",
+            b'{"user_prompts": {}, "builtin_overrides": {}}',
+            b'{"user_prompts": [1], "builtin_overrides": {}}',
+            b'{"user_prompts": [{"name": "incomplete"}], "builtin_overrides": {}}',
+            b"\xff\xfe",
+        ],
+    )
+    def test_unreadable_store_is_never_replaced(self, tmp_path: Path, raw: bytes) -> None:
+        path = tmp_path / "prompts.json"
+        path.write_bytes(raw)
+        lib = PromptLibrary(path)
+
+        with pytest.raises(StoreUnreadableError):
+            lib.add("Do not lose the file", "text", "Custom")
+
+        assert path.read_bytes() == raw
+        assert lib.find_by_name("Do not lose the file") is None
+
+    def test_a_read_failure_at_save_time_does_not_apply_the_change(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        path = tmp_path / "prompts.json"
+        path.write_text(
+            '{"user_prompts": [], "builtin_overrides": {}}',
+            encoding="utf-8",
+        )
+        original = path.read_bytes()
+        lib = PromptLibrary(path)
+        real_read_text = Path.read_text
+
+        def locked(self: Path, *args: object, **kwargs: object) -> str:
+            if self == path:
+                raise PermissionError(13, "sharing violation")
+            return real_read_text(self, *args, **kwargs)  # type: ignore[arg-type]
+
+        monkeypatch.setattr(Path, "read_text", locked)
+        with pytest.raises(StoreUnreadableError):
+            lib.add("Retry later", "text", "Custom")
+
+        assert path.read_bytes() == original
+        assert lib.find_by_name("Retry later") is None
 
 
 class TestBuiltinOverride:

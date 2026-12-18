@@ -2,6 +2,13 @@
 
 ## 1.0.0
 
+- Fixed WordPress image uploads so a completed Paste Image or Picture Maker
+  upload updates only the document that started it. Switching documents while
+  the upload completes never inserts the picture or changes featured-image
+  metadata in another document.
+- Fixed Bulk Change Role Undo to restore every original role, including
+  multi-role and empty role sets, while preserving entries changed since the
+  original action.
 - Every letter in the File and Forms menus now chooses one row (2026-12-14).
   Where two rows shared a letter, pressing it only moved between them. File:
   New Page is G, Save Local As is A and Save Draft to Site is D. Forms: New

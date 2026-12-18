@@ -785,7 +785,7 @@ class BrailleCommandsMixin:
             wildcard=("Braille files (*.brf;*.brl)|*.brf;*.brl|All files (*.*)|*.*"),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
         ) as dialog:  # dialog_button_contract: exempt
-            if dialog.ShowModal() != wx.ID_OK:
+            if self._show_modal_dialog(dialog, "Convert BRF File to Document") != wx.ID_OK:
                 return
             chosen = dialog.GetPath()
         try:

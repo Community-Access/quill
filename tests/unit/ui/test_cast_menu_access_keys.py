@@ -34,6 +34,26 @@ def test_separators_and_literal_ampersands_are_left_alone() -> None:
     assert mnemonic_of(out[2]) != "O"
 
 
+def test_podcast_manager_dialog_has_distinct_composed_mnemonics() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    phase4 = (root / "quill/ui/podcasts/manager_phase4.py").read_text(encoding="utf-8")
+    manager = (root / "quill/ui/podcasts/manager_dialog.py").read_text(encoding="utf-8")
+    assert 'label="Epi&sodes:"' in phase4
+    assert 'label="Fi&nd:"' in phase4
+    assert 'label="Search Ever&ywhere..."' in phase4
+    assert 'label="&New Folder..."' in manager
+    assert 'label="&Import OPML..."' in manager
+
+
+def test_episode_and_podcast_row_menus_reletter_collisions() -> None:
+    episode = unique_access_keys(["&Play", "Mark as &Played"])
+    show = unique_access_keys(["Episode &Filters...", "Un&follow"])
+    assert len(_letters(episode)) == len(set(_letters(episode))), episode
+    assert len(_letters(show)) == len(set(_letters(show))), show
+
+
 @pytest.mark.parametrize(
     "place",
     [

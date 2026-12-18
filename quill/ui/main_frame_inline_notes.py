@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from quill.core.inline_notes import InlineNoteVault
+from quill.core.inline_notes import InlineNote, InlineNoteVault
 from quill.ui.inline_notes_commands import InlineNotesCommandsMixin
 from quill.ui.main_frame_editor_host import QuillEditorHostMixin
 
@@ -114,17 +114,17 @@ class InlineNotesMixin(QuillEditorHostMixin, InlineNotesCommandsMixin):
         except Exception:  # noqa: BLE001
             tab.inline_notes = []
 
-    def _save_inline_notes(self) -> None:
-        """Persist the active document's notes to its tab and (if saved) to disk."""
+    def _set_sidecar_notes(self, notes: list[InlineNote]) -> bool:
+        if not super()._set_sidecar_notes(notes):
+            return False
         tab = self._active_tab()
         if tab is not None:
             tab.inline_notes = list(self._inline_notes)
-        key = InlineNoteVault.key_for(getattr(getattr(self, "document", None), "path", None))
-        if key:
-            try:
-                self._inline_vault().set_notes(key, self._inline_notes)
-            except Exception:  # noqa: BLE001
-                pass
+        return True
+
+    def _save_inline_notes(self) -> None:
+        """Persist session notes when a document gets a path."""
+        self._set_sidecar_notes(self._inline_notes)
 
     # -- browse mode: N / Shift+N ----------------------------------------- #
     def _browse_inline_note(self, *, reverse: bool) -> None:

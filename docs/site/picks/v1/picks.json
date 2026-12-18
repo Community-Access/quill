@@ -1,7 +1,7 @@
 {
   "format": "quillville-picks",
   "version": 1,
-  "updated": "2026-11-09T21:00:46Z",
+  "updated": "2026-12-13T15:10:57Z",
   "title": "QuillVille Community Picks",
   "description": "Stations, podcasts and places the community recommends.",
   "collections": [
@@ -524,6 +524,15 @@
       "title": "Community suggestions",
       "description": "Suggested by the community and approved.",
       "items": [
+        {
+          "id": "disco-magic",
+          "type": "stream",
+          "title": "Disco Magic",
+          "added": "2026-12-13",
+          "description": "Independent radio from Voskresensk, Russia, with disco, Eurodisco, Eurodance and Italo disco. It plays remixes, covers and originals around the clock without ads.",
+          "language": "ru",
+          "stream_url": "https://radio.discomagic.ru/all"
+        },
         {
           "id": "super-hit-mix-radio",
           "type": "stream",

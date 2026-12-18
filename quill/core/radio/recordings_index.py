@@ -23,6 +23,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from quill.core.radio.recording_commands import RECORDING_FILE_SUFFIXES
+from quill.core.radio.schedule_folder import expanded_folder
 
 #: Every extension a recording can have -- the re-encode formats plus every
 #: container a raw capture is named by (``.aac``, ``.mka``, ...; there is no
@@ -221,8 +222,8 @@ def recording_folders(
     # A schedule may save to its own folder (quill-radio #21); its finished
     # recordings are recordings too, so those folders are scanned as well.
     for sched_item in scheduled or []:
-        own = str(getattr(sched_item, "folder", "") or "").strip()
-        if own and all(Path(own) != where for where, _detail in folders):
+        own = expanded_folder(str(getattr(sched_item, "folder", "") or ""))
+        if Path(own).is_absolute() and all(Path(own) != where for where, _detail in folders):
             folders.append((Path(own), ""))
     return folders
 

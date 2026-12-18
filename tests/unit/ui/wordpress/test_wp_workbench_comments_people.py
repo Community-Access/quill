@@ -101,6 +101,14 @@ class ParityApi(FakeApi):
     def post(self, route: str, body: Any = None, **params: Any) -> Any:
         if route in self.refuse:
             raise WordPressApiError("You are not allowed to do that.")
+        if route.startswith("wp/v2/users/"):
+            user_text = route.rsplit("/", 1)[1]
+            if user_text.isdigit():
+                user_id = int(user_text)
+                roles = list((body or {}).get("roles", []) or [])
+                for person in self.people:
+                    if int(person["id"]) == user_id:
+                        person["roles"] = roles
         if route.startswith("wp/v2/comments/") and "status" not in (body or {}):
             self.writes.append(("POST", route, body))
             return {"id": int(route.rsplit("/", 1)[1]), **body}
@@ -230,6 +238,18 @@ def test_bulk_change_role_keeps_you_and_undoes(bench, yes, monkeypatch) -> None:
     assert bench.said[-1].startswith("2 people now Editor")
     bench.run(command("undo"))
     assert ("POST", "wp/v2/users/5", {"roles": ["contributor"]}) in bench.api.writes
+
+
+def test_bulk_change_role_undo_restores_exact_multi_role_sets(bench, yes, monkeypatch) -> None:
+    bench.api.people[1]["roles"] = ["author", "subscriber"]
+    bench.api.people[2]["roles"] = []
+    _users(bench)
+    _select(bench, 1, 2)
+    monkeypatch.setattr(dlg, "ask_choice", lambda *a, **k: 3)  # Editor
+    bench.run(command("change_role"))
+    bench.run(command("undo"))
+    assert ("POST", "wp/v2/users/4", {"roles": ["author", "subscriber"]}) in bench.api.writes
+    assert ("POST", "wp/v2/users/5", {"roles": []}) in bench.api.writes
 
 
 def test_bulk_remove_gives_the_posts_to_one_person_and_cannot_be_undone(

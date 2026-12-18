@@ -49,3 +49,31 @@ def test_run_skips_non_audio_and_current_master(tmp_path: Path) -> None:
     outcome = action.run(_item(audio), {})
     assert outcome.status == "skipped"
     assert "already current" in outcome.message
+
+
+def test_watched_build_reports_saved_audio_without_claiming_markers(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from quill.core.speech import audio_tags_core, ffmpeg
+
+    def encode(args, **kwargs):
+        Path(args[-1]).write_bytes(b"finished audio")
+        return SimpleNamespace(returncode=0)
+
+    def write(*args, **kwargs):
+        raise audio_tags_core.TagWriteError("tag writer unavailable")
+
+    monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(ffmpeg, "probe_duration_ms", lambda path: 800)
+    monkeypatch.setattr("quill.core.media.ffmpeg_run.run_ffmpeg", encode)
+    monkeypatch.setattr(audio_tags_core, "write_mp3_chapters", write)
+    folder = tmp_path / "Book"
+    folder.mkdir()
+    source = folder / "01.wav"
+    source.write_bytes(b"input")
+    outcome = BuildAudiobookAction().run(_item(source), {"format": "mp3"})
+    assert outcome.ok
+    assert outcome.result_path == master_path(folder, "mp3")
+    assert outcome.result_path.read_bytes() == b"finished audio"
+    assert "Chapter markers not written" in outcome.message
+    assert "1 chapters" not in outcome.message

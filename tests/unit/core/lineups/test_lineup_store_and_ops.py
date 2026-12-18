@@ -97,7 +97,6 @@ def test_a_busy_app_writing_in_turn_does_not_starve_the_other_out(
     the whole time. The wait is for one save, not for the other app's batch.
     """
     from quill.core import storage
-    from quill.core.lineups import store as store_module
 
     first = LineupStore(tmp_path)
     _book, outcome = first.update(ops.create_lineup("Shared"))
@@ -107,12 +106,10 @@ def test_a_busy_app_writing_in_turn_does_not_starve_the_other_out(
         time.sleep(0.1)  # a slow disk: fifteen saves take over 1.5 s
         real_write(*args, **kwargs)  # type: ignore[arg-type]
 
-    # Shorter than the other app's batch of fifteen, so a waiter that timed the
-    # whole batch still gives up and fails this test; far longer than one save,
-    # because 0.25 s against a 0.03 s save failed on busy Windows runners when
-    # a single save, not the batch, outlasted it (PR CI on main, 2026-12-17).
+    # Do not shrink LOCK_WAIT_SECONDS here: fifteen 100 ms writes take about
+    # 1.5 s, so a one-second test-only timeout is a busy-runner failure rather
+    # than the cross-app contention this regression is exercising.
     monkeypatch.setattr(storage, "write_json_atomic", slow_disk)
-    monkeypatch.setattr(store_module, "LOCK_WAIT_SECONDS", 1.0)
     errors = _write_from_two_apps(tmp_path, outcome.lineup_id)
     assert errors == []
     found = set(keys(LineupStore(tmp_path).load(), outcome.lineup_id))

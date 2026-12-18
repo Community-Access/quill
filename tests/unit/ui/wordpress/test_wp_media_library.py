@@ -288,6 +288,7 @@ def test_edit_copy_and_remove(wp, wp_site, wp_dialogs, monkeypatch, tmp_path):
     wp_dialogs.press("&Remove from Library...", 0)
     assert "force=true" in wp_site.sent("DELETE", f"{API}/media/5")[0].full_url
     assert f"A copy is in {tmp_path}" in wp.host.said
+    assert wp_dialogs.window["rows"] == []
 
 
 def test_filter_narrows_the_rows(wp, wp_site, wp_dialogs):
