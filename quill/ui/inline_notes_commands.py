@@ -378,7 +378,7 @@ class InlineNotesCommandsMixin(EditorHostMixin):
         if action == "cancel":
             return
         if action == "delete":
-            if self._delete_row(row):
+            if self._confirm_and_delete(row):
                 self._host_say("Inline note deleted.")
             return
         if not body.strip():

@@ -144,6 +144,14 @@ def test_speak_says_the_note_and_twice_edits_it(lite_window, note_dialog) -> Non
     assert win.announcements[-1] == "Inline note updated."
 
 
+def test_edit_delete_path_uses_the_shared_confirmation() -> None:
+    from pathlib import Path
+
+    source = Path("quill/ui/inline_notes_commands.py").read_text(encoding="utf-8")
+    edit_block = source.split('if action == "delete":', 1)[1].split("if not body.strip()", 1)[0]
+    assert "self._confirm_and_delete(row)" in edit_block
+
+
 def test_delete_asks_and_no_keeps_the_note(lite_window, monkeypatch) -> None:
     win, text = _with_both_kinds(lite_window)
     win.control.SetInsertionPoint(text.index("Back up"))
