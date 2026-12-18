@@ -335,16 +335,15 @@ class SpotifyWebEngine:
         """Tear down the WebView and page host (idempotent)."""
         self._closed = True
         self._pending_uri = ""
-        view = self._view
+        view, self._view = self._view, None
+        host, self._page_host = self._page_host, None
         if view is not None and hasattr(view, "Destroy"):
             try:
                 view.Destroy()
             except Exception:  # noqa: BLE001 - teardown must never raise
                 _log.exception("Spotify WebView destroy failed")
-        self._view = None
-        if self._page_host is not None:
-            self._page_host.close()
-            self._page_host = None
+        if host is not None:
+            host.close()
 
     # -- inbound messages -------------------------------------------------------
 
@@ -475,7 +474,9 @@ class _PageHost:
 
     def close(self) -> None:
         try:
-            self._server.shutdown()
+            # shutdown blocks forever if serve_forever never started.
+            if self._thread.is_alive():
+                self._server.shutdown()
             self._server.server_close()
         except Exception:  # noqa: BLE001 - teardown must never raise
             _log.exception("Spotify page host shutdown failed")

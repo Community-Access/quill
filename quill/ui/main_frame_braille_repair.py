@@ -46,7 +46,7 @@ class BrailleRepairMixin:
         menu = wx.Menu()
         items: list[tuple[str, str, object]] = [
             (
-                "Read &Layout Metrics",
+                "Read Layout &Metrics",
                 "braille.read_layout_metrics",
                 self.read_braille_layout_metrics,
             ),

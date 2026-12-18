@@ -10,9 +10,16 @@ TABLE = "| Name | Role |\n| --- | --- |\n| Ann | Lead |\n"
 class _Editor:
     def __init__(self, text: str, caret: int) -> None:
         self.text, self.caret = text, caret
+        self.value_calls = 0
+        self.range_calls = 0
 
     def GetValue(self) -> str:  # noqa: N802 - wx spelling
+        self.value_calls += 1
         return self.text
+
+    def GetRange(self, start: int, end: int) -> str:  # noqa: N802 - wx spelling
+        self.range_calls += 1
+        return self.text[start:end]
 
     def GetInsertionPoint(self) -> int:  # noqa: N802
         return self.caret
@@ -72,6 +79,32 @@ def test_tab_walks_cells_and_adds_a_row_at_the_end() -> None:
 
 def test_tab_outside_a_table_is_tab() -> None:
     assert _Host("plain", 2)._table_tab(backwards=False) is False
+
+
+def test_bare_arrows_in_large_plain_document_never_read_the_full_buffer() -> None:
+    import wx
+
+    text = "Plain text. " * 50_000
+    host = _Host(text, len(text) // 2)
+    host.editor.GetSelection = lambda: (host.editor.caret, host.editor.caret)  # type: ignore[attr-defined]
+    for code in (
+        wx.WXK_LEFT,
+        wx.WXK_RIGHT,
+        wx.WXK_UP,
+        wx.WXK_DOWN,
+    ):
+        assert host._table_arrow(_Arrow(code)) is False
+    assert host.editor.value_calls == 0
+    assert host.editor.range_calls >= 4
+
+
+def test_repeated_tab_in_large_plain_document_never_reads_the_full_buffer() -> None:
+    text = "Plain text. " * 50_000
+    host = _Host(text, len(text) // 2)
+    for backwards in (False, True, False, True):
+        assert host._table_tab(backwards=backwards) is False
+    assert host.editor.value_calls == 0
+    assert host.editor.range_calls >= 4
 
 
 def test_read_only_tab_does_not_add_a_row() -> None:

@@ -215,7 +215,7 @@ class WorkbenchFrame(
         self.tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, lambda _e: self.list.SetFocus())
         self.tree.Bind(wx.EVT_CONTEXT_MENU, lambda _e: self.show_node_menu())
         self.list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_row_selected)
-        self.list.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda _e: self.status.refresh())
+        self.list.Bind(wx.EVT_LIST_ITEM_DESELECTED, self._on_row_deselected)
         self.list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self.default_action())
         self.list.Bind(wx.EVT_CONTEXT_MENU, lambda _e: self.show_row_menu())
         self.filter.Bind(wx.EVT_TEXT_ENTER, lambda _e: self.apply_filter())
@@ -540,12 +540,6 @@ class WorkbenchFrame(
         self.apply_filter()
 
     # -- acting -------------------------------------------------------------------
-
-    def _on_row_selected(self, _event: Any) -> None:
-        row = self.selected_row()
-        if row is not None:
-            self.details.ChangeValue(self.provider.detail(row))
-        self.status.refresh()
 
     def row_actions(self, row: object) -> tuple[list[ActionRow], list[ActionRow]]:
         assert self.current is not None

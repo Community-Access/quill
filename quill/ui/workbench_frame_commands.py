@@ -420,10 +420,26 @@ class WorkbenchCommandsMixin:
         if text_box is not None:
             text_box.SelectAll()
             return
-        for index in range(self.list.GetItemCount()):
-            self.list.Select(index)
+        self._select_all_suppress_refresh = True
+        try:
+            for index in range(self.list.GetItemCount()):
+                self.list.Select(index)
+        finally:
+            self._select_all_suppress_refresh = False
         self.list.SetFocus()
         self.status.refresh()
+
+    def _on_row_selected(self, _event: Any) -> None:
+        if getattr(self, "_select_all_suppress_refresh", False):
+            return
+        row = self.selected_row()
+        if row is not None:
+            self.details.ChangeValue(self.provider.detail(row))
+        self.status.refresh()
+
+    def _on_row_deselected(self, _event: Any) -> None:
+        if not getattr(self, "_select_all_suppress_refresh", False):
+            self.status.refresh()
 
     # -- keys the focused control owns -----------------------------------------
 

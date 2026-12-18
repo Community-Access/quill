@@ -44,17 +44,17 @@ class QuickInsertMixin:
             filled, self._get_clipboard_text_for_abbreviation()
         )
         caret = self.editor.GetInsertionPoint()
-        document_text = self.editor.GetValue()
-        new_text = document_text[:caret] + text + document_text[caret:]
         new_caret = caret + (cursor_offset if has_cursor else len(text))
         self._abbreviation_expansion_guard = True
         try:
-            self.editor.ChangeValue(new_text)
+            from quill.ui.atomic_edit import replace_as_one_undo
+
+            replace_as_one_undo(self.editor, caret, caret, text)
             self.editor.SetInsertionPoint(new_caret)
             self.editor.SetSelection(new_caret, new_caret)
         finally:
             self._abbreviation_expansion_guard = False
-        self.document.set_text(new_text)
+        self.document.set_text(self.editor.GetValue())
         self._record_abbreviation_use(chosen.id)
         self._announce(f"Inserted {chosen.abbreviation}")
 

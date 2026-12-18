@@ -267,6 +267,31 @@ class SpecialCharacterDialog:
             )
         self._summary_timer = wx.CallLater(250, self._say_summary)
 
+    def _apply_search(self) -> None:
+        """Apply the current search immediately and announce its result.
+
+        The text event schedules the spoken summary; direct Enter/test callers
+        use this synchronous path so search state and announcements are exact
+        without waiting for a timer.
+        """
+        self._cancel_summary()
+        query = self._search.GetValue().strip()
+        if query:
+            self._show(catalogue.search(query))
+        else:
+            selection = self._groups.GetSelection()
+            index = selection if selection != wx.NOT_FOUND else 0
+            self._show(
+                catalogue.list_by_category(self._categories[index]) if self._categories else []
+            )
+        count = len(self._rows)
+        if count == 1:
+            self._announce("1 character found.")
+        elif count == 0:
+            self._announce("No matches.")
+        else:
+            self._announce(f"{count} characters found.")
+
     def _on_search_enter(self, _event: wx.CommandEvent) -> None:
         """Enter in the search box moves to the results rather than accepting.
 
