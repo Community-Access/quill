@@ -31,7 +31,7 @@ from quill.core.speech.chapters import (
     Chapter,
     ChapterSection,
     compute_chapters,
-    write_mp3_chapters,
+    tag_exported_mp3,
 )
 from quill.core.speech.earcon import (
     PcmFormat,
@@ -439,10 +439,13 @@ def _finalize(
         if ffmpeg_available():
             try:
                 transcode_to_mp3(assembled_wav, target)
-                write_mp3_chapters(target, chapters, toc_title=options.toc_title)
-                return target
             except TranscodeError as exc:
                 notes.append(f"MP3 encode failed ({exc}); saved WAV instead.")
+            else:
+                warning = tag_exported_mp3(target, chapters, toc_title=options.toc_title)
+                if warning:
+                    notes.append(warning)
+                return target
         else:
             notes.append("ffmpeg not found; saved WAV instead of MP3.")
         target = target.with_suffix(".wav")
