@@ -4826,7 +4826,7 @@ class MainFrame(
             root = wx.BoxSizer(wx.VERTICAL)
 
             msg_label = wx.StaticText(dlg, label=message)
-            msg_label.Wrap(400)
+            msg_label.Wrap(dlg.FromDIP(400))
             root.Add(msg_label, 0, wx.EXPAND | wx.ALL, 12)
 
             hint_label = wx.StaticText(dlg, label="What to try next:")
