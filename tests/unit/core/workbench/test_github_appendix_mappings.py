@@ -171,7 +171,14 @@ def test_the_workbench_filters_a_branch_list_but_leaves_issues_to_github() -> No
     from quill.ui.github_workbench_view import GitHubWorkbenchViewMixin
 
     class _Host(GitHubWorkbenchViewMixin):
-        def load_rows(self, _ref: Any, _node: Any, _query: Any) -> list[object]:
+        def load_rows(
+            self,
+            _ref: Any,
+            _node: Any,
+            _query: Any,
+            *,
+            limit_override: int | None = None,
+        ) -> list[object]:
             return list(_branches())
 
         def row_type(self, _node: Any, _row: object) -> str:

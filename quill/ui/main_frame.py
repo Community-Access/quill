@@ -2266,6 +2266,12 @@ class MainFrame(
     def _activate_tab(self, index: int) -> None:
         if index < 0 or index >= len(self._document_tabs):
             return
+        if index == getattr(self, "_active_tab_index", -1):
+            return
+        if getattr(self.settings, "persistent_undo", False):
+            flush = getattr(self, "flush_persistent_undo", None)
+            if callable(flush):
+                flush()
         # Remember where the cursor was in the document we are leaving, so it is
         # restored next time that file is opened (last-position memory).
         self._remember_active_caret()
@@ -2279,6 +2285,7 @@ class MainFrame(
         self.reset_structure_announcer()
         self.editor = tab.editor
         self.document = tab.document
+        self._refresh_read_only_state()
         # The active document's bookmark set is this tab's own dict (per-document).
         self._bookmarks = getattr(tab, "bookmarks", {})
         self._bookmark_anchors = getattr(tab, "bookmark_anchors", {})
@@ -2302,7 +2309,6 @@ class MainFrame(
         self._refresh_title()
         self._refresh_contextual_menu_items()
         self._refresh_sessions_menu()
-        self._refresh_read_only_state()
         self._say_place_note_if_active(tab)  # a lost place, on arrival (FUX-01)
         # Said once, here, where a file has just been opened: a read-only file
         # typed into for twenty minutes refuses at Ctrl+S, which is the worst
