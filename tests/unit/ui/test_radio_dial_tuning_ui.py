@@ -161,11 +161,9 @@ def row(name: str) -> dial.DialRow:
     return dial.DialRow(key=s.stream_url, station=s, list_kind=dial.FAVORITES)
 
 
-@pytest.fixture
-def rig(wx_session_app: Any, monkeypatch: pytest.MonkeyPatch):
+def _make_rig(monkeypatch: pytest.MonkeyPatch, frame):
     FakeMpv.made = []
     monkeypatch.setattr(engine_selection, "mpv_output_device_available", lambda: True)
-    frame = wx.Frame(None)
     controller = RadioPlayerController(frame, playback_engine="mpv", output_device="Speakers")
     main = FakeMpv(
         on_loaded=controller._on_loaded,
@@ -205,6 +203,23 @@ def rig(wx_session_app: Any, monkeypatch: pytest.MonkeyPatch):
     )()
     ui.shutdown()
     frame.Destroy()
+
+
+@pytest.fixture
+def rig(wx_session_app: Any, monkeypatch: pytest.MonkeyPatch):
+    yield from _make_rig(monkeypatch, wx.Frame(None))
+
+
+@pytest.fixture
+def handoff_rig(monkeypatch: pytest.MonkeyPatch):
+    from types import SimpleNamespace
+
+    from quill.ui.radio import player_controller
+
+    monkeypatch.setattr(
+        player_controller, "create_windows_engine", lambda parent, **kw: FakeMpv(parent, **kw)
+    )
+    yield from _make_rig(monkeypatch, SimpleNamespace(Destroy=lambda: None))
 
 
 def settle(rig: Any, current: dial.DialRow, before: Any = None, after: Any = None) -> None:
@@ -282,14 +297,6 @@ def test_promotion_keeps_every_engine_property(rig):
     assert rig.main.volume == 0
     assert a.key in rig.pool.keys
     assert len(FakeMpv.made) <= dial.MAX_PLAYERS
-
-
-def test_a_cold_station_plays_through_the_ordinary_path(rig):
-    a, c = row("A"), row("C")
-    settle(rig, a)
-    rig.main.connect()
-    settle(rig, c)
-    assert rig.main.loads[-1] == c.station.stream_url
 
 
 def test_enter_commits_with_a_fresh_connection(rig):
@@ -603,3 +610,65 @@ def test_the_hiss_falls_back_to_winsound_when_mci_refuses(monkeypatch) -> None:
     start(_Path("hiss.wav"))
     stop()
     assert calls == ["loop hiss.wav", "stop"]
+
+
+def test_cold_dial_switch_keeps_audio_until_replacement_loads(handoff_rig):
+    rig = handoff_rig
+    a, b = row("A"), row("B")
+    settle(rig, a)
+    rig.main.connect()
+    settle(rig, b)
+    candidate = FakeMpv.made[-1]
+    assert rig.controller.state.station == a.station
+    assert rig.controller.current_engine() is rig.main
+    assert rig.main.volume == 100 and candidate.volume == 0
+    candidate.connect()
+    next(fn for ms, fn in reversed(rig.wx.later) if ms == 100)()
+    assert rig.controller.state.station == b.station
+    assert rig.controller.current_engine() is candidate
+
+
+def test_failed_cold_dial_switch_leaves_previous_station_playing(handoff_rig):
+    rig = handoff_rig
+    a, b = row("A"), row("B")
+    settle(rig, a)
+    rig.main.connect()
+    settle(rig, b)
+    FakeMpv.made[-1].fail()
+    next(fn for ms, fn in reversed(rig.wx.later) if ms == 100)()
+    assert rig.controller.state.station == a.station
+    assert rig.controller.state.state is RadioPlayerState.PLAYING
+    assert rig.app.said == ["Could not open B. Still playing A."]
+
+
+def test_explicit_cold_switch_promotes_without_restarting(handoff_rig, monkeypatch):
+    rig = handoff_rig
+    a, b = row("A"), row("B")
+    controller = rig.controller
+    controller.play_station(a.station)
+    rig.main.connect()
+    controller._switch_pool = rig.pool
+    monkeypatch.setattr(controller, "_schedule_later", rig.wx.CallLater)
+    controller.play_station(b.station)
+    cold = FakeMpv.made[-1]
+    assert controller.state.station == a.station and cold.volume == 0
+    cold.connect()
+    next(fn for ms, fn in reversed(rig.wx.later) if ms == 100)()
+    assert controller.state.station == b.station
+    assert cold.loads == [b.station.stream_url]
+
+
+def test_explicit_stop_rejects_pending_station(handoff_rig, monkeypatch):
+    rig = handoff_rig
+    a, b = row("A"), row("B")
+    controller = rig.controller
+    controller.play_station(a.station)
+    rig.main.connect()
+    controller._switch_pool = rig.pool
+    monkeypatch.setattr(controller, "_schedule_later", rig.wx.CallLater)
+    controller.play_station(b.station)
+    callback = next(fn for ms, fn in reversed(rig.wx.later) if ms == 100)
+    controller.stop()
+    callback()
+    assert controller.state.state is RadioPlayerState.STOPPED
+    assert controller.state.station == a.station
