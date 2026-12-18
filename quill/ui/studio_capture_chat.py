@@ -157,7 +157,8 @@ class ScreenshotChatDialog(wx.Dialog):
         root.Add(close, 0, wx.ALL, 8)
         self.SetSizer(root)
         area = wx.GetClientDisplayRect()
-        self.SetSize((min(850, area.width), min(720, area.height)))
+        desired = self.FromDIP(wx.Size(850, 720))
+        self.SetSize((min(desired.width, area.width), min(desired.height, area.height)))
         self.transcript.SetFocus()
         # a11y: needs manual verification — JAWS/NVDA/Narrator, high contrast,
         # scaling, multiline braille review, tab order and focus return.
