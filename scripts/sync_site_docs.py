@@ -168,6 +168,11 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         "announcement": "announcement.html",
         "keyboard-reference": "keyboard-reference.html",
     },
+    "quilltasks": {
+        "userguide": "userguide.html",
+        "prd": "prd.html",
+        "release-notes": "release-notes-development.html",
+    },
 }
 
 #: app key -> the folder under ``standalone/`` holding its docs, where the two

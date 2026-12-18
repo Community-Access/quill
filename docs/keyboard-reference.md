@@ -580,7 +580,7 @@ Editor commands with default bindings: 623.
 | (unbound by default) | Next Daily Note | `vault.next_daily` |
 | (unbound by default) | Open Vault... | `vault.open` |
 | (unbound by default) | Previous Daily Note | `vault.prev_daily` |
-| (unbound by default) | Publish Note | `vault.publish_note` |
+| (unbound by default) | Prepare Note for Publishing | `vault.publish_note` |
 | (unbound by default) | Go to Note... | `vault.quick_switch` |
 | (unbound by default) | Rename Note... | `vault.rename` |
 | (unbound by default) | Resolve Embed Inline | `vault.resolve_embed` |
