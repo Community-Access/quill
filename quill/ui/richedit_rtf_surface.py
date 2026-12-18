@@ -645,6 +645,9 @@ def create_richedit_rtf(
     except Exception:  # noqa: BLE001 - hosting is best-effort; fall back to wx
         return wx_module.TextCtrl(parent, style=style)
     try:
+        from quill.ui.richedit_neutral_class import apply_if_wanted
+
+        apply_if_wanted(surface)  # experiment: a class JAWS does not special-case
         surface.surface_kind = SURFACE_KIND  # type: ignore[attr-defined]
         # RichEditDocument, not QuillRichEdit: it *is* a QuillRichEdit (every
         # method below is unchanged) plus the paragraph and view capabilities

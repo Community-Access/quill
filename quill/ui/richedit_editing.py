@@ -39,6 +39,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.richedit_neutral_class import apply_if_wanted
 from quill.ui.richedit_rtf_surface import (
     _MAX_HEADING_SCAN_PARAGRAPHS,
     _TOM_AVAILABLE,
@@ -575,3 +576,31 @@ class RichEditDocument(RichEditStructureMixin, QuillRichEdit):
             return str(para.Text or "").strip()
         except Exception:  # noqa: BLE001 - a readback must never break a keypress
             return ""
+
+
+def create_richedit_document(wx_module: Any, parent: Any, style: int, mode: str = PLAIN) -> Any:
+    """Build a document-scale Rich Edit surface wrapped in :class:`RichEditDocument`.
+
+    Mirrors :func:`~quill.ui.richedit_rtf_surface.create_richedit_rtf` -- the same
+    control, the same fallback, the same ``surface_kind`` tag -- and additionally
+    puts the control into *mode* before returning it. The wrapper is attached at
+    ``quill_richedit``, exactly where the base factory puts it, so anything that
+    already talks to a QUILL rich surface talks to this one unchanged.
+    """
+    from quill.ui.richedit_rtf_surface import SURFACE_KIND
+
+    try:
+        surface = wx_module.TextCtrl(
+            parent, style=style | wx_module.TE_RICH2 | wx_module.TE_NOHIDESEL
+        )
+    except Exception:  # noqa: BLE001 - hosting is best effort; fall back to wx
+        surface = wx_module.TextCtrl(parent, style=style)
+    try:
+        apply_if_wanted(surface)  # experiment: a class JAWS does not special-case
+        surface.surface_kind = SURFACE_KIND
+        wrapper = RichEditDocument(surface, mode)
+        surface.quill_richedit = wrapper
+        wrapper.set_text_mode(mode)
+    except Exception:  # noqa: BLE001 - tagging is best effort; the control works
+        pass
+    return surface
