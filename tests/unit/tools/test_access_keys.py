@@ -67,3 +67,11 @@ def test_pronunciation_enabled_and_edit_have_distinct_mnemonics() -> None:
     ).read_text(encoding="utf-8")
     assert 'label="Enabled for e&xport"' in source
     assert '("&Edit...", self._on_edit_entry)' in source
+
+
+def test_screenshot_inspector_export_and_edit_have_distinct_mnemonics() -> None:
+    source = (check_access_keys._REPO_ROOT / "quill/ui/studio_capture_chat.py").read_text(
+        encoding="utf-8"
+    )
+    assert '("&Export description"' in source
+    assert '("Edit a cop&y..."' in source

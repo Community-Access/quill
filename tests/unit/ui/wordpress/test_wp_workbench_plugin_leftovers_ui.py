@@ -402,6 +402,47 @@ def test_zone_locations_refuse_when_changed_on_the_site(bench) -> None:
     assert bench.api.sent == [] and "Nothing was sent" in bench.said[-1]
 
 
+@pytest.mark.parametrize(
+    ("response", "old_locations", "wanted_text"),
+    [
+        ([], [{"code": "US", "type": "country"}], "country US, country CA"),
+        (
+            [{"code": "US", "type": "country"}],
+            [{"code": "US", "type": "country"}],
+            "country US, country CA",
+        ),
+        ({"unexpected": True}, [{"code": "US", "type": "country"}], "country CA"),
+    ],
+)
+def test_zone_locations_not_reported_when_the_site_does_not_confirm(
+    bench, monkeypatch, response, old_locations, wanted_text
+) -> None:
+    route = "wc/v3/shipping/zones/3/locations"
+    bench.api.objects[route] = old_locations
+    bench.answers.texts += [wanted_text]
+
+    def fake_post(_route: str, _body: Any = None, **_params: Any) -> Any:
+        bench.api.sent.append(("POST", _route, copy.deepcopy(_body)))
+        return response
+
+    monkeypatch.setattr(bench.api, "post", fake_post)
+    bench.provider.do_zone_locations(_ref("shop_shipping"), _zone())
+
+    assert bench.api.sent
+    assert "could not confirm" in bench.said[-1].lower() or "only part" in bench.said[-1].lower()
+    assert "changed" not in bench.said[-1].lower().split("not")[0]
+
+
+def test_zone_locations_confirmed_clear_is_successful(bench) -> None:
+    bench.answers.texts += [""]
+    bench.provider.do_zone_locations(_ref("shop_shipping"), _zone())
+
+    route = "wc/v3/shipping/zones/3/locations"
+    assert bench.api.objects[route] == []
+    assert bench.api.sent == [("POST", route, [])]
+    assert bench.said[-1] == "Changed US's locations on Community Radio."
+
+
 def test_tax_rates_and_classes(bench) -> None:
     a, api = bench.answers, bench.api
     a.texts += ["City", "2", "US", "AZ", "", "Tucson"]
@@ -595,6 +636,30 @@ def test_bulk_seo_editor_changes_an_item_where_it_stands(bench, monkeypatch) -> 
     assert "Meta description: Old becomes New words." in a.previews[-1]["lines"]
     _undo(bench)
     assert api.bulk[4]["meta_description"] == "Old"
+
+
+def test_bulk_seo_editor_blocks_a_repeated_enter_for_the_same_inflight_row(bench) -> None:
+    a, api = bench.answers, bench.api
+    bench.provider._bulk_seo_in_flight = {(SITE, "post", 4)}
+    before_texts = len(a.texts)
+    posts = [
+        (
+            "post",
+            {
+                "id": 4,
+                "title": "Hello",
+                "seo_title": "",
+                "meta_description": "Old",
+                "editable": True,
+            },
+        )
+    ]
+
+    bench.provider._bulk_edit_one(SITE, posts, 0, lambda: None)
+
+    assert len(a.texts) == before_texts
+    assert api.sent == []
+    assert "already being changed" in bench.said[-1]
 
 
 def test_new_rows_need_their_capability(bench) -> None:

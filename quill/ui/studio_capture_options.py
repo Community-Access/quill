@@ -10,6 +10,7 @@ from quill.core.screenshot_workspaces import (
     save_workspace,
     workspace_target,
 )
+from quill.ui.cancel_prompts import confirm_discard
 from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.spin_value import spin_value
 
@@ -159,9 +160,15 @@ class CaptureOptionsMixin:
         try:
             name = self.setups.GetStringSelection()
             target, delay, count, interval = workspace_target(name)
-            self.targets.append(target)
-            self.target.Append(target.friendly_label)
-            self.target.SetSelection(len(self.targets) - 1)
+            existing = next(
+                (index for index, current in enumerate(self.targets) if current == target),
+                None,
+            )
+            if existing is None:
+                self.targets.append(target)
+                self.target.Append(target.friendly_label)
+                existing = len(self.targets) - 1
+            self.target.SetSelection(existing)
             if target.kind == "region":
                 self.advanced.SetValue(True)
                 left, top, right, bottom = target.bounds
@@ -182,6 +189,26 @@ class CaptureOptionsMixin:
             self._announce(f"Could not load this setup: {error}. Choose the source again.")
 
     def _remove_setup(self, event):
-        remove_workspace(self.setups.GetStringSelection())
-        self.setups.SetItems(sorted(load_workspaces()))
-        self._announce("Saved setup removed.")
+        name = self.setups.GetStringSelection().strip()
+        if not name or name not in load_workspaces():
+            self._announce("No saved capture setup is selected.")
+            return
+        confirmed = confirm_discard(
+            self.extra_options.GetParent(),
+            f'saved capture setup "{name}"',
+            title="Remove Saved Capture Setup",
+        )
+        if not confirmed:
+            self._announce("Saved capture setup removal cancelled.")
+            return
+        try:
+            removed = remove_workspace(name)
+            if not removed:
+                self._announce("That saved capture setup no longer exists.")
+                return
+            self.setups.SetItems(sorted(load_workspaces()))
+            self.setups.SetSelection(wx.NOT_FOUND)
+            self.setup_name.SetValue("")
+            self._announce("Saved capture setup removed.")
+        except Exception as error:
+            self._announce(f"Could not remove the saved capture setup: {error}")

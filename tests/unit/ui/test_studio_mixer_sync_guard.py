@@ -103,7 +103,48 @@ def test_arrowing_through_the_mixer_changes_no_mute_volume_or_card(parent, monke
         assert writes == []
         dialog.input_mute.SetValue(True)
         dialog._volume_changed(None)
-        assert writes == [("set_input_mute", "{mic}", True), ("set_process_volume", 321, 0.8)]
+        assert writes == [("set_input_mute", "{line}", True), ("set_process_volume", 321, 0.8)]
+    finally:
+        dialog.Destroy()
+
+
+def test_mixer_refresh_preserves_selected_devices_by_stable_id(parent, monkeypatch):
+    from quill.platform.windows import audio_routing, audio_sessions
+    from quill.ui.studio_mixer import StudioMixerDialog
+
+    speakers = audio_routing.AudioDevice("{spk}", "Speakers", 0, True, True)
+    headset = audio_routing.AudioDevice("{hs}", "Headset", 0)
+    mic = audio_routing.AudioDevice("{mic}", "Microphone", 1, True, True)
+    line_in = audio_routing.AudioDevice("{line}", "Line in", 1)
+    device_order = {"playback": [speakers, headset], "recording": [mic, line_in]}
+
+    monkeypatch.setattr(audio_sessions, "list_sessions", lambda: [])
+    monkeypatch.setattr(
+        audio_routing,
+        "list_devices",
+        lambda flow=0: (
+            list(device_order["playback"])
+            if flow == audio_routing.RENDER
+            else list(device_order["recording"])
+        ),
+    )
+    monkeypatch.setattr(audio_routing, "input_level", lambda _device: (0.5, False))
+
+    dialog = StudioMixerDialog(parent, announce=lambda _t: None)
+    try:
+        dialog.playback.Select(1)
+        dialog.recording.Select(1)
+        device_order["playback"] = [headset, speakers]
+        device_order["recording"] = [line_in, mic]
+
+        dialog.refresh()
+
+        playback_row = dialog.playback.GetFirstSelected()
+        recording_row = dialog.recording.GetFirstSelected()
+        assert 0 <= playback_row < 2
+        assert dialog.playback.GetItemText(playback_row, 0) == "Headset"
+        assert 0 <= recording_row < 2
+        assert dialog.recording.GetItemText(recording_row, 0) == "Line in"
     finally:
         dialog.Destroy()
 

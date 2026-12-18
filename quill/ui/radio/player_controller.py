@@ -57,6 +57,7 @@ from quill.ui.radio.playback_state import (
 )
 from quill.ui.radio.playback_url import PlaybackUrlMixin
 from quill.ui.radio.player_tracks import PlayerTracksMixin
+from quill.ui.radio.spotify_poll import install_spotify_poll
 from quill.ui.radio.youtube_playback import begin_youtube_play, consent_granted, is_youtube_station
 
 if TYPE_CHECKING:
@@ -256,6 +257,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         self._spotify_engine: SpotifyWebEngine | None = None
         self._spotify_token_provider = spotify_token_provider
         self._engine = self._wx_engine
+        install_spotify_poll(self, parent)
         #: Sound Enhancements (3-band EQ + compressor + mono + night mode):
         #: off by default, so normal playback never spawns the ffmpeg relay.
         #: On the mpv engine the same filter graph applies natively (af),
@@ -638,31 +640,17 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
     def _ensure_spotify_engine(self) -> SpotifyWebEngine | None:
         """Lazily create the Spotify Web Playback engine, or None if the host
         provided no token source (Spotify not signed in)."""
-        if self._spotify_engine is not None:
-            return self._spotify_engine
-        if self._spotify_token_provider is None:
-            return None
-        from quill.ui.spotify.web_player import SpotifyWebEngine
+        from quill.ui.radio.spotify_engine import ensure_spotify_engine
 
-        self._spotify_engine = SpotifyWebEngine(
-            self._parent,
-            token_provider=self._spotify_token_provider,
-            on_playback=self._on_spotify_playback,
-            on_error=self._on_error,
-        )
-        return self._spotify_engine
+        return ensure_spotify_engine(self)
 
     def _on_spotify_playback(self, snapshot: object) -> None:
         """Reflect a Spotify SDK snapshot into the shared playback state so the
         status-bar mini-player and tray track play/pause exactly as for a
         stream (the station's own name is already the status label)."""
-        if self._engine is not self._spotify_engine:
-            return
-        is_playing = bool(getattr(snapshot, "is_playing", False))
-        if is_playing and self._state.state is not RadioPlayerState.PLAYING:
-            self._set_state(RadioPlayerState.PLAYING, message="")
-        elif not is_playing and self._state.state is RadioPlayerState.PLAYING:
-            self._set_state(RadioPlayerState.PAUSED, message="")
+        from quill.ui.radio.spotify_engine import reflect_spotify_playback
+
+        reflect_spotify_playback(self, snapshot)
 
     def _select_engine(self) -> None:
         """Point ``self._engine`` at the backend this station needs.

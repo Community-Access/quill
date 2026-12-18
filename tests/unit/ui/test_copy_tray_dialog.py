@@ -43,3 +43,8 @@ def test_accepts_optional_announce_cb() -> None:
 def test_show_delegates_to_show_modal_dialog() -> None:
     assert "from quill.ui.dialog_contract import show_modal_dialog" in SOURCE
     assert 'return show_modal_dialog(self.dialog, "Copy Tray")' in SOURCE
+
+
+def test_pinned_and_unpinned_labels_use_distinct_mnemonics() -> None:
+    assert 'SetLabel("&Unpin" if slot.pinned else "P&in")' in SOURCE
+    assert 'SetLabel("Un&pin"' not in SOURCE

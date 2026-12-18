@@ -101,7 +101,13 @@ class ManagerDownloadsMixin:
 
     def on_download_status_changed(self, item: DownloadItem) -> None:
         """Called (off the UI thread) by the mixin's queue callback."""
-        self._wx.CallAfter(self._refresh_episode_row_for_item, item)
+
+        def apply() -> None:
+            if getattr(self, "_podcast_manager_closed", False):
+                return
+            self._refresh_episode_row_for_item(item)
+
+        self._wx.CallAfter(apply)
 
     def on_download_completed(self, item: DownloadItem) -> None:
         def apply() -> None:
@@ -112,7 +118,8 @@ class ManagerDownloadsMixin:
                 if episode is not None:
                     episode.downloaded_path = str(item.destination)
             self._on_library_changed()
-            self._refresh_episode_row_for_item(item)
+            if not getattr(self, "_podcast_manager_closed", False):
+                self._refresh_episode_row_for_item(item)
 
         self._wx.CallAfter(apply)
 

@@ -194,7 +194,7 @@ class WorkbenchShopSetupCommands(WorkbenchShopCareCommands):
         api = self.ctx(row.site).api  # type: ignore[attr-defined]
         route = f"{setup.ZONES}/{row.object_id}/locations"
 
-        def work() -> list[Any]:
+        def work() -> tuple[list[Any], list[Any]]:
             now = api.get(route)
             if setup.location_words(now if isinstance(now, list) else []) != setup.location_words(
                 old
@@ -206,13 +206,30 @@ class WorkbenchShopSetupCommands(WorkbenchShopCareCommands):
                     "Nothing was sent. F5 reads them again."
                 )
             answer = api.post(route, new)
-            return answer if isinstance(answer, list) else []
+            if not isinstance(answer, list):
+                answer = []
+            confirmed = api.get(route)
+            return answer, confirmed if isinstance(confirmed, list) else []
 
-        def done(answer: list[Any]) -> None:
-            kept = setup.location_words(answer) == setup.location_words(new)
-            said = f"Changed {row.title}'s locations on {row.site}." + (
-                "" if kept or not answer else " The site did not keep them all."
-            )
+        def done(result: tuple[list[Any], list[Any]]) -> None:
+            answer, confirmed = result
+            kept = setup.location_words(confirmed) == setup.location_words(new)
+            if not kept:
+                reported = setup.location_words(answer)
+                partial = bool(reported) and bool(setup.location_words(new))
+                said = (
+                    f"The site reported only part of {row.title}'s locations."
+                    if partial
+                    else (
+                        f"Could not confirm {row.title}'s locations on {row.site}; "
+                        "nothing was recorded as changed."
+                    )
+                )
+                self.say(said)  # type: ignore[attr-defined]
+                self.refresh()  # type: ignore[attr-defined]
+                return
+
+            said = f"Changed {row.title}'s locations on {row.site}."
             back = [{"code": loc.get("code"), "type": loc.get("type")} for loc in old]
             undo = lambda: (api.post(route, back), f"Put {row.title}'s locations back.")[1]  # noqa: E731
             self.history.record(Change(f"{row.site}: {row.title}", said, undo=undo))  # type: ignore[attr-defined]
