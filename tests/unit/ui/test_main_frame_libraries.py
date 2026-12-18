@@ -155,3 +155,20 @@ def test_open_skill_library_uses_show_modal_dialog(monkeypatch) -> None:
     frame.open_skill_library()
 
     assert modal_calls == ["Skill Library"]
+
+
+def test_prompt_late_completion_after_close_is_ignored() -> None:
+    from quill.ui.prompt_library_dialog import PromptLibraryDialog
+
+    library = PromptLibraryDialog.__new__(PromptLibraryDialog)
+    library._closed = True
+    library._running = True
+    library._set_status = lambda *_args: (_ for _ in ()).throw(
+        AssertionError("late completion touched status")
+    )
+    library._update_buttons = lambda: (_ for _ in ()).throw(
+        AssertionError("late completion updated buttons")
+    )
+
+    library._on_result("late answer", "model", "provider")
+    library._on_run_error("late failure")
