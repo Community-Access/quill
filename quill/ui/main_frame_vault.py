@@ -858,7 +858,7 @@ class VaultMixin:
         if payload is None:
             self._set_status("Publishing notes is not enabled yet")
             return
-        self._announce(f"Prepared '{payload.title}' to publish.")
+        self._announce(f"Prepared '{payload.title}' for review; no note was published.")
 
     def _register_vault_commands(self) -> None:
         self.commands.try_register(
@@ -982,7 +982,7 @@ class VaultMixin:
         # is hidden from the menu and palette in a profile without WordPress.
         self.commands.try_register(
             "vault.publish_note",
-            "Publish Note",
+            "Prepare Note for Publishing",
             self.publish_current_note,
             self._binding_for("vault.publish_note"),
             feature_id="core.wordpress",
