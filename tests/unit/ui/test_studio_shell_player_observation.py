@@ -88,14 +88,28 @@ def test_per_book_volume_and_mute_persist(app, tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("QUILL_DATA_DIR", str(tmp_path))
     frame = _make_frame(tmp_path)
     try:
-        path = str(tmp_path / "book.m4b")
-        frame._on_player_ready(_FakePlayer(), path)
-        frame._on_book_volume(path, 37)
-        frame._on_book_mute(path, True)
+        from quill.core import persistence_outcome
         from quill.core.audio_studio.book_prefs import get_prefs, load_prefs
+        from quill.core.paths import app_data_dir
+
+        outcomes: list[object] = []
+        stop = persistence_outcome.subscribe(outcomes.append)
+        path = str(tmp_path / "book.m4b")
+        try:
+            frame._on_player_ready(_FakePlayer(), path)
+            frame._on_book_volume(path, 37)
+            frame._on_book_mute(path, True)
+        finally:
+            stop()
 
         reloaded = load_prefs(tmp_path)
-        assert get_prefs(reloaded, path).volume_percent == 37
+        # Intermittent on Windows CI ("reload reads -1"): say where the save
+        # went and how it ended, so the next failure names its cause.
+        why = (
+            f"app_data_dir()={app_data_dir()} tmp_path={tmp_path} "
+            f"files={sorted(p.name for p in tmp_path.iterdir())} outcomes={outcomes}"
+        )
+        assert get_prefs(reloaded, path).volume_percent == 37, why
         assert get_prefs(reloaded, path).muted is True
     finally:
         frame.frame.Destroy()

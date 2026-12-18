@@ -60,7 +60,7 @@ def _store_path(data_dir: Path) -> Path:
 def load_sleep_setting(data_dir: Path) -> SleepTimerSetting:
     """Read the setting (an absent or broken file reads as disabled, 30 min)."""
     try:
-        raw = json.loads(_store_path(data_dir).read_text(encoding="utf-8"))
+        raw = json.loads(storage.read_text_retrying(_store_path(data_dir)))
     except (OSError, ValueError):
         return SleepTimerSetting()
     if not isinstance(raw, dict):
