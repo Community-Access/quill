@@ -553,7 +553,8 @@ you do, use a clipboard manager alongside QUILL. The two do different jobs.
 
 `Alt+Shift+C` copies the selection and adds a note of where it came from in
 the document. With nothing selected, QUILL copies the current line. This is
-handy for notes, reviews and gathering evidence.
+handy for notes, reviews and gathering evidence. If the clipboard refuses
+the copy, your selection stays in place. Try `Alt+Shift+C` again.
 
 In a Markdown document you can choose what goes on the clipboard, under
 **Settings > Editing > Markdown clipboard format**. **Plain text only** (the
@@ -658,6 +659,10 @@ the box and browse one of fifteen groups: whitespace, dashes, quotes,
 invisibles, typography, legal and reference marks, currency, maths and units,
 fractions, superscripts and ordinals, arrows, accented letters (small and
 capital), Greek, and punctuation from other languages.
+
+Pause after typing to hear how many characters match or that nothing
+matched. Clear the search to hear the size of the selected group. Press Enter
+to move to the results when there is a match.
 
 Each row shows the character, its name and its code point, and a description
 pane changes as you arrow. **The search box is also the code-point box**:
