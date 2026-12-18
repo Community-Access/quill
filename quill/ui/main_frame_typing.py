@@ -80,6 +80,9 @@ class TypingPathMixin:
             text = self.editor.GetValue()
         self._browse_navigation_cache = None
         self.document.set_text(text)
+        reanchor = getattr(self, "reanchor_numbered_bookmarks", None)
+        if callable(reanchor):
+            reanchor(text)
         # Title bar only -- _refresh_title would drag the whole statusbar
         # refresh (several O(n) buffer reads) back onto the synchronous path.
         # The statusbar catches up in the deferred pass below.
