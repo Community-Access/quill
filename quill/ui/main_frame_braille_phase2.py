@@ -73,15 +73,15 @@ class BraillePhase2CommandsMixin(BrailleCuesMixin):
         navigation.AppendSeparator()
         navigation.Append(
             self._id_braille_go_to_print_page,
-            self._menu_label("Go to &Print Page...", "braille.go_to_print_page"),
+            self._menu_label("Go to P&rint Page...", "braille.go_to_print_page"),
         )
         navigation.Append(
             self._id_braille_next_print_change,
-            self._menu_label("&Next Print Page Change", "braille.next_print_page_change"),
+            self._menu_label("Next Print Page C&hange", "braille.next_print_page_change"),
         )
         navigation.Append(
             self._id_braille_prev_print_change,
-            self._menu_label("&Previous Print Page Change", "braille.previous_print_page_change"),
+            self._menu_label("Previous Print Page Ch&ange", "braille.previous_print_page_change"),
         )
 
     def _bind_phase2_braille_items(self) -> None:

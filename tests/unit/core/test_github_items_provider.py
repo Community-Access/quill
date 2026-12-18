@@ -645,6 +645,18 @@ def test_fetch_branches_maps_commit_metadata(
     assert b.url == "https://github.com/owner/repo/tree/main"
 
 
+def test_fetch_branches_limit_none_reads_every_branch(
+    provider: GitHubItemsProvider, repo: _FakeRepo
+) -> None:
+    repo._branches = [
+        SimpleNamespace(name=f"branch-{index}", commit=None, protected=False)
+        for index in range(150)
+    ]
+    branches = provider.fetch_branches("owner/repo", limit=None)
+    assert len(branches) == 150
+    assert branches[-1].name == "branch-149"
+
+
 def test_fetch_commits_short_sha_and_stats(provider: GitHubItemsProvider, repo: _FakeRepo) -> None:
     repo._commits = [
         SimpleNamespace(

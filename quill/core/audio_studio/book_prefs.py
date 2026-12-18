@@ -80,7 +80,7 @@ def _store_path(data_dir: Path) -> Path:
 def load_prefs(data_dir: Path) -> BookPrefsStore:
     """Read the store (an absent or broken file reads as empty)."""
     try:
-        raw = json.loads(_store_path(data_dir).read_text(encoding="utf-8"))
+        raw = json.loads(storage.read_text_retrying(_store_path(data_dir)))
     except (OSError, ValueError):
         return BookPrefsStore()
     if not isinstance(raw, dict):

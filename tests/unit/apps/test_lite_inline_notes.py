@@ -209,6 +209,27 @@ def test_list_remove_all_copy_and_export(lite_window, monkeypatch, fake_wx_dialo
     assert "2 notes removed" in win.announcements
 
 
+def test_export_confirms_the_normalized_existing_target(
+    lite_window, monkeypatch, fake_wx_dialog, tmp_path
+) -> None:
+    win, _text = _with_both_kinds(lite_window)
+    target = tmp_path / "notes.json"
+    target.write_text("keep me", encoding="utf-8")
+    fake_wx_dialog("FileDialog", wx.ID_OK, GetPath=str(tmp_path / "notes"), GetFilterIndex=1)
+    asked: list[str] = []
+    monkeypatch.setattr(win, "_host_ask_yes_no", lambda m, _c: asked.append(m) or False)
+
+    def fake_list(_wx, _parent, _show, host):
+        host.export(host.rows())
+        return None
+
+    monkeypatch.setattr("quill.ui.inline_notes_list_dialog.show_inline_notes_list", fake_list)
+    win.cmd_list_inline_notes()
+    assert target.read_text(encoding="utf-8") == "keep me"
+    assert 'Replace the existing file "notes.json"' in asked[0]
+    assert win.announcements[-1] == "Inline notes export cancelled."
+
+
 def test_an_orphaned_note_is_listed_last_and_cannot_be_gone_to(lite_window, monkeypatch):
     from quill.core.inline_notes import InlineNote
 

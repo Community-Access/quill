@@ -141,9 +141,9 @@ class GhBridgeMixin:
         elif action == "View Codespace Health":
             self._gh_bridge_view_codespace(chosen)
         elif action == "Stop":
-            self._gh_bridge_stop_codespace(chosen.name)
+            self._gh_bridge_stop_codespace(chosen)
         elif action == "Delete":
-            self._gh_bridge_delete_codespace(chosen.name)
+            self._gh_bridge_delete_codespace(chosen)
 
     def _gh_bridge_open_codespace(self, info: Any) -> None:
         if not self._gh_bridge_confirm(
@@ -203,15 +203,36 @@ class GhBridgeMixin:
             "\n".join(details), "Codespace Health", self._wx.ICON_INFORMATION | self._wx.OK
         )
 
-    def _gh_bridge_stop_codespace(self, name: str) -> None:
+    def _gh_bridge_stop_codespace(self, info: Any) -> None:
+        name = info if isinstance(info, str) else getattr(info, "name", "")
+        repository = "" if isinstance(info, str) else str(getattr(info, "repository", "") or "")
         gh_path = self._gh_bridge_ready()
         if gh_path is None:
+            return
+        try:
+            login = self._gh_bridge_account(gh_path)
+        except Exception as exc:  # noqa: BLE001
+            self._set_status(f"Could not verify the GitHub account: {exc}")
+            return
+        target = f"codespace {name!r}"
+        if repository:
+            target += f" in {repository}"
+        if not self._gh_bridge_confirm(
+            f"Stop {target} using GitHub account {login}?\n\n"
+            "No remote action happens unless you confirm.",
+            "Confirm Stop Codespace",
+        ):
+            self._set_status("Codespace stop cancelled")
             return
 
         def work(_progress: object) -> object:
             from quill.core.github.gh_bridge import stop_codespace
 
-            self._gh_bridge_account(gh_path)
+            current = self._gh_bridge_account(gh_path)
+            if current.casefold() != login.casefold():
+                raise RuntimeError(
+                    "The GitHub CLI account changed. Review the target and try again."
+                )
             stop_codespace(name, gh_path=gh_path, runner=self._gh_bridge_runner())
             return None
 
@@ -219,20 +240,35 @@ class GhBridgeMixin:
             f"Stopping {name}", work, lambda _r: self._set_status(f"Stopped {name}")
         )
 
-    def _gh_bridge_delete_codespace(self, name: str) -> None:
-        if not self._gh_bridge_confirm(
-            f"Delete codespace {name!r}? This cannot be undone.", "Confirm Delete"
-        ):
-            self._set_status("Delete cancelled")
-            return
+    def _gh_bridge_delete_codespace(self, info: Any) -> None:
+        name = info if isinstance(info, str) else getattr(info, "name", "")
+        repository = "" if isinstance(info, str) else str(getattr(info, "repository", "") or "")
         gh_path = self._gh_bridge_ready()
         if gh_path is None:
+            return
+        try:
+            login = self._gh_bridge_account(gh_path)
+        except Exception as exc:  # noqa: BLE001
+            self._set_status(f"Could not verify the GitHub account: {exc}")
+            return
+        target = f"codespace {name!r}"
+        if repository:
+            target += f" in {repository}"
+        if not self._gh_bridge_confirm(
+            f"Delete {target} using GitHub account {login}? This cannot be undone.",
+            "Confirm Delete",
+        ):
+            self._set_status("Delete cancelled")
             return
 
         def work(_progress: object) -> object:
             from quill.core.github.gh_bridge import delete_codespace
 
-            self._gh_bridge_account(gh_path)
+            current = self._gh_bridge_account(gh_path)
+            if current.casefold() != login.casefold():
+                raise RuntimeError(
+                    "The GitHub CLI account changed. Review the target and try again."
+                )
             delete_codespace(name, gh_path=gh_path, runner=self._gh_bridge_runner())
             return None
 

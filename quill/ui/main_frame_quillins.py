@@ -558,27 +558,27 @@ class QuillinsMenuMixin:
         timer_cls = getattr(wx, "Timer", None)
         if timer_cls is None:
             return
-        timers: list[Any] = []
+        timers: list[tuple[Any, Any]] = []
         for sched in manifest.contributes.schedule:
             timer = timer_cls(self.frame)
-            self.frame.Bind(
-                wx.EVT_TIMER,
-                lambda _e, m=manifest, d=directory, s=sched: self._on_quillin_timer(m, d, s),
-                timer,
-            )
+            handler = lambda _e, m=manifest, d=directory, s=sched: self._on_quillin_timer(m, d, s)  # noqa: E731
+            if callable(getattr(self.frame, "Bind", None)):
+                self.frame.Bind(wx.EVT_TIMER, handler, timer)
             timer.Start(int(sched.interval_seconds) * 1000)
-            timers.append(timer)
+            timers.append((timer, handler))
         if timers:
             self._quillin_timers[manifest.id] = timers
 
     def _stop_quillin_timers(self, quillin_id: str) -> None:
-        """Stop and forget all timers for a Quillin (disable/remove/reload)."""
-
         timers = self._quillin_timers.pop(quillin_id, [])
-        for timer in timers:
-            stop = getattr(timer, "Stop", None)
-            if callable(stop):
-                stop()
+        for timer, handler in timers:
+            if callable(getattr(timer, "Stop", None)):
+                timer.Stop()
+            if callable(getattr(self.frame, "Unbind", None)):
+                try:
+                    self.frame.Unbind(self._wx.EVT_TIMER, handler=handler, source=timer)
+                except (TypeError, RuntimeError):
+                    pass
 
     def _on_quillin_timer(self, manifest: ExtensionManifest, directory: Path, sched: Any) -> None:
         """A schedule timer fired: run its handler in a background thread."""

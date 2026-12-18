@@ -607,7 +607,9 @@ def test_closed_manager_status_callback_does_not_touch_widgets() -> None:
     ManagerDownloadsMixin.on_download_status_changed(host, item)
 
 
-def test_closed_manager_completion_updates_library_but_not_widgets(tmp_path) -> None:
+def test_closed_manager_completion_neither_saves_nor_touches_widgets(tmp_path) -> None:
+    # The owning frame records the path and saves before notifying the
+    # Manager, so the Manager must not write the library a second time.
     episode = PodcastEpisode(guid="episode", title="Episode", audio_url="u")
     show = PodcastShow(id="show", title="Show", episodes=[episode])
     library = PodcastLibrary(shows=[show])
@@ -626,9 +628,12 @@ def test_closed_manager_completion_updates_library_but_not_widgets(tmp_path) -> 
         url="https://example.test/audio",
         destination=tmp_path / "episode.mp3",
     )
+    host.on_download_status_changed = lambda changed: (
+        ManagerDownloadsMixin.on_download_status_changed(host, changed)
+    )
     ManagerDownloadsMixin.on_download_completed(host, item)
-    assert episode.downloaded_path == str(tmp_path / "episode.mp3")
-    assert saved == [True]
+    assert saved == []
+    assert not episode.downloaded_path
 
 
 def test_favorite_and_inbox_flags_refill_virtual_view_without_full_tree_rebuild() -> None:

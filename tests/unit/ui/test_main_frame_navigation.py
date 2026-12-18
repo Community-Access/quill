@@ -1050,6 +1050,15 @@ def test_extract_list_manager_state_tracks_nested_items() -> None:
     assert [item.level for item in state.items] == [0, 1, 0]
 
 
+def test_list_manager_move_uses_sibling_subtree_operation() -> None:
+    from pathlib import Path
+
+    source = Path("quill/ui/main_frame_list_manager.py").read_text(encoding="utf-8")
+    assert "from quill.core.lists.nesting import move_subtree" in source
+    assert "move_subtree(working_items, index, -1)" in source
+    assert "move_subtree(working_items, index, 1)" in source
+
+
 def test_open_outline_navigator_routes_epub_to_epub_navigator() -> None:
     frame = _build_frame("# EPUB: Book", insertion_point=0)
     frame.document.path = Path("book.epub")
