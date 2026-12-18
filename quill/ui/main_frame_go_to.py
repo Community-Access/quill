@@ -20,7 +20,7 @@ moving is ``_move_point`` and the location ring next door.
 
 from __future__ import annotations
 
-from quill.core.navigation import estimate_page_count, estimate_page_start_for_number
+from quill.core.navigation import estimate_page_starts
 from quill.core.pdf_open import outline_places, page_places
 from quill.ui.go_to_dialog import GoToTarget, ask_go_to
 
@@ -114,13 +114,11 @@ class GoToMixin:
         if real:
             return [GoToTarget(label=label, position=start) for label, start in real]
         words_per_page = int(getattr(self.settings, "page_estimate_words_per_page", 300) or 300)
-        total = estimate_page_count(text, words_per_page)
-        targets: list[GoToTarget] = []
-        for number in range(1, min(total, _MAX_LISTED_PAGES) + 1):
-            position = estimate_page_start_for_number(text, number, words_per_page)
-            if position is None:
-                break
-            targets.append(GoToTarget(label=f"~{number} (estimated)", position=position))
+        positions = estimate_page_starts(text, words_per_page, _MAX_LISTED_PAGES)
+        targets = [
+            GoToTarget(label=f"~{number} (estimated)", position=position)
+            for number, position in enumerate(positions, start=1)
+        ]
         return targets
 
     def _go_to_outline_targets(self, text: str) -> list[GoToTarget]:
