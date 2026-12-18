@@ -89,6 +89,16 @@ def test_only_window_display_and_desktop_are_offered(parent, tmp_path):
         dialog.Destroy()
 
 
+def test_sound_source_columns_use_dpi_aware_widths(parent, tmp_path):
+    dialog, _ = _dialog(parent, tmp_path)
+    try:
+        assert [dialog.source_list.GetColumnWidth(column) for column in range(3)] == [
+            dialog.FromDIP(width) for width in (260, 140, 90)
+        ]
+    finally:
+        dialog.Destroy()
+
+
 def test_privacy_defaults_app_on_reader_mic_system_off(parent, tmp_path):
     dialog, _ = _dialog(parent, tmp_path)
     try:
