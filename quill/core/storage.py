@@ -91,6 +91,18 @@ def _atomic_replace(temp_path: Path, path: Path) -> None:
     retry_on_transient_lock(lambda: temp_path.replace(path))
 
 
+def read_text_retrying(path: Path, encoding: str = "utf-8") -> str:
+    """Read ``path`` as text, retrying a transient Windows lock like a save does.
+
+    A scanner or backup agent can hold a file it just watched being replaced.
+    Writes already ride that out (:func:`_atomic_replace`); a reader that gave
+    up at once and treated the store as empty would then save that emptiness
+    back over every entry the file held. A missing file still raises
+    ``FileNotFoundError`` immediately.
+    """
+    return retry_on_transient_lock(lambda: path.read_text(encoding=encoding))
+
+
 def read_json_or_default(path: Path, default: Any) -> Any:
     """Read a JSON file, returning ``default`` when it is missing or unreadable.
 
