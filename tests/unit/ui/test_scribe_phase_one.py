@@ -196,6 +196,38 @@ def test_other_apps_never_hand_an_epub_to_lite_and_name_the_app_they_tried(
     assert scribe_app_host.epub_note(job) == ""
 
 
+def test_scribe_lite_fallback_uses_the_shared_launch_helper(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core import app_launcher
+    from quill.ui import scribe_app_host
+
+    launched: list[list[str]] = []
+    monkeypatch.setattr(app_launcher, "launch_app", lambda *_a, **_k: False)
+    monkeypatch.setattr(
+        app_launcher, "launch_argv", lambda argv: launched.append(list(argv)) or True
+    )
+    lite = "C:\\QUILL Lite\\QuillLite.exe"
+    monkeypatch.setattr(scribe_app_host, "_lite_launcher", lambda: [lite])
+    path = tmp_path / "My Scribe 文档.pdf"
+
+    assert scribe_app_host.open_in_editor(path) == "QUILL Lite"
+    assert launched == [[lite, str(path)]]
+
+
+def test_scribe_lite_fallback_reports_a_failed_launch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core import app_launcher
+    from quill.ui import scribe_app_host
+
+    monkeypatch.setattr(app_launcher, "launch_app", lambda *_a, **_k: False)
+    monkeypatch.setattr(app_launcher, "launch_argv", lambda _argv: False)
+    monkeypatch.setattr(scribe_app_host, "_lite_launcher", lambda: ["C:\\QuillLite.exe"])
+
+    assert scribe_app_host.open_in_editor(tmp_path / "Notes.pdf") == ""
+
+
 def test_other_apps_show_the_accessible_html_readable_in_the_browser(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
