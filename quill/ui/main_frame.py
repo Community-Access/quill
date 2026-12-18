@@ -2266,6 +2266,12 @@ class MainFrame(
     def _activate_tab(self, index: int) -> None:
         if index < 0 or index >= len(self._document_tabs):
             return
+        if index == getattr(self, "_active_tab_index", -1):
+            return
+        if getattr(self.settings, "persistent_undo", False):
+            flush = getattr(self, "flush_persistent_undo", None)
+            if callable(flush):
+                flush()
         # Remember where the cursor was in the document we are leaving, so it is
         # restored next time that file is opened (last-position memory).
         self._remember_active_caret()
