@@ -17,6 +17,7 @@ from quill.core.github.workbench_window_menu import WINDOW_MENU  # noqa: E402
 from quill.core.workbench.menus import problems, rows  # noqa: E402
 from quill.ui.github_workbench_window import GitHubWorkbenchProvider  # noqa: E402
 from quill.ui.workbench_frame import NodeRef, WorkbenchFrame  # noqa: E402
+from quill.ui.workbench_frame_commands import WorkbenchCommandsMixin  # noqa: E402
 
 REPO = "owner/repo"
 
@@ -128,6 +129,43 @@ def test_words_filter_here_and_qualifiers_ask_github(bench) -> None:
     assert bench.items.searched == ["label:bug"]
     bench.clear_filter()
     assert len(bench.rows) == 2
+
+
+def test_select_all_refreshes_status_once() -> None:
+    class _List:
+        def __init__(self) -> None:
+            self.selected: list[int] = []
+            self.focused = False
+
+        def GetItemCount(self) -> int:
+            return 250
+
+        def Select(self, index: int) -> None:
+            self.selected.append(index)
+
+        def SetFocus(self) -> None:
+            self.focused = True
+
+    class _Status:
+        def __init__(self) -> None:
+            self.refreshes = 0
+
+        def refresh(self) -> None:
+            self.refreshes += 1
+
+    class _Host(WorkbenchCommandsMixin):
+        def __init__(self) -> None:
+            self.list = _List()
+            self.status = _Status()
+
+        def _focused_text(self) -> None:
+            return None
+
+    host = _Host()
+    host.select_all()
+    assert len(host.list.selected) == 250
+    assert host.status.refreshes == 1
+    assert host.list.focused
 
 
 def test_escape_clears_the_filter_then_goes_back(bench) -> None:
