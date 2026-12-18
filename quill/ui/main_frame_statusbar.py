@@ -1050,10 +1050,13 @@ class StatusBarMixin:
         self._record_spoken(message)
         self._refresh_statusbar()
         throttle_ms = int(getattr(self.settings, "announcement_throttle_ms", 0) or 0)
+        from quill.core.status_message import is_important_status
+
+        important = is_important_status(message)
         if throttle_ms > 0:
             now = time.monotonic()
             last = getattr(self, "_last_status_announce_at", 0.0)
-            if (now - last) * 1000.0 < throttle_ms:
+            if not important and (now - last) * 1000.0 < throttle_ms:
                 return
             self._last_status_announce_at = now
         announce(message)

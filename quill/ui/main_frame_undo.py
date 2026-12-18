@@ -116,5 +116,8 @@ class PersistentUndoMixin:
         finally:
             self._suspend_persistent_undo = False
         self.document.set_text(text)
+        reanchor = getattr(self, "reanchor_numbered_bookmarks", None)
+        if callable(reanchor):
+            reanchor(text)
         self._refresh_title()
         self._set_status("Redo" if direction > 0 else "Undo")

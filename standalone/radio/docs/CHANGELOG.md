@@ -13,6 +13,12 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 If the Spotify player cannot open, QUILL now closes the local player
 resources before you try again.
 
+### Transcribe Recording (2026-12-16)
+
+- Select one finished local recording and press **Shift+F10**, then **T**.
+  Radio opens the file in QUILL Transcribe when available. The dialog
+  waits for your choices and asks before sending audio to a cloud service.
+
 ### Menus in long listening sessions (2026-12-16)
 
 - You can open **Recently Played**, your favorites and the tray menu

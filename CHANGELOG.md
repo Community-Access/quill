@@ -2,6 +2,59 @@
 
 ## 1.0.0
 
+### WordPress image and bulk-role fixes (2026-12-17)
+
+- A completed Paste Image or Picture Maker upload stays tied to the document
+  that started it. Switching documents while the upload finishes cannot add
+  the picture or change the featured-image metadata in the new document.
+- Bulk Change Role Undo now restores every original role for each user,
+  including multiple roles and an empty role set. It restores only entries
+  that are still at the role from the original action; entries changed since
+  then are left untouched and reported.
+
+### Find speakers: a more accurate model, and who talked how long (2026-12-16)
+
+- **A new speaker model.** Find speakers now uses NVIDIA's Nemotron-3
+  speaker model, an optional download of about 121 MB in **Speech Models**.
+  Where QUILL does not already have onnxruntime, the library that runs it,
+  about 17 MB more comes with it; the confirmation names both sources and
+  licences before anything downloads. In QUILL's tests it gave 94 percent of
+  turns to the right speaker with two voices and 93 percent with three or
+  four, up from 88, 70 and 73. On an 80-minute podcast with two hosts it
+  found two speakers; the earlier test-build models found six.
+- **A change of speaker lands where it was said.** The model works out who
+  is talking every 10 milliseconds, before the words are written, so a new
+  speaker starts a new paragraph at the right word, even in the middle of a
+  sentence. A quick "yes" from the other person is kept as theirs.
+- **Faster.** About 3 minutes for an hour of recording on the test computer,
+  down from about 7. Progress says **Finding speakers**, then
+  **Transcribing**. Stop works in both.
+- **Your count is kept.** Choose 2 to 8 in **How many speakers** and it
+  never finds more voices than that.
+- **A copy from a test build can be removed.** The earlier speaker models,
+  which only test builds used, are no longer used. If a test build
+  downloaded them, **Speech Models** lists them as **Earlier speaker finding
+  models**; choose **Remove** to free about 42 MB.
+- **Speakers List (Ctrl+Shift+F)** in the transcript reader: every
+  speaker with how long they talk, their share of the talking, their number
+  of turns and when they were first heard. **Enter** goes to their next turn.
+- **Where Am I (W)** now also says how long the turn you are on runs.
+- **Cancel Download** stops the whole download, onnxruntime included. A
+  download that is missing a part says which part, and is never called ready.
+
+### Check an image description
+
+**Tools > Advanced > Describe Image at Cursor** now announces an empty
+description as decorative. For an HTML image without an `alt` attribute,
+QUILL announces missing alt text. Descriptions keep quotation marks and
+apostrophes.
+
+### Dictation keeps the original recording available during transcription (2026-12-16)
+
+When QUILL trims silence from a dictation, it finishes writing the temporary
+copy before using it. If that write fails, QUILL transcribes the original
+recording. You do not need to dictate again just because trimming failed.
+
 ### Private notes, copy feedback and keyboard navigation (2026-12-16)
 
 If a private inline note cannot be saved, your previous notes stay in place.

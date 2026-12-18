@@ -118,6 +118,12 @@ APPS: dict[str, App] = {
         folder="quillgithub",
         entry="quillgithub.py",
     ),
+    "quilltasks": App(
+        None,
+        None,
+        "web app: it has no wx menu bar or desktop settings/palette window",
+        folder="quilltasks",
+    ),
     # The two Workbench windows, opened from QUILL, Quill Press and Quill GitHub.
     "github_workbench": App(
         "Workbench Options", None, "the Workbench window has no palette of its own"
@@ -353,7 +359,12 @@ def _canonical(key: str) -> str:
     return canonical_binding(key) or key
 
 
-@pytest.mark.parametrize("app", sorted(APPS))
+@pytest.mark.parametrize(
+    "app",
+    sorted(
+        name for name, app in APPS.items() if app.preferences is not None or app.palette is not None
+    ),
+)
 def test_settings_answer_ctrl_comma_and_the_palette_ctrl_shift_p(
     app: str, request: pytest.FixtureRequest
 ) -> None:
