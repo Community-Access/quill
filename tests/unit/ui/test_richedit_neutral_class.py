@@ -174,7 +174,7 @@ def test_the_switch_is_off_unless_set_to_one(monkeypatch) -> None:
 def test_both_editor_factories_follow_the_switch(frame, monkeypatch, switch) -> None:
     """QUILL's tabs (create_richedit_rtf) and QUILL Lite (create_richedit_document)."""
     from quill.ui import richedit_neutral_class as neutral
-    from quill.ui.richedit_editing import create_richedit_document
+    from quill.ui.richedit_document_surface import create_richedit_document
     from quill.ui.richedit_rtf_surface import create_richedit_rtf
 
     if switch:

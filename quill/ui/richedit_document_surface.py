@@ -47,6 +47,9 @@ def create_richedit_document(
     except Exception:  # noqa: BLE001 - hosting is best effort; fall back to wx
         surface = wx_module.TextCtrl(parent, style=style)
     try:
+        from quill.ui.richedit_neutral_class import apply_if_wanted
+
+        apply_if_wanted(surface)  # experiment: a class JAWS does not special-case
         surface.surface_kind = SURFACE_KIND
         wrapper = RichEditDocument(surface, mode)
         surface.quill_richedit = wrapper
