@@ -74,16 +74,41 @@ class MagicalTierMixin:
         """
         from quill.core.magical import describe_undo
 
-        record = self.doc_text.last_edit
         editor = getattr(self, "editor", None)
         can_undo = getattr(editor, "CanUndo", None)
         worked = bool(can_undo()) if callable(can_undo) else editor is not None
+        before = (
+            editor.GetValue()
+            if editor is not None and callable(getattr(editor, "GetValue", None))
+            else ""
+        )
         if worked:
             undo = getattr(editor, "Undo", None)
             if callable(undo):
                 undo()
             else:
                 worked = False
+        after = (
+            editor.GetValue()
+            if editor is not None and callable(getattr(editor, "GetValue", None))
+            else before
+        )
+        record = self.doc_text.last_edit
+        if worked and record is not None:
+            before_chars = len(before)
+            after_chars = len(after)
+            before_lines = before.count("\n") + 1 if before else 0
+            after_lines = after.count("\n") + 1 if after else 0
+            native_chars_delta = after_chars - before_chars
+            native_lines_delta = after_lines - before_lines
+            if (
+                native_chars_delta == -record.characters_delta
+                and native_lines_delta == -record.lines_delta
+            ):
+                self._announce(describe_undo(record, worked=True))
+                return
+            self._announce("Undid the latest edit.")
+            return
         self._announce(describe_undo(record, worked=worked))
 
     # -- what the summary needs to know ----------------------------------- #
