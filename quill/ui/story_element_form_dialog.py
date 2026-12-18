@@ -40,7 +40,7 @@ class StoryElementFormDialog:
         *,
         kind: ElementKind,
         fields: Mapping[str, Any],
-        on_save: Callable[[dict[str, Any]], None] | None = None,
+        on_save: Callable[[dict[str, Any]], bool] | None = None,
     ) -> None:
         self._wx = wx
         self._kind = kind
@@ -81,8 +81,9 @@ class StoryElementFormDialog:
         dialog.SetSizer(outer)
         return outer
 
-    def commit(self) -> None:
-        """Read the controls and hand the merged fields to ``on_save`` (OK path)."""
+    def commit(self) -> bool:
+        """Read the controls and report whether ``on_save`` completed."""
         values = {key: control.GetValue() for key, control in self._controls.items()}
         if self._on_save is not None:
-            self._on_save(self.result_fields(values))
+            return self._on_save(self.result_fields(values))
+        return True

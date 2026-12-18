@@ -55,3 +55,21 @@ def test_picker_listbox_and_description_coerce_lazy_strings() -> None:
     source = Path("quill/ui/profile_picker.py").read_text(encoding="utf-8")
     assert "choices=[str(name) for _k, _i, name, _d in entries]" in source
     assert "self.description.SetValue(str(self._entries[index][3]))" in source
+
+
+def test_profile_and_extraction_file_errors_use_guarded_file_io() -> None:
+    source = _main_frame_source()
+    assert "read_json_strict(source, None)" in source
+    assert "save_reported(" in source
+    assert "write_json_atomic(target, payload)" in source
+    assert "write_json_atomic(" in source
+    assert (
+        "target.write_text("
+        not in source[
+            source.index("def report_bad_extraction") : source.index("def show_context_help")
+        ]
+    )
+    assert (
+        "source.read_text("
+        not in source[source.index("def import_profile") : source.index("def export_profile")]
+    )

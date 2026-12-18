@@ -57,6 +57,7 @@ from quill.ui.ai_conversation_tools import (
 )
 from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on, show_problem
+from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 from quill.ui.read_only_text import size_window_for_reading
 
 __all__ = ["AiChatFrame", "follow_up_seed", "open_for"]
@@ -481,12 +482,10 @@ class AiChatFrame(wx.Frame):
         if not answer:
             self._announce("There is no reply yet.")
             return
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(answer))
-            finally:
-                wx.TheClipboard.Close()
+        if write_clipboard_text(wx, answer):
             self._announce("Copied.")
+        else:
+            self._announce(CLIPBOARD_FAILED)
 
     def _insert_last(self) -> None:
         answer = self._conversation.last_answer()

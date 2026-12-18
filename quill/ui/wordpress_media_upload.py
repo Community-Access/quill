@@ -208,6 +208,7 @@ class WordPressMediaUpload:
         if found is None:
             return
         copy, profile = found
+        captured_path = self.host.current_path()
         read = getattr(self.host, "clipboard_image_png", None)
         png = read() if callable(read) else None
         if not png:
@@ -246,6 +247,20 @@ class WordPressMediaUpload:
                 self.host.announce(f"The picture was not uploaded. {result.problem}")
                 return
             media = result.media
+            current_path = self.host.current_path()
+            if self.local.upload_target_changed(captured_path, current_path):
+                self.host.announce(
+                    f"Picture uploaded to {profile.name}, but the original document is no longer "
+                    "active. No document was changed; reopen that document and insert the "
+                    f"{media.filename} upload from its Media Library."
+                )
+                return
+            if self.local.copy_for_path(captured_path) is None:
+                self.host.announce(
+                    f"Picture uploaded to {profile.name}, but the original document is no longer "
+                    "available. No document was changed."
+                )
+                return
             self.host.insert_text(
                 picture_markup(copy.text_format, media.source_url, answer, media_id=media.id)
             )

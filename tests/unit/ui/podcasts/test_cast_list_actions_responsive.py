@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from time import monotonic, sleep
 from types import SimpleNamespace
 
@@ -16,12 +17,15 @@ wx = pytest.importorskip("wx")
 from quill.apps.podcasts import PodcastsAppFrame
 from quill.apps.podcasts_library_actions import CastLibraryActionsMixin
 from quill.core.podcasts import folder_membership
+from quill.core.podcasts.download_support import DownloadItem
 from quill.core.podcasts.models import PodcastFolder, PodcastShow
 from quill.core.podcasts.models_episode import PodcastEpisode
 from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.podcasts.close_tasks import advance_close
 from quill.ui.podcasts.library_tree_updates import cancel_tree_update, reload_tree, row_key
 from quill.ui.podcasts.main_panel import CastMainPanelMixin
+from quill.ui.podcasts.manager_downloads import ManagerDownloadsMixin
+from quill.ui.podcasts.manager_verbs import ManagerVerbsMixin
 from quill.ui.podcasts.places import CastPlacesMixin
 
 
@@ -585,3 +589,61 @@ def test_arrow_movement_during_yielding_redraw_wins_over_saved_selection(
     tree.SelectItem(host._cast_tree_items[("show", "first")])
     _wait_for_tree(host)
     assert row_key(host, tree.GetSelection()) == ("show", "first")
+
+
+def test_closed_manager_status_callback_does_not_touch_widgets() -> None:
+    host = SimpleNamespace(
+        _podcast_manager_closed=True,
+        _wx=SimpleNamespace(CallAfter=lambda callback, *_args: callback(*_args)),
+        _refresh_episode_row_for_item=lambda _item: pytest.fail("closed widget refresh"),
+    )
+    item = DownloadItem(
+        item_id="i",
+        show_id="show",
+        episode_guid="episode",
+        url="https://example.test/audio",
+        destination=Path("episode.mp3"),
+    )
+    ManagerDownloadsMixin.on_download_status_changed(host, item)
+
+
+def test_closed_manager_completion_updates_library_but_not_widgets(tmp_path) -> None:
+    episode = PodcastEpisode(guid="episode", title="Episode", audio_url="u")
+    show = PodcastShow(id="show", title="Show", episodes=[episode])
+    library = PodcastLibrary(shows=[show])
+    saved = []
+    host = SimpleNamespace(
+        _podcast_manager_closed=True,
+        _library=library,
+        _on_library_changed=lambda: saved.append(True),
+        _wx=SimpleNamespace(CallAfter=lambda callback, *_args: callback(*_args)),
+        _refresh_episode_row_for_item=lambda _item: pytest.fail("closed widget refresh"),
+    )
+    item = DownloadItem(
+        item_id="i",
+        show_id="show",
+        episode_guid="episode",
+        url="https://example.test/audio",
+        destination=tmp_path / "episode.mp3",
+    )
+    ManagerDownloadsMixin.on_download_completed(host, item)
+    assert episode.downloaded_path == str(tmp_path / "episode.mp3")
+    assert saved == [True]
+
+
+def test_favorite_and_inbox_flags_refill_virtual_view_without_full_tree_rebuild() -> None:
+    show = PodcastShow(id="show", title="Show")
+    library = PodcastLibrary(shows=[show])
+    refills = []
+    host = SimpleNamespace(
+        _library=library,
+        _on_library_changed=lambda: None,
+        _maybe_fill_virtual_selection=lambda: refills.append(True),
+        refresh_tree=lambda: pytest.fail("row-local change rebuilt the tree"),
+        _announce=lambda _message: None,
+    )
+    ManagerVerbsMixin._on_toggle_favorite(host, show)
+    assert show.is_favorite
+    ManagerVerbsMixin._on_toggle_route_to_inbox(host, show)
+    assert show.route_to_inbox
+    assert refills == [True, True]

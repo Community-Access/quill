@@ -20,17 +20,13 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from quill.core import search as core_search
 from quill.core.search import SearchOptions, SearchPatternError, find_matches, replace_all
 from quill.core.search_history import add_search_term
-from quill.ui.main_frame_file_search_prompt import (
-    FileSearchPromptMixin,
-)
-from quill.ui.main_frame_file_search_prompt import (
-    FileSearchRequest as _FileSearchRequest,
-)
+from quill.ui import main_frame_file_search_prompt as file_search_prompt
 
 
-class SearchCommandsMixin(FileSearchPromptMixin):
+class SearchCommandsMixin(file_search_prompt.FileSearchPromptMixin):
     def _prompt_search(
         self, title: str, replacement: bool = False
     ) -> tuple[str, str | None, SearchOptions] | None:
@@ -256,7 +252,9 @@ class SearchCommandsMixin(FileSearchPromptMixin):
 
         text = self.editor.GetValue()
         try:
-            matches = find_matches(text, self._last_find_query, self._last_search_options)
+            matches = core_search.find_matches_cached(
+                self, text, self._last_find_query, self._last_search_options
+            )
         except SearchPatternError as error:
             self._show_message_box(str(error), "Find", self._wx.ICON_ERROR | self._wx.OK)
             self._set_status("Find error")
@@ -514,7 +512,9 @@ class SearchCommandsMixin(FileSearchPromptMixin):
 
         self._run_background_task("Previewing file replacements", preview_work, preview_done)
 
-    def _start_replace_files(self, request: _FileSearchRequest, replacement: str) -> None:
+    def _start_replace_files(
+        self, request: file_search_prompt.FileSearchRequest, replacement: str
+    ) -> None:
         from quill.core.file_search import FileReplaceReport, render_replace_report, replace_files
 
         def work(progress: Callable[[str, int, int], None]) -> FileReplaceReport:

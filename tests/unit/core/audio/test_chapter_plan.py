@@ -109,3 +109,24 @@ def test_the_command_takes_a_chapter_list_or_removes_chapters() -> None:
     cmd = build_convert_command("ffmpeg", removed)
     assert cmd[cmd.index("-map_chapters") + 1] == "-1"
     assert "-map_chapters" not in build_convert_command("ffmpeg", job)
+
+
+def test_list_resolution_skips_an_unusable_sidecar_and_keeps_the_files_own_chapters(tmp_path):
+    source = tmp_path / "Book.mp3"
+    own = _chapters(("Original", 0, 7500))
+    source.with_suffix(".chapters.txt").write_text("nan\t5\tSkip", encoding="utf-8")
+    result, note = cp.resolve_chapters(source, cp.LIST, total_ms=7500, own=own)
+    assert result == own
+    assert "own chapters were kept" in note
+
+    source.with_suffix(".chapters.json").write_text(
+        '{"chapters":[{"startTime":0,"title":"First"},'
+        '{"startTime":NaN},{"startTime":3.5,"title":"Next"}]}',
+        encoding="utf-8",
+    )
+    result, note = cp.resolve_chapters(source, cp.LIST, total_ms=7500, own=own)
+    assert [(c.title, c.start_ms, c.end_ms) for c in result] == [
+        ("First", 0, 3500),
+        ("Next", 3500, 7500),
+    ]
+    assert "Book.chapters.json" in note

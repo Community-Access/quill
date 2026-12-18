@@ -183,6 +183,7 @@ from quill.core.recovery import (
     begin_session_for,
     mark_clean_exit,
 )
+from quill.core.reported_save import save_reported
 from quill.core.search import SearchOptions
 from quill.core.search_history import load_search_history
 from quill.core.selection import (
@@ -223,6 +224,7 @@ from quill.core.spoken_echo import (
     spoken_echo_text,
 )
 from quill.core.sticky_notes import save_sticky_note
+from quill.core.storage import StoreUnreadableError, read_json_strict, write_json_atomic
 from quill.core.structure_announce import describe_heading_arrival
 from quill.core.structure_nav import (
     describe_structure_target,
@@ -4826,7 +4828,7 @@ class MainFrame(
             root = wx.BoxSizer(wx.VERTICAL)
 
             msg_label = wx.StaticText(dlg, label=message)
-            msg_label.Wrap(400)
+            msg_label.Wrap(dlg.FromDIP(400))
             root.Add(msg_label, 0, wx.EXPAND | wx.ALL, 12)
 
             hint_label = wx.StaticText(dlg, label="What to try next:")
@@ -12775,8 +12777,12 @@ class MainFrame(
                 self._set_status("Bad extraction report cancelled")
                 return
             target = Path(dialog.GetPath())
-        target.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        self._set_status(f"Saved extraction report to {target.name}")
+        if save_reported(
+            "QUILL extraction report",
+            target,
+            lambda: write_json_atomic(target, payload),
+        ):
+            self._set_status(f"Saved extraction report to {target.name}")
 
     def show_context_help(self) -> None:
         report = build_context_help(
@@ -13545,11 +13551,16 @@ class MainFrame(
                 if self._show_modal_dialog(file_dialog, "Export Profile") != wx.ID_OK:
                     return
                 target = Path(file_dialog.GetPath())
-            target.write_text(
-                json.dumps(self.features.export_profile_data(), indent=2, ensure_ascii=False),
-                encoding="utf-8",
-            )
-            self._set_status(f"Exported profile data to {target.name}")
+            if save_reported(
+                "QUILL feature profile",
+                target,
+                lambda: write_json_atomic(
+                    target,
+                    self.features.export_profile_data(),
+                    sort_keys=False,
+                ),
+            ):
+                self._set_status(f"Exported profile data to {target.name}")
 
         def import_profile() -> None:
             with wx.FileDialog(
@@ -13561,8 +13572,16 @@ class MainFrame(
                 if self._show_modal_dialog(file_dialog, "Import Profile") != wx.ID_OK:
                     return
                 source = Path(file_dialog.GetPath())
-            raw = json.loads(source.read_text(encoding="utf-8"))
-            warnings = self.features.import_profile_data(raw)
+            try:
+                raw = read_json_strict(source, None)
+            except StoreUnreadableError as exc:
+                self._set_status(f"Could not import profile data: {exc}")
+                return
+            try:
+                warnings = self.features.import_profile_data(raw)
+            except ValueError as exc:
+                self._set_status(f"Could not import profile data: {exc}")
+                return
             for warning in warnings:
                 self._record_notification(warning, "warning")
             self._refresh_profile_feature_runtime()
@@ -14013,7 +14032,7 @@ class MainFrame(
             if not clipboard.Open():
                 return False
             try:
-                return bool(clipboard.SetData(wx.TextDataObject(text)) or True)
+                return bool(clipboard.SetData(wx.TextDataObject(text)))
             except Exception:  # noqa: BLE001 - a busy clipboard is not a crash
                 return False
             finally:

@@ -535,6 +535,9 @@ loaded rows:
   change roles, send a password reset, remove a user with their content
   reassigned to someone else (the preview names how many posts move), and on
   a network, add a site's users and super admins.
+  Bulk role undo restores the exact prior role set for every successfully
+  changed entry, including multiple roles or no role. It does not undo entries
+  whose roles changed after the original action.
 - **Roles, read-only and explained:** each role's capabilities are listed
   in plain words on the Users node's Properties. WordPress's REST API cannot
   change a role's capabilities, so the sheet says so, and points to the

@@ -72,16 +72,29 @@ def choose_pdf_kind(parent, kind, count, tesseract):
             "its name. Escape cancels. " + EXPLAINED
         )
         layout = wx.BoxSizer(wx.VERTICAL)
+        heading = wx.StaticText(dialog, label="Export as PDF")
+        heading.SetFont(heading.GetFont().Bold())
+        layout.Add(heading, 0, wx.ALL, 8)
         pages = "1 page" if count == 1 else f"{count} pages"
-        intro = wx.StaticText(dialog, label=f"{pages} will go into the PDF. {EXPLAINED}")
+        engine = (
+            "Local OCR engine: Tesseract. Status: available."
+            if tesseract
+            else ("Local OCR engine: Tesseract. Status: not installed.")
+        )
+        intro = wx.StaticText(
+            dialog,
+            label=f"{pages} will go into the PDF. Choose a PDF kind, then choose file name. "
+            f"{engine} {EXPLAINED}",
+        )
         intro.Wrap(dialog.FromDIP(440))
         layout.Add(intro, 0, wx.ALL, 8)
         labels = [KINDS[k][0] for k in ORDER]
         if not tesseract:
             labels[0] += " (Tesseract is not installed)"
         kinds = GroupedRadioBox(
-            dialog, label="PDF &kind", choices=labels, majorDimension=1, style=wx.RA_SPECIFY_COLS
+            dialog, label="PDF kind", choices=labels, majorDimension=1, style=wx.RA_SPECIFY_COLS
         )
+        kinds.SetName("PDF kind")
         kinds.SetHelpText(
             "Searchable PDF: the pictures with hidden text, for searching and reading "
             "aloud; it needs Tesseract. Images-only PDF: just the pictures, as scanned, "
@@ -89,7 +102,16 @@ def choose_pdf_kind(parent, kind, count, tesseract):
         )
         kinds.SetSelection(ORDER.index(kind) if kind in ORDER else 0)
         layout.Add(kinds, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+        buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
+        cancel = dialog.FindWindow(wx.ID_CANCEL)
+        if cancel is not None:
+            cancel.SetLabel("Cancel")
+        ok = dialog.FindWindow(wx.ID_OK)
+        if ok is not None:
+            ok.SetLabel("Save")
+            ok.SetName("Save")
+            ok.SetDefault()
+        layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         dialog.SetSizerAndFit(layout)
         kinds.SetFocus()
@@ -147,7 +169,7 @@ class ScanPdfExport:
             self.ocr_cancel = None
             error = result.exception()
             self.finish(
-                f"PDF not saved. {save_problem(error)}"
+                f"PDF not saved: {save_problem(error)}"
                 if error
                 else saved_sentence(kind, len(chosen), target.name)
             )

@@ -141,6 +141,34 @@ def test_capture_setup_has_named_native_fields(parent):
         dialog.Destroy()
 
 
+def test_screenshot_dialog_sizes_scale_dpi_bounds(parent):
+    setup = CaptureSetupDialog(
+        parent,
+        "C:/captures",
+        [CaptureTarget("desktop", "Full desktop", (0, 0, 1920, 1080))],
+    )
+    try:
+        area = wx.GetClientDisplayRect()
+        desired = setup.FromDIP(wx.Size(800, 780))
+        size = setup.GetSize()
+        assert size.width == min(desired.width, area.width)
+        assert size.height == min(desired.height, area.height)
+    finally:
+        setup.Destroy()
+
+
+def test_screenshot_inspector_size_scales_dpi_bounds(chat, capture):
+    _host, dialog = chat()
+    try:
+        area = wx.GetClientDisplayRect()
+        desired = dialog.FromDIP(wx.Size(850, 720))
+        size = dialog.GetSize()
+        assert size.width == min(desired.width, area.width)
+        assert size.height == min(desired.height, area.height)
+    finally:
+        dialog.stop_delivery()
+
+
 def test_editing_starts_simple_and_keeps_exact_geometry_under_advanced(parent, capture):
     from quill.ui.studio_capture_editor import ScreenshotEditorDialog
 

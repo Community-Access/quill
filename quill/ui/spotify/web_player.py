@@ -37,8 +37,9 @@ import http.server
 import json
 import logging
 import threading
+import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 _log = logging.getLogger(__name__)
 
@@ -218,6 +219,7 @@ class SpotifyWebEngine:
         on_playback: Callable[[PlaybackSnapshot], None] | None = None,
         view: object | None = None,
         run_script: Callable[[str], None] | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._token_provider = token_provider
         self._on_ready = on_ready or (lambda _device_id: None)
@@ -228,6 +230,9 @@ class SpotifyWebEngine:
         self._device_id = ""
         self._pending_uri = ""
         self._snapshot = PlaybackSnapshot()
+        self._clock = clock
+        self._snapshot_received_at = 0.0
+        self._snapshot_playhead_ms = 0
         self._closed = False
         self._page_host: _PageHost | None = None
         if view is None and run_script is None and parent is not None:
@@ -260,12 +265,27 @@ class SpotifyWebEngine:
         """
         if uri:
             self._pending_uri = uri
+            if self._snapshot.track_uri != uri:
+                self._snapshot = replace(
+                    self._snapshot,
+                    track_uri=uri,
+                    position_ms=0,
+                    is_playing=False,
+                )
+                self._snapshot_playhead_ms = 0
+                self._snapshot_received_at = self._clock()
             if self._device_id:
                 self._start_pending()
         else:
+            self._snapshot = replace(self._snapshot, is_playing=True)
+            self._snapshot_playhead_ms = self.position_ms()
+            self._snapshot_received_at = self._clock()
             self._exec("window.quillSpotifyResume();")
 
     def pause(self) -> None:
+        self._snapshot_playhead_ms = self.position_ms()
+        self._snapshot_received_at = self._clock()
+        self._snapshot = replace(self._snapshot, is_playing=False)
         self._exec("window.quillSpotifyPause();")
 
     def stop(self) -> None:
@@ -274,6 +294,10 @@ class SpotifyWebEngine:
         self._exec("window.quillSpotifyPause();")
 
     def seek(self, ms: int, *, resume: bool | None = None) -> None:
+        sought = max(0, int(ms))
+        self._snapshot = replace(self._snapshot, position_ms=sought)
+        self._snapshot_playhead_ms = sought
+        self._snapshot_received_at = self._clock()
         self._exec(f"window.quillSpotifySeek({max(0, int(ms))});")
         if resume is True:
             self.play()
@@ -291,7 +315,15 @@ class SpotifyWebEngine:
         self._exec("window.quillSpotifyRequestState();")
 
     def position_ms(self) -> int:
-        return self._snapshot.position_ms
+        if self._closed:
+            return 0
+        position = self._snapshot_playhead_ms
+        if self._snapshot.is_playing:
+            elapsed = max(0.0, self._clock() - self._snapshot_received_at) * 1000.0
+            position += int(elapsed)
+        if self._snapshot.duration_ms > 0:
+            position = min(position, self._snapshot.duration_ms)
+        return max(0, position)
 
     def length_ms(self) -> int:
         return self._snapshot.duration_ms
@@ -330,6 +362,8 @@ class SpotifyWebEngine:
         elif message_type == "playback":
             parsed = parse_snapshot(message.get("snapshot"))
             if parsed is not None:
+                self._snapshot_playhead_ms = parsed.position_ms
+                self._snapshot_received_at = self._clock()
                 self._snapshot = parsed
                 self._on_playback(parsed)
         elif message_type == "error":
@@ -364,24 +398,26 @@ class SpotifyWebEngine:
         import wx  # noqa: PLC0415 - kept out of the wx-free test path
         import wx.html2  # noqa: PLC0415
 
-        backend = (
-            wx.html2.WebViewBackendEdge
-            if wx.Platform == "__WXMSW__"
-            else wx.html2.WebViewBackendDefault
-        )
-        if not wx.html2.WebView.IsBackendAvailable(backend):
-            raise RuntimeError("A WebView2 runtime is required to play Spotify.")
-        self._page_host = _PageHost()
         try:
+            backend = (
+                wx.html2.WebViewBackendEdge
+                if wx.Platform == "__WXMSW__"
+                else wx.html2.WebViewBackendDefault
+            )
+            if not wx.html2.WebView.IsBackendAvailable(backend):
+                raise RuntimeError("A WebView2 runtime is required to play Spotify.")
+            self._page_host = _PageHost()
             self._page_host.start()
             webview = wx.html2.WebView.New(parent, size=(0, 0), backend=backend)
             self._view = webview
             webview.SetPosition((-10000, -10000))
-            if webview.AddScriptMessageHandler(HANDLER_NAME) is False:
-                raise RuntimeError("Could not connect the Spotify player to QUILL.")
+            webview.AddScriptMessageHandler(HANDLER_NAME)
             webview.Bind(wx.html2.EVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, self._on_script_message)
             webview.LoadURL(self._page_host.url)
-        except Exception:
+        except BaseException:
+            # Construction can fail after host start or after WebView creation.
+            # One idempotent cleanup releases both halves and leaves the caller
+            # with the original setup exception for a clean retry.
             self.close()
             raise
 

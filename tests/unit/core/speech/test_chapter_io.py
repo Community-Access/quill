@@ -159,3 +159,37 @@ def test_parse_duplicate_starts_keep_first_title() -> None:
     parsed = parse_chapter_text("0:00\tFirst\n0:00\tSecond\n1:00\tNext\n", 120_000)
     assert parsed[0].title == "First"
     assert len(parsed) == 2
+
+
+@pytest.mark.parametrize("bad", ["NaN", "Infinity", "-Infinity", "1e308"])
+def test_unreadable_times_leave_valid_timing_and_podcast_details_intact(bad):
+    labels = f"0\t1\tStart\n{bad}\t4\tInvalid\n2\t4\tEnd"
+    podcast = (
+        '{"chapters":[{"startTime":0,"title":"Start"},'
+        f'{{"startTime":{bad},"title":"Invalid"}},'
+        '{"startTime":2,"title":"End","url":"https://example.org/part"}]}'
+    )
+    for text in (labels, podcast):
+        parsed = parse_chapter_text(text, 6000)
+        assert [(c.title, c.start_ms, c.end_ms) for c in parsed] == [
+            ("Start", 0, 2000),
+            ("End", 2000, 6000),
+        ]
+    assert parsed[1].url == "https://example.org/part"
+
+
+def test_csv_export_keeps_the_surviving_chapters_and_the_declared_duration():
+    from quill.core.speech.chapter_io import titles_from_text
+
+    chapters = parse_chapter_text("0\t2\tStart\n1\tnan\tSkip\n2\t5\tEnd", 7000)
+    csv = chapters_to_csv(chapters)
+    assert csv.splitlines()[1:] == ["1,Start,0:00,0:02", "2,End,0:02,0:05"]
+    assert titles_from_text(csv) == ["Start", "End"]
+
+
+@pytest.mark.parametrize(
+    "text", ["nan\t5\tFirst", "inf\t5\tLast", '{"chapters":[{"startTime":Infinity}]}']
+)
+def test_no_usable_timing_reports_the_chapter_import_error(text):
+    with pytest.raises(ChapterParseError, match="No chapter markers"):
+        parse_chapter_text(text, 10_000)

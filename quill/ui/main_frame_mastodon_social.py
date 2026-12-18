@@ -46,7 +46,7 @@ class MastodonSocialMixin:
             from quill.ui.dialog_contract import apply_modal_ids
 
             apply_modal_ids(dlg, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
-            if dlg.ShowModal() != wx.ID_OK:
+            if self._show_modal_dialog(dlg, title) != wx.ID_OK:
                 return ""
             return dlg.GetValue().strip()
 

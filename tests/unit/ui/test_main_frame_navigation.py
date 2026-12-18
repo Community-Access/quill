@@ -1539,6 +1539,42 @@ def test_find_next_wraps_when_setting_enabled() -> None:
     assert frame._status_message.endswith("(wrapped)")
 
 
+def test_find_reuses_matches_until_text_document_query_or_options_change(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import quill.core.search as search_module
+
+    frame = _build_frame("alpha beta alpha", insertion_point=0)
+    frame._last_find_query = "alpha"
+    frame._last_search_options = SearchOptions()
+    frame.settings.wrap_find = True
+    calls = 0
+    real_find_matches = search_module.find_matches
+
+    def counted(text: str, query: str, options: SearchOptions) -> list[tuple[int, int]]:
+        nonlocal calls
+        calls += 1
+        return real_find_matches(text, query, options)
+
+    monkeypatch.setattr(search_module, "find_matches", counted)
+
+    frame.find_next()
+    frame.find_previous()
+    assert calls == 1
+
+    frame._last_search_options = SearchOptions(case_sensitive=True)
+    frame.find_next()
+    assert calls == 2
+
+    frame.editor._text = "alpha changed alpha"
+    frame.find_next()
+    assert calls == 3
+
+    frame.document = Document(path=Path("other.md"), text=frame.editor._text)
+    frame.find_next()
+    assert calls == 4
+
+
 def test_sort_lines_descending_uses_undo_preserving_replace_path() -> None:
     frame = _build_frame("a\nc\nb\n", insertion_point=0)
     frame.editor.SetSelection(0, len(frame.editor.GetValue()))

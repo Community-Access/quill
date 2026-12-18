@@ -5,12 +5,12 @@ import sys
 import time
 
 import wx
-from native import ConnectedStore, attach, create_window
+from native import ConnectedStore, attach, create_app, create_window
 
 store = ConnectedStore(sys.argv[1])
 settings = json.load(sys.stdin)
 attach(store, settings, settings["token"], settings["port"])
-app = wx.App()
+app = create_app()
 frame = create_window(store)
 frame.Show()
 button = next(

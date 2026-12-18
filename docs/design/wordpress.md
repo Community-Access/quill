@@ -4633,7 +4633,10 @@ as W1 to W4. None of it has met the live site or a screen reader yet.
   last name, website, language and role, saying REST sends no email; Set New
   Password (context menu, a written reason for no chord), never said or
   kept; Your Profile (Ctrl+Alt+Shift+P) without the Role page; Language and
-  Posts written on the user sheet; the same conflict check for users.
+  Posts written on the user sheet; the same conflict check for users. Bulk
+  role undo restores the exact prior role set for every changed entry,
+  including multi-role and empty sets, and leaves entries that changed since
+  the original action untouched and reports them.
 - Undo where it truly restores: moderation and role changes, yes; permanent
   deletes, user removals and a new password, no, and each confirmation says so.
 - Tests: `tests/unit/core/wordpress/test_wp_workbench_comments_people_core.py`
