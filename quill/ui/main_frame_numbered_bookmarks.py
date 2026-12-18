@@ -41,6 +41,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.bookmark_anchor import capture_anchor
 from quill.core.bookmarks import DocumentMemory
 from quill.core.numbered_bookmarks import MAX_BOOKMARKS, Bookmark, BookmarkSet, label_for
 
@@ -186,8 +187,14 @@ class NumberedBookmarksMixin:
 
     def _set_numbered_bookmark(self, number: int) -> None:
         position = self.editor.GetInsertionPoint()
-        label = label_for(self.editor.GetValue(), position)
-        mark = self.numbered_bookmarks.set(number, position, label)
+        text = self.editor.GetValue()
+        label = label_for(text, position)
+        mark = self.numbered_bookmarks.set(
+            number,
+            position,
+            label,
+            anchor=capture_anchor(text, position),
+        )
         self._save_numbered_bookmarks()
         self._announce_result(f"Bookmark {mark.number} set: {mark.label}")
 
@@ -289,6 +296,15 @@ class NumberedBookmarksMixin:
             marks.clamped_to(self.editor.GetLastPosition())
         except Exception:  # noqa: BLE001 - a dead control during teardown
             return
+
+    def reanchor_numbered_bookmarks(self, text: str) -> None:
+        """Re-anchor every numbered bookmark after live text or undo/redo changes."""
+        marks = self.numbered_bookmarks
+        if not len(marks):
+            return
+        marks.reanchor(text)
+        marks.clamped_to(len(text))
+        self._save_numbered_bookmarks()
 
     def numbered_bookmark_rows(self) -> list[tuple[int, str, int]]:
         """``(number, label, position)`` for every set slot, for a list dialog.

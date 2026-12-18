@@ -284,37 +284,23 @@ class ListManagerMixin:
             index = require_selection()
             if index is None:
                 return
-            start, end = subtree_bounds(index)
-            target = start - 1
-            while target >= 0 and working_items[target].level != working_items[index].level:
-                target -= 1
-            if target < 0:
+            from quill.core.lists.nesting import move_subtree
+
+            new_index = move_subtree(working_items, index, -1)
+            if new_index == index:
                 return
-            block = working_items[start:end]
-            del working_items[start:end]
-            insert_at = target
-            working_items[insert_at:insert_at] = block
-            update_after_change("Moved list item up", insert_at)
+            update_after_change("Moved list item up", new_index)
 
         def move_down() -> None:
             index = require_selection()
             if index is None:
                 return
-            start, end = subtree_bounds(index)
-            target = end
-            while (
-                target < len(working_items)
-                and working_items[target].level != working_items[index].level
-            ):
-                target += 1
-            if target >= len(working_items):
+            from quill.core.lists.nesting import move_subtree
+
+            new_index = move_subtree(working_items, index, 1)
+            if new_index == index:
                 return
-            next_start, next_end = subtree_bounds(target)
-            block = working_items[start:end]
-            del working_items[start:end]
-            insert_at = next_end - len(block)
-            working_items[insert_at:insert_at] = block
-            update_after_change("Moved list item down", insert_at)
+            update_after_change("Moved list item down", new_index)
 
         def promote() -> None:
             index = require_selection()
