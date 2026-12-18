@@ -119,18 +119,25 @@ def plan_destination(item: SendItem, model: Model, *, same_day: bool = False) ->
         raise StreamError("Only Stream V3 cards in a Windows reader are available.")
     ext = item.source.suffix.lower()
     if item.shelf == Shelf.PODCASTS and ext in AUDIO:
-        if item.category not in ("", "Radio Recordings"):
+        if item.category == "Recordings":
+            folder = Path(Shelf.PODCASTS.value, item.category)
+        elif item.category in ("", "Radio Recordings"):
+            folder = Path(
+                Shelf.PODCASTS.value,
+                item.category or "podcasts",
+                stream_name(item.show or "Podcasts"),
+            )
+        else:
             raise StreamError("Unsupported recording folder.")
-        folder = Path(
-            Shelf.PODCASTS.value, item.category or "podcasts", stream_name(item.show or "Podcasts")
-        )
     elif item.shelf == Shelf.TEXT and ext in TEXT and item.category in ("", "Scans"):
         folder = Path(Shelf.TEXT.value, item.category)
     else:
         raise StreamError("No verified destination for this file.")
     prefix = (
         item.published.strftime(
-            "%Y-%m-%d %H%M " if same_day or item.category == "Radio Recordings" else "%Y-%m-%d "
+            "%Y-%m-%d %H%M "
+            if same_day or item.category in ("Radio Recordings", "Recordings")
+            else "%Y-%m-%d "
         )
         if item.published
         else ""

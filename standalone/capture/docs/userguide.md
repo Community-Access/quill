@@ -129,6 +129,15 @@ Capture remembers the folder, the type and your tracks answer for the next Save 
 - **File > Save recording** (Ctrl+S) saves the take again where you last saved it, in the same format; when that file is already there, it just says so. The first time, it is Save As.
 - **File > Save a copy…** writes another file, in any format, without changing where Save puts the take.
 
+**Send a saved audio file to Victor Reader Stream V3.** Save a mixed audio
+file with **Ctrl+Shift+S**. Choose **File > Send to Victor Reader Stream**
+(**Alt+Shift+V**). This uses the last save of the current take. Rehearsals,
+video, separate tracks and Save a copy are excluded. Check that the audio
+is suitable to share. Select the SD card in a Windows reader and choose
+**Prepare**. Review the filename, space and any conversion. Choose **Send**
+and wait for safe ejection. Find the copy in Saved Podcasts, Recordings.
+Your saved file stays unchanged.
+
 **A take you have not saved.** Until you save it, closing Capture, or pressing **Record** or **Record again**, first asks "Save this recording before closing QUILL Capture?" (or "before recording another?"), with **Save**, **Don't Save** and **Cancel**. Enter and Escape are Cancel. **Don't Save** deletes nothing: the take stays in the folder Capture recorded it to, and the question names that folder. **Save** opens Save As; after saving before a new take, press Record again when you are ready, so a recording never starts on its own. Rehearsals are never asked about, and neither is a take started by a global shortcut, because a question would appear over whatever program you are in.
 
 ### One track, separate tracks, or both
@@ -410,7 +419,7 @@ Use **Recording > Recording Sounds** to turn the cues on or off. Read **Recordin
 
 Press Alt to reach the menu bar. Several commands match a button on the main window, sometimes under a slightly different name; both are given here.
 
-- **File:** **Save recording** (Ctrl+S), **Save recording as** (Ctrl+Shift+S or F12; the **Save recording as…** button), **Save a copy**, **Cancel save** (Escape while saving), **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
+- **File:** **Save recording** (Ctrl+S), **Save recording as** (Ctrl+Shift+S or F12; the **Save recording as…** button), **Save a copy**, **Cancel save** (Escape while saving), **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Send to Victor Reader Stream** (Alt+Shift+V), **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
 - **View:** **Interactive status bar** (the same as F6), **Recording details**, which turns to **Recordings** and moves focus to the read-only details of the current setup or recording, **Options** (Alt+O), which turns to the **Options** tab, and the system tray commands.
 - **Recording:** everything about a take, in the order you use it:
   - **Refresh capture sources** and **Focus capture sources**, which turns to **What to Record** and moves focus to the Sources list.

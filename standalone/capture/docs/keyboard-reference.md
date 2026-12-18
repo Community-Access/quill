@@ -10,6 +10,7 @@ This is a development preview. Use the menu or command palette to discover any a
 - **F6 or Shift+F6:** enter the status bar. Left and Right move between Recording, Time (while recording), Sources, Privacy and Saved. **Enter** runs the field’s default action; **Shift+F10** or the **Menu** key opens its actions. **Escape** returns to the previous control. Each field's menu ends with **Copy** and **Help for This Cell**.
 - **F1:** read contextual help for the focused control.
 - **Ctrl+F1:** open the user guide.
+- **Alt+Shift+V:** send the current take’s saved mixed audio file to a Victor Reader Stream V3 SD card from the File menu.
 - **Ctrl+Shift+P:** open the command palette.
 
 ## The tabs

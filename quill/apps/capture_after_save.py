@@ -43,6 +43,12 @@ class CaptureAfterSave:
     def _after_save_rows(self) -> tuple[tuple[str, str, Any, Any], ...]:
         return (
             ("edit_in_studio", "&Edit last file in Studio", self._edit_in_studio, self.studio_btn),
+            (
+                "send_stream",
+                "Send to Victor Reader S&tream...\tAlt+Shift+V",
+                self._send_stream,
+                self.studio_btn,
+            ),
             # G, as on the button: Save recording as has A in the same menu.
             ("record_again", "Record a&gain", self._record_again, self.again_btn),
         )
@@ -61,6 +67,11 @@ class CaptureAfterSave:
         self.studio_btn.Enable(saved)
         self.save_as_btn.Enable(saved)
         self.again_btn.Enable(saved and self.record_btn.IsEnabled())  # type: ignore[attr-defined]
+
+    def _send_stream(self) -> None:
+        from quill.apps.capture_stream import send
+
+        send(self)
 
     def _edit_in_studio(self) -> None:
         from quill.core.app_handoff import OPEN_FLAG

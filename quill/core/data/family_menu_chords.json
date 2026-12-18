@@ -980,6 +980,7 @@
   ["a QuillVille app", "apps/capture.py Command Palette…", "Ctrl+Shift+P"],
   ["a QuillVille app", "apps/capture.py Options", "Alt+O"],
   ["a QuillVille app", "apps/capture.py Preferences…", "Ctrl+,"],
+  ["a QuillVille app", "apps/capture_after_save.py Send to Victor Reader Stream...", "Alt+Shift+V"],
   ["a QuillVille app", "apps/capture_app_menu.py Exclude (do not record)", "Space"],
   ["a QuillVille app", "apps/capture_app_menu.py Include (record)", "Space"],
   ["a QuillVille app", "apps/capture_app_menu.py Move down", "Alt+Down"],

@@ -2,6 +2,11 @@
 
 QUILL Capture is a small local recorder for short tutorials, demos and voice recordings, and now a live broadcaster too. Record audio, video or both without opening QUILL Studio, or go live to Icecast and SHOUTcast servers. Both applications reuse the same recording engine and the same broadcasting.
 
+## Send saved audio to Victor Reader Stream
+
+Use File > Send to Victor Reader Stream (Alt+Shift+V) to prepare a copy of
+the saved mixed audio file and review it before sending to a V3 SD card.
+
 ## New: save the recording as your own file
 
 - **File > Save recording as…** (Ctrl+Shift+S or F12) opens the standard Save As window. **Save as type** chooses the format and quality together: WAV 16 or 24-bit, FLAC, MP3 from 32 kbps for speech to 320, M4A, Opus, Ogg Vorbis, or MP4 as recorded for a take with a picture. A take with separate tracks can be saved as one mixed file, a file per track, or both.

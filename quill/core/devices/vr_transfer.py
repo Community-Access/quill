@@ -138,12 +138,17 @@ def transfer(
         for job in jobs:
             parts = job.relative.parts
             allowed = (
-                len(parts) == 4
-                and parts[0] == Shelf.PODCASTS
-                and parts[1] in ("podcasts", "Radio Recordings")
-                and job.relative.suffix in AUDIO
-            ) or (
-                parts[:-1] in ((Shelf.TEXT,), (Shelf.TEXT, "Scans")) and job.relative.suffix in TEXT
+                (
+                    len(parts) == 4
+                    and parts[0] == Shelf.PODCASTS
+                    and parts[1] in ("podcasts", "Radio Recordings")
+                    and job.relative.suffix in AUDIO
+                )
+                or (parts[:-1] == (Shelf.PODCASTS, "Recordings") and job.relative.suffix in AUDIO)
+                or (
+                    parts[:-1] in ((Shelf.TEXT,), (Shelf.TEXT, "Scans"))
+                    and job.relative.suffix in TEXT
+                )
             )
             if (
                 not allowed
