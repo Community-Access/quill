@@ -120,7 +120,7 @@ class CopyTrayDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_OK,
-            affirmative_label="&Paste",
+            affirmative_label="Paste",
             cancel_id=wx.ID_CANCEL,
             cancel_label="Close",
         )
@@ -221,7 +221,7 @@ class CopyTrayDialog:
         self._btn_paste.Enable(has_content)
         self._btn_clear.Enable(not slot.is_empty())
         self._btn_clip.Enable(self._clipboard_text() != "")
-        self._btn_pin.SetLabel("Unp&in" if slot.pinned else "P&in")
+        self._btn_pin.SetLabel("&Unpin" if slot.pinned else "P&in")
 
     def _clipboard_text(self) -> str:
         """What is on the clipboard, without ever raising a dialog about it.

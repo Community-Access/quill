@@ -63,17 +63,17 @@ def test_paste_and_pin_keep_distinct_keys_after_toggling_and_changing_slots(tray
         event.SetEventObject(pin)
         pin.GetEventHandler().ProcessEvent(event)
 
-    assert dialog._btn_paste.GetLabel() == "&Paste"
+    assert dialog._btn_paste.GetLabel() == "Paste"
     assert pin.GetLabel() == "P&in"
     click_pin()
     assert tray.slot(1).pinned
-    assert pin.GetLabel() == "Unp&in"
-    assert dialog._btn_paste.GetLabel() == "&Paste"
+    assert pin.GetLabel() == "&Unpin"
+    assert dialog._btn_paste.GetLabel() == "Paste"
 
     _move_to(dialog, 2)
     assert pin.GetLabel() == "P&in"
     _move_to(dialog, 1)
-    assert pin.GetLabel() == "Unp&in"
+    assert pin.GetLabel() == "&Unpin"
     click_pin()
     assert not tray.slot(1).pinned
     assert pin.GetLabel() == "P&in"
