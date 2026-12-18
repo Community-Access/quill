@@ -52,6 +52,7 @@ __all__ = [
     "remove_each",
     "remove_plan",
     "role_plan",
+    "restore_role_sets",
     "set_password",
     "user_post_count",
 ]
@@ -214,6 +215,33 @@ def change_roles(
             continue
         changed.append(row)
     return changed, failed
+
+
+def restore_role_sets(
+    api: WordPressApi,
+    snapshots: Sequence[tuple[WbRow, Sequence[str]]],
+    target_role: str,
+) -> tuple[list[str], list[str], list[str]]:
+    """Restore exact prior role sets only while each entry is still at the operation target."""
+    current = {user.id: user.roles for user in admin.list_users(api)}
+    restored: list[str] = []
+    skipped: list[str] = []
+    failed: list[str] = []
+    for row, prior in snapshots:
+        name = row.title
+        if row.object_id not in current:
+            skipped.append(f"{name}: the person is no longer available")
+            continue
+        if tuple(current[row.object_id]) != (target_role,):
+            skipped.append(f"{name}: the role changed since the original action")
+            continue
+        try:
+            admin.update_user(api, row.object_id, roles=list(prior))
+        except WordPressApiError as exc:
+            failed.append(f"{name}: {exc.plain}")
+            continue
+        restored.append(name)
+    return restored, skipped, failed
 
 
 def remove_each(

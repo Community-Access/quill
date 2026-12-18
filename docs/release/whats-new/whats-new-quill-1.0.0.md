@@ -18,6 +18,15 @@ In Speech and Dictation, open **Speech (Offline)** and choose **Phonon**. Press 
 
 Connect a WordPress site through your browser. **Ctrl+S** saves on your computer only. Save Draft to Site and Publish or Update are separate; publishing checks the page first. The WordPress Workbench previews changes, supports undo and includes a Practice Site.
 
+When an image upload finishes, QUILL keeps it with the document that started
+the upload. If you have moved to another document, QUILL does not insert the
+picture or change the featured image there and explains how to reopen and
+insert the completed upload safely.
+
+For several people in the WordPress Workbench, **Change Role** Undo restores
+the exact original role set for every person who changed. It does not replace
+roles that changed elsewhere after the original action.
+
 **File > New Form** starts an accessible form. Try it as a visitor with **Tools > Forms > Fill It In Yourself** before publishing. Test Stripe or PayPal payments before accepting real ones.
 
 ## Writing, commands and AI

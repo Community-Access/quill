@@ -2,6 +2,16 @@
 
 ## 1.0.0
 
+### WordPress image and bulk-role fixes (2026-12-17)
+
+- A completed Paste Image or Picture Maker upload stays tied to the document
+  that started it. Switching documents while the upload finishes cannot add
+  the picture or change the featured-image metadata in the new document.
+- Bulk Change Role Undo now restores every original role for each user,
+  including multiple roles and an empty role set. It restores only entries
+  that are still at the role from the original action; entries changed since
+  then are left untouched and reported.
+
 ### Find speakers: a more accurate model, and who talked how long (2026-12-16)
 
 - **A new speaker model.** Find speakers now uses NVIDIA's Nemotron-3

@@ -145,6 +145,10 @@ On a person:
   rather than calling everyone new.
 
 Select several people to change all their roles, or remove them, in one go.
+For a bulk role change, Ctrl+Z restores each person's exact original roles:
+multiple roles and an empty role set are preserved. QUILL leaves untouched
+any person whose role has changed since the original action and reports it
+instead of silently replacing the newer change.
 
 QUILL will never take away your own Administrator role, or remove the last
 Administrator on a site, whatever you select.
