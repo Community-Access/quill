@@ -716,6 +716,7 @@
   "read_progress_summary",
   "read_proofing_progress",
   "read_validation_summary",
+  "reanchor_numbered_bookmarks",
   "recalculate_braille_page_map",
   "record_edit",
   "redo",
