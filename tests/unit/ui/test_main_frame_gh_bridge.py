@@ -151,7 +151,10 @@ def test_list_codespaces_stop_via_menu(monkeypatch: pytest.MonkeyPatch) -> None:
         Menu=object,
     )
     host._show_modal_dialog = lambda dialog, title: dialog.result
-    host._gh_bridge_stop_codespace("cs1")
+    host._gh_bridge_confirm = lambda message, title: (
+        "owner/repo" in message and "octocat" in message
+    )
+    host._gh_bridge_stop_codespace(codespace)
     assert stopped == ["cs1"]
     assert host.statuses == ["Stopped cs1"]
 
