@@ -222,6 +222,18 @@ class LocalStore:
             pass
         return copy
 
+    def upload_target_changed(self, captured: Path | None, current: Path | None) -> bool:
+        """Whether an upload would no longer belong to the document it started from."""
+        if captured != current:
+            return True
+        captured_copy = self.copy_for_path(captured)
+        current_copy = self.copy_for_path(current)
+        return (
+            captured_copy is not None
+            and current_copy is not None
+            and captured_copy.local_id != current_copy.local_id
+        )
+
     def swap_uploads_in_document(self, copy: WorkingCopy, swaps: Mapping[str, str]) -> bool:
         """Swap uploaded pictures' addresses into the saved file, in place. True if changed.
 

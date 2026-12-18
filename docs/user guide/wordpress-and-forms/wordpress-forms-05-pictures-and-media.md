@@ -46,6 +46,12 @@ about it:
 
 Press **Insert**. You hear "Picture inserted:" and its alternative text.
 
+Uploads stay tied to the document that started them. If you switch to a
+different document while Paste Image or Picture Maker finishes uploading,
+QUILL will not insert the picture or change that new document's featured
+image. It reports the result and tells you how to reopen the original
+document and insert the completed upload.
+
 Sound and video from the library go in as players, and documents, such as a
 PDF, go in as a link.
 
