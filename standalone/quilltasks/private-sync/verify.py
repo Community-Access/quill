@@ -52,6 +52,7 @@ def checks(directory, dsn):
         assert owner.execute("SELECT version FROM schema_version ORDER BY version").fetchall() == [
             (1,),
             (2,),
+            (3,),
         ]
         owner.execute("CREATE ROLE quill_runtime LOGIN NOSUPERUSER NOBYPASSRLS")
         owner.execute((HERE / "roles.sql").read_text())
@@ -104,6 +105,25 @@ def checks(directory, dsn):
             )
         store.sync()
         original = store.heads()[parent]
+        if os.environ.get("WX_PYTHON"):
+            subprocess.run(
+                [os.environ["WX_PYTHON"], str(HERE / "native_device_check.py")],
+                input=json.dumps(
+                    dict(
+                        vault=store.vault,
+                        token=owner.token,
+                        port=port,
+                        credential=b64(owner.credential),
+                        key=b64(store.key),
+                        kit=dict(vault=store.vault, **kit),
+                        directory=str(directory),
+                    )
+                ),
+                env=gui_env,
+                text=True,
+                check=True,
+                timeout=45,
+            )
         impostor = Device(token("other"), store.vault, port)
         denied(404, lambda: impostor.request("GET", "/events"))
         denied(404, lambda: impostor.request("POST", "/devices", impostor.details()))
@@ -136,6 +156,15 @@ def checks(directory, dsn):
             page.get_by_role("button", name="Unlock").press("Enter")
             field = page.get_by_role("textbox", name="Open. Edit title: Fictional library book")
             field.wait_for()
+            from device_ui_checks import browser_replacement
+
+            def expire_candidate(device_id):
+                with psycopg.connect(dsn) as admin:
+                    admin.execute(
+                        "UPDATE device SET approval_deadline=now() WHERE id=%s", (device_id,)
+                    )
+
+            browser_replacement(browser, page, owner, store, kit, port, expire_candidate)
             store.write("Desktop revision", False, original["task"], [parent])
             store.sync()
             field.fill("Browser revision")

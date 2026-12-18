@@ -40,6 +40,19 @@ class Transport:
         response.raise_for_status()
         return response.json() if response.content else None
 
+    def approve(self, candidate_id, confirmed_public, key):
+        from nacl.public import PublicKey, SealedBox
+
+        info = self.request("GET", "/devices/" + candidate_id)
+        if info["public"] != confirmed_public:
+            raise ValueError("Public key does not match separately confirmed device")
+        wrap = SealedBox(PublicKey(raw(confirmed_public))).encrypt(key)
+        self.request(
+            "POST",
+            "/devices/" + candidate_id + "/approve",
+            dict(public=confirmed_public, wrapped=b64(wrap)),
+        )
+
 
 class Device(Transport):
     def __init__(self, token, vault, port=5059):
@@ -81,19 +94,6 @@ class Device(Transport):
             },
         )
         return kit
-
-    def approve(self, candidate_id, confirmed_public, key):
-        from nacl.public import PublicKey, SealedBox
-
-        info = self.request("GET", "/devices/" + candidate_id)
-        if info["public"] != confirmed_public:
-            raise ValueError("Public key does not match separately confirmed device")
-        wrap = SealedBox(PublicKey(raw(confirmed_public))).encrypt(key)
-        self.request(
-            "POST",
-            "/devices/" + candidate_id + "/approve",
-            dict(public=confirmed_public, wrapped=b64(wrap)),
-        )
 
     def unlock(self):
         from nacl.public import SealedBox

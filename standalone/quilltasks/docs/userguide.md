@@ -10,6 +10,7 @@ This is a development preview that runs from source. Use a made-up task. If you 
 
 1. [Your first task](guide/tasks-guide-01-your-first-task.html) walks through Quick Add, completion and undo. Start here with the service offline.
 2. [Try sync](guide/tasks-guide-02-try-sync.html) shows how a title reaches the browser and what happens when two edits cross.
+3. [Replace a device](guide/tasks-guide-03-replace-a-device.html) helps you open the same workspace on a replacement computer.
 
 ## More about this preview
 
