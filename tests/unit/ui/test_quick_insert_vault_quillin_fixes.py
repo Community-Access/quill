@@ -17,5 +17,5 @@ def test_vault_publish_command_is_preparation_not_send() -> None:
 def test_quillin_timer_reload_stops_and_unbinds_each_timer() -> None:
     source = Path("quill/ui/main_frame_quillins.py").read_text(encoding="utf-8")
     assert "timers.append((timer, handler))" in source
-    assert "unbind(self._wx.EVT_TIMER" in source
+    assert "self.frame.Unbind(self._wx.EVT_TIMER" in source
     assert "timers.pop(quillin_id, [])" in source
