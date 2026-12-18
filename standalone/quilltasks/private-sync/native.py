@@ -44,6 +44,12 @@ if __name__ == "__main__":
     parser.add_argument("database", type=Path, nargs="?")
     parser.add_argument("device_profile", type=Path, nargs="?")
     args = parser.parse_args()
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # the source checkout
+    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+
+    enable_dpi_awareness()  # before the App, or Windows blurs it at 150% (#1702)
     app = wx.App()
     if args.replace:
         from device_dialog import choose_replacement

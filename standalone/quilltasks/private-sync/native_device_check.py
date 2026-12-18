@@ -11,6 +11,10 @@ from device_dialog import DeviceDialog, replacement_profile
 from enrolled import Device, raw
 
 settings = json.load(sys.stdin)
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # the source checkout
+from quill.platform.windows.dpi_awareness import enable_dpi_awareness  # noqa: E402
+
+enable_dpi_awareness()  # before the App, or Windows blurs it at 150% (#1702)
 app = wx.App()
 keyboard = wx.UIActionSimulator()
 failures = []
