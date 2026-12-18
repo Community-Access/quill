@@ -59,3 +59,11 @@ def test_distinct_labels_on_one_letter_collide() -> None:
     collisions = check_access_keys._collisions_in_scope("f.py", "D", sites)
     assert len(collisions) == 1
     assert collisions[0].letter == "S"
+
+
+def test_screenshot_inspector_export_and_edit_have_distinct_mnemonics() -> None:
+    source = (check_access_keys._REPO_ROOT / "quill/ui/studio_capture_chat.py").read_text(
+        encoding="utf-8"
+    )
+    assert '("&Export description"' in source
+    assert '("Edit a cop&y..."' in source
