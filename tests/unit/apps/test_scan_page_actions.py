@@ -87,6 +87,24 @@ def modals(monkeypatch):
             info.update(message=dialog.GetMessage(), style=dialog.GetWindowStyle())
         if kind == "Dialog":
             info.update(title=dialog.GetTitle())
+            labels = [c.GetLabel() for c in dialog.GetChildren() if isinstance(c, wx.StaticText)]
+            intro = next((label for label in labels if "will go into the PDF" in label), "")
+            status = next(
+                (
+                    f"Local OCR engine: Tesseract. Status: {state}."
+                    for state in ("available", "not installed")
+                    if f"Status: {state}" in intro
+                ),
+                "",
+            )
+            info.update(
+                heading="Export as PDF" if "Export as PDF" in labels else "",
+                page_count=next(
+                    (intro.split(". Choose", 1)[0] + "." for _ in (0,) if intro),
+                    "",
+                ),
+                ocr_status=status,
+            )
         if isinstance(dialog, wx.TextEntryDialog):
             labels = [c.GetLabel() for c in dialog.GetChildren() if isinstance(c, wx.StaticText)]
             info.update(message=" ".join(labels), value=dialog.GetValue())
@@ -179,6 +197,9 @@ def test_without_tesseract_the_chooser_opens_on_images_only(scan, modals, monkey
     assert chooser["title"] == "Export as PDF"
     assert chooser["opened_on"] == 1
     assert chooser["choices"][0].endswith("(Tesseract is not installed)")
+    assert chooser.get("heading") == "Export as PDF"
+    assert chooser.get("page_count") == "1 page will go into the PDF."
+    assert chooser.get("ocr_status") == "Local OCR engine: Tesseract. Status: not installed."
     # Searchable chosen anyway: said once, and no file dialog after it.
     assert [shown["kind"] for shown in modals.shown] == ["Dialog"]
     assert scan.said == [
@@ -195,6 +216,25 @@ def test_cancelling_the_chooser_does_nothing(scan, modals, monkeypatch):
     assert [shown["kind"] for shown in modals.shown] == ["Dialog"]
     assert scan.said == [] and not scan.busy
     assert scan.options.pdf_kind == "searchable"
+
+
+def test_enter_in_chooser_opens_file_dialog(scan, modals, monkeypatch, tmp_path):
+    from quill.io.scanning import recognition
+
+    monkeypatch.setattr(recognition, "engine_available", lambda *_: True)
+    target = tmp_path / "three.pdf"
+    modals.answers["Dialog"] = [pick(1)]
+    modals.answers["FileDialog"] = [choose(target)]
+    for number in (2, 3):
+        from quill.io.scanning.document import ScanPage
+
+        image = tmp_path / f"page-{number}.png"
+        Image.new("RGB", (40, 20), "navy").save(image)
+        scan.pages.append(ScanPage(image, original=f"Page {number}", corrected=f"Page {number}"))
+    scan.export_pdf()
+    assert modals.shown[0]["opened_on"] == 0
+    assert modals.shown[1]["kind"] == "FileDialog"
+    assert scan.said[-1] == "Saved 3 pages as an images-only PDF, three.pdf."
 
 
 def test_searchable_pdf_may_replace_and_is_titled(scan, modals, monkeypatch, tmp_path):
@@ -266,7 +306,7 @@ def test_a_failed_images_only_pdf_says_why_once(scan, modals, monkeypatch, tmp_p
     modals.answers["FileDialog"] = [choose(tmp_path / "x.pdf")]
     scan.export_pdf()
     assert scan.said[-1] == (
-        "PDF not saved. Windows would not let Scan write there. Choose another folder."
+        "PDF not saved: Windows would not let Scan write there. Choose another folder."
     )
     assert not scan.busy
 
@@ -278,12 +318,13 @@ def test_the_card_pair_export_asks_the_same_question_for_its_sides(scan, modals,
     back = tmp_path / "back.png"
     Image.new("L", (30, 50), 128).save(back)
     front = scan.current
-    scan.pages.append(ScanPage(back))
+    back_page = ScanPage(back)
+    scan.pages.append(back_page)
     modals.answers["Dialog"] = [pick(1)]
     modals.answers["FileDialog"] = [choose(tmp_path / "card.pdf")]
-    scan.export_pdf([front])
-    assert len(PdfReader(tmp_path / "card.pdf").pages) == 1
-    assert scan.said[-1] == "Saved 1 page as an images-only PDF, card.pdf."
+    scan.export_pdf([front, back_page])
+    assert len(PdfReader(tmp_path / "card.pdf").pages) == 2
+    assert scan.said[-1] == "Saved 2 pages as an images-only PDF, card.pdf."
 
 
 # Save all text: the dialog asks before replacing, and the writer then replaces.
