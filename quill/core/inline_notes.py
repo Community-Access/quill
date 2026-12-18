@@ -199,11 +199,20 @@ class InlineNoteVault:
     def set_notes(self, key: str | None, notes: list[InlineNote]) -> None:
         if not key:
             return
+        previous = self.documents.get(key)
         if notes:
             self.documents[key] = list(notes)
         else:
             self.documents.pop(key, None)
-        self.save()
+        try:
+            self.save()
+        except Exception:
+            # A later save for a different tab must not commit a cancelled edit.
+            if previous is None:
+                self.documents.pop(key, None)
+            else:
+                self.documents[key] = previous
+            raise
 
 
 def _note_from_dict(item: object) -> InlineNote | None:
