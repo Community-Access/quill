@@ -2398,7 +2398,9 @@ class MainFrame(
             return
         if action == "read":
             self.open_file(path, line=candidate.line, column=candidate.column)
-            self.toggle_read_aloud()
+            opened = getattr(self.document, "path", None)
+            if opened is not None and opened.resolve() == path.resolve():
+                self.toggle_read_aloud(force_start=True)
             return
         if action == "compare":
             diff_with = getattr(candidate, "diff_with", None)

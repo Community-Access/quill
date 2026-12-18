@@ -268,7 +268,12 @@ class SpecialCharacterDialog:
         self._summary_timer = wx.CallLater(250, self._say_summary)
 
     def _apply_search(self) -> None:
-        """Apply search immediately for Enter/test callers."""
+        """Apply the current search immediately and announce its result.
+
+        The text event schedules the spoken summary; direct Enter/test callers
+        use this synchronous path so search state and announcements are exact
+        without waiting for a timer.
+        """
         self._cancel_summary()
         query = self._search.GetValue().strip()
         if query:

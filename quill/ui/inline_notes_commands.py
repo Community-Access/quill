@@ -506,6 +506,12 @@ class InlineNotesCommandsMixin(EditorHostMixin):
             if not target.suffix:
                 target = target.with_suffix(".md")
             body = rows_as_markdown(rows, title)
+        if target.exists() and not self._host_ask_yes_no(
+            f'Replace the existing file "{target.name}"?',
+            "Replace File",
+        ):
+            self._host_say("Inline notes export cancelled.")
+            return
         try:
             write_text_atomic(target, body)
         except OSError as error:
