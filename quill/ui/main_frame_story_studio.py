@@ -140,11 +140,14 @@ class StoryStudioMixin:
             cancel_label="Cancel",
         )
         try:
-            if self._show_modal_dialog(dialog, "Element Details") == wx.ID_OK:
-                form.commit()
-                self._set_status(f"Saved details for {path.name}")
-            else:
-                self._set_status("Details unchanged")
+            while True:
+                result = self._show_modal_dialog(dialog, "Element Details")
+                if result != wx.ID_OK:
+                    self._set_status("Details unchanged")
+                    break
+                if form.commit():
+                    self._set_status(f"Saved details for {path.name}")
+                    break
         finally:
             dialog.Destroy()
 
@@ -163,13 +166,17 @@ class StoryStudioMixin:
             "(Markdown, HTML, Word, DAISY, and more)."
         )
 
-    def _write_story_element(self, path: Path, fields: dict, body: str) -> None:
+    def _write_story_element(self, path: Path, fields: dict, body: str) -> bool:
+        from quill.core.atomic_io import atomic_output
         from quill.core.story import join_front_matter
 
         try:
-            path.write_text(join_front_matter(fields, body), encoding="utf-8")
+            with atomic_output(path) as temp:
+                temp.write_text(join_front_matter(fields, body), encoding="utf-8")
         except OSError as error:
             self._set_status(f"Could not save details: {error}")
+            return False
+        return True
 
     def _register_story_studio_commands(self) -> None:
         self.commands.try_register(
