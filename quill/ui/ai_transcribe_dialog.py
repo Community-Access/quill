@@ -53,7 +53,7 @@ class AIProgressDialog:
         self.dialog.SetSize(dip_size(self.dialog, 480, 180))
         root = wx.BoxSizer(wx.VERTICAL)
         self._label = wx.StaticText(self.dialog, label=message)
-        self._label.Wrap(440)
+        self._label.Wrap(self.dialog.FromDIP(440))
         root.Add(self._label, 0, wx.ALL, 12)
         self._gauge = wx.Gauge(self.dialog, style=wx.GA_HORIZONTAL | wx.GA_SMOOTH)
         set_accessible_name(self._gauge, str(message))
@@ -176,7 +176,7 @@ class AIProgressDialog:
 
         def _apply() -> None:
             self._label.SetLabel(message)
-            self._label.Wrap(440)
+            self._label.Wrap(self.dialog.FromDIP(440))
             self._gauge.SetValue(100)
 
             def _on_click(_e: object) -> None:

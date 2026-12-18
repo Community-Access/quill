@@ -88,10 +88,16 @@ class MicRecorder:
         self._stream: object | None = None
         self._chunks: list[bytes] = []
         self._paused = False
+        self._unsaved = False
 
     @property
     def is_recording(self) -> bool:
         return self._stream is not None
+
+    @property
+    def has_unsaved_audio(self) -> bool:
+        """Whether a write failure left captured frames that need retry or discard."""
+        return self._unsaved
 
     @property
     def is_paused(self) -> bool:
@@ -128,10 +134,22 @@ class MicRecorder:
     def resume(self) -> None:
         self._paused = False
 
+    def discard(self) -> None:
+        """Deliberately release captured frames left after a failed WAV write."""
+        if self._stream is not None:
+            raise CaptureWriteError("Stop the active recording before discarding its audio.")
+        self._chunks = []
+        self._unsaved = False
+
     def start(self, device_index: int | None = None) -> None:
         """Begin recording. ``device_index`` < 0 or None uses the system default."""
         if self._stream is not None:
             return
+        if self._unsaved:
+            raise CaptureWriteError(
+                "The unsaved recording is still held in memory. Retry Stop or discard "
+                "it before starting another recording."
+            )
         try:
             import sounddevice
         except Exception as exc:  # noqa: BLE001
@@ -193,9 +211,11 @@ class MicRecorder:
                     path.unlink(missing_ok=True)  # no zero-byte leftovers
                 except OSError:
                     pass
+            self._unsaved = True
             raise CaptureWriteError(
                 f"Could not save the recording ({exc}). The audio is still held in "
                 "memory; free some disk space and try again."
             ) from exc
         self._chunks = []
+        self._unsaved = False
         return path

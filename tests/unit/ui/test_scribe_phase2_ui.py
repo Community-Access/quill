@@ -213,8 +213,10 @@ class _Editor:
         self.value = ""
         self.selection = (0, 0)
         self.editable = False
+        self.get_value_calls = 0
 
     def GetValue(self) -> str:  # noqa: N802 - wx API
+        self.get_value_calls += 1
         return self.value
 
     def GetSelection(self) -> tuple[int, int]:  # noqa: N802
@@ -323,6 +325,25 @@ def test_the_stream_tab_fills_with_whole_blocks_and_renames_silently(
     controller._on_event("stream_done", q.Job(id="s1"))
     assert stream_frame.titles[0] == "Notes (Scribe, complete)"
     assert stream_frame.said == []  # the rename is never spoken
+
+
+def test_many_tiny_stream_chunks_do_not_reread_the_growing_editor(
+    stream_frame: Any, controller: Any
+) -> None:
+    _holding(controller)
+    stream_frame._scribe_open_stream_tab(q.Job(id="many", file_name="Notes.pdf"))
+    tab = stream_frame._document_tabs[0]
+    for index in range(250):
+        controller._on_event(
+            "chunk",
+            q.Job(id="many", message=f"<p>block-{index}</p>"),
+        )
+
+    assert tab.editor.get_value_calls == 0
+    assert tab.editor.value.startswith("block-0\n\nblock-1")
+    assert tab.editor.value.endswith("block-249")
+    assert tab.document.text == tab.editor.value
+    assert tab.document.modified is False
 
 
 def test_a_failed_stream_keeps_its_text_and_says_incomplete(

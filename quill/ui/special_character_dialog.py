@@ -66,6 +66,7 @@ class SpecialCharacterDialog:
         # Whether the last fill was empty, so "nothing matched" is said once on
         # the way into that state rather than on every further keystroke.
         self._was_empty = False
+        self._search_timer: wx.Timer | None = None
 
         self.dialog = wx.Dialog(
             parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -194,6 +195,8 @@ class SpecialCharacterDialog:
                 return None
             return self._selected_char()
         finally:
+            if self._search_timer is not None:
+                self._search_timer.Stop()
             self.dialog.Destroy()
 
     # ------------------------------------------------------------------ #
@@ -236,14 +239,34 @@ class SpecialCharacterDialog:
     # ------------------------------------------------------------------ #
 
     def _on_search(self, _event: wx.CommandEvent) -> None:
+        if getattr(self, "_search_timer", None) is None:
+            self._search_timer = wx.Timer(self.dialog)
+            self._search_timer.Bind(wx.EVT_TIMER, lambda _event: self._apply_search())
+        self._search_timer.Start(150, wx.TIMER_ONE_SHOT)
+
+    def _apply_search(self) -> None:
         query = self._search.GetValue().strip()
         if query:
             self._show(catalogue.search(query))
+        else:
+            selection = self._groups.GetSelection()
+            index = selection if selection != wx.NOT_FOUND else 0
+            if self._categories:
+                self._show(catalogue.list_by_category(self._categories[index]))
+        self._announce_search_result()
+
+    def _announce_search_result(self) -> None:
+        count = len(self._rows)
+        if count == 0:
+            if not self._was_empty:
+                self._announce("No matches.")
+            self._was_empty = True
             return
-        selection = self._groups.GetSelection()
-        index = selection if selection != wx.NOT_FOUND else 0
-        if self._categories:
-            self._show(catalogue.list_by_category(self._categories[index]))
+        if count != getattr(self, "_announced_count", None):
+            noun = "character" if count == 1 else "characters"
+            self._announce(f"{count} {noun} found.")
+        self._announced_count = count
+        self._was_empty = False
 
     def _on_search_enter(self, _event: wx.CommandEvent) -> None:
         """Enter in the search box moves to the results rather than accepting.
@@ -251,6 +274,9 @@ class SpecialCharacterDialog:
         Accepting would insert whatever happened to be first, which for a
         half-typed query is a character the user has not heard named yet.
         """
+        if self._search_timer is not None:
+            self._search_timer.Stop()
+        self._apply_search()
         if self._rows:
             self._results.SetFocus()
 

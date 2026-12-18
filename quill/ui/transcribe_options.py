@@ -12,6 +12,7 @@ from quill.core.transcription.options import TIMESTAMP_CHOICES
 from quill.core.transcription.recording_output import Episode, RecordingOutput
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 from quill.ui.transcript_reader_commands import TIME_NAMES
 from quill.ui.transcript_reader_save import FORMATS
 
@@ -130,6 +131,7 @@ class OutputDialog(wx.Dialog):
         self.root.Add(wx.StaticText(self, label="Every how many &minutes?"), 0, wx.LEFT, self.pad)
         self.minutes = wx.SpinCtrl(self, min=1, max=1440, initial=output.interval_minutes)
         self.minutes.SetName("Every how many minutes")
+        set_spoken_name(self.minutes, self.minutes.GetName())
         self.minutes.SetHelpText("For Every N minutes, choose 1 to 1,440 minutes.")
         self.root.Add(self.minutes, 0, wx.EXPAND | wx.ALL, self.pad)
         self.times.Bind(wx.EVT_CHOICE, lambda _event: self._interval())

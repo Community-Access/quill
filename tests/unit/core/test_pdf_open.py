@@ -425,3 +425,32 @@ def test_the_open_summary_says_which_pages_may_read_poorly() -> None:
         "Opened as text, 3 pages. Page 2 may read poorly. "
         "Saving makes a new file; the PDF is not changed."
     )
+
+
+def test_outline_page_bounds_keep_blank_pages_and_never_match_a_neighbor() -> None:
+    text = "Cover\f\fStart\nEmbedded\fAfter\f"
+    entries = [
+        ("Missing", 0),
+        ("Start", 2),
+        ("Embedded After", 3),
+        ("After", 4, 2),
+        ("Missing", 5),
+        ("Gone", 6),
+    ]
+    assert outline_places(text, iter(entries)) == [
+        ("Start, page 2", 6),
+        ("Embedded After, page 3", text.index("Start")),
+        ("After, level 2, page 4", text.index("After")),
+        ("Missing, page 5", len(text)),
+    ]
+
+
+def test_outline_names_do_not_reuse_a_literal_numbered_title() -> None:
+    text = "Intro\fIntro (2)\fIntro\fIntro"
+    entries = [("Intro", 1), ("Intro (2)", 2), ("  Intro ", 3), ("Intro", 4)]
+    assert list(outline_bookmark_offsets(text, iter(entries))) == [
+        "Intro",
+        "Intro (2)",
+        "Intro (3)",
+        "Intro (4)",
+    ]

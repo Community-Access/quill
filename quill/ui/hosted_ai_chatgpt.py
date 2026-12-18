@@ -44,6 +44,7 @@ from quill.ui.hosted_ai_dialogs import (
     show_problem,
     take_focus,
 )
+from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 from quill.ui.read_only_text import size_window_for_reading
 
 __all__ = ["TITLE", "ChatGptFrame", "chatgpt_about_text"]
@@ -258,12 +259,10 @@ class ChatGptFrame(wx.Frame):
         self._announce("Waiting for your browser.")
 
     def _copy(self, text: str) -> None:
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(text))
-            finally:
-                wx.TheClipboard.Close()
+        if write_clipboard_text(wx, text):
             self._announce("Address copied.")
+        else:
+            self._announce(CLIPBOARD_FAILED)
 
     def _sign_in_failed(self, message: str) -> None:
         self._busy = False

@@ -156,6 +156,10 @@ class PodcastManagerDialog(
         self._chapter_skip_state = chapter_skip_state or (lambda: None)
         #: The app frame, for the shared transport keyboard (transport_keys).
         self._transport_host = transport_host
+        #: Guard queued UI callbacks when the modal is torn down.  Downloads
+        #: are allowed to update the shared library after close, but must never
+        #: touch widgets from a manager instance that has been destroyed.
+        self._podcast_manager_closed = False
 
         self._current_show: PodcastShow | None = None
         self._current_episodes: list[PodcastEpisode] = []
@@ -421,6 +425,7 @@ class PodcastManagerDialog(
         try:
             show_modal_dialog(self.dialog, "Podcasts", announce=self._announce)
         finally:
+            self._podcast_manager_closed = True
             # The controller keeps playing after this dialog closes -- only
             # the dialog itself is torn down.
             from quill.ui.podcasts.episode_cursor_ui import flush_cursor
@@ -800,36 +805,44 @@ class PodcastManagerDialog(
     # Episodes
 
     def _fill_episodes(self, show: PodcastShow | None) -> None:
-        self._episodes.DeleteAllItems()
-        episodes = self._apply_episode_filter(list(show.episodes) if show is not None else [])
-        self._current_episodes = sort_episodes(episodes, self._selected_episode_sort_mode())
-        self._pair_shows = []
-        for row, episode in enumerate(self._current_episodes):
-            fill_row(
-                self._episodes,
-                row,
-                self._episode_columns,
-                self._episode_row_values(episode, show),
-            )
-        self._download_btn.Enable(False)
-        self._pause_btn.Enable(False)
-        self._remove_download_btn.Enable(False)
-        self._chapters_btn.Enable(False)
-        if show is not None:
-            # Follows the selection, which the reader already says; not spoken.
-            say_status(
-                self._status,
-                f"{len(self._current_episodes)} episode(s) for {show.title}.",
-                speak=False,
-            )
-        if self._current_episodes:
-            # Where the listener was in this feed, by episode identity (item 43).
-            from quill.ui.podcasts.episode_cursor_ui import remembered_row
+        freeze = getattr(self._episodes, "Freeze", None)
+        thaw = getattr(self._episodes, "Thaw", None)
+        if callable(freeze):
+            freeze()
+        try:
+            self._episodes.DeleteAllItems()
+            episodes = self._apply_episode_filter(list(show.episodes) if show is not None else [])
+            self._current_episodes = sort_episodes(episodes, self._selected_episode_sort_mode())
+            self._pair_shows = []
+            for row, episode in enumerate(self._current_episodes):
+                fill_row(
+                    self._episodes,
+                    row,
+                    self._episode_columns,
+                    self._episode_row_values(episode, show),
+                )
+            self._download_btn.Enable(False)
+            self._pause_btn.Enable(False)
+            self._remove_download_btn.Enable(False)
+            self._chapters_btn.Enable(False)
+            if show is not None:
+                # Follows the selection, which the reader already says; not spoken.
+                say_status(
+                    self._status,
+                    f"{len(self._current_episodes)} episode(s) for {show.title}.",
+                    speak=False,
+                )
+            if self._current_episodes:
+                # Where the listener was in this feed, by episode identity (item 43).
+                from quill.ui.podcasts.episode_cursor_ui import remembered_row
 
-            row = remembered_row(self, show, self._current_episodes)
-            self._episodes.Select(row)
-            self._episodes.Focus(row)
-            self._episodes.EnsureVisible(row)
+                row = remembered_row(self, show, self._current_episodes)
+                self._episodes.Select(row)
+                self._episodes.Focus(row)
+                self._episodes.EnsureVisible(row)
+        finally:
+            if callable(thaw):
+                thaw()
 
     def _verb_selected_episode(self) -> PodcastEpisode | None:
         return self._selected_episode()
