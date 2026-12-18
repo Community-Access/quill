@@ -204,6 +204,7 @@ def require_ready() -> None:
 def voice_options() -> list[Any]:
     """The voices as Read Aloud ``VoiceOption`` rows; ``installed`` only when it can run here."""
     from quill.core.read_aloud import VoiceOption
+    from quill.core.speech.phonon_extra_voices import PREFIX, VOICES, installed_path
 
     ready = phonon_engine_ready()
     return [
@@ -211,6 +212,15 @@ def voice_options() -> list[Any]:
             id=v.id, name=v.name, accent="English", description=v.description, installed=ready
         )
         for v in list_phonon_voices()
+    ] + [
+        VoiceOption(
+            id=PREFIX + name,
+            name=name,
+            accent="English",
+            description="Gradium optional voice (Apache 2.0)",
+            installed=ready and installed_path(PREFIX + name) is not None,
+        )
+        for name in sorted(VOICES)
     ]
 
 
@@ -389,6 +399,15 @@ def synthesize_with_phonon(
     chosen = None if not voice or voice == DEFAULT_VOICE else voice
     parts: list[Any] = []
     with _LOCK:  # one model, one set of conditions: callers take turns
+        from quill.core.speech.phonon_extra_voices import PREFIX, installed_path
+
+        if chosen and chosen.startswith(PREFIX):
+            path = installed_path(chosen)
+            if path is None:
+                from quill.core.read_aloud import PhononUnavailableError
+
+                raise PhononUnavailableError("Download this Phonon voice in Speech Hub first.")
+            tts.add_voice(chosen, str(path))
         tts.set_conditions({"duration_delta": duration_delta_for_speed(speed)})
         for piece in _pieces(text):
             parts.append(np.asarray(tts.synth(piece, voice=chosen), dtype=np.float32).reshape(-1))

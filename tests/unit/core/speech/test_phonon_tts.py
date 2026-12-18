@@ -170,8 +170,10 @@ def test_long_passages_are_split_on_sentences(fake_ptts: types.ModuleType, tmp_p
 
 def test_read_aloud_lists_phonon_voices(fake_ptts: types.ModuleType) -> None:
     voices = read_aloud.list_phonon_voices()
-    assert [v.id for v in voices] == ["default", "Alfie", "Zoey"]
-    assert all(v.installed for v in voices)
+    assert [v.id for v in voices[:3]] == ["default", "Alfie", "Zoey"]
+    assert all(v.installed for v in voices[:3])
+    assert [v.name for v in voices[3:]] == ["Brooklyn", "Reuben", "Sterling", "Tilly"]
+    assert not any(v.installed for v in voices[3:])
 
 
 def test_batch_export_dispatches_to_phonon(fake_ptts: types.ModuleType, tmp_path: Path) -> None:
@@ -235,3 +237,52 @@ def test_real_model_speaks_with_the_network_blocked(
     phonon_tts.synthesize_with_phonon("Hello.", out, voice="Zoey", model_dir=_STAGED)
     with wave.open(str(out)) as handle:
         assert handle.getnframes() > 2400
+
+
+def test_optional_voice_download_and_local_synthesis(fake_ptts, monkeypatch, tmp_path):
+    import hashlib
+
+    from quill.core import paths, release_assets
+    from quill.core.speech import phonon_extra_voices as extra
+
+    payload = bytes(256136)
+    voice_id = extra.PREFIX + "Sterling"
+    filename = extra.VOICES["Sterling"][0]
+    checksum = hashlib.sha256(payload).hexdigest()
+    monkeypatch.setitem(extra.VOICES, "Sterling", (filename, checksum))
+    monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path)
+    downloads = []
+    registrations = []
+
+    def fetch(url, path, **kwargs):
+        downloads.append((url, kwargs["sha256"]))
+        path.parent.mkdir()
+        path.write_bytes(payload)
+        return path
+
+    monkeypatch.setattr(release_assets, "download_verified", fetch)
+    monkeypatch.setattr(
+        _FakeTTS, "add_voice", lambda self, key, p: registrations.append((key, p)), raising=False
+    )
+    assert not extra.installed_path(voice_id)
+    path = extra.download(voice_id)
+    assert extra.installed_path(voice_id) == path
+    assert downloads == [
+        (
+            (
+                "https://huggingface.co/gradium/phonon-voices/resolve/"
+                f"{extra.REVISION}/voices/{filename}.safetensors"
+            ),
+            checksum,
+        )
+    ]
+    assert next(v for v in phonon_tts.voice_options() if v.id == voice_id).installed
+    phonon_tts.synthesize_with_phonon("Hello.", tmp_path / "optional.wav", voice=voice_id)
+    assert registrations == [(voice_id, str(path))]
+    path.write_bytes(b"corrupt")
+    assert not extra.installed_path(voice_id)
+    with pytest.raises(read_aloud.PhononUnavailableError, match="Download this Phonon voice"):
+        phonon_tts.synthesize_with_phonon("Hello.", tmp_path / "optional.wav", voice=voice_id)
+    assert len(downloads) == 1
+    with pytest.raises(ValueError, match="Unknown optional"):
+        extra.download(extra.PREFIX + "../not a catalog voice")

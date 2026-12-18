@@ -89,58 +89,26 @@ def engine_voices(eng: str, *, piper_model_dir: Any = None, elevenlabs_api_key: 
     return listers.get(eng, ra.list_voices)()
 
 
-def row_labels(engine: str, voices: list[Any]) -> list[str]:
-    """Announce the actual state while browsing. A missing pack is not a CPU error."""
+def voice_labels(voices: list[Any], engine: str, available: dict[str, bool]) -> list[str]:
+    labels = []
+    # Phonon ships with the app: a voice it cannot speak means this computer cannot run it.
     missing = "  [not downloaded]"
     if engine == "phonon":
-        from quill.core.speech.phonon_tts import phonon_status
-
-        missing = {
-            "cpu": "  [needs AVX2]",
-            "engine": "  [engine missing]",
-            "downloading": "  [downloading]",
-            "model": "  [not downloaded, Enter for a one-time download of about 75 MB]",
-        }.get(phonon_status(), "")
-    labels = []
-    for voice in voices:
-        accent = getattr(voice, "accent", "")
-        description = getattr(voice, "description", "")
-        meta = " · ".join(value for value in (accent, description) if value)
-        tag = "" if getattr(voice, "installed", True) else missing
-        labels.append(f"{voice.name}  —  {meta}{tag}" if meta else f"{voice.name}{tag}")
+        missing = "  [needs a newer computer]"
+    for v in voices:
+        accent = getattr(v, "accent", "")
+        desc = getattr(v, "description", "")
+        installed = getattr(v, "installed", True)
+        parts = [p for p in [accent, desc] if p]
+        meta = " · ".join(parts)
+        tag = (
+            ""
+            if installed
+            else (
+                "  [not downloaded]"
+                if v.id.startswith("phonon-extra:") and available.get("phonon")
+                else missing
+            )
+        )
+        labels.append(f"{v.name}  —  {meta}{tag}" if meta else f"{v.name}{tag}")
     return labels
-
-
-def missing_hint(engine: str) -> str:
-    if engine == "phonon":
-        from quill.core.speech.phonon_tts import phonon_status, unavailable_message
-
-        return unavailable_message(phonon_status())
-    return {
-        "dectalk": "DECtalk is not installed. QUILL does not distribute it.",
-        "piper": "Piper is not installed. Use the download button to get it.",
-        "espeak": "eSpeak-NG is not installed. Use the download button to get it.",
-        "kokoro": "Kokoro models are not downloaded. Use the download button to get them.",
-    }.get(engine, f"{engine} is not available.")
-
-
-def current_voice_id(s: Any, eng: str) -> str:
-    from pathlib import Path as _Path
-
-    if eng == "dectalk":
-        return str(getattr(s, "read_aloud_dectalk_voice", "") or "paul")
-    if eng == "piper":
-        model = str(getattr(s, "read_aloud_piper_model", "") or "")
-        return _Path(model).stem if model else ""
-    if eng == "kokoro":
-        return str(getattr(s, "read_aloud_kokoro_voice", "") or "af_heart")
-    if eng == "phonon":
-        return str(getattr(s, "read_aloud_phonon_voice", "") or "default")
-    if eng == "espeak":
-        raw = str(getattr(s, "read_aloud_espeak_voice", "") or "en-gb")
-        return raw.split("+")[0]  # strip stored variant for list matching
-    if eng == "macos":
-        return str(getattr(s, "read_aloud_macos_voice", "") or "")
-    if eng == "elevenlabs":
-        return str(getattr(s, "read_aloud_elevenlabs_voice", "") or "")
-    return str(getattr(s, "read_aloud_voice", "") or "")
