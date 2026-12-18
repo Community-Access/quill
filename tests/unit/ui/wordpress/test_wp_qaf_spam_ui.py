@@ -249,6 +249,19 @@ def test_saving_the_spam_page_previews_rereads_sends_and_verifies(bench) -> None
     assert sheet.state.edited["qaf_oopspam_key"] == "", "the key leaves the sheet's values"
 
 
+def test_two_applies_use_the_revision_confirmed_by_the_first_save(bench) -> None:
+    sheet = _open_spam_page(bench)
+
+    sheet.state.edited["qaf_max_links"] = "5"
+    assert sheet._on_save(sheet.state) is True
+    sheet.state.edited["qaf_max_links"] = "6"
+    assert sheet._on_save(sheet.state) is True
+
+    posts = [sent for sent in bench.api.sent if sent[1] == "qaf/v1/spam"]
+    assert [sent[2]["if_revision"] for sent in posts] == ["r1", "r2"]
+    assert bench.api.revision == 3
+
+
 def test_a_change_made_on_the_site_since_reading_sends_nothing(bench) -> None:
     sheet = _open_spam_page(bench)
     bench.api.changed_elsewhere = True
