@@ -110,18 +110,11 @@ class ManagerDownloadsMixin:
         self._wx.CallAfter(apply)
 
     def on_download_completed(self, item: DownloadItem) -> None:
-        def apply() -> None:
-            for show in self._library.shows:
-                if show.id != item.show_id:
-                    continue
-                episode = show.find_episode(item.episode_guid)
-                if episode is not None:
-                    episode.downloaded_path = str(item.destination)
-            self._on_library_changed()
-            if not getattr(self, "_podcast_manager_closed", False):
-                self._refresh_episode_row_for_item(item)
-
-    _download_ui_closed = False
+        # The owning frame (_apply_podcast_download_completed) has already
+        # recorded the path, applied retention and saved the library before it
+        # calls here. The Manager only repaints; a queued second write would
+        # replay that save after the window is gone (#4534).
+        self.on_download_status_changed(item)
 
     def _refresh_episode_row_for_item(self, item: DownloadItem) -> None:
         for row, episode in enumerate(self._current_episodes):

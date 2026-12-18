@@ -430,7 +430,6 @@ class PodcastManagerDialog(
             # the dialog itself is torn down.
             from quill.ui.podcasts.episode_cursor_ui import flush_cursor
 
-            self._download_ui_closed = True
             flush_cursor(self)
             self.dialog.Destroy()
 
