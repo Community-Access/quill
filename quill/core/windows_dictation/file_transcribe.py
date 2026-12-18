@@ -6,9 +6,11 @@ speech per request. Gemini and Azure instead return timed cues for the
 recording. All paths use the same paragraph writer and transcript type.
 
 Spoken commands only run when explicitly requested. Local speaker finding
-runs after recognition. For whole-file services, speaker labels come with
-the timed lines. This module is wx-free. Its engines, decoder and speaker
-finder can be replaced by test doubles.
+runs before recognition with the Nemotron-3 model (speakers_first.py); without
+that model the words are kept and the notice says how to get it. For
+whole-file services, speaker labels come with the timed lines. This
+module is wx-free. Its engines, decoder and speaker finder can be replaced by
+test doubles.
 """
 
 from __future__ import annotations
@@ -18,14 +20,14 @@ import time
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.transcription.recording_output import RecordingOutput
 from quill.core.windows_dictation.audio_file import RATE, AudioSource, first_seconds, open_audio
 from quill.core.windows_dictation.composer import compose
 from quill.core.windows_dictation.editing import _CONTINUATIONS
-from quill.core.windows_dictation.file_speakers import SPEAKERS_FROM
+from quill.core.windows_dictation.file_segments import Segment, Segmenter, silero_segmenter
 from quill.core.windows_dictation.file_transcript import (
     FileTranscript,
     Paragraph,
@@ -36,6 +38,12 @@ from quill.core.windows_dictation.file_transcript import (
 from quill.core.windows_dictation.options import clean_phrase
 from quill.core.windows_dictation.parser import Piece, RecognizedPhrase, parse, words_from_text
 from quill.core.windows_dictation.vocabulary import Command, vocabulary_for
+from quill.core.windows_dictation.whole_turns import (
+    JOIN_GAP_SECONDS,
+    PIECE_SECONDS,
+    cut_point,
+    share_words,
+)
 
 __all__ = [
     "PARAGRAPH_PAUSE",
@@ -46,6 +54,7 @@ __all__ = [
     "Paragraph",
     "Phrase",
     "Segment",
+    "Segmenter",
     "TranscriptionCancelled",
     "done_sentence",
     "first_seconds",
@@ -61,10 +70,14 @@ _LONGEST_PARAGRAPH = 120.0
 #: WAV is under 2 MB, far inside its 25 MB limit, and short enough that a
 #: failed request costs little to send again.
 _CLOUD_UNIT_SECONDS = 60.0
+#: Whisper with names, without speakers found, hears one voice up to this long
+#: at a time (Whisper's window is 30 s). Measured on the 80-minute podcast (T12,
+#: PRD 9b): Whisper small took 22 minutes rather than 37 phrase by phrase, wrote
+#: the names as well or better, and its words came closer to large-v3-turbo's.
+#: With speakers found it hears whole speaker turns instead (whole_turns.py).
+_HINTED_UNIT_SECONDS = PIECE_SECONDS
 #: Between joined phrases in one OpenAI request, at most this much quiet.
-_JOIN_GAP_SECONDS = 0.3
-_PAUSE_SECONDS = 0.8
-_WINDOW = 512  # Silero's window at 16 kHz
+_JOIN_GAP_SECONDS = JOIN_GAP_SECONDS
 _WORD = re.compile(r"[a-z0-9']+")
 _GLUED_CURRENCY = re.compile(r"(?<=[a-z])(?=[$\u00a3\u20ac]\d)")
 
@@ -99,27 +112,17 @@ class FileJob:
     keywords: tuple[str, ...] = ()
     #: Into English instead of the words said: multilingual Whisper only (D-26).
     translate: bool = False
-    #: Find who spoke when, after the words (file_speakers.py); off for dictation.
+    #: Find who spoke when, before the words (speakers_first.py); off for dictation.
     find_speakers: bool = False
     #: How many people speak, when known; 0 lets the clustering decide.
     speaker_count: int = 0
     output: RecordingOutput | None = None
+    #: Words to listen for, for a model that takes names (hinted_engine.py).
+    hint: str = ""
 
     @property
     def task(self) -> str:
         return "translate" if self.translate else "transcribe"
-
-
-@dataclass(frozen=True, slots=True)
-class Segment:
-    """One phrase the voice detector found: where it starts, and its sound."""
-
-    start: int  # in samples from the start of the recording
-    samples: Any
-
-    @property
-    def end(self) -> int:
-        return self.start + len(self.samples)
 
 
 def plain(error: BaseException) -> str:
@@ -144,69 +147,11 @@ def done_sentence(name: str, transcript: FileTranscript) -> str:
     )
 
 
-class Segmenter(Protocol):
-    def accept(self, samples: Any) -> list[Segment]: ...
-
-    def finish(self) -> list[Segment]: ...
-
-
-class _SileroSegmenter:
-    """Dictation's voice detector, fed a file instead of a microphone."""
-
-    def __init__(self, vad: Any) -> None:
-        import numpy as np
-
-        self._vad = vad
-        self._pending = np.zeros(0, dtype=np.float32)
-
-    def _drain(self) -> list[Segment]:
-        import numpy as np
-
-        out: list[Segment] = []
-        while not self._vad.empty():
-            front = self._vad.front
-            out.append(Segment(int(front.start), np.asarray(front.samples, dtype=np.float32)))
-            self._vad.pop()
-        return out
-
-    def accept(self, samples: Any) -> list[Segment]:
-        import numpy as np
-
-        data = np.concatenate([self._pending, np.asarray(samples, dtype=np.float32)])
-        whole = data.size - data.size % _WINDOW
-        for begin in range(0, whole, _WINDOW):
-            self._vad.accept_waveform(data[begin : begin + _WINDOW])
-        self._pending = data[whole:]
-        return self._drain()
-
-    def finish(self) -> list[Segment]:
-        import numpy as np
-
-        if self._pending.size:
-            padded = np.zeros(_WINDOW, dtype=np.float32)
-            padded[: self._pending.size] = self._pending
-            self._vad.accept_waveform(padded)
-            self._pending = np.zeros(0, dtype=np.float32)
-        self._vad.flush()
-        return self._drain()
-
-
-def silero_segmenter() -> Segmenter:
-    """The real voice detector (raises a sentence when its model is missing)."""
-    from quill.core.windows_dictation.local_recognizer import _vad
-
-    return _SileroSegmenter(_vad(_PAUSE_SECONDS))
-
-
 Recognize = Callable[[Any], str]
 
 
 def local_engine(engine_id: str, language: str, task: str = "transcribe") -> tuple[Recognize, str]:
-    """``(recognise, notice)`` for a model on this computer.
-
-    A downloaded model that will not load gives way to the built-in engine,
-    with the same one sentence dictation says (never a silent switch).
-    """
+    """Return a local recognizer and disclose any fallback to the built-in engine."""
     from quill.core.windows_dictation.engines import DEFAULT_ENGINE
     from quill.core.windows_dictation.local_recognizer import _load, transcribe
     from quill.core.windows_dictation.model_catalog import downloadable
@@ -320,7 +265,10 @@ class _Writer:
                 out.append(Phrase(start, max(start, end), piece, self.speaker))
         return tuple(out)
 
-    def add(self, heard: str, start: float, end: float) -> None:
+    def add(self, heard: str, start: float, end: float, *, carry_on: bool = True) -> None:
+        """One phrase's words. *carry_on* False keeps a full stop the engine
+        wrote: within one recognised turn the punctuation is the engine's own,
+        not a breath's."""
         # Parakeet's tokens join a currency sign to the word before it
         # ("about$12,000", measured 2026-10-05); a space puts it back.
         heard = _GLUED_CURRENCY.sub(" ", " ".join(heard.split()))
@@ -353,7 +301,8 @@ class _Writer:
             return
         if not self._text:
             self._start = start
-        pieces = self._carry_on(pieces)
+        if carry_on:
+            pieces = self._carry_on(pieces)
         written = compose(
             pieces, before=self._text[-300:], dash=self.job.dash, close_paragraphs=True
         )
@@ -397,11 +346,11 @@ class FileTranscriber:
     engine: Callable[[FileJob], tuple[Recognize, str]] | None = None
     rewrite: Callable[[str], str] | None = None
     clock: Callable[[], float] = time.monotonic
-    #: ``speaker_count -> diarize``; None is sherpa-onnx with the downloaded models.
-    diarizer: Callable[[int], Any] | None = None
     #: ``(job, progress, cancelled) -> CloudFileResult`` for Google Gemini and
     #: Microsoft Azure, which take the whole recording; None is the real one.
     whole_file: Callable[..., Any] | None = None
+    #: The speakers-first step (speakers_first.py); None is the real one.
+    speakers_first: Callable[..., Any] | None = None
 
     def run(
         self,
@@ -411,9 +360,9 @@ class FileTranscriber:
     ) -> FileTranscript:
         """Transcribe, calling *progress(fraction, seconds_heard)* now and then.
 
-        With :attr:`FileJob.find_speakers`, the words take the first
-        :data:`SPEAKERS_FROM` of the fraction and speaker finding the rest, and
-        *stage* hears ``"Finding speakers"`` when that step begins.
+        With :attr:`FileJob.find_speakers`, speaker finding takes the first
+        ``speakers_first.FIRST_SHARE`` of the fraction and the words the rest,
+        and *stage* hears ``"Finding speakers"`` when that step begins.
 
         Raises :class:`TranscriptionCancelled` as soon as *cancelled* says so,
         and :class:`FileTranscribeError` (or ``AudioFileError``) with a sentence
@@ -481,8 +430,26 @@ class FileTranscriber:
         started = self.clock()
         source = self.opener(self.job.path)
         recognise, notice = (self.engine or _real_engine)(self.job)
+        from quill.core.windows_dictation.hinted_engine import takes_names
+
         cloud = self.job.model.startswith("openai:")  # a minute at a time
-        segmenter = self.segmenter()
+        limit = _CLOUD_UNIT_SECONDS if cloud else _HINTED_UNIT_SECONDS
+        grouped = cloud or takes_names(self.job.model)  # one voice a unit
+
+        def check() -> None:
+            if cancelled():
+                raise TranscriptionCancelled("Transcription stopped.")
+
+        from quill.core.windows_dictation.speakers_first import begin_speakers_first
+
+        first = (self.speakers_first or begin_speakers_first)(
+            self.job, source, progress, cancelled, check, stage
+        )
+        segmenter = first.cut(self.segmenter()) if first else self.segmenter()
+        # Whisper with names and speakers found: one whole speaker turn at a
+        # time, cut at the widest pause near 28 s; times stay the phrases'.
+        turns = grouped and not cloud and first is not None
+        turn: list[tuple[Segment, bool]] = []  # each phrase, and whether a paragraph starts there
         writer = _Writer(self.job, self.rewrite)
         total = source.duration * RATE
         heard = 0
@@ -490,13 +457,7 @@ class FileTranscriber:
         last_end: int | None = None
         paragraph_from = 0
         unit: list[Segment] = []
-        #: The decoded recording, kept for speaker finding (None when not wanted).
-        kept: list[Any] | None = [] if self.job.find_speakers else None
-        share = SPEAKERS_FROM if kept is not None else 1.0  # file_speakers.py
-
-        def check() -> None:
-            if cancelled():
-                raise TranscriptionCancelled("Transcription stopped.")
+        base, share = (first.done, 1.0 - first.done) if first else (0.0, 1.0)
 
         def flush_unit() -> None:
             if not unit:
@@ -506,58 +467,87 @@ class FileTranscriber:
             writer.add(text, unit[0].start / RATE, unit[-1].end / RATE)
             unit.clear()
 
+        def recognise_piece(count: int) -> None:
+            piece = turn[:count]
+            del turn[:count]
+            text = recognise(_joined([segment for segment, _ in piece]))
+            check()
+            starts = [starts for _, starts in piece]
+            shares = share_words(text, [len(segment.samples) for segment, _ in piece], starts)
+            for index, ((segment, starts_here), words) in enumerate(
+                zip(piece, shares, strict=True)
+            ):
+                if starts_here:
+                    writer.break_paragraph()
+                writer.add(words, segment.start / RATE, segment.end / RATE, carry_on=index == 0)
+
+        def flush_turn() -> None:
+            while turn:
+                recognise_piece(cut_point([segment for segment, _ in turn]))
+
         def take(segment: Segment) -> None:
             nonlocal last_end, paragraph_from
             check()
             gap = (segment.start - last_end) / RATE if last_end is not None else 0.0
             long_talk = (segment.start - paragraph_from) / RATE >= _LONGEST_PARAGRAPH
             new_paragraph = last_end is not None and (gap >= PARAGRAPH_PAUSE or long_talk)
-            if cloud:
+            if turns:
+                if turn and turn[0][0].speaker != segment.speaker:
+                    flush_turn()
+                turn.append((segment, new_paragraph))
+                if new_paragraph:
+                    paragraph_from = segment.start
+                last_end = segment.end
+                # Recognise what fits once the turn is longer than one piece.
+                segments = [held for held, _ in turn]
+                while len(turn) > 1 and cut_point(segments) < len(turn):
+                    recognise_piece(cut_point(segments))
+                    segments = [held for held, _ in turn]
+                return
+            if grouped:
                 unit_seconds = (segment.end - unit[0].start) / RATE if unit else 0.0
-                if new_paragraph or unit_seconds > _CLOUD_UNIT_SECONDS:
+                switch = bool(unit) and unit[0].speaker != segment.speaker  # one voice a unit
+                if new_paragraph or unit_seconds > limit or switch:
                     flush_unit()
             if new_paragraph:
                 writer.break_paragraph()
                 paragraph_from = segment.start
             last_end = segment.end
-            if cloud:
+            if grouped:
                 unit.append(segment)
                 return
             writer.add(recognise(segment.samples), segment.start / RATE, segment.end / RATE)
 
-        for block in _blocks(source):
+        for block in first.blocks() if first else _blocks(source):
             check()
             heard += len(block)
-            if kept is not None:
-                kept.append(block)
             for segment in segmenter.accept(block):
                 take(segment)
             if progress is not None:
-                fraction = min(0.99, heard / total) * share if total > 0 else None
+                fraction = base + min(0.99, heard / total) * share if total > 0 else None
                 step = int(fraction * 100) if fraction is not None else heard // (RATE * 60)
                 if step != reported:
                     reported = step
                     progress(fraction, heard / RATE)
         for segment in segmenter.finish():
             take(segment)
+        flush_turn()
         flush_unit()
         writer.break_paragraph()
         audio = source.duration or heard / RATE
         paragraphs = clamp_phrases(tuple(writer.paragraphs), audio)
         transcript = FileTranscript(paragraphs, audio, 0.0, notice)
-        if kept is not None:
-            from quill.core.windows_dictation.file_speakers import speaker_step
-
-            transcript = speaker_step(
-                transcript,
-                kept,
-                self.job.speaker_count,
-                self.diarizer,
-                progress=progress,
-                cancelled=cancelled,
-                check=check,
-                stage=stage,
+        if first:
+            transcript = first.label(transcript)
+        elif self.job.find_speakers:
+            from quill.core.windows_dictation.file_speakers import (
+                _with_notice,
+                speakers_missing_sentence,
             )
+
+            # Nemotron is not here: the words are kept, and the notice says
+            # how to get it. The earlier pair is never used (retired 2026-12-17).
+            transcript = _with_notice(transcript, speakers_missing_sentence())
         return replace(transcript, elapsed_seconds=self.clock() - started)
 
 
@@ -589,12 +579,21 @@ def _joined(unit: list[Segment]) -> Any:
     return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
 
 
-def _real_engine(job: FileJob) -> tuple[Recognize, str]:
+def _real_engine(
+    job: FileJob, *, permitted: Callable[[], bool] | None = None
+) -> tuple[Recognize, str]:
     if job.model.startswith("openai:"):
         if job.translate:
             raise FileTranscribeError(
                 "OpenAI writes the words said here; to translate into English, choose a "
                 "multilingual Whisper model."
             )
-        return openai_engine(job.model.split(":", 1)[1], job.language, job.keywords), ""
+        model = job.model.split(":", 1)[1]
+        return openai_engine(model, job.language, job.keywords, permitted=permitted), ""
+    from quill.core.windows_dictation.hinted_engine import HINTED_KIND, hinted_recogniser
+    from quill.core.windows_dictation.model_catalog import downloadable
+
+    hinted = downloadable(job.model)
+    if hinted is not None and hinted.kind == HINTED_KIND:
+        return hinted_recogniser(hinted, job.language, job.hint, task=job.task), ""
     return local_engine(job.model, job.language, job.task)

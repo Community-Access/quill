@@ -59,7 +59,6 @@ class PromptLibraryDialog:
         self._doc_title = title
         self._running = False
         self._announce = announce_cb or (lambda _: None)
-        #: Run fills the prompt and closes, for the caller to send on the free AI.
         self._hosted = hosted
         #: ``(prompt name, filled text)`` once Run is chosen in hosted mode.
         self.chosen: tuple[str, str] | None = None
@@ -174,10 +173,8 @@ class PromptLibraryDialog:
         btn_sz.AddStretchSpacer(1)
         btn_sz.Add(btn_close, 0)
         root.Add(btn_sz, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-
         self.dialog.SetSizer(root)
         self.dialog.Layout()
-
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_CANCEL,
@@ -220,15 +217,14 @@ class PromptLibraryDialog:
             )
 
     # -- public API -----------------------------------------------------------
-
     def show(self) -> int:
         return self.dialog.ShowModal()
 
     def close(self) -> None:
+        self._closed = True
         self.dialog.Destroy()
 
     # -- list management ------------------------------------------------------
-
     def _rebuild_list(self, keep_index: int = 0) -> None:
         query = self._search.GetValue().lower().strip()
         self._prompts = [
@@ -333,6 +329,8 @@ class PromptLibraryDialog:
         ).start()
 
     def _on_result(self, result: str, model_id: str, provider_id: str) -> None:
+        if getattr(self, "_closed", False):
+            return
         self._running = False
         self._set_status("")
         self._update_buttons()
@@ -343,6 +341,8 @@ class PromptLibraryDialog:
         dlg.close()
 
     def _on_run_error(self, message: str) -> None:
+        if getattr(self, "_closed", False):
+            return
         self._running = False
         self._set_status("")
         self._update_buttons()

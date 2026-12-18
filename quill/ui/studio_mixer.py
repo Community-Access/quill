@@ -203,6 +203,14 @@ class StudioMixerDialog(wx.Dialog):
     def refresh(self) -> None:
         from quill.platform.windows import audio_routing, audio_sessions
 
+        playback_row = self.playback.GetFirstSelected()
+        playback_id = (
+            self.outputs[playback_row].device_id if 0 <= playback_row < len(self.outputs) else ""
+        )
+        recording_row = self.recording.GetFirstSelected()
+        recording_id = (
+            self.inputs[recording_row].device_id if 0 <= recording_row < len(self.inputs) else ""
+        )
         try:
             self.outputs = audio_routing.list_devices(audio_routing.RENDER)
             self.inputs = audio_routing.list_devices(audio_routing.CAPTURE)
@@ -224,7 +232,7 @@ class StudioMixerDialog(wx.Dialog):
                 self._cards[session.process_id] = None
         self.card.SetItems([_DEFAULT_CARD, *[d.name for d in self.outputs]])
         self._fill_programs(previous)
-        self._fill_devices()
+        self._fill_devices(playback_id, recording_id)
 
     def _card_name(self, process_id: int) -> str:
         device_id = self._cards.get(process_id)
@@ -254,7 +262,7 @@ class StudioMixerDialog(wx.Dialog):
             self.programs.Focus(row)
             self._show_program(row)
 
-    def _fill_devices(self) -> None:
+    def _fill_devices(self, playback_id: str = "", recording_id: str = "") -> None:
         from quill.platform.windows import audio_routing
 
         for control, devices in ((self.playback, self.outputs), (self.recording, self.inputs)):
@@ -276,7 +284,23 @@ class StudioMixerDialog(wx.Dialog):
                     except audio_routing.AudioRoutingError:
                         control.SetItem(row, 2, "Unknown")
             if devices:
-                control.Select(0)
+                keep_id = playback_id if control is self.playback else recording_id
+                row = next(
+                    (
+                        i
+                        for i, device in enumerate(devices)
+                        if keep_id and device.device_id == keep_id
+                    ),
+                    0,
+                )
+                control.Select(row)
+                control.Focus(row)
+                if keep_id and devices[row].device_id != keep_id:
+                    flow_name = "playback" if control is self.playback else "recording"
+                    self._announce(
+                        f"The previous {flow_name} device is unavailable; "
+                        f"{devices[row].name} is selected."
+                    )
         if self.inputs:
             self._input_selected(None)
 

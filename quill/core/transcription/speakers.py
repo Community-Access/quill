@@ -6,9 +6,9 @@ This module joins the two by overlap: each stretch of words goes to the voice
 that covers most of it, and voices are numbered in the order they are first
 heard, so "Speaker 1" is whoever spoke first.
 
-This is the one copy of that rule. It started life as
-``quill.core.windows_dictation.post_passes.label_spans``, which now delegates
-here and keeps its name and behaviour.
+This is the one copy of that rule. The earlier speaker pair's cleanup (folding
+small voices, smoothing short flips) lived here until that pair was retired on
+2026-12-17: Nemotron's exact pieces need neither.
 
 Pure; no wx, no sherpa-onnx.
 """
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import replace
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 
 from quill.core.transcription.document import (
     UNKNOWN_SPEAKER_ID,
@@ -32,7 +32,6 @@ if TYPE_CHECKING:
 
 __all__ = [
     "VoiceSpan",
-    "as_voice_spans",
     "assign_speakers",
     "cues_with_speakers",
     "speaker_numbers",
@@ -40,20 +39,6 @@ __all__ = [
 
 #: ``(start_s, end_s, speaker_index)``: one stretch of one voice, in seconds.
 VoiceSpan = tuple[float, float, int]
-
-
-class _TurnLike(Protocol):
-    @property
-    def start(self) -> float: ...
-    @property
-    def end(self) -> float: ...
-    @property
-    def speaker(self) -> int: ...
-
-
-def as_voice_spans(turns: Sequence[_TurnLike]) -> list[VoiceSpan]:
-    """``post_passes.Turn`` objects (or anything with start/end/speaker) as spans."""
-    return [(float(t.start), float(t.end), int(t.speaker)) for t in turns]
 
 
 def speaker_numbers(

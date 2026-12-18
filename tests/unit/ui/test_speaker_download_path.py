@@ -9,23 +9,45 @@ import pytest
 import wx
 
 from quill.core.windows_dictation import model_store, post_passes
-from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING
+from quill.core.windows_dictation.model_catalog_speakers import (
+    EARLIER_SPEAKER_FINDING,
+    SPEAKER_FINDING_NEMOTRON,
+)
 from quill.core.work_progress import FAILED, KIND_MODEL_DOWNLOAD
 from quill.ui import dialog_contract, dictation_model_text, transcribe_find_speakers
 
 
 def test_size_mismatch_and_missing_licence_both_prevent_loading(tmp_path, monkeypatch):
+    from quill.core.speech import onnxruntime_pack
+
     monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
-    folder = model_store.model_folder(SPEAKER_FINDING)
-    folder.mkdir(parents=True)
-    for item in SPEAKER_FINDING.files:
+    monkeypatch.setattr(onnxruntime_pack, "onnxruntime_available", lambda: True)
+    folder = model_store.model_folder(SPEAKER_FINDING_NEMOTRON)
+    for item in SPEAKER_FINDING_NEMOTRON.files:
+        (folder / item.name).parent.mkdir(parents=True, exist_ok=True)
         with (folder / item.name).open("wb") as file:
             file.truncate(item.size)
     assert post_passes.speakers_ready()
-    (folder / "LICENSE").unlink()
+    (folder / "README.md").unlink()
     assert not post_passes.speakers_ready()
-    (folder / "LICENSE").write_bytes(b"truncated")
+    (folder / "README.md").write_bytes(b"truncated")
     assert not post_passes.speakers_ready()
+
+
+def test_the_earlier_pair_whole_on_disk_never_makes_speakers_ready(tmp_path, monkeypatch):
+    """Regression (T11): the retired pair's files are never a way to run."""
+    from quill.core.speech import onnxruntime_pack
+
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    monkeypatch.setattr(onnxruntime_pack, "onnxruntime_available", lambda: True)
+    folder = model_store.model_folder(EARLIER_SPEAKER_FINDING)
+    folder.mkdir(parents=True)
+    for item in EARLIER_SPEAKER_FINDING.files:
+        with (folder / item.name).open("wb") as file:
+            file.truncate(item.size)
+    assert model_store.installed(EARLIER_SPEAKER_FINDING)
+    assert not post_passes.speakers_ready()
+    assert not transcribe_find_speakers._ready()
 
 
 def test_consent_has_both_sources_and_is_separate_from_opening_speech_models(tmp_path, monkeypatch):
@@ -38,12 +60,13 @@ def test_consent_has_both_sources_and_is_separate_from_opening_speech_models(tmp
     assert result == "declined"
     opened.assert_not_called()
     text, _, style, _ = prompt.call_args.args
-    assert "42 MB" in text and "Hugging Face" in text and style & wx.NO_DEFAULT
+    assert "121 MB" in text and "Hugging Face" in text and style & wx.NO_DEFAULT
+    assert "needs a model" in text and "download it?" in text
     for text in (
-        dictation_model_text.confirmation(SPEAKER_FINDING, None),
-        dictation_model_text.details_text(SPEAKER_FINDING, None),
+        dictation_model_text.confirmation(SPEAKER_FINDING_NEMOTRON, None),
+        dictation_model_text.details_text(SPEAKER_FINDING_NEMOTRON, None),
     ):
-        for part in ("Apache 2.0", "MIT", "titanet_small/1.19.0", "42 MB", str(tmp_path)):
+        for part in ("OpenMDW-1.1", "openmdw.ai", "121 MB", str(tmp_path)):
             assert part in text
         assert "Tier:" not in text
 
@@ -58,7 +81,8 @@ def test_safe_mode_declines_both_the_offer_and_retry(tmp_path, monkeypatch):
     assert transcribe_find_speakers.offer_speaker_models(None, open_models=opened) == "declined"
     opened.assert_not_called()
     assert "Safe Mode" in prompt.call_args.args[0]
-    assert "Safe Mode" in retry_download(None, None, {"model_id": SPEAKER_FINDING.id})
+    model_id = SPEAKER_FINDING_NEMOTRON.id
+    assert "Safe Mode" in retry_download(None, None, {"model_id": model_id})
 
 
 def test_retry_belongs_to_speaker_models_not_a_speech_engine(tmp_path, monkeypatch, wx_call_after):
@@ -70,8 +94,8 @@ def test_retry_belongs_to_speaker_models_not_a_speech_engine(tmp_path, monkeypat
     source = WorkSource(host)
     reporter = source.store.begin(
         KIND_MODEL_DOWNLOAD,
-        SPEAKER_FINDING.name,
-        extra={"model_id": SPEAKER_FINDING.id},
+        SPEAKER_FINDING_NEMOTRON.name,
+        extra={"model_id": SPEAKER_FINDING_NEMOTRON.id},
     )
     reporter.finish(FAILED, failure="Synthetic interruption")
     [row] = source.store.items()
@@ -95,10 +119,14 @@ def test_retry_belongs_to_speaker_models_not_a_speech_engine(tmp_path, monkeypat
     wx_call_after()
     assert source.can_retry(row)
     assert "again" in source.retry(row)
-    assert seen == [SPEAKER_FINDING]
+    assert seen == [SPEAKER_FINDING_NEMOTRON]
     opened.assert_called_once_with(host, "another-attempt")
     told.assert_called_once_with(
-        SPEAKER_FINDING.id, SPEAKER_FINDING.name, "", host=host, item_id="another-attempt"
+        SPEAKER_FINDING_NEMOTRON.id,
+        SPEAKER_FINDING_NEMOTRON.name,
+        "",
+        host=host,
+        item_id="another-attempt",
     )
 
 

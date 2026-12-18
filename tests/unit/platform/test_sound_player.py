@@ -7,7 +7,12 @@ no async behaviour needs to be waited on -- ``play_wav`` records synchronously.
 from __future__ import annotations
 
 import time
+from types import SimpleNamespace
+from unittest.mock import Mock
 
+import pytest
+
+from quill.core.sound_events import SoundEvent
 from quill.core.sound_pack import SoundPack
 from quill.platform.sound_player import (
     _COOLDOWN_S,
@@ -817,3 +822,51 @@ def test_ctrl_c_copy_cue_plays_through_its_real_call_path_during_a_background_bu
     _Frame().cue(SoundEvent.HEADING_JUMPED)
     assert backend.played[-1] == b"heading_jumped"
     assert len(backend.played) == BACKGROUND_BURST_MAX + 3
+
+
+@pytest.mark.parametrize(
+    ("event", "can_act"),
+    [
+        (SoundEvent.TEXT_CUT, "CanCut"),
+        (SoundEvent.TEXT_COPIED, "CanCopy"),
+        (SoundEvent.TEXT_PASTED, "CanPaste"),
+    ],
+)
+def test_clipboard_cues_require_a_native_clipboard_action(event, can_act) -> None:
+    """Stock control events cover every route, but rejected/no-op actions stay silent."""
+    from quill.ui.main_frame_cues import CueMixin
+
+    frame = CueMixin()
+    frame.action = Mock()
+    editor = SimpleNamespace(**{can_act: lambda: False})
+    editor.GetSelection = lambda: (0, 0)
+
+    handler = frame._clipboard_cue(event, editor)
+    event_object = _ClipboardEvent()
+    handler(event_object)
+
+    frame.action.assert_not_called()
+    assert event_object.skipped
+
+
+@pytest.mark.parametrize(
+    ("event", "can_act"),
+    [
+        (SoundEvent.TEXT_CUT, "CanCut"),
+        (SoundEvent.TEXT_COPIED, "CanCopy"),
+        (SoundEvent.TEXT_PASTED, "CanPaste"),
+    ],
+)
+def test_clipboard_cues_fire_once_for_an_accepted_action(event, can_act) -> None:
+    from quill.ui.main_frame_cues import CueMixin
+
+    frame = CueMixin()
+    frame.action = Mock()
+    editor = SimpleNamespace(**{can_act: lambda: True})
+    editor.GetSelection = lambda: (0, 4)
+
+    handler = frame._clipboard_cue(event, editor)
+    event_object = _ClipboardEvent()
+    handler(event_object)
+
+    frame.action.assert_called_once()

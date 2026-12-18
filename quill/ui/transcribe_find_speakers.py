@@ -3,12 +3,15 @@
 One check box in the shared window (QUILL, QUILL Lite and QUILL Transcribe all
 open it with Shift+F5), off unless the person checks it and remembered after
 that. Checked, the transcript says who speaks -- "Speaker 1", "Speaker 2" -- at
-each change of speaker, found on this computer after the words are written
-(:mod:`quill.core.windows_dictation.file_speakers`).
+each change of speaker, found on this computer before the words with NVIDIA's
+Nemotron-3 model (:mod:`quill.core.windows_dictation.speakers_first`). The
+earlier pair that ran after the words was retired on 2026-12-17 and is never
+used, even where its files are still present.
 
-**Its two models are a download.** Checking it when they are not on this
-computer asks whether to get them, and Yes opens the same Speech Models window
-every other model is downloaded in, on their row, so the source, size,
+**Its model is a download.** Checking it when no speaker model is ready asks
+whether to get Nemotron (with onnxruntime where the program has none),
+and Yes opens the same Speech Models window
+every other model is downloaded in, on its row, so the source, size,
 licence, consent, progress and Cancel Download are the ones people already
 know. Declined, the box quietly goes back to unchecked (the reader already
 says "not checked"); if the models are still missing after Speech Models
@@ -37,7 +40,7 @@ _PAD = 8
 Offer = Literal["declined", "missing", "ready"]
 #: Said, a moment after Speech Models closes, when Yes did not end in a download.
 NOT_DOWNLOADED = (
-    "The speaker finding models were not downloaded; download them in Dictation "
+    "The speaker finding model was not downloaded; download it in Dictation "
     "Settings, Speech Models."
 )
 #: Long enough for the reader to finish the focus move back to the box.
@@ -67,12 +70,13 @@ def offer_speaker_models(
     ready: Callable[[], bool] = _ready,
     open_models: Callable[..., Any] | None = None,
 ) -> Offer:
-    """Ask to download speaker finding's models, through Speech Models."""
+    """Ask to download speaker finding's model (Nemotron), through Speech Models."""
     import os
 
-    from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING
+    from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING_NEMOTRON
     from quill.core.windows_dictation.model_types import megabytes
     from quill.ui.dialog_contract import show_message_box
+    from quill.ui.dictation_model_text import needs_runtime, runtime_bytes
 
     if os.environ.get("QUILL_SAFE_MODE") == "1":
         show_message_box(
@@ -83,12 +87,14 @@ def offer_speaker_models(
             parent,
         )
         return "declined"
-    size = megabytes(SPEAKER_FINDING.download_bytes)
+    model = SPEAKER_FINDING_NEMOTRON
+    size = f"about {megabytes(model.download_bytes)} from Hugging Face"
+    if needs_runtime(model):
+        size += f", plus about {megabytes(runtime_bytes())} of supporting software"
     answer = show_message_box(
-        "Finding speakers needs two models that are not on this computer yet "
-        f"({size} together, from Hugging Face). They run on this computer, and your "
-        "recording is never sent anywhere for speaker finding. "
-        "Open Speech Models to download them? Keep "
+        f"Finding speakers needs a model that is not on this computer yet ({size}). "
+        "It runs on this computer, and your recording is never sent anywhere for "
+        "speaker finding. Open Speech Models to download it? Keep "
         "Speech Models open until the download finishes.",
         "Find Speakers",
         wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
@@ -100,7 +106,7 @@ def offer_speaker_models(
         from quill.ui.dictation_models_dialog import open_speech_models
 
         open_models = open_speech_models
-    open_models(parent, announce, select=SPEAKER_FINDING.id)
+    open_models(parent, announce, select=model.id)
     return "ready" if ready() else "missing"
 
 
@@ -133,13 +139,12 @@ class FindSpeakersOption:
         self.box.SetHelpText(
             "Remembers your choice in this app. Works out who is speaking. Wherever "
             "the speaker changes, a new paragraph starts with Speaker 1:, Speaker 2: and so "
-            "on. It usually tells two voices apart; with three or more it makes more "
-            "mistakes, so check the labels. It runs on this computer after the words, adding "
-            "about 7 minutes for an hour of recording (longer on a slower computer). "
-            "For this step nothing is sent online. "
+            "on, even in the middle of a sentence. Check the labels. It runs on this "
+            "computer before transcribing, adding a few minutes for each hour of recording; "
+            "the estimate below says how many. For this step nothing is sent online. "
             "Cloud transcription sends audio separately if you agree. "
-            "Finding speakers needs two local models (about 42 MB). If they are missing, "
-            "checking this offers to download them."
+            "Finding speakers needs a model on this computer. If it is missing, "
+            "checking this offers to download it."
         )
         self._local_help = self.box.GetHelpText()
         self._local_choice = self.value

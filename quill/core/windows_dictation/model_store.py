@@ -162,7 +162,10 @@ def download(
     :func:`~quill.core.release_assets.download_verified` in tests.
     """
     from quill.core.release_assets import DownloadCancelled, ReleaseAssetError, download_verified
+    from quill.core.windows_dictation.model_catalog_speakers import is_retired
 
+    if is_retired(model):
+        raise ModelDownloadError(f"{model.name} are no longer offered for download.")
     fetch = fetch or download_verified
     folder = model_folder(model)
     try:
@@ -179,6 +182,7 @@ def download(
             done += item.size
             continue
         offset = done
+        final.parent.mkdir(parents=True, exist_ok=True)  # "onnx/model.onnx"
         part = folder / f"{item.name}.part"
         if part.is_file() and part.stat().st_size >= item.size:
             # Arrived whole last time but was never checked (the program
@@ -224,6 +228,12 @@ def download(
                 "try again; files that already arrived whole are kept."
             ) from error
         done += item.size
+    from quill.core.windows_dictation.speakers_nemotron import finish_download
+
+    finish_download(model, folder, progress, should_cancel=should_cancel)
+    from quill.core.windows_dictation import hinted_engine
+
+    hinted_engine.finish_download(model, folder, progress, should_cancel=should_cancel)
     if progress is not None:
         progress(1.0, f"{model.name} is ready")
     return folder
@@ -244,7 +254,8 @@ def remove(model_id: str) -> None:
     :class:`ModelDownloadError` with a sentence when Windows will not let go."""
     from quill.core.windows_dictation.model_catalog_speakers import speaker_model
 
-    model = downloadable(model_id) or speaker_model(model_id)
+    # A retired speaker model is found too: removing a copy is all it is for.
+    model = downloadable(model_id) or speaker_model(model_id, retired=True)
     if model is None:
         return
     folder = model_folder(model)

@@ -44,6 +44,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Iterator
 from dataclasses import dataclass
+from http.client import HTTPException
 from xml.etree.ElementTree import Element
 
 from quill.core import http_client, safe_xml
@@ -201,11 +202,17 @@ def _fetch_api(callsign: str) -> str:
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            payload: bytes = resp.read(_MAX_BYTES)
+            payload: bytes = resp.read(_MAX_BYTES + 1)
+    except HTTPException:
+        raise TritonResolverError(
+            "The station service sent an incomplete or unreadable reply. Please try again."
+        ) from None
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
         raise TritonResolverError(
             f"Could not reach the station's stream service: {error}"
         ) from error
+    if len(payload) > _MAX_BYTES:
+        raise TritonResolverError("The station service reply was too large to read.")
     return payload.decode("utf-8", errors="replace")
 
 

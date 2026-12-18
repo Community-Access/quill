@@ -34,6 +34,7 @@ import wx
 
 from quill.core.ai import library
 from quill.core.ai.library import LibraryItem
+from quill.core.prompt_fill import fill_prompt
 from quill.core.prompt_library import PromptLibrary
 from quill.core.skill_store import SkillStore
 from quill.ui.dialog_contract import (
@@ -248,7 +249,8 @@ class AILibraryDialog:
     def _run_prompt(self, item: LibraryItem) -> None:
         if self._running:
             return
-        input_text = self._context.get("selection") or self._context.get("document") or ""
+        ctx = self._context
+        input_text = ctx["selection"] or ctx["document"]
         if not input_text.strip():
             show_message_box(
                 "Select some text in the document before running a prompt.",
@@ -260,11 +262,8 @@ class AILibraryDialog:
             return
         if not self._ensure_ai():
             return
-        prompt_text = (
-            item.detail
-            .replace("{selection}", input_text)
-            .replace("{document}", self._context.get("document") or input_text)
-            .replace("{title}", self._context.get("title", ""))
+        prompt_text = fill_prompt(
+            item.detail, selection=input_text, document=ctx["document"], title=ctx["title"]
         )
         backend = self._backend()
         self._running = True

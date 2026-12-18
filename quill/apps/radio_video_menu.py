@@ -151,7 +151,7 @@ def build_video_playback_items(
     size_menu = wx.Menu()
     size_ids = []
     for label, percent in (
-        ("&Fit\tCtrl+Alt+4", 100),
+        ("&Fit\tCtrl+Alt+4", None),
         ("&50%\tCtrl+Alt+5", 50),
         ("&100%\tCtrl+Alt+6", 100),
         ("&200%\tCtrl+Alt+7", 200),
@@ -164,7 +164,6 @@ def build_video_playback_items(
             lambda _e, p=percent: video_commands.set_video_size(app, p),
             id=size_id,
         )
-    video_size_id = wx.NewIdRef()
     video_target.AppendSubMenu(size_menu, "Video Si&ze")
 
     faster_id, slower_id, normal_id, where_id = (
@@ -213,7 +212,6 @@ def build_video_playback_items(
         watch_start_id,
         watch_stop_id,
         full_screen_id,
-        video_size_id,
         *size_ids,
         chapters_id,
         next_ch_id,

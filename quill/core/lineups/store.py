@@ -23,9 +23,11 @@ import logging
 import os
 import time
 from collections.abc import Callable
+from contextlib import ExitStack
 from pathlib import Path
 
 from quill.core.error_codes import CodedError
+from quill.core.file_lock import local_write_turn
 from quill.core.lineups.model import Lineup, LineupBook
 from quill.core.lineups.ops import Operation, Outcome
 
@@ -39,6 +41,7 @@ SCHEMA_VERSION = 1
 STALE_LOCK_SECONDS = 10.0
 #: How long :meth:`LineupStore.update` waits for the other app's write.
 LOCK_WAIT_SECONDS = 3.0
+_BUSY = "The lineups are being saved by the other app; try again in a moment."
 
 
 class LineupStoreError(CodedError):
@@ -147,8 +150,15 @@ class LineupStore:
         """
         from quill.core.storage import write_json_atomic
 
-        self._acquire()
-        try:
+        with ExitStack() as locks:
+            try:
+                remaining = locks.enter_context(
+                    local_write_turn(self.path, timeout_s=LOCK_WAIT_SECONDS)
+                )
+            except TimeoutError:
+                raise LineupStoreError(_BUSY) from None
+            self._acquire(remaining)
+            locks.callback(self._release)
             self._require_readable()
             book = self.load()
             if self._future:
@@ -162,8 +172,6 @@ class LineupStore:
                 except OSError as exc:
                     raise LineupStoreError(f"The lineups could not be saved: {exc}") from exc
             return changed, outcome
-        finally:
-            self._release()
 
     def _require_readable(self) -> None:
         """Under the lock: the file is there and readable, or absent -- never "unreadable".
@@ -193,13 +201,13 @@ class LineupStore:
             return None
         return (info.st_ino, info.st_mtime_ns)
 
-    def _acquire(self) -> None:
+    def _acquire(self, remaining: float) -> None:
         # The wait is for one save by the other app, not for its whole batch:
         # a writer that releases retakes the lock before a waiter's next poll,
         # so a lock that keeps changing hands is progress, and each new holder
         # restarts the wait. Only one lock held for LOCK_WAIT_SECONDS gives up
         # (CI, 2026-12-13: a starved writer used to lose every change it made).
-        deadline = self._clock() + LOCK_WAIT_SECONDS
+        deadline = self._clock() + remaining
         holder: tuple[int, int] | None = None
         self.path.parent.mkdir(parents=True, exist_ok=True)
         while True:
@@ -222,9 +230,7 @@ class LineupStore:
                         deadline = self._clock() + LOCK_WAIT_SECONDS
                     holder = current
                 if self._clock() >= deadline:
-                    raise LineupStoreError(
-                        "The lineups are being saved by the other app; try again in a moment."
-                    ) from None
+                    raise LineupStoreError(_BUSY) from None
                 time.sleep(0.02)
                 continue
             try:

@@ -129,6 +129,26 @@ def test_new_conversation_forgets_everything(wx_app) -> None:
         frame.Destroy()
 
 
+@pytest.mark.parametrize(
+    ("accepted", "message"),
+    [(False, "Could not copy to the clipboard. Try again."), (True, "Copied.")],
+)
+def test_copy_last_reply_reports_the_real_clipboard_outcome(
+    wx_app, monkeypatch, accepted: bool, message: str
+) -> None:
+    from quill.ui import hosted_ai_chat as module
+
+    monkeypatch.setattr(module, "write_clipboard_text", lambda _wx, text: accepted)
+    service, said = _Service(), []
+    frame = _frame(service, said)
+    try:
+        _say(frame, "Write a line.")
+        frame._copy_last()
+        assert said[-1] == message
+    finally:
+        frame.Destroy()
+
+
 def test_the_last_reply_can_go_into_the_document(wx_app) -> None:
     service, said, inserted = _Service(), [], []
     frame = _frame(service, said, on_insert=inserted.append)

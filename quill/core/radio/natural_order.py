@@ -12,15 +12,10 @@ the station, so it would be wrong in the details panel, wrong when read aloud,
 wrong in a favourites export, and wrong when somebody searches for the name they
 actually know. The display name is the broadcaster's; the *ordering* is ours.
 
-So the key splits a name into runs of digits and runs of everything else, and
-compares digits as integers. ``ACB Media 2`` becomes ``("acb media ", 2, "")``
-and ``ACB Media 10`` becomes ``("acb media ", 10, "")``, so 2 sorts first
-without a character of the name changing.
-
-Two deliberate limits. Case is folded, so ``kexp`` and ``KEXP`` sit together
-rather than in two alphabets. And a digit run is compared as an integer however
-long it is -- a station whose name contains a forty-digit number is not a
-sorting problem anybody has.
+Split the name into text and decimal runs. Compare text without regard to
+case. Compare numbers by their significant digit count, then by their digits.
+This puts ACB Media 2 before ACB Media 10, handles zero padding and works
+independently of Python's limit on converting strings to integers.
 
 wx-free, pure, no dependencies. Every list of names in Quill Radio that is
 sorted for a human to read should use this rather than ``str.casefold``.
@@ -29,10 +24,19 @@ sorted for a human to read should use this rather than ``str.casefold``.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Callable
 from typing import Any
 
 _DIGITS = re.compile(r"(\d+)")
+
+
+def decimal_key(digits: str) -> tuple[int, str]:
+    """Order a decimal run by value without converting an arbitrary length integer."""
+    if not digits.isascii():
+        digits = "".join(str(unicodedata.decimal(char)) for char in digits)
+    significant = digits.lstrip("0")
+    return len(significant), significant
 
 
 def natural_key(text: object) -> tuple[object, ...]:
@@ -44,7 +48,9 @@ def natural_key(text: object) -> tuple[object, ...]:
     "int if it looks like one" version is not.
     """
     parts = _DIGITS.split(str(text or ""))
-    return tuple(int(part) if index % 2 else part.casefold() for index, part in enumerate(parts))
+    return tuple(
+        decimal_key(part) if index % 2 else part.casefold() for index, part in enumerate(parts)
+    )
 
 
 def sorted_by_name(

@@ -68,6 +68,7 @@ __all__ = [
 CSV_COLUMNS = ("say", "write", "kind")
 #: The copy of the list taken before an import changes it.
 BACKUP_NAME = "dictation-before-import.md"
+_MAX_IMPORT_BYTES = 8 * 1024 * 1024
 _MARKDOWN = {".md", ".markdown", ".txt"}
 _KINDS = {"word", "phrase", "correction"}
 
@@ -218,12 +219,23 @@ def read_import(path: Path) -> WordsFile:
             "exported from My Words and Phrases, or a CSV file with say and write columns."
         )
     try:
-        text = _decode(path.read_bytes())
+        with path.open("rb") as source:
+            data = source.read(_MAX_IMPORT_BYTES + 1)
     except OSError as error:
         raise WordsImportError(
             f"{path.name} could not be read. {error.strerror or error}"
         ) from error
-    words = _parse_csv(text) if suffix == ".csv" else parse_words(text)
+    if len(data) > _MAX_IMPORT_BYTES:
+        raise WordsImportError(
+            f"{path.name} is larger than 8 MiB. Split the list into smaller files and try again."
+        )
+    try:
+        text = _decode(data)
+        words = _parse_csv(text) if suffix == ".csv" else parse_words(text)
+    except (csv.Error, ValueError) as error:
+        raise WordsImportError(
+            f"Could not read {path.name} as a word list. Check the format and length of each entry."
+        ) from error
     if not words.entries():
         where = (
             "a header row of say and write, then one row each"

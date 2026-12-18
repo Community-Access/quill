@@ -783,8 +783,8 @@ def _render_inline(text: str) -> str:
 
     text = _SPAN_CODE_RE.sub(_stash_span, text)
 
-    def _stash_vault_link(match: re.Match[str]) -> str:
-        placeholders.append(match.group(0))
+    def _stash(value: str) -> str:
+        placeholders.append(value)
         return f"\x00{len(placeholders) - 1}\x00"
 
     def _stash_embed_boundary(match: re.Match[str]) -> str:
@@ -797,25 +797,23 @@ def _render_inline(text: str) -> str:
             )
         return f"\x00{len(placeholders) - 1}\x00"
 
-    text = _VAULT_LINK_RE.sub(_stash_vault_link, text)
+    text = _VAULT_LINK_RE.sub(lambda m: _stash(m.group(0)), text)
     text = _VAULT_EMBED_BOUNDARY_RE.sub(_stash_embed_boundary, text)
+
+    # Quote attributes once, keeping URLs out of the inline formatting passes.
     escaped = html.escape(text)
-    escaped = re.sub(r"`([^`]+)`", lambda m: f"<code>{m.group(1)}</code>", escaped)
-    # Images before links, so ![alt](src) becomes an <img> instead of the link
-    # regex splitting it into a literal "!" plus a hyperlink.
+    # Images before links, so ![alt](src) becomes an <img> rather than a link.
     escaped = re.sub(
         r"!\[([^\]]*)\]\(([^)]+)\)",
-        lambda m: (
-            f'<img src="{html.escape(m.group(2), quote=True)}" '
-            f'alt="{html.escape(m.group(1), quote=True)}">'
-        ),
+        lambda m: f'<img src="{_stash(m.group(2))}" alt="{_stash(m.group(1))}">',
         escaped,
     )
     escaped = re.sub(
         r"\[([^\]]+)\]\(([^)]+)\)",
-        lambda m: f'<a href="{html.escape(m.group(2), quote=True)}">{m.group(1)}</a>',
+        lambda m: f'<a href="{_stash(m.group(2))}">{m.group(1)}</a>',
         escaped,
     )
+    escaped = re.sub(r"`([^`]+)`", lambda m: f"<code>{m.group(1)}</code>", escaped)
     escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"~~([^~]+)~~", r"<del>\1</del>", escaped)
     escaped = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", escaped)

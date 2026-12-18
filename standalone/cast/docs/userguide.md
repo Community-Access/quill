@@ -1895,19 +1895,44 @@ for English and Spanish. Once the episode is on your computer, you can
 turn it into text offline. You do not need a service key. If you use
 a portable copy, keep the **dictation-models** folder beside the program.
 
-1. Check the recording name, **Language** (**Alt+L**) and **Speech model**
-   (**Alt+M**). The recording is fixed to your selection. Choose a local
-   model to keep the sound on this computer. **Add a Cloud Service**
-   (**Alt+V**) lets you set up Google Gemini, OpenAI or Microsoft Azure.
-   Read the consent prompt for each recording before sending it.
-   **Try the First Minute** (**Alt+I**) uses a local model only. It samples
-   the start of the selected episode or chapter without sending the audio.
-   To switch back to a local model, press **Alt+M**. In cloud setup,
-   confirming **Remove** returns focus to **Service**. **Escape** closes
-   setup and returns you to the model list.
+1. Check the episode or chapter. Press **Alt+L** for English or Spanish,
+   then **Alt+M** for **Speech model**. Cast selects a compatible local
+   model when one is available. **Try the First Minute** (**Alt+I**)
+   previews the selection on this computer without sending audio.
+
+   **Get More Models** (**Alt+D**) works even if you already have a model.
+   The suggestion is your missing saved model or the smallest available
+   download for this language. Use the arrow keys to browse. Check the
+   size, source, licence and folder in **Details** (**Alt+T**).
+   Downloading a model sends no recording.
+
+   - **Download** (**Alt+D**) keeps the current choice. When you hear
+     “Model ready. Your episode is still selected,” choose a model with
+     **Alt+M**. **Use for Recording** (**Alt+U** in Speech Models)
+     selects an installed model without starting a job.
+   - To start this one job as soon as the download is verified, set your
+     options first. Choose **Download and Transcribe** (**Alt+B**) and
+     confirm. Cast tells you whether the job is queued or transcribing.
+   - **Cancel Download** (**Alt+L**) stops the transfer. After a failure,
+     choose **Retry Download** or **Use Another Model**. The episode or
+     chapter and options stay selected. If the voice detector or local
+     runtime is missing, repair the installation or extract a fresh
+     portable copy.
+
+   **Cloud is optional.** Press **Alt+V** for **Add a Cloud Service**.
+   Sign in with Google Gemini, OpenAI or Microsoft Azure to get your API
+   key. Azure also needs a Speech region or endpoint. Save the key or
+   press **Escape** to return. Setup never sends your recording. Select
+   the cloud model yourself with **Alt+M**. Before each upload, check the
+   provider, recording or chapter range and estimated cost in US dollars.
+   This uses list prices. Actual charges may differ. If the rate or
+   duration is unknown, the estimate is unavailable and charges may apply.
+   **No** sends nothing. Safe Mode blocks downloads and cloud use.
+
 2. For a local transcript, press **Alt+F** to change **Find speakers**.
-   Cast remembers your choice. If two small models are missing, you can
-   get them from Hugging Face (about 42 MB). Choose **Yes** to open
+   Cast remembers your choice. If the speaker model is missing, you can
+   get it from Hugging Face (about 121 MB, plus about 17 MB of supporting
+   software where Cast needs it). Choose **Yes** to open
    **Speech Models**. Choose **Download** (**Alt+D**) and wait there
    until it finishes. Close Speech Models. Or choose **No** and continue
    without labels. Safe Mode blocks new downloads. Speaker finding runs
@@ -2016,10 +2041,11 @@ plain text transcript has no audio times.
 | H | Moves to the next section heading, which says when the section starts. |
 | Shift+H | Moves to the heading of the section you are in, or the one before it. |
 | Ctrl+Shift+H | Lists every section with its time. Enter goes to the one you choose. |
+| Ctrl+Shift+F | Lists each speaker in the order first heard, with how long they talk, their share of the talking and their number of turns. Enter goes to their next turn. |
 | Ctrl+G | Goes to a time you type: minutes ("10"), minutes and seconds ("10:00"), or hours, minutes and seconds ("1:02:30"). |
 | Ctrl+. | Moves to the line being played now. Playback never moves your place by itself. |
 | Enter | Plays from the line you are on, when this transcript's recording is playing. |
-| W | Says who is speaking, the section, the time and which turn this is. |
+| W | Says who is speaking, the section, the time, which turn this is and how long the turn runs. |
 | Ctrl+F | Finds words in the transcript and says when they were said and by whom. |
 | F3 | Finds the same words again, further on. |
 | Shift+F3 | Finds the same words again, further back. |
@@ -2031,6 +2057,17 @@ plain text transcript has no audio times.
 | F | Shows only the turns of the speaker on this line. F again, or Escape, shows everyone. |
 | D | Describe a reader key without running it. D or Escape exits. |
 | Ctrl+Shift+N | Starts every paragraph with the speaker's name, not only the first one of each turn. Off unless you turn it on; kept for every transcript. |
+
+**Who talked, and for how long.** Press **Ctrl+Shift+F** for the Speakers
+List. Each row says a speaker's name, how long they talk, their share of the
+talking, their number of turns and when they were first heard, in the order
+people first speak. For example: "Mike, 41 minutes, 52 percent, 63 turns,
+first heard at 24 seconds." Press **Enter** to go to that person's next turn
+after where you are reading. After their last turn it goes back to their
+first, and says so. If **F** is showing only someone else, the list shows
+everyone again so you can see the turn. **W** now also says how long the turn
+you are on runs, such as "2 minutes 10 seconds long". A transcript without
+times lists turns only.
 
 **Names and times**
 

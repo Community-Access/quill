@@ -9,13 +9,14 @@ import re
 import sys
 import zipfile
 from collections.abc import Mapping
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
 from quill.core.document import Document
-from quill.core.file_lock import guarded_write
+from quill.core.file_lock import serialized_write
 from quill.core.glow import glow_engine_version_summary
 from quill.core.notifications import Notification
 from quill.core.paths import app_data_dir
@@ -98,12 +99,18 @@ def _events_from(raw: object, limit: int) -> list[DiagnosticEvent]:
 def record_diagnostic_event(kind: str, name: str, detail: str = "", limit: int = 50) -> None:
     """Append one event under the file's lock (#2643).
 
-    Two apps recording at once each keep their event. A file that cannot be read
-    right now is left exactly as it is and this event is dropped; a damaged one
-    is kept beside it as ``recent-actions.json.bad-<n>`` and a fresh list starts.
+    Concurrent local writers take turns. If the log cannot be locked or read,
+    leave it intact and drop only the new event. Keep a damaged file beside
+    the new log as ``recent-actions.json.bad-<n>``.
     """
     path = diagnostic_events_path()
-    with guarded_write(path):
+    with ExitStack() as locks:
+        try:
+            locks.enter_context(serialized_write(path))
+        except OSError:
+            # A best-effort event must never replace another writer's history.
+            _log.warning("Diagnostic event not recorded because the log could not be locked.")
+            return
         try:
             raw = read_json_strict(path, [])
         except StoreUnreadableError as exc:
