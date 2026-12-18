@@ -31,6 +31,7 @@ from __future__ import annotations
 import urllib.parse
 
 from quill.core.radio import securenet, triton
+from quill.core.radio.page_url import split_address
 
 __all__ = [
     "is_help_page_url",
@@ -64,7 +65,8 @@ _PAGE_SUFFIXES = (".html", ".htm", ".php", ".asp", ".aspx", ".jsp")
 
 
 def _host(url: str) -> str:
-    return (urllib.parse.urlsplit(url.strip()).hostname or "").lower()
+    parts = split_address(url)
+    return (parts.hostname or "").lower() if parts else ""
 
 
 def is_portal_page_url(url: str) -> bool:
@@ -87,6 +89,8 @@ def is_player_page_url(url: str) -> bool:
     Triton ``player.listenlive.co`` pages. All answer HTML, so handing one to
     the engine fails; all hide a real mount one fetch away.
     """
+    if split_address(url) is None:
+        return False
     return (
         is_portal_page_url(url)
         or securenet.is_player_page_url(url)
@@ -109,16 +113,12 @@ def is_web_page_address(url: str) -> bool:
     Shoutcast server streams from its root too, but on a port of its own
     (``http://host:8000/``), so an explicit port is never called a page.
     """
-    parsed = urllib.parse.urlsplit(url.strip())
-    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+    parsed = split_address(url)
+    if parsed is None or parsed.scheme.lower() not in ("http", "https"):
         return False
     if is_player_page_url(url):
         return True
-    try:
-        port = parsed.port
-    except ValueError:
-        return False
-    if port is not None:
+    if parsed.port is not None:
         return False
     path = parsed.path.lower()
     if path.strip("/") == "" and not parsed.query:
@@ -131,14 +131,17 @@ def same_page(first: str, second: str) -> bool:
     and a trailing language segment (``/20551`` vs ``/20551/en``) -- a player
     page links to itself, and following that link only fetches it twice."""
 
-    def key(url: str) -> tuple[str, str]:
-        parsed = urllib.parse.urlsplit(url.strip())
+    def key(url: str) -> tuple[str, str] | None:
+        parsed = split_address(url)
+        if parsed is None:
+            return None
         parts = [p for p in parsed.path.lower().split("/") if p]
         if len(parts) >= 2 and len(parts[-1]) == 2 and parts[-1].isalpha():
             parts = parts[:-1]
         return ((parsed.hostname or "").lower(), "/".join(parts))
 
-    return key(first) == key(second)
+    left = key(first)
+    return left is not None and left == key(second)
 
 
 #: The first labels a station gives the host its player lives on.

@@ -11,10 +11,11 @@ import wx
 from quill.core.abbreviations import (
     Abbreviation,
     AbbreviationLibrary,
+    load_abbreviation_library,
     save_abbreviation_library,
 )
 from quill.core.list_search import SearchTerms
-from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
 from quill.ui.virtual_report_list import VirtualReportList
 
@@ -341,6 +342,28 @@ class AbbreviationManagerDialog:
 
     # -- event handlers --
 
+    def _save_library(self) -> bool:
+        try:
+            save_abbreviation_library(self._library)
+        except OSError as exc:
+            reloaded = load_abbreviation_library()
+            self._library.version = reloaded.version
+            self._library.abbreviations = reloaded.abbreviations
+            message = f"Abbreviations could not be saved: {exc}"
+            if self._host is not None:
+                announce = getattr(self._host, "_announce", None)
+                if callable(announce):
+                    announce(message)
+                    return False
+            show_message_box(
+                message,
+                "Save Failed",
+                wx.OK | wx.ICON_ERROR,
+                self.dialog,
+            )
+            return False
+        return True
+
     def _on_search(self, _event: object) -> None:
         self._search_query = self._search_ctrl.GetValue().strip()
         self._rebuild_list()
@@ -355,7 +378,7 @@ class AbbreviationManagerDialog:
             edit_dlg.apply_to(new_abbr)
             self._library.abbreviations.append(new_abbr)
             self._library.abbreviations.sort(key=lambda a: a.abbreviation.lower())
-            save_abbreviation_library(self._library)
+            self._save_library()
             self._refresh_categories()
             self._rebuild_list()
         edit_dlg.close()
@@ -368,7 +391,7 @@ class AbbreviationManagerDialog:
         result = edit_dlg.show()
         if result == wx.ID_OK and edit_dlg.trigger_text and edit_dlg.expansion_text:
             edit_dlg.apply_to(abbr)
-            save_abbreviation_library(self._library)
+            self._save_library()
             self._refresh_categories()
             self._rebuild_list()
         edit_dlg.close()
@@ -389,7 +412,7 @@ class AbbreviationManagerDialog:
             self._library.abbreviations = [
                 a for a in self._library.abbreviations if a.id != abbr.id
             ]
-            save_abbreviation_library(self._library)
+            self._save_library()
             self._rebuild_list()
 
     def _on_toggle(self, _event: object) -> None:
@@ -397,7 +420,7 @@ class AbbreviationManagerDialog:
         if abbr is None:
             return
         abbr.enabled = not abbr.enabled
-        save_abbreviation_library(self._library)
+        self._save_library()
         self._rebuild_list()
 
     def _on_import(self, _event: object) -> None:

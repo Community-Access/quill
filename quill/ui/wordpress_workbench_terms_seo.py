@@ -435,6 +435,14 @@ class WorkbenchTermsSeoCommands(WorkbenchShopSetupCommands):
     ) -> None:
         kind, post = posts[index]
         name = str(post.get("title", "") or "this item")
+        post_id = int(post.get("id", 0) or 0)
+        key = (site, kind, post_id)
+        in_flight = getattr(self, "_bulk_seo_in_flight", None)
+        if in_flight is None:
+            in_flight = self._bulk_seo_in_flight = set()
+        if key in in_flight:
+            self.say(f"{name}'s SEO is already being changed. Wait for the first save to finish.")  # type: ignore[attr-defined]
+            return
         if not post.get("editable", True):
             self.say(f"Your role cannot edit {name}, so Yoast keeps its SEO locked.")  # type: ignore[attr-defined]
             return
@@ -461,10 +469,24 @@ class WorkbenchTermsSeoCommands(WorkbenchShopSetupCommands):
         ):
             return
         api = self.ctx(site).api  # type: ignore[attr-defined]
-        post_id = int(post.get("id", 0) or 0)
+        in_flight.add(key)
 
-        def done(result: tuple[dict[str, Any], tuple[str, ...], dict[str, str]]) -> None:
-            now, missed, undo_fields = result
+        def done(
+            result: tuple[
+                str,
+                tuple[dict[str, Any], tuple[str, ...], dict[str, str]] | BaseException,
+            ],
+        ) -> None:
+            status, payload = result
+            in_flight.discard(key)
+            if status != "ok":
+                error = (
+                    payload if isinstance(payload, BaseException) else RuntimeError(str(payload))
+                )
+                plain = getattr(error, "plain", str(error))
+                self.say(plain or "That did not work.")  # type: ignore[attr-defined]
+                return
+            now, missed, undo_fields = payload  # type: ignore[misc]
             posts[index] = (kind, {**post, **changes, **(now or {})})
             said = f"Changed Yoast SEO for {name} on {site}." + (
                 f" The site did not keep: {', '.join(missed)}." if missed else ""
@@ -478,9 +500,18 @@ class WorkbenchTermsSeoCommands(WorkbenchShopSetupCommands):
             self.say(said)  # type: ignore[attr-defined]
             shown()
 
+        def save() -> tuple[
+            str,
+            tuple[dict[str, Any], tuple[str, ...], dict[str, str]] | BaseException,
+        ]:
+            try:
+                return "ok", bulk.save_bulk(api, site, kind, post_id, post, changes)
+            except BaseException as error:
+                return "error", error
+
         self.background(
             f"changing {name}'s SEO",  # type: ignore[attr-defined]
-            lambda: bulk.save_bulk(api, site, kind, post_id, post, changes),
+            save,
             done,
         )
 

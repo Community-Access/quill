@@ -33,6 +33,7 @@ def player(monkeypatch, tmp_path):
     host = player_controller.RadioPlayerController(
         None, playback_engine="wx", resolve_youtube=lambda url: "https://example.org/play"
     )
+    assert host._spotify_poll_timer is None
     host._enhance_relay = Mock()
     old = RadioStation(name="Book", stream_url="https://example.org/book", is_recording=True)
     video = RadioStation(

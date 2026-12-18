@@ -223,6 +223,18 @@ def test_runtime_picker_declares_dpi_awareness() -> None:
     assert "standalone/runtime/runtime_launcher.py" in _covered_modules()
 
 
+def test_shared_dialog_wrap_widths_use_dip() -> None:
+    for relative in (
+        "quill/ui/confirm_once_dialog.py",
+        "quill/ui/main_frame.py",
+        "quill/ui/ai_transcribe_dialog.py",
+    ):
+        source = (REPO_ROOT / relative).read_text(encoding="utf-8")
+        assert ".Wrap(380)" not in source
+        assert ".Wrap(400)" not in source
+        assert ".Wrap(440)" not in source
+
+
 def test_no_raw_pixel_sizes_in_ui_modules() -> None:
     findings = fixed_pixel_audit.scan_tree(REPO_ROOT)
     listed = "\n  ".join(f"{f.path}:{f.line} ({f.kind})" for f in findings)

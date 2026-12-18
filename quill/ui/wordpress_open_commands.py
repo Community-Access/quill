@@ -270,7 +270,11 @@ def find_by_address(api: WordPressApi, url: str) -> tuple[str, int] | None:
     for key, kind in (("p", "post"), ("page_id", "page"), ("post", "post")):
         if key in query and query[key][0].isdigit():
             return kind, int(query[key][0])
+    if {"cat", "tag", "category_name"} & set(query):
+        return None
     slug = [part for part in parsed.path.split("/") if part]
+    if slug and slug[0].lower() in {"category", "tag"}:
+        return None
     for kind in ("post", "page"):
         if slug and (found := _by_slug(api, kind, slug[-1])) is not None:
             return kind, found

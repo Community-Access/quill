@@ -186,9 +186,9 @@ class CueMixin:
             (wx.EVT_TEXT_COPY, SoundEvent.TEXT_COPIED),
             (wx.EVT_TEXT_PASTE, SoundEvent.TEXT_PASTED),
         ):
-            editor.Bind(event, self._clipboard_cue(cue))
+            editor.Bind(event, self._clipboard_cue(cue, editor))
 
-    def _clipboard_cue(self, cue: str):  # type: ignore[no-untyped-def]
+    def _clipboard_cue(self, cue: str, editor: object | None = None):  # type: ignore[no-untyped-def]
         phrase = {
             SoundEvent.TEXT_CUT: "Cut",
             SoundEvent.TEXT_COPIED: "Copied",
@@ -196,10 +196,32 @@ class CueMixin:
         }.get(cue, "")
 
         def handler(event: object) -> None:
-            self.action(cue, phrase)
+            can_act = True
+            if editor is not None:
+                if cue == SoundEvent.TEXT_CUT:
+                    can_cut = getattr(editor, "CanCut", None)
+                    can_act = bool(can_cut()) if callable(can_cut) else self._has_selection(editor)
+                elif cue == SoundEvent.TEXT_COPIED:
+                    can_copy = getattr(editor, "CanCopy", None)
+                    can_act = (
+                        bool(can_copy()) if callable(can_copy) else self._has_selection(editor)
+                    )
+                elif cue == SoundEvent.TEXT_PASTED:
+                    can_paste = getattr(editor, "CanPaste", None)
+                    can_act = bool(can_paste()) if callable(can_paste) else False
+            if can_act:
+                self.action(cue, phrase)
             event.Skip()
 
         return handler
+
+    @staticmethod
+    def _has_selection(editor: object) -> bool:
+        get_selection = getattr(editor, "GetSelection", None)
+        if not callable(get_selection):
+            return False
+        start, end = get_selection()
+        return int(start) != int(end)
 
     # ------------------------------------------------------------------ #
     # Named moments, each called by the method that owns it

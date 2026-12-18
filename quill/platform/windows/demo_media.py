@@ -100,6 +100,18 @@ class FFmpegProcess:
             self._log = self.log_path.open("a", encoding="utf-8", errors="replace")
         self.launched = time.time()
         try:
+            self._start_reader()
+        except BaseException:
+            # No running reader took ownership of the log.
+            self._close_log()
+            raise
+        if self.on_frame is not None:
+            frames = threading.Thread(target=self._read_frames, daemon=True, name="ffmpeg-frames")
+            frames.start()
+            self._threads.append(frames)
+
+    def _start_reader(self) -> None:
+        try:
             self.child = subprocess.Popen(
                 self.command,
                 stdin=subprocess.PIPE,
@@ -112,12 +124,21 @@ class FFmpegProcess:
         reader = threading.Thread(target=self._read_stderr, daemon=True, name="ffmpeg-stderr")
         reader.start()
         self._threads.append(reader)
-        if self.on_frame is not None:
-            frames = threading.Thread(target=self._read_frames, daemon=True, name="ffmpeg-frames")
-            frames.start()
-            self._threads.append(frames)
+
+    def _close_log(self) -> None:
+        if self._log is not None:
+            self._log.close()
+            self._log = None
 
     def _read_stderr(self) -> None:
+        # stop() waits only briefly. The reader may still have diagnostics
+        # to write after that join, so only it closes the log once started.
+        try:
+            self._drain_stderr()
+        finally:
+            self._close_log()
+
+    def _drain_stderr(self) -> None:
         child = self.child
         if child is None or child.stderr is None:
             return
@@ -128,12 +149,13 @@ class FFmpegProcess:
                 if hasattr(child.stderr, "read1")
                 else child.stderr.read(4096)
             )
-            if not chunk:
+            # An encoder that fails can leave a final line without a newline.
+            if not chunk and not buffer:
                 break
             buffer += chunk
             # Progress lines end in a carriage return, everything else in a newline.
             parts = buffer.replace(b"\r", b"\n").split(b"\n")
-            buffer = parts.pop()
+            buffer = parts.pop() if chunk else b""
             for raw in parts:
                 line = raw.decode("utf-8", "replace").strip()
                 if not line:
@@ -146,6 +168,8 @@ class FFmpegProcess:
                 self.tail = (self.tail + [line])[-20:]
                 if self._log is not None:
                     self._log.write(line + "\n")
+            if not chunk:
+                break
 
     def _read_frames(self) -> None:
         child = self.child
@@ -195,9 +219,6 @@ class FFmpegProcess:
                     child.kill()
         for thread in self._threads:
             thread.join(2)
-        if self._log is not None:
-            self._log.close()
-            self._log = None
         return child.poll()
 
     def kill(self) -> None:

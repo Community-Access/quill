@@ -145,3 +145,33 @@ def test_group_pipeline_encodes_two_approved_windows_and_black_outside(tmp_path)
     assert any(max(rgb) < 20 for rgb in first_pixels)
     assert any(r < 20 and g > 220 and b < 20 for r, g, b in first_pixels)
     assert opened == [red.hwnd, green.hwnd]
+
+
+def test_stop_leaves_the_log_to_a_reader_still_draining_diagnostics(tmp_path):
+    """The stderr reader owns the log (#3421): stop must not close it under it."""
+    from unittest.mock import Mock
+
+    plan = DemoPlan("window", "Test source", (0, 0, 32, 24), str(tmp_path), fps=15)
+    feed = Mock()
+    recorder = IsolatedWindowEncoder(
+        "ffmpeg",
+        plan,
+        tmp_path / "take.mkv",
+        identity=WindowIdentity(1, 2, 3, "synthetic.exe"),
+        encoder="libx264",
+        feed=feed,
+    )
+    recorder.child = Mock(wait=Mock(return_value=0), poll=Mock(return_value=0))
+    log = Mock()
+    recorder._log = log
+    release = threading.Event()
+    reader = threading.Thread(target=release.wait, args=(10,), daemon=True)
+    reader.start()
+    recorder._threads.append(reader)
+    try:
+        assert recorder.stop(timeout=0.1) == 0
+        log.close.assert_not_called()
+        assert recorder._log is log
+    finally:
+        release.set()
+        reader.join(2)

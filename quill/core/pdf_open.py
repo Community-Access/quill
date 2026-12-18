@@ -39,12 +39,12 @@ wx-free; in scope for strict ``mypy``.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from quill.core.navigation import page_start_for_number, page_starts
+from quill.core.navigation import page_starts
 
 __all__ = [
     "ENGINE_DAMAGED",
@@ -270,12 +270,18 @@ def unique_outline_name(title: str, used: set[str]) -> str:
     Two entries can share a title ("Introduction" in every chapter); a named
     bookmark must be unique, so the second becomes "Introduction (2)".
     """
+    return _outline_name(title, used, {})
+
+
+def _outline_name(title: str, used: Collection[str], next_suffix: dict[str, int]) -> str:
+    """Resume numbering in this import, checking for literal titles like 'Intro (2)'."""
     base = " ".join(str(title).split()) or "Bookmark"
     if base not in used:
         return base
-    suffix = 2
+    suffix = next_suffix.get(base, 2)
     while f"{base} ({suffix})" in used:
         suffix += 1
+    next_suffix[base] = suffix + 1
     return f"{base} ({suffix})"
 
 
@@ -302,6 +308,9 @@ def _resolved(
     outline must never block opening a PDF.
     """
     depth = list(levels)
+    # Go To also runs on documents without an outline. Index only on demand
+    # and keep the offsets local to this version of the editor text.
+    starts: list[int] | None = None
     found: list[tuple[str, int, int, int]] = []
     searched_from: dict[tuple[int, str], int] = {}
     for index, entry in enumerate(outline):
@@ -314,18 +323,19 @@ def _resolved(
             )
         except (TypeError, ValueError):
             continue
-        start = page_start_for_number(text, page)
-        if start is None:
+        if starts is None:
+            starts = page_starts(text)
+        if not 1 <= page <= len(starts):
             continue
+        start = starts[page - 1]
         title = str(entry[0])
         offset = start
         pattern = _title_pattern(title)
         if pattern is not None:
-            end = text.find("\f", start)
+            # Exclude the form feed so a title cannot span adjacent pages.
+            end = starts[page] - 1 if page < len(starts) else len(text)
             key = (page, " ".join(title.lower().split()))
-            match = pattern.search(
-                text, searched_from.get(key, start), len(text) if end < 0 else end
-            )
+            match = pattern.search(text, searched_from.get(key, start), end)
             if match is not None:
                 offset = match.start(1)
                 searched_from[key] = match.end()
@@ -336,8 +346,9 @@ def _resolved(
 def outline_bookmark_offsets(text: str, outline: Iterable[object]) -> dict[str, int]:
     """Each outline entry as a unique name and the offset of its title (or page)."""
     offsets: dict[str, int] = {}
+    next_suffix: dict[str, int] = {}
     for title, _page, offset, _level in _resolved(text, outline):
-        offsets[unique_outline_name(title, set(offsets))] = offset
+        offsets[_outline_name(title, offsets, next_suffix)] = offset
     return offsets
 
 

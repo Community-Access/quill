@@ -27,6 +27,7 @@ from quill.core.windows_dictation.model_catalog_speakers import is_speaker_model
 from quill.ui import dictation_model_text as model_text
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dictation_model_advice import RecordingOffer, add_advice
+from quill.ui.dictation_retired_speakers import is_retired, remove_retired
 from quill.ui.dpi import dip_size
 
 __all__ = ["SpeechModelsDialog", "offer_to_remove_replaced", "open_speech_models", "will_offer"]
@@ -92,9 +93,10 @@ class SpeechModelsDialog(wx.Dialog):
             "The optional speech models, the ones VS Code offers first and then the rest of "
             "the Whisper family. Each row says its tier (Lightweight, Balanced or High "
             "accuracy), what the model is good for, its size and whether it is on this "
-            "computer. Details below say more. Speaker finding (Nemotron), and on some computers "
-            "the older Speaker finding models, are used only by Find speakers in Transcribe a "
-            "Recording, never for dictation. Nemotron is the more accurate one; you need only one."
+            "computer. Details below say more. Speaker finding (Nemotron) is used only by Find "
+            "speakers in Transcribe a Recording, never for dictation. A computer that ran a test "
+            "build may also list Earlier speaker finding models: Find speakers no longer uses "
+            "them, and Remove frees their space."
         )
         if recording:
             self.models.SetHelpText(
@@ -166,7 +168,7 @@ class SpeechModelsDialog(wx.Dialog):
         self.remove.Bind(wx.EVT_BUTTON, self._on_remove)
         self.use.Bind(wx.EVT_BUTTON, self._on_use)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
-        ids = [row.id if row is not None else "" for row in self._rows]
+        ids = [row.id if row is not None and not is_retired(row) else "" for row in self._rows]
         self.models.SetSelection(ids.index(select) if select and select in ids else 0)
         if recording:
             self._check = speed_check.latest()
@@ -179,27 +181,21 @@ class SpeechModelsDialog(wx.Dialog):
     # -- the list ----------------------------------------------------------- #
 
     def _row_text(self, row: DownloadableModel | None) -> str:
-        if row is None:
-            return _TINY_ROW
-        if is_speaker_model(row):
-            return (
-                f"{row.name}: {row.good_for} {megabytes(model_text.download_bytes(row))}. "
-                f"{model_text.status(row)}."
-            )
-        return (
-            f"{row.name}, {row.tier}: {row.good_for} {megabytes(row.download_bytes)}. "
-            f"{model_text.status(row)}."
-        )
+        return _TINY_ROW if row is None else model_text.row_text(row)
 
     def selected(self) -> DownloadableModel | None:
         index = self.models.GetSelection()
         return self._rows[index] if 0 <= index < len(self._rows) else None
 
     def _refresh(self) -> None:
+        chosen = self.models.GetSelection()
         for index, row in enumerate(self._rows):
             text = self._row_text(row)
             if self.models.GetString(index) != text:
                 self.models.SetString(index, text)
+        # wxMSW's SetString re-inserts the row; put the selection back, quietly.
+        if chosen != wx.NOT_FOUND and self.models.GetSelection() != chosen:
+            self.models.SetSelection(chosen)
         self._show_details()
 
     def details_text(self, model: DownloadableModel) -> str:
@@ -214,14 +210,15 @@ class SpeechModelsDialog(wx.Dialog):
         here = model is not None and model_text.complete(model)
         idle = self._busy is None
         elsewhere = model is not None and idle and downloading(str(model.id))  # Retry, or elsewhere
-        allowed = idle and model is not None and not here and not elsewhere
+        allowed = (
+            idle and model is not None and not here and not elsewhere and not is_retired(model)
+        )
         if self._recording:
             allowed = self._recording.update_actions(self, model, allowed)
         self.download.Enable(allowed)
         self.cancel_download.Enable(not idle)
-        self.remove.Enable(
-            idle and model is not None and (here or model_text.status(model).startswith("Partly"))
-        )
+        partly = model is not None and model_text.status(model).startswith(("Partly", "Downloaded"))
+        self.remove.Enable(idle and model is not None and (here or partly))
         self.use.Enable(idle and here and not is_speaker_model(model))
 
     # -- the two-second check ----------------------------------------------- #
@@ -466,6 +463,8 @@ class SpeechModelsDialog(wx.Dialog):
         model = self.selected()
         if model is None or self._busy is not None:
             return
+        if is_retired(model):
+            return remove_retired(self, model)
         if not self._ask(
             f"Remove {model.name} from this computer? It frees {megabytes(model.disk_bytes)}, "
             "for QUILL and QUILL Lite alike. You can download it again later."
