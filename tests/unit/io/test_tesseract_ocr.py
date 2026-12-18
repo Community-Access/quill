@@ -92,6 +92,26 @@ def test_discover_finds_managed_install(tmp_path: Path, monkeypatch) -> None:
     assert tesseract_available()
 
 
+def test_discovery_refreshes_after_install_and_removal_without_cached_state(
+    tmp_path: Path, monkeypatch
+) -> None:
+    managed = tmp_path / "ocr" / "tesseract"
+    managed.mkdir(parents=True)
+    monkeypatch.setattr("quill.io.tesseract_ocr.managed_tesseract_dir", lambda: managed)
+    monkeypatch.setattr("shutil.which", lambda _name: None)
+    monkeypatch.setattr("sys.platform", "linux")
+
+    assert discover_tesseract_executable() is None
+    exe = managed / "Tesseract-OCR" / "tesseract.exe"
+    exe.parent.mkdir()
+    exe.write_bytes(b"x")
+    assert discover_tesseract_executable() == exe
+    assert tesseract_available()
+    exe.unlink()
+    assert discover_tesseract_executable() is None
+    assert not tesseract_available()
+
+
 def test_discover_finds_custom_windows_install_folder(tmp_path: Path, monkeypatch) -> None:
     custom = tmp_path / "another-drive" / "Portable-OCR"
     custom.mkdir(parents=True)

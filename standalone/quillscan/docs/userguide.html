@@ -251,7 +251,7 @@ keep. Lay a page on the scanner, press <strong>F5</strong>, and a moment
 later the text is waiting in an ordinary editor, ready for your screen
 reader, your braille display or your eyes. Each scan adds a page to the
 same window, so a whole stack becomes one document.</p>
-<p>This guide covers QUILL Scan 1.2.0 for Windows x64. Run the installer
+<p>This guide covers QUILL Scan 1.3.0 for Windows x64. Run the installer
 and open <strong>QUILL Scan</strong> from the Start menu, or unpack the
 portable ZIP into a folder of your own and run
 <code>QuillScan.exe</code> there. The portable copy keeps everything it
@@ -2678,13 +2678,24 @@ undone during the open session. Save and reopen the session to continue
 with the same page order, acquired and replacement images, and edited
 text. Reopening starts a new undo history.</p>
 <h2 id="export-as-pdf">Export as PDF</h2>
-<p>Choose <strong>File &gt; Export as PDF</strong> (Alt+F, then P). A
-small window asks which kind of PDF to make, and opens on the kind you
-chose last time. Choose with the arrow keys and press Enter; then type a
-file name and press Enter again. Escape cancels the window, and Escape
-stops an export in progress. Arrange the pages and turn any sideways
-page before exporting: both kinds use each page’s working picture,
-turned the way you turned it.</p>
+<p>Choose <strong>File &gt; Export as PDF</strong> (Alt+F, then P). The
+<strong>Export as PDF</strong> window names the PDF kind and tells you
+how many pages will go into it. If Tesseract is available, it opens on
+the kind you chose last time; if Tesseract is not installed, it opens on
+<strong>Images-only PDF</strong>. Choose <strong>Searchable PDF</strong>
+or <strong>Images-only PDF</strong> with the arrow keys, then press Enter
+or choose <strong>Save</strong>. A Windows Save dialog opens
+immediately. Choose a folder and enter a file name including
+<code>.pdf</code>, then press Enter. No Yes/No confirmation or other
+fallback window appears. Escape cancels the kind window or the Save
+dialog before export starts, and Escape stops a background export after
+it starts. Arrange the pages and turn any sideways page before
+exporting: both kinds use each page’s working picture, turned the way
+you turned it.</p>
+<p>A normal export includes all pages in the current session.
+<strong>Save all text</strong> selects pages separately and uses edited
+text. <strong>Page &gt; Card sides &gt; Export pair as PDF</strong>
+includes only the assigned front and back pair.</p>
 <ul>
 <li><strong>Searchable PDF</strong>: the page pictures with an invisible
 layer of text, so the PDF can be searched, copied from and read aloud.
