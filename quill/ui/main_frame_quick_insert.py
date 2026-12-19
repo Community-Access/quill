@@ -27,7 +27,7 @@ class QuickInsertMixin:
         from quill.core.abbreviations import resolve_expansion
         from quill.ui.quick_insert_dialog import QuickInsertDialog
 
-        dlg = QuickInsertDialog(self.frame, self._abbreviation_library)
+        dlg = QuickInsertDialog(self.frame, self._abbreviation_library, self._announce)
         result = self._show_modal_dialog(dlg.dialog, "Quick Insert")
         chosen = dlg.chosen
         dlg.close()

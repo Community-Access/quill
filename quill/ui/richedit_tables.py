@@ -104,8 +104,11 @@ def insert_rtf(surface: Any, fragment: str) -> None:
 
     info = _SetTextEx(_ST_SELECTION | _ST_KEEPUNDO, 0)  # CP_ACP: RTF is bytes
     data = ctypes.c_char_p(fragment.encode("ascii", errors="replace"))
-    send = ctypes.windll.user32.SendMessageW  # type: ignore[attr-defined]
-    send.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p]
+    # A private prototype, never argtypes on the shared windll function, which
+    # would retype every other module's SendMessageW calls (#4698 row 3).
+    send = ctypes.WINFUNCTYPE(  # type: ignore[attr-defined]
+        ctypes.c_ssize_t, ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p
+    )(("SendMessageW", ctypes.windll.user32))  # type: ignore[attr-defined]
     send(
         surface.GetHandle(),
         _EM_SETTEXTEX,

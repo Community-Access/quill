@@ -262,8 +262,10 @@ class LibraryDialog(wx.Dialog):
         if not query:
             self._set_status("Type what to search for first.")
             return
+        # Forget the last search's books before this one runs: a failed search
+        # used to leave them, so the Show filter brought them back (#4698 row 17).
         self.results.Clear()
-        self._results = []
+        self._results, self._works, self._shown = [], [], []
         self._set_status("Searching the library...")
         wx.BeginBusyCursor()
         wx.SafeYield(self)
@@ -278,11 +280,11 @@ class LibraryDialog(wx.Dialog):
             )
         except LibraryError as exc:
             wx.EndBusyCursor()
-            self._set_status(f"Search failed: {exc}")
+            self._set_status(f"Search failed: {str(exc).rstrip('.')}. No results are shown.")
             return
         except Exception as exc:  # noqa: BLE001 - surface any error to the user
             wx.EndBusyCursor()
-            self._set_status(f"Error: {exc}")
+            self._set_status(f"Search failed: {str(exc).rstrip('.')}. No results are shown.")
             return
         wx.EndBusyCursor()
         self._results = books

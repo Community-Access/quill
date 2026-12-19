@@ -19,7 +19,9 @@ from typing import Any
 from quill.core.wordpress import workbench_shop_catalog as cat
 from quill.core.wordpress import workbench_shop_orders as orders
 from quill.core.wordpress import workbench_shop_settings as settings
+from quill.core.wordpress.collect import collect, partial_note
 from quill.core.wordpress.plugin_shop_seo import SHOP_NAMESPACE, ShopValueError
+from quill.core.wordpress.shop_fresh import stale_fields, stale_sentence
 from quill.core.wordpress.workbench_permissions import tier_allowed
 from quill.core.wordpress.workbench_rows import WbRow
 from quill.core.workbench.actions import Tier
@@ -85,13 +87,29 @@ class WorkbenchShopCommands(WorkbenchShopBulkCommands):
         work: Callable[[], Any],
         said: str,
         undo: Callable[[], str] | None = None,
+        fresh: tuple[str, dict[str, Any], Any] | None = None,
     ) -> None:
+        """Send *work*; with *fresh* = (route, listed, keys), first check the site moved on not."""
+        stale: list[str] = []
+
+        def checked() -> Any:
+            if fresh is not None:
+                route, listed, keys = fresh
+                stale.extend(stale_fields(listed, self.ctx(site).api.get(route), keys))  # type: ignore[attr-defined]
+                if stale:
+                    return None
+            return work()
+
         def done(_answer: Any) -> None:
+            if stale:  # said apart from a refusal, which background reports (#4698 row 40)
+                self.say(stale_sentence(name, stale))  # type: ignore[attr-defined]
+                self.refresh()  # type: ignore[attr-defined]
+                return
             self.say(said)  # type: ignore[attr-defined]
             self.step(site, said.rstrip("."), undo)  # type: ignore[attr-defined]  # item 1
             self.refresh()  # type: ignore[attr-defined]
 
-        self.background(name, work, done)  # type: ignore[attr-defined]
+        self.background(name, checked, done)  # type: ignore[attr-defined]
 
     def _pl_report(self, title: str, text: str, help_text: str) -> None:
         dlg.show_report(
@@ -133,11 +151,14 @@ class WorkbenchShopCommands(WorkbenchShopBulkCommands):
         if picked is None:
             return
 
-        def read_categories() -> list[dict[str, Any]]:
-            found = api.get(f"{SHOP_NAMESPACE}/products/categories", per_page=100)
-            return [c for c in found if isinstance(c, dict)] if isinstance(found, list) else []
+        def read_categories() -> tuple[list[dict[str, Any]], bool]:
+            # Every page, and a cut is said (#4698 row 12).
+            return collect(api, f"{SHOP_NAMESPACE}/products/categories")
 
-        def chosen(known: list[dict[str, Any]]) -> None:
+        def chosen(got: tuple[list[dict[str, Any]], bool]) -> None:
+            known, partial = got
+            if partial:
+                self.say(partial_note("categories", len(known), partial))  # type: ignore[attr-defined]
             try:
                 ids, names = cat.category_ids(answers["categories"], known)
                 edit = cat.ProductEdit(
@@ -167,6 +188,7 @@ class WorkbenchShopCommands(WorkbenchShopBulkCommands):
                 f"changing {row.title}",
                 lambda: api.post(cat.product_route(row.object_id), body),
                 f"Changed {row.title} on {row.site}.",
+                fresh=(cat.product_route(row.object_id), row.raw, body.keys()),
             )
 
         self.background("reading the shop's categories", read_categories, chosen)  # type: ignore[attr-defined]
@@ -177,10 +199,9 @@ class WorkbenchShopCommands(WorkbenchShopBulkCommands):
         api = self.ctx(row.site).api  # type: ignore[attr-defined]
 
         def read() -> list[str]:
-            found = api.iter_collection(
-                f"{cat.product_route(row.object_id)}/variations", {}, per_page=100, max_pages=3
-            )
-            return cat.variation_lines([v for v in found if isinstance(v, dict)])
+            found, partial = collect(api, f"{cat.product_route(row.object_id)}/variations")
+            note = partial_note("variations", len(found), partial)  # #4698 row 12
+            return cat.variation_lines(found) + ([note] if note else [])
 
         def done(lines: list[str]) -> None:
             if not lines:
@@ -299,6 +320,7 @@ class WorkbenchShopCommands(WorkbenchShopBulkCommands):
             lambda: api.post(f"{SHOP_NAMESPACE}/orders/{row.object_id}", {"status": new}),
             f"Shop order {number} on {row.site} is {orders.ORDER_STATUSES[new]}.",
             undo,
+            fresh=(f"{SHOP_NAMESPACE}/orders/{row.object_id}", {"status": was}, ["status"]),
         )
 
     def do_order_notes(self, _ref: Any, row: WbRow | None) -> None:
@@ -495,6 +517,7 @@ class WorkbenchShopCommands(WorkbenchShopBulkCommands):
             f"changing coupon {row.title}",
             lambda: api.post(f"{SHOP_NAMESPACE}/coupons/{row.object_id}", body),
             f"Changed coupon {spec.code} on {row.site}.",
+            fresh=(f"{SHOP_NAMESPACE}/coupons/{row.object_id}", row.raw, body.keys()),
         )
 
     def do_trash_coupon(self, _ref: Any, row: WbRow | None) -> None:
@@ -571,4 +594,5 @@ class WorkbenchShopCommands(WorkbenchShopBulkCommands):
             f"changing {row.raw.get('label', 'a setting')}",
             lambda: api.post(settings.setting_route(row.raw), {"value": new}),
             f"Changed {row.raw.get('label', 'the setting')} on {row.site}.",
+            fresh=(settings.setting_route(row.raw), {"value": row.raw.get("value")}, ["value"]),
         )

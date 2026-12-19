@@ -51,3 +51,30 @@ def test_ssh_dialogs_are_native_and_dismissable() -> None:
     assert "html2" not in dialogs
     assert "show_web_form" not in dialogs
     assert dialogs.count("wx.ID_CANCEL") >= 4
+
+
+def test_a_new_site_with_a_taken_name_replaces_it_only_when_confirmed(monkeypatch) -> None:
+    # #4698 row 27: New silently overwrote a saved site of the same name.
+    from types import SimpleNamespace
+
+    from quill.core.ssh.sites import SiteConfig
+    from quill.ui import ssh_dialogs as mod
+
+    saved: list[tuple[str, str]] = []
+    answers = iter([3, 2])  # wx.NO, then wx.YES
+    fake_wx = SimpleNamespace(YES_NO=0, NO_DEFAULT=0, ICON_QUESTION=0, YES=2)
+    monkeypatch.setattr(mod, "name_taken", lambda name, besides="": True)
+    monkeypatch.setattr(mod, "show_message_box", lambda *_a, **_k: next(answers))
+    monkeypatch.setattr(
+        mod, "upsert_site", lambda site, replacing="": saved.append((site.name, replacing))
+    )
+    editor = SimpleNamespace(show=lambda: SiteConfig("Work", "h"))
+    monkeypatch.setattr(mod, "SiteEditDialog", lambda *_a, **_k: editor)
+    manager = mod.SiteManagerDialog.__new__(mod.SiteManagerDialog)
+    manager._wx = fake_wx
+    manager.dialog = None
+    manager._refresh = lambda name=None: None
+    manager._on_new(None)
+    assert saved == []  # No keeps the saved one
+    manager._on_new(None)
+    assert saved == [("Work", "")]

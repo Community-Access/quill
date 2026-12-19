@@ -429,3 +429,51 @@ def test_what_changed_then_nothing_new(wpr, wp_site, wp_dialogs) -> None:
     wpr.cmd_what_changed()
     later = parse_qs(urlparse(wp_site.sent("GET", f"{API}/posts")[-1].full_url).query)
     assert later["after"][0] >= first_since
+
+
+def test_coming_up_open_on_a_site_that_did_not_answer_says_so(wpr, wp_site, wp_dialogs) -> None:
+    # #4698 row 9: Open on a "Did not answer" row raised IndexError.
+    second_site(wpr)
+
+    def posts(request, _query):
+        if "choir.example" in request.full_url:
+            return OSError("no route to host")
+        return [{"id": 3, "type": "post", "title": {"rendered": "Gala"}, "date_gmt": "2026-11-20"}]
+
+    wp_site.on("GET", f"{API}/posts", posts).on("GET", f"{API}/pages", [])
+    wpr.cmd_coming_up()
+    rows = wp_dialogs.window["rows"]
+    assert rows[-1].startswith("Did not answer: Choir")
+    assert wp_dialogs.enter(len(rows) - 1) is None
+    assert wpr.host.announced[-1].startswith("That site did not answer")
+
+
+def test_coming_up_opens_on_the_site_by_id_not_by_name(wpr, wp_site, wp_dialogs) -> None:
+    # Two sites with one display name: the item opens on the site it came from.
+    store = wpr.sites()
+    store.upsert(
+        st.SiteProfile(
+            id="twin",
+            name=wpr.profile.name,
+            site_url="https://twin.example",
+            username="jeff",
+            role="Editor",
+            announce_waiting_comments=False,
+        )
+    )
+    wpr.save_sites(store)
+
+    def posts(request, _query):
+        if "twin.example" in request.full_url:
+            return [
+                {"id": 9, "type": "post", "title": {"rendered": "Twin"}, "date_gmt": "2026-11-21"}
+            ]
+        return []
+
+    wp_site.on("GET", f"{API}/posts", posts).on("GET", f"{API}/pages", [])
+    opened: list[tuple[str, str, int]] = []
+    wpr.open_item = lambda profile, kind, item_id: opened.append((profile.id, kind, item_id))
+    wpr.then_next = lambda run: run()
+    wpr.cmd_coming_up()
+    wp_dialogs.enter(0)
+    assert opened == [("twin", "post", 9)]

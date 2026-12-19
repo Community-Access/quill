@@ -362,7 +362,8 @@ def test_add_edit_move_and_remove_widgets(wp, wp_site, wp_dialogs):
     wp_dialogs.press("Edit...", 0)
     edited = wp_site.body(wp_site.sent("POST", f"{API}/widgets/block-2")[0])
     assert "Hello" in edited["instance"]["raw"]["content"]
-    rows = wp_dialogs.press("Move to Area...", 0)
+    wp_dialogs.press("Move to Area...", 0)
+    rows = wp_dialogs.window["rows"]  # redrawn once the site confirmed (#4698 row 10)
     assert wp_site.body(wp_site.sent("POST", f"{API}/widgets/block-2")[1]) == {
         "sidebar": "footer-1"
     }

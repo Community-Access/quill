@@ -97,10 +97,23 @@ def save_sites(sites: list[SiteConfig]) -> None:
     write_json_atomic(_sites_path(), payload, base=base)
 
 
-def upsert_site(site: SiteConfig) -> list[SiteConfig]:
-    """Add ``site`` or replace an existing one with the same name. Returns the new list."""
+def name_taken(name: str, *, besides: str = "") -> bool:
+    """Whether a saved site other than *besides* already has *name* (case-insensitive)."""
+    wanted, own = name.strip().lower(), besides.strip().lower()
+    return bool(wanted) and wanted != own and any(s.name.lower() == wanted for s in load_sites())
+
+
+def upsert_site(site: SiteConfig, *, replacing: str = "") -> list[SiteConfig]:
+    """Add ``site`` or replace an existing one with the same name. Returns the new list.
+
+    *replacing* is the name the site had before an edit, so a rename replaces
+    that record rather than leaving it beside the new one (#4698 row 27). Ask
+    :func:`name_taken` first: a site already saved under the new name is
+    replaced too, which needs the person's say-so.
+    """
     site = site.normalised()
-    others = [existing for existing in load_sites() if existing.name.lower() != site.name.lower()]
+    gone = {site.name.lower(), replacing.strip().lower()} - {""}
+    others = [existing for existing in load_sites() if existing.name.lower() not in gone]
     others.append(site)
     save_sites(others)
     return load_sites()

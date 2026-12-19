@@ -228,16 +228,15 @@ def open_recent_phrases(
 
 def copy_phrase(text: str, say: Any) -> None:
     """Put *text* on the clipboard, and say the outcome."""
+    from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+
     try:
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(text))
-            finally:
-                wx.TheClipboard.Close()
+        copied = write_clipboard_text(wx, text)
     except Exception as error:  # noqa: BLE001 - the clipboard is another app's too
         say(f"That could not be copied. {error}")
         return
-    say(f"Copied: {text}")
+    # A refused Open used to be reported as "Copied" (#4698 row 28).
+    say(f"Copied: {text}" if copied else CLIPBOARD_FAILED)
 
 
 def bind_field_dictation(window: Any, fields: list[Any], host: Any) -> None:
