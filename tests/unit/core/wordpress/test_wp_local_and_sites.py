@@ -116,3 +116,72 @@ def test_conflict_only_when_the_site_is_newer() -> None:
         "The copy on Community Radio was changed by Sam on 3 November 2026, 11:30 AM, "
         "after you opened it. Nothing was sent."
     )
+
+
+def _first_document(tmp_path):
+    store = lc.LocalStore(tmp_path)
+    copy = store.save(
+        lc.WorkingCopy(site_id="a", kind="post", local_id="d1", title="Spring", text="Old words")
+    )
+    old = store.write_document(copy)
+    return store, copy, old
+
+
+def test_write_document_keeps_the_old_file_when_the_new_one_cannot_be_written(
+    tmp_path, monkeypatch
+) -> None:
+    """#4699 D120: the sibling .md/.html was deleted first, then the new file was
+    written non-atomically -- a failed write lost the user's draft."""
+    store, copy, old = _first_document(tmp_path)
+    copy.title, copy.text, copy.text_format = "Summer", "New words", "html"
+    copy.properties.pop("document_file", None)
+
+    def _disk_full(path, data, **_kw):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(lc, "write_bytes_atomic", _disk_full)
+    try:
+        store.write_document(copy)
+    except OSError:
+        pass
+    else:  # pragma: no cover - the write must fail
+        raise AssertionError("the write was expected to fail")
+    assert old.read_text(encoding="utf-8") == "Old words"
+    assert store.load(copy.key).properties["document_file"] == old.name
+    assert [p.name for p in old.parent.glob("*.html")] == []
+
+
+def test_write_document_keeps_the_old_file_when_the_record_cannot_be_saved(
+    tmp_path, monkeypatch
+) -> None:
+    store, copy, old = _first_document(tmp_path)
+    copy.title, copy.text, copy.text_format = "Summer", "New words", "html"
+    copy.properties.pop("document_file", None)
+
+    def _locked(*_a, **_kw):
+        raise PermissionError(13, "working.json is locked")
+
+    monkeypatch.setattr(lc, "write_json_atomic", _locked)
+    try:
+        store.write_document(copy)
+    except OSError:
+        pass
+    assert old.read_text(encoding="utf-8") == "Old words"
+    monkeypatch.undo()
+    assert store.load(copy.key).properties["document_file"] == old.name
+    # The next successful write retires the half-made file and the old one.
+    copy.properties["document_file"] = old.name
+    copy.text_format = "markdown"
+    path = store.write_document(copy)
+    assert path == old and path.read_text(encoding="utf-8") == "New words"
+    assert [p.name for p in path.parent.glob("*.html")] == []
+
+
+def test_write_document_retires_the_previous_file_after_a_good_write(tmp_path) -> None:
+    store, copy, old = _first_document(tmp_path)
+    copy.title, copy.text, copy.text_format = "Summer", "<p>New</p>", "html"
+    copy.properties.pop("document_file", None)
+    new = store.write_document(copy)
+    assert new != old and new.read_text(encoding="utf-8") == "<p>New</p>"
+    assert not old.exists()
+    assert sorted(p.name for p in new.parent.iterdir() if p.suffix != ".json") == [new.name]

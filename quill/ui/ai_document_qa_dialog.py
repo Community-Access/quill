@@ -13,6 +13,38 @@ from pathlib import Path
 from quill.ui.dialog_contract import apply_modal_ids, dialog_alive
 from quill.ui.dpi import dip, dip_size
 
+_WORD_SUFFIXES = frozenset({".docx", ".docm"})
+
+
+def read_document_for_questions(path: Path) -> str:
+    """The text Document Q&A asks about, or :class:`ValueError` saying why not.
+
+    A Word file is a ZIP package: it used to be read as UTF-8 text, so the AI
+    was handed compressed bytes as if they were the document (#4699 D125). Word
+    now goes through QUILL's own Word reader (guarded against decompression
+    bombs), and a binary file that is not a supported format is refused rather
+    than sent as noise.
+    """
+    suffix = path.suffix.lower()
+    if suffix == ".pdf":
+        from quill.io.pdf import format_pdf_document
+
+        return format_pdf_document(path)
+    if suffix in _WORD_SUFFIXES:
+        from quill.io.docx_text import read_docx_text, read_docx_xml_text
+
+        text = read_docx_text(path) or read_docx_xml_text(path)
+        if not text.strip() or text.strip() == "(no extractable text)":
+            raise ValueError(f"{path.name} has no text to ask about.")
+        return text
+    raw = path.read_bytes()
+    if b"\0" in raw[:8192]:
+        raise ValueError(
+            f"{path.name} is not a text document. Choose a PDF, Word, Markdown or text file."
+        )
+    text = raw.decode("utf-8", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")  # as read_text gave it
+
 
 class AIDocumentQADialog:
     """Ask questions about a document and get AI answers grounded in the text.
@@ -176,7 +208,7 @@ class AIDocumentQADialog:
     def _on_browse(self, event: object) -> None:
         wx = self._wx
         wildcard = (
-            "Documents and PDFs (*.pdf;*.txt;*.md;*.docx)|*.pdf;*.txt;*.md;*.docx"
+            "Documents and PDFs (*.pdf;*.txt;*.md;*.docx;*.docm)|*.pdf;*.txt;*.md;*.docx;*.docm"
             "|All files (*.*)|*.*"
         )
         with wx.FileDialog(
@@ -192,12 +224,7 @@ class AIDocumentQADialog:
 
     def _load_file(self, path: Path) -> None:
         try:
-            if path.suffix.lower() == ".pdf":
-                from quill.io.pdf import format_pdf_document
-
-                text = format_pdf_document(path)
-            else:
-                text = path.read_text(encoding="utf-8", errors="replace")
+            text = read_document_for_questions(path)
         except Exception as exc:  # noqa: BLE001
             self._status_label.SetLabel(f"Could not open file: {exc}")
             return
