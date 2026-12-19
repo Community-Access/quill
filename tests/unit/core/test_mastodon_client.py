@@ -249,7 +249,7 @@ def test_http_payload_turns_every_transport_failure_into_mastodon_error(monkeypa
         def __exit__(self, *exc) -> None:
             return None
 
-        def read(self) -> bytes:
+        def read(self, _size: int = -1) -> bytes:
             raise self._error
 
     for failure in (http.client.IncompleteRead(b"x"), ConnectionResetError("reset")):

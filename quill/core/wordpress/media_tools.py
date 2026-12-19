@@ -85,7 +85,9 @@ def safe_filename(name: str, fallback: str = "file") -> str:
         stem, ext = name.strip(), ""
     clean = re.sub(r"[^A-Za-z0-9]+", "-", stem).strip("-").lower()[:60] or fallback
     clean_ext = re.sub(r"[^A-Za-z0-9]", "", ext).lower()[:8]
-    return f"{clean}.{clean_ext}" if clean_ext else clean
+    from quill.core.safe_paths import safe_filename as legal
+
+    return legal(f"{clean}.{clean_ext}" if clean_ext else clean, fallback=fallback)
 
 
 def pasted_picture_name(alt: str, now: datetime) -> str:

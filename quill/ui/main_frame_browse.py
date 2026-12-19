@@ -25,6 +25,7 @@ from quill.core.links import infer_markup_kind
 from quill.core.markdown_sections import parse_heading_blocks
 from quill.core.marks import line_column_for_position
 from quill.core.selection import line_span
+from quill.core.text_units import native_offset, text_index
 from quill.ui.main_frame_browse_pages import BrowsePagesMixin
 
 
@@ -496,7 +497,8 @@ class BrowseModeMixin(BrowsePagesMixin):
     def _browse_jump_to_positions(
         self, positions: list[int], noun: str, *, reverse: bool, heading_level: int = 0
     ) -> None:
-        cursor = self.editor.GetInsertionPoint()
+        text = self.editor.GetValue()  # positions index it; the control counts emoji twice
+        cursor = text_index(text, self.editor.GetInsertionPoint())
         sorted_positions = sorted(pos for pos in positions if pos >= 0)
         if not sorted_positions:
             self._browse_not_found(
@@ -526,10 +528,9 @@ class BrowseModeMixin(BrowsePagesMixin):
             )
             return
         self._record_location_before_jump()
-        self._move_point(target)
+        self._move_point(native_offset(text, target))
         self.editor.SetFocus()
-        self._location_ring.record(target)
-        text = self.editor.GetValue()
+        self._location_ring.record(native_offset(text, target))
         line, column = line_column_for_position(text, target)
         self._browse_feedback_move(
             self._browse_landing(text, target, noun, sorted_positions, heading_level), line, column

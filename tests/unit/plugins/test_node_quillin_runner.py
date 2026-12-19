@@ -497,5 +497,6 @@ def test_run_actions_with_non_dict_items_skipped(tmp_path: Path) -> None:
 
     result = _run(manifest, tmp_path, "ext.test.cmd", {}, services, _ok_runner(response))
 
-    assert result.ok
+    # The good action still applies; the bad one is reported, not hidden (#3480).
     assert services.announced == ["ok"]
+    assert not result.ok and "1 of 2 actions applied" in (result.error or "")

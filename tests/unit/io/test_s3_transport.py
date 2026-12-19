@@ -204,28 +204,33 @@ def test_signed_list_dir_translates_5xx(monkeypatch: pytest.MonkeyPatch) -> None
         )
 
 
-def test_drain_boto_streams_body() -> None:
+def _boto_body(monkeypatch: pytest.MonkeyPatch, data: bytes) -> s3_transport.S3Transport:
     from io import BytesIO
 
-    body = BytesIO(b"hello world")
-    dest = BytesIO()
-    written = s3_transport._drain_boto(body, dest, progress=None)
-    assert written == 11
-    assert dest.getvalue() == b"hello world"
+    transport = s3_transport.S3Transport(_site())
+
+    class _Client:
+        def get_object(self, **_kw: Any) -> Any:
+            return {"Body": BytesIO(data)}
+
+    monkeypatch.setattr(transport, "_ensure_boto", lambda: _Client())
+    return transport
 
 
-def test_drain_boto_reports_progress() -> None:
-    from io import BytesIO
+def test_boto_download_streams_body(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
+    transport = _boto_body(monkeypatch, b"hello world")
+    result = transport.download("k", str(tmp_path / "out"))
+    assert result.size == 11
+    assert (tmp_path / "out").read_bytes() == b"hello world"
 
-    body = BytesIO(b"abcde")
-    dest = BytesIO()
+
+def test_boto_download_reports_progress(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
+    transport = _boto_body(monkeypatch, b"abcde")
     calls: list[tuple[int, int | None]] = []
-
-    def _progress(written: int, total: int | None) -> None:
-        calls.append((written, total))
-
-    s3_transport._drain_boto(body, dest, progress=_progress)
-    # The boto drainer emits at least one progress event with the final count.
+    transport.download(
+        "k", str(tmp_path / "out"), progress=lambda done, total: calls.append((done, total))
+    )
+    # At least one progress event with the final count; no size was declared.
     assert calls[-1][0] == 5
     assert calls[-1][1] is None
 

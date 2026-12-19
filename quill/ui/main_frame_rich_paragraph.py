@@ -197,6 +197,7 @@ class RichParagraphMixin:
             self._set_status("Changing the font size applies to Rich Text documents")
             return
         from quill.ui.richedit_rtf_surface import RichEditRtfError
+        from quill.ui.richedit_runs import mixed_size_message
 
         try:
             size = wrapper.step_font_size(larger=larger)
@@ -204,8 +205,9 @@ class RichParagraphMixin:
             self._set_status(f"Could not change the font size: {error}")
             return
         self._mark_rich_formatting_dirty()
-        self._set_status_quiet(f"{size:g} point")
-        self._announce(f"{size:g} point")
+        said = mixed_size_message(larger) if size is None else f"{size:g} point"
+        self._set_status_quiet(said)
+        self._announce(said)
 
     def format_grow_font(self) -> None:
         self.format_step_font(larger=True)

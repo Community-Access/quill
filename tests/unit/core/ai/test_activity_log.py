@@ -116,3 +116,51 @@ def test_last_undoable_none_when_no_changes(tmp_path: Path) -> None:
     log = _log(tmp_path)
     log.append(ActivityEntry.now(kind="warning", agent_id="a", harness="native", summary="hi"))
     assert log.last_undoable() is None
+
+
+# --- #4694 row 16: concurrent appends and a damaged log -----------------------------
+
+
+def _entry(name: str) -> ActivityEntry:
+    return ActivityEntry.now(
+        kind="tool_call_completed", agent_id=name, harness="native", summary=name
+    )
+
+
+def test_concurrent_appends_all_land(tmp_path: Path) -> None:
+    import threading
+
+    log = _log(tmp_path)
+    threads = [
+        threading.Thread(target=lambda n=n: [log.append(_entry(f"t{n}-{i}")) for i in range(5)])
+        for n in range(4)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(log.all()) == 20
+
+
+def test_append_to_a_damaged_log_keeps_the_damaged_file(tmp_path: Path) -> None:
+    path = tmp_path / "activity.json"
+    path.write_text('[{"kind": "patch_applied", "summary": "old"', encoding="utf-8")
+    ActivityLog(path).append(_entry("new"))
+    kept = path.with_name("activity.json.bad-1")
+    assert kept.read_text(encoding="utf-8").startswith('[{"kind": "patch_applied"')
+    assert [e.agent_id for e in ActivityLog(path).all()] == ["new"]
+
+
+def test_append_to_a_log_that_cannot_be_read_writes_nothing(tmp_path: Path, monkeypatch) -> None:
+    from quill.core.ai import activity_log
+    from quill.core.storage import StoreUnreadableError
+
+    path = tmp_path / "activity.json"
+    path.write_text("[]", encoding="utf-8")
+
+    def locked(*_a, **_k):  # noqa: ANN002, ANN003, ANN202
+        raise StoreUnreadableError("activity.json is locked", damaged=False)
+
+    monkeypatch.setattr(activity_log, "read_json_strict", locked)
+    ActivityLog(path).append(_entry("new"))
+    assert path.read_text(encoding="utf-8") == "[]"

@@ -136,8 +136,8 @@ Remove-Item $dataDir -Recurse -Force
 
 # -- shared-runtime installer --------------------------------------------------
 # Social now consumes the shared QuillVille Runtime like Radio, Weather,
-# Studio and Inkwell (2026-08-18): its quill_social package ships inside the
-# runtime (the quill-social wheel declared in pyproject [runtime]), so the
+# Studio and Inkwell (2026-08-18): its quill.apps.social package ships inside the
+# runtime (the shared quill package), so the
 # installed app is a native launcher + docs. Setup-Shared supersedes the old
 # self-contained Setup -- same AppId, so it upgrades it in place. The onedir
 # above remains the Portable zip's payload.

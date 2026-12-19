@@ -83,7 +83,9 @@ def _entry_to_book(entry: ET.Element, base_url: str) -> Book | None:
     if not title:
         return None
     return Book(
-        book_id=book_id or f"opds:{title}",
+        # Without an <id>, the title alone would give two different books
+        # one identity; the first acquisition or page link tells them apart.
+        book_id=book_id or f"opds:{title}:{next(iter(formats.values()), site_url)}",
         title=title,
         authors=_author_names(entry),
         source="opds",

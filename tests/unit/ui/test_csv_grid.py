@@ -116,3 +116,56 @@ def test_a_grid_edit_changes_only_its_record_in_the_text(wx_session_app) -> None
         assert changes == [1]
     finally:
         frame.Destroy()
+
+
+def test_typing_in_the_text_tab_does_not_rebuild_the_hidden_grid(
+    wx_session_app, monkeypatch
+) -> None:
+    """#3681: every keystroke in the Text tab re-parsed the whole file and
+    rewrote every grid cell. The grid now catches up once, when it is shown."""
+    import wx
+
+    import quill.ui.csv_grid as csv_grid
+    from quill.core.document import Document
+
+    parses: list[int] = []
+    real_parse = csv_grid.parse_csv_rows
+
+    def counting_parse(text: str, delimiter: str) -> list[list[str]]:
+        parses.append(1)
+        return real_parse(text, delimiter)
+
+    monkeypatch.setattr(csv_grid, "parse_csv_rows", counting_parse)
+    frame = wx.Frame(None)
+    try:
+        changes: list[int] = []
+        rows = "".join(f"r{n},{n}\n" for n in range(200))
+        surface = csv_grid.CsvGridSurface(
+            wx, frame, Document(text="name,n\n" + rows), lambda: changes.append(1)
+        )
+        surface.grid.SetGridCursor(5, 1)
+        surface.show_text_mode()
+        parses.clear()
+        for letter in "abcde":  # five typed characters
+            surface.text_ctrl.ChangeValue(surface.text_ctrl.GetValue() + letter)
+            surface._on_text_changed()
+        assert parses == [], "the hidden grid was re-parsed while typing"
+        assert changes == [1] * 5, "the document is still told about every edit"
+
+        surface.show_grid_mode()
+        assert parses == [1], "showing the grid catches it up exactly once"
+        last = surface.grid.GetNumberRows() - 1
+        assert surface.grid.GetCellValue(last, 0) == "abcde"
+        assert (surface.grid.GetGridCursorRow(), surface.grid.GetGridCursorCol()) == (5, 1)
+        surface.show_grid_mode()
+        assert parses == [1], "an up-to-date grid is not rebuilt again"
+
+        # The same through the notebook tab (Ctrl+Tab, a click).
+        surface.show_text_mode()
+        surface.text_ctrl.ChangeValue("a,b\nc,d\n")
+        surface._on_text_changed()
+        surface._notebook.ChangeSelection(0)
+        surface._on_page_changed(None)
+        assert surface.grid.GetCellValue(1, 1) == "d"
+    finally:
+        frame.Destroy()

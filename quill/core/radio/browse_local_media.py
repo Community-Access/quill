@@ -73,8 +73,19 @@ IMPORT = "localimport"
 OPEN_WINDOW = "localopenwindow"
 ACTION_IDS = (ADD_FILES, ADD_FOLDER, NEW_PLAYLIST, IMPORT, OPEN_WINDOW)
 
-#: path key -> the playlist id it was last listed under.
+#: path key -> the playlist id it was last listed under. Most recent last, and
+#: capped (#4694 row 25): it is only a hint, and every row of every playlist
+#: ever opened used to stay in it for the life of the process.
 PLAYLIST_OF: dict[str, str] = {}
+_MAX_PLAYLIST_HINTS = 5000
+
+
+def _remember_playlist_of(key: str, playlist_id: str) -> None:
+    PLAYLIST_OF.pop(key, None)
+    PLAYLIST_OF[key] = playlist_id
+    while len(PLAYLIST_OF) > _MAX_PLAYLIST_HINTS:
+        PLAYLIST_OF.pop(next(iter(PLAYLIST_OF)))
+
 
 # Menu action ids. Shared with the Local Media window, which binds the same
 # verbs to the same functions, so a menu item and a key can never disagree.
@@ -176,7 +187,7 @@ def browse_local_playlist(
         return []
     nodes: list[BrowseNode] = []
     for item in playlist.items:
-        PLAYLIST_OF[path_key(item.path)] = playlist.id
+        _remember_playlist_of(path_key(item.path), playlist.id)
         nodes.append(
             leaf(
                 station_for(item),

@@ -80,3 +80,19 @@ def test_parallel_workers_get_distinct_paths(tmp_path: Path) -> None:
     opts = BatchExportOptions(source_folder=src, output_folder=out, engine="piper", max_workers=3)
     results = _run(opts, files)
     assert len({r.output_path for r in results}) == 3
+
+
+def test_an_existing_output_is_never_overwritten_by_default(tmp_path: Path) -> None:
+    # #2386 (carried in #4718): the retained pipeline defaulted to "overwrite",
+    # so a second run silently replaced the first run's audio.
+    src = _src(tmp_path / "in", "chapter.md")
+    out_dir = tmp_path / "out"
+    opts = BatchExportOptions(source_folder=tmp_path / "in", output_folder=out_dir)
+    assert opts.on_existing == "rename"
+    first = _run(opts, [src])[0]
+    assert first.output_path is not None
+    first.output_path.write_bytes(b"the first run's audio")
+    second = _run(opts, [src])[0]
+    assert second.output_path is not None
+    assert second.output_path != first.output_path
+    assert first.output_path.read_bytes() == b"the first run's audio"

@@ -3,7 +3,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-import sqlite3
 import tomllib
 import zipfile
 from collections.abc import Callable
@@ -25,6 +24,7 @@ from quill.io.office_text import (
 from quill.io.pages import read_pages_document
 from quill.io.pdf import extract_pdf_outline_entries, extract_pdf_text
 from quill.io.rtf import read_rtf_document
+from quill.io.sqlite_summary import format_sqlite as _format_sqlite
 from quill.io.text import read_text_document
 
 #: The Office formats File > Open reads through quill.io.office_text (Word's
@@ -276,24 +276,3 @@ def _format_notebook(text: str) -> str:
         lines.append(content or "(empty)")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
-
-
-def _format_sqlite(path: Path) -> str:
-    lines = [f"# SQLite Database: {path.name}", ""]
-    with sqlite3.connect(path) as connection:
-        cursor = connection.cursor()
-        cursor.execute(
-            "SELECT name FROM sqlite_master "
-            "WHERE type='table' AND name NOT LIKE 'sqlite_%' "
-            "ORDER BY name"
-        )
-        table_names = [row[0] for row in cursor.fetchall()]
-        if not table_names:
-            lines.append("(no user tables)")
-            return "\n".join(lines) + "\n"
-        for table in table_names:
-            cursor.execute(f'SELECT COUNT(*) FROM "{table}"')
-            count = cursor.fetchone()[0]
-            lines.append(f"- {table}: {count} row(s)")
-    lines.append("")
-    return "\n".join(lines)

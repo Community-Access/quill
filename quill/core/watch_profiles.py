@@ -20,7 +20,7 @@ import os
 import threading
 import time
 import uuid
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -288,6 +288,37 @@ def _is_under(candidate: Path, folder: Path, excluded: list[tuple[str, ...]]) ->
     return any(parts[: len(prefix)] == prefix for prefix in excluded)
 
 
+def _scan(folder: Path, recursive: bool) -> Iterator[tuple[Path, os.stat_result]]:
+    """Every file under *folder* with its status, from one directory listing.
+
+    ``os.scandir`` hands back each entry's type and (on Windows) its size and
+    times with the listing itself, so a poll no longer globs the tree and then
+    stats every file again on each pass (#4694 row 15). Directory links are not
+    followed, as ``Path.glob`` did not follow them; an unreadable folder or a
+    file that vanishes mid-scan is skipped.
+    """
+    pending = [folder]
+    while pending:
+        current = pending.pop()
+        try:
+            listing = os.scandir(current)
+        except OSError:
+            continue
+        with listing:
+            for entry in listing:
+                try:
+                    if entry.is_dir(follow_symlinks=False):
+                        if recursive:
+                            pending.append(Path(entry.path))
+                        continue
+                    if not entry.is_file():
+                        continue
+                    status = entry.stat()
+                except OSError:
+                    continue
+                yield Path(entry.path), status
+
+
 def iter_matching_files(profile: WatchProfile, *, now: float | None = None) -> Iterable[Path]:
     """Yield files in ``profile``'s folder that pass its filters.
 
@@ -303,12 +334,9 @@ def iter_matching_files(profile: WatchProfile, *, now: float | None = None) -> I
     moment = time.time() if now is None else now
     suffixes = set(profile.suffixes)
     patterns = profile.name_patterns
-    pattern = "**/*" if profile.include_subfolders else "*"
     excluded = _own_output_folders(profile, folder) if profile.include_subfolders else []
     candidates: list[Path] = []
-    for candidate in folder.glob(pattern):
-        if not candidate.is_file():
-            continue
+    for candidate, stat in _scan(folder, profile.include_subfolders):
         if excluded and _is_under(candidate, folder, excluded):
             continue
         if is_generated_output_name(candidate.name):
@@ -318,10 +346,6 @@ def iter_matching_files(profile: WatchProfile, *, now: float | None = None) -> I
         if patterns and not any(
             fnmatch.fnmatch(candidate.name.lower(), pat.lower()) for pat in patterns
         ):
-            continue
-        try:
-            stat = candidate.stat()
-        except OSError:
             continue
         if stat.st_size < profile.min_size_bytes:
             continue
@@ -474,7 +498,16 @@ class WatchManager:
                 self._threads[profile_id].start()
         return started
 
-    def stop(self) -> None:
+    def stop(self, *, wait_seconds: float = 0.0) -> None:
+        """Signal every poller to end, without waiting for them by default.
+
+        A poller part-way through scanning a large or slow (network) folder
+        used to hold the caller -- the UI thread, on closing a dialog or the
+        app -- for up to five seconds a profile (#4694 row 15). Each poller
+        checks its own event before every scan and enqueue, and the threads are
+        daemons, so nothing needs the join; *wait_seconds* bounds an optional
+        wait shared by all of them, for a caller that wants one.
+        """
         with self._lock:
             stop_events = list(self._stop_events.values())
             threads = list(self._threads.items())
@@ -483,8 +516,11 @@ class WatchManager:
             self._running = False
         for event in stop_events:
             event.set()
+        if wait_seconds <= 0:
+            return
+        deadline = time.monotonic() + wait_seconds
         for _profile_id, thread in threads:
-            thread.join(timeout=5.0)
+            thread.join(timeout=max(0.0, deadline - time.monotonic()))
 
     def last_error(self, profile_id: str) -> str | None:
         """Return the most recent error message for ``profile_id``, or ``None``.
@@ -529,8 +565,11 @@ class WatchManager:
             try:
                 if profile_is_active(profile):
                     self._tick()
-                    for path in iter_matching_files(profile):
-                        self._queue.enqueue(path, profile.profile_id, profile.action_id)
+                    with self._queue.deferred_saves():  # one write a scan
+                        for path in iter_matching_files(profile):
+                            if stop_event.is_set():
+                                break
+                            self._queue.enqueue(path, profile.profile_id, profile.action_id)
                 self._clear_error(profile.profile_id)
             except Exception as error:  # isolated failure: log and keep polling
                 logger.exception("Watch scan failed for profile %s", profile.profile_id)

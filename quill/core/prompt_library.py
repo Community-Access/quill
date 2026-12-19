@@ -76,14 +76,30 @@ def validate_prompt_store_data(path: Path, data: dict[str, Any]) -> None:
             )
     for override in overrides.values():
         if (
-            set(override) - {"text", "enabled"}
-            or ("text" in override and not isinstance(override["text"], str))
+            set(override) - set(_OVERRIDABLE)
+            or any(
+                key in override and not isinstance(override[key], str)
+                for key in ("name", "text", "category", "shortcut")
+            )
             or ("enabled" in override and not isinstance(override["enabled"], bool))
         ):
             raise StoreUnreadableError(
                 f"{path.name} contains an invalid prompt override; it was left as it is.",
                 damaged=True,
             )
+
+
+#: What a person may change on a built-in prompt; every one survives a reload (#3070).
+_OVERRIDABLE: tuple[str, ...] = ("name", "text", "category", "shortcut", "enabled")
+
+
+def _changed_labels(prompt: Prompt) -> dict[str, str]:
+    shipped = next((b for b in BUILTIN_PROMPTS if b.id == prompt.id), None)
+    return {
+        key: str(getattr(prompt, key))
+        for key in ("name", "category", "shortcut")
+        if shipped is not None and getattr(prompt, key) != getattr(shipped, key)
+    }
 
 
 class PromptLibrary:
@@ -231,6 +247,8 @@ class PromptLibrary:
             if category not in CATEGORIES:
                 category = "Custom"
             pid = f"{source}-{name.lower().replace(' ', '-')}"
+            # Reloading the same Quillin replaces its prompts, never doubles them.
+            self._quillin_prompts = [p for p in self._quillin_prompts if p.id != pid]
             self._quillin_prompts.append(
                 Prompt(id=pid, name=name, text=text, category=category, source=source)
             )
@@ -298,6 +316,9 @@ class PromptLibrary:
                     ),
                     "text": prompt.text,
                     "enabled": prompt.enabled,
+                    # Renames, categories and shortcuts only when changed, so a
+                    # store nobody renamed stays readable by older builds.
+                    **_changed_labels(prompt),
                 }
             else:
                 builtin_overrides.pop(prompt.id, None)
@@ -328,10 +349,9 @@ class PromptLibrary:
         for pid, override in data.get("builtin_overrides", {}).items():
             if pid in prompts and isinstance(override, dict):
                 p = prompts[pid]
-                if "text" in override:
-                    p.text = override["text"]
-                if "enabled" in override:
-                    p.enabled = override["enabled"]
+                for key in _OVERRIDABLE:
+                    if key in override:
+                        setattr(p, key, override[key])
         return prompts, data
 
     @staticmethod
@@ -342,4 +362,4 @@ class PromptLibrary:
         orig = next((b for b in BUILTIN_PROMPTS if b.id == p.id), None)
         if orig is None:
             return False
-        return p.text != orig.text or not p.enabled
+        return any(getattr(p, key) != getattr(orig, key) for key in _OVERRIDABLE)

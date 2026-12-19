@@ -27,6 +27,7 @@ extra (see ``pyproject.toml`` and ``tests/unit/test_packaging_dependencies.py``)
 
 from __future__ import annotations
 
+import os
 import shutil
 import tempfile
 import zipfile
@@ -390,13 +391,31 @@ def fetch_mirror_archive(
 ) -> Path:
     """Download + SHA-verify a zip mirror and unpack it into *target_dir*.
 
-    Atomic: staged in a temp dir and only copied into ``target_dir`` after the
-    checksum passes. Raises :class:`quill.core.release_assets.ReleaseAssetError`
-    on a failed download, checksum, or a zip missing ``archive_member``.
+    Atomic: staged in a temp dir and only moved into ``target_dir`` after the
+    checksum passes (:func:`_promote`), so a failure leaves an installed model
+    as it was. Raises :class:`quill.core.release_assets.ReleaseAssetError` on a
+    failed download, checksum, damaged zip, a zip missing ``archive_member``,
+    or a disk error -- every failure, so the caller's fallback runs (#4694 row 40).
     """
+    from quill.core.release_assets import ReleaseAssetError
+
+    try:
+        return _fetch_archive(asset, Path(target_dir), progress, timeout, label)
+    except ReleaseAssetError:
+        raise
+    except (OSError, zipfile.BadZipFile) as exc:  # shutil.Error is an OSError
+        raise ReleaseAssetError(f"{asset.filename} could not be installed: {exc}") from exc
+
+
+def _fetch_archive(
+    asset: MirrorAsset,
+    target: Path,
+    progress: ProgressCallback | None,
+    timeout: float,
+    label: str,
+) -> Path:
     from quill.core.release_assets import ReleaseAssetError, download_verified
 
-    target = Path(target_dir)
     tmp = Path(tempfile.mkdtemp(prefix="quill-mirror-"))
     try:
         archive = tmp / asset.filename
@@ -422,8 +441,53 @@ def fetch_mirror_archive(
             if not hits:
                 raise ReleaseAssetError(f"{asset.filename} did not contain {asset.archive_member}.")
             source = hits[0].parent
-        target.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(source, target, dirs_exist_ok=True)
+        _promote(source, target, asset.archive_member)
         return target
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _promote(source: Path, target: Path, marker: str) -> None:
+    """Move the unpacked files into *target*, never copying into it in place.
+
+    The files are first copied beside *target* (same volume), then each is
+    renamed in, the *marker* file (``archive_member``, what "installed" checks
+    look for) last -- so a model never looks installed while incomplete. A
+    folder may hold other models' files (Piper voices share one), so this
+    replaces file by file rather than swapping the folder. On any failure every
+    file already moved is put back as it was.
+    """
+    target.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=f".{target.name}.staging-", dir=target.parent))
+    try:
+        new, old = work / "new", work / "old"
+        shutil.copytree(source, new)
+        files = sorted(
+            (path for path in new.rglob("*") if path.is_file()),
+            key=lambda path: (bool(marker) and path.name == marker, str(path)),
+        )
+        moved: list[tuple[Path, Path | None]] = []
+        try:
+            for staged in files:
+                relative = staged.relative_to(new)
+                dest = target / relative
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                backup: Path | None = None
+                if dest.exists():
+                    backup = old / relative
+                    backup.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(dest, backup)
+                moved.append((dest, backup))
+                os.replace(staged, dest)
+        except BaseException:
+            for dest, backup in reversed(moved):
+                try:
+                    if backup is not None and backup.exists():
+                        os.replace(backup, dest)
+                    elif backup is None:
+                        dest.unlink(missing_ok=True)
+                except OSError:
+                    pass  # best effort; the original error is the one to report
+            raise
+    finally:
+        shutil.rmtree(work, ignore_errors=True)

@@ -45,6 +45,7 @@ from quill.core.error_codes import CodedError
 from quill.core.speech import models
 from quill.core.speech.engine_pack_imports import prefer_pack_module
 from quill.core.speech.patched_wheels import kokoro_find_links
+from quill.core.speech.vosk_wheel import _maybe_fetch_vosk_wheel
 
 ProgressCallback = Callable[[float, str], None]
 
@@ -175,6 +176,7 @@ def activate_engine_packs() -> None:
     importable for the rest of the session. Light and safe to call when no pack
     exists -- it only touches ``sys.path`` for folders that are present.
     """
+    _promote(None, "")  # settle an update that waited for a restart (#3322)
     changed = False
     for pack in _known_pack_dirs():
         if pack == yt_dlp_pack_dir():
@@ -300,7 +302,6 @@ def install_kokoro_onnx(
         )
 
     dest = Path(dest_dir) if dest_dir is not None else kokoro_onnx_pack_dir()
-    dest.mkdir(parents=True, exist_ok=True)
     reqs = tuple(requirements) if requirements is not None else _KOKORO_ONNX_REQUIREMENTS
     python_exe = python_executable or sys.executable
     if not python_exe:
@@ -338,6 +339,7 @@ def install_kokoro_onnx(
             f"Kokoro ONNX installation failed (pip exit {returncode}). {detail}"
         )
 
+    _promote(dest, _KOKORO_ONNX_MODULE)  # verified, then swapped in (#3322)
     if progress is not None:
         progress(0.9, "Finishing up...")
     if str(dest) not in sys.path:
@@ -390,7 +392,6 @@ def install_nemotron(
         )
 
     dest = Path(dest_dir) if dest_dir is not None else nemotron_pack_dir()
-    dest.mkdir(parents=True, exist_ok=True)
     reqs = tuple(requirements) if requirements is not None else _NEMOTRON_REQUIREMENTS
     python_exe = python_executable or sys.executable
     if not python_exe:
@@ -426,6 +427,7 @@ def install_nemotron(
             f"Nemotron engine installation failed (pip exit {returncode}). {detail}"
         )
 
+    _promote(dest, _NEMOTRON_MODULE)  # verified, then swapped in (#3322)
     if progress is not None:
         progress(0.9, "Finishing up...")
     if str(dest) not in sys.path:
@@ -475,7 +477,6 @@ def install_mp3_support(
             "Install it from source with: pip install mutagen"
         )
     dest = Path(dest_dir) if dest_dir is not None else mp3_pack_dir()
-    dest.mkdir(parents=True, exist_ok=True)
     python_exe = python_executable or sys.executable
     if not python_exe:
         raise EngineInstallError("Could not locate the Python runtime to install into.")
@@ -505,6 +506,7 @@ def install_mp3_support(
         raise EngineInstallError(
             f"MP3 support installation failed (pip exit {returncode}). {detail}"
         )
+    _promote(dest, _MP3_MODULE)  # verified, then swapped in (#3322)
     if progress is not None:
         progress(0.9, "Finishing up...")
     if str(dest) not in sys.path:
@@ -606,7 +608,6 @@ def install_vosk(
         )
 
     dest = Path(dest_dir) if dest_dir is not None else vosk_pack_dir()
-    dest.mkdir(parents=True, exist_ok=True)
     python_exe = python_executable or sys.executable
     if not python_exe:
         raise EngineInstallError("Could not locate the Python runtime to install into.")
@@ -665,6 +666,7 @@ def install_vosk(
         detail = _tail(getattr(result, "stderr", "") or getattr(result, "stdout", ""))
         raise EngineInstallError(f"Vosk installation failed (pip exit {returncode}). {detail}")
 
+    _promote(dest, _VOSK_MODULE)  # verified, then swapped in (#3322)
     if progress is not None:
         progress(0.9, "Finishing up...")
     if str(dest) not in sys.path:
@@ -686,6 +688,8 @@ def _pip_command(
     *,
     extra_args: Sequence[str] = (),
 ) -> list[str]:
+    from quill.core.speech import engine_pack_staging
+
     return [
         python_executable,
         "-m",
@@ -698,42 +702,19 @@ def _pip_command(
         "--no-warn-script-location",
         "--upgrade",
         *extra_args,
-        "--target",
-        str(dest),
+        "--target",  # a sibling staging folder, never the live pack (#3322)
+        str(engine_pack_staging.begin_staging(dest)),
         *requirements,
     ]
 
 
-def _vosk_download_dir() -> Path:
-    """Where the verified Vosk wheel is staged before ``pip install --no-index``."""
-    return engine_packs_dir() / "_vosk-download"
+def _promote(dest: Path | None, module: str) -> None:
+    from quill.core.speech import engine_pack_staging
 
-
-def _maybe_fetch_vosk_wheel(progress: ProgressCallback | None) -> Path | None:
-    """Return a locally-downloaded, SHA-verified Vosk wheel, or ``None`` for PyPI.
-
-    Only the Windows wheel is self-hosted on the assets-v1 release, so non-Windows
-    always returns ``None`` (use PyPI). When the asset is not yet pinned (no uploaded
-    wheel + SHA) or any fetch step fails, this also returns ``None`` so
-    :func:`install_vosk` degrades cleanly to the PyPI path — PyPI is always the backstop.
-    """
-    if sys.platform != "win32":
-        return None
-    try:
-        from quill.core.release_assets import ASSETS, fetch_file, is_pinned
-    except Exception:
-        _LOG.warning("Could not import release_assets for the Vosk wheel fetch.", exc_info=True)
-        return None
-    asset = ASSETS.get("vosk")
-    if asset is None or not is_pinned(asset):
-        return None
-    try:
-        return fetch_file(
-            "vosk", _vosk_download_dir(), progress=progress, label="Downloading Vosk..."
-        )
-    except Exception:
-        _LOG.warning("Vosk wheel fetch from assets-v1 failed; falling back to PyPI.", exc_info=True)
-        return None
+    if dest is None:
+        engine_pack_staging.settle_staged_packs(_known_pack_dirs())
+    else:
+        engine_pack_staging.promote(dest, module)
 
 
 def install_faster_whisper(
@@ -767,7 +748,6 @@ def install_faster_whisper(
         )
 
     dest = Path(dest_dir) if dest_dir is not None else faster_whisper_pack_dir()
-    dest.mkdir(parents=True, exist_ok=True)
     reqs = tuple(requirements) if requirements is not None else _FASTER_WHISPER_REQUIREMENTS
     python_exe = python_executable or sys.executable
     if not python_exe:
@@ -800,6 +780,7 @@ def install_faster_whisper(
             f"Faster Whisper installation failed (pip exit {returncode}). {detail}"
         )
 
+    _promote(dest, _FASTER_WHISPER_MODULE)  # verified, then swapped in (#3322)
     if progress is not None:
         progress(0.9, "Finishing up...")
     if str(dest) not in sys.path:

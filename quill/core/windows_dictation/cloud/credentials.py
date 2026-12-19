@@ -169,29 +169,51 @@ def save(provider: CloudProvider, values: Mapping[str, str]) -> dict[str, str]:
     secret, so an empty field means "unchanged", and Remove forgets it.
     """
     plain: dict[str, str] = {SAVED_MARK: "yes"}
+    # Every chosen file is read and checked first, so a file that cannot be
+    # used refuses the whole save before any secret is stored (#3560).
+    chosen = {
+        spec.key: _read_chosen(provider, spec.key, spec.label, _value(values, spec.key))
+        for spec in provider.fields()
+        if spec.kind == "file"
+    }
     for spec in provider.fields():
-        value = str(values.get(spec.key, "") or "").strip()
+        value = _value(values, spec.key)
         if spec.kind == "secret":
             if value:
                 _remember(value)
                 backend.save(secret_target(provider.id, spec.key), value)
         elif spec.kind == "file":
-            plain[spec.key] = _save_file(provider, spec.key, spec.label, value)
+            plain[spec.key] = _save_file(provider, spec.key, chosen[spec.key])
         elif value:
             plain[spec.key] = value
     return plain
 
 
-def _save_file(provider: CloudProvider, key: str, label: str, value: str) -> str:
-    """Protect the file at *value* (a path the person chose), or keep the copy
-    already saved when *value* is that copy's path or empty."""
+def _value(values: Mapping[str, str], key: str) -> str:
+    return str(values.get(key, "") or "").strip()
+
+
+def _read_chosen(provider: CloudProvider, key: str, label: str, value: str) -> str | None:
+    """The text of the file the person chose, or None to keep the saved copy."""
     target = protected_file(provider.id, key)
     if not value or Path(value) == target:
-        return str(target) if target.exists() else ""
+        return None
     try:
-        text = Path(value).read_text(encoding="utf-8")
+        return Path(value).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise CloudFieldError(
+            f"That file is not a text key file. Check {label}.", field=label
+        ) from None
     except OSError:
         raise CloudFieldError(f"That file could not be read. Check {label}.", field=label) from None
+
+
+def _save_file(provider: CloudProvider, key: str, text: str | None) -> str:
+    """Protect *text* (from the file the person chose), or keep the copy
+    already saved when there is no new text."""
+    target = protected_file(provider.id, key)
+    if text is None:
+        return str(target) if target.exists() else ""
     _remember(text)
     target.parent.mkdir(parents=True, exist_ok=True)
     # Temp file + os.replace: a crash mid-write used to leave a truncated copy

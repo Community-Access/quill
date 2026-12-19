@@ -409,7 +409,7 @@ class AzureSpeech(CloudProvider):
         )
         with transport.failing_as("Azure", place_field=place):
             with transport.urlopen(request, timeout=15) as response:
-                response.read()  # a short-lived token, never kept
+                response.read(transport.MAX_ERROR_BYTES)  # a short-lived token, never kept
         region = _value(values, "region")
         if region:
             return f"Azure answered: ready, region {region}."

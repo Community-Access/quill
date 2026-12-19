@@ -88,14 +88,18 @@ class BeaconRecordStore:
         self.store.trash(beacon_id)
 
 
-def beacon_merge(local: dict | None, remote: dict) -> tuple[dict, list[Conflict]]:
+def beacon_merge(
+    local: dict | None, remote: dict, *, base: dict | None = None
+) -> tuple[dict, list[Conflict]]:
     """Beacon merge policy: union tags/collections, three-way note merge.
 
     Reproduces the field-level behavior the Beacon UI expects: tags and
     collections are a union (order-preserving, deduped); favorite is OR-ed;
     the remote title and resource win when non-empty; the note is merged
     line-by-line with conflicts surfaced for review, never inline markers the
-    user must parse (PRD 23.5, 45.6).
+    user must parse (PRD 23.5, 45.6). ``base`` is the version both edits
+    started from, when the engine knows it, so a note edited on one side only
+    takes that edit instead of becoming a conflict (review #2488).
     """
     remote_beacon = Beacon.from_row(remote["beacon"])
     remote_beacon.tags = remote.get("tags", [])
@@ -116,11 +120,15 @@ def beacon_merge(local: dict | None, remote: dict) -> tuple[dict, list[Conflict]
     merged.title = remote_beacon.title or local_beacon.title
     merged.resource_id = remote_beacon.resource_id or local_beacon.resource_id
 
+    base_note: str | None = None
+    if base is not None and isinstance(base.get("beacon"), dict):
+        base_note = Beacon.from_row(base["beacon"]).note
     merged_note, conflict = merge_mod.three_way_note(
         local_beacon.note,
         remote_beacon.note,
         entity_id=merged.beacon_id,
         field="note",
+        base=base_note,
     )
     merged.note = merged_note
 

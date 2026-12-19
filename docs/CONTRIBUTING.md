@@ -96,8 +96,8 @@ updates and `platform.windows.sr_announce.announce`.
 - The single UI thread owns all widgets; background I/O and heavier compute run
   off-thread, network/AI runs async behind explicit consent, and all cross-thread
   UI updates marshal through `wx.CallAfter`/`wx.CallLater`.
-- `core.events.CancelToken` is the shared cancellation primitive; long-running
-  tasks accept and check it at safe boundaries.
+- `stability.task_manager.CancellationToken` is the shared cancellation
+  primitive; long-running tasks accept and check it at safe boundaries.
 - No silent network calls: every cloud/AI action is explicit, per-action opt-in
   with visible progress and outcome.
 

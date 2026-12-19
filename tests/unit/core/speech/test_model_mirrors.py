@@ -128,6 +128,78 @@ def test_fetch_mirror_archive_rejects_a_zip_missing_the_member(monkeypatch, tmp_
         model_mirrors.fetch_mirror_archive(asset, tmp_path / "out")
 
 
+def _serve(monkeypatch, payload: bytes) -> None:
+    def _dv(_url, dest, **_kwargs):
+        Path(dest).write_bytes(payload)
+        return Path(dest)
+
+    monkeypatch.setattr(release_assets, "download_verified", _dv)
+
+
+def test_a_failed_promotion_leaves_the_installed_model_as_it_was(monkeypatch, tmp_path) -> None:
+    # #4694 row 40: copytree straight into the live folder left a half-new,
+    # half-old model, and an OSError escaped the caller's fallback.
+    target = tmp_path / "voices"
+    target.mkdir()
+    (target / "model.bin").write_bytes(b"old weights")
+    (target / "config.json").write_bytes(b"old config")
+    (target / "other-voice.onnx").write_bytes(b"someone else")
+    _serve(monkeypatch, _zip_bytes({"m/model.bin": b"new weights", "m/config.json": b"new"}))
+    real_replace = model_mirrors.os.replace
+
+    def fail_on_marker(src, dst):
+        staged = "new" in Path(src).parts  # moving the download in, not a rollback
+        if staged and Path(dst).name == "model.bin" and Path(dst).parent == target:
+            raise OSError("disk full")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(model_mirrors.os, "replace", fail_on_marker)
+    asset = MirrorAsset("fw.zip", "e" * 64, archive_member="model.bin")
+    with pytest.raises(ReleaseAssetError):
+        model_mirrors.fetch_mirror_archive(asset, target)
+    assert (target / "model.bin").read_bytes() == b"old weights"
+    assert (target / "config.json").read_bytes() == b"old config"
+    assert (target / "other-voice.onnx").read_bytes() == b"someone else"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["voices"]  # no staging left
+
+
+def test_a_fresh_install_that_fails_leaves_no_marker(monkeypatch, tmp_path) -> None:
+    target = tmp_path / "out"
+    _serve(monkeypatch, _zip_bytes({"m/model.bin": b"w", "m/config.json": b"{}"}))
+    real_replace = model_mirrors.os.replace
+
+    def fail_on_marker(src, dst):
+        if Path(dst).name == "model.bin":
+            raise OSError("disk full")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(model_mirrors.os, "replace", fail_on_marker)
+    asset = MirrorAsset("fw.zip", "e" * 64, archive_member="model.bin")
+    with pytest.raises(ReleaseAssetError):
+        model_mirrors.fetch_mirror_archive(asset, target)
+    assert not (target / "model.bin").exists() and not (target / "config.json").exists()
+
+
+def test_a_damaged_zip_is_a_release_asset_error(monkeypatch, tmp_path) -> None:
+    _serve(monkeypatch, b"not a zip at all")
+    asset = MirrorAsset("fw.zip", "e" * 64, archive_member="model.bin")
+    with pytest.raises(ReleaseAssetError):
+        model_mirrors.fetch_mirror_archive(asset, tmp_path / "out")
+
+
+def test_promotion_keeps_other_files_and_replaces_its_own(monkeypatch, tmp_path) -> None:
+    target = tmp_path / "voices"
+    target.mkdir()
+    (target / "a.onnx").write_bytes(b"keep")
+    (target / "b.onnx").write_bytes(b"old")
+    _serve(monkeypatch, _zip_bytes({"v/b.onnx": b"new", "v/b.onnx.json": b"{}"}))
+    asset = MirrorAsset("v.zip", "e" * 64, archive_member="b.onnx")
+    model_mirrors.fetch_mirror_archive(asset, target)
+    assert (target / "a.onnx").read_bytes() == b"keep"
+    assert (target / "b.onnx").read_bytes() == b"new"
+    assert (target / "b.onnx.json").exists()
+
+
 # --------------------------------------------------------------------------- #
 # Provider preference: mirror first, Hugging Face as the fallback
 # --------------------------------------------------------------------------- #
@@ -184,7 +256,7 @@ def test_fasterwhisper_downloads_from_the_mirror(monkeypatch, tmp_path) -> None:
         return target
 
     monkeypatch.setattr(model_mirrors, "fetch_mirror_archive", _fetch)
-    fw._download_repo("Systran/faster-whisper-small", tmp_path / "out", info, None)
+    fw._download_repo(tmp_path / "out", info, None)
     assert used["mirror"] is True
 
 
@@ -195,7 +267,7 @@ def test_fasterwhisper_unmirrored_model_gives_manual_message(monkeypatch, tmp_pa
     assert info is not None
     monkeypatch.setattr(model_mirrors, "mirror_for", lambda _p, _m: None)
     with pytest.raises(SpeechError, match="too large"):
-        fw._download_repo("Systran/faster-whisper-large-v3", tmp_path / "out", info, None)
+        fw._download_repo(tmp_path / "out", info, None)
 
 
 def test_a_failed_fasterwhisper_redownload_keeps_the_installed_model(monkeypatch, tmp_path) -> None:

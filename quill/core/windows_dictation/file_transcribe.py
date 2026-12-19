@@ -73,12 +73,20 @@ _CLOUD_UNIT_SECONDS = 60.0
 _HINTED_UNIT_SECONDS = PIECE_SECONDS
 #: Between joined phrases in one OpenAI request, at most this much quiet.
 _JOIN_GAP_SECONDS = JOIN_GAP_SECONDS
+#: Tries per OpenAI piece, and the first wait between them (it doubles).
+_CLOUD_ATTEMPTS = 3
+_CLOUD_BACKOFF_SECONDS = 2.0
+#: How the retry waits; a test replaces it.
+_pause: Callable[[float], None] = time.sleep
 
 
 class FileTranscribeError(CodedError):
     """A recording could not be transcribed. The message is a sentence."""
 
     code = "QUILL-DICTATION-FILE-FAILED"
+    #: The words recognised before the failure, when there were any (#4694
+    #: row 48): a later piece failing never throws away the earlier ones.
+    partial: FileTranscript | None = None
 
 
 class TranscriptionCancelled(CodedError):
@@ -177,7 +185,13 @@ def openai_engine(
     credential: str | None = None,
     permitted: Callable[[], bool] | None = None,
 ) -> Recognize:
-    """OpenAI's file transcription with the person's own key; one retry per piece."""
+    """OpenAI's file transcription with the person's own key.
+
+    A piece that fails for a reason waiting can cure (the network, or OpenAI
+    asking QUILL to slow down) is tried up to :data:`_CLOUD_ATTEMPTS` times,
+    waiting longer each time and as long as OpenAI's Retry-After asks. A
+    refused key, an empty account or a gone model stops at once (#4694 row 48).
+    """
     from quill.core.windows_dictation.cloud_files import (
         openai_switched_off,
         safe_mode_on,
@@ -185,8 +199,8 @@ def openai_engine(
     )
     from quill.core.windows_dictation.openai_models import cloud_problem, load_key
     from quill.core.windows_dictation.openai_transcribe import (
-        ModelGoneError,
         OpenAIDictationError,
+        RateLimitedError,
         transcribe_phrase,
     )
 
@@ -203,7 +217,7 @@ def openai_engine(
         key = credential
 
     def recognise(samples: Any) -> str:
-        for attempt in (1, 2):
+        for attempt in range(1, _CLOUD_ATTEMPTS + 1):
             if (
                 safe_mode_on()
                 or openai_switched_off()
@@ -214,11 +228,13 @@ def openai_engine(
                 return transcribe_phrase(
                     key, model, samples, language=language, keywords=keywords, timeout=180.0
                 )
-            except ModelGoneError as error:
-                raise FileTranscribeError(plain(error)) from None
             except OpenAIDictationError as error:
-                if attempt == 2 or "key" in plain(error).lower():
+                if error.fatal or attempt == _CLOUD_ATTEMPTS:
                     raise FileTranscribeError(plain(error)) from None
+                wait = _CLOUD_BACKOFF_SECONDS * 2 ** (attempt - 1)
+                if isinstance(error, RateLimitedError) and error.retry_after is not None:
+                    wait = max(wait, error.retry_after)
+                _pause(wait)
         return ""
 
     return recognise
@@ -407,21 +423,33 @@ class FileTranscriber:
                 return
             writer.add(recognise(segment.samples), segment.start / RATE, segment.end / RATE)
 
-        for block in first.blocks() if first else _blocks(source):
-            check()
-            heard += len(block)
-            for segment in segmenter.accept(block):
+        try:
+            for block in first.blocks() if first else _blocks(source):
+                check()
+                heard += len(block)
+                for segment in segmenter.accept(block):
+                    take(segment)
+                if progress is not None:
+                    fraction = base + min(0.99, heard / total) * share if total > 0 else None
+                    step = int(fraction * 100) if fraction is not None else heard // (RATE * 60)
+                    if step != reported:
+                        reported = step
+                        progress(fraction, heard / RATE)
+            for segment in segmenter.finish():
                 take(segment)
-            if progress is not None:
-                fraction = base + min(0.99, heard / total) * share if total > 0 else None
-                step = int(fraction * 100) if fraction is not None else heard // (RATE * 60)
-                if step != reported:
-                    reported = step
-                    progress(fraction, heard / RATE)
-        for segment in segmenter.finish():
-            take(segment)
-        flush_turn()
-        flush_unit()
+            flush_turn()
+            flush_unit()
+        except FileTranscribeError as error:
+            writer.break_paragraph()
+            if writer.paragraphs and error.partial is None:
+                so_far = heard / RATE
+                error.partial = FileTranscript(
+                    clamp_phrases(tuple(writer.paragraphs), so_far),
+                    so_far,
+                    self.clock() - started,
+                    notice,
+                )
+            raise
         writer.break_paragraph()
         audio = source.duration or heard / RATE
         paragraphs = clamp_phrases(tuple(writer.paragraphs), audio)

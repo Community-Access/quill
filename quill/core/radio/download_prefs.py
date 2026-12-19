@@ -83,9 +83,24 @@ def safe_segment(text: str, *, fallback: str = "Untitled") -> str:
     cleaned = " ".join(cleaned.split())[:80].rstrip(". ")
     if not cleaned:
         return fallback
-    if cleaned.lower() in _RESERVED:
-        return f"{cleaned} file"
+    # "Aux.fm" and "Con.2" are the device too: Windows reads the part before
+    # the first dot, as quill.core.safe_filename does (#4694 row 28). The word
+    # goes before the dot, so "Con" still becomes "Con file" as it always has.
+    head, dot, rest = cleaned.partition(".")
+    if head.strip().lower() in _RESERVED:
+        return f"{head.rstrip()} file{dot}{rest}"
     return cleaned
+
+
+def show_folder_name(show_title: str) -> str:
+    """The folder one podcast show's downloads are filed under.
+
+    One function for the writer (:func:`plan_destination`) and the remover
+    (``download_cleanup``): they used to fall back differently for a title with
+    no usable characters ("Podcast" against "Untitled"), so Remove All Downloads
+    looked in a folder nothing was ever saved to (#4694 row 27).
+    """
+    return safe_segment(show_title, fallback="Podcast")
 
 
 @dataclass(slots=True)
@@ -196,7 +211,7 @@ def plan_destination(
 
     if kind == FOLDER_PODCASTS:
         if prefs.folder_per_show and work:
-            return base / safe_segment(work, fallback="Podcast")
+            return base / show_folder_name(work)
         return base
 
     if kind == FOLDER_BOOKS:

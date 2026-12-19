@@ -9,6 +9,7 @@ HTTPS-only with a verified TLS context, disabled in Safe Mode via
 
 from __future__ import annotations
 
+import http.client
 import json
 import ssl
 import urllib.error
@@ -17,6 +18,7 @@ import urllib.request
 from dataclasses import dataclass
 
 from quill.core import http_client
+from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.net_retry import retry_transient
@@ -24,6 +26,8 @@ from quill.core.net_retry import retry_transient
 _BASE_URL = "https://itunes.apple.com/search"
 _TIMEOUT_SECONDS = 10.0
 _DEFAULT_LIMIT = 25
+#: A search answer is tens of kilobytes; refuse a body that keeps coming (#4694 row 5).
+_MAX_REPLY_BYTES = 4 * 1024 * 1024
 
 
 class ITunesSearchError(CodedError):
@@ -85,12 +89,21 @@ def _http_json(url: str) -> object:
     def _fetch_once() -> str:
         """One attempt. The reviewed egress site; the retry wraps it."""
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            decoded: str = resp.read().decode("utf-8")
-            return decoded
+            return read_bounded(resp, _MAX_REPLY_BYTES).decode("utf-8")
 
     try:
         payload = retry_transient(_fetch_once)
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
+    except DownloadError as error:
+        raise ITunesSearchError(
+            f"The podcast directory's reply was incomplete or too large: {error}"
+        ) from error
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+        http.client.HTTPException,
+    ) as error:
         raise ITunesSearchError(f"Could not reach the podcast directory: {error}") from error
     try:
         return json.loads(payload) if payload else {}

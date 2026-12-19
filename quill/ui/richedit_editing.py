@@ -52,6 +52,7 @@ from quill.ui.richedit_rtf_surface import (
     _one_undo_step,
     heading_level_for_font,
 )
+from quill.ui.richedit_runs import recolour_story, step_runs_font_size, step_size
 from quill.ui.richedit_structure import RichEditStructureMixin
 
 __all__ = [
@@ -90,8 +91,6 @@ _TOM_UNIT_STORY = 6
 #: mode, which is why nothing here needs to mirror it any more.
 _TOM_SEL_OVERTYPE = 4
 _TOM_AUTOCOLOR = -9999997
-_TOM_SUSPEND = -9999995
-_TOM_RESUME = -9999994
 
 #: ``ITextPara.ListType`` (tom.h). Three of them, since 2026-09-16: no list, a
 #: bullet, and arabic numerals. The numbered one was left out on the argument
@@ -326,35 +325,21 @@ class RichEditDocument(RichEditStructureMixin, QuillRichEdit):
     # -- theme -------------------------------------------------------------- #
 
     def set_document_color(self, rgb: tuple[int, int, int] | None) -> None:
-        """Colour every run in the story, or reset to automatic when *rgb* is None.
+        """Colour the story's text, or reset it to automatic when *rgb* is None.
 
-        A theme is presentation, so it is applied across the whole story and
-        removed again (``tomAutoColor``) before a save -- a dark theme must never
-        leak light grey text into somebody's file. Undo is suspended around the
-        change, because a theme switch is not an edit and has no business in the
-        undo history.
+        A theme is presentation, so it is removed again (``tomAutoColor``)
+        before a save -- a dark theme must never leak light grey text into
+        somebody's file -- and undo is suspended around it, because a theme
+        switch is not an edit. Runs the author coloured keep their colour both
+        ways (#4514); see :mod:`quill.ui.richedit_runs`.
         """
         document = _get_text_document(self.hwnd())
+        colour = _TOM_AUTOCOLOR if rgb is None else _colorref(*rgb)
         try:
-            try:
-                document.Undo(_TOM_SUSPEND)
-            except Exception:  # noqa: BLE001 - suspending undo is best effort
-                pass
-            story = document.Range(0, 0)
-            story.Expand(_TOM_UNIT_STORY)
-            if rgb is None:
-                story.Font.ForeColor = _TOM_AUTOCOLOR
-                self._theme_colorref = None
-            else:
-                story.Font.ForeColor = _colorref(*rgb)
-                self._theme_colorref = _colorref(*rgb)
+            recolour_story(document, colour, previous_theme=self._theme_colorref)
         except Exception as exc:  # noqa: BLE001 - map COM failure to our error
             raise RichEditRtfError(f"Could not recolour the document: {exc}") from exc
-        finally:
-            try:
-                document.Undo(_TOM_RESUME)
-            except Exception:  # noqa: BLE001
-                pass
+        self._theme_colorref = None if rgb is None else colour
 
     # -- formatting readback ------------------------------------------------ #
 
@@ -498,22 +483,31 @@ class RichEditDocument(RichEditStructureMixin, QuillRichEdit):
         except Exception as exc:  # noqa: BLE001
             raise RichEditRtfError(f"Could not set the line spacing: {exc}") from exc
 
-    def step_font_size(self, *, larger: bool) -> float:
+    def step_font_size(self, *, larger: bool) -> float | None:
         """Move the selection one step along the size ladder; returns the new size.
 
         A ladder rather than plus-or-minus-one point, because stepping by a
         point takes eight presses to get anywhere and lands on sizes nobody
         chose. The ladder includes the heading sizes, so growing a heading stays
-        on the heading ladder rather than falling off it.
+        on the heading ladder rather than falling off it. A selection of mixed
+        sizes moves each run one step from its own size, as one undo step, and
+        returns None: there is no one new size to report (#4513).
         """
         try:
-            font = self._selection().Font
-            current = float(getattr(font, "Size", 0) or 0) or 11.0
-            if larger:
-                nxt = next((s for s in _FONT_SIZE_LADDER if s > current + 0.01), current)
-            else:
-                nxt = next((s for s in reversed(_FONT_SIZE_LADDER) if s < current - 0.01), current)
-            font.Size = nxt
+            selection = self._selection()
+            font = selection.Font
+            current = float(getattr(font, "Size", 0) or 0)
+            if current < 0:  # tomUndefined: the selection holds more than one size
+                with _one_undo_step(self.hwnd()):
+                    step_runs_font_size(
+                        _get_text_document(self.hwnd()),
+                        int(selection.Start),
+                        int(selection.End),
+                        larger=larger,
+                        ladder=_FONT_SIZE_LADDER,
+                    )
+                return None
+            font.Size = nxt = step_size(current or 11.0, larger=larger, ladder=_FONT_SIZE_LADDER)
             return float(nxt)
         except RichEditRtfError:
             raise

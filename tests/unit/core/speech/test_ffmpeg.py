@@ -143,3 +143,50 @@ def test_runtime_folder_ffmpeg_found_without_app_root(monkeypatch, tmp_path) -> 
     monkeypatch.delenv("QUILL_APP_ROOT", raising=False)
     monkeypatch.setattr(sys, "executable", str(runtime / "QuillVilleRuntime.exe"))
     assert ffmpeg._resolve_tool("ffmpeg", ffmpeg._ALLOWED_FFMPEG) == str(exe)
+
+
+def test_transcode_same_stem_sources_get_distinct_outputs(monkeypatch, tmp_path) -> None:
+    """#4699 D117: talk.mp3 and talk.m4a decoded into one folder must not share
+    (and overwrite) one output, and a source already named like an output is
+    never ffmpeg's input and output at once."""
+    monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg")
+    out_dir = tmp_path / "work"
+    out_dir.mkdir()
+    seen: list[tuple[str, str]] = []
+
+    def _fake_run(args, *, timeout_seconds, cwd=None):
+        src, out = args[args.index("-i") + 1], args[-1]
+        seen.append((src, out))
+        Path(out).write_bytes(b"RIFF" + Path(src).name.encode())
+        return subprocess.CompletedProcess(args, returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("quill.stability.safe_subprocess.run_subprocess_safely", _fake_run)
+    first, second = tmp_path / "talk.mp3", tmp_path / "talk.m4a"
+    first.write_text("a")
+    second.write_text("b")
+    a = ffmpeg.transcode_to_wav(first, out_dir=out_dir)
+    b = ffmpeg.transcode_to_wav(second, out_dir=out_dir)
+    assert a != b
+    assert a.read_bytes() == b"RIFFtalk.mp3"
+    assert b.read_bytes() == b"RIFFtalk.m4a"
+    already = out_dir / "talk.transcode.wav"
+    already.write_bytes(b"user audio")
+    c = ffmpeg.transcode_to_wav(already, out_dir=out_dir)
+    assert c != already
+    assert already.read_bytes() == b"user audio"
+    assert all(src != out for src, out in seen)
+
+
+def test_transcode_empty_output_is_removed_and_refused(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg")
+    src = tmp_path / "a.mp3"
+    src.write_text("x")
+    out_dir = tmp_path / "out"
+
+    def _fake_run(args, *, timeout_seconds, cwd=None):
+        return subprocess.CompletedProcess(args, returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("quill.stability.safe_subprocess.run_subprocess_safely", _fake_run)
+    with pytest.raises(ffmpeg.TranscodeError, match="no output"):
+        ffmpeg.transcode_to_wav(src, out_dir=out_dir)
+    assert list(out_dir.iterdir()) == []

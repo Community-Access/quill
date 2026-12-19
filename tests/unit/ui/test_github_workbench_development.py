@@ -243,3 +243,42 @@ def test_convert_cancelled_sends_nothing() -> None:
     window = _task_window(api, confirm=False)
     window._do_convert_tasks(REF, ISSUE)
     assert [call[0] for call in api.sent] == ["GET"]
+
+
+def test_convert_reports_issues_made_when_the_task_list_cannot_be_saved() -> None:
+    """#4694 row 63: the issues already made are named, never lost behind an error."""
+    api = _IssueApi(TASKS, changed_meanwhile=True)
+    window = _task_window(api)
+    window._do_convert_tasks(REF, ISSUE)
+    assert not [call for call in api.sent if call[0] == "PATCH"]
+    said = window.said[0]
+    assert said.startswith("Made 2 sub-issues of #7: #41, #42.")
+    assert "was not updated (it changed on GitHub meanwhile)" in said
+    assert "Write the guide is #41; Fix the parser is #42" in said
+    assert window.said[-1] == "(reloaded)"
+
+
+class _UnlinkableApi(_IssueApi):
+    def rest(self, method: str, path: str, *, body: Any = None, query: Any = None) -> Any:
+        if path.endswith("/sub_issues"):
+            self.sent.append((method, path, body))
+            raise RuntimeError("sub-issues are off")
+        return super().rest(method, path, body=body, query=query)
+
+
+def test_an_issue_made_but_not_linked_is_kept_and_its_line_still_points_at_it() -> None:
+    api = _UnlinkableApi(TASKS)
+    window = _task_window(api)
+    window._do_convert_tasks(REF, ISSUE)
+    made = [call for call in api.sent if call[0] == "POST" and call[1].endswith("/issues")]
+    assert len(made) == 2  # never made twice
+    assert api.body == "Plan:\n- [ ] #41\n- [x] #42\n- [ ] #12\n"
+    assert "#41 was made but not added as a sub-issue" in window.said[0]
+
+
+def test_a_task_with_a_link_keeps_its_text_in_the_new_issue() -> None:
+    api = _IssueApi("- [ ] Read [the guide](https://example.com/guide)\n")
+    window = _task_window(api)
+    window._do_convert_tasks(REF, ISSUE)
+    posted = next(call[2] for call in api.sent if call[1].endswith("/issues"))
+    assert posted["body"] == "Read [the guide](https://example.com/guide)"

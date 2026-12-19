@@ -47,6 +47,8 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+from quill.stability.safe_subprocess import run_subprocess_safely
+
 ALLOWED_IMPORTS: frozenset[str] = frozenset({
     "collections",
     "dataclasses",
@@ -353,6 +355,9 @@ class PythonSandboxResult:
     timed_out: bool
     returncode: int
     elapsed_seconds: float
+    #: False when the snippet never called set_result: ``result`` is then "",
+    #: never the text "None" (#3081).
+    has_result: bool = False
 
     @property
     def succeeded(self) -> bool:
@@ -373,6 +378,9 @@ def run_python_sandbox(
         _validate_code_policy(code)
     except (SyntaxError, ValueError) as error:
         return PythonSandboxResult("", "", "", str(error), False, 1, 0.0)
+    except (RecursionError, MemoryError):  # a pathologically nested snippet (#3081)
+        message = "The snippet is nested too deeply to check, so it was not run."
+        return PythonSandboxResult("", "", "", message, False, 1, 0.0)
     # SEC-14: cap address space (POSIX) / process memory (Windows job object) and
     # CPU time so a runaway snippet cannot exhaust the host. Wall-clock time is
     # bounded separately by ``timeout_seconds`` below.
@@ -405,11 +413,11 @@ def run_python_sandbox(
     completed: subprocess.CompletedProcess[str] | None = None
     timed_out = False
     try:
-        completed = subprocess.run(
+        # The safe-process contract (#4694 row 13): no console window, and a
+        # timeout kills the whole tree, not just the interpreter it started.
+        completed = run_subprocess_safely(
             [sys.executable, "-I", "-B", "-c", _SANDBOX_BOOTSTRAP],
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
+            timeout_seconds=timeout_seconds,
             env=env,
             cwd=tempfile.gettempdir(),
             input=stdin_payload,
@@ -451,11 +459,12 @@ def run_python_sandbox(
     return PythonSandboxResult(
         stdout=str(payload_data.get("stdout", "")),
         stderr=str(payload_data.get("stderr", "")),
-        result=str(payload_data.get("result", "")),
+        result="" if payload_data.get("result") is None else str(payload_data["result"]),
         error=str(payload_data.get("error", "")),
         timed_out=False,
         returncode=completed.returncode,
         elapsed_seconds=elapsed,
+        has_result=payload_data.get("result") is not None,
     )
 
 

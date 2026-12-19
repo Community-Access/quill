@@ -37,7 +37,7 @@ from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.core.media import DspSettings, build_audio_filters, format_spoken
 from quill.core.media.bookmarks import BookmarkStore
-from quill.core.media.daisy import contained_headings, resolve_within
+from quill.core.media.daisy import contained_headings, resolve_within, unsupported_headings
 from quill.core.media.folder_book import open_folder_book
 from quill.core.media.player_playlist import track_item
 from quill.core.media.playlist_availability import payload_path, play_payload
@@ -441,8 +441,11 @@ class QuillMediaPlayerFrame(
 
         resolved = resolve_heading_times(headings, load_smil)
         chapters, nodes, audio_path = self._daisy_build(resolved, root_dir)
+        left_out = _daisy_left_out(len(unsupported_headings(resolved, root_dir)))
         if audio_path is None or not audio_path.is_file():
-            self._show_message_box("No playable audio was found for this DAISY book.", _TITLE)
+            self._show_message_box(
+                f"No playable audio was found for this DAISY book.{left_out}", _TITLE
+            )
             return
         from quill.core.paths import app_data_dir
         from quill.core.speech.listening_positions import load_position_ms
@@ -464,7 +467,7 @@ class QuillMediaPlayerFrame(
         self._refresh_bookmarks()
         self._set_status(f"DAISY book: {ncx.stem}")
         if not quiet:  # quiet: a Scribe result says it in its own sentence (8.3)
-            self._announce(f"DAISY book opened. {len(resolved)} headings.")
+            self._announce(f"DAISY book opened. {len(resolved)} headings.{left_out}")
 
     @staticmethod
     def _daisy_build(
@@ -777,6 +780,14 @@ def main() -> int:
         release_primary_instance(slot=_IPC_SLOT)
         log_listener.stop()
     return 0
+
+
+def _daisy_left_out(count: int) -> str:
+    """The sentence for headings whose audio is outside the book (#4699 D112)."""
+    if not count:
+        return ""
+    noun = "heading points" if count == 1 else "headings point"
+    return f" {count} {noun} to audio outside the book folder and were left out."
 
 
 if __name__ == "__main__":

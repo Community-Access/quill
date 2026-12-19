@@ -189,3 +189,40 @@ def test_summarize() -> None:
     # Sample standard deviation (statistics.stdev), matching aggregate("stdev").
     assert s.stdev == pytest.approx(2.13808993, rel=1e-6)
     assert "8 numbers." in s.line and "Sum 40." in s.line
+
+
+# --- #4694 row 60: bounded work -------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "huge",
+    [
+        "9**9**9",
+        "2^100000",
+        "pow(10, 100000)",
+        "100000!",
+        "factorial(5000)",
+        "(10**3000)*(10**3000)",
+    ],
+)
+def test_an_enormous_result_is_refused_quickly_not_computed(huge: str) -> None:
+    import time
+
+    started = time.perf_counter()
+    with pytest.raises(CalculatorError, match="too large|goes up to"):
+        evaluate(huge)
+    assert time.perf_counter() - started < 1.0
+
+
+def test_large_but_reasonable_results_still_work() -> None:
+    assert evaluate("2^64") == 2**64
+    assert evaluate("20!") == math.factorial(20)
+    assert evaluate("pow(3, 200, 7)") == pow(3, 200, 7)
+    assert format_result(evaluate("2**9000")).startswith("1")
+
+
+def test_deep_nesting_and_overlong_input_are_calculator_errors() -> None:
+    with pytest.raises(CalculatorError):
+        evaluate("-" * 5000 + "1")
+    with pytest.raises(CalculatorError):
+        evaluate("1+" * 6000 + "1")

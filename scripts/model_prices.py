@@ -1,5 +1,7 @@
 """Read public provider price tables for the scheduled check, without API keys.
 
+Inspired by the price check in Kelly Ford’s Image Description Toolkit.
+
 The job only reads provider pages. Its JSON result is data for an isolated
 issue writer. A layout change or an ambiguous unit is an incomplete check.
 """
