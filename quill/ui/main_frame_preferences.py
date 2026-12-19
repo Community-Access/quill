@@ -878,22 +878,24 @@ class PreferencesMixin:
                     choice.Bind(wx.EVT_CHOICE, _mark_dirty)
                     return
                 if spec.kind == "int":
-                    # #265 follow-up: the custom-ms spec is rendered as a
-                    # sibling SpinCtrl of browse_mode_followon_timeout's
-                    # chooser above; skip its own row to avoid duplication.
-                    if spec.key == "browse_mode_followon_custom_ms":
+                    if spec.key == "browse_mode_followon_custom_ms":  # Paired above.
                         return
 
-                    # Build the edit immediately after its static label. On Windows
-                    # a name on the spin buttons alone does not reach the edit.
-                    spin = _add_field_row(
-                        parent_panel, sizer, spec.label, lambda: wx.SpinCtrl(parent_panel)
-                    )
-                    if spec.minimum is not None and spec.maximum is not None:
-                        spin.SetRange(int(spec.minimum), int(spec.maximum))
-                    spin.SetValue(int(current))
-                    set_accessible_name(spin, spec.label)
-                    set_spoken_name(spin, spec.label)
+                    def _make_spin_int(_pp=parent_panel, _spec=spec, _cur=int(current)):
+                        row = wx.BoxSizer(wx.HORIZONTAL)
+                        caption = wx.StaticText(_pp, label=_spec.label)
+                        s = wx.SpinCtrl(_pp)
+                        row.Add(caption, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+                        row.Add(s, 1, wx.EXPAND)
+                        sizer.Add(row, 0, wx.EXPAND | wx.ALL, 6)
+                        if _spec.minimum is not None and _spec.maximum is not None:
+                            s.SetRange(int(_spec.minimum), int(_spec.maximum))
+                        s.SetValue(_cur)
+                        set_accessible_name(s, _spec.label)
+                        set_spoken_name(s, _spec.label)
+                        return s
+
+                    spin = _make_spin_int()
                     readers[spec.key] = lambda c=spin: int(c.GetValue())
                     writers[spec.key] = lambda v, c=spin: c.SetValue(int(v))
                     control_index[spec.key] = (page_index, spin)
