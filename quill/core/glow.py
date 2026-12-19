@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from quill.core.glow_fixes import HAS_ALT, fix_markup
 from quill.core.plain_language import lint_plain_language
 
 logger = logging.getLogger(__name__)
@@ -91,18 +92,8 @@ def build_audit_report(document_name: str, text: str, markup: str, scope_label: 
 
 
 def fix_text(text: str, markup: str) -> GlowFixResult:
-    updated = text
-    fixes: list[GlowFix] = []
-    updated, trimmed = _trim_trailing_whitespace(updated)
-    if trimmed:
-        fixes.append(GlowFix("Trimmed trailing whitespace"))
-    if markup == "markdown":
-        updated, markdown_fixes = _fix_markdown(updated)
-        fixes.extend(markdown_fixes)
-    elif markup == "html":
-        updated, html_fixes = _fix_html(updated)
-        fixes.extend(html_fixes)
-    return GlowFixResult(text=updated, fixes=tuple(fixes))
+    updated, notes = fix_markup(text, markup)  # code, hashtags and hard breaks kept
+    return GlowFixResult(text=updated, fixes=tuple(GlowFix(note) for note in notes))
 
 
 def build_fix_report(
@@ -140,7 +131,10 @@ def _audit_common(text: str) -> list[GlowFinding]:
                 column=issue.column,
             )
         )
-    for line_number, paragraph in enumerate(text.split("\n\n"), start=1):
+    line_number = 1  # the paragraph's own first line, not its count (#4704 Row 10)
+    for paragraph in text.split("\n\n"):
+        start = line_number + (len(paragraph) - len(paragraph.lstrip("\n")))
+        line_number += paragraph.count("\n") + 2
         compact = paragraph.strip()
         if not compact:
             continue
@@ -151,7 +145,7 @@ def _audit_common(text: str) -> list[GlowFinding]:
                     severity="warning",
                     message="This paragraph is long and may be difficult to review or read aloud.",
                     suggestion="Split the paragraph into shorter units or add headings.",
-                    line=line_number,
+                    line=start,
                     column=1,
                 )
             )
@@ -269,7 +263,7 @@ def _audit_html(text: str) -> list[GlowFinding]:
         previous_level = level
     for match in re.finditer(r"<img\b([^>]*)>", text, re.IGNORECASE):
         attributes = match.group(1)
-        if re.search(r"\balt\s*=", attributes, re.IGNORECASE) is None:
+        if HAS_ALT.search(attributes) is None:  # data-alt is not alt (#4704 Row 9)
             line, column = _line_column_for_offset(text, match.start())
             findings.append(
                 GlowFinding(
@@ -310,49 +304,6 @@ def _audit_html(text: str) -> list[GlowFinding]:
                 )
             )
     return findings
-
-
-def _fix_markdown(text: str) -> tuple[str, list[GlowFix]]:
-    fixes: list[GlowFix] = []
-    updated = re.sub(r"(?m)^(#{1,6})([^\s#])", r"\1 \2", text)
-    if updated != text:
-        fixes.append(GlowFix("Inserted missing spaces after Markdown heading markers"))
-    return updated, fixes
-
-
-def _fix_html(text: str) -> tuple[str, list[GlowFix]]:
-    fixes: list[GlowFix] = []
-    updated = text
-    updated = re.sub(
-        r"<html\b(?![^>]*\blang\s*=)([^>]*)>",
-        r'<html lang="en"\1>',
-        updated,
-        count=1,
-        flags=re.IGNORECASE,
-    )
-    if updated != text:
-        fixes.append(GlowFix('Added lang="en" to the html element'))
-        text = updated
-
-    def add_alt(match: re.Match[str]) -> str:
-        attributes = match.group(1).rstrip()
-        space = " " if attributes else ""
-        return f'<img{space}{attributes} alt="">'
-
-    updated = re.sub(
-        r"<img\b((?:(?!\balt\s*=)[^>])*)>",
-        add_alt,
-        updated,
-        flags=re.IGNORECASE,
-    )
-    if updated != text:
-        fixes.append(GlowFix("Added empty alt attributes to img elements missing alt text"))
-    return updated, fixes
-
-
-def _trim_trailing_whitespace(text: str) -> tuple[str, bool]:
-    updated = re.sub(r"[ \t]+(?=\r?$)", "", text, flags=re.MULTILINE)
-    return updated, updated != text
 
 
 def _line_column_for_offset(text: str, offset: int) -> tuple[int, int]:
