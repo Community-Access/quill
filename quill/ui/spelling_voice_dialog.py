@@ -219,7 +219,7 @@ def edit_spelling_voice(
     navigation.SetValue(bool(getattr(settings, "spell_aloud_on_navigation", True)))
     when_box.Add(navigation, 0, wx.ALL, _PAD // 2)
 
-    nav_label = wx.StaticText(when_panel, label="Pause when mo&ving between misspellings (ms):")
+    nav_label = wx.StaticText(when_panel, label="Pause when moving &between misspellings (ms):")
     nav_delay = wx.SpinCtrl(
         when_panel,
         min=_MIN_MS,

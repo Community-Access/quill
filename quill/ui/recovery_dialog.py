@@ -148,7 +148,7 @@ def ask_recovery(parent: object, result: Triage) -> RecoveryAnswer:
     # focusable, so it can be Tabbed to and read at the reader's own pace with
     # arrow keys, and a long StaticText can only be heard once, whole, when it
     # happens to be announced. TE_READONLY, so nothing here can be typed into.
-    summary_label = wx.StaticText(dialog, label="What this would &do:")
+    summary_label = wx.StaticText(dialog, label="&What this would do:")
     root.Add(summary_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
     summary = wx.TextCtrl(
         dialog,
