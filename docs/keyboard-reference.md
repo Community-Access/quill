@@ -1154,6 +1154,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 
 | Key | Command | Command id |
 | --- | --- | --- |
+| Ctrl+Alt+Shift+D | Document | `press.document` |
 | Ctrl+Alt+Shift+K | Preflight | `press.preflight` |
 | Ctrl+Alt+Shift+U | Undo time | `press.undo_time` |
 | Ctrl+Alt+Shift+Y | Copy link | `press.copy_link` |

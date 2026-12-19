@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open a Word or Rich Text document as a page draft, review its pictures
+  and undo the import before editing with Ctrl+Z.
 - Review issues before publishing and confirm the document and site.
   Copy or open the result from the WordPress menu.
 - Schedule in plain words and undo a recent publication from Edit.
