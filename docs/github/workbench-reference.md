@@ -815,6 +815,9 @@ Everything below is generated from the tables the window is built from. The GitH
 | Show > Issues | (submenu letter) | Show issues here. |
 | Show > Pull Requests | (submenu letter) | Show pull requests here. |
 | Show > Both | (submenu letter) | Show both here. |
+| Show > As Tree | (submenu letter) | Browse issues by parent and sub-issue. |
+| Show > As List | (submenu letter) | Show the original issue columns. |
+| Show > Open Sub-issues Only | (submenu letter) | Hide closed children while keeping true progress counts. |
 | Open or Closed > Open | (submenu letter) | Show open items. |
 | Open or Closed > Closed | (submenu letter) | Show closed items. |
 | Open or Closed > All | (submenu letter) | Show all items. |

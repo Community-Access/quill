@@ -8,6 +8,9 @@ workbench (2026-11-07) brought five write sites. Every one writes through
 from __future__ import annotations
 
 GITHUB_ENTRIES: dict[str, str] = {
+    # Issue plan v1 holds a per-account view choice alongside disposable pages.
+    # Unstamped snapshots read as v1 and a later schema survives an older app.
+    "core/github/issue_tree_cache.py::save": "versioned",
     # Help > GitHub Service Status: that the person agreed, once, to the status
     # page being read. A marker, never anything the page said.
     "core/github/service_status.py::record_consent": "marker",
