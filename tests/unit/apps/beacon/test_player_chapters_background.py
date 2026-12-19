@@ -13,8 +13,8 @@ from types import SimpleNamespace
 import pytest
 
 from quill.apps.beacon import feeds
-from quill.apps.beacon import player as player_module
 from quill.apps.beacon.player import PlayerFrame
+from tests.wx_session import patch_call_after
 
 
 class _Store:
@@ -56,7 +56,7 @@ def jobs(monkeypatch):
             on_failure,
         )),
     )
-    monkeypatch.setattr(player_module.wx, "CallAfter", lambda fn, *a: fn(*a))
+    patch_call_after(monkeypatch)
     return submitted
 
 
