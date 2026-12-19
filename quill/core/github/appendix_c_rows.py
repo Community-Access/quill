@@ -85,7 +85,7 @@ APPENDIX_C: tuple[ObjectEntry, ...] = (
         _n("bypass actor", _NO_LIST),
     ), home="The Repository sheet's Branches and Rules page; Across Repositories > Rules "
         "and Branch Protection"),
-    ObjectEntry("Issue", ("issue",), ("issue",), _ISSUE_SEARCH),
+    ObjectEntry("Issue", ("issue",), ("issue","tree_issue"), _ISSUE_SEARCH),
     ObjectEntry("Pull request", ("pull_request",), ("pull_request",), (
         *_ISSUE_SEARCH, _h("has conflicts", "conflicts"),
         _n("files changed, lines added and removed"), _n("auto-merge on"),

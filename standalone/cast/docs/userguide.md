@@ -3054,7 +3054,7 @@ not count. In a text field the usual Cut and Paste keys still edit text.
 
 Choose a single place, folder, podcast in a folder, episode under a podcast,
 playlist, Personal Audio recording or Continue Listening item. Press
-**Alt+Shift+End** or use **Shift+F10 > Arrange > Pin to Top**. The row says
+**Alt+Shift+End** or press **Shift+F10**, open **Arrange** and choose **Pin to Top**. The row says
 **pinned**. It stays above the sorted rows when you change the sort. Use
 the same key or choose **Unpin** to put it back among the ordinary rows.
 
