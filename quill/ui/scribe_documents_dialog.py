@@ -144,9 +144,21 @@ class ScribeDocumentsDialog(wx.Dialog):
 
     # ---------------------------------------------------------------- data
 
-    def load(self, keep_id: str = "") -> None:
+    def load(self, keep_id: str = "", *, focus_list: bool = False) -> None:
+        """Read the shown view from Scribe; only the newest request fills the list.
+
+        Each request carries its view and a generation number, so an answer
+        that comes back after the person switched view (or refreshed again)
+        is dropped instead of filling Trash with live documents or the reverse.
+        """
         trash = self.trash_view
+        self._load_generation = getattr(self, "_load_generation", 0) + 1
+        generation = self._load_generation
+        self._documents = []  # the rows are gone: no command acts on the old view
         self._columns()
+
+        def current() -> bool:
+            return bool(self) and generation == self._load_generation and trash == self.trash_view
 
         def work() -> tuple[list[DocumentSummary], str]:
             client = self._controller.client()
@@ -155,23 +167,30 @@ class ScribeDocumentsDialog(wx.Dialog):
             return documents, client.account().pages_phrase()
 
         def done(result: tuple[list[DocumentSummary], str]) -> None:
-            if not self:
+            if not current():
                 return
             documents, pages = result
             self.pages.SetValue(pages)
-            self._fill(documents, keep_id)
+            self._fill(documents, keep_id, focus_list=focus_list)
 
         def failed(error: BaseException) -> None:
-            if not self:
+            if not current():
                 return
             message = error.message if isinstance(error, ScribeError) else str(error)
-            self.empty.SetValue(f"Your documents could not be loaded: {message}")
-            self._fill([], "")
-            self._controller.host.scribe_announce(self.empty.GetValue())
+            status = f"Your documents could not be loaded: {message}"
+            self._fill([], "", focus_list=focus_list, status=status)
+            self._controller.host.scribe_announce(status)
 
         self._controller._background(work, done, failed)
 
-    def _fill(self, documents: list[DocumentSummary], keep_id: str) -> None:
+    def _fill(
+        self,
+        documents: list[DocumentSummary],
+        keep_id: str,
+        *,
+        focus_list: bool = False,
+        status: str = "",
+    ) -> None:
         self._documents = documents
         self.list.DeleteAllItems()
         for doc in documents:
@@ -188,14 +207,14 @@ class ScribeDocumentsDialog(wx.Dialog):
                     ready = "needs its password"
                 self.list.SetItem(row, 3, ready)
         has = bool(documents)
-        if not has and not self.empty.GetValue().startswith("Your documents could not"):
-            self.empty.SetValue(EMPTY[1 if self.trash_view else 0])
+        if not has:
+            # A load that worked says what it found, replacing any earlier error.
+            self.empty.SetValue(status or EMPTY[1 if self.trash_view else 0])
         focused_list = wx.Window.FindFocus() is self.list
         self.empty.Show(not has)
         self.list.Show(has)
         self.Layout()
-        moved = getattr(self, "_focus_list_after_load", False)
-        self._focus_list_after_load = False
+        moved = focus_list
         if has:
             ids = [d.id for d in documents]
             index = ids.index(keep_id) if keep_id in ids else 0
@@ -264,6 +283,9 @@ class ScribeDocumentsDialog(wx.Dialog):
 
     def _neighbour(self, doc: DocumentSummary) -> str:
         ids = [d.id for d in self._documents]
+        if doc.id not in ids:  # the list was reloaded meanwhile: keep the place as it is
+            shown = self.selected()
+            return shown.id if shown else ""
         index = ids.index(doc.id)
         if index + 1 < len(ids):
             return ids[index + 1]
@@ -271,10 +293,18 @@ class ScribeDocumentsDialog(wx.Dialog):
 
     def _act(self, doc: DocumentSummary, call: Any, sentence: str) -> None:
         keep = self._neighbour(doc)
+        trash = self.trash_view  # the view the person acted in
 
         def done(_result: Any) -> None:
-            self._focus_list_after_load = True
-            self.load(keep)
+            if not self:
+                return
+            if trash == self.trash_view:
+                self.load(keep, focus_list=True)
+            else:
+                # The person has since switched view: refresh what they are
+                # looking at, where they are, rather than the view they left.
+                shown = self.selected()
+                self.load(shown.id if shown else "")
             wx.CallLater(300, self._controller.host.scribe_announce, sentence)
 
         self._controller._background(lambda: call(self._controller.client()), done)
