@@ -72,6 +72,7 @@ _APP_DISPLAY = {
 
 def _workbench_titles() -> dict[str, str]:
     """Both Workbench windows' rows, titled as their menu bars show them."""
+    from quill.core.github.issue_tree_keys import TREE_LABELS
     from quill.core.github.workbench_window_menu import WINDOW_MENU
     from quill.core.wordpress.workbench_window_menu import WINDOW_MENU as WORDPRESS_MENU
     from quill.core.workbench.menus import rows
@@ -82,6 +83,7 @@ def _workbench_titles() -> dict[str, str]:
         for _menu, row in rows(menu)
     }
     titles.update({
+        **TREE_LABELS,
         "github.workbench.filter_alias": "Filter... (second key)",
         "github.workbench.inbox_home": "Inbox (second key)",
         "github.workbench.refresh_alias": "Refresh (second key)",

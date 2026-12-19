@@ -142,5 +142,19 @@ ALSO
 Ctrl+Shift+F: Filter box (second key)
 Alt+Home: Inbox (second key)
 Ctrl+R: Refresh (second key)
+Alt+Shift+Up: Move the issue up one
+  place (issue tree)
+Alt+Shift+Down: Move the issue down one
+  place (issue tree)
+Ctrl+Alt+PageDown: Next sibling issue
+  (issue tree)
+Ctrl+Alt+PageUp: Previous sibling issue
+  (issue tree)
+F8: Next loaded open issue (issue tree)
+Shift+F8: Previous loaded open issue
+  (issue tree)
+
+Ctrl+Alt+Home: Top of this issue plan
+  (issue tree)
 Delete: Remove the selected row, safely
 Ctrl+Cancel: Cancel a run, asking first

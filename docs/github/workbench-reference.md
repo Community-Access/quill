@@ -1001,6 +1001,13 @@ Keys the window answers that are not menu rows:
 | Ctrl+Shift+F | `github.workbench.filter_alias` |
 | Alt+Home | `github.workbench.inbox_home` |
 | Ctrl+R | `github.workbench.refresh_alias` |
+| Alt+Shift+Up | `github.workbench.move_sub_issue` |
+| Alt+Shift+Down | `github.workbench.move_sub_issue_down` |
+| Ctrl+Alt+PageDown | `github.workbench.next_issue_sibling` |
+| Ctrl+Alt+PageUp | `github.workbench.previous_issue_sibling` |
+| F8 | `github.workbench.next_open_below` |
+| Shift+F8 | `github.workbench.previous_open_below` |
+| Ctrl+Alt+Home | `github.workbench.top_of_plan` |
 | Delete | `github.workbench.remove` |
 | Ctrl+Cancel | `github.workbench.cancel_run` |
 

@@ -77,11 +77,11 @@ def start(provider, frame, explicit=False):
         provider, "plan_reader", None
     ):
         return
+    from quill.ui.github_issue_tree_keys import handle
     from quill.ui.github_workbench_hierarchy_commands import selected_context
-    from quill.ui.github_workbench_marks import tree_key
     from quill.ui.github_workbench_outline import cancel
 
-    frame.plan_key = lambda event, focus: tree_key(provider.issue_browser, event, focus)
+    frame.plan_key = lambda event, focus: handle(provider.issue_browser, event, focus)
     frame.issue_context = lambda: selected_context(frame)
     frame.stop_expansion = lambda: cancel(provider.issue_browser)
     state = Browser(provider, frame, token)
