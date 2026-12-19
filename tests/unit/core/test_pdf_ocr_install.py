@@ -108,7 +108,9 @@ def test_install_success_runs_pip_and_activates(
     assert result == dest
     assert len(calls) == 1
     assert "--target" in calls[0]
-    assert str(dest) in calls[0]
+    # pip fills a staging folder that replaces dest only on success (#2766).
+    assert calls[0][calls[0].index("--target") + 1] == str(dest) + ".staging"
+    assert dest.is_dir() and not Path(str(dest) + ".staging").exists()
     assert progress_calls[-1] == (1.0, "Done.")
     assert str(dest) in sys.path
     sys.path.remove(str(dest))

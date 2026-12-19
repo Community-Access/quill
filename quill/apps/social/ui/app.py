@@ -42,6 +42,7 @@ from quill.apps.social.ui.account_dialogs import _OAUTH_NETWORKS as _OAUTH_NETWO
 from quill.apps.social.ui.account_dialogs import INSTANCE_PRESETS as INSTANCE_PRESETS
 from quill.apps.social.ui.account_dialogs import AddAccountDialog as AddAccountDialog
 from quill.apps.social.ui.account_dialogs import PreferencesDialog as PreferencesDialog
+from quill.apps.social.ui.ai import SocialAiMixin
 from quill.apps.social.ui.announce import Announcer
 from quill.apps.social.ui.format_time import _fmt_ms as _fmt_ms
 from quill.apps.social.ui.frame_commands import SocialCommandsMixin
@@ -66,6 +67,7 @@ from quill.ui.updates.host import ProductUpdateHost
 class SocialFrame(
     ProductUpdateHost,
     SocialScribeMixin,
+    SocialAiMixin,
     SocialMenuMixin,
     SocialTimelineMixin,
     SocialCommandsMixin,

@@ -27,8 +27,13 @@ from quill.ui.quillin_ui_bridge import run_in_background
 #: Most handler workers allowed to be running at the same moment.
 MAX_CONCURRENT_RUNS = 8
 
+#: Events where only the latest one matters: a burst of tab switches runs the
+#: handler once now and once more with the last tab, never once per switch (#2712).
+COALESCED_EVENTS: frozenset[str] = frozenset({"document.activated"})
+
 _lock = threading.Lock()
 _running: set[tuple[str, str]] = set()
+_pending: dict[tuple[str, str], dict] = {}
 _active = 0
 
 
@@ -86,6 +91,7 @@ def run_event_handler_async(
     context: dict,
     *,
     skip_if_running: bool = False,
+    coalesce: bool = False,
 ) -> bool:
     """Start the handler on a daemon thread. Returns False when it was skipped.
 
@@ -97,6 +103,9 @@ def run_event_handler_async(
     global _active
     key = (manifest.id, handler_name)
     with _lock:
+        if coalesce and key in _running:
+            _pending[key] = dict(context)  # the latest wins; the running worker picks it up
+            return True
         if _active >= MAX_CONCURRENT_RUNS or (skip_if_running and key in _running):
             return False
         _active += 1
@@ -107,22 +116,29 @@ def run_event_handler_async(
     storage = frame._quillin_storage_data.setdefault(manifest.id, {})
     wx = frame._wx
 
-    def _worker() -> None:
-        global _active
+    def _run_once(payload: dict) -> None:
         host = make_editor_host(frame, manifest, directory, storage)
         try:
             host.start()
             host.load()
-            host.invoke_event(handler_name, dict(context))
+            host.invoke_event(handler_name, payload)
         except Exception as error:  # never crash; report on the UI thread
             call_after = getattr(wx, "CallAfter", None)
             if callable(call_after):
                 call_after(frame._set_status, f"Quillin event error: {user_facing_message(error)}")
         finally:
             host.close()
-            with _lock:
-                _active -= 1
-                _running.discard(key)
+
+    def _worker() -> None:
+        global _active
+        payload: dict | None = dict(context)
+        while payload is not None:
+            _run_once(payload)
+            with _lock:  # a coalesced event that arrived meanwhile runs next, here
+                payload = _pending.pop(key, None) if coalesce else None
+                if payload is None:
+                    _active -= 1
+                    _running.discard(key)
 
     thread = threading.Thread(  # GATE-40-OK: ad-hoc one-shot Quillin event/timer dispatch
         target=_worker, daemon=True

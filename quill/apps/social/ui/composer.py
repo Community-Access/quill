@@ -256,7 +256,12 @@ class ComposerDialog(wx.Dialog):
         self.media_remove_btn = wx.Button(self, label="&Remove media")
         self.media_remove_btn.SetHelpText("Detach the selected item from the post.")
         self.media_remove_btn.SetName("Remove media")
-        for b in (self.media_add_btn, self.media_alt_btn, self.media_remove_btn):
+        propose = wx.Button(self, label="Su&ggest alt text...")
+        propose.SetHelpText(
+            "Ask your AI about this picture, then review the full suggestion before accepting."
+        )
+        propose.Bind(wx.EVT_BUTTON, self._suggest_alt)
+        for b in (self.media_add_btn, self.media_alt_btn, propose, self.media_remove_btn):
             row.Add(b, 0, wx.RIGHT, 6)
         outer.Add(row, 0, wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 8)
         self.media_add_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_add_media())
@@ -388,6 +393,33 @@ class ComposerDialog(wx.Dialog):
         self._sync_media_list()
         self.media_list.Select(idx)
         self._refresh_report()
+
+    def _suggest_alt(self, _event):
+        from quill.apps.social.ui.ai import review_alt
+
+        host = self.GetParent()
+        idx = self._selected_media_index()
+        if not 0 <= idx < len(self._media) or self._media[idx].kind != "image":
+            host.announcer.error("Select an attached picture and try again.")
+            return
+        image = self._media[idx]
+        original = image.alt_text
+
+        def confirm(text):
+            return (
+                show_message_box(
+                    text, "Review Alt Text", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self
+                )
+                == wx.YES
+            )
+
+        def answer(text):
+            if review_alt(self._media, image, original, text, confirm):
+                self._sync_media_list()
+                self._refresh_report()
+                host._announce("Alt text added to the draft.")
+
+        host._picture_request(image, self, True, answer)
 
     def _on_remove_media(self) -> None:
         idx = self._selected_media_index()
@@ -543,6 +575,24 @@ class ComposerDialog(wx.Dialog):
                     wx.OK | wx.ICON_INFORMATION,
                     self,
                 )
+                return
+        if action in ("schedule", "publish"):
+            from quill.apps.social.ui.ai import posting_review
+
+            when = (
+                f"{self.schedule_date.GetValue()} {self.schedule_time.GetValue()}"
+                if action == "schedule"
+                else ""
+            )
+            if (
+                show_message_box(
+                    posting_review(draft, self._accounts, when),
+                    "Review Post",
+                    wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                    self,
+                )
+                != wx.YES
+            ):
                 return
         self.result_action = action
         self.result_draft = draft

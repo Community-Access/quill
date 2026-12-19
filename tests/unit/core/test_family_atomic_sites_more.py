@@ -142,6 +142,7 @@ def test_protected_dictation_file_is_written_atomically(
     monkeypatch.setattr(credentials, "write_text_atomic", fake_atomic)
     provider = type("P", (), {"id": "google"})()
     with pytest.raises(OSError):
-        credentials._save_file(provider, "file", "Service account", str(source))
+        text = credentials._read_chosen(provider, "file", "Service account", str(source))
+        credentials._save_file(provider, "file", text)
     assert seen == [target]
     assert target.read_text(encoding="utf-8") == "old sealed copy"

@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Social — Keyboard Reference</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-social--keyboard-reference">QUILL Social — Keyboard
+Reference</h1>
+<p><strong>Every key in this document works in the version you
+have.</strong></p>
+<p>This is the list <strong>Help &gt; Keyboard Reference</strong> opens.
+It gives the keys QUILL Social ships with, grouped by what you are
+doing, and says which menu each command lives on, so you can always
+reach a command by walking the menus if you forget its key. Pressing
+<strong>F1</strong> (Help &gt; Keyboard Guide (shortcuts)) shows a
+shorter, in-app list of the keys <em>currently in effect</em>, including
+any you have changed.</p>
+<p>Until 2026-10-17 this page was the design specification for the
+keyboard. It promised keys that were never bound — moving between panes
+with F6, jumping to a destination with Ctrl and a number, spell checking
+a post with F7, and more — so following it did nothing. Those are now
+listed separately at the end, without keys, as plans rather than
+instructions.</p>
+<hr />
+<h2 id="how-keys-work-in-quill-social">How keys work in QUILL
+Social</h2>
+<ul>
+<li><strong>Every menu command has a key, and every menu row shows
+it</strong> beside its name, so a screen reader reads the key as you
+arrow through the menu. Since 2026-10-17 there are no exceptions: the 31
+commands that used to be reachable only through their menu have keys of
+their own, listed in the tables below.</li>
+<li><strong>Every command also has its own letter in its menu.</strong>
+Press Alt, the menu’s letter, then the command’s letter, one key at a
+time with nothing held down. No two commands in one menu share a letter.
+For example, Alt+D, then F opens Feeds &gt; New Folder…, and Alt+L, then
+S stops listening.</li>
+<li><strong>Keys act on the focused post.</strong> Reply, Quote,
+Favourite, Bookmark and the other item commands work on whichever row of
+the post list is focused. With no post selected, Favourite, Bookmark,
+Boost and Reply say so rather than doing nothing silently.</li>
+<li><strong>Changing a key.</strong> Every key in this document can be
+changed by editing <code>keymap.json</code> in QUILL Social’s data
+folder (<code>%APPDATA%\QuillSocial</code> on Windows, or the
+<code>data</code> folder beside a portable copy). Close QUILL Social
+first: it writes that file again when it closes. Example: to make
+Favourite answer Ctrl+J, change the line
+<code>"favourite": "Ctrl+F"</code> to
+<code>"favourite": "Ctrl+J"</code>, save, and start QUILL Social. Item
+&gt; Favourite then shows Ctrl+J, Ctrl+J favourites the focused post,
+and F1 lists it. The names in the file are the command names F1 shows,
+with underscores for spaces (<code>listen_toggle</code> is Play / Pause,
+<code>delete_smart_folder</code> is Delete smart folder).</li>
+<li><strong>Limits of changing a key.</strong> There is no window for
+this yet; it is the file or nothing. If two commands are given the same
+key, only one of them answers it, so give each its own. If your
+<code>keymap.json</code> was saved by an earlier version and already
+gives one of the new keys to another command, your choice stands and the
+new command is left without a key until you give it one; F1 shows which.
+File &gt; Exit stays on Alt+F4, which Windows owns.</li>
+</ul>
+<hr />
+<h2 id="1-finding-your-place">1. Finding your place</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Menu</th>
+<th style="text-align: left;">What you hear</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+I</strong></td>
+<td style="text-align: left;">Where Am I</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Your workspace, account, network, and
+which post of how many you are on.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+P</strong></td>
+<td style="text-align: left;">Command Center</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">A searchable list of commands; type part
+of a name, then Enter.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+L</strong></td>
+<td style="text-align: left;">Search</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Focus moves to the search box. Type, then
+Enter; results appear under Discover.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>F5</strong></td>
+<td style="text-align: left;">Refresh</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Pulls new posts from every active account
+and refreshes your feeds.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>F1</strong></td>
+<td style="text-align: left;">Keyboard Guide (shortcuts)</td>
+<td style="text-align: left;">Help</td>
+<td style="text-align: left;">The in-app list of the keys in effect
+now.</td>
+</tr>
+</tbody>
+</table>
+<p>In the post list, <strong>Up</strong> and <strong>Down</strong> move
+between posts, <strong>Left</strong> and <strong>Right</strong> read the
+previous or next field of the focused post (author, text, time and the
+rest), and <strong>Enter</strong> opens the post in the Details pane.
+<strong>Tab</strong> and <strong>Shift+Tab</strong> move between the
+navigation tree, the search box, the post list and the details.</p>
+<h2 id="2-reading-and-acting-on-a-post">2. Reading and acting on a
+post</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Menu</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+G</strong></td>
+<td style="text-align: left;">Open conversation</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Opens the whole thread the focused post
+belongs to.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+O</strong></td>
+<td style="text-align: left;">Open links</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Opens the links in the focused post in
+your browser.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+K</strong></td>
+<td style="text-align: left;">Mark read</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Marks the focused post read.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Alt+.</strong></td>
+<td style="text-align: left;">Next unread</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Moves to the next unread post in this
+view. Past the last one it says “No more unread.”</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Alt+,</strong></td>
+<td style="text-align: left;">Previous unread</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Moves to the previous unread post in this
+view. Not Ctrl+Shift+., which is Next article in Listen.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+F</strong></td>
+<td style="text-align: left;">Favourite</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Favourites (likes) the focused post, or
+takes the favourite off again.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Alt+B</strong></td>
+<td style="text-align: left;">Bookmark</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Bookmarks the focused post, or removes the
+bookmark; bookmarked posts gather under Bookmarks in the navigation
+tree.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+R</strong></td>
+<td style="text-align: left;">Boost / Repost</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Boosts (reposts) the focused post to your
+followers, or undoes the boost.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Enter</strong></td>
+<td style="text-align: left;">Play media</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Plays the audio or video attached to the
+focused post.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+G</strong></td>
+<td style="text-align: left;">Flag for follow-up</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Flags the focused post so it gathers under
+Flagged, or takes the flag off again.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>F7</strong></td>
+<td style="text-align: left;">Accessibility check</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Checks the focused post for missing image
+descriptions and other problems, and reads you what it found.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+Q</strong></td>
+<td style="text-align: left;">Send to QUILL</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Saves the focused post and its whole
+conversation as a Markdown document for QUILL, in the exports folder of
+QUILL Social’s data folder, and says where.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Alt+Shift+F6</strong></td>
+<td style="text-align: left;">Convert Linked Document with Scribe for
+Documents</td>
+<td style="text-align: left;">Item</td>
+<td style="text-align: left;">Converts a document the focused post
+links, through Scribe for Documents; the Convert dialog says what will
+be fetched before anything goes.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-writing">3. Writing</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Menu</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+N</strong></td>
+<td style="text-align: left;">New Post</td>
+<td style="text-align: left;">Compose</td>
+<td style="text-align: left;">Opens an empty composer for your default
+account.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+R</strong></td>
+<td style="text-align: left;">Reply</td>
+<td style="text-align: left;">Compose</td>
+<td style="text-align: left;">Opens the composer as a reply to the
+focused post.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Q</strong></td>
+<td style="text-align: left;">Quote</td>
+<td style="text-align: left;">Compose</td>
+<td style="text-align: left;">Opens the composer quoting the focused
+post.</td>
+</tr>
+</tbody>
+</table>
+<p>Inside the composer, the buttons carry their own access keys:
+<strong>Alt+P</strong> Publish now, <strong>Alt+S</strong> Schedule,
+<strong>Alt+D</strong> Save draft, <strong>Alt+A</strong> Add media and
+<strong>Alt+T</strong> Edit alt text. Escape closes the composer.</p>
+<h2 id="4-finding-text-in-the-list">4. Finding text in the list</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Menu</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+F</strong></td>
+<td style="text-align: left;">Find Text</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Asks for a word or phrase and a direction,
+then moves to the first row that contains it.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>F3</strong></td>
+<td style="text-align: left;">Find Next</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Moves forward to the next row containing
+the same text.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Shift+F3</strong></td>
+<td style="text-align: left;">Find Previous</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Moves back to the previous row containing
+it.</td>
+</tr>
+</tbody>
+</table>
+<p>Example: in Unified Home, press Ctrl+Shift+F, type
+<code>release</code>, press Enter. Focus lands on the first post that
+mentions a release and you hear its position, such as “3 of 20”. Press
+F3 for the next one. Find searches the rows of the list you are looking
+at, in every kind of view (posts, feeds, GitHub items, drafts); it wraps
+around at the end and says “not found” when nothing matches. It does not
+search other views or the full text of articles. Find Text was on Ctrl+F
+until 2026-10-17, where Favourite always answered first.</p>
+<h2 id="5-feeds">5. Feeds</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Menu</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+N</strong></td>
+<td style="text-align: left;">Add Feed</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Subscribe by feed address, or paste a
+site’s address and pick from the feeds it offers.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+C</strong></td>
+<td style="text-align: left;">Feed settings</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Title, refresh interval, how long to keep
+articles, and keyword rules for the selected feed.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+K</strong></td>
+<td style="text-align: left;">Mark all read</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Marks everything in the current view read
+and says how many.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Z</strong></td>
+<td style="text-align: left;">Undo mark all read</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Puts back exactly the items the last Mark
+all read changed.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Alt+F</strong></td>
+<td style="text-align: left;">New Folder</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Asks for a name and makes a folder for
+feeds.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+M</strong></td>
+<td style="text-align: left;">New smart folder</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Saves a search across your feeds as a
+folder that keeps itself up to date.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Alt+M</strong></td>
+<td style="text-align: left;">Edit smart folder</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Changes the name or search of the smart
+folder selected in the navigation tree.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+Delete</strong></td>
+<td style="text-align: left;">Delete smart folder</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Asks first, then deletes the selected
+smart folder. The articles it matched are not touched.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+I</strong></td>
+<td style="text-align: left;">Import OPML</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Subscribes to every feed in an OPML file,
+keeping its folders.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+E</strong></td>
+<td style="text-align: left;">Export OPML</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Saves your subscriptions and folders to an
+OPML file.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Alt+U</strong></td>
+<td style="text-align: left;">Check for Updates</td>
+<td style="text-align: left;">Help</td>
+<td style="text-align: left;">Checks only QUILL Social’s signed feed and
+verifies the offered download.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Alt+Shift+U</strong></td>
+<td style="text-align: left;">Unsubscribe from feed</td>
+<td style="text-align: left;">Feeds</td>
+<td style="text-align: left;">Asks first, then unsubscribes from the
+feed selected in the navigation tree and removes its cached items.</td>
+</tr>
+</tbody>
+</table>
+<p>The two keys that remove something both ask before they act, and
+answering No changes nothing.</p>
+<h2 id="6-listening">6. Listening</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Menu</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+L</strong></td>
+<td style="text-align: left;">Listen to this view</td>
+<td style="text-align: left;">Listen</td>
+<td style="text-align: left;">Reads the unread articles in the current
+view aloud, one after another.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+Space</strong></td>
+<td style="text-align: left;">Play / Pause</td>
+<td style="text-align: left;">Listen</td>
+<td style="text-align: left;">Pauses the reading, or carries on from
+where it paused. If nothing is being read yet, it starts Listen to this
+view.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+Period</strong></td>
+<td style="text-align: left;">Next article</td>
+<td style="text-align: left;">Listen</td>
+<td style="text-align: left;">Skips to the next article.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+Comma</strong></td>
+<td style="text-align: left;">Previous article</td>
+<td style="text-align: left;">Listen</td>
+<td style="text-align: left;">Goes back to the previous article.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+S</strong></td>
+<td style="text-align: left;">Stop listening</td>
+<td style="text-align: left;">Listen</td>
+<td style="text-align: left;">Stops reading.</td>
+</tr>
+</tbody>
+</table>
+<p>Example: open a feed, press Ctrl+Shift+L, and the first unread
+article starts. Press Ctrl+Shift+Period to skip one you do not want,
+Ctrl+Shift+Space to pause while you answer the door and again to carry
+on, and Ctrl+Shift+S when you are done. The comma and period are the
+keys beside M, the same pair many players use for back and forward.</p>
+<h2 id="7-planning-posts-studio">7. Planning posts (Studio)</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Menu</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+D</strong></td>
+<td style="text-align: left;">Drafts</td>
+<td style="text-align: left;">Studio</td>
+<td style="text-align: left;">Lists your saved drafts; open one to keep
+writing it.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+Y</strong></td>
+<td style="text-align: left;">Agenda / Calendar</td>
+<td style="text-align: left;">Studio</td>
+<td style="text-align: left;">What is scheduled to publish, by day.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+U</strong></td>
+<td style="text-align: left;">Queue schedule</td>
+<td style="text-align: left;">Studio</td>
+<td style="text-align: left;">The times of day queued posts go out.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+W</strong></td>
+<td style="text-align: left;">Approvals</td>
+<td style="text-align: left;">Studio</td>
+<td style="text-align: left;">Posts waiting for someone to approve them
+before they publish.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-everything-else">8. Everything else</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Menu</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+A</strong></td>
+<td style="text-align: left;">Add Account</td>
+<td style="text-align: left;">File</td>
+<td style="text-align: left;">Connects an account: Mastodon or a
+Mastodon-compatible server, Lemmy, or Bluesky.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Comma</strong></td>
+<td style="text-align: left;">Preferences</td>
+<td style="text-align: left;">File</td>
+<td style="text-align: left;">Announcement verbosity, high contrast and
+what each row speaks.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Alt+F4</strong></td>
+<td style="text-align: left;">Exit</td>
+<td style="text-align: left;">File</td>
+<td style="text-align: left;">Closes QUILL Social. Your reading place is
+remembered.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+H</strong></td>
+<td style="text-align: left;">Catch Up</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Opens Catch Up under Discover: a digest of
+what you missed.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Alt+I</strong></td>
+<td style="text-align: left;">Insights / Analytics</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">How your posts have done, as a report you
+can read line by line; you hear the number of posts sent and replies
+received.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Alt+T</strong></td>
+<td style="text-align: left;">Safety Center</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Mutes, blocks and filters.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Alt+P</strong></td>
+<td style="text-align: left;">Notification policies</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Quiet hours and which notifications reach
+you.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Alt+G</strong></td>
+<td style="text-align: left;">Plugins</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Turn plugins on and off.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+Shift+B</strong></td>
+<td style="text-align: left;">Outbox</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Posts waiting to be sent, for example
+while you are offline.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Alt+R</strong></td>
+<td style="text-align: left;">Summarize this feed (AI)</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">A short summary of the current view, as a
+report.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ctrl+F1</strong></td>
+<td style="text-align: left;">User Guide</td>
+<td style="text-align: left;">Help</td>
+<td style="text-align: left;">Opens the user guide in your browser.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Shift+F1</strong></td>
+<td style="text-align: left;">Keyboard Reference</td>
+<td style="text-align: left;">Help</td>
+<td style="text-align: left;">Opens this document.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Alt+Shift+F1</strong></td>
+<td style="text-align: left;">Product Requirements</td>
+<td style="text-align: left;">Help</td>
+<td style="text-align: left;">Opens the product requirements
+document.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Ctrl+Alt+F1</strong></td>
+<td style="text-align: left;">What’s New</td>
+<td style="text-align: left;">Help</td>
+<td style="text-align: left;">Opens the changelog, newest changes
+first.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Alt+F1</strong></td>
+<td style="text-align: left;">About</td>
+<td style="text-align: left;">Help</td>
+<td style="text-align: left;">The version of QUILL Social you have.</td>
+</tr>
+</tbody>
+</table>
+<p>Rarely used commands, such as the Help documents and the
+settings-like Tools windows, have longer keys on purpose, so the short
+ones stay free for what you do every few minutes. Ctrl+Alt keys and
+keyboard layouts: where the right Alt key types accented letters, a
+Ctrl+Alt key may run its command instead of typing the letter while the
+search box has focus; the menu always works.</p>
+<hr />
+<h2 id="9-scribe-for-documents">9. Scribe for Documents</h2>
+<p>The same keys as in Quill Media Player, Quill Converter, QUILL
+Studio, QUILL Cast and Quill Beacon. (QUILL and QUILL Lite use these
+keys for editing, and give their Scribe commands no key.)</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Menu</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Alt+Shift+F7</strong></td>
+<td style="text-align: left;">Conversions on This Computer</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Every Scribe for Documents job on this
+computer, and what it is doing.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Alt+Shift+F8</strong></td>
+<td style="text-align: left;">Documents in My Scribe Account</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Your documents in your Scribe account, and
+the Trash.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Alt+Shift+F9</strong></td>
+<td style="text-align: left;">Scribe Status</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Says what the running Scribe job is doing,
+once.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Alt+Shift+F10</strong></td>
+<td style="text-align: left;">Repeat Last Scribe Message</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Says the last Scribe for Documents
+sentence again.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Alt+Shift+F11</strong></td>
+<td style="text-align: left;">Scribe for Documents Options</td>
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;">Sign in or out, your account, the download
+folder and how much is spoken.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ai-menu">AI menu</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Command</th>
+<th>Menu</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Ctrl+Shift+8</strong></td>
+<td>Ask…</td>
+<td>AI</td>
+<td>Ask about the selected post or the open conversation.</td>
+</tr>
+<tr class="even">
+<td><strong>Ctrl+F5</strong></td>
+<td>Describe a Picture…</td>
+<td>AI</td>
+<td>Choose a picture from this post to describe.</td>
+</tr>
+<tr class="odd">
+<td><strong>Ctrl+F8</strong></td>
+<td>Which AI Am I Using</td>
+<td>AI</td>
+<td>Hear the active connection.</td>
+</tr>
+<tr class="even">
+<td><strong>Ctrl+Shift+F8</strong></td>
+<td>Choose Your AI…</td>
+<td>AI</td>
+<td>Review or change the connection.</td>
+</tr>
+</tbody>
+</table>
+<p>The composer has its own Suggest alt text button (Alt+G). Review the
+full suggestion before accepting.</p>
+<h2 id="planned-not-yet-in-this-version">Planned, not yet in this
+version</h2>
+<p>These were in the original design and are not bound to anything
+today. They are listed so you know they are coming, not so you try
+them:</p>
+<ul>
+<li>moving between the major panes with one key, forwards and backwards
+(use Tab and Shift+Tab today);</li>
+<li>jumping straight to one of nine pinned destinations;</li>
+<li>switching to the previous or next timeline in order;</li>
+<li>moving to the previous or next post in the same conversation, or by
+the same author;</li>
+<li>a context menu of actions for the focused post;</li>
+<li>spell checking and saving a draft from the composer with dedicated
+keys (use the composer’s Save draft button, Alt+D, today);</li>
+<li>GitHub-specific variants of Open conversation, Reply and
+Bookmark.</li>
+</ul>
+</main>
+</body>
+</html>

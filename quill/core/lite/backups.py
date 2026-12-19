@@ -104,9 +104,19 @@ def write_backup(path: Path, text: str) -> Path | None:
 def list_backups(path: Path) -> list[Path]:
     """Every backup of *path*, newest first."""
     try:
-        return sorted(backup_root(path).glob("*.bak"), reverse=True)
+        return sorted(backup_root(path).glob("*.bak"), key=_backup_order, reverse=True)
     except OSError:
         return []
+
+
+def _backup_order(backup: Path) -> tuple[str, int]:
+    """Stamp, then collision suffix: ``X-1.bak`` was written after ``X.bak``.
+
+    A plain name sort puts ``X.bak`` after ``X-1.bak`` ('.' sorts after '-'),
+    which listed the newer copy second (#2771).
+    """
+    stamp, _dash, suffix = backup.stem.partition("-")
+    return stamp, int(suffix) if suffix.isdigit() else 0
 
 
 def backup_saved_at(backup: Path) -> datetime | None:
