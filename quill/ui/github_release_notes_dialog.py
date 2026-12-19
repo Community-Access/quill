@@ -152,15 +152,19 @@ class GitHubReleaseNotesDialog:
         root.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         return control
 
+    def _problem(self, message: str) -> None:
+        self._status.SetLabel(message)
+        self._announce(message)
+
     def _on_generate(self, _event: object) -> None:
         target_tag = self._target.GetValue().strip()
         previous_tag = self._previous.GetValue().strip()
         target_commitish = self._target_commitish.GetValue().strip()
         if not target_tag or not previous_tag:
-            self._status.SetLabel("Enter both tags to define the release range.")
+            self._problem("Enter both tags to define the release range.")
             return
         if target_tag == previous_tag:
-            self._status.SetLabel("The target tag and previous tag must be different.")
+            self._problem("Choose different target and previous tags.")
             return
         self._generate_btn.Enable(False)
         self._copy_btn.Enable(False)
@@ -208,11 +212,11 @@ class GitHubReleaseNotesDialog:
         body = self._body.GetValue().strip()
         value = f"{text}\n\n{body}".strip()
         if not value:
-            self._status.SetLabel("There is no release-note draft to copy.")
+            self._problem("Generate a draft before copying release notes.")
             return
         wx = self._wx
         if not wx.TheClipboard.Open():
-            self._status.SetLabel("Could not open the clipboard.")
+            self._problem("The clipboard is busy, so try copying again.")
             return
         try:
             copied = wx.TheClipboard.SetData(wx.TextDataObject(value))
@@ -221,7 +225,7 @@ class GitHubReleaseNotesDialog:
         message = (
             "Copied the release-notes draft; it is still local."
             if copied
-            else "Could not copy the draft."
+            else "Could not copy the draft. Try copying again."
         )
         self._status.SetLabel(message)
         self._announce(message)

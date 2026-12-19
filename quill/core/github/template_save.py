@@ -29,6 +29,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from quill.core.error_codes import CodedError
+from quill.core.github.dry_run import DryRunStop, stop_if_dry
 
 __all__ = [
     "CopyResult",
@@ -221,6 +222,7 @@ def save_template(
         raise TemplateSaveError(
             f"You do not have write access to {plan.repository}; nothing was saved."
         )
+    stop_if_dry("save a template")
     path = plan.path
     current = _current_sha(repo, path, plan.default_branch)
     if current != expected_sha:
@@ -339,6 +341,8 @@ def copy_template(
             plan = plan_save(repo, target.repository, path)
             done = save_template(repo, plan, text, expected_sha=target.sha, message=message)
             results.append(CopyResult(target.repository, True, done.sentence()))
+        except DryRunStop:
+            raise
         except Exception as exc:  # noqa: BLE001 - one failure never stops the rest
             results.append(CopyResult(target.repository, False, f"{target.repository}: {exc}"))
     return results
@@ -363,6 +367,7 @@ def rename_templates(
         )
     if not renames:
         raise TemplateSaveError("The order is unchanged; nothing to rename.")
+    stop_if_dry("rename templates")
     pull = plan.needs_pull_request if use_pull_request is None else use_pull_request
     branch = plan.default_branch
     if pull:
@@ -432,6 +437,7 @@ def files_pull_request(
     """
     if not files:
         raise TemplateSaveError("Nothing was chosen to update.")
+    stop_if_dry("open a pull request for template files")
     for path, _text, expected in files:
         current = _current_sha(repo, path, base_branch)
         if current != expected:
