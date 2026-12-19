@@ -21,9 +21,10 @@ Ctrl+Z: Undo GitHub Change
 Ctrl+Y: Redo GitHub Change
 Ctrl+C: Copy
 Ctrl+Shift+C: Copy Link
+Ctrl+Alt+Shift+N: Navigation Tools
 Ctrl+E: Filter
-Ctrl+Alt+F: Filter Builder
 
+Ctrl+Alt+F: Filter Builder
 Ctrl+A: Select All
 
 VIEW
@@ -48,8 +49,8 @@ Alt+8: Say Loading
 Alt+9: Say Account
 
 GO
-Alt+Shift+Home: My GitHub
 
+Alt+Shift+Home: My GitHub
 Ctrl+1: Inbox
 Ctrl+2: Current Repository
 Ctrl+3: Search
@@ -74,8 +75,8 @@ Alt+Up: Parent Node
 Ctrl+.: Next Unread
 Ctrl+Shift+.: Previous Unread
 
-ITEM
 
+ITEM
 Alt+Enter: Properties
 Ctrl+Shift+M: Comment
 Ctrl+Shift+D: File Differences
@@ -100,7 +101,6 @@ Ctrl+Alt+B: Export Software Bill of
   Materials
 Ctrl+Alt+T: Transfer Repository
 Ctrl+Alt+W: Clone Wiki
-
 
 ACCOUNT
 Ctrl+Shift+K: Manage GitHub Accounts

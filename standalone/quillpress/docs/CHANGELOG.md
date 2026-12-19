@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open a Word or Rich Text document as a page draft, review its pictures
+  and undo the import before editing with Ctrl+Z.
 - Search pages and posts from Ctrl+O, filter by status, and move items to
   Trash or restore drafts after confirmation.
 - Keep confirmed sends out of the queue if a later send is interrupted.

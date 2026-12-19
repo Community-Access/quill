@@ -32,6 +32,7 @@ __all__ = [
     "GROUP_COLUMN_ROW",
     "GROUP_SUB",
     "LOAD_ALL_ROW",
+    "NAVIGATION_ROWS",
     "ROLES_SUB",
     "SHOW_CHOICES",
     "SHOW_SUB",
@@ -320,3 +321,20 @@ GO_NODES: dict[str, tuple[str, str]] = {
     f"{_P}help_tutorials": ("", "help_tutorials"),  # Help > Tutorials (GH-R-105)
 }
 """Where each Go row lands: (template, node key); a template node is the current repository's."""
+
+NAVIGATION_ROWS = (
+    MenuRow(
+        f"{_P}navigation_tools",
+        "&Navigation Tools...",
+        "Ctrl+Alt+Shift+N",
+        "Find actions, recent locations, saved views, local checkouts and handoffs.",
+    ),
+    MenuRow(f"{_P}filter", "&Filter...", "Ctrl+E", "Move to the filter box. Ctrl+Shift+F too."),
+    MenuRow(
+        f"{_P}filter_builder",
+        "Filter &Builder...",
+        "Ctrl+Alt+F",
+        "Build a filter one condition at a time: every attribute, an operator and a "
+        "value from the repository, written into the filter box as GitHub's syntax.",
+    ),
+)
