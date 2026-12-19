@@ -948,11 +948,6 @@ class StatusBarMixin:
         label = self._STATUS_BAR_LABELS.get(item, item)
         self._set_status(f"Hid {label} from status bar")
 
-    def _restore_default_statusbar_layout(self) -> None:
-        defaults = Settings()
-        self.settings.status_bar_order = list(defaults.status_bar_order)
-        self.settings.status_bar_hidden = list(defaults.status_bar_hidden)
-
     def _on_statusbar_cell_context_menu(self, event: object, item: str) -> None:
         wx = self._wx
         menu = wx.Menu()
@@ -1184,7 +1179,6 @@ class StatusBarMixin:
             root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         dialog.SetSizer(root)
-        restore_defaults_selected = False
 
         def swap_items(first: int, second: int) -> None:
             if first < 0 or second < 0:
@@ -1238,9 +1232,16 @@ class StatusBarMixin:
             self._popup_context_menu(chooser, menu, event)
 
         def on_restore_defaults(_event: object) -> None:
-            nonlocal restore_defaults_selected
-            restore_defaults_selected = True
-            self._set_status("Status bar defaults selected")
+            # A draft, not a verdict (#4522): show the defaults so later moves
+            # and toggles still count, and OK saves exactly what is shown.
+            defaults = Settings()
+            item_order[:] = list(defaults.status_bar_order)
+            default_hidden = set(defaults.status_bar_hidden)
+            chooser.Set([state_label(item, item not in default_hidden) for item in item_order])
+            for index, item in enumerate(item_order):
+                chooser.Check(index, item not in default_hidden)
+            chooser.SetSelection(0)
+            self._set_status("Status bar defaults restored. Press OK to keep them.")
 
         move_up.Bind(wx.EVT_BUTTON, on_move_up)
         move_down.Bind(wx.EVT_BUTTON, on_move_down)
@@ -1254,13 +1255,10 @@ class StatusBarMixin:
         try:
             if self._show_modal_dialog(dialog, "Status Bar Layout") != wx.ID_OK:
                 return
-            if restore_defaults_selected:
-                self._restore_default_statusbar_layout()
-            else:
-                self.settings.status_bar_order = list(item_order)
-                self.settings.status_bar_hidden = [
-                    item for index, item in enumerate(item_order) if not chooser.IsChecked(index)
-                ]
+            self.settings.status_bar_order = list(item_order)
+            self.settings.status_bar_hidden = [
+                item for index, item in enumerate(item_order) if not chooser.IsChecked(index)
+            ]
             save_settings(self.settings)
             self._apply_statusbar_layout()
             self._set_status("Status bar layout updated")
