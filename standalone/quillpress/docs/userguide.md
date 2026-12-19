@@ -35,6 +35,20 @@ Review the saved changes before confirming an undo.
 
 Choose File > New Post or New Page, write in the editor, and save locally.
 
+### Find and open a page or post
+
+Press Ctrl+O and choose a site if asked. Select Type and Status. Enter words in
+Find and press Enter to search the site's titles and content. Use Previous and
+Next to move through results. Each row gives the title, status and last change.
+Press Enter to open it. Choosing the current document keeps your unsaved text.
+Use Ctrl+Shift+O to open by web address.
+
+Delete asks before moving a selected item to Trash. Ctrl+Shift+Delete does the
+same for the current document. Check the title and site before confirming.
+Choose Trash under Status, select an item and press R to restore it as a draft.
+If the site refuses a move, check the site and refresh the list. QuillPress
+does not request permanent deletion.
+
 ## Publish
 
 To review your current text, press Ctrl+Shift+K. Choose File > Publish or

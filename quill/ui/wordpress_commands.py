@@ -430,6 +430,19 @@ class WordPressCommands(
                 "This is only on this computer. There is nothing on the site to move to the Trash."
             )
             return
+        if getattr(self.host, "press_open", False):
+            from quill.ui.wordpress_press_open import change
+
+            row = wp.ItemSummary(
+                copy.remote_id,
+                copy.kind,
+                copy.title,
+                copy.status,
+                copy.base_modified_gmt,
+                copy.link,
+            )
+            change(self, profile, self.api(profile), row, False, lambda _changed: None)
+            return
         self.trash(profile, copy.kind, copy.remote_id, copy.title)
 
     def trash(self, profile: st.SiteProfile, kind: str, item_id: int, title: str) -> None:

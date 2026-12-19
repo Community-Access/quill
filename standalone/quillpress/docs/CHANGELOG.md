@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Search pages and posts from Ctrl+O, filter by status, and move items to
+  Trash or restore drafts after confirmation.
 - Keep confirmed sends out of the queue if a later send is interrupted.
 
 - Review issues before publishing and confirm the document and site.

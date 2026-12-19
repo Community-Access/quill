@@ -48,6 +48,7 @@ class QuillPressHost:
 
     def __init__(self, app: QuillPressFrame) -> None:
         self._app = app
+        self.press_open = True
         self.press_preflight = True
         self.press_copy_link = True
         self.press_undo_minutes = 5
@@ -104,6 +105,9 @@ class QuillPressHost:
     def go_to_offset(self, offset: int) -> None:
         self._app.control.SetInsertionPoint(offset)
         self._app.control.ShowPosition(offset)
+        self._app.control.SetFocus()
+
+    def focus_editor(self) -> None:
         self._app.control.SetFocus()
 
     def press_select(self, start: int, end: int) -> None:
@@ -255,7 +259,10 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         rows = (
             ("&New Post...\tCtrl+N", self._wordpress_commands.cmd_new_post),
             ("New Pa&ge...", self._wordpress_commands.cmd_new_page),
-            ("&Open Page or Post...\tCtrl+O", self._wordpress_commands.cmd_open),
+            (
+                self._menu_label("&Open Page or Post...", "wordpress.open"),
+                self._wordpress_commands.cmd_open,
+            ),
             ("Save Local &As...\tCtrl+S", self.save_as),
             ("Save &Draft to Site", self._wordpress_commands.cmd_save_draft),
             ("&Publish or Update...", self._wordpress_commands.cmd_publish),
@@ -289,6 +296,12 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
             item = wordpress_menu.Append(wx.ID_ANY, label)
             self.frame.Bind(wx.EVT_MENU, lambda _e, fn=handler: fn(), item)
         for command_id, title, handler in (
+            (
+                "wordpress.open_by_address",
+                "Open by &Web Address...",
+                self._wordpress_commands.cmd_open_by_address,
+            ),
+            ("wordpress.trash", "Move to T&rash...", self._wordpress_commands.cmd_trash),
             ("wordpress.check", "Chec&k Before Publishing...", self._wordpress_commands.cmd_check),
             ("wordpress.copy_address", "Cop&y Address", self._wordpress_commands.cmd_copy_address),
             ("wordpress.open_on_site", "Open on S&ite", self._wordpress_commands.cmd_open_on_site),
@@ -387,6 +400,12 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
                 "Open WordPress Media Library",
                 self._wordpress_commands.cmd_media_library,
             ),
+            (
+                "wordpress.open_by_address",
+                "Open by Web Address",
+                self._wordpress_commands.cmd_open_by_address,
+            ),
+            ("wordpress.trash", "Move to Trash", self._wordpress_commands.cmd_trash),
             ("wordpress.check", "Check Before Publishing", self._wordpress_commands.cmd_check),
             ("wordpress.copy_address", "Copy Address", self._wordpress_commands.cmd_copy_address),
             ("wordpress.open_on_site", "Open on Site", self._wordpress_commands.cmd_open_on_site),
