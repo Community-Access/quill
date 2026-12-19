@@ -143,3 +143,58 @@ def test_lost_update_is_checked_before_offline_retry(wp, wp_site):
     wp.retry_queue()
     assert not wp_site.sent("POST", f"{API}/pages/41")
     assert "Back online" in wp.host.announced[-1]
+
+
+def test_retry_keeps_confirmed_progress_and_checks_an_uncertain_middle_send(
+    wp, wp_site, monkeypatch
+):
+    from quill.core.wordpress import local as lc
+    from quill.core.wordpress import site
+
+    sent = []
+    for title in ("First", "Second", "Third"):
+        copy = lc.WorkingCopy("radio", "page", title, title=title, text=title, text_format="html")
+        wp.local.write_document(copy)
+        wp.queue_send(copy, wp.profile, False, "")
+
+    def send(api, copy, publish):
+        sent.append(copy.title)
+        if copy.title == "Second":
+            raise RuntimeError("response interrupted")
+        return "saved", site.Item(
+            1 if copy.title == "First" else 3, "page", copy.title, copy.text, "draft"
+        )
+
+    monkeypatch.setattr(wp, "send_work", send)
+    wp.host.announced.clear()
+    wp.retry_queue()
+    assert sent == ["First", "Second"]
+    remaining = wp.offline_queue().entries()
+    assert [e.title for e in remaining] == ["Second", "Third"]
+    assert remaining[0].since_gmt and not remaining[1].since_gmt
+    assert any("1 draft sent" in msg for msg in wp.host.announced)
+    assert any("Second" in msg and "waiting" in msg for msg in wp.host.announced)
+    assert not wp._watch().retrying
+
+    wp_site.on("GET", f"{API}/pages", {"unexpected": True})
+    wp.retry_queue()
+    assert sent == ["First", "Second"]
+    assert wp.offline_queue().entries() == remaining
+    wp_site.routes.clear()
+    wp_site.on(
+        "GET",
+        f"{API}/pages",
+        [
+            {
+                "id": 2,
+                "status": "draft",
+                "modified_gmt": remaining[0].since_gmt,
+                "title": {"raw": "Second"},
+                "content": {"raw": "Second"},
+            }
+        ],
+    )
+    wp.retry_queue()
+    assert sent == ["First", "Second", "Third"]
+    assert not wp.offline_queue().entries()
+    assert wp.local.find("radio", "page", 2).title == "Second"

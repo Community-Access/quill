@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 import ssl
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 from urllib.error import URLError
@@ -97,6 +97,17 @@ class OfflineQueue:
             entries[entries.index(old)] = entry
         self._write(entries)
         return entry
+
+    def begin_attempt(self, entry: QueuedSend, since: str) -> bool:
+        """Remember an uncertain write before sending, even after a restart."""
+        with CHANGE_LOCK:
+            entries = _entries_from(read_for_change(self.path, list))
+            if entry not in entries:
+                return False
+            if not entry.since_gmt:
+                entries[entries.index(entry)] = replace(entry, since_gmt=since)
+                self._write(entries)
+            return True
 
     def drop(self, key: str) -> None:
         with CHANGE_LOCK:

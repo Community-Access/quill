@@ -385,9 +385,10 @@ class WordPressOfflineCommands:
             api = self.api(profile)  # type: ignore[attr-defined]
 
             def done(results: list[tuple[off.QueuedSend, str, Any]], p: Any = profile) -> None:
-                finished()
-                self._queue_results(p, results)
-                self._refresh_waiting()
+                try:
+                    self._queue_results(p, results)
+                finally:
+                    finished()
 
             def failed(exc: BaseException) -> None:
                 finished()
@@ -405,11 +406,12 @@ class WordPressOfflineCommands:
         """Runs off the UI thread: each queued copy, oldest first, until the site fails."""
         results: list[tuple[off.QueuedSend, str, Any]] = []
         for entry in group:
-            copy = self._reload(entry.key)
-            if copy is None:
-                results.append((entry, "gone", None))
-                continue
+            checking = True
             try:
+                copy = self._reload(entry.key)
+                if copy is None:
+                    results.append((entry, "gone", None))
+                    continue
                 if entry.since_gmt and (
                     not copy.remote_id
                     or not copy.base_modified_gmt
@@ -428,13 +430,22 @@ class WordPressOfflineCommands:
                     if landed is not None:
                         results.append((entry, "saved", landed))
                         continue
+                if not self.offline_queue().begin_attempt(entry, _now_gmt()):
+                    continue
+                checking = False
                 kind, value = self.send_work(api, copy, entry.publish)  # type: ignore[attr-defined]
                 results.append((entry, kind, value))
             except WordPressApiError as exc:
                 if off.is_unreachable(exc):
                     results.append((entry, "offline", None))
                     break  # still away: the rest wait for the next try
+                if checking:
+                    results.append((entry, "uncertain", None))
+                    break
                 results.append((entry, "failed", exc))
+            except Exception:  # noqa: BLE001 - return earlier confirmations to the UI
+                results.append((entry, "uncertain", None))
+                break
         return results
 
     def _queue_results(self, profile: Any, results: list[tuple[off.QueuedSend, str, Any]]) -> None:
@@ -442,6 +453,10 @@ class WordPressOfflineCommands:
         drafts = published = 0
         for entry, kind, value in results:
             title = entry.title or "untitled"
+            if kind == "uncertain":
+                text = f"'{title}' is still waiting, so check {profile.name} before sending again."
+                self.host.announce(text)
+                continue
             if kind == "offline":
                 continue
             queue.drop(entry.key)

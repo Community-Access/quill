@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep confirmed sends out of the queue if a later send is interrupted.
+
 - Review issues before publishing and confirm the document and site.
   Copy or open the result from the WordPress menu.
 - Schedule in plain words and undo a recent publication from Edit.

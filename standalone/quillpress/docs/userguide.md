@@ -20,7 +20,9 @@ Press Ctrl+Shift+D to open a local draft. The waiting list names the draft,
 site, and intended action. The status bar shows the count. When the site
 returns, QuillPress reports the result. If the open document conflicts,
 compare the copies before sending. For another document, open that local
-draft first.
+draft first. If a send stops partway through a group, confirmed items leave
+the list. Check the site for the waiting item before sending again. QuillPress
+checks an uncertain send before retrying.
 
 ### Site-wide Find and Replace
 
