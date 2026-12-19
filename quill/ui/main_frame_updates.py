@@ -61,6 +61,7 @@ class UpdatesMixin(QuietMomentMixin):
             fetch_update_manifest,
             is_newer_version,
             running_portable,
+            signed_manifest_required,
         )
 
         if not silent_no_update and self._run_held_update_offer():
@@ -117,8 +118,7 @@ class UpdatesMixin(QuietMomentMixin):
                 try:
                     manifest = fetch_update_manifest()
                 except (URLError, ValueError, OSError):
-                    # Best-effort: a missing/unreachable/invalid feed is not an
-                    # error here — we fall back to the GitHub releases path below.
+                    # A verified v2 list may still be available.
                     pass
                 # Portable updates by replacing the bundle, so its download
                 # *prompt* uses the releases path (portable .zip), not the
@@ -136,6 +136,10 @@ class UpdatesMixin(QuietMomentMixin):
                     if not listed.usable or listed.feed is None:
                         raise FeedCheckFailed(listed.reason)
                     releases = list(offers_from_feed(listed.feed, portable=portable))
+                elif signed_manifest_required() and (portable or manifest is None):
+                    raise FeedCheckFailed("No verified update is available. Try again later.")
+                elif signed_manifest_required():
+                    releases = []  # Never consult unsigned releases for an older v1 offer.
                 elif (
                     portable
                     or manifest is None
