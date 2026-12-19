@@ -405,4 +405,14 @@ class SocialToolsMixin:
         # Every command the keymap binds shows its key here as on the menu.
         for command in commands:
             command.shortcut = command.shortcut or km.chord_for(command.command_id)
+        for command_id, label, handler in self._AI_ROWS:
+            if command_id:
+                commands.append(
+                    Command(
+                        command_id,
+                        label.replace("&", ""),
+                        getattr(self, handler),
+                        shortcut=km.chord_for(command_id),
+                    )
+                )
         return commands

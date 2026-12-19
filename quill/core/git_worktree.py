@@ -233,11 +233,22 @@ def list_worktrees(
 
 
 def _is_inside(candidate: Path, container: Path) -> bool:
+    # Windows paths are case-insensitive, so compare them that way.
+    candidate = Path(os.path.normcase(str(candidate)))
+    container = Path(os.path.normcase(str(container)))
     try:
         candidate.relative_to(container)
     except ValueError:
         return False
     return True
+
+
+def _option_like(*refs: str) -> str:
+    """The first ref git would read as an option, or ``""`` (#2766)."""
+    for ref in refs:
+        if ref.strip().startswith("-"):
+            return ref.strip()
+    return ""
 
 
 def _normalize(path: str) -> Path:
@@ -309,6 +320,13 @@ def add_worktree(
 
     target = str(_normalize(path))
     branch = branch.strip()
+    if _option_like(branch, from_ref):
+        return WorktreeResult(
+            False,
+            f"{_option_like(branch, from_ref)} is not a branch name: a name cannot start "
+            "with a dash.",
+            path=target,
+        )
 
     listed = list_worktrees(runner, repo_root, timeout_seconds=timeout_seconds)
     if listed.ok and not create_branch:
@@ -330,11 +348,11 @@ def add_worktree(
         )
 
     if create_branch:
-        args: tuple[str, ...] = ("worktree", "add", "-b", branch, target)
+        args: tuple[str, ...] = ("worktree", "add", "-b", branch, "--", target)
         if from_ref.strip():
             args = (*args, from_ref.strip())
     else:
-        args = ("worktree", "add", target, branch)
+        args = ("worktree", "add", "--", target, branch)
 
     result = _run(repo_root, runner, *args, timeout_seconds=timeout_seconds)
     if result.returncode != 0:

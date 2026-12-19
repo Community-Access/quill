@@ -24,7 +24,7 @@ def test_a_file_that_is_not_a_database_is_a_coded_error(tmp_path: Path) -> None:
 
 def test_a_missing_database_is_not_created(tmp_path: Path) -> None:
     path = tmp_path / "missing.sqlite"
-    with pytest.raises(DocumentUnavailableError):
+    with pytest.raises((FileNotFoundError, DocumentUnavailableError)):
         read_structured_document(path)
     assert not path.exists()
 

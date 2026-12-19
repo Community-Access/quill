@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.error_codes import CodedError
+from quill.core.settings_registry import LOCAL_SETTINGS as _MACHINE_LOCAL_SETTINGS
 from quill.core.storage import read_json, write_json_atomic
 
 #: Bump when the package document shape changes incompatibly.
@@ -118,7 +119,7 @@ PRIVATE_SECTION_IDS: frozenset[str] = frozenset(spec.id for spec in SECTION_SPEC
 #: Per-device path / device-state fields inside the otherwise-shareable
 #: ``settings`` section. These are scrubbed out of a profile package because
 #: they only make sense on the machine that wrote them.
-PRIVATE_SETTINGS_FIELDS: frozenset[str] = frozenset({
+PRIVATE_SETTINGS_FIELDS: frozenset[str] = _MACHINE_LOCAL_SETTINGS | frozenset({
     "read_aloud_dectalk_executable",
     "read_aloud_dectalk_dictionary",
     "read_aloud_piper_executable",

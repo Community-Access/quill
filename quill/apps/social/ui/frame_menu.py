@@ -126,6 +126,7 @@ class SocialMenuMixin:
                 if command_id == "check_updates":
                     self._release_check_menu_id = item_id
             if title == "&Help":
+                self._append_app_ai_menu(bar, "&AI")
                 from quill.ui.support_menu import append_get_help_item
                 from quill.ui.updates.shell import append_release_channel_item
 
@@ -150,6 +151,7 @@ class SocialMenuMixin:
     def _command_handlers(self) -> dict:
         """Command id -> what it runs: the menu and the key hook share this."""
         return {
+            **{key: getattr(self, handler) for key, _, handler in self._AI_ROWS if key},
             "compose": self.cmd_compose,
             "reply": self.cmd_reply,
             "quote": self.cmd_quote,

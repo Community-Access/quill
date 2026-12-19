@@ -24,7 +24,7 @@ from quill.io.office_text import (
 from quill.io.pages import read_pages_document
 from quill.io.pdf import extract_pdf_outline_entries, extract_pdf_text
 from quill.io.rtf import read_rtf_document
-from quill.io.sqlite_summary import format_sqlite
+from quill.io.sqlite_summary import format_sqlite as _format_sqlite
 from quill.io.text import read_text_document
 
 #: The Office formats File > Open reads through quill.io.office_text (Word's
@@ -42,7 +42,7 @@ def read_structured_document(
 ) -> Document:
     suffix = path.suffix.lower()
     if suffix in {".sqlite", ".db"}:
-        text = format_sqlite(path)
+        text = _format_sqlite(path)
         metadata = {"source_kind": "sqlite", "engine": "sqlite", "quality_score": 100}
     elif suffix in {".docx", ".docm"}:
         # .docm is a macro-enabled Word file: byte-for-byte the same OOXML

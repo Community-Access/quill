@@ -115,12 +115,19 @@ def iter_target_files(
     root: Path,
     recursive: bool,
     source_format: str,
+    *,
+    skip_output_folders: bool = False,
 ) -> Iterator[Path]:
     """Yield files in ``root`` whose extension matches ``source_format``.
 
     Filters by extension rather than by ``pandoc_format_for_path`` so we
     trust the wizard's source-format picker over the file's own extension —
     a folder of ``.txt`` files imported as Markdown should still be processed.
+
+    ``skip_output_folders`` leaves out anything inside an ``Output`` folder
+    under ``root`` in a recursive walk: with the ``subfolder`` layout those
+    are this tool's own earlier results, and converting them again would
+    feed a run its own output (#4699 D103).
     """
 
     if not root.is_dir():
@@ -132,7 +139,11 @@ def iter_target_files(
     matches: list[Path]
     if recursive:
         matches = sorted(
-            path for path in root.rglob("*") if path.is_file() and path.suffix.lower() in extensions
+            path
+            for path in root.rglob("*")
+            if path.is_file()
+            and path.suffix.lower() in extensions
+            and not (skip_output_folders and _inside_output_folder(path, root))
         )
     else:
         matches = sorted(
@@ -150,20 +161,96 @@ def output_path_for(source: Path, plan: BatchPlan) -> Path:
     the caller; this function does not touch the filesystem.
     """
 
-    target_exts = pandoc_formats.extensions_for(plan.target_format)
-    # Pick the canonical output extension. Prefer the longer / more common form
-    # so ``.html`` wins over ``.htm`` for screen-reader-friendlier filenames.
-    new_ext = max(target_exts, key=len) if target_exts else ".out"
-    new_name = source.stem + new_ext
+    new_name = source.stem + _target_extension(plan.target_format)
     if plan.output_layout == "subfolder":
-        return source.parent / "Output" / new_name
+        return source.parent / _OUTPUT_FOLDER / new_name
     return source.parent / new_name
+
+
+_OUTPUT_FOLDER = "Output"
+
+
+def _target_extension(target_format: str) -> str:
+    """The one extension a conversion to ``target_format`` writes.
+
+    The format table's ``primary_extension`` (``.md``, ``.html``) rather than
+    a pick from the unordered extension set, which tied in length for some
+    formats and so could differ between runs (#4699 D103).
+    """
+
+    primary = pandoc_formats.primary_extension_for(target_format)
+    if primary:
+        return primary
+    target_exts = sorted(pandoc_formats.extensions_for(target_format))
+    return target_exts[0] if target_exts else ".out"
+
+
+def _inside_output_folder(path: Path, root: Path) -> bool:
+    try:
+        parts = path.relative_to(root).parts[:-1]
+    except ValueError:
+        return False
+    return any(part.casefold() == _OUTPUT_FOLDER.casefold() for part in parts)
+
+
+def _path_key(path: Path) -> str:
+    # Windows names are case-insensitive: ``A.html`` and ``a.html`` are one file.
+    return str(path).casefold()
+
+
+def plan_destinations(plan: BatchPlan, sources: list[Path]) -> dict[Path, Path | None]:
+    """Map every source to a distinct destination, or to ``None`` when refused.
+
+    Three guarantees (#4699 D103):
+
+    * a destination is never a source file of this run (``same_folder`` with
+      a target extension the source format also reads would otherwise
+      replace the original before or after converting it);
+    * two sources never share a destination: ``notes.md`` and
+      ``notes.markdown`` both map to ``notes.html``, so every source after the
+      first (in sorted order, so the result is stable) is named after its own
+      extension instead, ``notes (markdown).html``;
+    * the mapping is pure, so the up-front overwrite prompt and the run
+      itself agree on every name.
+    """
+
+    source_keys = {_path_key(src) for src in sources}
+    taken: set[str] = set()
+    result: dict[Path, Path | None] = {}
+    for src in sources:
+        destination = output_path_for(src, plan)
+        if _path_key(destination) in taken:
+            ext_label = src.suffix.lstrip(".") or "file"
+            destination = destination.with_name(f"{src.stem} ({ext_label}){destination.suffix}")
+            counter = 2
+            base = destination
+            while _path_key(destination) in taken:
+                destination = base.with_name(f"{base.stem} {counter}{base.suffix}")
+                counter += 1
+        if _path_key(destination) in source_keys:
+            result[src] = None
+            continue
+        taken.add(_path_key(destination))
+        result[src] = destination
+    return result
+
+
+def _plan_sources(plan: BatchPlan) -> list[Path]:
+    return list(
+        iter_target_files(
+            plan.root,
+            plan.recursive,
+            plan.source_format,
+            skip_output_folders=plan.output_layout == "subfolder",
+        )
+    )
 
 
 def _pending_overwrite_outputs(plan: BatchPlan, sources: list[Path]) -> list[Path]:
     """Return the output paths that already exist (so the caller can prompt)."""
 
-    return [output_path_for(src, plan) for src in sources if output_path_for(src, plan).exists()]
+    destinations = plan_destinations(plan, sources)
+    return [dest for dest in destinations.values() if dest is not None and dest.exists()]
 
 
 def resolve_overwrite_decision(
@@ -177,7 +264,7 @@ def resolve_overwrite_decision(
 
     if plan.overwrite != "ask":
         return None
-    sources = list(iter_target_files(plan.root, plan.recursive, plan.source_format))
+    sources = _plan_sources(plan)
     pending = _pending_overwrite_outputs(plan, sources)
     if not pending:
         return None
@@ -204,7 +291,7 @@ def run_batch(
     """
 
     started = time.monotonic()
-    sources = list(iter_target_files(plan.root, plan.recursive, plan.source_format))
+    sources = _plan_sources(plan)
     total = len(sources)
 
     if total == 0:
@@ -221,6 +308,7 @@ def run_batch(
         )
 
     profile_flags = tuple(convert_profiles.flags_for_profile(plan.profile))
+    destinations = plan_destinations(plan, sources)
 
     # Honour the "ask" overwrite policy up-front by collecting every
     # would-overwrite path and prompting once. This is the batch-level
@@ -247,7 +335,21 @@ def run_batch(
             except Exception:  # noqa: BLE001
                 logger.exception("batch_convert progress callback raised")
 
-        destination = output_path_for(source, plan)
+        planned = destinations.get(source)
+        if planned is None:
+            entries.append(
+                BatchEntry(
+                    source=source,
+                    output=None,
+                    success=False,
+                    warning_count=0,
+                    error="Skipped: the converted file would replace a source file of this batch.",
+                    duration_seconds=0.0,
+                )
+            )
+            skipped += 1
+            continue
+        destination = planned
         # Ensure the destination parent exists. Done lazily per file so the
         # ``Output/`` subfolder is created on first write only.
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -376,5 +478,6 @@ __all__ = [
     "OutputLayout",
     "iter_target_files",
     "output_path_for",
+    "plan_destinations",
     "run_batch",
 ]

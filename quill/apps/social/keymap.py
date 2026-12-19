@@ -23,7 +23,15 @@ _MOD_ORDER = ("Ctrl", "Alt", "Shift")
 
 # Default bindings straight from PRD 10.1. Command ids are stable identifiers
 # the command registry also uses.
+# The number keys already open views. Use the family alternative set.
+AI_KEYS = {
+    "tools.hosted_ai_chat_key": "Ctrl+Shift+8",
+    "tools.hosted_ai_which": "Ctrl+F8",
+    "tools.hosted_ai_choose": "Ctrl+Shift+F8",
+    "social.describe": "Ctrl+F5",
+}
 DEFAULT_BINDINGS: dict[str, str] = {
+    **AI_KEYS,
     "compose": "Ctrl+N",
     "reply": "Ctrl+R",
     "repost": "Ctrl+Shift+R",

@@ -381,3 +381,48 @@ def test_batch_is_found_among_routes_not_namespaces() -> None:
     assert info.supports("batch/v1")
     assert info.supports("wp/v2")
     assert not info.supports("wp-site-health/v1")
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["写真.jpg", "Ελλάδα.png", "café.jpg", "🎉 party.gif", "naïvé.webp"],
+)
+def test_upload_carries_a_unicode_filename_to_wordpress(name: str) -> None:
+    """#4699 D118: WordPress takes the plain filename's bytes as UTF-8; the header
+    must survive http.client's Latin-1 encoding and decode back to the name."""
+    seen = {}
+
+    def upload(req, _q):
+        seen["disposition"] = req.get_header("Content-disposition")
+        return {"id": 3, "source_url": "https://radio.example/u/x", "mime_type": "image/jpeg"}
+
+    fake = FakeSite().on("POST", "/wp-json/wp/v2/media", upload)
+    _api(fake).upload("wp/v2/media", name, b"DATA", "image/jpeg")
+    header = seen["disposition"]
+    on_the_wire = header.encode("latin-1")  # what http.client.putheader does
+    assert f'filename="{name}"'.encode() in on_the_wire
+    from urllib.parse import quote
+
+    assert f"filename*=UTF-8''{quote(name, safe='')}" in header
+
+
+@pytest.mark.parametrize(
+    "hostile",
+    ['a"; filename="evil.php', "a\r\nX-Injected: 1.jpg", r"back\slash.jpg", '""', "\x00\x7f"],
+)
+def test_upload_filename_cannot_break_out_of_the_header(hostile: str) -> None:
+    from quill.core.wordpress.api import upload_disposition
+
+    header = upload_disposition(hostile)
+    assert header.count('"') == 2 or "filename*=" in header
+    assert "\r" not in header and "\n" not in header and "\\" not in header
+    assert "\x00" not in header and "\x7f" not in header
+    header.encode("latin-1")
+    assert upload_disposition(hostile) != 'attachment; filename=""'
+
+
+def test_upload_accepts_an_undecodable_windows_name() -> None:
+    from quill.core.wordpress.api import upload_disposition
+
+    header = upload_disposition("bad\udc80name.jpg")
+    header.encode("latin-1")
