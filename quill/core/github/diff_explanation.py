@@ -22,6 +22,20 @@ class GitHubDiffExplanationRequest:
     omitted: bool
 
 
+def line_source(url: str, patch: str) -> str:
+    """Anchor only to added lines that exist in the selected head."""
+    from quill.core.github.diff_lines import parse_diff_lines
+
+    lines = [
+        line.new_line
+        for line in parse_diff_lines(patch)
+        if line.kind == "added" and line.new_line > 0
+    ]
+    if not lines or not url:
+        return url
+    return f"{url}#L{lines[0]}" + (f"-L{lines[-1]}" if len(lines) > 1 else "")
+
+
 def build_diff_explanation_request(
     repository: str,
     diff: GitHubPullDiff,
@@ -41,6 +55,7 @@ def build_diff_explanation_request(
         if diff.head_sha
         else ""
     )
+    source_file_url = line_source(source_file_url, pull_file.patch)
     review_url = f"https://github.com/{repository}/pull/{diff.number}/files"
     prompt = (
         "Explain the selected pull-request change in plain language. Use only the "

@@ -469,6 +469,7 @@
   "quill/ui/github_pr_review_dialog.py::GitHubPullReviewDialog._text_entry::wx.TextEntryDialog": "native",
   "quill/ui/github_pr_review_extras.py::GitHubPullReviewExtrasMixin._edit_pending::wx.TextEntryDialog": "native",
   "quill/ui/github_pr_review_extras.py::GitHubPullReviewExtrasMixin._react_to_thread_comment::wx.SingleChoiceDialog": "native",
+  "quill/ui/github_pr_review_menus.py::GitHubPullReviewMenusMixin._checklist::wx.SingleChoiceDialog": "native",
   "quill/ui/github_pr_review_merge.py::GitHubPullReviewMergeMixin._enable_auto_merge::wx.SingleChoiceDialog": "native",
   "quill/ui/github_projects_dialog.py::GitHubProjectsDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/github_projects_dialog_actions.py::GitHubProjectsActionsMixin._choose::wx.SingleChoiceDialog": "native",
