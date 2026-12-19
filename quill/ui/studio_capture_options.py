@@ -153,8 +153,10 @@ class CaptureOptionsMixin:
             self.setups.SetItems(sorted(load_workspaces()))
             self.setups.SetStringSelection(self.setup_name.GetValue().strip())
             self._announce("Capture setup saved. Output folder and AI consent were not saved.")
-        except Exception as error:
+        except ValueError as error:  # core raises plain, speakable sentences
             self._announce(f"Could not save the setup: {error}")
+        except Exception:  # never speak raw exception text (#4697)
+            self._announce("Could not save the setup. Check that the setups file can be written.")
 
     def _load_setup(self, event):
         try:
@@ -185,8 +187,10 @@ class CaptureOptionsMixin:
             self._announce(
                 "Setup selected. Review the source before capture; output folder is unchanged."
             )
-        except Exception as error:
-            self._announce(f"Could not load this setup: {error}. Choose the source again.")
+        except ValueError as error:  # workspace_target refuses in plain words
+            self._announce(f"Could not load this setup. {error}")
+        except Exception:  # never speak raw exception text (#4697)
+            self._announce("Could not load this setup. Choose the source again.")
 
     def _remove_setup(self, event):
         name = self.setups.GetStringSelection().strip()

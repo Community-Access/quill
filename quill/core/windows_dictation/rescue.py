@@ -32,6 +32,7 @@ wx-free.
 from __future__ import annotations
 
 import json
+import math
 import time
 import uuid
 from collections.abc import Callable
@@ -190,13 +191,31 @@ class DictationKeep:
 
     # -- history (opt-in) ------------------------------------------------------ #
 
-    def _history(self) -> list[dict[str, object]]:
+    def _history(self) -> list[dict[str, object]] | None:
+        """The stored rows; ``None`` when the file is there but unreadable.
+
+        ``None`` is not "no history": a locked, damaged or hand-edited file is
+        left exactly as it is, never rewritten with this run's rows (#4697).
+        """
         try:
             data = json.loads(self.history_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except FileNotFoundError:
             return []
-        rows = data.get("phrases", []) if isinstance(data, dict) else []
+        except (OSError, ValueError):
+            return None
+        rows = data.get("phrases") if isinstance(data, dict) else None
+        if not isinstance(rows, list):
+            return None
         return [row for row in rows if isinstance(row, dict)]
+
+    @staticmethod
+    def _at(row: dict[str, object]) -> float | None:
+        """The row's timestamp, or ``None`` for a hand-edited one (#4697)."""
+        try:
+            at = float(str(row.get("at", 0)))
+        except ValueError:
+            return None
+        return at if math.isfinite(at) else None
 
     def _write_history(self, rows: list[dict[str, object]]) -> None:
         if not rows:
@@ -211,7 +230,12 @@ class DictationKeep:
 
     def _fresh(self, rows: list[dict[str, object]], days: int) -> list[dict[str, object]]:
         oldest = self._clock() - days * 86400
-        return [row for row in rows if float(str(row.get("at", 0))) >= oldest][-_HISTORY_CAP:]
+        # A row whose timestamp cannot be read is kept as it is but never shown.
+        return [row for row in rows if self._kept_row(row, oldest)][-_HISTORY_CAP:]
+
+    def _kept_row(self, row: dict[str, object], oldest: float) -> bool:
+        at = self._at(row)
+        return at is None or at >= oldest
 
     def remember(self, text: str, days: int) -> None:
         """Add a written phrase to the history; with *days* 0, there is none."""
@@ -225,7 +249,10 @@ class DictationKeep:
             sealed = self._seal(text)
         except Exception:  # noqa: BLE001 - not sealed, not kept
             return
-        rows = self._fresh(self._history(), days)
+        stored = self._history()
+        if stored is None:  # unreadable: leave the file alone, keep nothing
+            return
+        rows = self._fresh(stored, days)
         at = self._clock()
         self._added.add(at)
         rows.append({"at": at, "text": sealed})
@@ -238,13 +265,15 @@ class DictationKeep:
         if not days:
             return []
         rows = self._history()
+        if rows is None:
+            return []
         fresh = self._fresh(rows, days)
         if len(fresh) != len(rows):
             self._write_history(fresh)
         out: list[Kept] = []
         for index, row in enumerate(fresh):
-            at = float(str(row.get("at", 0)))
-            if earlier_only and at in self._added:
+            at = self._at(row)
+            if at is None or (earlier_only and at in self._added):
                 continue
             try:
                 text = self._unseal(str(row.get("text", "")))
@@ -256,8 +285,10 @@ class DictationKeep:
     def forget(self, entry: Kept) -> None:
         """Take one phrase out of the history."""
         rows = self._history()
+        if rows is None:
+            return
         _index, _sep, at = entry.entry_id[1:].partition(":")
-        kept = [row for row in rows if repr(float(str(row.get("at", 0)))) != at]
+        kept = [row for row in rows if repr(self._at(row)) != at]
         if len(kept) != len(rows):
             self._write_history(kept)
 
