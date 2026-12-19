@@ -4924,6 +4924,36 @@ Control coverage: 413 audited sites (413 helped).
 
 **Retire Tier.** Stop offering one of your tiers; sponsors on it stay.
 
+**Expand.** Show or hide the sub-issues.
+
+**Add Sub-issue.** Choose an existing issue to link here.
+
+**Cut.** Choose a new parent with Paste as Sub-issue.
+
+**Paste as Sub-issue.** Move the cut issue under this one.
+
+**Move Up.** Move before the preceding sibling.
+
+**Move Down.** Move after the following sibling.
+
+**Indent.** Make this a child of the issue above.
+
+**Outdent.** Move to the level of its parent.
+
+**Remove from Parent.** Keep the issue and remove its parent link.
+
+**Create Sub-issue.** Create and link a new issue here.
+
+**Set Plan Root.** Remember where this plan starts on this device.
+
+**Expand All Below.** Show the issues under this one.
+
+**Collapse All Below.** Hide the issues under this one.
+
+**Copy Outline.** Copy the loaded plan as an outline.
+
+**Copy Reference.** Copy this issue's number with a number sign.
+
 ### Every Workbench option
 
 **General: Open the Workbench on.** Where the window opens when no menu row asks for a place: My GitHub (Start Here until you have signed in), Inbox, Start Here, or wherever you were last time.
