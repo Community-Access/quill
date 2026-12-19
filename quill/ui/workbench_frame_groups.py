@@ -116,6 +116,10 @@ class WorkbenchGroupsMixin:
         list is filled again. True leaves selection and focus alone, so a value
         that changed on a row you are not on is not read, and no row is read again.
         """
+        from quill.ui.workbench_tree_view import TreeRowView
+
+        if isinstance(getattr(self, "rows_view", None), TreeRowView):
+            return self.rows_view.update_in_place(rows, cells)
         shown = getattr(self, "_shown_cells", [])
         changes = changed_cells(shown, cells)
         old_rows = getattr(self, "rows", [])
@@ -137,7 +141,10 @@ class WorkbenchGroupsMixin:
             for index, row in enumerate(rows):
                 if wanted and row_identity(row) == wanted:
                     return index
-        return landing_index(self.rows, self.list.GetFocusedItem(), rows)
+        view = getattr(self, "rows_view", None)
+        return landing_index(
+            self.rows, view.focused_index() if view else self.list.GetFocusedItem(), rows
+        )
 
     # -- groups as tree nodes -------------------------------------------------------
 
@@ -177,6 +184,8 @@ class WorkbenchGroupsMixin:
             self.tree.SelectItem(back_to)
 
     def _show_group(self, ref: GroupRef) -> None:
+        if hasattr(self, "rows_view"):
+            self.use_tree_rows(False)
         _item, rows = self._groups.get(ref, (None, []))
         wanted, self._group_place = getattr(self, "_group_place", ""), ""
         self.rows = list(rows)
@@ -199,6 +208,9 @@ class WorkbenchGroupsMixin:
         ``Select`` then ``Focus`` is two changes, and JAWS read the row once for
         each; one ``SetItemState`` with both states is read once.
         """
+        if hasattr(self, "rows_view"):
+            self.rows_view.focus_index(index)
+            return
         wx = self._wx
         for other in self.selected_indices():
             if other != index:

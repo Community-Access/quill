@@ -5303,6 +5303,9 @@ Control coverage: 413 audited sites (413 helped).
 #### WorkbenchStatusBar (`quill/ui/workbench_status_bar.py`)
 
 - `self.panel`: F6 reaches the status bar; arrows move across its cells.
+#### TreeRowView (`quill/ui/workbench_tree_view.py`)
+
+- `control`: Right expands an issue and Left collapses it. Shift+F10 opens its menu.
 
 ## QUILL Lite
 

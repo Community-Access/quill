@@ -420,6 +420,16 @@ class WorkbenchCommandsMixin:
         if text_box is not None:
             text_box.SelectAll()
             return
+        from quill.ui.workbench_tree_view import TreeRowView
+
+        view = getattr(self, "rows_view", None)
+        if isinstance(view, TreeRowView):
+            view.marked.update(view.keys)
+            for item in view.items:
+                view.control.SetItemBold(item, True)
+            self.status.refresh()
+            self.say_selection()
+            return
         self._select_all_suppress_refresh = True
         try:
             for index in range(self.list.GetItemCount()):

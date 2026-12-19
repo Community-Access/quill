@@ -1812,5 +1812,6 @@
   "quill/ui/workbench_properties_sheet.py::PropertiesSheet._control::wx.ListBox": "modal-hook",
   "quill/ui/workbench_properties_sheet.py::PropertiesSheet._control::wx.TextCtrl": "modal-hook",
   "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor._control::wx.Choice": "modal-hook",
-  "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor._control::wx.TextCtrl": "modal-hook"
+  "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor._control::wx.TextCtrl": "modal-hook",
+  "quill/ui/workbench_tree_view.py::TreeRowView.create::wx.TreeCtrl": "modal-hook"
 }
