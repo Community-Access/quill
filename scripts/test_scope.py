@@ -87,8 +87,8 @@ SCOPES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         ("quill/core/weather", "quill/ui/weather/", "quill/apps/weather.py", "standalone/weather/"),
     ),
     "social": (
-        ("standalone/social/tests",),
-        ("standalone/social/",),
+        ("tests/unit/social",),
+        ("standalone/social/", "quill/apps/social/"),
     ),
     "beacon": (
         ("tests/unit/apps/test_*beacon*.py",),
