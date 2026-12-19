@@ -71,3 +71,24 @@ def test_offsets_convert_both_ways_around_emoji() -> None:
     assert text_index(text, 2, platform="win32") == 2, "inside a pair: the character after"
     assert text_index(text, 99, platform="win32") == len(text)
     assert native_offset(text, 3, platform="linux") == text_index(text, 3, platform="linux") == 3
+
+
+def test_dictation_line_bounds_reach_the_ends_of_a_long_line() -> None:
+    """#4511: a line longer than the read window either side of the caret."""
+    from quill.ui.windows_dictation_ports import EditorDocument
+
+    line = "word " * 2100  # 10,500 characters, no newline
+    text = "first\n" + line + "\nlast"
+    line_start = len("first\n")
+    caret = line_start + 5250
+    document = EditorDocument.__new__(EditorDocument)
+    document._control = _Utf16Control(text, caret)
+    assert document.line_bounds() == (line_start, line_start + len(line))
+
+    whole = EditorDocument.__new__(EditorDocument)  # no newline at all: the file's ends
+    whole._control = _Utf16Control(line, 9000)
+    assert whole.line_bounds() == (0, len(line))
+
+    empty = EditorDocument.__new__(EditorDocument)  # an empty line
+    empty._control = _Utf16Control("a\n\nb", 2)
+    assert empty.line_bounds() == (2, 2)
