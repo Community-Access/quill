@@ -19,6 +19,7 @@ Two things live here rather than in the dialog:
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -118,9 +119,28 @@ def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
             # "New podcasts sync: No" kept these on this device (ear.md 6.10).
             config.local_only = sorted(set(config.local_only) | set(report.newly_local))
             try:
-                places_config.save(app_data_dir(), config)
-            except OSError:
-                pass  # the next sync decides again, and says so again
+                # Sync Now receives an unsaved form. Only the report owns these fields.
+                import json
+
+                from quill.core.storage import write_json_atomic
+
+                path = places_config.config_path(app_data_dir())
+                try:
+                    current = json.loads(path.read_text(encoding="utf-8"))
+                except FileNotFoundError:
+                    current = {}
+                if not isinstance(current, dict):
+                    raise ValueError
+                if report.new_device_id:
+                    current["device_id"] = report.new_device_id
+                if report.newly_local:
+                    previous = places_config.PlacesConfig.from_dict(current)
+                    current["local_only"] = sorted(
+                        set(previous.local_only) | set(report.newly_local)
+                    )
+                write_json_atomic(path, current)
+            except (OSError, ValueError, TypeError):
+                said.append("Check your data folder because device changes could not be saved.")
         said.append(report.summary())
     if not said:
         return "Nothing is switched on to sync."
@@ -153,24 +173,30 @@ def open_sync_places(host: Any) -> None:
         config=config,
         phrase=load_phrase(),
         on_save=_save,
-        sync_now=lambda cfg, phrase: sync_now_with_open_library(host, cfg, phrase),
+        prepare_sync=lambda cfg, phrase: _prepare_manual(host, cfg, phrase),
         announce=getattr(host, "_announce", None),
         show_modal_dialog=getattr(host, "_show_modal_dialog", None),
     ).show()
 
 
 def sync_now_with_open_library(host: Any, config: places_config.PlacesConfig, phrase: str) -> str:
-    """Keep a playback-only manual import visible to the already-open Cast window.
+    return _prepare_manual(host, config, phrase)()()
 
-    Sync Now uses a separately loaded library. Never replace the host's whole
-    library (which may hold newer local choices), and never alter a loaded
-    player's model. This conservative path leaves other sync scopes alone.
-    """
+
+def _prepare_manual(
+    host: Any, config: places_config.PlacesConfig, phrase: str
+) -> Callable[[], Callable[[], str]]:
+    """Capture UI state now, do disk work in the worker and apply on the UI thread."""
+
+    def simple() -> Callable[[], str]:
+        outcome = sync_once(config, phrase)
+        return lambda: outcome
+
     if getattr(host, "_startup_app_id", None) != "cast":
-        return sync_once(config, phrase)
+        return simple
     live = getattr(host, "_podcast_library", None)
     if live is None or not config.interchange or config.encrypted or config.share_subscriptions:
-        return sync_once(config, phrase)
+        return simple
 
     from quill.core.podcasts.library_payload import serialize
     from quill.core.podcasts.subscriptions import load_library
@@ -183,17 +209,41 @@ def sync_now_with_open_library(host: Any, config: places_config.PlacesConfig, ph
         or getattr(state, "show_id", None)
         or getattr(state, "episode_guid", None)
     ):
-        return "Stop the loaded episode before reading places from another device."
+        return lambda: lambda: "Stop the loaded episode before reading places from another device."
     data_dir = _data_dir(host)
-    try:
-        before = load_library(data_dir, strict=True)
-        if serialize(live) != serialize(before):
-            return "The open podcast library has unsaved changes. Save them before syncing."
-        said = sync_once(config, phrase)
-        after = load_library(data_dir, strict=True)
-    except Exception:
-        return "The podcast library could not be checked safely. No open episode was changed."
+    snapshot = serialize(live)
 
+    def work() -> Callable[[], str]:
+        try:
+            before = load_library(data_dir, strict=True)
+            if snapshot != serialize(before):
+                return lambda: (
+                    "The open podcast library has unsaved changes. Save them before syncing."
+                )
+            said = sync_once(config, phrase)
+            after = load_library(data_dir, strict=True)
+        except Exception:
+            return lambda: (
+                "The podcast library could not be checked safely. No open episode was changed."
+            )
+
+        def finish() -> str:
+            player = getattr(getattr(host, "_podcast_controller", None), "state", None)
+            if (
+                getattr(host, "_podcast_library", None) is live
+                and getattr(player, "state", None) is PodcastPlayerState.STOPPED
+                and not getattr(player, "show_id", None)
+                and not getattr(player, "episode_guid", None)
+            ):
+                _apply_places(live, before, after)
+            return said
+
+        return finish
+
+    return work
+
+
+def _apply_places(live: Any, before: Any, after: Any) -> None:
     before_shows = {show.id: show for show in before.shows}
     after_shows = {show.id: show for show in after.shows}
     fields = ("position_ms", "played", "position_updated_at", "last_played_on")
@@ -218,7 +268,6 @@ def sync_now_with_open_library(host: Any, config: places_config.PlacesConfig, ph
                 continue  # A local choice made while Sync Now ran wins in this window.
             for field in fields:
                 setattr(episode, field, getattr(new, field))
-    return said
 
 
 def sync_in_background(host: Any) -> bool:
