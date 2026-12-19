@@ -246,9 +246,8 @@ APPENDIX_B: tuple[Home, ...] = (
     Home(_B, "Possible Duplicate Issues (check when filing)", "Close or Reopen... closes as a "
          "duplicate of an issue named; Not a Duplicate... on an issue's context menu",
          ("row:issue.close_reopen", "row:issue.not_duplicate",
-          "code:quill/ui/github_items_dialog_issue_templates.py#Possible Duplicate Issues"),
-         reason="Find Possible Duplicates is not built in the Workbench yet; the check when "
-         "filing runs in the classic New Issue form only.",
+          "code:quill/core/github/intake.py#Possible Duplicate Issues"),
+         reason="New Issue can search titles before the final confirmation.",
          sheet="Issue > Relationships: linked", sheet_refs=("sheet:issue.relationships.linked",)),
     Home(_B, "Projects and Dependencies, Edit Project Field..., Refresh Board", "The Projects "
          "node; Projects... on an issue or pull request; Repository Actions... > Projects...",

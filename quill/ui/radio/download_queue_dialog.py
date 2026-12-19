@@ -295,17 +295,24 @@ class DownloadQueueDialog:
         if self._open_folder is not None:
             opened = bool(self._open_folder(folder))
         else:
-            # The shared, tested argv -- the split "/select," form Explorer
-            # ignores, opening Documents instead, is a bug this repo already hit
-            # once and does not need to hit twice.
-            import subprocess
-
-            from quill.core.file_manager import reveal_command
+            try:
+                saved = Path(item.path).is_file()
+            except OSError:
+                saved = False
+            if not saved:
+                # Explorer asked to select a file that is not there opens
+                # Documents instead, and "Showing it" would be untrue.
+                self._announce(f"{item.name} is no longer in {folder}.")
+                return False
+            # The shared launcher (#4694 row 67): the tested argv -- the split
+            # "/select," form Explorer ignores is a bug this repo already hit
+            # once -- run through safe_subprocess, bounded and logged.
+            from quill.core.file_manager import reveal_in_file_manager
 
             try:
-                subprocess.Popen(reveal_command(item.path))  # noqa: S603
+                reveal_in_file_manager(item.path)
                 opened = True
-            except OSError:
+            except (OSError, ValueError):
                 opened = False
         self._announce(
             f"Showing {item.name} in {folder}." if opened else "That folder could not be opened."

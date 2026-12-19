@@ -307,3 +307,25 @@ def test_default_runner_reads_utf8_and_survives_undefined_cp1252_bytes():
     code, out, _err = _default_runner([sys.executable, "-c", script], "", 30.0)
     assert code == 0
     assert "café" in out  # decoded as UTF-8, not mojibake; no UnicodeDecodeError
+
+
+def test_nonzero_exit_stderr_is_capped_and_redacted():
+    """#4694 row 18: a failed engine's stderr is cut to its tail and scrubbed of tokens."""
+    ee.set_external_engines_enabled(True)
+    ee.save_engine_config(ee.EngineConfig("a11y", command=("node", "x.js"), enabled=True))
+    token = "ghp_" + "A" * 36
+    noise = "trace line\n" * 5000
+
+    def runner(command, stdin_text, timeout):
+        return 1, "", noise + f"auth {token}\nreal reason here"
+
+    result = ee.run_request(
+        ee.load_engine_config("a11y"),
+        ee.JsonlRequest("audit"),
+        which=lambda name: _ABS_NODE,
+        runner=runner,
+    )
+    assert result.ok is False
+    assert "real reason here" in result.error
+    assert token not in result.error
+    assert len(result.error) < 1000

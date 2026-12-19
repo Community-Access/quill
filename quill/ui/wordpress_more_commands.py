@@ -14,16 +14,16 @@ from typing import TYPE_CHECKING, Any
 from quill.core.wordpress import checks as chk
 from quill.core.wordpress import local as lc
 from quill.core.wordpress import site as wp
-from quill.core.wordpress import site_media as wpm
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_item_dialogs as idlg
 from quill.ui.wordpress_check_commands import reading_level_line
+from quill.ui.wordpress_publish_undo import PublishUndo
 
 if TYPE_CHECKING:
     from quill.core.wordpress import sites as st
 
 
-class WordPressMoreCommands:
+class WordPressMoreCommands(PublishUndo):
     # Provided by WordPressCommands.
     host: Any
     local: lc.LocalStore
@@ -53,14 +53,20 @@ class WordPressMoreCommands:
                 return
             publish = updating = kept
         html, problems = self.to_html(copy)  # type: ignore[attr-defined]
-        if problems:
+        if problems and not (publish and hasattr(self.host, "press_preflight")):
             self.host.announce(
                 f"{len(problems)} lines could not be turned into blocks; Check Before "
                 f"Publishing lists them."
             )
-        if publish and not updating and not self._confirm_publish(copy, profile, html):
+        if (
+            publish
+            and (not updating or hasattr(self.host, "press_preflight"))
+            and not self._confirm_publish(copy, profile, html, problems)
+        ):
             return
         api = self.api(profile)  # type: ignore[attr-defined]
+
+        previous: list[wp.Item] = []
 
         def done(result: tuple[str, Any]) -> None:
             kind, value = result
@@ -68,14 +74,27 @@ class WordPressMoreCommands:
                 self._conflict(copy, profile, value, publish)
                 return
             self._sent(copy, profile, value)
+            if hasattr(self.host, "press_preflight"):
+                self.remember_publication(copy, profile, value, previous)
 
         # A failure on the way re-reads the site, then offers Try Again or
         # queues the send (5.10; wordpress_offline_commands.py).
         self.send_in_background(  # type: ignore[attr-defined]
-            copy, profile, publish, lambda: self.send_work(api, copy, publish), done
+            copy,
+            profile,
+            publish,
+            lambda: self.send_work(api, copy, publish, previous=previous),
+            done,
         )
 
-    def send_work(self, api: Any, copy: lc.WorkingCopy, publish: bool) -> tuple[str, Any]:
+    def send_work(
+        self,
+        api: Any,
+        copy: lc.WorkingCopy,
+        publish: bool,
+        *,
+        previous: list[wp.Item] | None = None,
+    ) -> tuple[str, Any]:
         """The send itself, off the UI thread: conflict check, uploads, create or update.
 
         Shared by the menu's send and the offline queue, so a queued publish
@@ -88,6 +107,8 @@ class WordPressMoreCommands:
             if conflict is not None:
                 return "conflict", conflict
             before = wp.load_item(api, copy.kind, copy.remote_id)
+            if previous is not None:
+                previous.append(before)
             self.local.add_version(
                 copy, lc.REASON_SITE_BEFORE_UPDATE, text=before.content, title=before.title
             )
@@ -117,12 +138,24 @@ class WordPressMoreCommands:
         )
         return None if index is None else index == 0
 
-    def _confirm_publish(self, copy: lc.WorkingCopy, profile: st.SiteProfile, html: str) -> bool:
+    def _confirm_publish(
+        self,
+        copy: lc.WorkingCopy,
+        profile: st.SiteProfile,
+        html: str,
+        problems: list[str] | None = None,
+    ) -> bool:
         findings = chk.check_content(
             html, title=copy.title, site_name=profile.name, default_site_name=self._default_name()
         )
         summary = chk.summary_line(findings)
         verb = "Update" if copy.remote_id and copy.status == "publish" else "Publish"
+        if hasattr(self.host, "press_preflight"):
+            from quill.ui.wordpress_press_publish import confirm
+
+            return confirm(
+                self.host, copy.title or "untitled", profile.name, verb, findings, problems or []
+            )
         message = f"{verb} '{copy.title or 'untitled'}' on {profile.name}?\n\n{summary}"
         if findings:
             message += "\n\n" + "\n".join(f"- {f.message}" for f in findings[:8])
@@ -172,7 +205,14 @@ class WordPressMoreCommands:
             self.local.save(copy)
             self._send(publish=publish)
 
-    def _sent(self, copy: lc.WorkingCopy, profile: st.SiteProfile, saved: wp.Item) -> None:
+    def _sent(
+        self,
+        copy: lc.WorkingCopy,
+        profile: st.SiteProfile,
+        saved: wp.Item,
+        *,
+        confirmed_at: str = "",
+    ) -> None:
         was_public = copy.status == "publish" and bool(copy.remote_id)
         if not copy.remote_id:
             self.local.rekey(copy, saved.id)
@@ -183,12 +223,27 @@ class WordPressMoreCommands:
         self._reconcile_uploads(copy)
         if saved.status == "publish":
             self.local.add_version(copy, lc.REASON_PUBLISHED)
-            self.host.set_clipboard_text(saved.link)
-            self.host.announce(f"Published on {profile.name}. The address is on the clipboard.")
+            if hasattr(self.host, "press_preflight"):
+                from quill.ui.wordpress_press_publish import published
+
+                published(
+                    self.host,
+                    copy.title or "untitled",
+                    profile.name,
+                    saved.link,
+                    was_public,
+                    confirmed_at,
+                )
+            else:
+                self.host.set_clipboard_text(saved.link)
+                self.host.announce(f"Published on {profile.name}. The address is on the clipboard.")
         elif saved.status == "pending":
             self.host.announce(f"Submitted for review on {profile.name}.")
         else:
-            self.host.announce(f"Draft saved to {profile.name}. It is not public.")
+            if confirmed_at:
+                self.host.announce(f"Draft saved to {profile.name} at {confirmed_at}.")
+            else:
+                self.host.announce(f"Draft saved to {profile.name}. It is not public.")
         # The queue, the autosave timer, and "Add it to a menu?" (5.9).
         self.after_sent(copy, profile, saved, was_public=was_public)  # type: ignore[attr-defined]
 
@@ -209,14 +264,13 @@ class WordPressMoreCommands:
             if not path.exists():
                 continue
             content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-            media = wpm.upload_media(
-                api,
-                path.name,
-                path.read_bytes(),
-                content_type,
-                alt_text=str(pending.get("alt", "")),
-                caption=str(pending.get("caption", "")),
-            )
+            from quill.core.wordpress.upload_recovery import upload_picture
+
+            try:
+                media = upload_picture(api, pending, path.name, path.read_bytes(), content_type)
+            finally:
+                if pending.get("check_upload"):
+                    self.local.save(copy)
             swaps[path.as_uri()] = media.source_url
             if pending.get("featured"):
                 copy.properties["featured_media"] = media.id
@@ -453,6 +507,8 @@ class WordPressMoreCommands:
         if found is None:
             return
         copy, profile = found
+        if hasattr(self.host, "press_preflight"):
+            copy.text = self.host.current_text()
         html, problems = self.to_html(copy)  # type: ignore[attr-defined]
         findings = chk.check_content(
             html, title=copy.title, site_name=profile.name, default_site_name=self._default_name()

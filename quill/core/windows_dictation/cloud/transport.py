@@ -45,10 +45,19 @@ __all__ = [
     "create_connection",
     "failure",
     "failing_as",
+    "read_error_body",
     "read_json",
     "require_host",
     "urlopen",
 ]
+
+#: One WebSocket message. Speech events are small; this refuses a runaway
+#: rather than holding all of it (#4694 row 51).
+MAX_MESSAGE_BYTES = 4 * 1024 * 1024
+#: A provider's JSON answer: a transcript, a token or a status.
+MAX_ANSWER_BYTES = 16 * 1024 * 1024
+#: An error body is a sentence or two.
+MAX_ERROR_BYTES = 64 * 1024
 
 
 def urlopen(request: Any, *, timeout: float = 30.0) -> Any:
@@ -81,19 +90,27 @@ def create_connection(url: str, headers: Mapping[str, str] | None = None) -> Any
         additional_headers=dict(headers or {}),
         ssl=verified_ssl_context(),
         open_timeout=15,
-        max_size=None,
+        max_size=MAX_MESSAGE_BYTES,
     )
 
 
 def read_json(response: Any) -> Any:
-    """The JSON body of *response*, or ``{}`` when there is none."""
-    raw = response.read()
+    """The JSON body of *response*, or ``{}`` when there is none; read no
+    further than :data:`MAX_ANSWER_BYTES` (#4694 row 51)."""
+    raw = response.read(MAX_ANSWER_BYTES + 1)
     if not raw:
         return {}
+    if len(raw) > MAX_ANSWER_BYTES:
+        raise CloudSpeechError("The provider's answer was larger than QUILL reads.")
     try:
         return json.loads(raw.decode("utf-8", errors="replace"))
     except ValueError:
         raise CloudSpeechError("The provider's answer could not be read.") from None
+
+
+def read_error_body(error: HTTPError) -> str:
+    """The start of *error*'s body as text, at most :data:`MAX_ERROR_BYTES`."""
+    return error.read(MAX_ERROR_BYTES).decode("utf-8", errors="replace")
 
 
 def _status_of(error: BaseException) -> int:

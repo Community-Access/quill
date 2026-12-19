@@ -80,3 +80,39 @@ def test_a_picture_from_the_web_is_never_downloaded_to_embed_it() -> None:
     assert has_remote_resources("![logo](https://example.com/a.png)")
     assert has_remote_resources('<img alt="x" src="//cdn.example.com/a.png">')
     assert not has_remote_resources("![logo](pics/a.png) and [site](https://example.com)")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "![logo][brand]\n\n[brand]: https://example.com/a.png",
+        "![brand][]\n\n[Brand]: <//cdn.example.com/a.png>",
+        '![brand]\n\n   [brand]: http://example.com/a.png "Logo"',
+        '<link rel="stylesheet" href="https://cdn.example.com/site.css">',
+        '<script src="https://cdn.example.com/app.js"></script>',
+        '<iframe title="map" src="https://maps.example.com/embed"></iframe>',
+        '<img alt="x" src="a.png" srcset="a.png 1x, https://cdn.example.com/a@2x.png 2x">',
+        '<video poster="https://example.com/still.jpg" controls></video>',
+        '<object data="//example.com/chart.svg"></object>',
+        "<div style=\"background: url('https://example.com/bg.png')\"></div>",
+        "<style>@import url(https://example.com/more.css);</style>",
+        '<style>@import "//example.com/more.css";</style>',
+    ],
+)
+def test_every_kind_of_web_resource_is_seen_4694(text: str) -> None:
+    """#4694 row 57: each of these would be fetched by --embed-resources."""
+    assert has_remote_resources(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "[site][home]\n\n[home]: https://example.com",  # a link, not a picture
+        "![logo][brand]\n\n[brand]: pics/a.png\n\n[other]: https://example.com",
+        '<a href="https://example.com">site</a> <img alt="x" src="pics/a.png">',
+        '<img alt="x" srcset="a.png 1x, b.png 2x">',
+        '<div style="background: url(pics/bg.png)"></div>',
+    ],
+)
+def test_local_pictures_and_plain_links_still_embed_4694(text: str) -> None:
+    assert not has_remote_resources(text)

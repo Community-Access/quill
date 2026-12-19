@@ -6,8 +6,10 @@ from collections.abc import Callable
 
 import wx
 
+from quill.core.hygiene.engine import refresh_after_fix
 from quill.core.hygiene.findings import HygieneFinding
 from quill.core.i18n import _
+from quill.core.read_only_guards import DocumentReadOnlyError
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip, dip_size
 from quill.ui.spoken_name import set_spoken_name
@@ -54,6 +56,7 @@ class HygieneReviewDialog:
         self._parent = parent
         self._findings: list[HygieneFinding] = list(findings)
         self._ignored: set[int] = set()  # indices of ignored findings
+        self._stale: set[int] = set()  # moved by a fix in a way we cannot follow
         self._on_apply_fix = on_apply_fix
         self._on_go_to = on_go_to
         self._on_rescan = on_rescan
@@ -78,6 +81,7 @@ class HygieneReviewDialog:
     def update_findings(self, findings: list[HygieneFinding]) -> None:
         self._findings = list(findings)
         self._ignored.clear()
+        self._stale.clear()
         self._rebuild_list()
         self._update_detail(None)
 
@@ -180,7 +184,8 @@ class HygieneReviewDialog:
 
     def _visible_findings(self) -> list[tuple[int, HygieneFinding]]:
         """Return (original_index, finding) for non-ignored findings."""
-        return [(i, f) for i, f in enumerate(self._findings) if i not in self._ignored]
+        hidden = self._ignored | self._stale
+        return [(i, f) for i, f in enumerate(self._findings) if i not in hidden]
 
     def _rebuild_list(self) -> None:
         self._list.DeleteAllItems()
@@ -196,6 +201,8 @@ class HygieneReviewDialog:
         parts = [f"{n} issue{'s' if n != 1 else ''} found"]
         if ignored:
             parts.append(f"{ignored} ignored")
+        if self._stale:
+            parts.append(f"{len(self._stale)} need a rescan")
         self._summary.SetLabel(", ".join(parts) + ".")
         self._update_buttons()
 
@@ -258,7 +265,11 @@ class HygieneReviewDialog:
         if orig_idx is None:
             return
         finding = self._findings[orig_idx]
-        result = self._on_apply_fix(finding)
+        try:
+            result = self._on_apply_fix(finding)
+        except DocumentReadOnlyError as refusal:
+            show_message_box(str(refusal), _("Fix Not Applied"), wx.OK, self._dialog)
+            return
         if result is None:
             show_message_box(
                 _(
@@ -272,15 +283,16 @@ class HygieneReviewDialog:
             return
         # Mark resolved by "ignoring" it from the visible list
         self._ignored.add(orig_idx)
+        # The fix moved the text after it: move the remaining rows with it, and
+        # hold back any the fix overlapped until a rescan (#4500).
+        self._findings, stale = refresh_after_fix(self._findings, orig_idx, result)
+        self._stale |= stale
         old_row = self._selected_list_index()
         self._rebuild_list()
         n_remaining = self._list.GetItemCount()
         if n_remaining > 0:
             next_row = min(old_row, n_remaining - 1)
             self._select_list_row(next_row)
-        wx.GetApp().GetTopWindow().GetEventHandler().ProcessEvent(  # type: ignore[union-attr]
-            wx.CommandEvent(wx.EVT_NULL.typeId)
-        )
 
     def _on_ignore(self, _event: wx.CommandEvent) -> None:
         orig_idx = self._selected_orig_index()

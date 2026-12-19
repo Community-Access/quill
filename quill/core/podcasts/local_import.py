@@ -89,6 +89,15 @@ def _staged_copy(source: Path, dest_dir: Path) -> Path | None:
         already_there = False
     if already_there:
         return dest
+    if dest.exists() or dest.is_symlink():
+        # Another file already holds the name -- an earlier import from another
+        # folder, or a show whose title makes the same folder. It is never
+        # replaced, and a failed copy below never deletes it: the new copy takes
+        # "name (2).ext" and the record keeps the listener's own name in
+        # ``source_filename`` (#4699 D102).
+        from quill.core.safe_paths import unique_path
+
+        dest = unique_path(dest_dir, source.name)
     try:
         shutil.copy2(source, dest)
     except OSError:
@@ -174,6 +183,8 @@ def scan_watched_folder(show: PodcastShow) -> int:
         return 0
 
     known_names = {Path(e.downloaded_path).name for e in show.episodes if e.downloaded_path}
+    # A copy renamed to dodge a collision is still the same source file.
+    known_names |= {e.source_filename for e in show.episodes if e.source_filename}
     new_files = [f for f in find_audio_files([folder]) if f.name not in known_names]
     if not new_files:
         return 0

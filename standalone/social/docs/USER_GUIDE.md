@@ -7,6 +7,8 @@ QUILL Social is not just a social media client; it is a professional social oper
 
 ## 1. Getting Started
 
+Press **F1** in the main window to open the keyboard guide. In a Social dialog, move to a control with Tab and press **F1** for help with that control. Press Escape to return to the dialog.
+
 ### The Accessibility-First Experience
 QUILL Social is built for the blind and low-vision community. It prioritizes keyboard navigation, semantic structure, and clear textual state over visual cues.
 - **Screen Reader Support**: Fully optimized for JAWS, NVDA, and Narrator.

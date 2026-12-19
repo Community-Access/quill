@@ -139,12 +139,36 @@ def prepare_for_pandoc(text: str, include_notes: bool) -> str:
 
 
 _VERSION_RE = re.compile(r"(\d+)\.(\d+)")
-# A picture or media file the page would have to download to embed.
+# Anything the page would have to download to embed: an inline Markdown
+# picture; a picture, media, frame, script, stylesheet or object in HTML, by
+# any attribute that names one (srcset's later candidates included); and a
+# CSS url() or @import. #4694 row 57: only the first two kinds of picture were
+# seen, so the rest were fetched during an export that promised none.
+_REMOTE = r"(?:https?:)?//"
 _REMOTE_RESOURCE_RE = re.compile(
-    r"!\[[^\]]*\]\(\s*<?(?:https?:)?//"
-    r"|<(?:img|source|video|audio)\b[^>]*\bsrc\s*=\s*[\"']?(?:https?:)?//",
+    r"!\[[^\]]*\]\(\s*<?"
+    + _REMOTE
+    + r"|<(?:img|source|video|audio|track|script|iframe|frame|embed|object|input|image|link)\b"
+    r"[^>]*?\b(?:src|poster|data|href|xlink:href)\s*=\s*[\"']?\s*"
+    + _REMOTE
+    + r"|\bsrcset\s*=\s*[\"'][^\"']*"
+    + _REMOTE
+    + r"|\burl\(\s*[\"']?\s*"
+    + _REMOTE
+    + r"|@import\s+(?:url\(\s*)?[\"']?\s*"
+    + _REMOTE,
     re.IGNORECASE,
 )
+# A reference-style picture (![alt][label], ![label][] or ![label]) and the
+# definitions ([label]: https://...) such a picture may point at.
+_IMAGE_REFERENCE_RE = re.compile(r"!\[([^\]]*)\](?:\[([^\]]*)\])?")
+_REMOTE_DEFINITION_RE = re.compile(
+    r"^ {0,3}\[([^\]]+)\]:[ \t]*<?" + _REMOTE, re.IGNORECASE | re.MULTILINE
+)
+
+
+def _label(text: str) -> str:
+    return " ".join(text.split()).casefold()
 
 
 def pandoc_version(version_text: str | None) -> tuple[int, int] | None:
@@ -166,12 +190,17 @@ def embed_flag(version: tuple[int, int] | None) -> str | None:
 
 
 def has_remote_resources(text: str) -> bool:
-    """Does the Markdown show a picture from the web?
+    """Does the Markdown show a picture (or load anything else) from the web?
 
     Embedding would download it during the export, a network call nobody
     asked for, so a page like that links its pictures instead.
     """
-    return bool(_REMOTE_RESOURCE_RE.search(text))
+    if _REMOTE_RESOURCE_RE.search(text):
+        return True
+    remote = {_label(m.group(1)) for m in _REMOTE_DEFINITION_RE.finditer(text)}
+    return bool(remote) and any(
+        _label(m.group(2) or m.group(1)) in remote for m in _IMAGE_REFERENCE_RE.finditer(text)
+    )
 
 
 def pandoc_html_args(

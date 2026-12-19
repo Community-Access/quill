@@ -1,3 +1,13 @@
+# Legacy Transcribe-only PyInstaller recipe. Retained for reference (#2964).
+#
+# To build the Transcribe installer or portable ZIP, use
+# standalone/transcribe/scripts/build_release.ps1 from the repository.
+# That script reuses the shared runtime or invokes
+# standalone/runtime/build_runtime.ps1, which runs PyInstaller with
+# standalone/runtime/quillville-runtime.spec. Make packaging changes there.
+# Running this legacy recipe directly produces a different layout with
+# different collected files. Its original notes follow.
+#
 # PyInstaller spec for the QUILL Transcribe onedir build.
 # Build with: pyinstaller quill-transcribe.spec
 #

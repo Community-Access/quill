@@ -99,6 +99,8 @@ RUNTIME_APPS: tuple[RuntimeApp, ...] = (
 
 def app_for_module(module: str) -> RuntimeApp | None:
     """The app *module* starts, or ``None`` for anything else."""
+    if module == "quill.apps.social":
+        module = "quill_social"
     return next((app for app in RUNTIME_APPS if app.module == module), None)
 
 

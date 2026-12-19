@@ -87,3 +87,59 @@ def test_search_and_replace_skip_files_that_are_not_text(tmp_path: Path) -> None
     assert {e.path.name for e in replaced.entries} == {"a.txt", "c.txt"}
     assert (root / "a.txt").read_text(encoding="utf-8") == "pin here\n"
     assert (root / "b.bin").read_bytes() == b"\xff\xfe\x00needle\x80"
+
+
+# --- #4694 row 11 -----------------------------------------------------------------
+
+
+def test_replace_reports_a_file_it_could_not_write_and_keeps_going(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import quill.core.file_search as file_search
+
+    for name in ("a.txt", "b.txt", "c.txt"):
+        (tmp_path / name).write_text("needle\n", encoding="utf-8")
+    real_write = file_search.write_text_atomic
+
+    def locked_b(path, text, **kwargs):  # noqa: ANN001, ANN003, ANN202
+        if Path(path).name == "b.txt":
+            raise PermissionError(13, "Access is denied")
+        return real_write(path, text, **kwargs)
+
+    monkeypatch.setattr(file_search, "write_text_atomic", locked_b)
+    report = replace_files(tmp_path, "*.txt", "needle", "pin", SearchOptions())
+
+    assert {e.path.name for e in report.entries} == {"a.txt", "c.txt"}
+    assert [(p.name, why) for p, why in report.failures] == [("b.txt", "Access is denied")]
+    assert (tmp_path / "c.txt").read_text(encoding="utf-8") == "pin\n"  # after the failure
+    rendered = render_replace_report(report)
+    assert "Files not changed (could not be written): 1" in rendered
+    assert "b.txt: not changed, Access is denied" in rendered
+
+
+def test_replace_keeps_each_lines_own_ending_in_a_mixed_file(tmp_path: Path) -> None:
+    target = tmp_path / "mixed.txt"
+    target.write_bytes(b"one needle\r\ntwo\nthree\r\n")
+    replace_files(tmp_path, "*.txt", "needle", "pin", SearchOptions())
+    assert target.read_bytes() == b"one pin\r\ntwo\nthree\r\n"
+
+
+def test_replace_still_keeps_a_single_style_file_in_its_style(tmp_path: Path) -> None:
+    target = tmp_path / "crlf.txt"
+    target.write_bytes(b"one needle\r\ntwo\r\n")
+    replace_files(tmp_path, "*.txt", "needle", "pin", SearchOptions())
+    assert target.read_bytes() == b"one pin\r\ntwo\r\n"
+
+
+def test_search_skips_binary_and_oversized_files(tmp_path: Path, monkeypatch) -> None:
+    import quill.core.file_search as file_search
+
+    (tmp_path / "nul.dat").write_bytes(b"needle\x00\x00")  # valid UTF-8, still binary
+    (tmp_path / "big.txt").write_text("needle " * 20, encoding="utf-8")
+    (tmp_path / "ok.txt").write_text("needle", encoding="utf-8")
+    monkeypatch.setattr(file_search, "MAX_SEARCH_FILE_BYTES", 64)
+    report = search_files(tmp_path, "*", "needle", SearchOptions())
+    assert {e.path.name for e in report.entries} == {"ok.txt"}
+    replaced = replace_files(tmp_path, "*", "needle", "pin", SearchOptions())
+    assert {e.path.name for e in replaced.entries} == {"ok.txt"}
+    assert (tmp_path / "nul.dat").read_bytes() == b"needle\x00\x00"

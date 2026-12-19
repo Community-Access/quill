@@ -67,7 +67,7 @@ def test_quill_weather_settings_is_ctrl_comma_and_its_row_reads_the_keymap() -> 
 
 
 def test_quill_social_preferences_is_ctrl_comma() -> None:
-    source = (_ROOT / "standalone/social/quill_social/keymap.py").read_text(encoding="utf-8")
+    source = (_ROOT / "quill/apps/social/keymap.py").read_text(encoding="utf-8")
     assert re.search(r'"preferences":\s*"Ctrl\+,"', source)
 
 

@@ -48,6 +48,7 @@ from quill.ui.richedit_editing import (
     RICH,
 )
 from quill.ui.richedit_rtf_surface import HEADING_POINT_SIZES, RichEditRtfError
+from quill.ui.richedit_runs import mixed_size_message
 
 __all__ = ["DocumentFormatCommandsMixin"]
 
@@ -419,7 +420,7 @@ class DocumentFormatCommandsMixin:
             self._announce(str(exc))
             return
         self._set_modified(True)
-        self._announce(f"{size:g} point")
+        self._announce(mixed_size_message(larger) if size is None else f"{size:g} point")
 
     def cmd_grow_font(self) -> None:
         self._step_font(larger=True)

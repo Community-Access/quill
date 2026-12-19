@@ -122,6 +122,10 @@ class CsvGridSurface:
         self._suspend_sync = False
         # wx.grid.Grid has no IsCreated (wxPython 4.3): track CreateGrid here.
         self._grid_made = False
+        # The grid is rebuilt from the text only when it is shown: typing in
+        # the Text tab marks it stale instead of re-parsing every record and
+        # rewriting every cell per keystroke (#3681).
+        self._grid_stale = False
         self._delimiter = detect_csv_delimiter(document.text, ",")
 
         wx = self._wx
@@ -182,6 +186,7 @@ class CsvGridSurface:
 
     def show_grid_mode(self) -> None:
         self._notebook.ChangeSelection(0)
+        self._refresh_grid_if_stale()
         self._mode_button.SetLabel("Use normal text editor")
         self._mode_label.SetLabel("CSV grid mode")
         self.grid.SetFocus()
@@ -205,7 +210,11 @@ class CsvGridSurface:
         self._suspend_sync = True
         try:
             self.text_ctrl.ChangeValue(value)
-            self._load_grid_from_text(value)
+            if self._grid_made and self.is_text_mode():
+                self._grid_stale = True
+            else:
+                self._grid_stale = False
+                self._load_grid_from_text(value)
         finally:
             self._suspend_sync = False
 
@@ -294,16 +303,43 @@ class CsvGridSurface:
         else:
             self._mode_button.SetLabel("Use normal text editor")
             self._mode_label.SetLabel("CSV grid mode")
+            self._refresh_grid_if_stale()
 
     def _on_text_changed(self) -> None:
         if self._suspend_sync:
             return
+        if self.is_text_mode():
+            # Hidden grid: remember that it is behind and catch up when it is
+            # shown, rather than parsing the whole file on every key (#3681).
+            self._grid_stale = True
+        else:
+            self._suspend_sync = True
+            try:
+                self._load_grid_from_text(self.text_ctrl.GetValue())
+            finally:
+                self._suspend_sync = False
+        self._on_change()
+
+    def _refresh_grid_if_stale(self) -> None:
+        """Bring the grid up to the text once, keeping the grid cursor."""
+        if not self._grid_stale:
+            return
+        self._grid_stale = False
+        row = int(getattr(self.grid, "GetGridCursorRow", lambda: 0)())
+        col = int(getattr(self.grid, "GetGridCursorCol", lambda: 0)())
         self._suspend_sync = True
         try:
             self._load_grid_from_text(self.text_ctrl.GetValue())
         finally:
             self._suspend_sync = False
-        self._on_change()
+        rows, cols = self.grid.GetNumberRows(), self.grid.GetNumberCols()
+        if not rows or not cols:
+            return
+        target = (max(0, min(row, rows - 1)), max(0, min(col, cols - 1)))
+        # Only when the rebuild moved it: setting the cursor raises a
+        # select-cell event, which is the caret activity a reader hears.
+        if target != (self.grid.GetGridCursorRow(), self.grid.GetGridCursorCol()):
+            self.grid.SetGridCursor(*target)
 
     def _on_grid_changed(self, row: int = -1, col: int = -1) -> None:
         if self._suspend_sync:
@@ -345,7 +381,7 @@ class CsvGridSurface:
             self.grid.SetColLabelValue(col_index, column_label(col_index))
 
     def _grid_to_text(self) -> str:
-        if not self._grid_made:
+        if not self._grid_made or self._grid_stale:
             return self.text_ctrl.GetValue()
         rows: list[list[str]] = []
         for row_index in range(self.grid.GetNumberRows()):

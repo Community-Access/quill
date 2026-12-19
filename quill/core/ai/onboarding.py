@@ -724,7 +724,7 @@ def pull_ollama_model(
                         on_progress(status)
                 if status == "success":
                     return True, ""
-        return True, ""
+        return False, "The download stopped before Ollama said the model was ready."
     except Exception as exc:  # noqa: BLE001 - report the reason, never crash the UI
         return False, str(exc)
 

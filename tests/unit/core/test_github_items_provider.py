@@ -1875,3 +1875,36 @@ def test_download_artifact_honors_should_cancel(
         provider.download_artifact_to_file(
             artifact, tmp_path / "out.zip", should_cancel=lambda: True
         )
+
+
+# -- #4694 row 23: a failed page and a cut-off diff are said, not hidden ------
+
+
+def test_a_page_that_fails_partway_is_an_error_not_a_short_list(
+    provider: GitHubItemsProvider, repo: _FakeRepo
+) -> None:
+    def _pages(**_kwargs: Any):
+        yield SimpleNamespace(number=1)
+        raise _FakeGithubException(502, "Server Error")
+
+    repo.get_issues = _pages  # type: ignore[method-assign]
+    with pytest.raises(GitHubItemsError, match="Could not list issues"):
+        provider.fetch_issues("owner/repo")
+
+
+def test_a_pull_diff_past_300_files_is_marked_truncated(
+    provider: GitHubItemsProvider, repo: _FakeRepo
+) -> None:
+    rows = [SimpleNamespace(filename=f"f{n}.py", status="added") for n in range(305)]
+    repo.get_pull = lambda number: SimpleNamespace(  # type: ignore[attr-defined]
+        title="Big", base=None, head=None, get_files=lambda: rows
+    )
+    diff = provider.fetch_pull_diff("owner/repo", 7)
+    assert len(diff.files) == 300 and diff.truncated
+
+    repo.get_pull = (
+        lambda number: SimpleNamespace(  # type: ignore[attr-defined]
+            title="Small", base=None, head=None, get_files=lambda: rows[:300]
+        )
+    )
+    assert not provider.fetch_pull_diff("owner/repo", 7).truncated

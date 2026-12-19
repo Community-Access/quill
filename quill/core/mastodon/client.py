@@ -30,6 +30,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from quill import __version__
+from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.safe_redirect import keep_credentials_here
@@ -66,6 +67,10 @@ _CHARACTER_LIMIT_CACHE: dict[str, int] = {}
 
 _USER_AGENT = f"{CLIENT_NAME}/{__version__}"
 _TIMEOUT_SECONDS = 30
+#: A timeline page or a status is far smaller; a body past this is a bad reply,
+#: not a reason to hold it all in memory (#4694 row 5). Error bodies are a sentence.
+_MAX_REPLY_BYTES = 16 * 1024 * 1024
+_MAX_ERROR_BODY_BYTES = 64 * 1024
 
 
 class MastodonError(CodedError):
@@ -136,9 +141,11 @@ def _http_payload(
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            return str(resp.read().decode("utf-8"))
+            return read_bounded(resp, _MAX_REPLY_BYTES).decode("utf-8")
     except urllib.error.HTTPError as error:
         raise MastodonError(_describe_http_error(error)) from error
+    except DownloadError as error:
+        raise MastodonError(f"The server's reply was incomplete or too large: {error}") from error
     except (urllib.error.URLError, OSError, http.client.HTTPException, ssl.SSLError) as error:
         raise MastodonError(f"Could not reach the server: {error}") from error
     except (UnicodeError, ValueError) as error:
@@ -185,7 +192,7 @@ def http_json_list(
 def _describe_http_error(error: urllib.error.HTTPError) -> str:
     detail = ""
     try:
-        body = error.read().decode("utf-8")
+        body = error.read(_MAX_ERROR_BODY_BYTES).decode("utf-8")
         parsed = json.loads(body)
         if isinstance(parsed, dict):
             detail = str(parsed.get("error_description") or parsed.get("error") or "")

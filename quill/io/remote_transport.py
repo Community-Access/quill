@@ -25,11 +25,15 @@ callers that want to update wx widgets must marshal the result through
 
 from __future__ import annotations
 
+import contextlib
+import http.client
 import io
+import os
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from typing import IO
 
 from quill.core.error_codes import CodedError
 
@@ -39,6 +43,12 @@ ProgressCallback = Callable[[int, int | None], None]
 ``total_bytes`` is ``None`` when the transport does not know the size up front
 (e.g. an S3 server that returns no ``Content-Length`` on a ranged GET).
 """
+
+
+#: The most one remote download writes to disk: the editor opens documents, and
+#: a server that keeps sending must not fill the disk (#4694 row 56; the FTP
+#: transport has had the same ceiling since #3884).
+MAX_DOWNLOAD_BYTES = 256 * 1024 * 1024
 
 
 class RemoteTransportError(CodedError):
@@ -156,12 +166,15 @@ def chunked_copy(
     total: int | None,
     chunk_size: int = 64 * 1024,
     progress: ProgressCallback | None = None,
+    max_bytes: int | None = None,
 ) -> int:
     """Copy ``source`` to ``dest`` honouring ``progress``.
 
     Returns the number of bytes copied. The transport progress is updated on
     every chunk; callers should treat the callback as advisory (it runs on a
     background thread, so it must marshal any UI work via ``wx.CallAfter``).
+    With *max_bytes*, a source that runs past it raises
+    :class:`RemoteTransportError` before the excess is written.
     """
 
     written = 0
@@ -170,6 +183,10 @@ def chunked_copy(
         chunk = source.read(chunk_size)
         if not chunk:
             break
+        if max_bytes is not None and written + len(chunk) > max_bytes:
+            raise RemoteTransportError(
+                f"The remote file is larger than the {max_bytes} byte limit."
+            )
         dest.write(chunk)
         written += len(chunk)
         if progress is not None:
@@ -180,6 +197,46 @@ def chunked_copy(
             if now - last_report >= 0.05 or (total is not None and written >= total):
                 progress(written, total)
                 last_report = now
+    return written
+
+
+def download_to_local(
+    source: io.RawIOBase | io.BufferedIOBase | IO[bytes],
+    local_path: str,
+    *,
+    total: int | None,
+    progress: ProgressCallback | None = None,
+    max_bytes: int = MAX_DOWNLOAD_BYTES,
+) -> int:
+    """Stream *source* to *local_path* the way the FTP transport does (#4694 rows 24, 56).
+
+    The bytes go to ``<local_path>.part`` and are moved over *local_path* only
+    once the whole body is in: a dropped connection, a body shorter than its
+    declared *total* or one past *max_bytes* leaves the previous file untouched
+    and no partial one behind. Returns the bytes written.
+    """
+    if total is not None and total > max_bytes:
+        raise RemoteTransportError(f"The remote file is larger than the {max_bytes} byte limit.")
+    part = local_path + ".part"
+    try:
+        with open(part, "wb") as dest:
+            try:
+                written = chunked_copy(
+                    source,  # type: ignore[arg-type]
+                    dest,
+                    total=total,
+                    progress=progress,
+                    max_bytes=max_bytes,
+                )
+            except http.client.HTTPException as exc:  # IncompleteRead is not an OSError
+                raise RemoteTransportError(f"The transfer was cut short: {exc}") from exc
+        if total is not None and written < total:
+            raise RemoteTransportError("The transfer ended before the whole file arrived.")
+        os.replace(part, local_path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(part)
+        raise
     return written
 
 

@@ -71,7 +71,10 @@ def tick(frame: Any) -> None:
     msg = f"Auto-synced. Pushed {pushed}, pulled {pulled}."
     if conflicts:
         msg += f" {len(conflicts)} conflict(s) need review."
-    if not pulled and not conflicts:
+    refused = res.get("refused") or []  # commits that did not verify (#4392)
+    for sentence in refused:
+        msg += f" {sentence}"
+    if not pulled and not conflicts and not refused:
         if pushed:
             frame.SetStatusText(msg)
         return

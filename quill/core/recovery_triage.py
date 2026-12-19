@@ -57,6 +57,7 @@ __all__ = [
     "describe_tidy",
     "fingerprint",
     "is_untitled",
+    "keep_window_phrase",
     "opening_words",
     "opening_words_of_text",
     "row_label",
@@ -147,6 +148,9 @@ class Triage:
     #: Fingerprint -> how many slots that fingerprint covered, including the one
     #: in ``offer``. 1 for the ordinary case; 67 for the case that prompted this.
     copies: dict[str, int] = field(default_factory=dict)
+    #: The keep window ``stale`` was measured against, so the sentence that
+    #: reports it says the user's own setting rather than a fixed month (#3001).
+    keep_days: int = DEFAULT_KEEP_DAYS
 
     @property
     def tidied(self) -> tuple[Recoverable, ...]:
@@ -218,6 +222,7 @@ def triage[S: Recoverable](
         stale=tuple(stale),
         untitled=tuple(untitled),
         copies=copies,
+        keep_days=keep_days,
     )
 
 
@@ -395,6 +400,12 @@ def row_label(slot: Recoverable, copies: int = 1, now: float | None = None) -> s
     return label
 
 
+def keep_window_phrase(keep_days: int) -> str:
+    """The recovery keep window in words: "30 days", "1 day" (#3001)."""
+    days = max(1, int(keep_days))
+    return f"{days} day" if days == 1 else f"{days} days"
+
+
 def summarise_recovery(result: Triage) -> str:
     """The sentence that opens the chooser. Counts first, then what was tidied."""
     offered = len(result.offer)
@@ -421,7 +432,7 @@ def describe_tidy(result: Triage) -> str:
     if result.stale:
         count = len(result.stale)
         noun = "copy" if count == 1 else "copies"
-        parts.append(f"{count} {noun} older than a month dropped")
+        parts.append(f"{count} {noun} older than {keep_window_phrase(result.keep_days)} dropped")
     if result.untitled:
         count = len(result.untitled)
         noun = "document" if count == 1 else "documents"

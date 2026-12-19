@@ -170,6 +170,7 @@ class GitHubWorkbenchAuthoringMixin:
             protected=bool(plan.needs_pull_request),
             announce=self._say,
         )
+        window.new_file = not sha
         saved = window.show()
         if saved is None:
             return

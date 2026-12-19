@@ -363,6 +363,7 @@ _REPOSITORY: tuple[NodeSpec, ...] = (
     _r("code", "Code"),
     _r("files", "Files", "code", loader="files:browse", row_type="file"),
     _r("branches", "Branches", "code", loader="items:branches", row_type="branch"),
+    _r("local_checkout", "Local Checkout", "code", loader="local:checkout", home=False),
     _r("commits", "Commits", "code", loader="items:commits", row_type="commit"),
     _r("tags", "Tags", "code", loader="items:tags", row_type="tag"),
     _r("upstream", "Upstream", "code", needs=frozenset({Need.FORK}), loader="nav:upstream"),

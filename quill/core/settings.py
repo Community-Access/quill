@@ -27,6 +27,7 @@ from quill.core.settings_normalizers import (
     _normalize_status_bar_hidden,
     _normalize_status_bar_order,
 )
+from quill.core.settings_restored_fields import restored_fields
 from quill.core.speech.sherpa_migration import migrate_choice
 from quill.core.speech.sherpa_migration import migration_notice as sherpa_notice
 from quill.core.speech.vosk_retirement import migrate_vosk_choices
@@ -1726,6 +1727,7 @@ class Settings(EditorDictationSettings):  # the windows_dictation_* fields, shar
             problems_all_open_files=bool(data.get("problems_all_open_files", False)),
             open_progress_on_start=bool(data.get("open_progress_on_start", True)),
             **language_servers,
+            **restored_fields(data),
             intellisense_as_you_type=intellisense_as_you_type,
             snippet_trigger_expansion=snippet_trigger_expansion,
             preview_browser=preview_browser,

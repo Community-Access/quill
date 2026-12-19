@@ -56,16 +56,17 @@ def test_a_failed_pandoc_extraction_never_leaves_a_truncated_exe(
         Path(dest).write_bytes(payload)
         return Path(dest)
 
-    def _half_then_fail(src: io.BufferedIOBase, dst: io.BufferedIOBase) -> None:
+    def _half_then_fail(src: io.BufferedIOBase, dst: io.BufferedIOBase, *_args: object) -> int:
         dst.write(src.read(10))
         raise OSError("disk full")
 
     monkeypatch.setattr(release_assets, "download_verified", _ok)
-    monkeypatch.setattr(pandoc_install.shutil, "copyfileobj", _half_then_fail)
-    with pytest.raises(OSError):
+    # The staged install (#4699 D106) streams each member through _copy_bounded.
+    monkeypatch.setattr(pandoc_install, "_copy_bounded", _half_then_fail)
+    with pytest.raises((OSError, pandoc_install.PandocInstallError)):
         pandoc_install.install_pandoc()
     assert pandoc_install.managed_pandoc_executable() is None
-    assert list((tmp_path / "tools" / "pandoc").glob("*.tmp")) == []
+    assert not (tmp_path / "tools" / "pandoc" / "pandoc.exe").exists()
 
 
 def test_corrupt_copies_never_prune_the_real_migration_backups(
