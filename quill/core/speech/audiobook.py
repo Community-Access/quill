@@ -467,7 +467,12 @@ def build_audiobook(
     """
     import tempfile
 
-    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
+    from quill.core.media.ffmpeg_run import (
+        FfmpegRun,
+        FfmpegRunError,
+        run_ffmpeg,
+        run_ffmpeg_cancellable,
+    )
     from quill.core.speech.audio_edit import prepare_chapter_files
     from quill.core.speech.chapters import (
         ChapterSection,
@@ -482,7 +487,13 @@ def build_audiobook(
     speakable = [c for c in chapters if c.path.is_file()]
     if not speakable:
         raise ValueError("No audio files to build an audiobook from.")
-    if cancel_event is not None and cancel_event.is_set():
+
+    # Cancel is honoured between polish files and during the encode, not just
+    # here: a long book's polish and master take many minutes (#2896).
+    def cancelled() -> bool:
+        return cancel_event is not None and cancel_event.is_set()
+
+    if cancelled():
         raise TranscodeError("Audiobook build cancelled.")
 
     ffmpeg = find_ffmpeg()
@@ -513,6 +524,7 @@ def build_audiobook(
                 fade_out_ms=fade_out_ms,
                 tempo=float(tempo),
                 on_progress=on_progress,
+                cancelled=cancelled,
             )
         else:
             concat_paths = [p for c in speakable for p in c.all_paths if p.is_file()]
@@ -560,10 +572,19 @@ def build_audiobook(
             acx_normalize=acx_normalize,
         )
         try:
-            completed = run_ffmpeg(args, timeout_seconds=1800.0)
+            completed: FfmpegRun | None
+            if cancel_event is None:
+                completed = run_ffmpeg(args, timeout_seconds=1800.0)
+            else:
+                completed = run_ffmpeg_cancellable(
+                    args, timeout_seconds=1800.0, cancelled=cancelled
+                )
         except FfmpegRunError as exc:
             staged_output.unlink(missing_ok=True)
             raise TranscodeError(exc.reason) from exc
+        if completed is None:  # cancelled: the book already there is untouched
+            staged_output.unlink(missing_ok=True)
+            raise TranscodeError("Audiobook build cancelled.")
 
     if completed.returncode != 0:
         staged_output.unlink(missing_ok=True)

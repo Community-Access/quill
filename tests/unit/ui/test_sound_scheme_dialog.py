@@ -285,3 +285,74 @@ def test_a_rostered_list_keeps_the_catalogue_order() -> None:
     clipboard group sits should find it in the same place in either app."""
     lite = known_events("quilllite")
     assert lite == [event for event in known_events() if event in set(lite)]
+
+
+# ---------------------------------------------------------------------------
+# Switching schemes with unsaved per-event choices (#4489)
+
+
+def _with_second_scheme(built: _Window, tmp_path: Path) -> None:
+    other = tmp_path / "other"
+    other.mkdir()
+    built.dialog._schemes = [("Ink", ""), ("Other", str(other))]
+    built.dialog.scheme_choice.Set(["Ink", "Other"])
+    built.dialog.scheme_choice.SetSelection(0)
+
+
+def _answer(monkeypatch, answer: int) -> list[str]:
+    asked: list[str] = []
+
+    def fake_box(message, *_args, **_kwargs):
+        asked.append(message)
+        return answer
+
+    monkeypatch.setattr("quill.ui.sound_scheme_switch.show_message_box", fake_box)
+    return asked
+
+
+def test_switching_scheme_with_unsaved_choices_asks_and_no_keeps_them(
+    parent, tmp_path, monkeypatch
+) -> None:
+    built = _Window(parent, tmp_path)
+    try:
+        _with_second_scheme(built, tmp_path)
+        asked = _answer(monkeypatch, wx.NO)
+        built.select("document_saved")
+        built.dialog._silence()
+        built.dialog.scheme_choice.SetSelection(1)
+        built.dialog._on_scheme_chosen()
+        assert len(asked) == 1 and "1 event" in asked[0]
+        assert "document_saved" in built.dialog._draft.removed
+        assert built.dialog.scheme_choice.GetSelection() == 0
+        assert built.dialog._saved_pack == ""
+    finally:
+        built.close()
+
+
+def test_switching_scheme_after_confirming_drops_the_choices(parent, tmp_path, monkeypatch) -> None:
+    built = _Window(parent, tmp_path)
+    try:
+        _with_second_scheme(built, tmp_path)
+        asked = _answer(monkeypatch, wx.YES)
+        built.select("document_saved")
+        built.dialog._silence()
+        built.dialog.scheme_choice.SetSelection(1)
+        built.dialog._on_scheme_chosen()
+        assert len(asked) == 1
+        assert not built.dialog._draft.removed
+        assert built.dialog._saved_pack == str(tmp_path / "other")
+    finally:
+        built.close()
+
+
+def test_switching_scheme_with_nothing_unsaved_does_not_ask(parent, tmp_path, monkeypatch) -> None:
+    built = _Window(parent, tmp_path)
+    try:
+        _with_second_scheme(built, tmp_path)
+        asked = _answer(monkeypatch, wx.NO)
+        built.dialog.scheme_choice.SetSelection(1)
+        built.dialog._on_scheme_chosen()
+        assert asked == []
+        assert built.dialog._saved_pack == str(tmp_path / "other")
+    finally:
+        built.close()
