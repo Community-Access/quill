@@ -22,7 +22,8 @@ import wx
 
 from quill.core.table_studio import Change, TableController, TableDocumentModel
 from quill.ui import table_studio_native
-from quill.ui.dpi import dip_size
+from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.dpi import dip, dip_size
 from quill.ui.table_studio_accessible import attach_list_accessibility, fire_focus_child
 
 
@@ -100,7 +101,9 @@ class TableListCtrl(wx.ListCtrl):
     def _setup_columns(self) -> None:
         self.ClearAll()
         for ci, column in enumerate(self._model.columns):
-            self.InsertColumn(ci, self._model.col_header(ci), width=max(column.width_hint, 90))
+            self.InsertColumn(
+                ci, self._model.col_header(ci), width=dip(self, max(column.width_hint, 90))
+            )
 
     # -- navigation ------------------------------------------------------- #
 
@@ -206,10 +209,11 @@ class TableListCtrl(wx.ListCtrl):
         with wx.TextEntryDialog(
             self, f"Edit cell — {header}, row {row + 1}:", "Edit Cell", value=current
         ) as dlg:
-            if dlg.ShowModal() == wx.ID_OK:
+            if show_modal_dialog(dlg, "Edit Cell") == wx.ID_OK:
                 if self._model.set_value(row, col, dlg.GetValue()):
                     self._announce("Edit committed.")
                     self._announce_cell(fire=False)
+        self.SetFocus()
 
     def clear_active_cell(self) -> None:
         row, col = self._row_col()
@@ -251,6 +255,7 @@ class TableListCtrl(wx.ListCtrl):
     def _move_row(self, delta: int) -> None:
         row, _col = self._row_col()
         if self._model.move_row(row, row + delta):
+            self._select_row(row + delta)
             self._announce("Row moved up." if delta < 0 else "Row moved down.")
 
     def _move_col(self, delta: int) -> None:
@@ -290,9 +295,13 @@ class TableListCtrl(wx.ListCtrl):
         with wx.TextEntryDialog(
             self, f"Header for column {col + 1}:", "Rename Column Header", value=current
         ) as dlg:
-            if dlg.ShowModal() == wx.ID_OK and dlg.GetValue().strip():
+            if (
+                show_modal_dialog(dlg, "Rename Column Header") == wx.ID_OK
+                and dlg.GetValue().strip()
+            ):
                 self._model.set_col_label_override(col, dlg.GetValue())
                 self._announce(f"Column header set to {dlg.GetValue()}.")
+        self.SetFocus()
 
     def promote_first_row_to_header(self) -> None:
         if self._model.promote_first_row_to_header():
@@ -333,9 +342,11 @@ class TableListCtrl(wx.ListCtrl):
                 menu.AppendSeparator()
                 continue
             item = menu.Append(wx.ID_ANY, label)
-            self.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), item)
-        self.PopupMenu(menu)
-        menu.Destroy()
+            menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), item)
+        try:
+            self.PopupMenu(menu)
+        finally:
+            menu.Destroy()
 
     # -- announcements ---------------------------------------------------- #
 
@@ -433,7 +444,7 @@ class TableStudioDialog(wx.Dialog):
                 "remove, move rows, rename headers, and set row headers."
             ),
         )
-        intro.Wrap(860)
+        intro.Wrap(dip(self, 860))
         root.Add(intro, 0, wx.ALL, 8)
 
         self.grid = TableListCtrl(self, model, controller, announce)
