@@ -23,6 +23,8 @@ TITLE = "Places"
 class PlacesChooser:
     """The dialog; ``show()`` returns the layout to save, or None."""
 
+    _library: Any = None
+
     def __init__(
         self,
         parent: Any,
@@ -31,6 +33,7 @@ class PlacesChooser:
         label_for: Any,
         enabled: Any,
         announce: Any,
+        library: Any = None,
     ) -> None:
         import wx
 
@@ -39,6 +42,7 @@ class PlacesChooser:
 
         self._wx = wx
         self._layout = layout
+        self._library = library
         self._label_for = label_for
         self._enabled = enabled
         self._announce = announce or (lambda _m: None)
@@ -105,7 +109,9 @@ class PlacesChooser:
         self._fill(keep=0)
 
     def _rows(self) -> list[places_model.Place]:
-        return places_model.visible(self._layout, enabled=self._enabled, include_hidden=True)
+        return places_model.visible(
+            self._layout, enabled=self._enabled, include_hidden=True, library=self._library
+        )
 
     def _fill(self, *, keep: int) -> None:
         rows = self._rows()
@@ -127,8 +133,12 @@ class PlacesChooser:
         entry = self._selected()
         index = self._list.GetSelection()
         if key == "reset":
-            self._layout = places_model.reset()
-            self._names = {place.id: "" for place in places_model.PLACES}
+            self._layout = (
+                places_model.layout_for(self._library, reset_order=True)
+                if self._library is not None
+                else places_model.reset()
+            )
+            self._names = {key: "" for key in self._layout.order}
             self._fill(keep=0)
             self._announce("Shipped order and names restored.")
             return
@@ -194,6 +204,7 @@ def open_places_chooser(host: Any) -> None:
     chooser = PlacesChooser(
         host.frame,
         layout=host._places_layout(),
+        library=library,
         label_for=lambda place_id: places_model.label(library, place_id),
         enabled=host._cast_area_enabled,
         announce=host._announce,

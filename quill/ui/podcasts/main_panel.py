@@ -72,7 +72,8 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "Type part of a podcast name, an episode title or one of your notes. "
             "The content pane becomes the matches, each row saying what it is and "
             "where it lives; Down Arrow moves into them, Enter goes to one, and "
-            "Escape brings the place back. Ctrl+F comes here from anywhere."
+            "Escape brings the place back. Ctrl+F comes here from anywhere. "
+            "Alt+Shift+L saves the current search in Places."
         )
         self._find_box.Bind(wx.EVT_TEXT, self._on_find_text)
         self._find_box.Bind(wx.EVT_KEY_DOWN, self._on_find_key)
@@ -118,6 +119,8 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape "
             "cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. "
             "Pinned rows move within their group. Ctrl+Z undoes an arrangement. "
+            "Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a "
+            "favorite episode or podcast. Alt+Shift+M adds it to a collection. "
             "Needs Review, at the top while anything "
             "waits there, lists podcasts whose feeds stopped working; Enter on it, "
             "or on a podcast under it, opens Review Feed Repairs."
@@ -451,6 +454,10 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             episode_row_menu(self)
         elif kind == "show":
             podcast_row_menu(self)
+        elif kind == "collection":
+            from quill.ui.podcasts.context_menus import collection_row_menu
+
+            collection_row_menu(self, selected)
         elif kind == "notice":
             self._on_notice_context_menu(selected[1])
         elif kind == "playlist":

@@ -3133,11 +3133,47 @@ never leaves any out.
 
 ### Keeping your favourites close
 
-Some podcasts you reach for every day. Select one and press **Add to
-Favorites** (Alt+F), or choose it on the podcast's menu, and it appears in
-the **Favorites** place (Alt+Shift+V). Enter on a favourite opens its
-episodes right there, and Backspace brings you back. Delete takes a podcast
-out of Favorites, and you still follow it.
+For the podcast that is playing, use **Add to Favorites** in the main
+window. To work with the **selected row**, choose a podcast or an episode
+and press **Alt+Shift+G**. Press it again to remove that favorite. These
+commands are also on the row's menu under **Arrange**.
+
+Open **Favorites** with **Alt+Shift+V**. Press Enter on a podcast to open
+its episodes, then Backspace to return. Enter on an episode plays it.
+Use the same move and pin keys as in Places to put favorites in your
+own order. Delete on a favorite takes it out of this list. You still
+follow the podcast, and your saved position and files stay in place.
+
+#### Make a collection for a trip
+
+1. Choose a podcast or an episode. Personal Audio recordings work too.
+   Press **Alt+Shift+M**. Choose **New Collection**, type **For the car**
+   and press Enter. Escape at either prompt leaves the list unchanged.
+2. On another item, press **Alt+Shift+M** and choose **For the car**.
+3. In Favorites, press Enter on the collection. Use the Arrange keys
+   to put the items in order. Delete removes a member from this collection
+   only. Backspace returns to Favorites.
+
+#### Put a shortcut in Places
+
+Press **Alt+Shift+L** on a folder, podcast, playlist or collection.
+A shortcut appears in Places. It always opens the current contents.
+Use F2 to rename the shortcut, Delete to hide it, or **View > Places**
+to show it again. Hiding it leaves the original alone.
+
+To save a search, press **Ctrl+F**, type a name or phrase and press
+**Alt+Shift+L** in Find. Give the search a name and press Enter. Cast
+looks for fresh matches in your library each time you open it. To save
+a filter, choose **Inbox**, **New Episodes**, **Continue Listening**,
+**Personal Audio** or **Downloads**. Choose a filter under **View > Show**.
+With focus on that place in Places, press **Alt+Shift+L** and name it.
+
+Move **For the car** to the first position with **Alt+Home**. If there
+are pinned places, pin it first with **Alt+Shift+End**. Press **Alt+1**
+to return there, then Tab to the content. **Alt+1** through **Alt+9**
+follow the first nine places you can see, in order. Hidden places do
+not use a number. **Ctrl+1** through **Ctrl+9** keep their usual
+Window and Quick Actions commands.
 
 ### Settings for one podcast
 

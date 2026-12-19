@@ -36,6 +36,7 @@ from quill.core.control_help import (
     role_usage as role_usage,
 )
 from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
+from quill.core.podcasts.arrange_help import PURPOSES as ARRANGE_PURPOSES
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
 
 # Re-exported so Cast's help code and tests need one import, matching Radio.
@@ -272,11 +273,7 @@ PURPOSES: dict[str, str] = {
         "does when it arrives, what you hear, the shortest recording worth "
         "bringing in, its speed, and which kinds of audio file it takes."
     ),
-    "Move to Position": (
-        "Move the selected row to the top, the bottom, or a numbered position. "
-        "Positions count visible rows at the same level, starting at one. "
-        "For a different folder, pick up the row and drop it beside a row there."
-    ),
+    **ARRANGE_PURPOSES,
     "Places": (
         "The order of the places in the main window, and which of them it "
         "shows. Up and Down move a place, Hide and Show take it out of the "

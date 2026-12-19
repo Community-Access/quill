@@ -7,7 +7,7 @@ from typing import Any
 from quill.core import arrange
 from quill.core.podcasts import arrange_history, arrange_tree, arrangements, places
 from quill.core.podcasts.library_view import setting
-from quill.ui.podcasts import arrange_undo
+from quill.ui.podcasts import arrange_undo, place_shortcuts
 from quill.ui.podcasts.arrange_position import choose_position
 
 # These are row gestures, not frame accelerators. In particular Ctrl+X and
@@ -26,6 +26,7 @@ COMMANDS = (
     ("cancel", "&Cancel Pick Up", "Escape"),
     ("pin", "Pin to T&op", "Alt+Shift+End"),
     ("undo", "Undo Arran&ge", "Ctrl+Z"),
+    *place_shortcuts.COMMANDS,
 )
 DROP = ("before", "after")
 
@@ -60,6 +61,11 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
 
     submenu = wx.Menu()
     for command, title, key in COMMANDS:
+        if command not in ("number", "favorite", "place", "collection") and (
+            (area == "list" and not getattr(host, "_arrange_scope", ""))
+            or (area == "tree" and host._library_find_active())
+        ):
+            continue
         if command == "pin" and area:
             title = _pin_title(host, area)
         label = f"{title} ({key})"
@@ -99,11 +105,40 @@ def focused_area(host: Any) -> str:
     return ""
 
 
+def shortcut_area(host: Any) -> str:
+    import wx
+
+    area = focused_area(host)
+    if area:
+        return area
+    current = wx.Window.FindFocus()
+    if (
+        current is not None
+        and current is getattr(host, "_episodes", None)
+        and host._content_is_list()
+    ):
+        return "list"
+    if current is not None and current is getattr(host, "_find_box", None):
+        return "find"
+    return ""
+
+
 def handle_key(host: Any, event: Any) -> bool:
     import wx
 
     code = event.GetKeyCode()
-    if getattr(event, "MetaDown", lambda: False)() or code not in (
+    if getattr(event, "MetaDown", lambda: False)():
+        return False
+    if event.AltDown() and not event.ControlDown():
+        if not event.ShiftDown() and ord("1") <= code <= ord("9"):
+            place_shortcuts.numbered(host, code - ord("0"))
+            return True
+        if event.ShiftDown() and code in place_shortcuts.GESTURES:
+            area = shortcut_area(host)
+            if area:
+                run(host, place_shortcuts.GESTURES[code], area)
+                return True
+    if code not in (
         wx.WXK_UP,
         wx.WXK_DOWN,
         wx.WXK_HOME,
@@ -162,6 +197,19 @@ def _content_row(host: Any) -> tuple[arrange.Row, dict[str, tuple[str, ...]]]:
         raise ValueError("The item changed. Choose it again.")
     library = host._podcast_library
     kind, ident = selected
+    from quill.core.podcasts import saved_places
+
+    if scope == "favorites" or scope.startswith(saved_places.PREFIX):
+        if key not in saved_places.references(library, scope):
+            raise ValueError("That row is no longer in this list.")
+        if kind == "collection":
+            target = saved_places.get(library, ident)
+            if not target or target.kind != "collection":
+                raise ValueError("The collection changed. Choose it again.")
+            label = target.label
+        else:
+            label = saved_places.member_title(library, key)
+        return arrange.Row(scope, key, label), {scope: rows}
     if kind == "playlist" and scope == "playlists":
         playlist = next((p for p in library.playlists if p.id == ident), None)
         if playlist:
@@ -284,6 +332,9 @@ def run(host: Any, command: str, area: str = "") -> None:
             host._announce("No row is picked up.")
         return
     try:
+        if command in ("place", "favorite", "collection", "number"):
+            place_shortcuts.run(host, command, area or shortcut_area(host))
+            return
         if command == "undo":
             arrange_undo.undo(host, area)
             return

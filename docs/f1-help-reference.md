@@ -585,6 +585,8 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 
 **Add Podcast.** Follow a new show. Search the directories by name, or paste a feed address you already have. What you add lands in your library, and its episodes appear the first time the feed is read.
 
+**Add to Collection.** Put a podcast or episode in an existing collection or create one in Favorites. The original stays in your library.
+
 **Add to Lineup.** Choose the lineup to add to, or New Lineup to make one. Items you add stay until you remove them, whatever the rules say.
 
 **Ask.** A conversation about the episode in front of you, on whichever AI is in use: the episode, its show notes, its chapters and where you are in it go with every message, never the audio. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. The Quick questions list holds What did I miss in this episode? and a few more: arrow freely and press Enter on one to put it in the message box.
@@ -641,6 +643,8 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 
 **Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
 
+**Go to Place by Number.** Open one of your first nine visible places in its current order.
+
 **Go to a Lineup.** Choose a lineup by name to open it in the Lineups window: quicker than arrowing when you have many.
 
 **Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
@@ -664,6 +668,8 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 **Move to Position.** Type the position to move to, counting from 1. The new position is said once the item is there.
 
 **Name These Chapters.** New chapter titles AI help wrote from the transcript. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
+
+**New Collection.** Give this hand-picked list a name. Find the collection in Favorites.
 
 **New Lineup.** Type a name for the new lineup. Names are unique, ignoring capitals.
 
@@ -723,7 +729,11 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
+**Save Filter in Places.** Name a shortcut to the current episode filter. Open it again to get an updated list.
+
 **Save Lineup.** A name for the Play Queue's current order, so Apply Lineup can put it back later. Saving never changes the queue itself.
+
+**Save Search in Places.** Name a shortcut to this library search. It uses the current matches each time you open it.
 
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
 
@@ -938,7 +948,7 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 - `close`: Close without playing or adding anything else.
 #### CastEpisodeListMixin (`quill/ui/podcasts/episode_list.py`)
 
-- `self._episodes`: The episodes (or podcasts) of the place you chose, one per row, read column by column. Enter plays an episode or opens a podcast; Space adds an episode to the queue; Delete removes it from this place; Shift+F10 offers everything else. Tab and Shift+Tab move between Places and this content. On one episode in a podcast, Personal Audio item, Continue Listening item or playlist, use Arrange. Alt+Shift+End pins or unpins. Alt+Up and Alt+Down move within the group, Alt+Home and Alt+End go to either end and Alt+Shift+Home chooses a number. Ctrl+X picks up. Ctrl+V drops after, Ctrl+Shift+V before. Escape cancels. Ctrl+Z undoes.
+- `self._episodes`: The episodes (or podcasts) of the place you chose, one per row, read column by column. Enter plays an episode or opens a podcast; Space adds an episode to the queue; Delete removes it from this place; Shift+F10 offers everything else. Tab and Shift+Tab move between Places and this content. On one episode in a podcast, Personal Audio item, Continue Listening item or playlist, use Arrange. Alt+Shift+End pins or unpins. Alt+Up and Alt+Down move within the group, Alt+Home and Alt+End go to either end and Alt+Shift+Home chooses a number. Ctrl+X picks up. Ctrl+V drops after, Ctrl+Shift+V before. Escape cancels. Ctrl+Z undoes. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. In Favorites, press Enter on a collection to open it. Backspace returns. Alt+Shift+L adds a collection, podcast or playlist to Places.
 #### FeedCheckWindow (`quill/ui/podcasts/feed_check_dialog.py`)
 
 - `self._list`: Every podcast you follow, worst first: any waiting in Needs Review, which are not refreshed; the ones failing to check, with the reason; any whose feed loads but whose episodes are gone; then any whose feed is empty, any never checked, any that have gone quiet, and then the healthy ones. Nothing here has been unfollowed and nothing has stopped being checked -- Cast keeps trying a failing feed. Shift+F10 opens what you can do to a row.
@@ -982,8 +992,8 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 #### CastMainPanelMixin (`quill/ui/podcasts/main_panel.py`)
 
 - `self._now_playing_text`: What is playing, how far in, and the speed when it is not normal. Read only; arrow through it to check a title. Ctrl+T says it from anywhere.
-- `self._find_box`: Type part of a podcast name, an episode title or one of your notes. The content pane becomes the matches, each row saying what it is and where it lives; Down Arrow moves into them, Enter goes to one, and Escape brings the place back. Ctrl+F comes here from anywhere.
-- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home chooses a position. Ctrl+X picks up a row without removing it. On a sibling or a row in another folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. Pinned rows move within their group. Ctrl+Z undoes an arrangement. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs.
+- `self._find_box`: Type part of a podcast name, an episode title or one of your notes. The content pane becomes the matches, each row saying what it is and where it lives; Down Arrow moves into them, Enter goes to one, and Escape brings the place back. Ctrl+F comes here from anywhere. Alt+Shift+L saves the current search in Places.
+- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home chooses a position. Ctrl+X picks up a row without removing it. On a sibling or a row in another folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. Pinned rows move within their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs.
 - `self._play_pause_btn`: Starts the selected podcast or episode when stopped, pauses current playback, or resumes it from the saved position when paused. The label names what it would play, pause or resume.
 - `self._stop_btn`: Stops the current episode. Enabled only while something is playing or paused; Play starts playback again. Ctrl+. stops from anywhere.
 - `self._favorite_toggle_btn`: Adds the playing podcast to Favorites, or removes it if already there. Disabled when there is no playing podcast.
@@ -1040,6 +1050,9 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 - `export_btn`: Save the import report as a text file in the background.
 - `prune_btn`: Save a separate OPML copy without unreachable feeds. The source file is preserved.
 - `close_btn`: Hide this report and return to the window that opened it.
+#### (module level) (`quill/ui/podcasts/place_shortcuts.py`)
+
+- `dialog`: Use the arrow keys, then press Enter. Escape goes back without making a change.
 #### PlacesChooser (`quill/ui/podcasts/places_chooser.py`)
 
 - `self._list`: Every place, in the order the main window lists them. Up and Down move the selected place; Hide takes it out of the main window's list and Show puts it back; Rename gives it your own name; Reset restores the shipped order and names. Nothing here changes what is in a place.
@@ -1047,7 +1060,7 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 - `cancel`: Closes this window without saving; nothing you changed here is kept.
 #### PlacesList (`quill/ui/podcasts/places_list.py`)
 
-- `self.box`: The places in your library, each with its count: the Inbox, New Episodes, Continue Listening, Favorites, Personal Audio, the Play Queue, Downloads, Notifications and your Podcasts. Enter or Right Arrow updates the content beside this list without moving focus. Tab moves to that content; Shift+Tab returns here. Delete hides a row. F2 renames it. Alt+Up and Alt+Down move it, as do Alt+Shift+Up and Alt+Shift+Down. Shift+F10 offers Arrange. Alt+Home moves to the top, Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up a place. Ctrl+V drops it after another place, Ctrl+Shift+V before. Escape cancels the pickup. Alt+Shift+End pins or unpins a place. Pinned places move within their group. Ctrl+Z undoes a move, pin, hide or rename. View > Places restores anything hidden.
+- `self.box`: The places in your library, each with its count: the Inbox, New Episodes, Continue Listening, Favorites, Personal Audio, the Play Queue, Downloads, Notifications and your Podcasts. Enter or Right Arrow updates the content beside this list without moving focus. Tab moves to that content; Shift+Tab returns here. Delete hides a row. F2 renames it. Alt+Up and Alt+Down move it, as do Alt+Shift+Up and Alt+Shift+Down. Shift+F10 offers Arrange. Alt+Home moves to the top, Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up a place. Ctrl+V drops it after another place, Ctrl+Shift+V before. Escape cancels the pickup. Alt+Shift+End pins or unpins a place. Pinned places move within their group. Ctrl+Z undoes a move, pin, hide or rename. View > Places restores anything hidden. Alt+1 through Alt+9 jump to the first nine shown places in your order. Alt+Shift+L saves an episode filter here.
 #### PlayQueueDialog (`quill/ui/podcasts/play_queue_dialog.py`)
 
 - `self._list`: The queue in play order; Enter plays the selected episode now. Shift and arrow extend the selection, Ctrl and Space adds one, and Remove takes everything selected. Shift+F10 opens the row actions.

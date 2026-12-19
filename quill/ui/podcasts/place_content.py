@@ -14,11 +14,13 @@ logger = logging.getLogger(__name__)
 class CastPlaceContentMixin:
     def _fill_place(self, place_id: str, *, keep: Any = None, focus: bool = False) -> bool:
         """Return whether an asynchronous preparation owns the remaining opening."""
-        from quill.core.podcasts.virtual_views import favorite_shows, virtual_view_pairs
+        from quill.core.podcasts import saved_places
+        from quill.core.podcasts.virtual_views import virtual_view_pairs
+        from quill.ui.podcasts import favorite_lists
 
         library = self._podcast_library  # type: ignore[attr-defined]
         pane = self._content  # type: ignore[attr-defined]
-        entry = places_model.place(place_id)
+        entry = places_model.place(place_id, self._podcast_library)
         if entry is None:
             return False
         kind = entry.kind
@@ -28,6 +30,9 @@ class CastPlaceContentMixin:
         from quill.ui.podcasts.main_queue_controls import queue_pairs, show_controls
 
         show_controls(self, place_id == "queue")
+        target = saved_places.get(library, place_id)
+        if target and favorite_lists.open_saved(self, target, focus=focus):
+            return True
         if place_id == "queue":
             queue_controls = getattr(self, "_queue_controls", None)
             pane.show(pane.LIST)
@@ -54,8 +59,12 @@ class CastPlaceContentMixin:
             self._reload_library_tree(keep_key=keep)  # type: ignore[attr-defined]
         elif kind == places_model.KIND_PODCASTS:
             pane.show(pane.LIST)
-            self._fill_podcast_rows(favorite_shows(library))  # type: ignore[attr-defined]
+            favorite_lists.fill(self, place_id)
             self._select_list_key(keep) or self._select_list_row(0)  # type: ignore[attr-defined]
+        elif target:
+            pane.show(pane.LIST)
+            favorite_lists.fill_episodes(self, target)
+            self._select_list_key(keep) or self._select_list_row(0)
         elif kind == places_model.KIND_PLAYLISTS:
             pane.show(pane.LIST)
             self._fill_playlist_rows()  # type: ignore[attr-defined]
@@ -103,7 +112,7 @@ class CastPlaceContentMixin:
     def _loading_place_chunks(
         self, place_id: str, *, focus: bool, initial_focus: Any
     ) -> Generator[None]:
-        entry = places_model.place(place_id)
+        entry = places_model.place(place_id, self._podcast_library)
         if entry is None or self._current_place != place_id:  # type: ignore[attr-defined]
             return
         pane = self._content  # type: ignore[attr-defined]
