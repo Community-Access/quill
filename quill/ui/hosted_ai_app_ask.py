@@ -364,24 +364,21 @@ def menu_routes(menu_bar: Any) -> list[tuple[str, str]]:
 
 
 def show_picture_answer(host: Any, answer: str) -> None:
-    """A picture's description: said, because focus stays where it was, and kept
-    in a result window to read again. Quill Radio's and QUILL Studio's Describe."""
+    """Show the description in a focused result window for Radio and Studio."""
     from quill.core.ai.chatgpt_ai_help import IMAGE_FEATURE
 
     show_app_answer(host, answer, action=IMAGE_FEATURE)
 
 
 def show_app_answer(host: Any, answer: str, *, action: str = "", title: str = "") -> None:
-    """One request's answer, said and kept in a read-only result window.
+    """One request's answer in a focused read-only result window.
 
     *action* picks the window's title from the shared table ("AI Result" when it
     is not there); *title* names it instead -- an app's own feature, "Should I
     Go Out?". Copy is there; nothing is inserted anywhere.
     """
-    from quill.core.ai.spoken_answer import speakable_line
     from quill.ui.hosted_ai_pad import AiResultFrame
 
-    host._announce(speakable_line(answer))
     frame = AiResultFrame(
         host._ai_parent(),
         action=action,
@@ -395,6 +392,11 @@ def show_app_answer(host: Any, answer: str, *, action: str = "", title: str = ""
     if title:
         frame.SetTitle(title)
     host._show_ai_window(frame)
+    # A host can keep the result for later without opening a reading window.
+    if not getattr(frame, "IsShown", lambda: False)():
+        from quill.core.ai.spoken_answer import speakable_line
+
+        host._announce(speakable_line(answer))
 
 
 # Re-exported for the adapters' consent rows.
