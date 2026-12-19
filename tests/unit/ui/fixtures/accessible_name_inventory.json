@@ -125,6 +125,7 @@
   "quill/apps/player.py::QuillMediaPlayerFrame._build_main_panel::wx.TextCtrl": "named",
   "quill/apps/player.py::QuillMediaPlayerFrame._build_main_panel::wx.TreeCtrl": "named",
   "quill/apps/quillgithub.py::QuillGitHubFrame.__init__::wx.TextCtrl": "named",
+  "quill/apps/quillpress.py::QuillPressFrame.__init__::wx.ListBox": "named",
   "quill/apps/quillpress.py::QuillPressFrame.__init__::wx.TextCtrl": "named",
   "quill/apps/quillville_tools.py::TextReportDialog.__init__::wx.TextCtrl": "named",
   "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.ListCtrl": "named",
