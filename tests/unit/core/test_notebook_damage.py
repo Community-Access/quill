@@ -152,11 +152,19 @@ def test_a_notebook_that_round_trips_is_unchanged(tmp_path) -> None:
 
 
 def test_the_dropped_count_is_not_written_back_out(tmp_path) -> None:
-    """It describes the file that was read, not the notebook to be written; a
-    saved copy of a repaired notebook is simply a healthy notebook."""
+    """Recount from the saved rows. Only a repair should clear the warning."""
     path = _file(tmp_path, _notebook([{"id": "1", "path": "a.md"}, {"id": "2"}]))
     notebook = load_notebook(path)
     assert notebook.unreadable_entries == 1
     save_notebook(notebook, path)
     assert "unreadable_entries" not in path.read_text(encoding="utf-8")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["entries"][1] == {"id": "2"}
+    assert load_notebook(path).unreadable_entries == 1
+    # Repair the missing path in this synthetic file and check the next round trip.
+    saved["entries"][1]["path"] = "b.md"
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    repaired = load_notebook(path)
+    assert [entry.path for entry in repaired.entries] == ["a.md", "b.md"]
+    save_notebook(repaired, path)
     assert load_notebook(path).unreadable_entries == 0

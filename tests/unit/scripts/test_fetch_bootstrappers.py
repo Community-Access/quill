@@ -68,3 +68,49 @@ def test_arg_overrides_env(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     explicit = "https://raw.githubusercontent.com/owner/repo/cafef00d/file/"
     assert _resolve_base_url(explicit) == explicit
+
+
+# -- #4704 Row 35: the committed checksums are enforced, not overwritten --------
+
+
+def _setup(tmp_path, monkeypatch, served: bytes, recorded: dict[str, str]):
+    import hashlib
+
+    import scripts.fetch_bootstrappers as fb
+
+    monkeypatch.setattr(fb, "BOOTSTRAPPERS", ["bootstrap.exe"])
+    monkeypatch.setattr(fb, "_fetch", lambda _url: served)
+    monkeypatch.delenv("QUILL_BOOTSTRAPPER_BASE_URL", raising=False)
+    folder = tmp_path / "boot"
+    folder.mkdir()
+    lines = "".join(f"{d}  {n}\n" for n, d in recorded.items())
+    (folder / "checksums.sha256").write_text(lines, encoding="utf-8")
+    good = hashlib.sha256(b"good").hexdigest()
+    return fb, folder, good
+
+
+def test_a_download_that_does_not_match_is_refused_and_not_written(tmp_path, monkeypatch):
+    import hashlib
+
+    good = hashlib.sha256(b"good").hexdigest()
+    fb, folder, _ = _setup(tmp_path, monkeypatch, b"tampered", {"bootstrap.exe": good})
+    code = fb.main(["--bootstrapper-dir", str(folder), "--force"])
+    assert code == 1
+    assert not (folder / "bootstrap.exe").exists()
+    assert good in (folder / "checksums.sha256").read_text(encoding="utf-8")
+
+
+def test_a_matching_download_is_written(tmp_path, monkeypatch):
+    import hashlib
+
+    good = hashlib.sha256(b"good").hexdigest()
+    fb, folder, _ = _setup(tmp_path, monkeypatch, b"good", {"bootstrap.exe": good})
+    assert fb.main(["--bootstrapper-dir", str(folder), "--force"]) == 0
+    assert (folder / "bootstrap.exe").read_bytes() == b"good"
+
+
+def test_a_file_without_a_committed_checksum_needs_record_new(tmp_path, monkeypatch):
+    fb, folder, _ = _setup(tmp_path, monkeypatch, b"new", {})
+    assert fb.main(["--bootstrapper-dir", str(folder)]) == 1
+    assert not (folder / "bootstrap.exe").exists()
+    assert fb.main(["--bootstrapper-dir", str(folder), "--record-new"]) == 0

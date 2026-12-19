@@ -5,9 +5,12 @@ accessibility check covers the actual output users get from Publish Collection.
 Writes ``build/a11y-fixture.html``. No wx dependency; only the engine layers
 (model/db/search/publish) are imported.
 
-Run::
+Run from the repository root::
 
-    PYTHONPATH=. python scripts/generate_publish_fixture.py
+    python standalone/beacon/scripts/generate_publish_fixture.py
+
+Beacon's code lives in ``quill.apps.beacon`` (the old ``quill_beacon`` package
+is gone, so the script failed on import; #4704 Row 43).
 """
 
 from __future__ import annotations
@@ -17,11 +20,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-# Make the package importable when run from a checkout without installing.
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Make the repository's ``quill`` package importable from a checkout.
+_REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(_REPO))
 
-from quill_beacon import db, publish
-from quill_beacon.model import Beacon, Collection, Resource
+from quill.apps.beacon import db, publish  # noqa: E402
+from quill.apps.beacon.model import Beacon, Collection, Resource  # noqa: E402
 
 
 def build_fixture() -> str:

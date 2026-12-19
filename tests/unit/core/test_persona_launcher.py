@@ -107,3 +107,27 @@ def test_write_launch_shortcut_writes_command_file_on_macos(
     assert any(mode == 0o755 for _p, mode in chmod_calls), (
         ".command file must be chmod'd 0o755 for Finder"
     )
+
+
+# -- #4704 Row 14: a shared persona name must not run code on double-click ----
+
+
+@pytest.mark.parametrize("name", ['A"&calc', "100% done", "Line" + chr(10) + "break", "Bang!"])
+def test_an_unsafe_persona_name_writes_no_launcher(tmp_path: Path, name: str) -> None:
+    with pytest.raises(ValueError):
+        write_launch_shortcut(name, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_bat_launcher_quotes_every_part(tmp_path: Path) -> None:
+    from quill.core.persona_launcher import _write_bat_shortcut
+
+    path = _write_bat_shortcut("A&calc", tmp_path)
+    assert '"A&calc"' in path.read_text(encoding="utf-8")
+
+
+def test_command_launcher_shell_quotes_the_name(tmp_path: Path) -> None:
+    from quill.core.persona_launcher import _write_command_shortcut
+
+    path = _write_command_shortcut("$(touch pwned)", tmp_path)
+    assert "'$(touch pwned)'" in path.read_text(encoding="utf-8")

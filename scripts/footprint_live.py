@@ -74,8 +74,12 @@ def parse_child_output(stdout: str, engine_id: str) -> EngineTiming:
     return EngineTiming(**fields)  # type: ignore[arg-type]
 
 
-def _sample_peak_rss(pid: int, proc: subprocess.Popen) -> int | None:
-    """Sample a running child's RSS to its peak; ``None`` when psutil is absent."""
+def _sample_peak_rss(pid: int, proc: subprocess.Popen, deadline: float | None = None) -> int | None:
+    """Sample a running child's RSS to its peak; ``None`` when psutil is absent.
+
+    Stops at *deadline* (a ``time.monotonic()`` value) even if the child is
+    still running, so the caller's timeout still fires (#4704 Row 36).
+    """
     try:
         import psutil  # type: ignore
     except Exception:  # noqa: BLE001
@@ -86,6 +90,8 @@ def _sample_peak_rss(pid: int, proc: subprocess.Popen) -> int | None:
         return None
     peak = 0
     while proc.poll() is None:
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         try:
             rss = target.memory_info().rss
             for child in target.children(recursive=True):
@@ -112,9 +118,10 @@ def measure_engine(engine_id: str, *, timeout_s: int) -> EngineTiming:
             available=False,
             note=f"could not launch probe: {exc.__class__.__name__}",
         )
-    peak = _sample_peak_rss(proc.pid, proc)
+    deadline = time.monotonic() + timeout_s
+    peak = _sample_peak_rss(proc.pid, proc, deadline)
     try:
-        stdout, _ = proc.communicate(timeout=timeout_s)
+        stdout, _ = proc.communicate(timeout=max(0.0, deadline - time.monotonic()))
     except subprocess.TimeoutExpired:
         proc.kill()
         return EngineTiming(

@@ -30,6 +30,7 @@ from quill.core.features import (
 )
 from quill.core.paths import app_data_dir
 from quill.core.settings import Settings, save_settings
+from quill.core.settings_import import import_onto_current
 from quill.ui.accessible_names import ensure_accessible_names
 from quill.ui.app_context_help import ensure_help_provider
 from quill.ui.dialog_contract import (
@@ -877,24 +878,24 @@ class PreferencesMixin:
                     choice.Bind(wx.EVT_CHOICE, _mark_dirty)
                     return
                 if spec.kind == "int":
-                    # #265 follow-up: the custom-ms spec is rendered as a
-                    # sibling SpinCtrl of browse_mode_followon_timeout's
-                    # chooser above; skip its own row to avoid duplication.
-                    if spec.key == "browse_mode_followon_custom_ms":
+                    if spec.key == "browse_mode_followon_custom_ms":  # Paired above.
                         return
 
                     def _make_spin_int(_pp=parent_panel, _spec=spec, _cur=int(current)):
+                        row = wx.BoxSizer(wx.HORIZONTAL)
+                        caption = wx.StaticText(_pp, label=_spec.label)
                         s = wx.SpinCtrl(_pp)
+                        row.Add(caption, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+                        row.Add(s, 1, wx.EXPAND)
+                        sizer.Add(row, 0, wx.EXPAND | wx.ALL, 6)
                         if _spec.minimum is not None and _spec.maximum is not None:
                             s.SetRange(int(_spec.minimum), int(_spec.maximum))
                         s.SetValue(_cur)
-                        # support#69: VoiceOver reads the inner TextCtrl, not the
-                        # composite's Name -- the helper names both (#1012).
                         set_accessible_name(s, _spec.label)
                         set_spoken_name(s, _spec.label)
                         return s
 
-                    spin = _add_field_row(parent_panel, sizer, spec.label, _make_spin_int)
+                    spin = _make_spin_int()
                     readers[spec.key] = lambda c=spin: int(c.GetValue())
                     writers[spec.key] = lambda v, c=spin: c.SetValue(int(v))
                     control_index[spec.key] = (page_index, spin)
@@ -1189,11 +1190,10 @@ class PreferencesMixin:
                             except (OSError, ValueError):
                                 self._set_status(f"Could not read settings from {source.name}")
                                 return
-                            imported, report = registry.import_portable_settings_with_report(raw)
+                            imported, report = import_onto_current(raw, self.settings)
                             action["mode"] = "import"
                             action["imported"] = imported
-                            # What changed about the file, rather than a wizard
-                            # asking about three hundred settings one at a time.
+                            # The report of what changed, not a wizard asking one at a time.
                             action["import_report"] = report.summary()
                             dialog.EndModal(wx.ID_CANCEL)
 
