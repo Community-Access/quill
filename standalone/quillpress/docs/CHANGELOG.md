@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Search pages and posts from Ctrl+O, filter by status, and move items to
+  Trash or restore drafts after confirmation.
+
 - Review issues before publishing and confirm the document and site.
   Copy or open the result from the WordPress menu.
 - Schedule in plain words and undo a recent publication from Edit.
