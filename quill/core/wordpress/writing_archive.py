@@ -18,6 +18,7 @@ Wx-free.
 
 from __future__ import annotations
 
+import contextlib
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -26,7 +27,8 @@ from urllib.parse import unquote, urlparse
 from zipfile import BadZipFile
 
 from quill.core.counted import plural
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.safe_filename import safe_file_stem
+from quill.core.storage import read_json, write_bytes_atomic, write_json_atomic
 from quill.core.wordpress import checks as chk
 from quill.core.wordpress import cross_site as xs
 from quill.core.wordpress import fences
@@ -85,8 +87,7 @@ def download_writing(
     """
     folder.mkdir(parents=True, exist_ok=True)
     manifest_path = folder / MANIFEST
-    raw = read_json(manifest_path, default={})
-    done: dict[str, dict[str, str]] = raw.get("done", {}) if isinstance(raw, dict) else {}
+    done = _manifest_entries(read_json(manifest_path, default={}))
     summaries = [
         (kind, s) for kind, _name in KINDS for s in wp.list_items(api, kind, statuses=ALL_STATUSES)
     ]
@@ -95,10 +96,14 @@ def download_writing(
     for number, (kind, summary) in enumerate(summaries, 1):
         key = f"{kind}-{summary.id}"
         known = done.get(key, {})
-        name = file_stem(summary.title, summary.id) + (".docx" if word else ".md")
+        suffix = ".docx" if word else ".md"
+        name = file_stem(summary.title, summary.id) + suffix
+        known_file = known.get("file", "")
         if (
             known.get("modified_gmt") == summary.modified_gmt
-            and (folder / known.get("file", name)).exists()
+            # A run in the other format is not "already saved" (#4694 row 55).
+            and Path(known_file).suffix.lower() == suffix
+            and (folder / known_file).is_file()
         ):
             result.unchanged += 1
         else:
@@ -109,7 +114,9 @@ def download_writing(
                     local = pictures / _picture_name(url)
                     if not local.exists():
                         pictures.mkdir(exist_ok=True)
-                        local.write_bytes(xs.fetch_picture(api, url))
+                        # Atomic, so a picture cut short is fetched again next
+                        # run rather than kept as if complete (#4694 row 55).
+                        write_bytes_atomic(local, xs.fetch_picture(api, url))
                         result.pictures += 1
                     text = text.replace(url, f"pictures/{local.name}")
                 _write_item(folder / name, text, word=word)
@@ -123,17 +130,41 @@ def download_writing(
                 result.saved += 1
             except WordPressApiError as exc:
                 result.failed.append(f"{summary.title}: {exc.plain}")
-            # Written after every item, so an interrupted run resumes where it stopped.
-            write_json_atomic(manifest_path, {"done": done})
+            except OSError as exc:  # a full disk or a locked file fails this item only
+                result.failed.append(f"{summary.title}: {exc.strerror or exc}")
+            # Written after every item, so an interrupted run resumes where it
+            # stopped. A failed write costs only a re-fetch next time.
+            with contextlib.suppress(OSError):
+                write_json_atomic(manifest_path, {"done": done})
         if progress is not None:
             progress(number, len(summaries))
-    (folder / "index.md").write_bytes(contents_page(done).encode("utf-8"))
+    try:
+        write_bytes_atomic(folder / "index.md", contents_page(done).encode("utf-8"))
+    except OSError as exc:
+        result.failed.append(f"The contents page: {exc.strerror or exc}")
     return result
+
+
+def _manifest_entries(raw: object) -> dict[str, dict[str, str]]:
+    """The manifest's ``done`` record, keeping only well-formed entries.
+
+    A hand-edited or damaged manifest used to crash the run on its first odd
+    entry (#4694 row 55); an entry that is not a mapping of text is dropped,
+    so that item is simply saved again.
+    """
+    done = raw.get("done") if isinstance(raw, dict) else None
+    if not isinstance(done, dict):
+        return {}
+    return {
+        str(key): {str(k): v for k, v in entry.items() if isinstance(v, str)}
+        for key, entry in done.items()
+        if isinstance(entry, dict)
+    }
 
 
 def _write_item(path: Path, text: str, *, word: bool) -> None:
     if not word:
-        path.write_bytes(text.encode("utf-8"))
+        write_bytes_atomic(path, text.encode("utf-8"))
         return
     from quill.core.document import Document
     from quill.io.docx_writer import write_docx
@@ -151,7 +182,10 @@ def word_available() -> bool:
 def _picture_name(url: str) -> str:
     path = Path(unquote(urlparse(url).path))
     parent = re.sub(r"[^\w-]", "", "-".join(path.parts[-3:-1]))
-    return f"{parent}-{path.name}" if parent else path.name
+    # The site names the picture: never ".." or "", a device name, or a
+    # character Windows refuses (#4694 row 55).
+    name = safe_file_stem(path.name, fallback="picture")
+    return f"{parent}-{name}" if parent else name
 
 
 def contents_page(done: dict[str, dict[str, str]]) -> str:

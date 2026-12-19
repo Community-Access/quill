@@ -136,17 +136,41 @@ class SftpFileService:
         return True
 
     def _replace(self, src: str, dst: str) -> None:
-        # POSIX rename overwrites an existing destination atomically; fall back to
-        # remove-then-rename for servers without the posix-rename extension.
-        posix_rename = getattr(self._sftp, "posix_rename", None)
-        if callable(posix_rename):
+        replace_remote(self._sftp, src, dst)
+
+
+def replace_remote(sftp: object, src: str, dst: str) -> None:
+    """Move remote *src* over *dst*, never leaving *dst* missing on failure.
+
+    POSIX rename overwrites atomically where the server has the extension
+    (paramiko always offers the method, so an unsupported server answers with
+    an ``OSError``). Plain SFTP rename refuses an existing target, so the
+    fallback sets the old file aside and puts it back if the move fails; the
+    old remove-then-rename lost the file whenever that rename failed (#4694
+    rows 24, 46).
+    """
+    posix_rename = getattr(sftp, "posix_rename", None)
+    if callable(posix_rename):
+        try:
             posix_rename(src, dst)
             return
-        try:
-            self._sftp.remove(dst)  # type: ignore[attr-defined]
         except OSError:
-            pass
-        self._sftp.rename(src, dst)  # type: ignore[attr-defined]
+            pass  # no posix-rename@openssh.com: fall back below
+    aside = f"{dst}.quill-old"
+    try:
+        sftp.rename(dst, aside)  # type: ignore[attr-defined]
+    except OSError:
+        aside = ""  # nothing there to replace (or it cannot move): plain rename
+    try:
+        sftp.rename(src, dst)  # type: ignore[attr-defined]
+    except BaseException:
+        if aside:
+            with contextlib.suppress(OSError):
+                sftp.rename(aside, dst)  # type: ignore[attr-defined]
+        raise
+    if aside:
+        with contextlib.suppress(OSError):
+            sftp.remove(aside)  # type: ignore[attr-defined]
 
 
 class SftpConnection:

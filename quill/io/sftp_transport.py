@@ -16,11 +16,13 @@ The boundary is documented in :mod:`quill.core.remote_sites`. In practice:
 
 from __future__ import annotations
 
+import contextlib
 import io
 import time
 from typing import Any
 
 from quill.core.remote_sites import RemoteSite
+from quill.core.ssh.client import replace_remote
 from quill.io.remote_transport import (
     DownloadResult,
     ProgressCallback,
@@ -30,6 +32,7 @@ from quill.io.remote_transport import (
     RemoteTransport,
     RemoteTransportError,
     chunked_copy,
+    download_to_local,
     merge_headers,
 )
 
@@ -111,6 +114,12 @@ class SftpTransport(RemoteTransport):
         except OSError as exc:
             raise RemoteTransportError(f"Could not reach {self._site.host}: {exc}") from exc
         sftp = client.open_sftp()
+        # The connect timeout covers only the handshake; without one on the
+        # channel a server that stops answering mid-transfer held the worker
+        # for ever (#4694 row 24).
+        channel = sftp.get_channel() if hasattr(sftp, "get_channel") else None
+        if channel is not None:
+            channel.settimeout(self._timeout)
         self._client = client
         self._sftp = sftp
         return client, sftp
@@ -177,8 +186,8 @@ class SftpTransport(RemoteTransport):
         with sftp.open(remote_path, "rb") as handle:
             handle.prefetch()
             source = io.BufferedReader(handle, buffer_size=64 * 1024)  # type: ignore[arg-type]
-            with open(local_path, "wb") as dest:
-                written = chunked_copy(source, dest, total=None, progress=progress)
+            # .part then rename, with the shared cap (#4694 rows 24, 56).
+            written = download_to_local(source, local_path, total=None, progress=progress)
         return DownloadResult(
             path=local_path,
             size=written,
@@ -197,8 +206,17 @@ class SftpTransport(RemoteTransport):
         _, sftp = self._connect()
         start = time.monotonic()
         total = _file_size(local_path)
-        with open(local_path, "rb") as source, sftp.open(remote_path, "wb") as handle:
-            chunked_copy(source, handle, total=total, progress=progress)
+        # Written beside the target and renamed over it once complete, so a
+        # dropped upload leaves the previous remote file intact (#4694 row 24).
+        part = remote_path + ".part"
+        try:
+            with open(local_path, "rb") as source, sftp.open(part, "wb") as handle:
+                chunked_copy(source, handle, total=total, progress=progress)
+            replace_remote(sftp, part, remote_path)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                sftp.remove(part)
+            raise
         return DownloadResult(
             path=local_path,
             size=total,

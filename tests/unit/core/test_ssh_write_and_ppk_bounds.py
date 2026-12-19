@@ -52,6 +52,11 @@ class _Sftp:
         self.files[dst] = self.files.pop(src)
 
     def rename(self, src: str, dst: str) -> None:
+        # A server refusing the new file's move refuses it whichever rename is
+        # used; putting the backup back is allowed.
+        refused = dst == self.fail_rename_to and src.endswith(".quill-part")
+        if src not in self.files or refused:
+            raise OSError("rename refused")
         self.files[dst] = self.files.pop(src)
 
     def remove(self, path: str) -> None:
