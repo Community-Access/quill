@@ -199,15 +199,14 @@ def save_state(state: WatchState, base: Path | None = None) -> None:
 
 def due(state: WatchState, minutes: int, *, now: Callable[[], float] = time.time) -> bool:
     """Whether a round is due: never sooner than :data:`MIN_MINUTES` after the last."""
-    return now() - state.last_round >= max(MIN_MINUTES, minutes) * 60
+    elapsed = now() - state.last_round
+    return elapsed < 0 or elapsed >= max(MIN_MINUTES, minutes) * 60
 
 
 def _ids(api: WordPressApi, route: str, params: Mapping[str, object]) -> list[int]:
     return [
         int(raw.get("id", 0) or 0)
-        for raw in api.iter_collection(
-            route, {**params, "_fields": "id"}, per_page=100, max_pages=1
-        )
+        for raw in api.iter_collection(route, {**params, "_fields": "id"}, per_page=100)
     ]
 
 
@@ -229,7 +228,7 @@ _first = first_sample
 
 
 def waiting_comments(api: WordPressApi) -> list[int]:
-    """The ids of the comments waiting for approval (the first hundred)."""
+    """The ids of the comments waiting for approval."""
     return _ids(api, "wp/v2/comments", {"status": "hold"})
 
 

@@ -432,10 +432,15 @@ class FixRecordStore:
         with CHANGE_LOCK:
             self._write(fix.site_id, [fix, *self._for_change(fix.site_id)])
 
-    def mark_undone(self, site_id: str, fix_id: str) -> None:
+    def mark_undone(
+        self, site_id: str, fix_id: str, *, remaining: set[tuple[str, int]] | None = None
+    ) -> None:
         with CHANGE_LOCK:
             fixes = self._for_change(site_id)
             for fix in fixes:
                 if fix.id == fix_id:
-                    fix.undone = now_stamp()
+                    if remaining:
+                        fix.items = [i for i in fix.items if (i.kind, i.item_id) in remaining]
+                    else:
+                        fix.undone = now_stamp()
             self._write(site_id, fixes)
