@@ -475,3 +475,14 @@ SURFACE_PURPOSES: dict[str, str] = {
         "Enter saves."
     ),
 }
+
+
+PLAN_HELP = {
+    "github.workbench.move_sub_issue": "Check the order and move up one place.",
+    "github.workbench.move_sub_issue_down": "Check the order and move down one place.",
+    "github.workbench.next_issue_sibling": "Move to the next issue under the same parent.",
+    "github.workbench.previous_issue_sibling": "Move to the previous issue under the same parent.",
+    "github.workbench.next_open_below": "Move to the next loaded open issue.",
+    "github.workbench.previous_open_below": "Move to the previous loaded open issue.",
+    "github.workbench.top_of_plan": "Go to the top of the current branch.",
+}
