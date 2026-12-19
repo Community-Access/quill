@@ -648,8 +648,11 @@ _REVIEWED_EGRESS: dict[str, str] = {
     # On-device voices stay fully local. The settings copy and docs/legal/PRIVACY.md both
     # disclose the cloud-voice behavior, and the page is deleted on app exit
     # (_cleanup_browser_reader_files) so no plaintext copy lingers.
-    "io/http_transport.py::download_url": (
-        "Open-from-URL action, in QUILL and QUILL Lite. Triggered only by an "
+    "io/http_transport.py::_open_direct": (
+        "Open-from-URL action, in QUILL and QUILL Lite (the one hop opener of "
+        "download_url; redirects are never followed by urllib, each hop is checked "
+        "by _next_hop, and a host only a redirect named goes through "
+        "core/net_public.py's public-only pinned opener instead). Triggered only by an "
         "explicit user action: File > Open from URL, or Open from Clipboard "
         "(Ctrl+Alt+Shift+Enter) when the clipboard holds a link. Fetches only the "
         "resource the user named, with a verified TLS context and the default "
