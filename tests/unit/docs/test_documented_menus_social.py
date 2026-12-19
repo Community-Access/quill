@@ -92,7 +92,17 @@ def test_social_documents_promise_only_what_the_menus_show(
 ) -> None:
     items = _social_menu_items(monkeypatch, quill_data_dir)
     tops = {item.path[0] for item in items if len(item.path) == 1}
-    expected = {"&File", "&Compose", "&Item", "Fee&ds", "&Listen", "&Studio", "&Tools", "&Help"}
+    expected = {
+        "&File",
+        "&Compose",
+        "&Item",
+        "Fee&ds",
+        "&Listen",
+        "&Studio",
+        "&Tools",
+        "&AI",
+        "&Help",
+    }
     assert expected <= tops, tops
     # One key, one row: Find Text and Favourite both showed Ctrl+F until
     # 2026-10-17, and only Favourite ever answered it.
