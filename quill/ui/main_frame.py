@@ -9,7 +9,7 @@ import threading
 import time
 import webbrowser
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -1016,7 +1016,6 @@ class MainFrame(
         self._trusted_locations = set() if safe_mode else load_trusted_locations()
         self.session_id = str(uuid4())
         self._recovery_offers = begin_session_for(self.settings, self.session_id, safe_mode)
-        self._last_autosave_at: datetime | None = None
         self._autosave_interval = timedelta(
             seconds=int(getattr(self.settings, "autosave_interval_seconds", 30))
         )
@@ -7226,39 +7225,6 @@ class MainFrame(
             if self._show_modal_dialog(dialog, "Save as plain text") != wx.ID_OK:
                 return None
             return ("keep", "illuminate", "plain")[dialog.GetSelection()]
-
-    def _maybe_autosave(self) -> None:
-        if self._autosave_interval.total_seconds() <= 0:
-            return
-        now = datetime.now(UTC)
-        if (
-            self._last_autosave_at is not None
-            and now - self._last_autosave_at < self._autosave_interval
-        ):
-            return
-        # Skip snapshots when nothing has changed since the last one. This
-        # avoids spinning up identical 10 MB autosave files for a document
-        # that the user is just navigating through.
-        revision = getattr(self.document, "revision", 0)
-        last_revision = getattr(self, "_last_autosave_revision", None)
-        if last_revision == revision:
-            self._last_autosave_at = now
-            return
-        # Everything the writers need is captured here, on the UI thread, and
-        # nothing below this line touches wx (#1346): a multi-hundred-millisecond
-        # disk write mid-sentence was a periodic typing hitch on a large file.
-        # Rich tabs also snapshot the RTF bytes: TOM formatting never changes
-        # the plain text, so a text-only snapshot would lose formatting in a
-        # crash. Best-effort by the same contract as the text snapshot.
-        snapshot = replace(self.document)
-        rich_payload = self._rich_autosave_payload()
-        try:
-            caret = self.editor.GetInsertionPoint() if self.editor is not None else None
-        except Exception:  # noqa: BLE001 - a surface without a caret just skips it
-            caret = None
-        self._last_autosave_at = now
-        self._last_autosave_revision = revision
-        self._write_autosave_snapshot(snapshot, rich_payload, caret)
 
     def open_palette(self) -> None:
         """Open Command Palette (single press) or re-run last command (double press)."""
