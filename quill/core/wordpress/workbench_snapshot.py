@@ -22,6 +22,8 @@ Wx-free; the Workbench runs it off the UI thread.
 
 from __future__ import annotations
 
+import contextlib
+import os
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -243,6 +245,10 @@ def snapshot_left_out(where: Path) -> list[str]:
     return [str(line) for line in listed or []]
 
 
+#: The largest media file Take a Snapshot keeps; a larger one is named as left out.
+SNAPSHOT_FILE_LIMIT = 256 * 1024 * 1024
+
+
 def _save_files(rows: Sequence[Mapping[str, Any]], folder: Path, fetch: Any) -> list[str]:
     failed: list[str] = []
     for raw in rows:
@@ -250,13 +256,20 @@ def _save_files(rows: Sequence[Mapping[str, Any]], folder: Path, fetch: Any) -> 
         name = url.rsplit("/", 1)[-1].split("?", 1)[0]
         if not url or not name:
             continue
+        # The URL's last part is untrusted: a backslash or device name must not
+        # walk out of the media folder (#3344).
+        target = folder / safe_filename(f"{int(raw.get('id', 0) or 0)}-{name}")
+        partial = target.with_name(target.name + ".part")
         try:
             data = fetch(url)
             folder.mkdir(parents=True, exist_ok=True)
-            # The URL's last part is untrusted: a backslash or device name must not
-            # walk out of the media folder (#3344).
-            (folder / safe_filename(f"{int(raw.get('id', 0) or 0)}-{name}")).write_bytes(data)
+            # Whole or not at all (#4695 C227): a failed write leaves any file
+            # already at *target* as it was, never a truncated copy.
+            partial.write_bytes(data)
+            os.replace(partial, target)
         except Exception as exc:  # noqa: BLE001 - one file must not stop the snapshot
+            with contextlib.suppress(OSError):
+                partial.unlink()
             failed.append(f"{url}: {exc}")
     return failed
 
