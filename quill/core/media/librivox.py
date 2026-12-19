@@ -289,6 +289,22 @@ def books_by_author(
     return _fetch_books(_books_url(author=author.strip(), limit=max(1, int(limit))), fetch)
 
 
+def book_by_id(book_id: str, *, fetch: Fetch | None = None) -> LibriVoxBook | None:
+    """The one book with *book_id*, or ``None`` -- through the same egress site.
+
+    The Radio browse tree caches the books it has listed; when that cache has
+    let a book go, opening it asks for that book again rather than showing an
+    empty folder (#4694 row 25).
+    """
+    wanted = str(book_id).strip()
+    if not wanted:
+        return None
+    for book in _fetch_books(_books_url(id=wanted), fetch):
+        if book.book_id == wanted:
+            return book
+    return None
+
+
 def parse_authors(raw: bytes | str) -> list[LibriVoxAuthor]:
     """Parse the author feed (pure). Authors with no name at all are dropped."""
     try:

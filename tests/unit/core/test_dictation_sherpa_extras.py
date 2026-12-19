@@ -294,3 +294,27 @@ def test_the_punctuator_is_built_with_cpu_and_threads(tmp_path) -> None:
     post_passes.build_punctuator(sherpa, tmp_path / "p.onnx")
     assert made["OfflinePunctuationModelConfig"]["provider"] == "cpu"
     assert made["OfflinePunctuationModelConfig"]["num_threads"] == 2
+
+
+def test_a_failed_rewrite_leaves_the_hotwords_and_keywords_files_whole(
+    tmp_path, monkeypatch
+) -> None:
+    # #4694 row 33: write_text truncated the live file first, so a failure (or
+    # a session loading it meanwhile) met half a file.
+    from quill.core import storage
+
+    qualified = SimpleNamespace(tasks=frozenset({"transcribe", "hotwords"}))
+    hotwords.decoder_options(qualified, tmp_path, ["QuillVille"], enabled=True)
+    keywords = kws_keywords.write_keywords_file(tmp_path / "kws" / "keywords.txt", ["a :1 #0 @a"])
+    before = (tmp_path / "hotwords.txt").read_bytes(), keywords.read_bytes()
+
+    def refuse(_temp: Path, _path: Path) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(storage, "_atomic_replace", refuse)
+    with pytest.raises(OSError):
+        hotwords.decoder_options(qualified, tmp_path, ["Other"], enabled=True)
+    with pytest.raises(OSError):
+        kws_keywords.write_keywords_file(keywords, ["b :1 #0 @b"])
+    assert ((tmp_path / "hotwords.txt").read_bytes(), keywords.read_bytes()) == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["hotwords.txt", "kws"]

@@ -78,3 +78,36 @@ def test_search_seam_empty_in_safe_mode() -> None:
 
 def test_search_seam_empty_query() -> None:
     assert directory_search.directory_provider_stations("   ") == []
+
+
+class _NoSourcesHost:
+    """A Find Stations host with every built-in directory switched off."""
+
+    _catalog = None
+
+    def _source_on(self, _source_id: str) -> bool:
+        return False
+
+
+def test_find_stations_includes_quillin_provider_rows() -> None:
+    # #3402 (carried in #4718): directory_provider_stations had no caller, so
+    # an enabled provider never reached Find Stations, as its README promised.
+    from quill.ui.radio.search_fanout import run_search
+
+    directory_registry.register_provider(
+        "ext.p", "Comm", lambda _q: [{"name": "Voices", "url": "http://v"}]
+    )
+    _radio, extras = run_search(_NoSourcesHost(), name="voices", tag="", country="", limit=10)
+    assert [s.name for s in extras if s.source == "Comm"] == ["Voices"]
+
+
+def test_find_stations_adds_no_provider_rows_in_safe_mode() -> None:
+    from quill.ui.radio.search_fanout import run_search
+
+    directory_registry.register_provider(
+        "ext.p", "Comm", lambda _q: [{"name": "Voices", "url": "http://v"}]
+    )
+    _radio, extras = run_search(
+        _NoSourcesHost(), name="voices", tag="", country="", limit=10, safe_mode=True
+    )
+    assert [s for s in extras if s.source == "Comm"] == []

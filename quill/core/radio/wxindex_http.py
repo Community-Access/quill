@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import ssl
 import urllib.error
@@ -9,10 +10,13 @@ import urllib.request
 from collections.abc import Callable
 
 from quill.core import http_client
+from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 
 _BASE = "https://api.wxindex.org"
 _TIMEOUT_SECONDS = 15.0
+#: The whole directory is a few hundred kilobytes; a reply past this is not one.
+_MAX_RESPONSE_BYTES = 16 * 1024 * 1024
 
 Fetcher = Callable[[str], str]
 
@@ -41,9 +45,16 @@ def _default_fetch(url: str) -> str:
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            body: bytes = resp.read()
+            body = read_bounded(resp, _MAX_RESPONSE_BYTES)
             return body.decode("utf-8")
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+        http.client.HTTPException,
+        DownloadError,
+    ) as error:
         raise WxIndexError(f"Could not reach the NOAA Weather Radio directory: {error}") from error
 
 

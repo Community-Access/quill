@@ -194,10 +194,11 @@ def test_missing_authority_prevents_recognition(monkeypatch, recording, reason):
     "reason", ["permission", "stop", "file", "safe", "removed", "transient", "refused"]
 )
 def test_retry_rechecks_every_boundary(monkeypatch, recording, reason):
-    from quill.core.windows_dictation import cloud_files, openai_transcribe
+    from quill.core.windows_dictation import cloud_files, file_transcribe, openai_transcribe
 
     path, events = recording
     sent = []
+    monkeypatch.setattr(file_transcribe, "_pause", lambda _seconds: None)
 
     def reply(*args, **kwargs):
         sent.append(1)
@@ -205,7 +206,7 @@ def test_retry_rechecks_every_boundary(monkeypatch, recording, reason):
             if reason == "file":
                 path.write_bytes(b"replacement")
             if reason == "refused":
-                raise openai_transcribe.OpenAIDictationError("Key rejected: PRIVATE")
+                raise openai_transcribe.KeyRefusedError("Key rejected: PRIVATE")
             raise openai_transcribe.OpenAIDictationError("Interrupted: PRIVATE")
         return "second try"
 

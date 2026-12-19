@@ -18,6 +18,7 @@ from quill.core.radio.downloadable import (
     UNKNOWN_REASON,
     can_download,
     describe,
+    legacy_filename,
     licence_note,
     suggested_filename,
 )
@@ -119,12 +120,16 @@ def test_the_filename_is_the_name_a_person_would_recognise() -> None:
     # A LibriVox chapter's address is a string of digits, and a folder of those
     # is a folder nobody can read.
     row = _row("LibriVox", name="Middlemarch: chapter 4/5?", url="https://a/00412.ogg")
-    assert suggested_filename(row) == "Middlemarch chapter 45.ogg"
+    assert legacy_filename(row) == "Middlemarch chapter 45.ogg"
+    # The tag after the title keeps same-titled rows apart (#4694 row 29).
+    assert suggested_filename(row).startswith("Middlemarch chapter 45 (")
+    assert suggested_filename(row).endswith(").ogg")
 
 
 def test_a_filename_falls_back_rather_than_ending_up_bare() -> None:
     row = _row("LibriVox", name="", url="https://a/stream")
-    assert suggested_filename(row) == "download.mp3"
+    assert legacy_filename(row) == "download.mp3"
+    assert suggested_filename(row).startswith("download (")
 
 
 def test_the_confirmation_names_the_thing_and_its_basis() -> None:

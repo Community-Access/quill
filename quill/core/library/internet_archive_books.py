@@ -60,10 +60,13 @@ _TEXT_URL = "https://archive.org/download/{identifier}/{identifier}_djvu.txt"
 #: membership alone is a sufficient signal. Kept short on purpose: every entry
 #: is a claim this code is making on somebody's behalf, and a collection added
 #: casually is how a rights rule stops meaning anything.
+#:
+#: Not here, on purpose (#4699 D111): ``opensource`` is Archive's general
+#: community-upload collection, where most items declare no licence at all --
+#: an item there that has one is admitted by its ``licenseurl``; and ``cdl``
+#: is controlled digital lending, the opposite of an open signal.
 SAFE_COLLECTIONS: frozenset[str] = frozenset({
     "gutenberg",  # Project Gutenberg's own mirror
-    "opensource",  # uploader-declared open licences, always with a licenseurl
-    "cdl",  # excluded below by access-restricted-item; listed so it is visible
     "americana",  # American Libraries: pre-1929 scans
     "toronto",  # University of Toronto: pre-1929 scans
     "JSTOR_ealy_journal_content",  # early journal content, public domain
@@ -132,6 +135,17 @@ def is_borrow_restricted(record: dict[str, object]) -> bool:
     return _first(record.get("access-restricted-item")).lower() in _RESTRICTED_VALUES
 
 
+#: Phrases that *contain* an open signal's words while saying the opposite.
+_CLOSED_SIGNALS: tuple[str, ...] = (
+    "not in the public domain",
+    "not public domain",
+    "not in public domain",
+    "in copyright",
+    "all rights reserved",
+    "copyrighted",
+)
+
+
 def has_open_signal(record: dict[str, object]) -> bool:
     """Whether the item *says* it is free to read, rather than merely looking it.
 
@@ -143,9 +157,16 @@ def has_open_signal(record: dict[str, object]) -> bool:
         _first(record.get("licenseurl")).lower(),
         _first(record.get("rights")).lower(),
     ])
+    if any(signal in haystack for signal in _CLOSED_SIGNALS):
+        # "This work is not in the public domain" names public domain too; a
+        # rights statement that says no is never read as yes (#4699 D111).
+        return False
     if any(signal in haystack for signal in _OPEN_SIGNALS):
         return True
-    return bool(set(_all(record.get("collection"))) & SAFE_COLLECTIONS)
+    collections = set(_all(record.get("collection")))
+    if "cdl" in collections or "inlibrary" in collections or "printdisabled" in collections:
+        return False
+    return bool(collections & SAFE_COLLECTIONS)
 
 
 def is_safe(record: dict[str, object]) -> bool:

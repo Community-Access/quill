@@ -1,4 +1,4 @@
-"""The Inbox narrowed to one library folder (ear.md R4), and Remove from Inbox (R3).
+"""The Inbox narrowed to one library folder (ear.md R4), and the Inbox markers.
 
 Two features in one file because they are the same seam from two sides: what the
 Inbox shows, and what leaves it. The tests that matter most are the ones about
@@ -9,8 +9,7 @@ and says only "empty", is how somebody concludes their episodes are gone.
 from __future__ import annotations
 
 from quill.core.podcasts import inbox_scope
-from quill.core.podcasts.inbox import REMOVED_MARKER, inbox_pairs
-from quill.core.podcasts.inbox_removal import is_removed, remove_from_inbox, restore
+from quill.core.podcasts.inbox import REMOVED_MARKER, inbox_key
 from quill.core.podcasts.models import PodcastEpisode, PodcastFolder, PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
@@ -137,37 +136,19 @@ def test_a_full_scope_has_no_empty_state() -> None:
     assert inbox_scope.empty_state(_library(), "news") == ""
 
 
-# -- Remove from Inbox (R3) --------------------------------------------------- #
+# -- Remove from Inbox: the two markers ------------------------------------- #
+# Remove from Inbox lives in quill/ui/podcasts/places_host.py, which writes
+# REMOVED_MARKER. The unwired helper module that once sat beside it, and these
+# tests' old entry point, was removed under #3255 (carried in #4718): it would
+# have deleted a Personal Audio file, which the live path never does.
 
 
-def test_removing_takes_it_out_of_the_inbox_and_leaves_it_in_its_show() -> None:
-    library = _library()
-    show = library.find_show("s1")
-    assert show is not None
-    episode = show.episodes[0]
-
-    result = remove_from_inbox(library, [(show, episode)])
-
-    assert result.removed == 1
-    assert is_removed(library, show, episode)
-    assert episode.guid not in [ep.guid for _s, ep in inbox_pairs(library)]
-    assert episode in show.episodes
-    assert episode.played is False, "removing is not listening"
+def _dismiss(library: PodcastLibrary, show: PodcastShow, episode: PodcastEpisode) -> None:
+    library.inbox_assignments[inbox_key(show.id, episode.guid)] = REMOVED_MARKER
 
 
-def test_removing_deletes_the_download_only_when_the_setting_says_so() -> None:
-    library = _library()
-    keep, clear = library.find_show("s1"), library.find_show("s2")
-    assert keep is not None and clear is not None
-    keep.episodes[0].downloaded_path = "C:/d/keep.mp3"
-    clear.episodes[0].downloaded_path = "C:/d/clear.mp3"
-    library.apply_show_override(clear, delete_after_play=True)
-
-    result = remove_from_inbox(library, [(keep, keep.episodes[0]), (clear, clear.episodes[0])])
-
-    assert result.delete_paths == ["C:/d/clear.mp3"]
-    assert keep.episodes[0].downloaded_path == "C:/d/keep.mp3"
-    assert clear.episodes[0].downloaded_path == "", "the record must not claim a deleted file"
+def _is_removed(library: PodcastLibrary, show: PodcastShow, episode: PodcastEpisode) -> bool:
+    return library.inbox_assignments.get(inbox_key(show.id, episode.guid)) == REMOVED_MARKER
 
 
 def test_a_republished_episode_the_listener_dismissed_stays_dismissed() -> None:
@@ -180,15 +161,15 @@ def test_a_republished_episode_the_listener_dismissed_stays_dismissed() -> None:
     show = library.find_show("s1")
     assert show is not None
     episode = show.episodes[0]
-    remove_from_inbox(library, [(show, episode)])
+    _dismiss(library, show, episode)
 
     assert resurface_republished(library, show, [episode.guid]) == []
-    assert is_removed(library, show, episode)
+    assert _is_removed(library, show, episode)
 
 
 def test_a_cap_trim_is_still_reversible_by_the_app() -> None:
     """The other half of the same rule: the cap's marker is the app's to clear."""
-    from quill.core.podcasts.inbox import TRIMMED_MARKER, inbox_key, resurface_republished
+    from quill.core.podcasts.inbox import TRIMMED_MARKER, resurface_republished
 
     library = _library()
     show = library.find_show("s1")
@@ -199,59 +180,6 @@ def test_a_cap_trim_is_still_reversible_by_the_app() -> None:
     assert resurface_republished(library, show, [episode.guid]) == [episode]
 
 
-def test_removing_twice_reports_the_second_as_skipped() -> None:
-    library = _library()
-    show = library.find_show("s1")
-    assert show is not None
-    episode = show.episodes[0]
-    remove_from_inbox(library, [(show, episode)])
-
-    again = remove_from_inbox(library, [(show, episode)])
-    assert again.removed == 0
-    assert again.skipped == 1
-
-
-def test_one_removal_says_nothing_and_several_say_a_count() -> None:
-    """The row disappearing from a list the reader is on *is* the feedback; a
-    listener cannot see how much shorter a list of forty got."""
-    library = _library()
-    show = library.find_show("s2")
-    assert show is not None
-
-    one = remove_from_inbox(library, [(show, show.episodes[0])])
-    assert one.announcement() == ""
-
-    library2 = _library()
-    show2 = library2.find_show("s2")
-    assert show2 is not None
-    many = remove_from_inbox(library2, [(show2, ep) for ep in show2.episodes])
-    assert many.announcement() == "2 episodes removed from the Inbox"
-
-
-def test_the_announcement_counts_deleted_downloads_too() -> None:
-    library = _library()
-    show = library.find_show("s2")
-    assert show is not None
-    library.apply_show_override(show, delete_after_play=True)
-    for index, episode in enumerate(show.episodes):
-        episode.downloaded_path = f"C:/d/{index}.mp3"
-
-    result = remove_from_inbox(library, [(show, ep) for ep in show.episodes])
-    assert result.announcement() == "2 episodes removed from the Inbox, 2 downloads deleted"
-
-
-def test_restore_puts_it_back_and_only_for_a_hand_removal() -> None:
-    library = _library()
-    show = library.find_show("s1")
-    assert show is not None
-    episode = show.episodes[0]
-    remove_from_inbox(library, [(show, episode)])
-
-    assert restore(library, show, episode) is True
-    assert episode.guid in [ep.guid for _s, ep in inbox_pairs(library)]
-    assert restore(library, show, episode) is False
-
-
 def test_a_removed_episode_is_not_reported_as_cap_trimmed() -> None:
     """The two markers have to stay distinguishable in both directions."""
     from quill.core.podcasts.inbox import is_trimmed
@@ -260,11 +188,26 @@ def test_a_removed_episode_is_not_reported_as_cap_trimmed() -> None:
     show = library.find_show("s1")
     assert show is not None
     episode = show.episodes[0]
-    remove_from_inbox(library, [(show, episode)])
+    _dismiss(library, show, episode)
 
     assert is_trimmed(library, show, episode) is False
-    assert is_removed(library, show, episode) is True
+    assert _is_removed(library, show, episode) is True
 
 
 def test_the_marker_is_not_a_folder_id_anything_could_collide_with() -> None:
     assert REMOVED_MARKER.startswith("\x00")
+
+
+def test_live_inbox_removal_never_deletes_personal_audio(tmp_path) -> None:
+    """#3255: Remove from Inbox with "delete downloads when done" on deletes a
+    feed episode's download through retention.remove_downloaded_copy, which
+    refuses a Personal Audio file (no audio_url: the local copy is all there is)."""
+    from quill.core.podcasts import retention
+
+    personal = tmp_path / "my-recording.mp3"
+    personal.write_bytes(b"audio")
+    episode = _episode("p1", audio_url="", downloaded_path=str(personal))
+
+    assert retention.remove_downloaded_copy(episode) is False
+    assert personal.exists()
+    assert episode.downloaded_path == str(personal)

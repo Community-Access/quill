@@ -47,6 +47,8 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+from quill.stability.safe_subprocess import run_subprocess_safely
+
 ALLOWED_IMPORTS: frozenset[str] = frozenset({
     "collections",
     "dataclasses",
@@ -411,11 +413,11 @@ def run_python_sandbox(
     completed: subprocess.CompletedProcess[str] | None = None
     timed_out = False
     try:
-        completed = subprocess.run(
+        # The safe-process contract (#4694 row 13): no console window, and a
+        # timeout kills the whole tree, not just the interpreter it started.
+        completed = run_subprocess_safely(
             [sys.executable, "-I", "-B", "-c", _SANDBOX_BOOTSTRAP],
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
+            timeout_seconds=timeout_seconds,
             env=env,
             cwd=tempfile.gettempdir(),
             input=stdin_payload,

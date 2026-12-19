@@ -1538,9 +1538,10 @@ grown the saved file by one entry per podcast every time the window opened.
 Three wx-free modules shipped with tests and no window yet:
 `core/podcasts/refresh_audio.py` (get this episode's file again from wherever
 the feed now says it is; position, played mark and note untouched),
-`core/podcasts/inbox_removal.py` (Remove from Inbox is a triage decision with
-its own marker, so a publisher's re-issue cannot undo a listener's dismissal;
-the download goes only if the show's own settings say downloads go when done),
+`core/podcasts/inbox_removal.py` (since removed, #3255: Remove from Inbox in
+`ui/podcasts/places_host.py` writes its own marker, so a publisher's re-issue
+cannot undo a listener's dismissal, and deletes a download only through
+`retention.remove_downloaded_copy`, which never deletes Personal Audio),
 and `core/podcasts/quick_plays.py` (Play an Unheard Episode: queue, then Inbox,
 then everything unplayed, never anything already started; Play Queue Shuffled;
 Clear Entire Queue). The three quick plays are reachable from the Command

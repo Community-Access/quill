@@ -7,10 +7,7 @@ GitHub's order; pinning itself has no API, which :data:`PIN_NOT_IN_API` says.
 
 from __future__ import annotations
 
-import json
 from typing import Any
-from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 from quill.core.github.discussion_actions import (
     POLL_FIELDS,
@@ -19,7 +16,7 @@ from quill.core.github.discussion_actions import (
     poll_table,
 )
 from quill.core.github.explore_models import ExploreRow, GitHubExploreError, _text
-from quill.core.net import verified_ssl_context
+from quill.core.github.rest_transport import GitHubRestError, request_json, rest_failure_message
 
 _PAGE_SIZE = 50
 _MAX_LIMIT = 100
@@ -86,41 +83,27 @@ PIN_NOT_IN_API = (
 )
 
 
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *_args: object, **_kwargs: object) -> None:
-        return None
+_REDIRECTS = (301, 302, 303, 307, 308)
 
 
 def _request(token: str, query: str, variables: dict[str, object]) -> dict[str, Any]:
-    """One GraphQL read for the Discussions places; refusals said in words."""
-    request = Request(
-        _graphql_address(token),
-        data=json.dumps({"query": query, "variables": variables}).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json",
-            "User-Agent": "QUILL-GitHub-Workbench",
-        },
-        method="POST",
-    )
+    """One GraphQL read for the Discussions places; refusals said in words.
+
+    It goes through :func:`request_json`, so it shares the host's rate-limit
+    pacing and observation, the response cap and the redirect refusal; a rate
+    limit or wait is said as such rather than as an access refusal.
+    """
     try:
-        opener = build_opener(_NoRedirect, HTTPSHandler(context=verified_ssl_context()))
-        with opener.open(request, timeout=20) as response:
-            payload = json.load(response)
-    except HTTPError as exc:
-        if exc.code in (301, 302, 303, 307, 308):
+        reply = request_json(
+            token, "POST", "/graphql", body={"query": query, "variables": variables}
+        )
+    except GitHubRestError as exc:
+        if exc.status in _REDIRECTS:
             raise GitHubExploreError(
                 "GitHub redirected the Discussions request; credentials were not forwarded."
             ) from exc
-        if exc.code in (401, 403):
-            raise GitHubExploreError(
-                "GitHub denied the Discussions request. Check repository access "
-                "and organization SSO."
-            ) from exc
-        raise GitHubExploreError(f"GitHub returned HTTP {exc.code} for Discussions.") from exc
-    except Exception as exc:  # noqa: BLE001 - network failures are user-visible
-        raise GitHubExploreError(f"Could not load GitHub Discussions: {exc}") from exc
+        raise GitHubExploreError(rest_failure_message("load GitHub Discussions", exc)) from exc
+    payload = reply.data
     if not isinstance(payload, dict):
         raise GitHubExploreError("GitHub returned an invalid Discussions response.")
     errors = payload.get("errors")
@@ -210,6 +193,7 @@ def list_discussions(
     page_size = min(_PAGE_SIZE, requested)
     after: str | None = None
     rows: list[ExploreRow] = []
+    skipped = 0
     while len(rows) < requested:
         data = _request(
             token,
@@ -230,12 +214,16 @@ def list_discussions(
             raise GitHubExploreError("GitHub returned incomplete Discussions data.") from exc
         if not isinstance(nodes, list) or not isinstance(page_info, dict):
             raise GitHubExploreError("GitHub returned malformed Discussions pagination data.")
-        rows.extend(map_discussion(row, repository) for row in nodes)
+        for row in nodes:
+            try:
+                rows.append(map_discussion(row, repository))
+            except GitHubExploreError:
+                skipped += 1
         has_next = page_info.get("hasNextPage")
         if not isinstance(has_next, bool):
             raise GitHubExploreError("GitHub returned invalid Discussions page status.")
         if not has_next:
-            return rows, True, ""
+            return rows, True, _skipped_note(skipped)
         cursor = page_info.get("endCursor")
         if not isinstance(cursor, str) or not cursor or cursor == after:
             raise GitHubExploreError("GitHub returned an invalid Discussions page cursor.")
@@ -246,8 +234,20 @@ def list_discussions(
                 if isinstance(total_count, int) and total_count > len(rows)
                 else "More Discussions may exist beyond this page."
             )
-            return rows[:requested], False, warning
-    return rows[:requested], True, ""
+            return (
+                rows[:requested],
+                False,
+                " ".join(filter(None, (warning, _skipped_note(skipped)))),
+            )
+    return rows[:requested], True, _skipped_note(skipped)
+
+
+def _skipped_note(skipped: int) -> str:
+    """Said when GitHub listed discussions it would not describe (deleted or hidden)."""
+    if not skipped:
+        return ""
+    noun = "discussion" if skipped == 1 else "discussions"
+    return f"{skipped} {noun} could not be shown: GitHub returned them without their details."
 
 
 def fetch_discussion(token: str | None, repository: str, number: int) -> ExploreRow:
@@ -286,12 +286,17 @@ def list_pinned_discussions(token: str | None, repository: str) -> list[ExploreR
     nodes = connection.get("nodes") if isinstance(connection, dict) else None
     if not isinstance(nodes, list):
         raise GitHubExploreError("GitHub returned incomplete pinned Discussions data.")
+    # A pin whose discussion is gone or hidden comes back null; the rest still show.
+    pins = [n for n in nodes if isinstance(n, dict) and isinstance(n.get("discussion"), dict)]
     rows: list[ExploreRow] = []
-    for place, pin in enumerate((n for n in nodes if isinstance(n, dict)), start=1):
-        found = map_discussion(pin.get("discussion"), repository)
+    for place, pin in enumerate(pins, start=1):
+        try:
+            found = map_discussion(pin.get("discussion"), repository)
+        except GitHubExploreError:
+            continue
         by = pin.get("pinnedBy")
         who = _text(by.get("login")) if isinstance(by, dict) else ""
-        pinned = f"Pinned {place} of {len(nodes)}" + (f", by {who}." if who else ".")
+        pinned = f"Pinned {place} of {len(pins)}" + (f", by {who}." if who else ".")
         rows.append(
             ExploreRow(
                 label=f"{place}. {found.label}",
@@ -314,10 +319,3 @@ __all__ = [
     "list_pinned_discussions",
     "map_discussion",
 ]
-
-
-def _graphql_address(token: str | None) -> str:
-    """GraphQL's address for *token*'s host: GitHub.com or its Enterprise Server."""
-    from quill.core.github.hosts import api_url
-
-    return api_url(token, "/graphql")

@@ -33,6 +33,7 @@ from quill.core.ai.chatgpt_errors import (
     ChatGptUnsupportedError,
     ChatGptUsageUnavailableError,
 )
+from quill.core.ai.response_read import MAX_RESPONSE_BYTES
 from quill.core.ai.retry_ladder import pause, wait_before_retry
 from quill.core.safe_redirect import keep_credentials_here
 
@@ -46,6 +47,8 @@ Opener = Callable[[urllib.request.Request], "tuple[int, bytes] | tuple[int, byte
 StreamOpener = Callable[[urllib.request.Request], Iterator[bytes]]
 
 _USER_AGENT = "QUILL"
+#: An error body is a sentence or two; nothing past this is read (#4694 row 1).
+_MAX_ERROR_BYTES = 64 * 1024
 _TIMEOUT_SECONDS = 30.0
 #: A long answer on a busy model can take a while; the read timeout is per
 #: chunk, not per response, so a stream that is still arriving never trips it.
@@ -77,9 +80,11 @@ def _real_opener(request: urllib.request.Request) -> tuple[int, bytes, Any]:
         with urllib.request.urlopen(  # noqa: S310 - https enforced by _context
             request, timeout=_TIMEOUT_SECONDS, context=_context(request.full_url)
         ) as response:
-            return int(response.status or 200), response.read(), response.headers
+            # One byte past the ceiling, so _exchange can tell "too large" (#4694 row 1).
+            raw = response.read(MAX_RESPONSE_BYTES + 1)
+            return int(response.status or 200), raw, response.headers
     except urllib.error.HTTPError as error:
-        return int(error.code), error.read(), error.headers
+        return int(error.code), error.read(_MAX_ERROR_BYTES), error.headers
 
 
 def _real_stream_opener(request: urllib.request.Request) -> Iterator[bytes]:
@@ -89,7 +94,7 @@ def _real_stream_opener(request: urllib.request.Request) -> Iterator[bytes]:
         )
     except urllib.error.HTTPError as error:
         raise _http_failure(
-            int(error.code), error.read(), request.full_url, error.headers
+            int(error.code), error.read(_MAX_ERROR_BYTES), request.full_url, error.headers
         ) from error
     with response:
         yield from response
@@ -210,6 +215,8 @@ def _exchange(request: urllib.request.Request, opener: Opener | None) -> dict[st
         if wait is None:
             raise failure
         pause(wait)
+    if len(raw) > MAX_RESPONSE_BYTES:
+        raise ChatGptError("OpenAI sent back more than QUILL reads in one answer.")
     text = raw.decode("utf-8", errors="replace").strip()
     if not text:
         return {}

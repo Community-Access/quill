@@ -148,10 +148,34 @@ def test_a_fine_grained_refusal_names_the_permission_github_wanted() -> None:
     assert "administration=write" in said
 
 
-def test_graphql_side_doors_follow_the_token_host() -> None:
-    from quill.core.github import discussions, project_transport, review_graphql
+def test_graphql_side_doors_follow_the_token_host(monkeypatch) -> None:
+    from quill.core.github import discussions, project_transport, rest_transport, review_graphql
 
+    sent: list[str] = []
+
+    class _Opener:
+        def open(self, request, *, timeout):
+            sent.append(request.full_url)
+            raise OSError("offline")
+
+    monkeypatch.setattr(rest_transport, "build_opener", lambda *_a: _Opener())
     hosts.bind_token("ghes-token", "ghe.example.com")
-    for module in (discussions, project_transport, review_graphql):
-        assert module._graphql_address("ghes-token") == "https://ghe.example.com/api/graphql"
-        assert module._graphql_address("dotcom-token") == "https://api.github.com/graphql"
+    doors = (
+        lambda token: discussions._request(token, "query { x }", {}),
+        lambda token: project_transport.request_graphql(token, "query { x }", {}),
+        lambda token: review_graphql._request(token, "query { x }", {}),
+    )
+    for door in doors:
+        for token in ("ghes-token", "dotcom-token"):
+            try:
+                door(token)
+            except Exception:  # noqa: BLE001 - offline on purpose; the address is the test
+                pass
+    assert (
+        sent
+        == [
+            "https://ghe.example.com/api/graphql",
+            "https://api.github.com/graphql",
+        ]
+        * 3
+    )
