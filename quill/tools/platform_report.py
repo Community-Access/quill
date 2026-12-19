@@ -187,6 +187,11 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.beacon_help_audit"),
     ),
     Gate(
+        "github-context-menus",
+        "GitHub tree actions, permissions, keyboard help and menu reference",
+        (sys.executable, "-m", "quill.tools.github_context_menu_audit"),
+    ),
+    Gate(
         "github-help",
         "GATE-GITHUB-HELP: every GitHub window, control, node, row and option answers F1",
         (sys.executable, "-m", "quill.tools.github_help_audit"),

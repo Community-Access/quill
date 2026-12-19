@@ -16,6 +16,14 @@ from quill.ui.dialog_contract import show_modal_dialog
 __all__ = ["WorkbenchActionsMixin"]
 
 
+def issue_verdict(frame, command_id):
+    if getattr(frame, "issue_context", None):
+        from quill.ui.github_workbench_context import decision
+
+        return decision(frame, command_id)
+    return None
+
+
 def lettered(label: str, used: set[str]) -> str:
     """*label* with the first access letter not in *used* (which it joins); "&" escaped."""
     plain = label.replace("&", "&&")
@@ -153,6 +161,11 @@ class WorkbenchActionsMixin:
         if row is None:
             self.show_node_menu()
             return
+        if getattr(self, "issue_context", None):
+            from quill.ui.github_workbench_context import popup
+
+            if popup(self):
+                return
         self._popup(self.list, *self.row_actions(row))
 
     def show_node_menu(self) -> None:

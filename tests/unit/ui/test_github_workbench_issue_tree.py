@@ -134,3 +134,182 @@ def test_retry_after_second_page_failure_retains_the_cursor():
     state.frame.rows = model.visible()
     Browser.activate(state, state.frame.rows[-1])
     state.expand.assert_called_once_with(root, append=True)
+
+
+def test_browser_exposes_real_selection_to_menu_and_refuses_unready_writes():
+    from types import SimpleNamespace
+
+    from quill.core.github.issue_tree import IssueTree
+    from quill.core.github.permissions import AccessLevel
+    from quill.ui.github_workbench_context import decision, intercept
+    from quill.ui.github_workbench_hierarchy_commands import selected_context
+
+    root = IssueNode(1, "Root", "open", "one", False, node_id="r", repo="o/r", total=2, done=1)
+    child = IssueNode(
+        2, "Child", "open", "two", False, node_id="c", repo="o/r", permission="triage"
+    )
+    model = IssueTree([root])
+    model.finish(model.begin(root), Page((child,)))
+    state = SimpleNamespace(model=model, current=lambda: True, token="fixture", repo="o/r")
+    provider = SimpleNamespace(issue_browser=state, access_level=lambda: AccessLevel.FULL)
+    frame = SimpleNamespace(provider=provider, rows=model.visible(), _say=Mock())
+    frame.selected_row = lambda: frame.rows[1]
+    frame.issue_context = lambda: selected_context(frame)
+    assert frame.issue_context().parent_number == 1
+    assert not decision(frame, "github.workbench.move_sub_issue").enabled
+    assert intercept(frame, "github.workbench.delete_issue")
+    frame._say.assert_called_once()
+    frame.selected_row = lambda: frame.rows[0]
+    assert frame.issue_context().children_open == 1
+    state.current = lambda: False
+    assert frame.issue_context() is None
+
+
+def test_sibling_command_rechecks_and_undoes_by_identity(monkeypatch):
+    from types import SimpleNamespace
+
+    from quill.core.github.issue_tree import IssueTree
+    from quill.core.github.permissions import AccessLevel
+    from quill.ui import github_workbench_hierarchy_commands as commands
+    from quill.ui.github_workbench_context import intercept
+    from quill.ui.github_workbench_hierarchy_commands import selected_context
+
+    def node(n, **kw):
+        return IssueNode(
+            n,
+            str(n),
+            "open",
+            str(n),
+            False,
+            node_id=str(n),
+            database_id=n,
+            repo="o/r",
+            permission="triage",
+            **kw,
+        )
+
+    parent = node(1, total=2)
+    a, b = node(2, parent_id="1"), node(3, parent_id="1")
+    model = IssueTree([parent])
+    model.finish(model.begin(parent), Page((a, b)))
+    state = SimpleNamespace(
+        model=model, current=lambda: True, token="fixture", repo="o/r", cache=Mock()
+    )
+    provider = SimpleNamespace(
+        issue_browser=state,
+        access_level=lambda: AccessLevel.FULL,
+        _confirm=Mock(return_value=True),
+        refused=lambda _: False,
+    )
+    frame = SimpleNamespace(provider=provider, rows=model.visible(), _say=Mock())
+    state.frame = frame
+    state.provider = provider
+    frame.selected_row = lambda: next(r for r in frame.rows if r.number == 3)
+    frame.issue_context = lambda: selected_context(frame)
+
+    def paint(focus):
+        frame.rows = model.visible()
+        assert focus == frame.selected_row().path
+
+    state.paint = paint
+
+    def submit(name, work, done, fail):
+        done(work())
+
+    frame._run_background = submit
+    pages = [Page((a, b)), Page((b, a)), Page((b, a)), Page((a, b))]
+    read = Mock(side_effect=pages)
+    order = Mock()
+    monkeypatch.setattr(commands, "read_level", read)
+    monkeypatch.setattr(commands, "reorder_level", order)
+    assert intercept(frame, "github.workbench.move_sub_issue")
+    assert [r.number for r in frame.rows] == [1, 3, 2]
+    assert intercept(frame, "github.workbench.undo_change")
+    assert [r.number for r in frame.rows] == [1, 2, 3]
+    assert order.call_count == 2
+    assert read.call_count == 4
+
+
+def test_expand_subtree_in_batches_then_copy_visible_outline():
+    from types import SimpleNamespace
+
+    from quill.core.github.issue_tree import IssueTree
+    from quill.ui.github_workbench_outline import run_outline
+
+    parent = IssueNode(
+        1, "Parent", "open", "one", False, node_id="1", database_id=1, repo="o/r", total=11
+    )
+
+    def node(n):
+        return IssueNode(
+            n,
+            str(n),
+            "open",
+            str(n),
+            False,
+            node_id=str(n),
+            database_id=n,
+            repo="o/r",
+            total=1 if n < 13 else 0,
+        )
+
+    model = IssueTree([parent])
+    sizes = []
+
+    def read(token, rows):
+        sizes.append(len(rows))
+        return {
+            r.node_id: Page(tuple(node(n) for n in range(2, 13)))
+            if r.number == 1
+            else Page((node(100 + r.number),))
+            for r in rows
+        }
+
+    frame = SimpleNamespace(
+        selected_row=lambda: parent,
+        copy_text=Mock(),
+        _say=Mock(),
+        _run_background=lambda name, work, done, fail: done(work()),
+    )
+    state = SimpleNamespace(
+        current=lambda: True,
+        token="fixture",
+        model=model,
+        frame=frame,
+        paint=Mock(),
+        provider=SimpleNamespace(plan_levels=read),
+        repo="o/r",
+    )
+    assert run_outline(state, "expand_below")
+    assert sizes == [1, 10, 1]
+    assert len(model.visible()) == 23
+    assert run_outline(state, "copy_outline")
+    assert frame.copy_text.call_args.args[0].startswith(
+        "- [ ] #1 Parent\n  - [ ] #2 2\n    - [ ] #102 102"
+    )
+    assert run_outline(state, "collapse_below")
+    assert len(model.visible()) == 1
+
+
+def test_escape_during_outline_ignores_late_batch():
+    from types import SimpleNamespace
+
+    from quill.core.github.issue_tree import IssueTree
+    from quill.ui.github_workbench_outline import cancel, run_outline
+
+    root = IssueNode(1, "Parent", "open", "one", False, node_id="1", total=1)
+    model = IssueTree([root])
+    frame = SimpleNamespace(selected_row=lambda: root, _run_background=Mock(), _say=Mock())
+    state = SimpleNamespace(
+        current=lambda: True,
+        token="fixture",
+        model=model,
+        frame=frame,
+        paint=Mock(),
+        provider=SimpleNamespace(plan_levels=Mock()),
+    )
+    assert run_outline(state, "expand_below")
+    assert cancel(state)
+    frame._run_background.call_args.args[2]({"1": Page(())})
+    assert not model.pages and not model.expanded and not model.pending
+    frame._say.assert_called_once_with("Expansion stopped.")

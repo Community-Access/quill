@@ -77,6 +77,11 @@ def start(provider, frame, explicit=False):
         provider, "plan_reader", None
     ):
         return
+    from quill.ui.github_workbench_hierarchy_commands import selected_context
+    from quill.ui.github_workbench_outline import cancel
+
+    frame.issue_context = lambda: selected_context(frame)
+    frame.stop_expansion = lambda: cancel(provider.issue_browser)
     state = Browser(provider, frame, token)
     provider.issue_browser = state
     state.load(explicit or choice is True)
@@ -351,6 +356,10 @@ def row_refusal(frame, command):
     if isinstance(row, IssueNode):
         if row.placeholder or row.leaf_reason:
             return "Select an issue to use this command."
+        if verb in {"move_sub_issue", "move_sub_issue_down"} or (
+            verb == "undo_change" and getattr(state, "last_order", None)
+        ):
+            return ""
         if (
             requirement_for(command)
             or verb == "properties"
