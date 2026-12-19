@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import os
 from pathlib import Path
 
 import pytest
@@ -482,3 +484,75 @@ def test_a_second_app_carries_on_when_the_move_finishes_within_the_wait(
     assert told == []
     assert app_data_dir() == target.resolve()
     assert (target / "settings.json").read_bytes() == b"settings"
+
+
+# -- review #3150: never move underneath another running family app ---------
+
+
+@contextlib.contextmanager
+def _other_app_lock(data_dir: Path):
+    """Another process's single-instance lock, held exactly as ipc holds one."""
+    import msvcrt
+
+    lock = data_dir / "ipc" / "instance-radio.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    lock.write_text('{"pid": 1}', encoding="utf-8")
+    with lock.open("r+", encoding="utf-8") as handle:
+        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        try:
+            yield lock
+        finally:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+windows_only = pytest.mark.skipif(
+    os.name != "nt", reason="the lock can only be observed without taking it on Windows"
+)
+
+
+@windows_only
+def test_a_launch_beside_a_running_app_defers_the_move_and_says_so(
+    current_data_dir: Path, tmp_path: Path
+) -> None:
+    (current_data_dir / "settings.json").write_bytes(b"settings")
+    target = tmp_path / "moving-to"
+    data_location.request_data_location_change("custom", target)
+
+    with _other_app_lock(current_data_dir):
+        data_location.apply_pending_at_launch()
+
+    # The live data root is untouched and the move is still queued.
+    assert (current_data_dir / "settings.json").read_bytes() == b"settings"
+    assert not (target / "settings.json").exists()
+    assert app_data_dir().resolve() == current_data_dir.resolve()
+    assert data_location.pending_data_location_target() == target.resolve()
+    assert data_location.pop_pending_migration_notice() == data_location.MOVE_DEFERRED_MESSAGE
+
+    # The other app exits (its OS lock goes with it): the next launch moves.
+    data_location.apply_pending_at_launch()
+    assert (target / "settings.json").read_bytes() == b"settings"
+
+
+@windows_only
+def test_a_queued_import_also_waits_for_the_running_app(
+    current_data_dir: Path, tmp_path: Path
+) -> None:
+    old = tmp_path / "old-install"
+    old.mkdir()
+    (old / "keymap.json").write_text("{}", encoding="utf-8")
+    data_location.request_legacy_data_import(old)
+    with _other_app_lock(current_data_dir):
+        data_location.apply_pending_at_launch()
+    assert (old / "keymap.json").exists()
+    assert not (current_data_dir / "keymap.json").exists()
+
+
+def test_this_process_never_counts_itself_as_another_app(current_data_dir: Path) -> None:
+    from quill.core import ipc
+
+    assert ipc.try_claim_primary_instance()
+    try:
+        assert ipc.other_running_instances() == []
+    finally:
+        ipc.release_primary_instance()

@@ -182,13 +182,15 @@ def open_existing(remote_dir: Path | str, phrase: str) -> VaultInfo:
 def _stored_cost(envelope: dict[str, object]) -> tuple[int, int, int]:
     """The scrypt n, r and p the vault was made with, refusing unusable values.
 
-    An absent value is this build's default (every vault written so far stores
-    all three). A cost scrypt cannot run, or one past its memory cap, means the
-    file is damaged or hostile, and is said as such rather than tried.
+    An absent value is the cost every vault was made with before the default
+    was raised (#2318), never this build's default: a raised default must not
+    change the key an old file derives. A cost scrypt cannot run, or one past
+    its memory cap, means the file is damaged or hostile, and is said as such
+    rather than tried.
     """
     cost: list[int] = []
     for name, default in (
-        ("n", crypto._SCRYPT_N),
+        ("n", crypto.LEGACY_SCRYPT_N),
         ("r", crypto._SCRYPT_R),
         ("p", crypto._SCRYPT_P),
     ):
@@ -197,14 +199,7 @@ def _stored_cost(envelope: dict[str, object]) -> tuple[int, int, int]:
             raise VaultError("That folder's sync file is not readable.")
         cost.append(value)
     n, r, p = cost
-    power_of_two = n >= 2 and n & (n - 1) == 0
-    if not (
-        power_of_two
-        and n <= 2**20
-        and 1 <= r <= 32
-        and 1 <= p <= 16
-        and 128 * n * r < crypto.SCRYPT_MAXMEM
-    ):
+    if not crypto.usable_cost(n, r, p):
         raise VaultError("That folder's sync file is not readable.")
     return n, r, p
 

@@ -25,6 +25,7 @@ callbacks are advisory.
 
 from __future__ import annotations
 
+import http.client
 import io
 import time
 import urllib.error
@@ -139,6 +140,11 @@ class WebDavTransport(RemoteTransport):
             raise  # unreachable; the helper always raises
         except urllib.error.URLError as exc:
             raise RemoteTransportError(f"WebDAV {method} failed: {exc.reason}") from exc
+        except (http.client.HTTPException, ValueError) as exc:
+            # An address http.client refuses (InvalidURL is a ValueError subclass
+            # in some versions, an HTTPException in others) is a transport error
+            # the dialog can report, not a crash (review #2894).
+            raise RemoteTransportError(f"WebDAV {method} failed: {exc}") from exc
         with response:
             if stream_to is not None:
                 payload = self._stream_response(response, stream_to)
@@ -176,7 +182,13 @@ class WebDavTransport(RemoteTransport):
             return self._base_url + "/"
         if path.startswith("http://") or path.startswith("https://"):
             return path
-        cleaned = path.lstrip("/")
+        # Remote names arrive decoded (``_parse_propfind`` unquotes hrefs), so
+        # every segment is percent-encoded on the way back out: a space, '#',
+        # '?' or a literal '%' must address the file of that exact name
+        # (review #2894).
+        cleaned = "/".join(
+            urllib.parse.quote(segment, safe="") for segment in path.lstrip("/").split("/")
+        )
         return f"{self._base_url}/{cleaned}"
 
     # --- public API ----------------------------------------------------------
@@ -222,6 +234,8 @@ class WebDavTransport(RemoteTransport):
             raise
         except urllib.error.URLError as exc:
             raise RemoteTransportError(f"WebDAV GET failed: {exc.reason}") from exc
+        except (http.client.HTTPException, ValueError) as exc:
+            raise RemoteTransportError(f"WebDAV GET failed: {exc}") from exc
         total_header = response.headers.get("Content-Length")
         try:
             total = int(total_header) if total_header else None
@@ -301,8 +315,11 @@ def _parse_propfind(payload: bytes, *, base_url: str, current: str) -> list[Remo
             continue
         href_path = urllib.parse.unquote(urllib.parse.urlparse(href).path.rstrip("/"))
         # Depth 1 returns the directory itself as the first response; skip it
-        # so the dialog shows only the children.
-        if href_path == current_path or href_path == base_path and current_path == "":
+        # so the dialog shows only the children. ``base_path`` is the listed
+        # folder's own URL path, which carries the site's base path
+        # (``/remote.php/dav/files/me/docs``) exactly as the server's hrefs do;
+        # ``current`` alone never matched once the site had one (review #2894).
+        if href_path == base_path or href_path == current_path:
             continue
         name = href_path.rsplit("/", 1)[-1]
         if not name or name in {".", ".."}:

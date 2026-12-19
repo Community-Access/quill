@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -82,3 +83,27 @@ def test_a_vault_without_its_check_value_is_refused(tmp_path: Path) -> None:
     _rewrite(tmp_path, check=None)
     with pytest.raises(vault_file.VaultError):
         vault_file.open_existing(tmp_path, "the wrong phrase")
+
+
+def test_a_new_vault_is_made_with_the_raised_cost(tmp_path: Path) -> None:
+    """#2318: new vaults derive with N=2**17 (OWASP's scrypt minimum)."""
+    from quill.core.sync import crypto
+
+    assert crypto.DEFAULT_SCRYPT_N >= 2**17
+    made = vault_file.create(tmp_path, "a phrase")
+    envelope = json.loads(vault_file.vault_path(tmp_path).read_text(encoding="utf-8"))
+    assert envelope["n"] == made.key.n == crypto._SCRYPT_N
+
+
+def test_a_vault_that_never_stored_its_cost_opens_with_the_legacy_cost(tmp_path: Path) -> None:
+    """An envelope without n was made at 2**15; the raised default must not
+    change the key it derives (#2318)."""
+    from quill.core.sync import crypto
+
+    made = vault_file.create(tmp_path, "an old phrase")
+    legacy = crypto.derive_vault_key("an old phrase", salt=made.key.salt, n=2**15)
+    envelope = json.loads(vault_file.vault_path(tmp_path).read_text(encoding="utf-8"))
+    envelope.pop("n")
+    envelope["check"] = vault_file._check_value(legacy)
+    vault_file.vault_path(tmp_path).write_text(json.dumps(envelope), encoding="utf-8")
+    assert vault_file.open_existing(tmp_path, "an old phrase").key.key == legacy.key

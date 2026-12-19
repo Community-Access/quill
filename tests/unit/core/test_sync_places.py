@@ -125,6 +125,25 @@ def test_a_place_saved_on_one_machine_arrives_on_the_other(tmp_path) -> None:
     assert PositionStore(desktop).position_for(book) == 600_000
 
 
+def test_a_tampered_commit_is_a_sentence_in_the_report(tmp_path) -> None:
+    """#4392: a commit that does not verify is refused and said, not applied."""
+    remote = tmp_path / "remote"
+    remote.mkdir()
+    laptop, desktop = tmp_path / "laptop", tmp_path / "desktop"
+    laptop.mkdir()
+    desktop.mkdir()
+    PositionStore(laptop).remember(_book(tmp_path), 600_000, duration_ms=3_600_000)
+    key = vault_file.load_or_create(remote, rp.generate()).key
+    places.sync_places(data_dir=laptop, remote_dir=remote, vault=key, device="laptop")
+    for commit_file in (remote / "quillsync").rglob("commits/*.json"):
+        data = json.loads(commit_file.read_text(encoding="utf-8"))
+        data["created"] = data["created"] + 1
+        commit_file.write_text(json.dumps(data), encoding="utf-8")
+    got = places.sync_places(data_dir=desktop, remote_dir=remote, vault=key, device="desktop")
+    assert got.pulled == 0
+    assert "could not be verified" in got.summary()
+
+
 def test_syncing_twice_in_a_row_manufactures_no_history(tmp_path) -> None:
     # A machine left running would otherwise grow a commit log made entirely of
     # duplicates, on somebody's cloud folder.

@@ -13,10 +13,10 @@ or anything else resolves :func:`quill.core.paths.app_data_dir` -- by
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import shutil
-import sys
 from pathlib import Path
 
 from quill.core import data_location_copy, storage_mode
@@ -241,12 +241,61 @@ def apply_pending_at_launch() -> None:
     are about to stop being the active ones.
     """
     try:
+        if _deferred_while_family_runs():
+            return
         apply_pending_data_location_migration()
     except DataMoveInProgressError as error:
         logger.warning("Startup stopped: %s", error)
         _tell_user_move_in_progress(MOVE_IN_PROGRESS_MESSAGE)
         raise SystemExit(0) from None  # told the user; not a crash to report
     apply_pending_legacy_import()
+
+
+#: Said (once the UI exists) on a launch that found a move or import queued
+#: but another QUILL app still using the profile.
+MOVE_DEFERRED_MESSAGE = (
+    "Your data folder change is still waiting. It happens the next time a "
+    "QUILL app starts while no other QUILL app is open."
+)
+
+
+def _deferred_while_family_runs() -> bool:
+    """True when pending profile work must wait for other family apps (review #3150).
+
+    A launch that is not the only one -- a --new-window editor, or any app
+    while another family app holds the profile -- never moves or imports
+    underneath the processes using it. The markers stay, so the work is still
+    pending for the next launch that finds nobody else running, and this
+    launch says so. A move another app is applying right now is still waited
+    for (and raises :class:`DataMoveInProgressError` if it does not finish),
+    exactly as before. Costs nothing when nothing is pending.
+    """
+    current = app_data_dir()
+    marker = current / _PENDING_MARKER_NAME
+    if not (marker.exists() or (current / _LEGACY_IMPORT_MARKER_NAME).exists()):
+        return False
+    from quill.core.ipc import other_running_instances
+
+    try:
+        running = other_running_instances()
+    except OSError:
+        running = []
+    if not running:
+        return False
+    if marker.exists():
+        from quill.core.file_lock import guarded_write
+
+        try:
+            with guarded_write(marker, require_lock=True, timeout_s=MOVE_WAIT_SECONDS):
+                pass  # nobody is moving it: only waited out a move in progress
+        except TimeoutError as error:
+            raise DataMoveInProgressError(f"Another app is moving {current}") from error
+        except OSError:
+            pass
+    logger.info("Pending data move deferred: %d other app(s) running", len(running))
+    with contextlib.suppress(OSError):
+        _write_migration_notice(current, MOVE_DEFERRED_MESSAGE)
+    return True
 
 
 def _tell_user_move_in_progress(message: str) -> None:
@@ -256,18 +305,9 @@ def _tell_user_move_in_progress(message: str) -> None:
     the native box is the app's message path here, as for the crash floor
     and the Convert verb: every screen reader speaks and brailles it.
     """
-    if sys.platform != "win32":
-        print(message, file=sys.stderr)
-        return
-    try:
-        import ctypes
+    from quill.core.native_notice import tell_user
 
-        user32 = getattr(ctypes, "windll").user32  # noqa: B009 - Windows only
-        # MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST: launched from a
-        # shortcut, the box must not open behind whatever had focus.
-        user32.MessageBoxW(0, message, "QUILL", 0x40 | 0x10000 | 0x40000)
-    except Exception:  # noqa: BLE001 - a message never blocks the exit
-        print(message, file=sys.stderr)
+    tell_user(message)
 
 
 def pop_pending_migration_notice() -> str | None:
