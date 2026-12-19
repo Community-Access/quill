@@ -46,7 +46,7 @@ def _host(app: str) -> Any:
 
         return StudioScribeHost(owner, "QUILL Studio")
     if app == "social":
-        from quill_social.ui.scribe import SocialScribeHost
+        from quill.apps.social.ui.scribe import SocialScribeHost
 
         return SocialScribeHost(owner, "QUILL Social")
     if app == "beacon":

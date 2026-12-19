@@ -19,14 +19,31 @@ and Cancel there sends nothing.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
 from quill.core.github.permissions import WriteTier
+from quill.core.github.rate_limits import is_wait_message
 from quill.ui.dialog_contract import show_modal_dialog
 
-__all__ = ["GitHubWorkbenchImportMixin"]
+__all__ = ["PROGRESS_FROM", "GitHubWorkbenchImportMixin"]
+
+PROGRESS_FROM = 6
+"""From this many issues up, sending shows a gauge and Cancel."""
+
+_Job = tuple[str, str, Callable[[], tuple[str, int, str]]]
+"""Where it came from ("Row 4"), its title, and the call that makes it."""
+
+
+def _asked_to_wait(exc: BaseException) -> bool:
+    return is_wait_message(str(exc.args[0]) if exc.args else "")
+
+
+def _stops_the_rest(exc: BaseException) -> bool:
+    """A rate limit or an account refusal: every later request would fail the same way."""
+    return _asked_to_wait(exc) or getattr(exc, "status", None) in (401, 403, 429)
 
 
 class GitHubWorkbenchImportMixin:
@@ -101,25 +118,21 @@ class GitHubWorkbenchImportMixin:
 
         api = self.github_api()
 
-        def send() -> list[tuple[str, int, str]]:
-            results: list[tuple[str, int, str]] = []
-            for row in ready:
-                try:
-                    answer = api.rest(
-                        "POST", f"/repos/{repository}/issues", body=issue_payload(row, numbers)
-                    )
-                    number = int((answer.data or {}).get("number") or 0)
-                    results.append((
-                        f"Row {row.number}: made #{number}, {row.title}.",
-                        number,
-                        row.title,
-                    ))
-                except Exception as exc:  # noqa: BLE001 - one refusal must not stop the rest
-                    results.append((f"Row {row.number}: GitHub refused it: {exc}", 0, row.title))
-            return results
+        def one(row: Any) -> Callable[[], tuple[str, int, str]]:
+            def make() -> tuple[str, int, str]:
+                answer = api.rest(
+                    "POST", f"/repos/{repository}/issues", body=issue_payload(row, numbers)
+                )
+                number = int((answer.data or {}).get("number") or 0)
+                return (f"Row {row.number}: made #{number}, {row.title}.", number, row.title)
 
+            return make
+
+        jobs = [(f"Row {row.number}", row.title, one(row)) for row in ready]
         self._background(
-            "import the issues", send, lambda done: self._report_made(repository, done)
+            "import the issues",
+            self._paced_sender(jobs),
+            lambda done: self._report_made(repository, done),
         )
 
     # -- New Issues from Lines ----------------------------------------------------
@@ -158,32 +171,80 @@ class GitHubWorkbenchImportMixin:
             return
         api = self.github_api()
 
-        def send() -> list[tuple[str, int, str]]:
-            results: list[tuple[str, int, str]] = []
-            for n, name in enumerate(titles, start=1):
-                try:
-                    answer = api.rest("POST", f"/repos/{repository}/issues", body={"title": name})
-                    data = answer.data or {}
-                    number = int(data.get("number") or 0)
-                    said = f"Line {n}: made #{number}, {name}."
-                    if parent:
-                        try:
-                            api.rest(
-                                "POST",
-                                f"/repos/{repository}/issues/{parent}/sub_issues",
-                                body={"sub_issue_id": int(data.get("id") or 0)},
-                            )
-                            said = f"Line {n}: made #{number}, a sub-issue of #{parent}, {name}."
-                        except Exception as exc:  # noqa: BLE001
-                            said = f"Line {n}: made #{number}, {name}, but not a sub-issue: {exc}"
-                    results.append((said, number, name))
-                except Exception as exc:  # noqa: BLE001 - one refusal must not stop the rest
-                    results.append((f"Line {n}: GitHub refused it: {exc}", 0, name))
-            return results
+        def one(n: int, name: str) -> Callable[[], tuple[str, int, str]]:
+            def make() -> tuple[str, int, str]:
+                answer = api.rest("POST", f"/repos/{repository}/issues", body={"title": name})
+                data = answer.data or {}
+                number = int(data.get("number") or 0)
+                said = f"Line {n}: made #{number}, {name}."
+                if parent:
+                    try:
+                        api.rest(
+                            "POST",
+                            f"/repos/{repository}/issues/{parent}/sub_issues",
+                            body={"sub_issue_id": int(data.get("id") or 0)},
+                        )
+                        said = f"Line {n}: made #{number}, a sub-issue of #{parent}, {name}."
+                    except Exception as exc:  # noqa: BLE001
+                        said = f"Line {n}: made #{number}, {name}, but not a sub-issue: {exc}"
+                return (said, number, name)
 
-        self._background("make the issues", send, lambda done: self._report_made(repository, done))
+            return make
+
+        jobs = [(f"Line {n}", name, one(n, name)) for n, name in enumerate(titles, start=1)]
+        self._background(
+            "make the issues",
+            self._paced_sender(jobs),
+            lambda done: self._report_made(repository, done),
+        )
 
     # -- shared -------------------------------------------------------------------
+
+    def _import_window(self, count: int, cancel: Callable[[], None]) -> Any:
+        from quill.ui.github_workbench_paging import PagingWindow
+
+        title = f"Making {count} issues"
+        return PagingWindow(self.frame, title, cancel, message=f"{title}. Cancel stops it.")
+
+    def _paced_sender(self, jobs: Sequence[_Job]) -> Callable[[], list[tuple[str, int, str]]]:
+        """Send *jobs* one at a time, paced, with Cancel; a rate limit stops the rest.
+
+        Every job gets a sentence: made, refused, or not sent (cancelled, or held
+        back because GitHub asked QUILL to wait or refused the account), so the
+        report accounts for each row and nothing is sent twice by guessing.
+        """
+        stop = threading.Event()
+        window = self._import_window(len(jobs), stop.set) if len(jobs) >= PROGRESS_FROM else None
+        pace = max(0.0, float(getattr(self, "batch_pace", 1.0)))
+
+        def send() -> list[tuple[str, int, str]]:
+            results: list[tuple[str, int, str]] = []
+            held = ""
+            try:
+                for index, (where, name, make) in enumerate(jobs):
+                    if not held and (stop.is_set() or (index and stop.wait(pace))):
+                        held = "not sent, you cancelled"
+                    if held:
+                        results.append((f"{where}: {held}.", 0, name))
+                        continue
+                    if window is not None:
+                        window.counted(index, len(jobs), "issues")
+                    try:
+                        results.append(make())
+                    except Exception as exc:  # noqa: BLE001 - a plain refusal never stops the rest
+                        results.append((f"{where}: GitHub refused it: {exc}", 0, name))
+                        if _stops_the_rest(exc):
+                            held = (
+                                "not sent, GitHub asked QUILL to wait"
+                                if _asked_to_wait(exc)
+                                else "not sent, GitHub refused this account the one before"
+                            )
+            finally:
+                if window is not None:
+                    window.finish()
+            return results
+
+        return send
 
     def _ask_issue_preview(self, title: str, summary: str, lines: Sequence[str]) -> bool:
         from quill.ui.wordpress_workbench_dialogs import ask_preview

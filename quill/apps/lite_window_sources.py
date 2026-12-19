@@ -64,21 +64,44 @@ class DocumentSourcesMixin:
         return flow.start(address)
 
     def _open_downloaded(self, download: Any) -> None:
-        """Read the download into a window, then remove the temp file."""
+        """Read the download off the UI thread, then remove the temp file (#3229).
+
+        The read is the same ``prepare`` File > Open uses, and a PDF it reads
+        is held to the same checks before anything reaches a window.
+        """
+        from quill.apps.lite_window_open import app_task_manager
         from quill.core.lite.filetypes import is_rich_path
         from quill.core.lite.open_prepare import PLAIN, RICH
         from quill.core.lite.open_prepare import prepare as prepare_document
         from quill.io.http_transport import discard_download
+        from quill.stability.task_manager import UiLifetimeToken
 
         filename = str(getattr(download, "filename", "") or "download")
         mode = RICH if is_rich_path(filename) else PLAIN
-        try:
-            prepared = prepare_document(Path(download.local_path), mode)
-        except OSError:
-            self._announce(f"{filename} downloaded, but could not be read.")
+        local_path = download.local_path
+
+        def work(**_kwargs: object) -> Any:
+            try:
+                return prepare_document(Path(local_path), mode)
+            finally:
+                discard_download(local_path)
+
+        self._url_lifetime = UiLifetimeToken()
+        app_task_manager(self.app).submit(
+            "lite-open-url",
+            work,
+            on_success=lambda _op, prepared: self._place_download(prepared, filename, mode),
+            on_failure=lambda _op, _exc: self._announce(
+                f"{filename} downloaded, but could not be read."
+            ),
+            ui_lifetime=self._url_lifetime,
+        )
+
+    def _place_download(self, prepared: Any, filename: str, mode: str) -> None:
+        refusal = download_refusal(filename, getattr(prepared, "pdf", None))
+        if refusal:
+            self._report_failure("Open failed", refusal)
             return
-        finally:
-            discard_download(download.local_path)
         target = self if self._is_blank() else self.app.new_window(mode)
         target._commit_download(prepared, filename)
 
@@ -281,3 +304,28 @@ class DocumentSourcesMixin:
         said = words.files_reloaded(updated, kept)
         if said:
             self._announce(said)
+
+
+def download_refusal(filename: str, found: Any) -> str:
+    """Why a downloaded PDF cannot open as it is, or ``""`` when it can.
+
+    The checks File > Open makes (lite_window_pdf.pdf_ready_to_commit), with
+    the advice changed for a file that is not on disk: a password or an OCR
+    read needs File > Open on a saved copy.
+    """
+    if found is None:
+        return ""
+    if getattr(found, "needs_password", False):
+        return (
+            f"Could not open {filename}: it is protected by a password. Save it, then "
+            "open it with File > Open to unlock it."
+        )
+    if getattr(found, "refused", False):
+        reason = str(getattr(found, "text", "") or "").strip().strip("()").strip()
+        return f"Could not open {filename}." + (f"\n\n{reason}" if reason else "")
+    if getattr(found, "looks_scanned", False) and not getattr(found, "has_text", False):
+        return (
+            f"Nothing opened. {filename} is a scanned PDF with no text. Save it, then open "
+            "it with File > Open to read it with OCR."
+        )
+    return ""

@@ -665,7 +665,10 @@ def stored_assistant_api_key() -> str:
     ambient environment variable into the credential store would persist a
     secret they never chose to save here.
     """
-    credential_secret = _load_api_key_from_credential_manager()
+    try:
+        credential_secret = _load_api_key_from_credential_manager()
+    except Exception:  # noqa: BLE001 - an unreadable store falls back to the file
+        credential_secret = ""
     if credential_secret:
         return credential_secret
 
@@ -685,13 +688,9 @@ def stored_assistant_api_key() -> str:
         # "key is encrypted for a different Windows user" message
         # before they try the network call.
         return ""
-    if not decrypted:
-        return ""
-    if _save_api_key_with_credential_manager(decrypted):
-        path = assistant_secret_path()
-        if path.exists():
-            path.unlink()
-    return decrypted
+    # A read has no side effects (#3035): no migration, no unlink. Saving the
+    # key again (save_assistant_api_key) moves it into the credential store.
+    return decrypted or ""
 
 
 def load_assistant_api_key() -> str:

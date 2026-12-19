@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 def _export_app_root() -> None:
-    """Anchor the frozen build's environment before quill_social imports run.
+    """Anchor the frozen build's environment before quill.apps.social imports run.
 
     Portable mode: the portable zip ships a ``data`` folder next to
     QuillSocial.exe. When it is there, export QUILLSOCIAL_DATA so the whole
@@ -32,7 +32,9 @@ def _export_app_root() -> None:
 
 def main() -> int:
     _export_app_root()
-    from quill_social import main as run
+    if not getattr(sys, "frozen", False):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from quill.apps.social import main as run
 
     return run()
 

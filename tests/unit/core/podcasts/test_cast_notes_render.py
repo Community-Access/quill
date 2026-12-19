@@ -139,12 +139,12 @@ def test_the_spoken_copy_names_the_format_and_counts_words() -> None:
 
 def test_the_browser_page_keeps_images_and_drops_scripts_and_handlers() -> None:
     page = notes_export.browser_page(
-        '<p>Hi <img src="a.png" onload="x()"><script>bad()</script></p>',
+        '<p>Hi <img src="https://cdn.example/a.png" onload="x()"><script>bad()</script></p>',
         title="Ep",
         page_title="Show - Ep",
     )
     assert "<title>Show - Ep</title>" in page
-    assert '<img src="a.png">' in page
+    assert '<img src="https://cdn.example/a.png">' in page
     assert "onload" not in page and "bad()" not in page
 
 

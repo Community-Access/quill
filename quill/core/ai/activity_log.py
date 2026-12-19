@@ -14,12 +14,20 @@ raw content, by default").
 
 from __future__ import annotations
 
+import logging
+import threading
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+)
 from quill.stability.redaction import redact_text_for_bundle
 
 __all__ = [
@@ -31,6 +39,12 @@ __all__ = [
 # Keep the on-disk log bounded; the Activity tab shows the recent tail and the
 # full history is intentionally not unbounded (PRD: reviewable, not forensic).
 _MAX_ENTRIES = 1000
+
+_LOG = logging.getLogger(__name__)
+
+#: One lock for every log in this process: an append is read-modify-write, and
+#: two threads interleaving it dropped one of the two entries (#4694 row 16).
+_APPEND_LOCK = threading.Lock()
 
 
 def activity_dir() -> Path:
@@ -145,12 +159,26 @@ class ActivityLog:
         return self.all()[-count:]
 
     def append(self, entry: ActivityEntry) -> None:
-        """Append one entry atomically, trimming the head past the cap."""
-        entries = self.all()
-        entries.append(entry)
-        if len(entries) > self._max_entries:
-            entries = entries[-self._max_entries :]
-        write_json_atomic(self._path, [e.to_dict() for e in entries])
+        """Append one entry atomically, trimming the head past the cap.
+
+        Serialised so concurrent appends both land, and read strictly so a log
+        that cannot be read is never overwritten by a one-entry list: a damaged
+        file is set aside (``.bad-<n>``) first, and one that is only locked is
+        left alone and this entry skipped (#4694 row 16).
+        """
+        with _APPEND_LOCK:
+            try:
+                raw = read_json_strict(self._path, [], expected_type=list)
+            except StoreUnreadableError as exc:
+                if not exc.damaged or quarantine_damaged(self._path) is None:
+                    _LOG.warning("Activity entry not recorded: %s", exc)
+                    return
+                raw = []
+            entries = [item for item in raw if isinstance(item, dict)]
+            entries.append(entry.to_dict())
+            if len(entries) > self._max_entries:
+                entries = entries[-self._max_entries :]
+            write_json_atomic(self._path, entries)
 
     def last_undoable(self) -> ActivityEntry | None:
         """The most recent entry that produced an undoable change, if any.

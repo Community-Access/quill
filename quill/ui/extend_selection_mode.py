@@ -108,7 +108,7 @@ class ExtendSelectionMixin:
         if next_state:
             self._extend_selection_anchor = self._extend_control().GetInsertionPoint()
             line, column = line_column_for_position(
-                self._extend_control().GetValue(), self._extend_selection_anchor
+                self._extend_text(), self._extend_selection_anchor
             )
             self._extend_say(f"Extend selection mode on. Anchor at line {line}, column {column}.")
         else:
@@ -121,7 +121,7 @@ class ExtendSelectionMixin:
             if last is None:
                 self._extend_say("Extend selection mode off.")
             else:
-                text = self._extend_control().GetValue()
+                text = self._extend_text()
                 start_line, start_col = line_column_for_position(text, last[0])
                 end_line, end_col = line_column_for_position(text, last[1])
                 self._extend_say(
@@ -220,12 +220,23 @@ class ExtendSelectionMixin:
         mirror = getattr(self, "doc_text", None)
         if mirror is not None:
             return mirror.line_starts()
-        text = self._extend_control().GetValue()
+        text = self._extend_text()
         starts = [0]
         for index, character in enumerate(text):
             if character == "\n":
                 starts.append(index + 1)
         return starts
+
+    def _extend_text(self) -> str:
+        """The document text: the mirror's cached copy where the host keeps one.
+
+        The same text the line table above is built from, so offsets from the
+        two always agree; the control is copied only by a host with no mirror.
+        """
+        mirror = getattr(self, "doc_text", None)
+        if mirror is not None:
+            return str(mirror.text)
+        return str(self._extend_control().GetValue())
 
     def _extend_lines_per_page(self) -> int:
         """A real page, measured from the window rather than assumed to be ten."""
@@ -306,7 +317,7 @@ class ExtendSelectionMixin:
     def _extend_move_vertical_by_text(self, delta: int) -> bool:
         """The fallback: logical lines, from the mirror's table."""
         line_starts = self._extend_line_starts()
-        text = self._extend_control().GetValue()
+        text = self._extend_text()
         caret = self._extend_control().GetInsertionPoint()
         current = self._extend_line_index(line_starts, caret)
         target_line = max(0, min(current + delta, len(line_starts) - 1))
@@ -370,9 +381,19 @@ class ExtendSelectionMixin:
         commits the span and replaces it, as a selection should.
         """
         wx = self._extend_wx()
-        text = self._extend_control().GetValue()
         caret = self._extend_control().GetInsertionPoint()
         key_code = event.GetKeyCode()
+        # Vertical keys first, before any text is read: they ask the control,
+        # and copying the whole buffer on every arrow press was waste (#4694 row 61).
+        if key_code == wx.WXK_UP:
+            return self._extend_move_vertical(-1)
+        if key_code == wx.WXK_DOWN:
+            return self._extend_move_vertical(1)
+        if key_code == wx.WXK_PAGEUP:
+            return self._extend_move_vertical(-self._extend_lines_per_page())
+        if key_code == wx.WXK_PAGEDOWN:
+            return self._extend_move_vertical(self._extend_lines_per_page())
+        text = self._extend_text()
         line_starts = self._extend_line_starts()
 
         def line_of(position: int) -> int:
@@ -400,18 +421,10 @@ class ExtendSelectionMixin:
             target = max(0, caret - 1)
         elif key_code == wx.WXK_RIGHT:
             target = min(len(text), caret + 1)
-        elif key_code == wx.WXK_UP:
-            return self._extend_move_vertical(-1)
-        elif key_code == wx.WXK_DOWN:
-            return self._extend_move_vertical(1)
         elif key_code == wx.WXK_HOME:
             target = line_starts[line_of(caret)]
         elif key_code == wx.WXK_END:
             target = self._extend_line_limit(line_starts, text, line_of(caret))
-        elif key_code == wx.WXK_PAGEUP:
-            return self._extend_move_vertical(-self._extend_lines_per_page())
-        elif key_code == wx.WXK_PAGEDOWN:
-            return self._extend_move_vertical(self._extend_lines_per_page())
         else:
             return False
         if target == caret:

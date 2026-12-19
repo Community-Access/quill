@@ -141,6 +141,7 @@ class GitHubAccountsFlow:
         status_note = ""
         scopes: str | None = None
         expiry = ""
+        provider = None
         try:
             provider = GitHubRemoteProvider(token=token)
             acc = provider.get_identity()
@@ -149,9 +150,14 @@ class GitHubAccountsFlow:
             # getattr: a stand-in provider need not know the token's headers.
             scopes = getattr(provider, "last_scopes_header", None)
             expiry = str(getattr(provider, "last_expiration_header", "") or "")
-            provider.close()
         except Exception:  # noqa: BLE001 - never hide the account manager
             status_note = "QUILL could not check the saved GitHub account."
+        finally:  # closed on failure too, so its connection is never left open (#3715)
+            if provider is not None:
+                try:
+                    provider.close()
+                except Exception:  # noqa: BLE001 - closing must not hide the result
+                    pass
 
         # Migrate the pre-account token only after GitHub confirms its login.
         # Invalid legacy tokens stay available until the user adds or removes one.
@@ -276,12 +282,12 @@ class GitHubAccountsFlow:
                 (item for item in list_github_accounts() if item.id == active_github_account_id()),
                 None,
             )
-            if active is not None:
-                set_status(f"Removed saved token. Active account: {active.login}")
-            elif removed:
-                set_status("GitHub account disconnected from this QUILL product")
-            else:
+            if not removed:  # say what happened, whichever account is active (#3715)
                 set_status("No saved GitHub token was removed")
+            elif active is not None:
+                set_status(f"Removed saved token. Active account: {active.login}")
+            else:
+                set_status("GitHub account disconnected from this QUILL product")
         elif action == "sign_in":
             self.sign_in()
         elif action == "add":
@@ -379,14 +385,20 @@ class GitHubAccountsFlow:
         except GitHubHostError as exc:
             self.host.call_after(self.add_token_done, token, None, str(exc), added_by, server)
             return
+        provider = None
         try:
             provider = GitHubRemoteProvider(token=token)
             identity = provider.get_identity()
             login = identity.login if identity else None
             error = provider.last_auth_error
-            provider.close()
         except Exception:  # noqa: BLE001 - report without retaining an unverified token
             error = "QUILL could not verify that token with GitHub."
+        finally:
+            if provider is not None:
+                try:
+                    provider.close()
+                except Exception:  # noqa: BLE001 - closing must not hide the result
+                    pass
         self.host.call_after(self.add_token_done, token, login, error, added_by, server)
 
     def add_token_done(

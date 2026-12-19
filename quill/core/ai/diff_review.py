@@ -44,6 +44,12 @@ _MAX_WORD_CHANGES_PER_HUNK = 8
 #: A single "phrase" edit longer than this is a rewrite, not a word change.
 _MAX_PHRASE_CHARS = 100
 
+#: A changed hunk larger than this (old and new together) stays line-level
+#: without being tokenised: SequenceMatcher(autojunk=False) is quadratic in the
+#: token count, so a large rewrite froze the review before the caps above could
+#: ever decline it (#4694 row 17).
+_MAX_WORD_DIFF_CHARS = 20_000
+
 #: Word (with internal apostrophe), whitespace run, or punctuation run — every
 #: character falls into exactly one class, so joining tokens reconstructs the
 #: text and token boundaries never split a word.
@@ -350,6 +356,8 @@ def _word_edits(
     many edits or oversized phrases) and for spacing-only changes, which read
     better as whole lines.
     """
+    if len(old_text) + len(new_text) > _MAX_WORD_DIFF_CHARS:
+        return (), ()
     old_tokens = _TOKEN_PATTERN.findall(old_text)
     new_tokens = _TOKEN_PATTERN.findall(new_text)
     matcher = SequenceMatcher(a=old_tokens, b=new_tokens, autojunk=False)

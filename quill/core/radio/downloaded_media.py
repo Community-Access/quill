@@ -61,19 +61,25 @@ def downloaded_path(
 
     *group* is the show or book the row belongs to -- the same value the
     download was filed under, so the lookup and the write agree.
+
+    The tagged name is looked for first. A copy saved before names carried
+    their tag (#4694 row 29) is still found by its old title-only name, so an
+    upgrade does not make a library look undownloaded; the next download of
+    the row renames it once the server confirms it is this file.
     """
     from quill.core.radio import downloadable
 
     if not str(getattr(station, "stream_url", "") or "").strip():
         return None
-    name = downloadable.suggested_filename(station)
-    for folder in _candidate_folders(data_dir, station, group=group, author=author):
-        try:
-            candidate = folder / name
-            if candidate.is_file():
-                return candidate
-        except OSError:  # an unreadable or impossible path is simply not a hit
-            continue
+    folders = list(_candidate_folders(data_dir, station, group=group, author=author))
+    for name in (downloadable.suggested_filename(station), downloadable.legacy_filename(station)):
+        for folder in folders:
+            try:
+                candidate = folder / name
+                if candidate.is_file():
+                    return candidate
+            except OSError:  # an unreadable or impossible path is simply not a hit
+                continue
     return None
 
 

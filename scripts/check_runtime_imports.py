@@ -115,10 +115,10 @@ MUST_IMPORT: tuple[str, ...] = (
     "quill.io.pdf",
     "quill.io.docconvert",
     # Quill Social's networks. Social imports them only when an account signs
-    # in (quill_social/adapters/registry.py), so a runtime without one would
+    # in (quill.apps.social/adapters/registry.py), so a runtime without one would
     # pass every other check and fail at the first Mastodon or Bluesky sign-in
     # (2026-10-23 readiness review).
-    "quill_social",
+    "quill.apps.social",
     "mastodon",
     "atproto",
     # My GitHub Copilot (2026-10-31, codex.md 10A.12): the SDK ships in the

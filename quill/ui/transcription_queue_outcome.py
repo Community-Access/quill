@@ -11,7 +11,8 @@ spoken in the background when no toast was really shown.
 * **Stopped**: always spoken; no toast, because the person stopped it.
 * **Failed**: the error tone always (failures are outside ``action_feedback``),
   the reason and the next step. The notice points to the failed job in
-  Progress. Quiet Hours never hold it back.
+  Progress. Quiet Hours never hold it back. When it failed part way and the
+  words before it were saved (#4694 row 48), the notice names that transcript.
 * **Finished**: the success tone if ``action_feedback`` asks for it; the
   sentence says how long, how many words and speakers, and where Notifications
   is. The notice names the transcript and the job.
@@ -126,6 +127,8 @@ def report_outcome(entry: Any, result: Result, *, has_worker_result: bool) -> No
             reason = (
                 f"The recording was transcribed, but the transcript could not be saved: {reason}"
             )
+        elif result.output_id:  # the words before the failure were kept (#4694 row 48)
+            summary = f"Could not finish transcribing {name}."
         else:
             summary = f"Could not transcribe {name}."
         if not has_worker_result:
@@ -140,7 +143,11 @@ def report_outcome(entry: Any, result: Result, *, has_worker_result: bool) -> No
                 ),
                 f"The outcome for {name} could not be kept in Notifications.",
             )
-        target = notification_targets.for_transcription_job(_job_id(entry))
+        target = (
+            notification_targets.for_transcript(result.output_id, _job_id(entry))
+            if result.output_id
+            else notification_targets.for_transcription_job(_job_id(entry))
+        )
         retarget_notice(entry, target)
         if result.notice_error:
             reason += f" The outcome could not be kept in Notifications. {result.notice_error}"

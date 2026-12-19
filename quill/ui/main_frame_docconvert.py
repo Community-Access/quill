@@ -340,33 +340,47 @@ class DocConvertMixin:
     # ------------------------------------------------------------ temp files
 
     def delete_ocr_temp_files(self) -> None:
-        """Delete leftover OCR job files (PRD §13.5) and say what was removed.
+        """Delete leftover OCR job files (PRD §13.5), after asking, and say what happened.
 
         The local tiers already clean up after themselves (per-run temporary
         directories); this clears anything left in the app-data ocr_jobs
-        folder, e.g. after a crash mid-conversion.
+        folder, e.g. after a crash mid-conversion. It asks first, leaves
+        anything changed in the last few minutes (a conversion may still be
+        writing it), and reports what could not be deleted instead of counting
+        it as deleted (#4699 D130).
         """
-        import shutil
-
+        from quill.core.ocr_temp_cleanup import delete_planned, plan_cleanup
         from quill.core.paths import app_data_dir
 
-        jobs_dir = app_data_dir() / "ocr_jobs"
-        if not jobs_dir.is_dir() or not any(jobs_dir.iterdir()):
-            self._set_status("No OCR temporary files to delete")
+        plan = plan_cleanup(app_data_dir() / "ocr_jobs")
+        if not plan.deletable:
+            self._set_status(
+                "No OCR temporary files to delete"
+                if not plan.kept_active
+                else "OCR temporary files are in use by a conversion; nothing deleted"
+            )
             return
-        entries = list(jobs_dir.iterdir())
-        removed = 0
-        for entry in entries:
-            try:
-                if entry.is_dir():
-                    shutil.rmtree(entry)
-                else:
-                    entry.unlink()
-                removed += 1
-            except OSError:
-                continue
-        self._announce(f"Deleted {removed} OCR temporary item(s).")
-        self._set_status("OCR temporary files deleted")
+        wx = self._wx
+        count = len(plan.deletable)
+        answer = self._show_message_box(
+            f"Delete {count} leftover OCR temporary item(s)? Recent items a conversion "
+            "may still be using are kept.",
+            "Delete OCR Temporary Files",
+            wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
+        )
+        if answer != wx.YES:
+            self._set_status("OCR temporary files kept")
+            return
+        result = delete_planned(plan)
+        said = f"Deleted {result.removed} OCR temporary item(s)."
+        if result.failed:
+            said += f" {len(result.failed)} could not be deleted: {', '.join(result.failed[:5])}."
+        if plan.kept_active:
+            said += f" {len(plan.kept_active)} in use were kept."
+        self._announce(said)
+        self._set_status(
+            "OCR temporary files deleted" if not result.failed else "Some OCR files not deleted"
+        )
 
     def _docconvert_failed(self, source: Path, error: BaseException) -> None:
         from quill.io.docconvert import DocConvertCancelled

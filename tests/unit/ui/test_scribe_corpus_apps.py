@@ -473,8 +473,7 @@ def test_cast_converts_an_episodes_linked_document(world: World) -> None:
 def test_social_converts_a_posts_linked_document(
     world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from quill_social.ui.scribe import SocialScribeMixin
-
+    from quill.apps.social.ui.scribe import SocialScribeMixin
     from quill.stability import wx_dispatch
 
     timers: list[Any] = []

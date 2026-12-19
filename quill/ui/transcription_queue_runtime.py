@@ -370,7 +370,7 @@ def _start_next() -> None:
                 progress_callback((fraction, seconds))
 
         from quill.core import notification_targets
-        from quill.core.windows_dictation.file_transcribe import TranscriptionCancelled, plain
+        from quill.core.windows_dictation.file_transcribe import TranscriptionCancelled
 
         stage = queue_progress.StageReport(repository, entry, name, progress_callback, queue_notice)
         try:
@@ -394,17 +394,9 @@ def _start_next() -> None:
             if cancelled():
                 raise TranscriptionCancelled("Transcription stopped.")
         except Exception as error:  # noqa: BLE001 - persist terminal state without failing the worker
-            canceled = isinstance(error, TranscriptionCancelled)
-            notice_saved = queue_notice(
-                entry,
-                title=f"Transcription {'canceled' if canceled else 'failed'}: {name}",
-                body=plain(error)
-                if canceled
-                else f"{plain(error)} Open Progress and choose Retry.",
-                target="" if canceled else notification_targets.for_transcription_job(job.id),
-                category="warning" if canceled else "error",
-            ).result()
-            return Result(error=error, notice_error="" if notice_saved else entry.notice_error)
+            from quill.ui.transcription_queue_failure import failed_result
+
+            return failed_result(entry, error)  # keeps words heard before a failure
 
         entry.tracker.report(step="formatting")
         text = transcript.text(entry.job.timestamps)
@@ -534,6 +526,8 @@ def _persist_terminal(entry: Entry, result: Result, error: BaseException | None)
             entry.queue_job.id,
             state=FAILED,
             message=plain(error),
+            output_id=result.output_id,  # the words heard before it failed, if any
+            output_path=result.output_path,
             finished_at=repository._clock(),
         )
     else:

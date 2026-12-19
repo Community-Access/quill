@@ -63,14 +63,16 @@ class DifferenceGroup:
 
 def _normalize_line(line: str, opts: CompareOptions) -> str:
     if opts.ignore_all_whitespace:
-        return re.sub(r"\s+", "", line)
-    if opts.ignore_leading_trailing_whitespace:
-        return line.strip()
-    if opts.ignore_trailing_whitespace:
-        return line.rstrip()
-    if opts.ignore_line_endings:
-        return line.rstrip("\r\n")
-    return line
+        line = re.sub(r"\s+", "", line)
+    elif opts.ignore_leading_trailing_whitespace:
+        line = line.strip()
+    elif opts.ignore_trailing_whitespace:
+        line = line.rstrip()
+    elif opts.ignore_line_endings:
+        line = line.rstrip("\r\n")
+    # #2842: case_sensitive was declared and never read, so ignoring case
+    # still compared exactly. casefold() so "Strasse" and "STRASSE" match.
+    return line if opts.case_sensitive else line.casefold()
 
 
 def _classify_hunk(
@@ -291,6 +293,10 @@ class CompareService:
             left_chunk = [ln.rstrip("\r\n") for ln in left_raw[l0:l1]]
             right_chunk = [r.rstrip("\r\n") for r in right_raw[r0:r1]]
             kind = _classify_hunk(left_chunk, right_chunk, opts)
+            if left_chunk and left_chunk == right_chunk:
+                # Identical text whose endings differ: only possible when line
+                # endings are compared, and said as such (#2842).
+                kind = "line_ending"
 
             # Build inline spans for single-line replacements.
             spans: list[InlineChange] = []

@@ -870,3 +870,29 @@ def test_health_report_lists_unknown_feature_ids_instead_of_crashing() -> None:
     assert "Commands with an unknown feature ID: 1" in report
     assert "- custom.typo (core.no_such_feature)" in report
     assert "No coverage problems found." not in report
+
+
+def test_every_built_in_profile_names_only_defined_features() -> None:
+    # #3045 (carried in #4718): nine profiles named future.character_inspector,
+    # which no FeatureDefinition declares, so the state was stored and could
+    # never mean anything. A profile entry must name a feature that exists.
+    from quill.core.feature_catalog import FEATURE_ALIASES, FEATURE_DEFINITIONS
+    from quill.core.features import PROFILE_DEFINITIONS
+
+    undefined = {
+        profile_id: sorted(
+            name
+            for name in profile.states
+            if name not in FEATURE_DEFINITIONS and name not in FEATURE_ALIASES
+        )
+        for profile_id, profile in PROFILE_DEFINITIONS.items()
+    }
+    assert {pid: names for pid, names in undefined.items() if names} == {}
+
+
+def test_the_retired_duplicate_cancel_token_module_is_gone() -> None:
+    # #3045: quill.core.events.CancelToken had no importer; the shared
+    # primitive is stability.task_manager.CancellationToken.
+    import importlib.util
+
+    assert importlib.util.find_spec("quill.core.events") is None

@@ -145,6 +145,17 @@ give their Scribe commands no key.)
 | **Alt+Shift+F10** | Repeat Last Scribe Message | Tools | Says the last Scribe for Documents sentence again. |
 | **Alt+Shift+F11** | Scribe for Documents Options | Tools | Sign in or out, your account, the download folder and how much is spoken. |
 
+## AI menu
+
+| Key | Command | Menu | What it does |
+| --- | --- | --- | --- |
+| **Ctrl+Shift+8** | Ask... | AI | Ask about the selected post or the open conversation. |
+| **Ctrl+F5** | Describe a Picture... | AI | Choose a picture from this post to describe. |
+| **Ctrl+F8** | Which AI Am I Using | AI | Hear the active connection. |
+| **Ctrl+Shift+F8** | Choose Your AI... | AI | Review or change the connection. |
+
+The composer has its own Suggest alt text button (Alt+G). Review the full suggestion before accepting.
+
 ## Planned, not yet in this version
 
 These were in the original design and are not bound to anything today. They are listed so you know they are coming, not so you try them:

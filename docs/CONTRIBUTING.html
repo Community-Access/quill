@@ -422,8 +422,8 @@ for document I/O.</li>
 compute run off-thread, network/AI runs async behind explicit consent,
 and all cross-thread UI updates marshal through
 <code>wx.CallAfter</code>/<code>wx.CallLater</code>.</li>
-<li><code>core.events.CancelToken</code> is the shared cancellation
-primitive; long-running tasks accept and check it at safe
+<li><code>stability.task_manager.CancellationToken</code> is the shared
+cancellation primitive; long-running tasks accept and check it at safe
 boundaries.</li>
 <li>No silent network calls: every cloud/AI action is explicit,
 per-action opt-in with visible progress and outcome.</li>
