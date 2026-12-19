@@ -8,6 +8,7 @@ import ssl
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from http.client import HTTPException
 from typing import Protocol
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
@@ -161,14 +162,8 @@ class WordPressPublishingClient:
                     f"{exc.code} while verifying the connection."
                 ),
             )
-        except URLError as exc:
-            reason = getattr(exc, "reason", None)
-            text = str(reason).strip() or "unknown network error"
-            if "timed out" in text.lower():
-                return False, "Connection timed out. Check the site URL and try again."
-            return False, f"Could not reach the publishing site: {text}"
-        except TimeoutError:
-            return False, "Connection timed out. Check the site URL and try again."
+        except (OSError, HTTPException) as exc:  # URLError, timeout, reset, bad status line
+            return False, _network_failure(exc)
         except json.JSONDecodeError:
             return False, "The publishing site returned an invalid response."
         if not isinstance(payload, dict):
@@ -449,20 +444,20 @@ def _request_json(
             f"Publishing site returned HTTP {exc.code} while "
             f"{'loading content' if method == 'GET' else 'updating content'}."
         ) from exc
-    except URLError as exc:
-        reason = getattr(exc, "reason", None)
-        text = str(reason).strip() or "unknown network error"
-        if "timed out" in text.lower():
-            raise _PublishingRequestError(
-                "Connection timed out. Check the site URL and try again."
-            ) from exc
-        raise _PublishingRequestError(f"Could not reach the publishing site: {text}") from exc
-    except TimeoutError as exc:
-        raise _PublishingRequestError(
-            "Connection timed out. Check the site URL and try again."
-        ) from exc
+    except (OSError, HTTPException) as exc:  # URLError, timeout, reset, bad status line
+        raise _PublishingRequestError(_network_failure(exc)) from exc
     except json.JSONDecodeError as exc:
         raise _PublishingRequestError("The publishing site returned an invalid response.") from exc
+
+
+def _network_failure(exc: BaseException) -> str:
+    """One sentence for any transport failure. A reset or an ``http.client`` error
+    used to escape both handlers as a traceback (#4694 row 45)."""
+    reason = getattr(exc, "reason", None) if isinstance(exc, URLError) else exc
+    text = str(reason).strip() or "unknown network error"
+    if isinstance(exc, TimeoutError) or "timed out" in text.lower():
+        return "Connection timed out. Check the site URL and try again."
+    return f"Could not reach the publishing site: {text}"
 
 
 def _wordpress_collection_endpoint(

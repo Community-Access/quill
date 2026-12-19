@@ -37,14 +37,27 @@ def test_returns_code_on_matching_state() -> None:
     assert out.get("code") == "auth-code-xyz"
 
 
-def test_state_mismatch_is_rejected() -> None:
+def test_state_mismatch_is_never_accepted() -> None:
+    server = CallbackServer("EXPECTED", port=0)
+    out: dict[str, object] = {}
+    thread = threading.Thread(target=_run_wait, args=(server, out, 1.0))
+    thread.start()
+    _send_redirect(server.port, "code=abc&state=WRONG")
+    thread.join(5)
+    assert "code" not in out
+    assert isinstance(out.get("error"), SpotifyCallbackError)
+
+
+def test_a_bad_state_callback_does_not_end_the_wait() -> None:
+    """#4694 row 44: a stray redirect is ignored; the real one still signs in."""
     server = CallbackServer("EXPECTED", port=0)
     out: dict[str, object] = {}
     thread = threading.Thread(target=_run_wait, args=(server, out))
     thread.start()
-    _send_redirect(server.port, "code=abc&state=WRONG")
+    _send_redirect(server.port, "code=forged&state=WRONG")
+    _send_redirect(server.port, "code=real-code&state=EXPECTED")
     thread.join(5)
-    assert isinstance(out.get("error"), SpotifyCallbackError)
+    assert out.get("code") == "real-code"
 
 
 def test_missing_code_is_rejected() -> None:

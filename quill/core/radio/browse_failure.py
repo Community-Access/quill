@@ -41,6 +41,23 @@ def _thread_key() -> int:
 
 
 def remember_failure(error: BaseException) -> None:
+    """Record *error* as this thread's last browse failure.
+
+    Only the exception chain is kept, never its tracebacks: a traceback holds
+    every frame and every local of the failed fetch (a whole response body, a
+    parsed directory), and this slot lives until the thread browses again
+    (#4694 row 25). Slots of threads that have ended are dropped here too, so
+    the table is bounded by the threads that are actually alive.
+    """
+    seen: set[int] = set()
+    current: BaseException | None = error
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        current.__traceback__ = None
+        current = current.__cause__ or current.__context__
+    alive = {thread.ident for thread in threading.enumerate()}
+    for key in [key for key in LAST_FAILURE if key not in alive]:
+        LAST_FAILURE.pop(key, None)
     LAST_FAILURE[_thread_key()] = error
 
 

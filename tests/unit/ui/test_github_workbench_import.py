@@ -197,3 +197,89 @@ def test_issues_from_lines_makes_sub_issues(bench, monkeypatch) -> None:
         ("/repos/owner/repo/issues/12/sub_issues", {"sub_issue_id": 942}),
     ]
     assert "Line 1: made #41, a sub-issue of #12, Write the guide." in reports[0]
+
+
+def _lines(monkeypatch, text: str) -> None:
+    answers = iter([text, ""])
+    monkeypatch.setattr(
+        "quill.ui.github_workbench_actions.GitHubWorkbenchActionsMixin._ask_text",
+        lambda _self, _title, _prompt, *, multiline=False, value="": next(answers),
+    )
+
+
+def test_a_rate_limit_stops_the_rest_and_each_line_has_an_outcome(bench, monkeypatch) -> None:
+    """#4694 row 64: after GitHub asks QUILL to wait, nothing more is sent."""
+    from quill.core.github.rate_limits import wait_message
+    from quill.core.github.rest_transport import GitHubRestError
+
+    api = bench.provider.api
+    plain = api.rest
+
+    def rest(method: str, path: str, *, body=None, query=None) -> RestResponse:
+        if body and body.get("title") == "Slow":
+            api.calls.append((method, path, body))
+            raise GitHubRestError(wait_message(60), status=429)
+        return plain(method, path, body=body, query=query)
+
+    monkeypatch.setattr(api, "rest", rest)
+    monkeypatch.setattr(bench.provider, "batch_pace", 0.0, raising=False)
+    _lines(monkeypatch, "First\nSlow\nThird\nFourth")
+    _preview(monkeypatch, True)
+    reports = _reports(monkeypatch)
+    bench.run(LINES)
+    titles = [b["title"] for m, p, b in api.calls if m == "POST"]
+    assert titles == ["First", "Slow"]
+    report = reports[0]
+    assert report.startswith("Made 1 of 4 issues in owner/repo.")
+    assert "Line 3: not sent, GitHub asked QUILL to wait." in report
+    assert "Line 4: not sent, GitHub asked QUILL to wait." in report
+
+
+def test_a_large_import_is_paced_and_cancel_stops_it(bench, monkeypatch) -> None:
+    from quill.ui import github_workbench_import as module
+
+    waits: list[float] = []
+
+    class Event:
+        def __init__(self) -> None:
+            self.on = False
+
+        def set(self) -> None:
+            self.on = True
+
+        def is_set(self) -> bool:
+            return self.on
+
+        def wait(self, seconds: float) -> bool:
+            waits.append(seconds)
+            return self.on
+
+    class Window:
+        def __init__(self, cancel) -> None:
+            self.cancel, self.finished = cancel, False
+
+        def counted(self, done: int, total: int, noun: str) -> None:
+            if done == 2:
+                self.cancel()  # the person presses Cancel while the third is sent
+
+        def finish(self) -> None:
+            self.finished = True
+
+    windows: list[Window] = []
+    monkeypatch.setattr(module.threading, "Event", Event)
+    monkeypatch.setattr(
+        bench.provider,
+        "_import_window",
+        lambda count, cancel: windows.append(Window(cancel)) or windows[-1],
+    )
+    monkeypatch.setattr(bench.provider, "batch_pace", 0.5, raising=False)
+    _lines(monkeypatch, "\n".join(f"Issue {n}" for n in range(1, 8)))
+    _preview(monkeypatch, True)
+    reports = _reports(monkeypatch)
+    bench.run(LINES)
+    titles = [b["title"] for m, p, b in bench.provider.api.calls if m == "POST"]
+    assert titles == ["Issue 1", "Issue 2", "Issue 3"]
+    assert waits == [0.5, 0.5]  # before Issue 2 and Issue 3; Cancel ends the rest
+    assert windows and windows[0].finished
+    assert "Line 4: not sent, you cancelled." in reports[0]
+    assert "Line 7: not sent, you cancelled." in reports[0]

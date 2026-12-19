@@ -315,6 +315,7 @@ class GitHubPullDiff:
     head_ref: str
     head_sha: str
     files: tuple[GitHubPullFile, ...] = ()
+    truncated: bool = False  # more than the 300 files QUILL lists were changed
 
 
 @dataclass(frozen=True, slots=True)
@@ -397,15 +398,12 @@ def _logins_of(items: Any) -> tuple[str, ...]:
 
 
 def _take(iterable: Any, limit: int | None) -> list[Any]:
-    """Return up to *limit* items from *iterable* (PyGithub paginated lists)."""
+    """Up to *limit* items of a PyGithub paginated list; a failed page raises (#4694)."""
     out: list[Any] = []
-    try:
-        for item in iterable or ():
-            out.append(item)
-            if limit is not None and len(out) >= limit:
-                break
-    except Exception:  # noqa: BLE001
-        pass
+    for item in iterable or ():
+        out.append(item)
+        if limit is not None and len(out) >= limit:
+            break
     return out
 
 
@@ -810,7 +808,7 @@ class GitHubItemsProvider(
         repo = self._repo(full_name)
         try:
             pull = repo.get_pull(number)
-            rows = _take(pull.get_files(), 300)
+            rows = _take(pull.get_files(), 301)
         except Exception as exc:  # noqa: BLE001 - surface as a coded error
             raise GitHubItemsError(f"Could not load the pull request's files: {exc}") from exc
         files = tuple(
@@ -823,7 +821,7 @@ class GitHubItemsProvider(
                 previous_filename=_safe_str(getattr(row, "previous_filename", "") or ""),
                 patch=_safe_str(getattr(row, "patch", "") or ""),
             )
-            for row in rows
+            for row in rows[:300]
         )
         base = getattr(pull, "base", None)
         head = getattr(pull, "head", None)
@@ -835,6 +833,7 @@ class GitHubItemsProvider(
             head_ref=_safe_str(getattr(head, "ref", "")) if head is not None else "",
             head_sha=_safe_str(getattr(head, "sha", "")) if head is not None else "",
             files=files,
+            truncated=len(rows) > 300,
         )
 
     def fetch_file_text(self, full_name: str, path: str, ref: str) -> str:

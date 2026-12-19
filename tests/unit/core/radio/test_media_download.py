@@ -47,7 +47,8 @@ def fake_fetch(monkeypatch, tmp_path):
 
 def test_one_chapter_is_saved_under_a_readable_name(fake_fetch, tmp_path) -> None:
     path = download_one(_chapter("Middlemarch, chapter 4"), tmp_path)
-    assert path.name == "Middlemarch chapter 4.mp3"
+    # The readable title, then a short tag from the address (#4694 row 29).
+    assert path.name.startswith("Middlemarch chapter 4 (") and path.suffix == ".mp3"
     assert path.read_bytes() == b"audio"
 
 

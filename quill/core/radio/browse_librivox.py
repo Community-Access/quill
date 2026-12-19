@@ -67,14 +67,20 @@ def _librivox_book_nodes(books: list) -> list[BrowseNode]:
     return nodes
 
 
-#: Books are fetched by axis and cached in-process for the session, so opening a
-#: book's sections does not re-query the whole genre. Keyed by book id.
+#: Books are fetched by axis and cached in-process, so opening a book's
+#: sections does not re-query the whole genre. Keyed by book id, oldest
+#: first, and capped (#4694 row 25): a long session browsing genre after genre
+#: used to keep every book, with every section, it had ever listed.
 _LIBRIVOX_BOOKS: dict[str, Any] = {}
+_MAX_LIBRIVOX_BOOKS = 600
 
 
 def _remember_books(books: list) -> list:
     for book in books:
+        _LIBRIVOX_BOOKS.pop(book.book_id, None)
         _LIBRIVOX_BOOKS[book.book_id] = book
+    while len(_LIBRIVOX_BOOKS) > _MAX_LIBRIVOX_BOOKS:
+        _LIBRIVOX_BOOKS.pop(next(iter(_LIBRIVOX_BOOKS)))
     return books
 
 
@@ -199,9 +205,21 @@ def _browse_librivox_authors(args: list[str], *, safe_mode: bool) -> list[Browse
 def _browse_librivox_book(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
     from quill.core.media.librivox import LibriVoxBook
 
-    book = _LIBRIVOX_BOOKS.get(args[0]) if args else None
-    if not isinstance(book, LibriVoxBook):
+    if not args or not args[0]:
         return []
+    book = _LIBRIVOX_BOOKS.get(args[0])
+    if not isinstance(book, LibriVoxBook):
+        # Let go by the cap (or never listed this session, as when a saved
+        # node is reopened): ask for the book itself. An empty folder here
+        # would claim the book has no sections. A failure raises, so browse()
+        # reports it as unreachable rather than empty.
+        from quill.core.media import librivox
+
+        refuse_when_offline(safe_mode)
+        book = librivox.book_by_id(args[0])
+        if book is None:
+            return []
+        _remember_books([book])
     return [
         leaf(
             RadioStation(

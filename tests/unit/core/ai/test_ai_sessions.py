@@ -192,3 +192,42 @@ def test_format_comparison_is_pageable_text() -> None:
     assert "Only on the first branch (1 turns):" in text
     assert "Intro version A" in text
     assert "Intro version B" in text
+
+
+def test_a_damaged_session_does_not_hide_the_others(data_dir: Path) -> None:
+    """#4694 row 20: a damaged file is skipped, and the newest good session still resumes."""
+    from quill.core.ai.sessions import sessions_dir
+
+    good = new_session("Good", id_factory=lambda: "good", clock=lambda: "2026-06-01T00:00:00+00:00")
+    save_session(good)
+    folder = sessions_dir()
+    # Newer by its timestamp, but its turns are not turn records.
+    (folder / "broken.json").write_text(
+        '{"session_id": "broken", "updated_at": "2026-07-01", "turns": [1, 2]}',
+        encoding="utf-8",
+    )
+    assert load_session("broken") is None
+    assert [s.session_id for s in list_sessions()] == ["good"]
+    recent = most_recent_session()
+    assert recent is not None and recent.session_id == "good"
+
+
+def test_a_session_is_keyed_by_its_file_name(data_dir: Path) -> None:
+    """#4694 row 20: a copied file whose contents name another id loads as itself."""
+    from quill.core.ai.sessions import sessions_dir
+
+    original = new_session(
+        "Original", id_factory=lambda: "orig", clock=lambda: "2026-06-01T00:00:00+00:00"
+    )
+    save_session(original)
+    folder = sessions_dir()
+    copy = original.to_dict() | {"title": "Copy", "updated_at": "2026-06-02T00:00:00+00:00"}
+    import json
+
+    (folder / "copy.json").write_text(json.dumps(copy), encoding="utf-8")
+    assert [(s.session_id, s.title) for s in list_sessions()] == [
+        ("copy", "Copy"),
+        ("orig", "Original"),
+    ]
+    recent = most_recent_session()
+    assert recent is not None and (recent.session_id, recent.title) == ("copy", "Copy")

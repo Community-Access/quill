@@ -85,7 +85,7 @@ def already_have(host: Any, station: Any, *, work: str = "", author: str = "") -
 
     Two questions, both answered locally and cheaply: is there an unfinished
     or finished queue entry for this address, and is the file the runner would
-    write already sitting in the folder it would write it to.
+    write (or its pre-tag name) already sitting in the folder it would write it to.
     """
     from quill.core.radio import downloadable
 
@@ -97,7 +97,13 @@ def already_have(host: Any, station: Any, *, work: str = "", author: str = "") -
                 return True
     try:
         folder = destination_for(host, station, work=work, author=author)
-        return (folder / downloadable.suggested_filename(station, url=url)).exists()
+        # A copy saved under the old title-only name counts too (#4694 row 29):
+        # queueing it would only adopt the file it already is.
+        names = (
+            downloadable.suggested_filename(station, url=url),
+            downloadable.legacy_filename(station, url=url),
+        )
+        return any((folder / name).exists() for name in names)
     except OSError:
         return False
 

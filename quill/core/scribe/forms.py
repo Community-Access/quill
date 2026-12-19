@@ -14,6 +14,33 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, unquote
 
+from quill.core.download import DownloadError, DownloadTooLarge, read_bounded
+from quill.core.scribe.errors import GENERIC_MESSAGE, ScribeError, ScribeOfflineError
+
+#: The most of one JSON answer (or a voice sample) read into memory. A document
+#: list or settings page is far smaller; past this the reply is a bad one, not a
+#: reason to hold it all (#4694 row 5). An error envelope is a sentence, so only
+#: a prefix of one is read.
+MAX_REPLY_BYTES = 16 * 1024 * 1024
+MAX_ERROR_BYTES = 64 * 1024
+
+
+def read_body(response: Any) -> bytes:
+    """*response*'s whole body, no more than :data:`MAX_REPLY_BYTES` (#4694 row 5).
+
+    A body cut short is a dropped connection (:class:`ScribeOfflineError`); one
+    past the cap is a reply QUILL will not hold (:class:`ScribeError`), so a
+    partial answer is never parsed as if it were the whole of one.
+    """
+    try:
+        return read_bounded(response, MAX_REPLY_BYTES)
+    except DownloadTooLarge:
+        raise ScribeError(GENERIC_MESSAGE, reason="reply_too_large") from None
+    except DownloadError:
+        raise ScribeOfflineError(
+            "Couldn't connect to Scribe. Check your connection and try again."
+        ) from None
+
 
 def content_disposition_file_name(header: str) -> str:
     """The server's file name: UTF-8 ``filename*`` first, then ``filename``,

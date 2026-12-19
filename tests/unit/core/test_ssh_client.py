@@ -97,13 +97,14 @@ def test_default_rejects_unknown_host_keys(
 def test_trust_first_use_overrides_to_auto_add(
     stub_paramiko: _StubParamiko,
 ) -> None:
-    """H-3-core: explicit trust_first_use=True is the only way to opt into AutoAddPolicy."""
+    """H-3-core: explicit trust_first_use=True is the only way to accept an unknown key."""
     from quill.core.ssh import client as client_mod
 
     client_mod.connect(
         "example.com", username="alice", auth="password", password="x", trust_first_use=True
     )
-    assert stub_paramiko.client.chosen_policy_cls is stub_paramiko.AutoAddPolicy
+    assert stub_paramiko.client.chosen_policy_cls is not None
+    assert stub_paramiko.client.chosen_policy_cls.__name__ == "_TrustOnFirstUsePolicy"
 
 
 def test_setting_ssh_trust_first_use_drives_policy(
@@ -117,7 +118,8 @@ def test_setting_ssh_trust_first_use_drives_policy(
         lambda: type("S", (), {"ssh_trust_first_use": True})(),
     )
     client_mod.connect("example.com", username="alice", auth="password", password="x")
-    assert stub_paramiko.client.chosen_policy_cls is stub_paramiko.AutoAddPolicy
+    assert stub_paramiko.client.chosen_policy_cls is not None
+    assert stub_paramiko.client.chosen_policy_cls.__name__ == "_TrustOnFirstUsePolicy"
 
 
 def test_load_system_host_keys_always_runs(stub_paramiko: _StubParamiko) -> None:
@@ -177,3 +179,102 @@ def test_a_broken_paramiko_reports_the_real_failure(monkeypatch):
     assert "installed but could not be loaded" in text
     assert "_cffi_backend" in text
     assert "pip install paramiko" not in text
+
+
+# -- the trust-on-first-use policy itself ------------------------------------
+
+
+class _Key:
+    def __init__(self, blob: str, name: str = "ssh-ed25519") -> None:
+        self.blob = blob
+        self.name = name
+
+    def get_name(self) -> str:
+        return self.name
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, _Key) and (self.name, self.blob) == (other.name, other.blob)
+
+    def __hash__(self) -> int:
+        return hash((self.name, self.blob))
+
+
+class _HostKeys:
+    def __init__(self) -> None:
+        self.entries: dict[str, dict[str, _Key]] = {}
+
+    def lookup(self, hostname: str) -> dict[str, _Key] | None:
+        return self.entries.get(hostname)
+
+    def add(self, hostname: str, keytype: str, key: _Key) -> None:
+        self.entries.setdefault(hostname, {})[keytype] = key
+
+
+class _PolicyClient:
+    def __init__(self, filename: str | None) -> None:
+        self.host_keys = _HostKeys()
+        self._host_keys_filename = filename
+        self.saved: list[str] = []
+
+    def get_host_keys(self) -> _HostKeys:
+        return self.host_keys
+
+    def save_host_keys(self, filename: str) -> None:
+        self.saved.append(filename)
+
+
+class _BadHostKey(Exception):
+    def __init__(self, hostname: str, got: object, expected: object) -> None:
+        super().__init__(hostname)
+        self.got = got
+        self.expected = expected
+
+
+def _paramiko_with_policies() -> Any:
+    from types import SimpleNamespace
+
+    return SimpleNamespace(MissingHostKeyPolicy=object, BadHostKeyException=_BadHostKey)
+
+
+def test_tofu_on_accepts_an_unknown_key_and_persists_it() -> None:
+    from quill.core.ssh import client as client_mod
+
+    policy = client_mod.trust_on_first_use_policy(_paramiko_with_policies())
+    fake = _PolicyClient("C:/quill/known_hosts")
+    key = _Key("first")
+    policy.missing_host_key(fake, "example.com", key)
+    assert fake.host_keys.lookup("example.com") == {"ssh-ed25519": key}
+    assert fake.saved == ["C:/quill/known_hosts"]
+
+
+def test_tofu_without_a_save_target_pins_in_memory_only() -> None:
+    from quill.core.ssh import client as client_mod
+
+    policy = client_mod.trust_on_first_use_policy(_paramiko_with_policies())
+    fake = _PolicyClient(None)
+    policy.missing_host_key(fake, "example.com", _Key("first"))
+    assert fake.host_keys.lookup("example.com") is not None
+    assert fake.saved == []
+
+
+def test_tofu_rejects_a_key_that_differs_from_the_pinned_one() -> None:
+    from quill.core.ssh import client as client_mod
+
+    policy = client_mod.trust_on_first_use_policy(_paramiko_with_policies())
+    fake = _PolicyClient("C:/quill/known_hosts")
+    pinned = _Key("first")
+    fake.host_keys.add("example.com", "ssh-ed25519", pinned)
+    with pytest.raises(_BadHostKey) as caught:
+        policy.missing_host_key(fake, "example.com", _Key("changed"))
+    assert caught.value.expected is pinned
+    assert fake.host_keys.lookup("example.com") == {"ssh-ed25519": pinned}
+    assert fake.saved == []
+
+
+def test_tofu_off_rejects_an_unknown_key(stub_paramiko: _StubParamiko) -> None:
+    from quill.core.ssh import client as client_mod
+
+    client_mod.connect(
+        "example.com", username="alice", auth="password", password="x", trust_first_use=False
+    )
+    assert stub_paramiko.client.chosen_policy_cls is stub_paramiko.RejectPolicy

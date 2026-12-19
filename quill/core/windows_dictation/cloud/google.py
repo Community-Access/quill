@@ -174,7 +174,7 @@ def make_jwt(account: ServiceAccount, now: float | None = None) -> str:
 def _google_problem(error: HTTPError) -> CloudSpeechError | None:
     """A sentence from the reason in Google's error body (never the body)."""
     try:
-        raw = error.read().decode("utf-8", errors="replace")
+        raw = transport.read_error_body(error)
     except Exception:  # noqa: BLE001
         return None
     if "SERVICE_DISABLED" in raw or "accessNotConfigured" in raw:

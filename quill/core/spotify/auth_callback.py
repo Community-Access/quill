@@ -134,7 +134,9 @@ class CallbackServer:
                 code = params.get("code", [""])[0]
                 error = params.get("error", [""])[0]
                 if state != owner._expected_state:
-                    owner._deliver("", "The Spotify sign-in response could not be verified.")
+                    # Not ours: a stale tab, a prefetch or a forged request. It
+                    # must not end the wait -- the real redirect may still come
+                    # before the deadline -- and it delivers nothing (#4694 row 44).
                     self._reply(400, "Sign-in verification failed. Please try again in QUILL.")
                     return
                 if error:

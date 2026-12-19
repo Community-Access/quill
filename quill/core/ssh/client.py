@@ -11,6 +11,7 @@ actionable message when the optional dependency is not installed.
 
 from __future__ import annotations
 
+import contextlib
 import stat as stat_module
 from dataclasses import dataclass
 from pathlib import Path
@@ -95,15 +96,37 @@ class SftpFileService:
 
         Returns the backup path when one was made, else ``None``. The backup is
         created by renaming the original (the conventional editor behaviour), so
-        ``test.txt`` becomes ``test.txt~`` before the new content is written.
+        ``test.txt`` becomes ``test.txt~``.
+
+        The new content is written to a temporary name first and moved into
+        place only once it is complete, and a failed move puts the original
+        back: a dropped connection or a full disk can no longer leave the file
+        missing or half-written with the good copy renamed away (#4694 row 46).
         """
+        temp = f"{path}.quill-part"
+        try:
+            with self._sftp.open(temp, "wb") as handle:  # type: ignore[attr-defined]
+                handle.write(data)
+        except BaseException:
+            self._remove_quietly(temp)
+            raise
         backup: str | None = None
-        if make_backup and self._exists(path):
-            backup = backup_name(path)
-            self._replace(path, backup)
-        with self._sftp.open(path, "wb") as handle:  # type: ignore[attr-defined]
-            handle.write(data)
+        try:
+            if make_backup and self._exists(path):
+                backup = backup_name(path)
+                self._replace(path, backup)
+            self._replace(temp, path)
+        except BaseException:
+            if backup is not None and not self._exists(path):
+                with contextlib.suppress(OSError):
+                    self._sftp.rename(backup, path)  # type: ignore[attr-defined]
+            self._remove_quietly(temp)
+            raise
         return backup
+
+    def _remove_quietly(self, path: str) -> None:
+        with contextlib.suppress(OSError):
+            self._sftp.remove(path)  # type: ignore[attr-defined]
 
     def _exists(self, path: str) -> bool:
         try:
@@ -113,17 +136,41 @@ class SftpFileService:
         return True
 
     def _replace(self, src: str, dst: str) -> None:
-        # POSIX rename overwrites an existing destination atomically; fall back to
-        # remove-then-rename for servers without the posix-rename extension.
-        posix_rename = getattr(self._sftp, "posix_rename", None)
-        if callable(posix_rename):
+        replace_remote(self._sftp, src, dst)
+
+
+def replace_remote(sftp: object, src: str, dst: str) -> None:
+    """Move remote *src* over *dst*, never leaving *dst* missing on failure.
+
+    POSIX rename overwrites atomically where the server has the extension
+    (paramiko always offers the method, so an unsupported server answers with
+    an ``OSError``). Plain SFTP rename refuses an existing target, so the
+    fallback sets the old file aside and puts it back if the move fails; the
+    old remove-then-rename lost the file whenever that rename failed (#4694
+    rows 24, 46).
+    """
+    posix_rename = getattr(sftp, "posix_rename", None)
+    if callable(posix_rename):
+        try:
             posix_rename(src, dst)
             return
-        try:
-            self._sftp.remove(dst)  # type: ignore[attr-defined]
         except OSError:
-            pass
-        self._sftp.rename(src, dst)  # type: ignore[attr-defined]
+            pass  # no posix-rename@openssh.com: fall back below
+    aside = f"{dst}.quill-old"
+    try:
+        sftp.rename(dst, aside)  # type: ignore[attr-defined]
+    except OSError:
+        aside = ""  # nothing there to replace (or it cannot move): plain rename
+    try:
+        sftp.rename(src, dst)  # type: ignore[attr-defined]
+    except BaseException:
+        if aside:
+            with contextlib.suppress(OSError):
+                sftp.rename(aside, dst)  # type: ignore[attr-defined]
+        raise
+    if aside:
+        with contextlib.suppress(OSError):
+            sftp.remove(aside)  # type: ignore[attr-defined]
 
 
 class SftpConnection:
@@ -175,7 +222,7 @@ def _load_pinned_host_keys(client: Any, *, writable: bool) -> None:
 
     Always merges the user's ``~/.ssh/known_hosts`` (read-only). When
     ``writable`` is true, the QUILL-managed ``known_hosts`` is loaded via
-    ``load_host_keys`` so that paramiko's ``AutoAddPolicy`` persists a
+    ``load_host_keys`` so that :func:`trust_on_first_use_policy` persists a
     newly-accepted key back to it -- turning "trust first use" into real
     trust-on-first-use pinning: the *first* key seen for a host is saved,
     and a *different* key on a later connect raises ``BadHostKeyException``
@@ -195,10 +242,44 @@ def _load_pinned_host_keys(client: Any, *, writable: bool) -> None:
         managed.parent.mkdir(parents=True, exist_ok=True)
         if not managed.exists():
             managed.touch()
-        # Sets the save target so AutoAddPolicy writes accepted keys back.
+        # Sets the save target so trust_on_first_use_policy writes accepted keys back.
         client.load_host_keys(str(managed))
     except Exception:  # noqa: BLE001 - fall back to in-memory-only if the store is unusable
         pass
+
+
+def trust_on_first_use_policy(paramiko: Any) -> Any:
+    """The missing-host-key policy for a user who opted into trust-on-first-use.
+
+    Used only when ``trust_first_use`` (``settings.ssh_trust_first_use`` or a
+    Remote Site's own flag) is on; the default everywhere stays
+    ``paramiko.RejectPolicy``. It does what ``paramiko.AutoAddPolicy`` did,
+    written out so the one thing it accepts is plain: a host with *no* key on
+    record, whose key it pins (and saves to the managed known_hosts when one
+    is the save target). paramiko consults this policy only when it has no key
+    for the host, so a *changed* key is rejected with ``BadHostKeyException``
+    before this runs; the policy checks that again rather than rely on it.
+    """
+    base = getattr(paramiko, "MissingHostKeyPolicy", object)
+    bad_host_key = getattr(paramiko, "BadHostKeyException", None)
+
+    class _TrustOnFirstUsePolicy(base):  # type: ignore[misc, valid-type]
+        def missing_host_key(self, client: Any, hostname: str, key: Any) -> None:
+            host_keys = client.get_host_keys()
+            known = host_keys.lookup(hostname)
+            if known:
+                if all(candidate != key for candidate in known.values()):
+                    expected = next(iter(known.values()))
+                    if bad_host_key is not None:
+                        raise bad_host_key(hostname, key, expected)
+                    raise RuntimeError(f"The host key for {hostname} has changed.")
+                return
+            host_keys.add(hostname, key.get_name(), key)
+            filename = getattr(client, "_host_keys_filename", None)
+            if filename is not None:
+                client.save_host_keys(filename)
+
+    return _TrustOnFirstUsePolicy()
 
 
 def apply_pinned_host_keys(client: Any, *, writable: bool) -> None:
@@ -242,39 +323,43 @@ def connect(
         except Exception:  # noqa: BLE001 - never let a settings read block connect
             trust_first_use = False
     client = paramiko.SSHClient()
-    client.load_system_host_keys()
-    # Merge user + QUILL-managed known_hosts so a previously-pinned key is
-    # verified (and a mismatch rejected) regardless of the policy below.
-    _load_pinned_host_keys(client, writable=bool(trust_first_use))
-    if trust_first_use:
-        # Trust-on-first-use: an *unknown* host is accepted and its key is
-        # persisted to the managed known_hosts (via AutoAddPolicy + the
-        # save target set in _load_pinned_host_keys). A subsequent connect
-        # presenting a *different* key raises BadHostKeyException before
-        # this policy is ever consulted -- so this is genuine pinning, not
-        # blanket acceptance.
-        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    else:
-        # Default: reject unknown host keys. ``paramiko.RejectPolicy``
-        # is the strongest available; it raises ``SSHException`` on any
-        # key that is not already known, which is what we want for a
-        # first connect.
-        client.set_missing_host_key_policy(paramiko.RejectPolicy())
+    try:
+        client.load_system_host_keys()
+        # Merge user + QUILL-managed known_hosts so a previously-pinned key is
+        # verified (and a mismatch rejected) regardless of the policy below.
+        _load_pinned_host_keys(client, writable=bool(trust_first_use))
+        if trust_first_use:
+            # Trust-on-first-use: an *unknown* host is accepted and its key is
+            # persisted to the managed known_hosts (via trust_on_first_use_policy + the
+            # save target set in _load_pinned_host_keys). A subsequent connect
+            # presenting a *different* key raises BadHostKeyException before
+            # this policy is ever consulted -- so this is genuine pinning, not
+            # blanket acceptance.
+            client.set_missing_host_key_policy(trust_on_first_use_policy(paramiko))
+        else:
+            # Default: reject unknown host keys. ``paramiko.RejectPolicy``
+            # is the strongest available; it raises ``SSHException`` on any
+            # key that is not already known, which is what we want for a
+            # first connect.
+            client.set_missing_host_key_policy(paramiko.RejectPolicy())
 
-    pkey = None
-    if auth == AUTH_KEY and key_path:
-        from quill.core.ssh.keys import load_private_key
+        pkey = None
+        if auth == AUTH_KEY and key_path:
+            from quill.core.ssh.keys import load_private_key
 
-        pkey = load_private_key(key_path, key_passphrase)
+            pkey = load_private_key(key_path, key_passphrase)
 
-    client.connect(
-        hostname=host,
-        port=port,
-        username=username or None,
-        password=password if auth == "password" else None,
-        pkey=pkey,
-        timeout=timeout,
-        allow_agent=(auth == AUTH_AGENT),
-        look_for_keys=(auth in (AUTH_AGENT, AUTH_KEY)),
-    )
-    return SftpConnection(client, client.open_sftp())
+        client.connect(
+            hostname=host,
+            port=port,
+            username=username or None,
+            password=password if auth == "password" else None,
+            pkey=pkey,
+            timeout=timeout,
+            allow_agent=(auth == AUTH_AGENT),
+            look_for_keys=(auth in (AUTH_AGENT, AUTH_KEY)),
+        )
+        return SftpConnection(client, client.open_sftp())
+    except BaseException:
+        client.close()  # a failed connect must not leave its socket and thread behind
+        raise

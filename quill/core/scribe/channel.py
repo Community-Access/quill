@@ -51,6 +51,10 @@ logger = logging.getLogger(__name__)
 
 HEARTBEAT_S = 30.0
 _JOIN_TIMEOUT_S = 30.0
+#: The largest single channel message read. Phoenix frames are a status, an
+#: output list or a progress tick -- kilobytes; a peer sending more is refused by
+#: the socket rather than held in memory (#4694 row 38).
+MAX_FRAME_BYTES = 4 * 1024 * 1024
 
 
 class Socket(Protocol):
@@ -80,7 +84,7 @@ def create_connection(url: str) -> Socket:
         url,
         ssl=verified_ssl_context() if secure else None,
         open_timeout=20,
-        max_size=None,
+        max_size=MAX_FRAME_BYTES,
         user_agent_header="QUILL (Scribe for Documents)",
     )
     socket = cast("Socket", connection)  # recv() has more overloads than Socket names
@@ -282,9 +286,14 @@ class DocumentChannel:
             try:
                 frame = json.loads(raw)
             except (TypeError, ValueError):
-                continue
+                frame = None
             if isinstance(frame, list) and len(frame) == 5:
                 return frame
+            # Junk arrives as fast as recv returns it; without this the deadline
+            # was checked only on a quiet socket, so a peer streaming garbage held
+            # the loop for ever (#4694 row 38).
+            if self._clock() >= deadline:
+                return None
 
     def _await_reply(self, ref: str, timeout: float) -> dict[str, Any]:
         deadline = self._clock() + timeout
