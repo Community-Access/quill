@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import http.client
 import ipaddress
 import socket
+import ssl
 import urllib.parse
+import urllib.request
+from typing import Any
 
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
 
@@ -28,6 +32,19 @@ def _resolve_addresses(host: str) -> list[str]:
     except OSError:
         return []
     return [str(info[4][0]) for info in infos]
+
+
+def _address_blocked(ip: ipaddress.IPv4Address | ipaddress.IPv6Address, *, loopback: bool) -> bool:
+    if loopback and ip.is_loopback:
+        return False
+    return bool(
+        ip.is_private
+        or ip.is_link_local
+        or ip.is_loopback
+        or ip.is_reserved
+        or ip.is_multicast
+        or ip.is_unspecified
+    )
 
 
 def blocked_fetch_reason(url: str) -> str | None:
@@ -58,15 +75,88 @@ def blocked_fetch_reason(url: str) -> str | None:
             ip = ipaddress.ip_address(addr)
         except ValueError:
             continue
-        if is_loopback and ip.is_loopback:
-            continue
-        if (
-            ip.is_private
-            or ip.is_link_local
-            or ip.is_loopback
-            or ip.is_reserved
-            or ip.is_multicast
-            or ip.is_unspecified
-        ):
+        if _address_blocked(ip, loopback=is_loopback):
             return f"host {host} resolves to a blocked address ({addr})"
     return None
+
+
+class FetchRefused(ValueError):
+    """The fetch target cannot be vetted, so nothing was sent."""
+
+
+def vetted_address(url: str) -> str:
+    """The one address a fetch of *url* may connect to, resolved exactly once.
+
+    :func:`blocked_fetch_reason` judges the host, but urllib would resolve it
+    again when it connects, and a DNS answer that changes between the two
+    (rebinding) would reach an address nobody vetted (#2708). The fetch
+    therefore connects to the address returned here, which is checked in the
+    same breath it is resolved. Every address the name resolves to must be
+    safe; a name that does not resolve is refused rather than handed to a
+    second, unchecked lookup.
+    """
+    parsed = urllib.parse.urlparse(url)
+    host = parsed.hostname or ""
+    loopback = host.lower() in _LOOPBACK_HOSTS
+    if parsed.scheme.lower() not in ("http", "https") or not host:
+        raise FetchRefused("Fetch refused: only http and https addresses can be fetched.")
+    if parsed.scheme.lower() != "https" and not loopback:
+        raise FetchRefused("Fetch refused: a non-loopback fetch must use https.")
+    addresses = _resolve_addresses(host)
+    if not addresses:
+        raise FetchRefused(f"Fetch refused: {host} could not be resolved.")
+    for addr in addresses:
+        try:
+            ip = ipaddress.ip_address(addr.split("%", 1)[0])
+        except ValueError as error:
+            raise FetchRefused(f"Fetch refused: {host} resolved to {addr!r}.") from error
+        if _address_blocked(ip, loopback=loopback):
+            raise FetchRefused(f"Fetch refused: host {host} resolves to a blocked address.")
+    return addresses[0]
+
+
+def _pinned_socket(address: str, port: int, timeout: Any) -> socket.socket:
+    return socket.create_connection((address, port), timeout)
+
+
+class _PinnedHTTPConnection(http.client.HTTPConnection):
+    pinned_address = ""
+
+    def connect(self) -> None:
+        self.sock = _pinned_socket(self.pinned_address, self.port, self.timeout)
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    pinned_address = ""
+    pinned_context: ssl.SSLContext | None = None
+
+    def connect(self) -> None:
+        sock = _pinned_socket(self.pinned_address, self.port, self.timeout)
+        context = self.pinned_context or ssl.create_default_context()
+        # The certificate is still checked against the host name, not the address.
+        self.sock = context.wrap_socket(sock, server_hostname=self.host)
+
+
+def pinned_handlers(url: str, context: ssl.SSLContext | None) -> list[urllib.request.BaseHandler]:
+    """urllib handlers that connect only to :func:`vetted_address` for *url*.
+
+    Raises :class:`FetchRefused` (a ``ValueError``) when the address is unsafe.
+    """
+    address = vetted_address(url)
+
+    class _HTTPS(_PinnedHTTPSConnection):
+        pinned_address = address
+        pinned_context = context
+
+    class _HTTP(_PinnedHTTPConnection):
+        pinned_address = address
+
+    class _HTTPSHandler(urllib.request.HTTPSHandler):
+        def https_open(self, req: Any) -> Any:
+            return self.do_open(_HTTPS, req)
+
+    class _HTTPHandler(urllib.request.HTTPHandler):
+        def http_open(self, req: Any) -> Any:
+            return self.do_open(_HTTP, req)
+
+    return [_HTTPSHandler(), _HTTPHandler()]
