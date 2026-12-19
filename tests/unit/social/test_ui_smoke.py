@@ -14,14 +14,9 @@ wx = pytest.importorskip("wx")
 
 
 @pytest.fixture
-def app(tmp_path, monkeypatch):
+def app(tmp_path, monkeypatch, wx_session_app):
     monkeypatch.setenv("QUILLSOCIAL_DATA", str(tmp_path))
-    try:
-        application = wx.App()
-    except Exception:  # pragma: no cover - no display
-        pytest.skip("wx cannot initialize in this environment")
-    yield application
-    application.Destroy()
+    return wx_session_app
 
 
 def test_frame_builds_and_navigates(app):

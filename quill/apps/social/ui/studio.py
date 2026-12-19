@@ -28,7 +28,7 @@ from quill.apps.social.ui.agenda_dialogs import AgendaDialog as AgendaDialog
 from quill.apps.social.ui.agenda_dialogs import DraftsDialog as DraftsDialog
 from quill.apps.social.ui.agenda_dialogs import _add_row as _add_row
 from quill.apps.social.ui.agenda_dialogs import _fmt_ms_utc as _fmt_ms_utc
-from quill.ui.dialog_contract import bind_close_button, show_message_box
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip, dip_size
 from quill.ui.spin_value import spin_value
 
@@ -226,6 +226,7 @@ class QueueScheduleDialog(wx.Dialog):
         outer.Add(btns, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
 
         self.SetSizer(outer)
+        apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self.SetSize(dip_size(self, 820, 720))
 
         self.add_slot_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_add_slot())
@@ -422,6 +423,7 @@ class ApprovalsDialog(wx.Dialog):
         outer.Add(btns, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
 
         self.SetSizer(outer)
+        apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self.SetSize(dip_size(self, 820, 560))
 
         self.list.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda _e: self._show_audit())

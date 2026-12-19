@@ -193,6 +193,10 @@ def main() -> int:
         pass
     # Re-shape argv so the target module sees itself as __main__ with its own
     # arguments, just as `python -m module ...` would.
+    # Keep the published catalogue, installed launchers and pinned shortcuts
+    # working across the package move. Only the import path has changed.
+    if module == "quill_social":
+        module = "quill.apps.social"
     sys.argv = [module, *rest]
     try:
         runpy.run_module(module, run_name="__main__", alter_sys=True)

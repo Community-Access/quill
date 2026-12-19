@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import collections
 import re
-import sys
 from pathlib import Path
 
 import pytest
@@ -134,22 +133,7 @@ def beacon_menu_bar(_isolated_profile, monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture
 def social_menu_bar(_isolated_profile, monkeypatch: pytest.MonkeyPatch):
-    """QUILL Social's real menu bar, imported from this tree's own source.
-
-    The shared venv may carry an installed ``quill.apps.social``; the worktree's
-    copy is imported instead and any earlier one is put back afterwards. The
-    doors are closed as ``test_documented_menus_social`` closes them: no
-    speech engine, nothing deferred, credentials in memory rather than the
-    Windows vault, and the scheduler timer stopped before the frame goes.
-    """
-    saved = {
-        n: m
-        for n, m in sys.modules.items()
-        if n.startswith("quill.apps.social.") or n == "quill.apps.social"
-    }
-    for name in saved:
-        del sys.modules[name]
-    monkeypatch.syspath_prepend(str(_ROOT))
+    """Build the shared package's real menu without a speaker or credential store."""
     frame = None
     try:
         import quill.apps.social.ui.app as social_app
@@ -172,11 +156,6 @@ def social_menu_bar(_isolated_profile, monkeypatch: pytest.MonkeyPatch):
             frame._sched_timer.Stop()
             frame.store.close()
             frame.Destroy()
-        for name in [
-            n for n in sys.modules if n.startswith("quill.apps.social.") or n == "quill.apps.social"
-        ]:
-            del sys.modules[name]
-        sys.modules.update(saved)
 
 
 @pytest.fixture

@@ -14,18 +14,13 @@ wx = pytest.importorskip("wx")
 
 
 @pytest.fixture
-def frame(tmp_path, monkeypatch):
+def frame(tmp_path, monkeypatch, wx_session_app):
     monkeypatch.setenv("QUILLSOCIAL_DATA", str(tmp_path / "data"))
-    try:
-        application = wx.App()
-    except Exception:  # pragma: no cover - no display
-        pytest.skip("wx cannot initialize in this environment")
     from quill.apps.social.ui.app import SocialFrame
 
     f = SocialFrame()
     yield f
     f.Destroy()
-    application.Destroy()
 
 
 DEMO = (

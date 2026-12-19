@@ -6,7 +6,7 @@
 ; shared runtime -- the runtime spec has collected it since the design
 ; landed, and the quill-social wheel declared in pyproject [runtime] finally
 ; makes that collection real -- so the per-app payload is just the launcher,
-; the icon, and docs, launched via `{code:RuntimeExe} -m quill.apps.social`.
+; the icon, and docs, launched via `{code:RuntimeExe} -m quill_social`.
 ; Social declares no media components; its build strips any staged
 ; ffmpeg/mpv from the runtime payload before this compiles.
 ;

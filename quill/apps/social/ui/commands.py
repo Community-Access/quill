@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 import wx
 
+from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
 
@@ -72,6 +73,7 @@ class CommandPalette(wx.Dialog):
         sizer.Add(self.reason, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         self.SetSizer(sizer)
+        apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self.SetSize(dip_size(self, 480, 420))
         self._populate("")
         self.filter.SetFocus()

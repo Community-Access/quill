@@ -17,7 +17,7 @@ from quill.apps.social.model import (
 from quill.apps.social.security.credentials import (
     InMemoryCredentialStore,
 )
-from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 
 INSTANCE_PRESETS = [
@@ -178,6 +178,7 @@ class AddAccountDialog(wx.Dialog):
 
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizer(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.SetSize(dip_size(self, 480, 560))
 
         self.network.Bind(wx.EVT_CHOICE, self._on_network)
@@ -378,6 +379,7 @@ class PreferencesDialog(wx.Dialog):
         sizer.Add(self.speak_engagement, 0, wx.ALL, 6)
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizerAndFit(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
 
     def run_and_apply(self, frame) -> None:
         if show_modal_dialog(self, self.GetTitle()) == wx.ID_OK:

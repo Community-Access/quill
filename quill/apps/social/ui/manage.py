@@ -46,6 +46,7 @@ from quill.apps.social.ui.safety_dialogs import load_plugin_manifests as load_pl
 from quill.apps.social.ui.safety_dialogs import load_quiet_hours as load_quiet_hours
 from quill.apps.social.ui.safety_dialogs import save_plugin_manifest as save_plugin_manifest
 from quill.apps.social.ui.safety_dialogs import save_quiet_hours as save_quiet_hours
+from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 
 _POLICY_FLAGS = (
@@ -128,6 +129,7 @@ class NotificationPoliciesDialog(wx.Dialog):
         sizer.Add(brow, 0, wx.ALL, 6)
         sizer.Add(self.CreateButtonSizer(wx.CLOSE), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizerAndFit(sizer)
+        apply_modal_ids(self, escape_id=wx.ID_CLOSE)
 
         self.category.Bind(wx.EVT_CHOICE, lambda _e: self._load_category())
         self.save_btn.Bind(wx.EVT_BUTTON, self._on_save)
@@ -220,6 +222,7 @@ class PluginManagerDialog(wx.Dialog):
 
         sizer.Add(self.CreateButtonSizer(wx.CLOSE), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizer(sizer)
+        apply_modal_ids(self, escape_id=wx.ID_CLOSE)
         self.SetSize(dip_size(self, 680, 480))
 
         self.safe_mode.Bind(wx.EVT_CHECKBOX, self._on_safe_mode)
@@ -311,6 +314,7 @@ class OutboxDialog(wx.Dialog):
 
         sizer.Add(self.CreateButtonSizer(wx.CLOSE), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizer(sizer)
+        apply_modal_ids(self, escape_id=wx.ID_CLOSE)
         self.SetSize(dip_size(self, 640, 440))
 
         self.remove_btn.Bind(wx.EVT_BUTTON, self._on_remove)

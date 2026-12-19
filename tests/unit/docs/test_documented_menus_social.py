@@ -26,7 +26,6 @@ account's timeline is local; nothing touches the network.
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
@@ -57,24 +56,12 @@ EXTRA_KEYS: dict[str, str] = {}
 
 
 @pytest.fixture
-def worktree_quill_social(monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
-    """Import ``quill.apps.social`` from this tree, and restore whatever was there."""
-    saved = {
-        n: m
-        for n, m in sys.modules.items()
-        if n.startswith("quill.apps.social.") or n == "quill.apps.social"
-    }
-    for name in saved:
-        del sys.modules[name]
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3]))
-    try:
-        yield
-    finally:
-        for name in [
-            n for n in sys.modules if n.startswith("quill.apps.social.") or n == "quill.apps.social"
-        ]:
-            del sys.modules[name]
-        sys.modules.update(saved)
+def worktree_quill_social() -> None:
+    """Keep one package identity, including modules loaded during collection."""
+    from quill.apps import social
+
+    root = Path(__file__).resolve().parents[3]
+    assert Path(social.__file__).resolve() == root / "quill/apps/social/__init__.py"
 
 
 def _social_menu_items(monkeypatch: pytest.MonkeyPatch, data_dir) -> list:  # type: ignore[no-untyped-def]

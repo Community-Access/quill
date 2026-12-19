@@ -6,6 +6,7 @@ import wx
 
 from quill.apps.social.adapters.base import AdapterError
 from quill.ui.accessible_group import GroupedRadioBox
+from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
 
@@ -29,6 +30,7 @@ class TextReportDialog(wx.Dialog):
         sizer.Add(ctrl, 1, wx.EXPAND | wx.ALL, 8)
         sizer.Add(self.CreateButtonSizer(wx.OK), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizer(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
         self.SetSize(dip_size(self, 620, 520))
         ctrl.SetFocus()
         ctrl.SetInsertionPoint(0)
@@ -67,6 +69,7 @@ class HelpDialog(wx.Dialog):
         sizer.Add(text, 1, wx.EXPAND | wx.ALL, 8)
         sizer.Add(self.CreateButtonSizer(wx.OK), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizer(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
         self.SetSize(dip_size(self, 560, 520))
 
 
@@ -116,6 +119,7 @@ class NewFolderDialog(wx.Dialog):
         sizer.Add(self.parent_choice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizerAndFit(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.name.SetFocus()
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
 
@@ -185,6 +189,7 @@ class AddFeedDialog(wx.Dialog):
 
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizer(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.SetSize(dip_size(self, 540, 480))
         self.url.SetFocus()
 
@@ -296,6 +301,7 @@ class FindDialog(wx.Dialog):
         sizer.Add(self.direction, 0, wx.EXPAND | wx.ALL, 6)
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizerAndFit(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.query.SetFocus()
         self.query.Bind(wx.EVT_TEXT_ENTER, self._on_enter)
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)

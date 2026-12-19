@@ -24,7 +24,12 @@ from quill.apps.social.capabilities import Capabilities
 from quill.apps.social.model import Account, Draft, Media, Poll, PollOption
 from quill.apps.social.services import composer as composer_svc
 from quill.apps.social.services import templates as templates_svc
-from quill.ui.dialog_contract import bind_close_button, show_message_box, show_modal_dialog
+from quill.ui.dialog_contract import (
+    apply_modal_ids,
+    bind_close_button,
+    show_message_box,
+    show_modal_dialog,
+)
 from quill.ui.dpi import dip, dip_size
 
 # Extension -> media kind, so an attachment records the right ``model.Media.kind``.
@@ -177,6 +182,7 @@ class ComposerDialog(wx.Dialog):
         outer.Add(btns, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
 
         self.SetSizer(outer)
+        apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self.SetMinSize(dip_size(self, 560, 620))
         self.SetSize(dip_size(self, 640, 860))
 

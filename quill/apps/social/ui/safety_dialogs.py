@@ -8,7 +8,7 @@ from quill.apps.social.model import now_ms
 from quill.apps.social.services import moderation as moderation_svc
 from quill.apps.social.services.moderation import Filter, MuteBlock
 from quill.apps.social.services.plugins import PluginManifest
-from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
 
@@ -168,6 +168,7 @@ class FilterEditorDialog(wx.Dialog):
 
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizerAndFit(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
         self.name.SetFocus()
 
@@ -282,6 +283,7 @@ class SafetyCenterDialog(wx.Dialog):
 
         sizer.Add(self.CreateButtonSizer(wx.CLOSE), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizer(sizer)
+        apply_modal_ids(self, escape_id=wx.ID_CLOSE)
         self.SetSize(dip_size(self, 680, 720))
 
         self.add_btn.Bind(wx.EVT_BUTTON, self._on_add_filter)

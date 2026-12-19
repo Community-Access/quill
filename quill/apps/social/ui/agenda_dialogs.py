@@ -6,7 +6,7 @@ import wx
 
 from quill.apps.social.model import now_ms
 from quill.apps.social.services import calendar as calendar_svc
-from quill.ui.dialog_contract import bind_close_button, show_message_box
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip, dip_size
 from quill.ui.spin_value import spin_value
 
@@ -78,6 +78,7 @@ class DraftsDialog(wx.Dialog):
         outer.Add(btns, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
 
         self.SetSizer(outer)
+        apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self.SetSize(dip_size(self, 760, 420))
 
         self.edit_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_edit())
@@ -201,6 +202,7 @@ class AgendaDialog(wx.Dialog):
         outer.Add(close_btn, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
 
         self.SetSizer(outer)
+        apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self.SetSize(dip_size(self, 900, 520))
 
         self.view.Bind(wx.EVT_CHOICE, lambda _e: self._refresh())

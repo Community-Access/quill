@@ -352,6 +352,17 @@ def _make_credential_store():
 
 
 def run() -> int:
+
+    from quill.stability.logging_config import configure_logging
+
+    listener = configure_logging(paths.data_dir() / "logs")
+    try:
+        return _run_window()
+    finally:
+        listener.stop()
+
+
+def _run_window() -> int:
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 
     enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)

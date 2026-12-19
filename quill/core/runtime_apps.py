@@ -89,7 +89,7 @@ RUNTIME_APPS: tuple[RuntimeApp, ...] = (
     ),
     RuntimeApp("quillville", "quill.apps.quillville", "QuillVille", "CommunityAccess.QuillVille"),
     RuntimeApp("beacon", "quill.apps.beacon", "Quill Beacon", "CommunityAccess.QuillBeacon"),
-    RuntimeApp("social", "quill.apps.social", "QUILL Social", "CommunityAccess.QuillSocial"),
+    RuntimeApp("social", "quill_social", "QUILL Social", "CommunityAccess.QuillSocial"),
     RuntimeApp(
         "quillgithub", "quill.apps.quillgithub", "Quill GitHub", "CommunityAccess.QuillGitHub"
     ),
@@ -99,6 +99,8 @@ RUNTIME_APPS: tuple[RuntimeApp, ...] = (
 
 def app_for_module(module: str) -> RuntimeApp | None:
     """The app *module* starts, or ``None`` for anything else."""
+    if module == "quill.apps.social":
+        module = "quill_social"
     return next((app for app in RUNTIME_APPS if app.module == module), None)
 
 

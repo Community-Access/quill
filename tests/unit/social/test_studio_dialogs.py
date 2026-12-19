@@ -18,13 +18,8 @@ from quill.apps.social.services import approvals as approvals_svc  # noqa: E402
 
 
 @pytest.fixture
-def app():
-    try:
-        application = wx.App()
-    except Exception:  # pragma: no cover - no display
-        pytest.skip("wx cannot initialize in this environment")
-    yield application
-    application.Destroy()
+def app(wx_session_app):
+    return wx_session_app
 
 
 @pytest.fixture

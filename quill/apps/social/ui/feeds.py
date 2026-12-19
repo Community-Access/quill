@@ -16,7 +16,9 @@ import wx
 
 from quill.apps.social.services.feed_filters import FEED_ACTIONS
 from quill.apps.social.services.subscriptions import Subscription
+from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.spin_value import spin_value
 
 # Refresh cadence presets, label -> seconds. 0 means manual-only.
 _INTERVAL_PRESETS: list[tuple[str, int]] = [
@@ -162,6 +164,7 @@ class FeedConfigDialog(wx.Dialog):
 
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizer(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.SetSize(dip_size(self, 560, 620))
 
         self.add_btn.Bind(wx.EVT_BUTTON, self._on_add_rule)
@@ -234,7 +237,7 @@ class FeedConfigDialog(wx.Dialog):
             folder_id=base.folder_id,
             tags=list(base.tags),
             refresh_interval_s=interval,
-            retention_days=self.retention.GetValue(),
+            retention_days=spin_value(self.retention),
             notify=self.notify.GetValue(),
             full_text=self.full_text.GetValue(),
             filters=[dict(r) for r in self._rules],
@@ -321,6 +324,7 @@ class SmartFolderDialog(wx.Dialog):
 
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizerAndFit(sizer)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
         self.name.SetFocus()
 
@@ -339,7 +343,7 @@ class SmartFolderDialog(wx.Dialog):
             rule["has_media"] = True
         if self.bookmarked.GetValue():
             rule["bookmarked"] = True
-        eng = self.min_engagement.GetValue()
+        eng = spin_value(self.min_engagement)
         if eng > 0:
             rule["min_engagement"] = eng
         return rule

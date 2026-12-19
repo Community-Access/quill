@@ -11,7 +11,6 @@ post. Beacon: the count sentence, and the Scribe Documents destination.
 
 from __future__ import annotations
 
-import sys
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -24,24 +23,12 @@ pytestmark = pytest.mark.usefixtures("wx_session_app")
 
 
 @pytest.fixture
-def worktree_quill_social(monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
-    """Import ``quill.apps.social`` from this tree, and restore whatever was there."""
-    saved = {
-        n: m
-        for n, m in sys.modules.items()
-        if n.startswith("quill.apps.social.") or n == "quill.apps.social"
-    }
-    for name in saved:
-        del sys.modules[name]
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3]))
-    try:
-        yield
-    finally:
-        for name in [
-            n for n in sys.modules if n.startswith("quill.apps.social.") or n == "quill.apps.social"
-        ]:
-            del sys.modules[name]
-        sys.modules.update(saved)
+def worktree_quill_social() -> None:
+    """Keep one package identity, including modules loaded during collection."""
+    from quill.apps import social
+
+    root = Path(__file__).resolve().parents[3]
+    assert Path(social.__file__).resolve() == root / "quill/apps/social/__init__.py"
 
 
 def _daisy_zip(folder: Path) -> Path:

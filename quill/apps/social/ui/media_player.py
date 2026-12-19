@@ -27,8 +27,9 @@ from quill.apps.social.services.media import (
     player_status_text,
 )
 from quill.apps.social.services.transcripts import Transcript
-from quill.ui.dialog_contract import bind_close_button
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip, dip_size
+from quill.ui.slider_keys import bind_up_means_more
 
 _SPEEDS = ("0.5", "0.75", "1.0", "1.25", "1.5", "2.0")
 
@@ -106,6 +107,7 @@ class MediaPlayerDialog(wx.Dialog):
             style=wx.SL_HORIZONTAL,
         )
         self.seek.SetHelpText("Move to a position in this recording.")
+        bind_up_means_more(self.seek)
         self.seek.SetName("Seek position")
         outer.Add(self.seek, 0, wx.EXPAND | wx.ALL, 8)
 
@@ -130,6 +132,7 @@ class MediaPlayerDialog(wx.Dialog):
         )
         self.volume = wx.Slider(self, value=100, minValue=0, maxValue=100, style=wx.SL_HORIZONTAL)
         self.volume.SetHelpText("Adjust playback volume.")
+        bind_up_means_more(self.volume)
         self.volume.SetName("Volume")
         sv.Add(self.volume, 1)
         outer.Add(sv, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -171,6 +174,7 @@ class MediaPlayerDialog(wx.Dialog):
         outer.Add(close_btn, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
 
         self.SetSizer(outer)
+        apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self.SetSize(dip_size(self, 720, 620))
 
         self.play_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_toggle())

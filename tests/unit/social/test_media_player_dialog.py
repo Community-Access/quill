@@ -25,13 +25,8 @@ General Kenobi
 
 
 @pytest.fixture
-def app():
-    try:
-        application = wx.App()
-    except Exception:  # pragma: no cover - no display
-        pytest.skip("wx cannot initialize in this environment")
-    yield application
-    application.Destroy()
+def app(wx_session_app):
+    return wx_session_app
 
 
 def _media() -> Media:
