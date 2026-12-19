@@ -1,0 +1,34 @@
+name: Inspect official Ollama installer publisher
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - .github/workflows/inspect-ollama-publisher.yml
+
+permissions: {}
+
+jobs:
+  inspect:
+    if: github.head_ref == 'codex/installer-4704-19' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check Windows trust without running the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $file = Join-Path $env:RUNNER_TEMP ('Ollama-' + [guid]::NewGuid() + '.exe')
+          try {
+            curl.exe --fail --silent --show-error --location --max-redirs 8 --proto '=https' --proto-redir '=https' --max-time 720 --max-filesize 4294967296 --output $file 'https://ollama.com/download/OllamaSetup.exe'
+            if ($LASTEXITCODE -ne 0) { throw 'Official installer download failed.' }
+            $result = Get-AuthenticodeSignature -LiteralPath $file
+            if ($result.Status -ne 'Valid' -or $result.SignatureType -ne 'Authenticode' -or !$result.SignerCertificate) {
+              throw "Windows did not verify the embedded signature ($($result.Status))."
+            }
+            $publisher = $result.SignerCertificate.GetNameInfo('SimpleName', $false)
+            Write-Output "Verified Authenticode publisher = $publisher"
+            Write-Output "Verified subject = $($result.SignerCertificate.Subject)"
+            Write-Output "SHA256 = $((Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash)"
+          } finally {
+            if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
+          }
