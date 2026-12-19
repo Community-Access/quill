@@ -22,7 +22,6 @@ download paths are thin wrappers over them.
 
 from __future__ import annotations
 
-import io
 import json
 import os
 import shutil
@@ -542,38 +541,3 @@ def _manual_install_message(info: SpeechModelInfo, target: Path) -> str:
         f"distribution and place it in:\n  {target.parent}\n"
         "Smaller models (Tiny through Medium) download automatically."
     )
-
-
-def _make_progress_tqdm(info: SpeechModelInfo, progress: ProgressCallback) -> type | None:
-    """Build a tqdm subclass forwarding Hugging Face byte progress to *progress*.
-
-    Mirrors :func:`quill.core.speech.providers.fasterwhisper._make_progress_tqdm`
-    for this provider's single-file downloads.
-    """
-    try:
-        from tqdm.auto import tqdm as _BaseTqdm  # type: ignore[import-untyped]
-    except Exception:  # noqa: BLE001 - no tqdm means we simply skip byte progress
-        return None
-
-    total_bytes = max(1, int(info.approximate_size_mb) * 1024 * 1024)
-    shared = {"done": 0}
-
-    class _ProgressTqdm(_BaseTqdm):  # type: ignore[misc, valid-type]
-        def __init__(self, *args: object, **kwargs: object) -> None:
-            # QUILL's bundled quill.exe is a windowed pythonw.exe with no
-            # console, so sys.stderr is None there -- tqdm's own default
-            # write target for its bar rendering. We report progress
-            # ourselves via progress() below and never need tqdm's own bar,
-            # so give it a real sink instead of crashing on "'NoneType'
-            # object has no attribute 'write'" (the whisper.cpp download
-            # failure this guards against).
-            kwargs.setdefault("file", io.StringIO())
-            super().__init__(*args, **kwargs)  # type: ignore[no-untyped-call]
-
-        def update(self, n: float | None = 1) -> bool | None:
-            shared["done"] += int(n or 0)
-            fraction = 0.02 + 0.95 * min(shared["done"] / total_bytes, 1.0)
-            progress(min(fraction, 0.99), f"Downloading {info.display_name}...")
-            return super().update(n)  # type: ignore[no-any-return]
-
-    return _ProgressTqdm

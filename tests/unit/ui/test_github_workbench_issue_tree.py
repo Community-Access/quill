@@ -313,3 +313,25 @@ def test_escape_during_outline_ignores_late_batch():
     frame._run_background.call_args.args[2]({"1": Page(())})
     assert not model.pages and not model.expanded and not model.pending
     frame._say.assert_called_once_with("Expansion stopped.")
+
+
+def test_context_commands_cannot_bypass_the_read_only_browser():
+    from types import SimpleNamespace
+
+    from quill.ui.workbench_frame_commands import WorkbenchCommandsMixin
+
+    row = IssueNode(3, "Child", "open", "url", False, repo="o/r", node_id="child")
+    state = SimpleNamespace(model=True, current=lambda: True, ref=SimpleNamespace(instance="o/r"))
+    frame = SimpleNamespace(
+        provider=SimpleNamespace(issue_browser=state, go_nodes={}, run_action=Mock()),
+        selected_row=lambda: row,
+        _say=Mock(),
+        issue_context=lambda: None,
+    )
+    command = "github.workbench.close_reopen"
+    reason = WorkbenchCommandsMixin.reason(frame, command)
+    assert "repository list" in reason
+    assert not WorkbenchCommandsMixin.can_run(frame, command)
+    WorkbenchCommandsMixin.run(frame, command)
+    frame._say.assert_called_once_with(reason)
+    frame.provider.run_action.assert_not_called()

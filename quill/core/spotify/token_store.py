@@ -19,6 +19,7 @@ wx-free, strict-typed.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 
 from quill.platform.windows.credential_store import delete_secret, load_secret, save_secret
@@ -80,6 +81,10 @@ class TokenBundle:
         try:
             expires_at = float(expires_raw)
         except (TypeError, ValueError):
+            expires_at = 0.0
+        if not math.isfinite(expires_at):
+            # inf would keep a dead token "fresh" for ever; nan compares false
+            # both ways. Either is a stored value to distrust (#4694 row 45).
             expires_at = 0.0
         return cls(
             access_token=str(data.get("access_token", "")),

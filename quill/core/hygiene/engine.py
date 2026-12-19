@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from quill.core.hygiene.findings import HygieneContext, HygieneFinding, HygieneSettings
 from quill.core.hygiene.ignored_ranges import compute_ignored_ranges
 from quill.core.hygiene.rules import BUILTIN_RULES, HygieneRule
@@ -173,3 +175,45 @@ class HygieneEngine:
         if actual != finding.original_text:
             return None
         return text[: finding.start_offset] + finding.suggested_text + text[finding.end_offset :]
+
+
+def refresh_after_fix(
+    findings: list[HygieneFinding], fixed_index: int, new_text: str
+) -> tuple[list[HygieneFinding], set[int]]:
+    """Move every other finding to where its text is after *fixed_index* was fixed.
+
+    A fix that changes the length of the text moves every finding after it, so
+    a review list rebuilt from the old offsets pointed later rows at the wrong
+    characters (#4500). Each finding after the fixed span shifts by the change
+    in length, with its line and column recounted against *new_text*. Returns
+    the list (same length and order, so row indices stay valid) and the indices
+    that can no longer be trusted -- a finding the fix overlapped, or whose text
+    is not where it should now be -- which need a rescan rather than a guess.
+    """
+    fixed = findings[fixed_index]
+    replacement = fixed.suggested_text or ""
+    delta = len(replacement) - (fixed.end_offset - fixed.start_offset)
+    refreshed: list[HygieneFinding] = []
+    stale: set[int] = set()
+    for index, finding in enumerate(findings):
+        if index == fixed_index:
+            refreshed.append(finding)
+            continue
+        start, end = finding.start_offset, finding.end_offset
+        if start < fixed.end_offset and fixed.start_offset < end:
+            stale.add(index)
+        elif start >= fixed.end_offset:
+            start, end = start + delta, end + delta
+        if new_text[start:end] != finding.original_text:
+            stale.add(index)
+        line_start = new_text.rfind("\n", 0, start) + 1
+        refreshed.append(
+            replace(
+                finding,
+                start_offset=start,
+                end_offset=end,
+                line=new_text.count("\n", 0, start) + 1,
+                column=start - line_start,
+            )
+        )
+    return refreshed, stale

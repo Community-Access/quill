@@ -349,3 +349,61 @@ def test_apply_pronunciations_ssml_falls_back_when_malformed():
     r = apply_pronunciations("an X here", "sapi5", dicts)
     assert r.is_ssml is False  # malformed SSML -> plain fallback
     assert r.text == "an ex here"
+
+
+# -- #4694 row 42: file ownership and bounded project regex ---------------------- #
+
+
+def test_a_shared_dictionary_cannot_name_a_file_outside_its_folder(speech_home: Path) -> None:
+    import json
+
+    project = speech_home / "book-project"
+    folder = pron.project_dir_for(project)
+    folder.mkdir(parents=True)
+    (folder / "words.json").write_text(
+        json.dumps({"id": "../../../victim", "name": "Shared", "entries": []}), encoding="utf-8"
+    )
+    victim = speech_home / "victim.json"
+    victim.write_text("keep me", encoding="utf-8")
+
+    [loaded] = load_dictionaries(project)
+    assert loaded.id == "words"  # the file it came from, not the id it claimed
+    saved = save_dictionary(loaded, project)
+    assert saved.parent == folder.resolve()
+    pron.delete_dictionary(loaded, project)
+    assert victim.read_text(encoding="utf-8") == "keep me"
+
+
+def test_an_unsafe_id_is_refused_on_save_and_ignored_on_delete(speech_home: Path) -> None:
+    outside = speech_home / "outside.json"
+    outside.write_text("keep me", encoding="utf-8")
+    for bad in ("../outside", "..", "a/b", "C:evil", "con"):
+        with pytest.raises(ValueError):
+            save_dictionary(_dict(bad, []))
+        pron.delete_dictionary(_dict(bad, []))
+    assert outside.read_text(encoding="utf-8") == "keep me"
+
+
+def _project(entries: list[PronunciationEntry]) -> PronunciationDictionary:
+    return _dict("p", entries, scope="project")
+
+
+def test_a_project_regex_that_nests_repeats_or_runs_long_is_refused() -> None:
+    nested = _entry(r"(a+)+$", "x", regex=True, whole_word=False)
+    long_one = _entry("b" * 300, "x", regex=True, whole_word=False)
+    text = "a" * 40 + "!"  # would take minutes with (a+)+$ unbounded
+    result = apply_pronunciations(text + " " + "b" * 300, "sapi5", [_project([nested, long_one])])
+    assert result.total_applied == 0
+    # The same patterns in the person's own global dictionary are theirs to keep.
+    assert apply_pronunciations("b" * 300, "sapi5", [_dict("g", [long_one])]).total_applied == 1
+
+
+def test_a_project_regex_runs_line_by_line_and_skips_an_overlong_line(monkeypatch) -> None:
+    monkeypatch.setattr(pron, "_MAX_PROJECT_REGEX_LINE", 50)
+    entry = _entry(r"colou?r", "kuller", regex=True)
+    text = "colour one\n" + "x" * 60 + " color\ncolor three"
+    result = apply_pronunciations(text, "sapi5", [_project([entry])])
+    assert result.text == "kuller one\n" + "x" * 60 + " color\nkuller three"
+    # A literal project entry is not a regex and is not bounded this way.
+    literal = _entry("color", "kuller")
+    assert "x color" not in apply_pronunciations(text, "sapi5", [_project([literal])]).text

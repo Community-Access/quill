@@ -358,3 +358,63 @@ def test_a_file_still_opening_is_not_opened_twice(tmp_path: Path) -> None:
     assert host.open_path(big) is True
     assert focused == [loading]
     assert host.opened == []
+
+
+# -- #4715 E1-2 / E1-3: outcome after commit; one entry per open; Retry keeps context -- #
+
+
+def _outcomes(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, dict[str, Any]]]:
+    import quill.ui.outcome_report as report
+
+    kept: list[tuple[str, dict[str, Any]]] = []
+    monkeypatch.setattr(report, "keep_outcome", lambda _op, text, **kw: kept.append((text, kw)))
+    return kept
+
+
+def test_e1_2_a_refused_commit_is_not_recorded_as_opened(
+    frame: _Frame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kept = _outcomes(monkeypatch)
+    frame._commit_load = lambda _path, _prepared: False  # type: ignore[method-assign]
+    frame.begin_background_load(Path("C:/locked.pdf"))
+    frame.app.task_manager.submitted[0]["on_success"]("op", "prepared")
+    assert [text for text, _kw in kept] == ["Did not open locked.pdf."]
+
+
+def test_e1_2_a_committed_open_is_recorded_after_the_commit(
+    frame: _Frame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kept = _outcomes(monkeypatch)
+    frame.begin_background_load(Path("C:/big.txt"))
+    frame.app.task_manager.submitted[0]["on_success"]("op", "prepared")
+    assert [text for text, _kw in kept] == ["Opened big.txt."]
+
+
+def test_e1_3_a_second_open_ends_the_first_activity_entry(frame: _Frame) -> None:
+    from quill.core import activity
+
+    frame.begin_background_load(Path("C:/first.txt"))
+    first = frame._open_progress.operation_id
+    frame.begin_background_load(Path("C:/second.txt"))
+    running = {p.operation_id for p in activity.LOG.active()}
+    assert first not in running
+    assert frame._open_progress.operation_id in running
+    frame.cancel_background_load()
+
+
+def test_e1_3_retry_keeps_the_password_and_ocr_context(
+    frame: _Frame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _answer(monkeypatch, True)
+    calls: list[dict[str, Any]] = []
+    original = frame.begin_background_load
+
+    def spy(path: Path, **kwargs: Any) -> None:
+        calls.append(kwargs)
+        original(path, **kwargs)
+
+    frame.begin_background_load = spy  # type: ignore[method-assign]
+    ocr = SimpleNamespace(page_count=3)
+    frame.begin_background_load(Path("C:/scan.pdf"), password="pw", ocr_of=ocr)
+    frame.app.task_manager.submitted[0]["on_failure"]("op", OSError("device not ready"))
+    assert calls[-1] == {"password": "pw", "ocr_of": ocr}

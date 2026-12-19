@@ -27,6 +27,8 @@ class _CompareLineBlock:
     start_line: int | None
     end_line: int | None
     text: list[str]
+    # For a block with no lines: the line its gap sits before, for the caret.
+    gap_line: int | None = None
 
 
 @dataclass(slots=True)
@@ -407,58 +409,39 @@ class CompareMixin:
     def _build_compare_groups(
         self, source_documents: list[tuple[str, str]]
     ) -> list[_CompareDifferenceGroup]:
-        if len(source_documents) < 2:
-            return []
+        """One group per aligned hunk (#4540), not per shared line index.
+
+        Comparing fixed line indexes made a single inserted line shift every
+        line after it, so the rest of the document was one long difference.
+        """
+        from quill.core.compare_align import align_line_hunks
+
         split_lines = [text.splitlines() for _name, text in source_documents]
-        max_lines = max((len(lines) for lines in split_lines), default=0)
+        normalized = [
+            [self._normalize_compare_line(line) for line in lines] for lines in split_lines
+        ]
         groups: list[_CompareDifferenceGroup] = []
-        start_line: int | None = None
-
-        def flush(end_line_exclusive: int) -> None:
-            nonlocal start_line
-            if start_line is None:
-                return
-            block_end = end_line_exclusive - 1
+        for ranges in align_line_hunks(normalized):
             groups.append(
-                self._build_compare_group(
-                    source_documents, split_lines, start_line, block_end, len(groups) + 1
-                )
+                self._build_compare_group(source_documents, split_lines, ranges, len(groups) + 1)
             )
-            start_line = None
-
-        for line_index in range(max_lines):
-            normalized = [
-                self._normalize_compare_line(lines[line_index]) if line_index < len(lines) else None
-                for lines in split_lines
-            ]
-            baseline = normalized[0]
-            same = all(value == baseline for value in normalized[1:])
-            if same:
-                flush(line_index)
-                continue
-            if start_line is None:
-                start_line = line_index
-        flush(max_lines)
         return groups
 
     def _build_compare_group(
         self,
         source_documents: list[tuple[str, str]],
         split_lines: list[list[str]],
-        start_line: int,
-        end_line: int,
+        ranges: list[tuple[int, int]],
         group_index: int,
     ) -> _CompareDifferenceGroup:
         blocks: list[_CompareLineBlock] = []
-        for doc_index, (doc_name, _text) in enumerate(source_documents):
-            lines = split_lines[doc_index]
-            if start_line >= len(lines):
-                blocks.append(_CompareLineBlock(doc_name, None, None, []))
+        for (doc_name, _text), lines, (start, end) in zip(
+            source_documents, split_lines, ranges, strict=True
+        ):
+            if start == end:  # no lines here: added elsewhere, or removed from this one
+                blocks.append(_CompareLineBlock(doc_name, None, None, [], gap_line=start + 1))
                 continue
-            chunk = lines[start_line : min(end_line + 1, len(lines))]
-            start = start_line + 1
-            finish = start + len(chunk) - 1
-            blocks.append(_CompareLineBlock(doc_name, start, finish, chunk))
+            blocks.append(_CompareLineBlock(doc_name, start + 1, end, lines[start:end]))
         kind = self._classify_difference_kind(blocks)
         return _CompareDifferenceGroup(index=group_index, kind=kind, blocks=blocks)
 
@@ -498,9 +481,10 @@ class CompareMixin:
     def _focus_active_document_on_difference(self, group: _CompareDifferenceGroup) -> None:
         active_name = self.document.name
         for block in group.blocks:
-            if block.document_name != active_name or block.start_line is None:
+            line = block.start_line if block.start_line is not None else block.gap_line
+            if block.document_name != active_name or line is None:
                 continue
-            self._move_caret_to_line(block.start_line)
+            self._move_caret_to_line(line)
             return
 
     def _move_caret_to_line(self, line_number: int) -> None:
@@ -533,7 +517,8 @@ class CompareMixin:
         parts = [f"Difference {group.index} of {total}. {group.kind}."]
         for block in group.blocks:
             if block.start_line is None:
-                parts.append(f"{block.document_name}: no corresponding lines.")
+                where = f", before line {block.gap_line}" if block.gap_line else ""
+                parts.append(f"{block.document_name}: no corresponding lines{where}.")
                 continue
             if block.start_line == block.end_line:
                 location = f"line {block.start_line}"

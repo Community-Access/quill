@@ -17,6 +17,7 @@ the status bar can say it. A stopped check keeps what it found. Wx-free.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -75,6 +76,12 @@ class LinkCheck:
     checked: int = 0
     broken: list[BrokenLink] = field(default_factory=list)
     stopped: bool = False
+    #: Addresses the site could not check (busy, erring, out of reach): not
+    #: broken, and not known to work (#4694 row 53).
+    unchecked: list[BrokenLink] = field(default_factory=list)
+    #: Set when the site refused this account part-way (401/403): the run ends
+    #: there and keeps what it found rather than losing it to the error.
+    refused: str = ""
 
 
 def has_link_route(api: Any) -> bool:
@@ -125,36 +132,83 @@ def check_links(
     items: int = 0,
     stop: StopFlag | None = None,
     progress: Callable[[int, int, int], None] | None = None,
+    sleep: Callable[[float], None] | None = None,
 ) -> LinkCheck:
-    """Ask the site about each address; *progress* hears (checked, of, broken so far)."""
+    """Ask the site about each address; *progress* hears (checked, of, broken so far).
+
+    A site that answers 429 is given a pause, growing while it keeps asking,
+    before the address is asked once more (#4694 row 53); *sleep* is a test seam.
+    """
     result = LinkCheck(items=items, links=len(found))
+    pause = 0.0
     for url, holders in found.items():
         if stop is not None and stop.is_set():
             result.stopped = True
             break
-        target = read_target(api, url)
+        try:
+            target = read_target(api, url)
+            if target.status == 429:
+                pause = min(_MAX_PAUSE_SECONDS, max(_FIRST_PAUSE_SECONDS, pause * 2))
+                _wait(pause, stop, sleep)
+                if stop is not None and stop.is_set():
+                    result.stopped = True
+                    break
+                target = read_target(api, url)
+            else:
+                pause = 0.0
+        except WordPressApiError as exc:  # 401/403: this account may not ask
+            result.refused = exc.plain or "the site refused the check."
+            result.stopped = True
+            break
         result.checked += 1
-        if not target.reachable:
+        if target.unchecked:
+            result.unchecked.append(BrokenLink(url, target.why, tuple(holders)))
+        elif not target.reachable:
             result.broken.append(BrokenLink(url, target.why, tuple(holders)))
         if progress is not None:
             progress(result.checked, result.links, len(result.broken))
     return result
 
 
+_FIRST_PAUSE_SECONDS = 5.0
+_MAX_PAUSE_SECONDS = 60.0
+
+
+def _wait(seconds: float, stop: StopFlag | None, sleep: Callable[[float], None] | None) -> None:
+    """Pause, waking early when *stop* is an event that gets set."""
+    if sleep is not None:
+        sleep(seconds)
+        return
+    wait = getattr(stop, "wait", None)
+    if callable(wait):
+        wait(seconds)
+    else:
+        time.sleep(seconds)
+
+
 def outcome(site: str, result: LinkCheck) -> str:
     """The run in one sentence."""
     broken = len(result.broken)
     noun = "link leads" if broken == 1 else "links lead"
+    unchecked = len(result.unchecked)
+    later = f" {unchecked} could not be checked just now; try again later." if unchecked else ""
+    if result.refused:
+        return (
+            f"{site} stopped the check after {result.checked} of {result.links} links: "
+            f"{result.refused.rstrip('.')}. {broken} {noun} nowhere so far.{later}"
+        )
     if result.stopped:
         return (
             f"Stopped after {result.checked} of {result.links} links on {site}; "
-            f"{broken} {noun} nowhere so far."
+            f"{broken} {noun} nowhere so far.{later}"
         )
     if not result.links:
         return f"{site}'s {result.items} published items link to no other pages."
-    if not broken:
+    if not broken and not unchecked:
         return f"All {result.links} links in {site}'s {result.items} published items work."
-    return f"{broken} of {result.links} links on {site} lead nowhere."
+    if not broken:
+        return f"No link on {site} leads nowhere.{later}"
+    return f"{broken} of {result.links} links on {site} lead nowhere.{later}"
 
 
 def kinds_for(extra: Iterable[str] = ()) -> list[str]:

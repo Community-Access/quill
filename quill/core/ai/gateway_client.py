@@ -73,6 +73,8 @@ DEFAULT_BASE_URL = "https://ai.community-access.org"
 
 _TIMEOUT_SECONDS = 60.0
 _USER_AGENT = "QUILL"
+#: A failed reply's body is a sentence or two; nothing past this is read (#4694 row 1).
+_MAX_ERROR_BYTES = 64 * 1024
 
 
 class Opener(Protocol):
@@ -341,7 +343,7 @@ def _urlopen_json(
 def _read_payload(error: urllib.error.HTTPError) -> dict[str, Any]:
     """The JSON body of a failed reply, or {} -- read once, used twice."""
     try:
-        raw = error.read().decode("utf-8", errors="replace")
+        raw = error.read(_MAX_ERROR_BYTES).decode("utf-8", errors="replace")
         parsed = json.loads(raw) if raw.strip() else {}
     except (ValueError, OSError):
         return {}

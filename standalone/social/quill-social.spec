@@ -7,8 +7,8 @@
 # for the system install -- and the app starts instantly instead of
 # re-extracting to a temp folder on every launch.
 #
-# QUILL Social depends on the shared quill package (quill.ui.app_shell) AND its
-# own quill_social package, so collect_all both. nacl is collected explicitly
+# Collect the shared quill package, which includes quill.apps.social and
+# quill.ui.app_shell. nacl is collected explicitly
 # for Ed25519 verification in the shared feature code (lazy imports the tracer
 # would otherwise miss). The live Mastodon/Bluesky adapters (Mastodon.py,
 # atproto) are the optional [networks] extra: when installed in the build venv
@@ -16,6 +16,10 @@
 # adapter, so they are not hard requirements here.
 
 import os
+import sys
+
+source_root = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
+sys.path.insert(0, source_root)
 
 from PyInstaller.utils.hooks import collect_all
 
@@ -46,15 +50,14 @@ quill_datas, quill_binaries, quill_hiddenimports = collect_all("quill")
 # below, and let scripts/check_no_credentials.py refuse the build if it or
 # feedback_hub reaches the archive anyway.
 quill_hiddenimports = [m for m in quill_hiddenimports if m != "quill._feedback_token"]
-social_datas, social_binaries, social_hiddenimports = collect_all("quill_social")
 nacl_datas, nacl_binaries, nacl_hiddenimports = collect_all("nacl")
 
 a = Analysis(
     ["launcher.py"],
-    pathex=[],
-    binaries=quill_binaries + social_binaries + nacl_binaries,
-    datas=drop_dev_caches(quill_datas + social_datas + nacl_datas),
-    hiddenimports=quill_hiddenimports + social_hiddenimports + nacl_hiddenimports,
+    pathex=[source_root],
+    binaries=quill_binaries + nacl_binaries,
+    datas=drop_dev_caches(quill_datas + nacl_datas),
+    hiddenimports=quill_hiddenimports + nacl_hiddenimports,
     hookspath=[],
     runtime_hooks=[],
     excludes=[

@@ -33,6 +33,7 @@ from quill.core.radio import (
     shoutcast,
 )
 from quill.core.radio.directory_search import (
+    directory_provider_stations,
     iheart_variants,
     radio_browser_variants,
     reading_services_search_stations,
@@ -134,6 +135,9 @@ def run_search(
         # rides along unconditionally too.
         if host._source_on("reading_services"):
             extras += reading_services_search_stations(query, safe_mode=safe_mode)
+        # Enabled Quillin radio.directory providers (#3402): local rows, no
+        # request of their own, and nothing at all in Safe Mode.
+        extras += directory_provider_stations(query, safe_mode=safe_mode)
         # Spotify: search is open to every account tier, so these rows
         # ride along whenever the user has connected Spotify. They stay
         # useful on a free account -- Enter needs Premium, but "Open

@@ -221,14 +221,33 @@ def load_publishing_secret(connection_id: str) -> str:
     encrypted = str(raw.get("protected_secret", "")).strip()
     if not encrypted:
         return ""
-    decrypted = unprotect_secret(encrypted)
+    try:
+        decrypted = unprotect_secret(encrypted)
+    except Exception:  # noqa: BLE001 - any decrypt failure means "cannot unlock"
+        # Saved for another Windows user, or protected storage is unavailable
+        # (#2366): the caller sees "no saved password" and asks again; the file
+        # is kept, so nothing is lost if this machine can unlock it later.
+        return ""
     if not decrypted:
         return ""
     if _save_secret_with_credential_manager(normalized_id, decrypted):
-        path = _publishing_secret_path(normalized_id)
-        if path.exists():
-            path.unlink()
+        try:
+            _publishing_secret_path(normalized_id).unlink(missing_ok=True)
+        except OSError:
+            pass  # the credential store has it; a stale file is harmless
     return decrypted
+
+
+def publishing_secret_unlock_failed(connection_id: str) -> bool:
+    """Whether a saved password exists for *connection_id* but cannot be unlocked."""
+    raw = read_json(_publishing_secret_path(connection_id.strip()), default={})
+    encrypted = str(raw.get("protected_secret", "")).strip() if isinstance(raw, dict) else ""
+    if not encrypted:
+        return False
+    try:
+        return not unprotect_secret(encrypted)
+    except Exception:  # noqa: BLE001
+        return True
 
 
 def clear_publishing_secret(connection_id: str) -> bool:

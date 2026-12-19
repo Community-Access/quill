@@ -34,10 +34,16 @@ def fail():
     raise AssertionError("the forwarding process tried to run profile maintenance")
 entry.apply_pending_legacy_import = fail
 entry._prepare_profile = fail
+import quill.core.handoff_feedback as handoff
+import quill.core.native_notice as notice
+handoff.HANDOFF_WAIT_SECONDS = 0.2  # nobody drains in this test
+told = []
+notice.tell_user = told.append
 assert entry.main() == 0
 assert "quill.ui.main_frame" not in sys.modules
 assert "quill.stability.logging_config" not in sys.modules
 assert "quill.core.ai.key_migration" not in sys.modules
+assert told and "Your file is queued" in told[0], told
 """
         result = subprocess.run(
             [sys.executable, "-c", code, str(profile), str(doc), "--line", "7", "--column", "3"],
@@ -160,3 +166,72 @@ def test_dump_stacks_uses_logging_without_claiming_or_opening_an_editor(launch, 
     )
     assert entry.main() == 0
     assert launch == ["probe", "profile", "log", "fault", "hook", "dump", "stop"]
+
+
+# -- review #2436: a hand-off nobody takes is said, one that is taken is not ---
+
+
+def _second_launch(monkeypatch, tmp_path: Path, argv: list[str]) -> list[str]:
+    from quill.core import handoff_feedback, native_notice
+
+    told: list[str] = []
+    monkeypatch.setattr(sys, "argv", ["quill", *argv])
+    monkeypatch.setattr(ipc, "app_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(ipc, "probe_primary_instance", lambda: True)
+    monkeypatch.setattr(ipc, "try_claim_primary_instance", lambda: False)
+    monkeypatch.setattr(entry, "_prepare_profile", lambda: pytest.fail("profile"))
+    monkeypatch.setattr(entry, "_propagate_portable_environment", lambda: None)
+    monkeypatch.setattr(handoff_feedback, "HANDOFF_WAIT_SECONDS", 0.2)
+    monkeypatch.setattr(native_notice, "tell_user", told.append)
+    return told
+
+
+def test_a_hand_off_the_running_quill_never_takes_is_said_and_stays_queued(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    doc = tmp_path / "notes.txt"
+    doc.touch()
+    told = _second_launch(monkeypatch, tmp_path, [str(doc)])
+    assert entry.main() == 0
+    assert len(told) == 1 and "Your file is queued" in told[0]
+    # Eventual opening is preserved: the request is still there for QUILL.
+    assert ipc.drain_open_requests() == [ipc.OpenRequest(doc.resolve()), None]
+
+
+def test_a_bare_second_launch_that_is_not_taken_is_said(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    told = _second_launch(monkeypatch, tmp_path, [])
+    assert entry.main() == 0
+    assert len(told) == 1 and "come to the front" in told[0]
+
+
+def test_a_hand_off_that_is_taken_says_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    doc = tmp_path / "notes.txt"
+    doc.touch()
+    told = _second_launch(monkeypatch, tmp_path, [str(doc)])
+    from quill.core import handoff_feedback
+
+    monkeypatch.setattr(handoff_feedback, "HANDOFF_WAIT_SECONDS", 5.0)
+    taken: list[object] = []
+
+    def running_quill() -> None:  # the primary's 0.8 s poll, once
+        import time
+
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and None not in taken:
+            taken.extend(ipc.drain_open_requests())
+            time.sleep(0.05)
+
+    poll = threading.Thread(target=running_quill)
+    poll.start()
+    try:
+        assert entry.main() == 0
+    finally:
+        poll.join(10)
+    assert told == []
+    assert taken == [ipc.OpenRequest(doc.resolve()), None]

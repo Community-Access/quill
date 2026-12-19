@@ -261,7 +261,8 @@ class InlineNotesCommandsMixin(EditorHostMixin):
             return
         try:
             caret = int(self._host_control().GetInsertionPoint())
-            if not self._note_line_cue().arrive(caret):
+            cue = self._note_line_cue_for_move(caret)
+            if cue is None or not cue.arrive(caret):
                 return
             play, speak, braille = cue_channels(mode, has_sound=self._host_has_sound(event))
             if play:
@@ -273,33 +274,61 @@ class InlineNotesCommandsMixin(EditorHostMixin):
         except Exception:  # noqa: BLE001 - a dead control mid-close, a stub in a test
             return
 
+    def _note_line_cue_for_move(self, caret: int) -> NoteLineCue | None:
+        """The latch for one caret move, or ``None`` when an edit moved the caret.
+
+        Typing changes the text, and the noted stretches can only be found by
+        reading and scanning the whole document -- once per character on a
+        large file (#4516). So an edit only marks them stale and remembers where
+        it left the caret; the scan waits for the first move made *without* an
+        edit, which is the only kind that can arrive somewhere. One scan per
+        burst of typing, and the latch still knows where the caret was.
+        """
+        built = getattr(self, "_inline_note_cue_key", None)
+        if built is None or built[0] != self._note_cue_identity():
+            return self._note_line_cue()  # first use, another document, new notes
+        token = self._host_text_revision()
+        if built[1] == token:
+            return self._note_line_cue()
+        edit = getattr(self, "_inline_note_cue_edit", None)
+        if edit is None or edit[0] != token or edit[1] == caret:
+            # This move is the edit's own (or a key-up that did not move it).
+            self._inline_note_cue_edit = (token, caret)
+            return None
+        cue = self._note_line_cue()
+        cue.settle(edit[1])  # the caret was here when typing stopped
+        return cue
+
+    def _note_cue_identity(self) -> tuple[Any, ...]:
+        notes = self._sidecar_notes()
+        return (self._host_doc_key(), id(notes), len(notes), self._host_kind())
+
     def _note_line_cue(self) -> NoteLineCue:
         """The latch, with its noted stretches rebuilt only when they can have
-        changed: another document, a different length, other private notes.
-        Reading the whole text on every arrow key is what this avoids."""
+        changed: another document, an edit, other private notes. Reading the
+        whole text on every arrow key is what this avoids."""
         cue = getattr(self, "_inline_note_cue", None)
         if cue is None:
             cue = NoteLineCue()
             self._inline_note_cue = cue
-        control = self._host_control()
-        notes = self._sidecar_notes()
-        kind = self._host_kind()
-        document = self._host_doc_key()
-        key = (document, id(notes), len(notes), kind, int(control.GetLastPosition()))
+        identity = self._note_cue_identity()
+        key = (identity, self._host_text_revision())
         previous = getattr(self, "_inline_note_cue_key", None)
         if key == previous:
             return cue
-        if previous is None or previous[0] != document:
+        if previous is None or previous[0][0] != identity[0]:
             cue.forget()
+        notes, kind = self._sidecar_notes(), identity[3]
         spans: list[tuple[int, int]] = []
         if notes or kind in IN_FILE_KINDS:
-            text = control.GetValue()
+            text = self._host_control().GetValue()
             if notes or "quill-note:" in text:
                 rows = collect_rows(text, list(notes), kind)
                 located = [(r.position, r.end) for r in rows if r.position is not None]
                 spans = noted_spans(text, located)
         cue.use(spans)
         self._inline_note_cue_key = key
+        self._inline_note_cue_edit = None
         return cue
 
     def cmd_speak_inline_note(self) -> None:

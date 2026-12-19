@@ -54,6 +54,7 @@ keypress. wx-free, strict-typed.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import ssl
 import time
@@ -62,6 +63,7 @@ import urllib.parse
 import urllib.request
 
 from quill.core import http_client
+from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.net_retry import retry_transient
@@ -89,6 +91,8 @@ __all__ = [
 API_ROOT = "https://api.podcastindex.org/api/1.0"
 _BASE_URL = f"{API_ROOT}/search/byterm"
 _TIMEOUT_SECONDS = 10.0
+#: A search answer is tens of kilobytes; refuse a body that keeps coming (#4694 row 5).
+_MAX_REPLY_BYTES = 4 * 1024 * 1024
 _DEFAULT_LIMIT = 25
 
 #: Where a listener goes for a credential of their own. Named in full in the
@@ -227,8 +231,7 @@ def _http_json(url: str, headers: dict[str, str]) -> object:
 
     def _fetch_once() -> str:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            decoded: str = resp.read().decode("utf-8")
-            return decoded
+            return read_bounded(resp, _MAX_REPLY_BYTES).decode("utf-8")
 
     try:
         payload = retry_transient(_fetch_once)
@@ -241,7 +244,17 @@ def _http_json(url: str, headers: dict[str, str]) -> object:
             rejected.service_reached = True
             raise rejected from error
         raise PodcastIndexError(f"Could not reach Podcast Index: {error}") from error
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
+    except DownloadError as error:
+        raise PodcastIndexError(
+            f"Podcast Index's reply was incomplete or too large: {error}"
+        ) from error
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+        http.client.HTTPException,
+    ) as error:
         raise PodcastIndexError(f"Could not reach Podcast Index: {error}") from error
     try:
         return json.loads(payload) if payload else {}

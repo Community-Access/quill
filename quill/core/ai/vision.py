@@ -41,6 +41,11 @@ DEFAULT_IMAGE_DESCRIPTION_PROMPT = (
     "transcribe it verbatim. Be concise but complete."
 )
 
+#: The largest picture sent, matching chatgpt_client's 20 MB (#4694 row 1):
+#: the whole file is read, base64-encoded (a third larger) and POSTed at once.
+_MAX_IMAGE_BYTES = 20 * 1024 * 1024
+_TOO_LARGE = "The image is larger than 20 MB, which is more than QUILL sends to a vision model."
+
 
 def _heic_to_jpeg_bytes(path: Path) -> bytes:
     """Convert a HEIC/HEIF file to JPEG bytes in memory (requires pillow-heif).
@@ -208,6 +213,12 @@ def describe_image(
                 "'ollama pull llava') and select it in AI Hub > AI Model & "
                 "Connection, then try again."
             )
+    try:
+        too_large = image_path.stat().st_size > _MAX_IMAGE_BYTES
+    except OSError as exc:
+        return None, f"Could not read the image: {exc.strerror or exc}"
+    if too_large:
+        return None, _TOO_LARGE
     if image_path.suffix.lower() in {".heic", ".heif"}:
         try:
             raw = _heic_to_jpeg_bytes(image_path)
@@ -229,6 +240,8 @@ def describe_image(
         mime_type = image_mime_for_path(image_path)
     if not raw:
         return None, "The image file is empty."
+    if len(raw) > _MAX_IMAGE_BYTES:  # a converted HEIC can grow past the cap
+        return None, _TOO_LARGE
     image_b64 = base64.b64encode(raw).decode("ascii")
     endpoint = chat_endpoint(provider, host, model)
     headers = build_chat_headers(provider, host, api_key)

@@ -17,6 +17,7 @@ wx-free.
 from __future__ import annotations
 
 import os
+import shutil
 import tempfile
 import zipfile
 from collections.abc import Callable
@@ -110,37 +111,89 @@ def install_pandoc(
     return executable
 
 
+#: Ceilings for what one member, and the whole install, may unpack to. The
+#: official build's pandoc.exe is about 220 MB; anything far past that is not
+#: Pandoc, and is stopped while streaming rather than read into memory.
+_MAX_MEMBER_BYTES = 512 * 1024 * 1024
+_MAX_INSTALL_BYTES = 768 * 1024 * 1024
+_CHUNK = 1024 * 1024
+
+
+def _copy_bounded(src: object, out: object, budget: list[int], label: str) -> int:
+    """Stream *src* to *out* in chunks, refusing past either ceiling."""
+    written = 0
+    while True:
+        chunk = src.read(_CHUNK)  # type: ignore[attr-defined]
+        if not chunk:
+            return written
+        written += len(chunk)
+        budget[0] -= len(chunk)
+        if written > _MAX_MEMBER_BYTES or budget[0] < 0:
+            raise PandocInstallError(f"The Pandoc download is larger than expected ({label}).")
+        out.write(chunk)  # type: ignore[attr-defined]
+
+
 def _extract_pandoc(archive: Path, progress_fn: ProgressCallback | None) -> Path:
-    """Extract just ``pandoc.exe`` (and any DLLs beside it) into the managed dir."""
+    """Extract ``pandoc.exe`` (and any DLLs beside it), then promote it whole.
+
+    #4699 D106: members are streamed in bounded chunks (never read whole into
+    memory) into a staging folder beside the managed one; only a staged
+    ``pandoc.exe`` whose size matches the archive's record is promoted, by
+    renaming the folder into place; the previous install is kept aside until
+    then and put back if the promotion fails, so a failed or partial update
+    never leaves QUILL without the Pandoc it had.
+    """
     if progress_fn is not None:
         progress_fn(0.97, "Extracting Pandoc...")
-    found: Path | None = None
-    with zipfile.ZipFile(archive) as zf:
-        # Pre-scan before touching the disk: a malformed archive must not
-        # leave behind a fresh managed dir with stray DLLs (#798 review).
-        all_names = [Path(i.filename).name for i in zf.infolist() if not i.is_dir()]
-        if not any(name.lower() == "pandoc.exe" for name in all_names):
-            raise PandocInstallError("The downloaded archive did not contain pandoc.exe.")
-        target = managed_pandoc_dir()
-        target.mkdir(parents=True, exist_ok=True)
-        for info in zf.infolist():
-            if info.is_dir():
-                continue
-            name = Path(info.filename).name
-            if not name:
-                continue
-            # The official zip nests files under pandoc-<version>/; flatten the
-            # executable (and any sibling runtime files) into the managed dir.
-            lowered = name.lower()
-            if lowered == "pandoc.exe" or lowered.endswith(".dll"):
-                dest = target / name
+    target = managed_pandoc_dir()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".pandoc-staging-", dir=target.parent))
+    try:
+        with zipfile.ZipFile(archive) as zf:
+            members = [i for i in zf.infolist() if not i.is_dir() and Path(i.filename).name]
+            exe = [i for i in members if Path(i.filename).name.lower() == "pandoc.exe"]
+            if len(exe) != 1:
+                raise PandocInstallError("The downloaded archive did not contain one pandoc.exe.")
+            budget = [_MAX_INSTALL_BYTES]
+            for info in members:
+                # The official zip nests files under pandoc-<version>/; flatten
+                # the executable and any sibling runtime files.
+                name = Path(info.filename).name
+                lowered = name.lower()
+                if lowered != "pandoc.exe" and not lowered.endswith(".dll"):
+                    continue
+                dest = staging / name
+                if dest.exists():
+                    raise PandocInstallError(f"The Pandoc download repeats {name}.")
                 with zf.open(info) as src, dest.open("wb") as out:
-                    out.write(src.read())
-                if lowered == "pandoc.exe":
-                    found = dest
-    if found is None:
-        raise PandocInstallError("The downloaded archive did not contain pandoc.exe.")
-    return found
+                    written = _copy_bounded(src, out, budget, name)
+                if written != info.file_size:
+                    raise PandocInstallError(f"The Pandoc download's {name} is incomplete.")
+        staged = staging / "pandoc.exe"
+        if not staged.is_file() or staged.stat().st_size == 0:
+            raise PandocInstallError("The downloaded archive did not contain pandoc.exe.")
+        _promote(staging, target)
+    except (OSError, zipfile.BadZipFile) as exc:
+        raise PandocInstallError(f"Pandoc could not be installed: {exc}") from exc
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    return target / "pandoc.exe"
+
+
+def _promote(staging: Path, target: Path) -> None:
+    """Swap *staging* in for *target*, restoring the old install on failure."""
+    backup = target.with_name(f".pandoc-previous-{os.getpid()}")
+    shutil.rmtree(backup, ignore_errors=True)
+    had_previous = target.exists()
+    if had_previous:
+        os.replace(target, backup)
+    try:
+        os.replace(staging, target)
+    except OSError:
+        if had_previous:
+            os.replace(backup, target)
+        raise
+    shutil.rmtree(backup, ignore_errors=True)
 
 
 __all__ = [

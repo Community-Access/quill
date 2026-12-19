@@ -1,7 +1,7 @@
 # Builds the shared QuillVille Runtime onedir that every app reuses.
 #
-#   dist\QuillVilleRuntime\   the shared runtime (CPython + wxPython + quill +
-#                             quill_social) and a quillville-runtime.json
+#   dist\QuillVilleRuntime\   the shared runtime (CPython + wxPython + quill
+#                             including Social) and a quillville-runtime.json
 #                             version marker.
 #
 # An app installer installs this once (installer\shared-runtime.iss skips it when

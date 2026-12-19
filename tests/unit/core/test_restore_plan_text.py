@@ -109,7 +109,7 @@ def test_it_leads_with_what_was_tidied_before_the_list_existed(tmp_path: Path) -
 
     assert text.startswith("Before this list was built:")
     assert "identical copies" in text
-    assert "older than a month" in text
+    assert "older than 30 days" in text
 
 
 def test_a_clean_list_does_not_invent_a_tidying_line(tmp_path: Path) -> None:

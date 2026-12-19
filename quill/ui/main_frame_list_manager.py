@@ -288,6 +288,9 @@ class ListManagerMixin:
 
             new_index = move_subtree(working_items, index, -1)
             if new_index == index:
+                # Said, not silent (#4538): a move that stays inside its parent
+                # can reach the edge, and a button that does nothing is a guess.
+                self._set_status("Already the first item at this level")
                 return
             update_after_change("Moved list item up", new_index)
 
@@ -299,6 +302,7 @@ class ListManagerMixin:
 
             new_index = move_subtree(working_items, index, 1)
             if new_index == index:
+                self._set_status("Already the last item at this level")
                 return
             update_after_change("Moved list item down", new_index)
 

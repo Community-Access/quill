@@ -176,7 +176,8 @@ def test_launch_configuration_diff_missing_file_ignored(tmp_path: Path) -> None:
     missing = tmp_path / "missing.kt"
     parsed = entry._parse_cli_arguments(["--diff", str(left), str(missing)])
     requests, *_ = entry._launch_configuration(parsed)
-    assert len(requests) == 0
+    # No compare is opened; the missing side is carried forward to be named (#3155).
+    assert [(r.path, r.action) for r in requests] == [(missing, "missing")]
 
 
 # ---------------------------------------------------------------------------

@@ -64,6 +64,7 @@ Mode via :func:`refuse_in_safe_mode`. wx-free, strict-typed.
 
 from __future__ import annotations
 
+import http.client
 import json
 import ssl
 import urllib.error
@@ -284,7 +285,13 @@ def _fetch(name: str, max_bytes: int) -> str:
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
             payload: bytes = resp.read(max_bytes + 1)
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+        http.client.HTTPException,
+    ) as error:
         raise IptvError(f"Could not reach the TV catalog: {error}") from error
     if len(payload) > max_bytes:
         raise IptvError(

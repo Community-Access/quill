@@ -249,6 +249,7 @@ def sync_store(
         pulled, conflicts = engine.pull(transport)
         report.pulled = pulled
         report.conflicts.extend(conflicts)
+        report.problems.extend(engine.refused)  # commits that did not verify (#4392)
     except Exception as error:  # noqa: BLE001 - a remote problem is a sentence
         report.problems.append(f"Could not read the sync folder: {error}")
         return report
