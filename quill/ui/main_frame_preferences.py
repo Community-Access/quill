@@ -30,6 +30,7 @@ from quill.core.features import (
 )
 from quill.core.paths import app_data_dir
 from quill.core.settings import Settings, save_settings
+from quill.core.settings_import import import_onto_current
 from quill.ui.accessible_names import ensure_accessible_names
 from quill.ui.app_context_help import ensure_help_provider
 from quill.ui.dialog_contract import (
@@ -1189,11 +1190,10 @@ class PreferencesMixin:
                             except (OSError, ValueError):
                                 self._set_status(f"Could not read settings from {source.name}")
                                 return
-                            imported, report = registry.import_portable_settings_with_report(raw)
+                            imported, report = import_onto_current(raw, self.settings)
                             action["mode"] = "import"
                             action["imported"] = imported
-                            # What changed about the file, rather than a wizard
-                            # asking about three hundred settings one at a time.
+                            # The report of what changed, not a wizard asking one at a time.
                             action["import_report"] = report.summary()
                             dialog.EndModal(wx.ID_CANCEL)
 
