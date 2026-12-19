@@ -253,13 +253,21 @@ def list_responses(api: Any, form_id: int) -> list[Response]:
     return out
 
 
-def delete_responses(api: Any, ids: list[int]) -> int:
-    """Move each response to QAF's Trash; returns how many went."""
-    gone = 0
+def delete_responses(api: Any, ids: list[int]) -> set[int]:
+    """Return only the ids the site confirmed before a refusal or interruption."""
+    gone: set[int] = set()
     namespace = _ns(api)
     for response_id in ids:
-        api.delete(f"{namespace}/entries/{int(response_id)}")
-        gone += 1
+        try:
+            result = api.delete(f"{namespace}/entries/{int(response_id)}")
+        except WordPressApiError:
+            break
+        if isinstance(result, dict) and (
+            result.get("deleted") is True
+            or result.get("trashed") is True
+            or result.get("status") == "trash"
+        ):
+            gone.add(response_id)
     return gone
 
 

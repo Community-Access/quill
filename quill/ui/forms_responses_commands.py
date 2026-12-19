@@ -190,6 +190,8 @@ class FormsResponsesCommands:
             self.summarise_responses(title, visible(), labels)  # type: ignore[attr-defined]
             return None
 
+        holder: dict[str, Any] = {}
+
         def delete(index: int | None) -> object:
             chosen = [r for r in live if r.id in state["marked"]]
             if not chosen:
@@ -208,14 +210,29 @@ class FormsResponsesCommands:
             ):
                 return None
             ids = [r.id for r in chosen]
+
+            def done(gone: set[int]) -> None:
+                if gone:
+                    live[:] = [r for r in live if r.id not in gone]
+                    state["marked"].difference_update(gone)
+                    if not holder.get("closed"):
+                        window = holder["window"]
+                        window.set_rows(rows(), keep=window.selected())
+                if len(gone) == len(ids):
+                    self.host.announce(f"{_noun(len(gone))} moved to the Trash on {profile.name}.")
+                else:
+                    self.host.announce(
+                        f"{_noun(len(gone))} moved to the Trash on {profile.name}, "
+                        f"with {len(ids) - len(gone)} unconfirmed. "
+                        "Reopen Responses before trying again."
+                    )
+
             self.site_work(  # type: ignore[attr-defined]
                 f"deleting responses on {profile.name}",
                 lambda: bs.delete_responses(api, ids),
-                lambda n: self.host.announce(f"{_noun(n)} moved to the Trash on {profile.name}."),
+                done,
             )
-            live[:] = [r for r in live if r.id not in ids]
-            state["marked"].difference_update(ids)
-            return rows()
+            return None
 
         def toggle_count(_index: int | None) -> object:
             store = self.form_sites()  # type: ignore[attr-defined]
@@ -302,6 +319,7 @@ class FormsResponsesCommands:
             "Press Enter to read one.",
             rows=rows(),
             actions=actions,
+            window_holder=holder,
             on_enter=read,
         )
         window.Destroy()
