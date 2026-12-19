@@ -219,7 +219,9 @@ class GitHubWorkbenchRowAdminMixin:
         if which < 0:
             return
         archive = "zip" if which == 0 else "tar.gz"
-        download = source_download(repo, name, "zip" if which == 0 else "tar")
+        download = source_download(
+            repo, name, "zip" if which == 0 else "tar", token=self.items.token
+        )
         wx = self.frame._wx
         title = "Download Source"
         with wx.FileDialog(
