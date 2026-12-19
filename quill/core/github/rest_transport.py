@@ -143,7 +143,8 @@ def request_json(
     if wait := limits.wait_seconds():
         raise GitHubRestError(wait_message(wait), status=429, headers={"retry-after": str(wait)})
     resource = resource_for_path(path)
-    if wait := limits.exhausted_seconds(resource):
+    # GET /rate_limit spends no allowance: it is how a person reads the reset time.
+    if path != "/rate_limit" and (wait := limits.exhausted_seconds(resource)):
         bucket = limits.bucket(resource)
         sentence = allowance_message(bucket) if bucket else wait_message(wait)
         raise GitHubRestError(sentence, status=403, headers={"x-ratelimit-remaining": "0"})

@@ -122,6 +122,18 @@ def test_a_used_up_search_allowance_does_not_stop_core_requests() -> None:
     assert len(opener.requests) == 1
 
 
+def test_the_rate_limit_readout_still_goes_while_the_allowance_is_used_up() -> None:
+    tracker = RateLimitTracker(wall=lambda: 1000.0)
+    tracker.observe({
+        "X-RateLimit-Limit": "5000",
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Reset": "1600",
+    })
+    opener = _Opener(_Response({"resources": {}}))
+    request_json("tok", "GET", "/rate_limit", opener=opener, tracker=tracker)
+    assert len(opener.requests) == 1
+
+
 def test_paths_name_the_allowance_they_draw_on() -> None:
     assert resource_for_path("/graphql") == "graphql"
     assert resource_for_path("/search/code") == "code_search"

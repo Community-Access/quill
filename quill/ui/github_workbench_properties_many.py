@@ -32,13 +32,16 @@ from quill.core.github.sheet_outcome import mask_secrets
 from quill.core.github.sheet_replay import undo_notes
 from quill.core.workbench.properties import FieldChange, FieldKind, list_states, merge_values
 
-__all__ = ["MAX_MANY", "PROGRESS_FROM", "GitHubWorkbenchPropertiesManyMixin"]
+__all__ = ["MAX_MANY", "PROGRESS_FROM", "READ_PACE", "GitHubWorkbenchPropertiesManyMixin"]
 
 MAX_MANY = 100
 """The most objects one combined sheet opens; each is a GitHub read of its own."""
 
 PROGRESS_FROM = 6
 """From this many objects up, loading shows a gauge and Cancel."""
+
+READ_PACE = 0.1
+"""Seconds between one object's read and the next, so a large load is not a burst."""
 
 _NOUNS = {"issue": "issues", "pull_request": "pull requests", "repository": "repositories"}
 
@@ -84,7 +87,8 @@ class GitHubWorkbenchPropertiesManyMixin:
             loads: list[Loaded] = []
             try:
                 for index, target in enumerate(targets):
-                    if stop.is_set():
+                    # Paced like other serial GitHub work; Cancel cuts the pause short.
+                    if stop.is_set() or (index and stop.wait(READ_PACE)):
                         return _Stopped(index, len(targets))
                     if window is not None:
                         window.counted(index, len(targets), noun)
@@ -218,8 +222,11 @@ class GitHubWorkbenchPropertiesManyMixin:
 
 
 def _sheet_open(view: Any) -> bool:
-    """Whether *view*'s window still exists (a destroyed wx window is falsy)."""
+    """Whether *view*'s window still exists and is not closing.
+
+    A destroyed wx window is falsy; ``closed_with`` stays 0 until the sheet ends.
+    """
     try:
-        return bool(getattr(view, "dialog", None)) and getattr(view, "closed_with", None) is None
+        return bool(getattr(view, "dialog", None)) and not getattr(view, "closed_with", 0)
     except RuntimeError:
         return False
