@@ -23,8 +23,9 @@ from typing import Any
 
 from cryptography.exceptions import InvalidTag
 
+from quill.core.error_codes import CodedError
 from quill.core.storage import write_bytes_atomic
-from quill.core.sync import crypto
+from quill.core.sync import authenticity, crypto
 from quill.core.sync.protocol import (
     Commit,
     Conflict,
@@ -65,6 +66,9 @@ class SyncEngine:
         self.log_path = self.data_dir / "sync" / "log.jsonl"
         # entity id -> newest logged edit time, rebuilt at the start of each pull
         self._edited_ms: dict[str, int] = {}
+        #: Sentences about commits the last pull refused (review #4392), for
+        #: the caller to speak and braille; empty when nothing was refused.
+        self.refused: list[str] = []
 
     # -- local commit log ----------------------------------------------------
 
@@ -111,7 +115,8 @@ class SyncEngine:
                 entries.append(ManifestEntry(eid, self.entity_type, True, "", ""))
                 continue
             dek = crypto.new_dek()
-            blob = crypto.encrypt_json(dek, record)
+            aad = crypto.object_aad(self.entity_type, eid, crypto.OBJECT_FORMAT)
+            blob = crypto.encrypt_json(dek, record, aad)
             blob_hash = crypto.object_hash(blob)
             write_bytes_atomic(self._local_object_path(blob_hash), blob)
             entries.append(
@@ -122,6 +127,7 @@ class SyncEngine:
                     blob_hash,
                     crypto._b64(crypto.wrap_dek(self.vault, dek)),
                     base=synced.get(eid, ("", ""))[0],
+                    fmt=crypto.OBJECT_FORMAT,
                 )
             )
         commit = Commit(
@@ -132,7 +138,9 @@ class SyncEngine:
             device=self.device,
             entries=entries,
         )
+        authenticity.sign(self.vault, commit)
         self._append_log(commit)
+        authenticity.mark_upgraded(self.data_dir)
         return commit
 
     # -- push / pull ----------------------------------------------------------
@@ -161,23 +169,53 @@ class SyncEngine:
         ordered = self._order_commits(transport, new_ids)
         conflicts: list[Conflict] = []
         applied = 0
+        refused = 0
+        self.refused = []
         self._edited_ms = self._last_edit_times()
+        # Review #4392: which new commits this vault signed, and whether the
+        # folder is past the point where an unsigned one is acceptable.
+        commits = {cid: transport.read_commit(cid) for cid in ordered}
+        verified = {
+            cid
+            for cid, commit in commits.items()
+            if commit is not None and authenticity.verifies(self.vault, commit, cid)
+        }
+        upgraded = bool(verified) or authenticity.is_upgraded(self.data_dir)
+        vouched = (
+            authenticity.vouched_ancestors(transport, verified, new_ids) if upgraded else set()
+        )
         for cid in ordered:
-            commit = transport.read_commit(cid)
+            commit = commits[cid]
             if commit is None:
                 continue
+            signed_ok = cid in verified
+            if (commit.mac and not signed_ok) or (
+                upgraded and not signed_ok and cid not in vouched
+            ):
+                logger.warning("sync: refused commit %s: it does not verify", cid)
+                refused += 1
+                continue
             try:
-                for entry in commit.entries:
-                    conflicts.extend(self._apply_entry(transport, entry, commit.created))
+                opened = [self._open_entry(transport, entry) for entry in commit.entries]
             except (OSError, ValueError):
                 # An object another machine is still uploading, or one named by
                 # a bad hash: leave this commit out of the log so the next sync
                 # tries it again, and carry on with the rest.
                 logger.warning("sync: commit %s is not complete here yet", cid)
                 continue
+            except _Unverified:
+                logger.warning("sync: refused commit %s: an object does not verify", cid)
+                refused += 1
+                continue
+            for entry, remote_record in zip(commit.entries, opened, strict=True):
+                conflicts.extend(self._apply_entry(transport, entry, commit.created, remote_record))
             self._append_log(commit)
             self._note_edits(self._edited_ms, commit)
             applied += 1
+        if verified:
+            authenticity.mark_upgraded(self.data_dir)
+        if refused:
+            self.refused.append(authenticity.refused_sentence(refused))
         return applied, conflicts
 
     # -- newest wins: a delete never beats a newer edit (review #2489) ---------
@@ -231,8 +269,32 @@ class SyncEngine:
                 ordered.append(cid)
         return ordered
 
+    def _open_entry(self, transport: Transport, entry: ManifestEntry) -> dict | None:
+        """Read and decrypt an entry's object, before anything is applied.
+
+        Every object of a commit is opened first, so a commit with one bad
+        object changes nothing rather than half of what it carries. Raises
+        OSError/ValueError for an object not here yet, :class:`_Unverified`
+        for one that is here but is not the object the manifest names.
+        """
+        if entry.tombstone:
+            return None
+        blob = transport.read_object(entry.blob_hash)
+        if crypto.object_hash(blob) != entry.blob_hash:
+            raise _Unverified(entry.blob_hash)
+        try:
+            dek = crypto.unwrap_dek(self.vault, crypto._unb64(entry.wrapped_dek))
+            aad = crypto.object_aad(entry.entity_type, entry.entity_id, entry.fmt)
+            return crypto.decrypt_json(dek, blob, aad)
+        except (InvalidTag, ValueError) as error:
+            raise _Unverified(entry.blob_hash) from error
+
     def _apply_entry(
-        self, transport: Transport, entry: ManifestEntry, deleted_at: int = 0
+        self,
+        transport: Transport,
+        entry: ManifestEntry,
+        deleted_at: int = 0,
+        remote_record: dict | None = None,
     ) -> list[Conflict]:
         if entry.tombstone:
             edited_at = self._edited_ms.get(entry.entity_id, 0)
@@ -253,9 +315,8 @@ class SyncEngine:
                 ]
             self.store.delete_record(entry.entity_id)
             return []
-        blob = transport.read_object(entry.blob_hash)
-        dek = crypto.unwrap_dek(self.vault, crypto._unb64(entry.wrapped_dek))
-        remote_record = crypto.decrypt_json(dek, blob)
+        if remote_record is None:
+            remote_record = self._open_entry(transport, entry) or {}
         local_record = self.store.get_record(entry.entity_id)
         if self._merge_takes_base:
             base = self._base_record(transport, entry) if local_record is not None else None
@@ -288,16 +349,16 @@ class SyncEngine:
         """The record the remote edit started from, when this device has it."""
         if not entry.base:
             return None
-        wrapped = next(
+        known = next(
             (
-                e.wrapped_dek
+                e
                 for commit in self._read_log()
                 for e in commit.entries
                 if e.blob_hash == entry.base and not e.tombstone
             ),
             None,
         )
-        if wrapped is None:
+        if known is None:
             return None
         try:
             local_copy = self._local_object_path(entry.base)
@@ -308,11 +369,18 @@ class SyncEngine:
             )
             if crypto.object_hash(blob) != entry.base:
                 return None
-            dek = crypto.unwrap_dek(self.vault, crypto._unb64(wrapped))
-            base = crypto.decrypt_json(dek, blob)
+            dek = crypto.unwrap_dek(self.vault, crypto._unb64(known.wrapped_dek))
+            aad = crypto.object_aad(known.entity_type, known.entity_id, known.fmt)
+            base = crypto.decrypt_json(dek, blob, aad)
         except (OSError, ValueError, InvalidTag):
             return None  # no base is a safe answer: the merge is only more cautious
         return base if isinstance(base, dict) else None
+
+
+class _Unverified(CodedError):
+    """An object is present but is not the one its manifest entry names."""
+
+    code = "QUILL-SYNC-OBJECT-UNVERIFIED"
 
 
 def _accepts_base(merge_fn: MergeFn) -> bool:

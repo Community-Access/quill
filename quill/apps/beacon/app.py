@@ -1602,10 +1602,10 @@ class BeaconFrame(
         if "error" in res:
             show_message_box(res["error"], "Sync", wx.ICON_ERROR, self)
             return
-        conflicts = res.get("conflicts") or []
         msg = f"Synced. Pushed {res.get('pushed', 0)}, pulled {res.get('pulled', 0)}."
-        if conflicts:
+        if conflicts := res.get("conflicts") or []:
             msg += f" {len(conflicts)} conflict(s) need review in Sync History."
+        msg += "".join(f" {s}" for s in res.get("refused") or [])  # did not verify (#4392)
         gone = self._refresh_results()
         results_follow.say_with(self, msg, gone, sound=SoundEvent.BEACON_SYNC_COMPLETE)
 

@@ -201,8 +201,17 @@ transports, or run more than one, without re-pairing or losing history.
     before #2318, and whenever a stored record omits N), r = 8, p = 1, 32-byte
     key, salt and KDF parameters stored in the envelope, never the key. A
     reader always derives with the stored parameters, never its own default.
-  - Content encryption: AES-GCM, 12-byte nonce, AAD `quillsync:dek`, per-object
-    data-encryption keys wrapped by the vault key.
+  - Content encryption: AES-GCM, 12-byte nonce, per-object data-encryption
+    keys wrapped by the vault key with AAD `quillsync:dek`. An object whose
+    manifest entry has `fmt` 2 is sealed with AAD `quillsync:object:v2`, NUL,
+    the entity type, NUL, the entity id (UTF-8); an entry without `fmt` (format
+    1, written before #4392) was sealed with empty AAD and still opens.
+  - Manifest authentication (#4392): each commit carries `mac`, `v1:` plus the
+    base64 HMAC-SHA256 of the commit without `mac` as compact, key-sorted,
+    ASCII JSON, keyed by HMAC-SHA256(vault key, `quillsync:manifest-mac:v1`).
+    A commit with a MAC that does not verify, or filed under another id, is
+    refused. Once a device has written or verified a signed commit, an
+    unsigned one is accepted only as the ancestor of a verified commit.
   - Addressing: SHA-256 over the plaintext object.
   - Commit log: the existing `log.jsonl` shape with parent ordering and
     tombstones.

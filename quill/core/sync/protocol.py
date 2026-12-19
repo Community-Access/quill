@@ -12,6 +12,7 @@ adapter lives in its own repo (PRD 46.2).
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
@@ -31,9 +32,13 @@ class ManifestEntry:
     #: (review #2488). Empty when unknown; older devices neither write nor
     #: read it.
     base: str = ""
+    #: 1 = the object was sealed with empty associated data (every entry before
+    #: #4392); 2 = sealed with its entity type and id. Written by new devices;
+    #: an older device ignores it, and an entry without it reads as 1.
+    fmt: int = 1
 
     def to_dict(self) -> dict:
-        return self.__dict__
+        return dict(self.__dict__)
 
     @classmethod
     def from_dict(cls, d: dict) -> ManifestEntry:
@@ -47,6 +52,7 @@ class ManifestEntry:
             blob_hash=d["blob_hash"],
             wrapped_dek=d["wrapped_dek"],
             base=str(d.get("base") or ""),
+            fmt=int(d.get("fmt", 1)),
         )
 
 
@@ -60,9 +66,12 @@ class Commit:
     created: int
     device: str
     entries: list[ManifestEntry] = field(default_factory=list)
+    #: HMAC of :meth:`signed_payload` under a key derived from the vault key
+    #: (review #4392); empty on a commit written before the format had one.
+    mac: str = ""
 
     def to_dict(self) -> dict:
-        return {
+        out = {
             "commit_id": self.commit_id,
             "parent": self.parent,
             "message": self.message,
@@ -70,6 +79,17 @@ class Commit:
             "device": self.device,
             "entries": [e.to_dict() for e in self.entries],
         }
+        if self.mac:
+            out["mac"] = self.mac
+        return out
+
+    def signed_payload(self) -> bytes:
+        """The bytes the MAC covers: every field but the MAC, canonically."""
+        body = self.to_dict()
+        body.pop("mac", None)
+        return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+            "ascii"
+        )
 
     @classmethod
     def from_dict(cls, d: dict) -> Commit:
@@ -80,6 +100,7 @@ class Commit:
             created=d.get("created", 0),
             device=d.get("device", ""),
             entries=[ManifestEntry.from_dict(e) for e in d.get("entries", [])],
+            mac=str(d.get("mac") or ""),
         )
 
 

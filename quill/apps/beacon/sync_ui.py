@@ -336,6 +336,8 @@ class SyncController:
                 "pulled": pulled,
                 "committed": commit_count,
                 "conflicts": conflicts,
+                # Commits that did not verify (#4392): sentences to say.
+                "refused": list(engine.refused),
                 "backup": backup,
             }
         except Exception as ex:

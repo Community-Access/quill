@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import os
 from dataclasses import dataclass
@@ -157,13 +158,55 @@ def _unb64(s: str) -> bytes:
     return base64.b64decode(s.encode("ascii"))
 
 
-def encrypt_json(dek: bytes, obj: dict) -> bytes:
-    return encrypt_object(dek, json.dumps(obj, ensure_ascii=False).encode("utf-8"))
+def encrypt_json(dek: bytes, obj: dict, aad: bytes = b"") -> bytes:
+    return encrypt_object(dek, json.dumps(obj, ensure_ascii=False).encode("utf-8"), aad)
 
 
-def decrypt_json(dek: bytes, blob: bytes) -> dict:
+def decrypt_json(dek: bytes, blob: bytes, aad: bytes = b"") -> dict:
     # json.loads is Any; the payload is always an object here (encrypt_json is
     # the only writer), and core is strict-typed, so say so rather than
     # letting Any leak out of the sync boundary.
-    decoded: dict = json.loads(decrypt_object(dek, blob).decode("utf-8"))
+    decoded: dict = json.loads(decrypt_object(dek, blob, aad).decode("utf-8"))
     return decoded
+
+
+# -- authenticated format (review #4392) --------------------------------------
+
+#: The manifest-entry format whose object blob is bound to its entity. Format 1
+#: (no ``fmt`` field) encrypted every object with empty associated data, so a
+#: blob decrypted the same whichever entity's entry named it.
+OBJECT_FORMAT = 2
+
+
+def object_aad(entity_type: str, entity_id: str, fmt: int) -> bytes:
+    """The associated data an object of manifest format *fmt* is sealed with.
+
+    Format 1 is empty, exactly as old files were written, so they still open;
+    format 2 names the entity, so a blob cannot stand in for another's.
+    """
+    if fmt < OBJECT_FORMAT:
+        return b""
+    return b"\x00".join((
+        b"quillsync:object:v2",
+        entity_type.encode("utf-8"),
+        entity_id.encode("utf-8"),
+    ))
+
+
+def _manifest_mac_key(vault: VaultKey) -> bytes:
+    # A separate key for the MAC, derived from the vault key: the vault key
+    # itself only ever wraps DEKs.
+    return hmac.new(vault.key, b"quillsync:manifest-mac:v1", hashlib.sha256).digest()
+
+
+def manifest_mac(vault: VaultKey, payload: bytes) -> str:
+    """``v1:`` + base64 HMAC-SHA256 of a commit's canonical bytes."""
+    tag = hmac.new(_manifest_mac_key(vault), payload, hashlib.sha256).digest()
+    return "v1:" + _b64(tag)
+
+
+def verify_manifest_mac(vault: VaultKey, payload: bytes, mac: str) -> bool:
+    """True when *mac* is this vault's MAC of *payload* (constant-time)."""
+    if not mac.startswith("v1:"):
+        return False
+    return hmac.compare_digest(manifest_mac(vault, payload), mac)
