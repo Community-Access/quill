@@ -140,14 +140,10 @@ if sys.platform == "win32":  # pragma: no cover - Windows + a real HWND only
         import comtypes
         import comtypes.client
 
-        _SendMessageW = ctypes.windll.user32.SendMessageW
-        _SendMessageW.argtypes = (
-            wintypes.HWND,
-            wintypes.UINT,
-            wintypes.WPARAM,
-            wintypes.LPARAM,
-        )
-        _SendMessageW.restype = ctypes.c_ssize_t
+        # Private prototype; never the shared windll function (#4698 row 3).
+        _SendMessageW = ctypes.WINFUNCTYPE(
+            ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM
+        )(("SendMessageW", ctypes.windll.user32))
         _TOM_AVAILABLE = True
     except Exception:  # noqa: BLE001 - any setup failure disables native RTF
         _TOM_AVAILABLE = False

@@ -266,3 +266,53 @@ def test_download_failures_are_a_plain_sentence(tmp_path) -> None:
     with pytest.raises(WordPressApiError) as raised:
         le.download(api, "https://r/x.mp4", tmp_path / "x.mp4")  # type: ignore[arg-type]
     assert raised.value.plain.startswith("QUILL could not download x.mp4 from Community Radio")
+
+
+class _Response:
+    """A site response that serves *body*, claiming *length* in its header."""
+
+    def __init__(self, body: bytes, length: int | None = None) -> None:
+        self._body = body
+        self.headers = {} if length is None else {"Content-Length": str(length)}
+
+    def read(self, size: int = -1) -> bytes:
+        chunk, self._body = self._body[:size], self._body[size:]
+        return chunk
+
+    def __enter__(self) -> _Response:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        return None
+
+
+def _site(response: _Response) -> SimpleNamespace:
+    return SimpleNamespace(_opener=lambda _r, timeout: response, timeout=5, site_name="Radio")
+
+
+def test_a_download_over_the_cap_is_refused_and_leaves_nothing(tmp_path) -> None:
+    # #4698 row 6: response.read() had no bound at all.
+    from quill.core.wordpress.api import WordPressApiError
+
+    target = tmp_path / "big.mp4"
+    with pytest.raises(WordPressApiError, match="larger than"):
+        le.download(_site(_Response(b"x" * 10)), "https://r/big.mp4", target, max_bytes=4)  # type: ignore[arg-type]
+    assert not target.exists()
+    declared = _Response(b"", length=99)
+    with pytest.raises(WordPressApiError, match="larger than"):
+        le.download(_site(declared), "https://r/big.mp4", target, max_bytes=4)  # type: ignore[arg-type]
+
+
+def test_an_incomplete_download_is_said_and_not_kept(tmp_path) -> None:
+    from quill.core.wordpress.api import WordPressApiError
+
+    target = tmp_path / "short.mp4"
+    with pytest.raises(WordPressApiError, match="incomplete"):
+        le.download(_site(_Response(b"abc", length=10)), "https://r/s.mp4", target)  # type: ignore[arg-type]
+    assert not target.exists()
+
+
+def test_a_whole_download_is_written(tmp_path) -> None:
+    target = tmp_path / "ok.mp4"
+    le.download(_site(_Response(b"abc", length=3)), "https://r/ok.mp4", target)  # type: ignore[arg-type]
+    assert target.read_bytes() == b"abc"

@@ -150,15 +150,31 @@ def _escape(text: str) -> str:
     return html.escape(text, quote=False)
 
 
-def download(api: WordPressApi, url: str, target: Path) -> Path:
-    """A library file, fetched to *target* through the site's own connection."""
+#: The largest library file fetched for captions or a transcript: 2 GiB, far
+#: above a long recording and far below "fill the disk" (#4698 row 6).
+MAX_DOWNLOAD_BYTES = 2 * 1024**3
+_CHUNK = 1024 * 1024
+
+
+def download(
+    api: WordPressApi, url: str, target: Path, *, max_bytes: int = MAX_DOWNLOAD_BYTES
+) -> Path:
+    """A library file, streamed to *target* through the site's own connection.
+
+    Refused when the site says it is larger than *max_bytes* or sends more than
+    that; refused as incomplete when it sends less than it promised. Either way
+    nothing partial is left at *target*.
+    """
     request = Request(url, headers={"User-Agent": "QUILL"})
     opener = api._opener  # noqa: SLF001 - the one door to the site, unsigned for a public file
     try:
         with opener(request, timeout=api.timeout) as response:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(response.read())
+            _stream_to(response, target, max_bytes, api.site_name)
+    except WordPressApiError:
+        target.unlink(missing_ok=True)
+        raise
     except (HTTPError, URLError, TimeoutError, OSError) as exc:
+        target.unlink(missing_ok=True)
         reason = getattr(exc, "reason", "") or exc
         raise WordPressApiError(
             f"QUILL could not download {target.name} from {api.site_name} ({reason}). Check "
@@ -166,3 +182,29 @@ def download(api: WordPressApi, url: str, target: Path) -> Path:
             status=int(getattr(exc, "code", 0) or 0),
         ) from exc
     return target
+
+
+def _stream_to(response: Any, target: Path, max_bytes: int, site: str) -> None:
+    limit = f"{max_bytes // 1024**2} MB"
+    header = getattr(response, "headers", None)
+    declared = str(header.get("Content-Length", "") if header is not None else "").strip()
+    expected = int(declared) if declared.isdigit() else None
+    if expected is not None and expected > max_bytes:
+        raise WordPressApiError(
+            f"{target.name} on {site} is larger than {limit}, so QUILL did not download it."
+        )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    received = 0
+    with target.open("wb") as out:
+        while chunk := response.read(_CHUNK):
+            received += len(chunk)
+            if received > max_bytes:
+                raise WordPressApiError(
+                    f"{target.name} on {site} is larger than {limit}; the download was stopped."
+                )
+            out.write(chunk)
+    if expected is not None and received < expected:
+        raise WordPressApiError(
+            f"{target.name} from {site} arrived incomplete ({received} of {expected} bytes). "
+            "Try again."
+        )

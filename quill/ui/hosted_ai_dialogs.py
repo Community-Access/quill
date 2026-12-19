@@ -375,12 +375,10 @@ class AiSignInFrame(wx.Frame):
             self._announce(f"Could not open a browser. Go to {url} and type the code.")
 
     def _copy(self, text: str) -> None:
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(text))
-            finally:
-                wx.TheClipboard.Close()
-            self._announce("Code copied.")
+        # Said either way (#4698 row 14): a failed Open used to be silent.
+        from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+
+        self._announce("Code copied." if write_clipboard_text(wx, text) else CLIPBOARD_FAILED)
 
     # -- step 2: connected, or not --------------------------------------- #
 

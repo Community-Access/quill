@@ -166,9 +166,7 @@ class WordAnswerFrame(wx.Frame):
         if not text:
             self._announce("Nothing to copy.")
             return
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(text))
-            finally:
-                wx.TheClipboard.Close()
-            self._announce("Copied.")
+        from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+
+        # Said either way (#4698 row 28): a refused Open used to be silent.
+        self._announce("Copied." if write_clipboard_text(wx, text) else CLIPBOARD_FAILED)
