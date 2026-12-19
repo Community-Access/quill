@@ -659,13 +659,8 @@ def _launch_configuration(
         left_path = Path(str(diff_pair[0])).expanduser()
         right_path = Path(str(diff_pair[1])).expanduser()
         if left_path.exists() and right_path.exists():
-            requests.append(
-                LaunchRequest(
-                    path=left_path.resolve(),
-                    action="compare",
-                    diff_with=right_path.resolve(),
-                )
-            )
+            left, right = left_path.resolve(), right_path.resolve()
+            requests.append(LaunchRequest(left, action="compare", diff_with=right))
         else:  # say which side was not found, never drop the request silently
             requests += [LaunchRequest(p, action="missing") for p in (left_path, right_path)
                          if not p.exists()]  # fmt: skip
