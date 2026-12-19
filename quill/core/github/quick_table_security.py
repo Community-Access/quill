@@ -232,6 +232,8 @@ def _read_sentence(state: Paging) -> str:
     """How much was read, said once at the end: "Read every page: 250 alerts in 4 pages."."""
     alerts = f"{state.rows} {'alert' if state.rows == 1 else 'alerts'}"
     pages = f"{state.pages} {'page' if state.pages == 1 else 'pages'}"
+    if state.partial:
+        return f"Read {alerts} in {pages}. {state.partial}"
     return f"Read every page: {alerts} in {pages}."
 
 

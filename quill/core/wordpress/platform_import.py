@@ -39,6 +39,7 @@ import html
 import io
 import re
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urljoin, urlparse
@@ -292,7 +293,7 @@ def read_blogger(data: bytes, name: str = "the file") -> Converted:
 def _zip(data: bytes, name: str) -> zipfile.ZipFile:
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
-    except zipfile.BadZipFile as exc:
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, EOFError, OSError, ValueError) as exc:
         raise PlatformExportError(f"{name} is not a readable zip file.") from exc
     infos = archive.infolist()
     if len(infos) > MAX_MEMBERS:
@@ -317,8 +318,40 @@ def _in_posts(member: str) -> bool:
     return _safe(member) and len(parts) >= 2 and parts[-2] == "posts"
 
 
-def _read(archive: zipfile.ZipFile, member: str) -> str:
-    return archive.read(member).decode("utf-8", errors="replace")
+def _read(archive: zipfile.ZipFile, member: str, name: str) -> str:
+    """One member's text, or :class:`PlatformExportError` -- never a raw zip error.
+
+    A damaged member (bad CRC, truncated data), an unsupported compression
+    method or a password-protected entry used to escape as ``BadZipFile``,
+    ``NotImplementedError`` or ``RuntimeError`` past every caller's
+    ``except WxrError`` (#4699 D122).
+    """
+    try:
+        info = archive.getinfo(member)
+    except KeyError as exc:
+        raise PlatformExportError(f"{name} does not hold {member}.") from exc
+    if info.flag_bits & 0x1:
+        raise PlatformExportError(
+            f"{name} is password-protected ({member}), so QUILL cannot read it. "
+            "Export it again without a password."
+        )
+    try:
+        with archive.open(info) as handle:
+            raw = handle.read()
+    except (
+        zipfile.BadZipFile,
+        zlib.error,
+        NotImplementedError,
+        RuntimeError,
+        EOFError,
+        OSError,
+        ValueError,
+    ) as exc:
+        raise PlatformExportError(
+            f"{name} is damaged or uses a kind of compression QUILL cannot read "
+            f"({member}). Download the export again."
+        ) from exc
+    return raw.decode("utf-8", errors="replace")
 
 
 def _between(text: str, pattern: str) -> str:
@@ -366,7 +399,7 @@ def read_medium(data: bytes, name: str = "the file") -> Converted:
         if len(found.items) >= MAX_ITEMS:
             found.beyond_cap += 1
             continue
-        story = _medium_story(_read(archive, member))
+        story = _medium_story(_read(archive, member, name))
         base = member.rsplit("/", 1)[-1].removesuffix(".html")
         draft = base.startswith("draft_")
         drafts += draft
@@ -411,7 +444,10 @@ def read_substack(data: bytes, name: str = "the file") -> Converted:
         for n in archive.namelist()
         if _in_posts(n) and n.endswith(".html")
     }
-    rows = list(csv.DictReader(io.StringIO(_read(archive, listed[0]))))
+    try:
+        rows = list(csv.DictReader(io.StringIO(_read(archive, listed[0], name))))
+    except csv.Error as exc:
+        raise PlatformExportError(f"{name} has a posts.csv QUILL cannot read: {exc}") from exc
     found = WxrFile("Substack", "Substack posts", "", "")
     threads = paid = unpublished = 0
     for number, row in enumerate(rows, start=1):
@@ -428,7 +464,7 @@ def read_substack(data: bytes, name: str = "the file") -> Converted:
         unpublished += not published
         audience = str(row.get("audience", "") or "everyone").strip()
         paid += audience not in ("", "everyone")
-        content = _read(archive, member)
+        content = _read(archive, member, name)
         podcast = str(row.get("podcast_url", "") or "").strip()
         if podcast:
             content = f'<p><audio controls src="{html.escape(podcast)}"></audio></p>\n' + content

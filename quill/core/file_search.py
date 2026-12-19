@@ -54,6 +54,9 @@ class FileReplaceReport:
     scanned_files: int
     total_matches: int
     total_replacements: int
+    #: Files that matched but could not be written, with the reason (#4694 row 11).
+    #: Every other file's change stands: each is written on its own, atomically.
+    failures: tuple[tuple[Path, str], ...] = ()
 
 
 def search_files(
@@ -114,6 +117,7 @@ def replace_files(
     entries: list[FileReplaceEntry] = []
     total_matches = 0
     total_replacements = 0
+    failures: list[tuple[Path, str]] = []
     files = _iter_matching_files(root, pattern)
     scanned_files = len(files)
     for index, path in enumerate(files, start=1):
@@ -127,7 +131,13 @@ def replace_files(
         if not matches:
             continue
         updated_text, replacement_count = replace_all(text, query, replacement, options)
-        _write_text(path, updated_text, encoding, line_ending)
+        try:
+            _write_text(path, updated_text, encoding, line_ending)
+        except (OSError, UnicodeEncodeError) as exc:
+            # One read-only or locked file must not abort the batch after the
+            # files before it were already rewritten (#4694 row 11).
+            failures.append((path, getattr(exc, "strerror", None) or str(exc)))
+            continue
         entries.append(
             FileReplaceEntry(
                 path=path,
@@ -147,6 +157,7 @@ def replace_files(
         scanned_files=scanned_files,
         total_matches=total_matches,
         total_replacements=total_replacements,
+        failures=tuple(failures),
     )
 
 
@@ -224,11 +235,14 @@ def render_replace_report(report: FileReplaceReport) -> str:
         f"Total replacements: {report.total_replacements}",
         "",
     ]
+    if report.failures:
+        lines.insert(-1, f"Files not changed (could not be written): {len(report.failures)}")
     if not report.entries:
         lines.append("No files were changed.")
-        return "\n".join(lines)
     for entry in report.entries:
         lines.append(f"{entry.path}: {entry.replacement_count} replacement(s)")
+    for path, reason in report.failures:
+        lines.append(f"{path}: not changed, {reason}")
     return "\n".join(lines).rstrip()
 
 
@@ -284,13 +298,29 @@ def file_pattern_matches(query: QueryNode, path: Path, root: Path) -> bool:
     return query.test(term_test)
 
 
+#: Larger files are skipped by Search and Replace in Files: reading each one
+#: whole would hold it in memory, and a file past the editor's own 50 MB
+#: GATE-PERF ceiling is not text a person edits this way (#4694 row 11).
+MAX_SEARCH_FILE_BYTES = 50 * 1024 * 1024
+
+
 def _read_text(path: Path, encoding: str) -> tuple[str, str]:
+    """*path*'s text and line ending; ``OSError`` for a file too large or binary."""
+    if path.stat().st_size > MAX_SEARCH_FILE_BYTES:
+        raise OSError(f"{path.name} is larger than Search in Files reads.")
     with path.open("r", encoding=encoding, newline="") as file_handle:
         text = file_handle.read()
+    if "\x00" in text:  # it decoded, but a NUL means a binary file
+        raise OSError(f"{path.name} is a binary file.")
     return text, _detect_line_ending(text)
 
 
 def _write_text(path: Path, text: str, encoding: str, line_ending: str) -> None:
+    if line_ending == _MIXED:
+        # Keep each line's own ending: normalising to one style would rewrite
+        # lines the replacement never touched (#4694 row 11).
+        write_text_atomic(path, text, encoding=encoding, newline="")
+        return
     normalized = text.replace("\r\n", "\n").replace("\r", "\n")
     if line_ending == "\r\n":
         normalized = normalized.replace("\n", "\r\n")
@@ -343,9 +373,18 @@ def _line_number_for_position(line_starts: list[int], position: int) -> int:
     return max(1, min(index, len(line_starts)))
 
 
+_MIXED = "mixed"
+
+
 def _detect_line_ending(text: str) -> str:
-    if "\r\n" in text:
+    """The file's one line ending, or ``_MIXED`` when it uses more than one."""
+    crlf = text.count("\r\n")
+    bare_cr = text.count("\r") - crlf
+    bare_lf = text.count("\n") - crlf
+    if sum(1 for count in (crlf, bare_cr, bare_lf) if count) > 1:
+        return _MIXED
+    if crlf:
         return "\r\n"
-    if "\r" in text:
+    if bare_cr:
         return "\r"
     return "\n"

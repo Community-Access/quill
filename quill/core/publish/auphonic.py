@@ -554,7 +554,11 @@ def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:
 
 def _safe_name(name: str) -> str:
     """The last part of *name* only: never a path the server chose."""
-    return PurePosixPath(name.replace("\\", "/")).name.strip().lstrip(".")
+    from quill.core.safe_paths import safe_filename
+
+    last = PurePosixPath(name.replace("\\", "/")).name.strip().lstrip(".")
+    # A legal Windows name: no device names, no trailing dots (#4699 D101).
+    return safe_filename(last, fallback="")
 
 
 def _unused_path(path: Path) -> Path:

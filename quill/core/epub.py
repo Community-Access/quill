@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import html
+import posixpath
 import re
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote
 
 from quill.core.safe_archive import open_zip
 from quill.core.safe_xml import UnsafeXMLError
@@ -108,12 +110,16 @@ def load_epub_book(path: Path) -> EpubBook:
         title = _read_book_title(archive) or path.stem
         chapters: list[EpubChapter] = []
         contents: list[str] = []
-        ordered = toc if toc else [(Path(name).stem, name) for name in chapter_files]
+        ordered = toc if toc else [(Path(name).stem, name) for name in _reading_order(archive)]
+        seen: set[str] = set()
         for label, href in ordered:
             matched = _resolve_href(chapter_files, href)
-            if matched is None:
+            # A TOC points at sections inside one file (ch1.xhtml#s1,
+            # ch1.xhtml#s2); the file is one chapter, read once (#4699 D104).
+            if matched is None or matched in seen:
                 continue
-            content = archive.read(matched).decode("utf-8", errors="ignore")
+            seen.add(matched)
+            content = _readable_markup(archive.read(matched).decode("utf-8", errors="ignore"))
             contents.append(content)
             text = _extract_text(content)
             true_spans = _true_heading_spans(content)
@@ -158,6 +164,63 @@ def _chapter_files(archive: zipfile.ZipFile) -> list[str]:
     )
 
 
+#: Markup that is document structure, not reading text: the ``<head>`` (its
+#: ``<title>`` repeats the chapter name), style sheets, scripts and comments.
+_NON_READING_MARKUP = re.compile(
+    r"<!--.*?-->|<(head|style|script|title)\b[^>]*>.*?</\1\s*>",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _readable_markup(content: str) -> str:
+    """*content* without the markup a reader never sees (#4699 D104)."""
+    return _NON_READING_MARKUP.sub(" ", content)
+
+
+def _archive_href(base_file: str, href: str) -> str:
+    """Resolve *href* as written in *base_file* to an archive member name.
+
+    EPUB references are URLs relative to the file that holds them, so
+    ``../Text/ch%201.xhtml#s2`` in ``OEBPS/toc/toc.ncx`` is
+    ``OEBPS/Text/ch 1.xhtml``. The fragment is dropped; the result never
+    starts with ``/`` and keeps any ``..`` that climbs out of the book, which
+    then matches no member.
+    """
+    target = unquote(href.split("#", 1)[0].replace("\\", "/").strip())
+    if not target:
+        return ""
+    joined = posixpath.join(posixpath.dirname(base_file), target.lstrip("/"))
+    return posixpath.normpath(joined).lstrip("/") if joined else ""
+
+
+def _reading_order(archive: zipfile.ZipFile) -> list[str]:
+    """Content files in the OPF spine's order, then any the spine left out.
+
+    Without a TOC the spine is the book's own reading order; sorting file
+    names put ``ch10`` before ``ch2`` (#4699 D104).
+    """
+    chapter_files = _chapter_files(archive)
+    ordered: list[str] = []
+    for opf_name in [name for name in archive.namelist() if name.lower().endswith(".opf")]:
+        try:
+            root = safe_xml_fromstring(archive.read(opf_name).decode("utf-8", errors="ignore"))
+        except (ET.ParseError, UnsafeXMLError):
+            continue
+        ns = {"opf": "http://www.idpf.org/2007/opf"}
+        manifest = {
+            item.attrib.get("id", ""): item.attrib.get("href", "")
+            for item in root.findall(".//opf:manifest/opf:item", ns)
+        }
+        for itemref in root.findall(".//opf:spine/opf:itemref", ns):
+            href = manifest.get(itemref.attrib.get("idref", ""), "")
+            member = _resolve_href(chapter_files, _archive_href(opf_name, href)) if href else None
+            if member is not None and member not in ordered:
+                ordered.append(member)
+        if ordered:
+            break
+    return ordered + [name for name in chapter_files if name not in ordered]
+
+
 def _read_toc(archive: zipfile.ZipFile) -> list[tuple[str, str]]:
     toc_entries: list[tuple[str, str]] = []
     toc_names = [name for name in archive.namelist() if name.lower().endswith(".ncx")]
@@ -175,7 +238,7 @@ def _read_toc(archive: zipfile.ZipFile) -> list[tuple[str, str]]:
             content = navpoint.find("./ncx:content", namespace)
             if content is None:
                 continue
-            src = content.attrib.get("src", "").strip()
+            src = _archive_href(toc_name, content.attrib.get("src", ""))
             if src:
                 toc_entries.append((label, src))
     return toc_entries
@@ -211,13 +274,23 @@ def _read_book_language(archive: zipfile.ZipFile) -> str:
 
 
 def _resolve_href(chapter_files: list[str], href: str) -> str | None:
-    normalized = href.split("#", 1)[0].replace("\\", "/").strip()
-    if not normalized:
+    """The content file *href* (already archive-relative) names, or ``None``.
+
+    Exact first, then case-insensitively, then -- for books whose TOC paths
+    omit a leading folder -- a match on whole trailing path segments only, so
+    ``1.xhtml`` never resolves to ``ch11.xhtml`` (#4699 D104).
+    """
+    normalized = href.split("#", 1)[0].replace("\\", "/").strip().lstrip("/")
+    if not normalized or normalized.startswith("../") or normalized == "..":
         return None
     if normalized in chapter_files:
         return normalized
+    folded = normalized.casefold()
     for entry in chapter_files:
-        if entry.endswith(normalized):
+        if entry.casefold() == folded:
+            return entry
+    for entry in chapter_files:
+        if entry.casefold().endswith("/" + folded):
             return entry
     return None
 

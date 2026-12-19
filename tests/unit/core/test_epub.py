@@ -186,3 +186,100 @@ def test_epub_math_parsing_handles_entities(tmp_path: Path) -> None:
     equations = _math_equations(book.chapters[0].text)
     assert len(equations) == 1
     assert "less than" in equations[0] or "<" in equations[0]
+
+
+# -- #4699 D104: anchors, structural text, spine order, relative links ---------- #
+
+_NCX_NS = "http://www.daisy.org/z3986/2005/ncx/"
+
+
+def _ncx(*points: tuple[str, str]) -> str:
+    body = "".join(
+        f'<navPoint id="p{i}"><navLabel><text>{label}</text></navLabel>'
+        f'<content src="{src}"/></navPoint>'
+        for i, (label, src) in enumerate(points)
+    )
+    return f'<?xml version="1.0"?><ncx xmlns="{_NCX_NS}"><navMap>{body}</navMap></ncx>'
+
+
+def test_toc_anchors_into_one_file_read_that_chapter_once(tmp_path: Path) -> None:
+    target = tmp_path / "anchors.epub"
+    with zipfile.ZipFile(target, "w") as archive:
+        archive.writestr(
+            "toc.ncx",
+            _ncx(
+                ("Chapter", "ch1.xhtml"),
+                ("Section A", "ch1.xhtml#a"),
+                ("Section B", "ch1.xhtml#b"),
+                ("Next", "ch2.xhtml#top"),
+            ),
+        )
+        archive.writestr("ch1.xhtml", "<html><body><p>Only once</p></body></html>")
+        archive.writestr("ch2.xhtml", "<html><body><p>Second</p></body></html>")
+    book = load_epub_book(target)
+    assert [c.title for c in book.chapters] == ["Chapter", "Next"]
+    assert render_epub_book(book).count("Only once") == 1
+
+
+def test_head_title_style_and_script_are_not_read_as_text(tmp_path: Path) -> None:
+    target = tmp_path / "styled.epub"
+    chapter = (
+        "<html><head><title>Running Title</title>"
+        "<style>p { color: red; }</style></head>"
+        "<body><script>var secret = 1;</script><!-- editor note -->"
+        "<p>Visible words</p></body></html>"
+    )
+    with zipfile.ZipFile(target, "w") as archive:
+        archive.writestr("ch1.xhtml", chapter)
+    text = load_epub_book(target).chapters[0].text
+    assert text == "Visible words"
+
+
+def test_without_a_toc_the_spine_sets_the_order(tmp_path: Path) -> None:
+    target = tmp_path / "spine.epub"
+    opf = (
+        '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf">'
+        "<manifest>"
+        '<item id="c2" href="Text/ch2.xhtml" media-type="application/xhtml+xml"/>'
+        '<item id="c10" href="Text/ch10.xhtml" media-type="application/xhtml+xml"/>'
+        '<item id="c1" href="Text/ch1.xhtml" media-type="application/xhtml+xml"/>'
+        "</manifest>"
+        '<spine><itemref idref="c1"/><itemref idref="c2"/><itemref idref="c10"/></spine>'
+        "</package>"
+    )
+    with zipfile.ZipFile(target, "w") as archive:
+        archive.writestr("OEBPS/content.opf", opf)
+        for n in (1, 2, 10):
+            archive.writestr(
+                f"OEBPS/Text/ch{n}.xhtml", f"<html><body><p>Part {n}</p></body></html>"
+            )
+    book = load_epub_book(target)
+    assert [c.text for c in book.chapters] == ["Part 1", "Part 2", "Part 10"]
+
+
+def test_toc_links_resolve_relative_to_the_toc_file(tmp_path: Path) -> None:
+    target = tmp_path / "relative.epub"
+    with zipfile.ZipFile(target, "w") as archive:
+        archive.writestr(
+            "OEBPS/nav/toc.ncx",
+            _ncx(("Spaced", "../Text/chapter%20one.xhtml#s1"), ("Eleven", "../Text/ch11.xhtml")),
+        )
+        archive.writestr(
+            "OEBPS/Text/chapter one.xhtml", "<html><body><p>Spaced text</p></body></html>"
+        )
+        archive.writestr("OEBPS/Text/ch11.xhtml", "<html><body><p>Eleven text</p></body></html>")
+        archive.writestr("OEBPS/Text/1.xhtml", "<html><body><p>Decoy</p></body></html>")
+    book = load_epub_book(target)
+    assert [(c.title, c.text) for c in book.chapters] == [
+        ("Spaced", "Spaced text"),
+        ("Eleven", "Eleven text"),
+    ]
+
+
+def test_a_partial_name_never_matches_a_longer_file_name(tmp_path: Path) -> None:
+    target = tmp_path / "suffix.epub"
+    with zipfile.ZipFile(target, "w") as archive:
+        archive.writestr("toc.ncx", _ncx(("One", "1.xhtml"), ("Escape", "../../outside.xhtml")))
+        archive.writestr("ch11.xhtml", "<html><body><p>Wrong file</p></body></html>")
+    book = load_epub_book(target)
+    assert book.chapters == ()

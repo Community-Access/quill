@@ -217,3 +217,18 @@ def test_picture_with_no_soundtrack_expects_no_audio_stream():
     )
     assert result.state == "Verified", result.sentence
     assert "Picture checked." in result.sentence and "no soundtrack" in result.sentence
+
+
+def test_saved_marker_times_carry_into_seconds_minutes_and_hours(tmp_path):
+    video = tmp_path / "Demo.mp4"
+    video.write_bytes(b"data")
+    result = _classify(parse_probe(_probe_json()))
+    result.path = str(video)
+    markers = MarkerLog()
+    for seconds, name in [(1.96, "Next"), (59.94, "Before"), (59.96, "Minute"), (3599.96, "Hour")]:
+        markers.add(seconds, name)
+    raw, report = save_reports(video, result, _plan(), markers)
+    expected = "00:00:02.0  Next\n00:00:59.9  Before\n00:01:00.0  Minute\n01:00:00.0  Hour"
+    assert (tmp_path / "Demo.markers.txt").read_text("utf-8").strip() == expected
+    assert expected in report.read_text("utf-8")
+    assert json.loads(raw.read_text("utf-8"))["markers"][0]["seconds"] == 1.96

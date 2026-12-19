@@ -2918,7 +2918,7 @@ Control coverage: 130 audited sites (130 helped).
 
 ## QUILL Social
 
-Control coverage: 128 audited sites (128 helped).
+Control coverage: 129 audited sites (129 helped).
 
 ### Every window, and what it is for
 
@@ -3026,6 +3026,7 @@ Control coverage: 128 audited sites (128 helped).
 - `self.media_add_btn`: Choose a file to attach to the post.
 - `self.media_alt_btn`: Write a description of the selected attachment.
 - `self.media_remove_btn`: Detach the selected item from the post.
+- `propose`: Ask your AI about this picture, then review the full suggestion before accepting.
 - `self.poll_options_box`: Review poll choices or select one to remove.
 - `self.poll_option_text`: Enter one possible answer to the poll.
 - `self.poll_add_btn`: Add this answer to the poll.
@@ -4923,6 +4924,36 @@ Control coverage: 413 audited sites (413 helped).
 
 **Retire Tier.** Stop offering one of your tiers; sponsors on it stay.
 
+**Expand.** Show or hide the sub-issues.
+
+**Add Sub-issue.** Choose an existing issue to link here.
+
+**Cut.** Choose a new parent with Paste as Sub-issue.
+
+**Paste as Sub-issue.** Move the cut issue under this one.
+
+**Move Up.** Move before the preceding sibling.
+
+**Move Down.** Move after the following sibling.
+
+**Indent.** Make this a child of the issue above.
+
+**Outdent.** Move to the level of its parent.
+
+**Remove from Parent.** Keep the issue and remove its parent link.
+
+**Create Sub-issue.** Create and link a new issue here.
+
+**Set Plan Root.** Remember where this plan starts on this device.
+
+**Expand All Below.** Show the issues under this one.
+
+**Collapse All Below.** Hide the issues under this one.
+
+**Copy Outline.** Copy the loaded plan as an outline.
+
+**Copy Reference.** Copy this issue's number with a number sign.
+
 ### Every Workbench option
 
 **General: Open the Workbench on.** Where the window opens when no menu row asks for a place: My GitHub (Start Here until you have signed in), Inbox, Start Here, or wherever you were last time.
@@ -5823,7 +5854,7 @@ Control coverage: 306 audited sites (306 helped).
 - `mode_choice`: What Control N creates. New Plain Text and New Rich Text ignore this.
 - `theme_choice`: Follow the system is the default: anybody who needs a particular contrast has already told Windows, and following that beats guessing. Either way it changes the view only and is never saved into your documents.
 - `restore`: Reopen last session's files, in the same numbered order. Different from recovering unsaved work, which happens whether this is on or not.
-- `keep_untitled`: On: work you never saved is offered back whether or not the window had a file. Off: only documents with a file are offered, and the copies of untitled ones are deleted rather than kept -- keeping something that is never offered would be a promise nothing can redeem. Identical copies are folded into one either way, and anything older than a month is dropped. QUILL has the same setting.
+- `keep_untitled`: On: work you never saved is offered back whether or not the window had a file. Off: only documents with a file are offered, and the copies of untitled ones are deleted rather than kept -- keeping something that is never offered would be a promise nothing can redeem. Identical copies are folded into one either way, and anything older than the days you keep recovery copies is dropped. QUILL has the same setting.
 - `notes_in_file`: On: in Markdown and HTML documents, Add Inline Note starts with Write this note into the file checked, so the note is kept in the document as a hidden comment that anyone who opens the file can read. Off: notes stay private to you. Each document remembers your last choice. QUILL has the same setting.
 - `blank`: On: a new Untitled document is waiting when the app opens, the way Notepad and WordPad do it. Off: the app opens with nothing, and Control N or Open makes the first document -- which is what you want if you always open an existing file and were closing an empty one every time. Files you open by double-clicking, last session's documents and recovered work all still appear either way.
 - `share`: Off: abbreviations are QUILL Lite's own. On: read and write the same library QUILL and Quill Inkwell use, so an abbreviation added in any of them works in all of them. Turning this on creates a QUILL data folder if you do not already have one.

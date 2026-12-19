@@ -48,3 +48,30 @@ def test_build_mailto_percent_encodes_special_characters() -> None:
     query = parse_qs(urlparse(url).query)
     assert query["subject"] == ["Q & A"]
     assert query["body"] == ["a & b = c?"]
+
+
+# ------------------------------------------------- C210 (#4695)
+
+
+def test_build_mailto_within_limit_leaves_a_short_message_whole() -> None:
+    from quill.core.email_handoff import build_mailto_within_limit
+
+    frag = Fragment(markup="a & b\nc", title="T")
+    url, shortened = build_mailto_within_limit(frag, FragmentFormat.TEXT)
+    assert not shortened
+    query = parse_qs(urlparse(url).query)
+    assert query["body"] == ["a & b\nc"]
+    assert query["subject"] == ["T"]
+
+
+def test_build_mailto_within_limit_caps_the_encoded_url_and_never_splits_a_character() -> None:
+    from quill.core.email_handoff import build_mailto_within_limit
+
+    frag = Fragment(markup="\U0001f600中" * 3000, title="é" * 3000)
+    url, shortened = build_mailto_within_limit(frag, FragmentFormat.TEXT, limit=1800)
+    assert shortened
+    assert len(url) <= 1800
+    query = parse_qs(urlparse(url).query, errors="strict")
+    assert query["subject"][0].endswith("…")
+    assert "clipboard" in query["body"][0]
+    assert query["body"][0].startswith("\U0001f600中")

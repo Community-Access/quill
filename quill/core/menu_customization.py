@@ -209,6 +209,20 @@ class MenuCustomization:
 
     # -- reconciliation against the live menu structure -------------------
 
+    def reconcile_top(self, known_top_keys: set[str]) -> None:
+        """Drop top-level deltas for menus that no longer exist; keep item deltas.
+
+        The menu-bar build pass knows the top-level menus but not every item, so
+        it must not call :meth:`reconcile` with an empty item set: that erased
+        every item rename (and saved order or hidden state) on each menu build,
+        and the next save wrote the loss to disk (#3060).
+        """
+        self.top_order = [key for key in self.top_order if key in known_top_keys]
+        self.hidden_top = [key for key in self.hidden_top if key in known_top_keys]
+        self.top_labels = {
+            key: value for key, value in self.top_labels.items() if key in known_top_keys
+        }
+
     def reconcile(self, known_top_keys: set[str], known_item_keys: set[str]) -> None:
         """Drop deltas that reference menus or items that no longer exist.
 

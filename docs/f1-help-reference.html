@@ -7145,7 +7145,7 @@ order, and close.</li>
 <li><code>cancel</code>: Close without saving.</li>
 </ul>
 <h2 id="quill-social">QUILL Social</h2>
-<p>Control coverage: 128 audited sites (128 helped).</p>
+<p>Control coverage: 129 audited sites (129 helped).</p>
 <h3 id="every-window-and-what-it-is-for-10">Every window, and what it is
 for</h3>
 <p><strong>Accessibility check.</strong> Review accessibility findings
@@ -7287,6 +7287,8 @@ post.</li>
 attachment.</li>
 <li><code>self.media_remove_btn</code>: Detach the selected item from
 the post.</li>
+<li><code>propose</code>: Ask your AI about this picture, then review
+the full suggestion before accepting.</li>
 <li><code>self.poll_options_box</code>: Review poll choices or select
 one to remove.</li>
 <li><code>self.poll_option_text</code>: Enter one possible answer to the
@@ -7519,7 +7521,7 @@ review.</li>
 </ul>
 <h2 id="github-workbench">GitHub Workbench</h2>
 <p>Control coverage: 413 audited sites (413 helped).</p>
-<h3 id="every-window-and-what-it-is-for-10">Every window, and what it is
+<h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
 for</h3>
 <p><strong>Add Entry.</strong> A new Dependabot entry: ecosystem,
 folders, schedule and limits.</p>
@@ -9478,6 +9480,31 @@ sponsorship, and whether you get the maintainer’s emails.</p>
 <p><strong>Publish Tier.</strong> Publish one of your draft tiers.</p>
 <p><strong>Retire Tier.</strong> Stop offering one of your tiers;
 sponsors on it stay.</p>
+<p><strong>Expand.</strong> Show or hide the sub-issues.</p>
+<p><strong>Add Sub-issue.</strong> Choose an existing issue to link
+here.</p>
+<p><strong>Cut.</strong> Choose a new parent with Paste as
+Sub-issue.</p>
+<p><strong>Paste as Sub-issue.</strong> Move the cut issue under this
+one.</p>
+<p><strong>Move Up.</strong> Move before the preceding sibling.</p>
+<p><strong>Move Down.</strong> Move after the following sibling.</p>
+<p><strong>Indent.</strong> Make this a child of the issue above.</p>
+<p><strong>Outdent.</strong> Move to the level of its parent.</p>
+<p><strong>Remove from Parent.</strong> Keep the issue and remove its
+parent link.</p>
+<p><strong>Create Sub-issue.</strong> Create and link a new issue
+here.</p>
+<p><strong>Set Plan Root.</strong> Remember where this plan starts on
+this device.</p>
+<p><strong>Expand All Below.</strong> Show the issues under this
+one.</p>
+<p><strong>Collapse All Below.</strong> Hide the issues under this
+one.</p>
+<p><strong>Copy Outline.</strong> Copy the loaded plan as an
+outline.</p>
+<p><strong>Copy Reference.</strong> Copy this issue’s number with a
+number sign.</p>
 <h3 id="every-workbench-option">Every Workbench option</h3>
 <p><strong>General: Open the Workbench on.</strong> Where the window
 opens when no menu row asks for a place: My GitHub (Start Here until you
@@ -9524,7 +9551,7 @@ repository’s activity. It loads only when this is checked.</p>
 <p><strong>Privacy: Show First time here? help.</strong> The first few
 times you visit a place, its details start with a short paragraph on
 what it is for.</p>
-<h3 id="every-authored-control-help-sentence-10">Every authored control
+<h3 id="every-authored-control-help-sentence-11">Every authored control
 help sentence</h3>
 <h4 id="githubapiconsole-quilluigithub_api_consolepy">GitHubApiConsole
 (<code>quill/ui/github_api_console.py</code>)</h4>
@@ -10802,7 +10829,7 @@ across its cells.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
 <p>Control coverage: 306 audited sites (306 helped).</p>
-<h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
+<h3 id="every-window-and-what-it-is-for-12">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
 rewrite, proofread or explain the passage shown here, or to answer a
@@ -11290,7 +11317,7 @@ last fifty finished. Pause at the next safe break and resume without
 starting over. Stop, retry or reorder a job, open its result or folder,
 or hide this window and follow the work with Say Progress,
 Ctrl+Shift+PageDown.</p>
-<h3 id="every-authored-control-help-sentence-11">Every authored control
+<h3 id="every-authored-control-help-sentence-12">Every authored control
 help sentence</h3>
 <h4 id="module-level-quillappslite_dialogspy">(module level)
 (<code>quill/apps/lite_dialogs.py</code>)</h4>
@@ -11402,7 +11429,8 @@ whether or not the window had a file. Off: only documents with a file
 are offered, and the copies of untitled ones are deleted rather than
 kept – keeping something that is never offered would be a promise
 nothing can redeem. Identical copies are folded into one either way, and
-anything older than a month is dropped. QUILL has the same setting.</li>
+anything older than the days you keep recovery copies is dropped. QUILL
+has the same setting.</li>
 <li><code>notes_in_file</code>: On: in Markdown and HTML documents, Add
 Inline Note starts with Write this note into the file checked, so the
 note is kept in the document as a hidden comment that anyone who opens

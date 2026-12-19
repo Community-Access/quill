@@ -54,8 +54,12 @@ def _translated(error: openai_transcribe.OpenAIDictationError) -> CloudSpeechErr
     if isinstance(error, openai_transcribe.ModelGoneError):
         return CloudFieldError(sentence, field="Model")
     lowered = sentence.lower()
-    if "did not accept the saved key" in lowered:
+    if isinstance(error, openai_transcribe.KeyRefusedError) or (
+        "did not accept the saved key" in lowered
+    ):
         return CloudAuthError(sentence)
+    if isinstance(error, openai_transcribe.OutOfCreditError | openai_transcribe.RateLimitedError):
+        return CloudQuotaError(sentence)
     if "out of credit" in lowered:
         return CloudQuotaError(sentence)
     if "could not be reached" in lowered or "connection" in lowered:

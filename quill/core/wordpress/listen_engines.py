@@ -23,7 +23,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.error import HTTPError, URLError
-from urllib.request import Request
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 
@@ -150,61 +149,28 @@ def _escape(text: str) -> str:
     return html.escape(text, quote=False)
 
 
-#: The largest library file fetched for captions or a transcript: 2 GiB, far
-#: above a long recording and far below "fill the disk" (#4698 row 6).
-MAX_DOWNLOAD_BYTES = 2 * 1024**3
-_CHUNK = 1024 * 1024
+#: The largest library file QUILL fetches to make captions or a transcript from.
+RECORDING_LIMIT = 1024 * 1024 * 1024
 
 
-def download(
-    api: WordPressApi, url: str, target: Path, *, max_bytes: int = MAX_DOWNLOAD_BYTES
-) -> Path:
-    """A library file, streamed to *target* through the site's own connection.
+def download(api: WordPressApi, url: str, target: Path, *, limit: int = RECORDING_LIMIT) -> Path:
+    """A library file, fetched to *target* through the site's own connection.
 
-    Refused when the site says it is larger than *max_bytes* or sends more than
-    that; refused as incomplete when it sends less than it promised. Either way
-    nothing partial is left at *target*.
+    Only from the connected site's own origin, before and after any redirect,
+    and never more than *limit* bytes (#4695 C223). The file is written to a
+    temporary name and moved into place whole, so a refusal or a broken
+    download leaves no half-written recording behind.
     """
-    request = Request(url, headers={"User-Agent": "QUILL"})
-    opener = api._opener  # noqa: SLF001 - the one door to the site, unsigned for a public file
+    from quill.core.wordpress.own_site import SiteFileRefused, save_site_file
+
     try:
-        with opener(request, timeout=api.timeout) as response:
-            _stream_to(response, target, max_bytes, api.site_name)
-    except WordPressApiError:
-        target.unlink(missing_ok=True)
+        return save_site_file(api, url, target, limit=limit)
+    except SiteFileRefused:
         raise
     except (HTTPError, URLError, TimeoutError, OSError) as exc:
-        target.unlink(missing_ok=True)
         reason = getattr(exc, "reason", "") or exc
         raise WordPressApiError(
             f"QUILL could not download {target.name} from {api.site_name} ({reason}). Check "
             "that it is still in the Media Library, then try again.",
             status=int(getattr(exc, "code", 0) or 0),
         ) from exc
-    return target
-
-
-def _stream_to(response: Any, target: Path, max_bytes: int, site: str) -> None:
-    limit = f"{max_bytes // 1024**2} MB"
-    header = getattr(response, "headers", None)
-    declared = str(header.get("Content-Length", "") if header is not None else "").strip()
-    expected = int(declared) if declared.isdigit() else None
-    if expected is not None and expected > max_bytes:
-        raise WordPressApiError(
-            f"{target.name} on {site} is larger than {limit}, so QUILL did not download it."
-        )
-    target.parent.mkdir(parents=True, exist_ok=True)
-    received = 0
-    with target.open("wb") as out:
-        while chunk := response.read(_CHUNK):
-            received += len(chunk)
-            if received > max_bytes:
-                raise WordPressApiError(
-                    f"{target.name} on {site} is larger than {limit}; the download was stopped."
-                )
-            out.write(chunk)
-    if expected is not None and received < expected:
-        raise WordPressApiError(
-            f"{target.name} from {site} arrived incomplete ({received} of {expected} bytes). "
-            "Try again."
-        )

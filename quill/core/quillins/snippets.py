@@ -27,8 +27,10 @@ from __future__ import annotations
 
 import re
 import uuid as _uuid_module
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 _PLACEHOLDER_PATTERN = re.compile(r"\$\{([^{}]+)\}")
 
@@ -106,3 +108,17 @@ def expand_snippet(body: str, context: SnippetContext) -> SnippetExpansion:
     if cursor is None or cursor > len(text):
         cursor = len(text)
     return SnippetExpansion(text=text, cursor=cursor)
+
+
+def snippet_clipboard(body: str, manifest: Any, read: Callable[[], object]) -> str:
+    """The clipboard text for a snippet, read only when it may and must be (#3287).
+
+    The clipboard is read only when the snippet's body uses ``${clipboard}``
+    and its Quillin declares the ``clipboard.read`` capability; otherwise it is
+    never touched and the placeholder expands to nothing.
+    """
+    if "${clipboard}" not in body:
+        return ""
+    if "clipboard.read" not in tuple(getattr(manifest, "capabilities", ()) or ()):
+        return ""
+    return str(read())

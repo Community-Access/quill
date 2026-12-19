@@ -32,14 +32,46 @@ class CalculatorError(CodedError):
 
 Number = float | int
 
+#: Work bounds (#4694 row 60). Python integers are unbounded, so ``9**9**9`` or
+#: ``100000!`` would hang the Calculator building a number nobody can read:
+#: an integer result is held to about 3,000 digits, a factorial to 1000!, and
+#: the expression itself to a length no one types or selects as one sum.
+_MAX_INT_BITS = 10_000
+_MAX_FACTORIAL = 1000
+_MAX_EXPRESSION_CHARS = 10_000
+_TOO_LARGE = "That result is too large to calculate."
+
+
+def _checked_int(value: Any) -> Any:
+    """*value*, unless it is an integer past :data:`_MAX_INT_BITS`."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        if value.bit_length() > _MAX_INT_BITS:
+            raise CalculatorError(_TOO_LARGE)
+    return value
+
+
+def _bounded_pow(base: Any, exponent: Any, modulus: Any = None) -> Any:
+    """``base ** exponent`` that refuses an integer power too large to build."""
+    if modulus is not None:
+        return pow(base, exponent, modulus)  # bounded by the modulus
+    if isinstance(base, int) and isinstance(exponent, int) and exponent > 0 and abs(base) > 1:
+        if (abs(base).bit_length() - 1) * exponent > _MAX_INT_BITS:
+            raise CalculatorError(_TOO_LARGE)
+    return _checked_int(base**exponent)
+
+
+def _bounded_mul(left: Any, right: Any) -> Any:
+    return _checked_int(operator.mul(left, right))
+
+
 _BIN_OPS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
-    ast.Mult: operator.mul,
+    ast.Mult: _bounded_mul,
     ast.Div: operator.truediv,
     ast.FloorDiv: operator.floordiv,
     ast.Mod: operator.mod,
-    ast.Pow: operator.pow,
+    ast.Pow: _bounded_pow,
 }
 _UNARY_OPS: dict[type[ast.unaryop], Callable[[Any], Any]] = {
     ast.UAdd: operator.pos,
@@ -57,6 +89,8 @@ _CONSTANTS: dict[str, float] = {
 def _factorial(x: Number) -> int:
     if x < 0 or (isinstance(x, float) and not x.is_integer()):
         raise CalculatorError("Factorial needs a whole number that is zero or more.")
+    if x > _MAX_FACTORIAL:
+        raise CalculatorError(f"Factorial goes up to {_MAX_FACTORIAL}!.")
     return math.factorial(int(x))
 
 
@@ -101,7 +135,7 @@ _FUNCTIONS: dict[str, Callable[..., Number]] = {
     "min": min,
     "max": max,
     "sum": lambda *a: sum(a),
-    "pow": pow,
+    "pow": _bounded_pow,
     "mod": operator.mod,
     "sign": lambda x: (x > 0) - (x < 0),
 }
@@ -197,6 +231,8 @@ def evaluate(expression: str) -> Number:
     Raises :class:`CalculatorError` on empty input, a parse failure, an unknown
     name/function, or a math error (division by zero, domain error, overflow).
     """
+    if len(expression) > _MAX_EXPRESSION_CHARS:
+        raise CalculatorError("That is too long to calculate as one expression.")
     normalized = normalize(expression)
     if not normalized:
         raise CalculatorError("There is nothing to calculate.")
@@ -204,12 +240,16 @@ def evaluate(expression: str) -> Number:
         tree = ast.parse(normalized, mode="eval")
     except SyntaxError as error:
         raise CalculatorError("That does not look like a valid calculation.") from error
+    except (RecursionError, MemoryError) as error:  # nesting too deep to parse
+        raise CalculatorError("That calculation is nested too deeply.") from error
     try:
-        result = _eval_node(tree)
+        result = _checked_int(_eval_node(tree))
     except ZeroDivisionError as error:
         raise CalculatorError("You cannot divide by zero.") from error
-    except OverflowError as error:
-        raise CalculatorError("That result is too large to calculate.") from error
+    except (OverflowError, MemoryError) as error:
+        raise CalculatorError(_TOO_LARGE) from error
+    except RecursionError as error:
+        raise CalculatorError("That calculation is nested too deeply.") from error
     if isinstance(result, bool) or not isinstance(result, (int, float)):
         raise CalculatorError("That did not produce a number.")
     if isinstance(result, float) and (math.isnan(result) or math.isinf(result)):

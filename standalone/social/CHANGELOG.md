@@ -6,6 +6,9 @@ semantic versioning once it reaches a stable release.
 
 ## Unreleased
 
+- Use the AI menu to choose a connection, check which AI is active, ask about a selected post or conversation, or describe a picture on request.
+- In the composer, choose Suggest alt text to review a proposal. Publishing and scheduling ask you to review the post and its audience before confirming.
+
 - Press F1 in a Social dialog to hear what it does and how to use the focused control. F1 in the main window still opens the keyboard guide.
 - Social now uses the shared speech and braille service. The feed and account dialogs have distinct access keys. Destructive feed confirmations default to No.
 

@@ -271,3 +271,40 @@ def test_gh_not_signed_in_is_said_and_nothing_is_saved(host, monkeypatch) -> Non
     monkeypatch.setattr("quill.core.github.gh_sign_in.read_gh_token", refuse)
     flow.reuse_gh_sign_in()
     assert saved == [] and asked == ["The GitHub CLI is not signed in to ghe.example.com."]
+
+
+def test_e1_17_a_removal_that_removed_nothing_says_so_even_with_an_active_account(
+    host, monkeypatch
+) -> None:
+    """#4715 E1-17 (#3715): the sentence follows the result, not the active account."""
+    left = _account("a", "alice")
+    monkeypatch.setattr(f"{_FLOW}.remove_github_account", lambda _i: False)
+    monkeypatch.setattr(f"{_FLOW}.list_github_accounts", lambda: [left])
+    monkeypatch.setattr(f"{_FLOW}.active_github_account_id", lambda: "a")
+    _Dialog.answer = "remove:b"
+
+    GitHubAccountsFlow(host.host).show_manage_dialog(None, True, [left], "a", "")
+
+    assert host.said == ["No saved GitHub token was removed"]
+
+
+def test_e1_17_the_provider_is_closed_when_the_check_fails(host, monkeypatch) -> None:
+    monkeypatch.setattr(f"{_FLOW}.load_github_token", lambda: "ghp_SECRET9")
+    monkeypatch.setattr(f"{_FLOW}.list_github_accounts", lambda: [_account("a", "alice")])
+    monkeypatch.setattr(f"{_FLOW}.active_github_account_id", lambda: "a")
+    closed: list[int] = []
+
+    class _Provider:
+        def __init__(self, *, token=None) -> None:
+            pass
+
+        def get_identity(self):
+            raise RuntimeError("network down: ghp_SECRET9")
+
+        def close(self) -> None:
+            closed.append(1)
+
+    monkeypatch.setattr(f"{_FLOW}.GitHubRemoteProvider", _Provider)
+    GitHubAccountsFlow(host.host).manage()
+    assert closed == [1]
+    assert "ghp_SECRET9" not in " ".join(host.said + host.boxes)

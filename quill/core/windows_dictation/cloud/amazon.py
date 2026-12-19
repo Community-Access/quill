@@ -247,7 +247,7 @@ def _http_problem(error: HTTPError, auth_field: str) -> CloudSpeechError:
     """A sentence for an HTTP refusal, from the exception type in the body
     (never the body itself)."""
     try:
-        body = json.loads(error.read().decode("utf-8", errors="replace") or "{}")
+        body = json.loads(transport.read_error_body(error) or "{}")
     except Exception:  # noqa: BLE001 - an unreadable body says nothing more
         body = {}
     kind = str((body or {}).get("__type", "") if isinstance(body, dict) else "")

@@ -131,7 +131,7 @@ class GitHubWorkbenchRunMoreMixin:
         from quill.core.github.run_more import logs_download
         from quill.ui.dialog_contract import show_modal_dialog
 
-        logs = logs_download(repo, run_id, attempt_number)
+        logs = logs_download(repo, run_id, attempt_number, token=self.items.token)
         wx = self.frame._wx
         title = "Download Logs"
         with wx.FileDialog(

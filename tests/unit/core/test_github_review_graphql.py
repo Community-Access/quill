@@ -6,7 +6,7 @@ from urllib.error import HTTPError
 
 import pytest
 
-from quill.core.github import review_graphql
+from quill.core.github import rest_transport, review_graphql
 
 
 def test_review_thread_state_pages_by_root_comment(monkeypatch) -> None:
@@ -189,7 +189,7 @@ def test_graphql_redirect_is_refused_without_following(monkeypatch) -> None:
                 None,
             )
 
-    monkeypatch.setattr(review_graphql, "build_opener", lambda *_args: Opener())
+    monkeypatch.setattr(rest_transport, "build_opener", lambda *_args: Opener())
     with pytest.raises(review_graphql.ReviewGraphQLError, match="credentials were not forwarded"):
         review_graphql._request("secret", "query {}", {})
 

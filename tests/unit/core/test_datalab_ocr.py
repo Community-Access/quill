@@ -194,3 +194,55 @@ def test_sensitive_filename_heuristic_never_reads_content(tmp_path: Path) -> Non
     assert looks_sensitive(tmp_path / "2025 Tax Return.pdf")
     assert looks_sensitive(tmp_path / "patient-summary.pdf")
     assert not looks_sensitive(tmp_path / "meeting-agenda.pdf")
+
+
+# --- #4695 C209: the poll stays on the endpoint's server; failed jobs end at once ---
+
+
+@pytest.mark.parametrize(
+    "check_url",
+    [
+        "https://evil.example/api/v1/check/1",
+        "https://www.datalab.to.evil.example/check",
+        "http://www.datalab.to/check",
+        "https://www.datalab.to:8443/check",
+        "https://user@www.datalab.to/check",
+        "file:///C:/secret",
+    ],
+)
+def test_a_status_address_on_another_server_never_gets_the_key(
+    tmp_path: Path, check_url: str
+) -> None:
+    seen: list[str] = []
+    opener = _opener([{"request_id": "r", "request_check_url": check_url}], seen)
+    with pytest.raises(DatalabError, match="another server"):
+        convert_with_datalab(
+            _document(tmp_path), api_key="key", opener=opener, sleep=lambda _s: None
+        )
+    assert seen == ["https://www.datalab.to/api/v1/convert"]  # the poll was never sent
+
+
+@pytest.mark.parametrize("state", ["failed", "error", "cancelled", "canceled"])
+def test_a_failed_job_ends_at_once_instead_of_waiting_out_the_timeout(
+    tmp_path: Path, state: str
+) -> None:
+    sleeps: list[float] = []
+    opener = _opener([
+        {"request_id": "r", "request_check_url": "https://www.datalab.to/check"},
+        {"status": state, "error": "bad pdf"},
+    ])
+    with pytest.raises(DatalabError, match=f"conversion {state}"):
+        convert_with_datalab(_document(tmp_path), api_key="key", opener=opener, sleep=sleeps.append)
+    assert sleeps == []
+
+
+@pytest.mark.parametrize("value", ["many", None, "3.5", [], True, -2])
+def test_a_nonconforming_page_count_is_zero_not_a_crash(tmp_path: Path, value: object) -> None:
+    opener = _opener([
+        {"request_id": "r", "request_check_url": "https://www.datalab.to/check"},
+        {"status": "complete", "success": True, "markdown": "# Ok", "page_count": value},
+    ])
+    result = convert_with_datalab(
+        _document(tmp_path), api_key="key", opener=opener, sleep=lambda _s: None
+    )
+    assert result.content == "# Ok" and result.page_count == 0

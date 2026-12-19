@@ -1794,24 +1794,19 @@ def test_download_artifact_follows_redirect_and_drops_auth_header(
     )
     redirect_target = "https://blob.example.com/signed/1/zip?sig=abc"
 
-    class _FakeOpener:
-        def open(self, request: urllib.request.Request, timeout: int = 60) -> Any:
-            assert request.get_full_url() == artifact.archive_download_url
-            assert request.headers.get("Authorization") == "Bearer tok"
-            raise urllib.error.HTTPError(
-                artifact.archive_download_url, 302, "Found", {"Location": redirect_target}, None
-            )
-
     captured_final_request: list[urllib.request.Request] = []
 
-    def _fake_urlopen(
-        request: urllib.request.Request, timeout: int = 60, context: object = None
-    ) -> _FakeHTTPResponse:
-        captured_final_request.append(request)
-        return _FakeHTTPResponse(b"zipdata", {"Content-Length": "7"})
+    class _FakeOpener:
+        def open(self, request: urllib.request.Request, timeout: int = 60) -> Any:
+            if request.get_full_url() == artifact.archive_download_url:
+                assert request.headers.get("Authorization") == "Bearer tok"
+                raise urllib.error.HTTPError(
+                    artifact.archive_download_url, 302, "Found", {"Location": redirect_target}, None
+                )
+            captured_final_request.append(request)
+            return _FakeHTTPResponse(b"zipdata", {"Content-Length": "7"})
 
     monkeypatch.setattr(items_provider.urllib.request, "build_opener", lambda *_h: _FakeOpener())
-    monkeypatch.setattr(items_provider.urllib.request, "urlopen", _fake_urlopen)
 
     dest = tmp_path / "out.zip"
     progress_calls: list[tuple[int, int]] = []
@@ -1875,3 +1870,179 @@ def test_download_artifact_honors_should_cancel(
         provider.download_artifact_to_file(
             artifact, tmp_path / "out.zip", should_cancel=lambda: True
         )
+
+
+# --- #4695 C202, C203, C214: artifact downloads stay on the token's server, bounded, atomic ---
+
+
+def _artifact(url: str = "https://api.github.com/repos/o/r/actions/artifacts/1/zip") -> Any:
+    return GitHubArtifact(
+        id=1, name="build-output", size_bytes=0, expired=False, archive_download_url=url
+    )
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://evil.example/repos/o/r/actions/artifacts/1/zip",
+        "https://api.github.com.evil.example/repos/o/r/zipball/main",
+        "https://api.github.com:8443/repos/o/r/zipball/main",
+        "https://tok@api.github.com/repos/o/r/zipball/main",
+        "https://ghe.example.com/api/v3/repos/o/r/zipball/main",
+    ],
+)
+def test_download_refuses_to_send_the_token_off_its_server(
+    provider: GitHubItemsProvider, tmp_path: Any, monkeypatch: pytest.MonkeyPatch, url: str
+) -> None:
+    opened: list[object] = []
+    monkeypatch.setattr(
+        items_provider.urllib.request, "build_opener", lambda *_h: opened.append(1) or None
+    )
+    with pytest.raises(GitHubItemsError, match="another server"):
+        provider.download_artifact_to_file(_artifact(url), tmp_path / "out.zip")
+    assert opened == []  # nothing was sent anywhere
+
+
+def test_an_enterprise_token_downloads_only_from_its_own_server(
+    repo: _FakeRepo, tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.github.hosts import bind_token, forget_bindings
+
+    _install_fake_github(monkeypatch, repo)
+    try:
+        enterprise = GitHubItemsProvider(token="ghe-tok")  # the fake client takes no base_url
+        bind_token("ghe-tok", "ghe.example.com")
+        with pytest.raises(GitHubItemsError, match="another server"):
+            enterprise.download_artifact_to_file(_artifact(), tmp_path / "out.zip")
+        sent: list[str] = []
+
+        class _Opener:
+            def open(self, request: urllib.request.Request, timeout: int = 60) -> Any:
+                sent.append(request.get_full_url())
+                return _FakeHTTPResponse(b"zip", {"Content-Length": "3"})
+
+        monkeypatch.setattr(items_provider.urllib.request, "build_opener", lambda *_h: _Opener())
+        url = "https://ghe.example.com/api/v3/repos/o/r/zipball/main"
+        enterprise.download_artifact_to_file(_artifact(url), tmp_path / "out.zip")
+        assert sent == [url]
+    finally:
+        forget_bindings()
+
+
+def test_source_and_log_addresses_follow_the_tokens_server() -> None:
+    from quill.core.github.hosts import bind_token, forget_bindings
+    from quill.core.github.row_admin import source_download
+    from quill.core.github.run_more import logs_download
+
+    try:
+        bind_token("ghe-tok", "ghe.example.com")
+        assert source_download("o/r", "main", token="ghe-tok").archive_download_url == (
+            "https://ghe.example.com/api/v3/repos/o/r/zipball/main"
+        )
+        assert logs_download("o/r", 5, token="ghe-tok").archive_download_url == (
+            "https://ghe.example.com/api/v3/repos/o/r/actions/runs/5/logs"
+        )
+        assert source_download("o/r", "main", token="other").archive_download_url.startswith(
+            "https://api.github.com/"
+        )
+    finally:
+        forget_bindings()
+
+
+def test_a_second_redirect_is_not_followed(
+    provider: GitHubItemsProvider, tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class _Opener:
+        def open(self, request: urllib.request.Request, timeout: int = 60) -> Any:
+            raise urllib.error.HTTPError(
+                request.get_full_url(), 302, "Found", {"Location": "https://b.example/x"}, None
+            )
+
+    monkeypatch.setattr(items_provider.urllib.request, "build_opener", lambda *_h: _Opener())
+    dest = tmp_path / "out.zip"
+    with pytest.raises(GitHubItemsError, match="more than once"):
+        provider.download_artifact_to_file(_artifact(), dest)
+    assert not dest.exists()
+
+
+def _serve(monkeypatch: pytest.MonkeyPatch, body: bytes, headers: dict[str, str]) -> None:
+    class _Opener:
+        def open(self, request: urllib.request.Request, timeout: int = 60) -> Any:
+            return _FakeHTTPResponse(body, headers)
+
+    monkeypatch.setattr(items_provider.urllib.request, "build_opener", lambda *_h: _Opener())
+
+
+def test_an_oversized_download_is_refused_and_the_old_file_kept(
+    provider: GitHubItemsProvider, tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.github import download_guard
+
+    monkeypatch.setattr(download_guard, "MAX_ARTIFACT_BYTES", 4)
+    dest = tmp_path / "out.zip"
+    dest.write_bytes(b"old")
+    _serve(monkeypatch, b"0123456789", {})  # no Content-Length: the cap still holds
+    with pytest.raises(GitHubItemsError, match="larger than"):
+        provider.download_artifact_to_file(_artifact(), dest)
+    assert dest.read_bytes() == b"old"
+    assert list(tmp_path.iterdir()) == [dest]  # no .part left behind
+    _serve(monkeypatch, b"", {"Content-Length": "99"})  # declared too big: refused up front
+    with pytest.raises(GitHubItemsError, match="larger than"):
+        provider.download_artifact_to_file(_artifact(), dest)
+    assert dest.read_bytes() == b"old"
+
+
+def test_a_body_longer_or_shorter_than_declared_is_not_saved(
+    provider: GitHubItemsProvider, tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "out.zip"
+    _serve(monkeypatch, b"0123456789", {"Content-Length": "3"})
+    with pytest.raises(GitHubItemsError, match="larger than"):
+        provider.download_artifact_to_file(_artifact(), dest)
+    _serve(monkeypatch, b"01", {"Content-Length": "3"})
+    with pytest.raises(GitHubItemsError, match="ended early"):
+        provider.download_artifact_to_file(_artifact(), dest)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_cancelled_download_leaves_no_partial_file(
+    provider: GitHubItemsProvider, tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "out.zip"
+    _serve(monkeypatch, b"zipdata", {"Content-Length": "7"})
+    with pytest.raises(GitHubItemsError, match="cancelled"):
+        provider.download_artifact_to_file(_artifact(), dest, should_cancel=lambda: True)
+    assert list(tmp_path.iterdir()) == []
+
+
+# -- #4694 row 23: a failed page and a cut-off diff are said, not hidden ------
+
+
+def test_a_page_that_fails_partway_is_an_error_not_a_short_list(
+    provider: GitHubItemsProvider, repo: _FakeRepo
+) -> None:
+    def _pages(**_kwargs: Any):
+        yield SimpleNamespace(number=1)
+        raise _FakeGithubException(502, "Server Error")
+
+    repo.get_issues = _pages  # type: ignore[method-assign]
+    with pytest.raises(GitHubItemsError, match="Could not list issues"):
+        provider.fetch_issues("owner/repo")
+
+
+def test_a_pull_diff_past_300_files_is_marked_truncated(
+    provider: GitHubItemsProvider, repo: _FakeRepo
+) -> None:
+    rows = [SimpleNamespace(filename=f"f{n}.py", status="added") for n in range(305)]
+    repo.get_pull = lambda number: SimpleNamespace(  # type: ignore[attr-defined]
+        title="Big", base=None, head=None, get_files=lambda: rows
+    )
+    diff = provider.fetch_pull_diff("owner/repo", 7)
+    assert len(diff.files) == 300 and diff.truncated
+
+    repo.get_pull = (
+        lambda number: SimpleNamespace(  # type: ignore[attr-defined]
+            title="Small", base=None, head=None, get_files=lambda: rows[:300]
+        )
+    )
+    assert not provider.fetch_pull_diff("owner/repo", 7).truncated

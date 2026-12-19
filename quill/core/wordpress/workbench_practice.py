@@ -383,6 +383,35 @@ def _extract_wordpress_core(archive: Path, target: Path) -> None:
         raise RuntimeError("The bundled WordPress core is incomplete. Re-stage the Practice Site.")
 
 
+def _install_wordpress(tools: PracticeTools, wordpress: Path) -> None:
+    """Copy or unpack WordPress beside *wordpress*, then move it into place.
+
+    A copy straight into the final folder that failed or was killed part-way
+    left a folder the next start took as installed (#4694 row 54); now the
+    final name appears only once every file is there, and a half-made copy
+    from an earlier attempt is cleared first.
+    """
+    partial = wordpress.with_name(wordpress.name + ".partial")
+    shutil.rmtree(partial, ignore_errors=True)
+    try:
+        if tools.wordpress is not None:
+            shutil.copytree(tools.wordpress, partial)
+        elif tools.wordpress_archive is not None:
+            _extract_wordpress_core(tools.wordpress_archive, partial)
+        else:
+            raise RuntimeError(missing_words(tools))
+        os.replace(partial, wordpress)
+    except OSError as exc:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise RuntimeError(
+            "WordPress could not be copied into the practice site's folder "
+            f"({exc.strerror or exc}). Free some space or check the folder, then start again."
+        ) from exc
+    except BaseException:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise
+
+
 def blueprint(handoff_mount: str = "/quill") -> dict[str, object]:
     """A small starter site with example content and a QUILL app password."""
     php = (
@@ -453,12 +482,7 @@ def start_command(tools: PracticeTools, folder: Path, *, port: int = PORT) -> li
     folder.mkdir(parents=True, exist_ok=True)
     wordpress = folder / "wordpress"
     if not wordpress.exists():
-        if tools.wordpress is not None:
-            shutil.copytree(tools.wordpress, wordpress)
-        elif tools.wordpress_archive is not None:
-            _extract_wordpress_core(tools.wordpress_archive, wordpress)
-        else:
-            raise RuntimeError(missing_words(tools))
+        _install_wordpress(tools, wordpress)
     elif not (wordpress / "wp-load.php").is_file():
         raise RuntimeError(
             "The practice site's WordPress folder is incomplete. Reset the practice site, "

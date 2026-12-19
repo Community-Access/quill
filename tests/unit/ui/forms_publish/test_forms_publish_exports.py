@@ -146,3 +146,30 @@ def test_export_outside_a_form_says_where_it_works(fp, pub_host, tmp_path):
     fp.cmd_save_word()
 
     assert "works in a form document" in pub_host.said
+
+
+@pytest.mark.parametrize(
+    "action",
+    ["http://example.org/send", "javascript:alert(1)", "https://user:pass@example.org/send"],
+)
+def test_web_page_refuses_an_insecure_route_and_says_why(fp, pub_dialogs, pub_host, action):
+    """#4695 C230: the help promises https://; plain http no longer slips through silently."""
+    pub_dialogs.answer("ask_text", action)
+
+    fp.cmd_save_web_page()
+
+    assert pub_host.said
+    assert "https://" in pub_host.said
+    assert not pub_dialogs.asked("save_as")
+
+
+def test_web_page_may_send_to_this_computer_over_http(fp, pub_dialogs, pub_host, tmp_path):
+    pub_dialogs.answer("ask_text", "http://localhost:8080/send").answer(
+        "save_as", tmp_path / "fair.html"
+    )
+
+    fp.cmd_save_web_page()
+
+    assert 'action="http://localhost:8080/send"' in (tmp_path / "fair.html").read_text(
+        encoding="utf-8"
+    )

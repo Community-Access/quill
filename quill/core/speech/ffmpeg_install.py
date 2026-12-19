@@ -118,7 +118,6 @@ def install_ffmpeg(
             "Homebrew (brew install ffmpeg); on Linux use your package manager."
         )
     dest = Path(dest_dir) if dest_dir is not None else managed_ffmpeg_dir()
-    dest.mkdir(parents=True, exist_ok=True)
     from quill.core import release_assets
 
     fd, raw = tempfile.mkstemp(prefix="quill_ffmpeg_", suffix=".zip")
@@ -142,14 +141,44 @@ def install_ffmpeg(
             raise FFmpegInstallError(str(exc)) from exc
         if progress is not None:
             progress(0.95, "Extracting ffmpeg...")
-        ffmpeg_path = _extract_ffmpeg_from_zip(tmp_zip, dest)
-        write_license_notices(dest)
+        ffmpeg_path = _install_from_zip(tmp_zip, dest)
     finally:
         tmp_zip.unlink(missing_ok=True)
     _clear_resolver_cache()
     if progress is not None:
         progress(1.0, "Done.")
     return ffmpeg_path
+
+
+def _install_from_zip(zip_path: Path, dest: Path) -> Path:
+    """Extract, licence and validate in a staging folder; then swap it into *dest*.
+
+    Nothing touches *dest* until the binaries and their licence notices are all
+    in place, so a refused archive, a damaged member or a full disk leaves the
+    previous working install exactly as it was (#4699 D116).
+    """
+    from quill.core.staged_install import (
+        discard_staging_dir,
+        new_staging_dir,
+        promote_staged_dir,
+    )
+
+    try:
+        staging = new_staging_dir(dest)
+    except OSError as exc:
+        raise FFmpegInstallError(f"Could not prepare the ffmpeg folder: {exc}") from exc
+    try:
+        staged = _extract_ffmpeg_from_zip(zip_path, staging)
+        write_license_notices(staging)
+        try:
+            promote_staged_dir(staging, dest)
+        except OSError as exc:
+            raise FFmpegInstallError(
+                f"Could not replace the installed ffmpeg (it may be in use): {exc}"
+            ) from exc
+    finally:
+        discard_staging_dir(staging)
+    return dest / staged.name
 
 
 def write_license_notices(dest: Path) -> None:
@@ -159,12 +188,20 @@ def write_license_notices(dest: Path) -> None:
     and where its source is. The zip's own copies are not extracted (only the
     two executables are), so the texts come from the package instead -- the
     same files the standalone apps' builds stage (scripts/StageMediaTools.ps1).
+
+    Raises :class:`FFmpegInstallError`, never a raw :class:`OSError`: a binary
+    that cannot ship with its licence must not be reported as installed.
     """
     from importlib import resources
 
     folder = resources.files("quill.data").joinpath("notices", "ffmpeg")
     for name in FFMPEG_NOTICE_FILES:
-        (Path(dest) / name).write_bytes(folder.joinpath(name).read_bytes())
+        try:
+            (Path(dest) / name).write_bytes(folder.joinpath(name).read_bytes())
+        except OSError as exc:
+            raise FFmpegInstallError(
+                f"Could not write the FFmpeg licence notice {name}: {exc}"
+            ) from exc
 
 
 def _clear_resolver_cache() -> None:
@@ -204,6 +241,9 @@ def _extract_ffmpeg_from_zip(zip_path: Path, dest_dir: Path) -> Path:
         raise FFmpegInstallError("The downloaded ffmpeg archive was not a valid zip.") from exc
     except UnsafeArchiveError as exc:
         raise FFmpegInstallError(f"The downloaded ffmpeg archive was refused: {exc}") from exc
-    if "ffmpeg.exe" not in extracted:
-        raise FFmpegInstallError("ffmpeg.exe was not found in the downloaded archive.")
+    for wanted in _WANTED:
+        # A build without ffprobe is incomplete (durations and probing need it),
+        # and an incomplete install is never promoted over a working one.
+        if wanted not in extracted:
+            raise FFmpegInstallError(f"{wanted} was not found in the downloaded archive.")
     return extracted["ffmpeg.exe"]

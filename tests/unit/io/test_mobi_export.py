@@ -125,3 +125,32 @@ def test_pandoc_export_carries_headings_and_pictures(
     assert any(media in name for name in names)
     text = " ".join(zipfile.ZipFile(target).read(n).decode("utf-8", "replace") for n in names)
     assert "Garden Handbook" in text and "Rules" in text and "A rain chart" in text
+
+
+def test_export_input_removes_its_temporary_copy_on_success_and_failure(book: Path) -> None:
+    """#4699 D124: the temporary Markdown folder used to outlive every export."""
+    from quill.io.export import pandoc_export_input
+
+    document = read_mobi_document(book)
+    with pandoc_export_input(document) as source:
+        assert source.is_file() and source.parent != book.parent
+        made = source.parent
+    assert not made.exists()
+    with pytest.raises(RuntimeError), pandoc_export_input(document) as source:
+        made = source.parent
+        raise RuntimeError("pandoc failed")
+    assert not made.exists()
+    assert book.exists()
+
+
+def test_export_input_never_removes_the_users_own_file(tmp_path: Path) -> None:
+    from quill.core.document import Document
+    from quill.io.export import pandoc_export_input
+
+    path = tmp_path / "notes.md"
+    path.write_text("# x", encoding="utf-8")
+    with pytest.raises(RuntimeError), pandoc_export_input(Document(text="# x", path=path)) as src:
+        assert src == path
+        raise RuntimeError("cancelled")
+    assert path.read_text(encoding="utf-8") == "# x"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["notes.md"]

@@ -91,10 +91,18 @@ def delete_logs(api: GitHubApi, repo: str, run_id: int) -> str:
     return "Deleted the run's logs. The run itself is kept."
 
 
-def logs_download(repo: str, run_id: int, attempt_number: int = 0) -> GitHubArtifact:
-    """The run's logs as a download the artifact downloader can stream to a zip file."""
+def logs_download(
+    repo: str, run_id: int, attempt_number: int = 0, *, token: str | None = None
+) -> GitHubArtifact:
+    """The run's logs as a download the artifact downloader can stream to a zip file.
+
+    The address is on *token*'s own server (#4695 C214), never a fixed
+    GitHub.com one for an Enterprise repository.
+    """
+    from quill.core.github.hosts import api_url
+
     tail = f"/attempts/{int(attempt_number)}/logs" if attempt_number else "/logs"
-    url = f"https://api.github.com{_run(repo, run_id)}{tail}"
+    url = api_url(token, f"{_run(repo, run_id)}{tail}")
     name = f"run-{int(run_id)}" + (f"-attempt-{int(attempt_number)}" if attempt_number else "")
     return GitHubArtifact(
         id=int(run_id), name=f"{name}-logs", size_bytes=0, expired=False, archive_download_url=url

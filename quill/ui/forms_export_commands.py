@@ -97,10 +97,11 @@ class FormsExportCommands:
         if action is None:
             return
         action = action.strip()
-        if action and not action.lower().startswith(("https://", "http://")):
-            self.host.announce(
-                "That is not a web address. Start it with https://, or leave it empty."
-            )
+        from quill.core.forms.interop_html import form_action_problem
+
+        refused = form_action_problem(action)  # https only, http to this computer (#4695 C230)
+        if refused:
+            self.host.announce(refused)
             return
         target = self._export_target("Save As Web Page", path.stem, ".html", WEB_WILDCARD)
         if target is None:

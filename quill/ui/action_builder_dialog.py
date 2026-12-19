@@ -20,6 +20,7 @@ from typing import Any
 import wx
 
 from quill.core.ai.transcript_actions import BUILTIN_TRANSCRIPT_ACTIONS, action_to_skill_source
+from quill.core.skill_store import SkillConflictError
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
 
@@ -275,6 +276,17 @@ class ActionBuilderDialog:
         try:
             source = action_to_skill_source(name, instruction, reference_text=self._reference_text)
             self._saved = self._skills.add_source(source)
+        except SkillConflictError as conflict:
+            # Never replace another action silently (#4699 D108): ask for a new name.
+            show_message_box(
+                f"An action named '{conflict.existing.name}' already exists. "
+                "Give this one a different name.",
+                "Build an AI Action",
+                wx.OK | wx.ICON_WARNING,
+                self.dialog,
+                announce=self._announce,
+            )
+            return
         except Exception as exc:  # noqa: BLE001
             show_message_box(
                 f"Could not save the action: {exc}",

@@ -371,3 +371,114 @@ def test_run_batch_uses_profile_flags(tmp_path: Path) -> None:
     assert isinstance(extra, tuple)
     # The accessible-html profile adds --standalone and metadata flags.
     assert "--standalone" in extra
+
+
+# --- #4699 D103: deterministic extension, no self-replacement, skip Output, same-stem safety
+
+
+def _plan(tmp_path: Path, **overrides: object) -> batch_convert.BatchPlan:
+    values: dict[str, object] = {
+        "root": tmp_path,
+        "recursive": False,
+        "source_format": "markdown",
+        "target_format": "html",
+        "output_layout": "subfolder",
+        "overwrite": "always",
+    }
+    values.update(overrides)
+    return batch_convert.BatchPlan(**values)  # type: ignore[arg-type]
+
+
+def test_output_extension_is_the_formats_primary_extension(tmp_path: Path) -> None:
+    src = tmp_path / "report.html"
+    for target, expected in (("markdown", ".md"), ("html", ".html"), ("latex", ".tex")):
+        from quill.core import pandoc_formats
+
+        assert pandoc_formats.primary_extension_for(target) == expected
+        dest = batch_convert.output_path_for(src, _plan(tmp_path, target_format=target))
+        assert dest.suffix == expected
+
+
+def test_same_folder_run_never_replaces_its_own_source(tmp_path: Path) -> None:
+    # Markdown -> GFM in the same folder: notes.md would be written over itself.
+    original = "# original, must survive"
+    (tmp_path / "notes.md").write_text(original, encoding="utf-8")
+    plan = _plan(tmp_path, target_format="gfm", output_layout="same_folder")
+    with mock.patch(
+        "quill.core.batch_convert.convert_file_with_pandoc", side_effect=_fake_pandoc
+    ) as fake:
+        report = batch_convert.run_batch(plan)
+    fake.assert_not_called()
+    assert (tmp_path / "notes.md").read_text(encoding="utf-8") == original
+    assert report.converted == 0
+    assert report.skipped == 1
+    assert "source file" in (report.entries[0].error or "")
+
+
+def test_same_folder_output_never_lands_on_another_source(tmp_path: Path) -> None:
+    # notes.markdown -> notes.md would overwrite the separate source notes.md.
+    (tmp_path / "notes.md").write_text("# keep me", encoding="utf-8")
+    (tmp_path / "notes.markdown").write_text("# other", encoding="utf-8")
+    plan = _plan(tmp_path, target_format="gfm", output_layout="same_folder")
+    with mock.patch("quill.core.batch_convert.convert_file_with_pandoc", side_effect=_fake_pandoc):
+        report = batch_convert.run_batch(plan)
+    assert (tmp_path / "notes.md").read_text(encoding="utf-8") == "# keep me"
+    assert report.converted == 0
+
+
+def test_recursive_subfolder_run_skips_its_own_output_folder(tmp_path: Path) -> None:
+    _make_files(tmp_path, ("a.md",))
+    earlier = tmp_path / "Output"
+    earlier.mkdir()
+    (earlier / "a.md").write_text("# earlier result", encoding="utf-8")
+    nested_out = tmp_path / "sub" / "output"
+    nested_out.mkdir(parents=True)
+    (nested_out / "b.md").write_text("# earlier nested result", encoding="utf-8")
+    plan = _plan(tmp_path, recursive=True)
+    with mock.patch(
+        "quill.core.batch_convert.convert_file_with_pandoc", side_effect=_fake_pandoc
+    ) as fake:
+        report = batch_convert.run_batch(plan)
+    assert report.total == 1
+    assert [call.args[0] for call in fake.call_args_list] == [tmp_path / "a.md"]
+    assert not (earlier / "Output").exists()
+
+
+def test_recursive_same_folder_run_still_reads_a_folder_named_output(tmp_path: Path) -> None:
+    # Only the subfolder layout owns Output/; otherwise it is the user's folder.
+    folder = tmp_path / "Output"
+    folder.mkdir()
+    (folder / "a.md").write_text("# mine", encoding="utf-8")
+    sources = batch_convert._plan_sources(
+        _plan(tmp_path, recursive=True, output_layout="same_folder")
+    )
+    assert sources == [folder / "a.md"]
+
+
+def test_same_stem_sources_get_distinct_outputs(tmp_path: Path) -> None:
+    (tmp_path / "notes.md").write_text("from md", encoding="utf-8")
+    (tmp_path / "notes.markdown").write_text("from markdown", encoding="utf-8")
+    (tmp_path / "NOTES.mkd").write_text("from mkd", encoding="utf-8")
+    plan = _plan(tmp_path)
+    with mock.patch("quill.core.batch_convert.convert_file_with_pandoc", side_effect=_fake_pandoc):
+        report = batch_convert.run_batch(plan)
+    assert report.converted == 3
+    outputs = [e.output for e in report.entries]
+    assert len({str(o).casefold() for o in outputs}) == 3
+    texts = sorted(o.read_text(encoding="utf-8") for o in outputs if o is not None)
+    assert texts == ["from markdown", "from md", "from mkd"]
+
+
+def test_overwrite_prompt_and_run_agree_on_disambiguated_names(tmp_path: Path) -> None:
+    # Sorted order: notes.markdown keeps notes.html, notes.md is renamed.
+    (tmp_path / "notes.md").write_text("a", encoding="utf-8")
+    (tmp_path / "notes.markdown").write_text("b", encoding="utf-8")
+    out = tmp_path / "Output"
+    out.mkdir()
+    (out / "notes (md).html").write_text("old", encoding="utf-8")
+    seen: list[tuple[Path, ...]] = []
+    decide = batch_convert.resolve_overwrite_decision(
+        _plan(tmp_path, overwrite="ask"), lambda paths: seen.append(paths) or False
+    )
+    assert seen == [(out / "notes (md).html",)]
+    assert decide is not None

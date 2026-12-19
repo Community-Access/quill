@@ -48,6 +48,7 @@ from quill.io.remote_transport import (
     RemoteTransport,
     RemoteTransportError,
     chunked_copy,
+    download_to_local,
     merge_headers,
 )
 
@@ -241,9 +242,9 @@ class WebDavTransport(RemoteTransport):
             total = int(total_header) if total_header else None
         except ValueError:
             total = None
-        with response, open(local_path, "wb") as dest:
-            source = response
-            written = chunked_copy(source, dest, total=total, progress=progress)
+        with response:
+            # .part then rename, with the shared cap (#4694 row 56).
+            written = download_to_local(response, local_path, total=total, progress=progress)
         return DownloadResult(
             path=local_path,
             size=written,

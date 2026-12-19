@@ -159,3 +159,42 @@ def test_import_previews_then_adds_each_into_the_chosen_group(
     (body,) = _posts_to(bench.api, "redirection/v1/redirect")
     assert body["url"] == "/a/" and body["group_id"] == 2
     assert bench.said[-1] == f"Added 1 of 1 redirects to {SITE}."
+
+
+def _partial(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A site whose redirects outrun the page bound: 200 of 900 read (#4695 C226)."""
+    from quill.core.wordpress.workbench_redirects import ReadList
+    from quill.ui import wordpress_workbench_redirect_files as module
+
+    rows = [{"id": i, "url": f"/r{i}/", "action_data": {"url": "/to/"}} for i in range(200)]
+    monkeypatch.setattr(module, "read_list", lambda _api, _route: ReadList(rows, 900, False))
+
+
+def test_a_partial_export_is_saved_and_said_to_be_partial(
+    bench, monkeypatch, tmp_path: Path
+) -> None:
+    _partial(monkeypatch)
+    target = tmp_path / "redirects.csv"
+    monkeypatch.setattr(bench.provider, "_file", lambda *a, **k: target)
+    _go(bench, NodeRef("site", "redirects", SITE))
+    bench.provider.do_export_redirects(NodeRef("site", "redirects", SITE), None)
+    assert target.exists()
+    assert bench.said[-1] == (
+        f"Saved only part of {SITE}'s redirects to redirects.csv: 200. QUILL read only the "
+        "first 200 of 900; there are more on the site."
+    )
+
+
+def test_an_import_that_cannot_see_every_redirect_adds_nothing(
+    bench, monkeypatch, tmp_path: Path
+) -> None:
+    _partial(monkeypatch)
+    source = tmp_path / "moves.csv"
+    source.write_text("source,target\n/a/,/b/\n/r500/,/c/\n", encoding="utf-8")
+    monkeypatch.setattr(bench.provider, "_file", lambda *a, **k: source)
+    previews = _quiet(monkeypatch)
+    _go(bench, NodeRef("site", "redirects", SITE))
+    bench.provider.do_import_redirects(NodeRef("site", "redirects", SITE), None)
+    assert previews == []
+    assert _posts_to(bench.api, "redirection/v1/redirect") == []
+    assert bench.said[-1].startswith("Import Redirects stopped: it could not read every redirect")
