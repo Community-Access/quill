@@ -25,6 +25,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -294,12 +295,29 @@ def download_ollama_installer(
     )
 
 
-def launch_ollama_installer(installer: Path) -> None:
+class InstallerRequest:
+    """Order cancellation and process creation without locking the trust check."""
+
+    def __init__(self) -> None:
+        self.cancelled = threading.Event()
+        self.launch_lock = threading.Lock()
+
+    def cancel(self) -> None:
+        with self.launch_lock:
+            self.cancelled.set()
+
+
+def launch_ollama_installer(installer: Path, *, request: InstallerRequest | None = None) -> None:
     """Start the downloaded installer and return; the user drives it.
 
     Not ``run_subprocess_safely``: that waits, captures output and enforces a
     30-second timeout, all wrong for a GUI installer somebody clicks through
     at their own pace. Raises ``OSError`` if Windows refuses to start it.
     """
-    with verified_installer(installer) as verified:
+    request = request or InstallerRequest()
+    if request.cancelled.is_set():
+        return
+    with verified_installer(installer) as verified, request.launch_lock:
+        if request.cancelled.is_set():
+            return
         subprocess.Popen([str(verified)])  # noqa: S603 - locked and Authenticode-verified
