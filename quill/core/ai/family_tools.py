@@ -25,6 +25,11 @@ only does its one job and returns text or a :class:`ToolImage`.
 Copilot accepts only ``^[a-zA-Z0-9_-]+$``, so engines see :attr:`FamilyTool.wire_name`
 (``doc_read_outline``); the registry maps both back. Namespacing also keeps a
 QUILL tool from ever sharing a name with a vendor built-in (``apply_patch``).
+
+**Nothing acts after Stop (#2622):** :meth:`FamilyToolRegistry.stop` and
+:meth:`~FamilyToolRegistry.end_turn` close the task's
+:class:`~quill.core.ai.stale_guard.GenerationGuard`; anything delivered late is
+discarded and logged, never run or asked about.
 """
 
 from __future__ import annotations
@@ -49,10 +54,12 @@ from quill.core.ai.permissions import (
     PermissionResult,
     RiskLevel,
 )
+from quill.core.ai.stale_guard import STALE_SENTENCE, GenerationGuard
 from quill.core.ai.tool_gateway import AgentIdentity, Emit, SafeEditorToolGateway, ToolError
 from quill.core.error_codes import CodedError
 
 __all__ = [
+    "STALE_SENTENCE",
     "ToolImage",
     "ToolOutput",
     "ToolCallResult",
@@ -195,6 +202,7 @@ class FamilyToolRegistry:
         self.vendor_tools: frozenset[str] = frozenset()
         self.vendor_kinds: frozenset[str] = frozenset()
         self.vendor_cwd: str = ""
+        self.guard = GenerationGuard(activity, identity)  # #2622
 
     @property
     def identity(self) -> AgentIdentity:
@@ -246,6 +254,8 @@ class FamilyToolRegistry:
         defect, and one they did goes through the same approval question as
         QUILL's own steps.
         """
+        if self.guard.late("engine tool request", f"vendor.{kind or 'unknown'}"):
+            return False
         if kind not in self.vendor_kinds:
             self.record_defect(f"The engine asked for its own {kind or 'unknown'} tool; refused.")
             return False
@@ -278,6 +288,14 @@ class FamilyToolRegistry:
         )
         self._emit(AgentEvent(AgentEventKind.WARNING, summary))
 
+    # -- the stale-result guard (#2622) ---------------------------------------
+
+    def stop(self) -> None:
+        self.guard.close("the task was stopped")
+
+    def end_turn(self) -> None:
+        self.guard.close("the turn had ended")
+
     def mutated(self) -> bool:
         """True when any successful call this task changed something."""
         return any(record.ok and record.mutating for record in self.calls)
@@ -296,6 +314,8 @@ class FamilyToolRegistry:
         tool = self.get(name)
         if tool is None:
             return False, f"{name!r} is not a QUILL tool."
+        if self.guard.late("approval request", tool.name):
+            return False, STALE_SENTENCE
         verdict = self._resolve(tool, args)
         if verdict.blocked:
             self._log("tool_call_denied", tool, f"Denied {tool.name}: {verdict.reason}")
@@ -317,6 +337,8 @@ class FamilyToolRegistry:
         tool = self.get(name)
         if tool is None:
             return ToolCallResult(text=f"There is no QUILL tool named {name!r}.", ok=False)
+        if self.guard.late("tool call", tool.name):  # after Stop or the turn's end
+            return ToolCallResult(text=STALE_SENTENCE, ok=False)
         self._emit(AgentEvent(AgentEventKind.TOOL_CALL_REQUESTED, f"{tool.name} requested."))
         self.gate.set_current(tool, call_id)
         try:
@@ -346,6 +368,8 @@ class FamilyToolRegistry:
                 self._log("tool_call_denied", tool, f"Declined {tool.name}.")
                 self._emit(AgentEvent(AgentEventKind.TOOL_CALL_DENIED, f"Declined: {tool.name}."))
                 return ToolCallResult(text="The person did not allow this.", ok=False)
+            if self.guard.late("approval", tool.name):  # a Yes racing Stop runs nothing
+                return ToolCallResult(text=STALE_SENTENCE, ok=False)
         output = tool.handler(args)
         self._log("tool_call_completed", tool, f"Ran {tool.name}.")
         self._emit(AgentEvent(AgentEventKind.TOOL_CALL_COMPLETED, f"{tool.name} done."))

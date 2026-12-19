@@ -10,6 +10,8 @@ file named by ``FAKE_CODEX_LOG``. ``FAKE_CODEX_SCENARIO`` picks the turn:
 - ``approval``: asks for a built-in command approval first.
 - ``hang``: never finishes until ``turn/interrupt``.
 - ``unauthorized_once``: a turn on ``ACCESS_TOKEN == "old-token"`` fails 401.
+- ``tool_then_fail``: like ``tool``, but the turn fails (not 401) after the
+  tool answered -- a task that already acted, then broke.
 - ``stubborn``: like ``answer``, but ignores stdin closing (must be killed).
 """
 
@@ -94,6 +96,19 @@ def main() -> None:
             thread_id, turn_id = pending.pop(str(msg_id), ("", ""))
             result = message.get("result") or {}
             text = json.dumps(result)
+            if SCENARIO == "tool_then_fail":
+                send({
+                    "method": "turn/completed",
+                    "params": {
+                        "threadId": thread_id,
+                        "turn": {
+                            "id": turn_id,
+                            "status": "failed",
+                            "error": {"message": "The model is overloaded."},
+                        },
+                    },
+                })
+                continue
             finish_turn(thread_id, turn_id, f"Tool said {text}")
             continue
         if method == "initialize":
@@ -125,7 +140,7 @@ def main() -> None:
                 "method": "turn/started",
                 "params": {"threadId": thread_id, "turn": {"id": turn_id}},
             })
-            if SCENARIO == "tool":
+            if SCENARIO in ("tool", "tool_then_fail"):
                 pending["srv-tool"] = (thread_id, turn_id)
                 send({
                     "id": "srv-tool",

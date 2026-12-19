@@ -102,3 +102,29 @@ def test_apply_corrections_does_not_double_apply() -> None:
     result, count = apply_corrections(text, corrections)
     assert result == "the end."
     assert count == 1
+
+
+def test_apply_corrections_same_word_twice_fixes_both_occurrences() -> None:
+    # #2909: two reports of one misspelling whose contexts both miss used to
+    # stack on the first occurrence ("occurredd") and count two fixes.
+    text = "We occured here. Later we occured there."
+    corrections = [
+        SpellCorrection("occured", "occurred", "ZZZ1"),
+        SpellCorrection("occured", "occurred", "ZZZ2"),
+    ]
+    result, count = apply_corrections(text, corrections)
+    assert result == "We occurred here. Later we occurred there."
+    assert count == 2
+
+
+def test_apply_corrections_drops_overlapping_span_and_counts_only_kept() -> None:
+    # #2909: "teh" and "teh cat" claim overlapping characters; only one may
+    # be applied, and the count reports what was actually changed.
+    text = "I saw teh cat."
+    corrections = [
+        SpellCorrection("teh", "the", "saw teh cat"),
+        SpellCorrection("teh cat", "the cat", "saw teh cat"),
+    ]
+    result, count = apply_corrections(text, corrections)
+    assert result == "I saw the cat."
+    assert count == 1

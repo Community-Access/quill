@@ -158,3 +158,48 @@ def test_notification_failure_can_recover_without_restarting(monkeypatch):
     assert narrator_announce.announce("next")
     assert calls == ["first", "next"]
     assert narrator_announce.last_result == "S_OK"
+
+
+# -- #2588: a running but unreachable reader never gets a second voice ------------- #
+
+
+@pytest.mark.parametrize("force_speech", [False, True])
+def test_an_unreachable_reader_never_gets_a_windows_voice_over_it(
+    monkeypatch, force_speech
+) -> None:
+    """JAWS or NVDA runs, but neither Prism, accessible_output2 nor UIA reaches it."""
+    engine = _engine(monkeypatch, reader=True)
+    monkeypatch.setattr(prism_bridge, "_tts_engine_failed", False)
+    monkeypatch.setattr(narrator_announce, "announce", lambda *a, **k: False)
+    spoken: list[str] = []
+    monkeypatch.setattr(prism_bridge, "_ensure_tts_worker", lambda: None)
+    monkeypatch.setattr(prism_bridge, "_enqueue_tts", lambda message, **_k: spoken.append(message))
+    assert engine.announce("Reply ready", force_speech=force_speech) is None
+    assert spoken == []
+    block = speech_route.diagnostics_block()
+    assert block["speech_route_last_route"] == "status_bar_only"
+    assert block["speech_route_self_voice_utterances"] == 0
+
+
+def test_each_route_and_reason_is_logged_once(caplog) -> None:
+    caplog.set_level("INFO", logger=speech_route.__name__)
+    for _ in range(3):
+        speech_route.record("status_bar_only", "reader detected, UIA failed")
+    speech_route.record("uia_notification", "reader detected, no bridge")
+    speech_route.record("status_bar_only", "reader detected, UIA failed")
+    lines = [r.getMessage() for r in caplog.records if r.name == speech_route.__name__]
+    assert lines == [
+        "Speech route: status_bar_only (reader detected, UIA failed).",
+        "Speech route: uia_notification (reader detected, no bridge).",
+    ]
+    assert speech_route.diagnostics_block()["speech_route_last_route"] == "status_bar_only"
+
+
+def test_the_route_line_never_carries_what_was_announced(monkeypatch, caplog) -> None:
+    caplog.set_level("DEBUG")
+    engine = _engine(monkeypatch, reader=True)
+    monkeypatch.setattr(narrator_announce, "announce", lambda *a, **k: False)
+    engine.announce("Dear Sam, the diagnosis is confidential")
+    assert "confidential" not in caplog.text
+    assert "confidential" not in repr(engine.diagnostics_environment())
+    assert "Speech route: status_bar_only" in caplog.text
