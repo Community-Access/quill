@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from quill.core.wordpress import cdp
 from quill.core.wordpress import local as lc
 from quill.core.wordpress import page_audit as pa
@@ -153,3 +155,23 @@ def test_a_browser_failure_is_said_plainly(wp, monkeypatch) -> None:
         "Check This Page could not check Community Radio, Schedule: "
         "The page took too long to answer."
     )
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        "javascript:alert(1)",
+        "file://server/share/schedule.html",
+        "data:text/html,<p>hi</p>",
+        "http://radio.example/schedule/",
+        "https://evil.example/schedule/",
+    ],
+)
+def test_a_page_link_off_the_site_is_refused_and_said(wp, wp_site, monkeypatch, link) -> None:
+    """#4695 C224: the link is the site record's say-so; only its own https pages are opened."""
+    seen: list[str] = []
+    _ready(monkeypatch, seen=seen)
+    _open_doc(wp, link=link)
+    wp.cmd_check_page()
+    assert seen == []
+    assert "Check This Page did not check Community Radio, Schedule." in wp.host.announced[-1]
