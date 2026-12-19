@@ -103,10 +103,10 @@ def world(wx_session_app, monkeypatch, wx_call_after, tmp_path: Path):
     monkeypatch.setattr(module, "ask_approval", answer)
     built: list[AgentWindow] = []
 
-    def make(harness: _Harness, *, submit=None) -> AgentWindow:
+    def make(harness: _Harness, *, submit=None, connection: str = "copilot") -> AgentWindow:
         hooks = AgentTaskHooks(
             announce=said.append,
-            connection="copilot",
+            connection=connection,
             make_runner=lambda approver, host: DocumentTaskRunner(
                 harness=harness,
                 host=host,
@@ -369,8 +369,34 @@ def test_user_input_choice_uses_labeled_native_prompt_and_restores_focus(
     assert prompt.ok.label == "Choose answer"
     assert prompt.cancel.label == "Cancel"
     assert prompt.ok.default
-    assert shown == [(prompt, "Copilot needs your answer")]
+    assert shown == [(prompt, "GitHub Copilot needs your answer")]
     assert window._focus_target is window.instruction
+
+
+@pytest.mark.parametrize(
+    ("connection", "asker"),
+    [("codex", "Codex"), ("own_key", "Your selected AI"), ("copilot", "GitHub Copilot")],
+)
+def test_user_input_names_the_selected_connection(
+    world, monkeypatch, connection: str, asker: str
+) -> None:
+    # The question's title and help name the AI that asked, not always Copilot (#3511).
+    choice = _FakeChoicePrompt(selection=1)
+    text = _FakeTextPrompt("My answer")
+    shown: list[str] = []
+    monkeypatch.setattr(module.wx, "SingleChoiceDialog", lambda *_args: choice)
+    monkeypatch.setattr(module.wx, "TextEntryDialog", lambda *_args: text)
+    monkeypatch.setattr(
+        module,
+        "show_modal_dialog",
+        lambda _dialog, title, **_kwargs: shown.append(title) or wx.ID_OK,
+    )
+    window = world.make(_Harness([]), connection=connection)
+
+    answer = window._present_user_input("Choose one", ("First",), True)
+
+    assert answer is not None and answer.answer == "My answer"
+    assert shown == [f"{asker} needs your answer"] * 2
 
 
 def test_user_input_closes_choice_prompt_before_opening_freeform(world, monkeypatch) -> None:

@@ -433,8 +433,13 @@ class AgentWindow(wx.Frame):
     def _present_user_input(
         self, question: str, choices: tuple[str, ...], allow_freeform: bool
     ) -> UserInputAnswer | None:
-        """Use native wx prompts for agent questions; never guess on dismissal."""
-        title = "Copilot needs your answer"
+        """Use native wx prompts for agent questions; never guess on dismissal.
+
+        The title names the connection actually asking -- GitHub Copilot, Codex
+        or the person's own AI -- not always Copilot (#3511).
+        """
+        asker = words.engine_name(self._hooks.connection)
+        title = f"{asker} needs your answer"
         launcher = self.instruction
         try:
             if choices:
@@ -461,7 +466,7 @@ class AgentWindow(wx.Frame):
                         return None
                     selection = dialog.GetSelection()
                     if selection < 0:
-                        raise RuntimeError("The Copilot answer choice was not selected.")
+                        raise RuntimeError(f"The {asker} answer choice was not selected.")
                     if selection == other_index:
                         choose_freeform = True
                     else:
@@ -472,7 +477,7 @@ class AgentWindow(wx.Frame):
                     return self._present_text_answer(question, title)
                 return answer
             if not allow_freeform:
-                raise ValueError("Copilot requested input without choices or freeform answers.")
+                raise ValueError(f"{asker} requested input without choices or freeform answers.")
             return self._present_text_answer(question, title)
         finally:
             if self and not self.IsBeingDeleted():
