@@ -502,8 +502,11 @@ wire-format parity</h3>
 <li><strong>SY-6.</strong> Swift <code>QuillSyncKit</code> and Python
 <code>quill/core/sync/</code> must interoperate byte for byte:
 <ul>
-<li>Key derivation: scrypt, N = 2^15, r = 8, p = 1, 32-byte key, salt
-and KDF parameters stored in the envelope, never the key.</li>
+<li>Key derivation: scrypt, N = 2^17 for a new vault (2^15 for one made
+before #2318, and whenever a stored record omits N), r = 8, p = 1,
+32-byte key, salt and KDF parameters stored in the envelope, never the
+key. A reader always derives with the stored parameters, never its own
+default.</li>
 <li>Content encryption: AES-GCM, 12-byte nonce, AAD
 <code>quillsync:dek</code>, per-object data-encryption keys wrapped by
 the vault key.</li>

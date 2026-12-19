@@ -197,8 +197,10 @@ transports, or run more than one, without re-pairing or losing history.
 
 - **SY-6.** Swift `QuillSyncKit` and Python `quill/core/sync/` must interoperate
   byte for byte:
-  - Key derivation: scrypt, N = 2^15, r = 8, p = 1, 32-byte key, salt and KDF
-    parameters stored in the envelope, never the key.
+  - Key derivation: scrypt, N = 2^17 for a new vault (2^15 for one made
+    before #2318, and whenever a stored record omits N), r = 8, p = 1, 32-byte
+    key, salt and KDF parameters stored in the envelope, never the key. A
+    reader always derives with the stored parameters, never its own default.
   - Content encryption: AES-GCM, 12-byte nonce, AAD `quillsync:dek`, per-object
     data-encryption keys wrapped by the vault key.
   - Addressing: SHA-256 over the plaintext object.
