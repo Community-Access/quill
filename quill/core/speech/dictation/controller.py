@@ -65,6 +65,7 @@ class FeedbackEvent(Enum):
     REVIEW = auto()
     CANCELLED = auto()
     MAX_TIME = auto()
+    PAUSE_EXPIRED = auto()
     FOCUS_LOST = auto()
     MISSING_KEYUP = auto()
     MIC_UNAVAILABLE = auto()
@@ -77,6 +78,10 @@ class DictationConfig:
     """User-tunable policy the controller consults (PRD §10, §20)."""
 
     max_locked_seconds: float = 300.0  # 5 minutes (PRD §10.5 default)
+    # How long a locked session may stay paused (#3324). Paused, it still holds
+    # the family's one microphone, so no other app could dictate until somebody
+    # remembered it; past this the speech so far is kept and transcribed.
+    max_paused_seconds: float = 300.0
     stop_on_focus_loss: bool = True  # PRD §10.3 default
     intelligent_spacing: bool = True  # PRD §17
     min_hold_seconds: float = 0.0  # PRD §20.2 "Ignore accidental taps"
@@ -145,6 +150,10 @@ class DictationController:
         self._state = DictationState.IDLE
         self._session: DictationSession | None = None
         self._lock = threading.RLock()
+        # Pause bookkeeping for the current session (#3324): the recording
+        # limit counts only time spent listening.
+        self._paused_total = 0.0
+        self._paused_since: float | None = None
 
     # -- introspection ----------------------------------------------------- #
 
@@ -245,10 +254,14 @@ class DictationController:
                 return
             if self._state is DictationState.LOCKED_RECORDING:
                 self._safe(lambda: self._services.pause_capture(session), "pause_capture")
+                self._paused_since = self._services.now()
                 self._set_state(DictationState.PAUSED)
                 self._services.feedback(FeedbackEvent.PAUSED, session)
             elif self._state is DictationState.PAUSED:
                 self._safe(lambda: self._services.resume_capture(session), "resume_capture")
+                if self._paused_since is not None:
+                    self._paused_total += max(0.0, self._services.now() - self._paused_since)
+                self._paused_since = None
                 self._set_state(DictationState.LOCKED_RECORDING)
                 self._services.feedback(FeedbackEvent.RESUMED, session)
 
@@ -258,15 +271,30 @@ class DictationController:
         """Enforce the maximum locked-recording duration (PRD §10.5).
 
         Call periodically from the UI's existing timer. Hold sessions are bounded
-        by the physical key, so only locked recording is time-limited here.
+        by the physical key, so only locked recording is time-limited here. The
+        limit counts time spent listening, not time paused (#3324); a pause has
+        its own limit, ``max_paused_seconds``, because a paused session still
+        holds the microphone every other app in the family would need. Either
+        way the speech so far is kept and transcribed.
         """
         with self._lock:
+            session = self._session
+            if session is None:
+                return
+            now = self._services.now()
+            if self._state is DictationState.PAUSED:
+                limit = self._config.max_paused_seconds
+                since = self._paused_since
+                if limit > 0 and since is not None and now - since >= limit:
+                    self._services.feedback(FeedbackEvent.PAUSE_EXPIRED, session)
+                    self._finish(FeedbackEvent.LOCKED_STOP)
+                return
             if self._state is not DictationState.LOCKED_RECORDING:
                 return
-            session = self._session
-            if session is None or self._config.max_locked_seconds <= 0:
+            if self._config.max_locked_seconds <= 0:
                 return
-            if self._services.now() - session.started_at >= self._config.max_locked_seconds:
+            listening = now - session.started_at - self._paused_total
+            if listening >= self._config.max_locked_seconds:
                 self._services.feedback(FeedbackEvent.MAX_TIME, session)
                 self._finish(FeedbackEvent.LOCKED_STOP)
 
@@ -388,6 +416,8 @@ class DictationController:
             return
         session = DictationSession(mode=mode, context=context)
         session.started_at = self._services.now()
+        self._paused_total = 0.0
+        self._paused_since = None
         self._session = session
         self._set_state(DictationState.STARTING)
         try:
