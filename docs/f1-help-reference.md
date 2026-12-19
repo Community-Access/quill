@@ -3160,7 +3160,7 @@ Control coverage: 129 audited sites (129 helped).
 
 ## GitHub Workbench
 
-Control coverage: 413 audited sites (413 helped).
+Control coverage: 414 audited sites (414 helped).
 
 ### Every window, and what it is for
 
@@ -3857,6 +3857,12 @@ Control coverage: 413 audited sites (413 helped).
 **View > Pull Requests.** Show pull requests here.
 
 **View > Both.** Show both here.
+
+**View > As Tree.** Browse issues by parent and sub-issue.
+
+**View > As List.** Show the original issue columns.
+
+**View > Open Sub-issues Only.** Hide closed children while keeping true progress counts.
 
 **View > Open.** Show open items.
 
@@ -5575,6 +5581,9 @@ Control coverage: 413 audited sites (413 helped).
 #### WorkbenchStatusBar (`quill/ui/workbench_status_bar.py`)
 
 - `self.panel`: F6 reaches the status bar; arrows move across its cells.
+#### TreeRowView (`quill/ui/workbench_tree_view.py`)
+
+- `control`: Right expands an issue and Left collapses it. Shift+F10 opens its menu.
 
 ## QUILL Lite
 

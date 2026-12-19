@@ -23,6 +23,7 @@ __all__ = ["export_list"]
 def export_list(bench: Any) -> None:
     """Ask where, write the list as shown, and say what was written."""
     from quill.core.github.alert_export import safe_rows
+    from quill.core.github.issue_tree import IssueNode
     from quill.core.workbench.export import EXPORT_WILDCARD, export_rows, hidden_columns_sentence
 
     frame = bench.frame
@@ -39,6 +40,10 @@ def export_list(bench: Any) -> None:
     columns = tuple(bench.columns(node))
     heading = [name.replace("_", " ").capitalize() for name in columns]
     shown = [[str(cell) for cell in bench.cells(row, columns)] for row in frame.rows]
+    if all(isinstance(row, IssueNode) for row in frame.rows):
+        heading.insert(0, "Level")
+        for row, values in zip(frame.rows, shown, strict=True):
+            values.insert(0, str(row.depth + 1))
     cells = safe_rows(node.loader, shown)
     try:
         count = export_rows(path, heading, cells)
