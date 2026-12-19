@@ -10,7 +10,7 @@ from quill.core.tagging import (
     search_markdown_tag_choices,
 )
 
-_WORD_PATTERN = re.compile(r"[A-Za-z][A-Za-z']*")
+_ASCII_WORD_PATTERN = re.compile(r"[A-Za-z][A-Za-z']*")
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +30,21 @@ class IntellisenseSuggestion:
 
 
 def collect_document_words(text: str) -> set[str]:
-    return {match.group(0).lower() for match in _WORD_PATTERN.finditer(text)}
+    if text.isascii():
+        return {match.group(0).lower() for match in _ASCII_WORD_PATTERN.finditer(text)}
+
+    words: set[str] = set()
+    start: int | None = None
+    for index, char in enumerate(text):
+        if start is None:
+            if char.isalpha():
+                start = index
+        elif not _is_word_character(char):
+            words.add(text[start:index].lower())
+            start = None
+    if start is not None:
+        words.add(text[start:].lower())
+    return words
 
 
 def extract_intellisense_context(text: str, cursor: int) -> IntellisenseContext | None:
@@ -60,6 +74,8 @@ def extract_intellisense_context(text: str, cursor: int) -> IntellisenseContext 
     replacement_start = cursor
     while replacement_start > line_start and _is_word_character(text[replacement_start - 1]):
         replacement_start -= 1
+    while replacement_start < cursor and not text[replacement_start].isalpha():
+        replacement_start += 1
     fragment = text[replacement_start:cursor]
     if not fragment:
         return None
