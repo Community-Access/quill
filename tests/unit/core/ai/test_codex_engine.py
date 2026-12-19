@@ -402,6 +402,40 @@ def test_renewed_token_restarts_and_resumes_the_thread(tmp_path: Path) -> None:
     assert len(child.received("thread/start")) == 1
 
 
+def test_a_codex_401_without_a_renewal_says_codex_and_runs_one_turn(tmp_path: Path) -> None:
+    """#2527: one attempt, and Codex's own sentence, not the plain plan's."""
+    child = Child(tmp_path, "unauthorized_once")
+    events: list[AgentEvent] = []
+    session, _folders = _session(tmp_path, child, tokens=["old-token"], events=events)
+    result = session.run()
+    sentence = (
+        "Your Codex sign-in (ChatGPT plan) has ended. Nothing was sent. "
+        "Sign in again in Choose Your AI."
+    )
+    assert result.status == "error" and result.error == sentence
+    assert [e.summary for e in events if e.kind is AgentEventKind.ERROR] == [sentence]
+    assert len(child.received("turn/start")) == 1
+    assert len(child.launches) == 1 and session.restarts == 0
+
+
+def test_a_task_that_acted_then_failed_is_never_restarted(tmp_path: Path) -> None:
+    """#2527: a confirmed step ran, then the turn broke: one attempt, said once."""
+    calls: list[dict[str, Any]] = []
+    registry = _registry(tmp_path, [_levels_tool(calls)])
+    child = Child(tmp_path, "tool_then_fail", tool="studio_read_levels")
+    events: list[AgentEvent] = []
+    session, _folders = _session(tmp_path, child, registry=registry, events=events)
+    result = session.run()
+    assert result.status == "error" and result.error == "The model is overloaded."
+    assert calls == [{"what": "levels"}]  # the approved step ran exactly once
+    assert len(child.received("turn/start")) == 1
+    assert len(child.received("thread/start")) == 1
+    assert len(child.launches) == 1 and session.restarts == 0
+    assert [e.summary for e in events if e.kind is AgentEventKind.ERROR] == [
+        "The model is overloaded."
+    ]
+
+
 def test_thread_files_are_swept_at_start_and_cleared_at_end(tmp_path: Path) -> None:
     child = Child(tmp_path)
     session, folders = _session(tmp_path, child)

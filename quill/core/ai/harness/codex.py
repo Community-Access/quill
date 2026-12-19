@@ -93,7 +93,12 @@ LIMIT_SENTENCE = (
     "Your ChatGPT plan's usage limit is reached. It resets on its own; "
     "Manage usage in ChatGPT shows when."
 )
-_SIGNED_OUT = "Your ChatGPT sign-in has ended. Sign in again in Choose Your AI."
+#: Codex's own wording, not the plain ChatGPT plan's (codex.md 10A.5): the task
+#: ran on the plan through Codex, and the person signs in to it again there.
+_SIGNED_OUT = (
+    "Your Codex sign-in (ChatGPT plan) has ended. Nothing was sent. "
+    "Sign in again in Choose Your AI."
+)
 
 #: ``(folders, token, on_notification, on_request) -> CodexAppServer`` (not started).
 ServerFactory = Callable[[AgentFolders, str, NotificationHandler, RequestHandler], CodexAppServer]
