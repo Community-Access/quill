@@ -27,6 +27,7 @@ from quill.core.table_nav import (
     is_separator_row,
     locate_cell,
     split_row,
+    split_row_raw,
 )
 
 __all__ = [
@@ -61,7 +62,8 @@ def _not_in_table(offset: int) -> TableEdit:
 
 
 def _escape(cell: str) -> str:
-    """A cell's text written back into a row: backslashes and pipes escaped."""
+    """Plain cell text written into a row: backslashes and pipes escaped. Only
+    for a real (rich) table, whose cells have no written form to keep."""
     return cell.replace("\\", "\\\\").replace("|", "\\|")
 
 
@@ -85,7 +87,7 @@ def _render(
 ) -> tuple[str, list[list[int]]]:
     """The table's text, and each cell's text offset within it (for the caret)."""
     columns = max((len(r) for r in rows), default=1)
-    grid = [[_escape(c) for c in r] + [""] * (columns - len(r)) for r in rows]
+    grid = [r + [""] * (columns - len(r)) for r in rows]
     aligns = (aligns + ["---"] * columns)[:columns]
     widths = [3] * columns
     if pad:
@@ -121,8 +123,24 @@ def _span(text: str, grid: TableGrid) -> tuple[int, int]:
     return grid.span_start, end
 
 
-def _rows(grid: TableGrid) -> list[list[str]]:
-    return [[cell.text for cell in row] for row in grid.rows]
+def _rows(text: str, grid: TableGrid) -> list[list[str]]:
+    """Every cell as written in the document, escapes and all (#3103).
+
+    The edit rewrites the whole table, so a cell it does not change must come
+    back exactly as it went in. Undoing the escapes and redoing them doubled
+    every backslash that was not an escape (a Windows path, a regex) in every
+    cell, on every edit."""
+    if grid.native:
+        return [[_escape(cell.text) for cell in row] for row in grid.rows]
+    lines = text[grid.span_start : grid.span_end].split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()  # the table's final newline
+    if grid.header and len(lines) > 1:
+        del lines[1]  # the separator row, which table_nav skips too
+    rows = [split_row_raw(line) for line in lines]
+    if [len(r) for r in rows] != [len(r) for r in grid.rows]:
+        return [[_escape(cell.text) for cell in row] for row in grid.rows]
+    return rows
 
 
 def _edit(
@@ -149,7 +167,7 @@ def insert_row_below(text: str, offset: int) -> TableEdit:
     if grid is None:
         return _not_in_table(offset)
     row, _col = locate_cell(grid, offset)
-    rows = _rows(grid)
+    rows = _rows(text, grid)
     rows.insert(row + 1, [""] * grid.col_count)
     sentence = f"Added row {row + 2}"
     return _edit(text, grid, rows, grid.header, _alignments(text, grid), (row + 1, 0), sentence)
@@ -167,7 +185,7 @@ def delete_row(text: str, offset: int) -> TableEdit:
             offset, "A table needs two rows. Select the table and press Delete to remove it"
         )
     row, col = locate_cell(grid, offset)
-    rows = _rows(grid)
+    rows = _rows(text, grid)
     del rows[row]
     target = min(row, len(rows) - 1)
     sentence = f"Deleted row {row + 1}. {len(rows)} rows left"
@@ -180,7 +198,7 @@ def insert_column_right(text: str, offset: int) -> TableEdit:
     if grid is None:
         return _not_in_table(offset)
     row, col = locate_cell(grid, offset)
-    rows = [r + [""] * (grid.col_count - len(r)) for r in _rows(grid)]
+    rows = [r + [""] * (grid.col_count - len(r)) for r in _rows(text, grid)]
     for r in rows:
         r.insert(col + 1, "")
     aligns = _alignments(text, grid)
@@ -201,7 +219,7 @@ def delete_column(text: str, offset: int) -> TableEdit:
         return _refuse(offset, "A table needs a column. Select the table and press Delete")
     row, col = locate_cell(grid, offset)
     name = column_header(grid, col)
-    rows = [r + [""] * (grid.col_count - len(r)) for r in _rows(grid)]
+    rows = [r + [""] * (grid.col_count - len(r)) for r in _rows(text, grid)]
     for r in rows:
         del r[col]
     aligns = _alignments(text, grid)
@@ -224,7 +242,7 @@ def tidy_table(text: str, offset: int) -> TableEdit:
     return _edit(
         text,
         grid,
-        _rows(grid),
+        _rows(text, grid),
         grid.header,
         _alignments(text, grid),
         (row, col),
