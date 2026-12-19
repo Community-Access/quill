@@ -128,7 +128,7 @@ def parse_span_attributes(raw: str) -> dict[str, str]:
 def _coerce_size(value: str) -> int | None:
     try:
         size = int(round(float(value)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):  # "inf" overflows (#4697 row 73)
         return None
     return size if size > 0 else None
 

@@ -30,6 +30,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
+from quill.core.coerce import as_float
 from quill.core.radio.youtube_requests import Fetch, run
 
 TOP = "top"
@@ -70,7 +71,7 @@ class Comment:
 def _int(value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return 0
-    return max(0, int(value))
+    return max(0, int(as_float(value, 0.0)))  # inf and nan are 0 (#4697)
 
 
 def parse_comments(info: dict[str, object]) -> list[Comment]:
