@@ -1650,6 +1650,18 @@ VERBS: dict[str, Scenario | str] = {
     "star_gist": star_gist,
     "start_worktree": "needs Jeff: makes a worktree in a folder you choose, from the editor",
     "sub_issues": sub_issues,
+    # The native tree owns focus, local cut state and the preview. Use the
+    # synthetic plan in the reader rehearsal, never a user's repository.
+    "plan_root": "needs Jeff: set and clear the root, then reopen the same plan",
+    "cut_sub_issue": "needs Jeff: cut a child, press Escape and verify it stays put",
+    "paste_sub_issue": "needs Jeff: paste below a parent and check focus after Undo",
+    "add_sub_issue": "needs Jeff: pick a child by number and check its new level",
+    "create_sub_issue": "needs Jeff: refuse the second step and check the new issue remains",
+    "move_sub_issue": "needs Jeff: move the second child up and check its position",
+    "move_sub_issue_down": "needs Jeff: move the first child down and check its position",
+    "indent_sub_issue": "needs Jeff: indent a child under its previous sibling and undo",
+    "outdent_sub_issue": "needs Jeff: promote a grandchild and check its new position",
+    "remove_sub_issue": "needs Jeff: unlink a child and check it is still open",
     "transfer": transfer,
     "unsnooze": "with snooze: snoozed, then unsnoozed",
     "my_github_options": "not here: a local preference in single-choice dialogs; unit-tested",
