@@ -4,7 +4,7 @@ These checks can only be confirmed by a person on real Windows hardware: a real 
 
 **How to use this list.**
 
-- Tick a box only after doing the check. Record the app, build, Windows version, screen reader and version, and display scale beside it.
+- Check a box only after doing the check. Record the app, build, Windows version, screen reader and version, and display scale beside it.
 - Use a test profile and synthetic data. Never put recordings, credentials or real announcements in a log.
 - A check that fails becomes a bug report. Link it from the line.
 - Release, signing and live-service checks need Jeff's go before they are run.
