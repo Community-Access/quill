@@ -51,8 +51,11 @@ def utf16_unit(code: int, high: int | None) -> tuple[str, int | None]:
     """Fold one ``\\u`` UTF-16 unit in.
 
     Returns ``(text_to_append, pending_high_surrogate)``: a high surrogate is
-    held until its low half arrives; a lone half becomes U+FFFD.
+    held until its low half arrives; a lone half becomes U+FFFD, and so does
+    a value no code point has (``\\u99999999``, #4697 row 71).
     """
+    if not 0 <= code <= 0x10FFFF:
+        return chr(0xFFFD), None
     if 0xD800 <= code <= 0xDBFF:
         return "", code
     if 0xDC00 <= code <= 0xDFFF:

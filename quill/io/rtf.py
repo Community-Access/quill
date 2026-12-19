@@ -129,7 +129,7 @@ def _span_controls(raw: str, tables: RtfTables) -> tuple[str, str]:
     if family:
         opens.append(f"\\f{tables.font_index(family)}")
     size = attrs.get("font-size", "")
-    if size.isdigit():
+    if size.isdecimal() and len(size) < 6:
         opens.append(f"\\fs{int(size) * 2}")  # RTF font size is in half-points
     color = attrs.get("color", "")
     if color:
@@ -177,17 +177,17 @@ def _block_controls(attrs: dict[str, str], *, include_indent: bool) -> str:
     if spacing:
         parts.append(spacing)
     before = attrs.get("space-before", "")
-    if before.isdigit():
+    if before.isdecimal() and len(before) < 6:
         parts.append(f"\\sb{int(before) * 20}")  # points -> twips
     after = attrs.get("space-after", "")
-    if after.isdigit():
+    if after.isdecimal() and len(after) < 6:
         parts.append(f"\\sa{int(after) * 20}")
     if include_indent:
         indent = attrs.get("indent", "")
-        if indent.isdigit():
+        if indent.isdecimal() and len(indent) < 6:
             parts.append(f"\\li{int(indent) * 20}")
         first = attrs.get("first-line-indent", "")
-        if first.isdigit():
+        if first.isdecimal() and len(first) < 6:
             parts.append(f"\\fi{int(first) * 20}")
     return "".join(parts)
 
@@ -308,6 +308,9 @@ def markdown_to_rtf(markdown: str) -> str:
 # --------------------------------------------------------------------------- #
 # RTF -> Markdown
 # --------------------------------------------------------------------------- #
+_PARAM_RE = re.compile(r"-?[0-9]{1,10}")  # bounded: int() refuses a 5000-digit string
+
+
 def _strip_rtf_inline(fragment: str) -> str:
     text = re.sub(r"\\[a-zA-Z]+-?\d* ?", "", fragment)
     text = text.replace("{", "").replace("}", "")
@@ -328,13 +331,10 @@ def _tokenize(rtf: str) -> list[tuple[str, object, object]]:
                     end += 1
                 word = rtf[index + 1 : end]
                 param: int | None = None
-                if end < length and (rtf[end] == "-" or rtf[end].isdigit()):
-                    start = end
-                    if rtf[end] == "-":
-                        end += 1
-                    while end < length and rtf[end].isdigit():
-                        end += 1
-                    param = int(rtf[start:end])
+                # ASCII digits only; a bare "-" is no parameter (#4697 row 71).
+                number = _PARAM_RE.match(rtf, end)
+                if number:
+                    param, end = int(number.group()), number.end()
                 if end < length and rtf[end] == " ":
                     end += 1
                 tokens.append(("word", word, param))
