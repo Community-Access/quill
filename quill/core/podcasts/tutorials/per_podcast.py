@@ -211,7 +211,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Protect one podcast's downloads",
                 body=(
-                    "Never delete this podcast's downloads, under Storage, keeps a "
+                    "Keep downloads, under Storage, keeps a "
                     "podcast you treasure safe from every automatic cleanup. The rest "
                     "of your downloads are tidied as usual."
                 ),

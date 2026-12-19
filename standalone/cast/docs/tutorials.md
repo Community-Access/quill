@@ -413,7 +413,7 @@ Download an episode, keep one you are streaming, and pause what is downloading. 
 6. **Keep the disk in check.** In Preferences, under Data, you can have downloads deleted after a number of days, and set a limit on how much space they use. Neither ever removes an episode in your queue or one you are partway through.
    - Keys: Ctrl+,
    - You should hear: The Data section of Preferences.
-   - Worth knowing: Never delete this podcast's downloads, in Settings for This Podcast, protects one podcast from every cleanup.
+   - Worth knowing: Keep downloads, in Settings for This Podcast, protects one podcast from every cleanup.
 
 7. **Tidy up now.** Free Up Space applies those rules now and tells you how much space came back. Run Housekeeping Now does the whole tidy-up at once, the queue, the Inbox and your downloads, and tells you what it did in one sentence.
    - Keys: Ctrl+Alt+F, Ctrl+Alt+H
@@ -918,7 +918,7 @@ Tidy titles that all start the same way, fix a name your speech engine gets wron
 6. **Give a podcast labels.** A podcast lives in one folder, but it can have as many labels as you like, under Curation. Labels are your own words for it, such as Walking or Kids. A smart playlist can then gather episodes by label.
    - You should hear: Your settings saved, with the label.
 
-7. **Protect one podcast's downloads.** Never delete this podcast's downloads, under Storage, keeps a podcast you treasure safe from every automatic cleanup. The rest of your downloads are tidied as usual.
+7. **Protect one podcast's downloads.** Keep downloads, under Storage, keeps a podcast you treasure safe from every automatic cleanup. The rest of your downloads are tidied as usual.
    - You should hear: Your settings saved for that podcast.
 
 None of these deletes an episode or marks anything played. Each one changes how a single podcast behaves, and nothing else, so try them freely.
@@ -933,7 +933,7 @@ Tidy a library that has grown, choose what a row says and what Enter does, and m
 
 Put your podcasts in folders and in your own order, listen from a whole folder at once, and hide what you have caught up on. You will also keep favorites close, and let a podcast go when you are done.
 
-*8 steps, about 6 minutes.*
+*9 steps, about 6 minutes.*
 
 1. **Make a folder.** Once you follow more than a handful, folders help: News, Comedy, Long Drives, whatever suits you. New Folder, on the Podcasts menu, asks for a name. Folders live in the Podcasts place.
    - Keys: Ctrl+Shift+F
@@ -951,19 +951,23 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Alt+Up, Alt+Down, Alt+Home, Alt+End, Alt+Shift+Home, Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape
    - You should hear: Where it moved.
 
-5. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.
+5. **Keep a row at the top.** Choose a podcast, folder, episode, playlist, place or Personal Audio recording. In Arrange, choose Pin to Top. Use Alt+Up or Alt+Down to move it among other pinned rows. Press Alt+Shift+End again to unpin it. Ctrl+Z undoes an arrangement in this list. To protect files from automatic cleanup, use Keep downloads under Storage in Settings for This Podcast.
+   - Keys: Alt+Shift+End, Ctrl+Z
+   - You should hear: The word pinned in the row, including after a change of sort.
+
+6. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.
    - Keys: Shift+F10
    - You should hear: The first episode playing, and how many were queued.
 
-6. **Hide what you have caught up on.** Hide Caught-Up Podcasts, on the View menu, hides the podcasts with nothing unplayed, so only the ones with something new for you are left. Press it again to show them all.
+7. **Hide what you have caught up on.** Hide Caught-Up Podcasts, on the View menu, hides the podcasts with nothing unplayed, so only the ones with something new for you are left. Press it again to show them all.
    - Keys: Ctrl+Shift+H
    - You should hear: Caught-up podcasts hidden, and how many.
 
-7. **Keep your favorites close.** Add to Favorites, in the main window, works on the podcast that is playing. Favorites is a place: Enter on one opens its episodes right there, and Delete takes it out of Favorites while you still follow it.
+8. **Keep your favorites close.** Add to Favorites, in the main window, works on the podcast that is playing. Favorites is a place: Enter on one opens its episodes right there, and Delete takes it out of Favorites while you still follow it.
    - Keys: Alt+F, Ctrl+Shift+V
    - You should hear: Favorites, then the podcasts in it.
 
-8. **Let a podcast go.** Unfollow, in the main window, or Delete on a podcast in the Podcasts place. Cast asks first, and asks separately about any downloads. Changed your mind? Ctrl+Z brings it back with its episodes and your place in them.
+9. **Let a podcast go.** Unfollow, in the main window, or Delete on a podcast in the Podcasts place. Cast asks first, and asks separately about any downloads. Changed your mind? Ctrl+Z brings it back with its episodes and your place in them.
    - Keys: Alt+U, Ctrl+Z
    - You should hear: A question that starts on No; after Ctrl+Z, the podcast back.
 

@@ -2239,8 +2239,9 @@ id="downloadsdialog-quilluipodcastsdownloads_dialogpy">DownloadsDialog
 <ul>
 <li><code>self._list</code>: Every downloaded episode, grouped by
 podcast. Arrow through for sizes; Remove This Podcast’s Downloads
-deletes the files for the podcast you are on. Queued, part-played,
-pinned, and active downloads are kept.</li>
+deletes the files for the podcast you are on. Queued, part-played and
+active downloads are kept, as are podcasts with Keep downloads
+selected.</li>
 </ul>
 <h4
 id="episodeextraswindow-quilluipodcastsepisode_extras_dialogpy">EpisodeExtrasWindow
@@ -2309,7 +2310,12 @@ id="castepisodelistmixin-quilluipodcastsepisode_listpy">CastEpisodeListMixin
 you chose, one per row, read column by column. Enter plays an episode or
 opens a podcast; Space adds an episode to the queue; Delete removes it
 from this place; Shift+F10 offers everything else. Tab and Shift+Tab
-move between Places and this content.</li>
+move between Places and this content. On one episode in a podcast,
+Personal Audio item, Continue Listening item or playlist, use Arrange.
+Alt+Shift+End pins or unpins. Alt+Up and Alt+Down move within the group,
+Alt+Home and Alt+End go to either end and Alt+Shift+Home chooses a
+number. Ctrl+X picks up. Ctrl+V drops after, Ctrl+Shift+V before. Escape
+cancels. Ctrl+Z undoes.</li>
 </ul>
 <h4
 id="feedcheckwindow-quilluipodcastsfeed_check_dialogpy">FeedCheckWindow
@@ -2442,10 +2448,11 @@ Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves
 a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home
 chooses a position. Ctrl+X picks up a row without removing it. On a
 sibling or a row in another folder, Ctrl+V drops after it and
-Ctrl+Shift+V drops before it. Escape cancels the pickup. Needs Review,
-at the top while anything waits there, lists podcasts whose feeds
-stopped working; Enter on it, or on a podcast under it, opens Review
-Feed Repairs.</li>
+Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End
+pins or unpins a podcast, folder or episode. Pinned rows move within
+their group. Ctrl+Z undoes an arrangement. Needs Review, at the top
+while anything waits there, lists podcasts whose feeds stopped working;
+Enter on it, or on a podcast under it, opens Review Feed Repairs.</li>
 <li><code>self._play_pause_btn</code>: Starts the selected podcast or
 episode when stopped, pauses current playback, or resumes it from the
 saved position when paused. The label names what it would play, pause or
@@ -2631,7 +2638,9 @@ row. F2 renames it. Alt+Up and Alt+Down move it, as do Alt+Shift+Up and
 Alt+Shift+Down. Shift+F10 offers Arrange. Alt+Home moves to the top,
 Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up a
 place. Ctrl+V drops it after another place, Ctrl+Shift+V before. Escape
-cancels the pickup. View &gt; Places restores anything hidden.</li>
+cancels the pickup. Alt+Shift+End pins or unpins a place. Pinned places
+move within their group. Ctrl+Z undoes a move, pin, hide or rename. View
+&gt; Places restores anything hidden.</li>
 </ul>
 <h4
 id="playqueuedialog-quilluipodcastsplay_queue_dialogpy">PlayQueueDialog

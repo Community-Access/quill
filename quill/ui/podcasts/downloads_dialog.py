@@ -112,7 +112,8 @@ class DownloadsDialog:
         self._list.SetHelpText(
             "Every downloaded episode, grouped by podcast. Arrow through for "
             "sizes; Remove This Podcast's Downloads deletes the files for the "
-            "podcast you are on. Queued, part-played, pinned, and active downloads are kept."
+            "podcast you are on. Queued, part-played and active downloads are kept, "
+            "as are podcasts with Keep downloads selected."
         )
         # Subscriptions > Choose Columns... owns which columns exist and in
         # what order -- a report row is read out column by column.
@@ -129,8 +130,8 @@ class DownloadsDialog:
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         free_btn = wx.Button(self.dialog, label="&Free Up Space")
         free_btn.SetName(
-            "Apply the age limit and the storage cap now. Queued, part-played, "
-            "pinned, and active downloads are never removed."
+            "Apply the age limit and the storage cap now. Queued, part-played and "
+            "active downloads stay, as do files protected by Keep downloads."
         )
         free_btn.Enable(on_free_space is not None)
         remove_show_btn = wx.Button(self.dialog, label="&Remove This Podcast's Downloads...")
@@ -284,8 +285,8 @@ class DownloadsDialog:
             )
         else:
             text = (
-                "In force: " + "; ".join(parts) + ". Queued, part-played, pinned, and "
-                "active downloads are never removed automatically."
+                "In force: " + "; ".join(parts) + ". Queued, part-played and active "
+                "downloads stay, as do files protected by Keep downloads."
             )
         return text + self._streamed_text()
 

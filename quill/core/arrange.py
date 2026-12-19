@@ -74,3 +74,67 @@ def replace_visible(order: Sequence[str], visible: Sequence[str]) -> tuple[str, 
     it = iter(visible)
     result = [next(it) if key in members else key for key in order]
     return (*result, *it)
+
+
+def _keys(raw: object) -> tuple[str, ...]:
+    if not isinstance(raw, (list, tuple)):
+        return ()
+    return tuple(dict.fromkeys(key for key in raw if isinstance(key, str) and key))
+
+
+@dataclass(frozen=True, slots=True)
+class ListState:
+    """Pins are an overlay, independent of the list's usual sort and filters.
+
+    Never prune a key because a filter, page limit or unavailable feature hid
+    it. Reconcile deletions only against a complete inventory of owned rows.
+    """
+
+    order: tuple[str, ...] = ()
+    pinned: tuple[str, ...] = ()
+
+    @classmethod
+    def read(cls, raw: object) -> ListState:
+        if not isinstance(raw, dict):
+            return cls()
+        return cls(_keys(raw.get("order")), _keys(raw.get("pinned")))
+
+    def write(self, previous: object = None) -> dict[str, object]:
+        result = dict(previous) if isinstance(previous, dict) else {}
+        for key, rows in (("order", self.order), ("pinned", self.pinned)):
+            if rows:
+                result[key] = list(rows)
+            else:
+                result.pop(key, None)
+        return result
+
+    def toggle_pin(self, key: str) -> ListState:
+        if key in self.pinned:
+            return ListState(self.order, tuple(k for k in self.pinned if k != key))
+        return ListState(self.order, (*self.pinned, key))
+
+    def project(self, rows: Iterable[str]) -> tuple[str, ...]:
+        return ordered(ordered(rows, self.order), self.pinned)
+
+    def band(self, rows: Iterable[str], key: str) -> tuple[str, ...]:
+        """A numbered position belongs to the pinned group or ordinary group."""
+        pins = set(self.pinned)
+        pinned = key in pins
+        return tuple(k for k in rows if (k in pins) == pinned)
+
+    def save_band(self, move: Move) -> ListState:
+        pins = set(self.pinned)
+        if pins.intersection(move.order):
+            if not pins.issuperset(move.order):
+                raise ValueError("Choose a destination in the same group.")
+            return ListState(self.order, replace_visible(self.pinned, move.order))
+        return ListState(replace_visible(self.order, move.order), self.pinned)
+
+    def pin_result(self, row: Row, visible: Iterable[str]) -> str:
+        if row.key not in self.pinned:
+            return f"Unpinned {row.name}."
+        pins = self.band(self.project(visible), row.key)
+        return f"{row.name}, {pins.index(row.key) + 1} of {len(pins)} pinned."
+
+    def label(self, key: str, name: str) -> str:
+        return f"{name}, pinned" if key in self.pinned else name

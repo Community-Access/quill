@@ -53,7 +53,9 @@ class PlacesList:
             "and Alt+Shift+Down. Shift+F10 offers Arrange. Alt+Home moves to the top, "
             "Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up "
             "a place. Ctrl+V drops it after another place, Ctrl+Shift+V before. "
-            "Escape cancels the pickup. View > Places restores "
+            "Escape cancels the pickup. Alt+Shift+End pins or unpins a place. "
+            "Pinned places move within their group. Ctrl+Z undoes a move, pin, hide "
+            "or rename. View > Places restores "
             "anything hidden."
         )
         self.box.Bind(wx.EVT_LISTBOX, self._on_selected)

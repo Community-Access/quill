@@ -74,6 +74,7 @@ def prepare_view(
 ) -> PreparedView:
     from quill.core.notifications import load_notifications, newest_first, unread_count
     from quill.core.podcasts import library_view
+    from quill.core.podcasts.arrangements import pairs_for_place
     from quill.core.podcasts.episode_filter_maintenance import visible
     from quill.core.podcasts.filtering import filter_episodes
     from quill.core.podcasts.finish_window import window_for
@@ -81,7 +82,7 @@ def prepare_view(
     from quill.core.podcasts.playlists import resolve_playlist
     from quill.core.podcasts.queue import resolve
     from quill.core.podcasts.show_policy import visible_episodes
-    from quill.core.podcasts.sorting import sort_episodes, sort_pairs, unheard_count
+    from quill.core.podcasts.sorting import sort_episodes, unheard_count
     from quill.core.podcasts.virtual_views import favorite_shows, iter_virtual_view_pairs
 
     notices = load_notifications(path=notifications_path)
@@ -161,10 +162,10 @@ def prepare_view(
                 return result
     _record_pairs(
         result,
-        sort_pairs(
+        pairs_for_place(
             library,
+            place_id if not playlist_id else "",
             _filtered_pairs(pairs, episode_filter, library),
-            view_mode=library.settings.episode_list_view_mode,
             limit=limit,
         ),
     )

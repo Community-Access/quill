@@ -5,6 +5,22 @@ synthetic local recording. Record the app, build, reader version, display
 scale and result. Keep the boxes clear until you have tried each step.
 Do not include recording text, credentials or real announcements in logs.
 
+## Cast Arrange, phase 2 (#4684)
+
+- [ ] In a test library, pin two places with Alt+Shift+End. Verify one
+  outcome in speech and braille, then read each row. It says pinned
+  once. Move the second up. Ctrl+Z restores it. Rename and hide a place
+  in turn. Check the next row gets focus after hiding and Undo Arrange
+  returns focus to the restored row.
+- [ ] Repeat with a folder, two podcasts in it, an expanded episode,
+  a playlist, one Personal Audio item and one Continue Listening item.
+  Change the sort, restart and check pins. Verify a podcast in two
+  folders is pinned only where you put it. Try a drop across groups.
+  Check the refusal changes nothing and Escape cancels the pickup.
+- [ ] Use Shift+F10, View > Arrange and F1. Verify focus after Unpin,
+  Cancel and Undo, and ordinary Ctrl+Z in an edit field. Under Storage
+  verify the old protection setting reads Keep downloads.
+
 ## Cast Arrange, phase 1 (#4683)
 
 Use three local podcasts and two folders in a disposable library. Repeat with
