@@ -53,8 +53,13 @@ _PREDICATES = {
 }
 
 VERIFY_NOTE = (
-    "QUILL reads GitHub's attestation records; it does not check their signatures. "
-    "gh attestation verify does."
+    "Records alone do not verify a file. Choose Verify Downloaded File on the release "
+    "to check build provenance with GitHub CLI."
+)
+IMMUTABLE_GUIDANCE = (
+    "For immutable releases, enable Immutable "
+    "Releases in repository properties and finish the draft with all files before "
+    "publishing. GitHub locks its tag and files on publication."
 )
 
 
@@ -138,6 +143,7 @@ class ReleaseEvidence:
         if self.published:
             out.append(f"Published {self.published}.")
         out.append(self.immutable_words)
+        out.append(IMMUTABLE_GUIDANCE)
         out.append(f"Commit: {self.sha}." if self.sha else "Commit: the tag is not on GitHub yet.")
         out.extend(self._check_lines())
         if self.deployments:
