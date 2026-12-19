@@ -49,6 +49,12 @@ class WorkbenchActionsMixin:
     _editor: Any
 
     def say_selection(self) -> None:
+        state = getattr(self.provider, "__dict__", {}).get("issue_browser")
+        if state and state.model and state.current():
+            from quill.ui.github_workbench_marks import selection_words
+
+            self._say(selection_words(state))
+            return
         self._say(f"{len(self.selected_indices())} of {len(self.rows)} selected")
 
     def copy_text(self, text: str) -> None:

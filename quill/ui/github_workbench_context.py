@@ -99,6 +99,13 @@ def intercept(frame, command):
     if getattr(getattr(frame, "provider", None), "__dict__", {}).get("issue_browser"):
         from quill.ui.github_workbench_issue_tree import handle_row
 
+        state = frame.provider.issue_browser
+        if command.endswith(".close_reopen") and getattr(
+            getattr(state, "marks", None), "ids", None
+        ):
+            from quill.ui.github_workbench_marks import marked_close
+
+            return marked_close(state)
         if command.endswith(".undo_change"):
             from quill.ui.github_workbench_hierarchy_commands import sibling_move
 

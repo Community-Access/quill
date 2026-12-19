@@ -37,6 +37,9 @@ def github_status_cells(provider: Any, frame: Any) -> Sequence[StatusCell]:
         chosen = len(frame.selected_indices())
         shown = f"{len(frame.rows)} shown"
         said = f"{shown}, {chosen} selected" if chosen > 1 else shown
+        state = getattr(provider, "__dict__", {}).get("issue_browser")
+        if state and state.model and state.current() and state.marks.ids:
+            said = f"{shown}, {len(state.marks.ids)} marked"
         return f"{said}. {provider.local_note}" if provider.local_note else said
 
     def loading() -> str:
