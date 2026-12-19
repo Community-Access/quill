@@ -1148,6 +1148,28 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+F5 | Check last recording | `capture.check_last_recording` |
 | Ctrl+Shift+S | Save as | `capture.save_as` |
 
+## Quillpress (app keys)
+
+App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
+
+| Key | Command | Command id |
+| --- | --- | --- |
+| Ctrl+Alt+Shift+D | Document | `press.document` |
+| Ctrl+Alt+Shift+F | Undo Site Fix... | `wordpress.undo_site_fix` |
+| Ctrl+Alt+Shift+K | Preflight | `press.preflight` |
+| Ctrl+Alt+Shift+U | Undo time | `press.undo_time` |
+| Ctrl+Alt+Shift+Y | Copy link | `press.copy_link` |
+| Ctrl+O | Open Page or Post... | `wordpress.open` |
+| Ctrl+Shift+D | Open Local Draft... | `wordpress.open_local_draft` |
+| Ctrl+Shift+Delete | Move to Trash... | `wordpress.trash` |
+| Ctrl+Shift+H | Site-wide Find and Replace... | `wordpress.site_find_replace` |
+| Ctrl+Shift+I | Open on Site | `wordpress.open_on_site` |
+| Ctrl+Shift+K | Check Before Publishing... | `wordpress.check` |
+| Ctrl+Shift+O | Open by Web Address... | `wordpress.open_by_address` |
+| Ctrl+Shift+T | Sites... | `wordpress.sites` |
+| Ctrl+Shift+Y | Copy Address | `wordpress.copy_address` |
+| Ctrl+Z | Undo | `press.undo` |
+
 ## GitHub Workbench (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
@@ -1202,6 +1224,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+P | Practice on GitHub... | `github.workbench.practice` |
 | Ctrl+Alt+S | Set Your Status... | `github.workbench.user_status` |
 | Ctrl+Alt+Shift+F1 | What Can I Say Here? | `github.workbench.what_can_i_say_here` |
+| Ctrl+Alt+Shift+N | Navigation Tools... | `github.workbench.navigation_tools` |
 | Ctrl+Alt+Shift+V | List Speech Templates... | `github.workbench.list_speech` |
 | Ctrl+Alt+T | Transfer Repository... | `github.workbench.transfer_repository` |
 | Ctrl+Alt+W | Clone Wiki... | `github.workbench.clone_wiki` |

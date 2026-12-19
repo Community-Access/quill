@@ -128,9 +128,8 @@ class ConnectSiteDialog(wx.Dialog):
         labelled_row(sizer, self, "&Kind of site:", self.kind)
         self.site_url = wx.TextCtrl(self, value=answer.site_url if answer else "")
         self.site_url.SetHelpText(
-            "The site's web address, for example https://example.org. QUILL only connects over "
-            "HTTPS, "
-            "so your password is never sent in the clear."
+            "Type the site address, for example https://example.org. In QuillPress, press "
+            "Enter for browser approval or fill in the username and application password."
         )
         labelled_row(sizer, self, "Site &address:", self.site_url)
         self.username = wx.TextCtrl(self, value=answer.username if answer else "")

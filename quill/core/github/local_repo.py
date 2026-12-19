@@ -99,28 +99,35 @@ def detect_github_remotes(path: Path | str | None) -> tuple[str, ...]:
     logged. This lets GitHub issue handoffs recognize a fork's ``upstream``
     remote as well as its ``origin`` without making a network request.
     """
+    result: dict[str, str] = {}
+    for _, name in named_github_remotes(path):
+        result.setdefault(name.casefold(), name)
+    return tuple(result.values())
+
+
+def named_github_remotes(path: Path | str | None) -> tuple[tuple[str, str], ...]:
+    """Pair each remote name with a normalized repository, omitting raw URLs."""
     if not path:
         return ()
     try:
         config = _git_config_for(Path(path))
         if config is None:
             return ()
-        repositories: list[str] = []
-        in_remote = False
+        repositories: list[tuple[str, str]] = []
+        remote = ""
         for raw_line in config.read_text(encoding="utf-8", errors="replace").splitlines():
             line = raw_line.strip()
             if line.startswith("["):
-                in_remote = line.replace(" ", "").startswith('[remote"')
+                match = re.fullmatch(r'\[remote\s*"([^"]+)"\s*\]', line, re.I)
+                remote = match[1] if match else ""
                 continue
-            if not in_remote or not line.casefold().startswith("url"):
+            if not remote or not line.casefold().startswith("url"):
                 continue
             _key, separator, value = line.partition("=")
             if separator:
                 repository = parse_github_remote_url(value)
-                if repository and repository.casefold() not in {
-                    item.casefold() for item in repositories
-                }:
-                    repositories.append(repository)
+                if repository:
+                    repositories.append((remote, repository))
         return tuple(repositories)
     except OSError:
         return ()

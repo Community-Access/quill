@@ -170,6 +170,8 @@ def _map_review_comment(row: Any) -> GitHubReviewComment:
         in_reply_to=int(reply_to or 0),
         side=_text(getattr(row, "side", "RIGHT") or "RIGHT"),
         reactions=reaction_counts_in_words(_reactions_of(row)),
+        start_line=int(getattr(row, "start_line", None) or 0),
+        commit_id=_text(getattr(row, "commit_id", "") or ""),
     )
 
 

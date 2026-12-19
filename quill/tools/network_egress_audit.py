@@ -292,14 +292,11 @@ from quill.tools.network_egress_entries import _REVIEWED_EGRESS  # noqa: E402
 # (consistent with every other git-touching command), even though nothing
 # here actually reaches the network.
 #
-# quill/core/github/gh_bridge.py (Tools > GitHub > Codespaces.../Create
-# Codespace...; 0.9.0 Beta 3, docs/planning/github.md section 1's Tier 3;
-# the `gh copilot suggest/explain` pair was removed 2026-10-31 after GitHub
-# retired that extension) -- `gh codespace list/create/stop/delete/ssh` run in a
-# subprocess exactly like git_sync.py's git calls above; the network call
-# (when one happens -- listing/creating/stopping/deleting a codespace) is
-# performed by the user's own `gh` installation reaching api.github.com using
-# `gh`'s own stored auth, not by an urlopen in quill/ source. QUILL never
+# On request, gh attestation verify looks up the local digest and repository.
+# The file stays local. GitHub CLI checks signed provenance without prompts.
+# quill/core/github/gh_bridge.py also runs gh codespace commands for Tools > GitHub
+# in a subprocess like git_sync.py. Network calls use the GitHub CLI and its
+# stored authentication for api.github.com. QUILL never
 # stores or injects a credential for these calls. Gated on the same
 # executable allowlist as local_git.py above, Safe Mode, and (for
 # create-codespace specifically) an explicit confirmation naming the cost/
