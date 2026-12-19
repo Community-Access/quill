@@ -3324,6 +3324,8 @@ Control coverage: 413 audited sites (413 helped).
 
 **repository: Branches.** Branches: lines of work. Enter lists a branch's commits.
 
+**repository: Local Checkout.** Local Checkout: use Edit, Navigation Tools, Choose Local Checkout to inspect branches, changes, remotes and worktrees without fetching.
+
 **repository: Commits.** Commits: saved changes, newest first.
 
 **repository: Tags.** Tags: names for particular commits, usually versions.
@@ -3591,6 +3593,8 @@ Control coverage: 413 audited sites (413 helped).
 **Edit > Copy.** Copy the selected rows as text; in a text box, its own selection.
 
 **Edit > Copy Link.** Copy the selected row's address.
+
+**Edit > Navigation Tools....** Find actions, recent locations, saved views, local checkouts and handoffs.
 
 **Edit > Filter....** Move to the filter box. Ctrl+Shift+F too.
 

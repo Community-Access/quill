@@ -1216,6 +1216,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+P | Practice on GitHub... | `github.workbench.practice` |
 | Ctrl+Alt+S | Set Your Status... | `github.workbench.user_status` |
 | Ctrl+Alt+Shift+F1 | What Can I Say Here? | `github.workbench.what_can_i_say_here` |
+| Ctrl+Alt+Shift+N | Navigation Tools... | `github.workbench.navigation_tools` |
 | Ctrl+Alt+Shift+V | List Speech Templates... | `github.workbench.list_speech` |
 | Ctrl+Alt+T | Transfer Repository... | `github.workbench.transfer_repository` |
 | Ctrl+Alt+W | Clone Wiki... | `github.workbench.clone_wiki` |
