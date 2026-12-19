@@ -188,4 +188,6 @@ def deliver_library_results(monkeypatch):
     from quill.ui import library_dialog as mod
 
     monkeypatch.setattr(mod, "_dispatch", lambda fn: fn())
-    monkeypatch.setattr(mod.wx, "CallAfter", lambda fn, *args: fn(*args))
+    from tests.wx_session import patch_call_after
+
+    patch_call_after(monkeypatch)

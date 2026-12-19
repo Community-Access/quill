@@ -32,7 +32,9 @@ def dialog(monkeypatch, tmp_path, work):
     )
     d._chosen_format = lambda: "txt"
     monkeypatch.setattr(ui, "_dispatch", work.append, raising=False)
-    monkeypatch.setattr(ui.wx, "CallAfter", lambda fn, *a: fn(*a))
+    from tests.wx_session import patch_call_after
+
+    patch_call_after(monkeypatch)
     return d
 
 
@@ -76,7 +78,9 @@ def test_cancel_between_sources_stops_requests(monkeypatch):
 def test_closed_library_drops_queued_download_outcome(tmp_path, monkeypatch):
     work, posted = [], []
     d = dialog(monkeypatch, tmp_path, work)
-    monkeypatch.setattr(ui.wx, "CallAfter", lambda fn, *args: posted.append(lambda: fn(*args)))
+    from tests.wx_session import patch_call_after
+
+    patch_call_after(monkeypatch, lambda fn, *args: posted.append(lambda: fn(*args)))
     monkeypatch.setattr("quill.core.library.http.fetch_bytes", lambda *a, **kw: b"fixture")
     d._download(open_after=True)
     work.pop()()
