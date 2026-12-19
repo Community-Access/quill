@@ -194,6 +194,7 @@ class ProblemsCommandsMixin(ProblemsHooksMixin):
         self, text: str, fixes: list[Any] | None, problem: Problem | None = None
     ) -> None:
         from quill.core.lsp.convert import apply_text_edits
+        from quill.core.selection import changed_span
 
         if not fixes:
             self._problems_say("No quick fix for this problem")
@@ -217,17 +218,11 @@ class ProblemsCommandsMixin(ProblemsHooksMixin):
             return
         fix = fixes[chosen]
         new_text = apply_text_edits(text, fix.edits)
-        start = 0
-        while start < min(len(text), len(new_text)) and text[start] == new_text[start]:
-            start += 1
-        end_old, end_new = len(text), len(new_text)
-        while end_old > start and end_new > start and text[end_old - 1] == new_text[end_new - 1]:
-            end_old -= 1
-            end_new -= 1
+        start, end_old, replacement = changed_span(text, new_text)
         # One span, one undo step: Ctrl+Z takes the whole fix back. The span
         # is in code points; the control counts UTF-16 units.
         self._problems_replace(
-            native_offset(text, start), native_offset(text, end_old), new_text[start:end_new]
+            native_offset(text, start), native_offset(text, end_old), replacement
         )
         self._problems_say(f"Fixed: {fix.title}")
         self._run_problem_check(lambda _report: None, quiet=True)
