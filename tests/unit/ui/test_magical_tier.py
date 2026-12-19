@@ -227,3 +227,67 @@ def test_each_command_has_a_menu_home(command_id: str) -> None:
         encoding="utf-8"
     )
     assert f'"{command_id}"' in menu, f"{command_id} has no menu row"
+
+
+# -- exact provenance (#4542) ---------------------------------------------------
+
+
+def test_a_same_sized_keystroke_after_a_sort_is_not_called_the_sort() -> None:
+    # Sort "b\na" -> "a\nb", then overwrite one character: same size, so the
+    # size comparison alone would have said the undo reversed the sort.
+    host = _Host("a\nc", undo_text="a\nb")
+    host.doc_text.record("Sorted lines", "b\na", "a\nb", result="a\nb")
+
+    host.undo_and_say_what_changed()
+
+    assert host.editor.undos == 1
+    assert host.announced == ["Undid the latest edit."]
+
+
+def test_a_real_sort_undo_is_described_once() -> None:
+    host = _Host("a\nb", undo_text="b\na")
+    host.doc_text.record("Sorted lines", "b\na", "a\nb", result="a\nb")
+
+    host.undo_and_say_what_changed()
+
+    assert host.announced == ["Undone: Sorted lines, same length."]
+
+
+def test_a_second_undo_after_the_sort_is_not_the_sort_again() -> None:
+    host = _Host("a\nb", undo_text="b\na")
+    host.doc_text.record("Sorted lines", "b\na", "a\nb", result="a\nb")
+    host.undo_and_say_what_changed()
+    host.editor.undo_text = "earlier"
+
+    host.undo_and_say_what_changed()
+
+    assert host.announced[-1] == "Undid the latest edit."
+
+
+def test_replace_document_text_records_the_result_fingerprint() -> None:
+    frame = MainFrame.__new__(MainFrame)
+    recorded: list[dict[str, object]] = []
+
+    def record_edit(action: str, before: str, after: str, **kwargs: object) -> None:
+        recorded.append(kwargs)
+
+    class _Ed:
+        def __init__(self) -> None:
+            self.value = "b\na"
+
+        def GetValue(self) -> str:  # noqa: N802 - wx's name
+            return self.value
+
+        def SetSelection(self, *_args: int) -> None:  # noqa: N802 - wx's name
+            pass
+
+    frame.editor = _Ed()
+    frame._refuse_edit_if_read_only = lambda: None  # type: ignore[method-assign]
+    frame._schedule_browse_prewarm = lambda: None  # type: ignore[method-assign]
+    frame._current_status_action = lambda: "Sorted lines"  # type: ignore[method-assign]
+    frame.record_edit = record_edit  # type: ignore[method-assign]
+    frame._atomic_replace = lambda *_args: None  # type: ignore[method-assign]
+
+    frame._replace_document_text("a\nb")
+
+    assert recorded and recorded[0]["result"] == "a\nb"

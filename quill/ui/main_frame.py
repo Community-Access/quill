@@ -9,7 +9,7 @@ import threading
 import time
 import webbrowser
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -574,6 +574,9 @@ class _DocumentTab:
     _indent_tone_last_level: int = -1
     _language_profile: object = None
     _language_profile_pinned: bool = False
+    # The last language (or "__braille__") detection suggested for this tab, so
+    # one document's suggestion never silences another's (#4546).
+    _language_suggestion: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1016,7 +1019,6 @@ class MainFrame(
         self._trusted_locations = set() if safe_mode else load_trusted_locations()
         self.session_id = str(uuid4())
         self._recovery_offers = begin_session_for(self.settings, self.session_id, safe_mode)
-        self._last_autosave_at: datetime | None = None
         self._autosave_interval = timedelta(
             seconds=int(getattr(self.settings, "autosave_interval_seconds", 30))
         )
@@ -7229,39 +7231,6 @@ class MainFrame(
                 return None
             return ("keep", "illuminate", "plain")[dialog.GetSelection()]
 
-    def _maybe_autosave(self) -> None:
-        if self._autosave_interval.total_seconds() <= 0:
-            return
-        now = datetime.now(UTC)
-        if (
-            self._last_autosave_at is not None
-            and now - self._last_autosave_at < self._autosave_interval
-        ):
-            return
-        # Skip snapshots when nothing has changed since the last one. This
-        # avoids spinning up identical 10 MB autosave files for a document
-        # that the user is just navigating through.
-        revision = getattr(self.document, "revision", 0)
-        last_revision = getattr(self, "_last_autosave_revision", None)
-        if last_revision == revision:
-            self._last_autosave_at = now
-            return
-        # Everything the writers need is captured here, on the UI thread, and
-        # nothing below this line touches wx (#1346): a multi-hundred-millisecond
-        # disk write mid-sentence was a periodic typing hitch on a large file.
-        # Rich tabs also snapshot the RTF bytes: TOM formatting never changes
-        # the plain text, so a text-only snapshot would lose formatting in a
-        # crash. Best-effort by the same contract as the text snapshot.
-        snapshot = replace(self.document)
-        rich_payload = self._rich_autosave_payload()
-        try:
-            caret = self.editor.GetInsertionPoint() if self.editor is not None else None
-        except Exception:  # noqa: BLE001 - a surface without a caret just skips it
-            caret = None
-        self._last_autosave_at = now
-        self._last_autosave_revision = revision
-        self._write_autosave_snapshot(snapshot, rich_payload, caret)
-
     def open_palette(self) -> None:
         """Open Command Palette (single press) or re-run last command (double press)."""
         if not hasattr(self, "_palette_dispatcher"):
@@ -8381,7 +8350,7 @@ class MainFrame(
         if choice_name == auto:
             tab._language_profile_pinned = False
             tab._language_profile = get_profile_for_path(tab.document.path)
-            self._last_language_suggestion = None  # allow auto-detection to re-suggest
+            tab._language_suggestion = None  # allow auto-detection to re-suggest
             self._apply_statusbar_layout()
             self._request_menu_refresh()
             self._set_status_quiet("Language: auto-detect from file")
@@ -12041,6 +12010,7 @@ class MainFrame(
             current_text[start:end],
             replacement,
             position=start,
+            result=updated_text,
         )
         self._atomic_replace(start, end, replacement)
         self.editor.SetSelection(start, start + len(replacement))
@@ -12058,7 +12028,9 @@ class MainFrame(
         message = str(getattr(self, "_status_message", "") or "").strip()
         return message or "Edit"
 
-    def record_edit(self, action: str, before: str, after: str, *, position: int = -1) -> None:
+    def record_edit(
+        self, action: str, before: str, after: str, *, position: int = -1, result: str | None = None
+    ) -> None:
         """Put one edit in the shared journal. Never raises.
 
         Never raises because it is bookkeeping on the edit path: a journal that
@@ -12066,7 +12038,7 @@ class MainFrame(
         (being told what changed) is worth strictly less than the edit itself.
         """
         try:
-            self.doc_text.record(action, before, after, position=position)
+            self.doc_text.record(action, before, after, position=position, result=result)
         except Exception:  # noqa: BLE001 - bookkeeping must never break an edit
             return
 
