@@ -102,6 +102,7 @@ class FormControl:
 class _FormReader(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
+        self.unsupported = False
         self.controls: list[FormControl] = []
         self.ids: dict[str, FormControl] = {}
         self.labels: dict[str, str] = {}
@@ -118,10 +119,11 @@ class _FormReader(HTMLParser):
             self._in_label, self._label_for, self._label_words = True, a.get("for", ""), []
         elif tag == "input" and a.get("name"):
             kind = a.get("type", "text").lower()
+            if kind == "radio" or (kind == "hidden" and a["name"] != "widget-id"):
+                self.unsupported = True
+                return
             if kind in ("hidden", "submit", "button", "image", "file", "reset"):
                 return
-            if kind == "radio":
-                return  # radios are rare in widget forms; left as WordPress has them
             control = FormControl(
                 a["name"],
                 "",
@@ -134,6 +136,8 @@ class _FormReader(HTMLParser):
             self._textarea = FormControl(a["name"], "", "multiline")
             self._add(self._textarea, a.get("id", ""))
         elif tag == "select" and a.get("name"):
+            if "multiple" in a:
+                self.unsupported = True
             self._select = FormControl(a["name"], "", "choice")
             self._add(self._select, a.get("id", ""))
         elif tag == "option" and self._select is not None:
@@ -172,11 +176,13 @@ class _FormReader(HTMLParser):
             self._textarea.value += data
 
 
-def form_fields(form_html: str) -> list[FormControl]:
+def form_fields(form_html: str, *, require_complete: bool = False) -> list[FormControl]:
     """The controls of a widget's own form, each named by its label."""
     reader = _FormReader()
     reader.feed(form_html)
     reader.close()
+    if require_complete and reader.unsupported:
+        raise ValueError("Edit this widget in WordPress to keep all its settings.")
     for element_id, words in reader.labels.items():
         control = reader.ids.get(element_id)
         if control is not None and words:

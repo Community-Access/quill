@@ -579,3 +579,24 @@ def test_cancel_at_the_shared_picker_never_uploads_or_creates_a_draft(
     assert paths == [episode_audio] and episode_audio.is_file()
     assert not engines.transcribed and not wp.host.text
     assert not wp_site.sent("POST", f"{API}/media")
+
+
+@pytest.mark.parametrize("switch", [True, False])
+def test_late_embed_lookup_leaves_current_document_alone(
+    wp, wp_site, wp_dialogs, engines, monkeypatch, switch
+):
+    text = "::: embed https://youtu.be/abc\n"
+    open_document(wp, text, text_format="markdown")
+    wp_site.on("GET", "/wp-json/oembed/1.0/proxy", OEMBED)
+    queued = []
+    monkeypatch.setattr(wp, "background", lambda _, work, done: queued.append(lambda: done(work())))
+    wp.cmd_name_embeds()
+    if switch:
+        open_document(wp, text, text_format="markdown")
+    else:
+        wp.host.text += "Edited"
+    expected = wp.host.text
+    queued[0]()
+    assert wp.host.text == expected
+    assert not working(wp).properties["islands"]
+    assert "Name Embeds" in wp.host.announced[-1]
