@@ -455,7 +455,7 @@ class ConnectionRouteMixin:
                     self.chatgpt.mark_ended_by_openai()
                 except Exception:  # noqa: BLE001 - the sentence still holds
                     pass
-                return self._keyed(revoked_sentence(CHATGPT))
+                return self._keyed(revoked_sentence(connection))
             limited = isinstance(error, ChatGptLimitError) and not isinstance(
                 error, ChatGptBusyError
             )

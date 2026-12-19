@@ -105,7 +105,44 @@ def test_testing_the_key_lists_the_models_then_asks_the_chosen_one(
         dialog._on_test(None)
         assert asked == ["gpt-6"]
         assert dialog.model.GetCount() == 2
-        assert said[-1] == "The key works with OpenAI. 2 models are listed, and gpt-6 answered."
+        assert said[-1] == (
+            "The key you typed works with OpenAI. 2 models are listed, and gpt-6 answered."
+        )
+    finally:
+        dialog.Destroy()
+
+
+@pytest.mark.parametrize(
+    ("stored", "environment", "subject"),
+    [
+        ("sk-saved", "", "The saved key"),
+        ("sk-saved", "sk-env", "The saved key"),  # the saved key outranks the environment
+        ("", "sk-env", "The key set in the environment"),
+    ],
+)
+def test_testing_the_key_names_the_key_it_tested(
+    wx_app, dialog_module, monkeypatch, stored, environment, subject
+):
+    """#2525: Test the Key says whether it tested the saved key or the environment's."""
+    import quill.core.assistant_ai as assistant_ai
+
+    monkeypatch.setattr(assistant_ai, "_cs_load", lambda _target: stored or None)
+    monkeypatch.setenv("OPENAI_API_KEY", environment)
+    monkeypatch.setattr(dialog_module, "has_own_key", lambda *_a: True)
+    tested: list[str] = []
+    monkeypatch.setattr(
+        dialog_module,
+        "list_models",
+        lambda key, *_a, **_k: (tested.append(key), (["gpt-6", "gpt-4o"], ""))[1],
+    )
+    monkeypatch.setattr(assistant_ai, "test_chat", lambda _connection, _key: (True, ""))
+    said: list[str] = []
+    dialog = dialog_module.OwnKeyDialog(None, _Settings(), said.append)
+    try:
+        dialog.key.SetValue("")
+        dialog._on_test(None)
+        assert tested == [stored or environment]
+        assert said[-1] == f"{subject} works with OpenAI. 2 models are listed, and gpt-6 answered."
     finally:
         dialog.Destroy()
 

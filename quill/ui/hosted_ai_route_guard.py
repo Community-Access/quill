@@ -64,9 +64,18 @@ class RouteGuardMixin:
     def confirm_auto_retry(
         self, error: BaseException, failed_connection: str, requires: tuple[str, ...]
     ) -> str:
-        """Ask before retrying an Auto request through a different ready provider."""
+        """Ask before retrying an Auto request through a different ready provider.
+
+        Never for an agent task, even in Auto (codex.md 10A.15, decision 15): a
+        task may already have acted on an approval before it failed, and a
+        retry elsewhere could do it twice. Never for a limit either: a limit is
+        not a connectivity failure, so it is said once and nothing is offered.
+        """
+        from quill.core.ai.connection_caps import AGENT_TOOLS
         from quill.core.ai.fallback import CONNECTIVITY_FAILURES, classify_exception
 
+        if AGENT_TOOLS in requires:
+            return ""
         if self.connection != "auto" or classify_exception(error) not in CONNECTIVITY_FAILURES:
             return ""
         candidate = self.auto_connection(requires, exclude=(failed_connection,))

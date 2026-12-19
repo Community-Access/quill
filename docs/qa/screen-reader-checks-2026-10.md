@@ -10,6 +10,14 @@ Try them with NVDA, JAWS and Narrator where you can. When something is wrong,
 write down the check, the screen reader and its version, and exactly what you
 heard. Never put document text, passwords or keys in a report.
 
+Every failure is recorded in three parts: what you heard, **the sentence it
+should have said**, and the reader and version. The second part is the
+acceptance record. A fix is done when this check is run again and the app says
+that sentence; passing automated tests do not close it on their own (see "How
+we respond" in [ACCESSIBILITY.md](../ACCESSIBILITY.md#how-we-respond)). For
+example: heard "Edit, multi-line, blank"; should have said "Reply ready, 3
+lines. Press F6 to read it."; NVDA 2026.4.
+
 This list used to live in the working file qc.md, which was retired on
 2026-10-03 once all its code work was done. The app-by-app sign-off sheets in
 this folder are still the place to start for a release; this page covers what

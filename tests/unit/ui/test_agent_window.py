@@ -430,6 +430,27 @@ def test_tagged_sdk_progress_is_written_and_announced(world) -> None:
     assert world.said == [summary]
 
 
+def test_an_update_will_not_restart_under_a_running_task_or_an_unsent_instruction(
+    world,
+) -> None:
+    """#2560: the window tells the shared updater what a restart would lose."""
+    from quill.core.work_in_progress import why_not_now
+
+    harness = _Harness([], block=threading.Event())
+    window = world.make(harness, submit=lambda *a, **k: None)
+    window.Show()
+    window.instruction.SetValue("Fix the headings")
+    assert why_not_now() == "An instruction typed in Do a Document Task has not been sent"
+    window.send()
+    assert why_not_now() == "Do a Document Task is still running a task"
+    window.stop()
+    window._running = False  # the worker would report the stop on the UI thread
+    assert why_not_now() == ""
+    window.Hide()
+    window.instruction.SetValue("Draft")
+    assert why_not_now() == ""  # a closing window holds nothing back
+
+
 # -- why a task stopped (#2612), a hold at a limit (#2617), ask-first (#2578) ------ #
 
 
