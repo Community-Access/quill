@@ -33,6 +33,8 @@ import shlex
 import shutil
 import subprocess
 import sys
+import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -441,29 +443,81 @@ class EngineResult:
     unavailable: bool = False
 
 
-def _default_runner(command: list[str], stdin_text: str, timeout: float) -> tuple[int, str, str]:
+#: The most an engine (or a Node Quillin) may write on either stream (#2429).
+MAX_ENGINE_OUTPUT_BYTES = 4 * 1024 * 1024
+#: Return code the default runner reports when it stopped an engine for size.
+OUTPUT_TOO_LARGE = -2
+
+
+def _read_capped(stream: Any, sink: bytearray, over: threading.Event, cap: int) -> None:
+    try:
+        while True:
+            chunk = stream.read(65536)
+            if not chunk:
+                return
+            room = cap - len(sink)
+            sink += chunk[: max(room, 0)]
+            if len(chunk) > room:
+                over.set()
+                return
+    except (OSError, ValueError):
+        return
+
+
+def _default_runner(
+    command: list[str], stdin_text: str, timeout: float, *, cap: int = MAX_ENGINE_OUTPUT_BYTES
+) -> tuple[int, str, str]:
+    """Run *command* with a time limit and a size limit on what it writes.
+
+    ``subprocess.run(capture_output=True)`` holds every byte a child writes,
+    so a runaway engine could fill memory; here each stream stops at *cap*
+    and the child is ended, reported as :data:`OUTPUT_TOO_LARGE`.
+    """
     from quill.core.ai.harness_credentials import scrubbed_child_env
 
-    completed = subprocess.run(  # noqa: S603 - command is user-consented and configured
+    process = subprocess.Popen(  # noqa: S603 - command is user-consented and configured
         command,
-        input=stdin_text,
-        capture_output=True,
-        text=True,
-        # The JSONL protocol is UTF-8. Without this the child's output is read
-        # with the locale code page (cp1252), which garbles every non-ASCII
-        # character and raises UnicodeDecodeError on bytes cp1252 leaves
-        # undefined (review of the shared UI and platform layers).
-        encoding="utf-8",
-        errors="replace",
-        timeout=timeout,
-        check=False,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         # No console window from the GUI process: a screen reader reads its title.
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         # An engine that needs a key gets it through its own configuration,
         # never by inheriting QUILL's exported cloud API keys.
         env=scrubbed_child_env(),
     )
-    return completed.returncode, completed.stdout, completed.stderr
+    out, err, over = bytearray(), bytearray(), threading.Event()
+    readers = [
+        threading.Thread(target=_read_capped, args=(process.stdout, out, over, cap), daemon=True),
+        threading.Thread(target=_read_capped, args=(process.stderr, err, over, cap), daemon=True),
+    ]
+    for reader in readers:
+        reader.start()
+    try:
+        if process.stdin is not None:
+            try:
+                process.stdin.write(stdin_text.encode("utf-8"))
+                process.stdin.close()
+            except OSError:
+                pass  # a child that exits without reading says why on stderr
+        deadline = time.monotonic() + timeout
+        while process.poll() is None:
+            if over.is_set():
+                break
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(command, timeout)
+            time.sleep(0.01)
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        for reader in readers:
+            reader.join(1.0)
+    # The JSONL protocol is UTF-8; read it as such, never the locale code page.
+    stdout, stderr = out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+    if over.is_set():
+        return OUTPUT_TOO_LARGE, "", stderr
+    return int(process.returncode), stdout, stderr
 
 
 def run_request(
@@ -509,6 +563,15 @@ def run_request(
             ok=False, error=f"The {config.engine_id} engine sent unreadable output: {error}"
         )
 
+    if returncode == OUTPUT_TOO_LARGE:
+        limit = MAX_ENGINE_OUTPUT_BYTES // (1024 * 1024)
+        return EngineResult(
+            ok=False,
+            error=(
+                f"The {config.engine_id} engine wrote more than {limit} MB, so it was "
+                "stopped. Ask its author to send a shorter reply."
+            ),
+        )
     if returncode != 0:
         detail = stderr.strip() or f"exit code {returncode}"
         return EngineResult(ok=False, error=f"The {config.engine_id} engine failed: {detail}")
