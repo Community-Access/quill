@@ -54,7 +54,8 @@ def _episode_file_names(shows: Iterable[Any]) -> set[str]:
     """Every file name these shows' episodes are saved under (and companions).
 
     Built the way the Download All verb builds its rows, so the names agree
-    with what :func:`quill.core.radio.downloadable.suggested_filename` wrote.
+    with what :func:`quill.core.radio.downloadable.suggested_filename` wrote --
+    and with the untagged name it wrote before #4694 row 29.
     """
     from quill.core.radio import downloadable
     from quill.core.radio.models import RadioStation
@@ -68,8 +69,11 @@ def _episode_file_names(shows: Iterable[Any]) -> set[str]:
             station = RadioStation(
                 name=str(getattr(episode, "title", "") or "") or "Episode", stream_url=url
             )
-            base = downloadable.suggested_filename(station, url=url)
-            names.update((base + suffix).casefold() for suffix in _COMPANION_SUFFIXES)
+            for base in (
+                downloadable.suggested_filename(station, url=url),
+                downloadable.legacy_filename(station, url=url),
+            ):
+                names.update((base + suffix).casefold() for suffix in _COMPANION_SUFFIXES)
     return names
 
 
