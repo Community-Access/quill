@@ -23,6 +23,9 @@ class _Items:
     def dispatch_workflow(self, repo: str, workflow_id: str, ref: str) -> None:
         self.sent.append((repo, workflow_id, ref))
 
+    def fetch_default_branch(self, repo: str) -> str:
+        return "trunk"
+
 
 class _Window(GitHubWorkbenchRunsMixin):
     signed_in = True
@@ -31,6 +34,7 @@ class _Window(GitHubWorkbenchRunsMixin):
         self.items, self.answers = _Items(), list(answers)
         self.said: list[str] = []
         self.asked: list[tuple[Any, ...]] = []
+        self.prefills: list[Any] = []
         self.frame = SimpleNamespace(reload=lambda: None)
 
     def _repo_for(self, ref: Any) -> str:
@@ -46,7 +50,8 @@ class _Window(GitHubWorkbenchRunsMixin):
         self.asked.append(a)
         return bool(self.answers.pop(0))
 
-    def _ask_text(self, *_a: Any, **_k: Any) -> str:
+    def _ask_text(self, *_a: Any, **k: Any) -> str:
+        self.prefills.append(k.get("value"))
         return str(self.answers.pop(0))
 
 
@@ -76,3 +81,11 @@ def test_no_or_a_blank_branch_runs_nothing() -> None:
     window2._do_run_workflow(SimpleNamespace(instance="o/r"), CI)
     assert window.items.sent == [] and window2.items.sent == []
     assert window.said == [] and window2.said == []
+
+
+def test_the_branch_box_starts_at_the_repository_s_default_branch() -> None:
+    """#4704 Row 30: it was always "main", whatever the repository's default."""
+    window = _Window(["trunk", True])
+    window._do_run_workflow(SimpleNamespace(instance="o/r"), CI)
+    assert window.prefills == ["trunk"]
+    assert window.items.sent == [("o/r", "77", "trunk")]

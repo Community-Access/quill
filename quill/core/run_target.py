@@ -14,6 +14,7 @@ decision can be unit-tested without ``wx``.
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -22,6 +23,7 @@ __all__ = [
     "RunTarget",
     "classify_target",
     "is_dangerous_executable",
+    "is_remote_or_device_path",
     "target_at_cursor",
 ]
 
@@ -66,6 +68,32 @@ DANGEROUS_SUFFIXES: frozenset[str] = frozenset({
     ".docm",
     ".xlsm",
     ".pptm",
+    # More types Windows runs or installs on open (#4704 Row 14).
+    ".py",
+    ".pyw",
+    ".jnlp",
+    ".application",
+    ".inf",
+    ".theme",
+    ".themepack",
+    ".dotm",
+    ".xlam",
+    ".ppam",
+    ".library-ms",
+    ".search-ms",
+    ".diagcab",
+    ".msix",
+    ".msixbundle",
+    ".appx",
+    ".appxbundle",
+    ".appinstaller",
+    ".msp",
+    ".mst",
+    ".gadget",
+    ".ws",
+    ".psd1",
+    ".ps1xml",
+    ".job",
 })
 
 _ALLOWED_URL_SCHEMES: frozenset[str] = frozenset({"http", "https", "mailto"})
@@ -109,13 +137,46 @@ class RunTarget:
         )
 
 
+def _pathext_suffixes() -> frozenset[str]:
+    """The extensions this machine's ``PATHEXT`` says Windows runs as programs."""
+    raw = os.environ.get("PATHEXT", "")
+    return frozenset(
+        part.strip().lower() for part in raw.split(";") if part.strip().startswith(".")
+    )
+
+
+def is_remote_or_device_path(path: str) -> bool:
+    """``True`` for a UNC (``\\\\server\\share``) or device (``\\\\?\\``) path.
+
+    Opening one hands this machine's credentials to whatever answers at that
+    server (an NTLM leak), so it is never launched from text (#4704 Row 14).
+    """
+    value = path.strip()
+    return value.startswith(("\\\\", "//"))
+
+
 def is_dangerous_executable(path: str) -> bool:
-    """Return ``True`` when ``path`` ends in an executable/script extension."""
+    """Return ``True`` when ``path`` ends in an executable/script extension.
+
+    Windows ignores trailing dots and spaces (``evil.exe.`` runs ``evil.exe``)
+    and a stream suffix (``evil.exe::$DATA``), so both are removed before the
+    extension is read; any other colon in the file name is ambiguous and is
+    refused. ``PATHEXT`` is honoured as well as the fixed list.
+    """
     try:
-        suffix = Path(path).suffix.lower()
+        name = Path(path.strip()).name
     except (ValueError, OSError):
         return True
-    return suffix in DANGEROUS_SUFFIXES
+    if not name:
+        return False
+    if ":" in name:
+        stem = name.split(":", 1)[0].rstrip(" .")
+        if not name.lower().endswith("::$data") or not stem:
+            return True
+        name = stem
+    name = name.rstrip(" .")
+    suffix = Path(name).suffix.lower()
+    return suffix in DANGEROUS_SUFFIXES or suffix in _pathext_suffixes()
 
 
 def target_at_cursor(text: str, cursor: int, selection: str = "") -> str:
@@ -167,6 +228,13 @@ def classify_target(token: str) -> RunTarget:
         return RunTarget(f"https://{value}", "url", safe=True)
 
     # Treat anything else as a filesystem path.
+    if is_remote_or_device_path(value):
+        return RunTarget(
+            value,
+            "path",
+            safe=False,
+            reason="Refusing to open a network or device path from text",
+        )
     if is_dangerous_executable(value):
         return RunTarget(
             value,

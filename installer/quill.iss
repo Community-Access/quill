@@ -1145,17 +1145,32 @@ end;
 procedure PutNotepadBack(CurUninstallStep: TUninstallStep);
 var
   Keys: TArrayOfString;
+  I: Integer;
+begin
+  if (CurUninstallStep <> usUninstall) or not IsAdmin then
+    Exit;
+  if NotepadKeysPointingHere(Keys) = 0 then
+    Exit;
+  for I := 0 to GetArrayLength(Keys) - 1 do
+    RegDeleteValue(HKLM64, Keys[I], 'Debugger');
+end;
+
+// Without administrator rights the Debugger values cannot be removed here, and
+// removing the program anyway would leave every Notepad launch failing. So the
+// change is asked for up front, and if Notepad would still point here (a silent
+// uninstall, or a declined prompt) the uninstall stops: QUILL stays, and so does
+// a working Notepad (#4704 Row 33).
+<event('InitializeUninstall')>
+function NotepadStillWorks: Boolean;
+var
+  Keys: TArrayOfString;
   I, ResultCode: Integer;
   Params: String;
 begin
-  if (CurUninstallStep <> usUninstall) or (NotepadKeysPointingHere(Keys) = 0) then
+  Result := True;
+  if IsAdmin or (NotepadKeysPointingHere(Keys) = 0) then
     Exit;
-  if IsAdmin then
-  begin
-    for I := 0 to GetArrayLength(Keys) - 1 do
-      RegDeleteValue(HKLM64, Keys[I], 'Debugger');
-  end
-  else if not UninstallSilent then
+  if not UninstallSilent then
   begin
     // One administrator prompt for every key, the same command the app runs.
     Params := '/d /s /c "';
@@ -1171,6 +1186,15 @@ begin
       'Windows will ask for administrator approval next.', mbInformation, MB_OK);
     ShellExec('runas', ExpandConstant('{cmd}'), Params, '', SW_HIDE,
       ewWaitUntilTerminated, ResultCode);
+  end;
+  if NotepadKeysPointingHere(Keys) > 0 then
+  begin
+    Result := False;
+    Log('Uninstall stopped: Notepad still opens QUILL and that could not be undone.');
+    if not UninstallSilent then
+      MsgBox('Notepad still opens QUILL, and Windows did not allow that to be undone. ' +
+        'The uninstall has stopped so that Notepad keeps working. Turn off Open QUILL ' +
+        'Instead of Notepad in QUILL, or uninstall as an administrator.', mbError, MB_OK);
   end;
 end;
 

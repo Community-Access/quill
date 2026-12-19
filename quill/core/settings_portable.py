@@ -74,6 +74,9 @@ class PortabilityReport:
     carried: int = 0
     #: The app a refused file belongs to, when it is another app's backup.
     foreign_app: str = ""
+    #: Settings the file lacked kept this machine's current value rather than
+    #: the default (an import onto a running configuration).
+    kept_current: bool = False
 
     def summary(self) -> str:
         """One sentence naming every number that is not zero.
@@ -87,10 +90,14 @@ class PortabilityReport:
             count = len(self.added_since)
             # App-neutral: this module is shared, and a Weather backup saying
             # "added to QUILL" would be describing the wrong app.
+            kept = (
+                "this computer's setting"
+                if self.kept_current
+                else f"{'its' if count == 1 else 'their'} default"
+            )
             parts.append(
                 f"{count} added since this file was written "
-                f"({'it' if count == 1 else 'they'} kept "
-                f"{'its' if count == 1 else 'their'} default)"
+                f"({'it' if count == 1 else 'they'} kept {kept})"
             )
         if self.local:
             count = len(self.local)

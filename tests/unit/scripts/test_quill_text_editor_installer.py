@@ -91,3 +91,17 @@ def test_uninstall_puts_notepad_back_but_only_our_values() -> None:
     assert "Pos('--notepad'" in code
     assert "RegDeleteValue(HKLM64" in code
     assert "RegDeleteKey" not in code  # Microsoft's own keys are left alone
+
+
+def test_an_uninstall_that_cannot_put_notepad_back_stops_first() -> None:
+    """#4704 Row 33: a silent or declined non-admin uninstall left Notepad
+    pointing at a deleted program. It now stops before removing anything."""
+    code = _text().split("[Code]", 1)[1]
+    start = code.index("<event('InitializeUninstall')>")
+    body = code[start : code.index("end;\n\n", start)]
+    assert "function NotepadStillWorks: Boolean;" in body
+    assert "if IsAdmin or (NotepadKeysPointingHere(Keys) = 0) then" in body
+    assert "if NotepadKeysPointingHere(Keys) > 0 then" in body
+    assert "Result := False;" in body
+    # A silent uninstall never prompts; it stops and logs instead.
+    assert "if not UninstallSilent then" in body and "Log('Uninstall stopped" in body
