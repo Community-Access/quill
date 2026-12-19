@@ -137,3 +137,23 @@ def test_signed_out_expansion_uses_rest_and_marks_other_repositories(monkeypatch
     tree = IssueTree([parent], open_only=True)
     tree.finish(tree.begin(parent), page)
     assert tree.visible() == [parent]
+
+
+def test_plan_cache_has_a_schema_and_preserves_a_future_view(tmp_path):
+    import json
+
+    from quill.core.github.issue_tree_cache import PlanCache
+
+    cache = PlanCache("github.com", "user", "o/r", tmp_path)
+    cache.set_place("issues", "tree", ("root",), set())
+    data = json.loads(cache.path.read_text())
+    assert data["schema_version"] == 1
+    data.pop("schema_version")
+    cache.path.write_text(json.dumps(data))
+    assert PlanCache("github.com", "user", "o/r", tmp_path).place("issues")[0] == "tree"
+    data["schema_version"] = 2
+    cache.path.write_text(json.dumps(data))
+    newer = PlanCache("github.com", "user", "o/r", tmp_path)
+    assert newer.place("issues")[0] == ""
+    newer.set_place("issues", "list", (), set())
+    assert json.loads(cache.path.read_text()) == data
