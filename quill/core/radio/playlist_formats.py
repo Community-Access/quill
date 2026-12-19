@@ -33,7 +33,7 @@ is refused loudly.
 from __future__ import annotations
 
 import re
-from urllib.parse import urlparse
+from urllib.parse import ParseResult, urlparse
 from xml.etree.ElementTree import Element
 
 from quill.core.error_codes import CodedError
@@ -69,12 +69,26 @@ def _name_from_url(url: str) -> str:
     Same rule as ``playlist_import._name_from_url`` so an entry that arrives via
     PLS and the same entry via M3U get the same name.
     """
-    host = urlparse(url).hostname or url
+    parts = split_url(url)
+    host = (parts.hostname if parts else None) or url
     return host[4:] if host.startswith("www.") else host
 
 
+def split_url(url: str) -> ParseResult | None:
+    """*url* parsed, or None when it cannot be (``http://[abc``, port 99999999).
+
+    One malformed entry must cost that entry, not the playlist (#4697).
+    """
+    try:
+        parts = urlparse(url)
+        _port = parts.port  # an out-of-range port raises only when asked
+    except ValueError:
+        return None
+    return parts
+
+
 def _playable(url: str) -> bool:
-    return url.lower().startswith(_PLAYABLE_SCHEMES)
+    return url.lower().startswith(_PLAYABLE_SCHEMES) and split_url(url) is not None
 
 
 def _stations(pairs: list[tuple[str, str]]) -> list[RadioStation]:
@@ -334,7 +348,8 @@ def sniff(text: str, *, url: str = "", content_type: str = "") -> str:
     """
     body = (text or "").lstrip().removeprefix("\ufeff").lstrip()
     lowered_type = (content_type or "").split(";")[0].strip().lower()
-    extension = (urlparse(url).path.rsplit(".", 1)[-1] if "." in urlparse(url).path else "").lower()
+    path = parts.path if (parts := split_url(url)) else ""
+    extension = (path.rsplit(".", 1)[-1] if "." in path else "").lower()
 
     # Body first for the M3U family, because the extension cannot resolve it.
     if body.startswith("#EXTM3U") or _HLS_TAG_RE.search(body):

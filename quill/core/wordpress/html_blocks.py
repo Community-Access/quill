@@ -81,6 +81,12 @@ class _Node:
         return [c for c in self.children if isinstance(c, _Node)]
 
 
+#: How deep elements may nest. Deeper ones are kept, as the children of the
+#: element at this depth, so ``'<div>' * 5000`` cannot exhaust Python's stack
+#: in the recursive walks below (#4697); no real page comes near it.
+_MAX_DEPTH = 64
+
+
 class _Tree(HTMLParser):
     """A forgiving tree: the implicit closes HTML allows, and stray end tags ignored."""
 
@@ -111,7 +117,7 @@ class _Tree(HTMLParser):
             self._close_to(self._last("dt", "dd"))
         node = _Node(tag, attrs)
         self.stack[-1].children.append(node)
-        if tag not in _VOID:
+        if tag not in _VOID and len(self.stack) <= _MAX_DEPTH:
             self.stack.append(node)
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:

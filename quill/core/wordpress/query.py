@@ -453,7 +453,7 @@ def _ids(value: Any, label: str) -> list[int]:
     items = value if isinstance(value, (list, tuple, set, frozenset)) else [value]
     try:
         return [int(v) for v in items if str(v).strip()]
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise QueryError(f"{label} needs ids, which are numbers.") from exc
 
 
@@ -489,10 +489,15 @@ def _apply(attr: Attribute, cond: Condition, params: _Params, now: datetime) -> 
         elif op == "after":
             out[after] = _iso(cond.value)
         elif op == "between":
+            if not isinstance(cond.value, (list, tuple)) or len(cond.value) != 2:
+                raise QueryError(f"{attr.label} between needs two dates.")
             start, end = cond.value
             out[after], out[before] = _iso(start), _iso(end)
         else:
-            out[after] = _iso(now - timedelta(days=int(cond.value)))
+            try:
+                out[after] = _iso(now - timedelta(days=int(cond.value)))
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise QueryError(f"{attr.label} needs a number of days.") from exc
         return
     if attr.kind == "terms":
         ids = _ids(cond.value, attr.label)
@@ -526,12 +531,18 @@ def _apply(attr: Attribute, cond: Condition, params: _Params, now: datetime) -> 
         out[name] = values
         return
     if attr.kind == "choice":
-        (value,) = _strings(cond.value) or [""]
+        values = _strings(cond.value) or [""]
+        if len(values) > 1:
+            raise QueryError(f"{attr.label} takes one value, not {len(values)}.")
+        value = values[0]
         _check_values(attr, [value])
         out[name] = value
         return
     if attr.kind in ("number", "id"):
-        out[name] = _ids(cond.value, attr.label)[0]
+        numbers = _ids(cond.value, attr.label)
+        if len(numbers) != 1:
+            raise QueryError(f"{attr.label} needs one number.")
+        out[name] = numbers[0]
         return
     text = str(cond.value or "").strip()
     if text:

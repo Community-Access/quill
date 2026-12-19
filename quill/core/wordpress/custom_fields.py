@@ -46,6 +46,8 @@ class CustomFields:
     site_values: dict[str, Any] = field(default_factory=dict)
     #: Key -> JSON type ("string", "integer", "number", "boolean", "array", "object").
     types: dict[str, str] = field(default_factory=dict)
+    #: Key -> the field's schema, for the limits a number must keep to (minimum, maximum).
+    specs: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: The lists and groups, each edited on its own (WP-R-033).
     structured: list[shapes.StructuredField] = field(default_factory=list)
     #: How many registered fields QUILL cannot edit safely, left as they are.
@@ -183,6 +185,7 @@ def build_form(
         current = kept.get(key, values.get(key, spec.get("default")))
         out.site_values[key] = values.get(key, spec.get("default"))
         out.types[key] = shapes.json_type(spec)
+        out.specs[key] = dict(spec)
         out.fields.append(field_for(key, spec, current, help_text=help_for(key, spec)))
     for f, label in zip(out.fields, assign_access_keys([f.label for f in out.fields]), strict=True):
         f.label = label
@@ -234,22 +237,17 @@ def changes(form: CustomFields, answers: Mapping[str, Any]) -> dict[str, Any]:
     """The fields whose answer differs from the site's value, typed for the site.
 
     Raises :class:`FieldValueError` naming the field when a number field holds
-    something that is not a number.
+    something that is not a number, nan or infinity, or a number outside the
+    schema's ``minimum``/``maximum`` (#4697); its ``reason`` says which.
     """
     out: dict[str, Any] = {}
     labels = {f.key: f.label.replace("&", "").rstrip(":") for f in form.fields}
     for key, answer in answers.items():
         kind = form.types.get(key, "string")
         value: Any = answer
-        if kind in ("integer", "number") and not isinstance(answer, (int, float)):
-            text = str(answer).strip()
-            if not text:
-                value = None
-            else:
-                try:
-                    value = int(text) if kind == "integer" else float(text)
-                except ValueError as exc:
-                    raise FieldValueError(labels.get(key, key)) from exc
+        if kind in ("integer", "number"):
+            spec = form.specs.get(key) or {"type": kind}
+            value = shapes.coerce(spec, answer, labels.get(key, key))
         before = form.site_values.get(key)
         if value == before or (value in ("", None) and before in ("", None)):
             continue

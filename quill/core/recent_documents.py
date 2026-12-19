@@ -80,7 +80,7 @@ def clamp_limit(value: object) -> int:
         return DEFAULT_LIMIT
     try:
         number = int(value)
-    except ValueError:
+    except (ValueError, OverflowError):  # OverflowError: int(float("inf")) (#4697)
         return DEFAULT_LIMIT
     return max(LIMIT_MIN, min(LIMIT_MAX, number))
 

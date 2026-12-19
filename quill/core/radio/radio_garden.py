@@ -89,7 +89,10 @@ def station_id(text: str) -> str:
     value = text.strip()
     if not value or any(ch.isspace() for ch in value):
         return ""
-    parts = urllib.parse.urlsplit(value if "://" in value else f"https://{value}")
+    try:
+        parts = urllib.parse.urlsplit(value if "://" in value else f"https://{value}")
+    except ValueError:  # "http://[abc" is not a station page (#4697)
+        return ""
     host = (parts.hostname or "").lower().removeprefix("www.")
     if host != HOST:
         return ""

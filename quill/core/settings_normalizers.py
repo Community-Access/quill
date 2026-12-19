@@ -7,6 +7,7 @@ budget. This module is UI-framework-agnostic and has no dependency on the
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 STATUS_BAR_ITEMS: tuple[str, ...] = (
@@ -186,6 +187,21 @@ def _clamp_int(raw: object, fallback: int, minimum: int, maximum: int) -> int:
     if value > maximum:
         value = maximum
     return value
+
+
+def _clamp_float(raw: object, fallback: float, minimum: float, maximum: float) -> float:
+    """Like :func:`_clamp_int` for a float: NaN, infinity or a non-number fall back.
+
+    JSON ``NaN`` and ``1e999`` parse to non-finite floats that slip past ``<``
+    and ``>`` comparisons, so they are refused before clamping (#4697).
+    """
+    try:
+        value = float(raw) if isinstance(raw, (int, float, str)) else fallback
+    except (TypeError, ValueError):
+        value = fallback
+    if not math.isfinite(value):
+        value = fallback
+    return min(max(value, minimum), maximum)
 
 
 #: Browse Mode's follow-on timeout presets. Anything else read from a settings
