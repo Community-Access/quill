@@ -575,6 +575,9 @@ class _DocumentTab:
     _indent_tone_last_level: int = -1
     _language_profile: object = None
     _language_profile_pinned: bool = False
+    # The last language (or "__braille__") detection suggested for this tab, so
+    # one document's suggestion never silences another's (#4546).
+    _language_suggestion: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -8484,7 +8487,7 @@ class MainFrame(
         if choice_name == auto:
             tab._language_profile_pinned = False
             tab._language_profile = get_profile_for_path(tab.document.path)
-            self._last_language_suggestion = None  # allow auto-detection to re-suggest
+            tab._language_suggestion = None  # allow auto-detection to re-suggest
             self._apply_statusbar_layout()
             self._request_menu_refresh()
             self._set_status_quiet("Language: auto-detect from file")
