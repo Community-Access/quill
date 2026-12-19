@@ -29,6 +29,9 @@ def tree_key(state, event, focus):
     wx = frame._wx
     row = frame.selected_row()
     marks = state.marks
+    if marks.ids and code == getattr(wx, "WXK_DELETE", None) and not event.HasAnyModifiers():
+        frame._say("Press Escape to clear the marks before using Delete on the focused issue.")
+        return True
     target = None
     if code == wx.WXK_ESCAPE and not ctrl and not shift and marks.ids:
         words = marks.clear()
@@ -162,6 +165,9 @@ def marked_close(state):
         if not state.current():
             return
         changed = {ctx.node_id for ctx in result.confirmed}
+
+        state.marks.ids.difference_update(changed)
+        state.marks.last_group = None
 
         def update(row):
             return (

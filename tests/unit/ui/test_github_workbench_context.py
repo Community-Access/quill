@@ -86,3 +86,49 @@ def test_close_cancel_preview_and_changed_selection_stop_dispatch():
     frame.issue_context = Mock(side_effect=[ctx, replace(ctx, number=4)])
     assert intercept(frame, command)
     assert "changed" in frame._say.call_args.args[0]
+
+
+def test_issue_popup_anchors_to_tree_or_list_and_checks_pointer_target(monkeypatch):
+    from quill.ui import github_workbench_context as menus
+    from quill.ui.workbench_frame_actions import WorkbenchActionsMixin
+
+    control = Mock()
+    rect = SimpleNamespace(x=16, y=25, height=18)
+    control.GetBoundingRect.return_value = control.GetItemRect.return_value = rect
+    item = Mock()
+    control.HitTest.return_value = (item, 1)
+    control.GetItemData.return_value = 1
+    event = Mock()
+    event.GetPosition.return_value = (-1, -1)
+    view = SimpleNamespace(items=[object(), item], focused_index=lambda: 0, focus_index=Mock())
+    native = Mock()
+    frame = SimpleNamespace(
+        _wx=SimpleNamespace(Menu=lambda: native, DefaultPosition=(-1, -1)),
+        list=control,
+        rows_view=view,
+        issue_context=Mock(),
+        selected_row=Mock(),
+        hear_greyed=Mock(),
+        rows=[object(), object()],
+        provider=SimpleNamespace(),
+        _say=Mock(),
+    )
+    monkeypatch.setattr(menus, "snapshot", lambda frame: object())
+    monkeypatch.setattr(menus, "fill", Mock())
+    WorkbenchActionsMixin.show_row_menu(frame, event)
+    control.GetBoundingRect.assert_called_once_with(view.items[0], True)
+    control.PopupMenu.assert_called_once_with(native, (16, 43))
+    event.GetPosition.return_value = (21, 60)
+    view.focus_index.side_effect = lambda i: setattr(view, "focused_index", lambda: i)
+    WorkbenchActionsMixin.show_row_menu(frame, event)
+    view.focus_index.assert_called_once_with(1)
+    control.PopupMenu.assert_called_with(native)
+    frame.provider.issue_browser = SimpleNamespace(marks=SimpleNamespace(ids={"another"}))
+    WorkbenchActionsMixin.show_row_menu(frame, event)
+    assert control.PopupMenu.call_count == 2
+    assert "Escape" in frame._say.call_args.args[0]
+    del view.items
+    event.GetPosition.return_value = (-1, -1)
+    WorkbenchActionsMixin.show_row_menu(frame, event)
+    control.GetItemRect.assert_called_once_with(1)
+    control.PopupMenu.assert_called_with(native, (16, 43))

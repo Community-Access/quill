@@ -74,7 +74,41 @@ def fill(frame, menu, resolved, *, flat=False):
         target.Bind(wx.EVT_MENU, lambda event, key=action.command_id: frame.run(key), item)
 
 
-def popup(frame):
+def menu_target(frame, event):
+    """Resolve pointer selection before building the menu and anchor keyboard menus locally."""
+    view = frame.rows_view
+    control = frame.list
+    items = getattr(view, "items", None)
+    point = event.GetPosition()
+    if point != frame._wx.DefaultPosition:
+        if items is not None:
+            item, _ = control.HitTest(control.ScreenToClient(point))
+            if not item or not item.IsOk():
+                return False, None
+            index = control.GetItemData(item)
+            if not isinstance(index, int) or not 0 <= index < len(items) or items[index] != item:
+                return False, None
+            view.focus_index(index)
+            if view.focused_index() != index:
+                return False, None
+            state = getattr(frame.provider, "issue_browser", None)
+            ids = getattr(getattr(state, "marks", None), "ids", None)
+            if ids and getattr(frame.selected_row(), "node_id", None) not in ids:
+                frame._say("Press Escape to clear the marks before opening this issue's menu.")
+                return False, None
+        return True, None
+    index = view.focused_index()
+    if not 0 <= index < len(frame.rows):
+        return True, None
+    rect = (
+        control.GetBoundingRect(items[index], True)
+        if items is not None
+        else control.GetItemRect(index)
+    )
+    return True, (max(0, rect.x), rect.y + rect.height) if rect else None
+
+
+def popup(frame, position=None):
     menu = snapshot(frame)
     if menu is None:
         return False
@@ -82,7 +116,10 @@ def popup(frame):
     try:
         frame.hear_greyed(native)
         fill(frame, native, menu)
-        frame.list.PopupMenu(native)
+        if position is None:
+            frame.list.PopupMenu(native)
+        else:
+            frame.list.PopupMenu(native, position)
     finally:
         native.Destroy()
     return True
