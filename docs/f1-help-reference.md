@@ -2918,7 +2918,7 @@ Control coverage: 130 audited sites (130 helped).
 
 ## GitHub Workbench
 
-Control coverage: 413 audited sites (413 helped).
+Control coverage: 414 audited sites (414 helped).
 
 ### Every window, and what it is for
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
-from quill.core.workbench.list_place import changed_cells, landing_index, row_identities
+from quill.core.workbench.list_place import landing_index, row_identities, row_identity
 from quill.ui.workbench_list_fill import fill_rows
 
 
@@ -51,7 +51,15 @@ class _Rows:
         self.control.Bind(self.activation, lambda event: frame.default_action())
 
     def update_in_place(self, rows, cells):
-        if self.keys != row_identities(rows) or changed_cells(self.cells, cells) is None:
+        # A title can change without the issue changing. Only use the
+        # first cell for rows that have no stable identity of their own.
+        if self.keys != row_identities(rows) or len(self.cells) != len(cells):
+            return False
+        if any(
+            len(before) != len(after)
+            or (before and before[0] != after[0] and not row_identity(row))
+            for row, before, after in zip(rows, self.cells, cells, strict=True)
+        ):
             return False
         self.set_rows(rows, cells)
         return True

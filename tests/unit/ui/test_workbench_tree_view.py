@@ -90,3 +90,16 @@ def test_background_change_only_rewrites_the_other_node():
     view._leave_row(Mock())
     native.SetItemText.assert_called_with(view.items[0], "changed")
     native.SelectItem.assert_not_called()
+
+
+def test_title_change_uses_the_issue_identity_not_the_first_cell():
+    from unittest.mock import Mock
+
+    view = TreeRowView(Mock())
+    rows = [SimpleNamespace(number=3)]
+    view.set_rows(rows, [["Before"]])
+    view.control.reset_mock()
+    assert view.update_in_place(rows, [["After"]])
+    view.control.SetItemText.assert_called_once_with(view.items[0], "After")
+    view.control.DeleteAllItems.assert_not_called()
+    assert not view.update_in_place([SimpleNamespace(number=4)], [["After"]])
