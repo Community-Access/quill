@@ -5,6 +5,30 @@
 Choose File > Connect a Site, enter the site information, and verify the
 connection.
 
+### Browser approval
+
+With no connected sites, QuillPress offers Connect at startup. Type the public
+site address without wp-admin and press Enter. Review the site in your browser
+before approving. If automatic return is unavailable, paste the application
+password WordPress shows you. To replace one, press Ctrl+Shift+T, select the
+site and choose Replace Application Password. A failed check leaves the
+saved sign-in in place.
+
+### Waiting sends
+
+Press Ctrl+Shift+D to open a local draft. The waiting list names the draft,
+site, and intended action. The status bar shows the count. When the site
+returns, QuillPress reports the result. If the open document conflicts,
+compare the copies before sending. For another document, open that local
+draft first.
+
+### Site-wide Find and Replace
+
+Press Ctrl+Shift+H. Enter the search and replacement, then review the match
+count. Move through each sentence and exclude unwanted changes. Check the
+site and scope before confirming. Ctrl+Alt+Shift+F opens Undo Site Fix.
+Review the saved changes before confirming an undo.
+
 ## Write
 
 Choose File > New Post or New Page, write in the editor, and save locally.

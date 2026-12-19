@@ -322,7 +322,7 @@ class WordPressOfflineCommands:
                 site_id=profile.id,
                 title=copy.title,
                 publish=publish,
-                since_gmt=since if not copy.remote_id else "",
+                since_gmt=since,
             )
         except StoreUnreadableError as error:
             # The sends already queued are in that file: never written over (#3139).
@@ -332,6 +332,7 @@ class WordPressOfflineCommands:
             )
             return
         self.watch_documents()
+        self._refresh_waiting()
         self.host.announce(
             f"{profile.name} cannot be reached, so '{copy.title or 'untitled'}' is queued. "
             "QUILL sends it when the site answers again; your copy is kept on this computer."
@@ -346,6 +347,11 @@ class WordPressOfflineCommands:
         if name:
             path = path.with_name(str(name))
         return self.local.copy_for_path(path) or copy
+
+    def _refresh_waiting(self) -> None:
+        refresh = getattr(self.host, "press_refresh_waiting", None)
+        if refresh:
+            refresh()
 
     def retry_queue(self) -> None:
         state = self._watch()
@@ -362,6 +368,7 @@ class WordPressOfflineCommands:
             pending[0] -= 1
             if pending[0] <= 0:
                 state.retrying = False
+                self._refresh_waiting()
 
         state.retrying = True
         for site_id, group in groups.items():
@@ -380,6 +387,7 @@ class WordPressOfflineCommands:
             def done(results: list[tuple[off.QueuedSend, str, Any]], p: Any = profile) -> None:
                 finished()
                 self._queue_results(p, results)
+                self._refresh_waiting()
 
             def failed(exc: BaseException) -> None:
                 finished()
@@ -402,7 +410,11 @@ class WordPressOfflineCommands:
                 results.append((entry, "gone", None))
                 continue
             try:
-                if entry.since_gmt:
+                if entry.since_gmt and (
+                    not copy.remote_id
+                    or not copy.base_modified_gmt
+                    or wp.modified_gmt(api, copy.kind, copy.remote_id) != copy.base_modified_gmt
+                ):
                     landed = sch.find_landed(
                         api,
                         kind=copy.kind,
@@ -442,6 +454,12 @@ class WordPressOfflineCommands:
                 else:
                     drafts += 1
             elif kind == "conflict":
+                if getattr(self.host, "press_workflows", False):
+                    current = self.local.copy_for_path(self.host.current_path())
+                    if current and current.key == entry.key and current.site_id == profile.id:
+                        self.host.announce(value.spoken(profile.name))
+                        self.cmd_compare()  # type: ignore[attr-defined]
+                        continue
                 self.host.announce(
                     f"'{title}' was waiting to go to {profile.name}. "
                     + value.spoken(profile.name)
