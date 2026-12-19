@@ -4115,7 +4115,7 @@ class MainFrame(
         """
         cust = self._ensure_menu_customization()
         default_keys = [key for key, _ in _TOP_MENU_DEFS]
-        cust.reconcile(set(default_keys), set())
+        cust.reconcile_top(set(default_keys))  # item deltas survive the build (#3060)
         if not cust.is_customized():
             return
 

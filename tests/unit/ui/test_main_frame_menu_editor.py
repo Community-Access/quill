@@ -231,3 +231,31 @@ def test_a_saved_order_survives_the_github_menu_coming_and_going() -> None:
     assert workbench.keys()[:2] == ["help", "github"]
     # And the saved order is still whole after a normal-mode build.
     assert cust.top_order[:2] == ["help", "github"]
+
+
+def test_building_the_menu_bar_keeps_saved_item_customizations() -> None:
+    # #3060 (carried in #4718): the build pass reconciled against an EMPTY item
+    # set, which erased every item rename on each menu build; the next save
+    # then wrote the loss to disk.
+    cust = MenuCustomization()
+    cust.set_top_order(["edit", "file"])
+    cust.rename_item("edit.copy", "Copy &Text")
+    cust.set_item_order("edit", ["edit.paste", "edit.copy"])
+    frame = _build_frame(cust)
+
+    frame._apply_menu_customization(_FakeMenuBar())
+
+    assert cust.item_labels == {"edit.copy": "Copy &Text"}
+    assert cust.item_order == {"edit": ["edit.paste", "edit.copy"]}
+    assert cust.item_label("edit.copy", "Copy") == "Copy &Text"
+
+
+def test_reconcile_top_drops_only_unknown_top_level_menus() -> None:
+    cust = MenuCustomization()
+    cust.set_top_order(["gone", "file"])
+    cust.set_top_hidden("gone", True)
+    cust.rename_item("edit.copy", "Copy &Text")
+    cust.reconcile_top({"file", "edit"})
+    assert cust.top_order == ["file"]
+    assert cust.hidden_top == []
+    assert cust.item_labels == {"edit.copy": "Copy &Text"}
