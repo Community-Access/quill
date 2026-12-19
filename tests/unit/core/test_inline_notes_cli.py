@@ -52,3 +52,24 @@ def test_markdown_export_names_each_note() -> None:
     rows = collect_rows(DOC, [], "markdown")
     text = rows_as_markdown(rows, "Plan")
     assert text.startswith("# Inline notes: Plan\n\n## Note 1 (line 3)\n\n> Back up first.")
+
+
+def test_clear_keeps_mixed_line_endings_and_changes_only_the_notes(tmp_path) -> None:
+    """#2952: a mixed CRLF/LF file keeps every line ending the notes did not own."""
+    path = tmp_path / "plan.md"
+    original = (
+        b"# Plan\r\n\r\nBack up first.\r\n<!-- quill-note: and the database -->\r\n"
+        b"\nUnix line.\n<!-- quill-note: second -->\nWindows line.\r\nend\n"
+    )
+    path.write_bytes(original)
+    assert _run("clear", str(path)) == (EXIT_OK, "2 notes removed.\n")
+    assert path.read_bytes() == (
+        b"# Plan\r\n\r\nBack up first.\r\n\nUnix line.\nWindows line.\r\nend\n"
+    )
+
+
+def test_clear_last_note_keeps_final_crlf(tmp_path) -> None:
+    path = tmp_path / "plan.md"
+    path.write_bytes(b"Para.\r\n<!-- quill-note: last -->\r\n")
+    assert _run("clear", str(path)) == (EXIT_OK, "1 note removed.\n")
+    assert path.read_bytes() == b"Para.\r\n"
