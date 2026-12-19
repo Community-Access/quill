@@ -239,6 +239,10 @@ class WorkbenchHelpMixin:
             row.command_id: row.label.replace("&", "").rstrip(".")
             for _spec, row in all_rows(getattr(self.provider, "menu", ()))
         }
+        if getattr(self, "plan_key", None):
+            from quill.core.github.issue_tree_keys import TREE_LABELS
+
+            labels.update(TREE_LABELS)
         why_not = {cmd: self.reason(cmd) for cmd in keys if not self.can_run(cmd)}
         self._announce(describe(accelerator, keys, labels, why_not=why_not))
         return True
