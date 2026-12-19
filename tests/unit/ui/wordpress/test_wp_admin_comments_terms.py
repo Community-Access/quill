@@ -331,8 +331,8 @@ def test_convert_category_to_tag(wp, wp_site, wp_dialogs):
     assert wp_dialogs.press("Convert to Tag...", 0) is None  # the default
     assert "cannot become a tag" in wp.host.announced[-1]
     wp_dialogs.answer("confirm", True)
-    rows = wp_dialogs.press("Convert to Tag...", 1)
-    assert len(rows) == 1
+    wp_dialogs.press("Convert to Tag...", 1)
+    assert len(wp_dialogs.window["rows"]) == 1  # redrawn once the site confirmed (#4698 row 10)
     batch = wp_site.body(wp_site.sent("POST", "/wp-json/batch/v1")[0])
     assert batch["requests"][0]["body"] == {"categories": [1], "tags": [5, 7]}
     assert wp.host.announced[-1] == "Events is now a tag on Community Radio; 1 post moved."
@@ -415,9 +415,9 @@ def test_make_default_sets_the_setting(wp, wp_site, wp_dialogs):
     wp_site.on("POST", f"{API}/settings", {"default_category": 2})
     wp_dialogs.answer("ask_choice", 0).answer("confirm", True)
     wp.cmd_manage_terms()
-    rows = wp_dialogs.press("Make Default...", 1)
+    wp_dialogs.press("Make Default...", 1)
     assert wp_site.body(wp_site.sent("POST", f"{API}/settings")[0]) == {"default_category": 2}
-    assert rows[1].endswith("the default")
+    assert wp_dialogs.window["rows"][1].endswith("the default")  # once confirmed (#4698 row 10)
     assert wp.host.announced[-1] == "Events is now the default category on Community Radio."
 
 
