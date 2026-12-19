@@ -138,6 +138,9 @@ def test_the_download_is_https_and_hardened(monkeypatch, tmp_path) -> None:
 def test_launching_the_installer_does_not_wait_on_it(monkeypatch, tmp_path) -> None:
     """A GUI installer is driven by the user; a captured, timed subprocess
     call would kill it after 30 seconds mid-prompt."""
+    from contextlib import nullcontext
+
+    monkeypatch.setattr(ls, "verified_installer", nullcontext)
     started = {}
     monkeypatch.setattr(ls.subprocess, "Popen", lambda argv: started.setdefault("argv", argv))
     installer = tmp_path / "OllamaSetup.exe"
