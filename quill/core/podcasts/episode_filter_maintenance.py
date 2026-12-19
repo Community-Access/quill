@@ -417,8 +417,10 @@ def apply_to_existing(
     if rules is None or not rules.is_active or not rules.governs(SCOPE_QUEUE):
         return ApplyOutcome()
     exempt = exemptions(library, show)
-    queued_guids = [item.episode_guid for item in library.queue if item.show_id == show.id]
-    candidates = [episode for episode in show.episodes if episode.guid in set(queued_guids)]
+    # Built once: one set for every episode's membership check, not one per
+    # episode (#4713 Row 1; #3253).
+    queued_guids = {item.episode_guid for item in library.queue if item.show_id == show.id}
+    candidates = [episode for episode in show.episodes if episode.guid in queued_guids]
 
     queue_removed = 0
     playing_kept = False
