@@ -174,3 +174,10 @@ def test_unsync_stops_when_a_page_is_refused(site):
             [NS(kind="page", id=2, content='<!-- wp:block {"ref":1} /-->')],
         )
     site.api.post.assert_not_called()
+
+
+def test_gravity_undo_keeps_numeric_delete_count(site, monkeypatch):
+    monkeypatch.setattr(forms, "_ns", lambda _: "qaf/v1")
+    site.api.delete.return_value = {}
+    assert forms.delete_responses(site.api, [300]) == 1
+    site.api.delete.assert_called_once_with("qaf/v1/entries/300")

@@ -229,7 +229,7 @@ class FormsResponsesCommands:
 
             self.site_work(  # type: ignore[attr-defined]
                 f"deleting responses on {profile.name}",
-                lambda: bs.delete_responses(api, ids),
+                lambda: bs.confirmed_deletions(api, ids),
                 done,
             )
             return None

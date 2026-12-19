@@ -253,7 +253,17 @@ def list_responses(api: Any, form_id: int) -> list[Response]:
     return out
 
 
-def delete_responses(api: Any, ids: list[int]) -> set[int]:
+def delete_responses(api: Any, ids: list[int]) -> int:
+    """Move each response to QAF's Trash; returns how many went."""
+    gone = 0
+    namespace = _ns(api)
+    for response_id in ids:
+        api.delete(f"{namespace}/entries/{int(response_id)}")
+        gone += 1
+    return gone
+
+
+def confirmed_deletions(api: Any, ids: list[int]) -> set[int]:
     """Return only the ids the site confirmed before a refusal or interruption."""
     gone: set[int] = set()
     namespace = _ns(api)
@@ -360,6 +370,7 @@ __all__ = [
     "block_markup",
     "builder_url",
     "create_form",
+    "confirmed_deletions",
     "delete_responses",
     "form_from_payload",
     "get_form",
