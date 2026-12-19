@@ -5,6 +5,26 @@ synthetic local recording. Record the app, build, reader version, display
 scale and result. Keep the boxes clear until you have tried each step.
 Do not include recording text, credentials or real announcements in logs.
 
+## Cast Arrange, phase 1 (#4683)
+
+Use three local podcasts and two folders in a disposable library. Repeat with
+each reader. Record the exact build, reader and braille display separately.
+
+- [ ] In Places, press Shift+F10. Open Arrange, then Move to Position.
+  Hear the title and focused choice once. Check F1, Tab to the selected
+  current number and read its range. Escape keeps the row and order.
+- [ ] Pick Top, Bottom and a number in turn. Check one spoken and brailled
+  outcome per move, retained focus and the neighbour on the next arrow.
+  Repeat the current number. Check Alt+Up, Alt+Down and both Alt+Shift aliases.
+- [ ] Start in descending Podcasts order. Try Alt+Home, Alt+End and
+  Alt+Shift+Home on a folder and a podcast. Verify the remaining siblings
+  keep their order. Reopen Cast and check the saved order.
+- [ ] Pick up with Ctrl+X. Cancel with Escape, then try Ctrl+V after and
+  Ctrl+Shift+V before a row in another folder. Verify no deletion and one
+  destination report. Try a folder inside itself and check it stays put.
+- [ ] Verify View > Arrange, ordinary typing and clipboard editing in Find.
+  With no pickup, Ctrl+Shift+V still opens Move to Folder on a podcast.
+
 ## Progress and the status bar
 
 Repeat in QUILL, QUILL Lite, QUILL Transcribe, QUILL Cast and Quill Radio.

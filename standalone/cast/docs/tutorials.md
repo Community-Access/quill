@@ -110,9 +110,9 @@ Everything in Cast happens in one window, and the Places list is its map. You wi
    - Keys: Ctrl+Home
    - You should hear: The place Cast opens on, and its first row.
 
-5. **Put the places in your order.** On the Places list, move a place up or down and Cast says where it went. Delete hides a place you never use; its key still works and Ctrl+Z brings it back. F2 gives a place your own name -- call the Inbox Morning pile if you like.
-   - Keys: Alt+Shift+Up, Alt+Shift+Down, Delete, F2
-   - You should hear: Where it went, such as Continue Listening moved to first.
+5. **Put the places in your order.** In Places, use Alt+Up or Alt+Down. The older Alt+Shift keys still work. Try Ctrl+X on Downloads, arrow to Inbox and press Ctrl+V to drop after it. Escape cancels a pickup. Delete hides a place. Its key still works and Ctrl+Z brings it back. F2 gives a place your own name -- call the Inbox Morning pile if you like.
+   - Keys: Alt+Up, Alt+Down, Alt+Shift+Up, Alt+Shift+Down, Ctrl+X, Ctrl+V, Escape, Delete, F2
+   - You should hear: The name and new position of the place you moved.
 
 6. **Arrange them all at once.** View, Places opens a window where you can move, hide, show and rename every place, and Reset to Default puts it all back. This is also where you show Recently Expired, which starts hidden.
    - Keys: Ctrl+Shift+G
@@ -947,8 +947,8 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Shift+F10, Enter
    - You should hear: The podcast in its new folder.
 
-4. **Put them in your own order.** In the Podcasts place, Alt+Up and Alt+Down move a podcast or a folder. The first time you do it, Cast switches Sort Podcasts to Custom Order for you, starting from the order you already had, so nothing jumps around.
-   - Keys: Alt+Up, Alt+Down
+4. **Put them in your own order.** In Podcasts, press Shift+F10 and open Arrange. Use Move to Position to choose the top, bottom or a number among the rows at this level. Press Tab to type a number and Enter to confirm. Your first move starts Custom Order from what you see. To move to another folder, pick up a podcast with Ctrl+X, find a row in that folder and press Ctrl+Shift+V to drop before it. Escape cancels.
+   - Keys: Alt+Up, Alt+Down, Alt+Home, Alt+End, Alt+Shift+Home, Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape
    - You should hear: Where it moved.
 
 5. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.

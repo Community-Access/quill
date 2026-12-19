@@ -916,6 +916,112 @@ def test_space_queues_and_the_queue_place_lists_it(cast_frame) -> None:
     assert len(frame._current_episodes) == 1
 
 
+def _arrange_key(frame, code, *, control=False, alt=False, shift=False):
+    event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
+    event.SetKeyCode(code)
+    event.SetControlDown(control)
+    event.SetAltDown(alt)
+    event.SetShiftDown(shift)
+    event.SetEventObject(wx.Window.FindFocus())
+    frame.frame.ProcessWindowEvent(event)
+
+
+def _arrange_rows(menu):
+    group = next(item for item in menu.GetMenuItems() if item.GetItemLabelText() == "Arrange")
+    return {
+        item.GetItemLabelText().split(" (")[0]: item for item in group.GetSubMenu().GetMenuItems()
+    }
+
+
+def test_arrange_frame_keys_and_both_row_menus_keep_the_native_selection(cast_frame, monkeypatch):
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("podcasts")
+    tree = frame._shows_tree
+    _run_cast_until(lambda: getattr(frame, "_cast_tree_chunks", None) is None)
+    tree.SelectItem(frame._cast_tree_items[("show", "s3")])
+    tree.SetFocus()
+    _run_cast_until(tree.HasFocus)
+    seen = []
+    spoken = []
+    monkeypatch.setattr(frame, "_announce", spoken.append)
+    monkeypatch.setattr(tree, "PopupMenu", lambda menu: seen.append(set(_arrange_rows(menu))))
+    frame._on_library_context_menu(None)
+    _arrange_key(frame, wx.WXK_HOME, alt=True)
+    _run_cast_until(lambda: frame._cast_tree_chunks is None)
+    assert tree.HasFocus() and tree.GetItemData(tree.GetSelection()) == ("show", "s3")
+    assert tree.GetItemData(tree.GetNextSibling(tree.GetSelection())) == ("show", "s1")
+    assert spoken == ["Show 3, 1 of 3."]
+    bar = frame.frame.GetMenuBar()
+    view = bar.GetMenu(bar.FindMenu("View"))
+    commands = _arrange_rows(view)
+    frame.frame.ProcessWindowEvent(
+        wx.CommandEvent(wx.EVT_MENU.typeId, commands["Move Down"].GetId())
+    )
+    _run_cast_until(lambda: frame._cast_tree_chunks is None)
+    assert tree.GetItemData(tree.GetSelection()) == ("show", "s3")
+    assert tree.GetItemData(tree.GetPrevSibling(tree.GetSelection())) == ("show", "s1")
+    assert spoken[-1] == "Show 3, 2 of 3."
+    frame.show_place("inbox", focus=False)
+    places = frame._places
+    places.focus()
+    _run_cast_until(places.box.HasFocus)
+    monkeypatch.setattr(places.box, "PopupMenu", lambda menu: seen.append(set(_arrange_rows(menu))))
+    frame._on_place_menu(places.selected)
+    assert seen == [set(commands), set(commands)]
+    assert {"Move to Position...", "Pick Up", "Drop Before", "Drop After"} <= set(commands)
+    _arrange_key(frame, wx.WXK_DOWN, alt=True, shift=True)
+    assert places.box.HasFocus() and places.selected == "inbox" and places.box.GetSelection() == 1
+    _arrange_key(frame, wx.WXK_UP, alt=True)
+    assert places.box.GetSelection() == 0 and places.selected == "inbox"
+
+
+def test_arrange_native_position_dialog_cancel_then_confirm(cast_frame, monkeypatch):
+    from quill.ui import dialog_contract
+
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("podcasts")
+    tree = frame._shows_tree
+    _run_cast_until(lambda: getattr(frame, "_cast_tree_chunks", None) is None)
+    tree.SelectItem(frame._cast_tree_items[("show", "s2")])
+    tree.SetFocus()
+    _run_cast_until(tree.HasFocus)
+    answers = iter([wx.ID_CANCEL, wx.ID_OK])
+    observed = []
+    original = dialog_contract.show_modal_dialog
+
+    def answer(dialog, title, **kwargs):
+        def finish():
+            try:
+                choice = next(c for c in dialog.GetChildren() if isinstance(c, wx.Choice))
+                number = next(c for c in dialog.GetChildren() if isinstance(c, wx.SpinCtrl))
+                observed.append((title, choice.GetSelection(), number.GetValue(), number.GetMax()))
+                number.SetValue(3)
+            finally:
+                dialog.EndModal(next(answers))
+
+        timer = wx.CallLater(50, finish)
+        try:
+            return original(dialog, title, **kwargs)
+        finally:
+            timer.Stop()
+
+    monkeypatch.setattr(dialog_contract, "show_modal_dialog", answer)
+    said = []
+    monkeypatch.setattr(frame, "_announce", said.append)
+    for position in (2, 3):
+        _arrange_key(frame, wx.WXK_HOME, alt=True, shift=True)
+        _run_cast_until(lambda: tree.HasFocus() and frame._cast_tree_chunks is None)
+        assert tree.GetItemData(tree.GetSelection()) == ("show", "s2")
+        assert observed[-1] == ("Move to Position", 2, 2, 3)
+        if position == 2:
+            assert not said and frame._podcast_library.settings.show_sort_mode == "title_az"
+        else:
+            assert said == ["Show 2, 3 of 3."]
+            assert not tree.GetNextSibling(tree.GetSelection()).IsOk()
+
+
 def test_the_places_list_is_the_listeners(cast_frame) -> None:
     frame = cast_frame
     frame.show_place("inbox", focus=False)

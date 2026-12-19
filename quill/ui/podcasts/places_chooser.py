@@ -137,7 +137,8 @@ class PlacesChooser:
         name = self._names.get(entry.id) or self._label_for(entry.id)
         if key in ("up", "down"):
             delta = -1 if key == "up" else 1
-            order = list(self._layout.order)
+            from quill.core.arrange import arrange, replace_visible
+
             # Move within the full order (hidden rows included), since the
             # chooser lists them all.
             visible_ids = [place.id for place in self._rows()]
@@ -146,10 +147,9 @@ class PlacesChooser:
             if not (0 <= target < len(visible_ids)):
                 self._announce("It is already at the end.")
                 return
-            other = visible_ids[target]
-            a, b = order.index(entry.id), order.index(other)
-            order[a], order[b] = order[b], order[a]
-            self._layout = places_model.PlacesLayout(tuple(order), self._layout.hidden)
+            move = arrange(visible_ids, entry.id, target + 1)
+            order = replace_visible(self._layout.order, move.order)
+            self._layout = places_model.PlacesLayout(order, self._layout.hidden)
             self._fill(keep=target)
             self._announce(f"{name} moved to {target + 1} of {len(visible_ids)}.")
             return
