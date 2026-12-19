@@ -31,6 +31,7 @@ from quill.core.recovery_triage import (
     Triage,
     describe_plan,
     is_untitled,
+    keep_window_phrase,
     row_label,
     summarise_recovery,
 )
@@ -94,7 +95,7 @@ def ask_recovery(parent: object, result: Triage) -> RecoveryAnswer:
     intro.SetHelpText(
         "How many documents had unsaved work when this app last closed, and what "
         "was folded away before the list was built -- identical copies, and "
-        "anything older than a month."
+        f"anything older than {keep_window_phrase(result.keep_days)}."
     )
     root.Add(intro, 0, wx.ALL, _PAD)
 
@@ -290,6 +291,7 @@ def ask_recovery(parent: object, result: Triage) -> RecoveryAnswer:
             stale=result.stale,
             untitled=result.untitled,
             copies=result.copies,
+            keep_days=result.keep_days,
         )
 
     for box in boxes:

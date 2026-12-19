@@ -395,3 +395,40 @@ def test_an_empty_word_is_not_a_word(tmp_path: Path) -> None:
     doc = tmp_path / "note.md"
     doc.write_text("x", encoding="utf-8")
     assert add_word_to_scope("   ", "document", doc, tmp_path) is False
+
+
+# --- #4694 row 14: bounded misspellings cache, dictionary lowered once -------------
+
+
+def test_misspellings_cache_is_bounded_and_does_not_hold_the_text() -> None:
+    from quill.core import spellcheck
+
+    spellcheck.reset_caches()
+    texts = [
+        f"helo wurld number {index}" for index in range(spellcheck._MISSPELLINGS_CACHE_MAX + 10)
+    ]
+    for text in texts:
+        spellcheck.list_misspellings(text, set())
+    assert len(spellcheck._MISSPELLINGS_CACHE) == spellcheck._MISSPELLINGS_CACHE_MAX
+    assert not any(text in key for key in spellcheck._MISSPELLINGS_CACHE for text in texts)
+    # The newest entries survive; a repeat call is still answered from the cache.
+    assert spellcheck.list_misspellings(texts[-1], set()) == spellcheck.list_misspellings(
+        texts[-1], set()
+    )
+    spellcheck.reset_caches()
+
+
+def test_is_known_word_does_not_relower_a_frozen_dictionary_per_word(monkeypatch) -> None:
+    from quill.core import spellcheck
+
+    class _Counting(str):
+        calls = 0
+
+        def lower(self) -> str:
+            type(self).calls += 1
+            return str.lower(self)
+
+    dictionary = frozenset({_Counting("Quillish"), _Counting("Zorbly")})
+    for _ in range(50):
+        assert spellcheck.is_known_word("quillish", dictionary)
+    assert _Counting.calls <= len(dictionary)

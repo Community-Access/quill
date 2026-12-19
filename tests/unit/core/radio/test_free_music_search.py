@@ -134,7 +134,29 @@ def test_safe_mode_refuses_before_asking(search, offline) -> None:
 # --- ccMixter's oversized header ----------------------------------------------
 
 
-def test_a_giant_response_header_does_not_lose_the_body(monkeypatch) -> None:
+class _FakeSocket:
+    def __init__(self, data: bytes) -> None:
+        self._data = data
+
+    def makefile(self, _mode: str):
+        import io
+
+        return io.BytesIO(self._data)
+
+
+def _raw_reply(header_value: bytes, body: bytes) -> bytes:
+    return (
+        b"HTTP/1.1 200 OK\r\nX-JSON: "
+        + header_value
+        + b"\r\nContent-Type: application/json\r\n"
+        + b"Content-Length: "
+        + str(len(body)).encode()
+        + b"\r\n\r\n"
+        + body
+    )
+
+
+def test_a_giant_response_header_does_not_lose_the_body() -> None:
     """ccMixter echoes its whole JSON response back in an ``X-JSON`` header.
 
     Measured at 90 KB for a 15-row page (2026-08-16). ``http.client`` refuses a
@@ -147,13 +169,47 @@ def test_a_giant_response_header_does_not_lose_the_body(monkeypatch) -> None:
 
     from quill.core.radio import free_music
 
-    seen: dict = {}
+    body = b'[{"upload_id": 1}]'
+    raw = _raw_reply(b"x" * 90_000, body)
+    plain = http.client.HTTPResponse(_FakeSocket(raw))
+    with pytest.raises(http.client.LineTooLong):
+        plain.begin()  # the stock limit: why the wide response exists
+    before = http.client._MAXLINE
+    wide = free_music._WideHeaderResponse(_FakeSocket(raw))
+    wide.begin()
+    assert wide.read() == body
+    assert wide.headers.get("Content-Type") == "application/json"
+    assert http.client._MAXLINE == before
+
+
+def test_a_header_past_our_own_ceiling_is_still_refused() -> None:
+    import http.client
+
+    from quill.core.radio import free_music
+
+    raw = _raw_reply(b"x" * (free_music._MAX_HEADER_BYTES + 10), b"[]")
+    with pytest.raises(http.client.LineTooLong):
+        free_music._WideHeaderResponse(_FakeSocket(raw)).begin()
+
+
+def test_the_process_wide_header_limit_is_never_changed(monkeypatch) -> None:
+    """#4694 row 7: the wider limit belongs to this request alone.
+
+    It used to be applied by swapping ``http.client._MAXLINE`` for the whole
+    process, which every other thread's connection then saw, and which two
+    overlapping fetches could leave raised for good.
+    """
+    import http.client
+
+    from quill.core.radio import free_music
+
+    seen: list[int] = []
 
     class _Response:
         status = 200
 
         def read(self, _n=None):
-            seen["maxline"] = http.client._MAXLINE
+            seen.append(http.client._MAXLINE)
             return b'[{"upload_id": 1}]'
 
         def __enter__(self):
@@ -162,26 +218,26 @@ def test_a_giant_response_header_does_not_lose_the_body(monkeypatch) -> None:
         def __exit__(self, *_a):
             return False
 
-    monkeypatch.setattr(free_music.urllib.request, "urlopen", lambda *_a, **_k: _Response())
+    class _Opener:
+        def open(self, *_a, **_k):
+            seen.append(http.client._MAXLINE)
+            return _Response()
+
+    monkeypatch.setattr(free_music.urllib.request, "build_opener", lambda *_h: _Opener())
     before = http.client._MAXLINE
-    body = free_music._fetch("https://ccmixter.org/api/query?f=json")
-    assert body == '[{"upload_id": 1}]'
-    assert seen["maxline"] >= 90_000, "the header ceiling was not raised for the read"
-    assert http.client._MAXLINE == before, "the ceiling was left raised afterwards"
+    assert free_music._fetch("https://ccmixter.org/api/query?f=json") == '[{"upload_id": 1}]'
+    assert seen == [before, before]
 
 
-def test_the_header_ceiling_is_restored_even_when_the_fetch_fails(monkeypatch) -> None:
+def test_a_refused_header_is_a_free_music_error(monkeypatch) -> None:
     import http.client
 
     from quill.core.radio import free_music
 
-    def boom(*_a, **_k):
-        raise http.client.LineTooLong("header line")
+    class _Opener:
+        def open(self, *_a, **_k):
+            raise http.client.LineTooLong("header line")
 
-    monkeypatch.setattr(free_music.urllib.request, "urlopen", boom)
-    before = http.client._MAXLINE
-    try:
+    monkeypatch.setattr(free_music.urllib.request, "build_opener", lambda *_h: _Opener())
+    with pytest.raises(free_music.FreeMusicError):
         free_music._fetch("https://ccmixter.org/api/query?f=json")
-    except free_music.FreeMusicError:
-        pass
-    assert http.client._MAXLINE == before

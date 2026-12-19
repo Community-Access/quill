@@ -32,6 +32,7 @@ from quill.core.net import certificate_problem
 
 __all__ = [
     "FILES",
+    "MAX_PATH_LINES",
     "NONE",
     "NOTHING_TO_OPEN",
     "URL",
@@ -43,6 +44,7 @@ __all__ = [
     "failure_sentence",
     "format_size",
     "github_raw_url",
+    "is_remote_path",
     "path_from_text",
     "prepare_url",
 ]
@@ -54,6 +56,12 @@ NONE = "none"
 
 #: The one sentence both editors say when nothing on the clipboard can open.
 NOTHING_TO_OPEN = "The clipboard holds no file, path or link."
+
+#: Text with more lines than this is prose, not a list of paths to open, and is
+#: never checked against the disk line by line (#4699 D105).
+MAX_PATH_LINES = 64
+#: No path is longer than Windows' own limit; a longer line is not one.
+_MAX_PATH_CHARS = 32_767
 
 _GITHUB_BLOB = re.compile(
     r"^https?://(?:www\.)?github\.com/(?P<owner>[^/]+)/(?P<repo>[^/]+)/blob/(?P<rest>.+)$",
@@ -109,7 +117,8 @@ def prepare_url(text: str) -> str:
 def path_from_text(text: str) -> Path | None:
     """A path written as text -- quoted, ``file:`` URL or plain -- or ``None``.
 
-    Does not check that it exists; :func:`classify_clipboard` does.
+    Does not check that it exists; :func:`classify_clipboard` does, and only
+    for a local path (see :func:`is_remote_path`).
     """
     candidate = text.strip().strip("\"'").strip()
     if not candidate or "\n" in candidate:
@@ -126,6 +135,18 @@ def path_from_text(text: str) -> Path | None:
     return Path(candidate)
 
 
+def is_remote_path(path: Path) -> bool:
+    r"""True for a path that names another machine or a device namespace.
+
+    ``\\server\share\x``, ``//server/share/x``, ``\\?\UNC\...`` and
+    ``\\.\pipe\...``: merely asking whether such a path is a file makes
+    Windows contact the named host (and offer it the user's credentials) or
+    open a device, so pasted text naming one is never probed (#4699 D105).
+    """
+    text = str(path).replace("/", "\\")
+    return text.startswith("\\\\")
+
+
 def classify_clipboard(
     files: Sequence[str],
     text: str | None,
@@ -139,6 +160,12 @@ def classify_clipboard(
     3. Text that is a link.
 
     Otherwise :data:`NONE`. *is_file* is injectable so tests need no disk.
+
+    Text is inspected without reaching anywhere it names (#4699 D105): a
+    line naming another machine is not probed, so text holding one is not a
+    path list; more than :data:`MAX_PATH_LINES` lines is prose and is not
+    checked line by line; and the check stops at the first line that is not
+    an existing local file, since every line must be one.
     """
     exists = is_file or (lambda path: path.is_file())
     if files:
@@ -148,15 +175,29 @@ def classify_clipboard(
     if not text or not text.strip():
         return ClipboardOpen(NONE)
     lines = [line for line in text.strip().splitlines() if line.strip()]
-    candidates = [path_from_text(line) for line in lines]
-    paths = tuple(path for path in candidates if path is not None and exists(path))
-    if paths and len(paths) == len(lines):
+    paths = _existing_local_paths(lines, exists)
+    if paths:
         return ClipboardOpen(FILES, paths=paths)
     if len(lines) == 1:
         url = prepare_url(lines[0])
         if url:
             return ClipboardOpen(URL, url=url)
     return ClipboardOpen(NONE)
+
+
+def _existing_local_paths(lines: list[str], exists: Callable[[Path], bool]) -> tuple[Path, ...]:
+    """Every line as an existing local file, or ``()`` if any line is not one."""
+    if not lines or len(lines) > MAX_PATH_LINES:
+        return ()
+    found: list[Path] = []
+    for line in lines:
+        if len(line) > _MAX_PATH_CHARS:
+            return ()
+        path = path_from_text(line)
+        if path is None or is_remote_path(path) or not exists(path):
+            return ()
+        found.append(path)
+    return tuple(found)
 
 
 def format_size(size: int | None) -> str:

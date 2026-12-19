@@ -174,7 +174,6 @@ def install_piper(
             "On macOS or Linux install it from https://github.com/rhasspy/piper/releases"
         )
     dest = Path(dest_dir) if dest_dir is not None else managed_piper_dir()
-    dest.mkdir(parents=True, exist_ok=True)
     # Offline Edition first: a staged, SHA-256-verified engine zip installs
     # with zero network access (the same pinned hash gates it here as online).
     bundled = _bundled_piper_zip()
@@ -182,7 +181,7 @@ def install_piper(
         if progress is not None:
             progress(0.5, "Installing Piper from the offline bundle...")
         _verify_sha256(bundled, PIPER_DOWNLOAD_SHA256)
-        piper_path = _extract_piper_from_zip(bundled, dest)
+        piper_path = _install_piper_from_zip(bundled, dest)
         if progress is not None:
             progress(1.0, "Done.")
         return piper_path
@@ -200,7 +199,7 @@ def install_piper(
         # (a hosted copy is already SHA-verified by fetch_file against the pinned asset)
         if progress is not None:
             progress(0.92, "Extracting Piper...")
-        piper_path = _extract_piper_from_zip(zip_path, dest)
+        piper_path = _install_piper_from_zip(zip_path, dest)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     if progress is not None:
@@ -292,6 +291,37 @@ def _verify_sha256(path: Path, expected: str) -> None:
             f"(expected {expected[:12]}..., got {actual[:12]}...). "
             "The download may be corrupted or blocked; please try again."
         )
+
+
+def _install_piper_from_zip(zip_path: Path, dest: Path) -> Path:
+    """Extract and validate Piper in a staging folder, then swap it into *dest*.
+
+    *dest* is untouched until the whole archive has extracted cleanly and
+    ``piper.exe`` is in it, so a refused or damaged archive (or a full disk)
+    leaves the previous working Piper exactly as it was (#4699 D116).
+    """
+    from quill.core.staged_install import (
+        discard_staging_dir,
+        new_staging_dir,
+        promote_staged_dir,
+    )
+
+    try:
+        staging = new_staging_dir(dest)
+    except OSError as exc:
+        raise PiperInstallError(f"Could not prepare the Piper folder: {exc}") from exc
+    try:
+        staged = _extract_piper_from_zip(zip_path, staging)
+        relative = staged.relative_to(staging)
+        try:
+            promote_staged_dir(staging, dest)
+        except OSError as exc:
+            raise PiperInstallError(
+                f"Could not replace the installed Piper (it may be in use): {exc}"
+            ) from exc
+    finally:
+        discard_staging_dir(staging)
+    return dest / relative
 
 
 def _extract_piper_from_zip(zip_path: Path, dest_dir: Path) -> Path:

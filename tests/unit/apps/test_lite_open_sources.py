@@ -110,14 +110,33 @@ def test_open_from_url_cancelled_downloads_nothing(
     assert flow.started == []
 
 
+class _NowTasks:
+    """The task manager, run at once: the read still goes through submit (#3229)."""
+
+    def __init__(self) -> None:
+        self.names: list[str] = []
+
+    def submit(self, name: str, func: Any, **kwargs: Any) -> None:
+        self.names.append(name)
+        try:
+            result = func()
+        except Exception as exc:  # noqa: BLE001 - delivered as the manager would
+            kwargs["on_failure"]("op", exc)
+            return
+        kwargs["on_success"]("op", result)
+
+
 def test_a_finished_download_opens_untitled_and_its_temp_file_is_removed(
-    lite_window: Any, tmp_path: Path
+    lite_window: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    tasks = _NowTasks()
+    monkeypatch.setattr("quill.apps.lite_window_open.app_task_manager", lambda _app: tasks)
     temp = tmp_path / "quill-url-abc.md"
     temp.write_bytes(b"caf" + bytes([0xE9]) + b" plan\r\n")
     download = type("D", (), {"local_path": str(temp), "filename": "plan.md"})()
     win = lite_window("")
     win._open_downloaded(download)
+    assert tasks.names == ["lite-open-url"]  # read off the UI thread
     assert win.control.GetValue() == "café plan\n"
     assert win.encoding == "cp1252"
     assert win.path is None
@@ -236,3 +255,23 @@ def test_an_unchanged_file_saves_without_a_question(
     assert win.save() is True
     # Its own save is the new baseline: a second save asks nothing either.
     assert win.save() is True
+
+
+def test_e1_4_a_password_protected_pdf_from_a_link_is_refused_with_a_reason() -> None:
+    """#4715 E1-4: the URL path applies File > Open's PDF checks."""
+    from types import SimpleNamespace
+
+    from quill.apps.lite_window_sources import download_refusal
+
+    locked = SimpleNamespace(needs_password=True, refused=False, looks_scanned=False)
+    scanned = SimpleNamespace(
+        needs_password=False, refused=False, looks_scanned=True, has_text=False
+    )
+    refused = SimpleNamespace(
+        needs_password=False, refused=True, looks_scanned=False, text="(damaged)"
+    )
+    fine = SimpleNamespace(needs_password=False, refused=False, looks_scanned=False)
+    assert "password" in download_refusal("a.pdf", locked)
+    assert "OCR" in download_refusal("b.pdf", scanned)
+    assert "damaged" in download_refusal("c.pdf", refused)
+    assert download_refusal("d.pdf", fine) == "" and download_refusal("e.txt", None) == ""

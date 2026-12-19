@@ -18,16 +18,8 @@ classifiers = [
   "Operating System :: Microsoft :: Windows",
   "Operating System :: MacOS",
 ]
-# First slice: a self-contained engine + accessible wx shell, following the
-# quill-beacon / quill-audio-studio pattern (a package that vendors its own
-# dependency closure so it builds and runs from this one repo). The production
-# target moves the engine onto quill.ui.app_shell.AppShellFrame and depends on
-# quill[ui], matching quill-radio and quill-cast (see PRD section 44).
-#
-# The P0 slice runs entirely against local storage and a deterministic mock
-# network, so wxPython is the only hard runtime dependency. Live Mastodon and
-# Bluesky adapters add their client libraries under the [networks] extra.
-dependencies = ["wxPython>=4.2.0"]
+# The launcher depends on the shared application package.
+dependencies = ["quill", "wxPython>=4.2.0"]
 
 [project.optional-dependencies]
 # Live network adapters. The app runs and is fully navigable without these
@@ -49,17 +41,17 @@ dev = [
 ]
 
 [project.gui-scripts]
-quill-social = "quill_social:main"
+quill-social = "quill.apps.social:main"
 
 [project.scripts]
-quill-social-cli = "quill_social.cli:main"
+quill-social-cli = "quill.apps.social.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/Community-Access/quill-social"
 Upstream = "https://github.com/Community-Access/quill"
 
 [tool.hatch.build.targets.wheel]
-packages = ["quill_social"]
+only-include = ["launcher.py"]
 
 [tool.ruff]
 line-length = 100
@@ -70,5 +62,5 @@ select = ["E", "F", "W", "I", "UP", "B"]
 ignore = ["E501"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["../../tests/unit/social"]
 timeout = 120

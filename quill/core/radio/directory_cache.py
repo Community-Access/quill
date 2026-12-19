@@ -46,6 +46,21 @@ _CACHE_DIRNAME = "radio-directory-cache"
 #: genre list is fine, and Refresh is always one keystroke away on every node.
 DEFAULT_MAX_AGE_SECONDS = 24 * 3600
 
+#: How long a source that just failed -- or just answered with nothing -- is
+#: left alone before an automatic lookup asks it again (#4694 row 26). Without
+#: it every expand of a branch whose source is down re-ran the whole timeout.
+#: Refresh on a node (``refresh=True``) always asks again.
+MISS_BACKOFF_SECONDS = 60.0
+_MAX_MISSES = 256
+
+#: cache file -> (monotonic time of the miss, the failure or ``None`` for an
+#: empty answer, and what the fetch returned). Keyed by file rather than key
+#: so a changed data folder (and each test's own) starts clean. In memory
+#: only: a miss is a reason to wait a minute, never a reason to remember
+#: across a restart.
+_MISSES: dict[str, tuple[float, BaseException | None, Any]] = {}
+_monotonic = time.monotonic  # a test seam
+
 
 @dataclass(frozen=True, slots=True)
 class CacheEntry:
@@ -112,8 +127,31 @@ def save(key: str, payload: Any, *, complete: bool = True) -> None:
         _LOG.debug("directory cache write failed for %s: %s", key, error)
 
 
+def _miss_slot(key: str) -> str:
+    return str(_cache_dir() / _safe_name(key))
+
+
+def _recent_miss(key: str) -> tuple[float, BaseException | None, Any] | None:
+    miss = _MISSES.get(_miss_slot(key))
+    if miss is None:
+        return None
+    if _monotonic() - miss[0] >= MISS_BACKOFF_SECONDS:
+        _MISSES.pop(_miss_slot(key), None)
+        return None
+    return miss
+
+
+def _note_miss(key: str, failure: BaseException | None, payload: Any) -> None:
+    slot = _miss_slot(key)
+    _MISSES.pop(slot, None)
+    _MISSES[slot] = (_monotonic(), failure, payload)
+    while len(_MISSES) > _MAX_MISSES:
+        _MISSES.pop(next(iter(_MISSES)))
+
+
 def forget(key: str) -> None:
     """Drop *key* from the cache -- what Refresh on a browse node calls."""
+    _MISSES.pop(_miss_slot(key), None)
     try:
         (_cache_dir() / _safe_name(key)).unlink(missing_ok=True)
     except OSError:  # pragma: no cover - environmental
@@ -122,6 +160,7 @@ def forget(key: str) -> None:
 
 def clear() -> None:
     """Drop every cached listing (diagnostics, and a settings-level reset)."""
+    _MISSES.clear()
     try:
         for path in _cache_dir().glob("*.json"):
             path.unlink(missing_ok=True)
@@ -161,22 +200,35 @@ def resolve(
     the whole listing is generally only known *after* it runs, and passing the
     flag by value binds it a moment too early -- which is exactly how a prefix
     of the Xiph genre index first got cached as if it were the whole directory.
+
+    A fetch that failed or came back empty is not repeated for
+    :data:`MISS_BACKOFF_SECONDS` unless *refresh* is set: the stale entry (or
+    *empty*) answers meanwhile, and a remembered failure is still reported, so
+    an outage keeps reading as broken rather than empty. An empty answer is
+    never written over a good entry.
     """
     entry = None if refresh else load(key)
     if entry is not None and (entry.complete or not require_complete):
         if entry.is_fresh(max_age_seconds):
             return entry.payload, entry.age_seconds()
     failure: BaseException | None = None
-    try:
-        payload = fetch()
-    except Exception as error:  # noqa: BLE001 - every source has its own error type
-        _LOG.debug("directory refresh failed for %s: %s", key, error)
-        failure = error
-        payload = None  # type: ignore[assignment]
-    if payload:
-        is_complete = complete() if callable(complete) else complete
-        save(key, payload, complete=is_complete)
-        return payload, None
+    payload: Any = None
+    miss = None if refresh else _recent_miss(key)
+    if miss is not None:
+        failure, payload = miss[1], miss[2]
+    else:
+        try:
+            payload = fetch()
+        except Exception as error:  # noqa: BLE001 - every source has its own error type
+            _LOG.debug("directory refresh failed for %s: %s", key, error)
+            failure = error
+            payload = None
+        if payload:
+            _MISSES.pop(_miss_slot(key), None)
+            is_complete = complete() if callable(complete) else complete
+            save(key, payload, complete=is_complete)
+            return payload, None
+        _note_miss(key, failure, payload)
     stale = entry if entry is not None else load(key)
     if stale is not None and (stale.complete or not require_complete):
         return stale.payload, stale.age_seconds()
@@ -189,7 +241,7 @@ def resolve(
         from quill.core.radio.browse_failure import remember_failure
 
         remember_failure(failure)
-    return (empty if empty is not None else payload), None  # type: ignore[return-value]
+    return (empty if empty is not None else payload), None
 
 
 def spoken_age(age_seconds: float | None) -> str:

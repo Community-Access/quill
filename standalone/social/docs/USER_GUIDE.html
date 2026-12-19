@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Social — User Guide</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-social--user-guide">QUILL Social — User Guide</h1>
+<p><strong>Every conversation within reach.</strong></p>
+<p>QUILL Social is not just a social media client; it is a professional
+social operating environment. Designed from the ground up for
+screen-reader users and those who value a calm, organized, and powerful
+workspace, QUILL Social brings Mastodon, Bluesky, and GitHub together
+into a single, accessibility-first experience.</p>
+<hr />
+<h2 id="1-getting-started">1. Getting Started</h2>
+<p>Press <strong>F1</strong> in the main window to open the keyboard
+guide. In a Social dialog, move to a control with Tab and press
+<strong>F1</strong> for help with that control. Press Escape to return
+to the dialog.</p>
+<h3 id="the-accessibility-first-experience">The Accessibility-First
+Experience</h3>
+<p>QUILL Social is built for the blind and low-vision community. It
+prioritizes keyboard navigation, semantic structure, and clear textual
+state over visual cues.</p>
+<ul>
+<li><strong>Screen Reader Support</strong>: Fully optimized for JAWS,
+NVDA, and Narrator.</li>
+<li><strong>Textual State</strong>: No critical information is conveyed
+by color or icons alone.</li>
+<li><strong>Focus Management</strong>: Focus is stable and predictable;
+it never “disappears” or jumps unexpectedly.</li>
+</ul>
+<h3 id="the-demo-timeline">The demo timeline</h3>
+<p>A new installation starts with a local demo account, “You (demo)”, so
+every feature can be tried before you add a real one. While it is your
+only account, the window title ends with “(demo)”, and QUILL Social says
+when it starts: “QUILL Social ready. Demo timeline only. Add Account
+(Ctrl+Shift+A) connects Mastodon or Bluesky.” The same sentence is on
+the status bar.</p>
+<h3 id="account-management">Account Management</h3>
+<p>Connect to multiple identities across different networks:</p>
+<ul>
+<li><strong>Supported Networks</strong>: Mastodon (federated), Bluesky
+(AT Protocol), and GitHub.</li>
+<li><strong>Secure Storage</strong>: Credentials are stored in the
+Windows Credential Manager (keyring). The application database stores
+only references, ensuring your tokens never sit in plain text.</li>
+<li><strong>Multi-Account Workspaces</strong>: Group accounts into
+Workspaces (e.g., “Personal”, “Professional”, “Project”) to keep your
+digital identities separate and organized.</li>
+</ul>
+<hr />
+<h2 id="2-the-social-reader">2. The Social Reader</h2>
+<h3 id="timelines-and-unified-views">Timelines and Unified Views</h3>
+<p>Navigate your social world without switching apps:</p>
+<ul>
+<li><strong>Unified Home</strong>: A single, accessible stream of
+content from all your connected accounts.</li>
+<li><strong>Network-Specific Views</strong>: Access Home, Local,
+Federated, and Hashtag timelines for Mastodon, or Custom Feeds and
+Starter Packs for Bluesky.</li>
+<li><strong>Unified Attention</strong>: One place for all Mentions,
+Replies, and Notifications across all networks.</li>
+<li><strong>Customizable Rows</strong>: Configure exactly which fields
+are spoken or displayed (e.g., Author, Network, Visibility, Engagement)
+and save these profiles.</li>
+<li><strong>A timeline that stays still</strong>: When posts arrive in
+the background, or the scheduler publishes, the list changes around you
+without moving you. You stay on the same post, on the same line, and it
+is not marked read again. New posts wait: you hear “3 new posts. Press
+F5 to show them.” once, and they join the list when you press
+<strong>F5</strong> (<strong>Tools &gt; Refresh</strong>), which then
+says how many arrived. If the post you were on has gone, you hear “The
+post by … is no longer in the list.” and you are on the post that took
+its place. A post you have just read stays where it is in the Unread
+view until you leave it.</li>
+</ul>
+<h3 id="the-catch-up-experience">The “Catch-Up” Experience</h3>
+<p>Manage social overload with precision:</p>
+<ul>
+<li><strong>Position Recovery</strong>: The app remembers exactly where
+you left off in every feed.</li>
+<li><strong>Catch-Up Mode</strong>: Review unread content
+chronologically, grouped by person or conversation, with optional AI
+summaries to get the gist before diving in.</li>
+<li><strong>Gap Detection</strong>: The system detects if posts were
+missed during a session and offers to load the missing range.</li>
+</ul>
+<h3 id="conversations-and-threads">Conversations and Threads</h3>
+<ul>
+<li><strong>Thread Navigation</strong>: Move through complex
+conversations with a clear sense of hierarchy and thread position. A
+refresh in the background never takes you out of a conversation you have
+open.</li>
+<li><strong>Conversation Tools</strong>: Save entire threads to your
+library, export them as Markdown, or turn a conversation into a GitHub
+issue.</li>
+</ul>
+<hr />
+<h2 id="3-the-social-composer">3. The Social Composer</h2>
+<h3 id="expressive-composition">Expressive Composition</h3>
+<p>Write with power and precision:</p>
+<ul>
+<li><strong>Intelligent Thread Splitting</strong>: Write long-form
+content in one go. The “Intelligent Splitter” automatically breaks text
+into valid network segments, respecting paragraph boundaries and
+avoiding the breaking of links or mentions.</li>
+<li><strong>Cross-Network Variants</strong>: Write a post once and
+create tailored versions for Mastodon and Bluesky, adjusting hashtags,
+mentions, and media for each network.</li>
+<li><strong>Native Composer Features</strong>: Support for content
+warnings, visibility settings (Public, Limited, Private), polls, and
+thread gates.</li>
+<li><strong>Accessibility Check</strong>: Use the built-in check to
+ensure your post has alt text and a clear structure before
+publishing.</li>
+</ul>
+<h3 id="drafts-and-preservation">Drafts and Preservation</h3>
+<ul>
+<li><strong>Auto-Save</strong>: Frequent local saves ensure you never
+lose a thought, even during a crash or network failure.</li>
+<li><strong>Version History</strong>: Track changes to your drafts and
+restore previous versions.</li>
+</ul>
+<hr />
+<h2 id="4-the-publishing-studio">4. The Publishing Studio</h2>
+<h3 id="buffer-class-scheduling">Buffer-Class Scheduling</h3>
+<p>Move from “posting” to “publishing” with a professional studio:</p>
+<ul>
+<li><strong>Queues and Calendars</strong>: Organize content into queues
+and view your upcoming posts in an accessible agenda or calendar.</li>
+<li><strong>Campaigns</strong>: Group posts into themed campaigns with
+specific goals, hashtags, and media sets.</li>
+<li><strong>Scheduling Tiers</strong>:
+<ul>
+<li><strong>Native</strong>: Use the server’s own scheduling (where
+available).</li>
+<li><strong>Local</strong>: QUILL Social publishes the post for you
+while the app is running.</li>
+<li><strong>Cloud</strong>: (Optional) Reliable offline delivery and
+recurring post management.</li>
+</ul></li>
+<li><strong>Optimal-Time Suggestions</strong>: Receive data-driven
+suggestions on the best time to post for maximum engagement.</li>
+</ul>
+<h3 id="approval-workflows">Approval Workflows</h3>
+<p>For professional and team use:</p>
+<ul>
+<li><strong>Approval States</strong>: Move content from
+<code>Idea</code> -&gt; <code>Draft</code> -&gt;
+<code>Awaiting Approval</code> -&gt; <code>Scheduled</code>.</li>
+<li><strong>Role-Based Access</strong>: Define who can contribute,
+review, and publish.</li>
+</ul>
+<hr />
+<h2 id="5-the-social-library--organization">5. The Social Library &amp;
+Organization</h2>
+<h3 id="a-place-for-everything">A Place for Everything</h3>
+<p>Stop relying on network bookmarks and start building a personal
+knowledge base:</p>
+<ul>
+<li><strong>Manual Folders</strong>: Organize posts, threads, profiles,
+and GitHub issues into nested folders.</li>
+<li><strong>Smart Folders</strong>: Create automatic collections based
+on rules (e.g., “All posts with audio,” “Unreplied mentions,” or
+“AI-classified as Research”).</li>
+<li><strong>Private Notes</strong>: Attach personal, private annotations
+to any profile or post. These are local-only and never posted to the
+network.</li>
+<li><strong>Saved Replies &amp; Templates</strong>: Store frequently
+used responses and templates with support for variables and
+network-specific signatures.</li>
+</ul>
+<hr />
+<h2 id="6-media-and-the-quill-ecosystem">6. Media and The QUILL
+Ecosystem</h2>
+<h3 id="integrated-media-player">Integrated Media Player</h3>
+<ul>
+<li><strong>First-Class Playback</strong>: Powered by libmpv for
+high-performance audio and video.</li>
+<li><strong>Accessible Transcripts</strong>: Read supplied transcripts
+or generate private ones. Jump playback directly to a specific line of
+text.</li>
+<li><strong>Time-Point Beacons</strong>: Mark exact moments in an audio
+clip or video and save them as “Beacons” for instant retrieval.</li>
+</ul>
+<h3 id="the-quill-bridge">The QUILL Bridge</h3>
+<p>QUILL Social is a hub for the wider QUILL ecosystem:</p>
+<ul>
+<li><strong>Send-to-QUILL</strong>: Move a social thread directly into a
+QUILL document for deeper research. The thread is saved as a Markdown
+file in the exports folder of QUILL Social’s data folder; once it is
+written, QUILL Social says “Saved the thread for QUILL in exports.” and
+shows the file’s full path. If it cannot be written, it says so and
+shows nothing.</li>
+<li><strong>Radio &amp; Cast</strong>: Share episodes from QUILL Cast or
+add streams to QUILL Radio.</li>
+<li><strong>Audio Studio</strong>: Open social media clips in QUILL
+Audio Studio for professional trimming and normalization.</li>
+</ul>
+<hr />
+<h3 id="scribe-for-documents-a-linked-document-made-accessible">Scribe
+for Documents: a linked document, made accessible</h3>
+<p>Posts often link a PDF, a document or a picture of text. Scribe for
+Documents, a service from Pneuma Solutions, can turn it into an
+accessible document: Word, accessible HTML, tagged PDF, EPUB, DAISY with
+audio, MP3 audio or braille, with the headings, reading order and tables
+rebuilt and the pictures described. This part of QUILL Social is Powered
+by Scribe for Documents. Nothing leaves your computer until you press
+<strong>Send and Convert</strong> in the Convert dialog, which first
+says exactly what will be fetched and where it goes.</p>
+<ul>
+<li><strong>Item &gt; Convert Linked Document with Scribe for
+Documents…</strong> (Alt+Shift+F6): the focused post’s linked documents,
+from its text, its own link and its pictures and other media.</li>
+<li><strong>Tools &gt; Conversions on This Computer</strong>
+(Alt+Shift+F7): every Scribe job on this computer, from every QUILL
+app.</li>
+<li><strong>Tools &gt; Documents in My Scribe Account</strong>
+(Alt+Shift+F8): your documents on Scribe, and the Trash.</li>
+<li><strong>Tools &gt; Scribe Status</strong> (Alt+Shift+F9) and
+<strong>Tools &gt; Repeat Last Scribe Message</strong>
+(Alt+Shift+F10).</li>
+<li><strong>Tools &gt; Scribe for Documents Options…</strong>
+(Alt+Shift+F11): sign in or out, your account, the download folder and
+how much is spoken.</li>
+</ul>
+<p>The first time you use a Scribe command, your browser opens at
+Scribe’s own sign-in page, and you hear “Your browser is open at Scribe
+for Documents. Sign in there, then come back to QUILL Social.” Sign in,
+come back, and press <strong>Continue</strong>. One sign-in covers every
+QUILL app on this computer, and QUILL Social never sees your Scribe
+password. You use your own Scribe account and pay Scribe for your own
+pages; a new account has 100 free pages.</p>
+<p>Step by step:</p>
+<ol type="1">
+<li>Focus the post in the post list.</li>
+<li>Choose <strong>Item &gt; Convert Linked Document with Scribe for
+Documents…</strong>, or press Alt+Shift+F6.</li>
+<li>QUILL Social looks for links that point straight at a file Scribe
+takes: a PDF, a Word or other text document, a spreadsheet, a
+presentation, a picture, an EPUB or a MOBI.
+<ul>
+<li><strong>None:</strong> you hear “This post links no documents Scribe
+for Documents can convert.” Nothing opens.</li>
+<li><strong>One:</strong> the Convert dialog opens straight away for
+that link.</li>
+<li><strong>Several:</strong> a list opens first, <strong>Choose a
+Linked Document</strong>. You hear, for example, “Choose a Linked
+Document dialog, Linked documents in this post, 3, Transcript
+(example.org), 1 of 3”. Each row starts with the link’s own words, then
+where it goes; a link with no words of its own reads as the file and its
+site, such as “Notes.pdf on example.org”. Arrow to the one you want and
+press Enter.</li>
+</ul></li>
+<li>The Convert with Scribe for Documents dialog opens on <strong>What
+will be sent</strong>, which names the link: “The file at <a
+href="https://example.org/Notes.pdf">https://example.org/Notes.pdf</a>
+will be fetched by Scribe for Documents…”. Scribe fetches the file
+itself, so its size and pages are known only once Scribe reads it.</li>
+<li>Press Tab, check the formats you want back (Word is the usual one),
+and press <strong>Send and Convert</strong>. You hear each stage
+once.</li>
+<li>When it is done you hear one sentence, for example: “Scribe for
+Documents made Notes.docx in Documents\Scribe for Documents\Notes. Open
+it from Conversions on This Computer.”</li>
+<li>Open Conversions on This Computer (Alt+Shift+F7), choose the row and
+press Enter. Word, HTML and EPUB open in QUILL, or in QUILL Lite when
+QUILL is not installed; MP3 and DAISY open in Quill Media Player.
+<strong>Next Steps…</strong> lists the same choices by name, such as
+<strong>Open in QUILL (Word)</strong>.</li>
+</ol>
+<p>QUILL Social never opens the result by itself. Another app coming to
+the front would cut the result sentence off, so you open it when you are
+ready.</p>
+<p>Only direct links to files work. A link to a web page, or to a file
+behind a sign-in, is not offered: Scribe for Documents does not take web
+pages.</p>
+<p>Scribe’s sentences and new-post announcements go through the same
+announcer, so one waits for the other rather than cutting it off.</p>
+<p>Inside the Scribe windows:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Where</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Conversions on This Computer list</td>
+<td>Enter</td>
+<td>Open Result</td>
+</tr>
+<tr class="even">
+<td>Conversions on This Computer list</td>
+<td>Delete</td>
+<td>Remove from List</td>
+</tr>
+<tr class="odd">
+<td>Conversions on This Computer and Documents in My Scribe Account
+lists</td>
+<td>Applications key or Shift+F10</td>
+<td>Every command for the row</td>
+</tr>
+<tr class="even">
+<td>Conversions on This Computer</td>
+<td>Escape</td>
+<td>Closes it, back to where you were</td>
+</tr>
+<tr class="odd">
+<td>Documents in My Scribe Account list</td>
+<td>Enter</td>
+<td>Download Formats</td>
+</tr>
+<tr class="even">
+<td>Convert dialog, What will be sent</td>
+<td>Enter</td>
+<td>Send and Convert</td>
+</tr>
+<tr class="odd">
+<td>Convert dialog, while a voice sample plays</td>
+<td>Escape</td>
+<td>Stops the sample</td>
+</tr>
+<tr class="even">
+<td>Any Scribe window</td>
+<td>F1</td>
+<td>What the window is for, then the control you are on</td>
+</tr>
+</tbody>
+</table>
+<p>These keys are the same in Quill Media Player, Quill Converter, QUILL
+Studio, QUILL Cast, Quill Beacon and QUILL Social. QUILL and QUILL Lite
+are different: there Alt+Shift with F6 to F11 are editing commands, and
+the Scribe commands have no key until you give them one in the Keymap
+Editor.</p>
+<p>When something goes wrong:</p>
+<p>When something goes wrong, you hear one sentence that names Scribe
+for Documents and the file, and usually Scribe’s own reason. QUILL
+Social adds a code, such as QUILL-SCRIBE-PAGES, which you never hear. It
+is in the Details box in Conversions on This Computer and in
+<strong>Copy Details</strong>, for when you ask for help.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>What you hear</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>QUILL-SCRIBE-SIGNIN</td>
+<td>“Your Scribe for Documents sign-in has ended. Conversions are paused
+until you sign in again.”</td>
+<td>In Conversions on This Computer, press <strong>Sign In…</strong> on
+the job. It carries on when you are signed in.</td>
+</tr>
+<tr class="even">
+<td>QUILL-SCRIBE-SIGNIN-LOCAL</td>
+<td>That no port could be opened to receive the sign-in, or that the
+browser could not be opened</td>
+<td>Allow QUILL apps in your security software, then <strong>Try
+Again</strong>. Or press <strong>Copy Sign-in Link</strong> and paste it
+into any browser.</td>
+</tr>
+<tr class="odd">
+<td>QUILL-SCRIBE-PAGES</td>
+<td>“Scribe for Documents could not convert Notes.pdf:”, Scribe’s
+message, then “Use Buy Pages in the Conversions on This Computer window,
+then Retry.”</td>
+<td>Press <strong>Buy Pages</strong>, buy pages in your browser, then
+<strong>Retry</strong>. Without pages, Scribe still makes a free preview
+of the first two pages.</td>
+</tr>
+<tr class="even">
+<td>QUILL-SCRIBE-PASSWORD</td>
+<td>“Notes.pdf needs its password. Open the Conversions on This Computer
+window to enter it.”</td>
+<td>Press <strong>Enter Password…</strong> on the job. After three wrong
+tries, press <strong>Retry</strong> for three more.</td>
+</tr>
+<tr class="odd">
+<td>QUILL-SCRIBE-BUSY</td>
+<td>“Scribe for Documents asked QUILL Social to slow down; trying again
+in a minute.”</td>
+<td>Nothing. QUILL Social waits a minute and carries on.</td>
+</tr>
+<tr class="even">
+<td>QUILL-SCRIBE-NOTDOC</td>
+<td>“Scribe for Documents cannot convert Data.xml: it takes PDF,
+pictures, Office, OpenDocument, text, EPUB and MOBI files, not web
+pages.”</td>
+<td>Save the file as Word or PDF and send that.</td>
+</tr>
+<tr class="odd">
+<td>QUILL-SCRIBE-TOOBIG</td>
+<td>“Video.pdf is 612 MB. Scribe for Documents takes files up to 500
+MB.”</td>
+<td>Split the document, or save a copy with smaller pictures. Nothing
+was sent.</td>
+</tr>
+<tr class="even">
+<td>QUILL-SCRIBE-GONE</td>
+<td>Scribe’s reason; the row says “No longer in your Scribe
+account”</td>
+<td>Press <strong>Remove from List</strong>, and convert the file again
+if you need it.</td>
+</tr>
+<tr class="odd">
+<td>QUILL-SCRIBE-OFFLINE</td>
+<td>“Reconnecting to Scribe for Documents; your conversion is still
+running there.”</td>
+<td>Nothing, usually. QUILL Social reconnects by itself without
+uploading again, and says nothing when it is back.</td>
+</tr>
+<tr class="even">
+<td>QUILL-SCRIBE-SAVE</td>
+<td>That the download folder is not writable or could not be made</td>
+<td>Free some space or choose another <strong>Download folder</strong>
+in Options, then <strong>Retry</strong>. No more pages are used.</td>
+</tr>
+<tr class="odd">
+<td>QUILL-SCRIBE-OFF</td>
+<td>“Scribe for Documents is disabled in Safe Mode.”</td>
+<td>Start QUILL Social normally. Nothing was queued.</td>
+</tr>
+<tr class="even">
+<td>QUILL-SCRIBE-FAILED</td>
+<td>“Scribe for Documents could not convert Notes.pdf:” and Scribe’s
+reason</td>
+<td>Press <strong>Retry</strong>. If it fails again, press <strong>Copy
+Details</strong> and send that to support.</td>
+</tr>
+</tbody>
+</table>
+<p>Questions people ask:</p>
+<p><strong>Does QUILL Social send anything without asking?</strong> No.
+Every upload needs <strong>Send and Convert</strong> in the Convert
+dialog, which first says exactly what will be sent and where. There is
+no “don’t ask again”.</p>
+<p><strong>Will a second format cost more pages?</strong> No. Pages are
+charged once for each document. Use <strong>Download Formats…</strong>
+in Documents in My Scribe Account for another format of a document
+already in your account.</p>
+<p><strong>Can I use QUILL Social and QUILL at the same time?</strong>
+Yes. Every QUILL app on this computer shares one sign-in, one queue and
+one Options window. Only one sends at a time, and only the app running
+the job speaks; the others show the same rows quietly. If another QUILL
+app is running the job, the result sentence ends “Open it from the
+Conversions on This Computer window.”</p>
+<p><strong>Can I stop a conversion?</strong> Scribe cannot be stopped
+once it starts. <strong>Cancel Waiting</strong> stops QUILL Social
+waiting and downloading, and says so.</p>
+<p><strong>What happens if I close QUILL Social during a
+conversion?</strong> Nothing is lost. The next QUILL app to start
+downloads what was made and tells you once.</p>
+<p><strong>Where is the privacy information?</strong> In Scribe for
+Documents Options, under <strong>Powered by Scribe for
+Documents</strong>, and in the QUILL user guide’s Scribe for Documents
+chapter: where documents go, how long they are kept, and how to delete
+them.</p>
+<p>F1 in the Scribe windows:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Window</th>
+<th>What F1 tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Convert with Scribe for Documents</td>
+<td>What is sent and where, the formats, the settings, and the pages it
+uses</td>
+</tr>
+<tr class="even">
+<td>Conversions on This Computer</td>
+<td>The jobs, their stages, and every command on a job</td>
+</tr>
+<tr class="odd">
+<td>Documents in My Scribe Account</td>
+<td>Your documents and the Trash, and what each button does</td>
+</tr>
+<tr class="even">
+<td>Scribe for Documents Options</td>
+<td>The family’s one set of Scribe choices</td>
+</tr>
+<tr class="odd">
+<td>Sign In to Scribe for Documents</td>
+<td>Signing in on Scribe’s own page, in your browser</td>
+</tr>
+<tr class="even">
+<td>Password for Notes.pdf</td>
+<td>A PDF’s password, used once and never saved</td>
+</tr>
+<tr class="odd">
+<td>Choose a Linked Document</td>
+<td>The links here that point straight at a file Scribe can take</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-ai-assistance">7. AI Assistance</h2>
+<p>Choose <strong>AI &gt; Choose Your AI…</strong> (Ctrl+Shift+F8).
+Press Ctrl+F8 for <strong>AI &gt; Which AI Am I Using</strong>. Ctrl
+with a number still moves to a view.</p>
+<p>Select a post and press Ctrl+Shift+8 for <strong>AI &gt;
+Ask…</strong>. To ask about a conversation, open it with Ctrl+G first
+and select a post. Ask uses up to 6,000 characters of the selected text
+or the visible conversation from that account. It keeps that selection
+for this conversation. Close Ask before selecting another subject.
+Review private text before sending a question. You can use Social
+without AI.</p>
+<p>For an image in the selected post, press Ctrl+F5 for <strong>AI &gt;
+Describe a Picture…</strong>. Choose Yes to download that image for
+description, No to move to the next picture or Cancel to stop. The
+service may ask for permission before processing a picture. Check
+important details yourself.</p>
+<p>In the composer, select an attached picture. Choose <strong>Suggest
+alt text</strong> (Alt+G) to ask your chosen AI about the picture. The
+review dialog reads the full suggestion. Choose Yes to put it in the
+draft or No to keep the previous text. Use Edit alt text to make
+corrections. Neither choice posts the draft.</p>
+<p>Publish now and Schedule both show a review. Check the accounts,
+audience, content warning, post, attachments and proposed time. No is
+the default and leaves the draft open. Only confirm if you intend to
+send.</p>
+<hr />
+<h2 id="8-github-as-a-social-surface">8. GitHub as a Social Surface</h2>
+<p>Stop treating GitHub as a separate “work” tool and start experiencing
+it as part of your social flow. QUILL Social treats GitHub repositories
+as living communities.</p>
+<h3 id="socialized-issues--discussions">Socialized Issues &amp;
+Discussions</h3>
+<ul>
+<li><strong>Discussion Forums as Feeds</strong>: Browse GitHub
+Discussions just like a social timeline. Follow the conversation flow,
+jump between participants, and stay updated on community sentiment.</li>
+<li><strong>In-Line Social Replies</strong>: Reply to a GitHub
+discussion or an issue directly from your social view. No need to jump
+to a browser or a heavy IDE—just use the composer and send your
+response.</li>
+<li><strong>Issue-to-Social Flow</strong>:
+<ul>
+<li>Browse an issue’s comments as a chronological thread.</li>
+<li>Reply to a specific comment in a “social-style” interaction.</li>
+<li>Pivot from a community discussion to a formal issue in a single
+stroke.</li>
+</ul></li>
+<li><strong>Unified Attention</strong>: GitHub mentions, assigned items,
+and review requests are woven into your Unified Notifications, treating
+your project contributions with the same immediacy as a social
+mention.</li>
+</ul>
+<h3 id="the-developers-social-workflow">The “Developer’s Social”
+Workflow</h3>
+<ul>
+<li><strong>Release Campaigns</strong>: Turn a GitHub release into a
+social campaign. Automatically generate announcement threads across
+Mastodon and Bluesky based on the release notes.</li>
+<li><strong>Feedback Loop</strong>: Save social feedback into a project
+folder and “promote” it to a GitHub issue draft, preserving the original
+social context and attribution.</li>
+</ul>
+<hr />
+<h2 id="9-safety-privacy-and-moderation">9. Safety, Privacy, and
+Moderation</h2>
+<h3 id="the-safety-center">The Safety Center</h3>
+<p>A unified hub for maintaining your digital boundaries:</p>
+<ul>
+<li><strong>Global Moderation</strong>: Manage mutes, blocks, and domain
+filters across all networks in one place.</li>
+<li><strong>Local Filters</strong>: Create powerful local rules to hide,
+warn, or collapse content based on text, regex, or AI
+classification.</li>
+<li><strong>Privacy Boundaries</strong>: Clear, announced distinctions
+between Public, Limited, and Private content.</li>
+</ul>
+<hr />
+<h2 id="10-the-accessible-os-interface">10. The “Accessible OS”
+Interface</h2>
+<h3 id="command-center-and-navigation">Command Center and
+Navigation</h3>
+<p>Operate the app at the speed of thought:</p>
+<ul>
+<li><strong>Command Center</strong> (<strong>Ctrl+Shift+P</strong>):
+search for a command by name. Type part of it, such as
+<code>reply</code>, and press Enter to run it.</li>
+<li><strong>Where Am I</strong> (<strong>Ctrl+Shift+I</strong>): one
+announcement of your workspace, account, network, and which post of how
+many you are on.</li>
+<li><strong>Keys you can change</strong>: every command’s key can be
+changed by editing <code>keymap.json</code> in QUILL Social’s data
+folder while the app is closed. <strong>Help &gt; Keyboard
+Reference</strong> explains how, with an example. The menus show the key
+in effect, so after a change the menu, the key and the F1 list all
+agree.</li>
+<li><strong>Soundpacks</strong>: Optional audio cues for different
+events and accounts to provide non-visual awareness.</li>
+</ul>
+<h3 id="where-every-command-lives">Where every command lives</h3>
+<p>Every command is on a menu, so you can always find it by walking the
+menu bar with Alt and the arrow keys, and since 2026-10-17 every command
+also has a key, read beside its name. Every command has its own letter
+in its menu too: press Alt, the menu’s letter, then the command’s
+letter, one key at a time. For example, Alt+S, then D opens Studio &gt;
+Drafts…, and Alt+I, then K bookmarks the focused post. The menus, left
+to right:</p>
+<ul>
+<li><strong>File</strong> (Alt+F): <strong>File &gt; Add
+Account…</strong> (Ctrl+Shift+A), <strong>File &gt;
+Preferences…</strong> (Ctrl+Comma) for announcement verbosity, high
+contrast and what each row speaks, and <strong>File &gt; Exit</strong>
+(Alt+F4).</li>
+<li><strong>Compose</strong> (Alt+C): <strong>Compose &gt; New
+Post</strong> (Ctrl+N), <strong>Compose &gt; Reply</strong> (Ctrl+R) and
+<strong>Compose &gt; Quote</strong> (Ctrl+Q). Reply and Quote work on
+the focused post.</li>
+<li><strong>Item</strong> (Alt+I), for the focused post: <strong>Item
+&gt; Boost / Repost</strong> (Ctrl+Shift+R), <strong>Item &gt;
+Favourite</strong> (Ctrl+F), <strong>Item &gt; Bookmark</strong>
+(Alt+B), <strong>Item &gt; Flag for follow-up</strong> (Ctrl+Shift+G),
+<strong>Item &gt; Open conversation</strong> (Ctrl+G), <strong>Item &gt;
+Open links</strong> (Ctrl+O), <strong>Item &gt; Mark read</strong>
+(Ctrl+K), <strong>Item &gt; Next unread</strong> (Alt+.), <strong>Item
+&gt; Previous unread</strong> (Alt+,), <strong>Item &gt; Accessibility
+check</strong> (F7), <strong>Item &gt; Send to QUILL</strong>
+(Ctrl+Shift+Q), <strong>Item &gt; Play media</strong> (Ctrl+Enter) and
+<strong>Item &gt; Convert Linked Document with Scribe for
+Documents…</strong> (Alt+Shift+F6).</li>
+<li><strong>Feeds</strong> (Alt+D): <strong>Feeds &gt; Add
+Feed…</strong> (Ctrl+Shift+N), <strong>Feeds &gt; New Folder…</strong>
+(Ctrl+Alt+F), <strong>Feeds &gt; Feed settings…</strong> (Ctrl+Shift+C),
+<strong>Feeds &gt; Mark all read</strong> (Ctrl+Shift+K) and
+<strong>Feeds &gt; Undo mark all read</strong> (Ctrl+Z), then
+<strong>Feeds &gt; New smart folder…</strong> (Ctrl+Shift+M),
+<strong>Feeds &gt; Edit smart folder…</strong> (Ctrl+Alt+M),
+<strong>Feeds &gt; Delete smart folder</strong> (Ctrl+Shift+Delete),
+<strong>Feeds &gt; Import OPML…</strong> (Ctrl+I), <strong>Feeds &gt;
+Export OPML…</strong> (Ctrl+E) and <strong>Feeds &gt; Unsubscribe from
+feed</strong> (Ctrl+Alt+Shift+U). Delete smart folder and Unsubscribe
+ask before they remove anything.</li>
+<li><strong>Item</strong> (Alt+I), for the focused post: <strong>Item
+&gt; Boost / Repost</strong> (Ctrl+Shift+R), <strong>Item &gt;
+Favourite</strong> (Ctrl+F), <strong>Item &gt; Bookmark</strong>
+(Alt+B), <strong>Item &gt; Flag for follow-up</strong> (Ctrl+Shift+G),
+<strong>Item &gt; Open conversation</strong> (Ctrl+G), <strong>Item &gt;
+Open links</strong> (Ctrl+O), <strong>Item &gt; Mark read</strong>
+(Ctrl+K), <strong>Item &gt; Accessibility check</strong> (F7),
+<strong>Item &gt; Send to QUILL</strong> (Ctrl+Shift+Q), <strong>Item
+&gt; Play media</strong> (Ctrl+Enter) and <strong>Item &gt; Convert
+Linked Document with Scribe for Documents…</strong> (Alt+Shift+F6).</li>
+<li><strong>Feeds</strong> (Alt+D): <strong>Feeds &gt; Add
+Feed…</strong> (Ctrl+Shift+N), <strong>Feeds &gt; New Folder…</strong>
+(Ctrl+Alt+F), <strong>Feeds &gt; Feed settings…</strong> (Ctrl+Shift+C),
+<strong>Feeds &gt; Mark all read</strong> (Ctrl+Shift+K) and
+<strong>Feeds &gt; Undo mark all read</strong> (Ctrl+Z), then
+<strong>Feeds &gt; New smart folder…</strong> (Ctrl+Shift+M),
+<strong>Feeds &gt; Edit smart folder…</strong> (Ctrl+Alt+M),
+<strong>Feeds &gt; Delete smart folder</strong> (Ctrl+Shift+Delete),
+<strong>Feeds &gt; Import OPML…</strong> (Ctrl+I), <strong>Feeds &gt;
+Export OPML…</strong> (Ctrl+E) and <strong>Feeds &gt; Unsubscribe from
+feed</strong> (Ctrl+Alt+Shift+U). Delete smart folder and Unsubscribe
+ask before they remove anything. Export OPML says how many feeds went to
+which file in which folder once the file is written, for example
+“Exported 12 feeds to quill-social-feeds.opml in Downloads.”</li>
+<li><strong>Listen</strong> (Alt+L): <strong>Listen &gt; Listen to this
+view</strong> (Ctrl+Shift+L) reads the unread articles in the current
+view aloud, one after another; <strong>Listen &gt; Play / Pause</strong>
+(Ctrl+Shift+Space), <strong>Listen &gt; Next article</strong>
+(Ctrl+Shift+Period), <strong>Listen &gt; Previous article</strong>
+(Ctrl+Shift+Comma) and <strong>Listen &gt; Stop listening</strong>
+(Ctrl+Shift+S) control it.</li>
+<li><strong>Studio</strong> (Alt+S): <strong>Studio &gt;
+Drafts…</strong> (Ctrl+Shift+D), <strong>Studio &gt; Agenda /
+Calendar…</strong> (Ctrl+Shift+Y), <strong>Studio &gt; Queue
+schedule…</strong> (Ctrl+Shift+U) and <strong>Studio &gt;
+Approvals…</strong> (Ctrl+Shift+W).</li>
+<li><strong>Tools</strong> (Alt+T): <strong>Tools &gt; Command
+Center</strong> (Ctrl+Shift+P), <strong>Tools &gt; Where Am I</strong>
+(Ctrl+Shift+I), <strong>Tools &gt; Search</strong> (Ctrl+L),
+<strong>Tools &gt; Find Text…</strong> (Ctrl+Shift+F), <strong>Tools
+&gt; Find Next</strong> (F3), <strong>Tools &gt; Find Previous</strong>
+(Shift+F3), <strong>Tools &gt; Refresh</strong> (F5), <strong>Tools &gt;
+Catch Up</strong> (Ctrl+Shift+H), <strong>Tools &gt; Insights /
+Analytics</strong> (Ctrl+Alt+I), <strong>Tools &gt; Safety
+Center</strong> (Ctrl+Alt+T), <strong>Tools &gt; Notification
+policies</strong> (Ctrl+Alt+P), <strong>Tools &gt; Plugins</strong>
+(Ctrl+Alt+G), <strong>Tools &gt; Outbox</strong> (Ctrl+Shift+B),
+<strong>Tools &gt; Summarize this feed (AI)</strong> (Ctrl+Alt+R), then
+the Scribe for Documents rows: <strong>Tools &gt; Conversions on This
+Computer</strong> (Alt+Shift+F7), <strong>Tools &gt; Documents in My
+Scribe Account</strong> (Alt+Shift+F8), <strong>Tools &gt; Scribe
+Status</strong> (Alt+Shift+F9), <strong>Tools &gt; Repeat Last Scribe
+Message</strong> (Alt+Shift+F10) and <strong>Tools &gt; Scribe for
+Documents Options…</strong> (Alt+Shift+F11).</li>
+<li><strong>AI</strong> (Alt+A) has Ask, Describe a Picture, Which AI Am
+I Using and Choose Your AI.</li>
+<li><strong>Help</strong> (Alt+H): the documents described below, and
+<strong>Help &gt; About</strong> (Alt+F1).</li>
+</ul>
+<p>Example: to plan the week’s posts, press Ctrl+Shift+Y for Studio &gt;
+Agenda / Calendar… and read what is scheduled, then Ctrl+Shift+D for
+your drafts. Without chords, the same two are Alt+S, then A, and Alt+S,
+then D. Limits: the keys work in the main window, not inside the
+composer or another dialog, which have their own buttons and access
+keys. Rarely used commands have longer keys on purpose. On keyboard
+layouts where the right Alt key types accented letters, a Ctrl+Alt key
+may run its command instead of typing the letter while the search box
+has focus; the menu always works.</p>
+<p><strong>Finding text in a list.</strong> <strong>Tools &gt; Find
+Text…</strong> (Ctrl+Shift+F) asks for a word or phrase and a direction
+(Forward or Backward), then moves to the first row of the current list
+that contains it and tells you where it is, such as “3 of 20”.
+<strong>Tools &gt; Find Next</strong> (F3) and <strong>Tools &gt; Find
+Previous</strong> (Shift+F3) repeat the search; if you have not searched
+yet, they open Find Text first. Example: in Unified Home, press
+Ctrl+Shift+F, type <code>release</code>, and press Enter to land on the
+first post that mentions a release; press F3 for the next. Find searches
+the rows of the list you are looking at, in any kind of view, and wraps
+around at the end. It does not search other views; for that, use
+<strong>Tools &gt; Search</strong> (Ctrl+L). Find Text was on Ctrl+F
+until 2026-10-17, but Ctrl+F is Favourite, which always answered
+first.</p>
+<h3 id="help-and-documentation">Help and Documentation</h3>
+<p>Everything below is installed alongside QUILL Social, so it works
+with no internet connection. All four open in your browser, where your
+screen reader already gives you heading, link, and find-in-page
+navigation.</p>
+<ul>
+<li><strong>Help &gt; User Guide</strong> (Ctrl+F1): this document.</li>
+<li><strong>Help &gt; Keyboard Reference</strong> (Ctrl+Shift+F1): every
+key QUILL Social ships with, grouped by task, with the menu each command
+lives on and how to change a key.</li>
+<li><strong>Help &gt; Product Requirements</strong> (Alt+Shift+F1): what
+QUILL Social is meant to be, for the curious.</li>
+<li><strong>Help &gt; What’s New</strong> (Ctrl+Alt+F1): the changelog,
+newest changes first.</li>
+<li><strong>Help &gt; Check for Updates…</strong> (Ctrl+Alt+U): checks
+QUILL Social’s signed update feed, verifies the download hash, and
+offers a matching installer or portable update. It cannot offer another
+QuillVille app by mistake.</li>
+<li><strong>Help &gt; Release Channel…</strong>: chooses Stable, Beta or
+Dev. Opening the window changes nothing. Beta and Dev explain the risk
+and save a copy of the small settings files before moving. Different
+QuillVille products can use different channels on one computer; one
+product has one active channel.</li>
+<li><strong>Help &gt; Keyboard Guide (shortcuts)</strong>
+(<code>F1</code>): the quick in-app list of the shortcuts currently in
+effect, including any you have remapped. This is the one that reflects
+<em>your</em> keymap rather than the shipped defaults.</li>
+</ul>
+<hr />
+<p><strong>QUILL Social — Every conversation within reach.</strong></p>
+</main>
+</body>
+</html>

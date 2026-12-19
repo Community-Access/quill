@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import http.client
 import json
 import secrets
 import urllib.error
@@ -33,6 +34,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from quill.core import http_client
+from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 
@@ -61,6 +63,8 @@ DEFAULT_SCOPES: tuple[str, ...] = (
 )
 
 _TIMEOUT_SECONDS = 30.0
+#: A token reply is a few hundred bytes (#4694 row 45).
+_MAX_REPLY_BYTES = 1024 * 1024
 
 #: An opener performs one prepared request and returns ``(status, body_bytes)``.
 #: Identical in spirit to :data:`quill.core.ai.oauth_poster.Opener`, so a test
@@ -248,10 +252,15 @@ def _token_request(fields: dict[str, str], *, opener: Opener | None = None) -> T
         context = verified_ssl_context()
         try:
             with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-                status, raw = int(resp.status or 200), resp.read()
+                status, raw = int(resp.status or 200), read_bounded(resp, _MAX_REPLY_BYTES)
         except urllib.error.HTTPError as error:
-            status, raw = int(error.code), error.read()
-        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            try:
+                status, raw = int(error.code), error.read(_MAX_REPLY_BYTES)
+            except (OSError, http.client.HTTPException):
+                status, raw = int(error.code), b""
+        except DownloadError as error:
+            raise SpotifyAuthError(f"Spotify's sign-in reply was incomplete: {error}") from error
+        except (OSError, http.client.HTTPException, ValueError) as error:
             raise SpotifyAuthError(f"Could not reach Spotify to sign in: {error}") from error
     return _parse_token_response(status, raw)
 

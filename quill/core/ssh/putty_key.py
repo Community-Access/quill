@@ -133,6 +133,35 @@ def _derive_v2(passphrase: bytes) -> tuple[bytes, bytes]:
     return key, b"\x00" * 16
 
 
+#: Ceilings on a v3 key's Argon2 parameters (#4694 row 46). The file chooses
+#: them, so without a cap a crafted key could ask for gigabytes of memory or
+#: hours of hashing before the passphrase is even checked. PuTTYgen's defaults
+#: are 8192 KiB, a pass count calibrated to ~100 ms, and one lane.
+_ARGON2_MAX_MEMORY_KIB = 1024 * 1024
+_ARGON2_MAX_PASSES = 1000
+_ARGON2_MAX_LANES = 64
+#: Memory x passes: 8 MiB for 2048 passes, or 1 GiB for 16.
+_ARGON2_MAX_WORK_KIB = 16 * 1024 * 1024
+
+
+def _argon2_parameters(headers: dict[str, str]) -> tuple[int, int, int]:
+    """``(passes, lanes, memory_kib)``, each checked against its ceiling."""
+    passes = int(headers["Argon2-Passes"])
+    lanes = int(headers["Argon2-Parallelism"])
+    memory = int(headers["Argon2-Memory"])
+    if not (
+        1 <= passes <= _ARGON2_MAX_PASSES
+        and 1 <= lanes <= _ARGON2_MAX_LANES
+        and 8 * lanes <= memory <= _ARGON2_MAX_MEMORY_KIB
+        and memory * passes <= _ARGON2_MAX_WORK_KIB
+    ):
+        raise PuttyKeyError(
+            "This PPK file asks for more key-derivation work than QUILL allows "
+            f"(memory {memory} KiB, {passes} passes, {lanes} lanes)."
+        )
+    return passes, lanes, memory
+
+
 def _derive_v3(headers: dict[str, str], passphrase: bytes) -> tuple[bytes, bytes, bytes]:
     from cryptography.hazmat.primitives.kdf.argon2 import Argon2id  # type: ignore[import-not-found]
 
@@ -141,12 +170,9 @@ def _derive_v3(headers: dict[str, str], passphrase: bytes) -> tuple[bytes, bytes
         raise PuttyKeyError(f"Unsupported PPK key derivation {flavour!r}")
     try:
         salt = bytes.fromhex(headers["Argon2-Salt"])
+        passes, lanes, memory = _argon2_parameters(headers)
         out = Argon2id(
-            salt=salt,
-            length=80,
-            iterations=int(headers["Argon2-Passes"]),
-            lanes=int(headers["Argon2-Parallelism"]),
-            memory_cost=int(headers["Argon2-Memory"]),
+            salt=salt, length=80, iterations=passes, lanes=lanes, memory_cost=memory
         ).derive(passphrase)
     except (KeyError, ValueError) as exc:
         # Missing Argon2-* header (KeyError) or a non-hex salt / non-integer
@@ -183,7 +209,9 @@ def load_ppk(text: str, passphrase: str | None = None) -> object:
         if version == 3:
             mac_key = b""
         else:
-            mac_key = hashlib.sha1(_MAC_KEY_MAGIC + passphrase_bytes).digest()
+            # PuTTY keys an unencrypted v2 file's MAC with the EMPTY passphrase;
+            # using the one typed made a stray entry reject a good key (#4694 row 46).
+            mac_key = hashlib.sha1(_MAC_KEY_MAGIC).digest()
     elif encryption == "aes256-cbc":
         if not passphrase_bytes:
             raise PuttyKeyError("This key is encrypted; a passphrase is required")

@@ -29,11 +29,26 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.safe_filename import safe_file_stem
+from quill.core.storage import PathEscapeError, read_json, resolve_within, write_json_atomic
 
 ENGINES: frozenset[str] = frozenset({"sapi5", "dectalk", "piper", "kokoro", "phonon", "espeak"})
 _MODES: frozenset[str] = frozenset({"respelling", "phoneme", "ssml"})
 _SCOPES: frozenset[str] = frozenset({"global", "project"})
+
+# A project dictionary travels with a folder of files, so its regex entries are
+# someone else's code running on every sentence. Python's ``re`` has no time
+# limit, so the work is bounded instead (#4694 row 42, owner decision): a
+# project regex longer than _MAX_PROJECT_REGEX_CHARS, or one that repeats a
+# group which itself repeats (``(a+)+``, the classic catastrophic shape), is
+# refused; the rest run one line at a time, and a line longer than
+# _MAX_PROJECT_REGEX_LINE is left alone by them. Literal entries and the
+# person's own global dictionaries are unaffected.
+_MAX_PROJECT_REGEX_CHARS = 200
+_MAX_PROJECT_REGEX_LINE = 10_000
+_NESTED_QUANTIFIER = re.compile(
+    r"\((?:[^()\\]|\\.)*(?:[+*]|\{\d*,\d*\})[^()]*\)\s*(?:[+*]|\{\d*,?\d*\})"
+)
 
 
 def _base_language(language: str) -> str:
@@ -191,7 +206,9 @@ def _load_from(folder: Path, scope: str) -> list[PronunciationDictionary]:
             continue
         dictionary = PronunciationDictionary.from_dict(data)
         dictionary.scope = scope  # the location it was found in is authoritative
-        if not dictionary.id:
+        if not _is_safe_id(dictionary.id):
+            # The id names the file it is saved to and deleted from; one read
+            # from a shared folder may not point anywhere else (#4694 row 42).
             dictionary.id = path.stem
         out.append(dictionary)
     return out
@@ -205,26 +222,52 @@ def load_dictionaries(project_dir: Path | None = None) -> list[PronunciationDict
     return dictionaries
 
 
+def _is_safe_id(dictionary_id: str) -> bool:
+    """True when *dictionary_id* is already a plain, legal file name stem."""
+    return bool(dictionary_id) and safe_file_stem(dictionary_id, fallback="") == dictionary_id
+
+
+def _dictionary_path(folder: Path, dictionary_id: str) -> Path:
+    """``folder/<id>.json``, refusing an id that would name a file anywhere else."""
+    if not _is_safe_id(dictionary_id):
+        raise ValueError(f"not a usable dictionary id: {dictionary_id!r}")
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        return resolve_within(folder, folder / f"{dictionary_id}.json")
+    except PathEscapeError as error:
+        raise ValueError(str(error)) from None
+
+
 def save_dictionary(dictionary: PronunciationDictionary, project_dir: Path | None = None) -> Path:
-    """Write ``dictionary`` to its scope's location and return the path."""
+    """Write ``dictionary`` to its scope's location and return the path.
+
+    Raises ``ValueError`` when the id is not a plain file name stem.
+    """
     if dictionary.scope == "project":
         if project_dir is None:
             raise ValueError("a project-scoped dictionary needs a project_dir to save")
         folder = project_dir_for(project_dir)
     else:
         folder = global_dir()
-    path = folder / f"{dictionary.id}.json"
-    write_json_atomic(path, dictionary.to_dict())
+    path = _dictionary_path(folder, dictionary.id)
+    write_json_atomic(path, dictionary.to_dict(), base=folder)
     return path
 
 
 def delete_dictionary(dictionary: PronunciationDictionary, project_dir: Path | None = None) -> None:
+    """Remove ``dictionary``'s file. An id that names no file of ours removes nothing."""
     folder = (
         project_dir_for(project_dir)
         if dictionary.scope == "project" and project_dir is not None
         else global_dir()
     )
-    (folder / f"{dictionary.id}.json").unlink(missing_ok=True)
+    if not _is_safe_id(dictionary.id):
+        return
+    try:
+        path = resolve_within(folder, folder / f"{dictionary.id}.json")
+    except PathEscapeError:
+        return
+    path.unlink(missing_ok=True)
 
 
 STARTER_DICTIONARY_ID = "starter"
@@ -324,7 +367,12 @@ def _spoken_form(entry: PronunciationEntry) -> str | None:
     return entry.plain_fallback or None
 
 
-def _compile(entry: PronunciationEntry) -> re.Pattern[str] | None:
+def _compile(entry: PronunciationEntry, *, untrusted: bool = False) -> re.Pattern[str] | None:
+    """The entry's pattern, or None when it does not compile -- or, for an
+    *untrusted* (project-scope) regex, when it is too long or nests repeats."""
+    if untrusted and entry.regex:
+        if len(entry.term) > _MAX_PROJECT_REGEX_CHARS or _NESTED_QUANTIFIER.search(entry.term):
+            return None
     flags = 0 if entry.case_sensitive else re.IGNORECASE
     pattern = entry.term if entry.regex else re.escape(entry.term)
     if entry.whole_word and not entry.regex:
@@ -355,13 +403,13 @@ def apply_pronunciations(
 
     # Collect enabled entries, deduping by (case-folded) term so the most specific
     # dictionary's entry for a term wins. ``dictionaries`` is most-specific-first.
-    chosen: dict[str, PronunciationEntry] = {}
+    chosen: dict[str, tuple[PronunciationEntry, bool]] = {}  # term -> (entry, from a project)
     for dictionary in dictionaries:
         for entry in dictionary.entries:
             if not entry.enabled or not entry.term.strip():
                 continue
             key = entry.term if entry.case_sensitive else entry.term.casefold()
-            chosen.setdefault(key, entry)
+            chosen.setdefault(key, (entry, dictionary.scope == "project"))
 
     # Collect every match span against the ORIGINAL text (never re-scanning a
     # substituted replacement — that is the "New York" → "noo york" → "noo yorrk"
@@ -373,17 +421,26 @@ def apply_pronunciations(
     # match set renders either way (§4.7.8).
     ssml_capable = engine_supports_ssml(engine)
     matches: list[tuple[int, int, str, str | None, str]] = []  # start,end,plain,ssml,term
-    for entry in chosen.values():
+    lines: list[tuple[int, int]] | None = None
+    for entry, from_project in chosen.values():
         plain = _spoken_form(entry)
         ssml = entry.replacement if (entry.mode == "ssml" and ssml_capable) else None
         if plain is None and ssml is None:
             continue
-        pattern = _compile(entry)
+        untrusted = from_project and entry.regex
+        pattern = _compile(entry, untrusted=untrusted)
         if pattern is None:
             continue
-        for found in pattern.finditer(text):
-            if found.end() > found.start():  # skip zero-width matches
-                matches.append((found.start(), found.end(), plain or "", ssml, entry.term))
+        if untrusted:
+            if lines is None:
+                lines = _bounded_lines(text)
+            spans: list[tuple[int, int]] = lines
+        else:
+            spans = [(0, len(text))]
+        for start, end in spans:
+            for found in pattern.finditer(text, start, end):
+                if found.end() > found.start():  # skip zero-width matches
+                    matches.append((found.start(), found.end(), plain or "", ssml, entry.term))
 
     matches.sort(key=lambda m: (m[0], -(m[1] - m[0])))
     selected: list[tuple[int, int, str, str | None, str]] = []
@@ -419,6 +476,18 @@ def apply_pronunciations(
         cursor = end
     parts.append(text[cursor:])
     return PronunciationResult(text="".join(parts), is_ssml=False, applied=applied)
+
+
+def _bounded_lines(text: str) -> list[tuple[int, int]]:
+    """``(start, end)`` of each line of *text* short enough for a project regex."""
+    spans: list[tuple[int, int]] = []
+    start = 0
+    for line in text.split("\n"):
+        end = start + len(line)
+        if 0 < len(line) <= _MAX_PROJECT_REGEX_LINE:
+            spans.append((start, end))
+        start = end + 1
+    return spans
 
 
 # ----------------------------------------------------------------------------

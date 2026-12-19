@@ -41,6 +41,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
@@ -138,10 +139,64 @@ def refuse_in_safe_mode(safe_mode: bool) -> None:
 #: page, measured 2026-08-16. The body it refuses to reach is perfectly good, so
 #: every ccMixter tag failed on a cold cache while the same tag served fine from
 #: a warm one, which is why this read as an intermittent outage for so long.
-#: Raising the ceiling for our own reads is the whole fix; it is a *limit*, so a
-#: larger value only ever permits more, and it stays bounded well under
-#: ``_MAX_BYTES`` so a hostile server cannot use it to spend memory.
+#: Our own reads accept a header line up to this size; it stays bounded well
+#: under ``_MAX_BYTES`` so a hostile server cannot use it to spend memory.
 _MAX_HEADER_BYTES = 512_000
+
+
+class _WideHeaderLines:
+    """The response's file, as ``http.client`` reads its status and headers.
+
+    ``http.client`` asks ``readline(_MAXLINE + 1)`` and refuses a longer line.
+    This reads up to :data:`_MAX_HEADER_BYTES` instead and hands back a line
+    that fits: an oversized header keeps its name and loses its value, which is
+    only ever the ``X-JSON`` echo of a body that is read in full anyway.
+
+    This used to be done by raising ``http.client._MAXLINE`` for the length of
+    the request (#4694 row 7). That is process-wide: every other thread's
+    connection saw the raised limit, and two overlapping fetches could restore
+    each other's values and leave it raised for good. The limit now belongs to
+    this one response and nothing else.
+    """
+
+    def __init__(self, raw: Any) -> None:
+        self._raw = raw
+
+    def readline(self, limit: int = -1) -> bytes:
+        if limit is None or limit < 0:
+            return bytes(self._raw.readline())
+        line = bytes(self._raw.readline(max(limit, _MAX_HEADER_BYTES + 1)))
+        if len(line) > _MAX_HEADER_BYTES:
+            raise http.client.LineTooLong("header line")
+        if len(line) < limit:
+            return line
+        name, _sep, _value = line.partition(b":")
+        return name[: max(0, limit - 4)] + b":\r\n"
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._raw, name)
+
+
+class _WideHeaderResponse(http.client.HTTPResponse):
+    def begin(self) -> None:
+        if self.headers is not None:
+            return
+        raw = self.fp
+        self.fp = _WideHeaderLines(raw)
+        try:
+            super().begin()
+        finally:
+            self.fp = raw
+
+
+class _WideHeaderConnection(http.client.HTTPSConnection):
+    response_class = _WideHeaderResponse
+
+
+class _WideHeaderHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
+        context = self._context  # type: ignore[attr-defined]
+        return self.do_open(_WideHeaderConnection, req, context=context)  # type: ignore[no-any-return]
 
 
 def _fetch(url: str) -> str:
@@ -149,12 +204,9 @@ def _fetch(url: str) -> str:
     if not url.startswith("https://"):
         raise FreeMusicError("Only https:// URLs can be fetched.")
     request = urllib.request.Request(url, headers={"User-Agent": http_client.user_agent()})
-    context = verified_ssl_context()
-    previous_maxline = http.client._MAXLINE  # type: ignore[attr-defined]
-    if previous_maxline < _MAX_HEADER_BYTES:
-        http.client._MAXLINE = _MAX_HEADER_BYTES  # type: ignore[attr-defined]
+    opener = urllib.request.build_opener(_WideHeaderHandler(context=verified_ssl_context()))
     try:
-        with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
+        with opener.open(request, timeout=_TIMEOUT_SECONDS) as resp:
             payload: bytes = resp.read(_MAX_BYTES)
     except (
         urllib.error.URLError,
@@ -168,8 +220,6 @@ def _fetch(url: str) -> str:
         http.client.HTTPException,
     ) as error:
         raise FreeMusicError(f"Could not reach that music directory: {error}") from error
-    finally:
-        http.client._MAXLINE = previous_maxline  # type: ignore[attr-defined]
     return payload.decode("utf-8", errors="replace")
 
 

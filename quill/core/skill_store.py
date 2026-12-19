@@ -20,12 +20,21 @@ This module is wx-free and fully unit-testable. The UI maps it onto the existing
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.core.error_codes import CodedError
 from quill.core.skill_pack import SkillValidationError, parse_skill
+from quill.core.storage import write_text_atomic
 
-__all__ = ["InstalledSkill", "SkillStore", "slugify_skill_name"]
+__all__ = [
+    "InstalledSkill",
+    "InvalidSkillFile",
+    "SkillConflictError",
+    "SkillStore",
+    "slugify_skill_name",
+]
 
 _INDEX_FILE = "skills.json"
 _SQP_SUFFIX = ".sqp"
@@ -39,6 +48,34 @@ def slugify_skill_name(name: str) -> str:
     """
     slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
     return slug or "skill"
+
+
+#: An installed id is a file stem in the skills folder: a slug for every skill
+#: QUILL saved, though a hand-copied file keeps its own stem. Never a path.
+_SKILL_ID = re.compile(r'^(?!\.+$)[^\\/:*?"<>|\x00-\x1f]+$')
+
+
+class SkillConflictError(CodedError):
+    """A different skill already holds the id a new one would be saved under.
+
+    Raised by :meth:`SkillStore.add_source` instead of silently replacing it
+    (#4699 D108). ``existing`` is the installed skill; pass ``replace=True``
+    once the user has chosen to replace it.
+    """
+
+    code = "QUILL-AI-SKILL-CONFLICT"
+
+    def __init__(self, existing: InstalledSkill) -> None:
+        super().__init__(f"A different skill named '{existing.name}' is already installed.")
+        self.existing = existing
+
+
+@dataclass(frozen=True, slots=True)
+class InvalidSkillFile:
+    """An installed ``.sqp`` file that no longer reads, and why."""
+
+    path: Path
+    reason: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,7 +116,38 @@ class SkillStore:
         skills.sort(key=lambda s: s.name.lower())
         return skills
 
+    def invalid(self) -> list[InvalidSkillFile]:
+        """The installed files :meth:`all` leaves out, each with its reason.
+
+        One bad file must not hide the rest of the library, and must not be
+        hidden itself either: the UI can name these so they can be removed
+        or repaired (#4699 D108).
+        """
+        if not self._dir.exists():
+            return []
+        found: list[InvalidSkillFile] = []
+        for path in sorted(self._dir.glob(f"*{_SQP_SUFFIX}")):
+            try:
+                parse_skill(path.read_text(encoding="utf-8"))
+            except UnicodeDecodeError:
+                found.append(InvalidSkillFile(path, "it is not UTF-8 text"))
+            except OSError as exc:
+                found.append(InvalidSkillFile(path, f"it could not be read ({exc.strerror})"))
+            except SkillValidationError as exc:
+                found.append(InvalidSkillFile(path, str(exc)))
+        return found
+
+    def unreadable_summary(self) -> str:
+        """One sentence naming the files :meth:`invalid` found, or ``""``."""
+        broken = self.invalid()
+        if not broken:
+            return ""
+        names = ", ".join(entry.path.name for entry in broken)
+        return f"{len(broken)} skill file(s) could not be read and are not listed: {names}"
+
     def find_by_id(self, skill_id: str) -> InstalledSkill | None:
+        if not _SKILL_ID.fullmatch(skill_id):
+            return None
         path = self._path_for(skill_id)
         return self._read(path, self._load_state()) if path.exists() else None
 
@@ -88,6 +156,8 @@ class SkillStore:
 
     def get_source(self, skill_id: str) -> str:
         """The raw ``.sqp`` source for a skill, or '' when not installed."""
+        if not _SKILL_ID.fullmatch(skill_id):
+            return ""
         path = self._path_for(skill_id)
         if not path.exists():
             return ""
@@ -98,23 +168,53 @@ class SkillStore:
 
     # -- mutation -------------------------------------------------------------
 
-    def add_source(self, source: str) -> InstalledSkill:
+    def add_source(
+        self,
+        source: str,
+        *,
+        replace: bool = False,
+        confirm: Callable[[str], bool] | None = None,
+    ) -> InstalledSkill:
         """Install a skill from ``.sqp`` source text. Raises on invalid source.
 
-        The id is the slug of the parsed name, so re-installing a skill with the
-        same name replaces it (no duplicates). Returns the installed skill.
+        The id is the slug of the parsed name. Installing the very same source
+        again is harmless; a *different* skill under that id (an update, or
+        another name with the same slug) raises :class:`SkillConflictError`
+        unless *replace* says the user chose to replace it, or *confirm* -- asked
+        the question in words -- answers yes. An existing file
+        that no longer reads is never overwritten silently either. The write
+        is atomic, so a failed save leaves the previous skill intact
+        (#4699 D108).
         """
         pack = parse_skill(source)  # raises SkillValidationError on bad source
         skill_id = slugify_skill_name(pack.name)
+        path = self._path_for(skill_id)
+        if path.exists() and not replace:
+            existing = self._read(path, self._load_state())
+            if existing is None:
+                existing = InstalledSkill(skill_id, path.name, "", "", "", "", enabled=False)
+            elif existing.source == source:
+                return existing
+            question = (
+                f"A different skill named '{existing.name}' is already installed. Replace it?"
+            )
+            if confirm is None or not confirm(question):
+                raise SkillConflictError(existing)
         self._dir.mkdir(parents=True, exist_ok=True)
-        self._path_for(skill_id).write_text(source, encoding="utf-8")
-        skill = self._read(self._path_for(skill_id), self._load_state())
+        write_text_atomic(path, source)
+        skill = self._read(path, self._load_state())
         assert skill is not None  # we just wrote valid source
         return skill
 
-    def import_sqp(self, path: Path) -> InstalledSkill:
-        """Install a skill from a ``.sqp`` file on disk."""
-        return self.add_source(path.read_text(encoding="utf-8"))
+    def import_sqp(
+        self,
+        path: Path,
+        *,
+        replace: bool = False,
+        confirm: Callable[[str], bool] | None = None,
+    ) -> InstalledSkill:
+        """Install a skill from a ``.sqp`` file on disk (conflicts as in add_source)."""
+        return self.add_source(path.read_text(encoding="utf-8"), replace=replace, confirm=confirm)
 
     def export_sqp(self, skill_id: str, path: Path) -> None:
         """Write a skill's source to ``path``. Raises KeyError if not installed."""
@@ -143,13 +243,19 @@ class SkillStore:
     # -- internals ------------------------------------------------------------
 
     def _path_for(self, skill_id: str) -> Path:
+        if not _SKILL_ID.fullmatch(skill_id):
+            # An id is always a slug; anything else could name a file outside
+            # the skills folder (``../x``) -- treat it as not installed.
+            raise KeyError(skill_id)
         return self._dir / f"{skill_id}{_SQP_SUFFIX}"
 
     def _read(self, path: Path, state: dict[str, bool]) -> InstalledSkill | None:
         try:
             source = path.read_text(encoding="utf-8")
             pack = parse_skill(source)
-        except (OSError, SkillValidationError):
+        except (OSError, UnicodeDecodeError, SkillValidationError):
+            # One unreadable file (not UTF-8, say) must not take the whole
+            # list down with it; invalid() names it instead (#4699 D108).
             return None
         skill_id = path.stem
         return InstalledSkill(

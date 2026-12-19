@@ -33,7 +33,12 @@ from typing import Any
 from uuid import uuid4
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import StoreUnreadableError, read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    read_json,
+    write_bytes_atomic,
+    write_json_atomic,
+)
 from quill.core.wordpress.store_guard import CHANGE_LOCK, read_for_change
 
 logger = logging.getLogger(__name__)
@@ -190,17 +195,31 @@ class LocalStore:
         return self._dir(copy.key) / f"{_safe(copy.title)[:60] or 'untitled'}{suffix}"
 
     def write_document(self, copy: WorkingCopy) -> Path:
+        """Write the editable file, record it, and only then retire the old one.
+
+        The order is the guarantee (#4699 D120): the new file is written
+        atomically, ``working.json`` is pointed at it, and the previous
+        ``.md``/``.html`` is deleted last. A write that cannot be committed
+        (disk full, file locked) therefore leaves the old file and the record
+        naming it exactly as they were, instead of deleting the old file first.
+        """
         path = self.document_path(copy)
         path.parent.mkdir(parents=True, exist_ok=True)
-        for old in path.parent.glob("*.md"):
-            if old != path:
-                old.unlink(missing_ok=True)
-        for old in path.parent.glob("*.html"):
-            if old != path:
-                old.unlink(missing_ok=True)
-        path.write_bytes(copy.text.encode("utf-8"))
+        write_bytes_atomic(path, copy.text.encode("utf-8"))
+        previous = copy.properties.get("document_file")
         copy.properties["document_file"] = path.name
-        self.save(copy)
+        try:
+            self.save(copy)
+        except BaseException:
+            if previous is None:
+                copy.properties.pop("document_file", None)
+            else:
+                copy.properties["document_file"] = previous
+            raise
+        for pattern in ("*.md", "*.html"):
+            for old in path.parent.glob(pattern):
+                if old != path:
+                    old.unlink(missing_ok=True)
         return path
 
     def copy_for_path(self, path: Path | None) -> WorkingCopy | None:

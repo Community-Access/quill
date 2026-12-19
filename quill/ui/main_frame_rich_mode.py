@@ -29,8 +29,6 @@ reference instance state via ``self`` and are wired from ``main_frame.py``.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from contextlib import contextmanager
 from pathlib import Path
 
 from quill.core.format_transitions import (
@@ -42,6 +40,7 @@ from quill.core.format_transitions import (
 from quill.core.html_to_markdown import contains_html_markup, html_to_markdown
 from quill.io.rtf import markdown_to_rtf, read_rtf_sanitized, rtf_to_markdown
 from quill.io.rtf_model import rtf_to_rich, scan_rtf_features
+from quill.ui.main_frame_rich_theme import RichThemeMixin
 
 #: The switcher's target formats: value -> (menu label, save suffix).
 DOCUMENT_FORMATS: dict[str, tuple[str, str]] = {
@@ -53,7 +52,7 @@ DOCUMENT_FORMATS: dict[str, tuple[str, str]] = {
 }
 
 
-class RichModeMixin:
+class RichModeMixin(RichThemeMixin):
     # ------------------------------------------------------------------ #
     # Mode state (Phase 2)
     # ------------------------------------------------------------------ #
@@ -113,46 +112,6 @@ class RichModeMixin:
         document.text = wrapper.get_plain_text()
         document.modified = False
         self._refresh_statusbar()
-
-    @contextmanager
-    def _theme_colour_off(self, wrapper: object) -> Iterator[None]:
-        """Take the theme's colour off the story for the duration of a save.
-
-        A dark theme calls ``SetForegroundColour`` on the rich control, and
-        wxMSW applies that as an ``SCF_ALL`` character colour -- so it is not a
-        view setting at all, it is **on every run in the document**, and the TOM
-        writes it into the file. Confirmed live on 2026-09-17
-        (``scripts/probe_rich_edits.py``): the saved ``.rtf`` carried a
-        ``\\colortbl`` with the theme grey in it, so anybody working in dark mode
-        had been sending grey-on-white documents to everybody they shared with,
-        and would never see it themselves (bad.md R4).
-
-        ``tomAutoColor`` for every rich save (.rtf, and the RTF that .docx, .md
-        and .html read), the theme back in a ``finally`` -- a save that raises
-        must not leave the window unreadable, the one failure worse than the bug.
-        """
-        restore = False
-        try:
-            wrapper.set_document_color(None)
-            restore = True
-        except Exception:  # noqa: BLE001 - no TOM means no colour to strip
-            restore = False
-        try:
-            yield
-        finally:
-            if restore:
-                try:
-                    self._apply_rich_theme_colour()
-                except Exception:  # noqa: BLE001 - never leave a save half-failed
-                    pass
-
-    def _apply_rich_theme_colour(self) -> None:
-        """Put the theme's text colour back on the story after a save."""
-        wrapper = self._active_richedit()
-        if wrapper is None:
-            return
-        colour = self.editor.GetForegroundColour()
-        wrapper.set_document_color((colour.Red(), colour.Green(), colour.Blue()))
 
     def _save_rich_document_natively(self, document: object, target: Path | None) -> bool:
         """Save the active rich tab natively. Returns True when handled.

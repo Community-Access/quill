@@ -525,10 +525,10 @@ def test_verify_component_stt_flags_no_model(monkeypatch) -> None:
 def test_verify_component_stt_uses_say_on_macos(monkeypatch) -> None:
     """#29: on macOS the self-test synthesizes the clip with the built-in `say`
     command (not the Windows-only SAPI 5 path), so it no longer always fails."""
-    import subprocess
     import types
 
     from quill.core.speech import transcribe as tr
+    from quill.stability import safe_subprocess
 
     monkeypatch.setattr(oc.sys, "platform", "darwin")
     monkeypatch.setattr(tr, "provider_has_installed_model", lambda *a, **k: True)
@@ -543,7 +543,7 @@ def test_verify_component_stt_uses_say_on_macos(monkeypatch) -> None:
             Path(out).write_bytes(b"fake-aiff")
         return types.SimpleNamespace(returncode=0, stdout="", stderr="")
 
-    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", fake_run)
 
     def fake_transcribe(*_a, **k):
         return types.SimpleNamespace(full_text="The quick brown fox jumps over the lazy dog.")
@@ -560,16 +560,16 @@ def test_verify_component_stt_uses_say_on_macos(monkeypatch) -> None:
 def test_verify_component_stt_macos_say_failure_reports_not_ok(monkeypatch) -> None:
     """When `say` itself fails (missing/broken), the self-test reports a
     transcription failure rather than crashing."""
-    import subprocess
     import types
 
     from quill.core.speech import transcribe as tr
+    from quill.stability import safe_subprocess
 
     monkeypatch.setattr(oc.sys, "platform", "darwin")
     monkeypatch.setattr(tr, "provider_has_installed_model", lambda *a, **k: True)
     monkeypatch.setattr(
-        subprocess,
-        "run",
+        safe_subprocess,
+        "run_subprocess_safely",
         lambda *a, **k: types.SimpleNamespace(returncode=1, stdout="", stderr="say: not found"),
     )
     result = oc.verify_component("whispercpp")
@@ -689,3 +689,24 @@ def test_describe_component_offline_edition(monkeypatch) -> None:
     missing = oc.describe_component(_comp(False))
     assert "Bundled" in bundled and "offline edition" in bundled
     assert "Not included in this offline edition" in missing
+
+
+def test_macos_say_self_test_is_bounded_by_the_safe_process_contract(monkeypatch, tmp_path) -> None:
+    """#4694 row 13: `say` runs through run_subprocess_safely with a timeout,
+    so a hung synthesizer cannot hold the self-test forever."""
+    import subprocess
+
+    import pytest
+
+    from quill.stability import safe_subprocess
+
+    seen: dict = {}
+
+    def hung(args, **kwargs):
+        seen.update(kwargs)
+        raise subprocess.TimeoutExpired(cmd="say", timeout=kwargs["timeout_seconds"])
+
+    monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", hung)
+    with pytest.raises(subprocess.TimeoutExpired):
+        oc._synthesize_test_clip_with_say("hello", tmp_path / "clip.aiff")
+    assert 0 < seen["timeout_seconds"] <= 120

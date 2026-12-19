@@ -80,7 +80,7 @@ def test_custom_apps_have_it_too() -> None:
     assert "Get Help from &Support" in _source("quill/apps/beacon/app.py")
     # QUILL Lite's Help rows live in commands_help.py since 2026-10-25 (GATE-11).
     assert "cmd_get_help_from_support" in _source("quill/core/lite/commands_help.py")
-    assert "append_get_help_item" in _source("standalone/social/quill_social/ui/app.py")
+    assert "append_get_help_item" in _source("quill/apps/social/ui/frame_menu.py")
 
 
 def test_every_launchable_app_is_accounted_for() -> None:

@@ -37,6 +37,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from quill.core import http_client
+from quill.core.download import read_bounded
 from quill.core.net import verified_ssl_context
 from quill.core.radio.ics import CalendarEvent, parse_calendar
 
@@ -103,6 +104,10 @@ def cache_key(moment: datetime) -> str:
 
 #: Twenty seconds. A calendar is not urgent, but a window waiting on one is.
 _TIMEOUT_SECONDS = 20.0
+#: Two months of listings is tens of kilobytes; past this it is not a calendar
+#: (#4694 rows 33 and 34). Too large raises, and directory_cache.resolve turns
+#: that into the stale copy and a remembered failure, never a crash.
+_MAX_ICS_BYTES = 8 * 1024 * 1024
 
 #: Matches "ACB Media 4" however the feed spaces or cases it.
 _STREAM_RE = re.compile(r"acb\s*media\s*(\d{1,2})", re.IGNORECASE)
@@ -193,7 +198,7 @@ def _fetch_ics(moment: datetime, *, no_cache: bool = False) -> list[dict[str, An
     with urllib.request.urlopen(  # noqa: S310 - literal HTTPS constant, no user input
         request, timeout=_TIMEOUT_SECONDS, context=verified_ssl_context()
     ) as response:
-        raw = response.read()
+        raw = read_bounded(response, _MAX_ICS_BYTES)
     # errors="replace" rather than strict: a schedule with one bad byte in a
     # programme title should lose that character, not the week.
     text = raw.decode("utf-8", errors="replace")

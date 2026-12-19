@@ -42,6 +42,7 @@ from quill.io.remote_transport import (
     RemoteNotFoundError,
     RemoteTransportError,
     chunked_copy,
+    download_to_local,
     merge_headers,
 )
 
@@ -282,8 +283,11 @@ def signed_streaming_download(
         total = int(total_header) if total_header else None
     except ValueError:
         total = None
-    with response, open(local_path, "wb") as dest:
-        written = chunked_download(response, dest, total=total, progress=progress)
+    with response:
+        # .part then rename, with the shared cap (#4694 rows 24, 56).
+        written = download_to_local(
+            response, local_path, total=total, progress=progress, max_bytes=_MAX_DOWNLOAD_BYTES
+        )
     return DownloadResult(
         path=local_path,
         size=written,

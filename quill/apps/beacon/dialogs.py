@@ -2661,9 +2661,9 @@ class SyncSettingsDialog(wx.Dialog):
             show_message_box(res["error"], "Sync", style=wx.ICON_ERROR)
             return
         msg = f"Synced. Pushed {res.get('pushed', 0)} commit(s), pulled {res.get('pulled', 0)}."
-        conflicts = res.get("conflicts") or []
-        if conflicts:
+        if conflicts := res.get("conflicts") or []:
             msg += f"\n\n{len(conflicts)} conflict(s) need review (see Sync History)."
+        msg += "".join(f"\n\n{s}" for s in res.get("refused") or [])  # did not verify (#4392)
         self._refresh_status()
         show_message_box(msg, "Sync", wx.OK)
         self._sync_result = res

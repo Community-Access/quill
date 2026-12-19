@@ -262,3 +262,18 @@ def test_installed_launcher_reads_the_install_location(monkeypatch, tmp_path) ->
     monkeypatch.setattr(sys, "platform", "win32")
     lite = next(app for app in runtime_apps.RUNTIME_APPS if app.ref_id == "quilllite")
     assert runtime_apps.installed_launcher(lite) == tmp_path / "QuillLite.exe"
+
+
+@pytest.mark.parametrize("entry", ["quill_social", "quill.apps.social"])
+def test_published_social_launcher_and_package_use_the_same_app(windowed, monkeypatch, entry):
+    from quill.core.runtime_apps import app_for_module
+
+    launcher, told = windowed
+    ran = []
+    monkeypatch.setattr(
+        launcher.runpy, "run_module", lambda module, **kw: ran.append((module, sys.argv[1:]))
+    )
+    monkeypatch.setattr(sys, "argv", ["QuillVilleRuntime.exe", "-m", entry, "sample"])
+    assert launcher.main() == 0
+    assert ran == [("quill.apps.social", ["sample"])] and not told
+    assert app_for_module(entry).ref_id == "social"

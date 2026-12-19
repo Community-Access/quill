@@ -51,7 +51,6 @@ wx-free. The one network call is :func:`list_transcription_models`.
 
 from __future__ import annotations
 
-import json
 import os
 from collections.abc import Iterable, Mapping
 from typing import Any
@@ -239,9 +238,10 @@ def is_live_model(model_id: str) -> bool:
 def list_transcription_models(key: str, *, timeout: float = 15.0) -> tuple[list[str], str]:
     """``(models, error)`` for *key*: what it may use for dictation. Blocking;
     never raises. The key goes only to OpenAI, in a header, and is never logged."""
-    from urllib.error import HTTPError, URLError
+    from urllib.error import HTTPError
     from urllib.request import Request, urlopen
 
+    from quill.core.ai.response_read import NETWORK_ERRORS, read_json
     from quill.core.net import verified_ssl_context
 
     if not key:
@@ -251,15 +251,18 @@ def list_transcription_models(key: str, *, timeout: float = 15.0) -> tuple[list[
     )
     try:
         with urlopen(request, timeout=timeout, context=verified_ssl_context()) as response:
-            payload = json.loads(response.read().decode("utf-8", errors="replace"))
+            payload = read_json(response)
     except HTTPError as error:
         if error.code == 401:
             return [], "OpenAI did not accept the saved key. Check it in Use My Own AI Key."
         return [], f"OpenAI could not list its models (error {error.code})."
-    except (URLError, OSError, TimeoutError):
-        return [], "OpenAI could not be reached. Check the internet connection."
     except ValueError:
+        # Includes an answer larger than QUILL reads (#4694 row 33).
         return [], "OpenAI's answer could not be read."
+    except NETWORK_ERRORS:
+        # OSError covers URLError and timeouts; HTTPException covers a dropped
+        # or garbled connection, which used to escape "never raises".
+        return [], "OpenAI could not be reached. Check the internet connection."
     data = payload.get("data", []) if isinstance(payload, dict) else []
     models = transcription_models(item for item in data if isinstance(item, dict))
     if not models:

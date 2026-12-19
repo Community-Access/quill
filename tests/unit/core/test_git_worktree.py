@@ -234,7 +234,7 @@ def test_add_existing_branch_argv(tmp_path: Path) -> None:
     runner = FakeRunner(_Result(0, LIST_PORCELAIN), _Result(0, "Preparing worktree"))
     result = gw.add_worktree(runner, str(tmp_path / "repo"), str(target), "feature/y")
     assert result.ok is True
-    assert runner.last == ["git", "worktree", "add", str(target), "feature/y"]
+    assert runner.last == ["git", "worktree", "add", "--", str(target), "feature/y"]
     assert "feature/y" in result.message
 
 
@@ -242,7 +242,7 @@ def test_add_new_branch_argv(tmp_path: Path) -> None:
     target = tmp_path / "wt" / "feature-z"
     runner = FakeRunner(_Result(0, LIST_PORCELAIN), _Result(0, ""))
     gw.add_worktree(runner, str(tmp_path / "repo"), str(target), "feature/z", create_branch=True)
-    assert runner.last == ["git", "worktree", "add", "-b", "feature/z", str(target)]
+    assert runner.last == ["git", "worktree", "add", "-b", "feature/z", "--", str(target)]
 
 
 def test_add_new_branch_from_ref_argv(tmp_path: Path) -> None:
@@ -262,6 +262,7 @@ def test_add_new_branch_from_ref_argv(tmp_path: Path) -> None:
         "add",
         "-b",
         "hotfix",
+        "--",
         str(target),
         "origin/main",
     ]

@@ -67,3 +67,25 @@ def open_zip(
     with zipfile.ZipFile(path) as archive:
         check_zip_safety(archive, max_total=max_total, max_ratio=max_ratio)
         yield archive
+
+
+def check_zip_file_safety(
+    path: str | Path,
+    *,
+    max_total: int = MAX_TOTAL_UNCOMPRESSED,
+    max_ratio: int = MAX_COMPRESSION_RATIO,
+) -> None:
+    """Refuse a ZIP-container *path* that is a decompression bomb, before a reader runs.
+
+    For readers that open the file themselves and expand entries with no guard
+    of their own -- python-docx, openpyxl, Pandoc (#4699 D123). Raises
+    :class:`DecompressionBombError`; a file that is not a ZIP at all (a legacy
+    ``.doc``, a damaged upload) or cannot be opened is left for the reader
+    itself to diagnose, so its own wording is kept.
+    """
+    try:
+        archive = zipfile.ZipFile(path)
+    except (zipfile.BadZipFile, OSError, ValueError, EOFError):
+        return
+    with archive:
+        check_zip_safety(archive, max_total=max_total, max_ratio=max_ratio)

@@ -354,10 +354,10 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "QUILL Social",
         "quill-social-v",
         "QUILL-Social",
-        "standalone/social/quill_social/__init__.py",
+        "quill/apps/social/__init__.py",
         "__version__",
-        "quill_social",
-        "standalone/social/quill_social/__init__.py",
+        "quill.apps.social",
+        "quill/apps/social/__init__.py",
         "__build__",
         "standalone/social/CHANGELOG.md",
         "standalone/social/scripts/build_release.ps1",
@@ -367,7 +367,7 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         False,
         ("a11y.json", "keymap.json", "mastodon_apps.json"),
         "social_data",
-        release_menu_file="standalone/social/quill_social/ui/app.py",
+        release_menu_file="quill/apps/social/ui/frame_menu.py",
     ),
     ReleaseProduct(
         "beacon",
@@ -472,7 +472,7 @@ def data_dir(key: str) -> Path:
 
         return Path(beacon_data_dir())
     if found.data_location == "social_data":
-        social_paths = import_module("quill_social.paths")
+        social_paths = import_module("quill.apps.social.paths")
         social_data_dir = social_paths.data_dir
 
         return Path(social_data_dir())
