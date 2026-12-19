@@ -47,6 +47,7 @@ _TITLE_SOURCE_DIRS = ("quill/ui",)
 #: WordPress rows, whose titles both editors' menus read (wordpress/menu.py).
 _TITLE_SOURCE_FILES = (
     "quill/core/wordpress/menu.py",
+    "quill/apps/social/ui/ai.py",
     "quill/apps/quillville_menus.py",
     "quill/apps/converter_menu.py",  # Inspect Compared Frames in Studio (#4154)
     "quill/apps/podcasts_menu_transcript.py",  # Cast transcript display and naming
@@ -54,6 +55,7 @@ _TITLE_SOURCE_FILES = (
 )
 
 _APP_DISPLAY = {
+    "social": "QUILL Social",
     "radio": "Quill Radio",
     "cast": "QUILL Cast",
     "transcribe": "QUILL Transcribe",
@@ -265,7 +267,10 @@ def generate() -> str:
         lines.append("")
         lines.extend(_table(rows))
         lines.append("")
-    for app_id, keymap in APP_KEYMAPS.items():
+    # Social owns a rebindable keymap. Read the same defaults as its menu.
+    from quill.apps.social.keymap import AI_KEYS
+
+    for app_id, keymap in {**APP_KEYMAPS, "social": AI_KEYS}.items():
         app_name = _APP_DISPLAY.get(app_id, app_id.title())
         lines.append(f"## {app_name} (app keys)")
         lines.append("")

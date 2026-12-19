@@ -247,12 +247,15 @@ F1 in the Scribe windows:
 
 ## 7. AI Assistance
 
-### A Helper, Not a Replacement
-AI is optional, modular, and always under your control:
-- **Understanding**: Summarize long threads, explain jargon, translate text, or describe images.
-- **Writing**: Rewrite drafts for clarity, shorten content to fit limits, or generate network-specific variants.
-- **Accessibility Assistant**: Automatically detect missing alt text or ambiguous links and suggest improvements.
-- **Safety Assistant**: Detect accidental public disclosures or warn you if you are about to post from the wrong account.
+Choose **AI > Choose Your AI...** (Ctrl+Shift+F8). Press Ctrl+F8 for **AI > Which AI Am I Using**. Ctrl with a number still moves to a view.
+
+Select a post and press Ctrl+Shift+8 for **AI > Ask...**. To ask about a conversation, open it with Ctrl+G first and select a post. Ask uses up to 6,000 characters of the selected text or the visible conversation from that account. It keeps that selection for this conversation. Close Ask before selecting another subject. Review private text before sending a question. You can use Social without AI.
+
+For an image in the selected post, press Ctrl+F5 for **AI > Describe a Picture...**. Choose Yes to download that image for description, No to move to the next picture or Cancel to stop. The service may ask for permission before processing a picture. Check important details yourself.
+
+In the composer, select an attached picture. Choose **Suggest alt text** (Alt+G) to ask your chosen AI about the picture. The review dialog reads the full suggestion. Choose Yes to put it in the draft or No to keep the previous text. Use Edit alt text to make corrections. Neither choice posts the draft.
+
+Publish now and Schedule both show a review. Check the accounts, audience, content warning, post, attachments and proposed time. No is the default and leaves the draft open. Only confirm if you intend to send.
 
 ---
 
@@ -306,6 +309,7 @@ Every command is on a menu, so you can always find it by walking the menu bar wi
 - **Listen** (Alt+L): **Listen > Listen to this view** (Ctrl+Shift+L) reads the unread articles in the current view aloud, one after another; **Listen > Play / Pause** (Ctrl+Shift+Space), **Listen > Next article** (Ctrl+Shift+Period), **Listen > Previous article** (Ctrl+Shift+Comma) and **Listen > Stop listening** (Ctrl+Shift+S) control it.
 - **Studio** (Alt+S): **Studio > Drafts...** (Ctrl+Shift+D), **Studio > Agenda / Calendar...** (Ctrl+Shift+Y), **Studio > Queue schedule...** (Ctrl+Shift+U) and **Studio > Approvals...** (Ctrl+Shift+W).
 - **Tools** (Alt+T): **Tools > Command Center** (Ctrl+Shift+P), **Tools > Where Am I** (Ctrl+Shift+I), **Tools > Search** (Ctrl+L), **Tools > Find Text...** (Ctrl+Shift+F), **Tools > Find Next** (F3), **Tools > Find Previous** (Shift+F3), **Tools > Refresh** (F5), **Tools > Catch Up** (Ctrl+Shift+H), **Tools > Insights / Analytics** (Ctrl+Alt+I), **Tools > Safety Center** (Ctrl+Alt+T), **Tools > Notification policies** (Ctrl+Alt+P), **Tools > Plugins** (Ctrl+Alt+G), **Tools > Outbox** (Ctrl+Shift+B), **Tools > Summarize this feed (AI)** (Ctrl+Alt+R), then the Scribe for Documents rows: **Tools > Conversions on This Computer** (Alt+Shift+F7), **Tools > Documents in My Scribe Account** (Alt+Shift+F8), **Tools > Scribe Status** (Alt+Shift+F9), **Tools > Repeat Last Scribe Message** (Alt+Shift+F10) and **Tools > Scribe for Documents Options...** (Alt+Shift+F11).
+- **AI** (Alt+A) has Ask, Describe a Picture, Which AI Am I Using and Choose Your AI.
 - **Help** (Alt+H): the documents described below, and **Help > About** (Alt+F1).
 
 Example: to plan the week's posts, press Ctrl+Shift+Y for Studio > Agenda / Calendar... and read what is scheduled, then Ctrl+Shift+D for your drafts. Without chords, the same two are Alt+S, then A, and Alt+S, then D. Limits: the keys work in the main window, not inside the composer or another dialog, which have their own buttons and access keys. Rarely used commands have longer keys on purpose. On keyboard layouts where the right Alt key types accented letters, a Ctrl+Alt key may run its command instead of typing the letter while the search box has focus; the menu always works.
