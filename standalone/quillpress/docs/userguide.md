@@ -31,6 +31,24 @@ count. Move through each sentence and exclude unwanted changes. Check the
 site and scope before confirming. Ctrl+Alt+Shift+F opens Undo Site Fix.
 Review the saved changes before confirming an undo.
 
+## Open a document as a page
+
+Save your current edits first. Press Ctrl+Alt+Shift+D or choose File > Open
+Document as Page. Choose the site and a DOCX or RTF file. RTF conversion
+uses the existing Pandoc tool on this computer. If it is unavailable,
+save the file as DOCX first. Embed pictures as PNG or JPEG.
+
+Check the title, heading, list and image counts and site. Cancel sends
+nothing. Make Draft uploads the pictures and saves a new page draft.
+The original file stays on this computer. Review the blocks, links and
+tables. Alt Text Review opens for pictures. Save your changes to the draft.
+If a send is uncertain, check Pages and the Media Library before retrying.
+
+Before editing, Ctrl+Z offers to move that draft to the Trash. Confirm its
+title and site. Pictures remain in the Media Library. If someone changed
+the draft on the site, open it again to review it. After typing, Ctrl+Z
+undoes your text edits.
+
 ## Write
 
 Choose File > New Post or New Page, write in the editor, and save locally.
