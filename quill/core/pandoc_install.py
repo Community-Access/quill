@@ -17,6 +17,7 @@ wx-free.
 from __future__ import annotations
 
 import os
+import shutil
 import tempfile
 import zipfile
 from collections.abc import Callable
@@ -134,8 +135,16 @@ def _extract_pandoc(archive: Path, progress_fn: ProgressCallback | None) -> Path
             lowered = name.lower()
             if lowered == "pandoc.exe" or lowered.endswith(".dll"):
                 dest = target / name
-                with zf.open(info) as src, dest.open("wb") as out:
-                    out.write(src.read())
+                # Written beside the target and swapped in whole: a crash part
+                # way through must never leave a truncated pandoc.exe that
+                # looks installed and is never retried (#4704 Row 13).
+                partial = dest.with_name(dest.name + ".tmp")
+                try:
+                    with zf.open(info) as src, partial.open("wb") as out:
+                        shutil.copyfileobj(src, out)
+                    os.replace(partial, dest)
+                finally:
+                    partial.unlink(missing_ok=True)
                 if lowered == "pandoc.exe":
                     found = dest
     if found is None:
