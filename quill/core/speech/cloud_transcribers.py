@@ -30,6 +30,11 @@ from urllib.request import Request, urlopen
 from quill.core.error_codes import CodedError
 
 _TIMEOUT_S = 300.0
+#: Refused above this size (C219, #4695). A transcript is text: ten hours of
+#: speech with word timings is a few megabytes of JSON, so a body past this is
+#: not a transcript, and reading it unbounded would let a misbehaving server
+#: exhaust memory.
+MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 AZURE_MAX_BYTES = 250_000_000
 _MAI_LANGUAGES = frozenset(
     (
@@ -75,6 +80,11 @@ class RestSpec:
     #: real one -- Azure's is your own resource's address, so there is no
     #: constant to put here. Enforced in :func:`transcribe_rest`.
     endpoint_from_caller: bool = False
+    #: True when the provider answers with the transcript as plain text rather
+    #: than JSON. Otherwise a body that is not JSON is malformed (C219): it
+    #: used to be returned verbatim, so an HTML error page became the
+    #: transcript. A ``text/plain`` Content-Type is also read as text.
+    text_response: bool = False
 
 
 #: Host-implemented transcription provider "kinds". The host knows how to talk to
@@ -318,7 +328,8 @@ def transcribe_rest(
         from quill.core.net import verified_ssl_context
 
         with urlopen(request, context=verified_ssl_context(), timeout=_TIMEOUT_S) as response:  # noqa: S310 - HTTPS enforced above
-            raw: str = response.read().decode("utf-8", errors="replace")
+            payload = response.read(MAX_RESPONSE_BYTES + 1)
+            content_type = _content_type(response)
     except HTTPError as exc:
         if exc.code == 401:
             raise CloudTranscribeError("Authentication failed (401). Check the API key.") from exc
@@ -333,15 +344,66 @@ def transcribe_rest(
     except Exception as exc:  # noqa: BLE001 - clean message for any transport error
         raise CloudTranscribeError(f"The cloud transcription request failed: {exc}") from exc
 
-    raw = raw.strip()
-    if not raw.startswith("{") and not raw.startswith("["):
-        return raw  # a plain-text response body
+    return _transcript_from(payload, content_type, spec)
+
+
+def _content_type(response: Any) -> str:
+    """The declared media type, or "" when the server declared none.
+
+    ``email.message.Message.get_content_type`` answers ``text/plain`` for a
+    missing header, which would let any undeclared body pass as text.
+    """
+    headers = getattr(response, "headers", None)
+    try:
+        if headers is None or not headers.get("Content-Type"):
+            return ""
+        return str(headers.get_content_type()).lower()
+    except Exception:  # noqa: BLE001 - an unreadable header is just "unknown"
+        return ""
+
+
+def _transcript_from(payload: bytes, content_type: str, spec: RestSpec) -> str:
+    """The transcript in a completed response, or :class:`CloudTranscribeError`.
+
+    C219 (#4695): every malformed answer is a failure the person hears about,
+    never text put into their document -- an oversized body, a body that is
+    not UTF-8, a non-JSON body from a provider that answers in JSON, and JSON
+    with no transcript string where the provider puts it.
+    """
+    if len(payload) > MAX_RESPONSE_BYTES:
+        raise CloudTranscribeError(
+            "The cloud provider's response was too large to be a transcript."
+        )
+    try:
+        raw = payload.decode("utf-8").strip()
+    except UnicodeDecodeError as exc:
+        raise CloudTranscribeError("The cloud provider returned an unreadable response.") from exc
+    plain = spec.text_response or content_type == "text/plain"
+    if plain and not raw.startswith(("{", "[")):
+        if raw.startswith("<") or content_type not in ("", "text/plain"):
+            raise CloudTranscribeError("The cloud provider returned an unreadable response.")
+        return raw
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise CloudTranscribeError("The cloud provider returned an unreadable response.") from exc
-    text = _dig(data, spec.text_path)
+    text = _dig_text(data, spec.text_path)
+    if text is None:
+        raise CloudTranscribeError("The cloud provider's response had no transcript in it.")
     return text.strip()
+
+
+def _dig_text(data: Any, path: Sequence[Any]) -> str | None:
+    """The string at *path* in *data*, or None when it is missing or not a string."""
+    cur = data
+    for step in path:
+        if isinstance(step, int):
+            if not isinstance(cur, list) or not (0 <= step < len(cur)):
+                return None
+        elif not isinstance(cur, dict) or step not in cur:
+            return None
+        cur = cur[step]
+    return cur if isinstance(cur, str) else None
 
 
 __all__ = [

@@ -164,6 +164,10 @@ def alert_groups(
         group_alerts(found, "" if whole else ctx["repo"]),
         scope,
         whole=whole,
-        read=f"Read every page: {alerts} in {pages}.",
+        read=(
+            f"Read {alerts} in {pages}. {state.partial}"
+            if state.partial
+            else f"Read every page: {alerts} in {pages}."
+        ),
         refused=refused,
     )

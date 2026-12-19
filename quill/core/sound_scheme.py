@@ -49,9 +49,11 @@ __all__ = [
     "MAX_SOUND_SECONDS",
     "SchemeDraft",
     "SchemeError",
+    "SchemeExistsError",
     "UserScheme",
     "delete_scheme",
     "describe_sound",
+    "find_user_scheme",
     "read_wave_facts",
     "save_scheme",
     "user_scheme_dir",
@@ -80,6 +82,12 @@ class SchemeError(CodedError):
     """A scheme could not be saved, or a chosen sound could not be used."""
 
     code = "QUILL-AUDIO-SOUND-SCHEME"
+
+
+class SchemeExistsError(SchemeError):
+    """A scheme by that name is already saved and replacing it was not confirmed."""
+
+    code = "QUILL-AUDIO-SOUND-SCHEME-EXISTS"
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,8 +270,49 @@ def user_schemes_dir(data_dir: Path) -> Path:
 
 
 def user_scheme_dir(data_dir: Path, name: str) -> Path:
-    """The directory a scheme called *name* would live in."""
-    return user_schemes_dir(data_dir) / _slug(name)
+    """The directory a scheme called *name* lives in, or would be saved to.
+
+    C211 (#4695): the folder name is a lossy slug -- every non-Latin name
+    became ``scheme``, and "Calm" and "calm!" both became ``calm`` -- so it
+    cannot be the identity. A scheme already saved under exactly this name
+    keeps its folder; any other name gets a folder nobody else owns, with a
+    number added when the slug is taken, so saving one scheme can never
+    replace a different one.
+    """
+    label = name.strip()
+    existing = find_user_scheme(data_dir, label)
+    if existing is not None:
+        return existing.path
+    base = user_schemes_dir(data_dir)
+    stem = _slug(label)
+    candidate = base / stem
+    number = 2
+    while _taken(candidate):
+        candidate = base / f"{stem}-{number}"
+        number += 1
+    return candidate
+
+
+def find_user_scheme(data_dir: Path, name: str) -> UserScheme | None:
+    """The user's saved scheme called exactly *name* (case counts), if any."""
+    label = name.strip()
+    for scheme in user_schemes(data_dir):
+        if scheme.name == label:
+            return scheme
+    return None
+
+
+#: A save in progress and the previous version it is replacing. Never listed
+#: as schemes, and never chosen as a scheme's own folder.
+_STAGING_SUFFIXES = (".saving", ".previous")
+
+
+def _taken(path: Path) -> bool:
+    return (
+        path.exists()
+        or path.name.endswith(_STAGING_SUFFIXES)
+        or any(path.with_name(path.name + suffix).exists() for suffix in _STAGING_SUFFIXES)
+    )
 
 
 def user_schemes(data_dir: Path) -> list[UserScheme]:
@@ -277,8 +326,11 @@ def user_schemes(data_dir: Path) -> list[UserScheme]:
     found: list[UserScheme] = []
     if not base.is_dir():
         return found
+    _restore_interrupted_swaps(base)
     for child in sorted(base.iterdir()):
         manifest = child / _MANIFEST
+        if child.name.endswith(_STAGING_SUFFIXES):
+            continue  # a save in progress or the version it is replacing
         if not child.is_dir() or not manifest.is_file():
             continue
         try:
@@ -313,6 +365,7 @@ def save_scheme(
     *,
     author: str = "",
     description: str = "",
+    replace_existing: bool = False,
 ) -> Path:
     """Write *draft* out as a scheme called *name*. Returns its directory.
 
@@ -325,10 +378,18 @@ def save_scheme(
     Written to a temporary directory and moved into place, so an interrupted
     save leaves the previous version of the scheme intact rather than a
     half-written one. The same rule the rest of the app's writes follow.
+
+    C211 (#4695): a scheme already saved under *name* is replaced only when
+    *replace_existing* says the user confirmed it (otherwise
+    :class:`SchemeExistsError`), and the swap renames the old folder aside
+    before moving the new one in -- if the move fails the old one is put
+    back, so a failed save never leaves the user without the version they had.
     """
     label = name.strip()
     if not label:
         raise SchemeError("A scheme needs a name.")
+    if not replace_existing and find_user_scheme(data_dir, label) is not None:
+        raise SchemeExistsError(f"A scheme called {label} is already saved.")
     target = user_scheme_dir(data_dir, label)
     staging = target.with_name(target.name + ".saving")
     events: dict[str, str] = {}
@@ -357,13 +418,44 @@ def save_scheme(
         (staging / _MANIFEST).write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
-        if target.exists():
-            shutil.rmtree(target)
-        staging.replace(target)
+        _swap_into_place(staging, target)
     except OSError as error:
         shutil.rmtree(staging, ignore_errors=True)
         raise SchemeError(f"Could not save the scheme: {error}") from error
     return target
+
+
+def _restore_interrupted_swaps(base: Path) -> None:
+    """Put back a previous version whose replacement never arrived.
+
+    Only reachable if the process died between the two renames of
+    :func:`_swap_into_place`; the user keeps the scheme they had.
+    """
+    for child in base.glob("*.previous"):
+        original = child.with_name(child.name.removesuffix(".previous"))
+        if child.is_dir() and not original.exists():
+            try:
+                child.replace(original)
+            except OSError:
+                continue
+
+
+def _swap_into_place(staging: Path, target: Path) -> None:
+    """Move *staging* to *target*, keeping the old *target* until that worked."""
+    previous = target.with_name(target.name + ".previous")
+    if previous.exists():
+        shutil.rmtree(previous)
+    had_old = target.exists()
+    if had_old:
+        target.replace(previous)
+    try:
+        staging.replace(target)
+    except OSError:
+        if had_old:
+            previous.replace(target)
+        raise
+    if had_old:
+        shutil.rmtree(previous, ignore_errors=True)
 
 
 def delete_scheme(scheme: UserScheme) -> None:

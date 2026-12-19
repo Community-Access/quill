@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse
 
@@ -37,13 +38,16 @@ from quill.core.wordpress.workbench_rows import WbRow
 
 __all__ = [
     "BULK_ACTIONS",
+    "ALL_PAGES",
     "MAX_HOPS",
+    "ReadList",
     "default_group",
     "make_first_group",
     "edit_body",
     "group_label",
     "not_found_row",
     "read_groups",
+    "read_list",
     "read_pages",
     "redirect_row",
     "trace_address",
@@ -55,9 +59,39 @@ BULK_ACTIONS = frozenset({"enable", "disable", "delete"})
 _PER_PAGE = 200
 
 
-def read_pages(api: Any, route: str, *, max_pages: int = 5) -> list[Mapping[str, Any]]:
-    """Every item of a Redirection list (``redirect`` or ``404``), page by page from 0."""
+#: How many pages of 200 Export, Import and Compare read before stopping: 100,000
+#: redirects. Past this the result is labelled as partial, never passed off as whole.
+ALL_PAGES = 500
+
+
+@dataclass(frozen=True)
+class ReadList:
+    """A Redirection list as read: its items, and whether that is all of them."""
+
+    items: list[Mapping[str, Any]]
+    #: What the plugin said the list holds (0 when it did not say).
+    total: int = 0
+    #: False when the read stopped at the page bound with more still on the site.
+    complete: bool = True
+
+    @property
+    def shortfall(self) -> str:
+        """Nothing when complete; otherwise a sentence saying how much was read."""
+        if self.complete:
+            return ""
+        of = f" of {self.total}" if self.total > len(self.items) else ""
+        return f"QUILL read only the first {len(self.items)}{of}; there are more on the site."
+
+
+def read_list(api: Any, route: str, *, max_pages: int = ALL_PAGES) -> ReadList:
+    """Every item of a Redirection list, page by page from 0, saying when it stopped short.
+
+    Reads until a short page, an empty page or the reported total, so a site
+    with more than one page of redirects is read whole (#4695 C226); a list
+    longer than *max_pages* pages comes back with ``complete`` False.
+    """
     items: list[Mapping[str, Any]] = []
+    total = 0
     for page in range(max_pages):
         answer = api.get(f"{NAMESPACE}/{route}", per_page=_PER_PAGE, page=page)
         got = answer.get("items", []) if isinstance(answer, Mapping) else answer
@@ -65,8 +99,17 @@ def read_pages(api: Any, route: str, *, max_pages: int = 5) -> list[Mapping[str,
         items.extend(got)
         total = int(answer.get("total", 0) or 0) if isinstance(answer, Mapping) else 0
         if len(got) < _PER_PAGE or (total and len(items) >= total):
-            break
-    return items
+            return ReadList(items, total, True)
+    return ReadList(items, total, False)
+
+
+def read_pages(api: Any, route: str, *, max_pages: int = 5) -> list[Mapping[str, Any]]:
+    """The first *max_pages* pages of a Redirection list, for a list shown on screen.
+
+    Export, Import and Compare use :func:`read_list`, which reads them all and
+    says when it could not.
+    """
+    return read_list(api, route, max_pages=max_pages).items
 
 
 def read_groups(api: Any) -> list[Mapping[str, Any]]:

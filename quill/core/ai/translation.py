@@ -239,7 +239,22 @@ def _translate_libretranslate(
     *,
     source: str = "",
 ) -> tuple[str, str]:
-    """Translate via a local LibreTranslate instance (*source* is an ISO code, or "")."""
+    """Translate via a local LibreTranslate instance (*source* is an ISO code, or "").
+
+    C220-C222 (#4695): the address is checked before any request -- https to
+    any host, plain http only to this computer, no other scheme -- so no
+    loader (job file, project profile, a typed field) can route text around
+    it. Consent for a host off this computer is asked by the caller's UI.
+    """
+    from quill.core.ai.libretranslate_destination import (
+        LibreTranslateDestinationError,
+        check_libretranslate_url,
+    )
+
+    try:
+        base_url = check_libretranslate_url(base_url)
+    except LibreTranslateDestinationError as exc:
+        raise TranslationError(str(exc.args[0] if exc.args else exc)) from exc
     endpoint = base_url.rstrip("/") + "/translate"
     # Detect source language first, unless the person named it
     detect_endpoint = base_url.rstrip("/") + "/detect"

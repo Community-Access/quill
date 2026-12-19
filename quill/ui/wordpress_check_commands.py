@@ -25,6 +25,7 @@ from quill.core.wordpress import readability as rd
 from quill.core.wordpress import site as wp
 from quill.core.wordpress import site_report as rpt
 from quill.core.wordpress.api import WordPressApiError
+from quill.core.wordpress.own_site import page_address_problem
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_find_replace_commands import WordPressFindReplaceCommands
 from quill.ui.wordpress_site_check_commands import plain
@@ -138,6 +139,10 @@ class WordPressCheckCommands(WordPressFindReplaceCommands):
                 return
             profile = chosen
             url, label = profile.site_url, f"{profile.name} home page"
+        refused = page_address_problem(url, profile.site_url, profile.name)
+        if refused:  # a page's link is the site's say-so, and may name anything (#4695 C224)
+            self.host.announce(f"Check This Page did not check {label}. {refused}")
+            return
         if not pa.axe_available():
             self.host.announce(pa.AXE_MISSING)
             return
@@ -149,7 +154,7 @@ class WordPressCheckCommands(WordPressFindReplaceCommands):
 
         def work() -> tuple[pa.PageAudit, str, Any] | BaseException:
             try:
-                audit = pa.audit_url(url, browser=browser)
+                audit = pa.audit_url(url, browser=browser, site_url=profile.site_url)
             except (cdp.CdpError, cdp.BrowserMissingError, pa.AxeMissingError) as exc:
                 return exc
             # Dead links, read by the site's url-details route (9.16), when it has one.

@@ -13,6 +13,7 @@ from quill.core.inline_notes_file import NOTE_LINE_MARK, mark_notes_for_render
 from quill.core.markdown_breaks import line_ends_with_hard_break, strip_hard_break
 from quill.core.math.preview_math import protect_math, restore_math
 from quill.core.navigation import previous_heading_start
+from quill.core.preview_safety import csp_meta, image_html, link_html, new_nonce, sanitize_html
 from quill.core.task_lists import task_item_html
 
 
@@ -209,10 +210,11 @@ def render_preview_html(title: str, text: str, kind: str, start_anchor: str | No
     # and this page restores scroll position on reload so the reader is not
     # thrown back to the top each time.
     body = render_preview_body(text, kind, notes=True)
+    nonce = new_nonce()  # only QUILL's own scripts run under the page's CSP
     anchor_script = ""
     if start_anchor:
         anchor_script = (
-            "<script>"
+            f'<script nonce="{nonce}">'
             f'window.addEventListener("load", function(){{'
             f"var node = document.getElementById({start_anchor!r});"
             f"if (node) node.scrollIntoView();"
@@ -228,7 +230,7 @@ def render_preview_html(title: str, text: str, kind: str, start_anchor: str | No
         # the file path, so a live refresh lands the reader back where they were.
         # No timer, no meta-refresh, no announcement -- purely visual continuity.
         anchor_script = (
-            "<script>(function(){"
+            f'<script nonce="{nonce}">(function(){{'
             "var k='quillPreviewScroll:'+location.pathname;"
             "try{var y=sessionStorage.getItem(k);"
             "window.addEventListener('load',function(){"
@@ -239,7 +241,7 @@ def render_preview_html(title: str, text: str, kind: str, start_anchor: str | No
             "})();</script>"
         )
     return (
-        '<!doctype html><html><head><meta charset="utf-8">'
+        f'<!doctype html><html><head><meta charset="utf-8">{csp_meta(nonce)}'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{html.escape(title)}</title>"
         "<style>"
@@ -356,27 +358,10 @@ def contains_math(text: str) -> bool:
     return bool(_MATH_DELIMITERS_RE.search(text))
 
 
-# In-app HTML preview renders in a WebView that executes page script, so an
-# opened .html document is scrubbed before it reaches the pane: <script> blocks,
-# inline event handlers (``on*=...``), and ``javascript:`` URLs are stripped.
-# This is a defensive scrub, not a full HTML parser -- the preview surface never
-# needs to run document script, and there is no CSP on the WebView to fall back
-# on.
-_SCRIPT_BLOCK_RE = re.compile(r"<script\b[^>]*>.*?</script\b[^>]*>", re.IGNORECASE | re.DOTALL)
-_SCRIPT_TAG_RE = re.compile(r"</?script\b[^>]*>", re.IGNORECASE)
-_ON_ATTR_RE = re.compile(r"""\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", re.IGNORECASE)
-_JS_URL_RE = re.compile(
-    r"""((?:href|src)\s*=\s*)(["']?)\s*javascript:[^"'>\s]*(["']?)""", re.IGNORECASE
-)
-
-
-def _sanitize_html(text: str) -> str:
-    """Strip active content (<script>, on* handlers, javascript: URLs) from HTML."""
-    text = _SCRIPT_BLOCK_RE.sub("", text)
-    text = _SCRIPT_TAG_RE.sub("", text)
-    text = _ON_ATTR_RE.sub("", text)
-    text = _JS_URL_RE.sub(r"\1\2#\3", text)
-    return text
+# An opened .html document is scrubbed before it reaches either preview (script,
+# frames, plug-ins, <base>, refresh, on* handlers, script URLs: preview_safety),
+# and a page opened in a browser also carries a nonce CSP (#4695 C208).
+_sanitize_html = sanitize_html
 
 
 def _render_html(text: str) -> str:
@@ -803,16 +788,9 @@ def _render_inline(text: str) -> str:
     # Quote attributes once, keeping URLs out of the inline formatting passes.
     escaped = html.escape(text)
     # Images before links, so ![alt](src) becomes an <img> rather than a link.
-    escaped = re.sub(
-        r"!\[([^\]]*)\]\(([^)]+)\)",
-        lambda m: f'<img src="{_stash(m.group(2))}" alt="{_stash(m.group(1))}">',
-        escaped,
-    )
-    escaped = re.sub(
-        r"\[([^\]]+)\]\(([^)]+)\)",
-        lambda m: f'<a href="{_stash(m.group(2))}">{m.group(1)}</a>',
-        escaped,
-    )
+    # Only safe addresses become pictures and links (#4695 C208, preview_safety).
+    escaped = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", lambda m: image_html(m[2], m[1], _stash), escaped)
+    escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: link_html(m[2], m[1], _stash), escaped)
     escaped = re.sub(r"`([^`]+)`", lambda m: f"<code>{m.group(1)}</code>", escaped)
     escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"~~([^~]+)~~", r"<del>\1</del>", escaped)
