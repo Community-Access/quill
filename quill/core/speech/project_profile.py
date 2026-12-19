@@ -427,10 +427,13 @@ class TranslationProfile:
             if isinstance(raw, list)
             else []
         )
-        url = str(data.get("libretranslate_url", "http://localhost:5000")).strip()
+        from quill.core.ai.libretranslate_destination import safe_or_default
+
+        # C221/C222 (#4695): a refused address never leaves the profile; a valid
+        # one off this computer is asked about before a run sends any text.
         return cls(
             provider=provider,
-            libretranslate_url=url or "http://localhost:5000",
+            libretranslate_url=safe_or_default(data.get("libretranslate_url")),
             targets=targets,
         )
 

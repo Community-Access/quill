@@ -335,6 +335,11 @@ def _run(
         combine_headings=False,
         source_folder=out_dir,
     )
+    from quill.ui.translation_destination import confirm_translation_destination
+
+    if not confirm_translation_destination(frame, req):  # C220-C222 (#4695)
+        frame._set_status("Translated speech export cancelled")
+        return
     for_language = _build_translator(req)
     if for_language is None:
         frame._set_status("No translation targets selected")
