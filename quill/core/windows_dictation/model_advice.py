@@ -60,6 +60,9 @@ from quill.core.windows_dictation.speed_check import (
     BUDGET,
     SpeedCheck,
 )
+from quill.core.windows_dictation.speed_check import (
+    BUILT_IN_COST as _BUILT_IN_COST,
+)
 
 __all__ = [
     "ESTIMATE_NOTE",
@@ -90,10 +93,8 @@ _CHOSEN_FOR = {
 ESTIMATE_NOTE = "Measured on one computer with real recordings; yours may differ."
 _NEVER_SWITCHES = "QUILL never changes your model by itself: choose this one if you want it."
 
-#: The built-in engines' cost against Moonshine tiny: Whisper tiny.en measured
-#: 0.20 against Moonshine tiny's 0.05 (dictation design, section 6). Spanish
-#: runs the multilingual tiny of the same size.
-_BUILT_IN_COST = {"moonshine": 1.0, "whisper": 2.6}  # whisper: real speech, 2026-10-22
+#: The built-in engines' cost comes from speed_check.BUILT_IN_COST. Spanish
+#: runs the multilingual Whisper tiny of the same size.
 _BUILT_IN_LANGUAGES = {"moonshine": ("en",), "whisper": ("en", "es")}
 _BUILT_IN_NAMES = {"moonshine": "Moonshine (built in)", "whisper": "Whisper (built in)"}
 #: Moonshine tiny on the measuring machine; scales "after you pause" to here.
