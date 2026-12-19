@@ -5,8 +5,10 @@ split before synthesis. The split must never end a chunk on a "weird spot" -- a
 mid-word or mid-sentence break makes the synthesized audio clip or trail off
 oddly. This splitter (learned from the git-going-with-github Kokoro audiobook
 generator) groups whole sentences under the limit and only ever falls back to a
-word boundary for a single sentence that is itself longer than the limit; it
-never splits inside a word.
+word boundary for a single sentence that is itself longer than the limit. The
+one exception is a single "word" longer than the limit (a URL, a hash, a run of
+characters with no space): it is cut at the limit, because the alternative is a
+request the provider refuses, and none of its text is dropped (#2942).
 
 It also normalizes runs of whitespace so stray newlines in the source do not
 turn into unnatural pauses or waste characters against the per-request cap, while
@@ -48,10 +50,21 @@ def _sentences(text: str) -> list[str]:
 
 
 def _split_long_sentence(sentence: str, max_chars: int) -> list[str]:
-    """Split a single over-long sentence at word boundaries (never mid-word)."""
+    """Split a single over-long sentence at word boundaries.
+
+    A word that alone exceeds *max_chars* is hard-split into *max_chars* pieces;
+    its last piece may then share a chunk with the words after it.
+    """
     parts: list[str] = []
     current = ""
     for word in sentence.split():
+        if len(word) > max_chars:
+            if current:
+                parts.append(current)
+            pieces = [word[i : i + max_chars] for i in range(0, len(word), max_chars)]
+            parts.extend(pieces[:-1])
+            current = pieces[-1]
+            continue
         candidate = f"{current} {word}".strip()
         if len(candidate) > max_chars and current:
             parts.append(current)
@@ -67,8 +80,9 @@ def chunk_text(text: str, max_chars: int) -> list[str]:
     """Split *text* into chunks of at most *max_chars*, on natural boundaries.
 
     Priority: paragraph break, then sentence boundary, then (only for a sentence
-    longer than ``max_chars``) word boundary. A chunk never ends inside a word,
-    and ends on a sentence boundary whenever the sentence fits.
+    longer than ``max_chars``) word boundary. A chunk ends inside a word only
+    when that one word is longer than ``max_chars``; it ends on a sentence
+    boundary whenever the sentence fits. Every chunk is at most ``max_chars``.
     """
     if max_chars <= 0:
         raise ValueError("max_chars must be positive")
