@@ -85,6 +85,13 @@ def _reason(ctx: Context, verb: str, row: ActionRow) -> str:
     if ctx.loading and verb in {"expand_below", "paste_sub_issue", "indent_sub_issue"}:
         return REASONS["loading"]
     target = ctx if verb == "paste_sub_issue" or ctx.cut is None else replace(ctx, cut=None)
+    if verb == "indent_sub_issue":
+        if ctx.above_children >= ctx.tree.max_children:
+            return REASONS["above_full"].format(limit=ctx.tree.max_children)
+        if ctx.depth + ctx.subtree_height > ctx.tree.max_depth:
+            return REASONS["depth"].format(
+                depth=ctx.depth + ctx.subtree_height, limit=ctx.tree.max_depth
+            )
     for rule in RULES[verb]:
         if key := rule(target):
             return REASONS[key].format(
@@ -102,6 +109,8 @@ def _reason(ctx: Context, verb: str, row: ActionRow) -> str:
 
 
 def _confirm(ctx: Context, verb: str, row: ActionRow) -> Confirm:
+    if verb == "load_all_children" and ctx.children_total > 500:
+        return Confirm.PREVIEW
     if verb == "delete_issue":
         return Confirm.TYPED
     if (
@@ -128,7 +137,7 @@ def resolve(ctx: Context, table: ActionTable = TREE_ACTIONS) -> ResolvedMenu:
                 action = replace(action, group="Details")
             if verb == "plan_root" and ctx.is_plan_root:
                 action = replace(action, label="Clear Plan Root")
-            if verb == "expand_issue" and ctx.children_loaded:
+            if verb == "expand_issue" and ctx.expanded:
                 action = replace(action, label="Collapse")
         if verb == "close_reopen":
             action = replace(action, label="Reopen..." if ctx.state == "closed" else "Close...")

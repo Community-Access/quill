@@ -79,8 +79,9 @@ def issue_rows(table: ActionTable) -> list[ActionRow]:
     return [
         first,
         action("expand_issue", "Expand", "Show or hide the sub-issues."),
+        next(r for r in rest if r.command_id == PREFIX + "comment"),
         action("add_sub_issue", "Add Sub-issue...", "Choose an existing issue to link here."),
-        *(r for r in rest if r.command_id.removeprefix(PREFIX) in top),
+        next(r for r in rest if r.command_id == PREFIX + "close_reopen"),
         *(
             action(verb, label, help_text, "Hierarchy")
             for verb, label, help_text in (
@@ -108,6 +109,12 @@ def issue_rows(table: ActionTable) -> list[ActionRow]:
             for r in rest
             if r.command_id.removeprefix(PREFIX) in verbs
         ),
+        action(
+            "copy_reference",
+            "Copy Reference",
+            "Copy this issue's number with a number sign.",
+            "More",
+        ),
         *(
             replace(r, group="More")
             for r in rest
@@ -123,21 +130,95 @@ def issue_rows(table: ActionTable) -> list[ActionRow]:
     ]
 
 
+def navigation(table: ActionTable, category: bool) -> list[ActionRow]:
+    first, *rest, props = existing(table, "node")
+    options = [
+        action("new_issue", "New Issue...", "Open the form for a new issue."),
+        action("master_plan", "Go to Master Plan", "Open the configured master plan."),
+        action("open_plan", "Open the Plan", "Follow this repository's plan root."),
+        action("copy_link", "Copy Link", "Copy the web address for this view."),
+    ]
+    if category:
+        options.extend([
+            action("as_tree", "As Tree", "Show the parent and child issue hierarchy.", "View"),
+            action("as_list", "As List", "Show the original issue columns.", "View"),
+            action(
+                "plan_root",
+                "Set Plan Root...",
+                "Choose a top-level issue as this plan's root.",
+                "View",
+            ),
+        ])
+    return [first, *options, *(replace(r, group="More") for r in rest), props]
+
+
+def pull_rows(table: ActionTable) -> list[ActionRow]:
+    first, *rest, props = existing(table, "pull_request")
+    issue = existing(table, "issue")
+    extra = {"close_reopen", "lock", "pin", "issue_type", "create_branch", "assign_copilot"}
+    commands = {r.command_id for r in rest}
+    details = {
+        "copy_link",
+        "open_on_github",
+        "timeline",
+        "read_as_document",
+        "summarize",
+        "react",
+        "labels",
+        "assignees",
+        "milestone",
+        "projects",
+        "edit_title",
+        "favorite",
+        "subscribe",
+        "related",
+        "lock",
+        "pin",
+        "issue_type",
+    }
+    additions = [
+        r
+        for r in issue
+        if r.command_id.removeprefix(PREFIX) in extra and r.command_id not in commands
+    ]
+    return [
+        first,
+        *(
+            replace(
+                r,
+                group=""
+                if r.command_id.removeprefix(PREFIX) in {"comment", "close_reopen", "diff"}
+                else "Details"
+                if r.command_id.removeprefix(PREFIX) in details
+                else "More",
+            )
+            for r in rest + additions
+        ),
+        props,
+    ]
+
+
 def tree_table(table: ActionTable) -> ActionTable:
     return ActionTable(
         {
             NodeKind.ISSUE: issue_rows(table),
-            NodeKind.PULL_REQUEST: existing(table, "pull_request"),
+            NodeKind.PULL_REQUEST: pull_rows(table),
             NodeKind.ORGANIZATION: existing(table, "node"),
-            NodeKind.REPOSITORY: existing(table, "node"),
-            NodeKind.ISSUES_CATEGORY: existing(table, "node"),
+            NodeKind.REPOSITORY: navigation(table, False),
+            NodeKind.ISSUES_CATEGORY: navigation(table, True),
             NodeKind.LOAD_MORE: [
                 action(
                     "load_children", "Load More", "Get the next page of sub-issues.", default=True
-                )
+                ),
+                action(
+                    "load_all_children", "Load All...", "Read all remaining pages for this parent."
+                ),
             ],
             NodeKind.PLACEHOLDER: [
-                action("retry_children", "Retry", "Try loading the sub-issues again.", default=True)
+                action(
+                    "retry_children", "Retry", "Try loading the sub-issues again.", default=True
+                ),
+                action("why_load_failed", "Why Did This Fail?", "Read the last loading error."),
             ],
         },
         properties_command=PROPERTIES_COMMAND,

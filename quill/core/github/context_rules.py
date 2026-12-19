@@ -173,3 +173,17 @@ RULES.update({
         "why_cant_merge",
     ]
 })
+
+RULES.update({
+    verb: (always,)
+    for verb in (
+        "new_issue",
+        "master_plan",
+        "open_plan",
+        "as_tree",
+        "as_list",
+        "copy_reference",
+        "load_all_children",
+        "why_load_failed",
+    )
+})

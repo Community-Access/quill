@@ -4710,6 +4710,8 @@ Control coverage: 413 audited sites (413 helped).
 
 **Copy Outline.** Copy the loaded plan as an outline.
 
+**Copy Reference.** Copy this issue's number with a number sign.
+
 ### Every Workbench option
 
 **General: Open the Workbench on.** Where the window opens when no menu row asks for a place: My GitHub (Start Here until you have signed in), Inbox, Start Here, or wherever you were last time.
