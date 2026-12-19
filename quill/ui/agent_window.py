@@ -220,6 +220,11 @@ class AgentWindow(wx.Frame):
         close.SetHelpText("Closes this window, stopping a task that is still running.")
 
         self.Bind(wx.EVT_CLOSE, self._on_close)
+        from quill.core.work_in_progress import hold
+
+        # An update must not restart under this window's unfinished work (#2560).
+        release = hold(self._unfinished)
+        self.Bind(wx.EVT_WINDOW_DESTROY, lambda e: (release(), e.Skip()))
         self.SetInitialSize(dip_size(self, 640, 520))
         self.Centre()
         if hooks.starter:
@@ -429,6 +434,16 @@ class AgentWindow(wx.Frame):
 
     def _set_status(self, state: str) -> None:
         self.status.SetValue(words.status_line(self._hooks.connection, state))
+
+    def _unfinished(self) -> str:
+        """What an update restart would lose here, as a clause, or "" (#2560)."""
+        if not self or self.IsBeingDeleted() or not self.IsShown():
+            return ""  # closing (a closed window has already stopped its task)
+        if self._running:
+            return f"{self.GetTitle()} is still running a task"
+        if self.instruction.GetValue().strip():
+            return f"An instruction typed in {self.GetTitle()} has not been sent"
+        return ""
 
     def _on_close(self, event: Any) -> None:
         if self._running:
