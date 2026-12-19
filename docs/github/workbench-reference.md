@@ -653,6 +653,7 @@ Everything below is generated from the tables the window is built from. The GitH
 | Code (`repository:code`) | repository, repository | Code: files, branches, commits, tags, and the upstream of a fork. |
 | Files (`repository:files`) | repository, code | Files: the repository's files on its default branch, a folder at a time. Enter opens a folder, or a file in the editor. |
 | Branches (`repository:branches`) | repository, code | Branches: lines of work. Enter lists a branch's commits. |
+| Local Checkout (`repository:local_checkout`) | repository, code | Local Checkout: use Edit, Navigation Tools, Choose Local Checkout to inspect branches, changes, remotes and worktrees without fetching. |
 | Commits (`repository:commits`) | repository, code | Commits: saved changes, newest first. |
 | Tags (`repository:tags`) | repository, code | Tags: names for particular commits, usually versions. |
 | Upstream (`repository:upstream`) | repository, code | Upstream: the repository this one was forked from. Forks only. |
@@ -798,6 +799,7 @@ Everything below is generated from the tables the window is built from. The GitH
 | Redo GitHub Change | Ctrl+Y | Make the change you just undid again. |
 | Copy | Ctrl+C | Copy the selected rows as text; in a text box, its own selection. |
 | Copy Link | Ctrl+Shift+C | Copy the selected row's address. |
+| Navigation Tools... | Ctrl+Alt+Shift+N | Find actions, recent locations, saved views, local checkouts and handoffs. |
 | Filter... | Ctrl+E | Move to the filter box. Ctrl+Shift+F too. |
 | Filter Builder... | Ctrl+Alt+F | Build a filter one condition at a time: every attribute, an operator and a value from the repository, written into the filter box as GitHub's syntax. |
 | Select All | Ctrl+A | Select every row in the list; in a text box, all its text. |

@@ -60,17 +60,29 @@ class GitHubWorkbenchPlaceMixin:
         place = load_workbench_place(self._account_key())
         if place.last is None and not place.expanded:
             return None
+        frame = getattr(self, "frame", None)
+        if frame is not None and hasattr(frame, "_items"):
+            for name in ("history", "forward"):
+                refs = (NodeRef(*row) for row in getattr(place, name))
+                setattr(frame, name, [ref for ref in refs if ref in frame._items])
         expanded = [NodeRef(*ref) for ref in place.expanded]
         last = NodeRef(*place.last) if place.last else None
         return expanded, last
 
     def remember_place(self, place: tuple[Sequence[Any], Any]) -> None:
         expanded, current = place
+
+        def trail(name: str) -> tuple[tuple[str, str, str], ...]:
+            refs = getattr(getattr(self, "frame", None), name, ())
+            return tuple((r.template, r.key, r.instance) for r in refs[-50:])
+
         kept = load_workbench_place(self._account_key())
         save_workbench_place(
             self._account_key(),
             replace(
                 kept,
+                history=trail("history"),
+                forward=trail("forward"),
                 last=(current.template, current.key, current.instance) if current else None,
                 expanded=tuple((r.template, r.key, r.instance) for r in expanded),
                 repositories=tuple(self._repositories),

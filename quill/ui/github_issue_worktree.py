@@ -65,6 +65,9 @@ def start_issue_worktree(
         branch_name = f"{base_name[:54]}-{suffix}"
         suffix += 1
     from_ref = status.branch if status.branch and status.branch != "HEAD" else "HEAD"
+    from quill.core.github.handoffs import distance
+
+    tracking = distance(root, frame._local_git_runner())
     dirty_note = (
         f"The current checkout has {len(status.changes)} uncommitted change(s). "
         "They stay in the current folder and will not be copied to the new worktree."
@@ -78,7 +81,7 @@ def start_issue_worktree(
         f"Prepare a separate local worktree for {repository} {kind} #{number}: {title}\n\n"
         f"The dialog lets you create branch {branch_name!r} or choose an existing branch. "
         f"It starts from local ref {from_ref}. No fetch or GitHub write will happen. "
-        f"{dirty_note}\n\nContinue?",
+        f"{dirty_note} {tracking}\n\nContinue?",
     ):
         frame._set_status("Local worktree creation cancelled")
         return
