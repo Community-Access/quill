@@ -198,7 +198,24 @@ def _plan_terms(api: WordPressApi, plan: ImportPlan) -> None:
     for (taxonomy, slug), term in wanted.items():
         if taxonomy in plan.term_bases and (taxonomy, slug) not in plan.term_ids:
             plan.create_terms.append(term)
-    plan.create_terms.sort(key=lambda t: bool(t.parent))  # parents first
+    # Release children only after their parent is known, independently per taxonomy.
+    pending = sorted(plan.create_terms, key=lambda t: bool(t.parent))
+    plan.create_terms = []
+    known = set(plan.term_ids)
+    while pending:
+        waiting = []
+        for term in pending:
+            if term.parent and (term.taxonomy, term.parent) not in known:
+                waiting.append(term)
+            else:
+                plan.create_terms.append(term)
+                known.add((term.taxonomy, term.slug))
+        if len(waiting) == len(pending):
+            plan.left_out.extend(
+                f"{t.slug}: missing or circular parent {t.parent}" for t in waiting
+            )
+            break
+        pending = waiting
     for taxonomy, count in sorted(missing_tax.items()):
         plan.left_out.append(
             f"{plural(count, 'term')} of {taxonomy}, a taxonomy this site does not have"
@@ -253,6 +270,11 @@ def _make_terms(api: WordPressApi, plan: ImportPlan, result: ImportResult) -> No
         if term.description:
             body["description"] = term.description
         parent = plan.term_ids.get((term.taxonomy, term.parent), 0) if term.parent else 0
+        if term.parent and not parent:
+            result.lines.append(
+                f"Not made: {term.slug}, because its parent {term.parent} was not made."
+            )
+            continue
         if parent:
             body["parent"] = parent
         try:
