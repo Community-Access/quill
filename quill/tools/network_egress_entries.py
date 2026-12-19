@@ -20,6 +20,7 @@ from quill.tools.network_egress_entries_cast import (
 from quill.tools.network_egress_entries_command_key import COMMAND_KEY_EGRESS
 from quill.tools.network_egress_entries_connect import CONNECT_EGRESS
 from quill.tools.network_egress_entries_github import GITHUB_WORKBENCH_EGRESS
+from quill.tools.network_egress_entries_quillins import QUILLIN_EGRESS
 from quill.tools.network_egress_entries_quillville import QUILLVILLE_EGRESS
 from quill.tools.network_egress_entries_radio import RADIO_EGRESS
 from quill.tools.network_egress_entries_radio_finding import RADIO_FINDING_EGRESS
@@ -620,13 +621,7 @@ _REVIEWED_EGRESS: dict[str, str] = {
     # (magic-link request + verify), reached only when the user explicitly signs
     # in to a QuillSync account, over the user-supplied server base URL, bounded
     # timeout. Documented here for auditability alongside the discovered sites.
-    "ui/main_frame_quillins_host.py::fetch": (
-        "Quillin host 'net' capability bridge. A Quillin can only reach this "
-        "method when its manifest declares the default-deny 'net' capability AND "
-        "the user grants explicit per-action consent at the runtime consent gate "
-        "(_EditorHostServices reaches fetch only after the host's capability + "
-        "consent check passes); there is no silent path."
-    ),
+    **QUILLIN_EGRESS,  # the Quillin net capability (network_egress_entries_quillins.py)
     # Support and crash reports (2026-09-26): NO egress by this app. feedback_hub
     # and the bundled GitHub "feedback token" are gone, and nothing files a
     # GitHub issue on the user's behalf. Three explicit-user-action paths hand

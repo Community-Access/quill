@@ -1225,6 +1225,7 @@ class AssistantConnectionDialog:
         self.api_key = self._wx.TextCtrl(parent, style=style)
         self.api_key.SetValue(value)
         self.api_key.SetName("API key")
+        self.api_key.MoveBeforeInTabOrder(self.reveal_api_key)  # tab position kept (#3596)
         self.api_key_row.Insert(0, self.api_key, 1, self._wx.EXPAND | self._wx.RIGHT, 8)
         self._api_key_revealed = revealed
         self.reveal_api_key.SetLabel("Hide" if revealed else "Reveal")

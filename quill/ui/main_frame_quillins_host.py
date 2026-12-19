@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.net import context_for
+from quill.core.quillins.fetch_guard import pinned_handlers
 from quill.ui.quillin_ui_bridge import UI_DIALOG_TIMEOUT, call_on_ui_thread, is_ui_thread
 
 #: Hard cap on a Quillin fetch response body (mirrors host.FETCH_MAX_BYTES).
@@ -195,9 +196,9 @@ class _EditorHostServices:
         request = urllib.request.Request(url, data=data, method=method)  # noqa: S310
         # No redirects: the allowlist and the SSRF guard judged this URL, not wherever
         # the server points next. A 3xx is returned to the Quillin as it is.
-        opener = urllib.request.build_opener(
-            _NoRedirect, urllib.request.HTTPSHandler(context=context_for(url))
-        )
+        # The connection goes to the address vetted as it was resolved, so a DNS
+        # answer that changes before connect cannot reach a private host (#2708).
+        opener = urllib.request.build_opener(_NoRedirect, *pinned_handlers(url, context_for(url)))
         try:
             response = opener.open(request, timeout=15)  # noqa: S310
         except urllib.error.HTTPError as redirected:
