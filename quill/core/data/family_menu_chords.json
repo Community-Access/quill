@@ -1066,6 +1066,7 @@
   ["a QuillVille app", "apps/scan_proofread.py Spell the word at the cursor", "Ctrl+F7"],
   ["a QuillVille app", "apps/scan_repeat.py Repeat last message", "Shift+F12"],
   ["a QuillVille app", "apps/scan_sessions.py New session", "Ctrl+N"],
+  ["a QuillVille app", "apps/social/ui/frame_menu.py Exit", "Alt+F4"],
   ["a QuillVille app", "core/recent_documents.py numbered row", "Alt+Shift+1"],
   ["a QuillVille app", "core/recent_documents.py numbered row", "Alt+Shift+2"],
   ["a QuillVille app", "core/recent_documents.py numbered row", "Alt+Shift+3"],

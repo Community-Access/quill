@@ -6,17 +6,17 @@ the decisions that matter for future work.
 ## Layers
 
 ```
-wxPython presentation            quill_social/ui/
+wxPython presentation            quill/apps/social/ui/
         |
-commands, view logic             quill_social/ui/{app,commands,composer}.py
+commands, view logic             quill/apps/social/ui/{app,commands,composer}.py
         |
-domain services                  quill_social/services/
+domain services                  quill/apps/social/services/
         |
-network adapters                 quill_social/adapters/
+network adapters                 quill/apps/social/adapters/
         |
-model + capabilities + store     quill_social/{model,capabilities,db}.py
+model + capabilities + store     quill/apps/social/{model,capabilities,db}.py
         |
-OS data dir (+ future keystore)  quill_social/paths.py
+OS data dir (+ future keystore)  quill/apps/social/paths.py
 ```
 
 Everything below the UI is **wx-free** and unit-tested headlessly. The UI is a

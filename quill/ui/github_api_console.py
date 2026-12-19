@@ -27,6 +27,7 @@ from typing import Any
 import wx
 
 from quill.core.github.api_console import (
+    MAX_TREE_ROWS,
     METHODS,
     AnswerNode,
     ConsoleCommand,
@@ -39,6 +40,7 @@ from quill.core.github.api_console import (
     find_operation,
     is_write,
     load_operations,
+    omitted_rows_label,
     parse_body,
 )
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
@@ -237,11 +239,14 @@ class GitHubApiConsole:
             return reply.data if reply.data is not None else {"status": reply.status}
 
         def done(answer: Any) -> None:
-            self.show_answer(answer)
+            left_out = self.show_answer(answer)
             target = "GraphQL" if method == "GRAPHQL" else f"{method} {bare}"
             if writes:
                 self._record(method, target)
-            self.provider._say(f"{target}: answered.")
+            said = f"{target}: answered."
+            if left_out:
+                said += f" {omitted_rows_label(left_out)}"
+            self.provider._say(said)
 
         def failed(error: BaseException) -> None:
             self.provider._say(f"GitHub did not accept it: {error}")
@@ -268,24 +273,41 @@ class GitHubApiConsole:
 
     # -- the answer ----------------------------------------------------------------
 
-    def show_answer(self, answer: Any) -> None:
+    def show_answer(self, answer: Any) -> int:
+        """Show *answer* as a tree of at most :data:`MAX_TREE_ROWS` rows.
+
+        Returns how many rows were left out (0 when the whole answer shows); a
+        last row says so, and Export JSON still saves the whole answer.
+        """
         self.answer = answer
         tree = self.tree
-        tree.DeleteAllItems()
-        self._nodes = {}
-        root = tree.AddRoot("Answer")
         node = answer_tree(answer)
-
-        def add(parent: Any, item: AnswerNode) -> Any:
-            added = tree.AppendItem(parent, item.label)
-            self._nodes[added] = item
-            for child in item.children:
-                add(added, child)
-            return added
-
-        top = add(root, node)
-        tree.Expand(top)
-        tree.SelectItem(top)
+        left_out = 0
+        tree.Freeze()
+        try:
+            tree.DeleteAllItems()
+            self._nodes = {}
+            root = tree.AddRoot("Answer")
+            stack: list[tuple[Any, AnswerNode]] = [(root, node)]
+            top = None
+            while stack:
+                parent, item = stack.pop()
+                if len(self._nodes) >= MAX_TREE_ROWS:
+                    left_out += 1
+                    stack.extend((None, child) for child in item.children)
+                    continue
+                added = tree.AppendItem(parent, item.label)
+                self._nodes[added] = item
+                top = top or added
+                stack.extend((added, child) for child in reversed(item.children))
+            if left_out and top is not None:
+                tree.AppendItem(top, omitted_rows_label(left_out))
+            if top is not None:
+                tree.Expand(top)
+                tree.SelectItem(top)
+        finally:
+            tree.Thaw()
+        return left_out
 
     def selected_node(self) -> AnswerNode | None:
         item = self.tree.GetSelection()

@@ -111,11 +111,23 @@ def is_downloaded(spec: SpeechModelSpec) -> bool:
         snapshots_dir = path / "snapshots"
         if not snapshots_dir.exists():
             return False
+        # A snapshot folder appears as soon as a download *starts*; only a
+        # non-empty weight file says it finished (#4694 row 10).
         try:
-            return any(child.is_dir() for child in snapshots_dir.iterdir())
+            return any(
+                child.is_dir() and _has_weights(child / "model.bin")
+                for child in snapshots_dir.iterdir()
+            )
         except OSError:
             return False
     return path.exists() and path.is_dir()
+
+
+def _has_weights(path: Path) -> bool:
+    try:
+        return path.is_file() and path.stat().st_size > 0
+    except OSError:
+        return False
 
 
 def downloaded_model_ids() -> set[str]:
@@ -141,7 +153,8 @@ def _windows_memory_status() -> tuple[int, int]:
 
     stat = _MEMORYSTATUSEX()
     stat.dwLength = ctypes.sizeof(_MEMORYSTATUSEX)
-    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))  # type: ignore[attr-defined]
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):  # type: ignore[attr-defined]
+        raise OSError("GlobalMemoryStatusEx failed")
     return int(stat.ullTotalPhys), int(stat.ullAvailPhys)
 
 
@@ -163,7 +176,12 @@ def available_ram_gb() -> float | None:
 
 def total_ram_gb() -> float:
     if sys.platform.startswith("win"):
-        return float(_windows_memory_status()[0]) / (1024**3)
+        try:
+            total = float(_windows_memory_status()[0]) / (1024**3)
+        except (OSError, AttributeError, ValueError):
+            total = 0.0
+        # A failed or zeroed probe falls through to the conservative default.
+        return total if total > 0 else 8.0
     if sys.platform == "darwin":
         # macOS: query total physical memory via sysctl. Falling through to the
         # flat 8.0 default fed every Mac wrong Whisper model recommendations

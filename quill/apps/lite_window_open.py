@@ -99,6 +99,12 @@ class DocumentBackgroundOpenMixin:
         # Listed in Activity while it runs, and as its outcome after (qc.md F-10).
         from quill.core import activity
 
+        # A new open supersedes one still running: its entry ends here, so
+        # Activity lists one open per attempt, never two at once (#3237).
+        self._close_open_entry()
+        # Retry repeats this attempt as it was: the PDF's password and the OCR
+        # read travel with it, held only on this window until the open ends.
+        self._open_retry = (path, password, ocr_of)
         self._open_progress = activity.LOG.begin(
             activity.Progress(
                 operation_id=f"lite-open-{generation}", phase="opening", message=message
@@ -143,11 +149,12 @@ class DocumentBackgroundOpenMixin:
         """Forget an open in progress. Called as the window closes; idempotent."""
         self._open_generation = getattr(self, "_open_generation", 0) + 1
         # An Import / Convert too, and a Word save's result (lite_window_word).
-        for name in ("_open_lifetime", "_import_lifetime", "_word_save_lifetime"):
+        for name in ("_open_lifetime", "_import_lifetime", "_word_save_lifetime", "_url_lifetime"):
             token = getattr(self, name, None)
             if token is not None:
                 token.invalidate()
         self.opening_path = None
+        self._open_retry = None  # a held PDF password goes with the open
 
     def _still_wanted(self, generation: int) -> bool:
         if generation != getattr(self, "_open_generation", 0):
@@ -167,8 +174,13 @@ class DocumentBackgroundOpenMixin:
         self.opening_path = None
         self._set_editable(True)
         self._set_status_message("")
-        self._end_open_progress(path, failed=None)
-        if self._commit_load(path, prepared):
+        self._open_retry = None
+        self._close_open_entry()
+        # The outcome is kept only once the commit has decided it: a protected,
+        # scanned, cancelled or refused file is not "Opened" (#3235).
+        committed = self._commit_load(path, prepared)
+        self._keep_open_outcome(path, failed=None, opened=committed)
+        if committed:
             self.app.refresh_all_menus()
             try:
                 self.control.SetFocus()
@@ -189,7 +201,14 @@ class DocumentBackgroundOpenMixin:
         self._update_title()
         # FUX-16: plain words, Retry (or Choose Another File when the file is
         # gone), and the error's text behind Copy Details.
-        report_open_failure(self, path, exc, retry=lambda: self.begin_background_load(path))
+        _path, password, ocr_of = getattr(self, "_open_retry", None) or (path, None, None)
+        self._open_retry = None
+        report_open_failure(
+            self,
+            path,
+            exc,
+            retry=lambda: self.begin_background_load(path, password=password, ocr_of=ocr_of),
+        )
         if self.path is None and not self.modified and self.opening_path is None:
             # The window was made for this file and still holds nothing: an
             # empty window left behind is a stop a listener has to clear.
@@ -197,15 +216,27 @@ class DocumentBackgroundOpenMixin:
 
     def _end_open_progress(self, path: Path, *, failed: BaseException | None) -> None:
         """Take the open off Activity's in-progress list and keep its outcome."""
+        self._close_open_entry()
+        self._keep_open_outcome(path, failed=failed)
+
+    def _close_open_entry(self) -> None:
+        """End the running open's Activity entry, if there is one."""
         from quill.core import activity
-        from quill.ui.outcome_report import keep_outcome
 
         progress = getattr(self, "_open_progress", None)
         if progress is not None:
             activity.LOG.end(progress.operation_id)
             self._open_progress = None
-        if failed is None:
+
+    def _keep_open_outcome(
+        self, path: Path, *, failed: BaseException | None, opened: bool = True
+    ) -> None:
+        from quill.ui.outcome_report import keep_outcome
+
+        if failed is None and opened:
             keep_outcome("Open", f"Opened {path.name}.", object_name=path.name, path=path)
+        elif failed is None:
+            keep_outcome("Open", f"Did not open {path.name}.", object_name=path.name, path=path)
         else:
             keep_outcome(
                 "Open",

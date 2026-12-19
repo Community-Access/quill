@@ -64,7 +64,7 @@ class _Editor(quillins_module.QuillinsMenuMixin):
     def _announce(self, message: str) -> None:
         self.announced.append(message)
 
-    def _run_quillin_snippet(self, body: str) -> None:
+    def _run_quillin_snippet(self, body: str, manifest: object = None) -> None:
         self.snippets.append(body)
 
     def _run_quillin_handler(

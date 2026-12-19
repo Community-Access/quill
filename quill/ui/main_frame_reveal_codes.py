@@ -158,6 +158,11 @@ class RevealCodesMixin:
         self._set_active_region("Editor")
         self._announce(f"Editor moved to {label}" if label else "Editor moved to that location")
 
+    #: How long typing must pause before the pane rebuilds its token stream.
+    #: A rebuild is O(document), so it waits for a gap rather than running per
+    #: keystroke (#2673); short enough that the codes still feel live.
+    _REVEAL_REBUILD_DELAY_MS = 300
+
     def _reveal_on_idle(self, event: Any) -> None:
         event.Skip()
         pane = getattr(self, "_reveal_pane", None)
@@ -171,18 +176,61 @@ class RevealCodesMixin:
             caret = editor.GetInsertionPoint()
         except Exception:  # noqa: BLE001
             return
-        state = (id(editor), text_len, caret)
+        # The document's own revision counter, not just the length: a
+        # same-length edit (overtype, an equal-size replacement, its Undo)
+        # changes the codes without changing the length (#2673).
+        document = getattr(self, "document", None)
+        content = (id(document), getattr(document, "revision", None), text_len)
+        state = (id(editor), content, caret)
         prev = getattr(self, "_reveal_last_state", None)
         if state == prev:
             return
         self._reveal_last_state = state
-        # Rebuild only when the document (or active editor) changed; otherwise just
-        # re-sync the caret highlight, keeping the idle path cheap. Skip re-syncing
-        # while the pane itself has focus so user navigation there is not fought.
-        if prev is None or prev[0] != state[0] or prev[1] != state[1]:
+        if prev is None or prev[0] != state[0]:
+            # Another editor (a tab switch): show its codes straight away.
+            self._reveal_cancel_rebuild()
             pane.rebuild()
-        elif not pane.has_focus():
+        elif prev[1] != state[1]:
+            # An edit: coalesce behind one restarting timer so typing never
+            # waits on a whole-document rebuild.
+            self._reveal_schedule_rebuild()
+        elif getattr(self, "_reveal_rebuild_timer", None) is None and not pane.has_focus():
+            # Caret only. Skip re-syncing while the pane itself has focus so
+            # user navigation there is not fought, and while a rebuild is
+            # pending (the rebuild re-syncs against the new codes).
             pane.sync_from_editor()
+
+    def _reveal_schedule_rebuild(self) -> None:
+        call_later = getattr(getattr(self, "_wx", None), "CallLater", None)
+        if not callable(call_later):
+            self._reveal_rebuild_now()
+            return
+        self._reveal_cancel_rebuild()
+        self._reveal_rebuild_timer = call_later(
+            self._REVEAL_REBUILD_DELAY_MS, self._reveal_rebuild_now
+        )
+
+    def _reveal_cancel_rebuild(self) -> None:
+        timer = getattr(self, "_reveal_rebuild_timer", None)
+        self._reveal_rebuild_timer = None
+        stop = getattr(timer, "Stop", None)
+        if callable(stop):
+            try:
+                stop()
+            except Exception:  # noqa: BLE001 - a timer already gone
+                pass
+
+    def _reveal_rebuild_now(self) -> None:
+        self._reveal_rebuild_timer = None
+        pane = getattr(self, "_reveal_pane", None)
+        if pane is None:
+            return
+        try:
+            if not pane.panel.IsShown():
+                return  # hidden since: showing it again rebuilds
+            pane.rebuild()
+        except RuntimeError:  # the frame is closing; the pane is gone
+            return
 
     # ------------------------------------------------------------------ #
     # In-pane navigation commands

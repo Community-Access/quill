@@ -32,6 +32,7 @@ wx-free, strict-typed, pure apart from the store.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -176,14 +177,16 @@ class StatsSummary:
 def _coerce_float(value: object, default: float) -> float:
     if isinstance(value, bool):
         return default
+    number = default
     if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
+        number = float(value)
+    elif isinstance(value, str) and value.strip():
         try:
-            return float(value) if value.strip() else default
+            number = float(value)
         except ValueError:
             return default
-    return default
+    # inf and nan are not durations or speeds: one bad row must not poison totals.
+    return number if math.isfinite(number) else default
 
 
 def _parse(timestamp: str) -> datetime | None:
@@ -284,7 +287,8 @@ def prune(
 
 def csv_text(value: str) -> str:
     """Keep publisher and station text literal in spreadsheet exports."""
-    return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+    formula = ("=", "+", "-", "@", "\t", "\r")
+    return "'" + value if value.startswith(formula) or value.lstrip().startswith(formula) else value
 
 
 def to_csv(

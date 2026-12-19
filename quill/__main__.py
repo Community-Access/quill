@@ -395,6 +395,7 @@ def main() -> int:
         hand_to_converter(parsed.paths)  # FUX-02: says so when Converter is missing
         return 0
 
+    from quill.core.handoff_feedback import confirm_handoff
     from quill.core.ipc import (
         enqueue_open_request,
         probe_primary_instance,
@@ -414,7 +415,7 @@ def main() -> int:
             if not try_claim_primary_instance():
                 if any(request.action == "scribe" for request in launch_requests):
                     _allow_foreground_for_handover()  # the Convert dialog must come to the front
-                for request in launch_requests:
+                for request in (r for r in launch_requests if r.action != "missing"):
                     enqueue_open_request(
                         request.path,
                         line=request.line,
@@ -424,6 +425,8 @@ def main() -> int:
                 enqueue_open_request(None)
                 if wait:
                     _wait_for_primary_instance_shutdown()
+                else:  # #2436: say so when the running QUILL does not take it
+                    confirm_handoff(has_files=bool(launch_requests))
                 return 0
             cleanup.callback(release_primary_instance)
 
@@ -656,13 +659,11 @@ def _launch_configuration(
         left_path = Path(str(diff_pair[0])).expanduser()
         right_path = Path(str(diff_pair[1])).expanduser()
         if left_path.exists() and right_path.exists():
-            requests.append(
-                LaunchRequest(
-                    path=left_path.resolve(),
-                    action="compare",
-                    diff_with=right_path.resolve(),
-                )
-            )
+            left, right = left_path.resolve(), right_path.resolve()
+            requests.append(LaunchRequest(left, action="compare", diff_with=right))
+        else:  # say which side was not found, never drop the request silently
+            requests += [LaunchRequest(p, action="missing") for p in (left_path, right_path)
+                         if not p.exists()]  # fmt: skip
 
     # --goto FILE[:LINE[:COL]]
     goto_arg = getattr(parsed, "goto", None)
@@ -677,6 +678,8 @@ def _launch_configuration(
                     action="open",
                 )
             )
+        else:  # named as typed, line and column included
+            requests.append(LaunchRequest(path=Path(str(goto_arg)), action="missing"))
 
     for index, raw_path in enumerate(parsed.paths):
         if not str(raw_path).strip():
@@ -684,6 +687,7 @@ def _launch_configuration(
         candidate = Path(str(raw_path)).expanduser()
         if not candidate.exists():
             print(f"Warning: could not open '{candidate.name}': file not found.", file=sys.stderr)
+            requests.append(LaunchRequest(path=candidate, action="missing"))
             continue
         request = LaunchRequest(
             path=candidate.resolve(),

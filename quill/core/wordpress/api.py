@@ -304,7 +304,6 @@ class WordPressApi:
         fields: Mapping[str, object] | None = None,
     ) -> Any:
         """Send a file as the raw body, the way ``wp/v2/media`` expects."""
-        safe_name = filename.replace('"', "").replace("\r", "").replace("\n", "")
         response = self.request(
             "POST",
             route,
@@ -312,7 +311,7 @@ class WordPressApi:
             data=content,
             headers={
                 "Content-Type": content_type,
-                "Content-Disposition": f'attachment; filename="{safe_name}"',
+                "Content-Disposition": upload_disposition(filename),
             },
         )
         return response.payload
@@ -339,6 +338,29 @@ class WordPressApi:
             chunk_answers.extend({} for _ in range(len(chunk) - len(chunk_answers)))
             answers.extend(chunk_answers)
         return answers
+
+
+def upload_disposition(filename: str) -> str:
+    """The ``Content-Disposition`` for a raw-body media upload of *filename*.
+
+    WordPress reads only the plain ``filename`` parameter and takes its bytes as
+    UTF-8, while ``http.client`` writes header text as Latin-1 -- so a name
+    outside Latin-1 (Japanese, Greek, an emoji) failed before it left the
+    machine, and a Latin-1 one (``café.jpg``) arrived as one invalid byte (#4699
+    D118). The name now goes out as its UTF-8 bytes, carried through Latin-1 so
+    they reach the wire unchanged, plus an RFC 5987 ``filename*`` for any
+    standards-reading proxy. Quotes, backslashes and control characters, which
+    could end the parameter or the header, are dropped.
+    """
+    cleaned = "".join(
+        ch for ch in filename if ch not in '"\\' and ord(ch) >= 0x20 and ord(ch) != 0x7F
+    ).strip()
+    # A lone surrogate (an undecodable Windows name) cannot be UTF-8 encoded.
+    cleaned = cleaned.encode("utf-8", "replace").decode("utf-8") or "upload"
+    if cleaned.isascii():
+        return f'attachment; filename="{cleaned}"'
+    wire = cleaned.encode("utf-8").decode("latin-1")
+    return f"attachment; filename=\"{wire}\"; filename*=UTF-8''{quote(cleaned, safe='')}"
 
 
 # --------------------------------------------------------------------------- #

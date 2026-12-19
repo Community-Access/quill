@@ -7,7 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from quill.core import model_download_work, net_metered, paths, read_aloud
+from quill.core import model_download_work, net_metered, read_aloud
 from quill.core.speech import phonon_language_packs as packs
 from quill.core.speech import phonon_tts as engine
 from quill.core.work_progress import DONE, FAILED, STOPPED
@@ -22,10 +22,10 @@ wx = pytest.importorskip("wx")
 
 
 @pytest.fixture
-def host(tmp_path, monkeypatch, wx_call_after):
+def host(quill_data_dir, monkeypatch, wx_call_after):
     monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
-    monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path)
-    monkeypatch.setattr(model_download_work, "work_root", lambda: tmp_path)
+    # Studio imports app_data_dir by name. A patched function would outlive this fixture.
+    monkeypatch.setattr(model_download_work, "work_root", lambda: quill_data_dir)
     monkeypatch.setattr(engine, "_candidate_dirs", lambda: [packs.pack_dir()])
     monkeypatch.setattr(engine, "cpu_supported", lambda: True)
     monkeypatch.setattr(engine, "ptts_importable", lambda: True)
@@ -219,3 +219,21 @@ def test_studio_progress_keeps_narration_and_can_open_shared_window(host, monkey
     monkeypatch.setattr(work_progress_commands, "cell_text", lambda _: "")
     status_bar._progress_action(host)
     host._announce.assert_called_once_with("Chapter 2.")
+
+
+def test_importing_studio_in_a_voice_test_does_not_pin_its_data_folder(host, tmp_path, monkeypatch):
+    """A later book must save to its own profile on the same worker."""
+    from quill.apps.studio import StudioAppFrame
+    from quill.core.audio_studio.book_prefs import get_prefs, load_prefs
+
+    other = tmp_path / "next-profile"
+    other.mkdir()
+    monkeypatch.setenv("QUILL_DATA_DIR", str(other))
+    book = str(other / "book.m4b")
+    frame = SimpleNamespace(_book_prefs_store=load_prefs(other))
+    StudioAppFrame._on_book_volume(frame, book, 37)
+    StudioAppFrame._on_book_mute(frame, book, True)
+    prefs = get_prefs(load_prefs(other), book)
+    assert prefs.volume_percent == 37
+    assert prefs.muted
+    assert get_prefs(load_prefs(tmp_path), book).volume_percent == -1

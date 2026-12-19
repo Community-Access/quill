@@ -279,7 +279,7 @@ def test_pairing_roundtrip_shares_vault(tmp_path):
     sA, cA = _store_and_ctrl(tmp_path / "A")
     cA.setup_vault("shared secret")
     code = cA.export_vault_pairing()["pairing_code"]
-    assert code == cA.config.salt_b64
+    assert code.startswith(cA.config.salt_b64)
 
     sB, cB = _store_and_ctrl(tmp_path / "B")
     res = cB.import_vault_pairing(code)
@@ -500,3 +500,49 @@ def test_auto_sync_from_dict_coerces(tmp_path):
     assert cfg.auto_sync_seconds == 600
     cfg2 = SyncConfig.from_dict({})
     assert cfg2.auto_sync_seconds == 0
+
+
+# -- scrypt cost (review #2318) ----------------------------------------------
+
+
+def test_a_new_vault_uses_the_raised_cost_and_pairs_with_it(tmp_path):
+    from quill.core.sync import crypto as core_crypto
+
+    _sA, cA = _store_and_ctrl(tmp_path / "A")
+    cA.setup_vault("shared secret")
+    assert cA.config.kdf_n == core_crypto.DEFAULT_SCRYPT_N >= 2**17
+    assert cA._vault.n == cA.config.kdf_n
+    _sB, cB = _store_and_ctrl(tmp_path / "B")
+    assert cB.import_vault_pairing(cA.export_vault_pairing()["pairing_code"])["ok"]
+    assert cB.config.kdf_n == cA.config.kdf_n
+    cB.unlock("shared secret")
+    assert cB._vault.key == cA._vault.key
+
+
+def test_a_vault_set_up_before_the_cost_was_stored_still_unlocks(tmp_path):
+    """A pre-#2318 config holds only the salt; its key was derived at 2**15."""
+    import json
+    import os
+
+    from quill.apps.beacon import sync_crypto
+
+    salt = os.urandom(16)
+    legacy = sync_crypto.derive_vault_key("old secret", salt=salt, n=2**15)
+    _s, ctrl = _store_and_ctrl(tmp_path)
+    ctrl.config_path.write_text(json.dumps({"salt_b64": sync_crypto._b64(salt)}), "utf-8")
+    ctrl.config = ctrl._load_config()
+    ctrl.unlock("old secret")
+    assert ctrl._vault.key == legacy.key
+    # Its pairing code is the bare salt, as an older build expects to read.
+    assert ctrl.export_vault_pairing()["pairing_code"] == sync_crypto._b64(salt)
+    # And a bare-salt code from an older build imports as the legacy cost.
+    _s2, other = _store_and_ctrl(tmp_path / "other")
+    assert other.import_vault_pairing(sync_crypto._b64(salt))["ok"]
+    other.unlock("old secret")
+    assert other._vault.key == legacy.key
+
+
+def test_a_pairing_code_with_an_unusable_cost_is_refused(tmp_path):
+    _s, ctrl = _store_and_ctrl(tmp_path)
+    assert "error" in ctrl.import_vault_pairing("QUJDREVGR0hJSktMTU5PUA==#n3")
+    assert "error" in ctrl.import_vault_pairing("QUJDREVGR0hJSktMTU5PUA==#nlots")

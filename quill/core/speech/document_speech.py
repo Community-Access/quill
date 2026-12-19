@@ -460,7 +460,10 @@ def _safe_filename(text: str, fallback: str) -> str:
     """A filesystem-safe file stem from a heading title, trimmed and de-spaced."""
     cleaned = _UNSAFE_NAME.sub(" ", text).strip().rstrip(". ")
     cleaned = re.sub(r"\s{2,}", " ", cleaned)
-    return cleaned[:80].strip() or fallback
+    from quill.core.safe_paths import safe_filename
+
+    # A legal Windows name: no device names, no trailing dots (#4699 D101).
+    return safe_filename(cleaned[:80].strip(), fallback=fallback)
 
 
 def synthesize_document_to_separate_files(

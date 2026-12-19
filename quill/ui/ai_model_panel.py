@@ -267,21 +267,22 @@ class AIModelDialog:
         def worker() -> None:
             try:
                 path = ensure_model()
-                message = f"Downloaded. Using: {path}"
+                message, ok = f"Downloaded. Using: {path}", True
             except Exception as exc:  # noqa: BLE001
-                message = f"Download failed: {exc}"
-            self._wx.CallAfter(self._after_download, message)
+                message, ok = f"Download failed: {exc}", False
+            self._wx.CallAfter(self._after_download, message, ok)
 
         threading.Thread(  # GATE-40-OK: model download worker; bounded; posts via CallAfter.
             target=worker, daemon=True
         ).start()
 
-    def _after_download(self, message: str) -> None:
+    def _after_download(self, message: str, ok: bool = True) -> None:
         if not dialog_alive(self.dialog):
             return  # dialog closed before the download finished (#1067)
         self.download_button.Enable(True)
         self.status.SetLabel(message)
-        self._announce("Download finished")
+        # The real outcome: a failure was announced as "Download finished" (#4694 row 58).
+        self._announce("Download finished" if ok else message)
 
     def show(self) -> None:
         wx = self._wx

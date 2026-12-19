@@ -2,21 +2,14 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
-from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
-from quill.core.github.auth_diagnostics import github_auth_hint
-from quill.core.github.dry_run import stop_request_if_dry
+from quill.core.github.auth_diagnostics import github_exception_hint
 from quill.core.github.project_models import GitHubProjectsError
-from quill.core.net import verified_ssl_context
+from quill.core.github.rate_limits import is_wait_message
+from quill.core.github.rest_transport import GitHubRestError, request_json
 
-
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *_args: object, **_kwargs: object) -> None:
-        return None
-
+_REDIRECTS = (301, 302, 303, 307, 308)
 
 _NOT_FOUND = "GitHub found no such Project or item, or will not show it to this account."
 _FORBIDDEN = (
@@ -48,41 +41,15 @@ def refusal_words(errors: object) -> str:
 def request_graphql(token: str, query: str, variables: dict[str, object]) -> dict[str, Any]:
     if not token.strip():
         raise GitHubProjectsError("Sign in to GitHub to view or update Projects.")
-    stop_request_if_dry("POST", "/graphql", {"query": query})
-    request = Request(
-        _graphql_address(token),
-        data=json.dumps({"query": query, "variables": variables}).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json",
-            "User-Agent": "QUILL-GitHub-Workbench",
-        },
-        method="POST",
-    )
     try:
-        opener = build_opener(_NoRedirect, HTTPSHandler(context=verified_ssl_context()))
-        with opener.open(request, timeout=20) as response:
-            payload = json.load(response)
-    except HTTPError as exc:
-        if exc.code in (301, 302, 303, 307, 308):
-            raise GitHubProjectsError(
-                "GitHub redirected the Projects request; credentials were not forwarded."
-            ) from exc
-        if exc.code in (401, 403):
-            hint = github_auth_hint(
-                exc.code,
-                headers=exc.headers,
-                message=str(exc.reason or ""),
-            )
-            raise GitHubProjectsError(
-                hint or "GitHub denied the Projects request. Check token and organization access."
-            ) from exc
-        if exc.code == 404:
-            raise GitHubProjectsError(_NOT_FOUND) from exc
-        raise GitHubProjectsError(f"GitHub returned HTTP {exc.code} for Projects.") from exc
-    except Exception as exc:  # noqa: BLE001 - response/network failures are user-visible
-        raise GitHubProjectsError(f"GitHub Projects request failed: {exc}") from exc
+        # request_json: the host's rate-limit pacing, the response cap, Dry Run
+        # and the redirect refusal, shared with every other GitHub request.
+        reply = request_json(
+            token, "POST", "/graphql", body={"query": query, "variables": variables}
+        )
+    except GitHubRestError as exc:
+        raise GitHubProjectsError(_failure_words(exc)) from exc
+    payload = reply.data
     if not isinstance(payload, dict):
         raise GitHubProjectsError("GitHub returned an invalid Projects response.")
     errors = payload.get("errors")
@@ -97,8 +64,23 @@ def request_graphql(token: str, query: str, variables: dict[str, object]) -> dic
 __all__ = ["refusal_words", "request_graphql"]
 
 
-def _graphql_address(token: str | None) -> str:
-    """GraphQL's address for *token*'s host: GitHub.com or its Enterprise Server."""
-    from quill.core.github.hosts import api_url
-
-    return api_url(token, "/graphql")
+def _failure_words(exc: GitHubRestError) -> str:
+    """A failed Projects request in words; a rate limit is said as one, not as a refusal."""
+    said = str(exc.args[0]) if exc.args else ""
+    if is_wait_message(said):
+        return said
+    if exc.status in _REDIRECTS:
+        return "GitHub redirected the Projects request; credentials were not forwarded."
+    if exc.status in (401, 403, 429):
+        return (
+            github_exception_hint(exc)
+            or "GitHub denied the Projects request. Check token and organization access."
+        )
+    if exc.status == 404:
+        return _NOT_FOUND
+    if exc.status is None:
+        return f"GitHub Projects request failed: {said}"
+    detail = str(exc.data.get("message", "")) if isinstance(exc.data, dict) else ""
+    return f"GitHub returned HTTP {exc.status} for Projects." + (
+        f" GitHub said: {detail}" if detail else ""
+    )

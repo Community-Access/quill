@@ -2916,6 +2916,248 @@ Control coverage: 130 audited sites (130 helped).
 - `save`: Save the trail with its steps in their shown order, and close.
 - `cancel`: Close without saving.
 
+## QUILL Social
+
+Control coverage: 129 audited sites (129 helped).
+
+### Every window, and what it is for
+
+**Accessibility check.** Review accessibility findings before posting.
+
+**Add Account.** Choose a network and sign in to the account you want to use.
+
+**Add Feed.** Find feeds at a site and choose one to follow.
+
+**Approvals.** Check the status and history of posts awaiting approval.
+
+**Command Center.** Find a command by name and press Enter to run it.
+
+**Compose.** Write a post, check the account and review attachments before sending.
+
+**Drafts.** Review saved posts and choose one to edit.
+
+**Edit Filter.** Change which posts this rule matches.
+
+**Edit Smart Folder.** Change which items match this folder.
+
+**Find Text.** Search for text in the current view.
+
+**Insights.** Review activity for your posts.
+
+**Media player.** Control playback and review available captions.
+
+**New Filter.** Specify which posts the rule should match.
+
+**New Folder.** Choose a name and a parent folder.
+
+**New Smart Folder.** Choose which items to collect automatically.
+
+**Notification Policies.** Choose which notifications to hear and when.
+
+**Outbox.** Check which posts still need to be sent.
+
+**Plugin Manager.** Review the available plugins and their status.
+
+**Preferences.** Change how Social reads and displays items.
+
+**Publishing calendar.** Review scheduled posts and check for conflicts.
+
+**QUILL Social.** Browse feeds and posts. Press F1 in the main window for the keyboard guide.
+
+**QUILL Social Help.** Review keyboard commands and their current shortcuts.
+
+**Queue schedule.** Set times for queued posts and periods to avoid.
+
+**Reply.** Write a response to the selected post.
+
+**Safety Center.** Manage filters, muted accounts and blocked accounts.
+
+**Send to QUILL.** Check the saved location and text of the thread.
+
+**Summary.** Read the summary of the selected content.
+
+**Windows titled "Feed settings: ...".** Set the refresh interval and article rules for this feed.
+
+### Every authored control help sentence
+
+#### AddAccountDialog (`quill/apps/social/ui/account_dialogs.py`)
+
+- `self.network`: Choose the service you want to connect.
+- `self.instance`: Enter the address of the server that hosts your account.
+- `self.handle`: Enter your account handle on that service.
+- `self.signin_btn`: Open the selected service in your browser to sign in.
+- `self.code`: Paste the authorization code returned by your browser.
+- `self.finish_btn`: Complete sign-in using the code from your browser.
+- `self.secret`: Enter a network access token or app password, never your normal account password.
+- `self.verify_btn`: Check whether the service accepts these credentials.
+#### PreferencesDialog (`quill/apps/social/ui/account_dialogs.py`)
+
+- `self.verbosity`: Choose how much feedback Social announces.
+#### DraftsDialog (`quill/apps/social/ui/agenda_dialogs.py`)
+
+- `self.list`: Select a draft to edit or delete.
+- `self.edit_btn`: Open the selected draft in the composer.
+- `self.delete_btn`: Delete the selected draft.
+- `close_btn`: Return to the timeline.
+#### AgendaDialog (`quill/apps/social/ui/agenda_dialogs.py`)
+
+- `self.view`: Choose which part of the calendar to review.
+- `self.spacing`: Set the minimum minutes between posts when checking for conflicts.
+- `self.list`: Review scheduled posts in time order.
+- `self.conflicts`: Review potential scheduling conflicts before changing a post.
+- `close_btn`: Close the calendar.
+#### CommandPalette (`quill/apps/social/ui/commands.py`)
+
+- `self.filter`: Type part of a command name to narrow the list.
+- `self.list`: Use the arrow keys to choose a command and Enter to run it.
+#### ComposerDialog (`quill/apps/social/ui/composer.py`)
+
+- `self.accounts_box`: Check each account that should receive the post.
+- `self.cw`: Enter the warning readers will see before they open this post.
+- `self.editor`: Write your post here. Review the account and attachments before publishing.
+- `self.report`: Check for posting limits and problems before sending.
+- `self.publish_btn`: Publish the post to the checked accounts.
+- `self.schedule_btn`: Queue this post for the date and time you entered.
+- `self.save_btn`: Keep this post as a draft for later.
+- `cancel_btn`: Leave the composer without posting.
+- `self.template_choice`: Choose a template to insert into the post.
+- `self.template_btn`: Insert the selected template.
+- `self.media_list`: Select an attachment to edit its alternative text or remove it.
+- `self.media_add_btn`: Choose a file to attach to the post.
+- `self.media_alt_btn`: Write a description of the selected attachment.
+- `self.media_remove_btn`: Detach the selected item from the post.
+- `propose`: Ask your AI about this picture, then review the full suggestion before accepting.
+- `self.poll_options_box`: Review poll choices or select one to remove.
+- `self.poll_option_text`: Enter one possible answer to the poll.
+- `self.poll_add_btn`: Add this answer to the poll.
+- `self.poll_remove_btn`: Remove the selected answer.
+- `self.poll_duration`: Choose how long voting stays open.
+- `self.visibility`: Choose who can read the post.
+- `self.schedule_date`: Enter the UTC date as YYYY-MM-DD.
+- `self.schedule_time`: Enter the UTC time in 24-hour HH:MM format.
+#### FeedConfigDialog (`quill/apps/social/ui/feeds.py`)
+
+- `self.title`: Choose the name shown in your feed list.
+- `self.interval`: Choose how often Social should check for articles.
+- `self.retention`: Set the number of days to keep articles or zero to keep them indefinitely.
+- `self.rule_list`: Choose a rule to remove or move within the list.
+- `self.keyword`: Enter the word or phrase this rule should match.
+- `self.action`: Choose what happens to matching articles.
+- `self.add_btn`: Add a rule using this phrase and action.
+- `self.remove_btn`: Delete the selected rule.
+- `self.up_btn`: Move this rule before the previous rule.
+- `self.down_btn`: Move this rule after the next rule.
+#### SmartFolderDialog (`quill/apps/social/ui/feeds.py`)
+
+- `self.name`: Name the folder that collects matching items.
+- `self.keyword`: Enter a phrase to match or leave it blank for any text.
+- `self.author`: Limit matches to authors whose names contain this text.
+- `self.min_engagement`: Set a minimum total of replies, boosts and likes or zero for any total.
+#### SocialMenuMixin (`quill/apps/social/ui/frame_menu.py`)
+
+- `self.nav`: Choose a source to change the timeline.
+- `self.search`: Type words to find in posts.
+- `self.list`: Use Up and Down to select a post.
+- `self.details`: Read the full text of the selected post.
+#### NotificationPoliciesDialog (`quill/apps/social/ui/manage.py`)
+
+- `self.category`: Choose which kind of notification to configure.
+- `self.only_from`: Limit notifications to the accounts you specify.
+- `self.quiet_start`: Enter the time when quiet hours start.
+- `self.quiet_end`: Enter the time when notifications resume.
+- `self.save_btn`: Save the settings for this notification category.
+#### PluginManagerDialog (`quill/apps/social/ui/manage.py`)
+
+- `self.enable_btn`: Turn on the selected plugin.
+- `self.disable_btn`: Turn off the selected plugin.
+#### OutboxDialog (`quill/apps/social/ui/manage.py`)
+
+- `self.remove_btn`: Remove the selected entry from the outbox.
+#### MediaPlayerDialog (`quill/apps/social/ui/media_player.py`)
+
+- `self.play_btn`: Start or pause playback.
+- `self.stop_btn`: Stop playing this item.
+- `self.back_btn`: Move backward in the recording.
+- `self.fwd_btn`: Move forward in the recording.
+- `self.seek`: Move to a position in this recording.
+- `self.speed`: Choose the playback rate.
+- `self.volume`: Adjust playback volume.
+- `self.status`: Read the current playback status.
+- `close_btn`: Close the media player.
+- `self.cues`: Review the available cues for this recording.
+- `self.quote_btn`: Quote the current position in the recording.
+#### TextReportDialog (`quill/apps/social/ui/reader_dialogs.py`)
+
+- `ctrl`: Read the report using the arrow keys.
+#### HelpDialog (`quill/apps/social/ui/reader_dialogs.py`)
+
+- `text`: Review the keyboard commands available in Social.
+#### NewFolderDialog (`quill/apps/social/ui/reader_dialogs.py`)
+
+- `self.name`: Enter the name to show in the folder list.
+- `self.parent_choice`: Choose where this folder belongs.
+#### AddFeedDialog (`quill/apps/social/ui/reader_dialogs.py`)
+
+- `self.url`: Enter the HTTPS address of a site or feed, then choose Find feeds.
+- `self.find_btn`: Look for feeds at the address you entered.
+- `self.results`: Select the feed you want to follow.
+- `self.folder`: Choose where to put the new feed.
+- `self.status`: Check whether the search found a feed.
+#### FindDialog (`quill/apps/social/ui/reader_dialogs.py`)
+
+- `self.query`: Type the words you want to find.
+#### (module level) (`quill/apps/social/ui/safety_dialogs.py`)
+
+- `lc`: Select an entry to review or change it.
+#### FilterEditorDialog (`quill/apps/social/ui/safety_dialogs.py`)
+
+- `self.name`: Choose a name that identifies this filter.
+- `self.action`: Choose how Social handles matching items.
+#### SafetyCenterDialog (`quill/apps/social/ui/safety_dialogs.py`)
+
+- `self.add_btn`: Create a filter.
+- `self.edit_btn`: Change the selected filter.
+- `self.del_btn`: Delete the selected filter.
+- `self.mb_target`: Enter the account to mute or block.
+- `self.mb_kind`: Choose whether to mute or block the account.
+- `self.mb_scope`: Choose where this mute or block applies.
+- `self.mb_add`: Apply the selected action to the account.
+- `self.mb_remove`: Remove the selected mute or block.
+#### FilterEditorDialog (`quill/apps/social/ui/safety_dialogs.py`)
+
+- `ctrl`: Enter a value to match for this criterion.
+#### QueueScheduleDialog (`quill/apps/social/ui/studio.py`)
+
+- `self.name`: Name this queue schedule.
+- `self.timezone`: Choose the time zone used for this schedule.
+- `self.min_spacing`: Set the minimum minutes between scheduled posts.
+- `self.daily_limit`: Set the maximum number of posts in a day.
+- `self.slots_list`: Review the weekly posting times.
+- `self.slot_weekday`: Choose the day for a posting time.
+- `self.slot_hour`: Enter an hour from zero to 23.
+- `self.slot_minute`: Enter a minute from zero to 59.
+- `self.add_slot_btn`: Add this weekday and time to the schedule.
+- `self.remove_slot_btn`: Delete the selected posting time.
+- `self.blackout_list`: Review periods when posts should be held back.
+- `self.bo_start`: Enter the start timestamp in milliseconds.
+- `self.bo_end`: Enter the end timestamp in milliseconds.
+- `self.bo_reason`: Record why posts should be held during this period.
+- `self.add_bo_btn`: Add this period to the blackout list.
+- `self.remove_bo_btn`: Delete the selected blackout period.
+- `self.preview`: Check the proposed posting times before saving.
+- `self.save_btn`: Save this queue schedule.
+- `close_btn`: Close the schedule editor.
+#### ApprovalsDialog (`quill/apps/social/ui/studio.py`)
+
+- `self.role`: Choose the role for reviewing drafts.
+- `self.draft`: Choose a draft to submit for approval.
+- `self.list`: Select a request to check its status and history.
+- `self.audit`: Read the history of the selected approval request.
+- `self.request_btn`: Submit the selected draft for review.
+- `self.approve_btn`: Approve the selected request.
+- `self.changes_btn`: Return the request for changes.
+- `close_btn`: Close the approvals window.
+
 ## GitHub Workbench
 
 Control coverage: 414 audited sites (414 helped).
@@ -5637,7 +5879,7 @@ Control coverage: 306 audited sites (306 helped).
 - `mode_choice`: What Control N creates. New Plain Text and New Rich Text ignore this.
 - `theme_choice`: Follow the system is the default: anybody who needs a particular contrast has already told Windows, and following that beats guessing. Either way it changes the view only and is never saved into your documents.
 - `restore`: Reopen last session's files, in the same numbered order. Different from recovering unsaved work, which happens whether this is on or not.
-- `keep_untitled`: On: work you never saved is offered back whether or not the window had a file. Off: only documents with a file are offered, and the copies of untitled ones are deleted rather than kept -- keeping something that is never offered would be a promise nothing can redeem. Identical copies are folded into one either way, and anything older than a month is dropped. QUILL has the same setting.
+- `keep_untitled`: On: work you never saved is offered back whether or not the window had a file. Off: only documents with a file are offered, and the copies of untitled ones are deleted rather than kept -- keeping something that is never offered would be a promise nothing can redeem. Identical copies are folded into one either way, and anything older than the days you keep recovery copies is dropped. QUILL has the same setting.
 - `notes_in_file`: On: in Markdown and HTML documents, Add Inline Note starts with Write this note into the file checked, so the note is kept in the document as a hidden comment that anyone who opens the file can read. Off: notes stay private to you. Each document remembers your last choice. QUILL has the same setting.
 - `blank`: On: a new Untitled document is waiting when the app opens, the way Notepad and WordPad do it. Off: the app opens with nothing, and Control N or Open makes the first document -- which is what you want if you always open an existing file and were closing an empty one every time. Files you open by double-clicking, last session's documents and recovered work all still appear either way.
 - `share`: Off: abbreviations are QUILL Lite's own. On: read and write the same library QUILL and Quill Inkwell use, so an abbreviation added in any of them works in all of them. Turning this on creates a QUILL data folder if you do not already have one.

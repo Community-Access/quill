@@ -10,6 +10,9 @@ sandboxed Quillin counterparts (``ext.lines.*``). The first-party
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from typing import Any
+
 
 def duplicate_line(text: str, cursor: int) -> tuple[str, int]:
     lines = _lines(text)
@@ -220,6 +223,48 @@ def to_roman_numeral(number: int) -> str:
     return "".join(parts)
 
 
+#: Number Lines (Advanced) bounds (#4694 row 12). Roman numerals stop at 3999
+#: (MMMCMXCIX); past it they are runs of M. A pad width or a start beyond these
+#: is a typing slip, and zfill on it would build one enormous string per line.
+ROMAN_NUMERAL_MAX = 3999
+NUMBER_LINES_MAX_PAD = 32
+NUMBER_LINES_MAX_ABS = 1_000_000_000
+
+
+def number_lines_options(values: Mapping[str, object]) -> tuple[dict[str, Any] | None, str]:
+    """Number Lines (Advanced)'s form *values* as keyword arguments, or a problem.
+
+    Returns ``(options, "")`` for :func:`number_lines_advanced`, or
+    ``(None, problem)`` with a sentence saying what to correct.
+    """
+
+    def whole(name: str, default: str) -> int:
+        return int(str(values.get(name, "")).strip() or default)
+
+    try:
+        start = whole("start", "1")
+        increment = whole("increment", "1")
+        pad_width = whole("pad_width", "0")
+    except ValueError:
+        return None, "Start, increment, and pad width must be whole numbers"
+    style = str(values.get("style", "digits"))
+    if not 0 <= pad_width <= NUMBER_LINES_MAX_PAD:
+        return None, f"Pad width must be from 0 to {NUMBER_LINES_MAX_PAD}"
+    if abs(start) > NUMBER_LINES_MAX_ABS or abs(increment) > NUMBER_LINES_MAX_ABS:
+        return None, "Start and increment must be no more than a billion either way"
+    if style == "roman" and not 1 <= start <= ROMAN_NUMERAL_MAX:
+        return None, f"Roman numerals start from 1 to {ROMAN_NUMERAL_MAX}"
+    options: dict[str, Any] = {
+        "start": start,
+        "increment": increment,
+        "style": style,
+        "pad_width": pad_width,
+        "suffix": str(values.get("suffix", ". ")),
+        "align": str(values.get("align", "left")),
+    }
+    return options, ""
+
+
 def number_lines_advanced(
     text: str,
     *,
@@ -237,6 +282,8 @@ def number_lines_advanced(
     whether the rendered number is left- or right-justified within the widest
     rendered number's column, independent of ``pad_width``.
     """
+    if not 0 <= pad_width <= NUMBER_LINES_MAX_PAD:
+        raise ValueError(f"Pad width must be from 0 to {NUMBER_LINES_MAX_PAD}")
     lines = text.split("\n")
     numbers: list[int | None] = []
     current = start
@@ -249,6 +296,11 @@ def number_lines_advanced(
 
     def render(value: int) -> str:
         if style == "roman":
+            if not 1 <= value <= ROMAN_NUMERAL_MAX:
+                raise ValueError(
+                    f"Roman numbering would reach {value}; Roman numerals run "
+                    f"from 1 to {ROMAN_NUMERAL_MAX}. Nothing was changed."
+                )
             return to_roman_numeral(value)
         rendered = str(value)
         if pad_width:

@@ -23,7 +23,6 @@ and download paths are thin wrappers over them.
 
 from __future__ import annotations
 
-import io
 import os
 import shutil
 import threading
@@ -179,7 +178,7 @@ class FasterWhisperProvider:
         work = target.with_name(f".{target.name}.new")
         shutil.rmtree(work, ignore_errors=True)
         try:
-            _download_repo(info.download_url, work, info, progress)
+            _download_repo(work, info, progress)
         except BaseException:
             shutil.rmtree(work, ignore_errors=True)
             raise
@@ -305,9 +304,7 @@ def _swap_into_place(work: Path, target: Path) -> None:
     shutil.rmtree(backup, ignore_errors=True)
 
 
-def _download_repo(
-    repo_id: str, target: Path, info: SpeechModelInfo, progress: ProgressCallback | None
-) -> None:
+def _download_repo(target: Path, info: SpeechModelInfo, progress: ProgressCallback | None) -> None:
     """Fetch a CTranslate2 model repo from QUILL's own assets-v1 mirror into ``target``.
 
     QUILL no longer contacts Hugging Face: every offered Faster Whisper model is
@@ -320,7 +317,6 @@ def _download_repo(
     ``release_assets`` download; it runs only on an explicit user "download model"
     action and is blocked in Safe Mode by the caller.
     """
-    del repo_id  # models come from the mirror now, not a Hugging Face repo id
     from quill.core.release_assets import ReleaseAssetError
     from quill.core.speech import model_mirrors
 
@@ -341,39 +337,3 @@ def _download_repo(
     except ReleaseAssetError as exc:
         shutil.rmtree(target, ignore_errors=True)
         raise SpeechError(f"The model download failed: {exc}") from exc
-
-
-def _make_progress_tqdm(info: SpeechModelInfo, progress: ProgressCallback) -> type | None:
-    """Build a tqdm subclass that forwards Hugging Face byte progress to ``progress``.
-
-    huggingface_hub creates one progress bar per file; we accumulate bytes across
-    them and divide by the model's approximate size to report a single moving
-    percentage (0.02-0.99). If ``progress`` raises (user cancelled), the exception
-    propagates out of ``snapshot_download`` and aborts the download.
-    """
-    try:
-        from tqdm.auto import tqdm as _BaseTqdm  # type: ignore[import-untyped]
-    except Exception:  # noqa: BLE001 - no tqdm means we simply skip byte progress
-        return None
-
-    total_bytes = max(1, int(info.approximate_size_mb) * 1024 * 1024)
-    shared = {"done": 0}
-
-    class _ProgressTqdm(_BaseTqdm):  # type: ignore[misc, valid-type]
-        def __init__(self, *args: object, **kwargs: object) -> None:
-            # QUILL's bundled quill.exe is a windowed pythonw.exe with no
-            # console, so sys.stderr is None there -- tqdm's own default
-            # write target for its bar rendering. We report progress
-            # ourselves via progress() below and never need tqdm's own bar,
-            # so give it a real sink instead of crashing on "'NoneType'
-            # object has no attribute 'write'".
-            kwargs.setdefault("file", io.StringIO())
-            super().__init__(*args, **kwargs)  # type: ignore[no-untyped-call]
-
-        def update(self, n: float | None = 1) -> bool | None:
-            shared["done"] += int(n or 0)
-            fraction = 0.02 + 0.95 * min(shared["done"] / total_bytes, 1.0)
-            progress(min(fraction, 0.99), f"Downloading {info.display_name}...")
-            return super().update(n)  # type: ignore[no-any-return]
-
-    return _ProgressTqdm

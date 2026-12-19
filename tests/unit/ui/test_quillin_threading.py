@@ -331,3 +331,35 @@ def test_show_choices_builds_and_shows_the_dialog_on_the_ui_thread(ui: _UiLoop) 
     assert picked == "b"
     assert made_on == [ui.thread]
     assert shown_on == [ui.thread]
+
+
+def test_e2_15_rapid_activations_coalesce_to_one_worker_and_the_last_tab(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#4715 E2-15 (#2712): a burst of tab switches runs one worker, ending on the last."""
+    seen: list[str] = []
+    threads: set[int] = set()
+    gate = threading.Event()
+
+    class _Host(_BlockingHost):
+        def invoke_event(self, name: str, context: dict) -> None:
+            threads.add(threading.get_ident())
+            seen.append(context["title"])
+            if len(seen) == 1:
+                gate.wait(10)  # the first run is still going while the burst arrives
+
+    monkeypatch.setattr(runner, "ExtensionHost", _Host)
+    monkeypatch.setattr(runner, "_EditorHostServices", lambda frame: None)
+    frame, manifest = _frame(), _manifest()
+    for title in ("one", "two", "three", "four"):
+        assert runner.run_event_handler_async(
+            frame, manifest, None, "on_activated", {"title": title}, coalesce=True
+        )
+    gate.set()
+    for _ in range(200):
+        if runner._active == 0:
+            break
+        threading.Event().wait(0.05)
+    assert seen == ["one", "four"]  # the first, then only the latest
+    assert len(threads) == 1 and runner._active == 0
+    assert "document.activated" in runner.COALESCED_EVENTS

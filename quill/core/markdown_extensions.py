@@ -24,7 +24,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-_HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
+from quill.core.markdown_fences import fenced_lines
+
+_HEADING_RE = re.compile(r"^(#{1,6})[ \t]+(.*?)\s*$")
 _SLUG_RE = re.compile(r"[^a-zA-Z0-9]+")
 
 
@@ -43,11 +45,16 @@ class Heading:
 
 
 def extract_headings(text: str) -> list[Heading]:
-    """Return every ATX heading in *text*, in document order, with unique slugs."""
+    """Return every ATX heading in *text*, in document order, with unique slugs.
+
+    Lines inside fenced code are not headings (#3056): a ``# comment`` in a
+    bash block used to become a TOC link and a "level skipped" warning.
+    """
     seen: dict[str, int] = {}
     headings: list[Heading] = []
-    for line_no, line in enumerate(text.splitlines(), start=1):
-        match = _HEADING_RE.match(line)
+    lines = text.splitlines()
+    for line_no, (line, fenced) in enumerate(zip(lines, fenced_lines(lines), strict=True), start=1):
+        match = None if fenced else _HEADING_RE.match(line)
         if not match:
             continue
         level = len(match.group(1))
@@ -138,8 +145,8 @@ def insert_toc(text: str) -> tuple[str, int]:
     if not toc:
         return text, 0
     lines = text.splitlines()
-    for index, line in enumerate(lines):
-        if line.strip() == TOC_MARKER:
+    for index, (line, fenced) in enumerate(zip(lines, fenced_lines(lines), strict=True)):
+        if not fenced and line.strip() == TOC_MARKER:
             lines[index] = toc
             return "\n".join(lines), len(headings)
     if headings:

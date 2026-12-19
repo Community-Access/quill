@@ -35,6 +35,7 @@ class _FakeWx(SimpleNamespace):
     ICON_WARNING = 256
     OK = 4
     YES_NO = 10
+    NO_DEFAULT = 128
     YES_NO_CANCEL = 14
     FD_OPEN = 1
     FD_FILE_MUST_EXIST = 16
@@ -317,15 +318,66 @@ def test_delete_ocr_temp_files_reports_when_nothing_to_do(monkeypatch, tmp_path)
     assert any("No OCR temporary files" in status for status in host.statuses)
 
 
+def _old_job(root: Path, name: str) -> Path:
+    import os
+    import time
+
+    from quill.core.ocr_temp_cleanup import ACTIVE_WINDOW_SECONDS
+
+    job = root / "ocr_jobs" / name
+    job.mkdir(parents=True)
+    (job / "page.png").write_bytes(b"x")
+    when = time.time() - ACTIVE_WINDOW_SECONDS - 60
+    for path in (job, job / "page.png"):
+        os.utime(path, (when, when))
+    return job
+
+
 def test_delete_ocr_temp_files_removes_job_leftovers(monkeypatch, tmp_path) -> None:
     host = _Host()
     monkeypatch.setattr("quill.core.paths.app_data_dir", lambda: tmp_path)
-    job = tmp_path / "ocr_jobs" / "job-1"
-    job.mkdir(parents=True)
-    (job / "page.png").write_bytes(b"x")
+    job = _old_job(tmp_path, "job-1")
     host.delete_ocr_temp_files()
+    assert len(host.message_boxes) == 1  # asked first (#4699 D130)
     assert not job.exists()
     assert any("Deleted 1" in item for item in host.announcements)
+
+
+def test_delete_ocr_temp_files_asks_and_keeps_everything_on_no(monkeypatch, tmp_path) -> None:
+    host = _Host(answers=[_FakeWx.NO])
+    monkeypatch.setattr("quill.core.paths.app_data_dir", lambda: tmp_path)
+    job = _old_job(tmp_path, "job-1")
+    host.delete_ocr_temp_files()
+    assert job.exists()
+    assert host.announcements == []
+
+
+def test_delete_ocr_temp_files_keeps_an_active_job_and_reports_failures(
+    monkeypatch, tmp_path
+) -> None:
+    host = _Host()
+    monkeypatch.setattr("quill.core.paths.app_data_dir", lambda: tmp_path)
+    _old_job(tmp_path, "job-old")
+    locked = _old_job(tmp_path, "job-locked")
+    running = tmp_path / "ocr_jobs" / "job-running"
+    running.mkdir()
+    (running / "page.png").write_bytes(b"being written")
+    import shutil
+
+    real_rmtree = shutil.rmtree
+
+    def _rmtree(path, *a, **kw):
+        if Path(path) == locked:
+            raise PermissionError(32, "in use")
+        return real_rmtree(path, *a, **kw)
+
+    monkeypatch.setattr(shutil, "rmtree", _rmtree)
+    host.delete_ocr_temp_files()
+    assert running.exists() and locked.exists()
+    said = host.announcements[-1]
+    assert said.startswith("Deleted 1 OCR temporary item(s).")
+    assert "1 could not be deleted: job-locked" in said
+    assert "1 in use were kept" in said
 
 
 def test_services_overview_names_engine_status(monkeypatch) -> None:

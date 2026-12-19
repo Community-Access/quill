@@ -90,3 +90,77 @@ def test_external_tools_finds_the_downloaded_pandoc(monkeypatch, tmp_path: Path)
     assert status.installed is True
     assert status.source == "downloaded"
     assert Path(status.path) == exe.resolve()
+
+
+# -- #4699 D106: bounded, staged, promote-only-complete, keep the old install --- #
+
+
+def _install_with(monkeypatch, tmp_path: Path, payload: bytes) -> Path:
+    from quill.core import release_assets
+
+    monkeypatch.setattr(pandoc_install, "app_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(pandoc_install, "pandoc_install_supported", lambda: True)
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+
+    def _ok(_urls, dest, **_kwargs):
+        Path(dest).write_bytes(payload)
+        return Path(dest)
+
+    monkeypatch.setattr(release_assets, "download_verified", _ok)
+    return pandoc_install.install_pandoc()
+
+
+def _previous_install(tmp_path: Path) -> Path:
+    managed = tmp_path / "tools" / "pandoc"
+    managed.mkdir(parents=True)
+    (managed / "pandoc.exe").write_bytes(b"WORKING-OLD")
+    return managed
+
+
+def test_an_oversized_member_is_refused_and_the_old_install_kept(
+    monkeypatch, tmp_path: Path
+) -> None:
+    managed = _previous_install(tmp_path)
+    monkeypatch.setattr(pandoc_install, "_MAX_MEMBER_BYTES", 1024)
+    with pytest.raises(pandoc_install.PandocInstallError):
+        _install_with(monkeypatch, tmp_path, _pandoc_zip(b"x" * 5000))
+    assert (managed / "pandoc.exe").read_bytes() == b"WORKING-OLD"
+    assert sorted(p.name for p in (tmp_path / "tools").iterdir()) == ["pandoc"]
+
+
+def test_an_archive_with_two_executables_is_refused(monkeypatch, tmp_path: Path) -> None:
+    managed = _previous_install(tmp_path)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("a/pandoc.exe", b"one")
+        zf.writestr("b/pandoc.exe", b"two")
+    with pytest.raises(pandoc_install.PandocInstallError):
+        _install_with(monkeypatch, tmp_path, buf.getvalue())
+    assert (managed / "pandoc.exe").read_bytes() == b"WORKING-OLD"
+
+
+def test_a_failed_promotion_puts_the_old_install_back(monkeypatch, tmp_path: Path) -> None:
+    managed = _previous_install(tmp_path)
+    real_replace = pandoc_install.os.replace
+    calls: list[str] = []
+
+    def flaky_replace(src, dst):
+        calls.append(str(src))
+        if ".pandoc-staging-" in str(src):
+            raise OSError("in use")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(pandoc_install.os, "replace", flaky_replace)
+    with pytest.raises(pandoc_install.PandocInstallError):
+        _install_with(monkeypatch, tmp_path, _pandoc_zip(b"NEW"))
+    assert (managed / "pandoc.exe").read_bytes() == b"WORKING-OLD"
+    assert sorted(p.name for p in (tmp_path / "tools").iterdir()) == ["pandoc"]
+
+
+def test_a_good_update_replaces_the_old_install_whole(monkeypatch, tmp_path: Path) -> None:
+    managed = _previous_install(tmp_path)
+    (managed / "stale.dll").write_bytes(b"old dll")
+    exe = _install_with(monkeypatch, tmp_path, _pandoc_zip(b"NEW"))
+    assert exe.read_bytes() == b"NEW"
+    assert sorted(p.name for p in managed.iterdir()) == ["pandoc.exe"]
+    assert sorted(p.name for p in (tmp_path / "tools").iterdir()) == ["pandoc"]

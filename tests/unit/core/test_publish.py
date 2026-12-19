@@ -150,6 +150,12 @@ def _fake_sftp_connection(puts: list[dict[str, object]], *, blocks: list[tuple[i
                 for sent, total in blocks:
                     callback(sent, total)
 
+        def posix_rename(self, src: str, dst: str) -> None:
+            puts.append({"renamed": (src, dst)})
+
+        def remove(self, path: str) -> None:
+            puts.append({"removed": path})
+
     class FakeConnection:
         service = SimpleNamespace(_sftp=FakeSftp())
 

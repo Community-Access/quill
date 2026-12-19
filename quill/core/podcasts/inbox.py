@@ -260,7 +260,8 @@ TRIMMED_MARKER = "\x00trimmed"
 #: marker when a publisher re-issues an episode, because a capped-out episode
 #: that has been re-cut is new again as far as the listener is concerned. An
 #: episode somebody dismissed by hand is not, and bringing it back would read
-#: as Cast forgetting the decision. See ``core/podcasts/inbox_removal.py``.
+#: as Cast forgetting the decision. Written by Remove from Inbox in
+#: ``quill/ui/podcasts/places_host.py``.
 REMOVED_MARKER = "\x00removed"
 
 

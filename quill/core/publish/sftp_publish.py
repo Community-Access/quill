@@ -9,6 +9,7 @@ the publish dialog and is absent in Safe Mode. wx-free, strict-typed.
 
 from __future__ import annotations
 
+import contextlib
 import posixpath
 from collections.abc import Callable
 from pathlib import Path
@@ -61,7 +62,7 @@ def publish_files(
     ``is_cancelled`` is polled on every block and aborts the transfer with
     :class:`PublishCancelled` (already-completed files stay uploaded).
     """
-    from quill.core.ssh.client import SshDependencyError, connect
+    from quill.core.ssh.client import SshDependencyError, connect, replace_remote
 
     remote_paths: list[str] = []
     try:
@@ -92,16 +93,29 @@ def publish_files(
                 if on_bytes is not None:
                     on_bytes(_name, sent, total)
 
+            # Uploaded beside its final name and moved over it only once whole,
+            # so a dropped or cancelled upload leaves the episode listeners
+            # already have in place rather than half a file (#4694 row 24).
+            part = remote + ".part"
             try:
                 sftp.put(  # type: ignore[attr-defined]
                     str(local),
-                    remote,
+                    part,
                     confirm=True,
                     callback=None if (on_bytes is None and is_cancelled is None) else callback,
                 )
+                replace_remote(sftp, part, remote)
             except PublishCancelled:
+                _remove_quietly(sftp, part)
                 raise
             except Exception as exc:  # noqa: BLE001
+                _remove_quietly(sftp, part)
                 raise PublishError(f"Could not upload {local.name}: {exc}") from exc
             remote_paths.append(remote)
     return remote_paths
+
+
+def _remove_quietly(sftp: object, path: str) -> None:
+    """Drop a partial upload; a failure to tidy must not hide the real error."""
+    with contextlib.suppress(Exception):
+        sftp.remove(path)  # type: ignore[attr-defined]

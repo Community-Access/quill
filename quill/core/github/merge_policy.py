@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import time
+import weakref
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from typing import Any
+from urllib.parse import quote
+
+from quill.core.github.rate_limits import is_wait_message
+from quill.core.github.rest_transport import GitHubRestError, request_json
 
 _MAX_RULESET_PAGES = 3
 _MAX_RULESET_DETAILS = 50
 _MAX_CODEOWNERS_BYTES = 100_000
+_CACHE_SECONDS = 120.0
+_CACHE: weakref.WeakKeyDictionary[Any, dict[tuple[str, str], tuple[float, GitHubMergePolicy]]]
+_CACHE = weakref.WeakKeyDictionary()
 
 
 @dataclass(frozen=True, slots=True)
@@ -287,12 +296,34 @@ def _load_codeowners(repo: Any, branch: str, warnings: list[str]) -> tuple[str, 
     return "", True
 
 
-def fetch_merge_policy(provider: Any, full_name: str, base_branch: str) -> GitHubMergePolicy:
+def fetch_merge_policy(
+    provider: Any, full_name: str, base_branch: str, *, refresh: bool = False
+) -> GitHubMergePolicy:
     """Read branch protection, matching rulesets, and standard CODEOWNERS paths.
 
     Every source is bounded and independently reported. Missing permissions or
     unsupported API behavior never become a claim that the branch has no rules.
+    A complete answer is kept for :data:`_CACHE_SECONDS` per session (*provider*),
+    repository and base branch, so reopening a pull request does not spend up to
+    fifty more requests; *refresh* reads afresh. A partial one is never kept.
     """
+    key = (full_name.casefold(), base_branch)
+    try:
+        held = _CACHE.setdefault(provider, {})
+    except TypeError:  # a provider that cannot be weakly referenced is never cached
+        held = {}
+    found = held.get(key)
+    if found is not None and not refresh and time.monotonic() - found[0] < _CACHE_SECONDS:
+        return found[1]
+    policy = _fetch_merge_policy(provider, full_name, base_branch)
+    if policy.complete:
+        held[key] = (time.monotonic(), policy)
+    else:
+        held.pop(key, None)
+    return policy
+
+
+def _fetch_merge_policy(provider: Any, full_name: str, base_branch: str) -> GitHubMergePolicy:
     warnings: list[str] = []
     try:
         repo = provider._repo(full_name)  # noqa: SLF001 - shared provider resolver
@@ -343,77 +374,13 @@ def fetch_merge_policy(provider: Any, full_name: str, base_branch: str) -> GitHu
                 conversation_required,
             ) = _legacy_protection(protection)
 
-    rulesets: list[GitHubRuleSetPolicy] = []
-    rulesets_complete = True
-    requester = getattr(repo, "_requester", None)
-    repo_url = _text(getattr(repo, "url", ""), 2048).rstrip("/")
-    request = getattr(requester, "requestJsonAndCheck", None)
-    if not repo_url or not callable(request):
-        rulesets_complete = False
-        warnings.append("Repository rulesets are unavailable in this GitHub client.")
-    else:
-        listed: list[Any] = []
-        for page in range(1, _MAX_RULESET_PAGES + 1):
-            try:
-                _headers, data = request(
-                    "GET",
-                    f"{repo_url}/rulesets",
-                    parameters={
-                        "includes_parents": "true",
-                        "targets": "branch",
-                        "per_page": 100,
-                        "page": page,
-                    },
-                )
-            except Exception as exc:  # noqa: BLE001
-                rulesets_complete = False
-                warnings.append(f"Repository rulesets could not be read: {exc}")
-                break
-            if not isinstance(data, list):
-                rulesets_complete = False
-                warnings.append("GitHub returned an invalid repository ruleset list.")
-                break
-            listed.extend(data)
-            if len(data) < 100:
-                break
-        else:
-            rulesets_complete = False
-            warnings.append("Repository rulesets exceed the three-page read limit.")
-
-        candidates = listed
-        default_branch = _text(getattr(repo, "default_branch", ""))
-        for row in candidates[:_MAX_RULESET_DETAILS]:
-            raw_id = _get(row, "id")
-            if isinstance(raw_id, bool) or not isinstance(raw_id, int) or raw_id <= 0:
-                rulesets_complete = False
-                warnings.append("GitHub returned a ruleset without a valid ID.")
-                continue
-            try:
-                _headers, detail = request(
-                    "GET",
-                    f"{repo_url}/rulesets/{raw_id}",
-                    parameters={"includes_parents": "true"},
-                )
-            except Exception as exc:  # noqa: BLE001
-                rulesets_complete = False
-                warnings.append(f"Ruleset {raw_id} details could not be read: {exc}")
-                continue
-            if not isinstance(detail, dict):
-                rulesets_complete = False
-                warnings.append(f"GitHub returned invalid details for ruleset {raw_id}.")
-                continue
-            if _get(detail, "target") not in (None, "branch") or not _applies_to_branch(
-                detail, base_branch, default_branch
-            ):
-                continue
-            mapped = _rule_set(detail)
-            if mapped is not None and mapped.enforcement != "disabled":
-                rulesets.append(mapped)
-        if len(candidates) > _MAX_RULESET_DETAILS:
-            rulesets_complete = False
-            warnings.append(
-                f"Only the first {_MAX_RULESET_DETAILS} matching rulesets were inspected."
-            )
+    rulesets, rulesets_complete = _read_rulesets(
+        getattr(provider, "token", None),
+        full_name,
+        base_branch,
+        _text(getattr(repo, "default_branch", "")),
+        warnings,
+    )
 
     codeowners_path, codeowners_available = _load_codeowners(repo, base_branch, warnings)
     return GitHubMergePolicy(
@@ -431,6 +398,99 @@ def fetch_merge_policy(provider: Any, full_name: str, base_branch: str) -> GitHu
         codeowners_available=codeowners_available,
         warnings=tuple(warnings),
     )
+
+
+def _read_rulesets(
+    token: str | None,
+    full_name: str,
+    base_branch: str,
+    default_branch: str,
+    warnings: list[str],
+) -> tuple[list[GitHubRuleSetPolicy], bool]:
+    """The rulesets that apply to *base_branch*, and whether every one was read.
+
+    Through :func:`request_json`, so the reads share the host's rate-limit
+    pacing and cap. A refusal or rate limit stops the reads at once: the next
+    of up to fifty detail requests would only be refused the same way.
+    """
+    owner, _sep, name = full_name.partition("/")
+    if not owner or not name:
+        warnings.append("Repository rulesets need the repository as owner/repo.")
+        return [], False
+    base = f"/repos/{quote(owner, safe='')}/{quote(name, safe='')}/rulesets"
+    overflow = False
+    listed: list[Any] = []
+    for page in range(1, _MAX_RULESET_PAGES + 1):
+        query = {"includes_parents": "true", "targets": "branch", "per_page": "100"}
+        try:
+            data = request_json(token, "GET", base, query={**query, "page": str(page)}).data
+        except GitHubRestError as exc:
+            warnings.append(f"Repository rulesets could not be read: {exc.args[0]}")
+            return [], False
+        if not isinstance(data, list):
+            warnings.append("GitHub returned an invalid repository ruleset list.")
+            return [], False
+        listed.extend(data)
+        if len(data) < 100:
+            break
+    else:
+        overflow = True
+        warnings.append("Repository rulesets exceed the three-page read limit.")
+    rulesets, complete = _ruleset_details(
+        token, base, listed, base_branch, default_branch, warnings
+    )
+    return rulesets, complete and not overflow
+
+
+def _stops_reading(exc: GitHubRestError) -> bool:
+    """A refusal or rate limit: every further ruleset read would fail the same way."""
+    said = str(exc.args[0]) if exc.args else ""
+    return is_wait_message(said) or exc.status in (401, 403, 429)
+
+
+def _ruleset_details(
+    token: str | None,
+    base: str,
+    listed: list[Any],
+    base_branch: str,
+    default_branch: str,
+    warnings: list[str],
+) -> tuple[list[GitHubRuleSetPolicy], bool]:
+    rulesets: list[GitHubRuleSetPolicy] = []
+    complete = True
+    for row in listed[:_MAX_RULESET_DETAILS]:
+        raw_id = _get(row, "id")
+        if isinstance(raw_id, bool) or not isinstance(raw_id, int) or raw_id <= 0:
+            complete = False
+            warnings.append("GitHub returned a ruleset without a valid ID.")
+            continue
+        try:
+            reply = request_json(
+                token, "GET", f"{base}/{raw_id}", query={"includes_parents": "true"}
+            )
+        except GitHubRestError as exc:
+            complete = False
+            warnings.append(f"Ruleset {raw_id} details could not be read: {exc.args[0]}")
+            if _stops_reading(exc):
+                warnings.append("QUILL stopped reading ruleset details until GitHub allows it.")
+                return rulesets, False
+            continue
+        detail = reply.data
+        if not isinstance(detail, dict):
+            complete = False
+            warnings.append(f"GitHub returned invalid details for ruleset {raw_id}.")
+            continue
+        if _get(detail, "target") not in (None, "branch") or not _applies_to_branch(
+            detail, base_branch, default_branch
+        ):
+            continue
+        mapped = _rule_set(detail)
+        if mapped is not None and mapped.enforcement != "disabled":
+            rulesets.append(mapped)
+    if len(listed) > _MAX_RULESET_DETAILS:
+        complete = False
+        warnings.append(f"Only the first {_MAX_RULESET_DETAILS} matching rulesets were inspected.")
+    return rulesets, complete
 
 
 __all__ = [
