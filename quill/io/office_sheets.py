@@ -182,6 +182,11 @@ def read_xlsx_text(path: Path) -> SheetText:
         load_workbook = None
     if load_workbook is not None:
         try:
+            # openpyxl has no bomb guard of its own (#4699 D123); a refused file
+            # falls to the XML reader, whose open_zip refuses it in words.
+            from quill.core.safe_archive import check_zip_file_safety
+
+            check_zip_file_safety(path)
             workbook = load_workbook(str(path), data_only=True, read_only=True)
         except Exception:  # noqa: BLE001 - any openpyxl failure tries the XML reader
             workbook = None
