@@ -171,8 +171,8 @@ def edit_preferences(
         "a file. Off: only documents with a file are offered, and the copies of "
         "untitled ones are deleted rather than kept -- keeping something that is "
         "never offered would be a promise nothing can redeem. Identical copies "
-        "are folded into one either way, and anything older than a month is "
-        "dropped. QUILL has the same setting."
+        "are folded into one either way, and anything older than the days you "
+        "keep recovery copies is dropped. QUILL has the same setting."
     )
     keep_untitled.SetValue(bool(getattr(settings, "recover_untitled_documents", True)))
     root.Add(keep_untitled, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
