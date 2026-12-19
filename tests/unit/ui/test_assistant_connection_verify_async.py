@@ -48,7 +48,7 @@ class _Wx:
 def _dialog(wx: _Wx) -> AssistantConnectionDialog:
     dialog = AssistantConnectionDialog.__new__(AssistantConnectionDialog)
     dialog._wx = wx
-    dialog.dialog = None  # parent window; not needed in unit tests
+    dialog.dialog = object()  # A live parent while the asynchronous check finishes.
     dialog.verify_button = _Button()
     dialog.connection_status = _Label()
     dialog.api_key = _Field()
