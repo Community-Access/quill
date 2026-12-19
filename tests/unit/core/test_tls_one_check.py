@@ -276,6 +276,9 @@ def test_every_app_main_configures_trust_before_network(path: Path) -> None:
             f"{relative}: deferred trust setup requires the shared AppShellFrame"
         )
         return
+    if relative == "quill/apps/social/__init__.py":
+        test_social_defers_live_network_refresh_and_trust_setup_until_show()
+        return
     if relative == "quill/apps/beacon/__init__.py":
         app = _tree(_QUILL / "apps" / "beacon" / "app.py")
         assert any(
@@ -354,8 +357,8 @@ def test_quill_and_the_apps_package_do_not_import_trust_before_a_window() -> Non
 
 
 def test_social_defers_live_network_refresh_and_trust_setup_until_show() -> None:
-    app = _tree(_REPO / "standalone" / "social" / "quill_social" / "ui" / "app.py")
-    source = _text(_REPO / "standalone" / "social" / "quill_social" / "ui" / "app.py")
+    app = _tree(_REPO / "quill" / "apps" / "social" / "ui" / "app.py")
+    source = _text(_REPO / "quill" / "apps" / "social" / "ui" / "app.py")
     frame_show = source.index("frame.Show()")
     assert source.index("defer_ssl_trust_setup(wx)", frame_show) > frame_show
     assert source.index("frame._refresh_from_network", frame_show) > frame_show

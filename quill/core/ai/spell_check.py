@@ -176,6 +176,33 @@ def _parse_corrections(response: str, source_text: str) -> list[SpellCorrection]
     return corrections
 
 
+def plan_corrections(
+    document_text: str,
+    corrections: list[SpellCorrection],
+) -> list[tuple[int, int, str]]:
+    """Where each of *corrections* lands in *document_text*: ``(start, end, replacement)``.
+
+    One span per correction, chosen against the one unmodified source text and
+    never overlapping another, in document order. The edits a caller makes in
+    the editor itself, so only the misspelt words change and the rest of the
+    document -- its formatting and its undo history -- is left alone (#3544).
+    """
+    # Two corrections may never claim the same or overlapping characters
+    # (#2909): the model reports a word twice when it occurs twice, and
+    # stacking both edits on the first occurrence wrote "occurredd" and left
+    # the second untouched while counting two fixes.
+    replacements: list[tuple[int, int, str]] = []  # (start, end, replacement)
+    for corr in corrections:
+        for start, end in _find_positions(document_text, corr):
+            if any(
+                start < kept_end and kept_start < end for kept_start, kept_end, _ in replacements
+            ):
+                continue
+            replacements.append((start, end, corr.correction))
+            break
+    return sorted(replacements)
+
+
 def apply_corrections(
     document_text: str,
     corrections: list[SpellCorrection],
@@ -186,34 +213,10 @@ def apply_corrections(
     Applies in reverse position order to preserve earlier offsets.
     Returns (corrected_text, applied_count).
     """
-    if not corrections:
-        return document_text, 0
-
-    # Choose one span per correction against the one unmodified source text.
-    # Two corrections may never claim the same or overlapping characters
-    # (#2909): the model reports a word twice when it occurs twice, and
-    # stacking both edits on the first occurrence wrote "occurredd" and left
-    # the second untouched while counting two fixes.
-    replacements: list[tuple[int, int, str]] = []  # (start, end, replacement)
-
-    for corr in corrections:
-        for start, end in _find_positions(document_text, corr):
-            if any(
-                start < kept_end and kept_start < end for kept_start, kept_end, _ in replacements
-            ):
-                continue
-            replacements.append((start, end, corr.correction))
-            break
-
-    if not replacements:
-        return document_text, 0
-
-    # Sort in reverse order and apply
-    replacements.sort(key=lambda r: r[0], reverse=True)
+    replacements = plan_corrections(document_text, corrections)
     result = document_text
-    for start, end, replacement in replacements:
+    for start, end, replacement in reversed(replacements):
         result = result[:start] + replacement + result[end:]
-
     return result, len(replacements)
 
 

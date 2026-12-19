@@ -35,6 +35,8 @@ _VERSION = 1
 MAX_ENTRIES = 64
 MAX_BODY_CHARS = 262_144
 _MAX_ACCOUNTS = 8
+_SAVE_LOCK = threading.Lock()
+_FLUSH_SECONDS = 1.0
 
 
 @dataclass(slots=True)
@@ -62,7 +64,8 @@ class EtagCache:
         self._account_key = account_key
         self._lock = threading.Lock()
         self._entries: dict[str, _Entry] = {}
-        self._others: dict[str, Any] = {}
+        self._timer: threading.Timer | None = None
+        self._last_save: float | None = None
 
     @classmethod
     def load(cls, token: str | None, *, path: Path | None = None) -> EtagCache:
@@ -71,7 +74,6 @@ class EtagCache:
         raw = read_json(target, default={})
         accounts = raw.get("accounts") if isinstance(raw, dict) else None
         if isinstance(accounts, dict):
-            cache._others = {k: v for k, v in accounts.items() if k != cache._account_key}
             mine = accounts.get(cache._account_key)
             if isinstance(mine, dict):
                 for key, value in mine.items():
@@ -102,8 +104,7 @@ class EtagCache:
         except (TypeError, ValueError):
             return False
         if size > MAX_BODY_CHARS:
-            with self._lock:
-                self._entries.pop(key, None)
+            self.forget(key)
             return False
         with self._lock:
             self._entries[key] = _Entry(etag, data, time.time())
@@ -111,30 +112,52 @@ class EtagCache:
                 oldest = sorted(self._entries.items(), key=lambda item: item[1].stored_at)
                 for stale, _entry in oldest[: len(self._entries) - MAX_ENTRIES]:
                     del self._entries[stale]
-        self.save()
+        self._schedule()
         return True
 
     def forget(self, key: str) -> None:
         with self._lock:
             removed = self._entries.pop(key, None)
         if removed is not None:
-            self.save()
+            self._schedule()
+
+    def _schedule(self) -> None:
+        """Persist the first result immediately and coalesce the rest of a burst."""
+        if self._path is None:
+            return
+        with self._lock:
+            if self._timer is not None:
+                return
+            if self._last_save is not None and time.monotonic() - self._last_save < _FLUSH_SECONDS:
+                self._timer = threading.Timer(_FLUSH_SECONDS, self.save)
+                self._timer.daemon = True
+                self._timer.start()
+                return
+        self.save()
 
     def save(self) -> bool:
         if self._path is None:
             return True
-        with self._lock:
-            mine = {
-                key: {"etag": entry.etag, "data": entry.data, "at": entry.stored_at}
-                for key, entry in self._entries.items()
-            }
-            others = dict(list(self._others.items())[-(_MAX_ACCOUNTS - 1) :])
-        try:
-            write_json_atomic(
-                self._path, {"version": _VERSION, "accounts": {**others, self._account_key: mine}}
-            )
-        except OSError:
-            return False
+        with _SAVE_LOCK:
+            with self._lock:
+                if self._timer is not None:
+                    self._timer.cancel()
+                    self._timer = None
+                self._last_save = time.monotonic()
+                mine = {
+                    key: {"etag": entry.etag, "data": entry.data, "at": entry.stored_at}
+                    for key, entry in self._entries.items()
+                }
+            try:
+                raw = read_json(self._path, default={})
+                accounts = raw.get("accounts") if isinstance(raw, dict) else None
+                others = dict(accounts) if isinstance(accounts, dict) else {}
+                others.pop(self._account_key, None)
+                kept = dict(list(others.items())[-(_MAX_ACCOUNTS - 1) :])
+                kept[self._account_key] = mine
+                write_json_atomic(self._path, {"version": _VERSION, "accounts": kept})
+            except OSError:
+                return False
         return True
 
 

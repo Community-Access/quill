@@ -220,7 +220,6 @@ class WordPressWorkbenchProvider(
         return self._profiles.get(site)
 
     def ctx(self, site: str) -> SiteContext:
-        """The site's context, made on first use (no request until something loads)."""
         found = self._contexts.get(site)
         if found is None:
             profile = self._profiles[site]
@@ -520,6 +519,7 @@ class WordPressWorkbenchProvider(
 
     def refresh(self) -> None:
         if self.frame is not None:
+            self.forget_facts(self.current_site())
             self.frame.reload()
 
     def start(self) -> None:

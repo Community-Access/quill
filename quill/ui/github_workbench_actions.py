@@ -167,6 +167,7 @@ _NATIVE: dict[str, frozenset[str]] = {
     "repository_actions": frozenset({"view"}),
     "new_here": frozenset({"view"}),
     "new_any": frozenset({"view"}),
+    "navigation_tools": frozenset({"view"}),
     "new_issue": frozenset({"view"}),
     "new_pull": frozenset({"view", "branch"}),
     "choose_repositories": frozenset({"view"}),
@@ -367,6 +368,11 @@ class GitHubWorkbenchActionsMixin(
             if show_modal_dialog(dialog, title) != wx.ID_OK:
                 return -1
             return int(dialog.GetSelection())
+
+    def _do_navigation_tools(self, ref: Any, row: object) -> None:
+        from quill.ui.github_navigation_tools import tools
+
+        tools(self, ref, row)
 
     def _do_export_list(self, _ref: Any, _row: object) -> None:
         """File > Export List: the list as shown, as Excel, CSV or a Markdown table."""

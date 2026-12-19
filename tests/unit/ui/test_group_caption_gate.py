@@ -27,7 +27,7 @@ def test_the_scope_is_not_empty() -> None:
         "quill/ui/scribe_options_dialog.py",
         "quill/ui/find_dialog.py",
         "quill/apps/beacon/dialogs.py",
-        "standalone/social/quill_social/ui/app.py",
+        "quill/apps/social/ui/app.py",
     ):
         assert module in rels
 

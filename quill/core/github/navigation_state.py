@@ -223,6 +223,8 @@ class WorkbenchPlace:
     """The window's width and height in device-independent pixels (GH-R-004)."""
     sash: int = 0
     """Where the tree pane ends, in device-independent pixels; 0 = the default."""
+    history: tuple[Place, ...] = ()
+    forward: tuple[Place, ...] = ()
 
 
 def _place(value: object) -> Place | None:
@@ -275,7 +277,16 @@ def load_workbench_place(account_key: str, path: Path | None = None) -> Workbenc
         if isinstance(expanded_raw, list)
         else ()
     )
+
+    def trail(name: str) -> tuple[Place, ...]:
+        rows = data.get(name)
+        if not isinstance(rows, list):
+            return ()
+        return tuple(p for row in rows[-50:] if (p := _place(row)) is not None)
+
     return WorkbenchPlace(
+        history=trail("history"),
+        forward=trail("forward"),
         last=_place(data.get("last")),
         expanded=expanded,
         repositories=_names(data.get("repositories"), repository=True),
@@ -296,6 +307,8 @@ def save_workbench_place(account_key: str, place: WorkbenchPlace, path: Path | N
         dict(accounts.get(account_key, {})) if isinstance(accounts.get(account_key), dict) else {}
     )
     account[_WORKBENCH] = {
+        "history": [list(row) for row in place.history[-50:]],
+        "forward": [list(row) for row in place.forward[-50:]],
         "last": list(place.last) if place.last else None,
         "expanded": [list(p) for p in place.expanded[:_MAX_EXPANDED]],
         "repositories": list(place.repositories[:_MAX_INSTANCES]),

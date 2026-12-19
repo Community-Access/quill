@@ -7,6 +7,8 @@ import wx
 from quill.core.hygiene.engine import HygieneEngine
 from quill.core.hygiene.findings import HygieneFinding, HygieneSettings
 from quill.core.i18n import _
+from quill.core.text_units import native_offset
+from quill.ui.atomic_edit import apply_text_edits
 from quill.ui.hygiene_dialog import HygieneReviewDialog
 
 
@@ -155,12 +157,21 @@ class HygieneMixin:
         editor = getattr(self, "editor", None)
         if editor is None:
             return None
+        # A read-only document refuses before anything changes; the review
+        # dialog turns the refusal into its sentence (#4499).
+        refuse = getattr(self, "_refuse_edit_if_read_only", None)
+        if callable(refuse):
+            refuse()
         text: str = editor.GetValue()
         engine = HygieneEngine()
         new_text = engine.apply_fix(text, finding)
         if new_text is None:
             return None
-        editor.SetValue(new_text)
+        # Only the finding's own span, as one undo step: SetValue of the whole
+        # control dropped rich formatting and every earlier undo step (#4499).
+        apply_text_edits(
+            editor, text, [(finding.start_offset, finding.end_offset, finding.suggested_text or "")]
+        )
         doc = getattr(self, "document", None)
         if doc is not None and hasattr(doc, "set_text"):
             doc.set_text(new_text)
@@ -184,7 +195,8 @@ class HygieneMixin:
         text: str = editor.GetValue()
         capped_start = max(0, min(start, len(text)))
         capped_end = max(capped_start, min(end, len(text)))
-        editor.SetSelection(capped_start, capped_end)
+        # Findings count characters; the control counts an emoji as two.
+        editor.SetSelection(native_offset(text, capped_start), native_offset(text, capped_end))
         wx.CallAfter(editor.SetFocus)
         announce = getattr(self, "_announce", None)
         if callable(announce):

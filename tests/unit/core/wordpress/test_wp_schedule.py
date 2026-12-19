@@ -173,3 +173,25 @@ def test_find_landed_for_an_update_needs_the_same_content() -> None:
     kwargs = dict(kind="page", title="Hours", slug="", since_gmt="2026-11-04T12:00:00", item_id=41)
     assert sch.find_landed(api, content="<p>Mine</p>", **kwargs) is not None
     assert sch.find_landed(api, content="<p>Other</p>", **kwargs) is None
+
+
+@pytest.mark.parametrize(
+    ("phrase", "expected"),
+    [
+        ("tomorrow 3pm", "2026-11-05T15:00:00"),
+        ("next Tuesday 9am", "2026-11-10T09:00:00"),
+        ("in 2 hours", "2026-11-04T14:00:00"),
+        ("Dec 24 noon", "2026-12-24T12:00:00"),
+        ("2027-01-03 15:30", "2027-01-03T15:30:00"),
+    ],
+)
+def test_scheduling_words_use_the_selected_zone(phrase, expected):
+    assert sch.date_gmt(sch.parse_schedule(phrase, "09:00", "UTC", now=NOW)) == expected
+
+
+def test_relative_schedule_uses_elapsed_hours_across_spring_forward():
+    moment = sch.parse_schedule(
+        "in 2 hours", "", "America/New_York", now=datetime(2026, 3, 8, 6, tzinfo=UTC)
+    )
+    assert moment.hour == 4
+    assert sch.date_gmt(moment) == "2026-03-08T08:00:00"

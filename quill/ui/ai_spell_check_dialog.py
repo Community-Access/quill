@@ -9,9 +9,28 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable
 
-from quill.core.ai.spell_check import SpellCorrection, apply_corrections
+from quill.core.ai.spell_check import SpellCorrection, apply_corrections, plan_corrections
 from quill.ui.dialog_contract import apply_modal_ids, dialog_alive, set_accessible_name
 from quill.ui.dpi import dip, dip_size
+
+
+def apply_corrections_to_editor(editor: object, corrections: list[SpellCorrection]) -> int:
+    """Write accepted *corrections* into *editor* as one undo step; returns how many landed.
+
+    Against the editor's text as it is **now**, not the snapshot the check ran
+    on, so an edit made while the model was thinking is neither lost nor
+    overwritten. Only the misspelt words are rewritten: ``SetValue`` of the
+    corrected document wiped the undo history -- so a wrong AI correction could
+    not be taken back -- and put the caret at the top (#3544). Applying nothing
+    leaves the document and its undo history untouched.
+    """
+    from quill.ui.atomic_edit import apply_text_edits
+
+    current = str(editor.GetValue())  # type: ignore[attr-defined]
+    edits = plan_corrections(current, list(corrections))
+    if not apply_text_edits(editor, current, edits, keep_caret=True):
+        return 0
+    return len([edit for edit in edits if current[edit[0] : edit[1]] != edit[2]])
 
 
 def select_error_in_editor(editor: object, paragraph: str, correction: SpellCorrection) -> bool:
@@ -57,6 +76,7 @@ class AISpellCheckDialog:
         self._override_texts: dict[int, str] = {}
         self.result_text = document_text
         self.applied_count = 0
+        self.accepted_corrections: list[SpellCorrection] = []
 
         n = len(corrections)
         self.dialog = wx.Dialog(
@@ -272,6 +292,7 @@ class AISpellCheckDialog:
                 effective.append(SC(corr.original, override, corr.context))
             else:
                 effective.append(corr)
+        self.accepted_corrections = effective
         self.result_text, self.applied_count = apply_corrections(self._document_text, effective)
         self.dialog.EndModal(self._wx.ID_OK)
 

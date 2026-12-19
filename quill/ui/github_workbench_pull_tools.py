@@ -86,9 +86,20 @@ class GitHubWorkbenchPullToolsMixin:
         target = folder / name_for(repository, number)
         try:
             folder.mkdir(parents=True, exist_ok=True)
-            target.write_text(patch.text, encoding="utf-8", newline="\n")
+            original = target
+            number_suffix = 1
+            while True:
+                try:
+                    stream = target.open("x", encoding="utf-8", newline="\n")
+                except FileExistsError:
+                    number_suffix += 1
+                    target = original.with_name(f"{original.stem}-{number_suffix}{original.suffix}")
+                else:
+                    with stream:
+                        stream.write(patch.text)
+                    break
         except OSError as exc:
-            self._say(f"Could not write the patch: {exc}")
+            self._say(f"Could not write the patch. Check the folder and retry. {exc}")
             return
         if self._open_document is not None:
             self._open_document(target)

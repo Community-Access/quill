@@ -5,16 +5,16 @@ to a real timeline.
 
 ## 1. Launch
 
-From `S:\q-social`:
+From the repository root:
 
 ```
-run-quill-social.bat
+standalone/social/run-quill-social.bat
 ```
 
 or
 
 ```
-python -m quill_social
+python -m quill.apps.social
 ```
 
 The app opens on the local demo timeline so you can move around before signing

@@ -316,16 +316,12 @@
     },
     "social": {
       "name": "QUILL Social",
-      "entry": null,
+      "entry": "quill/apps/social/__init__.py",
       "standalone": "standalone/social",
       "components": [],
       "optional_components": [],
       "layers": [],
-      "external_package": "quill_social",
       "notes": [
-        "Ships as its own wheel (quill_social), vendored in vendor/wheels and",
-        "collected into the shared runtime; there is no quill/apps module for it, so",
-        "`entry` is null and the profile test skips the REQUIRED_COMPONENTS check.",
         "Will join the spellcheck layer if and when its specified-but-unbuilt spell",
         "check is written -- it has a keymap entry and a PRD section and no code."
       ]
