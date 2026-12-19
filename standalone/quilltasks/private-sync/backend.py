@@ -95,7 +95,8 @@ def create_app(dsn, public_key, issuer, audience):
             "Cache-Control": "no-store",
             "Referrer-Policy": "no-referrer",
             "Content-Security-Policy": (
-                "default-src 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'"
+                "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; "
+                "frame-ancestors 'none'; form-action 'none'; object-src 'none'"
             ),
         })
         return response
@@ -114,10 +115,13 @@ def create_app(dsn, public_key, issuer, audience):
         membership(vault)
         token = binary(request.headers.get("X-Device-Credential", ""), 32)
         row = g.db.execute(
-            """SELECT id,wrapped_key FROM device WHERE vault_id=%s
+            """SELECT id,wrapped_key,approval_deadline <= clock_timestamp()
+            FROM device WHERE vault_id=%s
             AND subject=%s AND credential_hash=%s AND NOT revoked""",
             (vault, g.subject, digest(token)),
         ).fetchone()
+        if row and row[1] is None and row[2]:
+            abort(410)
         if not row or (active and row[1] is None):
             abort(403)
         return row
@@ -180,7 +184,8 @@ def create_app(dsn, public_key, issuer, audience):
         data = body("public", "wrapped")
         result = g.db.execute(
             """UPDATE device SET wrapped_key=%s WHERE vault_id=%s AND id=%s
-          AND public_key=%s AND NOT revoked AND wrapped_key IS NULL""",
+          AND public_key=%s AND NOT revoked AND wrapped_key IS NULL
+          AND approval_deadline > clock_timestamp()""",
             (binary(data["wrapped"], 80), vault, dev, binary(data["public"], 32)),
         )
         if not result.rowcount:
@@ -195,6 +200,11 @@ def create_app(dsn, public_key, issuer, audience):
         ).rowcount:
             abort(404)
         return "", 204
+
+    @app.get(prefix + "/approval-status")
+    def approval_status(vault):
+        _, wrapped, _ = actor(vault, active=False)
+        return jsonify(state="approved" if wrapped else "pending")
 
     @app.get(prefix + "/key")
     def wrapped_key(vault):
@@ -264,5 +274,16 @@ def create_app(dsn, public_key, issuer, audience):
     @app.get("/")
     def home():
         return render_template("index.html")
+
+    @app.get("/device-library/<name>")
+    def device_library(name):
+        from flask import send_file
+
+        if name not in ("libsodium", "libsodium-wrappers"):
+            abort(404)
+        path = BASE / "node_modules" / name / "dist" / "modules" / (name + ".js")
+        if not path.is_file():
+            abort(404)
+        return send_file(path, mimetype="text/javascript")
 
     return app
