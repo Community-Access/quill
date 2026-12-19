@@ -10,6 +10,8 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+from quill.core.error_codes import CodedError
+
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
 
 
@@ -80,8 +82,10 @@ def blocked_fetch_reason(url: str) -> str | None:
     return None
 
 
-class FetchRefused(ValueError):
+class FetchRefused(CodedError):
     """The fetch target cannot be vetted, so nothing was sent."""
+
+    code = "QUILL-CORE-QUILLIN-FETCH-REFUSED"
 
 
 def vetted_address(url: str) -> str:
