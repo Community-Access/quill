@@ -1007,7 +1007,6 @@
   ["a QuillVille app", "apps/quillpress.py Command Palette...", "Ctrl+Shift+P"],
   ["a QuillVille app", "apps/quillpress.py Exit", "Ctrl+Q"],
   ["a QuillVille app", "apps/quillpress.py New Post...", "Ctrl+N"],
-  ["a QuillVille app", "apps/quillpress.py Open Page or Post...", "Ctrl+O"],
   ["a QuillVille app", "apps/quillpress.py QuillPress Guide", "Ctrl+F1"],
   ["a QuillVille app", "apps/quillpress.py Save Local As...", "Ctrl+S"],
   ["a QuillVille app", "apps/scan_afterwards.py ", "Ctrl+Shift+Q"],

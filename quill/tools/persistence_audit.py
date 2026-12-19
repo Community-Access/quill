@@ -459,9 +459,9 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/copy_tray.py::_save": "content",
     "core/favorite_folders.py::save": "content",
     "core/header_footer_store.py::save": "content",
-    # Workbench templates, pins and views are user-created content.
     "core/github/access_templates.py::save": "content",
     "core/github/handoffs.py::store_view": "content",
+    "core/github/intake.py::replies": "content",
     "core/github/saved_items.py::save": "content",
     # Emoji picker recently-used + favorites: same shape and same tolerance as
     # saved_items.py above (a corrupt file degrades to empty, unknown fields

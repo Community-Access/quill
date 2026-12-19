@@ -4,6 +4,9 @@
 
 - Use Navigation Tools to find an action, revisit a list, restore a named view, inspect a local checkout or copy a reviewed GitHub link.
 
+- Check titles for duplicates, reuse local replies and review changes with
+  a checklist, a patch preview and line references.
+
 ## 1.0.0
 
 - Workbench Options, in the GitHub Workbench's Tools menu, opens on Ctrl+Comma,
