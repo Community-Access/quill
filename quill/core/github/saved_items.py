@@ -17,12 +17,19 @@ wx-free; in scope for strict ``mypy``.
 from __future__ import annotations
 
 import hashlib
+import logging
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+)
 
 __all__ = [
     "FavoriteItem",
@@ -30,6 +37,30 @@ __all__ = [
 ]
 
 _FILENAME = "github_saved_items.json"
+_log = logging.getLogger(__name__)
+
+
+def _listed(raw: dict[str, object], key: str) -> list[object]:
+    """``raw[key]`` when it is a list; a wrong-typed field (``{"pinned": 5}``) is empty."""
+    value = raw.get(key)
+    return value if isinstance(value, list) else []
+
+
+def _read_store(target: Path) -> tuple[object, bool]:
+    """The file's JSON, and whether saving over it is safe.
+
+    A damaged file is moved aside to ``<name>.bad-<n>`` first, so the next save
+    starts a fresh file without destroying it; a file that cannot be read right
+    now (locked by a sync client, say) is left alone and saving is refused for
+    this session, so the last known-good copy is never overwritten (#4697).
+    """
+    try:
+        return read_json_strict(target, {}, expected_type=dict), True
+    except StoreUnreadableError as exc:
+        _log.warning("GitHub saved items: %s", exc)
+        if exc.damaged and quarantine_damaged(target) is not None:
+            return {}, True
+        return {}, False
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +91,8 @@ class GitHubSavedItems:
     recent: list[str] | None = None
     pinned_searches: list[str] | None = None
     """Saved searches that are also nodes of their own under Saved Searches (GH-R-053)."""
+    writable: bool = True
+    """False when the file exists but could not be read: saving would destroy it."""
 
     @classmethod
     def load(
@@ -98,7 +131,7 @@ class GitHubSavedItems:
                     legacy_data = read_json(legacy, default={})
                     if isinstance(legacy_data, dict):
                         write_json_atomic(target, legacy_data)
-        raw = read_json(target, default={})
+        raw, writable = _read_store(target)
         pinned: list[str] = []
         favorites: list[FavoriteItem] = []
         columns: dict[str, list[str]] = {}
@@ -106,10 +139,10 @@ class GitHubSavedItems:
         recent: list[str] = []
         pinned_searches: list[str] = []
         if isinstance(raw, dict):
-            for entry in raw.get("pinned", []):
+            for entry in _listed(raw, "pinned"):
                 if isinstance(entry, str) and "/" in entry:
                     pinned.append(entry)
-            for entry in raw.get("favorites", []):
+            for entry in _listed(raw, "favorites"):
                 if not isinstance(entry, dict):
                     continue
                 repo = str(entry.get("repo", ""))
@@ -140,7 +173,7 @@ class GitHubSavedItems:
                 ]
             pinned_searches = [
                 value
-                for value in raw.get("pinned_searches", []) or []
+                for value in _listed(raw, "pinned_searches")
                 if isinstance(value, str) and value.strip() and value in searches
             ]
             raw_recent = raw.get("recent", [])
@@ -156,9 +189,13 @@ class GitHubSavedItems:
             searches=searches,
             recent=recent,
             pinned_searches=pinned_searches,
+            writable=writable,
         )
 
     def save(self) -> None:
+        if not self.writable:
+            _log.warning("GitHub saved items: %s was unreadable; not saving over it", self.path)
+            return
         write_json_atomic(
             self.path,
             {
