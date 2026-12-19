@@ -66,9 +66,7 @@ from quill.core.external_change import (
     ExternalChangeWatcher,
 )
 from quill.core.external_tools import (
-    copyable_install_command,
     get_external_tool_status,
-    get_external_tool_statuses,
 )
 from quill.core.features import (
     FEATURE_DEFINITIONS,
@@ -348,6 +346,7 @@ from quill.ui.main_frame_editor_parity import EditorParityAdapterMixin
 from quill.ui.main_frame_emoji_picker import EmojiPickerMixin
 from quill.ui.main_frame_equations import EquationsMixin
 from quill.ui.main_frame_external_change import ExternalChangeMixin
+from quill.ui.main_frame_external_tools import ExternalToolsDialogMixin
 from quill.ui.main_frame_format_codes import FormatCodesMixin
 from quill.ui.main_frame_forms import FormsMenuMixin
 from quill.ui.main_frame_gh_bridge import GhBridgeMixin
@@ -603,6 +602,7 @@ _DIGIT_KEY_CODES: dict[int, int] = {ord(str(digit)): digit for digit in range(10
 
 class MainFrame(
     # Moved whole out of this class on 2026-10-17; listed first to keep their old precedence.
+    ExternalToolsDialogMixin,  # moved out with #3044's background probe, 2026-12-18
     BookmarksFoldsMixin,
     ReadAloudMixin,
     KeyCheatsheetMixin,  # moved out 2026-11-18
@@ -7883,145 +7883,6 @@ class MainFrame(
             self.frame, self._wx, roadmap_rows, principles_rows, self._show_modal_dialog
         )
         self._set_status("Opened About QUILL Whisperer")
-
-    def show_external_tools_dialog(self) -> None:
-        wx = self._wx
-        statuses = get_external_tool_statuses()
-        dialog = wx.Dialog(
-            self.frame,
-            title="External Tools and Format Support",
-            size=dip_size(self.frame, 860, 620),
-        )
-        root = wx.BoxSizer(wx.VERTICAL)
-        root.Add(
-            wx.StaticText(
-                dialog,
-                label=(
-                    "Quill can grow with optional external tools. Each tool below explains what "
-                    "it unlocks, how Quill uses it, and how to install it safely if you want it."
-                ),
-            ),
-            0,
-            wx.ALL | wx.EXPAND,
-            8,
-        )
-        choices = [status.name for status in statuses]
-        chooser = wx.ListBox(dialog, choices=choices)
-        set_accessible_name(chooser, "External tools")
-        chooser.SetSelection(0 if choices else wx.NOT_FOUND)
-        details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(details, "Tool details")
-        set_spoken_name(details, "Tool details")
-        copy_button = wx.Button(dialog, label="Copy Install Command")
-        website_button = wx.Button(dialog, label="Open Website")
-        wizard_button = wx.Button(dialog, label="Open Wizard")
-        close_button = wx.Button(dialog, id=wx.ID_OK, label="Close")
-
-        touch_points = {
-            "pandoc": (
-                "Pandoc Conversion Wizard",
-                "Document conversion into Markdown, HTML, or plain text tabs",
-            ),
-            "libreoffice": (
-                "Future office conversion fallback",
-                "Difficult legacy office imports and format repair",
-            ),
-            "tidy_html5": (
-                "Future HTML validation",
-                "Check HTML exports and authoring output before handoff",
-            ),
-            "pymarkdownlnt": (
-                "Future Markdown validation",
-                "Lint Markdown structure and style without Node.js or Java",
-            ),
-        }
-
-        def selected_status() -> object | None:
-            selection = chooser.GetSelection()
-            if selection == wx.NOT_FOUND:
-                return None
-            return statuses[selection]
-
-        def refresh_details() -> None:
-            status = selected_status()
-            if status is None:
-                details.SetValue("No external tools are registered.")
-                copy_button.Enable(False)
-                website_button.Enable(False)
-                wizard_button.Enable(False)
-                return
-            touch_lines = touch_points.get(status.tool_id, ())
-            lines = [status.definition.description, ""]
-            lines.append(f"Category: {status.definition.category}")
-            if status.installed:
-                lines.append(f"Status: installed via {status.source}")
-                if status.path:
-                    lines.append(f"Path: {status.path}")
-                if status.version:
-                    lines.append(f"Version: {status.version}")
-            else:
-                lines.append("Status: not installed yet")
-                lines.append("Install command:")
-                lines.append(status.definition.install_command)
-            lines.extend(["", "What this unlocks in Quill:"])
-            lines.extend(f"- {item}" for item in status.definition.capabilities)
-            if touch_lines:
-                lines.extend(["", "Suggested first touch points:"])
-                lines.extend(f"- {item}" for item in touch_lines)
-            if status.definition.category == "validation":
-                lines.extend([
-                    "",
-                    "Why Quill recommends this:",
-                    "- It adds validation value without pulling in Node.js or Java.",
-                ])
-            lines.extend(["", f"Learn more: {status.definition.website_url}"])
-            details.SetValue("\n".join(lines))
-            copy_button.Enable(True)
-            website_button.Enable(True)
-            wizard_button.Enable(status.tool_id == "pandoc")
-
-        def copy_install_command() -> None:
-            status = selected_status()
-            if status is None:
-                return
-            if not self._copy_to_clipboard(copyable_install_command(status.tool_id)):
-                self._set_status("Clipboard is unavailable")
-                return
-            self._set_status(f"Copied install command for {status.name}")
-
-        def open_website() -> None:
-            status = selected_status()
-            if status is None:
-                return
-            webbrowser.open(status.definition.website_url)
-            self._set_status(f"Opened website for {status.name}")
-
-        def open_wizard() -> None:
-            status = selected_status()
-            if status is None or status.tool_id != "pandoc":
-                return
-            dialog.EndModal(wx.ID_OK)
-            self.open_pandoc_wizard()
-
-        chooser.Bind(wx.EVT_LISTBOX, lambda _e: refresh_details())
-        copy_button.Bind(wx.EVT_BUTTON, lambda _e: copy_install_command())
-        website_button.Bind(wx.EVT_BUTTON, lambda _e: open_website())
-        wizard_button.Bind(wx.EVT_BUTTON, lambda _e: open_wizard())
-        close_button.Bind(wx.EVT_BUTTON, lambda _e: dialog.EndModal(wx.ID_OK))
-
-        root.Add(chooser, 0, wx.ALL | wx.EXPAND, 8)
-        root.Add(details, 1, wx.ALL | wx.EXPAND, 8)
-        buttons = wx.BoxSizer(wx.HORIZONTAL)
-        buttons.Add(copy_button, 0, wx.RIGHT, 6)
-        buttons.Add(website_button, 0, wx.RIGHT, 6)
-        buttons.Add(wizard_button, 0, wx.RIGHT, 6)
-        buttons.AddStretchSpacer(1)
-        buttons.Add(close_button, 0)
-        root.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
-        dialog.SetSizer(root)
-        refresh_details()
-        apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
-        self._show_modal_dialog(dialog, "External Tools and Format Support")
 
     def _create_named_scratch_tab(self, title: str, text: str) -> None:
         index = self._create_document_tab(

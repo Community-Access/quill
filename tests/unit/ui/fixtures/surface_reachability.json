@@ -240,6 +240,7 @@
   "quill.ui.main_frame_editor_parity": "reachable",
   "quill.ui.main_frame_emoji_picker": "reachable",
   "quill.ui.main_frame_external_change": "reachable",
+  "quill.ui.main_frame_external_tools": "reachable",
   "quill.ui.main_frame_file_search_prompt": "reachable",
   "quill.ui.main_frame_format_codes": "reachable",
   "quill.ui.main_frame_gh_bridge": "reachable",
