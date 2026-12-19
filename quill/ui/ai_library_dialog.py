@@ -218,6 +218,7 @@ class AILibraryDialog:
         self._prompt_page.set_items(library.list_prompts(self._lib))
         self._skill_page.set_items(library.list_skills(self._skills))
         self._agent_page.set_items(library.list_agents(self._agents))
+        self._set_status(self._skills.unreadable_summary())  # named, not hidden (#4699 D108)
 
     # -- item lookups ---------------------------------------------------------
 
@@ -475,7 +476,7 @@ class AILibraryDialog:
         if path is None:
             return
         try:
-            skill = self._skills.import_sqp(path)
+            skill = self._skills.import_sqp(path, confirm=self._confirm)
         except Exception as exc:  # noqa: BLE001
             self._error(f"Import failed: {exc}")
             return
@@ -558,7 +559,7 @@ class AILibraryDialog:
                 item.name, item.detail, description=item.description
             )
             try:
-                skill = self._skills.add_source(source)
+                skill = self._skills.add_source(source, confirm=self._confirm)
             except Exception as exc:  # noqa: BLE001
                 self._error(f"Could not create skill: {exc}")
                 return

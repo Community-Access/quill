@@ -134,7 +134,8 @@ class WatchFolderRuntimeMixin:
         retry_button.SetName("Retry selected item")
         open_button = wx.Button(dialog, label="&Open Result")
         open_button.SetName("Open the result of the selected item")
-        clear_button = wx.Button(dialog, label="&Clear Finished")
+        # C&lear, not &Clear: Alt+C was shared with Close and cycled instead of pressing.
+        clear_button = wx.Button(dialog, label="C&lear Finished")
         clear_button.SetName("Clear finished items")
         refresh_button = wx.Button(dialog, label="Re&fresh")
         refresh_button.SetName("Refresh the watch queue")
@@ -142,9 +143,13 @@ class WatchFolderRuntimeMixin:
             button_row.Add(button, 0, wx.RIGHT, 6)
         root.Add(button_row, 0, wx.ALL, 8)
 
-        buttons = dialog.CreateButtonSizer(wx.CLOSE)
-        if buttons is not None:
-            root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
+        # An explicit ID_CLOSE button with no access key (GATE-14): the stock one
+        # from CreateButtonSizer is "&Close", which Escape already serves.
+        close_button = wx.Button(dialog, wx.ID_CLOSE, "Close")
+        close_row = wx.BoxSizer(wx.HORIZONTAL)
+        close_row.AddStretchSpacer()
+        close_row.Add(close_button, 0)
+        root.Add(close_row, 0, wx.EXPAND | wx.ALL, 8)
         dialog.SetSizerAndFit(root)
         dialog.SetSize(dip_size(dialog, 640, 460))
 

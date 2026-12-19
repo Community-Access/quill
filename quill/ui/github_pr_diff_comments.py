@@ -11,10 +11,8 @@ Default App hand the whole pull request over as a unified ``.diff``.
 from __future__ import annotations
 
 import os
-import tempfile
 import threading
 import webbrowser
-from pathlib import Path
 from typing import Any
 
 from quill.core.github.diff_lines import (
@@ -537,15 +535,15 @@ class GitHubPullDiffCommentsMixin:
         )
 
     def _open_diff_in_app(self, _event: object) -> None:
+        from quill.core.github.diff_temp import write_diff_file
+
         text = unified_diff_text(self._diff.files)
         try:
-            handle, name = tempfile.mkstemp(prefix=f"pr-{self._diff.number}-", suffix=".diff")
-            with os.fdopen(handle, "wb") as stream:
-                stream.write(text.encode("utf-8"))
+            # QUILL's own temp folder, removed when QUILL exits (#4699 D129).
+            path = write_diff_file(self._diff.number, text)
         except OSError as exc:
             self._announce(f"Could not save the diff file: {exc}")
             return
-        path = Path(name)
         try:
             if hasattr(os, "startfile"):
                 os.startfile(str(path))  # noqa: S606 - our own temp file, opened by association
@@ -557,7 +555,7 @@ class GitHubPullDiffCommentsMixin:
         self._announce(
             f"Opened the diff in your default app. The file is {path}."
             if opened
-            else f"No app opened the diff. It is saved at {path}."
+            else f"No app opened the diff. It is saved at {path} until QUILL closes."
         )
 
 

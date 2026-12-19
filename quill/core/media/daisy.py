@@ -13,10 +13,12 @@ document declaring a DTD or custom entities is refused, never expanded.
 from __future__ import annotations
 
 import math
+import posixpath
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from urllib.parse import unquote
 from xml.etree.ElementTree import Element
 
 from quill.core.media.errors import MediaError
@@ -219,8 +221,14 @@ def resolve_within(root: Path, name: str) -> Path | None:
     """
     if not isinstance(name, str) or not name.strip() or "\x00" in name:
         return None
+    if ":" in name:
+        # A drive, a URL scheme (http:, file:) or an NTFS stream (a.mp3:x):
+        # none is a file inside the book (#4699 D112).
+        return None
     parsed = PureWindowsPath(name.replace("/", "\\"))
     if parsed.drive or parsed.root or parsed.is_absolute() or PurePosixPath(name).is_absolute():
+        return None
+    if any(_is_device_name(part) for part in parsed.parts):
         return None
     try:
         base = root.resolve()
@@ -230,6 +238,44 @@ def resolve_within(root: Path, name: str) -> Path | None:
     except (OSError, ValueError):
         return None
     return root / name
+
+
+_DEVICE_NAMES = frozenset(
+    {"con", "prn", "aux", "nul", "conin$", "conout$"}
+    | {f"com{n}" for n in range(10)}
+    | {f"lpt{n}" for n in range(10)}
+)
+
+
+def _is_device_name(part: str) -> bool:
+    """``nul.mp3`` and ``CON`` name Windows devices, not files, in any folder."""
+    return part.split(".", 1)[0].strip().rstrip(" .").lower() in _DEVICE_NAMES
+
+
+def book_relative(referrer: str, src: str) -> str:
+    """*src*, written inside the book file *referrer*, as a path from the book root.
+
+    DAISY references are URLs relative to the file that holds them: an
+    ``<audio src="a.mp3">`` in ``smil/ch1.smil`` is ``smil/a.mp3``, and
+    ``ch%201.smil`` is ``ch 1.smil``. ``..`` that climbs out of the book is
+    kept so :func:`resolve_within` refuses it; a URL with a scheme is kept as
+    written so it is refused too (#4699 D112).
+    """
+    decoded = unquote(src.strip())
+    if not decoded or ":" in decoded:
+        return decoded
+    joined = posixpath.join(posixpath.dirname(referrer.replace("\\", "/")), decoded)
+    return posixpath.normpath(joined)
+
+
+def unsupported_headings(headings: list[DaisyHeading], root: Path) -> list[DaisyHeading]:
+    """Headings whose audio reference names nothing QUILL may play from the book.
+
+    The complement of :func:`contained_headings` among headings that *have*
+    an audio reference, so the player can say how many it left out and why,
+    rather than dropping them without a word.
+    """
+    return [h for h in headings if h.audio_src and resolve_within(root, h.audio_src) is None]
 
 
 def contained_headings(headings: list[DaisyHeading], root: Path) -> list[DaisyHeading]:
@@ -249,7 +295,8 @@ def resolve_heading_times(
     cache: dict[str, str | bytes | None] = {}
     resolved: list[DaisyHeading] = []
     for heading in headings:
-        filename, _, fragment = heading.src.partition("#")
+        raw_name, _, fragment = heading.src.partition("#")
+        filename = book_relative("", raw_name) if raw_name else ""
         time_ms: int | None = None
         audio_src = ""
         if filename and fragment:
@@ -259,7 +306,8 @@ def resolve_heading_times(
             if smil:
                 clip = smil_audio_clip(smil, fragment)
                 if clip is not None:
-                    audio_src, time_ms = clip[0], clip[1]
+                    audio_src = book_relative(filename, clip[0]) if clip[0] else ""
+                    time_ms = clip[1]
         resolved.append(replace(heading, time_ms=time_ms, audio_src=audio_src))
     return resolved
 
@@ -273,6 +321,8 @@ __all__ = [
     "smil_audio_clip",
     "resolve_heading_times",
     "resolve_within",
+    "book_relative",
     "contained_headings",
+    "unsupported_headings",
     "smil_clip_begin_ms",
 ]

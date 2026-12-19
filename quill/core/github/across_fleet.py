@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.github.across import why_failed
+from quill.core.github.workbench_api import fill_path
 
 __all__ = ["FleetRow", "read_fleet"]
 
@@ -81,13 +82,25 @@ class FleetRow:
         ])
 
 
-def _data(api: Any, path: str, query: Mapping[str, str] | None = None) -> Any:
+def _data(
+    api: Any,
+    template: str,
+    ident: Mapping[str, str],
+    query: Mapping[str, str] | None = None,
+) -> Any:
+    """GET *template* with *ident* filled in, each value encoded exactly once.
+
+    A branch called ``release 2.0`` or ``fix#12`` is one path piece, not a
+    broken address or a fragment; a name with ``..`` is refused rather than
+    steering the read to another path (#4699 D109).
+    """
+    path = fill_path(template, ident)
     return api.rest("GET", path, query=dict(query) if query is not None else None).data
 
 
 def _checks(api: Any, repo: str, sha: str) -> str:
     try:
-        data = _data(api, f"/repos/{repo}/commits/{sha}/status")
+        data = _data(api, "/repos/{repo}/commits/{sha}/status", {"repo": repo, "sha": sha})
     except Exception as exc:  # noqa: BLE001 - a part, not the repository
         return f"checks could not be read, {why_failed(exc)}"
     state = str(data.get("state") or "") if isinstance(data, Mapping) else ""
@@ -104,7 +117,9 @@ def _checks(api: Any, repo: str, sha: str) -> str:
 
 def _pulls(api: Any, repo: str) -> str:
     try:
-        data = _data(api, f"/repos/{repo}/pulls", {"state": "open", "per_page": str(_PAGE)})
+        data = _data(
+            api, "/repos/{repo}/pulls", {"repo": repo}, {"state": "open", "per_page": str(_PAGE)}
+        )
     except Exception as exc:  # noqa: BLE001
         return f"pull requests could not be read, {why_failed(exc)}"
     count = len(data) if isinstance(data, list) else 0
@@ -115,7 +130,7 @@ def _pulls(api: Any, repo: str) -> str:
 
 def _release(api: Any, repo: str) -> str:
     try:
-        data = _data(api, f"/repos/{repo}/releases/latest")
+        data = _data(api, "/repos/{repo}/releases/latest", {"repo": repo})
     except Exception as exc:  # noqa: BLE001
         reason = why_failed(exc)
         return "no releases" if "not found" in reason else f"releases could not be read, {reason}"
@@ -125,7 +140,12 @@ def _release(api: Any, repo: str) -> str:
 
 def _alerts(api: Any, repo: str) -> str:
     try:
-        data = _data(api, f"/repos/{repo}/dependabot/alerts", {"state": "open", "per_page": "100"})
+        data = _data(
+            api,
+            "/repos/{repo}/dependabot/alerts",
+            {"repo": repo},
+            {"state": "open", "per_page": "100"},
+        )
     except Exception as exc:  # noqa: BLE001
         reason = why_failed(exc)
         if reason.endswith(" are off"):
@@ -141,10 +161,14 @@ def _alerts(api: Any, repo: str) -> str:
 
 def _one(api: Any, repo: str, read_at: str) -> FleetRow:
     try:
-        info = _data(api, f"/repos/{repo}")
+        info = _data(api, "/repos/{repo}", {"repo": repo})
         info = info if isinstance(info, Mapping) else {}
         branch = str(info.get("default_branch") or "")
-        head = _data(api, f"/repos/{repo}/commits/{branch}") if branch else {}
+        head = (
+            _data(api, "/repos/{repo}/commits/{branch}", {"repo": repo, "branch": branch})
+            if branch
+            else {}
+        )
         head = head if isinstance(head, Mapping) else {}
     except Exception as exc:  # noqa: BLE001 - the repository keeps its row
         return FleetRow(repo, read_at, error=why_failed(exc))

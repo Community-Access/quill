@@ -275,6 +275,10 @@ def read_docx_rich(path: Path) -> RichDocument:
     import docx
     from docx.table import Table
 
+    from quill.core.safe_archive import check_zip_file_safety
+
+    # python-docx has no decompression-bomb guard of its own (#4699 D123).
+    check_zip_file_safety(path)
     source = docx.Document(str(path))
     rich = RichDocument()
     # Word's List Number style auto-numbers; the per-item number is not stored,
@@ -328,6 +332,9 @@ def scan_docx_features(path: Path) -> list[str]:
     try:
         import docx
 
+        from quill.core.safe_archive import check_zip_file_safety
+
+        check_zip_file_safety(path)  # a bomb is refused here, not expanded (#4699 D123)
         source = docx.Document(str(path))
     except Exception:  # noqa: BLE001 - the scan must never block the open path
         return findings

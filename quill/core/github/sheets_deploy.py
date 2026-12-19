@@ -20,6 +20,7 @@ from typing import Any
 from quill.core.github.permissions import WriteTier
 from quill.core.github.sheet_engine import Ident, Read, SheetDef, Write
 from quill.core.github.sheet_fields import dig, ed, lst, obj, page, patch, ro, when
+from quill.core.github.workbench_api import fill_path
 from quill.core.workbench.properties import FieldKind, SheetSpec, Value
 
 __all__ = ["DEPLOYMENT", "ENVIRONMENT", "RUNNER", "SECRET", "VARIABLE", "seal_secret"]
@@ -132,7 +133,9 @@ def _compose_environment(
         "deployment_branch_policy": policy,
         "can_admins_bypass": bool(merged.get("admins_bypass")),
     }
-    return [("PUT", f"/repos/{ident['repo']}/environments/{ident['name']}", body)]
+    # Filled like every engine path, so "Staging EU" is one encoded segment
+    # rather than a raw space in the address (#4699 D110).
+    return [("PUT", fill_path("/repos/{repo}/environments/{name}", ident), body)]
 
 
 _ENV_FIELDS = ("wait_timer", "prevent_self_review", "admins_bypass", "branches")

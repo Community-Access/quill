@@ -5267,7 +5267,7 @@ class MainFrame(
         """
 
         from quill.core import pandoc_formats
-        from quill.io.export import pandoc_export_source
+        from quill.io.export import pandoc_export_input
         from quill.ui.single_convert_dialog import prompt_open_in_new_window
 
         wx = self._wx
@@ -5312,13 +5312,12 @@ class MainFrame(
             # one paragraph), so bare "gfm" — where a single newline is a soft
             # wrap — would join the user's lines into one paragraph in every
             # exported format.
-            convert_file_with_pandoc(
-                # A Kindle book, PDF or EPUB: its text, not its file (quill.io.export).
-                pandoc_export_source(self.document),
-                target,
-                from_format="gfm+hard_line_breaks",
-                to_format=format_name,
-            )
+            # A Kindle book, PDF or EPUB: its text, not its file, in a temporary
+            # copy removed however the export ends (quill.io.export).
+            with pandoc_export_input(self.document) as source:
+                convert_file_with_pandoc(
+                    source, target, from_format="gfm+hard_line_breaks", to_format=format_name
+                )
         except (PandocUnavailableError, PandocConversionError, ValueError) as error:
             self._show_message_box(
                 f"Pandoc export failed: {error}",
