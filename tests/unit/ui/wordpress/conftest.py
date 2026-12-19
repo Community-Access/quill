@@ -39,8 +39,9 @@ class FakeResponse:
         self.status = status
         self.headers = headers or {}
 
-    def read(self) -> bytes:
-        return self._raw
+    def read(self, size: int = -1) -> bytes:
+        # urllib's shape: a capped read asks for a size (#4695 C223).
+        return self._raw if size is None or size < 0 else self._raw[:size]
 
     def __enter__(self) -> FakeResponse:
         return self

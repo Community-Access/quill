@@ -122,7 +122,9 @@ class QuillPressHost:
             wx.TheClipboard.Close()
 
     def open_in_browser(self, url: str) -> None:
-        webbrowser.open(url)
+        from quill.ui.wordpress_host import open_checked
+
+        open_checked(url, self.announce, webbrowser.open)
 
     def clipboard_image_png(self) -> bytes | None:
         return read_clipboard_png()
@@ -349,7 +351,9 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         webbrowser.open("https://community-access.github.io/quill/docs/wordpress-forms-guide.html")
 
     def open_in_browser(self, url: str) -> None:
-        webbrowser.open(url)
+        from quill.ui.wordpress_host import open_checked
+
+        open_checked(url, self._announce, webbrowser.open)
 
     def show_about(self) -> None:
         self._show_message_box(
