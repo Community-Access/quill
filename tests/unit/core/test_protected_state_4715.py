@@ -519,3 +519,25 @@ def test_e2_13_log_timestamp_inserts_through_insert_text():
 
     module.insert_log_entry(_Api())
     assert len(inserted) == 1 and inserted[0].endswith("\n")
+
+
+# -- E1-1: CLI Open, Go To and Diff say which file was not opened (#3155) ------------
+
+
+def test_e1_1_missing_cli_files_are_carried_forward_and_named(tmp_path):
+    from quill import __main__ as entry
+    from quill.ui.launch_problems import missing_launch_message
+
+    real = tmp_path / "real.txt"
+    real.write_text("a", encoding="utf-8")
+    gone = tmp_path / "gone.txt"
+    for argv, missing in (
+        (["--diff", str(real), str(gone)], ["gone.txt"]),
+        (["--goto", f"{gone}:3"], ["gone.txt:3"]),
+        ([str(gone), str(real)], ["gone.txt"]),
+    ):
+        requests = entry._launch_configuration(entry._parse_cli_arguments(argv))[0]
+        assert [r.path.name for r in requests if r.action == "missing"] == missing
+        assert missing[0] in missing_launch_message(requests)
+    found = entry._launch_configuration(entry._parse_cli_arguments([str(real)]))[0]
+    assert missing_launch_message(found) == ""

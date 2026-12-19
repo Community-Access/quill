@@ -64,6 +64,7 @@ from quill.core.quillins.trust import index_installed_by_id
 from quill.plugins import THIRD_PARTY_PLUGINS_FEATURE
 from quill.ui.dpi import dip_size
 from quill.ui.quillin_event_runner import (
+    COALESCED_EVENTS,
     announce_on_ui,
     make_editor_host,
     run_command_async,
@@ -495,7 +496,9 @@ class QuillinsMenuMixin:
                 if isinstance(filter_extensions, list) and filter_extensions:
                     if context.get("extension", "") not in filter_extensions:
                         continue
-                self._run_quillin_event_handler_async(manifest, directory, handler, context)
+                self._run_quillin_event_handler_async(
+                    manifest, directory, handler, context, coalesce=event_name in COALESCED_EVENTS
+                )
 
     def _fire_quillin_lifecycle_event(
         self,
@@ -524,14 +527,11 @@ class QuillinsMenuMixin:
         directory: Path,
         handler_name: str,
         context: dict,
-        *,
-        skip_if_running: bool = False,
+        **options: bool,
     ) -> None:
         """Invoke a Quillin event handler on a bounded daemon thread (#2658)."""
 
-        run_event_handler_async(
-            self, manifest, directory, handler_name, context, skip_if_running=skip_if_running
-        )
+        run_event_handler_async(self, manifest, directory, handler_name, context, **options)
 
     def fire_quillin_file_type_event(self, path: Path) -> None:
         """Fire registered file-type handlers for ``path`` (a specialized open)."""
