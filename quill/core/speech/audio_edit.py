@@ -174,6 +174,7 @@ def prepare_chapter_files(
     fade_out_ms: int = 0,
     tempo: float = 1.0,
     on_progress: Callable[[str], None] | None = None,
+    cancelled: Callable[[], bool] | None = None,
 ) -> list[Path]:
     """Run each source file through the enabled polish steps; returns new paths.
 
@@ -182,7 +183,8 @@ def prepare_chapter_files(
     chapter titles and natural ordering are unchanged. With nothing enabled
     the original paths come back untouched — zero cost on the default path.
     A file that fails a step keeps its previous form and the run continues;
-    polish must never sink a book.
+    polish must never sink a book. *cancelled* is asked before each file;
+    when it answers true the run stops with :class:`TranscodeError` (#2896).
     """
     from quill.core.speech.ffmpeg import probe_duration_ms
     from quill.core.speech.silence import trim_silence
@@ -193,6 +195,8 @@ def prepare_chapter_files(
     work_dir.mkdir(parents=True, exist_ok=True)
     prepared: list[Path] = []
     for index, source in enumerate(paths):
+        if cancelled is not None and cancelled():
+            raise TranscodeError("Audiobook build cancelled.")
         current = source
         stage_dir = work_dir / f"{index:03d}"
         try:
