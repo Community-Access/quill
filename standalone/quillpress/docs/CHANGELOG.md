@@ -4,10 +4,14 @@
 
 - Open a Word or Rich Text document as a page draft, review its pictures
   and undo the import before editing with Ctrl+Z.
+- Keep confirmed sends out of the queue if a later send is interrupted.
+
 - Review issues before publishing and confirm the document and site.
   Copy or open the result from the WordPress menu.
 - Schedule in plain words and undo a recent publication from Edit.
 - Check uncertain saves and pending pictures before retrying.
+- Start with browser approval, verify replacement passwords, review waiting
+  drafts and open Site-wide Find and Replace or Undo Site Fix by keyboard.
 
 ## 1.0.0
 
