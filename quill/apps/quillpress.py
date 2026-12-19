@@ -25,6 +25,7 @@ from quill.ui.hosted_ai_commands import HostedAiMixin
 from quill.ui.palette import CommandPaletteDialog
 from quill.ui.wordpress_commands import WordPressCommands
 from quill.ui.wordpress_media_host import read_clipboard_png
+from quill.ui.wordpress_press_workflows import start_home, waiting_rows, workflow_commands
 from quill.ui.wordpress_workbench_window import open_workbench
 
 _TITLE = "QuillPress"
@@ -39,6 +40,11 @@ OPTIONAL_COMPONENTS: tuple[str, ...] = ()
 
 class QuillPressHost:
     """QuillPress's editor surface, as the shared WordPress commands see it."""
+
+    press_workflows = True
+
+    def press_refresh_waiting(self) -> None:
+        self._app.refresh_waiting()
 
     def __init__(self, app: QuillPressFrame) -> None:
         self._app = app
@@ -197,6 +203,16 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(label, 0, wx.LEFT | wx.TOP, 4)
         root.Add(self.control, 1, wx.EXPAND)
+        self.waiting_label = wx.StaticText(panel, label="Waiting sends")
+        self.waiting = wx.ListBox(panel)
+        self.waiting.SetName("Waiting sends")
+        self.waiting.SetHelpText(
+            "Drafts and publications waiting for a site. Open Local Draft lets you review one."
+        )
+        self.waiting_label.Hide()
+        root.Add(self.waiting_label, 0, wx.LEFT | wx.TOP, 4)
+        self.waiting.Hide()
+        root.Add(self.waiting, 0, wx.EXPAND | wx.ALL, 4)
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
@@ -216,6 +232,22 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         self._build_menu()
         self._register_commands()
         self.control.SetFocus()
+
+    def refresh_waiting(self) -> None:
+        rows = waiting_rows(self._wordpress_commands)
+        if list(self.waiting.GetStrings()) == rows:
+            return
+        if not rows and self.waiting.HasFocus():
+            self.control.SetFocus()
+        self.waiting.Set(rows)
+        self.waiting_label.Show(bool(rows))
+        self.waiting.Show(bool(rows))
+        self.waiting.GetParent().Layout()
+        bar = self.frame.GetStatusBar()
+        if bar:
+            if bar.GetFieldsCount() == 1:
+                bar.SetFieldsCount(2)
+            bar.SetStatusText(f"Waiting sends: {len(rows)}" if rows else "", 1)
 
     def _binding_for(self, command_id: str) -> str:
         return super()._binding_for(command_id) or ""
@@ -287,6 +319,9 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
                 lambda event, name=option: setattr(self._host, name, event.IsChecked()),
                 item,
             )
+        for command_id, label, action in workflow_commands(self._wordpress_commands):
+            item = wordpress_menu.Append(wx.ID_ANY, self._menu_label(label, command_id))
+            self.frame.Bind(wx.EVT_MENU, lambda _e, fn=action: fn(), item)
         menu_bar.Append(wordpress_menu, "&WordPress")
 
         forms_menu = wx.Menu()
@@ -346,6 +381,10 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
             self._host.press_undo_minutes = times[index]
 
     def _register_commands(self) -> None:
+        for key, label, action in workflow_commands(self._wordpress_commands):
+            self.commands.try_register(
+                key, label.replace("&", ""), action, feature_id="core.wordpress"
+            )
         for command_id, title, handler in (
             ("wordpress.workbench", "Open WordPress Workbench", self.open_workbench),
             ("wordpress.connect", "Connect a WordPress Site", self._wordpress_commands.cmd_connect),
@@ -478,6 +517,7 @@ def main() -> int:
     frame = QuillPressFrame(safe_mode=safe_mode)
     frame.frame.Show()
     frame.frame.Raise()
+    wx.CallAfter(start_home, frame._wordpress_commands)
     try:
         app.MainLoop()
     finally:

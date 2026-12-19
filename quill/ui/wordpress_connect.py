@@ -25,6 +25,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 from quill.core.wordpress import signin
 from quill.core.wordpress import site as wp
@@ -64,6 +65,25 @@ class ConnectFlow:
         if chosen.kind == "wpcom":
             self.host.announce(wpcom_unavailable_sentence())
             return chosen
+        if getattr(self.host, "press_workflows", False):
+            try:
+                parsed = urlsplit(chosen.site_url)
+                invalid = (
+                    not parsed.hostname
+                    or parsed.username is not None
+                    or "wp-admin" in parsed.path.lower().split("/")
+                    or parsed.query
+                    or parsed.fragment
+                )
+            except ValueError:
+                invalid = True
+            if invalid:
+                return self.start(
+                    error="Enter the public site address without wp-admin or a query.",
+                    answer=chosen,
+                )
+            if not chosen.password:
+                chosen.use_browser = True
         if chosen.use_browser:
             self._browser(chosen)
         else:
@@ -72,7 +92,19 @@ class ConnectFlow:
 
     # -- the manual route --------------------------------------------------
 
-    def _verify_and_save(self, answer: dlg.ConnectAnswer) -> None:
+    def replace_password(self, profile: st.SiteProfile) -> None:
+        value = dlg.ask_paste_password(self.host.parent, self.host.show_modal, offered="")
+        if value:
+            self._verify_and_save(
+                dlg.ConnectAnswer(
+                    "self_hosted", profile.site_url, profile.username, value, profile.name
+                ),
+                replacing=profile,
+            )
+
+    def _verify_and_save(
+        self, answer: dlg.ConnectAnswer, *, replacing: st.SiteProfile | None = None
+    ) -> None:
         if not answer.username or not answer.password:
             self.start(
                 error=(
@@ -110,14 +142,46 @@ class ConnectFlow:
                 role=account.role_name,
                 wp_version=info.wp_version,
             )
+            if replacing and (existing != replacing or not account.id):
+                self.host.announce("The connection changed, so reopen Sites and try again.")
+                return
+            if existing and getattr(self.host, "press_workflows", False):
+                profile = replace(
+                    existing, name=profile.name, role=profile.role, wp_version=profile.wp_version
+                )
             st.save_secret(profile.id, answer.password)
             store.upsert(profile)
             self.c.save_sites(store)
-            self.host.announce(f"Connected to {profile.name} as {account.role_name}.")
+            said = f"Connected to {profile.name} as {account.role_name}."
+            if getattr(self.host, "press_workflows", False):
+                actions = [
+                    action
+                    for allowed, action in (
+                        (account.can_publish_pages, "publish pages"),
+                        (account.can_publish_posts, "publish posts"),
+                        (account.can_upload, "upload files"),
+                    )
+                    if allowed
+                ]
+                if actions:
+                    said += (
+                        " You can "
+                        + (", ".join(actions[:-1]) + " and " if len(actions) > 1 else "")
+                        + actions[-1]
+                        + "."
+                    )
+                else:
+                    said += " This account cannot publish pages or posts or upload files."
+            self.host.announce(said)
 
         def failed(exc: BaseException) -> None:
             from quill.ui.wordpress_commands import failure_sentence
 
+            if replacing:
+                self.host.announce(
+                    "The new password could not be verified, so check it and try again."
+                )
+                return
             self.start(error=failure_sentence(exc), answer=answer)
 
         self.host.run_task("WordPress: connecting", check, done, failed)
@@ -139,6 +203,16 @@ class ConnectFlow:
         index_api = WordPressApi(
             SiteAddress(answer.site_url), SiteAuth("none"), opener=self.c._opener
         )
+        if getattr(self.host, "press_workflows", False):
+            self.host.run_task(
+                "WordPress: reading the site",
+                lambda: wp.load_site_info(index_api),
+                lambda info: self._authorize(answer, info),
+                lambda _error: self.host.announce(
+                    "Check the site address or ask the administrator to enable the WordPress API."
+                ),
+            )
+            return
         self.c.background(
             "reading the site",
             lambda: wp.load_site_info(index_api),
@@ -197,6 +271,11 @@ class ConnectFlow:
             )
             return
         # Tier 2: WordPress shows the password; the person pastes it.
+        if getattr(self.host, "press_workflows", False):
+            self.host.announce(
+                "This site cannot return the password automatically, so copy it from WordPress "
+                "and paste it here."
+            )
         url = signin.build_authorize_application_url(
             info.authorize_url,
             app_name=QUILL_APP_NAME,

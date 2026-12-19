@@ -263,6 +263,11 @@ class WordPressCommands(
                 self.connect_flow.verify(profile)
             return None
 
+        def password(index: int | None) -> None:
+            profile = chosen(index)
+            if profile is not None:
+                self.connect_flow.replace_password(profile)
+
         def add(_index: int | None) -> object:
             return dlg.CLOSE if self.connect_flow.start() is None else rows()
 
@@ -289,6 +294,17 @@ class WordPressCommands(
                 ),
                 dlg.Action("Re&move...", "Forget the selected site on this computer.", remove),
                 self.which_password_action(),
+                *(
+                    [
+                        dlg.Action(
+                            "Replace Application &Password...",
+                            "Verify a replacement for this site before saving it.",
+                            password,
+                        )
+                    ]
+                    if getattr(self.host, "press_workflows", False)
+                    else []
+                ),
             ],
         )
         window.Destroy()
@@ -464,6 +480,8 @@ class WordPressCommands(
         if not copy.remote_id:
             self.host.announce("This is not on the site yet, so there is nothing to compare with.")
             return
+        if getattr(self.host, "press_workflows", False):
+            copy.text = self.host.current_text()
         mine = self.to_html(copy)[0]
         api = self.api(profile)
 
