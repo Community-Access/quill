@@ -184,3 +184,69 @@ def test_loop_error_propagates(tmp_path: Path) -> None:
     assert result.status == "error"
     assert "frobnicate" in result.error
     assert result.edited is False
+
+
+def test_failed_turn_leaves_no_dangling_turn(tmp_path: Path) -> None:
+    # #3164: an error must not leave a user turn (or an empty assistant turn)
+    # behind for the next question to be read against.
+    host = FakeHost()
+    planner = ScriptedPlanner([
+        ToolStep("final", final_text="The shuttle."),
+        ToolStep("tool", "frobnicate"),
+        ToolStep("final", final_text="Challenger."),
+    ])
+    session = ConversationSession(_agent(), _gateway(tmp_path, host), planner)
+
+    session.ask("What is this about?")
+    failed = session.ask("Do the broken thing.")
+    assert failed.status == "error"
+    assert [t.text for t in session.turns] == ["What is this about?", "The shuttle."]
+
+    session.ask("Which disaster?")
+    assert "Do the broken thing." not in planner.seen_prompts[-1]
+
+
+def test_planner_exception_leaves_no_dangling_turn(tmp_path: Path) -> None:
+    class Exploding:
+        def next_step(self, agent, ctx, transcript):  # type: ignore[no-untyped-def]
+            raise ConnectionError("provider unreachable")
+
+    session = ConversationSession(_agent(), _gateway(tmp_path, FakeHost()), Exploding())
+    try:
+        session.ask("Hello?")
+    except ConnectionError:
+        pass
+    else:  # pragma: no cover - the failure must surface to the caller
+        raise AssertionError("the provider failure was swallowed")
+    assert session.turns == ()
+
+
+def test_edit_on_the_last_step_before_the_cap_is_reported(tmp_path: Path) -> None:
+    # #3164: the step cap ends the run right after the edit, so the planner never
+    # sees its result; the turn must still say the document changed.
+    host = FakeHost(selection="teh")
+    planner = ScriptedPlanner([
+        ToolStep("tool", "read_selection"),
+        ToolStep("tool", "replace_selection", {"text": "the"}),
+    ])
+    session = ConversationSession(_agent(), _gateway(tmp_path, host), planner, max_steps=2)
+
+    result = session.ask("Fix it.")
+
+    assert host.replacements == ["the"]
+    assert result.edited is True
+    assert result.status == "incomplete"
+    assert "Control Z" in result.error
+    # The document changed, so the turn is remembered for "undo that".
+    assert len(session.turns) == 2
+
+
+def test_step_cap_without_an_edit_is_not_remembered(tmp_path: Path) -> None:
+    host = FakeHost()
+    planner = ScriptedPlanner([ToolStep("tool", "read_selection")] * 3)
+    session = ConversationSession(_agent(), _gateway(tmp_path, host), planner, max_steps=2)
+
+    result = session.ask("Think about it.")
+
+    assert result.status == "incomplete" and result.edited is False
+    assert session.turns == ()
