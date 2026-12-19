@@ -481,14 +481,14 @@ class WorkbenchCommandsMixin:
         on_lists = focused in (self.tree, self.list)
         if self.describe_key(event):
             return
+        if getattr(self, "plan_key", None) and self.plan_key(event, focused):
+            return
         if code == wx.WXK_ESCAPE and plain and self.stop_walk():
             return
         if code == wx.WXK_ESCAPE and plain:
             if getattr(self, "stop_expansion", None) and self.stop_expansion():
                 return
-            # Escape clears the filter first. From Details it returns to the list, so
-            # leaving that pane never jumps the tree to another node (UX review item 36);
-            # anywhere else it goes Back.
+            # After clearing marks and the filter, Escape leaves Details or goes Back.
             if self.filter.GetValue():
                 self.clear_filter()
             elif focused is not None and focused is getattr(self, "details", None):
