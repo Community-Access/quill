@@ -156,11 +156,18 @@ def parse(document: Any, *, app: str = "") -> Catalogue:
     warnings: list[str] = []
     unknown = retired = 0
     collections: list[Collection] = []
-    for raw_collection in document.get("collections") or []:
+    raw_collections = _listed(document.get("collections"))
+    if raw_collections is None:
+        warnings.append("The catalogue's collections are not a list, so none could be read.")
+    for raw_collection in raw_collections or []:
         if not isinstance(raw_collection, dict):
             continue
         picks: list[Pick] = []
-        for raw in raw_collection.get("items") or []:
+        raw_items = _listed(raw_collection.get("items"))
+        if raw_items is None:
+            name = raw_collection.get("id") or "A collection"
+            warnings.append(f"{name} was skipped: its items are not a list.")
+        for raw in raw_items or []:
             if not isinstance(raw, dict):
                 continue
             if raw.get("retired"):
@@ -209,12 +216,23 @@ def _pick(raw: dict[str, Any], kind: str) -> Pick | None:
         stream_url=_web_url(raw.get("stream_url")),
         feed_url=_web_url(raw.get("feed_url")),
         node_id=str(raw.get("node_id", "")).strip(),
-        tags=tuple(str(tag) for tag in raw.get("tags") or [] if str(tag).strip()),
+        tags=tuple(str(tag) for tag in _listed(raw.get("tags")) or [] if str(tag).strip()),
         added=str(raw.get("added", "")).strip(),
     )
     if not pick.id or not pick.title or not pick.target:
         return None
     return pick
+
+
+def _listed(value: Any) -> list[Any] | None:
+    """*value* when it is a list, ``[]`` when absent, ``None`` when it is some other shape.
+
+    ``x or []`` iterated an int (TypeError, the whole catalogue lost) and a
+    string character by character; a wrong shape now costs only itself (#4697).
+    """
+    if value is None:
+        return []
+    return value if isinstance(value, list) else None
 
 
 def _web_url(value: Any) -> str:

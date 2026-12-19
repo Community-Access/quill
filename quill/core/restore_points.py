@@ -61,7 +61,33 @@ class RestorePoint:
 
     @property
     def saved_at_local(self) -> datetime:
-        return datetime.fromisoformat(self.saved_at).astimezone()
+        moment = _parse_saved_at(self.saved_at)
+        if moment is None:
+            raise ValueError(f"Unreadable restore point date {self.saved_at!r}.")
+        return moment.astimezone()
+
+
+def _parse_saved_at(text: str) -> datetime | None:
+    """*text* as an aware datetime that can be shown in local time, else None.
+
+    Hand-edited or damaged dates are refused here rather than crashing the
+    Restore Previous Version list: ``0000-...`` and garbage raise ValueError,
+    ``0001-01-01`` / ``9999-12-31`` raise OSError or OverflowError the moment
+    they are moved to local time, and a naive date raised TypeError when
+    retention subtracted it from an aware "now" (#4697). A naive date is
+    read as UTC, which is what this module always writes.
+    """
+    try:
+        moment = datetime.fromisoformat(text)
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=UTC)
+        # Keep local-time conversion within range across time zones and platforms.
+        if moment.year in (datetime.min.year, datetime.max.year):
+            return None
+        moment.astimezone()
+    except (ValueError, OSError, OverflowError):
+        return None
+    return moment
 
 
 def _store_root() -> Path:
@@ -86,7 +112,10 @@ def _load_index(doc_dir: Path) -> dict[str, object]:
 
 def _entries(index: dict[str, object]) -> list[dict[str, object]]:
     entries = index.get("entries")
-    return entries if isinstance(entries, list) else []
+    if not isinstance(entries, list):
+        return []
+    # A non-object row is damage: dropping it here keeps ``.get`` safe for every caller.
+    return [entry for entry in entries if isinstance(entry, dict)]
 
 
 def record_restore_point(path: Path, text: str, *, source: str = "save") -> RestorePoint | None:
@@ -132,6 +161,8 @@ def list_restore_points(path: Path) -> list[RestorePoint]:
     doc_dir = _doc_dir(path)
     points: list[RestorePoint] = []
     for raw in _entries(_load_index(doc_dir)):
+        if _parse_saved_at(str(raw.get("saved_at", ""))) is None:
+            continue  # no date that can be shown or aged: not offered, then pruned
         try:
             points.append(
                 RestorePoint(
@@ -168,9 +199,8 @@ def _thin(points: list[RestorePoint], now: datetime) -> set[str]:
     seen_days: set[str] = set()
     seen_weeks: set[str] = set()
     for position, point in enumerate(points):
-        try:
-            saved = datetime.fromisoformat(point.saved_at)
-        except ValueError:
+        saved = _parse_saved_at(point.saved_at)
+        if saved is None:
             continue  # unparseable entries are pruned
         age = now - saved
         if position < _KEEP_MIN or age <= timedelta(days=7):

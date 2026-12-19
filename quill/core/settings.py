@@ -2045,9 +2045,9 @@ def load_settings() -> Settings:
     # SET-5: read the nested versioned document, a legacy flat file, or junk.
     from quill.core.github.workbench_prefs import adopt_legacy_settings_file
     from quill.core.settings_migration import (
-        from_versioned,
         is_future_settings_document,
         is_legacy_settings_document,
+        load_with_timeout_notice,
         reconcile_unknown_overrides,
         to_versioned,
     )
@@ -2056,7 +2056,7 @@ def load_settings() -> Settings:
     return load_with_migration(
         settings_path(),
         store_name="settings",
-        parse=from_versioned,
+        parse=load_with_timeout_notice,
         serialize=to_versioned,
         is_legacy=is_legacy_settings_document,
         default=Settings,
