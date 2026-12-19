@@ -57,7 +57,8 @@ ALT_TEXT_INSTRUCTION = (
 _MD_IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)((?:\s+\"[^\"]*\")?)\)")
 _HTML_IMG = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
 _HTML_ATTR = re.compile(r"([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(['\"])(.*?)\2", re.DOTALL)
-_ALT_ATTR = re.compile(r"\balt\s*=\s*(['\"]).*?\1", re.IGNORECASE | re.DOTALL)
+#: An unquoted ``alt=value``, preceded by whitespace so ``data-alt=`` is not it.
+_BARE_ALT_ATTR = re.compile(r"(?<=\s)alt\s*=\s*[^\s\"'>]+", re.IGNORECASE)
 _WEB = re.compile(r"^(?:https?|ftp)://", re.IGNORECASE)
 
 
@@ -125,11 +126,23 @@ def with_alt_text(text: str, number: int, alt: str) -> str:
         revised = f"![{safe}]({match.group(2)}{match.group(3)})"
     else:
         safe = clean.replace("&", "&amp;").replace('"', "&quot;")
-        if _ALT_ATTR.search(original):
-            revised = _ALT_ATTR.sub(lambda _m: f'alt="{safe}"', original, count=1)
-        else:
-            revised = re.sub(r"^<img\b", f'<img alt="{safe}"', original, count=1, flags=re.I)
+        revised = _with_html_alt(original, f'alt="{safe}"')
     return text[: image.start] + revised + text[image.end :]
+
+
+def _with_html_alt(tag: str, attribute: str) -> str:
+    """*tag* with its own ``alt`` attribute replaced by *attribute*, or added.
+
+    Only the attribute whose whole name is ``alt`` counts: ``data-alt`` -- or
+    "alt=" inside another attribute's value -- is left exactly as it was (#3160).
+    """
+    for match in _HTML_ATTR.finditer(tag):
+        if match.group(1).lower() == "alt":
+            return tag[: match.start()] + attribute + tag[match.end() :]
+    bare = _BARE_ALT_ATTR.search(tag)
+    if bare is not None:
+        return tag[: bare.start()] + attribute + tag[bare.end() :]
+    return re.sub(r"^<img\b", f"<img {attribute}", tag, count=1, flags=re.I)
 
 
 def resolve_image_source(source: str, document_path: Path | None) -> Path | bytes | None:
