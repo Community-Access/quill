@@ -5,7 +5,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from urllib.error import HTTPError
 
-from quill.core.github import discussions
+from quill.core.github import discussions, rest_transport
 from quill.core.github.explore import GitHubExploreClient, GitHubExploreError
 
 
@@ -114,7 +114,7 @@ def test_discussion_graphql_redirect_is_refused_without_forwarding_credentials(m
                 None,
             )
 
-    monkeypatch.setattr(discussions, "build_opener", lambda *_args: _Opener())
+    monkeypatch.setattr(rest_transport, "build_opener", lambda *_args: _Opener())
 
     try:
         discussions.list_discussions("secret", "owner/repo")
@@ -160,3 +160,54 @@ class _Provider:
 
     def _repo(self, name: str):
         return SimpleNamespace(full_name=name)
+
+
+# -- #4694 row 22: rate limits said as such; null nodes skipped -----------------
+
+
+def test_a_rate_limited_discussions_read_is_not_called_an_sso_refusal(monkeypatch) -> None:
+    from email.message import Message
+    from io import BytesIO
+
+    headers = Message()
+    headers["Retry-After"] = "30"
+
+    class _Opener:
+        def open(self, request, *, timeout):
+            raise HTTPError(
+                request.full_url, 403, "Forbidden", headers, BytesIO(b'{"message": "slow"}')
+            )
+
+    monkeypatch.setattr(rest_transport, "build_opener", lambda *_args: _Opener())
+    try:
+        discussions.list_discussions("secret", "owner/repo")
+    except GitHubExploreError as exc:
+        assert "GitHub asked QUILL to wait 30 seconds." in str(exc)
+        assert "SSO" not in str(exc)
+    else:
+        raise AssertionError("a rate-limited read must fail")
+
+
+def test_a_null_discussion_node_is_skipped_and_counted(monkeypatch) -> None:
+    payload = _payload()
+    payload["repository"]["discussions"]["nodes"].insert(0, None)
+    monkeypatch.setattr(discussions, "_request", lambda *_args: payload)
+
+    rows, complete, warning = discussions.list_discussions("token", "owner/repo")
+
+    assert [row.key for row in rows] == ["18"]
+    assert complete
+    assert "1 discussion could not be shown" in warning
+
+
+def test_a_pin_whose_discussion_is_gone_does_not_hide_the_other_pins(monkeypatch) -> None:
+    node = _payload()["repository"]["discussions"]["nodes"][0]
+    pins = {
+        "repository": {"pinnedDiscussions": {"nodes": [{"discussion": None}, {"discussion": node}]}}
+    }
+    monkeypatch.setattr(discussions, "_request", lambda *_args: pins)
+
+    rows = discussions.list_pinned_discussions("token", "owner/repo")
+
+    assert len(rows) == 1
+    assert "Pinned 1 of 1" in rows[0].detail

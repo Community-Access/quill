@@ -705,3 +705,30 @@ def test_a_hand_built_paragraph_still_works_and_spans_to_the_next() -> None:
     assert transcript.text() == "One.\n\nTwo."
     assert transcript.spans() == ((0, 5.0), (5.0, 9.0))
     assert transcript.cues() == (TranscriptCue(0, 5000, "One."), TranscriptCue(5000, 9000, "Two."))
+
+
+def test_a_later_piece_failing_keeps_the_words_already_recognised() -> None:
+    # #4694 row 48: the transcript used to be built only at the very end.
+    np = _numpy()
+    detector = _Phrases([(1.0, 2.0, "First thought."), (83.0, 2.0, "Never heard.")])
+
+    def engine(_job: FileJob) -> tuple[Any, str]:
+        def recognise(samples: Any) -> str:
+            markers = [int(value) for value in dict.fromkeys(np.asarray(samples)) if value]
+            words = " ".join(detector.words[marker] for marker in markers)
+            if "Never" in words:
+                raise file_transcribe.FileTranscribeError("OpenAI could not be reached.")
+            return words
+
+        return recognise, ""
+
+    transcriber = FileTranscriber(
+        FileJob(Path("talk.mp3"), "moonshine"),
+        opener=lambda path: _source(90, path),
+        segmenter=lambda: detector,
+        engine=engine,
+    )
+    with pytest.raises(file_transcribe.FileTranscribeError) as caught:
+        transcriber.run()
+    assert caught.value.partial is not None
+    assert caught.value.partial.text() == "First thought."

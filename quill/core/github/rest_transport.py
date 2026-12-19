@@ -26,10 +26,12 @@ from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_ope
 from quill.core.error_codes import CodedError
 from quill.core.github.auth_diagnostics import github_exception_hint
 from quill.core.github.rate_limits import (
-    RATE_LIMITS,
     RateLimitTracker,
+    allowance_message,
     is_wait_message,
+    resource_for_path,
     secondary_wait_seconds,
+    tracker_for_host,
     wait_message,
 )
 from quill.core.github.token_health import TOKEN_EXPIRY
@@ -123,21 +125,28 @@ def request_json(
     ``If-Modified-Since`` or ``If-None-Match`` can keep what it already shows.
     Every other non-2xx status raises :class:`GitHubRestError`.
 
-    Rate-limit headers go to *tracker* (the process-wide one unless a test
-    passes its own). While GitHub's secondary-limit wait lasts, the request
-    stops here with the one sentence that says so, before the network.
+    Rate-limit headers go to *tracker* (the host's own,
+    :func:`~quill.core.github.rate_limits.tracker_for_host`, unless a test
+    passes one). While GitHub's secondary-limit wait lasts, or while the
+    allowance this path draws on is used up until its reset, the request stops
+    here with the one sentence that says so, before the network.
     """
     if not path.startswith("/") or "//" in path or "\\" in path:
         raise GitHubRestError("Refusing a GitHub API path that is not a plain absolute path.")
     from quill.core.github.dry_run import stop_request_if_dry
 
     stop_request_if_dry(method, path, body)
-    limits = tracker if tracker is not None else RATE_LIMITS
-    if wait := limits.wait_seconds():
-        raise GitHubRestError(wait_message(wait), status=429, headers={"retry-after": str(wait)})
     from quill.core.github.hosts import API_VERSION, api_url, host_for_token, is_enterprise
 
     host = host_for_token(token)
+    limits = tracker if tracker is not None else tracker_for_host(host)
+    if wait := limits.wait_seconds():
+        raise GitHubRestError(wait_message(wait), status=429, headers={"retry-after": str(wait)})
+    resource = resource_for_path(path)
+    if wait := limits.exhausted_seconds(resource):
+        bucket = limits.bucket(resource)
+        sentence = allowance_message(bucket) if bucket else wait_message(wait)
+        raise GitHubRestError(sentence, status=403, headers={"x-ratelimit-remaining": "0"})
     url = api_url(token, path) + (f"?{urlencode(query)}" if query else "")
     headers = {
         "Accept": "application/vnd.github+json",

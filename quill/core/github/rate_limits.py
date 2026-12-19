@@ -31,6 +31,10 @@ from quill.core.error_codes import CodedError
 SECONDARY_DEFAULT_WAIT = 60
 """GitHub's documented minimum wait when a secondary limit names no ``Retry-After``."""
 
+MAX_WAIT_SECONDS = 3600
+"""The longest wait a reply can impose: a primary allowance resets within the hour,
+so a larger ``Retry-After`` (or a reset far ahead) is a fault, not an instruction."""
+
 _RESOURCE_WORDS = {
     "core": "GitHub API",
     "graphql": "GraphQL",
@@ -70,6 +74,19 @@ def wait_message(seconds: int) -> str:
     return f"GitHub asked QUILL to wait {seconds} second{'' if seconds == 1 else 's'}."
 
 
+def allowance_message(bucket: RateLimitBucket) -> str:
+    """The one sentence said while *bucket*'s allowance is used up (a wait message)."""
+    name = _RESOURCE_WORDS.get(bucket.resource, bucket.resource.replace("_", " "))
+    return (
+        f"GitHub asked QUILL to wait until {format_clock(bucket.reset_epoch)}, "
+        f"when its {name} allowance resets."
+    )
+
+
+def _bounded_wait(seconds: int) -> int:
+    return min(MAX_WAIT_SECONDS, max(1, int(seconds)))
+
+
 def is_wait_message(text: str) -> bool:
     return text.startswith("GitHub asked QUILL to wait ")
 
@@ -84,12 +101,14 @@ def secondary_wait_seconds(status: int | None, headers: object, message: str = "
         return None
     lowered = message.casefold()
     retry_after = _header(headers, "Retry-After")
-    if "secondary rate limit" in lowered or "abuse" in lowered:
-        return max(1, _int(retry_after, SECONDARY_DEFAULT_WAIT))
+    # "abuse detection mechanism" is GitHub's older wording for the same limit;
+    # a bare "abuse" (an account or repository flagged) is a refusal, not a wait.
+    if "secondary rate limit" in lowered or "abuse detection" in lowered:
+        return _bounded_wait(_int(retry_after, SECONDARY_DEFAULT_WAIT))
     if _header(headers, "X-RateLimit-Remaining") == "0":
         return None
     if retry_after:
-        return max(1, _int(retry_after, SECONDARY_DEFAULT_WAIT))
+        return _bounded_wait(_int(retry_after, SECONDARY_DEFAULT_WAIT))
     if status == 429:
         return SECONDARY_DEFAULT_WAIT
     return None
@@ -157,13 +176,25 @@ class RateLimitTracker:
 
     def observe_secondary(self, seconds: int) -> None:
         with self._lock:
-            self._blocked_until = max(self._blocked_until, self._clock() + max(1, seconds))
+            self._blocked_until = max(self._blocked_until, self._clock() + _bounded_wait(seconds))
 
     def wait_seconds(self) -> int:
         """Seconds left of a secondary-limit wait; 0 when requests may go."""
         with self._lock:
             remaining = self._blocked_until - self._clock()
         return max(0, int(remaining + 0.999))
+
+    def exhausted_seconds(self, resource: str = "core") -> int:
+        """Seconds until *resource*'s used-up allowance resets; 0 when some is left.
+
+        A request sent while it is used up can only fail, so callers refuse it
+        locally instead (capped at :data:`MAX_WAIT_SECONDS` against a bad clock).
+        """
+        bucket = self.bucket(resource)
+        if bucket is None or bucket.remaining > 0 or bucket.reset_epoch <= 0:
+            return 0
+        left = bucket.reset_epoch - self._wall()
+        return 0 if left <= 0 else min(MAX_WAIT_SECONDS, int(left + 0.999))
 
     def bucket(self, resource: str = "core") -> RateLimitBucket | None:
         with self._lock:
@@ -192,8 +223,45 @@ class RateLimitTracker:
         return bucket is not None and bucket.fraction_left < 0.25
 
 
-RATE_LIMITS = RateLimitTracker()
-"""The process-wide tracker every workbench request reports into."""
+_HOST_TRACKERS: dict[str, RateLimitTracker] = {}
+_HOST_LOCK = threading.Lock()
+
+
+class _GitHubComTracker(RateLimitTracker):
+    """GitHub.com's tracker; resetting it forgets every other host's too (tests)."""
+
+    def reset(self) -> None:
+        super().reset()
+        with _HOST_LOCK:
+            _HOST_TRACKERS.clear()
+
+
+RATE_LIMITS: RateLimitTracker = _GitHubComTracker()
+"""The GitHub.com tracker: every workbench request to GitHub.com reports into it."""
+
+
+def tracker_for_host(host: str) -> RateLimitTracker:
+    """The tracker for *host*: :data:`RATE_LIMITS` for GitHub.com, one each otherwise.
+
+    An Enterprise Server's allowance and waits are its own; a limit hit there
+    must not stop requests to GitHub.com, nor the other way round.
+    """
+    key = (host or "github.com").casefold()
+    if key in ("github.com", "api.github.com"):
+        return RATE_LIMITS
+    with _HOST_LOCK:
+        return _HOST_TRACKERS.setdefault(key, RateLimitTracker())
+
+
+def resource_for_path(path: str) -> str:
+    """Which ``X-RateLimit-Resource`` a request to *path* draws on."""
+    if path == "/graphql":
+        return "graphql"
+    if path == "/search/code" or path.startswith("/search/code?"):
+        return "code_search"
+    if path.startswith("/search/"):
+        return "search"
+    return "core"
 
 
 class GitHubRateLimitError(CodedError):
@@ -291,6 +359,8 @@ def fetch_rate_limit_report(token: str | None, *, request: Any = None) -> RateLi
 
 __all__ = [
     "RATE_LIMITS",
+    "allowance_message",
+    "MAX_WAIT_SECONDS",
     "SECONDARY_DEFAULT_WAIT",
     "GitHubRateLimitError",
     "RateLimitBucket",
@@ -301,6 +371,8 @@ __all__ = [
     "is_wait_message",
     "parse_graphql_rate_limit",
     "parse_rest_rate_limit",
+    "resource_for_path",
     "secondary_wait_seconds",
+    "tracker_for_host",
     "wait_message",
 ]
