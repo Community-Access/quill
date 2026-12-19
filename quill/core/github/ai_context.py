@@ -95,6 +95,8 @@ def build_pull_request_draft_request(
     context_limit: int = _DEFAULT_CONTEXT_LIMIT,
 ) -> GitHubAIDraftRequest:
     """Build a bounded request from the selected PR files and head SHA."""
+    from quill.core.github.diff_explanation import line_source
+
     instruction = _PULL_REQUEST_TASKS[task]
     review_url = f"https://github.com/{repository}/pull/{diff.number}/files"
     sources = [review_url]
@@ -112,6 +114,7 @@ def build_pull_request_draft_request(
             else ""
         )
         if file_url:
+            file_url = line_source(file_url, pull_file.patch)
             sources.append(file_url)
         block = (
             f"\nFile: {pull_file.filename}\nStatus: {pull_file.status or 'not reported'}\n"

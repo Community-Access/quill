@@ -104,6 +104,18 @@ class CommentComposer(wx.Dialog):
                 "Says how to share a file, because GitHub lets no program attach one.",
                 self.attach_files,
             ),
+            (
+                "save_local",
+                "Save Reply &Locally...",
+                "Save the current text on this device for this account without posting.",
+                self.save_local_reply,
+            ),
+            (
+                "insert_local",
+                "Insert L&ocal Reply...",
+                "Insert a local reply at the cursor without sending it.",
+                self.insert_local_reply,
+            ),
             ("preview", "&Preview", "Read the comment as GitHub will show it.", self.preview),
         ):
             button = wx.Button(self, label=label)
@@ -276,6 +288,39 @@ class CommentComposer(wx.Dialog):
                 self.insert(replies[picked].body, f"Inserted {replies[picked].title}.")
 
         self._background("read your saved replies", lambda: cc.saved_replies(api), chosen)
+
+    def save_local_reply(self) -> None:
+        from quill.core.github.intake import replies
+
+        text = self.text()
+        if not text.strip():
+            self._say("Write the reply before saving it.")
+            return
+        name = self._ask("Save Reply Locally", "Name for this reply on this computer:")
+        if not name:
+            return
+        try:
+            replies(self.api.local_key, save=(name, text))
+        except (ValueError, OSError):
+            self._say("Could not save the reply, so check the folder and choose a new name.")
+            return
+        self._say(f"Saved {name} on this computer.")
+
+    def insert_local_reply(self) -> None:
+        from quill.core.github.intake import replies
+
+        try:
+            saved = replies(self.api.local_key)
+        except (ValueError, OSError):
+            self._say("Could not read your replies, so check the local data folder.")
+            return
+        if not saved:
+            self._say("Use Save Reply Locally to add a reply first.")
+            return
+        names = sorted(saved, key=str.casefold)
+        index = self._pick("Insert Local Reply", "Insert which reply?", names)
+        if index >= 0:
+            self.insert(saved[names[index]], f"Inserted {names[index]}.")
 
     def attach_files(self) -> None:
         self._say(cc.ATTACHMENTS_SENTENCE)
