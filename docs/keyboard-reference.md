@@ -1154,11 +1154,15 @@ App keys, not editor keys: these apply inside the app named above and never insi
 
 | Key | Command | Command id |
 | --- | --- | --- |
+| Ctrl+Alt+Shift+F | Undo Site Fix... | `wordpress.undo_site_fix` |
 | Ctrl+Alt+Shift+K | Preflight | `press.preflight` |
 | Ctrl+Alt+Shift+U | Undo time | `press.undo_time` |
 | Ctrl+Alt+Shift+Y | Copy link | `press.copy_link` |
+| Ctrl+Shift+D | Open Local Draft... | `wordpress.open_local_draft` |
+| Ctrl+Shift+H | Site-wide Find and Replace... | `wordpress.site_find_replace` |
 | Ctrl+Shift+I | Open on Site | `wordpress.open_on_site` |
 | Ctrl+Shift+K | Check Before Publishing... | `wordpress.check` |
+| Ctrl+Shift+T | Sites... | `wordpress.sites` |
 | Ctrl+Shift+Y | Copy Address | `wordpress.copy_address` |
 | Ctrl+Z | Undo | `press.undo` |
 

@@ -322,7 +322,7 @@ class WordPressOfflineCommands:
                 site_id=profile.id,
                 title=copy.title,
                 publish=publish,
-                since_gmt=since if not copy.remote_id else "",
+                since_gmt=since,
             )
         except StoreUnreadableError as error:
             # The sends already queued are in that file: never written over (#3139).
@@ -332,6 +332,7 @@ class WordPressOfflineCommands:
             )
             return
         self.watch_documents()
+        self._refresh_waiting()
         self.host.announce(
             f"{profile.name} cannot be reached, so '{copy.title or 'untitled'}' is queued. "
             "QUILL sends it when the site answers again; your copy is kept on this computer."
@@ -346,6 +347,11 @@ class WordPressOfflineCommands:
         if name:
             path = path.with_name(str(name))
         return self.local.copy_for_path(path) or copy
+
+    def _refresh_waiting(self) -> None:
+        refresh = getattr(self.host, "press_refresh_waiting", None)
+        if refresh:
+            refresh()
 
     def retry_queue(self) -> None:
         state = self._watch()
@@ -362,6 +368,7 @@ class WordPressOfflineCommands:
             pending[0] -= 1
             if pending[0] <= 0:
                 state.retrying = False
+                self._refresh_waiting()
 
         state.retrying = True
         for site_id, group in groups.items():
@@ -378,8 +385,10 @@ class WordPressOfflineCommands:
             api = self.api(profile)  # type: ignore[attr-defined]
 
             def done(results: list[tuple[off.QueuedSend, str, Any]], p: Any = profile) -> None:
-                finished()
-                self._queue_results(p, results)
+                try:
+                    self._queue_results(p, results)
+                finally:
+                    finished()
 
             def failed(exc: BaseException) -> None:
                 finished()
@@ -397,12 +406,17 @@ class WordPressOfflineCommands:
         """Runs off the UI thread: each queued copy, oldest first, until the site fails."""
         results: list[tuple[off.QueuedSend, str, Any]] = []
         for entry in group:
-            copy = self._reload(entry.key)
-            if copy is None:
-                results.append((entry, "gone", None))
-                continue
+            checking = True
             try:
-                if entry.since_gmt:
+                copy = self._reload(entry.key)
+                if copy is None:
+                    results.append((entry, "gone", None))
+                    continue
+                if entry.since_gmt and (
+                    not copy.remote_id
+                    or not copy.base_modified_gmt
+                    or wp.modified_gmt(api, copy.kind, copy.remote_id) != copy.base_modified_gmt
+                ):
                     landed = sch.find_landed(
                         api,
                         kind=copy.kind,
@@ -416,13 +430,22 @@ class WordPressOfflineCommands:
                     if landed is not None:
                         results.append((entry, "saved", landed))
                         continue
+                if not self.offline_queue().begin_attempt(entry, _now_gmt()):
+                    continue
+                checking = False
                 kind, value = self.send_work(api, copy, entry.publish)  # type: ignore[attr-defined]
                 results.append((entry, kind, value))
             except WordPressApiError as exc:
                 if off.is_unreachable(exc):
                     results.append((entry, "offline", None))
                     break  # still away: the rest wait for the next try
+                if checking:
+                    results.append((entry, "uncertain", None))
+                    break
                 results.append((entry, "failed", exc))
+            except Exception:  # noqa: BLE001 - return earlier confirmations to the UI
+                results.append((entry, "uncertain", None))
+                break
         return results
 
     def _queue_results(self, profile: Any, results: list[tuple[off.QueuedSend, str, Any]]) -> None:
@@ -430,6 +453,10 @@ class WordPressOfflineCommands:
         drafts = published = 0
         for entry, kind, value in results:
             title = entry.title or "untitled"
+            if kind == "uncertain":
+                text = f"'{title}' is still waiting, so check {profile.name} before sending again."
+                self.host.announce(text)
+                continue
             if kind == "offline":
                 continue
             queue.drop(entry.key)
@@ -442,6 +469,12 @@ class WordPressOfflineCommands:
                 else:
                     drafts += 1
             elif kind == "conflict":
+                if getattr(self.host, "press_workflows", False):
+                    current = self.local.copy_for_path(self.host.current_path())
+                    if current and current.key == entry.key and current.site_id == profile.id:
+                        self.host.announce(value.spoken(profile.name))
+                        self.cmd_compare()  # type: ignore[attr-defined]
+                        continue
                 self.host.announce(
                     f"'{title}' was waiting to go to {profile.name}. "
                     + value.spoken(profile.name)
