@@ -8,9 +8,13 @@ refuses hosts that resolve to a private, loopback, link-local, or otherwise
 non-public address. :func:`read_capped` bounds the response body so a tiny
 request cannot stream gigabytes into memory.
 
-wx-free and unit-testable. Note: the address check happens before the fetch,
-so a redirect to an internal host (or DNS rebinding) is a residual not fully
-covered here; call sites disable or re-validate redirects where it matters.
+Feeds, chapters and link-health checks are read through :func:`get_public`,
+which hands the request to :func:`quill.core.net_public.fetch` (#4695 C205):
+every redirect hop is checked again and the connection is pinned to the
+address that was checked, so neither a redirect nor a DNS answer that changes
+between check and connect can reach this computer or the home network.
+
+wx-free and unit-testable.
 """
 
 from __future__ import annotations
@@ -88,3 +92,41 @@ def read_capped(resp: Any, *, limit: int = MAX_RESPONSE_BYTES) -> bytes:
             raise UnsafeUrlError(f"Response exceeded the {limit}-byte cap.")
         chunks.append(chunk)
     return b"".join(chunks)
+
+
+def get_public(
+    url: str, *, timeout: float = 20.0, limit: int = MAX_RESPONSE_BYTES, truncate: bool = False
+) -> Any:
+    """GET *url* from the public internet only, at most *limit* bytes.
+
+    Returns :class:`quill.core.net_public.HttpReply`. Raises
+    :class:`UnsafeUrlError` when the address, or any address a redirect names,
+    is not a public http(s) one or the body is larger than *limit* (unless
+    *truncate*, when only the first *limit* bytes are read and kept);
+    ``urllib.error.HTTPError`` for a 4xx or 5xx answer.
+    """
+    from quill.core.net_public import RefusedAddress, fetch
+
+    validate_public_url(url)
+    try:
+        reply = fetch(url, max_bytes=limit + 1, timeout=timeout, deadline_seconds=timeout * 3)
+    except RefusedAddress as exc:
+        raise UnsafeUrlError(f"Refused {url}: {exc}") from exc
+    if len(reply.body) > limit and not truncate:
+        raise UnsafeUrlError(f"Response exceeded the {limit}-byte cap.")
+    return reply
+
+
+def reply_text(reply: Any) -> str:
+    """The body of *reply* as text, in the charset its Content-Type names."""
+    import re
+
+    content_type = ""
+    for key, value in dict(reply.headers).items():
+        if key.lower() == "content-type":
+            content_type = str(value)
+    found = re.search(r"charset=([\w.\-]+)", content_type, re.IGNORECASE)
+    try:
+        return bytes(reply.body).decode(found.group(1) if found else "utf-8", errors="replace")
+    except LookupError:
+        return bytes(reply.body).decode("utf-8", errors="replace")

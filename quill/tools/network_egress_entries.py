@@ -562,27 +562,6 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "Only runs when the user enables online lexical lookups; HTTPS with a "
         "verified TLS context, no API key, graceful offline fallback."
     ),
-    "apps/beacon/feeds.py::fetch_feed": (
-        "Quill Radio/Beacon podcast subscribe + refresh: fetches one feed's raw "
-        "RSS/Atom bytes (parsed locally afterwards) via requests.get. Reached only "
-        "by an explicit user action -- Add by Feed URL, an iTunes search-result "
-        "subscribe, or a manual/scheduled refresh of a show the user already "
-        "subscribed to. Bounded timeout; no credential is sent."
-    ),
-    "apps/beacon/feeds.py::fetch_chapters": (
-        "Beacon podcast chapter navigation: fetches one episode's Podcasting 2.0 "
-        "JSON chapters document (parsed locally) via requests.get, only when the "
-        "URL is not already inline JSON. Reached only when the user opens the "
-        "Chapters view for an episode that advertises a chapters URL. Bounded "
-        "timeout; no credential is sent."
-    ),
-    "apps/beacon/health.py::default_fetcher": (
-        "Beacon link-health revalidation: an optional HTTP HEAD (requests.head, "
-        "follow-redirects) used to check whether a saved feed/link is still live. "
-        "Returned to callers only when the user has network checks on; the module "
-        "itself never imports requests, and revalidate() runs on an explicit "
-        "'check links' action. Bounded timeout; no body is downloaded."
-    ),
     "apps/beacon/server_client.py::__init__": (
         "Constructs the hosted QuillSync server client's requests.Session (the "
         "reviewable handoff marker for the session-based push/pull/hints calls "
