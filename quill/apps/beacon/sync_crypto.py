@@ -9,6 +9,7 @@ keep working unchanged.
 from __future__ import annotations
 
 from quill.core.sync.crypto import (  # noqa: F401  # noqa: F401
+    LEGACY_SCRYPT_N,
     VaultKey,
     _b64,
     _unb64,
@@ -20,11 +21,14 @@ from quill.core.sync.crypto import (  # noqa: F401  # noqa: F401
     new_dek,
     object_hash,
     unwrap_dek,
+    usable_cost,
     wrap_dek,
 )
 
 __all__ = [
+    "LEGACY_SCRYPT_N",
     "VaultKey",
+    "usable_cost",
     "derive_vault_key",
     "new_dek",
     "wrap_dek",

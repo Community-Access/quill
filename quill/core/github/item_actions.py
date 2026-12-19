@@ -3,8 +3,7 @@
 GitHub PRD section 5. Each row type lists its commands in menu order: the
 default first (what Enter does), Properties last, and every row about the
 selected row only. The window shows about eight and puts the rest under
-More (:meth:`ActionTable.menu_for`); the Item menu is the same rows, so
-nothing is reachable only by right-clicking.
+More (:meth:`ActionTable.menu_for`). The Item menu has the same commands.
 
 GitHub's own rules, tested beside this table: Codespaces only on a repository,
 a branch or a pull request; the API rate limit on no row at all (it lives in the
@@ -290,6 +289,11 @@ _ROWS: dict[str, tuple[ActionRow, ...]] = {
             "Release Evidence...",
             help="Its commit, the checks that passed, where it deployed, whether it is "
             "immutable, and each file's attestations.",
+        ),
+        _a(
+            "verify_download",
+            "Verify Downloaded File...",
+            help="Use GitHub CLI to verify a local file against this repository without upload.",
         ),
         _a("delete_release", "Delete Release...", _D, "push", "Delete it, and its tag if you say."),
         _COMPARE_PREVIOUS,

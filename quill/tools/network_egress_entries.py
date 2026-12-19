@@ -31,6 +31,12 @@ from quill.tools.network_egress_entries_weather import WEATHER_SOURCES_EGRESS
 from quill.tools.network_egress_entries_wordpress import WORDPRESS_EGRESS
 
 _REVIEWED_EGRESS: dict[str, str] = {
+    "apps/social/adapters/rss.py::default_conditional_fetch": (
+        "Social standalone (no editor Safe Mode) fetches the chosen HTTPS feed "
+        "on subscription or refresh, including configured background refresh. "
+        "Sends URL, user agent, compression and cached validators, no account "
+        "credentials. Reads feed data or 304 with verified TLS and a timeout."
+    ),
     **SCRIBE_EGRESS,  # Scribe for Documents (network_egress_entries_scribe.py)
     **CONNECT_EGRESS,  # Perspective Connect jobs (network_egress_entries_connect.py)
     **RADIO_EGRESS,

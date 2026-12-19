@@ -189,6 +189,41 @@ def test_conflicts_are_said_even_when_nothing_was_pulled(frame, tmp_path, monkey
     assert said == ["Auto-synced. Pushed 0, pulled 0. 1 conflict(s) need review."]
 
 
+def test_a_refused_change_is_said_even_when_nothing_was_pulled(frame, tmp_path, monkeypatch):
+    """#4392: a commit that did not verify is refused aloud, never in silence."""
+    _ready(frame, tmp_path)
+    from quill.apps.beacon import results_follow
+
+    said = []
+    monkeypatch.setattr(results_follow, "say_with", _record_said(said))
+    monkeypatch.setattr(
+        frame.sync,
+        "sync_now",
+        lambda: {"pushed": 0, "pulled": 0, "refused": ["1 change could not be verified."]},
+    )
+    frame._on_auto_sync_tick(None)
+    assert said == ["Auto-synced. Pushed 0, pulled 0. 1 change could not be verified."]
+
+
+def test_sync_now_reports_a_refused_commit(frame, tmp_path):
+    """#4392 end to end: a tampered commit in the folder reaches the result."""
+    import json
+
+    remote = tmp_path / "remote"
+    frame.sync.save_config(SyncConfig(transport="folder", folder=str(remote), device="d"))
+    frame.sync.setup_vault("pass")
+    res = Resource(title="A", type="web", primary_uri="https://x/A")
+    frame.store.put_beacon(Beacon(resource_id=res.resource_id, title="A"), resource=res)
+    assert frame.sync.sync_now()["refused"] == []
+    commit_file = next((remote / "commits").glob("*.json"))
+    data = json.loads(commit_file.read_text(encoding="utf-8"))
+    data["commit_id"] = "cmt_ffffffffffffffff"
+    (remote / "commits" / "cmt_ffffffffffffffff.json").write_text(json.dumps(data), "utf-8")
+    result = frame.sync.sync_now()
+    assert result["pulled"] == 0
+    assert len(result["refused"]) == 1 and "could not be verified" in result["refused"][0]
+
+
 def test_the_selected_bookmark_stays_selected_after_a_sync_refresh(frame, tmp_path):
     for title in ("B", "C"):
         res = Resource(title=title, type="web", primary_uri=f"https://x/{title}")

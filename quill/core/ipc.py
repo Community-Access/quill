@@ -16,6 +16,10 @@ from quill.core.paths import app_data_dir
 # process is gone, its lock is gone. That is what makes the single-instance
 # guard just work no matter how the previous run ended.
 _lock_handle: IO[str] | None = None
+#: The slot ``_lock_handle`` holds, so this process never counts itself as
+#: "another instance" (a held byte-range lock reads as locked through any
+#: second handle, even in the process that holds it).
+_lock_slot: str | None = None
 
 
 def try_claim_primary_instance(slot: str = "") -> bool:
@@ -30,7 +34,7 @@ def try_claim_primary_instance(slot: str = "") -> bool:
     default is QUILL's, ``"radio"`` is Quill Radio's, and so on. Two copies of
     the *same* app collide; two *different* apps do not.
     """
-    global _lock_handle
+    global _lock_handle, _lock_slot
     if _lock_handle is not None:
         return True  # already claimed by this process; idempotent
 
@@ -58,14 +62,16 @@ def try_claim_primary_instance(slot: str = "") -> bool:
     except OSError:
         pass
     _lock_handle = handle
+    _lock_slot = slot
     return True
 
 
 def release_primary_instance(slot: str = "") -> None:
     """Release the OS lock (if held) and remove the lock file."""
-    global _lock_handle
+    global _lock_handle, _lock_slot
     handle = _lock_handle
     _lock_handle = None
+    _lock_slot = None
     if handle is not None:
         try:
             _release_os_lock(handle)
@@ -158,6 +164,46 @@ def probe_primary_instance(slot: str = "", *, lock_dir: Path | None = None) -> b
         os.close(fd)
     # An empty file cannot show a lock on byte 0 (it lies past the end).
     return False if first else None
+
+
+def other_running_instances(*, lock_dir: Path | None = None) -> list[str]:
+    """Slots ("" is QUILL's) whose lock a live process other than this one holds.
+
+    Every QuillVille app shares one profile and keeps its single-instance lock
+    in its ``ipc`` folder, so this is "which family apps are using this
+    profile right now" (review #3150). Only a lock known to be held counts;
+    off Windows, where a lock cannot be observed without taking it, the
+    answer is empty.
+    """
+    folder = lock_dir if lock_dir is not None else app_data_dir() / "ipc"
+    if not folder.is_dir():
+        return []
+    held: list[str] = []
+    for path in sorted(folder.glob("instance*.lock")):
+        slot = path.stem[len("instance-") :] if path.stem.startswith("instance-") else ""
+        if _lock_handle is not None and slot == _lock_slot:
+            continue
+        if probe_primary_instance(slot, lock_dir=folder) is True:
+            held.append(slot)
+    return held
+
+
+def wait_until_requests_taken(timeout_s: float, slot: str = "", *, poll_s: float = 0.1) -> bool:
+    """True once the primary has drained the open-request queue (review #2436).
+
+    The primary renames the queue away when it takes the requests, so the
+    queue file being gone is its acknowledgement. False after *timeout_s*.
+    """
+    import time
+
+    queue = _queue_file_path(slot)
+    deadline = time.monotonic() + timeout_s
+    while True:
+        if not queue.exists():
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(poll_s)
 
 
 def _lock_payload() -> str:

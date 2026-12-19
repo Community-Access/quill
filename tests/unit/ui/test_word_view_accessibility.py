@@ -71,3 +71,49 @@ def test_find_selection_surfaces_the_text_editor() -> None:
     the text page first (like Replace) so a match is shown."""
     assert _method_calls_ensure_text_mode("SetSelection")
     assert _method_calls_ensure_text_mode("SetInsertionPoint")
+
+
+def test_typing_does_not_rebuild_the_hidden_structure_preview(wx_session_app, monkeypatch) -> None:
+    """#4518: every typed character read the whole editor and rebuilt the
+    structure preview, even with it hidden. It now catches up when shown."""
+    import wx
+
+    import quill.ui.word_view as word_view
+    from quill.core.document import Document
+
+    renders: list[str] = []
+    real_render = word_view.render_word_accessible_preview
+
+    def counting_render(markdown_text: str, html_text: str | None = None) -> str:
+        renders.append(markdown_text)
+        return real_render(markdown_text, html_text)
+
+    monkeypatch.setattr(word_view, "render_word_accessible_preview", counting_render)
+    frame = wx.Frame(None)
+    try:
+        changes: list[int] = []
+        surface = word_view.WordDocumentSurface(
+            wx, frame, Document(text="# Title\n\nBody\n"), lambda: changes.append(1)
+        )
+        surface.show_text_mode()
+        renders.clear()
+        for letter in "xyz":
+            surface.text_ctrl.ChangeValue(surface.text_ctrl.GetValue() + letter)
+            surface._on_text_changed()
+        assert renders == [], "the hidden preview was rebuilt while typing"
+        assert changes == [1, 1, 1]
+
+        surface.show_preview_mode()
+        assert len(renders) == 1, "entering the preview rebuilds it once"
+        assert surface.preview.GetValue().rstrip().endswith("xyz")
+        surface.show_preview_mode()
+        assert len(renders) == 1
+
+        surface.show_text_mode()
+        surface.text_ctrl.ChangeValue("New text")
+        surface._on_text_changed()
+        surface._notebook.ChangeSelection(0)
+        surface._on_page_changed(None)
+        assert "New text" in surface.preview.GetValue()
+    finally:
+        frame.Destroy()

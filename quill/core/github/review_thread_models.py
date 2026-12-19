@@ -61,6 +61,8 @@ class GitHubReviewComment:
     in_reply_to: int = 0  # 0 for a thread root
     side: str = "RIGHT"
     reactions: str = ""  # "3 thumbs up, 1 heart"; empty when nobody reacted
+    start_line: int = 0
+    commit_id: str = ""
 
 
 @dataclass(frozen=True, slots=True)

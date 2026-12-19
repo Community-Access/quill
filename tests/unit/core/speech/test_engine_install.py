@@ -24,11 +24,22 @@ def _restore_sys_path():
     sys.path[:] = before
 
 
+_ENGINE_MODULES = ("faster_whisper", "vosk", "kokoro_onnx", "sherpa_onnx", "mutagen")
+
+
 def _make_runner(captured: dict, result: _FakeResult | None = None):
+    """A pip stand-in that, on success, writes each engine module where pip would."""
+
     def runner(command, *, timeout_seconds):
         captured["command"] = list(command)
         captured["timeout"] = timeout_seconds
-        return result if result is not None else _FakeResult()
+        answer = result if result is not None else _FakeResult()
+        if answer.returncode == 0:
+            target = Path(command[command.index("--target") + 1])
+            for module in _ENGINE_MODULES:
+                (target / module).mkdir(parents=True, exist_ok=True)
+                (target / module / "__init__.py").write_text("", encoding="utf-8")
+        return answer
 
     return runner
 
@@ -48,7 +59,9 @@ def test_install_builds_wheel_only_target_command(monkeypatch, tmp_path: Path) -
     assert cmd[0] == "py.exe"
     assert cmd[1:4] == ["-m", "pip", "install"]
     assert "--only-binary=:all:" in cmd
-    assert "--target" in cmd and cmd[cmd.index("--target") + 1] == str(dest)
+    # pip writes into a sibling staging folder, never the live pack (#3322).
+    assert "--target" in cmd and cmd[cmd.index("--target") + 1] == str(tmp_path / "fw.new")
+    assert not (tmp_path / "fw.new").exists() and (dest / "faster_whisper").is_dir()
     assert "faster-whisper>=1.0" in cmd
     assert str(dest) in sys.path  # activated on success
 
@@ -495,3 +508,135 @@ def test_install_yt_dlp_blocked_in_safe_mode(monkeypatch, tmp_path: Path) -> Non
 
 def test_yt_dlp_pack_registered_for_startup_activation() -> None:
     assert ei.yt_dlp_pack_dir() in ei._known_pack_dirs()
+
+
+# -- review #3322: a failed update never touches the working pack ------------
+
+
+def _working_pack(dest: Path) -> Path:
+    (dest / "faster_whisper").mkdir(parents=True)
+    marker = dest / "faster_whisper" / "__init__.py"
+    marker.write_text("VERSION = 'old'", encoding="utf-8")
+    return marker
+
+
+def test_first_install_lands_whole(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(ei, "is_faster_whisper_available", lambda: True)
+    dest = tmp_path / "fw"
+    ei.install_faster_whisper(dest_dir=dest, python_executable="py.exe", runner=_make_runner({}))
+    assert (dest / "faster_whisper" / "__init__.py").is_file()
+    assert not (tmp_path / "fw.new").exists() and not (tmp_path / "fw.old").exists()
+
+
+def test_a_successful_update_replaces_the_pack(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(ei, "is_faster_whisper_available", lambda: True)
+    dest = tmp_path / "fw"
+    marker = _working_pack(dest)
+    ei.install_faster_whisper(dest_dir=dest, python_executable="py.exe", runner=_make_runner({}))
+    assert marker.read_text(encoding="utf-8") == ""  # the new tree
+    assert not (tmp_path / "fw.old").exists()
+
+
+@pytest.mark.parametrize(
+    "runner",
+    [
+        _make_runner({}, _FakeResult(returncode=1, stderr="network dropped")),
+        _make_runner({}, _FakeResult(returncode=-9, stderr="timed out")),
+    ],
+)
+def test_a_failed_or_timed_out_update_leaves_the_working_pack(
+    monkeypatch, tmp_path: Path, runner
+) -> None:
+    monkeypatch.setattr(ei, "is_faster_whisper_available", lambda: True)
+    dest = tmp_path / "fw"
+    marker = _working_pack(dest)
+    with pytest.raises(ei.EngineInstallError):
+        ei.install_faster_whisper(dest_dir=dest, python_executable="py.exe", runner=runner)
+    assert marker.read_text(encoding="utf-8") == "VERSION = 'old'"
+
+
+def test_a_cancelled_install_that_left_half_a_tree_is_never_promoted(
+    monkeypatch, tmp_path: Path
+) -> None:
+    """The runner dies part way: the staging folder holds no module and no marker."""
+    monkeypatch.setattr(ei, "faster_whisper_pack_dir", lambda: tmp_path / "fw")
+    monkeypatch.setattr(ei, "_known_pack_dirs", lambda: (tmp_path / "fw",))
+    dest = tmp_path / "fw"
+    marker = _working_pack(dest)
+
+    def cancelled(command, *, timeout_seconds):
+        target = Path(command[command.index("--target") + 1])
+        (target / "half").mkdir(parents=True)
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        ei.install_faster_whisper(dest_dir=dest, python_executable="py.exe", runner=cancelled)
+    ei.activate_engine_packs()  # next start
+    assert not (tmp_path / "fw.new").exists()
+    assert marker.read_text(encoding="utf-8") == "VERSION = 'old'"
+
+
+def test_an_install_missing_its_module_is_refused_and_the_pack_kept(
+    monkeypatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(ei, "is_faster_whisper_available", lambda: True)
+    dest = tmp_path / "fw"
+    marker = _working_pack(dest)
+
+    def empty(command, *, timeout_seconds):
+        return _FakeResult()
+
+    with pytest.raises(ei.EngineInstallError, match="not in it"):
+        ei.install_faster_whisper(dest_dir=dest, python_executable="py.exe", runner=empty)
+    assert marker.read_text(encoding="utf-8") == "VERSION = 'old'"
+    assert not (tmp_path / "fw.new").exists()
+
+
+def test_a_locked_pack_is_kept_and_the_update_waits_for_the_next_start(
+    monkeypatch, tmp_path: Path
+) -> None:
+    from quill.core.speech import engine_pack_staging
+
+    monkeypatch.setattr(ei, "is_faster_whisper_available", lambda: True)
+    dest = tmp_path / "fw"
+    marker = _working_pack(dest)
+    real_replace = engine_pack_staging.os.replace
+
+    def locked(src, dst):  # Windows refuses to move a folder with a loaded DLL
+        if Path(src) == dest:
+            raise PermissionError(13, "in use")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(engine_pack_staging.os, "replace", locked)
+    with pytest.raises(ei.EngineInstallError, match="next time the app starts"):
+        ei.install_faster_whisper(
+            dest_dir=dest, python_executable="py.exe", runner=_make_runner({})
+        )
+    assert marker.read_text(encoding="utf-8") == "VERSION = 'old'"
+
+    # Next start, nothing holds the pack: the verified update takes its place.
+    monkeypatch.setattr(engine_pack_staging.os, "replace", real_replace)
+    monkeypatch.setattr(ei, "_known_pack_dirs", lambda: (dest,))
+    ei.activate_engine_packs()
+    assert marker.read_text(encoding="utf-8") == ""
+    assert not (tmp_path / "fw.new").exists()
+
+
+def test_a_failed_second_rename_puts_the_old_pack_back(monkeypatch, tmp_path: Path) -> None:
+    from quill.core.speech import engine_pack_staging
+
+    dest = tmp_path / "fw"
+    marker = _working_pack(dest)
+    staging = engine_pack_staging.begin_staging(dest)
+    (staging / "faster_whisper").mkdir()
+    real_replace = engine_pack_staging.os.replace
+
+    def second_fails(src, dst):
+        if Path(src) == staging:
+            raise OSError("disk full")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(engine_pack_staging.os, "replace", second_fails)
+    with pytest.raises(ei.EngineInstallError):
+        engine_pack_staging.promote(dest, "faster_whisper")
+    assert marker.read_text(encoding="utf-8") == "VERSION = 'old'"

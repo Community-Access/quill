@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.apps.beacon import sync_crypto as crypto
+from quill.apps.beacon import sync_pairing
 from quill.apps.beacon.sync import FolderTransport, SyncEngine
 from quill.core.net import configure_ssl_trust
 from quill.core.sync.engine import TOMBSTONE_CONFLICT_FIELD
@@ -49,6 +50,7 @@ class SyncConfig:
         device_token: str = "",
         salt_b64: str = "",
         auto_sync_seconds: int = 0,
+        kdf_n: int = 0,
     ) -> None:
         self.transport = transport
         self.folder = folder
@@ -58,6 +60,9 @@ class SyncConfig:
         self.device_token = device_token
         self.salt_b64 = salt_b64
         self.auto_sync_seconds = auto_sync_seconds
+        #: The scrypt cost the vault key is derived with. 0 means a vault set
+        #: up before the cost was stored, which used the legacy cost (#2318).
+        self.kdf_n = kdf_n
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -69,6 +74,7 @@ class SyncConfig:
             "device_token": self.device_token,
             "salt_b64": self.salt_b64,
             "auto_sync_seconds": self.auto_sync_seconds,
+            "kdf_n": self.kdf_n,
         }
 
     @classmethod
@@ -82,6 +88,7 @@ class SyncConfig:
             device_token=d.get("device_token", ""),
             salt_b64=d.get("salt_b64", ""),
             auto_sync_seconds=int(d.get("auto_sync_seconds", 0) or 0),
+            kdf_n=sync_pairing.stored_kdf_n(d.get("kdf_n", 0)),
         )
 
     def is_configured(self) -> bool:
@@ -139,6 +146,7 @@ class SyncController:
             raise ValueError("Passphrase required")
         self._vault = crypto.derive_vault_key(passphrase)
         self.config.salt_b64 = crypto._b64(self._vault.salt)
+        self.config.kdf_n = self._vault.n
         self.save_config(self.config)
         return self._vault
 
@@ -147,7 +155,10 @@ class SyncController:
         if not self.config.salt_b64:
             raise RuntimeError("No vault configured; set up sync first")
         salt = crypto._unb64(self.config.salt_b64)
-        self._vault = crypto.derive_vault_key(passphrase, salt=salt)
+        # The cost the vault was set up with, never this build's default: a
+        # raised default must not turn the right passphrase into a wrong key.
+        n = self.config.kdf_n or crypto.LEGACY_SCRYPT_N
+        self._vault = crypto.derive_vault_key(passphrase, salt=salt, n=n)
         return self._vault
 
     def lock(self) -> None:
@@ -164,7 +175,7 @@ class SyncController:
         """
         if not self.has_vault():
             return {"error": "Set up the vault on this device first"}
-        return {"pairing_code": self.config.salt_b64}
+        return {"pairing_code": sync_pairing.make_code(self.config.salt_b64, self.config.kdf_n)}
 
     def import_vault_pairing(self, pairing_code: str) -> dict:
         """Adopt a vault salt exported from another device.
@@ -177,11 +188,12 @@ class SyncController:
         code = (pairing_code or "").strip()
         if not code:
             return {"error": "Paste a pairing code"}
-        try:
-            crypto._unb64(code)  # validate it decodes
-        except Exception:
+        parsed = sync_pairing.parse_code(code)  # the salt, and its cost (#2318)
+        if parsed is None:
             return {"error": "That does not look like a valid pairing code"}
-        self.config.salt_b64 = code
+        salt_b64, kdf_n = parsed
+        self.config.salt_b64 = salt_b64
+        self.config.kdf_n = kdf_n
         self._vault = None  # force a fresh unlock under the new salt
         self.save_config(self.config)
         return {"ok": True}
@@ -324,6 +336,8 @@ class SyncController:
                 "pulled": pulled,
                 "committed": commit_count,
                 "conflicts": conflicts,
+                # Commits that did not verify (#4392): sentences to say.
+                "refused": list(engine.refused),
                 "backup": backup,
             }
         except Exception as ex:
