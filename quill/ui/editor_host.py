@@ -76,6 +76,15 @@ class EditorHostMixin:
     def _host_read_only(self) -> bool:
         return False
 
+    def _host_text_revision(self) -> tuple[object, int]:
+        """A cheap token that changes whenever the text does, without reading it.
+
+        The window's text hook bumps ``doc_text``'s revision on every edit, and
+        the length catches a change made around the hook (#4516).
+        """
+        doc_text = getattr(self, "doc_text", None)
+        return (getattr(doc_text, "revision", None), int(self._host_control().GetLastPosition()))
+
     def _host_after_edit(self) -> None:
         """Mark the document changed after a programmatic edit."""
         set_modified = getattr(self, "_set_modified", None)
