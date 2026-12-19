@@ -98,7 +98,12 @@ def _fetch_to_file(
     """
     if not url.lower().startswith(("https://", "http://")):
         raise DownloadError("Only web addresses can be downloaded.")
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Storage preparation fails as a DownloadError, never a raw OSError: an
+    # unwritable or vanished folder must cost one chapter, not the book (#3461).
+    try:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        raise DownloadError(f"Could not save to that folder: {error}") from error
     # A destination that already exists is complete: files only ever arrive via
     # ``partial.replace``, so there is no half-written state to distrust. This
     # is what makes re-queueing a stopped book *resume* -- the saved chapters
@@ -110,7 +115,15 @@ def _fetch_to_file(
     except OSError:
         pass
     partial = destination.with_suffix(destination.suffix + ".part")
-    resume_from = partial.stat().st_size if partial.exists() else 0
+    try:
+        resume_from = partial.stat().st_size if partial.exists() else 0
+    except OSError:  # deleted between the two calls: start from the beginning
+        resume_from = 0
+    if resume_from > MAX_FILE_BYTES:
+        # An oversize scratch file would make every retry resume past the cap
+        # and fail at once; start this file over instead.
+        _discard(partial)
+        resume_from = 0
 
     headers = {"User-Agent": http_client.user_agent()}
     if resume_from:
@@ -294,7 +307,7 @@ def download_book(
         try:
             download_one(chapter, destination, cancel=cancel)
             progress.done += 1
-        except DownloadError:
+        except (DownloadError, OSError):
             if cancel is not None and cancel.is_set():
                 break
             progress.failed.append(progress.current or "one chapter")
