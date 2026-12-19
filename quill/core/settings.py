@@ -20,6 +20,7 @@ from quill.core.recovery_triage import DEFAULT_KEEP_DAYS as RECOVERY_KEEP_DAYS
 from quill.core.session_restore import ASK_MODES
 from quill.core.settings_normalizers import (
     STATUS_BAR_ITEMS,
+    _clamp_float,
     _clamp_int,
     _default_status_bar_hidden,
     _default_status_bar_order,
@@ -899,14 +900,9 @@ class Settings(EditorDictationSettings):  # the windows_dictation_* fields, shar
         quill_key_binding = str(data.get("quill_key_binding", "Ctrl+Shift+Grave")).strip()
         if not quill_key_binding:
             quill_key_binding = "Ctrl+Shift+Grave"
-        try:
-            quill_key_timeout_seconds = float(data.get("quill_key_timeout_seconds", 2.5))
-        except (TypeError, ValueError):
-            quill_key_timeout_seconds = 2.5
-        if quill_key_timeout_seconds < 0:
-            quill_key_timeout_seconds = 0.0
-        if quill_key_timeout_seconds > 60:
-            quill_key_timeout_seconds = 60.0
+        quill_key_timeout_seconds = _clamp_float(
+            data.get("quill_key_timeout_seconds", 2.5), 2.5, 0.0, 60.0
+        )
         browse_mode_followon_timeout = browse_mode["followon_timeout"]
         browse_mode_followon_custom_ms = browse_mode["followon_custom_ms"]
         csv_open_mode = str(data.get("csv_open_mode", "prompt")).strip().lower()
@@ -1456,14 +1452,11 @@ class Settings(EditorDictationSettings):  # the windows_dictation_* fields, shar
         upgrade_prompt_kokoro_onnx = bool(data.get("upgrade_prompt_kokoro_onnx", False))
         console_enabled = bool(data.get("console_enabled", True))
         auto_ask_crash_submit = bool(data.get("auto_ask_crash_submit", True))
-        try:
-            console_python_timeout = int(data.get("console_python_timeout", 30))
-        except (TypeError, ValueError):
-            console_python_timeout = 30
-        try:
-            console_typescript_timeout = int(data.get("console_typescript_timeout", 30))
-        except (TypeError, ValueError):
-            console_typescript_timeout = 30
+        # The bounds of their SettingSpec rows (5..300); inf/NaN fall back (#4697).
+        console_python_timeout = _clamp_int(data.get("console_python_timeout", 30), 30, 5, 300)
+        console_typescript_timeout = _clamp_int(
+            data.get("console_typescript_timeout", 30), 30, 5, 300
+        )
         dev_console_consent_accepted = bool(data.get("dev_console_consent_accepted", False))
         abbreviation_expansion = bool(data.get("abbreviation_expansion", False))
         abbreviation_expansion_sound = bool(data.get("abbreviation_expansion_sound", False))
