@@ -25,6 +25,9 @@ class AIGrammarCheckDialog:
     ) -> None:
         import wx
 
+        from quill.platform.sr_announce import announce
+
+        self._announce = announce
         self._wx = wx
         self._document_text = document_text
         self._issues = list(issues)
@@ -199,62 +202,48 @@ class AIGrammarCheckDialog:
         return self._displayed_indices[row]
 
     def _accept_current(self) -> None:
-        idx = self._current_real_index()
-        if idx < 0:
-            return
-        self._accepted.add(idx)
-        self._skipped.discard(idx)
-        self._refresh_and_advance()
+        self._mark(True)
 
     def _skip_current(self) -> None:
-        idx = self._current_real_index()
-        if idx < 0:
-            return
-        self._skipped.add(idx)
-        self._accepted.discard(idx)
-        self._refresh_and_advance()
+        self._mark(False)
 
     def _accept_category(self) -> None:
-        row = self._list.GetFirstSelected()
-        if row < 0 or not hasattr(self, "_displayed_indices"):
-            return
-        idx = self._displayed_indices[row]
-        cat = self._issues[idx].category
-        for i, issue in enumerate(self._issues):
-            if issue.category == cat:
-                self._accepted.add(i)
-                self._skipped.discard(i)
-        self._repopulate_current_filter()
+        self._mark(True, category=True)
 
     def _skip_category(self) -> None:
-        row = self._list.GetFirstSelected()
-        if row < 0 or not hasattr(self, "_displayed_indices"):
-            return
-        idx = self._displayed_indices[row]
-        cat = self._issues[idx].category
-        for i, issue in enumerate(self._issues):
-            if issue.category == cat:
-                self._skipped.add(i)
-                self._accepted.discard(i)
-        self._repopulate_current_filter()
+        self._mark(False, category=True)
 
     def _accept_all(self) -> None:
-        for i in range(len(self._issues)):
-            self._accepted.add(i)
-            self._skipped.discard(i)
-        self._repopulate_current_filter()
+        self._mark(True, everything=True)
 
-    def _refresh_and_advance(self) -> None:
+    def _mark(self, accept: bool, *, category: bool = False, everything: bool = False) -> None:
         row = self._list.GetFirstSelected()
+        idx = self._current_real_index()
+        if idx < 0 and not everything:
+            return
+        if everything:
+            targets = set(range(len(self._issues)))
+        elif category:
+            key = self._issues[idx].category
+            targets = {i for i, issue in enumerate(self._issues) if issue.category == key}
+        else:
+            targets = {idx}
+        selected, other = (
+            (self._accepted, self._skipped) if accept else (self._skipped, self._accepted)
+        )
+        count = len(targets - selected)
+        selected.update(targets)
+        other.difference_update(targets)
         self._repopulate_current_filter()
-        next_row = min(row, self._list.GetItemCount() - 1)
-        if next_row >= 0:
-            self._list.SetItemState(
-                next_row,
-                self._wx.LIST_STATE_SELECTED,
-                self._wx.LIST_STATE_SELECTED,
-            )
-            self._update_detail(next_row)
+        if self._displayed_indices:
+            row = min(max(row, 0), len(self._displayed_indices) - 1)
+            flags = self._wx.LIST_STATE_SELECTED | self._wx.LIST_STATE_FOCUSED
+            self._list.SetItemState(row, flags, flags)
+            self._list.EnsureVisible(row)
+            self._update_detail(row)
+        verb = "Accepted" if accept else "Skipped"
+        noun = "suggestion" if count == 1 else "suggestions"
+        self._announce(f"{verb} {count} {noun}.")
 
     def _repopulate_current_filter(self) -> None:
         sel = self._cat_choice.GetSelection()

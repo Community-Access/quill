@@ -249,6 +249,7 @@ class SpellingReviewDialog:
             "Most frequent first." if ranked else "Document order.",
             self._session.position(),
             self._session.total(),
+            word=self._current_issue.word,
         )
 
     def _on_char_hook(self, event: object) -> None:
@@ -340,6 +341,9 @@ class SpellingReviewDialog:
         for start, old_end, repl in ops:
             self._apply_fn(start, old_end, repl)
         self._populate_current_issue()
+        issue = self._session.current()
+        if issue:
+            self._announcer.announce_issue(issue, self._session.position(), self._session.total())
 
     def _on_close(self) -> None:
         self.dialog.EndModal(self._wx.ID_CLOSE)
@@ -353,12 +357,9 @@ class SpellingReviewDialog:
         # of the review: it is the moment to come back round to the top, which
         # is what Word does and what ``spell_review_wrap_to_beginning`` has
         # promised in Preferences while being read by nothing (bad.md S7).
-        if self._session.should_wrap():
-            self._announcer.announce_wrap_prompt()
+        wrapped = self._session.should_wrap()
+        if wrapped:
             self._session.wrap_to_beginning()
-            if not self._session.is_complete():
-                self._populate_current_issue()
-                return
         if self._session.is_complete():
             self._announcer.announce_action_result(
                 action_msg, self._session.total() + 1, self._session.total()
@@ -367,7 +368,10 @@ class SpellingReviewDialog:
         else:
             idx = self._session.position()
             total = self._session.total()
-            self._announcer.announce_action_result(action_msg, idx, total)
+            issue = self._session.current()
+            self._announcer.announce_action_result(
+                action_msg, idx, total, word=issue.word if issue else "", wrapped=wrapped
+            )
             self._populate_current_issue()
 
     def _populate_current_issue(self) -> None:
