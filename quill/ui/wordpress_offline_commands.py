@@ -38,6 +38,7 @@ from quill.core.wordpress import offline as off
 from quill.core.wordpress import schedule as sch
 from quill.core.wordpress import site as wp
 from quill.core.wordpress.api import WordPressApiError
+from quill.core.wordpress.upload_recovery import CheckUpload
 from quill.ui import wordpress_dialogs as dlg
 
 _log = logging.getLogger(__name__)
@@ -63,6 +64,14 @@ def _failure(exc: BaseException) -> str:
     from quill.ui.wordpress_commands import failure_sentence
 
     return failure_sentence(exc)
+
+
+def _expected_statuses(copy: lc.WorkingCopy, publish: bool) -> tuple[str, ...]:
+    if copy.status in {"private", "future"} and (copy.remote_id or publish):
+        return (copy.status,)
+    if publish:
+        return ("publish", "pending")
+    return ("pending",) if copy.remote_id and copy.status == "pending" else ("draft",)
 
 
 class WordPressOfflineCommands:
@@ -176,11 +185,63 @@ class WordPressOfflineCommands:
 
         def failed(exc: BaseException) -> None:
             if off.is_unreachable(exc):
-                self._unconfirmed(copy, profile, publish, since)
+                if any(row.get("check_upload") for row in copy.pending_uploads):
+                    self.queue_send(copy, profile, publish, "")
+                else:
+                    self._unconfirmed(copy, profile, publish, since)
+                return
+            if isinstance(exc, CheckUpload):
+                self._check_picture(copy, profile, publish, exc)
                 return
             self.host.announce(_failure(exc))
 
         self.host.run_task(f"WordPress: sending to {profile.name}", work, done, failed)
+
+    def _check_picture(
+        self, copy: lc.WorkingCopy, profile: Any, publish: bool, exc: CheckUpload
+    ) -> None:
+        from pathlib import Path
+
+        candidate = exc.candidate
+        path = Path(exc.path)
+        if candidate and (not candidate.id or not candidate.source_url):
+            self.host.announce(exc.plain)
+            return
+        question = (
+            f"The Media Library on {profile.name} has a possible match for {path.name}, "
+            f"{candidate.spoken()}. Use this item without changing its details?"
+            if candidate
+            else f"The Media Library on {profile.name} did not show {path.name}. Send it again?"
+        )
+        if not dlg.confirm(
+            self.host.parent,
+            self.host.show_modal,
+            title="Check Upload",
+            message=question,
+            yes_label="Use This Item" if candidate else "Send Again",
+        ):
+            self.host.announce(exc.plain)
+            return
+        fresh = self._reload(copy.key)
+        if fresh is None or fresh.site_id != profile.id:
+            self.host.announce("The working copy changed, so reopen it before sending.")
+            return
+        for row in fresh.pending_uploads:
+            if row.get("path") != exc.path or not row.get("check_upload"):
+                continue
+            if candidate:
+                fresh.properties.setdefault(lc.UPLOADED_MEDIA, {})[path.as_uri()] = (
+                    candidate.source_url
+                )
+                if row.get("featured"):
+                    fresh.properties["featured_media"] = candidate.id
+                fresh.pending_uploads.remove(row)
+            else:
+                row.pop("check_upload")
+            self.local.save(fresh)
+            self.host.announce("Picture choice saved, so review the document and send it again.")
+            return
+        self.host.announce("The picture changed, so check the document before sending.")
 
     def _unconfirmed(self, copy: lc.WorkingCopy, profile: Any, publish: bool, since: str) -> None:
         api = self.api(profile)  # type: ignore[attr-defined]
@@ -194,12 +255,18 @@ class WordPressOfflineCommands:
                 slug=str(copy.properties.get("slug", "")),
                 since_gmt=since,
                 item_id=copy.remote_id,
-                content=html if copy.remote_id else "",
+                content=html,
+                statuses=_expected_statuses(copy, publish),
             )
 
         def done(found: wp.Item | None) -> None:
             if found is not None:
-                self._sent(copy, profile, found)  # type: ignore[attr-defined]
+                stamp = (
+                    sch.when_spoken(found.modified_gmt)
+                    if hasattr(self.host, "press_preflight")
+                    else ""
+                )
+                self._sent(copy, profile, found, confirmed_at=stamp)  # type: ignore[attr-defined]
                 return
             if dlg.confirm(
                 self.host.parent,
@@ -210,7 +277,7 @@ class WordPressOfflineCommands:
                     "the site and nothing was changed there. Your copy is kept on this computer. "
                     "Try again now?"
                 ),
-                yes_label="Try Again",
+                yes_label="Send Again" if hasattr(self.host, "press_preflight") else "Try Again",
             ):
                 self.send_copy(copy, profile, publish)
 
@@ -335,13 +402,16 @@ class WordPressOfflineCommands:
                 results.append((entry, "gone", None))
                 continue
             try:
-                if not copy.remote_id and entry.since_gmt:
+                if entry.since_gmt:
                     landed = sch.find_landed(
                         api,
                         kind=copy.kind,
                         title=copy.title,
                         slug=str(copy.properties.get("slug", "")),
                         since_gmt=entry.since_gmt,
+                        item_id=copy.remote_id,
+                        content=self.to_html(copy)[0],  # type: ignore[attr-defined]
+                        statuses=_expected_statuses(copy, entry.publish),
                     )
                     if landed is not None:
                         results.append((entry, "saved", landed))

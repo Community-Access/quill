@@ -194,3 +194,15 @@ def test_cancelling_the_scheduled_choice_does_nothing(wp, wp_site, when) -> None
     _site(wp_site)
     wp.cmd_schedule()
     assert wp_site.requests == []
+
+
+def test_words_resolve_before_confirmation_and_cancel_makes_no_write(wp, wp_site, wp_dialogs, when):
+    _open_copy(wp)
+    _site(wp_site)
+    when[0].append(sdlg.ScheduleAnswer("tomorrow 3pm", "09:00", 0))
+    wp_dialogs.answer("confirm", False)
+    wp.cmd_schedule()
+    message = wp_dialogs.asked("confirm")[0]["message"]
+    assert "3:00 PM" in message and "Europe/London" in message
+    assert "Community Radio" in message and "Our Schedule" in message
+    assert not wp_site.sent("POST", f"{API}/pages/41")

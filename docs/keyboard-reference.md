@@ -1148,6 +1148,20 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+F5 | Check last recording | `capture.check_last_recording` |
 | Ctrl+Shift+S | Save as | `capture.save_as` |
 
+## Quillpress (app keys)
+
+App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
+
+| Key | Command | Command id |
+| --- | --- | --- |
+| Ctrl+Alt+Shift+K | Preflight | `press.preflight` |
+| Ctrl+Alt+Shift+U | Undo time | `press.undo_time` |
+| Ctrl+Alt+Shift+Y | Copy link | `press.copy_link` |
+| Ctrl+Shift+I | Open on Site | `wordpress.open_on_site` |
+| Ctrl+Shift+K | Check Before Publishing... | `wordpress.check` |
+| Ctrl+Shift+Y | Copy Address | `wordpress.copy_address` |
+| Ctrl+Z | Undo | `press.undo` |
+
 ## GitHub Workbench (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.

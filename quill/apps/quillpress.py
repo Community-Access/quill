@@ -42,6 +42,13 @@ class QuillPressHost:
 
     def __init__(self, app: QuillPressFrame) -> None:
         self._app = app
+        self.press_preflight = True
+        self.press_copy_link = True
+        self.press_undo_minutes = 5
+
+    @property
+    def press_feedback(self) -> str:
+        return str(self._app.settings.action_feedback)
 
     @property
     def parent(self) -> wx.Frame:
@@ -93,6 +100,11 @@ class QuillPressHost:
         self._app.control.ShowPosition(offset)
         self._app.control.SetFocus()
 
+    def press_select(self, start: int, end: int) -> None:
+        self._app.control.SetFocus()
+        self._app.control.SetSelection(start, end)
+        self._app.control.ShowPosition(start)
+
     def set_caret(self, offset: int) -> None:
         self._app.control.SetInsertionPoint(offset)
 
@@ -114,10 +126,13 @@ class QuillPressHost:
             wx.TheClipboard.Close()
 
     def set_clipboard_text(self, text: str) -> None:
+        self.press_copy_address(text)
+
+    def press_copy_address(self, text: str) -> bool:
         if not wx.TheClipboard.Open():
-            return
+            return False
         try:
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
+            return bool(wx.TheClipboard.SetData(wx.TextDataObject(text)))
         finally:
             wx.TheClipboard.Close()
 
@@ -193,12 +208,13 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         )
         self._forms_commands = FormsCommands(self._host)
 
+        self._apply_app_keymap("quillpress")
         self._build_menu()
         self._register_commands()
         self.control.SetFocus()
 
     def _binding_for(self, command_id: str) -> str:
-        return str(getattr(self.keymap, command_id, "") or "")
+        return super()._binding_for(command_id) or ""
 
     def _build_menu(self) -> None:
         menu_bar = wx.MenuBar()
@@ -220,6 +236,15 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
             self.frame.Bind(wx.EVT_MENU, lambda _e, fn=handler: fn(), item)
         menu_bar.Append(file_menu, "&File")
 
+        edit_menu = wx.Menu()
+        undo = edit_menu.Append(wx.ID_ANY, self._menu_label("&Undo Publish...", "press.undo"))
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self._undo(), undo)
+        minutes = edit_menu.Append(
+            wx.ID_ANY, self._menu_label("Undo Publish &Time...", "press.undo_time")
+        )
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self._undo_time(), minutes)
+        menu_bar.Append(edit_menu, "&Edit")
+
         wordpress_menu = wx.Menu()
         wp_rows = (
             ("&Connect a Site...", self._wordpress_commands.cmd_connect),
@@ -231,6 +256,24 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         for label, handler in wp_rows:
             item = wordpress_menu.Append(wx.ID_ANY, label)
             self.frame.Bind(wx.EVT_MENU, lambda _e, fn=handler: fn(), item)
+        for command_id, title, handler in (
+            ("wordpress.check", "Chec&k Before Publishing...", self._wordpress_commands.cmd_check),
+            ("wordpress.copy_address", "Cop&y Address", self._wordpress_commands.cmd_copy_address),
+            ("wordpress.open_on_site", "Open on S&ite", self._wordpress_commands.cmd_open_on_site),
+        ):
+            item = wordpress_menu.Append(wx.ID_ANY, self._menu_label(title, command_id))
+            self.frame.Bind(wx.EVT_MENU, lambda _e, fn=handler: fn(), item)
+        for command_id, title, option in (
+            ("press.preflight", "Check &Automatically Before Publishing", "press_preflight"),
+            ("press.copy_link", "Copy &Link After Publishing", "press_copy_link"),
+        ):
+            item = wordpress_menu.AppendCheckItem(wx.ID_ANY, self._menu_label(title, command_id))
+            item.Check(getattr(self._host, option))
+            self.frame.Bind(
+                wx.EVT_MENU,
+                lambda event, name=option: setattr(self._host, name, event.IsChecked()),
+                item,
+            )
         menu_bar.Append(wordpress_menu, "&WordPress")
 
         forms_menu = wx.Menu()
@@ -265,6 +308,30 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
 
         self.frame.SetMenuBar(menu_bar)
 
+    def _undo(self) -> None:
+        if self._wordpress_commands.can_undo_publish():
+            self._wordpress_commands.cmd_undo_publish()
+        elif self.control.CanUndo():
+            self.control.Undo()
+        else:
+            self._announce("Nothing to undo here, so check Previous Versions.")
+
+    def _undo_time(self) -> None:
+        from quill.ui.wordpress_dialogs import ask_choice
+
+        times = [0, 1, 5, 10, 15]
+        index = ask_choice(
+            self.frame,
+            self._host.show_modal,
+            title="Undo Publish Time",
+            prompt="&Time for Undo Publish in this window:",
+            rows=["Off", "1 minute", "5 minutes (default)", "10 minutes", "15 minutes"],
+            initial=times.index(self._host.press_undo_minutes),
+            help_text="After this time Ctrl+Z undoes typing. Off always leaves Ctrl+Z for text.",
+        )
+        if index is not None:
+            self._host.press_undo_minutes = times[index]
+
     def _register_commands(self) -> None:
         for command_id, title, handler in (
             ("wordpress.workbench", "Open WordPress Workbench", self.open_workbench),
@@ -281,6 +348,9 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
                 "Open WordPress Media Library",
                 self._wordpress_commands.cmd_media_library,
             ),
+            ("wordpress.check", "Check Before Publishing", self._wordpress_commands.cmd_check),
+            ("wordpress.copy_address", "Copy Address", self._wordpress_commands.cmd_copy_address),
+            ("wordpress.open_on_site", "Open on Site", self._wordpress_commands.cmd_open_on_site),
             ("forms.new", "New Form", self._forms_commands.cmd_new_form),
             ("forms.check", "Check This Form", self._forms_commands.cmd_check),
             ("press.palette", "Command Palette", self.open_palette),
