@@ -14,6 +14,7 @@ from urllib.parse import urlencode, urlparse
 
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.publishing_item_ids import INVALID_ITEM_ID, is_wordpress_item_id
 from quill.core.publishing_providers import (
     WORDPRESS_PROVIDER_ID,
     PublishingOperationCancelled,
@@ -256,6 +257,8 @@ class WordPressPublishingClient:
             return False, "Enter a username or email before opening publishing content.", None
         if not secret.strip():
             return False, "Enter an application password before opening publishing content.", None
+        if not is_wordpress_item_id(remote_id):
+            return False, INVALID_ITEM_ID, None
         endpoint = _wordpress_item_endpoint(site_url, content_kind, remote_id)
         try:
             payload = _request_json(
@@ -293,11 +296,10 @@ class WordPressPublishingClient:
             return False, "Enter a username or email before updating publishing content.", None
         if not secret.strip():
             return False, "Enter an application password before updating publishing content.", None
+        if not is_wordpress_item_id(remote_id):
+            return False, INVALID_ITEM_ID, None
         endpoint = _wordpress_item_endpoint(site_url, content_kind, remote_id)
-        payload = {
-            "title": title,
-            "content": body_html,
-        }
+        payload = {"title": title, "content": body_html}
         if status is not None:
             clean_status = status.strip().lower()
             if clean_status:
@@ -346,11 +348,7 @@ class WordPressPublishingClient:
                 None,
             )
         endpoint = _wordpress_collection_write_endpoint(site_url, content_kind)
-        payload = {
-            "title": title,
-            "content": body_html,
-            "status": status,
-        }
+        payload = {"title": title, "content": body_html, "status": status}
         if scheduled_at is not None:
             payload["date_gmt"] = _wordpress_date_gmt(scheduled_at)
         try:

@@ -89,12 +89,23 @@ def dedupe_books(books: list[Book]) -> list[Book]:
     out: list[Book] = []
     for book in books:
         key = _dedupe_key(book)
-        if key in seen:
+        if key in seen and not _distinct_in_one_source(out[seen[key]], book):
             out[seen[key]] = _merge_formats(out[seen[key]], book)
         else:
-            seen[key] = len(out)
+            seen.setdefault(key, len(out))
             out.append(book)
     return out
+
+
+def _distinct_in_one_source(kept: Book, other: Book) -> bool:
+    """Two records one catalogue lists separately are two items, never merged.
+
+    Title and first author find the same book across *different* sources;
+    within one source, two ids (two editions, two volumes called "Poems")
+    are two things somebody may want, and folding one into the other would
+    hand them the wrong file (#4699 D111).
+    """
+    return kept.source == other.source and kept.book_id != other.book_id
 
 
 def search(
