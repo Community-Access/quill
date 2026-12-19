@@ -18,11 +18,13 @@ from quill.core.ssh.sites import (
     SiteConfig,
     delete_site,
     load_sites,
+    name_taken,
     upsert_site,
 )
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
     apply_modal_ids,
+    show_message_box,
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
@@ -355,9 +357,22 @@ class SiteManagerDialog:
             return None
         return self._sites[index]
 
+    def _may_take(self, name: str, besides: str = "") -> bool:
+        """True unless another saved site has *name* and the person keeps it (#4698 row 27)."""
+        if not name_taken(name, besides=besides):
+            return True
+        wx = self._wx
+        answer = show_message_box(
+            f'A saved site is already called "{name.strip()}". Replace it with this one?',
+            "Replace Site",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self.dialog,
+        )
+        return answer == wx.YES
+
     def _on_new(self, _event: object) -> None:
         site = SiteEditDialog(self.dialog).show()
-        if site is not None:
+        if site is not None and self._may_take(site.name):
             upsert_site(site)
             self._refresh(site.name)
 
@@ -366,8 +381,8 @@ class SiteManagerDialog:
         if current is None:
             return
         site = SiteEditDialog(self.dialog, site=current).show()
-        if site is not None:
-            upsert_site(site)
+        if site is not None and self._may_take(site.name, besides=current.name):
+            upsert_site(site, replacing=current.name)  # a rename keeps one record
             self._refresh(site.name)
 
     def _on_delete(self, _event: object) -> None:

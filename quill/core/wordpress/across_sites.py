@@ -50,13 +50,15 @@ class Scheduled:
     title: str
     date_gmt: str
     link: str
+    #: The site's stored id: two sites may share a display name (#4698 row 9).
+    site_id: str = ""
 
     def spoken(self) -> str:
         what = "page" if self.kind == "page" else "post"
         return f"{wp.friendly_date(self.date_gmt)}, {self.title}, {what} on {self.site}"
 
 
-def scheduled_on(api: WordPressApi, site_name: str) -> list[Scheduled]:
+def scheduled_on(api: WordPressApi, site_name: str, site_id: str = "") -> list[Scheduled]:
     found: list[Scheduled] = []
     for kind in ("post", "page"):
         params: dict[str, object] = {
@@ -75,6 +77,7 @@ def scheduled_on(api: WordPressApi, site_name: str) -> list[Scheduled]:
                     title=wp.rendered(raw.get("title")) or "(untitled)",
                     date_gmt=str(raw.get("date_gmt", "") or ""),
                     link=str(raw.get("link", "") or ""),
+                    site_id=site_id,
                 )
             )
     return found
@@ -90,9 +93,9 @@ def coming_up(sites: list[SiteCall]) -> tuple[list[Scheduled], list[str]]:
     """
     items: list[Scheduled] = []
     failed: list[str] = []
-    for _site_id, name, make in sites:
+    for site_id, name, make in sites:
         try:
-            items.extend(scheduled_on(make(), name))
+            items.extend(scheduled_on(make(), name, site_id))
         except WordPressApiError as exc:
             failed.append(f"{name}: {exc.plain}")
     return sorted(items, key=lambda s: s.date_gmt), failed

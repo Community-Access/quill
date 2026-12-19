@@ -140,7 +140,8 @@ if sys.platform == "win32":  # pragma: no cover - Windows + a real HWND only
         import comtypes
         import comtypes.client
 
-        _SendMessageW = ctypes.windll.user32.SendMessageW
+        # Private prototype; never the shared windll function (#4698 row 3).
+        _SendMessageW = ctypes.WinDLL("user32", use_last_error=True).SendMessageW
         _SendMessageW.argtypes = (
             wintypes.HWND,
             wintypes.UINT,

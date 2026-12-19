@@ -127,3 +127,31 @@ def test_change_address_sends_only_the_change_and_undo_sends_the_old(shop) -> No
     assert shop.api.sent[-1] == ("POST", "wc/v3/orders/77", {"shipping": {"city": "Phoenix"}})
     shop.provider.history.entries[-1].undo()
     assert shop.api.sent[-1] == ("POST", "wc/v3/orders/77", {"shipping": {"city": "Tucson"}})
+
+
+def test_a_new_order_lists_every_page_of_customers_and_says_a_cut(bench, monkeypatch) -> None:
+    # #4698 row 12: only the first 100 customers reached the chooser, silently.
+    from quill.core.wordpress import collect as collect_module
+
+    monkeypatch.setattr(collect_module, "_PAGE", 2)
+    many = [{"id": n, "first_name": f"P{n}", "email": f"p{n}@example.com"} for n in range(1, 6)]
+    plain = bench.api.get
+
+    def get(route: str, **params: Any) -> Any:
+        if route == "wc/v3/customers":
+            page = int(params.get("page", 1))
+            return many[(page - 1) * 2 : page * 2]
+        if route == "wc/v3/products":
+            return _PRODUCTS[:1]
+        return plain(route, **params)
+
+    monkeypatch.setattr(bench.api, "get", get)
+    monkeypatch.setattr(collect_module, "CHOOSER_LIMIT", 4)
+    seen: list[list[str]] = []
+    provider = bench.provider
+    monkeypatch.setattr(
+        provider, "_pl_choose", lambda _t, _p, labels, _h: seen.append(list(labels)) and None
+    )
+    provider.do_new_order(_ref("shop_orders"), None)
+    assert len(seen[0]) == 1 + 4  # guest plus the first four customers
+    assert "Only the first 4 customers are listed" in " ".join(bench.said)

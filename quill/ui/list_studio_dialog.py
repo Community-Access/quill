@@ -524,21 +524,21 @@ class ListStudioDialog:
             if dlg.ShowModal() != wx.ID_OK:  # GATE-42-OK: native wx.FileDialog
                 return
             path = dlg.GetPath()
-        try:
-            from pathlib import Path
+        from quill.core.lists.import_source import read_import_file
 
-            text = Path(path).read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            text = ""
-        self._import_text(text)
+        self._import_text(*read_import_file(path))
 
-    def _import_text(self, text: str) -> None:
+    def _import_text(self, text: str, problem: str = "") -> None:
         """Replace the current model with one interpreted from imported text.
 
         Nothing reaches the document until OK, so a replace is safe; the live
         source preview is the interpretation preview (§17.4–§17.5).
         """
-        if not text.strip():
+        if problem or not text.strip():  # said, and the list kept (#4698 row 18)
+            from quill.core.lists.import_source import import_refusal
+            from quill.ui.dialog_contract import show_message_box
+
+            show_message_box(import_refusal(problem), "Import List", self._wx.OK, self.dialog)
             return
         if self._is_definition():
             self._definition = interpret_text_into_definition(text, self._settings)

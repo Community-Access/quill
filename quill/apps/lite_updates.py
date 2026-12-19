@@ -29,6 +29,7 @@ amount that genuinely differs:
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -97,7 +98,12 @@ def _running_portable_build() -> bool:
     return detect() == PORTABLE
 
 
-def check_for_updates(window: Any, *, silent_no_update: bool = False) -> None:
+def check_for_updates(
+    window: Any,
+    *,
+    silent_no_update: bool = False,
+    on_checked: Callable[[], None] | None = None,
+) -> None:
     """Check QUILL Lite's own releases and offer what is newer, with its notes.
 
     *window* is the document window the dialog belongs to. ``silent_no_update``
@@ -106,6 +112,10 @@ def check_for_updates(window: Any, *, silent_no_update: bool = False) -> None:
     A genuine available update still shows the same dialog, but on the launch
     check only at a quiet moment (:func:`_offer_when_quiet`, FUX-15); asking
     opens an offer that is waiting straight away.
+
+    *on_checked* runs on the UI thread only when the release list actually
+    arrived, so a failed or offline check leaves the once-a-day clock alone
+    and is retried at the next launch (#4704 Row 6).
     """
     from quill.core.updates import fetch_app_releases, is_newer_version
     from quill.ui.maintenance_moment_ui import take_held
@@ -185,6 +195,8 @@ def check_for_updates(window: Any, *, silent_no_update: bool = False) -> None:
             _offer()
 
     def _report(_name: str, releases: object) -> None:
+        if on_checked is not None:
+            wx.CallAfter(on_checked)
         wx.CallAfter(_show, releases)
 
     def _failed(_name: str, error: BaseException) -> None:
@@ -354,9 +366,12 @@ class DocumentUpdatesMixin(DocumentGuidesMixin):
 
     def cmd_check_updates(self) -> None:
         """Help > Check for Updates... -- the family key, Ctrl+Alt+U."""
-        self.app.settings.last_update_check = datetime.now(UTC).isoformat()
-        self.app._queue_settings_save()
-        check_for_updates(self)
+
+        def _stamp() -> None:
+            self.app.settings.last_update_check = datetime.now(UTC).isoformat()
+            self.app._queue_settings_save()
+
+        check_for_updates(self, on_checked=_stamp)
 
     def cmd_release_channel(self) -> None:
         """Help > Release Channel... -- Stable, Beta or Dev (no key; rules 4 and 9)."""
@@ -415,14 +430,18 @@ def check_at_launch(app: Any) -> None:
         return
     if not update_check_due(str(getattr(app.settings, "last_update_check", "") or "")):
         return
-    app.settings.last_update_check = datetime.now(UTC).isoformat()
-    app.save_settings()
+
+    def _stamp() -> None:
+        # Only a check that got an answer counts: stamping before it ran
+        # meant an offline launch skipped checking for a whole day.
+        app.settings.last_update_check = datetime.now(UTC).isoformat()
+        app.save_settings()
 
     def _run() -> None:
         if getattr(app, "shutting_down", False):
             return
         shell = getattr(app, "shell", None)
         window = shell.GetActiveChild() if shell is not None else None
-        check_for_updates(window or shell, silent_no_update=True)
+        check_for_updates(window or shell, silent_no_update=True, on_checked=_stamp)
 
     wx.CallAfter(_run)

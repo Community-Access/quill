@@ -252,6 +252,12 @@ def save_site_file(
                     if written > limit:
                         raise _too_large(url, limit)
                     out.write(chunk)
+            expected = _declared_length(response)
+            if written < expected:
+                raise SiteFileRefused(
+                    f"{target.name} arrived incomplete ({written} of {expected} bytes), "
+                    "so try downloading it again."
+                )
         os.replace(partial, target)
     except BaseException:
         with contextlib.suppress(OSError):

@@ -5,8 +5,9 @@ upload a file as a release asset, and delete an asset. The Releases list shows
 releases by tag; :func:`find_release` looks the tag up again so the edit works
 on what GitHub holds now, with the IDs the write endpoints need.
 
-Uploads go to ``uploads.github.com`` -- the one GitHub host besides
-``api.github.com`` that takes the token, and only for this call. The opener
+Uploads go to the upload host of the server the account's token is bound to
+(``uploads.github.com`` for GitHub.com, ``HOST/api/uploads`` for an Enterprise
+Server), so an Enterprise token is never sent to GitHub.com. The opener
 refuses redirects, so the token never follows a reply to a third host. The
 file is sent in chunks so :class:`UploadProgress` can say how far it got at
 quarter steps (25, 50, 75 percent) rather than on every block; the final
@@ -28,6 +29,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
+from quill.core.github import hosts
 from quill.core.github.items_errors import GitHubItemsError
 from quill.core.github.rate_limits import RATE_LIMITS, secondary_wait_seconds, wait_message
 from quill.core.github.rest_transport import (
@@ -305,8 +307,9 @@ class GitHubReleaseAdmin:
             )
         if wait := RATE_LIMITS.wait_seconds():
             raise GitHubItemsError(wait_message(wait))
+        root = hosts.upload_root(hosts.host_for_token(self._token))
         url = (
-            f"{UPLOAD_ROOT}{repo_path(repo)}/releases/{release.id}/assets"
+            f"{root}{repo_path(repo)}/releases/{release.id}/assets"
             f"?name={quote(source.name, safe='')}"
         )
         content_type = mimetypes.guess_type(source.name)[0] or "application/octet-stream"

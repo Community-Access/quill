@@ -182,6 +182,12 @@ class ScreenReaderVoice:
         """What is serving speech right now, for the ``--check`` diagnostic."""
         if not self._reader_running():
             return "none (no screen reader running)"
-        self.speak("")  # builds the engine without saying anything
-        state = getattr(self._engine, "state", None)
-        return str(state().backend_name) if callable(state) else "unknown"
+        try:
+            engine = self._ensure_engine()  # built without saying anything
+            state = getattr(engine, "state", None)
+            if not callable(state):
+                return "unavailable (the speech engine reports no backend)"
+            return str(state().backend_name or "") or "unavailable (no backend reported)"
+        except Exception as exc:  # noqa: BLE001 - a diagnostic must report, not raise
+            self._engine = None
+            return f"unavailable ({exc.__class__.__name__}: {exc})"

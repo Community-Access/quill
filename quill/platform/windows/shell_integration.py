@@ -267,6 +267,27 @@ def remove_shell_integration() -> None:
         rf"Software\Classes\{PROGID_HTML}\SupportedTypes",
     ]:
         _delete_tree(winreg.HKEY_CURRENT_USER, path)
+    # Each extension's OpenWithProgids key is shared with every other program
+    # that can open the type, so only QUILL's own value is removed -- never the
+    # key -- and it used to be left behind entirely (#4704 Row 27).
+    for entry in build_shell_integration_plan("x"):
+        if entry.path.endswith(r"\OpenWithProgids"):
+            for value in entry.values:
+                _delete_value(winreg.HKEY_CURRENT_USER, entry.path, value.name)
+
+
+def _delete_value(root: object, path: str, name: str) -> None:
+    assert winreg is not None
+    try:
+        key = winreg.OpenKey(root, path, 0, winreg.KEY_SET_VALUE)
+    except OSError:
+        return
+    try:
+        winreg.DeleteValue(key, name)
+    except OSError:
+        pass
+    finally:
+        winreg.CloseKey(key)
 
 
 def _association_entries(
@@ -362,12 +383,21 @@ def _delete_tree(root: object, path: str) -> None:
     except FileNotFoundError:
         return
     try:
+        # Bounded: a child that cannot be deleted stays at index 0, and the
+        # old ``while True`` asked for it again forever (#4704 Row 27).
+        skipped = 0
         while True:
             try:
-                child = winreg.EnumKey(key, 0)
+                child = winreg.EnumKey(key, skipped)
             except OSError:
                 break
             _delete_tree(key, child)
+            try:
+                still_there = winreg.EnumKey(key, skipped) == child
+            except OSError:
+                still_there = False
+            if still_there:
+                skipped += 1
         winreg.CloseKey(key)
         winreg.DeleteKey(root, path)
     except OSError:

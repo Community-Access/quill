@@ -212,25 +212,25 @@ class GitHubWorkbenchTemplatesMixin:
         use_pull: bool,
         context: dict[str, Any] | None = None,
     ) -> None:
-        from quill.core.github.template_save import save_template
+        from quill.core.github.template_save import save_template, state_for_retry
 
-        def work() -> tuple[Any, str]:
+        def work() -> tuple[Any, str, str, Any]:
+            repo = None
             try:
                 repo = self._template_repo(source)
-                return save_template(
-                    repo, plan, text, expected_sha=sha, use_pull_request=use_pull
-                ), ""
+                saved = save_template(repo, plan, text, expected_sha=sha, use_pull_request=use_pull)
+                return saved, "", sha, plan
             except Exception as exc:  # noqa: BLE001 - the draft is kept and offered again
-                return None, _error_text(exc)
+                return None, _error_text(exc), *state_for_retry(repo, plan, sha, exc)
 
-        def done(result: tuple[Any, str]) -> None:
-            saved, problem = result
+        def done(result: tuple[Any, str, str, Any]) -> None:
+            saved, problem, fresh_sha, fresh_plan = result
             if saved is not None:
                 self._say(saved.sentence())
                 self.frame.reload()
                 return
             self._say(f"{problem} Your draft is kept; the window opens again with it.")
-            self._open_template_builder(kind, source, path, text, sha, plan, context)
+            self._open_template_builder(kind, source, path, text, fresh_sha, fresh_plan, context)
 
         self._background("save the template", work, done)
 

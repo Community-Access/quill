@@ -237,9 +237,22 @@ def build_quillin_pref_dialog(
     if not page_dicts:
         return
     page = page_dicts[0]
+    # Every declared page, not only the first (#4698 row 20): each page's tabs,
+    # in order, named after their page when there is more than one.
+    many = len(page_dicts) > 1
+    tabs = [
+        {
+            **tab,
+            "title": f"{p.get('title') or manifest.name}: {tab.get('title', tab.get('id', ''))}",
+        }
+        if many
+        else tab
+        for p in page_dicts
+        for tab in sorted(p.get("tabs", []), key=lambda t: t.get("order", 0))
+    ]
     quillin_id = manifest.id
     current = quillin_settings.load_settings(quillin_id)
-    title = page.get("title") or manifest.name
+    title = manifest.name if many else (page.get("title") or manifest.name)
     dialog = wx.Dialog(
         parent,
         title=f"{title} Settings",
@@ -247,7 +260,6 @@ def build_quillin_pref_dialog(
     )
     dialog.SetSize(dip_size(dialog, 520, 560))
     root = wx.BoxSizer(wx.VERTICAL)
-    tabs = sorted(page.get("tabs", []), key=lambda t: t.get("order", 0))
     refs: list[_Ref] = []
 
     if len(tabs) == 1:
@@ -291,8 +303,13 @@ def build_quillin_pref_dialog(
             new_values = _collect_values(refs)
             all_values = dict(current)
             all_values.update(new_values)
-            quillin_settings.save_settings(quillin_id, all_values)
+            try:
+                quillin_settings.save_settings(quillin_id, all_values)
+            except Exception as error:  # noqa: BLE001 - a failed save is said, never lost
+                said = f"{manifest.name} preferences could not be saved: {error}. Nothing changed."
+            else:
+                said = f"{manifest.name} preferences saved"
             if announce_fn is not None:
-                announce_fn(f"{manifest.name} preferences saved")
+                announce_fn(said)
     finally:
         dialog.Destroy()

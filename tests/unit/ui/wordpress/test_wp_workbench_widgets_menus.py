@@ -237,6 +237,18 @@ def test_change_a_legacy_widget_previews_what_visitors_see(bench, monkeypatch) -
     assert bench.api.widgets["search-2"]["instance"] == {"encoded": "new", "hash": "h2"}
 
 
+def test_a_widget_with_no_settings_says_so_and_is_left_alone(bench, monkeypatch) -> None:
+    # #4698 row 41: a widget whose form has no controls returned silently.
+    previews = _previews(monkeypatch)
+    monkeypatch.setattr(dlg, "ask_choice", lambda *_a, **_k: 1)
+    monkeypatch.setattr(wt, "form_fields", lambda *_a, **_k: [])
+    before = dict(bench.api.widgets["search-2"]["instance"])
+    bench.provider.do_change_widget(None, _footer())
+    assert bench.said[-1].endswith("has no settings to change, so nothing was changed.")
+    assert previews == []
+    assert bench.api.widgets["search-2"]["instance"] == before
+
+
 def test_a_widget_changed_meanwhile_is_not_overwritten(bench, monkeypatch) -> None:
     _previews(monkeypatch)
     monkeypatch.setattr(dlg, "ask_choice", lambda *_a, **_k: 1)

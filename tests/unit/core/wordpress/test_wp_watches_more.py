@@ -295,3 +295,56 @@ def test_form_responses_ask_qaf_per_form_and_gravity_forms_by_its_own_sorting() 
     assert [p.get("form_id") for r, p in asked if r == "qaf/v1/entries"] == [1, 2]
     gravity["entries"] = [{"id": "4"}]  # a new Gravity Forms entry, below QAF's numbers
     assert watches._newest_entry(site, ["qaf/v1", "gf/v2"]) == 41 + 4
+
+
+def test_a_review_round_keeps_a_reviewer_assigned_while_it_ran(tmp_path) -> None:
+    # #4698 row 36: the round wrote back the review file it read when it
+    # started, so a reviewer assigned while it ran was silently dropped, and a
+    # finished item assigned again since was dropped with its new reviewer.
+    from quill.core.wordpress import workbench_editorial as ed
+    from quill.core.wordpress.sites import SiteProfile, SiteStore
+    from quill.core.wordpress.workbench_options import WorkbenchOptions, save_options
+    from quill.ui.wordpress_watch_commands import watch_round
+
+    def review(item_id: int, assigned: float) -> ed.Review:
+        return ed.Review(
+            "Shop", item_id, f"wp/v2/posts/{item_id}", f"Post {item_id}", "Ann", assigned=assigned
+        )
+
+    ed.save_reviews([review(1, 10.0), review(2, 10.0)], tmp_path)
+    state = watches.load_state(tmp_path)
+    state.reviews = {"Shop:1": "pending", "Shop:2": "pending"}
+    watches.save_state(state, tmp_path)
+
+    class _Api:
+        def get(self, route: str, **_params: Any) -> Any:
+            if route == "":
+                return {"namespaces": ["wp/v2"]}
+            if route.endswith("/1"):
+                # meanwhile, in the Workbench: a new assignment, and item 1 given again
+                ed.assign_reviewer(tmp_path, review(3, 20.0))
+                ed.assign_reviewer(tmp_path, review(1, 30.0))
+                return {"status": "publish"}
+            return {"status": "publish"}
+
+    class _Host:
+        def announce(self, _text: str) -> None:
+            pass
+
+        def run_task(self, _name: str, work: Any, done: Any, _failed: Any) -> None:
+            done(work())
+
+    class _Commands:
+        _data_dir = tmp_path
+        host = _Host()
+
+        def sites(self) -> SiteStore:
+            return SiteStore([SiteProfile("s1", "Shop", "https://shop.example", "jeff")], "s1")
+
+        def api(self, _profile: Any) -> Any:
+            return _Api()
+
+    save_options(WorkbenchOptions(watches=("review",)), tmp_path)
+    watch_round(_Commands())
+    left = {(r.item_id, r.assigned) for r in ed.load_reviews(tmp_path)}
+    assert left == {(3, 20.0), (1, 30.0)}  # item 2 finished; the newer two kept

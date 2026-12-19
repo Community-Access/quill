@@ -26,6 +26,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.menu_text import escape_mnemonic
+from quill.ui.workbench_frame_actions import intercept_issue, issue_verdict
 
 __all__ = ["WorkbenchCommandsMixin", "bound_keys"]
 
@@ -281,12 +282,8 @@ class WorkbenchCommandsMixin:
 
     def reason(self, command_id: str) -> str:
         """Why *command_id* is greyed here, in a sentence."""
-        if getattr(self, "issue_context", None):
-            from quill.ui.github_workbench_context import decision
-
-            verdict = decision(self, command_id)
-            if verdict is not None:
-                return verdict.reason
+        if (verdict := issue_verdict(self, command_id)) is not None:
+            return verdict.reason
         hook = getattr(self.provider, "reason", None)
         said = hook(command_id) if callable(hook) else ""
         return str(said or "Not available here.")
@@ -294,12 +291,8 @@ class WorkbenchCommandsMixin:
     # -- routing -------------------------------------------------------------
 
     def can_run(self, command_id: str) -> bool:
-        if getattr(self, "issue_context", None):
-            from quill.ui.github_workbench_context import decision
-
-            verdict = decision(self, command_id)
-            if verdict is not None:
-                return verdict.enabled
+        if (verdict := issue_verdict(self, command_id)) is not None:
+            return verdict.enabled
         verb = command_id.rsplit(".", 1)[-1]
         if command_id in self.provider.go_nodes:
             return True
@@ -355,11 +348,8 @@ class WorkbenchCommandsMixin:
     def run(self, command_id: str) -> None:
         """Do *command_id*: a menu row, a context-menu row or a key."""
         verb = command_id.rsplit(".", 1)[-1]
-        if getattr(self, "issue_context", None):
-            from quill.ui.github_workbench_context import intercept
-
-            if intercept(self, command_id):
-                return
+        if intercept_issue(self, command_id):
+            return
         actions = self._frame_actions()
         walk = getattr(self, "walk", None)  # a walk moves on when a command is done
         if command_id in self.provider.go_nodes:

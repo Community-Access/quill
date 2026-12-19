@@ -84,3 +84,31 @@ def test_is_dangerous_executable_variants() -> None:
     assert is_dangerous_executable("run.BAT") is True
     assert is_dangerous_executable("script.ps1") is True
     assert is_dangerous_executable("readme.md") is False
+
+
+# -- #4704 Row 14: the denylist could be stepped around -----------------------
+
+
+def test_trailing_dots_spaces_and_streams_do_not_hide_an_executable() -> None:
+    for disguised in ("evil.exe.", "evil.exe ", "evil.exe. . ", "evil.exe::$DATA", "a.txt:x.exe"):
+        assert is_dangerous_executable(disguised), disguised
+        assert classify_target(disguised).safe is False
+
+
+def test_more_windows_launch_types_are_refused() -> None:
+    for name in ("tool.py", "app.appinstaller", "setup.inf", "x.diagcab", "pkg.msix"):
+        assert is_dangerous_executable(name), name
+
+
+def test_pathext_extensions_are_refused(monkeypatch) -> None:
+    monkeypatch.setenv("PATHEXT", ".COM;.EXE;.FOOBAR")
+    assert is_dangerous_executable("thing.foobar")
+
+
+def test_unc_and_device_paths_are_refused() -> None:
+    for remote in (r"\\server\share\notes.txt", "//server/share/notes.txt", r"\\?\C:\a.txt"):
+        assert classify_target(remote).safe is False
+
+
+def test_an_ordinary_document_is_still_opened() -> None:
+    assert classify_target(r"C:\Users\me\notes.txt").safe is True

@@ -70,7 +70,12 @@ def test_matches_are_chosen_then_replaced_and_kept_for_undo(wp, wp_site, wp_dial
     assert wp_dialogs.press("&Replace...", None) is None
     assert "Nothing is included" in wp.host.said
     rows = wp_dialogs.press("Include &Block Settings", None)
-    assert len(rows) == 2 and all(r.startswith("Included:") for r in rows)
+    # #4698 row 31: the match skipped before stays skipped; only the new one is included.
+    assert len(rows) == 2
+    assert [r for r in rows if r.startswith("Skipped:")] == [
+        "Skipped: Contact: ...Call the studio on [555-0100] any time...."
+    ]
+    assert wp_dialogs.press("Include &All", None)[0].startswith("Included:")
     wp_dialogs.answer("confirm", True)
     wp_dialogs.press("&Replace...", None)
     assert wp_dialogs.asked("confirm")[-1]["yes_label"] == "Replace in 1 Page"

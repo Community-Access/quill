@@ -100,3 +100,20 @@ def test_recent_is_left_alone() -> None:
     source = inspect.getsource(open_guard)
     assert "from quill.core.recent" not in source
     assert "import recent" not in source
+
+
+def test_a_failure_after_the_read_is_not_reported_as_unreadable(tmp_path: Path) -> None:
+    # #4698 row 2: finish() sat in the read's try, so an OSError while showing
+    # a document that read fine was said as "could not be opened".
+    path = tmp_path / "here.txt"
+    path.write_text("hello\n", encoding="utf-8")
+    host = _Host()
+
+    def finish(_document: object) -> None:
+        raise PermissionError("the recent list is read-only")
+
+    opened = read_document_or_report(host, path, ".txt", None, finish)
+
+    assert opened is False
+    assert "was read, but could not be shown" in host.said[0]
+    assert "could not be opened" not in host.said[0]

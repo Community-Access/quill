@@ -187,8 +187,9 @@ def test_page_order_moves_and_saves_in_one_batch(wp, wp_site, wp_dialogs, monkey
         "Team, draft, level 2, 1 of 1",
         "Contact, level 1, 2 of 2",
     ]
-    rows = wp_dialogs.press("Move Up", 2)
-    assert rows[0] == "Contact, level 1, 1 of 2"
+    wp_dialogs.press("Move Up", 2)
+    # Shown once the site saved it, with the moved page still selected (#4698 row 10).
+    assert wp_dialogs.window["rows"][0] == "Contact, level 1, 1 of 2"
     batch = wp_site.body(wp_site.sent("POST", BATCH)[0])["requests"]
     assert {r["path"]: r["body"] for r in batch} == {
         "/wp/v2/pages/42": {"parent": 0, "menu_order": 0},
@@ -353,6 +354,41 @@ def test_undo_bulk_edit_leaves_items_changed_since_alone(wp, wp_site, wp_dialogs
     assert wp.host.announced[-1] == (
         "1 item put back on Community Radio. 1 item changed on the site since and left alone."
     )
+
+
+def test_a_second_bulk_edit_keeps_the_first_ones_undo(wp, wp_site, wp_dialogs):
+    # #4698 row 37: one record per site, so the second bulk edit replaced the
+    # first one's undo and the first could never be put back.
+    _bulk_site(wp_site)
+    _select_all_and_draft(wp, wp_dialogs)  # first edit: both to Draft
+    wp_dialogs.answer("ask_choice", 0, 2).answer("confirm", True)  # second: Status -> 3rd
+    wp_dialogs.press("Change...", None)
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Undo Bulk Edit...", None)  # undoes the second
+    assert wp.host.announced[-1] == (
+        "2 items put back on Community Radio. 1 earlier bulk edit can still be undone."
+    )
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Undo Bulk Edit...", None)  # and then the first
+    first_undo = wp_site.body(wp_site.sent("POST", BATCH)[-1])["requests"]
+    assert {r["path"]: r["body"] for r in first_undo} == {
+        "/wp/v2/posts/70": {"status": "publish"},
+        "/wp/v2/posts/71": {"status": "draft"},
+    }
+    assert wp.host.announced[-1] == "2 items put back on Community Radio."
+    wp_dialogs.press("Undo Bulk Edit...", None)
+    assert wp.host.announced[-1] == "There is no bulk edit on Community Radio to undo."
+
+
+def test_a_bulk_undo_file_from_before_reads_as_one_edit():
+    from quill.core.wordpress import bulk_undo_stack as stack
+
+    old = {"site": {"before": {"70": {}}}}  # one record per site, as it used to be
+    assert stack.newest(old, "site") == {"before": {"70": {}}}
+    assert stack.depth(old, "site") == 1
+    after = stack.push(old, "site", {"before": {"71": {}}})
+    assert stack.depth(after, "site") == 2
+    assert stack.settle_newest(stack.settle_newest(after, "site", None), "site", None) == {}
 
 
 def test_bulk_add_a_tag_keeps_existing_ones(wp, wp_site, wp_dialogs):
