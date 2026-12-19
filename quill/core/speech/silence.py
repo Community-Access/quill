@@ -7,7 +7,9 @@ re-based on QUILL's ffmpeg/safe_subprocess idioms. Two surfaces:
   chapter list at detected silences (ffmpeg ``silencedetect``). The proposal is
   always reviewed by the user in the Chapter Workbench, never applied blind.
 - :func:`build_silence_trim_command` / :func:`trim_silence` — remove leading
-  and trailing silence from a file before it is merged into a book.
+  and trailing silence from a file before it is merged into a book. The ends
+  are found by a streaming ``silencedetect`` pass and cut with ``atrim``; the
+  old ``areverse`` pair held the whole decoded file in memory (#3386).
 
 The argv builders are pure and unit-tested; only the runners touch ffmpeg.
 """
@@ -22,6 +24,11 @@ from quill.core.speech.ffmpeg import INSTALL_HINT, TranscodeError, find_ffmpeg
 
 _SILENCE_START_RE = re.compile(r"silence_start:\s*([0-9.]+)")
 _SILENCE_END_RE = re.compile(r"silence_end:\s*([0-9.]+)")
+_DURATION_RE = re.compile(r"Duration:\s*(\d+):(\d+):([0-9.]+)")
+
+#: How close to the start or the end a silence must reach to count as the
+#: file's leading or trailing silence (seconds; covers rounding in the log).
+_EDGE_TOLERANCE_S = 0.05
 
 
 def build_silence_detect_command(
@@ -150,18 +157,14 @@ def build_silence_trim_command(
     source: Path,
     out_path: Path,
     *,
-    noise_db: float = -45.0,
-    min_silence_s: float = 0.35,
+    start_s: float,
+    end_s: float,
 ) -> list[str]:
-    """The ffmpeg argv that trims leading and trailing silence from *source*.
+    """The ffmpeg argv that keeps ``[start_s, end_s)`` of *source*, re-encoded.
 
-    Uses two ``silenceremove`` passes around an ``areverse`` pair (the standard
-    trick: trim the head, reverse, trim the new head — the old tail — and
-    reverse back). Re-encodes to the output's format.
+    ``atrim`` streams, so nothing is buffered beyond the filter's own frames;
+    the bounds come from :func:`silence_trim_bounds`.
     """
-    remove = (
-        f"silenceremove=start_periods=1:start_threshold={noise_db}dB:start_silence={min_silence_s}"
-    )
     return [
         ffmpeg,
         "-hide_banner",
@@ -169,27 +172,82 @@ def build_silence_trim_command(
         "-i",
         str(source),
         "-af",
-        f"{remove},areverse,{remove},areverse",
+        f"atrim=start={start_s:.6f}:end={end_s:.6f},asetpts=PTS-STARTPTS",
         "-y",
         str(out_path),
     ]
 
 
+def parse_log_duration_s(text: str) -> float:
+    """The input duration ffmpeg printed (``Duration: HH:MM:SS.xx``), or 0.0."""
+    found = _DURATION_RE.search(text)
+    if found is None:
+        return 0.0
+    hours, minutes, seconds = found.groups()
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+
+
+def silence_trim_bounds(
+    silences: list[tuple[float, float]], total_s: float, *, keep_s: float
+) -> tuple[float, float]:
+    """The ``(start, end)`` to keep once head and tail silence are trimmed.
+
+    Same effect as the old ``silenceremove`` / ``areverse`` pair: a leading or
+    trailing silence longer than *keep_s* is cut down to *keep_s*; shorter ones,
+    and every pause inside the speech, are left alone. A silence that runs to
+    the end of the file may be logged with no end; :func:`parse_silence_log`
+    pairs it with its own start.
+    """
+    start, end = 0.0, total_s
+    if not silences or total_s <= 0:
+        return start, end
+    first_start, first_end = silences[0]
+    if first_start <= _EDGE_TOLERANCE_S:
+        start = max(0.0, first_end - keep_s)
+    last_start, last_end = silences[-1]
+    runs_to_eof = last_end <= last_start or last_end >= total_s - _EDGE_TOLERANCE_S
+    if runs_to_eof:
+        end = min(total_s, last_start + keep_s)
+    if end <= start:  # nothing but silence: keep the allowance, as before
+        return 0.0, min(total_s, keep_s)
+    return start, end
+
+
 def trim_silence(
     source: Path, out_path: Path, *, noise_db: float = -45.0, min_silence_s: float = 0.35
 ) -> Path:
-    """Write a head/tail silence-trimmed copy of *source* to *out_path*."""
+    """Write a head/tail silence-trimmed copy of *source* to *out_path*.
+
+    Two streaming passes: ``silencedetect`` finds the ends, then ``atrim``
+    cuts them. Neither holds the decoded file in memory (#3386).
+    """
     from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
+    from quill.core.speech.ffmpeg import probe_duration_ms
 
     ffmpeg = find_ffmpeg()
     if ffmpeg is None:
         raise TranscodeError(f"ffmpeg is not installed. {INSTALL_HINT}")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        completed = run_ffmpeg(
-            build_silence_trim_command(
-                ffmpeg, source, out_path, noise_db=noise_db, min_silence_s=min_silence_s
+        scan = run_ffmpeg(
+            build_silence_detect_command(
+                ffmpeg, source, noise_db=noise_db, min_silence_s=min_silence_s
             ),
+            timeout_seconds=1800.0,
+            stderr_limit=32 * 1024 * 1024,
+        )
+    except FfmpegRunError as exc:
+        raise TranscodeError(exc.reason) from exc
+    log = scan.stderr or ""
+    if scan.returncode != 0:
+        raise TranscodeError(f"ffmpeg could not trim silence. {log.strip()[-300:]}".strip())
+    total_s = parse_log_duration_s(log) or probe_duration_ms(source) / 1000.0
+    if total_s <= 0:
+        raise TranscodeError("Could not read the audio file's duration to trim its silence.")
+    start_s, end_s = silence_trim_bounds(parse_silence_log(log), total_s, keep_s=min_silence_s)
+    try:
+        completed = run_ffmpeg(
+            build_silence_trim_command(ffmpeg, source, out_path, start_s=start_s, end_s=end_s),
             timeout_seconds=1800.0,
         )
     except FfmpegRunError as exc:
