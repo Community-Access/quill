@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -83,11 +84,35 @@ def build(monkeypatch, tmp_path):
     monkeypatch.setattr(sources, "PAGE_SIZE", 2)
     monkeypatch.setattr(sources, "PAGE_GAP_SECONDS", 0)
 
+    build_stations = builder._build_stations
+
+    def checked_stations(*args, **kwargs):
+        try:
+            return build_stations(*args, **kwargs)
+        except builder.IncompleteSeedError as exc:
+            # Only synthetic replies are used here. Surface unexpected runtime
+            # failures with their traceback instead of just a CLI exit code.
+            if isinstance(exc.__cause__, RuntimeError):
+                raise AssertionError("Unexpected station source failure") from exc.__cause__
+            raise
+
+    monkeypatch.setattr(builder, "_build_stations", checked_stations)
+
     def run(*pages):
+        owner = threading.current_thread()
         replies = iter(pages)
 
-        def fetch(_path):
-            value = next(replies)
+        def fetch(path):
+            # A separate radio consumer must never take the seed's next page.
+            # Refuse it locally, without falling through to a real transport.
+            if threading.current_thread() is not owner or not path.startswith(
+                "/json/stations?hidebroken=true&"
+            ):
+                raise radio_browser.RadioBrowserError("Outside the station seed fixture.")
+            try:
+                value = next(replies)
+            except StopIteration:
+                pytest.fail(f"Unexpected extra station page requested at {path}")
             if isinstance(value, Exception):
                 raise value
             return value
@@ -102,8 +127,8 @@ def build(monkeypatch, tmp_path):
     "pages",
     [
         [[]],
-        [[{"name": "no stream"}]],
-        [[{"name": "unusable stream", "url": "no-url"}]],
+        [[{"name": "no stream"}], []],
+        [[{"name": "unusable stream", "url": "no-url"}], []],
         [TimeoutError("unavailable")],
         [[_station("A"), _station("B")], TimeoutError("interrupted")],
         [[_station("A")], TimeoutError("short then interrupted")],
@@ -159,3 +184,21 @@ def test_one_complete_source_cannot_mask_a_second_outage(build, monkeypatch):
     monkeypatch.setattr(sources, "station_specs", lambda: included)
     assert run([_station("North")], []) != 0
     assert not out.exists()
+
+
+def test_other_radio_requests_cannot_consume_the_seed_pages(build, monkeypatch):
+    """The process-wide fake serves only the builder's own station dump."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    _, run = build
+    main = builder.main
+
+    def interleaved():
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            other = pool.submit(radio_browser.fetch_station_page, 0, 2)
+            with pytest.raises(radio_browser.RadioBrowserError):
+                other.result(timeout=5)
+        return main()
+
+    monkeypatch.setattr(builder, "main", interleaved)
+    assert run([_station("Previous")], []) == 0
