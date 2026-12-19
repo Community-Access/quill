@@ -1,6 +1,10 @@
 from __future__ import annotations
 
-from quill.core.intellisense import build_intellisense_suggestions, extract_intellisense_context
+from quill.core.intellisense import (
+    build_intellisense_suggestions,
+    collect_document_words,
+    extract_intellisense_context,
+)
 
 
 def test_intellisense_context_detects_html_fragment() -> None:
@@ -35,3 +39,27 @@ def test_intellisense_suggests_html_and_markdown_tags() -> None:
         item.kind == "markdown" and item.inserted_text.startswith("#")
         for item in markdown_suggestions
     )
+
+
+def test_document_words_keep_unicode_letters_together() -> None:
+    assert collect_document_words("Éclair, café; Ωμέγα. 'l'été' 42") == {
+        "éclair",
+        "café",
+        "ωμέγα",
+        "l'été'",
+    }
+
+
+def test_word_context_excludes_a_leading_quote_without_losing_unicode_letters() -> None:
+    text = "Try 'écl"
+    context = extract_intellisense_context(text, len(text))
+
+    assert context is not None
+    assert context.mode == "word"
+    assert context.fragment == "écl"
+    assert context.replacement_start == 5
+    assert context.replacement_end == len(text)
+
+
+def test_a_quote_alone_is_not_a_word_context() -> None:
+    assert extract_intellisense_context("Try '", len("Try '")) is None
