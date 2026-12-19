@@ -132,7 +132,12 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
 
     def connect(self) -> None:
         sock = _pinned_socket(self.pinned_address, self.port, self.timeout)
-        context = self.pinned_context or ssl.create_default_context()
+        if self.pinned_context is not None:
+            context = self.pinned_context
+        else:
+            from quill.core.net import verified_ssl_context
+
+            context = verified_ssl_context()
         # The certificate is still checked against the host name, not the address.
         self.sock = context.wrap_socket(sock, server_hostname=self.host)
 
