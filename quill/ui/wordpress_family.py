@@ -104,7 +104,9 @@ class FamilyWordPressHost:
         write_clipboard_text(text)
 
     def open_in_browser(self, url: str) -> None:
-        webbrowser.open(url)
+        from quill.ui.wordpress_host import open_checked
+
+        open_checked(url, self.announce, webbrowser.open)
 
 
 def _open_in_quill(path: Path) -> bool:

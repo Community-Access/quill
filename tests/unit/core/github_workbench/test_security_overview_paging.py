@@ -119,3 +119,112 @@ def test_an_empty_page_ends_the_read_even_if_github_names_another() -> None:
     api = Looping()
     assert read_every_page(api, "/x", {}) == []
     assert api.calls == 1
+
+
+# --- #4695 C201: Enterprise lists read every page; loops and caps end visibly ---
+
+
+class _HostApi:
+    """A fake API on *host* that answers *pages* in turn, each naming the next."""
+
+    def __init__(self, host: str, links: list[str]) -> None:
+        self.host = host
+        self.links = links
+        self.sent: list[tuple[str, dict[str, str]]] = []
+
+    def rest(self, _method: str, path: str, *, query: Any = None, **_k: Any) -> RestResponse:
+        self.sent.append((path, dict(query or {})))
+        index = len(self.sent) - 1
+        link = self.links[index] if index < len(self.links) else ""
+        return RestResponse(200, {"link": link}, [{"n": index}])
+
+
+def test_an_enterprise_list_follows_next_links_on_its_own_host() -> None:
+    api = _HostApi(
+        "ghe.example.com",
+        [
+            '<https://ghe.example.com/api/v3/orgs/a/x?page=2>; rel="next"',
+            '<https://ghe.example.com/api/v3/orgs/a/x?page=3>; rel="next"',
+        ],
+    )
+    state = Paging()
+    rows = read_every_page(api, "/orgs/a/x", {"per_page": "100"}, state)
+    assert len(rows) == 3
+    assert api.sent[1] == ("/orgs/a/x", {"page": "2"})  # relative to /api/v3, never doubled
+    assert state.partial == ""
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        '<https://api.github.com/orgs/a/x?page=2>; rel="next"',  # GitHub.com, not this server
+        '<https://evil.example/api/v3/orgs/a/x?page=2>; rel="next"',
+        '<http://ghe.example.com/api/v3/orgs/a/x?page=2>; rel="next"',
+        '<https://ghe.example.com:8443/api/v3/orgs/a/x?page=2>; rel="next"',
+        '<https://user@ghe.example.com/api/v3/orgs/a/x?page=2>; rel="next"',
+        '<https://ghe.example.com/other/orgs/a/x?page=2>; rel="next"',
+        '<https://ghe.example.com/api/v3/../x?page=2>; rel="next"',
+        '<https://ghe.example.com.evil.example/api/v3/x?page=2>; rel="next"',
+    ],
+)
+def test_an_enterprise_next_link_elsewhere_is_not_followed_and_says_partial(link: str) -> None:
+    api = _HostApi("ghe.example.com", [link])
+    state = Paging()
+    rows = read_every_page(api, "/orgs/a/x", {}, state)
+    assert len(rows) == 1 and len(api.sent) == 1
+    assert "only part of the list" in state.partial
+
+
+def test_dotcom_next_link_to_an_enterprise_host_is_not_followed() -> None:
+    assert next_page('<https://ghe.example.com/api/v3/x?page=2>; rel="next"') is None
+    assert next_page(
+        '<https://ghe.example.com/api/v3/x?page=2>; rel="next"', "ghe.example.com"
+    ) == ("/x", {"page": "2"})
+
+
+def test_a_self_referencing_next_link_stops_and_says_partial() -> None:
+    api = _HostApi("github.com", [f'<{_API}/x?page=1>; rel="next"'] * 50)
+    state = Paging()
+    rows = read_every_page(api, "/x", {"page": "1"}, state)
+    assert len(api.sent) == 1 and len(rows) == 1
+    assert "already read" in state.partial
+
+
+def test_a_list_past_the_page_cap_stops_and_says_partial(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core.github import every_page
+
+    monkeypatch.setattr(every_page, "MAX_PAGES", 3)
+
+    class Endless:
+        host = "github.com"
+        calls = 0
+
+        def rest(self, *_a: Any, **_k: Any) -> RestResponse:
+            self.calls += 1
+            return RestResponse(200, {"link": f'<{_API}/x?page={self.calls + 1}>; rel="next"'}, [1])
+
+    api = Endless()
+    state = Paging()
+    assert len(read_every_page(api, "/x", {}, state)) == 3
+    assert api.calls == 3
+    assert "longer than 3 pages" in state.partial
+
+
+def test_a_partial_read_is_said_in_the_overview() -> None:
+    from quill.core.github.quick_table_security import _read_sentence
+
+    state = Paging(rows=5, pages=1, partial="Only part of it.")
+    assert _read_sentence(state) == "Read 5 alerts in 1 page. Only part of it."
+    assert "every page" in _read_sentence(Paging(rows=5, pages=1))
+
+
+def test_token_api_reports_the_tokens_host() -> None:
+    from quill.core.github.hosts import bind_token, forget_bindings
+    from quill.core.github.workbench_api import TokenApi
+
+    try:
+        bind_token("ghp_enterprise", "ghe.example.com")
+        assert TokenApi("ghp_enterprise").host == "ghe.example.com"
+        assert TokenApi("ghp_other").host == "github.com"
+    finally:
+        forget_bindings()

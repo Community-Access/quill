@@ -96,7 +96,13 @@ def test_build_draft_with_media_and_poll(app):
         dlg.Destroy()
 
 
-def test_schedule_action_sets_schedule_at(app):
+def test_schedule_action_sets_schedule_at(app, monkeypatch):
+    def accept(text, title, style, parent):
+        assert "Scheduled post" in text and "2030-06-01 09:30 UTC" in text
+        assert style & wx.NO_DEFAULT
+        return wx.YES
+
+    monkeypatch.setattr("quill.apps.social.ui.composer.show_message_box", accept)
     accounts = _accounts()
     now_ms = 1_700_000_000_000
     dlg = ComposerDialog(None, accounts, _caps(accounts), now_ms=now_ms)

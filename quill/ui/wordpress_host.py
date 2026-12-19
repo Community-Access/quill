@@ -91,3 +91,25 @@ class WordPressHost(Protocol):
     def start_repeating(self, seconds: float, callback: Callable[[], None]) -> Callable[[], None]:
         """Call *callback* on the UI thread every *seconds* until the returned stop is
         called or the window closes (autosaves and the offline queue, 9.3, 5.10)."""
+
+
+def open_checked(
+    url: str, announce: Callable[[str], object], opener: Callable[[str], object] | None = None
+) -> bool:
+    """Every host's ``open_in_browser``: a web, mail or bundled-guide address only.
+
+    The addresses come from site records (a post's link, a plugin event's
+    address) and may name anything, so anything else is refused and the
+    refusal announced (#4695 C204). The bundled guide's folder is looked up
+    only for a ``file:`` address.
+    """
+    from quill.core.wordpress.browser_destination import open_destination
+
+    folders: list[Path] = []
+    if url.strip().lower().startswith("file:"):
+        from quill.ui.wordpress_workbench_help import guide_contents
+
+        contents = guide_contents()
+        if contents is not None:
+            folders.append(contents.parent)
+    return open_destination(url, announce, opener=opener, guide_folders=folders)

@@ -30,6 +30,7 @@
   "quill/apps/social/ui/composer.py::ComposerDialog._build_media_section::wx.Button": "helped",
   "quill/apps/social/ui/composer.py::ComposerDialog._build_media_section::wx.Button#2": "helped",
   "quill/apps/social/ui/composer.py::ComposerDialog._build_media_section::wx.Button#3": "helped",
+  "quill/apps/social/ui/composer.py::ComposerDialog._build_media_section::wx.Button#4": "helped",
   "quill/apps/social/ui/composer.py::ComposerDialog._build_media_section::wx.ListCtrl": "helped",
   "quill/apps/social/ui/composer.py::ComposerDialog._build_options_row::wx.Choice": "helped",
   "quill/apps/social/ui/composer.py::ComposerDialog._build_poll_section::wx.Button": "helped",

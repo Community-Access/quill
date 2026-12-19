@@ -23,7 +23,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.error import HTTPError, URLError
-from urllib.request import Request
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 
@@ -150,14 +149,24 @@ def _escape(text: str) -> str:
     return html.escape(text, quote=False)
 
 
-def download(api: WordPressApi, url: str, target: Path) -> Path:
-    """A library file, fetched to *target* through the site's own connection."""
-    request = Request(url, headers={"User-Agent": "QUILL"})
-    opener = api._opener  # noqa: SLF001 - the one door to the site, unsigned for a public file
+#: The largest library file QUILL fetches to make captions or a transcript from.
+RECORDING_LIMIT = 1024 * 1024 * 1024
+
+
+def download(api: WordPressApi, url: str, target: Path, *, limit: int = RECORDING_LIMIT) -> Path:
+    """A library file, fetched to *target* through the site's own connection.
+
+    Only from the connected site's own origin, before and after any redirect,
+    and never more than *limit* bytes (#4695 C223). The file is written to a
+    temporary name and moved into place whole, so a refusal or a broken
+    download leaves no half-written recording behind.
+    """
+    from quill.core.wordpress.own_site import SiteFileRefused, save_site_file
+
     try:
-        with opener(request, timeout=api.timeout) as response:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(response.read())
+        return save_site_file(api, url, target, limit=limit)
+    except SiteFileRefused:
+        raise
     except (HTTPError, URLError, TimeoutError, OSError) as exc:
         reason = getattr(exc, "reason", "") or exc
         raise WordPressApiError(
@@ -165,4 +174,3 @@ def download(api: WordPressApi, url: str, target: Path) -> Path:
             "that it is still in the Media Library, then try again.",
             status=int(getattr(exc, "code", 0) or 0),
         ) from exc
-    return target

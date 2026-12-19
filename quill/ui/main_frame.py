@@ -13947,6 +13947,9 @@ def run_app(
         if isinstance(path, Path) and path.exists() and path.is_file():
             frame._handle_shell_request(request)
             named_a_file = True
+    from quill.ui.launch_problems import announce_launch_problems
+
+    announce_launch_problems(frame, startup_requests)
     if not named_a_file:
         # Last session's documents, and never over the top of a file named on
         # the command line: somebody who double-clicked a file asked for that

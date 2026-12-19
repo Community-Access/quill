@@ -217,6 +217,7 @@ GLOSSARY: dict[str, str] = {
 ROW_TYPE_WORDS: dict[str, str] = {
     "team": "Team",
     "issue": "Issue",
+    "tree_issue": "Issue",
     "pull_request": "Pull request",
     "mixed": "Issue",
     "run": "Run",

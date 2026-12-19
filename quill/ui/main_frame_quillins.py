@@ -59,10 +59,12 @@ from quill.core.quillins.smart_triggers import (
     parse_smart_trigger_line,
     resolve_smart_trigger,
 )
+from quill.core.quillins.snippets import snippet_clipboard
 from quill.core.quillins.trust import index_installed_by_id
 from quill.plugins import THIRD_PARTY_PLUGINS_FEATURE
 from quill.ui.dpi import dip_size
 from quill.ui.quillin_event_runner import (
+    COALESCED_EVENTS,
     announce_on_ui,
     make_editor_host,
     run_command_async,
@@ -357,7 +359,7 @@ class QuillinsMenuMixin:
         if command is None:
             return
         if command.is_snippet and command.snippet is not None:
-            self._run_quillin_snippet(command.snippet)
+            self._run_quillin_snippet(command.snippet, manifest)
             return
         work = lambda: self._run_quillin_handler(manifest, directory, command_id, context)  # noqa: E731
         run_command_async(self, command_id, command.title, work)  # off the UI thread (#3274)
@@ -427,13 +429,13 @@ class QuillinsMenuMixin:
 
         return bool(quillin_settings.get_setting(quillin_id, f"enable_abbrev_{trigger}", default))
 
-    def _run_quillin_snippet(self, body: str) -> None:
+    def _run_quillin_snippet(self, body: str, manifest: Any = None) -> None:
         editor = self._frame_editor()
         text = str(editor.GetValue())
         pos = int(editor.GetInsertionPoint())
         context = SnippetContext(
             selection=str(editor.GetStringSelection()),
-            clipboard=str(self._read_clipboard_text()),
+            clipboard=snippet_clipboard(body, manifest, self._read_clipboard_text),
             filename=self._current_filename(),
             title=self._current_document_title(),
             line_number=str(text.count("\n", 0, pos) + 1),
@@ -494,7 +496,9 @@ class QuillinsMenuMixin:
                 if isinstance(filter_extensions, list) and filter_extensions:
                     if context.get("extension", "") not in filter_extensions:
                         continue
-                self._run_quillin_event_handler_async(manifest, directory, handler, context)
+                self._run_quillin_event_handler_async(
+                    manifest, directory, handler, context, coalesce=event_name in COALESCED_EVENTS
+                )
 
     def _fire_quillin_lifecycle_event(
         self,
@@ -523,14 +527,11 @@ class QuillinsMenuMixin:
         directory: Path,
         handler_name: str,
         context: dict,
-        *,
-        skip_if_running: bool = False,
+        **options: bool,
     ) -> None:
         """Invoke a Quillin event handler on a bounded daemon thread (#2658)."""
 
-        run_event_handler_async(
-            self, manifest, directory, handler_name, context, skip_if_running=skip_if_running
-        )
+        run_event_handler_async(self, manifest, directory, handler_name, context, **options)
 
     def fire_quillin_file_type_event(self, path: Path) -> None:
         """Fire registered file-type handlers for ``path`` (a specialized open)."""

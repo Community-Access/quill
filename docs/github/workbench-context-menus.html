@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GitHub Workbench issue tree menus</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="github-workbench-issue-tree-menus">GitHub Workbench issue tree
+menus</h1>
+<p>Use Shift+F10 on a row to open its menu. Enter runs the first
+command. A disabled command gives its reason before its help.</p>
+<h2 id="organization">Organization</h2>
+<ul>
+<li><strong>Refresh</strong>. Load this view again. F5 does the
+same.</li>
+<li><strong>Open on GitHub</strong>. Open the item in your browser.</li>
+<li><strong>Help for This View</strong>. What this view shows. F1 does
+the same.</li>
+<li><strong>Why?</strong>. Why this happened on its own, and what
+decides it.</li>
+<li><strong>Properties…</strong>. Everything about this item on one
+sheet. Alt+Enter opens it from anywhere.</li>
+</ul>
+<h2 id="repository">Repository</h2>
+<ul>
+<li><strong>Refresh</strong>. Load this view again. F5 does the
+same.</li>
+<li><strong>New Issue…</strong>. Open the form for a new issue.</li>
+<li><strong>Go to Master Plan</strong>. Open the configured master
+plan.</li>
+<li><strong>Open the Plan</strong>. Follow this repository’s plan
+root.</li>
+<li><strong>Copy Link</strong>. Copy the web address for this view.</li>
+<li><strong>More &gt; Open on GitHub</strong>. Open the item in your
+browser.</li>
+<li><strong>More &gt; Help for This View</strong>. What this view shows.
+F1 does the same.</li>
+<li><strong>More &gt; Why?</strong>. Why this happened on its own, and
+what decides it.</li>
+<li><strong>Properties…</strong>. Everything about this item on one
+sheet. Alt+Enter opens it from anywhere.</li>
+</ul>
+<h2 id="issues-category">Issues Category</h2>
+<ul>
+<li><strong>Refresh</strong>. Load this view again. F5 does the
+same.</li>
+<li><strong>New Issue…</strong>. Open the form for a new issue.</li>
+<li><strong>Go to Master Plan</strong>. Open the configured master
+plan.</li>
+<li><strong>Open the Plan</strong>. Follow this repository’s plan
+root.</li>
+<li><strong>Copy Link</strong>. Copy the web address for this view.</li>
+<li><strong>View &gt; As Tree</strong>. Show the parent and child issue
+hierarchy.</li>
+<li><strong>View &gt; As List</strong>. Show the original issue
+columns.</li>
+<li><strong>View &gt; Set Plan Root…</strong>. Choose a top-level issue
+as this plan’s root.</li>
+<li><strong>More &gt; Open on GitHub</strong>. Open the item in your
+browser.</li>
+<li><strong>More &gt; Help for This View</strong>. What this view shows.
+F1 does the same.</li>
+<li><strong>More &gt; Why?</strong>. Why this happened on its own, and
+what decides it.</li>
+<li><strong>Properties…</strong>. Everything about this item on one
+sheet. Alt+Enter opens it from anywhere.</li>
+</ul>
+<h2 id="top-level-issue">Top-level issue</h2>
+<ul>
+<li><strong>Open</strong>. Read the issue and its comments in the
+details pane.</li>
+<li><strong>Comment…</strong>. Write a comment and post it.</li>
+<li><strong>Add Sub-issue…</strong>. Choose an existing issue to link
+here.</li>
+<li><strong>Close…</strong>. Close it with a reason, or reopen it.</li>
+<li><strong>Hierarchy &gt; Cut</strong>. Choose a new parent with Paste
+as Sub-issue.</li>
+<li><strong>Hierarchy &gt; Paste as Sub-issue</strong>. Move the cut
+issue under this one.</li>
+<li><strong>Hierarchy &gt; Create Sub-issue…</strong>. Create and link a
+new issue here.</li>
+<li><strong>Hierarchy &gt; Set Plan Root</strong>. Remember where this
+plan starts on this device.</li>
+<li><strong>Details &gt; Labels…</strong>. Add or remove labels.</li>
+<li><strong>Details &gt; Assignees…</strong>. Choose who it is assigned
+to.</li>
+<li><strong>Details &gt; Milestone…</strong>. Set or clear its
+milestone.</li>
+<li><strong>Details &gt; Projects…</strong>. Add it to Projects, take it
+out, or make one.</li>
+<li><strong>Details &gt; Edit Title…</strong>. Open its sheet at the
+title.</li>
+<li><strong>Details &gt; React…</strong>. Add or remove a reaction.</li>
+<li><strong>Details &gt; Lock or Unlock Conversation…</strong>. Stop or
+allow new comments.</li>
+<li><strong>Details &gt; Pin or Unpin Issue</strong>. Pin it to the top
+of the issues list.</li>
+<li><strong>Details &gt; Check or Uncheck a Task…</strong>. Turn over
+one item of its task list.</li>
+<li><strong>Details &gt; Convert Tasks to Sub-issues…</strong>. Make
+each plain task an issue of its own, linked in place.</li>
+<li><strong>Details &gt; Set Issue Type…</strong>. Bug, feature, task
+and so on.</li>
+<li><strong>Details &gt; Relationships…</strong>. Parent, sub-issues,
+and blocked by: read, add and remove.</li>
+<li><strong>Details &gt; Issue Fields…</strong>. Set or clear the
+owner’s fields.</li>
+<li><strong>More &gt; Copy Reference</strong>. Copy this issue’s number
+with a number sign.</li>
+<li><strong>More &gt; Copy Link</strong>. Copy the item’s GitHub
+address.</li>
+<li><strong>More &gt; Open on GitHub</strong>. Open the item in your
+browser.</li>
+<li><strong>More &gt; View Timeline…</strong>. Everything that happened
+to it, in order.</li>
+<li><strong>More &gt; Read as Document…</strong>. The whole thread as
+one document, a heading per post with its author and date: open it in
+the editor, or save it as Markdown or HTML. Ctrl+Shift+I.</li>
+<li><strong>More &gt; Summarize Discussion</strong>. An AI summary of
+the thread.</li>
+<li><strong>More &gt; Start in Local Worktree…</strong>. Make a branch
+and a local folder to work on it, and open them in the editor.</li>
+<li><strong>More &gt; Assign to Copilot…</strong>. Ask Copilot to work
+on it.</li>
+<li><strong>More &gt; Create Branch for This Issue…</strong>. Make a
+branch from the default branch, linked to it as its Development.</li>
+<li><strong>More &gt; Unlink Branch…</strong>. Unlink a branch; the
+branch stays.</li>
+<li><strong>More &gt; Not a Duplicate…</strong>. Take back ‘duplicate of
+#n’.</li>
+<li><strong>More &gt; Add to or Remove from Favorites</strong>. Keep it
+in Favorites.</li>
+<li><strong>More &gt; Link a Pull Request That Closes It…</strong>. Say
+which pull requests close this issue when they merge.</li>
+<li><strong>More &gt; Unlink a Pull Request…</strong>. Take a pull
+request off the ones that close this issue.</li>
+<li><strong>More &gt; Subscribe or Unsubscribe…</strong>. Hear of all
+its activity, or only when you take part or are mentioned.</li>
+<li><strong>More &gt; React to a Comment…</strong>. Add a reaction to
+one of its comments, or take back one you gave.</li>
+<li><strong>More &gt; Related…</strong>. The issues, pull requests and
+discussions linked to it, and how each is linked.</li>
+<li><strong>More &gt; Start Pull Request for This Issue…</strong>. A
+linked branch and a draft pull request that closes the issue; asks
+first.</li>
+<li><strong>More &gt; Draft Task Breakdown with AI…</strong>. Small
+ordered tasks drafted by AI from the issue; opens as a draft.</li>
+<li><strong>More &gt; Draft Release Notes with AI…</strong>. Release
+notes drafted by AI from the selected issues and pull requests
+only.</li>
+<li><strong>More &gt; Transfer Issue…</strong>. Move it to another
+repository.</li>
+<li><strong>More &gt; Delete Issue…</strong>. Delete it for good; asks
+first.</li>
+<li><strong>Properties…</strong>. Everything about this item on one
+sheet. Alt+Enter opens it from anywhere.</li>
+</ul>
+<h2 id="top-level-issue-with-children">Top-level issue with
+children</h2>
+<ul>
+<li><strong>Open</strong>. Read the issue and its comments in the
+details pane.</li>
+<li><strong>Expand</strong>. Show or hide the sub-issues.</li>
+<li><strong>Details &gt; Comment…</strong>. Write a comment and post
+it.</li>
+<li><strong>Add Sub-issue…</strong>. Choose an existing issue to link
+here.</li>
+<li><strong>Close…</strong>. Close it with a reason, or reopen it.</li>
+<li><strong>Hierarchy &gt; Cut</strong>. Choose a new parent with Paste
+as Sub-issue.</li>
+<li><strong>Hierarchy &gt; Paste as Sub-issue</strong>. Move the cut
+issue under this one.</li>
+<li><strong>Hierarchy &gt; Create Sub-issue…</strong>. Create and link a
+new issue here.</li>
+<li><strong>Hierarchy &gt; Set Plan Root</strong>. Remember where this
+plan starts on this device.</li>
+<li><strong>Hierarchy &gt; Expand All Below</strong>. Show the issues
+under this one.</li>
+<li><strong>Hierarchy &gt; Collapse All Below</strong>. Hide the issues
+under this one.</li>
+<li><strong>Hierarchy &gt; Copy Outline</strong>. Copy the loaded plan
+as an outline.</li>
+<li><strong>Hierarchy &gt; Reorder Sub-issues…</strong>. Change the
+order of sub-issues.</li>
+<li><strong>Details &gt; Labels…</strong>. Add or remove labels.</li>
+<li><strong>Details &gt; Assignees…</strong>. Choose who it is assigned
+to.</li>
+<li><strong>Details &gt; Milestone…</strong>. Set or clear its
+milestone.</li>
+<li><strong>Details &gt; Projects…</strong>. Add it to Projects, take it
+out, or make one.</li>
+<li><strong>Details &gt; Edit Title…</strong>. Open its sheet at the
+title.</li>
+<li><strong>Details &gt; React…</strong>. Add or remove a reaction.</li>
+<li><strong>Details &gt; Lock or Unlock Conversation…</strong>. Stop or
+allow new comments.</li>
+<li><strong>Details &gt; Pin or Unpin Issue</strong>. Pin it to the top
+of the issues list.</li>
+<li><strong>Details &gt; Check or Uncheck a Task…</strong>. Turn over
+one item of its task list.</li>
+<li><strong>Details &gt; Convert Tasks to Sub-issues…</strong>. Make
+each plain task an issue of its own, linked in place.</li>
+<li><strong>Details &gt; Set Issue Type…</strong>. Bug, feature, task
+and so on.</li>
+<li><strong>Details &gt; Relationships…</strong>. Parent, sub-issues,
+and blocked by: read, add and remove.</li>
+<li><strong>Details &gt; Issue Fields…</strong>. Set or clear the
+owner’s fields.</li>
+<li><strong>More &gt; Copy Reference</strong>. Copy this issue’s number
+with a number sign.</li>
+<li><strong>More &gt; Copy Link</strong>. Copy the item’s GitHub
+address.</li>
+<li><strong>More &gt; Open on GitHub</strong>. Open the item in your
+browser.</li>
+<li><strong>More &gt; View Timeline…</strong>. Everything that happened
+to it, in order.</li>
+<li><strong>More &gt; Read as Document…</strong>. The whole thread as
+one document, a heading per post with its author and date: open it in
+the editor, or save it as Markdown or HTML. Ctrl+Shift+I.</li>
+<li><strong>More &gt; Summarize Discussion</strong>. An AI summary of
+the thread.</li>
+<li><strong>More &gt; Start in Local Worktree…</strong>. Make a branch
+and a local folder to work on it, and open them in the editor.</li>
+<li><strong>More &gt; Assign to Copilot…</strong>. Ask Copilot to work
+on it.</li>
+<li><strong>More &gt; Create Branch for This Issue…</strong>. Make a
+branch from the default branch, linked to it as its Development.</li>
+<li><strong>More &gt; Unlink Branch…</strong>. Unlink a branch; the
+branch stays.</li>
+<li><strong>More &gt; Not a Duplicate…</strong>. Take back ‘duplicate of
+#n’.</li>
+<li><strong>More &gt; Add to or Remove from Favorites</strong>. Keep it
+in Favorites.</li>
+<li><strong>More &gt; Link a Pull Request That Closes It…</strong>. Say
+which pull requests close this issue when they merge.</li>
+<li><strong>More &gt; Unlink a Pull Request…</strong>. Take a pull
+request off the ones that close this issue.</li>
+<li><strong>More &gt; Subscribe or Unsubscribe…</strong>. Hear of all
+its activity, or only when you take part or are mentioned.</li>
+<li><strong>More &gt; React to a Comment…</strong>. Add a reaction to
+one of its comments, or take back one you gave.</li>
+<li><strong>More &gt; Related…</strong>. The issues, pull requests and
+discussions linked to it, and how each is linked.</li>
+<li><strong>More &gt; Start Pull Request for This Issue…</strong>. A
+linked branch and a draft pull request that closes the issue; asks
+first.</li>
+<li><strong>More &gt; Draft Task Breakdown with AI…</strong>. Small
+ordered tasks drafted by AI from the issue; opens as a draft.</li>
+<li><strong>More &gt; Draft Release Notes with AI…</strong>. Release
+notes drafted by AI from the selected issues and pull requests
+only.</li>
+<li><strong>More &gt; Transfer Issue…</strong>. Move it to another
+repository.</li>
+<li><strong>More &gt; Delete Issue…</strong>. Delete it for good; asks
+first.</li>
+<li><strong>Properties…</strong>. Everything about this item on one
+sheet. Alt+Enter opens it from anywhere.</li>
+</ul>
+<h2 id="child-issue">Child issue</h2>
+<ul>
+<li><strong>Open</strong>. Read the issue and its comments in the
+details pane.</li>
+<li><strong>Comment…</strong>. Write a comment and post it.</li>
+<li><strong>Add Sub-issue…</strong>. Choose an existing issue to link
+here.</li>
+<li><strong>Close…</strong>. Close it with a reason, or reopen it.</li>
+<li><strong>Hierarchy &gt; Cut</strong>. Choose a new parent with Paste
+as Sub-issue.</li>
+<li><strong>Hierarchy &gt; Paste as Sub-issue</strong>. Move the cut
+issue under this one.</li>
+<li><strong>Hierarchy &gt; Move Up</strong>. Move before the preceding
+sibling.</li>
+<li><strong>Hierarchy &gt; Move Down</strong>. Move after the following
+sibling.</li>
+<li><strong>Hierarchy &gt; Indent</strong>. Make this a child of the
+issue above.</li>
+<li><strong>Hierarchy &gt; Outdent</strong>. Move to the level of its
+parent.</li>
+<li><strong>Hierarchy &gt; Remove from Parent</strong>. Keep the issue
+and remove its parent link.</li>
+<li><strong>Hierarchy &gt; Create Sub-issue…</strong>. Create and link a
+new issue here.</li>
+<li><strong>Details &gt; Labels…</strong>. Add or remove labels.</li>
+<li><strong>Details &gt; Assignees…</strong>. Choose who it is assigned
+to.</li>
+<li><strong>Details &gt; Milestone…</strong>. Set or clear its
+milestone.</li>
+<li><strong>Details &gt; Projects…</strong>. Add it to Projects, take it
+out, or make one.</li>
+<li><strong>Details &gt; Edit Title…</strong>. Open its sheet at the
+title.</li>
+<li><strong>Details &gt; React…</strong>. Add or remove a reaction.</li>
+<li><strong>Details &gt; Lock or Unlock Conversation…</strong>. Stop or
+allow new comments.</li>
+<li><strong>Details &gt; Pin or Unpin Issue</strong>. Pin it to the top
+of the issues list.</li>
+<li><strong>Details &gt; Check or Uncheck a Task…</strong>. Turn over
+one item of its task list.</li>
+<li><strong>Details &gt; Convert Tasks to Sub-issues…</strong>. Make
+each plain task an issue of its own, linked in place.</li>
+<li><strong>Details &gt; Set Issue Type…</strong>. Bug, feature, task
+and so on.</li>
+<li><strong>Details &gt; Relationships…</strong>. Parent, sub-issues,
+and blocked by: read, add and remove.</li>
+<li><strong>Details &gt; Issue Fields…</strong>. Set or clear the
+owner’s fields.</li>
+<li><strong>More &gt; Copy Reference</strong>. Copy this issue’s number
+with a number sign.</li>
+<li><strong>More &gt; Copy Link</strong>. Copy the item’s GitHub
+address.</li>
+<li><strong>More &gt; Open on GitHub</strong>. Open the item in your
+browser.</li>
+<li><strong>More &gt; View Timeline…</strong>. Everything that happened
+to it, in order.</li>
+<li><strong>More &gt; Read as Document…</strong>. The whole thread as
+one document, a heading per post with its author and date: open it in
+the editor, or save it as Markdown or HTML. Ctrl+Shift+I.</li>
+<li><strong>More &gt; Summarize Discussion</strong>. An AI summary of
+the thread.</li>
+<li><strong>More &gt; Start in Local Worktree…</strong>. Make a branch
+and a local folder to work on it, and open them in the editor.</li>
+<li><strong>More &gt; Assign to Copilot…</strong>. Ask Copilot to work
+on it.</li>
+<li><strong>More &gt; Create Branch for This Issue…</strong>. Make a
+branch from the default branch, linked to it as its Development.</li>
+<li><strong>More &gt; Unlink Branch…</strong>. Unlink a branch; the
+branch stays.</li>
+<li><strong>More &gt; Not a Duplicate…</strong>. Take back ‘duplicate of
+#n’.</li>
+<li><strong>More &gt; Add to or Remove from Favorites</strong>. Keep it
+in Favorites.</li>
+<li><strong>More &gt; Link a Pull Request That Closes It…</strong>. Say
+which pull requests close this issue when they merge.</li>
+<li><strong>More &gt; Unlink a Pull Request…</strong>. Take a pull
+request off the ones that close this issue.</li>
+<li><strong>More &gt; Subscribe or Unsubscribe…</strong>. Hear of all
+its activity, or only when you take part or are mentioned.</li>
+<li><strong>More &gt; React to a Comment…</strong>. Add a reaction to
+one of its comments, or take back one you gave.</li>
+<li><strong>More &gt; Related…</strong>. The issues, pull requests and
+discussions linked to it, and how each is linked.</li>
+<li><strong>More &gt; Start Pull Request for This Issue…</strong>. A
+linked branch and a draft pull request that closes the issue; asks
+first.</li>
+<li><strong>More &gt; Draft Task Breakdown with AI…</strong>. Small
+ordered tasks drafted by AI from the issue; opens as a draft.</li>
+<li><strong>More &gt; Draft Release Notes with AI…</strong>. Release
+notes drafted by AI from the selected issues and pull requests
+only.</li>
+<li><strong>More &gt; Transfer Issue…</strong>. Move it to another
+repository.</li>
+<li><strong>More &gt; Delete Issue…</strong>. Delete it for good; asks
+first.</li>
+<li><strong>Properties…</strong>. Everything about this item on one
+sheet. Alt+Enter opens it from anywhere.</li>
+</ul>
+<h2 id="child-issue-with-children">Child issue with children</h2>
+<ul>
+<li><strong>Open</strong>. Read the issue and its comments in the
+details pane.</li>
+<li><strong>Expand</strong>. Show or hide the sub-issues.</li>
+<li><strong>Details &gt; Comment…</strong>. Write a comment and post
+it.</li>
+<li><strong>Add Sub-issue…</strong>. Choose an existing issue to link
+here.</li>
+<li><strong>Close…</strong>. Close it with a reason, or reopen it.</li>
+<li><strong>Hierarchy &gt; Cut</strong>. Choose a new parent with Paste
+as Sub-issue.</li>
+<li><strong>Hierarchy &gt; Paste as Sub-issue</strong>. Move the cut
+issue under this one.</li>
+<li><strong>Hierarchy &gt; Move Up</strong>. Move before the preceding
+sibling.</li>
+<li><strong>Hierarchy &gt; Move Down</strong>. Move after the following
+sibling.</li>
+<li><strong>Hierarchy &gt; Indent</strong>. Make this a child of the
+issue above.</li>
+<li><strong>Hierarchy &gt; Outdent</strong>. Move to the level of its
+parent.</li>
+<li><strong>Hierarchy &gt; Remove from Parent</strong>. Keep the issue
+and remove its parent link.</li>
+<li><strong>Hierarchy &gt; Create Sub-issue…</strong>. Create and link a
+new issue here.</li>
+<li><strong>Hierarchy &gt; Expand All Below</strong>. Show the issues
+under this one.</li>
+<li><strong>Hierarchy &gt; Collapse All Below</strong>. Hide the issues
+under this one.</li>
+<li><strong>Hierarchy &gt; Copy Outline</strong>. Copy the loaded plan
+as an outline.</li>
+<li><strong>Hierarchy &gt; Reorder Sub-issues…</strong>. Change the
+order of sub-issues.</li>
+<li><strong>Details &gt; Labels…</strong>. Add or remove labels.</li>
+<li><strong>Details &gt; Assignees…</strong>. Choose who it is assigned
+to.</li>
+<li><strong>Details &gt; Milestone…</strong>. Set or clear its
+milestone.</li>
+<li><strong>Details &gt; Projects…</strong>. Add it to Projects, take it
+out, or make one.</li>
+<li><strong>Details &gt; Edit Title…</strong>. Open its sheet at the
+title.</li>
+<li><strong>Details &gt; React…</strong>. Add or remove a reaction.</li>
+<li><strong>Details &gt; Lock or Unlock Conversation…</strong>. Stop or
+allow new comments.</li>
+<li><strong>Details &gt; Pin or Unpin Issue</strong>. Pin it to the top
+of the issues list.</li>
+<li><strong>Details &gt; Check or Uncheck a Task…</strong>. Turn over
+one item of its task list.</li>
+<li><strong>Details &gt; Convert Tasks to Sub-issues…</strong>. Make
+each plain task an issue of its own, linked in place.</li>
+<li><strong>Details &gt; Set Issue Type…</strong>. Bug, feature, task
+and so on.</li>
+<li><strong>Details &gt; Relationships…</strong>. Parent, sub-issues,
+and blocked by: read, add and remove.</li>
+<li><strong>Details &gt; Issue Fields…</strong>. Set or clear the
+owner’s fields.</li>
+<li><strong>More &gt; Copy Reference</strong>. Copy this issue’s number
+with a number sign.</li>
+<li><strong>More &gt; Copy Link</strong>. Copy the item’s GitHub
+address.</li>
+<li><strong>More &gt; Open on GitHub</strong>. Open the item in your
+browser.</li>
+<li><strong>More &gt; View Timeline…</strong>. Everything that happened
+to it, in order.</li>
+<li><strong>More &gt; Read as Document…</strong>. The whole thread as
+one document, a heading per post with its author and date: open it in
+the editor, or save it as Markdown or HTML. Ctrl+Shift+I.</li>
+<li><strong>More &gt; Summarize Discussion</strong>. An AI summary of
+the thread.</li>
+<li><strong>More &gt; Start in Local Worktree…</strong>. Make a branch
+and a local folder to work on it, and open them in the editor.</li>
+<li><strong>More &gt; Assign to Copilot…</strong>. Ask Copilot to work
+on it.</li>
+<li><strong>More &gt; Create Branch for This Issue…</strong>. Make a
+branch from the default branch, linked to it as its Development.</li>
+<li><strong>More &gt; Unlink Branch…</strong>. Unlink a branch; the
+branch stays.</li>
+<li><strong>More &gt; Not a Duplicate…</strong>. Take back ‘duplicate of
+#n’.</li>
+<li><strong>More &gt; Add to or Remove from Favorites</strong>. Keep it
+in Favorites.</li>
+<li><strong>More &gt; Link a Pull Request That Closes It…</strong>. Say
+which pull requests close this issue when they merge.</li>
+<li><strong>More &gt; Unlink a Pull Request…</strong>. Take a pull
+request off the ones that close this issue.</li>
+<li><strong>More &gt; Subscribe or Unsubscribe…</strong>. Hear of all
+its activity, or only when you take part or are mentioned.</li>
+<li><strong>More &gt; React to a Comment…</strong>. Add a reaction to
+one of its comments, or take back one you gave.</li>
+<li><strong>More &gt; Related…</strong>. The issues, pull requests and
+discussions linked to it, and how each is linked.</li>
+<li><strong>More &gt; Start Pull Request for This Issue…</strong>. A
+linked branch and a draft pull request that closes the issue; asks
+first.</li>
+<li><strong>More &gt; Draft Task Breakdown with AI…</strong>. Small
+ordered tasks drafted by AI from the issue; opens as a draft.</li>
+<li><strong>More &gt; Draft Release Notes with AI…</strong>. Release
+notes drafted by AI from the selected issues and pull requests
+only.</li>
+<li><strong>More &gt; Transfer Issue…</strong>. Move it to another
+repository.</li>
+<li><strong>More &gt; Delete Issue…</strong>. Delete it for good; asks
+first.</li>
+<li><strong>Properties…</strong>. Everything about this item on one
+sheet. Alt+Enter opens it from anywhere.</li>
+</ul>
+<h2 id="pull-request">Pull Request</h2>
+<ul>
+<li><strong>Review…</strong>. Read the review threads and checks, and
+review it.</li>
+<li><strong>File Differences…</strong>. The changed files, one
+comparison per file.</li>
+<li><strong>Comment…</strong>. Write a comment and post it.</li>
+<li><strong>More &gt; Merge…</strong>. Merge it, with the methods the
+repository allows.</li>
+<li><strong>More &gt; Why Can’t I Merge?</strong>. Whether it can merge,
+or each rule that blocks it, for the commit it is at.</li>
+<li><strong>More &gt; Watch Readiness</strong>. Say when it can merge,
+or stops.</li>
+<li><strong>More &gt; Merge Selected…</strong>. Merge the selected pull
+requests one at a time, each checked on its own, after a preview of
+which will merge and which will not.</li>
+<li><strong>More &gt; Auto-Merge…</strong>. Have it merge itself when it
+can, or turn that off.</li>
+<li><strong>More &gt; Reviews…</strong>. Read, change, dismiss, submit
+or delete a review.</li>
+<li><strong>More &gt; Open in a Codespace</strong>. Make a codespace on
+its branch.</li>
+<li><strong>More &gt; Add to or Remove from Merge Queue…</strong>. Queue
+it to merge after the pull requests ahead of it, or take it out.</li>
+<li><strong>More &gt; Open Patch in Editor</strong>. Its whole change as
+one unified diff, every file, to read, save or apply.</li>
+<li><strong>More &gt; Revert Pull Request…</strong>. Open a pull request
+that undoes this merged one, as the web’s Revert does.</li>
+<li><strong>More &gt; Resolve Conflicts in a Worktree…</strong>. Merge
+its base into its branch in a folder of its own, and resolve each
+conflict.</li>
+<li><strong>Details &gt; Copy Link</strong>. Copy the item’s GitHub
+address.</li>
+<li><strong>Details &gt; Open on GitHub</strong>. Open the item in your
+browser.</li>
+<li><strong>More &gt; Start in Local Worktree…</strong>. Make a branch
+and a local folder to work on it, and open them in the editor.</li>
+<li><strong>More &gt; Open in Codespaces…</strong>. Open GitHub’s
+Codespaces page for this. Starting a Codespace can cost money, so QUILL
+asks first.</li>
+<li><strong>More &gt; Commit Comments…</strong>. Comments on the commit
+and its lines.</li>
+<li><strong>Details &gt; View Timeline…</strong>. Everything that
+happened to it, in order.</li>
+<li><strong>Details &gt; Read as Document…</strong>. The whole thread as
+one document, a heading per post with its author and date: open it in
+the editor, or save it as Markdown or HTML. Ctrl+Shift+I.</li>
+<li><strong>Details &gt; Summarize Discussion</strong>. An AI summary of
+the thread.</li>
+<li><strong>Details &gt; React…</strong>. Add or remove a reaction.</li>
+<li><strong>Details &gt; Labels…</strong>. Add or remove labels.</li>
+<li><strong>Details &gt; Assignees…</strong>. Choose who it is assigned
+to.</li>
+<li><strong>Details &gt; Milestone…</strong>. Set or clear its
+milestone.</li>
+<li><strong>Details &gt; Projects…</strong>. Add it to Projects, take it
+out, or make one.</li>
+<li><strong>Details &gt; Edit Title…</strong>. Open its sheet at the
+title.</li>
+<li><strong>Details &gt; Add to or Remove from Favorites</strong>. Keep
+it in Favorites.</li>
+<li><strong>More &gt; Re-request Review…</strong>. Ask reviewers who
+already reviewed to look again.</li>
+<li><strong>More &gt; Ask Copilot to Review</strong>. Ask Copilot for a
+code review of this pull request.</li>
+<li><strong>More &gt; Agent Merge</strong>. Whether Copilot merges this
+pull request itself once it is ready, and how.</li>
+<li><strong>More &gt; Turn On Agent Merge</strong>. Let Copilot merge
+this pull request once its checks and reviews allow.</li>
+<li><strong>More &gt; Turn Off Agent Merge…</strong>. Stop Copilot
+merging this pull request.</li>
+<li><strong>More &gt; Dependency Review</strong>. What this pull request
+changes in the dependencies: each one added or removed, its licence, and
+its known vulnerabilities.</li>
+<li><strong>Details &gt; Subscribe or Unsubscribe…</strong>. Hear of all
+its activity, or only when you take part or are mentioned.</li>
+<li><strong>More &gt; React to a Comment…</strong>. Add a reaction to
+one of its comments, or take back one you gave.</li>
+<li><strong>More &gt; Dependabot Commands…</strong>. On a Dependabot
+pull request: rebase, recreate, merge, ignore a version, and more.</li>
+<li><strong>Details &gt; Related…</strong>. The issues, pull requests
+and discussions linked to it, and how each is linked.</li>
+<li><strong>More &gt; Open in github.dev</strong>. GitHub’s free web
+editor, at exactly this; nothing is created.</li>
+<li><strong>More &gt; Draft Description with AI…</strong>. A description
+drafted by AI from the changed files; opens as a draft.</li>
+<li><strong>More &gt; Draft Reviewer Brief with AI…</strong>. What a
+reviewer should check, drafted by AI from the changed files.</li>
+<li><strong>More &gt; Draft Release Notes with AI…</strong>. Release
+notes drafted by AI from the selected issues and pull requests
+only.</li>
+<li><strong>Close…</strong>. Close it with a reason, or reopen it.</li>
+<li><strong>More &gt; Assign to Copilot…</strong>. Ask Copilot to work
+on it.</li>
+<li><strong>Details &gt; Lock or Unlock Conversation…</strong>. Stop or
+allow new comments.</li>
+<li><strong>Details &gt; Pin or Unpin Issue</strong>. Pin it to the top
+of the issues list.</li>
+<li><strong>More &gt; Create Branch for This Issue…</strong>. Make a
+branch from the default branch, linked to it as its Development.</li>
+<li><strong>Details &gt; Set Issue Type…</strong>. Bug, feature, task
+and so on.</li>
+<li><strong>Properties…</strong>. Everything about this item on one
+sheet. Alt+Enter opens it from anywhere.</li>
+</ul>
+<h2 id="load-more">Load More</h2>
+<ul>
+<li><strong>Load More</strong>. Get the next page of sub-issues.</li>
+<li><strong>Load All…</strong>. Read all remaining pages for this
+parent.</li>
+</ul>
+<h2 id="placeholder">Placeholder</h2>
+<ul>
+<li><strong>Retry</strong>. Try loading the sub-issues again.</li>
+<li><strong>Why Did This Fail?</strong>. Read the last loading
+error.</li>
+</ul>
+</main>
+</body>
+</html>

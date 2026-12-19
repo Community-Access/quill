@@ -153,6 +153,11 @@ class WorkbenchActionsMixin:
         if row is None:
             self.show_node_menu()
             return
+        if getattr(self, "issue_context", None):
+            from quill.ui.github_workbench_context import popup
+
+            if popup(self):
+                return
         self._popup(self.list, *self.row_actions(row))
 
     def show_node_menu(self) -> None:

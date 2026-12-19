@@ -168,3 +168,27 @@ def test_a_read_only_account_sets_no_secret(bench, monkeypatch) -> None:
     plan = Plan("secrets", "TOKEN", "Set the secret", (Step("o/one", "set_secret"),))
     provider._run_plan("across_set_secret", plan, "Set", secret="x")
     assert "needs Full" in bench.said[-1]
+
+
+def test_e1_18_an_empty_secret_is_refused_with_a_reason_and_nothing_sent(
+    bench, monkeypatch
+) -> None:
+    """#4715 E1-18 (#3761): an empty value is said, not silently dropped."""
+    provider = bench.provider
+    _choose("o/one", "o/two")
+    api = FakeApi({
+        ("GET", "/repos/o/one"): _repo(),
+        ("GET", "/repos/o/two"): _repo(),
+        ("GET", "/repos/o/one/actions/secrets"): {"secrets": [{"name": "TOKEN"}]},
+        ("GET", "/repos/o/two/actions/secrets"): {"secrets": []},
+    })
+    monkeypatch.setattr(provider, "github_api", lambda: api)
+    _go(bench, NodeRef("", "across_by_secrets"))
+    (row,) = bench.rows
+    monkeypatch.setattr(provider, "_choose_many", lambda _t, _p, labels, _c: labels)
+    monkeypatch.setattr(provider, "_ask_secret", lambda _t, _p: "")
+    said: list[str] = []
+    monkeypatch.setattr(provider, "_say", lambda text, *a, **k: said.append(text))
+    provider._do_across_set_secret(None, row)
+    assert api.sent == []
+    assert said and "cannot be empty" in said[-1]

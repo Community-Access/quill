@@ -470,3 +470,52 @@ def test_readiness_warnings_for_long_recordings(tmp_path):
     assert not any(
         "dropped" in t for t in _texts(preflight(_on(_plan(tmp_path), "microphone"), quiet), "Warn")
     )
+
+
+def test_recovery_skips_a_disappearing_folder_only(tmp_path, monkeypatch):
+    first, gone, last = [work_folder(tmp_path / "demo.mp4", key) for key in ("a", "b", "c")]
+    for folder in (first, gone, last):
+        folder.mkdir()
+        SessionRecord(plan={}, output="demo.mp4", started="").save(folder)
+    original = Path.stat
+
+    def disappearing(path, *args, **kwargs):
+        if path == gone:
+            raise FileNotFoundError(path)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", disappearing)
+    assert set(find_unfinished([tmp_path])) == {first, last}
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("state", "unknown"),
+        ("state", 1),
+        ("plan", []),
+        ("markers", "abc"),
+        ("segments", [1]),
+        ("segments", [{"index": 1, "folder": "x", "duration": "unknown"}]),
+        ("output", 42),
+        ("started", []),
+        ("saved", 3),
+    ],
+)
+def test_damaged_session_is_named_without_hiding_a_good_recording(tmp_path, field, value):
+    from quill.core.demo_recording import SESSION_FILE
+    from quill.core.demo_unfinished import describe_unfinished
+
+    bad, good = [work_folder(tmp_path / "demo.mp4", key) for key in ("bad", "good")]
+    for folder in (bad, good):
+        folder.mkdir()
+        SessionRecord(plan={}, output="good.mp4", started="").save(folder)
+    file = bad / SESSION_FILE
+    data = json.loads(file.read_text("utf-8"))
+    data[field] = value
+    file.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(DemoRecordingError, match="damaged"):
+        SessionRecord.load(bad)
+    rows = {p: describe_unfinished(p) for p in find_unfinished([tmp_path])}
+    assert rows[bad].output is None
+    assert rows[good].name == "good"

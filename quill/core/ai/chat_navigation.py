@@ -171,6 +171,9 @@ def message_view_html(message: ChatMessage) -> str:
     from html import escape
 
     from quill.core.browser_preview import _render_markdown
+    from quill.core.preview_safety import offline_images
 
-    body = _render_markdown(nest_reply_headings(message.text, 3))
+    # A reply never makes the viewer fetch a picture by itself (#4695 C212).
+    with offline_images():
+        body = _render_markdown(nest_reply_headings(message.text, 3))
     return f"<h2>{escape(message.position)}</h2>\n{body}"

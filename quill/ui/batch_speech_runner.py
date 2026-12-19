@@ -693,6 +693,13 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
 
     spec = synthesis_spec(req)
     dictionaries = _active_pronunciation_dictionaries(frame, req.engine, req.source_folder)
+    from quill.ui.translation_destination import confirm_translation_destination
+
+    # C220-C222 (#4695): a server off this computer is the person's decision,
+    # however its address arrived (job file, chosen or discovered profile).
+    if not confirm_translation_destination(frame, req):
+        frame._set_status("Batch speech export cancelled")
+        return
     for_language = _build_translator(req)
     # Cost surfacing (roadmap §7): when cloud translated targets are configured,
     # estimate the combined translation + TTS cost from the corpus size (a byte

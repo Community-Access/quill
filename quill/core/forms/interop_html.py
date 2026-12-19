@@ -19,6 +19,7 @@ from html.parser import HTMLParser
 from typing import Any
 
 from quill.core.forms import model as M
+from quill.core.forms.errors import FormError
 from quill.core.forms.interop_common import ImportResult, safe_id
 
 _INPUT = {
@@ -35,6 +36,44 @@ _VALIDATION = {
     "pattern": "pattern",
 }
 _PROPS = ("autocomplete", "inputmode", "step")
+
+
+class FormActionRefused(FormError):
+    """A Save As Web Page address the form will not send answers to; the message says why."""
+
+    code = "QUILL-FORMS-HTML-ACTION-REFUSED"
+
+
+#: Plain http is allowed only to this computer, for trying a form out locally.
+_LOOPBACK = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def form_action_problem(action: str) -> str:
+    """Why *action* is not a place a web form may send answers, or "" when it is.
+
+    Empty (the form sends nothing) and https:// are accepted; plain http only
+    to this computer. Anything else -- another scheme, a user name or password
+    in the address, characters that do not belong in one -- is refused, so a
+    person's answers never travel in the clear (#4695 C230).
+    """
+    from quill.core.url_guard import web_url
+
+    text = (action or "").strip()
+    if not text:
+        return ""
+    if not web_url(text) or any(ch in text for ch in "\"<>'`"):
+        return "That is not a web address. Start it with https://, or leave it empty."
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(text)
+    if parts.scheme.lower() == "https":
+        return ""
+    if (parts.hostname or "").lower() in _LOOPBACK:
+        return ""
+    return (
+        "A web form sends people's answers only to an https:// address, so they are not "
+        "sent in the clear. Use the https:// address, or leave it empty."
+    )
 
 
 def _a(name: str, value: Any) -> str:
@@ -140,7 +179,15 @@ def _items(entries: list[M.Item], out: list[str]) -> None:
 
 
 def export_html(model: M.Model, *, action: str = "", standalone: bool = True) -> str:
-    """The form as HTML. ``action`` is where it submits; empty submits nowhere."""
+    """The form as HTML. ``action`` is where it submits; empty submits nowhere.
+
+    Raises :class:`FormActionRefused` for an *action* :func:`form_action_problem`
+    refuses, rather than writing it into the page.
+    """
+    problem = form_action_problem(action)
+    if problem:
+        raise FormActionRefused(problem)
+    action = action.strip()
     lang = model.get("language", "en")
     out = [f'<form{_a("action", action) if action else ""} method="post"{_a("lang", lang)}>']
     if model.get("title"):

@@ -182,8 +182,8 @@ class _Response:
 def _serve(monkeypatch: pytest.MonkeyPatch, body: bytes) -> None:
     headers = {"Content-Length": str(len(body)), "Content-Type": "text/markdown"}
     monkeypatch.setattr(
-        http_transport.urllib.request,
-        "urlopen",
+        http_transport,
+        "_open_direct",
         lambda request, timeout, context: _Response(body, headers),
     )
 
