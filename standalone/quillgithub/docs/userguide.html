@@ -243,6 +243,41 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-github-user-guide">Quill GitHub user guide</h1>
+<h2 id="verify-a-downloaded-file">Verify a downloaded file</h2>
+<p>Select a release and press Shift+F10. Choose Verify Downloaded File
+under More. Choose a local file in the Open dialog. Escape cancels. F1
+gives help. GitHub CLI checks the file against build provenance for the
+selected repository. It looks up the digest online and keeps the file on
+this computer.</p>
+<ul>
+<li>Verified means GitHub CLI confirmed the build provenance. Check the
+publisher separately. This check does not establish that a program is
+safe to run.</li>
+<li>Verification failed means the evidence did not match or was invalid.
+Check the file and repository with the publisher.</li>
+<li>Not verified means the result is unknown. Check CLI access and your
+connection or ask the publisher for evidence. No sign-in starts
+automatically.</li>
+</ul>
+<p>Use Release Evidence to browse records even without GitHub CLI. For
+immutable releases, check the repository properties first. Enable
+immutable releases before publishing. Prepare all files in a draft.
+Publishing locks the tag and files. Verification does not publish, sign
+or change anything.</p>
+<h2 id="workflow-starters-and-dependabot">Workflow starters and
+Dependabot</h2>
+<p>In New Workflow choose a local starter. Basic checkout, Python and
+Node use read-only contents access. In the editor select a job and
+choose Find Action. Search for checkout, setup-python or setup-node.
+Review the labelled input. Leave Pin checked for a fixed commit or clear
+it to follow v7. The step is appended. Review step order and job
+permissions before saving. Saving an edited workflow collects YAML
+comments at the top. Use source editing when comment position
+matters.</p>
+<p>In Dependabot Configuration, edit an entry. List reviewers and
+existing registry names separated by commas. Never enter passwords.
+Groups and cooldown take JSON objects. Ignore takes an array of rules.
+Use F1 for examples. Review the changes before confirming a save.</p>
 <h2 id="triage-and-review">Triage and review</h2>
 <p>New Issue can check for duplicates before the final preview. It asks
 before searching GitHub with words from the title. Cancel the final

@@ -4070,6 +4070,8 @@ Control coverage: 413 audited sites (413 helped).
 
 **Release Evidence.** Its commit, the checks that passed, where it deployed, whether it is immutable, and each file's attestations.
 
+**Verify Downloaded File.** Use GitHub CLI to verify a local file against this repository without upload.
+
 **Delete Release.** Delete it, and its tag if you say.
 
 **Compare With Previous.** Compare it with the one before: the previous tag or release, or a commit's parent.
@@ -5209,6 +5211,9 @@ Control coverage: 413 audited sites (413 helped).
 - `self._hide_btn`: With the cursor on a comment's line: fold it away for everyone for a reason, such as spam or off topic, without deleting it; or show a hidden one again.
 - `self._pin_btn`: With the cursor on a comment's line: pin it, so it shows first in the conversation for everyone, or unpin it.
 - `close_btn`: Close the timeline.
+#### GitHubWorkbenchEvidenceMixin (`quill/ui/github_workbench_evidence.py`)
+
+- `box`: Choose an existing file to check with GitHub CLI without uploading it.
 #### WorkbenchListDialog (`quill/ui/github_workbench_list_dialog.py`)
 
 - `self.details`: The selected row in full.
