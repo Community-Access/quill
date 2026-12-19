@@ -26,7 +26,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.menu_text import escape_mnemonic
-from quill.ui.workbench_frame_actions import intercept_issue, issue_verdict
+from quill.ui.workbench_frame_actions import issue_verdict
 
 __all__ = ["WorkbenchCommandsMixin", "bound_keys"]
 
@@ -348,8 +348,11 @@ class WorkbenchCommandsMixin:
     def run(self, command_id: str) -> None:
         """Do *command_id*: a menu row, a context-menu row or a key."""
         verb = command_id.rsplit(".", 1)[-1]
-        if intercept_issue(self, command_id):
-            return
+        if getattr(self, "issue_context", None):
+            from quill.ui.github_workbench_context import intercept
+
+            if intercept(self, command_id):
+                return
         actions = self._frame_actions()
         walk = getattr(self, "walk", None)  # a walk moves on when a command is done
         if command_id in self.provider.go_nodes:
@@ -434,6 +437,16 @@ class WorkbenchCommandsMixin:
         if text_box is not None:
             text_box.SelectAll()
             return
+        from quill.ui.workbench_tree_view import TreeRowView
+
+        view = getattr(self, "rows_view", None)
+        if isinstance(view, TreeRowView):
+            view.marked.update(view.keys)
+            for item in view.items:
+                view.control.SetItemBold(item, True)
+            self.status.refresh()
+            self.say_selection()
+            return
         self._select_all_suppress_refresh = True
         try:
             for index in range(self.list.GetItemCount()):
@@ -471,6 +484,8 @@ class WorkbenchCommandsMixin:
         if code == wx.WXK_ESCAPE and plain and self.stop_walk():
             return
         if code == wx.WXK_ESCAPE and plain:
+            if getattr(self, "stop_expansion", None) and self.stop_expansion():
+                return
             # Escape clears the filter first. From Details it returns to the list, so
             # leaving that pane never jumps the tree to another node (UX review item 36);
             # anywhere else it goes Back.
