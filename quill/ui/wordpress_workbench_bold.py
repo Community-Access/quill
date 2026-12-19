@@ -44,6 +44,7 @@ from quill.core.wordpress.workbench_rows import WbRow
 from quill.core.wordpress.workbench_snapshot import (
     COMPARE_OMITS,
     RESTORE_TERMS,
+    SNAPSHOT_FILE_LIMIT,
     compare_sites,
     restore_plan,
     run_restore,
@@ -264,7 +265,11 @@ class WorkbenchBoldCommands(
                 folder,
                 site=site,
                 media=media,
-                fetch=(lambda url: fetch_site_file(api, url)) if media else None,
+                fetch=(
+                    (lambda url: fetch_site_file(api, url, limit=SNAPSHOT_FILE_LIMIT))
+                    if media
+                    else None
+                ),
                 practice=self.is_practice(site),  # type: ignore[attr-defined]
             ),
             done,

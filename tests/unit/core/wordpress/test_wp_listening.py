@@ -259,10 +259,15 @@ def test_download_failures_are_a_plain_sentence(tmp_path) -> None:
 
     from quill.core.wordpress.api import WordPressApiError
 
-    def opener(_request, timeout=None):
+    def opener(_request, timeout=None, context=None):
         raise URLError("offline")
 
-    api = SimpleNamespace(_opener=opener, timeout=5, site_name="Community Radio")
+    api = SimpleNamespace(
+        _opener=opener,
+        timeout=5,
+        site_name="Community Radio",
+        address=SimpleNamespace(site_url="https://r"),
+    )
     with pytest.raises(WordPressApiError) as raised:
         le.download(api, "https://r/x.mp4", tmp_path / "x.mp4")  # type: ignore[arg-type]
     assert raised.value.plain.startswith("QUILL could not download x.mp4 from Community Radio")
