@@ -11,9 +11,12 @@ not a station. So each candidate is opened and only its headers and first
   :func:`~quill.core.radio.audio_sniff.read_hls`, and a playlist (M3U, PLS,
   XSPF, ASX) is as live as its first entry, read one level deep;
 * a web page, a 404 or an encrypted playlist is *not audio* and is left out;
-* anything that could not be answered -- a timeout, a refusal, a 403, a server
-  error, or the overall time running out -- stays listed as **not checked**, so
-  nothing disappears just because a server was slow.
+* anything that could not be answered -- a timeout, a refusal, a 401 or 403
+  (said as asking for a sign-in or subscription), a server error, or the
+  overall time running out -- stays listed as **not checked**, so nothing
+  disappears just because a server was slow;
+* a link whose address marks it as subscriber only is never opened at all: it
+  is :data:`SUBSCRIBER_ONLY`, listed last and said to need a subscription.
 
 ``icy-name``, ``icy-br`` and ``icy-genre`` are read from the headers so a
 checked row can say what it is. The checks run a few at a time
@@ -45,6 +48,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from quill.core.net_public import HttpReply, NotPublicAddress, RefusedAddress
+from quill.core.radio.address_kind import is_subscriber_only_url
 from quill.core.radio.audio_sniff import id3_tag_length, read_hls, sniff_codec
 
 __all__ = [
@@ -52,6 +56,10 @@ __all__ = [
     "FILE",
     "NOT_AUDIO",
     "UNCHECKED",
+    "SUBSCRIBER_ONLY",
+    "SUBSCRIBER_NOTE",
+    "SIGN_IN_NOTE",
+    "LIST_ORDER",
     "OUT_OF_TIME",
     "TOO_MANY",
     "HttpReply",
@@ -78,6 +86,20 @@ TOTAL_SECONDS = 20.0
 #: that was asked and timed out.
 TOO_MANY = "there were too many links to check them all"
 OUT_OF_TIME = "QUILL ran out of time before checking it"
+
+#: A link that is not a playable public stream: it plays only with a paid
+#: subscription's own key. Named from the address and never contacted
+#: (:func:`quill.core.radio.address_kind.is_subscriber_only_url`), so QUILL
+#: makes no attempt to get past the sign-in (#2350).
+SUBSCRIBER_ONLY = "subscriber only"
+SUBSCRIBER_NOTE = "it needs a paid subscription, so QUILL did not try to play or check it"
+#: Why a 401 or 403 stays "not checked": access was refused, not proven dead,
+#: and QUILL does not try to get around a sign-in.
+SIGN_IN_NOTE = "the server asks for a sign-in or subscription, so QUILL could not check it"
+
+#: The order a checked list is read in: live, not checked, audio files, then
+#: subscriber only ("" is a row no check was asked for).
+LIST_ORDER = {LIVE: 0, UNCHECKED: 1, "": 1, FILE: 2, SUBSCRIBER_ONLY: 3}
 
 _NAME_LIMIT = 60
 #: What a server says when nobody named the stream; the host is used instead.
@@ -171,9 +193,7 @@ def verdict_from_reply(reply: HttpReply, url: str) -> tuple[Verdict, str]:
     if reply.status in (404, 410):
         return Verdict(NOT_AUDIO, note=f"the server said it is gone ({reply.status})"), ""
     if reply.status in (401, 403):
-        return Verdict(
-            UNCHECKED, note=f"the server refused to let QUILL check ({reply.status})"
-        ), ""
+        return Verdict(UNCHECKED, note=f"{SIGN_IN_NOTE} ({reply.status})"), ""
     if reply.status >= 400:
         return Verdict(UNCHECKED, note=f"the server had an error ({reply.status})"), ""
     codec = sniff_codec(reply.body)
@@ -263,7 +283,8 @@ def check_urls(
 
     Every address gets a verdict. Those past *limit*, and those still waiting
     when the deadline passes, are :data:`UNCHECKED` -- listed, and said to be
-    unchecked, rather than dropped.
+    unchecked, rather than dropped. A subscriber-only address is never
+    opened: it is :data:`SUBSCRIBER_ONLY`, and takes none of *limit*.
 
     *on_verdict*, when given, is called with ``(url, verdict)`` from the worker
     thread as each check finishes, so a window can show the name a stream
@@ -280,8 +301,15 @@ def check_urls(
                 pass
         return verdict
 
+    # A subscriber-only link is never opened, and uses none of the limit (#2350).
+    paid = {
+        url: Verdict(SUBSCRIBER_ONLY, note=SUBSCRIBER_NOTE)
+        for url in urls
+        if is_subscriber_only_url(url)
+    }
+    urls = [url for url in urls if url not in paid]
     deadline = time.monotonic() + total_seconds
-    verdicts: dict[str, Verdict] = {url: Verdict(UNCHECKED, note=TOO_MANY) for url in urls[limit:]}
+    verdicts = {url: Verdict(UNCHECKED, note=TOO_MANY) for url in urls[limit:]} | paid
     to_check = list(dict.fromkeys(urls[:limit]))
     if not to_check:
         return verdicts
