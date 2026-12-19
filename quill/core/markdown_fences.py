@@ -28,6 +28,7 @@ it on subsequent fence lines.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 
 # Matches a fence line: up to 3 spaces of indent, then 3+ backticks or
 # tildes, then an optional info string (only meaningful for opening fences).
@@ -58,4 +59,30 @@ def fence_open_char(line: str) -> str | None:
     return "`" if fence[0] == "`" else "~"
 
 
-__all__ = ["_FENCE_PATTERN", "is_fence_line", "fence_open_char"]
+def fenced_lines(lines: Iterable[str]) -> list[bool]:
+    """For each line, whether it belongs to a fenced code block, fences included.
+
+    The one fence-tracking pass the heading scanners share (#3056): a closer
+    must use the opener's character, be at least as long, and carry no info
+    string; a backtick opener's info string may not contain a backtick. An
+    unclosed fence runs to the end of the document, as CommonMark says.
+    """
+    flags: list[bool] = []
+    open_char: str | None = None
+    open_length = 0
+    for line in lines:
+        match = _FENCE_PATTERN.match(line.rstrip("\r\n"))
+        fence = match.group("fence") if match is not None else ""
+        info = match.group("info") if match is not None else ""
+        if open_char is None:
+            if fence and not (fence[0] == "`" and "`" in info):
+                open_char, open_length = fence[0], len(fence)
+            flags.append(bool(open_char))
+            continue
+        flags.append(True)
+        if fence and fence[0] == open_char and len(fence) >= open_length and not info.strip():
+            open_char = None
+    return flags
+
+
+__all__ = ["_FENCE_PATTERN", "is_fence_line", "fence_open_char", "fenced_lines"]

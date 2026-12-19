@@ -22,7 +22,6 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from quill.core.github.actions_yaml import COMMENTS_NOTE
 from quill.core.github.workflow_authoring import (
     WorkflowDraft,
     dispatch_inputs,
@@ -68,6 +67,68 @@ __all__ = ["WorkflowEditorDialog"]
 
 class WorkflowEditorDialog(_Sheet):
     title = "Workflow Editor"
+    new_file = False
+
+    def show(self) -> str | None:
+        from quill.core.github.workflow_catalog import STARTERS, starter
+
+        if self.new_file:
+            index = self.choose(
+                "Workflow Starter", "Start with which local workflow?", list(STARTERS)
+            )
+            if index < 0:
+                self.dialog.Destroy()
+                return None
+            self.draft = starter(self.name.GetValue(), index)
+            self.refresh(job_index=0)
+        return super().show()
+
+    def add_action(self) -> None:
+        from quill.core.github.workflow_catalog import ACTIONS
+
+        job_id = self._selected_job()
+        if not job_id or job(self.draft, job_id).get("uses"):
+            self._announce("Choose a job with its own steps first.")
+            return
+        values = self.ask(
+            "Find an Action",
+            [
+                Field(
+                    "query",
+                    "Action name:",
+                    "",
+                    "Search the local catalogue or leave blank for all actions.",
+                )
+            ],
+        )
+        if values is None:
+            return
+        names = [n for n in ACTIONS if values["query"].strip().casefold() in n]
+        if not names:
+            self._announce("Search again with fewer letters.")
+            return
+        chosen = self.choose("Add Action", "Append which action?", names)
+        if chosen < 0:
+            return
+        name = names[chosen]
+        sha, key, label, default = ACTIONS[name]
+        fields = [
+            Field(key, label + ":", default, "The value to pass to " + key + "."),
+            Field(
+                "pin",
+                "Pin to commit " + sha,
+                True,
+                "Clear to track the moving v7 tag instead.",
+                "check",
+            ),
+        ]
+        data = self.ask(name, fields)
+        if data is None:
+            return
+        step = {"uses": name + "@" + (sha if data["pin"] else "v7"), "with": {key: data[key]}}
+        job(self.draft, job_id).setdefault("steps", []).append(step)
+        self.refresh(job_index=self.job_rows.selection())
+        self._announce(f"Added {name} to {job_id}.")
 
     def __init__(
         self,
@@ -127,6 +188,11 @@ class WorkflowEditorDialog(_Sheet):
             (
                 ("Add Jo&b...", "Add a job.", self.add_job),
                 ("Ed&it Job...", "Change the selected job's id, runner and needs.", self.edit_job),
+                (
+                    "Find &Action...",
+                    "Search official actions and add a pinned step.",
+                    self.add_action,
+                ),
                 ("Job &Steps...", "The selected job's steps, in order.", self.edit_steps),
                 (
                     "Job Permissions...",
@@ -153,7 +219,9 @@ class WorkflowEditorDialog(_Sheet):
             "What GitHub would sa&y:",
             "Each reason GitHub would reject this file, or that it is fine.",
         )
-        note = wx.StaticText(self.dialog, label=COMMENTS_NOTE)
+        note = wx.StaticText(
+            self.dialog, label="Saving moves workflow comments to the top of the file."
+        )
         note.SetName("About comments")
         self.root.Add(note, 0, wx.EXPAND | wx.ALL, 8)
         self.refresh()

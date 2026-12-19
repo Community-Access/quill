@@ -55,6 +55,12 @@ class QuillEditorHostMixin(EditorHostMixin):
     def _host_doc_key(self) -> int:
         return id(getattr(self, "document", None))
 
+    def _host_text_revision(self) -> tuple[object, int]:
+        # The Document counts its own edits (every EVT_TEXT goes through
+        # set_text), so a same-length edit moves this too (#4516).
+        revision = getattr(getattr(self, "document", None), "revision", None)
+        return (revision, int(self._host_control().GetLastPosition()))
+
     def _host_say(self, message: str) -> None:
         # _set_status speaks as well as showing; a second _announce would
         # double-speak (#728).

@@ -459,8 +459,8 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/copy_tray.py::_save": "content",
     "core/favorite_folders.py::save": "content",
     "core/header_footer_store.py::save": "content",
-    # GitHub templates, replies and pins are user content with tolerant readers.
     "core/github/access_templates.py::save": "content",
+    "core/github/handoffs.py::store_view": "content",
     "core/github/intake.py::replies": "content",
     "core/github/saved_items.py::save": "content",
     # Emoji picker recently-used + favorites: same shape and same tolerance as

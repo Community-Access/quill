@@ -196,8 +196,21 @@ def previous_block_start(text: str, cursor: int, pattern: str = "") -> int | Non
 
 def _heading_starts(text: str, markup_kind: str) -> list[int]:
     if markup_kind == "markdown":
-        pattern = re.compile(r"^[ \t]{0,3}#{1,6}\s+\S", re.MULTILINE)
-    elif markup_kind == "html":
+        # Fence-aware, and [ \t] rather than \s so a bare "#" line followed by
+        # text is not a heading (#3056). Split on "\n" alone so offsets match
+        # what a line start meant before (a form feed is not one).
+        from quill.core.markdown_fences import fenced_lines
+
+        atx = re.compile(r"[ \t]{0,3}#{1,6}[ \t]+\S")
+        lines = text.split("\n")
+        starts: list[int] = []
+        offset = 0
+        for line, fenced in zip(lines, fenced_lines(lines), strict=True):
+            if not fenced and atx.match(line):
+                starts.append(offset)
+            offset += len(line) + 1
+        return starts
+    if markup_kind == "html":
         pattern = re.compile(r"^[ \t]*<h[1-6]\b[^>]*>", re.MULTILINE | re.IGNORECASE)
     else:
         return []

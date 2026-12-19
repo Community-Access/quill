@@ -223,7 +223,10 @@ These are all working in the app right now:
   web links are checked over the network only if you allow it, and only after
   you confirm. Broken links are marked so you can review or repair them.
 - **Sync, smarter.** Sync only sends what changed (and any deletions), not the
-  whole library every time. If two devices edit the same note, the conflict
+  whole library every time. A note changed on one device simply takes that
+  change, and changes to different lines of a note on two devices combine. If
+  two devices change the same lines, the note keeps this device's version
+  until you choose, and the conflict
   shows up in Sync History with Use Local / Use Remote / Use Merged buttons.
   Below the list, **Selected conflict, both versions** (`Alt+V`) shows this
   device's version, the other device's, each line that differs marked as

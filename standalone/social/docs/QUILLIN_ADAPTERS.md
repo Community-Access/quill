@@ -13,8 +13,8 @@ existing, better-fitting extension point.
 ## Why Quill Social is different
 
 - Quill Social (`standalone/social`) is a **separate codebase** with its own
-  extension contract: `quill_social.adapters.base.NetworkAdapter`, resolved
-  per account by `quill_social.adapters.registry.adapter_for_account`. Each
+  extension contract: `quill.apps.social.adapters.base.NetworkAdapter`, resolved
+  per account by `quill.apps.social.adapters.registry.adapter_for_account`. Each
   network (Mastodon, Bluesky, Lemmy, RSS, OPDS, Telegram, Hacker News, the mock)
   is already a pluggable adapter behind one interface.
 - The main QUILL Quillins framework's app targets (`APP_IDS` in
@@ -37,7 +37,7 @@ class NetworkAdapter(Protocol):
 ```
 
 To add a network, implement that Protocol under
-`standalone/social/quill_social/adapters/` and register its builder in
+`quill/apps/social/adapters/` and register its builder in
 `adapters/registry.py` (the one place that maps an `Account` to its adapter and
 resolves credentials at the boundary, PRD 31.1). This mirrors, in Quill Social's
 own idiom, exactly what the main framework's `radio.directory` /

@@ -9,7 +9,7 @@ import threading
 import time
 import webbrowser
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -66,9 +66,7 @@ from quill.core.external_change import (
     ExternalChangeWatcher,
 )
 from quill.core.external_tools import (
-    copyable_install_command,
     get_external_tool_status,
-    get_external_tool_statuses,
 )
 from quill.core.features import (
     FEATURE_DEFINITIONS,
@@ -298,7 +296,7 @@ from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import pin_macos_text_area_role
 from quill.ui.announce_commands import AnnounceCommandsMixin
 from quill.ui.announce_shim import build_announcement
-from quill.ui.atomic_edit import replace_as_one_undo
+from quill.ui.atomic_edit import replace_as_one_undo, replace_changed_text
 from quill.ui.context_help import ContextHelpMixin, warm_help_topics
 from quill.ui.csv_grid import CsvGridSurface
 from quill.ui.dialog_contract import (
@@ -348,6 +346,7 @@ from quill.ui.main_frame_editor_parity import EditorParityAdapterMixin
 from quill.ui.main_frame_emoji_picker import EmojiPickerMixin
 from quill.ui.main_frame_equations import EquationsMixin
 from quill.ui.main_frame_external_change import ExternalChangeMixin
+from quill.ui.main_frame_external_tools import ExternalToolsDialogMixin
 from quill.ui.main_frame_format_codes import FormatCodesMixin
 from quill.ui.main_frame_forms import FormsMenuMixin
 from quill.ui.main_frame_gh_bridge import GhBridgeMixin
@@ -575,6 +574,9 @@ class _DocumentTab:
     _indent_tone_last_level: int = -1
     _language_profile: object = None
     _language_profile_pinned: bool = False
+    # The last language (or "__braille__") detection suggested for this tab, so
+    # one document's suggestion never silences another's (#4546).
+    _language_suggestion: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -603,6 +605,7 @@ _DIGIT_KEY_CODES: dict[int, int] = {ord(str(digit)): digit for digit in range(10
 
 class MainFrame(
     # Moved whole out of this class on 2026-10-17; listed first to keep their old precedence.
+    ExternalToolsDialogMixin,  # moved out with #3044's background probe, 2026-12-18
     BookmarksFoldsMixin,
     ReadAloudMixin,
     KeyCheatsheetMixin,  # moved out 2026-11-18
@@ -1016,7 +1019,6 @@ class MainFrame(
         self._trusted_locations = set() if safe_mode else load_trusted_locations()
         self.session_id = str(uuid4())
         self._recovery_offers = begin_session_for(self.settings, self.session_id, safe_mode)
-        self._last_autosave_at: datetime | None = None
         self._autosave_interval = timedelta(
             seconds=int(getattr(self.settings, "autosave_interval_seconds", 30))
         )
@@ -2703,7 +2705,8 @@ class MainFrame(
         return command_id.startswith(self._EXTEND_SELECTION_ACTION_COMMAND_PREFIXES)
 
     def _move_point(self, position: int) -> None:
-        capped = max(0, min(position, len(self.editor.GetValue())))
+        last = getattr(self.editor, "GetLastPosition", None)  # control units, where it has them
+        capped = max(0, min(position, last() if callable(last) else len(self.editor.GetValue())))
         self.editor.SetInsertionPoint(capped)
         self.editor.SetSelection(capped, capped)
 
@@ -3597,7 +3600,8 @@ class MainFrame(
         # sees the correct chrome even before the first document tab.
         editor = getattr(self, "editor", None)
         if editor is not None:
-            editor.SetForegroundColour(foreground)
+            with self._rich_author_colours_kept(foreground):  # #4514: SCF_ALL otherwise
+                editor.SetForegroundColour(foreground)
             editor.SetBackgroundColour(background)
             editor.Refresh()
         # With the theme: a theme change rebuilds the control's appearance and
@@ -7227,39 +7231,6 @@ class MainFrame(
                 return None
             return ("keep", "illuminate", "plain")[dialog.GetSelection()]
 
-    def _maybe_autosave(self) -> None:
-        if self._autosave_interval.total_seconds() <= 0:
-            return
-        now = datetime.now(UTC)
-        if (
-            self._last_autosave_at is not None
-            and now - self._last_autosave_at < self._autosave_interval
-        ):
-            return
-        # Skip snapshots when nothing has changed since the last one. This
-        # avoids spinning up identical 10 MB autosave files for a document
-        # that the user is just navigating through.
-        revision = getattr(self.document, "revision", 0)
-        last_revision = getattr(self, "_last_autosave_revision", None)
-        if last_revision == revision:
-            self._last_autosave_at = now
-            return
-        # Everything the writers need is captured here, on the UI thread, and
-        # nothing below this line touches wx (#1346): a multi-hundred-millisecond
-        # disk write mid-sentence was a periodic typing hitch on a large file.
-        # Rich tabs also snapshot the RTF bytes: TOM formatting never changes
-        # the plain text, so a text-only snapshot would lose formatting in a
-        # crash. Best-effort by the same contract as the text snapshot.
-        snapshot = replace(self.document)
-        rich_payload = self._rich_autosave_payload()
-        try:
-            caret = self.editor.GetInsertionPoint() if self.editor is not None else None
-        except Exception:  # noqa: BLE001 - a surface without a caret just skips it
-            caret = None
-        self._last_autosave_at = now
-        self._last_autosave_revision = revision
-        self._write_autosave_snapshot(snapshot, rich_payload, caret)
-
     def open_palette(self) -> None:
         """Open Command Palette (single press) or re-run last command (double press)."""
         if not hasattr(self, "_palette_dispatcher"):
@@ -7882,145 +7853,6 @@ class MainFrame(
         )
         self._set_status("Opened About QUILL Whisperer")
 
-    def show_external_tools_dialog(self) -> None:
-        wx = self._wx
-        statuses = get_external_tool_statuses()
-        dialog = wx.Dialog(
-            self.frame,
-            title="External Tools and Format Support",
-            size=dip_size(self.frame, 860, 620),
-        )
-        root = wx.BoxSizer(wx.VERTICAL)
-        root.Add(
-            wx.StaticText(
-                dialog,
-                label=(
-                    "Quill can grow with optional external tools. Each tool below explains what "
-                    "it unlocks, how Quill uses it, and how to install it safely if you want it."
-                ),
-            ),
-            0,
-            wx.ALL | wx.EXPAND,
-            8,
-        )
-        choices = [status.name for status in statuses]
-        chooser = wx.ListBox(dialog, choices=choices)
-        set_accessible_name(chooser, "External tools")
-        chooser.SetSelection(0 if choices else wx.NOT_FOUND)
-        details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(details, "Tool details")
-        set_spoken_name(details, "Tool details")
-        copy_button = wx.Button(dialog, label="Copy Install Command")
-        website_button = wx.Button(dialog, label="Open Website")
-        wizard_button = wx.Button(dialog, label="Open Wizard")
-        close_button = wx.Button(dialog, id=wx.ID_OK, label="Close")
-
-        touch_points = {
-            "pandoc": (
-                "Pandoc Conversion Wizard",
-                "Document conversion into Markdown, HTML, or plain text tabs",
-            ),
-            "libreoffice": (
-                "Future office conversion fallback",
-                "Difficult legacy office imports and format repair",
-            ),
-            "tidy_html5": (
-                "Future HTML validation",
-                "Check HTML exports and authoring output before handoff",
-            ),
-            "pymarkdownlnt": (
-                "Future Markdown validation",
-                "Lint Markdown structure and style without Node.js or Java",
-            ),
-        }
-
-        def selected_status() -> object | None:
-            selection = chooser.GetSelection()
-            if selection == wx.NOT_FOUND:
-                return None
-            return statuses[selection]
-
-        def refresh_details() -> None:
-            status = selected_status()
-            if status is None:
-                details.SetValue("No external tools are registered.")
-                copy_button.Enable(False)
-                website_button.Enable(False)
-                wizard_button.Enable(False)
-                return
-            touch_lines = touch_points.get(status.tool_id, ())
-            lines = [status.definition.description, ""]
-            lines.append(f"Category: {status.definition.category}")
-            if status.installed:
-                lines.append(f"Status: installed via {status.source}")
-                if status.path:
-                    lines.append(f"Path: {status.path}")
-                if status.version:
-                    lines.append(f"Version: {status.version}")
-            else:
-                lines.append("Status: not installed yet")
-                lines.append("Install command:")
-                lines.append(status.definition.install_command)
-            lines.extend(["", "What this unlocks in Quill:"])
-            lines.extend(f"- {item}" for item in status.definition.capabilities)
-            if touch_lines:
-                lines.extend(["", "Suggested first touch points:"])
-                lines.extend(f"- {item}" for item in touch_lines)
-            if status.definition.category == "validation":
-                lines.extend([
-                    "",
-                    "Why Quill recommends this:",
-                    "- It adds validation value without pulling in Node.js or Java.",
-                ])
-            lines.extend(["", f"Learn more: {status.definition.website_url}"])
-            details.SetValue("\n".join(lines))
-            copy_button.Enable(True)
-            website_button.Enable(True)
-            wizard_button.Enable(status.tool_id == "pandoc")
-
-        def copy_install_command() -> None:
-            status = selected_status()
-            if status is None:
-                return
-            if not self._copy_to_clipboard(copyable_install_command(status.tool_id)):
-                self._set_status("Clipboard is unavailable")
-                return
-            self._set_status(f"Copied install command for {status.name}")
-
-        def open_website() -> None:
-            status = selected_status()
-            if status is None:
-                return
-            webbrowser.open(status.definition.website_url)
-            self._set_status(f"Opened website for {status.name}")
-
-        def open_wizard() -> None:
-            status = selected_status()
-            if status is None or status.tool_id != "pandoc":
-                return
-            dialog.EndModal(wx.ID_OK)
-            self.open_pandoc_wizard()
-
-        chooser.Bind(wx.EVT_LISTBOX, lambda _e: refresh_details())
-        copy_button.Bind(wx.EVT_BUTTON, lambda _e: copy_install_command())
-        website_button.Bind(wx.EVT_BUTTON, lambda _e: open_website())
-        wizard_button.Bind(wx.EVT_BUTTON, lambda _e: open_wizard())
-        close_button.Bind(wx.EVT_BUTTON, lambda _e: dialog.EndModal(wx.ID_OK))
-
-        root.Add(chooser, 0, wx.ALL | wx.EXPAND, 8)
-        root.Add(details, 1, wx.ALL | wx.EXPAND, 8)
-        buttons = wx.BoxSizer(wx.HORIZONTAL)
-        buttons.Add(copy_button, 0, wx.RIGHT, 6)
-        buttons.Add(website_button, 0, wx.RIGHT, 6)
-        buttons.Add(wizard_button, 0, wx.RIGHT, 6)
-        buttons.AddStretchSpacer(1)
-        buttons.Add(close_button, 0)
-        root.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
-        dialog.SetSizer(root)
-        refresh_details()
-        apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
-        self._show_modal_dialog(dialog, "External Tools and Format Support")
-
     def _create_named_scratch_tab(self, title: str, text: str) -> None:
         index = self._create_document_tab(
             Document(text=text, path=None, modified=False),
@@ -8518,7 +8350,7 @@ class MainFrame(
         if choice_name == auto:
             tab._language_profile_pinned = False
             tab._language_profile = get_profile_for_path(tab.document.path)
-            self._last_language_suggestion = None  # allow auto-detection to re-suggest
+            tab._language_suggestion = None  # allow auto-detection to re-suggest
             self._apply_statusbar_layout()
             self._request_menu_refresh()
             self._set_status_quiet("Language: auto-detect from file")
@@ -10608,12 +10440,11 @@ class MainFrame(
         if not corrections:
             self._set_status("AI spell check: no issues found.")
             return
-        from quill.ui.ai_spell_check_dialog import AISpellCheckDialog
+        from quill.ui.ai_spell_check_dialog import AISpellCheckDialog, apply_corrections_to_editor
 
         dlg = AISpellCheckDialog(self.frame, text, corrections, self._show_modal_dialog)
-        new_text, count = dlg.show()
-        if count > 0:
-            self.editor.SetValue(new_text)
+        if dlg.show()[1] > 0:
+            count = apply_corrections_to_editor(self.editor, dlg.accepted_corrections)
             self._set_status(f"AI spell check: {count} correction(s) applied.")
         else:
             self._set_status("AI spell check: no corrections applied.")
@@ -10630,17 +10461,15 @@ class MainFrame(
         paragraphs = [p for p in text.split("\n\n") if p.strip()]
         if not paragraphs:
             paragraphs = [text]
-        from quill.core.ai.spell_check import apply_corrections
         from quill.ui.ai_spell_check_dialog import (
             AISpellCheckInteractiveDialog,
+            apply_corrections_to_editor,
             select_error_in_editor,
         )
 
         def _apply_accepted(accepted_corrections: list) -> None:
-            current = str(self.editor.GetValue())
-            new_text, count = apply_corrections(current, accepted_corrections)
+            count = apply_corrections_to_editor(self.editor, accepted_corrections)
             if count > 0:
-                self.editor.SetValue(new_text)
                 self._set_status(f"AI spell check: {count} correction(s) applied.")
 
         dlg = AISpellCheckInteractiveDialog(
@@ -10693,8 +10522,10 @@ class MainFrame(
 
         dlg = AIGrammarCheckDialog(self.frame, text, issues, self._show_modal_dialog)
         new_text, count = dlg.show()
-        if count > 0:
-            self.editor.SetValue(new_text)
+        # Only onto the text it was checked against: positions from a stale copy
+        # would rewrite whatever now sits there (#3544's grammar sibling).
+        current = self.editor.GetValue()
+        if count > 0 and current == text and replace_changed_text(self.editor, text, new_text):
             self._set_status(f"AI grammar check: {count} fix(es) applied.")
         else:
             self._set_status("AI grammar check: no fixes applied.")
@@ -10737,7 +10568,7 @@ class MainFrame(
                 if start != end:
                     self.editor.Replace(start, end, new_text)
             else:
-                self.editor.SetValue(new_text)
+                replace_changed_text(self.editor, self.editor.GetValue(), new_text)
             self._set_status("Translation applied.")
 
         def _on_new_doc(new_text: str, lang_name: str) -> None:
@@ -12179,6 +12010,7 @@ class MainFrame(
             current_text[start:end],
             replacement,
             position=start,
+            result=updated_text,
         )
         self._atomic_replace(start, end, replacement)
         self.editor.SetSelection(start, start + len(replacement))
@@ -12196,7 +12028,9 @@ class MainFrame(
         message = str(getattr(self, "_status_message", "") or "").strip()
         return message or "Edit"
 
-    def record_edit(self, action: str, before: str, after: str, *, position: int = -1) -> None:
+    def record_edit(
+        self, action: str, before: str, after: str, *, position: int = -1, result: str | None = None
+    ) -> None:
         """Put one edit in the shared journal. Never raises.
 
         Never raises because it is bookkeeping on the edit path: a journal that
@@ -12204,7 +12038,7 @@ class MainFrame(
         (being told what changed) is worth strictly less than the edit itself.
         """
         try:
-            self.doc_text.record(action, before, after, position=position)
+            self.doc_text.record(action, before, after, position=position, result=result)
         except Exception:  # noqa: BLE001 - bookkeeping must never break an edit
             return
 

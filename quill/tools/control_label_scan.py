@@ -100,12 +100,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 #: Where the windows live. ``quill/ui`` is the editor shell and its dialogs;
 #: ``quill/apps`` is every QuillVille app. Nothing else builds a window that a
 #: listener reaches -- ``standalone/`` is a packaging shell by house rule.
-#: Quill Social is the one app whose windows live under ``standalone/`` (its own
-#: package, with a network-adapter plugin contract), so its UI is scanned too.
 SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/**/*.py",
     "quill/apps/**/*.py",
-    "standalone/social/quill_social/ui/**/*.py",
 )
 
 #: The controls that need a name and cannot supply one themselves. A
