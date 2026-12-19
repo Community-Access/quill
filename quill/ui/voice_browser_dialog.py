@@ -464,8 +464,8 @@ class VoiceBrowserDialog:
         elif eng == "piper" and not eng_ok:
             self._download_btn.SetLabel("&Download Piper Engine (~22 MB)...")
             self._download_btn.Show(True)
-        elif eng == "piper":
-            self._download_btn.SetLabel("&Download Piper Voice...")
+        elif eng in ("piper", "phonon"):  # Phonon here: an optional voice (#4448)
+            self._download_btn.SetLabel(f"&Download {eng.capitalize()} Voice...")
             self._download_btn.Show(True)
         elif eng == "kokoro" and not eng_ok:
             # Kokoro ships as one pack; once the models are downloaded there is
@@ -516,6 +516,7 @@ class VoiceBrowserDialog:
             return
 
         v = self._displayed_voices[idx]
+        self._download_btn.Enable(voice_browser_settings.download_allowed(eng, v))
         ready = self._voice_is_ready(eng, v)
         has_sample = bool(self._has_preview_sample(eng, v.id))
         accent = getattr(v, "accent", "")
@@ -526,7 +527,7 @@ class VoiceBrowserDialog:
             hint = voice_browser_settings.missing_hint(eng)
             detail = f"{detail} — {hint}" if detail else hint
         elif not getattr(v, "installed", True):
-            not_dl = "Not downloaded. Preview plays a sample; use Download Voice for full quality."
+            not_dl = voice_browser_settings.not_downloaded_hint(eng)
             detail = f"{detail} — {not_dl}" if detail else not_dl
         self._detail_lbl.SetLabel(detail)
         # Preview works when the voice is ready (real synthesis) or when a

@@ -107,8 +107,26 @@ def row_labels(engine: str, voices: list[Any]) -> list[str]:
         description = getattr(voice, "description", "")
         meta = " · ".join(value for value in (accent, description) if value)
         tag = "" if getattr(voice, "installed", True) else missing
+        if tag and engine == "phonon" and voice.id.startswith("phonon-extra:"):
+            # An optional Gradium voice: Phonon itself works, this one voice
+            # is simply not downloaded yet (#4448).
+            if missing == "":
+                tag = "  [not downloaded]"
         labels.append(f"{voice.name}  —  {meta}{tag}" if meta else f"{voice.name}{tag}")
     return labels
+
+
+def download_allowed(engine: str, voice: Any) -> bool:
+    """Phonon's own voices ship with it; only an optional Gradium voice downloads."""
+    if engine != "phonon":
+        return True
+    return str(voice.id).startswith("phonon-extra:") and not getattr(voice, "installed", True)
+
+
+def not_downloaded_hint(engine: str) -> str:
+    if engine == "phonon":
+        return "Not downloaded. Download Voice gets it from Gradium under Apache 2.0."
+    return "Not downloaded. Preview plays a sample; use Download Voice for full quality."
 
 
 def missing_hint(engine: str) -> str:
