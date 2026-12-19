@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from html.parser import HTMLParser
 
 import pytest
 
@@ -92,10 +93,33 @@ def test_the_ai_viewer_never_loads_a_remote_picture() -> None:
         ('<object data="data:text/html,x"></object>', "data:text"),
         ('<iframe srcdoc="<script>alert(1)</script>"></iframe>', "alert"),
         ("<SCRIPT>alert(1)</SCRIPT >", "alert"),
+        ("<ScRiPt src=x>alert(2)</sCrIpT>", "alert"),
     ],
 )
 def test_an_opened_html_document_loses_active_content(hostile: str, gone: str) -> None:
     assert gone not in sanitize_html(hostile)
+
+
+class _ScriptTags(HTMLParser):
+    """Every <script> start tag's attributes, as a browser's tokenizer sees them."""
+
+    def __init__(self, page: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.scripts: list[dict[str, str | None]] = []
+        self.feed(page)
+        self.close()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "script":  # the parser lower-cases tag names: <SCRIPT>, <ScRiPt> too
+            self.scripts.append(dict(attrs))
+
+
+@pytest.mark.parametrize(
+    "hostile",
+    ["<script>alert(1)</script>", "<SCRIPT>alert(1)</SCRIPT>", "<ScRiPt>alert(1)</sCrIpT>"],
+)
+def test_no_script_element_survives_in_any_letter_case(hostile: str) -> None:
+    assert _ScriptTags(sanitize_html(f"<p>a</p>{hostile}<p>b</p>")).scripts == []
 
 
 def test_sanitizing_keeps_ordinary_markup() -> None:
@@ -110,8 +134,8 @@ def test_the_preview_page_runs_only_its_own_nonce_stamped_scripts() -> None:
     nonce = re.search(r"'nonce-([^']+)'", policy.group(1))
     assert nonce is not None
     assert "default-src 'none'" in policy.group(1)
-    scripts = re.findall(r"<script[^>]*>", page)
-    assert scripts and all(f'nonce="{nonce.group(1)}"' in tag for tag in scripts)
+    scripts = _ScriptTags(page).scripts
+    assert scripts and all(tag.get("nonce") == nonce.group(1) for tag in scripts)
     anchored = render_preview_html("T", "# Hello", "markdown", start_anchor="hello")
-    assert all("nonce=" in tag for tag in re.findall(r"<script[^>]*>", anchored))
+    assert all(tag.get("nonce") for tag in _ScriptTags(anchored).scripts)
     assert render_preview_html("T", "x", "markdown") != render_preview_html("T", "x", "markdown")
