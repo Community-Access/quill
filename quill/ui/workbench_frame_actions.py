@@ -162,7 +162,14 @@ class WorkbenchActionsMixin:
                 sub.Bind(wx.EVT_MENU, lambda _e, q=qualifier, h=hide: apply(q, hide=h), item)
             menu.AppendSubMenu(sub, lettered(title, taken))
 
-    def show_row_menu(self) -> None:
+    def show_row_menu(self, event: Any = None) -> None:
+        position = None
+        if event is not None and getattr(self, "issue_context", None):
+            from quill.ui.github_workbench_context import menu_target
+
+            show, position = menu_target(self, event)
+            if not show:
+                return
         row = self.selected_row()
         if row is None:
             self.show_node_menu()
@@ -170,7 +177,7 @@ class WorkbenchActionsMixin:
         if getattr(self, "issue_context", None):
             from quill.ui.github_workbench_context import popup
 
-            if popup(self):
+            if popup(self, position):
                 return
         self._popup(self.list, *self.row_actions(row))
 

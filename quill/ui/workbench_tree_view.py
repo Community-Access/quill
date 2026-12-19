@@ -46,7 +46,7 @@ class _Rows:
     def bind(self, frame):
         import wx
 
-        self.control.Bind(wx.EVT_CONTEXT_MENU, lambda event: frame.show_row_menu())
+        self.control.Bind(wx.EVT_CONTEXT_MENU, frame.show_row_menu)
         self.control.Bind(self.selection, frame._on_row_selected)
         self.control.Bind(self.activation, lambda event: frame.default_action())
 
