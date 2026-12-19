@@ -456,7 +456,7 @@ def edit_preferences(
             )
         )
         with wx.FontDialog(dialog, data) as picker:
-            if picker.ShowModal() != wx.ID_OK:
+            if show_modal_dialog(picker, "Font") != wx.ID_OK:  # not ShowModal (#3184)
                 return
             font = picker.GetFontData().GetChosenFont()
         chosen["name"], chosen["size"] = font.GetFaceName(), font.GetPointSize()
