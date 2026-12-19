@@ -467,5 +467,7 @@ def run_whole_file(
     if progress is not None:
         progress(0.99, audio)
     from quill.core.windows_dictation.file_transcript import FileTranscript as Made
+    from quill.core.windows_dictation.file_writer import commands_written_sentence
 
-    return Made(paragraphs, audio, clock() - started)
+    said = commands_written_sentence(writer.commands_written)  # #3572
+    return Made(paragraphs, audio, clock() - started, said)
