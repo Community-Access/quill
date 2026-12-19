@@ -2703,7 +2703,7 @@ class MainFrame(
         return command_id.startswith(self._EXTEND_SELECTION_ACTION_COMMAND_PREFIXES)
 
     def _move_point(self, position: int) -> None:
-        capped = max(0, min(position, len(self.editor.GetValue())))
+        capped = max(0, min(position, self.editor.GetLastPosition()))  # control units
         self.editor.SetInsertionPoint(capped)
         self.editor.SetSelection(capped, capped)
 

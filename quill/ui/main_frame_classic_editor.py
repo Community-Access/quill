@@ -128,11 +128,18 @@ class ClassicEditorMixin:
         does to a search) is one key along, in ``describe_character_detail``.
         QUILL Lite has split them this way since it shipped (bad.md P1.13).
         """
-        description = describe_character(self.editor.GetValue(), self.editor.GetInsertionPoint())
+        description = describe_character(*self._text_and_caret_index())
         # _set_status speaks it and leaves it in the status bar to be read
         # again. An _announce beside it would say the same sentence twice
         # (the #728 double-announce).
         self._set_status(description.summary)
+
+    def _text_and_caret_index(self) -> tuple[str, int]:
+        """The editor's text and the caret as an index into it (#4525: emoji are two)."""
+        from quill.core.text_units import text_index
+
+        text = self.editor.GetValue()
+        return text, text_index(text, self.editor.GetInsertionPoint())
 
     def describe_character_detail(self) -> None:
         """The full character description, in a window that can be read line by line.
@@ -144,7 +151,7 @@ class ClassicEditorMixin:
         from quill.core.help import HelpTopic
         from quill.ui.context_help import ContextHelpDialog
 
-        description = describe_character(self.editor.GetValue(), self.editor.GetInsertionPoint())
+        description = describe_character(*self._text_and_caret_index())
         topic = HelpTopic(
             id="character_inspector",
             title="Character at Cursor",
