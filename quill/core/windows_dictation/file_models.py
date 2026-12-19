@@ -59,6 +59,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from quill.core.windows_dictation.model_catalog import DownloadableModel, downloadable
+from quill.core.windows_dictation.speed_check import _CAPABLE_TINY, _WEAK_TINY
+from quill.core.windows_dictation.speed_check import BUILT_IN_COST as _BUILT_IN_COST
 
 __all__ = [
     "FILE_CONSENT_TEXT",
@@ -121,12 +123,6 @@ def file_rank(language: str = "en") -> tuple[str, ...]:
     return FILE_RANK if language == "en" else FILE_RANK_OTHER
 
 
-#: The built-in engines' cost, as a multiple of Moonshine tiny's: Whisper
-#: tiny.en measured 0.20 against Moonshine tiny's 0.05 (2026-10-05).
-_BUILT_IN_COST = {"moonshine": 1.0, "whisper": 4.0}
-#: Moonshine tiny's seconds per second of speech on one thread, on a modest and
-#: a capable computer (speed_check's own fallback figures).
-_WEAK_TINY, _CAPABLE_TINY = 0.12, 0.05
 #: Two threads are not twice one: measured about 1.6 times on the dictbench
 #: machine for the transducer and Whisper models.
 _TWO_THREADS = 1.6

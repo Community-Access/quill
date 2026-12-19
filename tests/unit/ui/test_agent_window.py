@@ -428,3 +428,151 @@ def test_tagged_sdk_progress_is_written_and_announced(world) -> None:
 
     assert summary in window.transcript.GetValue()
     assert world.said == [summary]
+
+
+def test_an_update_will_not_restart_under_a_running_task_or_an_unsent_instruction(
+    world,
+) -> None:
+    """#2560: the window tells the shared updater what a restart would lose."""
+    from quill.core.work_in_progress import why_not_now
+
+    harness = _Harness([], block=threading.Event())
+    window = world.make(harness, submit=lambda *a, **k: None)
+    window.Show()
+    window.instruction.SetValue("Fix the headings")
+    assert why_not_now() == "An instruction typed in Do a Document Task has not been sent"
+    window.send()
+    assert why_not_now() == "Do a Document Task is still running a task"
+    window.stop()
+    window._running = False  # the worker would report the stop on the UI thread
+    assert why_not_now() == ""
+    window.Hide()
+    window.instruction.SetValue("Draft")
+    assert why_not_now() == ""  # a closing window holds nothing back
+
+
+# -- why a task stopped (#2612), a hold at a limit (#2617), ask-first (#2578) ------ #
+
+
+class _Ending(_Harness):
+    """A harness whose sessions end with the next scripted result, nothing else."""
+
+    def __init__(self, results: list[HarnessResult], script=()) -> None:
+        super().__init__(list(script))
+        self.results = results
+
+    def start_tool_session(self, agent, ctx, tools, approver, emit, **_kwargs):
+        session = super().start_tool_session(agent, ctx, tools, approver, emit)
+        result = self.results.pop(0)
+        run = session.run
+
+        def _run() -> HarnessResult:
+            run()
+            return result
+
+        session.run = _run
+        return session
+
+
+def test_a_failure_says_its_layer_and_keeps_the_raw_words_a_line_below(world) -> None:
+    from quill.core.ai.copilot_chat_parts import CopilotSignInEnded
+
+    raw = str(CopilotSignInEnded("GitHub answered 401 for the token."))
+    window = world.make(_Ending([HarnessResult("error", error=raw)]))
+
+    _type(window, "Fix the headings.")
+
+    spoken = world.said[-1]
+    assert spoken.startswith("The task could not finish.")
+    assert "Your GitHub sign-in for Copilot has ended" in spoken
+    assert "QUILL-" not in spoken and "401" not in spoken  # the detail is not spoken
+    assert window.transcript.GetValue().rstrip().endswith(f"Details: {raw}")
+
+
+def test_a_declined_reply_is_its_own_state_and_is_never_resent(world) -> None:
+    harness = _Ending([HarnessResult("completed", "I'm sorry, but I can't help with that.")])
+    window = world.make(harness)
+
+    _type(window, "Write something.")
+
+    assert world.said[-1].startswith("Declined.")
+    assert "The AI declined this request." in world.said[-1]
+    assert window.status.GetValue() == "Using GitHub Copilot. Declined."
+    assert len(harness.sessions) == 1
+
+
+def test_a_limit_pauses_and_only_resume_sends_again(world) -> None:
+    from quill.core.ai.copilot_chat_parts import CopilotLimitReached
+
+    limit = HarnessResult("error", error=str(CopilotLimitReached("Quota spent.")))
+    harness = _Ending([limit, HarnessResult("completed", "Finished the headings.")])
+    window = world.make(harness)
+
+    _type(window, "Fix the headings.")
+
+    assert len(harness.sessions) == 1  # nothing resubmitted on its own
+    assert world.said[-1].startswith("Paused.")
+    assert "Nothing was sent again" in world.said[-1]
+    assert window.status.GetValue().startswith(
+        "Using GitHub Copilot. Paused: your GitHub Copilot limit is reached"
+    )
+    assert window.resume_button.IsEnabled() and window.stop_button.IsEnabled()
+
+    window.resume()
+
+    assert len(harness.sessions) == 2
+    assert "Resumed at your request" in window.transcript.GetValue()
+    assert world.said[-1].startswith("Done.")
+    assert not window.resume_button.IsEnabled()
+
+
+def test_stop_cancels_a_hold(world) -> None:
+    from quill.core.ai.chatgpt_errors import ChatGptLimitError
+
+    harness = _Ending([HarnessResult("error", error=str(ChatGptLimitError("Plan used.")))])
+    window = world.make(harness)
+    _type(window, "Fix it.")
+
+    window.stop()
+
+    assert world.said[-1] == "Stopped. The paused task will not resume."
+    assert not window.resume_button.IsEnabled() and not window.stop_button.IsEnabled()
+    window.resume()
+    assert world.said[-1] == "There is no paused task to resume."
+    assert len(harness.sessions) == 1
+
+
+def test_allow_for_this_task_is_named_shown_and_one_step_from_ask_first(world) -> None:
+    world.answers.extend([ApprovalChoice.TASK, ApprovalChoice.ONCE])
+    jobs: list[Any] = []
+    harness = _Harness(_BOLD, block=threading.Event())
+    window = world.make(harness, submit=lambda name, work, **k: jobs.append((name, work, k)))
+    _type(window, "Bold it.")
+    name, work, callbacks = jobs[0]
+
+    # The grant happens on the worker; run its first half here, as the engine would.
+    session = harness.sessions[0]
+    session.tools.gate.begin_task(session.approver)
+    session.tools.call(*_BOLD[0])
+    assert "Allowed for this task:" in window.transcript.GetValue()
+    assert window.status.GetValue().endswith("Working. Some steps allowed for this task.")
+    assert session.tools.gate.granted_for_task(_BOLD[0][0])
+
+    window.ask_first()
+
+    assert world.said[-1].startswith("Asking first again.")
+    assert not session.tools.gate.granted_for_task(_BOLD[0][0])
+    assert "allowed for this task" not in window.status.GetValue()
+    window.ask_first()
+    assert world.said[-1] == "Every step already asks first."
+
+
+def test_a_grant_never_outlives_its_task_and_is_never_the_default(world) -> None:
+    world.answers.append(ApprovalChoice.TASK)
+    window = world.make(_Harness(_BOLD))
+    assert "allowed" not in window.status.GetValue()
+
+    _type(window, "Bold it.")
+
+    assert "allowed for this task" not in window.status.GetValue()
+    assert window._granted is False

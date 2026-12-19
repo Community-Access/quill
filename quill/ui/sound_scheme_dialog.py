@@ -59,6 +59,7 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.sound_event_labels import EVENT_GROUPS, GROUP_FOR, label_for
+from quill.ui.sound_scheme_switch import choices_snapshot, confirm_switch
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["SoundSchemeDialog", "SoundSchemeResult", "draft_for_pack", "known_events"]
@@ -121,6 +122,7 @@ class SoundSchemeDialog:
         self._announce = announce or (lambda _m: None)
         self._saved_pack = current_pack
         self._changed = False
+        self._kept_choices = choices_snapshot(draft)  # unsaved = differs from this
         #: (event id, group) in display order, so the list index maps back to an
         #: event without a second lookup table to keep in step.
         self._rows: list[str] = []
@@ -443,6 +445,12 @@ class SoundSchemeDialog:
         if index < 0 or index >= len(self._schemes):
             return
         name, value = self._schemes[index]
+        if value == self._saved_pack:
+            return
+        if not confirm_switch(self.dialog, self._draft, self._kept_choices, name):
+            where = {pack: i for i, (_name, pack) in enumerate(self._schemes)}
+            self.scheme_choice.SetSelection(where.get(self._saved_pack, 0))
+            return
         self._saved_pack = value
         self._changed = True
         self._announce(
@@ -465,6 +473,7 @@ class SoundSchemeDialog:
         self._draft.removed.clear()
         self._draft.base_dir = path if path is not None and path.is_dir() else None
         self._draft.base_events = _manifest_events(path)
+        self._kept_choices = choices_snapshot(self._draft)
 
     def _save_as(self) -> None:
         with wx.TextEntryDialog(
@@ -486,6 +495,7 @@ class SoundSchemeDialog:
             return
         self._saved_pack = str(path)
         self._changed = True
+        self._kept_choices = choices_snapshot(self._draft)
         self._refresh_scheme_choices(select=str(path))
         self._announce(
             f"Saved as {name}, and it is now the scheme in use. It is a folder you "

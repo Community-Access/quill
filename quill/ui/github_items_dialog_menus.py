@@ -381,7 +381,9 @@ class GitHubItemsMenusMixin:
             title=model_label(model),
             subtitle=getattr(model, "state", "") or "",
         )
-        if self._saved.add_favorite(entry):
+        if self._saved.remove_favorite(entry.key):
+            self._announce(f"Removed {entry.title} from favorites.")
+        elif self._saved.add_favorite(entry):
             self._announce(f"Favorited {entry.title}")
         else:
-            self._announce(f"{entry.title} is already a favorite")
+            self._announce("Could not save this favorite. Check the repository and try again.")

@@ -326,7 +326,7 @@ class SmallerCopy:
 
 def make_smaller_copy(data: bytes, max_width: int, format_name: str) -> SmallerCopy:
     """Shrink *data* to at most *max_width* wide, keeping proportions. On this computer."""
-    from PIL import Image
+    from PIL import Image, ImageOps
 
     fmt = next((f for f in SMALLER_FORMATS if f[0].lower() == format_name.lower()), None)
     if fmt is None:
@@ -337,8 +337,9 @@ def make_smaller_copy(data: bytes, max_width: int, format_name: str) -> SmallerC
     try:
         with Image.open(io.BytesIO(data)) as image:
             image.load()
-            before = image.size
-            copy = image.copy()
+            copy = ImageOps.exif_transpose(image)
+            before = copy.size
+            profile = image.info.get("icc_profile")
     except Exception as exc:  # noqa: BLE001 - Pillow raises many kinds for one meaning
         raise MediaImageError(
             "This file is not a picture QUILL can read, so no smaller copy was made."
@@ -347,9 +348,16 @@ def make_smaller_copy(data: bytes, max_width: int, format_name: str) -> SmallerC
         height = max(1, round(copy.height * max_width / copy.width))
         copy = copy.resize((max_width, height), Image.Resampling.LANCZOS)
     if label == "JPEG" and copy.mode not in ("RGB", "L"):
-        copy = copy.convert("RGB")
+        if "A" in copy.getbands() or "transparency" in copy.info:
+            rgba = copy.convert("RGBA")
+            copy = Image.new("RGB", rgba.size, "white")
+            copy.paste(rgba, mask=rgba.getchannel("A"))
+        else:
+            copy = copy.convert("RGB")
     out = io.BytesIO()
     options: dict[str, Any] = {"optimize": True}
+    if profile:
+        options["icc_profile"] = profile
     if label in ("JPEG", "WebP"):
         options["quality"] = 82
     copy.save(out, format=label.upper(), **options)

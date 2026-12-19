@@ -4,6 +4,8 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -127,7 +129,12 @@ TOOL_DEFINITIONS: tuple[ExternalToolDefinition, ...] = (
 
 
 def get_external_tool_statuses() -> list[ExternalToolStatus]:
-    return [detect_tool(definition) for definition in TOOL_DEFINITIONS]
+    # Probed side by side, so one slow or hung tool costs its own timeout
+    # rather than adding to every other tool's (#3044).
+    with ThreadPoolExecutor(
+        max_workers=len(TOOL_DEFINITIONS), thread_name_prefix="quill-tool-probe"
+    ) as pool:
+        return list(pool.map(detect_tool, TOOL_DEFINITIONS))
 
 
 def get_external_tool_status(tool_id: str) -> ExternalToolStatus:
@@ -284,17 +291,39 @@ def _managed_tool_path(definition: ExternalToolDefinition) -> Path | None:
     return managed.resolve() if managed is not None else None
 
 
+_VERSION_TIMEOUT_SECONDS = 5.0
+# (path, mtime_ns, size) -> first line of "--version", or None when the probe
+# failed. A tool's version only changes when its file does, so the status
+# window and every "is Pandoc installed?" check reuse one probe (#3044).
+_version_cache: dict[tuple[str, int, int], str | None] = {}
+_version_cache_lock = threading.Lock()
+
+
 def _tool_version(executable: Path) -> str | None:
-    command = [str(executable), "--version"]
     try:
-        completed = subprocess.run(
-            command,
-            capture_output=True,
-            check=True,
-            text=True,
-            timeout=5,
-        )
-    except (OSError, subprocess.SubprocessError):
+        stat = executable.stat()
+    except OSError:
         return None
-    output = (completed.stdout or completed.stderr).strip().splitlines()
+    key = (str(executable), stat.st_mtime_ns, stat.st_size)
+    with _version_cache_lock:
+        if key in _version_cache:
+            return _version_cache[key]
+    version = _probe_version(executable)
+    with _version_cache_lock:
+        _version_cache[key] = version
+    return version
+
+
+def _probe_version(executable: Path) -> str | None:
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    try:
+        completed = run_subprocess_safely(
+            [str(executable), "--version"], timeout_seconds=_VERSION_TIMEOUT_SECONDS
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    if completed.returncode != 0:
+        return None
+    output = (completed.stdout or completed.stderr or "").strip().splitlines()
     return output[0].strip() if output else None

@@ -21,7 +21,13 @@ from pathlib import Path
 from typing import Any
 
 from quill.core import file_lock, work_pause
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+)
 from quill.core.transcription.recording_output import output_for
 
 QUEUED = "queued"
@@ -95,8 +101,20 @@ class TranscriptionJob:
 
     @classmethod
     def from_mapping(cls, value: Any) -> TranscriptionJob | None:
+        """The job in *value*, or ``None`` for a row that cannot be one.
+
+        Total: a hand-edited or damaged row is skipped, never raised out of
+        every queue operation (#3581).
+        """
         if not isinstance(value, dict) or not value.get("id"):
             return None
+        try:
+            return cls._from_dict(value)
+        except (TypeError, ValueError, AttributeError):
+            return None
+
+    @classmethod
+    def _from_dict(cls, value: dict[str, Any]) -> TranscriptionJob | None:
         known_fields = {item.name for item in fields(cls)} - {"_extra"}
         values = {key: item for key, item in value.items() if key in known_fields}
         values["_extra"] = {key: item for key, item in value.items() if key not in known_fields}
@@ -112,8 +130,11 @@ class TranscriptionJob:
         values["cloud_approved"] = values.get("cloud_approved") is True
         if not isinstance(values.get("cloud_scope"), str):
             values["cloud_scope"] = ""
+        words = values.get("keywords")
         values["keywords"] = [
-            str(word) for word in values.get("keywords", ()) or () if str(word).strip()
+            str(word)
+            for word in (words if isinstance(words, (list, tuple)) else ())
+            if str(word).strip()
         ]
         values["hint"] = " ".join(str(values.get("hint") or "").split())
         count = _int(values.get("speaker_count"))
@@ -212,11 +233,30 @@ class TranscriptionQueue:
         return [item for item in parsed if item is not None]
 
     def _write(self, jobs: list[TranscriptionJob]) -> None:
-        data = self._read()
+        """Save *jobs*, keeping what this build could not read (#3581).
+
+        A file that cannot be parsed, or whose ``jobs`` is not a list, is moved
+        aside to ``.bad-<n>`` rather than overwritten; one that cannot be read
+        right now raises :class:`StoreUnreadableError` and is left alone. Rows
+        that are not jobs are written back after the jobs, never dropped.
+        """
+        fresh: dict[str, Any] = {"version": SCHEMA_VERSION, "jobs": []}
+        try:
+            data = read_json_strict(self.path, fresh, expected_type=dict)
+        except StoreUnreadableError as error:
+            if not error.damaged:
+                raise
+            quarantine_damaged(self.path)
+            data = fresh
+        rows = data.get("jobs", [])
+        if not isinstance(rows, list):
+            quarantine_damaged(self.path)
+            data, rows = fresh, []
+        unreadable = [row for row in rows if TranscriptionJob.from_mapping(row) is None]
         body = dict(data)
         if type(body.get("version")) is not int:
             body["version"] = SCHEMA_VERSION
-        body["jobs"] = [job.to_mapping() for job in jobs]
+        body["jobs"] = [job.to_mapping() for job in jobs] + unreadable
         write_json_atomic(self.path, body)
 
     def jobs(self) -> list[TranscriptionJob]:

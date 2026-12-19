@@ -121,6 +121,16 @@ def test_a_revoked_plan_says_who_ended_it_and_never_falls_through() -> None:
     assert choice.in_use(facts) == ""
 
 
+def test_a_revoked_codex_sign_in_has_its_own_sentence() -> None:
+    """#2527: Codex says Codex, not the plain ChatGPT plan wording."""
+    facts = ConnectionFacts(stored="codex", chatgpt_ended=True, codex_available=True)
+    assert choice.not_ready_sentence(facts) == (
+        "Your Codex sign-in (ChatGPT plan) has ended. Nothing was sent. "
+        "Press Ctrl+4 to sign in again or choose another."
+    )
+    assert choice.revoked_sentence("chatgpt").startswith("Your ChatGPT plan sign-in has ended.")
+
+
 def test_copilot_and_codex_are_not_available_yet_even_when_stored() -> None:
     facts = ConnectionFacts(stored="codex", chatgpt_signed_in=True)
     assert choice.not_ready_sentence(facts).startswith("Codex is not available yet.")

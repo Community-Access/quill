@@ -543,25 +543,25 @@ def _wordpress_document_from_payload(
     remote_id = str(payload.get("id", "")).strip()
     if not remote_id:
         return None
-    body = _wordpress_rendered_text(payload.get("content"))
     return PublishingRemoteDocument(
         provider_id=WORDPRESS_PROVIDER_ID,
         site_url=site_url,
         remote_id=remote_id,
         remote_url=str(payload.get("link", "")).strip(),
-        title=_wordpress_rendered_text(payload.get("title")) or "(untitled)",
+        title=_wordpress_rendered_text(payload.get("title"), edit=True),
         status=str(payload.get("status", "")).strip() or "unknown",
         content_kind=_normalized_content_kind(payload.get("type"), fallback=content_kind),
-        body=body,
+        body=_wordpress_rendered_text(payload.get("content"), edit=True),
         updated_at=str(payload.get("modified_gmt", "")).strip(),
         scheduled_for=str(payload.get("date_gmt", "")).strip(),
     )
 
 
-def _wordpress_rendered_text(value: object) -> str:
+def _wordpress_rendered_text(value: object, *, edit: bool = False) -> str:
     if isinstance(value, dict):
-        rendered = value.get("rendered")
-        return _normalize_remote_html_text(str(rendered).strip()) if rendered is not None else ""
+        if edit and isinstance(value.get("raw"), str):
+            return str(value["raw"])
+        value = value.get("rendered")
     if value is None:
         return ""
     return _normalize_remote_html_text(str(value).strip())

@@ -66,6 +66,7 @@ from quill.core.ai.project_store import (
 )
 from quill.core.ai.project_tools import PROJECT_APP, project_tools
 from quill.core.ai.project_transcript import TurnLog, render_markdown
+from quill.core.ai.task_failures import settle
 from quill.core.ai.test_summary import summarize_output, trim_for_model
 from quill.core.ai.tool_gateway import AgentIdentity, Emit
 
@@ -222,12 +223,22 @@ class ProjectTaskRunner:
         turn = self.current_turn
         if turn is None:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
+        if self._registry is not None:
+            self._registry.end_turn()  # nothing an engine delivers late is applied (#2622)
         if self.changes.pending and result.status != "error":
             self._review_pending()
         self.checkpoints.close_turn()
+        settled = settle(
+            result.status,
+            result.error,
+            result.error_code,
+            result.final_text,
+            acted=bool(turn.written or turn.created or turn.deleted or turn.commands),
+            reset_at=result.reset_at,
+        )
         summary = words.turn_summary(
             turn.number,
-            status=result.status,
+            status=settled.status,
             written=turn.written,
             created=turn.created,
             deleted=turn.deleted,
@@ -239,12 +250,14 @@ class ProjectTaskRunner:
         self._save_history()
         changed = (*turn.written, *turn.created, *turn.deleted)
         return DocumentTaskOutcome(
-            status=result.status,
+            status=settled.status,
             summary=summary,
             answer=turn.answer,
             changes=tuple(changed),
             declined=turn.rejected,
-            error=result.error,
+            error=settled.said or result.error,
+            detail=settled.detail,
+            status_text=settled.status_text,
         )
 
     def send(self, follow_up: str) -> None:
@@ -257,6 +270,8 @@ class ProjectTaskRunner:
 
     def cancel(self) -> None:
         """Stop: the session, and the running command with its whole tree."""
+        if self._registry is not None:
+            self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         self.commands.stop()
         if self._session is not None:
             self._session.cancel()

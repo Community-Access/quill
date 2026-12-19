@@ -134,7 +134,8 @@ def test_delete_marked_after_a_confirmation_with_the_count(
     pub_dialogs.press("Mark", 2)
     pub_dialogs.answer("confirm", True)
 
-    rows = pub_dialogs.press("Delete...", 1)
+    assert pub_dialogs.press("Delete...", 1) is None
+    rows = pub_dialogs.rows()
 
     assert pub_dialogs.asked("confirm")[0]["yes_label"] == "Delete 2"
     assert len(pub_site.sent("DELETE", f"{QAF}/entries/43")) == 1

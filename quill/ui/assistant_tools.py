@@ -533,8 +533,9 @@ class WritingAssistantDialog:
             self.dialog.Destroy()
 
     def _on_char_hook(self, event: object) -> None:
-        key_code = event.GetKeyCode()
-        if key_code in (self._wx.WXK_RETURN, self._wx.WXK_NUMPAD_ENTER) and not event.ShiftDown():
+        # Enter runs the action only from the action list; elsewhere it is the control's (#3588).
+        is_enter = event.GetKeyCode() in (self._wx.WXK_RETURN, self._wx.WXK_NUMPAD_ENTER)
+        if is_enter and not event.ShiftDown() and self._wx.Window.FindFocus() is self.results:
             self._run_selected()
             return
         event.Skip()

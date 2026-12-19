@@ -64,6 +64,10 @@ _CLIP_SECONDS = 2.0
 _PROBE_TO_SPEECH = 2.8
 #: What the fallback assumes Moonshine tiny costs on a weak and a capable machine.
 _WEAK_TINY, _CAPABLE_TINY = 0.12, 0.05
+#: The built-in engines' cost as a multiple of Moonshine tiny's, measured on
+#: real speech (2026-10-22). The one copy: the dictation advice and Transcribe a
+#: Recording both import it, so the same model cannot carry two costs (#3578).
+BUILT_IN_COST: dict[str, float] = {"moonshine": 1.0, "whisper": 2.6}
 
 
 @dataclass(frozen=True, slots=True)

@@ -136,12 +136,23 @@ def build_document_tools(
 class DocumentTaskOutcome:
     """How a task ended, in words."""
 
-    status: str  # "completed" | "cancelled" | "error"
+    status: str  # "completed" | "cancelled" | "error" | "declined" | "paused"
     summary: str
     answer: str = ""
     changes: tuple[str, ...] = ()
     declined: int = 0
+    #: What is said after the summary: a failure's layer and next step, a
+    #: decline, or a limit's pause (:mod:`quill.core.ai.task_failures`).
     error: str = ""
+    #: The engine's own words for a failure, shown one line below, never spoken.
+    detail: str = ""
+    #: The status cell's words while paused at a limit; "" otherwise.
+    status_text: str = ""
+
+    @property
+    def paused(self) -> bool:
+        """Held at a provider's limit: resumes only when the person asks (#2617)."""
+        return self.status == "paused"
 
     @property
     def ok(self) -> bool:
@@ -165,14 +176,19 @@ def summarize_outcome(result: HarnessResult, registry: FamilyToolRegistry) -> Do
     Built from the registry's record of calls, not from the model's claims;
     the model's own summary follows as ``answer``.
     """
+    from quill.core.ai.task_failures import settle
+
     changes = tuple(_change_sentence(r.name) for r in registry.calls if r.mutating and r.ok)
     declined = sum(1 for r in registry.calls if r.mutating and not r.ok)
-    if result.status == "cancelled":
-        lead = "Stopped."
-    elif result.status == "error":
-        lead = "The task could not finish."
-    else:
-        lead = "Done."
+    settled = settle(
+        result.status,
+        result.error,
+        result.error_code,
+        result.final_text,
+        acted=bool(changes),
+        reset_at=result.reset_at,
+    )
+    lead = _LEADS.get(settled.status, "Done.")
     if changes:
         count = len(changes)
         what = f"{count} change applied" if count == 1 else f"{count} changes applied"
@@ -186,13 +202,23 @@ def summarize_outcome(result: HarnessResult, registry: FamilyToolRegistry) -> Do
             else f" {declined} proposed changes were not applied."
         )
     return DocumentTaskOutcome(
-        status=result.status,
+        status=settled.status,
         summary=(lead + body).strip(),
         answer=result.final_text.strip(),
         changes=changes,
         declined=declined,
-        error=result.error,
+        error=settled.said or result.error,
+        detail=settled.detail,
+        status_text=settled.status_text,
     )
+
+
+_LEADS = {
+    "cancelled": "Stopped.",
+    "error": "The task could not finish.",
+    "declined": "Declined.",
+    "paused": "Paused.",
+}
 
 
 @dataclass
@@ -262,6 +288,7 @@ class DocumentTaskRunner:
         registry = self._registry
         if registry is None:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
+        registry.end_turn()  # nothing an engine delivers late is applied (#2622)
         return summarize_outcome(result, registry)
 
     def run(self, instruction: str, context_text: str = "") -> DocumentTaskOutcome:
@@ -278,5 +305,7 @@ class DocumentTaskRunner:
             self._session.end()
 
     def cancel(self) -> None:
+        if self._registry is not None:
+            self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         if self._session is not None:
             self._session.cancel()

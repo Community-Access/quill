@@ -168,6 +168,7 @@ class WordPressListenPages:
         copy, profile = found
         text = self.host.current_text()
         islands = dict(copy.properties.get("islands") or {})
+        path = self.host.current_path()
         embeds = ls.find_embeds(text, copy.text_format, islands)
         if not embeds:
             self.host.announce("This document has no embeds to name.")
@@ -189,7 +190,19 @@ class WordPressListenPages:
             return answers
 
         def done(answers: dict[str, ls.OEmbedInfo | str]) -> None:
-            self._apply_embed_names(copy, profile, text, islands, todo, answers, len(embeds))
+            fresh = self.local.copy_for_path(self.host.current_path())
+            if (
+                self.host.current_path() != path
+                or fresh is None
+                or fresh.key != copy.key
+                or self.host.current_text() != text
+                or (fresh.properties.get("islands") or {}) != islands
+            ):
+                self.host.announce(
+                    "The document changed. Return to the original and run Name Embeds again."
+                )
+                return
+            self._apply_embed_names(fresh, profile, text, islands, todo, answers, len(embeds))
 
         self.background(f"asking {profile.name} what each embed is", work, done)  # type: ignore[attr-defined]
 
@@ -238,9 +251,8 @@ class WordPressListenPages:
         if new_text != text:
             self.host.replace_text(new_text)
         if copy.text_format == "markdown" and named:
-            fresh = self.local.copy_for_path(self.host.current_path()) or copy
-            fresh.properties["islands"] = islands
-            self.local.save(fresh)
+            copy.properties["islands"] = islands
+            self.local.save(copy)
         already = total - len(todo)
         head = f"{named} of {len(todo)} embeds named"
         head += f"; {already} already had a caption." if already else "."

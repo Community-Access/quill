@@ -83,7 +83,11 @@ class WorkbenchWidgetCommands:
         """The widget's own form; its answers as form data, or None when cancelled."""
         from quill.ui import wordpress_block_dialogs as bdlg
 
-        controls = wt.form_fields(encoded.form)
+        try:
+            controls = wt.form_fields(encoded.form, require_complete=True)
+        except ValueError as error:
+            self.say(str(error))
+            return None
         if not controls:
             return ""
         answers = bdlg.ask_fields(

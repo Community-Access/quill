@@ -63,7 +63,7 @@ class WorkbenchShopBulkCommands:
             api = self.ctx(site).api
             self.background(
                 f"reading {site}'s product categories",
-                lambda: api.get(f"{SHOP_NAMESPACE}/products/categories", per_page=100),
+                lambda: list(api.iter_collection(f"{SHOP_NAMESPACE}/products/categories")),
                 lambda found: self._bulk_category(site, rows, change, title, found),
             )
             return

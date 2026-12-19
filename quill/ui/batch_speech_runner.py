@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Any
 
 from quill.ui.audio_studio.request import BatchSpeechRequest
+from quill.ui.batch_speech_book import assemble_book as _assemble_book
+from quill.ui.batch_speech_book import book_output_path as _book_output_path
 
 
 class _BookReviewCancelled(Exception):
@@ -529,14 +531,6 @@ def _persist_choices(frame: Any, req: BatchSpeechRequest) -> None:
         pass
 
 
-def _book_output_path(req: BatchSpeechRequest) -> Path:
-    """Where the assembled audiobook is written (explicit path, or named from folder)."""
-    if req.book_output_path.strip():
-        return Path(req.book_output_path).with_suffix(f".{req.book_format}")
-    folder = req.source_folder
-    return folder / f"{folder.name}.{req.book_format}"
-
-
 _WAV_OUTPUT_SUBFOLDER = "Audio Output"
 
 
@@ -631,93 +625,6 @@ def _prompt_chapter_plan_sync(
     frame._wx.CallAfter(_show)
     done.wait()
     return holder.get("plan")
-
-
-def _assemble_book(
-    frame: Any,
-    req: BatchSpeechRequest,
-    audio_files: list[Path],
-    log: Any,
-    *,
-    plan: list[tuple[str, list[str]]] | None = None,
-) -> str:
-    """Combine *audio_files* into one chaptered audiobook; return a summary line.
-
-    When *plan* is given (the user reviewed/edited chapters) it drives the chapter
-    titles and any merges; otherwise one filename-derived chapter per file is used.
-    """
-    from quill.core.speech.audiobook import (
-        build_audiobook,
-        build_chapter_list,
-        chapters_from_plan,
-        estimate_output,
-        find_cover,
-        format_size,
-        preflight_check,
-        probe_stream_stats,
-        verify_audiobook,
-        write_book_sidecars,
-    )
-    from quill.core.speech.ffmpeg import AudioMetadata
-
-    out = _book_output_path(req)
-    # Never fold a previously built book (or this run's own target) back in as a chapter.
-    sources = [p for p in audio_files if p.is_file() and p.resolve() != out.resolve()]
-    if not sources:
-        log.log("Audiobook: no audio files to assemble.")
-        return "audiobook skipped (no audio found)"
-    if plan is not None:
-        chapters = chapters_from_plan([(title, [Path(p) for p in paths]) for title, paths in plan])
-    else:
-        chapters = build_chapter_list(sources)
-    cover_text = req.book_cover_path.strip()
-    cover = Path(cover_text) if cover_text else find_cover(req.source_folder)
-    metadata = AudioMetadata(
-        album=req.book_title or req.source_folder.name,
-        artist=req.book_author,
-        album_artist=req.book_narrator or req.book_author,
-        genre=req.book_genre,
-        year=req.book_year,
-    )
-    out.parent.mkdir(parents=True, exist_ok=True)
-    # Pre-flight: mixed stream shapes are fine (the build re-encodes) but the
-    # user should hear about them in the log before a long run.
-    preflight = preflight_check([probe_stream_stats(p) for c in chapters for p in c.all_paths])
-    for note in preflight.notes:
-        log.log(f"Audiobook pre-flight: {note}")
-    total_ms, est_bytes = estimate_output(chapters)
-    log.log(
-        f"Audiobook: assembling {len(chapters)} chapter(s) -> {out.name} "
-        f"({req.book_format}, about {total_ms // 60000} min, ~{format_size(est_bytes)})"
-    )
-    result = build_audiobook(
-        chapters,
-        out,
-        output_format=req.book_format,
-        metadata=metadata,
-        cover=cover if (cover and cover.is_file()) else None,
-        acx_normalize=req.book_acx_normalize,
-        trim_silence_files=req.trim_silence_files,
-        fade_in_ms=req.book_fade_in_ms,
-        fade_out_ms=req.book_fade_out_ms,
-        tempo=req.book_tempo,
-        on_progress=lambda m: log.log(f"Audiobook: {m}"),
-    )
-    for note in result.notes:
-        log.log(f"Audiobook: {note}")
-    try:
-        for sidecar in write_book_sidecars(out, chapters, title=req.book_title):
-            log.log(f"Audiobook sidecar: {sidecar.name}")
-    except OSError as exc:  # sidecars are best-effort artifacts
-        log.log(f"Audiobook sidecars not written: {exc}")
-    # Post-build read-back: report what a player will actually see.
-    verdict = verify_audiobook(out, expected_chapters=result.chapter_count)
-    if verdict.ok and not result.notes:
-        verified = f"verified {verdict.chapter_count} chapters"
-    else:
-        verified = " ".join([*result.notes, *verdict.issues]).rstrip(".") or "verification failed"
-    log.log(f"Audiobook built: {result.output_path} ({verified})")
-    return f"audiobook {out.name} ({verified})"
 
 
 def _run(frame: Any, req: BatchSpeechRequest) -> None:
@@ -1096,6 +1003,8 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
 
                         built = 0
                         for sub in sorted(p for p in req.source_folder.iterdir() if p.is_dir()):
+                            if cancel_event.is_set():
+                                break
                             sub_audio = scan_audio_folder(sub, recursive=req.recursive)
                             if not sub_audio:
                                 continue
@@ -1104,13 +1013,15 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                                 req, source_folder=sub, book_title=sub.name, book_output_path=""
                             )
                             try:
-                                log.log(
-                                    f"Library: {_assemble_book(frame, sub_req, sub_audio, log)}"
+                                said = _assemble_book(
+                                    sub_req, sub_audio, log, cancel_event=cancel_event
                                 )
+                                log.log(f"Library: {said}")
                                 built += 1
                             except Exception as exc:  # noqa: BLE001 - keep building the rest
-                                errors += 1
+                                errors += 0 if cancel_event.is_set() else 1
                                 log.log(f"Library: {sub.name} failed: {exc}")
+                        cancelled = cancel_event.is_set()
                         book_summary = f"library: {built} audiobook(s) built"
                         frame._wx.CallAfter(frame._set_status, book_summary)
                         raise _BookStepDone
@@ -1148,15 +1059,20 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                             raise _BookReviewCancelled
                     progress_dialog.set_progress(-1, "Assembling audiobook...")
                     log.log("Assembling audiobook...")
-                    book_summary = _assemble_book(frame, req, audio, log, plan=plan)
+                    book_summary = _assemble_book(
+                        req, audio, log, plan=plan, cancel_event=cancel_event
+                    )
                     frame._wx.CallAfter(frame._set_status, book_summary)
                 except _BookStepDone:
                     pass  # library mode built its books; the summary is already set
                 except _BookReviewCancelled:
                     pass  # user cancelled the review; keep the synthesized audio, skip the book
                 except Exception as exc:  # noqa: BLE001 - report, don't crash the run
-                    errors += 1
-                    book_summary = f"audiobook failed: {exc}"
+                    cancelled = cancel_event.is_set()  # Cancel stops the build (#2896)
+                    errors += 0 if cancelled else 1
+                    book_summary = (
+                        "audiobook cancelled" if cancelled else f"audiobook failed: {exc}"
+                    )
                     log.log(book_summary)
                     frame._wx.CallAfter(frame._set_status, book_summary)
 

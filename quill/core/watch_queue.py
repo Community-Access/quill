@@ -21,6 +21,7 @@ render and announce changes without the core knowing about the UI.
 from __future__ import annotations
 
 import logging
+import math
 import threading
 import time
 import uuid
@@ -138,20 +139,23 @@ _ALL_STATES = frozenset({STATE_QUEUED, STATE_PROCESSING, STATE_DONE, STATE_FAILE
 
 
 def _as_int(value: object, default: int) -> int:
+    # OverflowError: int(float("inf")) from a hand-edited or corrupt file.
     if isinstance(value, (int, float, str)):
         try:
             return int(value)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return default
     return default
 
 
 def _as_float(value: object, default: float) -> float:
+    # A non-finite time ("inf", "nan") would park an item forever or never.
     if isinstance(value, (int, float, str)):
         try:
-            return float(value)
-        except (TypeError, ValueError):
+            number = float(value)
+        except (TypeError, ValueError, OverflowError):
             return default
+        return number if math.isfinite(number) else default
     return default
 
 
@@ -331,7 +335,9 @@ class WatchQueue:
             failed = replace(item, state=STATE_FAILED, updated_at=now, message=message)
             self._items[item_id] = failed
             self._save_locked()
-        self._emit("failed", self._items[item_id])
+        # Emit what was written, not a re-read: another worker may remove the
+        # item the moment the lock is released (#3123).
+        self._emit("failed", failed)
 
     def retry(self, item_id: str) -> bool:
         """Manually re-queue a failed item, resetting its backoff window."""
@@ -343,7 +349,7 @@ class WatchQueue:
             requeued = replace(item, state=STATE_QUEUED, updated_at=now, not_before=now, message="")
             self._items[item_id] = requeued
             self._save_locked()
-        self._emit("retry", self._items[item_id])
+        self._emit("retry", requeued)
         return True
 
     def _finalize(self, item_id: str, state: str, message: str, result_path: str) -> None:
@@ -370,7 +376,7 @@ class WatchQueue:
             )
             self._items[item_id] = finished
             self._save_locked()
-        self._emit(state, self._items[item_id])
+        self._emit(state, finished)
 
     # -- pause / resume --------------------------------------------------
 
