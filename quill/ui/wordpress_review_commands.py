@@ -20,6 +20,7 @@ from typing import Any
 from quill.core.wordpress import local as lc
 from quill.core.wordpress import page_capture as pc
 from quill.core.wordpress import visual_review as vr
+from quill.core.wordpress.own_site import page_address_problem
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_picture_ai as pai
 
@@ -113,13 +114,18 @@ class WordPressReviewCommands:
     ) -> None:
         """Capture *url*, say what would be sent, and send it only on Yes."""
         title = "Preview and Review" if style else "Visual Review"
+        # A page's link is the site's say-so and may name anything (#4695 C225).
+        refused = page_address_problem(url, profile.site_url, profile.name)
+        if refused:
+            self.host.announce(f"{title} did not capture that page. {refused}")
+            return
         ai = pai.editor_of(self.host)
         if not pai.switched_on(ai, self.host.announce):
             return
         folder = self.local.root / "visual-review" / _safe(profile.id)
 
         def work() -> tuple[pc.Capture, Path]:
-            capture = pc.capture_page(url, folder, style=style)
+            capture = pc.capture_page(url, folder, site_url=profile.site_url, style=style)
             return capture, vr.combine_screenshots(capture, folder / "both.png")
 
         def captured(result: tuple[pc.Capture, Path]) -> None:

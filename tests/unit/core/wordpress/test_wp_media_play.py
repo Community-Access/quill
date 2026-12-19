@@ -139,11 +139,14 @@ def test_webvtt_reads_into_cues() -> None:
 
 
 class _Response:
-    def __init__(self, raw: bytes) -> None:
+    def __init__(self, raw: bytes, url: str = "") -> None:
         self.raw = raw
+        self.url = url
+        self.read_sizes: list[int] = []
 
-    def read(self) -> bytes:
-        return self.raw
+    def read(self, size: int = -1) -> bytes:
+        self.read_sizes.append(size)
+        return self.raw if size < 0 else self.raw[:size]
 
     def __enter__(self) -> _Response:
         return self
@@ -155,13 +158,16 @@ class _Response:
 class _Api:
     timeout = 5
 
-    def __init__(self, raw: bytes = VTT.encode()) -> None:
+    def __init__(self, raw: bytes = VTT.encode(), final: str = "") -> None:
         self.raw = raw
+        self.final = final
         self.asked: list[str] = []
+        self.responses: list[_Response] = []
 
     def _opener(self, request, timeout=None, context=None):  # noqa: ANN001 - urllib's shape
         self.asked.append(request.full_url)
-        return _Response(self.raw)
+        self.responses.append(_Response(self.raw, self.final or request.full_url))
+        return self.responses[-1]
 
 
 def test_captions_are_read_only_from_the_site_itself() -> None:
@@ -179,3 +185,40 @@ def test_an_empty_captions_file_says_so() -> None:
     track = mp.CaptionTrack(f"{UPLOADS}/clip.en.vtt", "English", "en")
     with pytest.raises(mp.MediaPlayError, match="no captions"):
         mp.fetch_captions(_Api(b"WEBVTT\n"), track, "https://radio.example")
+
+
+# -- hostile captions addresses and replies (#4695 C223) ----------------------
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "javascript:alert(1)",
+        "file://server/share/clip.vtt",
+        "data:text/vtt,WEBVTT",
+        "http://radio.example/wp-content/uploads/clip.vtt",
+        "https://radio.example:8443/wp-content/uploads/clip.vtt",
+        "https://evil.example/clip.vtt",
+    ],
+)
+def test_captions_from_anywhere_but_the_sites_origin_are_never_asked_for(src: str) -> None:
+    api = _Api()
+    with pytest.raises(mp.MediaPlayError):
+        mp.fetch_captions(api, mp.CaptionTrack(src, "English", "en"), "https://radio.example")
+    assert api.asked == []
+
+
+def test_captions_redirected_to_another_host_are_not_read() -> None:
+    api = _Api(final="https://evil.example/clip.vtt")
+    track = mp.CaptionTrack(f"{UPLOADS}/clip.en.vtt", "English", "en")
+    with pytest.raises(mp.MediaPlayError, match="another address"):
+        mp.fetch_captions(api, track, "https://radio.example")
+    assert api.responses[0].read_sizes == []  # refused before a byte was read
+
+
+def test_an_oversized_captions_reply_is_read_only_one_byte_past_the_limit() -> None:
+    api = _Api(raw=b"WEBVTT " + b"x" * (mp.CAPTIONS_LIMIT + 50))
+    track = mp.CaptionTrack(f"{UPLOADS}/clip.en.vtt", "English", "en")
+    with pytest.raises(mp.MediaPlayError, match="too large"):
+        mp.fetch_captions(api, track, "https://radio.example")
+    assert api.responses[0].read_sizes == [mp.CAPTIONS_LIMIT + 1]

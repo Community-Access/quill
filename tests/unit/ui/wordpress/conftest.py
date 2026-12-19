@@ -38,9 +38,15 @@ class FakeResponse:
         self._raw = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
         self.status = status
         self.headers = headers or {}
+        self._at = 0
 
-    def read(self) -> bytes:
-        return self._raw
+    def read(self, size: int = -1) -> bytes:
+        # urllib's shape: a capped or streamed read asks for a size and moves on
+        # (#4695 C223), so a second read after the end is empty.
+        end = len(self._raw) if size is None or size < 0 else self._at + size
+        chunk = self._raw[self._at : end]
+        self._at += len(chunk)
+        return chunk
 
     def __enter__(self) -> FakeResponse:
         return self
@@ -93,6 +99,7 @@ class FakeSite:
         if isinstance(answer, BaseException):
             raise answer
         if isinstance(answer, FakeResponse):
+            answer._at = 0  # a route answered twice is read from the start each time
             return answer
         return FakeResponse(answer)
 

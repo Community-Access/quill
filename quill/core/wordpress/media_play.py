@@ -26,7 +26,6 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import unquote, urlparse
-from urllib.request import Request
 
 from quill.core.error_codes import CodedError
 from quill.core.wordpress import block_spans as bs
@@ -268,6 +267,16 @@ def caption_at(cues: Sequence[Cue], position_ms: int) -> str:
     return " ".join(c.text for c in cues if c.start <= seconds < c.end)
 
 
+_OTHER_SITE = (
+    "These captions are on another site, so QUILL does not read them. "
+    "Open the video in your browser to see them."
+)
+_SENT_ELSEWHERE = (
+    "The site sent QUILL to another address for these captions, so nothing was read. "
+    "Open the video in your browser to see them."
+)
+
+
 def fetch_captions(api: Any, track: CaptionTrack, site_url: str) -> list[Cue]:
     """Read one captions track from the site (run in the background).
 
@@ -279,26 +288,26 @@ def fetch_captions(api: Any, track: CaptionTrack, site_url: str) -> list[Cue]:
     if problem:
         raise MediaPlayError(problem)
     if not same_host(track.src, site_url):
-        raise MediaPlayError(
-            "These captions are on another site, so QUILL does not read them. "
-            "Open the video in your browser to see them."
-        )
-    context = None
-    if urlparse(track.src).scheme == "https":
-        from quill.core.net import verified_ssl_context
+        raise MediaPlayError(_OTHER_SITE)
+    from quill.core.wordpress import own_site
 
-        context = verified_ssl_context()
-    request = Request(track.src, headers={"User-Agent": "QUILL", "Accept": "text/vtt"})
+    # At most one byte past the limit is read, and a redirect off the site's own
+    # origin is refused as well as the address itself (#4695 C223).
+    if own_site.file_address_problem(track.src, site_url):
+        raise MediaPlayError(_OTHER_SITE)
     try:
-        with api._opener(request, timeout=api.timeout, context=context) as response:
-            raw = response.read()
+        raw = own_site.read_site_file(
+            api, track.src, limit=CAPTIONS_LIMIT, accept="text/vtt", site_url=site_url
+        )
+    except own_site.SiteFileTooLarge as exc:
+        raise MediaPlayError("That captions file is too large to be captions.") from exc
+    except own_site.SiteFileRefused as exc:
+        raise MediaPlayError(_SENT_ELSEWHERE) from exc
     except Exception as exc:  # noqa: BLE001 - every failure becomes one sentence
         raise MediaPlayError(
             f"The captions could not be read from the site ({exc}). Try again, or open the "
             "video in your browser."
         ) from exc
-    if len(raw) > CAPTIONS_LIMIT:
-        raise MediaPlayError("That captions file is too large to be captions.")
     cues = parse_webvtt(raw.decode("utf-8", errors="replace"))
     if not cues:
         raise MediaPlayError("That captions file has no captions in it that QUILL could read.")

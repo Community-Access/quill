@@ -45,6 +45,8 @@ from quill.core.github.auth_diagnostics import github_exception_hint
 from quill.core.github.branch_compare import GitHubBranchComparison, fetch_branch_comparison
 from quill.core.github.branch_divergence import with_divergence
 from quill.core.github.discussion_actions import GitHubDiscussionActionsMixin
+from quill.core.github.download_guard import on_tokens_host as _on_tokens_host
+from quill.core.github.download_guard import open_redirect_target, save_response
 from quill.core.github.dry_run import stop_if_dry
 from quill.core.github.github_provider import _get_gh_module, pygithub_host, require_pygithub
 from quill.core.github.issue_comments import list_comments as _list_issue_comments
@@ -1128,6 +1130,10 @@ class GitHubItemsProvider(
             raise GitHubItemsError("Downloading an artifact needs a signed-in GitHub account.")
         if not artifact.archive_download_url.lower().startswith("https://"):
             raise GitHubItemsError("Refusing a non-HTTPS artifact download URL.")
+        if not _on_tokens_host(artifact.archive_download_url, self._token):
+            raise GitHubItemsError(  # the token stays on its own server (#4695 C202/C203)
+                "Refusing to send your GitHub account to a download address on another server."
+            )
 
         request = urllib.request.Request(
             artifact.archive_download_url,
@@ -1145,7 +1151,6 @@ class GitHubItemsProvider(
         ctx = verified_ssl_context()
         opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=ctx))
         try:
-            final_request = request
             try:
                 probe = opener.open(request, timeout=60)  # noqa: S310 - HTTPS enforced above
             except urllib.error.HTTPError as exc:
@@ -1153,26 +1158,21 @@ class GitHubItemsProvider(
                     location = exc.headers.get("Location", "")
                     if not location.lower().startswith("https://"):
                         raise GitHubItemsError("Artifact redirect target was not HTTPS.") from exc
-                    # Deliberately no Authorization header on the redirect target.
-                    final_request = urllib.request.Request(location)
-                    probe = urllib.request.urlopen(final_request, timeout=60, context=ctx)  # noqa: S310
+                    # No Authorization on the redirect target; no second redirect.
+                    probe = open_redirect_target(
+                        opener, location, lambda e: self._refusal("download the artifact", e)
+                    )
                 else:
                     raise GitHubItemsError(self._refusal("download the artifact", exc)) from exc
             with probe as response:
-                total = int(response.headers.get("Content-Length") or artifact.size_bytes or 0)
-                downloaded = 0
-                dest_path.parent.mkdir(parents=True, exist_ok=True)
-                with dest_path.open("wb") as out:
-                    while True:
-                        if should_cancel is not None and should_cancel():
-                            raise GitHubItemsError("Download cancelled.")
-                        chunk = response.read(1024 * 1024)
-                        if not chunk:
-                            break
-                        out.write(chunk)
-                        downloaded += len(chunk)
-                        if progress is not None:
-                            progress(downloaded, total)
+                save_response(
+                    response,
+                    dest_path,
+                    name=artifact.name,
+                    size_hint=int(artifact.size_bytes or 0),
+                    progress=progress,
+                    should_cancel=should_cancel,
+                )
         except GitHubItemsError:
             raise
         except Exception as exc:  # noqa: BLE001

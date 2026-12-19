@@ -160,6 +160,7 @@ def capture_page(
     url: str,
     out_dir: Path,
     *,
+    site_url: str,
     style: str = "",
     views: Sequence[ViewSize] = (DESKTOP, PHONE),
     browser: Path | None = None,
@@ -170,8 +171,14 @@ def capture_page(
     """Capture *url* at each view in one hidden browser. Runs off the UI thread.
 
     Raises :class:`~cdp.BrowserMissingError` before starting anything when
-    neither Edge nor Chrome is installed.
+    neither Edge nor Chrome is installed, and
+    :class:`~quill.core.wordpress.own_site.PageAddressRefused` when *url* is not
+    an https:// page on *site_url*'s own host (or the Practice Site): a page
+    address from a site record can name anything (#4695 C225).
     """
+    from quill.core.wordpress.own_site import require_page_address
+
+    url = require_page_address(url, site_url)
     executable = browser or cdp.find_browser()
     if executable is None:
         raise cdp.BrowserMissingError(

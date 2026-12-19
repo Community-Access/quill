@@ -250,3 +250,23 @@ def test_cancelling_the_choice_captures_nothing(wp, wp_dialogs, looked, captured
     _published(wp, wp_dialogs)
     wp.cmd_preview_and_review()
     assert captured == []
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        "javascript:alert(1)",
+        "file:///C:/Users/me/notes.html",
+        "data:text/html,hi",
+        "http://radio.example/our-schedule/",
+        "https://evil.example/our-schedule/",
+    ],
+)
+def test_a_page_link_off_the_site_is_never_captured(wp, wp_dialogs, looked, captured, link) -> None:
+    """#4695 C225: the page address from the site record gets the same rule as a typed one."""
+    copy = _published(wp, wp_dialogs)
+    copy.link = link
+    wp.local.save(copy)
+    wp.cmd_visual_review()
+    assert captured == [] and looked == []
+    assert "Visual Review did not capture that page." in wp.host.said

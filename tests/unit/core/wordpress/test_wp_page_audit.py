@@ -98,6 +98,7 @@ def test_audit_runs_axe_reads_the_tree_and_closes_the_tab(tmp_path) -> None:
     connection = FakeConnection()
     audit = pa.audit_url(
         "https://r.example/",
+        site_url="https://r.example",
         browser=tmp_path / "msedge.exe",
         axe="axe",
         launcher=_launcher(connection),
@@ -118,6 +119,7 @@ def test_a_page_that_will_not_load_is_a_plain_error(tmp_path) -> None:
     with pytest.raises(cdp.CdpError):
         pa.audit_url(
             "https://r.example/",
+            site_url="https://r.example",
             browser=tmp_path / "chrome.exe",
             axe="axe",
             launcher=_launcher(FakeConnection(error_text="net::ERR_NAME_NOT_RESOLVED")),
@@ -127,7 +129,12 @@ def test_a_page_that_will_not_load_is_a_plain_error(tmp_path) -> None:
 def test_no_browser_and_no_axe_say_so_before_starting_anything(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(cdp, "find_browser", lambda candidates=None: None)
     with pytest.raises(cdp.BrowserMissingError):
-        pa.audit_url("https://r.example/", axe="axe", launcher=_launcher(FakeConnection()))
+        pa.audit_url(
+            "https://r.example/",
+            site_url="https://r.example",
+            axe="axe",
+            launcher=_launcher(FakeConnection()),
+        )
     with pytest.raises(pa.AxeMissingError):
         pa.axe_source(tmp_path / "missing.js")
     assert not pa.axe_available(tmp_path / "missing.js")
@@ -178,3 +185,39 @@ def test_find_browser_only_accepts_edge_or_chrome(tmp_path) -> None:
     assert all(p.name in ("msedge.exe", "chrome.exe") for p in cdp.browser_candidates({}))
     with pytest.raises(cdp.BrowserMissingError):
         cdp.HeadlessBrowser(Path("calc.exe"))
+
+
+# -- only pages on the connected site are visited (#4695 C224) ---------------
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "javascript:alert(document.cookie)",
+        "file:///C:/Users/me/secrets.html",
+        "file://server/share/page.html",
+        "data:text/html,<script>alert(1)</script>",
+        "http://r.example/",
+        "https://evil.example/",
+        "https://r.example:8443/",
+        "chrome://settings",
+    ],
+)
+def test_a_hostile_page_address_is_refused_before_the_browser_starts(url, tmp_path) -> None:
+    from quill.core.wordpress.own_site import PageAddressRefused
+
+    started: list[object] = []
+
+    def launcher(path):
+        started.append(path)
+        raise AssertionError("the browser must not start")
+
+    with pytest.raises(PageAddressRefused):
+        pa.audit_urls(
+            ["https://r.example/fine/", url],
+            site_url="https://r.example",
+            browser=tmp_path / "msedge.exe",
+            axe="axe",
+            launcher=launcher,
+        )
+    assert started == []

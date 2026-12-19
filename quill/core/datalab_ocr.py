@@ -36,6 +36,7 @@ import os
 import ssl
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from collections.abc import Callable
@@ -147,6 +148,38 @@ def _default_opener(request: urllib.request.Request, timeout: float) -> Any:
     return urllib.request.urlopen(  # noqa: S310 - HTTPS enforced by callers
         request, timeout=timeout, context=_ssl_context()
     )
+
+
+#: Job states that will never complete: polling them only waits out the timeout.
+_FAILED_STATES = frozenset({"failed", "failure", "error", "errored", "cancelled", "canceled"})
+
+
+def _same_origin(url: str, base: str) -> bool:
+    """True when *url* is HTTPS on exactly *base*'s host and port, with no user name."""
+    try:
+        target, home = urllib.parse.urlsplit(url), urllib.parse.urlsplit(base)
+        ports = (target.port or 443, home.port or 443)
+    except ValueError:
+        return False
+    return (
+        target.scheme.lower() == "https"
+        and (target.hostname or "") == (home.hostname or "")
+        and bool(target.hostname)
+        and ports[0] == ports[1]
+        and target.username is None
+        and target.password is None
+    )
+
+
+def _whole_number(value: object) -> int:
+    """A page count from the service, or 0 when it sent something else."""
+    if isinstance(value, bool):
+        return 0
+    try:
+        number = int(str(value).strip()) if value is not None else 0
+    except ValueError:
+        return 0
+    return max(number, 0)
 
 
 def _request(
@@ -288,6 +321,12 @@ def convert_with_datalab(
             "Datalab did not accept the document."
             + (f" ({error_text})" if error_text else " Try again.")
         )
+    if not _same_origin(check_url, base):
+        # The poll carries the API key, so it goes only where the upload went (#4695 C209).
+        raise DatalabError(
+            "Datalab named a status address on another server, so QUILL stopped "
+            "and did not send your key there."
+        )
     logger.info("Datalab job submitted request_id=%s pages=?", request_id)
 
     deadline = clock() + poll_timeout
@@ -300,6 +339,12 @@ def convert_with_datalab(
             )
         status = _request(check_url, api_key=key, opener=opener)
         state = str(status.get("status", "") or "").lower()
+        if state in _FAILED_STATES:
+            error_text = str(status.get("error", "") or "")
+            raise DatalabError(
+                f"Datalab reports the conversion {state}. No result was imported."
+                + (f" ({error_text})" if error_text else "")
+            )
         if state and state not in ("complete", "completed"):
             if on_progress is not None:
                 on_progress("Datalab is processing the document...")
@@ -319,7 +364,7 @@ def convert_with_datalab(
             raise DatalabError(
                 "The service returned an empty result. Try accurate mode or check the file."
             )
-        page_count = int(status.get("page_count", 0) or 0)
+        page_count = _whole_number(status.get("page_count"))
         logger.info(
             "Datalab job complete request_id=%s pages=%s format=%s",
             request_id,
