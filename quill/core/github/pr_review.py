@@ -219,6 +219,10 @@ class PullReviewClient(PullReviewPolicyMixin):
                 f"Sign in to GitHub to {action}; the anonymous viewer is read-only."
             )
 
+        from quill.core.github.dry_run import stop_if_dry
+
+        stop_if_dry(action)
+
     # -- reads ---------------------------------------------------------
 
     def fetch_review_state(
