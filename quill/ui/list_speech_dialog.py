@@ -98,7 +98,7 @@ class ListSpeechDialog:
             moves.Add(button, 0, wx.RIGHT, 6)
         root.Add(moves, 0, wx.LEFT | wx.BOTTOM, 8)
 
-        self._picker = labelled("Choose &field:", lambda: wx.Choice(panel, choices=[]))
+        self._picker = labelled("&Choose field:", lambda: wx.Choice(panel, choices=[]))
         self._picker.SetName("Field to add")
         self._picker.SetHelpText("A field this list offers that the row does not say yet.")
         self._add = self._button(panel, "&Add", "Adds the chosen field at the end of the row.")
@@ -106,7 +106,7 @@ class ListSpeechDialog:
 
         names = [name for _text, name in SEPARATOR_CHOICES]
         self._separator = labelled(
-            "Separator (&between fields):",
+            "Separator (bet&ween fields):",
             lambda: wx.Choice(panel, choices=[*names, _CUSTOM_SEPARATOR]),
         )
         self._separator.SetName("Separator")
@@ -117,7 +117,7 @@ class ListSpeechDialog:
         self._omit.SetHelpText("Skips a field that has no value. Off speaks the text below.")
         root.Add(self._labels, 0, wx.LEFT | wx.TOP, 8)
         root.Add(self._omit, 0, wx.LEFT | wx.TOP, 8)
-        self._fallback = labelled("Empty-field te&xt:", lambda: wx.TextCtrl(panel))
+        self._fallback = labelled("Empt&y-field text:", lambda: wx.TextCtrl(panel))
         self._fallback.SetName("Text for an empty field")
         self._fallback.SetHelpText("Said in place of an empty field when empty fields are kept.")
 
@@ -152,7 +152,7 @@ class ListSpeechDialog:
             actions.Add(button, 0, wx.RIGHT, 6)
         root.Add(actions, 0, wx.LEFT | wx.BOTTOM, 8)
         use = wx.BoxSizer(wx.HORIZONTAL)
-        self._use = self._button(panel, "&Use for This List", "Speaks this list's rows this way.")
+        self._use = self._button(panel, "Use &for This List", "Speaks this list's rows this way.")
         self._similar = self._button(
             panel, "Use for &Similar Lists", "Uses it for every list that reads alike."
         )

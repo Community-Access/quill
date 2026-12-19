@@ -103,7 +103,7 @@ class MastodonProfileDialog:
             root.Add(listbox, 1, wx.EXPAND | wx.ALL, 12)
 
         buttons = wx.StdDialogButtonSizer()
-        close_button = wx.Button(self.dialog, wx.ID_CANCEL, "&Close")
+        close_button = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
         buttons.AddButton(close_button)
         buttons.Realize()
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)

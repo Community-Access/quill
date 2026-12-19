@@ -105,7 +105,7 @@ class ListStudioSettingsDialog:
         grid.Add((0, 0))
         grid.Add(self._loose_box, 0, wx.EXPAND)
 
-        self._task_checked_box = wx.CheckBox(dlg, label="New &tasks start checked")
+        self._task_checked_box = wx.CheckBox(dlg, label="New tas&ks start checked")
         grid.Add((0, 0))
         grid.Add(self._task_checked_box, 0, wx.EXPAND)
 
