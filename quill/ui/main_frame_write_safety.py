@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING
 
 from quill.core.autosave import autosave_document
 from quill.core.backups import backup_document
+from quill.core.per_document import per_document_store
 from quill.stability.wx_dispatch import call_ui_safely
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -264,28 +265,24 @@ class WriteSafetyMixin:
         document (#2687). ``revision`` is a per-``Document`` counter, so a
         frame-wide "last revision" let tab B at revision 5 be skipped because
         tab A had been snapshotted at revision 5, and a busy tab's throttle
-        delayed a quiet one. Documents are keyed by identity: a ``Document`` is
-        an unhashable dataclass, and the entry holds the document itself so a
-        recycled ``id()`` can never match a different one.
+        delayed a quiet one.
         """
         if self._autosave_interval.total_seconds() <= 0:
             return
         document = self.document
-        marks: dict[int, tuple[Document, int, datetime]] | None
-        marks = getattr(self, "_autosave_marks", None)
-        if marks is None:
-            marks = self._autosave_marks = {}
+        marks = per_document_store(self, "_autosave_marks")
         now = datetime.now(UTC)
-        mark = marks.get(id(document))
-        if mark is not None and mark[0] is not document:
-            mark = None
-        if mark is not None and now - mark[2] < self._autosave_interval:
+        mark: tuple[int, datetime] | None = marks.get(document)
+        if mark is not None and now - mark[1] < self._autosave_interval:
             return
         # Skip snapshots when nothing has changed since this document's last
         # one: a document the user is only navigating through costs nothing.
         revision = getattr(document, "revision", 0)
-        if mark is not None and mark[1] == revision:
-            marks[id(document)] = (document, revision, now)
+        open_documents = [
+            getattr(tab, "document", None) for tab in getattr(self, "_document_tabs", [])
+        ]
+        if mark is not None and mark[0] == revision:
+            marks.set(document, (revision, now), open_documents)
             return
         # Everything the writers need is captured here, on the UI thread, and
         # nothing below this line touches wx (#1346): a multi-hundred-millisecond
@@ -299,18 +296,8 @@ class WriteSafetyMixin:
             caret = self.editor.GetInsertionPoint() if self.editor is not None else None
         except Exception:  # noqa: BLE001 - a surface without a caret just skips it
             caret = None
-        self._prune_autosave_marks(marks)
-        marks[id(document)] = (document, revision, now)
+        marks.set(document, (revision, now), open_documents)
         self._write_autosave_snapshot(snapshot, rich_payload, caret)
-
-    def _prune_autosave_marks(self, marks: dict[int, tuple[Document, int, datetime]]) -> None:
-        """Forget the marks of documents no longer open, so closed tabs are freed."""
-        open_ids = {id(self.document)}
-        open_ids.update(
-            id(getattr(tab, "document", None)) for tab in getattr(self, "_document_tabs", [])
-        )
-        for key in [key for key in marks if key not in open_ids]:
-            del marks[key]
 
     def _write_autosave_snapshot(
         self, snapshot: Document, rich_payload: bytes | None, caret: int | None

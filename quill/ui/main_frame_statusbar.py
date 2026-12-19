@@ -21,6 +21,7 @@ from quill.core.markdown_sections import current_section_at, parse_heading_block
 from quill.core.metrics import READING_WORDS_PER_MINUTE, reading_minutes
 from quill.core.navigation import estimate_page_count, estimate_page_for_position, page_position
 from quill.core.palette import load_palette_usage, top_suggestion
+from quill.core.per_document import per_document_store
 from quill.core.settings import STATUS_BAR_ITEMS, Settings, save_settings
 from quill.core.status_cell_width import ratchet_width
 from quill.core.status_message import (
@@ -169,19 +170,20 @@ class StatusBarMixin:
 
     @property
     def doc_text(self) -> DocumentText:
-        """The document's text and its cached answers, synced to the revision.
+        """The active document's text, cached answers and edit journal.
 
-        Lazy and per-frame rather than per-tab: the read closure asks
-        ``_document_text_for_display`` for whatever the *active* document says,
-        so switching tabs needs nothing but the revision check the next reader
-        does anyway. Tab-scoped mirrors would be one per tab to invalidate and
-        one per tab to get wrong.
+        One mirror per document (#4520, #4542): a revision is a per-document
+        counter, so one frame-wide mirror answered with the previous tab's text,
+        counts and journal whenever the new tab was at the same revision. The
+        read closure asks for the active document, the only one ever read.
         """
-        mirror = getattr(self, "_doc_text_mirror", None)
-        if mirror is None:
-            mirror = DocumentText(self._document_text_for_display)
-            self._doc_text_mirror = mirror
-        mirror.sync_to(getattr(getattr(self, "document", None), "revision", None))
+        document = getattr(self, "document", None)
+        mirror: DocumentText = per_document_store(self, "_doc_text_mirrors").get_or_create(
+            document,
+            lambda: DocumentText(self._document_text_for_display),
+            (getattr(tab, "document", None) for tab in getattr(self, "_document_tabs", [])),
+        )
+        mirror.sync_to(getattr(document, "revision", None))
         return mirror
 
     def _document_text_for_display(self) -> str:

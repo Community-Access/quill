@@ -80,4 +80,5 @@ def test_marks_for_closed_tabs_are_forgotten() -> None:
     frame._document_tabs = [SimpleNamespace(document=tab_b)]  # type: ignore[misc]
     frame.document = tab_b
     frame._maybe_autosave()
-    assert set(frame._autosave_marks) == {id(tab_b)}
+    assert len(frame._autosave_marks) == 1
+    assert tab_b in frame._autosave_marks
