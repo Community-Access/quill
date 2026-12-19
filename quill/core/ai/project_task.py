@@ -222,6 +222,8 @@ class ProjectTaskRunner:
         turn = self.current_turn
         if turn is None:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
+        if self._registry is not None:
+            self._registry.end_turn()  # nothing an engine delivers late is applied (#2622)
         if self.changes.pending and result.status != "error":
             self._review_pending()
         self.checkpoints.close_turn()
@@ -257,6 +259,8 @@ class ProjectTaskRunner:
 
     def cancel(self) -> None:
         """Stop: the session, and the running command with its whole tree."""
+        if self._registry is not None:
+            self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         self.commands.stop()
         if self._session is not None:
             self._session.cancel()
