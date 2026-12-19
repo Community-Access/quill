@@ -18,6 +18,7 @@ from typing import Any
 import wx
 
 from quill.core.paths import app_data_dir
+from quill.ui import wordpress_press_word
 from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
 from quill.ui.forms_commands import FormsCommands
@@ -263,6 +264,10 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
                 self._menu_label("&Open Page or Post...", "wordpress.open"),
                 self._wordpress_commands.cmd_open,
             ),
+            (
+                self._menu_label("Open Do&cument as Page...", "press.document"),
+                self._open_document,
+            ),
             ("Save Local &As...\tCtrl+S", self.save_as),
             ("Save &Draft to Site", self._wordpress_commands.cmd_save_draft),
             ("&Publish or Update...", self._wordpress_commands.cmd_publish),
@@ -356,7 +361,15 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
 
         self.frame.SetMenuBar(menu_bar)
 
+    def _open_document(self) -> None:
+        if self.control.IsModified():
+            self._announce("Save your current edits before opening a document as a page.")
+            return
+        wordpress_press_word.open_document(self._wordpress_commands)
+
     def _undo(self) -> None:
+        if wordpress_press_word.undo_document(self._wordpress_commands):
+            return
         if self._wordpress_commands.can_undo_publish():
             self._wordpress_commands.cmd_undo_publish()
         elif self.control.CanUndo():
@@ -386,6 +399,7 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
                 key, label.replace("&", ""), action, feature_id="core.wordpress"
             )
         for command_id, title, handler in (
+            ("press.document", "Open Document as Page", self._open_document),
             ("wordpress.workbench", "Open WordPress Workbench", self.open_workbench),
             ("wordpress.connect", "Connect a WordPress Site", self._wordpress_commands.cmd_connect),
             ("wordpress.new_post", "New WordPress Post", self._wordpress_commands.cmd_new_post),
@@ -450,6 +464,7 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
             return self.save_as()
         try:
             self.path.write_text(self.control.GetValue(), encoding="utf-8")
+            self.control.DiscardEdits()
             self._set_status(f"Saved {self.path.name}")
             return True
         except OSError as exc:

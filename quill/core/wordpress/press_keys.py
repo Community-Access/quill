@@ -1,6 +1,7 @@
 """Keyboard defaults for the standalone QuillPress publishing menu."""
 
 PRESS_KEYS = {
+    "press.document": "Ctrl+Alt+Shift+D",
     "wordpress.open": "Ctrl+O",
     "wordpress.open_by_address": "Ctrl+Shift+O",
     "wordpress.trash": "Ctrl+Shift+Delete",
