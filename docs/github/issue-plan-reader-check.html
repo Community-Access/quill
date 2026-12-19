@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Issue plan reader check</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="issue-plan-reader-check">Issue plan reader check</h1>
+<p>Record each run in <a
+href="https://github.com/Community-Access/quill/issues/2296">verification
+issue #2296</a>. Keep it open. A passing automated test does not
+establish what a reader said.</p>
+<p>Use an installed reader and a braille display. Record the Windows
+version, build SHA, product, reader version and settings, display model
+and driver. Run the keyboard journey in QUILL and QUILL Lite. For each
+step write down the keys, exact speech, braille cells, focus before and
+after, and any missing or repeated words. Record an unavailable device
+as untested.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Application</th>
+<th>Reader</th>
+<th>Version</th>
+<th>Speech</th>
+<th>Braille</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>QUILL</td>
+<td>NVDA</td>
+<td></td>
+<td>Not run</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>QUILL</td>
+<td>JAWS</td>
+<td></td>
+<td>Not run</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>QUILL</td>
+<td>Narrator</td>
+<td></td>
+<td>Not run</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>QUILL Lite</td>
+<td>NVDA</td>
+<td></td>
+<td>Not run</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>QUILL Lite</td>
+<td>JAWS</td>
+<td></td>
+<td>Not run</td>
+<td>Not run</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>QUILL Lite</td>
+<td>Narrator</td>
+<td></td>
+<td>Not run</td>
+<td>Not run</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="read-without-changing-a-repository">Read without changing a
+repository</h2>
+<ol type="1">
+<li>For an offline native-control check, run
+<code>python -m tests.workbench_tree_spike</code>. Its local rows
+exercise focus, three levels, a deep branch, title changes and
+insertions. It does not connect to GitHub or cover the Workbench
+commands.</li>
+<li>In each product open GitHub Workbench, then Community-Access/quill,
+Issues. Choose View &gt; Show &gt; As Tree. Use issue #2273 as a
+read-only example when available. Press F6 to reach the issue pane.</li>
+<li>Use Right and Down to reach three levels. Check that the reader
+gives level, position and expanded state once. Try Left, Home, End,
+title type-ahead and Alt+Up. Alt+Up retains its Navigator action.</li>
+<li>Try Ctrl+Alt+PageDown and Ctrl+Alt+PageUp. They should skip
+descendants to find siblings. Ctrl+Alt+Home should reach the root of
+this branch. Try F8 and Shift+F8 on loaded open issues. Compare Alt+1,
+Alt+3 and Alt+4 with the visible path, state and progress. Record any
+missing readout.</li>
+<li>Compare Applications, Shift+F10 and Item on a parent, leaf, locked
+issue and closed issue. Check that each disabled reason is given once.
+Test arrow access to flat-menu rows without a letter. Escape
+cancels.</li>
+<li>Set high contrast, 200 percent display scaling and a 125 percent
+font. Check the outlines, mark indicator, status, help and prompts. Read
+each result on braille and verify focus stays where the action says it
+is.</li>
+</ol>
+<h2 id="simulated-changes-only">Simulated changes only</h2>
+<p>Use synthetic rows and a stub transport. If a suitable interactive
+fixture is unavailable, record the step as not run. Never try a write on
+#2273.</p>
+<ol type="1">
+<li>Move the second sibling with Alt+Shift+Up and Alt+Shift+Down. Cancel
+once. Confirm a move, check its position, then press Ctrl+Z. A stale
+sibling list must stop the write and refresh. Check that a failed move
+leaves no successful Undo record.</li>
+<li>Use Space on three issues. Check Alt+2, Ctrl+A twice, Shift+Down,
+Shift+Up and Escape. Verify that collapse preserves hidden marks.
+Preview Close, cancel, then simulate a confirmed first change and a
+network failure on the second. Check that Details distinguishes the
+third untouched issue. No retry should reverse the first result.</li>
+<li>Expand slowly, collapse before the answer and repeat with an error.
+Press Enter on Retry. Check that page one survives a page-two failure.
+Low rate limits should stop automatic expansion. Verify no extra focus
+speech when the placeholder changes.</li>
+<li>Pending journeys include the master-plan shortcut, moving between
+parents by Cut and Paste, Undo for a group, and final-child progress
+speech. Keep each open until the feature and its reader record
+exist.</li>
+</ol>
+<p>Attach the completed evidence to #2296. Repeat failed steps on the
+corrected build. Phase 2 needs the Phase 1 native-reader record.</p>
+</main>
+</body>
+</html>

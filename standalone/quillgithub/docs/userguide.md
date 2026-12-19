@@ -1,6 +1,6 @@
 # Quill GitHub user guide
 
-## Browse an issue plan
+## Work a plan from the keyboard
 
 In Issues, choose View > Show > As Tree. To return to the columns, choose
 View > Show > As List. A repository with child issues can open as a tree.
@@ -16,8 +16,26 @@ starts with its repository name. When more children are available, select
 Load more sub-issues and press Enter. If a load fails, press Enter on the
 error to retry. The other branches stay available.
 
-This view is for reading. Switch to the issue’s repository list to make
-changes. Signed-out readers can open a level without progress counts.
+Signed-out readers can open a level without progress counts. To work through
+a plan in QUILL or QUILL Lite, try these steps.
+
+1. In Community-Access/quill find issue #2273 if available. Use it for
+   reading only. Right opens a branch. Ctrl+Alt+Home returns to its top.
+2. Press Ctrl+Alt+PageDown or Ctrl+Alt+PageUp to go to a sibling.
+   F8 and Shift+F8 find open issues among loaded rows. Alt+Up still goes
+   to the parent node in the Navigator.
+3. Press Space to mark a row. Ctrl+A chooses its siblings, then all
+   visible issues. Alt+2 gives the count. Escape clears the marks.
+4. In a plan you manage, Alt+Shift+Up or Alt+Shift+Down moves one child.
+   Read the proposed position before confirming. Ctrl+Z can reverse the
+   last confirmed sibling move while its order is unchanged.
+5. To change marked issues, inspect the list in the confirmation prompt.
+   Escape cancels without sending a change. After a partial result, read
+   Details and refresh before trying again. Use As List for other edits.
+
+Open Command Key and search for As Tree or As List. The
+[issue menu reference](https://github.com/Community-Access/quill/blob/main/docs/github/workbench-context-menus.md)
+lists the choices for each kind of row.
 
 ## Verify a downloaded file
 

@@ -133,7 +133,8 @@ class TreeRowView(_Rows):
 
         set_spoken_name(control, "Issue tree")
         control.SetHelpText(
-            "Right expands an issue and Left collapses it. Shift+F10 opens its menu."
+            "Right expands an issue and Left collapses it. Shift+F10 opens its menu. "
+            "Space marks an issue. Press Enter on Load more or Retry to read another page."
         )
         return cls(control)
 
