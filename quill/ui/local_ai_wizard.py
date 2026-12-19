@@ -31,6 +31,8 @@ class LocalAISetupWizard:
 
     def __init__(self, parent: object, *, announce_cb: Callable[[str], None] | None = None) -> None:
         self._announce = announce_cb or (lambda _m: None)
+        self._closing = False
+        self._active_install: ls.InstallerRequest | None = None
         self._busy = False
         self._status_snapshot = ls.local_ai_setup_status(installed=False, reachable=False)
         self._last_banner = ""
@@ -76,6 +78,8 @@ class LocalAISetupWizard:
         # Affirmative deliberately ID_CANCEL: Enter must never fire a download.
         apply_modal_ids(self.dialog, affirmative_id=wx.ID_CANCEL, cancel_id=wx.ID_CANCEL)
 
+        self.dialog.Bind(wx.EVT_CLOSE, self._on_cancel)
+        self.dialog.Bind(wx.EVT_BUTTON, self._on_cancel, id=wx.ID_CANCEL)
         self._render()
         self._refresh_probe(initial=True)
 
@@ -84,7 +88,17 @@ class LocalAISetupWizard:
     def show(self) -> int:
         return self.dialog.ShowModal()
 
+    def _cancel_pending(self) -> None:
+        self._closing = True
+        if self._active_install is not None:
+            self._active_install.cancel()
+
+    def _on_cancel(self, event: wx.Event) -> None:
+        self._cancel_pending()
+        event.Skip()
+
     def close(self) -> None:
+        self._cancel_pending()
         self.dialog.Destroy()
 
     def _alive(self) -> bool:
@@ -93,7 +107,7 @@ class LocalAISetupWizard:
         window is falsy."""
         dialog = getattr(self, "dialog", None)
         try:
-            return bool(dialog)
+            return not self._closing and bool(dialog)
         except RuntimeError:
             return False
 
@@ -140,11 +154,20 @@ class LocalAISetupWizard:
 
     def _render(self) -> None:
         status = self._status_snapshot
+        focused = wx.Window.FindFocus()
+        replacing = focused is not None and any(
+            item.GetWindow() is focused for item in self._body_sizer.GetChildren()
+        )
+        role = (
+            next((key for key, value in vars(self).items() if value is focused), None)
+            if replacing
+            else None
+        )
         self._body_sizer.Clear(delete_windows=True)
         self._heading.SetLabel(status.headline)
 
-        self._add_text(self._fit.summary, name="Your computer")
-        self._add_text(status.next_step, name="What to do next")
+        self._computer_info = self._add_text(self._fit.summary, name="Your computer")
+        self._step_info = self._add_text(status.next_step, name="What to do next")
 
         self._install_btn = wx.Button(self._body, label="&Download and Install Ollama")
         self._install_btn.Enable(status.can_install and not self._busy)
@@ -162,6 +185,11 @@ class LocalAISetupWizard:
             self._build_finish_section(status)
 
         self.dialog.Layout()
+        if replacing:
+            target = getattr(self, role, None) if role else None
+            if target is focused or not target or not target.IsEnabled():
+                target = self._check_btn
+            target.SetFocus()
         # Announce the banner only when the step actually changed -- not on
         # every refresh, and not over the reader reading a control (GATE-13).
         banner = f"{status.headline} {status.next_step}".strip()
@@ -261,6 +289,7 @@ class LocalAISetupWizard:
         self._busy = True
         self._install_btn.Enable(False)
         self._set_status("Downloading Ollama from ollama.com...")
+        request = self._active_install = ls.InstallerRequest()
         last_milestone = {"value": -1}
 
         def progress(fraction: float, _label: str) -> None:
@@ -278,12 +307,17 @@ class LocalAISetupWizard:
             from quill.core.release_assets import ReleaseAssetError
 
             try:
-                installer = ls.download_ollama_installer(progress=progress)
-                ls.launch_ollama_installer(installer)
+                installer = ls.download_ollama_installer(
+                    progress=progress, should_cancel=request.cancelled.is_set
+                )
+                if request.cancelled.is_set():
+                    return
+                ls.launch_ollama_installer(installer, request=request)
             except (ReleaseAssetError, OSError) as exc:
                 wx.CallAfter(self._on_install_failed, str(exc))
                 return
-            wx.CallAfter(self._on_installer_started)
+            if not request.cancelled.is_set():
+                wx.CallAfter(self._on_installer_started)
 
         threading.Thread(target=worker, daemon=True).start()  # GATE-40-OK: installer download.
 
@@ -422,8 +456,10 @@ def run_local_ai_setup(controller: Any) -> None:
         )
         return
     wizard = LocalAISetupWizard(controller.frame, announce_cb=announce)
-    controller._show_modal_dialog(wizard.dialog, "Set Up Local AI (Ollama)")
-    wizard.close()
+    try:
+        controller._show_modal_dialog(wizard.dialog, "Set Up Local AI (Ollama)")
+    finally:
+        wizard.close()
     # AI state may have changed (onboarding completed, provider connected);
     # rebuild the menu the same way the general wizard does.
     rebuild = getattr(controller, "_build_menu", None)
