@@ -22,7 +22,6 @@ Wx-free.
 from __future__ import annotations
 
 import html
-import json
 import mimetypes
 import re
 from collections.abc import Callable
@@ -315,16 +314,26 @@ def strip_image_ids(content: str) -> str:
     editor on the other site treats it as a picture by address.
     """
 
-    def block(m: re.Match[str]) -> str:
-        try:
-            attrs = json.loads(m.group(1))
-        except ValueError:
-            return m.group(0)
-        if not isinstance(attrs, dict):
-            return m.group(0)
-        attrs.pop("id", None)
-        encoded = json.dumps(attrs, separators=(",", ":")) if attrs else ""
-        return f"<!-- wp:image {encoded} {m.group(2)}-->".replace("  ", " ")
+    from quill.core.wordpress import blocks
 
-    content = re.sub(r"<!-- wp:image (\{.*?\}) (/?)-->", block, content)
-    return re.sub(r"\s?wp-image-\d+", "", content)
+    def clean_class(match: re.Match[str]) -> str:
+        value = match[2]
+        kept = [name for name in value.split() if not re.fullmatch(r"wp-image-\d+", name)]
+        if len(kept) == len(value.split()):
+            return match[0]
+        return match[1] + " ".join(kept) + match[3]
+
+    def picture(match: re.Match[str]) -> str:
+        return re.sub(
+            r"""(\sclass\s*=\s*["'])(.*?)(["'])""", clean_class, match[0], flags=re.I | re.S
+        )
+
+    parsed = blocks.parse(content)
+    for _, _, image in blocks.walk(parsed):
+        if image.name == "core/image":
+            image.attrs.pop("id", None)
+            image.inner_content = [
+                re.sub(r"<img\b[^>]*>", picture, part, flags=re.I) if part else part
+                for part in image.inner_content
+            ]
+    return blocks.serialize(parsed)
