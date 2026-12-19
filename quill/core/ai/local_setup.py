@@ -17,7 +17,7 @@ egress sites in :mod:`quill.core.assistant_ai` and
 :mod:`quill.core.ai.onboarding`; the installer download goes through
 :func:`quill.core.release_assets.download_verified` (HTTPS-only, Safe-Mode
 gated, atomic). ``sha256=""`` on that download is the documented concession
-for a moving "latest" URL -- ollama.com publishes no stable checksum for it.
+for a moving "latest" URL. Windows must verify the Ollama signer before launch.
 """
 
 from __future__ import annotations
@@ -28,6 +28,8 @@ import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+
+from quill.platform.windows.ollama_trust import verified_installer
 
 #: The official Windows installer, fetched over HTTPS. A moving "latest" URL:
 #: there is no stable checksum to pin, which is the one case
@@ -299,4 +301,5 @@ def launch_ollama_installer(installer: Path) -> None:
     30-second timeout, all wrong for a GUI installer somebody clicks through
     at their own pace. Raises ``OSError`` if Windows refuses to start it.
     """
-    subprocess.Popen([str(installer)])  # noqa: S603 - fetched over HTTPS by download_verified moments ago; a GUI installer the user drives
+    with verified_installer(installer) as verified:
+        subprocess.Popen([str(verified)])  # noqa: S603 - locked and Authenticode-verified

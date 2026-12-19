@@ -291,7 +291,7 @@ class LocalAISetupWizard:
         if not self._alive():
             return
         self._busy = False
-        self._set_status(f"Could not download Ollama: {message}")
+        self._set_status(f"Ollama setup stopped. {message}")
         try:
             self._install_btn.Enable(True)
         except RuntimeError:
