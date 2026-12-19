@@ -102,10 +102,24 @@ jobs:
         shell: bash
         run: |
           echo "GitHub Pages is not enabled or accessible for this repository/token. Skipping deploy without failing CI."
+      # Default off. Set the digest only after verifying the public installer.
+      - uses: actions/setup-python@v7
+        if: steps.pages.outcome == 'success' && vars.QUILL_APPROVED_V1_SHA256 != ''
+        with:
+          python-version: "3.14"
+      - name: Verify the reviewed legacy feed and hidden file inventory
+        id: legacy_feed
+        if: steps.pages.outcome == 'success' && vars.QUILL_APPROVED_V1_SHA256 != ''
+        env:
+          QUILL_APPROVED_V1_SHA256: ${{ vars.QUILL_APPROVED_V1_SHA256 }}
+        run: |
+          python -m pip install PyNaCl==1.6.2
+          python -m scripts.validate_legacy_pages
       - uses: actions/upload-pages-artifact@v5
         if: steps.pages.outcome == 'success'
         with:
           path: site-root
+          include-hidden-files: ${{ steps.legacy_feed.outcome == 'success' }}
       - id: deployment
         uses: actions/deploy-pages@v5
         if: steps.pages.outcome == 'success'
