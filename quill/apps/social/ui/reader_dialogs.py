@@ -57,8 +57,11 @@ class HelpDialog(wx.Dialog):
             "",
             "Shortcuts (remappable in Preferences):",
         ]
+        from quill.apps.social.ui.ai import AI_ROWS
+
+        names = {key: label.replace("&", "") for key, label, _ in AI_ROWS}
         for cmd, chord in sorted(keymap.as_dict().items()):
-            lines.append(f"  {cmd.replace('_', ' ')}: {chord}")
+            lines.append(f"  {names.get(cmd, cmd.replace('_', ' '))}: {chord}")
         lines += [
             "",
             "The demo timeline is a local mock network so you can try every "

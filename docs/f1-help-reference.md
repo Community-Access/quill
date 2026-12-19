@@ -2918,7 +2918,7 @@ Control coverage: 130 audited sites (130 helped).
 
 ## QUILL Social
 
-Control coverage: 128 audited sites (128 helped).
+Control coverage: 129 audited sites (129 helped).
 
 ### Every window, and what it is for
 
@@ -3026,6 +3026,7 @@ Control coverage: 128 audited sites (128 helped).
 - `self.media_add_btn`: Choose a file to attach to the post.
 - `self.media_alt_btn`: Write a description of the selected attachment.
 - `self.media_remove_btn`: Detach the selected item from the post.
+- `propose`: Ask your AI about this picture, then review the full suggestion before accepting.
 - `self.poll_options_box`: Review poll choices or select one to remove.
 - `self.poll_option_text`: Enter one possible answer to the poll.
 - `self.poll_add_btn`: Add this answer to the poll.
