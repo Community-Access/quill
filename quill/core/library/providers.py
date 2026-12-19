@@ -196,8 +196,11 @@ def download(
 
 
 def _safe_filename(title: str) -> str:
+    from quill.core.safe_paths import safe_filename
+
     name = re.sub(r"[^\w\- ]+", "", title).strip() or "book"
-    return name[:80]
+    # A legal Windows name: no device names, no trailing dots (#4699 D101).
+    return safe_filename(name[:80], fallback="book")
 
 
 def download_to_path(
