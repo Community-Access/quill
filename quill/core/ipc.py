@@ -188,6 +188,24 @@ def other_running_instances(*, lock_dir: Path | None = None) -> list[str]:
     return held
 
 
+def wait_until_requests_taken(timeout_s: float, slot: str = "", *, poll_s: float = 0.1) -> bool:
+    """True once the primary has drained the open-request queue (review #2436).
+
+    The primary renames the queue away when it takes the requests, so the
+    queue file being gone is its acknowledgement. False after *timeout_s*.
+    """
+    import time
+
+    queue = _queue_file_path(slot)
+    deadline = time.monotonic() + timeout_s
+    while True:
+        if not queue.exists():
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(poll_s)
+
+
 def _lock_payload() -> str:
     return json.dumps({"pid": os.getpid()})
 
