@@ -252,3 +252,28 @@ def test_a_reusable_workflow_job_and_missing_parts() -> None:
         "Triggers: there are none, so nothing would ever start it.",
         "Jobs: there are none; a workflow needs at least one.",
     ]
+
+
+# -- #4704 Rows 20 and 21 -----------------------------------------------------
+
+
+def test_an_alias_bomb_is_refused_quickly_rather_than_freezing() -> None:
+    """Row 20: a few hundred bytes of nested aliases expand past any budget."""
+    lines = ["a0: &a0 [x, x, x, x, x, x, x, x, x, x]"]
+    for n in range(1, 9):
+        refs = ", ".join([f"*a{n - 1}"] * 10)
+        lines.append(f"a{n}: &a{n} [{refs}]")
+    with pytest.raises(ActionsYamlError, match="too large"):
+        load_mapping("\n".join(lines) + "\n", "workflow file")
+
+
+def test_a_non_mapping_job_is_a_problem_not_a_crash() -> None:
+    """Row 21: ``build: 1`` used to raise AttributeError in the loop check."""
+    from quill.core.github.workflow_authoring import load_workflow
+
+    draft = load_workflow(
+        "on: push\njobs:\n  build: 1\n  test:\n    runs-on: ubuntu-latest\n    needs: build\n"
+        "    steps:\n      - run: echo hi\n"
+    )
+    said = [p.text() for p in check_workflow(draft)]
+    assert any("a job must be a set of keys" in s for s in said)

@@ -54,6 +54,11 @@ COMMENTS_NOTE = (
 )
 
 _MAX_BYTES = 200_000
+#: How many values a loaded file may expand to. The byte cap does not bound a
+#: file built from anchors and aliases: a few hundred bytes of nested ``*a``
+#: references expand to billions of nodes the moment anything walks or compares
+#: them, which froze the window (#4704 Row 20). Real workflows are far below this.
+_MAX_NODES = 100_000
 _BOOL = "tag:yaml.org,2002:bool"
 _YAML12_BOOL = re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$")
 
@@ -140,6 +145,11 @@ def load_mapping(text: str, what: str) -> dict[str, Any]:
         return {}
     if not isinstance(data, dict):
         raise ActionsYamlError(f"The {what}'s top level is not a set of keys.")
+    if not _within_node_budget(data):
+        raise ActionsYamlError(
+            f"The {what} repeats its anchors so many times that it is too large to read "
+            "safely; edit its source instead."
+        )
     return {str(key): value for key, value in data.items()}
 
 
@@ -158,6 +168,27 @@ def dump_mapping(data: dict[str, Any], header: str = "") -> str:
     if header.strip():
         return header.rstrip() + "\n\n" + body
     return body
+
+
+def _within_node_budget(data: Any, budget: int = _MAX_NODES) -> bool:
+    """Whether *data*, aliases expanded, has at most *budget* values.
+
+    Stops counting as soon as the budget is spent, so the check itself is
+    bounded however large the expansion would be.
+    """
+    remaining = budget
+    stack: list[Any] = [data]
+    while stack:
+        value = stack.pop()
+        remaining -= 1
+        if remaining < 0:
+            return False
+        if isinstance(value, dict):
+            stack.extend(value.keys())
+            stack.extend(value.values())
+        elif isinstance(value, list):
+            stack.extend(value)
+    return True
 
 
 def same_data(first: Any, second: Any) -> bool:

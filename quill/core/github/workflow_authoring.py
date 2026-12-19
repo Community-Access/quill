@@ -309,6 +309,8 @@ def job_name(draft: WorkflowDraft, job_id: str) -> str:
 
 
 def needs_of(spec: Mapping[str, Any]) -> list[str]:
+    if not isinstance(spec, Mapping):  # a hand-written ``job: 1`` has no needs (#4704 Row 21)
+        return []
     needs = spec.get("needs")
     if isinstance(needs, str):
         return [needs]
