@@ -11,8 +11,19 @@ def to_lower(text: str) -> str:
     return text.lower()
 
 
+#: A run of letters, carried across an apostrophe (straight or curly) that sits
+#: between two letters: "don't" and "O’Brien" are one word each.
+_TITLE_WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
+
+
 def to_title(text: str) -> str:
-    return text.title()
+    """Title Case: each word's first letter up, the rest down.
+
+    ``str.title()`` starts a new word after *any* non-letter, so it wrote
+    "Don'T" and "It'S" (#4714 row 34). An apostrophe between two letters is
+    now part of the word; everything else breaks words exactly as before.
+    """
+    return _TITLE_WORD.sub(lambda m: m.group(0)[:1].title() + m.group(0)[1:].lower(), text)
 
 
 def to_toggle_case(text: str) -> str:
