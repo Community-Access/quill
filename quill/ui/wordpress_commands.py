@@ -393,7 +393,12 @@ class WordPressCommands(
         if not copy.link:
             self.host.announce(f"This is not on {profile.name} yet, so it has no address.")
             return
-        self.host.set_clipboard_text(copy.link)
+        if hasattr(self.host, "press_copy_address"):
+            if not self.host.press_copy_address(copy.link):
+                self.host.announce("The clipboard is busy, so try Copy Address again.")
+                return
+        else:
+            self.host.set_clipboard_text(copy.link)
         if copy.status == "publish":
             self.host.announce("Address copied.")
         else:

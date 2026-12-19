@@ -11,8 +11,42 @@ Choose File > New Post or New Page, write in the editor, and save locally.
 
 ## Publish
 
-Choose Publish or Update. QuillPress asks for confirmation and reports the
-result.
+To review your current text, press Ctrl+Shift+K. Choose File > Publish or
+Update. If QuillPress finds issues, choose Fix to review the first one,
+Publish Anyway to continue to confirmation, or Cancel to stop. Check the
+title and site before confirming. Escape cancels. Ctrl+Alt+Shift+K toggles
+automatic checks for this window.
+
+After a confirmed publication, Ctrl+Shift+Y copies the address and
+Ctrl+Shift+I opens it. A draft link requires a WordPress sign-in.
+Ctrl+Alt+Shift+Y toggles automatic link copying for this window.
+
+If the connection drops, QuillPress checks the site first. When the answer
+is uncertain, check the site before trying again. For a pending picture,
+review any possible Media Library match before choosing it. Choosing an
+existing picture leaves its caption and alternative text unchanged.
+Review the document and send again after saving your picture choice.
+
+### Schedule
+
+Choose File > Schedule Publish. In Date or phrase, type a date such as
+2030-12-24 or type tomorrow 3pm, next Tuesday 9am, in 2 hours, or Dec 24
+noon. A month and day use the current year. A time in the phrase takes
+priority over the Time field. Check the resolved date, time, and time zone
+before confirming. For a scheduled item, the same command offers Change
+the schedule and Publish now.
+
+### Undo Publish
+
+In the same window and document, press Ctrl+Z after publishing. Check the
+site and title before confirming. A first publication returns to draft.
+For an update, Undo Publish restores the previous title and content on
+the site. Your editor retains your writing. If another editor changed
+the site copy, review it before continuing.
+
+Choose Edit > Undo Publish Time (Ctrl+Alt+Shift+U) to change the five-minute
+window or turn it off. When no recent publish applies, Ctrl+Z undoes typing.
+These options reset when the window closes.
 
 ## Workbench
 
