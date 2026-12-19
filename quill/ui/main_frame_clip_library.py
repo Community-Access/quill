@@ -13,6 +13,18 @@ import wx
 
 from quill.core.clip_library import ClipLibrary
 from quill.core.fragment import Fragment
+from quill.core.text_units import text_index
+
+
+def _selected_text(editor: object, start: int, end: int) -> str:
+    """The text between control positions *start* and *end* (#4525).
+
+    The control counts an emoji as two positions and ``GetValue`` as one
+    character, so slicing the value with the positions saved the wrong text
+    whenever an emoji came before the selection.
+    """
+    text = editor.GetValue()  # type: ignore[attr-defined]
+    return text[text_index(text, start) : text_index(text, end)]
 
 
 class ClipLibraryMixin:
@@ -31,7 +43,7 @@ class ClipLibraryMixin:
         if start == end:
             self._announce("Select text first to keep it in the Clip Library")
             return
-        text = self.editor.GetValue()[start:end]
+        text = _selected_text(self.editor, start, end)
         frag = Fragment(markup=text, source="Document")
         if self._clip_library().remember(frag):
             # _announce, not _set_status: the status setter speaks through the
@@ -62,7 +74,7 @@ class ClipLibraryMixin:
         if getattr(self.settings, "clip_library_autocapture", False):
             start, end = self.editor.GetSelection()
             if start != end:
-                text = self.editor.GetValue()[start:end]
+                text = _selected_text(self.editor, start, end)
                 self._clip_library().remember(Fragment(markup=text, source="Document"))
         skip = getattr(event, "Skip", None)
         if callable(skip):

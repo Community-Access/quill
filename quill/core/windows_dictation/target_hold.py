@@ -215,12 +215,15 @@ class TargetHoldMixin(RescueMixin):
             try:
                 self._apply(parsed, preferences)
             except Exception:  # noqa: BLE001 - a failed write ends the session, never the app
-                self._abandon(self._write_failure())
+                # Only this phrase and the ones after it were not written: they,
+                # and nothing already in the document, are what is kept and
+                # counted (#4694 row 50).
+                self._keep_remaining(held[index:], kept_id)
+                failure = self._write_failure().rstrip(".") + "."
+                self._abandon(self._held_stopping(failure))
                 return False
             if self._hold_reason:  # the field moved again part-way through
-                self._held = self._held + held[index + 1 :]
-                self._held_kept_id = self._held_kept_id or kept_id
-                self._rescue_held(self._held)
+                self._keep_remaining(self._held + held[index + 1 :], self._held_kept_id or kept_id)
                 return False
             if self._state is DictationState.PROCESSING:
                 self._set_state(DictationState.LISTENING)
@@ -230,6 +233,18 @@ class TargetHoldMixin(RescueMixin):
         written = f" {_phrases(len(held))} written." if held else ""
         self._say(where + written)
         return True
+
+    def _keep_remaining(self, remaining: list[ParsedPhrase], kept_id: str) -> None:
+        """Hold *remaining*, the phrases not yet written, and rewrite this
+        pause's entry on disk to match. When the rewrite fails the old entry
+        still lists phrases now in the document, so it is dropped rather than
+        left to bring them back a second time (#4694 row 50)."""
+        self._held = remaining
+        self._held_kept_id = kept_id
+        if not self._rescue_held(self._held) and kept_id:
+            store = self._kept_store()
+            if store is not None:
+                store.drop(kept_id)
 
     def discard_held(self) -> int:
         """Drop the held phrases; the session stays paused. Returns how many."""

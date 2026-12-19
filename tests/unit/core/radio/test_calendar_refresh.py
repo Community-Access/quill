@@ -95,7 +95,7 @@ def test_a_listener_asked_fetch_tells_intermediaries_not_to_cache(monkeypatch) -
         def __exit__(self, *_exc):
             return False
 
-        def read(self):
+        def read(self, _size: int = -1):
             return b"BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n"
 
     def _urlopen(request, **_kwargs):

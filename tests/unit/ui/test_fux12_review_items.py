@@ -108,15 +108,16 @@ def _conflict() -> dict[str, Any]:
     """A conflict as sync really writes it (three_way_note's own merge)."""
     from quill.core.sync.merge import three_way_note
 
-    merged, found = three_way_note("milk\neggs", "milk\nbread", entity_id="b1")
+    kept, found = three_way_note("milk\neggs", "milk\nbread", entity_id="b1")
     assert found is not None
+    assert kept == "milk\neggs"  # the note waits, unmarked, for the user's choice
     return {
         "id": "cf_0",
         "entity_id": "b1",
         "field": "note",
         "local": found.local,
         "remote": found.remote,
-        "merged": merged,
+        "merged": found.merged,
         "message": found.message,
         "resolved": False,
     }

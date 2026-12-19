@@ -40,6 +40,7 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
+from quill.core.storage import write_text_atomic
 from quill.core.windows_dictation.model_types import HOTWORDS
 
 __all__ = [
@@ -87,7 +88,8 @@ def decoder_options(
     if not on or HOTWORDS not in model.tasks or not lines:
         return {}
     hotwords = folder / "hotwords.txt"
-    hotwords.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Atomic: a half-written file must never reach the recogniser (#4694 row 33).
+    write_text_atomic(hotwords, "\n".join(lines) + "\n")
     options: dict[str, Any] = {
         "decoding_method": "modified_beam_search",
         "hotwords_file": str(hotwords),

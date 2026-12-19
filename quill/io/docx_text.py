@@ -56,6 +56,15 @@ def read_docx_text(path: Path) -> str | None:
         import docx  # type: ignore[import-untyped]
     except Exception:  # noqa: BLE001 - lxml missing or broken (the safety net; every build carries both)
         return None
+    from quill.core.safe_archive import DecompressionBombError, check_zip_file_safety
+
+    try:
+        # python-docx expands every part with no size guard of its own (#4699
+        # D123). A bomb returns None, so the caller's raw-XML extract -- which
+        # opens through open_zip -- refuses it in words.
+        check_zip_file_safety(path)
+    except DecompressionBombError:
+        return None
     try:
         document = docx.Document(str(path))
         lines = _render_body(document)

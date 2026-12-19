@@ -194,7 +194,7 @@ def _standalone_targets() -> dict[str, str]:
                 if (
                     isinstance(node, ast.ImportFrom)
                     and node.module
-                    and node.module.startswith(("quill.apps", "quill_social.ui"))
+                    and node.module.startswith("quill.apps")
                     and any(alias.name in {"main", "run"} for alias in node.names)
                 ):
                     targets[shell.name] = node.module
@@ -203,17 +203,13 @@ def _standalone_targets() -> dict[str, str]:
 
 def test_every_standalone_shell_runs_an_aware_app() -> None:
     targets = _standalone_targets()
-    for shell in ("quilllite", "radio", "cast", "studio", "weather", "inkwell"):
+    for shell in ("quilllite", "radio", "cast", "studio", "weather", "inkwell", "social"):
         assert shell in targets, f"standalone/{shell} launcher was not resolved"
     covered = _covered_modules()
     unaware = []
     for shell, module in sorted(targets.items()):
-        if module.startswith("quill_social"):
-            path = f"standalone/social/{module.replace('.', '/')}.py"
-            ok = path in covered
-        else:
-            base = module.replace(".", "/")
-            ok = f"{base}.py" in covered or any(p.startswith(base + "/") for p in covered)
+        base = module.replace(".", "/")
+        ok = f"{base}.py" in covered or any(p.startswith(base + "/") for p in covered)
         if not ok:
             unaware.append(f"standalone/{shell} -> {module}")
     assert not unaware, f"these shells start an app that is not DPI aware: {unaware}"

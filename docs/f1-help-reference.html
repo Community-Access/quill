@@ -7144,9 +7144,384 @@ bookmark itself is not touched.</li>
 order, and close.</li>
 <li><code>cancel</code>: Close without saving.</li>
 </ul>
+<h2 id="quill-social">QUILL Social</h2>
+<p>Control coverage: 129 audited sites (129 helped).</p>
+<h3 id="every-window-and-what-it-is-for-10">Every window, and what it is
+for</h3>
+<p><strong>Accessibility check.</strong> Review accessibility findings
+before posting.</p>
+<p><strong>Add Account.</strong> Choose a network and sign in to the
+account you want to use.</p>
+<p><strong>Add Feed.</strong> Find feeds at a site and choose one to
+follow.</p>
+<p><strong>Approvals.</strong> Check the status and history of posts
+awaiting approval.</p>
+<p><strong>Command Center.</strong> Find a command by name and press
+Enter to run it.</p>
+<p><strong>Compose.</strong> Write a post, check the account and review
+attachments before sending.</p>
+<p><strong>Drafts.</strong> Review saved posts and choose one to
+edit.</p>
+<p><strong>Edit Filter.</strong> Change which posts this rule
+matches.</p>
+<p><strong>Edit Smart Folder.</strong> Change which items match this
+folder.</p>
+<p><strong>Find Text.</strong> Search for text in the current view.</p>
+<p><strong>Insights.</strong> Review activity for your posts.</p>
+<p><strong>Media player.</strong> Control playback and review available
+captions.</p>
+<p><strong>New Filter.</strong> Specify which posts the rule should
+match.</p>
+<p><strong>New Folder.</strong> Choose a name and a parent folder.</p>
+<p><strong>New Smart Folder.</strong> Choose which items to collect
+automatically.</p>
+<p><strong>Notification Policies.</strong> Choose which notifications to
+hear and when.</p>
+<p><strong>Outbox.</strong> Check which posts still need to be sent.</p>
+<p><strong>Plugin Manager.</strong> Review the available plugins and
+their status.</p>
+<p><strong>Preferences.</strong> Change how Social reads and displays
+items.</p>
+<p><strong>Publishing calendar.</strong> Review scheduled posts and
+check for conflicts.</p>
+<p><strong>QUILL Social.</strong> Browse feeds and posts. Press F1 in
+the main window for the keyboard guide.</p>
+<p><strong>QUILL Social Help.</strong> Review keyboard commands and
+their current shortcuts.</p>
+<p><strong>Queue schedule.</strong> Set times for queued posts and
+periods to avoid.</p>
+<p><strong>Reply.</strong> Write a response to the selected post.</p>
+<p><strong>Safety Center.</strong> Manage filters, muted accounts and
+blocked accounts.</p>
+<p><strong>Send to QUILL.</strong> Check the saved location and text of
+the thread.</p>
+<p><strong>Summary.</strong> Read the summary of the selected
+content.</p>
+<p><strong>Windows titled “Feed settings: …”.</strong> Set the refresh
+interval and article rules for this feed.</p>
+<h3 id="every-authored-control-help-sentence-10">Every authored control
+help sentence</h3>
+<h4
+id="addaccountdialog-quillappssocialuiaccount_dialogspy">AddAccountDialog
+(<code>quill/apps/social/ui/account_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.network</code>: Choose the service you want to
+connect.</li>
+<li><code>self.instance</code>: Enter the address of the server that
+hosts your account.</li>
+<li><code>self.handle</code>: Enter your account handle on that
+service.</li>
+<li><code>self.signin_btn</code>: Open the selected service in your
+browser to sign in.</li>
+<li><code>self.code</code>: Paste the authorization code returned by
+your browser.</li>
+<li><code>self.finish_btn</code>: Complete sign-in using the code from
+your browser.</li>
+<li><code>self.secret</code>: Enter a network access token or app
+password, never your normal account password.</li>
+<li><code>self.verify_btn</code>: Check whether the service accepts
+these credentials.</li>
+</ul>
+<h4
+id="preferencesdialog-quillappssocialuiaccount_dialogspy">PreferencesDialog
+(<code>quill/apps/social/ui/account_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.verbosity</code>: Choose how much feedback Social
+announces.</li>
+</ul>
+<h4 id="draftsdialog-quillappssocialuiagenda_dialogspy">DraftsDialog
+(<code>quill/apps/social/ui/agenda_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.list</code>: Select a draft to edit or delete.</li>
+<li><code>self.edit_btn</code>: Open the selected draft in the
+composer.</li>
+<li><code>self.delete_btn</code>: Delete the selected draft.</li>
+<li><code>close_btn</code>: Return to the timeline.</li>
+</ul>
+<h4 id="agendadialog-quillappssocialuiagenda_dialogspy">AgendaDialog
+(<code>quill/apps/social/ui/agenda_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.view</code>: Choose which part of the calendar to
+review.</li>
+<li><code>self.spacing</code>: Set the minimum minutes between posts
+when checking for conflicts.</li>
+<li><code>self.list</code>: Review scheduled posts in time order.</li>
+<li><code>self.conflicts</code>: Review potential scheduling conflicts
+before changing a post.</li>
+<li><code>close_btn</code>: Close the calendar.</li>
+</ul>
+<h4 id="commandpalette-quillappssocialuicommandspy">CommandPalette
+(<code>quill/apps/social/ui/commands.py</code>)</h4>
+<ul>
+<li><code>self.filter</code>: Type part of a command name to narrow the
+list.</li>
+<li><code>self.list</code>: Use the arrow keys to choose a command and
+Enter to run it.</li>
+</ul>
+<h4 id="composerdialog-quillappssocialuicomposerpy">ComposerDialog
+(<code>quill/apps/social/ui/composer.py</code>)</h4>
+<ul>
+<li><code>self.accounts_box</code>: Check each account that should
+receive the post.</li>
+<li><code>self.cw</code>: Enter the warning readers will see before they
+open this post.</li>
+<li><code>self.editor</code>: Write your post here. Review the account
+and attachments before publishing.</li>
+<li><code>self.report</code>: Check for posting limits and problems
+before sending.</li>
+<li><code>self.publish_btn</code>: Publish the post to the checked
+accounts.</li>
+<li><code>self.schedule_btn</code>: Queue this post for the date and
+time you entered.</li>
+<li><code>self.save_btn</code>: Keep this post as a draft for
+later.</li>
+<li><code>cancel_btn</code>: Leave the composer without posting.</li>
+<li><code>self.template_choice</code>: Choose a template to insert into
+the post.</li>
+<li><code>self.template_btn</code>: Insert the selected template.</li>
+<li><code>self.media_list</code>: Select an attachment to edit its
+alternative text or remove it.</li>
+<li><code>self.media_add_btn</code>: Choose a file to attach to the
+post.</li>
+<li><code>self.media_alt_btn</code>: Write a description of the selected
+attachment.</li>
+<li><code>self.media_remove_btn</code>: Detach the selected item from
+the post.</li>
+<li><code>propose</code>: Ask your AI about this picture, then review
+the full suggestion before accepting.</li>
+<li><code>self.poll_options_box</code>: Review poll choices or select
+one to remove.</li>
+<li><code>self.poll_option_text</code>: Enter one possible answer to the
+poll.</li>
+<li><code>self.poll_add_btn</code>: Add this answer to the poll.</li>
+<li><code>self.poll_remove_btn</code>: Remove the selected answer.</li>
+<li><code>self.poll_duration</code>: Choose how long voting stays
+open.</li>
+<li><code>self.visibility</code>: Choose who can read the post.</li>
+<li><code>self.schedule_date</code>: Enter the UTC date as
+YYYY-MM-DD.</li>
+<li><code>self.schedule_time</code>: Enter the UTC time in 24-hour HH:MM
+format.</li>
+</ul>
+<h4 id="feedconfigdialog-quillappssocialuifeedspy">FeedConfigDialog
+(<code>quill/apps/social/ui/feeds.py</code>)</h4>
+<ul>
+<li><code>self.title</code>: Choose the name shown in your feed
+list.</li>
+<li><code>self.interval</code>: Choose how often Social should check for
+articles.</li>
+<li><code>self.retention</code>: Set the number of days to keep articles
+or zero to keep them indefinitely.</li>
+<li><code>self.rule_list</code>: Choose a rule to remove or move within
+the list.</li>
+<li><code>self.keyword</code>: Enter the word or phrase this rule should
+match.</li>
+<li><code>self.action</code>: Choose what happens to matching
+articles.</li>
+<li><code>self.add_btn</code>: Add a rule using this phrase and
+action.</li>
+<li><code>self.remove_btn</code>: Delete the selected rule.</li>
+<li><code>self.up_btn</code>: Move this rule before the previous
+rule.</li>
+<li><code>self.down_btn</code>: Move this rule after the next rule.</li>
+</ul>
+<h4 id="smartfolderdialog-quillappssocialuifeedspy">SmartFolderDialog
+(<code>quill/apps/social/ui/feeds.py</code>)</h4>
+<ul>
+<li><code>self.name</code>: Name the folder that collects matching
+items.</li>
+<li><code>self.keyword</code>: Enter a phrase to match or leave it blank
+for any text.</li>
+<li><code>self.author</code>: Limit matches to authors whose names
+contain this text.</li>
+<li><code>self.min_engagement</code>: Set a minimum total of replies,
+boosts and likes or zero for any total.</li>
+</ul>
+<h4 id="socialmenumixin-quillappssocialuiframe_menupy">SocialMenuMixin
+(<code>quill/apps/social/ui/frame_menu.py</code>)</h4>
+<ul>
+<li><code>self.nav</code>: Choose a source to change the timeline.</li>
+<li><code>self.search</code>: Type words to find in posts.</li>
+<li><code>self.list</code>: Use Up and Down to select a post.</li>
+<li><code>self.details</code>: Read the full text of the selected
+post.</li>
+</ul>
+<h4
+id="notificationpoliciesdialog-quillappssocialuimanagepy">NotificationPoliciesDialog
+(<code>quill/apps/social/ui/manage.py</code>)</h4>
+<ul>
+<li><code>self.category</code>: Choose which kind of notification to
+configure.</li>
+<li><code>self.only_from</code>: Limit notifications to the accounts you
+specify.</li>
+<li><code>self.quiet_start</code>: Enter the time when quiet hours
+start.</li>
+<li><code>self.quiet_end</code>: Enter the time when notifications
+resume.</li>
+<li><code>self.save_btn</code>: Save the settings for this notification
+category.</li>
+</ul>
+<h4
+id="pluginmanagerdialog-quillappssocialuimanagepy">PluginManagerDialog
+(<code>quill/apps/social/ui/manage.py</code>)</h4>
+<ul>
+<li><code>self.enable_btn</code>: Turn on the selected plugin.</li>
+<li><code>self.disable_btn</code>: Turn off the selected plugin.</li>
+</ul>
+<h4 id="outboxdialog-quillappssocialuimanagepy">OutboxDialog
+(<code>quill/apps/social/ui/manage.py</code>)</h4>
+<ul>
+<li><code>self.remove_btn</code>: Remove the selected entry from the
+outbox.</li>
+</ul>
+<h4
+id="mediaplayerdialog-quillappssocialuimedia_playerpy">MediaPlayerDialog
+(<code>quill/apps/social/ui/media_player.py</code>)</h4>
+<ul>
+<li><code>self.play_btn</code>: Start or pause playback.</li>
+<li><code>self.stop_btn</code>: Stop playing this item.</li>
+<li><code>self.back_btn</code>: Move backward in the recording.</li>
+<li><code>self.fwd_btn</code>: Move forward in the recording.</li>
+<li><code>self.seek</code>: Move to a position in this recording.</li>
+<li><code>self.speed</code>: Choose the playback rate.</li>
+<li><code>self.volume</code>: Adjust playback volume.</li>
+<li><code>self.status</code>: Read the current playback status.</li>
+<li><code>close_btn</code>: Close the media player.</li>
+<li><code>self.cues</code>: Review the available cues for this
+recording.</li>
+<li><code>self.quote_btn</code>: Quote the current position in the
+recording.</li>
+</ul>
+<h4
+id="textreportdialog-quillappssocialuireader_dialogspy">TextReportDialog
+(<code>quill/apps/social/ui/reader_dialogs.py</code>)</h4>
+<ul>
+<li><code>ctrl</code>: Read the report using the arrow keys.</li>
+</ul>
+<h4 id="helpdialog-quillappssocialuireader_dialogspy">HelpDialog
+(<code>quill/apps/social/ui/reader_dialogs.py</code>)</h4>
+<ul>
+<li><code>text</code>: Review the keyboard commands available in
+Social.</li>
+</ul>
+<h4
+id="newfolderdialog-quillappssocialuireader_dialogspy">NewFolderDialog
+(<code>quill/apps/social/ui/reader_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.name</code>: Enter the name to show in the folder
+list.</li>
+<li><code>self.parent_choice</code>: Choose where this folder
+belongs.</li>
+</ul>
+<h4 id="addfeeddialog-quillappssocialuireader_dialogspy">AddFeedDialog
+(<code>quill/apps/social/ui/reader_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.url</code>: Enter the HTTPS address of a site or feed,
+then choose Find feeds.</li>
+<li><code>self.find_btn</code>: Look for feeds at the address you
+entered.</li>
+<li><code>self.results</code>: Select the feed you want to follow.</li>
+<li><code>self.folder</code>: Choose where to put the new feed.</li>
+<li><code>self.status</code>: Check whether the search found a
+feed.</li>
+</ul>
+<h4 id="finddialog-quillappssocialuireader_dialogspy">FindDialog
+(<code>quill/apps/social/ui/reader_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.query</code>: Type the words you want to find.</li>
+</ul>
+<h4 id="module-level-quillappssocialuisafety_dialogspy">(module level)
+(<code>quill/apps/social/ui/safety_dialogs.py</code>)</h4>
+<ul>
+<li><code>lc</code>: Select an entry to review or change it.</li>
+</ul>
+<h4
+id="filtereditordialog-quillappssocialuisafety_dialogspy">FilterEditorDialog
+(<code>quill/apps/social/ui/safety_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.name</code>: Choose a name that identifies this
+filter.</li>
+<li><code>self.action</code>: Choose how Social handles matching
+items.</li>
+</ul>
+<h4
+id="safetycenterdialog-quillappssocialuisafety_dialogspy">SafetyCenterDialog
+(<code>quill/apps/social/ui/safety_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.add_btn</code>: Create a filter.</li>
+<li><code>self.edit_btn</code>: Change the selected filter.</li>
+<li><code>self.del_btn</code>: Delete the selected filter.</li>
+<li><code>self.mb_target</code>: Enter the account to mute or
+block.</li>
+<li><code>self.mb_kind</code>: Choose whether to mute or block the
+account.</li>
+<li><code>self.mb_scope</code>: Choose where this mute or block
+applies.</li>
+<li><code>self.mb_add</code>: Apply the selected action to the
+account.</li>
+<li><code>self.mb_remove</code>: Remove the selected mute or block.</li>
+</ul>
+<h4
+id="filtereditordialog-quillappssocialuisafety_dialogspy-1">FilterEditorDialog
+(<code>quill/apps/social/ui/safety_dialogs.py</code>)</h4>
+<ul>
+<li><code>ctrl</code>: Enter a value to match for this criterion.</li>
+</ul>
+<h4
+id="queuescheduledialog-quillappssocialuistudiopy">QueueScheduleDialog
+(<code>quill/apps/social/ui/studio.py</code>)</h4>
+<ul>
+<li><code>self.name</code>: Name this queue schedule.</li>
+<li><code>self.timezone</code>: Choose the time zone used for this
+schedule.</li>
+<li><code>self.min_spacing</code>: Set the minimum minutes between
+scheduled posts.</li>
+<li><code>self.daily_limit</code>: Set the maximum number of posts in a
+day.</li>
+<li><code>self.slots_list</code>: Review the weekly posting times.</li>
+<li><code>self.slot_weekday</code>: Choose the day for a posting
+time.</li>
+<li><code>self.slot_hour</code>: Enter an hour from zero to 23.</li>
+<li><code>self.slot_minute</code>: Enter a minute from zero to 59.</li>
+<li><code>self.add_slot_btn</code>: Add this weekday and time to the
+schedule.</li>
+<li><code>self.remove_slot_btn</code>: Delete the selected posting
+time.</li>
+<li><code>self.blackout_list</code>: Review periods when posts should be
+held back.</li>
+<li><code>self.bo_start</code>: Enter the start timestamp in
+milliseconds.</li>
+<li><code>self.bo_end</code>: Enter the end timestamp in
+milliseconds.</li>
+<li><code>self.bo_reason</code>: Record why posts should be held during
+this period.</li>
+<li><code>self.add_bo_btn</code>: Add this period to the blackout
+list.</li>
+<li><code>self.remove_bo_btn</code>: Delete the selected blackout
+period.</li>
+<li><code>self.preview</code>: Check the proposed posting times before
+saving.</li>
+<li><code>self.save_btn</code>: Save this queue schedule.</li>
+<li><code>close_btn</code>: Close the schedule editor.</li>
+</ul>
+<h4 id="approvalsdialog-quillappssocialuistudiopy">ApprovalsDialog
+(<code>quill/apps/social/ui/studio.py</code>)</h4>
+<ul>
+<li><code>self.role</code>: Choose the role for reviewing drafts.</li>
+<li><code>self.draft</code>: Choose a draft to submit for approval.</li>
+<li><code>self.list</code>: Select a request to check its status and
+history.</li>
+<li><code>self.audit</code>: Read the history of the selected approval
+request.</li>
+<li><code>self.request_btn</code>: Submit the selected draft for
+review.</li>
+<li><code>self.approve_btn</code>: Approve the selected request.</li>
+<li><code>self.changes_btn</code>: Return the request for changes.</li>
+<li><code>close_btn</code>: Close the approvals window.</li>
+</ul>
 <h2 id="github-workbench">GitHub Workbench</h2>
 <p>Control coverage: 413 audited sites (413 helped).</p>
-<h3 id="every-window-and-what-it-is-for-10">Every window, and what it is
+<h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
 for</h3>
 <p><strong>Add Entry.</strong> A new Dependabot entry: ecosystem,
 folders, schedule and limits.</p>
@@ -9176,7 +9551,7 @@ repository’s activity. It loads only when this is checked.</p>
 <p><strong>Privacy: Show First time here? help.</strong> The first few
 times you visit a place, its details start with a short paragraph on
 what it is for.</p>
-<h3 id="every-authored-control-help-sentence-10">Every authored control
+<h3 id="every-authored-control-help-sentence-11">Every authored control
 help sentence</h3>
 <h4 id="githubapiconsole-quilluigithub_api_consolepy">GitHubApiConsole
 (<code>quill/ui/github_api_console.py</code>)</h4>
@@ -10454,7 +10829,7 @@ across its cells.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
 <p>Control coverage: 306 audited sites (306 helped).</p>
-<h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
+<h3 id="every-window-and-what-it-is-for-12">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
 rewrite, proofread or explain the passage shown here, or to answer a
@@ -10942,7 +11317,7 @@ last fifty finished. Pause at the next safe break and resume without
 starting over. Stop, retry or reorder a job, open its result or folder,
 or hide this window and follow the work with Say Progress,
 Ctrl+Shift+PageDown.</p>
-<h3 id="every-authored-control-help-sentence-11">Every authored control
+<h3 id="every-authored-control-help-sentence-12">Every authored control
 help sentence</h3>
 <h4 id="module-level-quillappslite_dialogspy">(module level)
 (<code>quill/apps/lite_dialogs.py</code>)</h4>
@@ -11054,7 +11429,8 @@ whether or not the window had a file. Off: only documents with a file
 are offered, and the copies of untitled ones are deleted rather than
 kept – keeping something that is never offered would be a promise
 nothing can redeem. Identical copies are folded into one either way, and
-anything older than a month is dropped. QUILL has the same setting.</li>
+anything older than the days you keep recovery copies is dropped. QUILL
+has the same setting.</li>
 <li><code>notes_in_file</code>: On: in Markdown and HTML documents, Add
 Inline Note starts with Write this note into the file checked, so the
 note is kept in the document as a hidden comment that anyone who opens

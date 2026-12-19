@@ -28,10 +28,11 @@ wx-free, strict-typed, pure. Nothing here touches the network or a disk.
 from __future__ import annotations
 
 import re
+import urllib.parse
 from dataclasses import dataclass
 from typing import Any
 
-from quill.core.safe_filename import safe_file_stem
+from quill.core.safe_filename import safe_file_stem, short_discriminator
 
 #: Sources whose bounded media QUILL may save. Each is here for a stated reason,
 #: and adding one is a rights decision rather than a convenience.
@@ -200,13 +201,7 @@ def licence_note(station: Any) -> str:
     return str(tags[0]) if tags else ""
 
 
-def suggested_filename(station: Any, *, url: str = "") -> str:
-    """A safe file name for *station*, keeping the source's own extension.
-
-    The station's name rather than the URL's last segment: a LibriVox chapter's
-    address is a string of digits, and a folder of those is a folder nobody can
-    read.
-    """
+def _name_and_suffix(station: Any, url: str) -> tuple[str, str]:
     name = _UNSAFE_NAME.sub("", str(getattr(station, "name", "") or "").strip())
     name = safe_file_stem(" ".join(name.split()), fallback="download")
     address = (url or str(getattr(station, "stream_url", "") or "")).split("?", 1)[0]
@@ -215,7 +210,46 @@ def suggested_filename(station: Any, *, url: str = "") -> str:
         candidate = "." + address.rsplit(".", 1)[-1].lower()
         if 2 <= len(candidate) <= 6 and candidate[1:].isalnum():
             suffix = candidate
-    return f"{name}{suffix or '.mp3'}"
+    return name, suffix or ".mp3"
+
+
+def download_identity(station: Any, *, url: str = "") -> str:
+    """What makes two rows the same download: the file's address (pure).
+
+    Host and path only. The query and fragment are left out because podcast
+    hosts re-stamp tracking parameters on feed refreshes, and a name that
+    changed with them would orphan a half-finished ``.part`` and save the
+    episode a second time. Scheme and host case are ignored for the same reason.
+    """
+    address = (url or str(getattr(station, "stream_url", "") or "")).strip()
+    parts = urllib.parse.urlsplit(address)
+    if not parts.netloc:
+        return address.split("?", 1)[0].split("#", 1)[0]
+    return f"{parts.netloc.lower()}{parts.path}"
+
+
+def suggested_filename(station: Any, *, url: str = "") -> str:
+    """A safe file name for *station*, keeping the source's own extension.
+
+    The station's name rather than the URL's last segment: a LibriVox chapter's
+    address is a string of digits, and a folder of those is a folder nobody can
+    read. Then a short tag from :func:`download_identity` (#2454, #4694 row 29):
+    two episodes a show titles alike used to share one name, so the second was
+    skipped as "already downloaded" and never saved. The tag is the same every
+    time for the same file, so a stopped download still resumes from its
+    ``.part``.
+    """
+    name, suffix = _name_and_suffix(station, url)
+    tag = short_discriminator(download_identity(station, url=url))
+    return f"{name} ({tag}){suffix}"
+
+
+def legacy_filename(station: Any, *, url: str = "") -> str:
+    """The name this row was saved under before :func:`suggested_filename`
+    gained its tag (pure). Any row with the same title maps to it, so a file by
+    this name is a candidate for this row, never proof that it is this row's."""
+    name, suffix = _name_and_suffix(station, url)
+    return f"{name}{suffix}"
 
 
 def describe(decision: Decision, station: Any) -> str:

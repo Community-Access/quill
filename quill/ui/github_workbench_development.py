@@ -535,30 +535,58 @@ class GitHubWorkbenchDevelopmentMixin(
         )
 
     def _convert(self, repository: str, number: int, body: str, items: list[Any]) -> str:
-        """Make each issue and add it as a sub-issue; link the ones made, say any refused."""
+        """Make each issue and add it as a sub-issue; link the ones made, say any refused.
+
+        An issue GitHub made is kept in *made* even when adding it as a sub-issue
+        or saving the task list then fails, and the sentence names it, so nothing
+        is made twice by trying again (#4694 row 63). A task whose text a title
+        cannot hold (too long, or a Markdown link) keeps it whole in the body.
+        """
         from quill.core.github.issue_development import linked_body
 
         api = self.github_api()
         made: dict[int, int] = {}
         refused: list[str] = []
         for item in items:
+            title = item.text[:256]
+            fields = {"title": title}
+            if title != item.text or "](" in item.text:
+                fields["body"] = item.text
             try:
-                issue = api.rest(
-                    "POST", f"/repos/{repository}/issues", body={"title": item.text[:256]}
-                ).data
+                issue = api.rest("POST", f"/repos/{repository}/issues", body=fields).data
+                made[item.line] = int(issue["number"])
+            except Exception as exc:  # noqa: BLE001 - one refusal never stops the rest
+                refused.append(f"{item.text}: {exc}")
+                continue
+            try:
                 api.rest(
                     "POST",
                     f"/repos/{repository}/issues/{number}/sub_issues",
                     body={"sub_issue_id": int(issue["id"])},
                 )
-                made[item.line] = int(issue["number"])
-            except Exception as exc:  # noqa: BLE001 - one refusal never stops the rest
-                refused.append(f"{item.text}: {exc}")
-        if made:
-            self._save_body(repository, number, body, linked_body(body, made))
+            except Exception as exc:  # noqa: BLE001 - the issue exists; say it is unlinked
+                refused.append(f"#{made[item.line]} was made but not added as a sub-issue: {exc}")
         said = f"Made {len(made)} sub-issues of #{number}: " + ", ".join(
             f"#{n}" for n in made.values()
         )
+        if made:
+            try:
+                self._save_body(repository, number, body, linked_body(body, made))
+            except Exception as exc:  # noqa: BLE001 - the issues exist; say what is left to do
+                from quill.core.github.issue_development import IssueDevelopmentError
+
+                why = (
+                    "it changed on GitHub meanwhile"
+                    if isinstance(exc, IssueDevelopmentError)
+                    else str(exc)
+                )
+                pairs = "; ".join(
+                    f"{item.text} is #{made[item.line]}" for item in items if item.line in made
+                )
+                said += (
+                    f". The task list of #{number} was not updated ({why}); "
+                    f"do not convert again, link these by hand: {pairs}"
+                )
         if refused:
             said += f". GitHub refused {len(refused)}: " + "; ".join(refused)
         return said + "."

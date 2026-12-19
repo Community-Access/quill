@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from typing import Any
-from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 from quill.core.error_codes import CodedError
 from quill.core.github.auth_diagnostics import github_exception_hint
 from quill.core.github.merge_policy import GitHubPullQueueState
-from quill.core.net import verified_ssl_context
+from quill.core.github.rate_limits import is_wait_message
+from quill.core.github.rest_transport import GitHubRestError, request_json
 
 
 class ReviewGraphQLError(CodedError):
@@ -62,9 +60,7 @@ query($owner:String!, $repo:String!, $number:Int!) {
 """
 
 
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *_args: object, **_kwargs: object) -> None:
-        return None
+_REDIRECTS = (301, 302, 303, 307, 308)
 
 
 def _request(
@@ -75,36 +71,29 @@ def _request(
     errors_out: list[str] | None = None,
 ) -> dict[str, Any]:
     """POST one GraphQL document; *errors_out* collects field errors beside partial data."""
-    from quill.core.github.dry_run import stop_request_if_dry
-
-    stop_request_if_dry("POST", "/graphql", {"query": query})
-    payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
-    request = Request(
-        _graphql_address(token),
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json",
-            "User-Agent": "QUILL-GitHub-Workbench",
-        },
-        method="POST",
-    )
     try:
-        opener = build_opener(_NoRedirect, HTTPSHandler(context=verified_ssl_context()))
-        with opener.open(request, timeout=20) as response:
-            result = json.load(response)
-    except HTTPError as exc:
-        if exc.code in (301, 302, 303, 307, 308):
+        # request_json: the host's rate-limit pacing, the response cap, Dry Run
+        # and the redirect refusal, shared with every other GitHub request.
+        reply = request_json(
+            token, "POST", "/graphql", body={"query": query, "variables": variables}
+        )
+    except GitHubRestError as exc:
+        said = str(exc.args[0]) if exc.args else ""
+        if is_wait_message(said):
+            raise ReviewGraphQLError(said) from exc
+        if exc.status in _REDIRECTS:
             raise ReviewGraphQLError(
                 "GitHub redirected the GraphQL request; credentials were not forwarded."
             ) from exc
-        hint = github_exception_hint(exc)
+        if exc.status is None:
+            raise ReviewGraphQLError(f"GitHub review-thread request failed: {said}") from exc
+        detail = str(exc.data.get("message", "")) if isinstance(exc.data, dict) else ""
         raise ReviewGraphQLError(
-            hint or f"GitHub returned HTTP {exc.code} for the GraphQL request."
+            github_exception_hint(exc)
+            or f"GitHub returned HTTP {exc.status} for the GraphQL request."
+            + (f" GitHub said: {detail}" if detail else "")
         ) from exc
-    except Exception as exc:  # noqa: BLE001 - retain a usable REST review on failure
-        raise ReviewGraphQLError(f"GitHub review-thread request failed: {exc}") from exc
+    result = reply.data
     if not isinstance(result, dict):
         raise ReviewGraphQLError("GitHub returned an invalid review-thread response.")
     errors = result.get("errors")
@@ -272,10 +261,3 @@ def set_thread_resolved(token: str, node_id: str, resolved: bool) -> None:
         or returned.get("isResolved") is not resolved
     ):
         raise ReviewGraphQLError("GitHub did not confirm the thread state change.")
-
-
-def _graphql_address(token: str | None) -> str:
-    """GraphQL's address for *token*'s host: GitHub.com or its Enterprise Server."""
-    from quill.core.github.hosts import api_url
-
-    return api_url(token, "/graphql")

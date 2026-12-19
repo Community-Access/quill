@@ -126,6 +126,30 @@ def _ms(value: object) -> int:
     return int(_number(value))
 
 
+def _clean_record(record: object) -> dict | None:
+    """*record* with every field coerced to its type, or ``None`` when it holds
+    no usable place (#4694 row 32).
+
+    A synced or hand-edited row is checked before it is stored or allowed to
+    win a merge, so a junk row from another device can never replace a good
+    place on this one -- it is set aside and the good place stays.
+    """
+    if not isinstance(record, dict):
+        return None
+    position = _ms(record.get("position_ms"))
+    if position < MIN_RESUME_MS:
+        return None
+    label = record.get("label")
+    url = record.get("url")
+    return {
+        "position_ms": position,
+        "duration_ms": max(0, _ms(record.get("duration_ms"))),
+        "saved_at": max(0.0, _number(record.get("saved_at"))),
+        "label": label if isinstance(label, str) else "",
+        "url": url.strip() if isinstance(url, str) else "",
+    }
+
+
 def stream_identity(url: str) -> str:
     """A stable key for a stream URL (pure).
 
@@ -286,10 +310,13 @@ class ResumeStore:
         return dict(record) if isinstance(record, dict) else None
 
     def put_record(self, entity_id: str, record: dict) -> None:
-        if not isinstance(record, dict):  # a malformed synced row is not stored
+        # A malformed synced row, or one with no usable place, is not stored:
+        # storing it would replace whatever good place this device had.
+        cleaned = _clean_record(record)
+        if cleaned is None or not entity_id:
             return
         entries = self._read()
-        entries[entity_id] = dict(record)
+        entries[entity_id] = cleaned
         self._write(entries)
 
     def delete_record(self, entity_id: str) -> None:
@@ -347,8 +374,15 @@ def merge_resume_points(local: dict | None, remote: dict) -> tuple[dict, list[Co
     """
     from quill.core.sync.protocol import Conflict
 
-    if local is None:
-        return dict(remote), []
+    usable_local = _clean_record(local)
+    usable_remote = _clean_record(remote)
+    if usable_remote is None:
+        # Nothing usable arrived: keep what this device has (a junk remote is
+        # not a newer place, whatever its saved_at claims).
+        return (usable_local if usable_local is not None else _plain(remote)), []
+    if usable_local is None:
+        return usable_remote, []
+    local, remote = usable_local, usable_remote
 
     local_at = _number(local.get("saved_at"))
     remote_at = _number(remote.get("saved_at"))
@@ -379,6 +413,10 @@ def merge_resume_points(local: dict | None, remote: dict) -> tuple[dict, list[Co
             )
         )
     return winner, conflicts
+
+
+def _plain(record: object) -> dict:
+    return dict(record) if isinstance(record, dict) else {}
 
 
 #: How far apart two saved places must be before the difference is worth

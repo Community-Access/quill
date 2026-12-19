@@ -15,7 +15,7 @@ import json
 import os
 import subprocess
 import time
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 from quill.core.wordpress.workbench_practice import (
@@ -117,7 +117,9 @@ def wait_for_site(
                 and initialized
             ):
                 return
-        except (OSError, ValueError):
+        except (OSError, ValueError, HTTPException):
+            # HTTPException: a reply cut short or garbled while WordPress is
+            # still starting is a "not yet", not a crash (#4694 row 54).
             pass
         finally:
             connection.close()

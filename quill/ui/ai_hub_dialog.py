@@ -149,7 +149,7 @@ class AIHubDialog:
                     break
 
         btn_sizer = wx.StdDialogButtonSizer()
-        ok_btn = wx.Button(self.dialog, wx.ID_OK, label=_("&OK"))
+        ok_btn = wx.Button(self.dialog, wx.ID_OK, label=_("OK"))  # no access key (GATE-14)
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, label=_("Cancel"))
         ok_btn.SetDefault()
         btn_sizer.AddButton(ok_btn)
@@ -359,7 +359,7 @@ class AIHubDialog:
         for label, url_key in (
             (_("Visit Datalab &Website"), "website"),
             (_("&Get or Manage API Key"), "api_keys"),
-            (_("View &Pricing"), "pricing"),
+            (_("View Pr&icing"), "pricing"),  # P is "Add &page delimiters"
             (_("P&rivacy and Security"), "privacy"),
             (_("API &Documentation"), "docs"),
             (_("Supported &File Types"), "file_types"),
@@ -417,7 +417,7 @@ class AIHubDialog:
         auphonic_actions.Add(auphonic_save_btn, 0, wx.RIGHT, 6)
         auphonic_actions.Add(auphonic_check_btn, 0, wx.RIGHT, 6)
         for label, url in (
-            (_("Visit Auphonic &Website"), "https://auphonic.com"),
+            (_("Visit Auphonic We&bsite"), "https://auphonic.com"),  # W is Datalab's
             (_("Auphonic API D&ocumentation"), "https://auphonic.com/api-docs/"),
         ):
             button = wx.Button(panel, label=str(label))

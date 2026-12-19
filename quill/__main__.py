@@ -395,6 +395,7 @@ def main() -> int:
         hand_to_converter(parsed.paths)  # FUX-02: says so when Converter is missing
         return 0
 
+    from quill.core.handoff_feedback import confirm_handoff
     from quill.core.ipc import (
         enqueue_open_request,
         probe_primary_instance,
@@ -424,6 +425,8 @@ def main() -> int:
                 enqueue_open_request(None)
                 if wait:
                     _wait_for_primary_instance_shutdown()
+                else:  # #2436: say so when the running QUILL does not take it
+                    confirm_handoff(has_files=bool(launch_requests))
                 return 0
             cleanup.callback(release_primary_instance)
 

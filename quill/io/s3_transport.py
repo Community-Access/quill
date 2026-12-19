@@ -28,7 +28,7 @@ runs in a background worker.
 from __future__ import annotations
 
 import time
-from typing import IO, Any
+from typing import Any
 
 from quill.core.remote_sites import RemoteSite
 from quill.core.safe_xml import UnsafeXMLError as _SafeXmlError
@@ -40,6 +40,7 @@ from quill.io.remote_transport import (
     RemoteNotFoundError,
     RemoteTransport,
     RemoteTransportError,
+    download_to_local,
     merge_headers,
 )
 
@@ -160,9 +161,13 @@ class S3Transport(RemoteTransport):
                 raise RemoteAuthError(f"S3 GET denied: {exc}") from exc
             except _boto_other_error() as exc:
                 raise RemoteTransportError(f"S3 GET failed: {exc}") from exc
-            body = response["Body"]
-            with open(local_path, "wb") as dest:
-                written = _drain_boto(body, dest, progress=progress)
+            # .part then rename, with the shared cap (#4694 rows 24, 56).
+            written = download_to_local(
+                response["Body"],
+                local_path,
+                total=_content_length(response),
+                progress=progress,
+            )
             return DownloadResult(
                 path=local_path,
                 size=written,
@@ -325,16 +330,13 @@ def _boto_other_error() -> tuple[type[BaseException], ...]:
     return (BotoCoreError, ClientError)
 
 
-def _drain_boto(body: Any, dest: IO[bytes], *, progress: ProgressCallback | None) -> int:
-    written = 0
-    chunk = body.read(64 * 1024)
-    while chunk:
-        dest.write(chunk)
-        written += len(chunk)
-        if progress is not None:
-            progress(written, None)
-        chunk = body.read(64 * 1024)
-    return written
+def _content_length(response: Any) -> int | None:
+    """boto's ``ContentLength`` for a GET, or ``None`` when absent or unusable."""
+    try:
+        value = int(response.get("ContentLength"))
+    except (TypeError, ValueError):
+        return None
+    return value if value >= 0 else None
 
 
 def _normalise_prefix(value: str) -> str:
