@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.wordpress import workbench_redirect_files as files
-from quill.core.wordpress.workbench_redirects import edit_body, read_groups, read_pages
+from quill.core.wordpress.workbench_redirects import edit_body, read_groups, read_list
 from quill.core.wordpress.workbench_rows import WbRow
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_workbench_dialogs as wdlg
@@ -201,17 +201,24 @@ class WorkbenchRedirectFiles:
         api = self.ctx(site).api
         as_json = path.suffix.casefold() == ".json"
 
-        def work() -> int:
-            redirects = read_pages(api, "redirect")
+        def work() -> tuple[int, str]:
+            listed = read_list(api, "redirect")
+            redirects = listed.items
             text = (
                 files.export_json(redirects, read_groups(api))
                 if as_json
                 else files.export_csv(redirects)
             )
             path.write_text(text, encoding="utf-8")
-            return len(redirects)
+            return len(redirects), listed.shortfall
 
-        def done(count: int) -> None:
+        def done(result: tuple[int, str]) -> None:
+            count, shortfall = result
+            if shortfall:  # a partial file is said to be one (#4695 C226)
+                self.say(
+                    f"Saved only part of {site}'s redirects to {path.name}: {count}. {shortfall}"
+                )
+                return
             self.say(f"Saved {count} redirects from {site} to {path.name}.")
 
         self.background("exporting redirects", work, done)
@@ -233,13 +240,23 @@ class WorkbenchRedirectFiles:
             self.say(f"QUILL could not read {path.name}: {exc}")
             return
         api = self.ctx(site).api
-        self.background(
-            "reading the redirects already there",
-            lambda: [str(r.get("url", "")) for r in read_pages(api, "redirect")],
-            lambda known: self._redirects_planned(
-                site, path.name, files.parse_import(text, path.name, known)
-            ),
-        )
+
+        def known_now() -> tuple[list[str], str]:
+            listed = read_list(api, "redirect")
+            return [str(r.get("url", "")) for r in listed.items], listed.shortfall
+
+        def read(result: tuple[list[str], str]) -> None:
+            known, shortfall = result
+            if shortfall:
+                # Without the whole list, duplicates cannot be skipped (#4695 C226).
+                self.say(
+                    f"Import Redirects stopped: it could not read every redirect already on "
+                    f"{site}, so it cannot tell which in {path.name} are there. {shortfall}"
+                )
+                return
+            self._redirects_planned(site, path.name, files.parse_import(text, path.name, known))
+
+        self.background("reading the redirects already there", known_now, read)
 
     def _redirects_planned(self, site: str, name: str, plan: files.ImportPlan) -> None:
         if not plan.adds:
