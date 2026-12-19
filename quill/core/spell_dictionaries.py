@@ -132,6 +132,12 @@ def load_scope_dictionary(
     # not parse as JSON is read as a plain word list, one per line (which is
     # also what a hand-authored file naturally looks like). Commas, brackets
     # and quotes left over from JSON editing are stripped per line.
+    #
+    # Any token with a letter or digit in it is kept, not only letters,
+    # hyphens and apostrophes (#3101): COVID-19, node.js, C# and x86 are
+    # taught words too, and the next Add Word writes back exactly this set --
+    # so a word refused here was not skipped, it was deleted from the file.
+    # A line of nothing but leftover JSON punctuation ("{", "]") is no word.
     try:
         text = path.read_text(encoding="utf-8")
     except OSError:
@@ -139,7 +145,7 @@ def load_scope_dictionary(
     words: set[str] = set()
     for line in text.splitlines():
         token = line.strip().strip("[],").strip().strip('"').strip("'").strip().lower()
-        if token and all(ch.isalpha() or ch in "-'" for ch in token):
+        if any(ch.isalnum() for ch in token):
             words.add(token)
     if words:
         logger.warning(
