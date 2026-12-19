@@ -24,7 +24,9 @@ class PlanCache:
         self.times: dict[str, float] = {}
         self.places: dict[str, dict[str, object]] = {}
         data = read_json_or_default(self.path, {})
-        if not isinstance(data, dict) or data.get("identity") != list(self.identity):
+        # Unstamped snapshots have the v1 shape. Never interpret a later schema.
+        self.compatible = isinstance(data, dict) and data.get("schema_version", 1) == 1
+        if not self.compatible or data.get("identity") != list(self.identity):
             return
         remaining = MAX_ROWS
         try:
@@ -97,6 +99,12 @@ class PlanCache:
         self.save()
 
     def save(self) -> None:
+        if not self.compatible:
+            return
+        current = read_json_or_default(self.path, {})
+        if not isinstance(current, dict) or current.get("schema_version", 1) != 1:
+            self.compatible = False
+            return
         pages = {
             k: {
                 "nodes": [
@@ -121,6 +129,6 @@ class PlanCache:
         }
         write_json_atomic(
             self.path,
-            {"identity": self.identity, "pages": pages, "places": self.places},
+            {"schema_version": 1, "identity": self.identity, "pages": pages, "places": self.places},
             base=self.folder,
         )
