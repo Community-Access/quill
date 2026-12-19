@@ -21,7 +21,7 @@ a plan in QUILL or QUILL Lite, try these steps.
 
 1. In Community-Access/quill find issue #2273 if available. Use it for
    reading only. Right opens a branch. Ctrl+Alt+Home returns to its top.
-2. Press Ctrl+Alt+PageDown or Ctrl+Alt+PageUp to go to a sibling.
+2. Press Alt+Shift+PageDown or Alt+Shift+PageUp to go to a sibling.
    F8 and Shift+F8 find open issues among loaded rows. Alt+Up still goes
    to the parent node in the Navigator.
 3. Press Space to mark a row. Ctrl+A chooses its siblings, then all

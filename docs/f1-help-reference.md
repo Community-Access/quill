@@ -4724,9 +4724,9 @@ Control coverage: 414 audited sites (414 helped).
 
 **Alt+Shift+Down.** Check the order and move down one place.
 
-**Ctrl+Alt+PageDown.** Move to the next issue under the same parent.
+**Alt+Shift+PageDown.** Move to the next issue under the same parent.
 
-**Ctrl+Alt+PageUp.** Move to the previous issue under the same parent.
+**Alt+Shift+PageUp.** Move to the previous issue under the same parent.
 
 **F8.** Move to the next loaded open issue.
 

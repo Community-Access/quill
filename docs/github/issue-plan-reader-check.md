@@ -29,7 +29,7 @@ missing or repeated words. Record an unavailable device as untested.
 3. Use Right and Down to reach three levels. Check that the reader gives
    level, position and expanded state once. Try Left, Home, End, title
    type-ahead and Alt+Up. Alt+Up retains its Navigator action.
-4. Try Ctrl+Alt+PageDown and Ctrl+Alt+PageUp. They should skip descendants
+4. Try Alt+Shift+PageDown and Alt+Shift+PageUp. They should skip descendants
    to find siblings. Ctrl+Alt+Home should reach the root of this branch.
    Try F8 and Shift+F8 on loaded open issues. Compare Alt+1, Alt+3 and Alt+4
    with the visible path, state and progress. Record any missing readout.

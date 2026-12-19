@@ -1197,6 +1197,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+Down | Move the issue down one place (issue tree) | `github.workbench.move_sub_issue_down` |
 | Alt+Shift+F1 | Workbench Keys | `github.workbench.keys` |
 | Alt+Shift+Home | My GitHub | `github.workbench.go_my_github` |
+| Alt+Shift+PageDown | Next sibling issue (issue tree) | `github.workbench.next_issue_sibling` |
+| Alt+Shift+PageUp | Previous sibling issue (issue tree) | `github.workbench.previous_issue_sibling` |
 | Alt+Shift+T | Take the Tour | `github.workbench.tour` |
 | Alt+Shift+Up | Move the issue up one place (issue tree) | `github.workbench.move_sub_issue` |
 | Alt+Up | Parent Node | `github.workbench.go_parent` |
@@ -1225,8 +1227,6 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+M | My GitHub View Options... | `github.workbench.my_github_options` |
 | Ctrl+Alt+N | Inbox Rules... | `github.workbench.inbox_rules` |
 | Ctrl+Alt+P | Practice on GitHub... | `github.workbench.practice` |
-| Ctrl+Alt+PageDown | Next sibling issue (issue tree) | `github.workbench.next_issue_sibling` |
-| Ctrl+Alt+PageUp | Previous sibling issue (issue tree) | `github.workbench.previous_issue_sibling` |
 | Ctrl+Alt+S | Set Your Status... | `github.workbench.user_status` |
 | Ctrl+Alt+Shift+F1 | What Can I Say Here? | `github.workbench.what_can_i_say_here` |
 | Ctrl+Alt+Shift+N | Navigation Tools... | `github.workbench.navigation_tools` |
