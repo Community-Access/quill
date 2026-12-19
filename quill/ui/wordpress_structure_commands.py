@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from quill.core.counted import plural
 from quill.core.storage import read_json, write_json_atomic
+from quill.core.wordpress import bulk_undo_stack as bulk_stack
 from quill.core.wordpress import navigation as nav
 from quill.core.wordpress import site as wp
 from quill.core.wordpress import site_library as lib
@@ -219,18 +220,19 @@ class WordPressStructureCommands(WordPressAdminBase):
         return Path(base or app_data_dir()) / BULK_UNDO_FILE
 
     def _bulk_record(self, site_id: str) -> dict[str, Any] | None:
-        records = read_json(self._bulk_path(), default=None)
-        record = records.get(site_id) if isinstance(records, dict) else None
-        return record if isinstance(record, dict) else None
+        """The newest bulk edit on the site still to undo (#4698 row 37: one per edit)."""
+        return bulk_stack.newest(read_json(self._bulk_path(), default=None), site_id)
 
-    def _keep_bulk_record(self, site_id: str, record: dict[str, Any] | None) -> None:
+    def _bulk_depth(self, site_id: str) -> int:
+        return bulk_stack.depth(read_json(self._bulk_path(), default=None), site_id)
+
+    def _push_bulk_record(self, site_id: str, record: dict[str, Any]) -> None:
         records = read_json(self._bulk_path(), default=None)
-        records = records if isinstance(records, dict) else {}
-        if record is None:
-            records.pop(site_id, None)
-        else:
-            records[site_id] = record
-        write_json_atomic(self._bulk_path(), records)
+        write_json_atomic(self._bulk_path(), bulk_stack.push(records, site_id, record))
+
+    def _settle_bulk_record(self, site_id: str, left: dict[str, Any] | None) -> None:
+        records = read_json(self._bulk_path(), default=None)
+        write_json_atomic(self._bulk_path(), bulk_stack.settle_newest(records, site_id, left))
 
     def cmd_bulk_edit(self) -> None:
         profile = self.admin_site("Bulk Edit")
@@ -335,7 +337,7 @@ class WordPressStructureCommands(WordPressAdminBase):
                 failed = int(record.get("failed", 0))
                 if changed:
                     # An edit the site refused entirely leaves the last Undo in place.
-                    self._keep_bulk_record(profile.id, record)
+                    self._push_bulk_record(profile.id, record)
                 said = (
                     f"{plural(changed, kind)} changed on {profile.name}."
                     if changed
@@ -373,7 +375,7 @@ class WordPressStructureCommands(WordPressAdminBase):
                 return None
 
             def done(result: lib.BulkUndo) -> None:
-                self._keep_bulk_record(profile.id, result.left)
+                self._settle_bulk_record(profile.id, result.left)
                 said = f"{plural(result.put_back, 'item')} put back on {profile.name}."
                 if result.changed_since:
                     said += (
@@ -385,6 +387,9 @@ class WordPressStructureCommands(WordPressAdminBase):
                         f" {plural(result.failed, 'item')} could not be put back; "
                         "Undo Bulk Edit can try those again."
                     )
+                earlier = self._bulk_depth(profile.id) - (1 if result.left else 0)
+                if earlier > 0:
+                    said += f" {plural(earlier, 'earlier bulk edit')} can still be undone."
                 self.host.announce(said)
 
             self.background("undoing a bulk edit", lambda: lib.undo_bulk_edit(api, record), done)  # type: ignore[attr-defined]
