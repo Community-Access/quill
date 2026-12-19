@@ -85,7 +85,8 @@ def _answer_with(monkeypatch: pytest.MonkeyPatch, build) -> list[Any]:
     """Replace the chooser with a recorder that answers however *build* says."""
     seen: list[Any] = []
 
-    def fake(_parent, result):
+    def fake(_parent, result, *, announce):
+        assert callable(announce)
         seen.append(result)
         return build(result)
 
