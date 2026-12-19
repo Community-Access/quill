@@ -3616,6 +3616,12 @@ Control coverage: 414 audited sites (414 helped).
 
 **View > Both.** Show both here.
 
+**View > As Tree.** Browse issues by parent and sub-issue.
+
+**View > As List.** Show the original issue columns.
+
+**View > Open Sub-issues Only.** Hide closed children while keeping true progress counts.
+
 **View > Open.** Show open items.
 
 **View > Closed.** Show closed items.

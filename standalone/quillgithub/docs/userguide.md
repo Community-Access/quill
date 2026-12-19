@@ -1,5 +1,24 @@
 # Quill GitHub user guide
 
+## Browse an issue plan
+
+In Issues, choose View > Show > As Tree. To return to the columns, choose
+View > Show > As List. A repository with child issues can open as a tree.
+Use F6 to reach the issue pane. The Navigator still lists places.
+
+Press Right to expand a parent and Right again to move to its first child.
+Left collapses the branch or moves to its parent. Enter opens the details.
+Use Shift+F10 for commands. Choose Open Sub-issues Only to hide closed
+children without changing the parent’s progress count.
+
+A search keeps each match at the top level. A child from another repository
+starts with its repository name. When more children are available, select
+Load more sub-issues and press Enter. If a load fails, press Enter on the
+error to retry. The other branches stay available.
+
+This view is for reading. Switch to the issue’s repository list to make
+changes. Signed-out readers can open a level without progress counts.
+
 ## Verify a downloaded file
 
 Select a release and press Shift+F10. Choose Verify Downloaded File under More.

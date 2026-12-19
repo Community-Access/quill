@@ -274,6 +274,11 @@ class WorkbenchCommandsMixin:
 
     def reason(self, command_id: str) -> str:
         """Why *command_id* is greyed here, in a sentence."""
+        if getattr(self.provider, "issue_browser", None):
+            from quill.ui.github_workbench_issue_tree import row_refusal
+
+            if reason := row_refusal(self, command_id):
+                return reason
         hook = getattr(self.provider, "reason", None)
         said = hook(command_id) if callable(hook) else ""
         return str(said or "Not available here.")
@@ -281,6 +286,11 @@ class WorkbenchCommandsMixin:
     # -- routing -------------------------------------------------------------
 
     def can_run(self, command_id: str) -> bool:
+        if getattr(self.provider, "issue_browser", None):
+            from quill.ui.github_workbench_issue_tree import row_refusal
+
+            if row_refusal(self, command_id):
+                return False
         verb = command_id.rsplit(".", 1)[-1]
         if command_id in self.provider.go_nodes:
             return True
@@ -336,6 +346,14 @@ class WorkbenchCommandsMixin:
     def run(self, command_id: str) -> None:
         """Do *command_id*: a menu row, a context-menu row or a key."""
         verb = command_id.rsplit(".", 1)[-1]
+        if getattr(self.provider, "issue_browser", None):
+            from quill.ui.github_workbench_issue_tree import handle_row, row_refusal
+
+            if reason := row_refusal(self, command_id):
+                self._say(reason)
+                return
+            if handle_row(self, command_id):
+                return
         actions = self._frame_actions()
         walk = getattr(self, "walk", None)  # a walk moves on when a command is done
         if command_id in self.provider.go_nodes:
