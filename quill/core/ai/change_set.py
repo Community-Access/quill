@@ -374,9 +374,10 @@ def _commit(
             fd, temp_name = tempfile.mkstemp(
                 prefix=".quill-", suffix=".tmp", dir=str(target.parent)
             )
+            # Tracked before it is written, so a failed write is still removed.
+            temps.append((Path(temp_name), target))
             with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
                 handle.write(text)
-            temps.append((Path(temp_name), target))
         for temp_path, target in temps:
             backups.append((target, target.read_bytes() if target.exists() else None))
             os.replace(temp_path, target)
@@ -387,7 +388,10 @@ def _commit(
             destination.parent.mkdir(parents=True, exist_ok=True)
             os.replace(source, destination)
             moved.append((source, destination))
-    except OSError as error:
+    except (OSError, ValueError) as error:
+        # ValueError: text that cannot be encoded (a lone surrogate raises
+        # UnicodeEncodeError) must put everything back too, not escape with a
+        # temp file left beside the target (#4694 row 18).
         for source, destination in reversed(moved):
             try:
                 os.replace(destination, source)
@@ -406,5 +410,6 @@ def _commit(
                 leftover.unlink(missing_ok=True)
             except OSError:
                 pass
-        return f"Nothing was written, because {error.strerror or error}."
+        reason = (error.strerror if isinstance(error, OSError) else None) or error
+        return f"Nothing was written, because {reason}."
     return ""

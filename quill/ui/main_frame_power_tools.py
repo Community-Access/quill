@@ -133,7 +133,11 @@ class PowerToolsActionsMixin(
         if whole and not self._confirm_whole_document_rewrite():
             self._set_status("Left unchanged")
             return
-        updated_block = transform(original)
+        try:
+            updated_block = transform(original)
+        except ValueError as exc:  # a range the tool cannot render; nothing changes (#4694 row 12)
+            self._set_status(str(exc))
+            return
         if updated_block == original:
             self._set_status(nothing_changed(unit))
             return
@@ -1082,68 +1086,64 @@ class PowerToolsActionsMixin(
 
     def number_lines_advanced(self) -> None:
         """Auto-number lines with increment, padding, Roman numerals, and alignment."""
-        from quill.core.line_ops import number_lines_advanced as _number_lines_advanced
+        from quill.core import line_ops
         from quill.ui.web_form import show_web_form
 
         if self._document_is_read_only():
             self._set_status("Document is read-only")
             return
-        values = show_web_form(
-            self.frame,
-            self._wx,
-            title="Number Lines (Advanced)",
-            intro="Set the starting number, increment, style, and alignment.",
-            save_label="Number",
-            fields=[
-                {"name": "start", "label": "Start numbering at", "type": "text", "value": "1"},
-                {"name": "increment", "label": "Increment by", "type": "text", "value": "1"},
-                {
-                    "name": "style",
-                    "label": "Number style",
-                    "type": "select",
-                    "value": "digits",
-                    "options": [
-                        ("digits", "Digits (1, 2, 3)"),
-                        ("roman", "Roman numerals (I, II, III)"),
-                    ],
-                },
-                {
-                    "name": "pad_width",
-                    "label": "Zero-pad to width (0 = none)",
-                    "type": "text",
-                    "value": "0",
-                },
-                {"name": "suffix", "label": "Text after the number", "type": "text", "value": ". "},
-                {
-                    "name": "align",
-                    "label": "Justify",
-                    "type": "select",
-                    "value": "left",
-                    "options": [("left", "Left"), ("right", "Right")],
-                },
-            ],
-        )
-        if values is None:
-            self._set_status("Number Lines (Advanced) cancelled")
-            return
-        try:
-            start = int(str(values["start"]).strip() or "1")
-            increment = int(str(values["increment"]).strip() or "1")
-            pad_width = int(str(values["pad_width"]).strip() or "0")
-        except ValueError:
-            self._set_status("Start, increment, and pad width must be whole numbers")
-            return
+        intro = "Set the starting number, increment, style, and alignment."
+        fields = [
+            {"name": "start", "label": "Start numbering at", "type": "text", "value": "1"},
+            {"name": "increment", "label": "Increment by", "type": "text", "value": "1"},
+            {
+                "name": "style",
+                "label": "Number style",
+                "type": "select",
+                "value": "digits",
+                "options": [
+                    ("digits", "Digits (1, 2, 3)"),
+                    ("roman", "Roman numerals (I, II, III)"),
+                ],
+            },
+            {
+                "name": "pad_width",
+                "label": "Zero-pad to width (0 = none)",
+                "type": "text",
+                "value": "0",
+            },
+            {"name": "suffix", "label": "Text after the number", "type": "text", "value": ". "},
+            {
+                "name": "align",
+                "label": "Justify",
+                "type": "select",
+                "value": "left",
+                "options": [("left", "Left"), ("right", "Right")],
+            },
+        ]
+        while True:  # a value out of range opens the form again with what was typed (#4694 row 12)
+            values = show_web_form(
+                self.frame,
+                self._wx,
+                title="Number Lines (Advanced)",
+                intro=intro,
+                save_label="Number",
+                fields=fields,
+            )
+            if values is None:
+                self._set_status("Number Lines (Advanced) cancelled")
+                return
+            options, problem = line_ops.number_lines_options(values)
+            if options is not None:
+                break
+            self._set_status(problem)
+            intro = f"{problem}. Set the starting number, increment, style, and alignment."
+            fields = [
+                {**field, "value": str(values.get(field["name"], field["value"]))}
+                for field in fields
+            ]
         self._power_tools_transform_selection_or_document(
-            lambda text: _number_lines_advanced(
-                text,
-                start=start,
-                increment=increment,
-                style=str(values["style"]),
-                pad_width=pad_width,
-                suffix=str(values["suffix"]),
-                align=str(values["align"]),
-            ),
-            "Numbered lines",
+            lambda text: line_ops.number_lines_advanced(text, **options), "Numbered lines"
         )
 
     def convert_oem_to_ansi(self) -> None:

@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 
+from quill.core.scribe import forms as _forms
 from quill.core.scribe.errors import (
     GENERIC_MESSAGE,
     ScribeCancelled,
@@ -216,13 +217,9 @@ class ScribeClient:
             kwargs["content_type"] = "application/json"
         response = self._authed(method, path, **kwargs)
         try:
-            raw = response.read()
-        except (OSError, http.client.HTTPException):
             # A body cut short (IncompleteRead) is a drop like any other, not
             # an unexpected error the queue loop would retry forever (#2770).
-            raise ScribeOfflineError(
-                "Couldn't connect to Scribe. Check your connection and try again."
-            ) from None
+            raw = _forms.read_body(response)
         finally:
             response.close()
         if response.status >= 400:
@@ -387,7 +384,7 @@ class ScribeClient:
         """The sample's MP3 bytes (no token is sent: the sample is public)."""
         response = self._request("GET", self.voice_sample_url(short_name))
         try:
-            data = response.read()
+            data = _forms.read_body(response)
         finally:
             response.close()
         if response.status >= 400:
@@ -449,7 +446,7 @@ class ScribeClient:
                 raise ScribeError(GENERIC_MESSAGE, reason="redirect_without_location")
             response = None  # type: ignore[assignment]
         elif response.status >= 400:
-            raw = response.read()
+            raw = response.read(_forms.MAX_ERROR_BYTES)  # a prefix is enough to explain
             response.close()
             if response.status == 409 or b"conversion_not_complete" in raw:
                 raise ScribeNotCompleteError("That format is not finished converting yet.")
@@ -480,7 +477,7 @@ class ScribeClient:
                     self._sleep(2.0 * (attempt + 1))
                     continue
                 if response.status >= 400:
-                    raw = response.read()
+                    raw = response.read(_forms.MAX_ERROR_BYTES)
                     response.close()
                     raise _api_error(response.status, raw)
                 if response.status not in (200, 206):

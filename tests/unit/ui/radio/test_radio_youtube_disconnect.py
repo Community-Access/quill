@@ -88,7 +88,7 @@ def _google_answers(monkeypatch, status: int, payload: object = None) -> list[ob
         def __exit__(self, *_exc) -> None:
             return None
 
-        def read(self) -> bytes:
+        def read(self, _size: int = -1) -> bytes:
             return b"" if payload is None else json.dumps(payload).encode("utf-8")
 
     def urlopen(request, **_kwargs):

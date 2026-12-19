@@ -500,12 +500,28 @@ def record_exchange(
     return session
 
 
+#: What a damaged session file raises from :meth:`WritingSession.from_dict`.
+_DAMAGED_SESSION = (KeyError, ValueError, TypeError, AttributeError)
+
+
 def load_session(session_id: str, *, directory: Path | None = None) -> WritingSession | None:
+    """The session saved as *session_id*, or None when it is missing or damaged.
+
+    The file name is the session's identity (#4694 row 20): a file whose
+    contents name another id loads under its own name, so it is saved back to
+    the file it came from rather than over a different session.
+    """
     path = _session_path(session_id, directory)
     data = read_json(path, default=None)
     if not isinstance(data, dict):
         return None
-    return WritingSession.from_dict(data)
+    try:
+        session = WritingSession.from_dict(data)
+    except _DAMAGED_SESSION:
+        return None
+    if session.session_id != session_id:
+        session = replace(session, session_id=session_id)
+    return session
 
 
 def delete_session(session_id: str, *, directory: Path | None = None) -> bool:
@@ -524,12 +540,11 @@ def list_sessions(*, directory: Path | None = None) -> tuple[SessionSummary, ...
         return ()
     summaries: list[SessionSummary] = []
     for path in directory.glob("*.json"):
-        data = read_json(path, default=None)
-        if not isinstance(data, dict):
-            continue
         try:
-            session = WritingSession.from_dict(data)
-        except (KeyError, ValueError):
+            session = load_session(path.stem, directory=directory)
+        except ValueError:  # a file name that is not a session id
+            continue
+        if session is None:  # damaged: skipped, never hiding the others
             continue
         tips = branch_tips(session)
         branch_count = len(tips) if tips else (1 if session.turns else 0)
@@ -549,7 +564,8 @@ def list_sessions(*, directory: Path | None = None) -> tuple[SessionSummary, ...
 def most_recent_session(*, directory: Path | None = None) -> WritingSession | None:
     """Load the most recently updated session from the chosen app folder."""
 
-    summaries = list_sessions(directory=directory)
-    if not summaries:
-        return None
-    return load_session(summaries[0].session_id, directory=directory)
+    for summary in list_sessions(directory=directory):
+        session = load_session(summary.session_id, directory=directory)
+        if session is not None:  # it could have been damaged since it was listed
+            return session
+    return None

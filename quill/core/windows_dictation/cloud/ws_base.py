@@ -253,8 +253,19 @@ class SocketSession:
                         )
                 self._settled.set()
                 return
-            if message:
+            if not message:
+                continue
+            try:
                 self._take(self._adapter.hear(message))
+            except Exception:  # noqa: BLE001 - an odd message costs this phrase, not dictation
+                # Outside a try, one message the adapter could not read ended
+                # this thread silently and every later commit timed out
+                # empty (#4694 row 52). Say so on the next commit, read on.
+                with self._lock:
+                    self._error = CloudSpeechError(
+                        f"{self._adapter.name} sent an answer QUILL could not read."
+                    )
+                self._settled.set()
 
     def _take(self, heard: Heard) -> None:
         delta = None

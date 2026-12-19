@@ -94,6 +94,15 @@ class MagicalTierMixin:
             else before
         )
         record = self.doc_text.last_edit
+        if worked and record is not None and record.result_fingerprint is not None:
+            # Exact provenance (#4542): the undo took back this edit only if the
+            # document was still exactly as the edit left it. A same-sized
+            # keystroke typed after a sort fooled the size comparison below.
+            if hash(before) == record.result_fingerprint:
+                self._announce(describe_undo(record, worked=True))
+            else:
+                self._announce("Undid the latest edit.")
+            return
         if worked and record is not None:
             native_chars_delta = len(after) - len(before)
             native_lines_delta = (after.count("\n") + 1 if after else 0) - (

@@ -127,7 +127,9 @@ def safe_filename(show: str, episode: str, *, extension: str = "md") -> str:
     # once a path is in front of it.
     if len(stem) > 120:
         stem = stem[:120].rstrip()
-    return f"{stem or 'Transcript'}.{extension}"
+    from quill.core.safe_paths import safe_filename as legal
+
+    return legal(f"{stem or 'Transcript'}.{extension}", fallback=f"Transcript.{extension}")
 
 
 def cue_line(cue: Any, detail: str) -> str:

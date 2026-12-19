@@ -300,6 +300,33 @@ def test_the_console_reads_explains_and_shows_a_tree(bench, monkeypatch) -> None
         console.dialog.Destroy()
 
 
+def test_a_huge_console_answer_builds_a_bounded_tree_and_says_so(bench, monkeypatch) -> None:
+    """#4694 row 62: a large answer is cut at MAX_TREE_ROWS and the cut is said."""
+    from quill.core.github.api_console import MAX_TREE_ROWS
+
+    console = _console(bench, monkeypatch)
+    try:
+        console.path.ChangeValue("/repos/owner/repo/issues")
+        console.refresh()
+        bench.provider.api.answers["/repos/owner/repo/issues"] = [
+            {"number": n} for n in range(MAX_TREE_ROWS)
+        ]
+        console.send()
+        assert len(console._nodes) == MAX_TREE_ROWS
+        left_out = MAX_TREE_ROWS + 1  # the list, each item and its one field, less those shown
+        assert bench.said[-1].startswith("GET /repos/owner/repo/issues: answered. Showing")
+        assert f"{left_out:,} more rows not shown" in bench.said[-1]
+        tree = console.tree
+        top = console.selected_node()
+        assert top is not None and top.label == f"Answer: list, {MAX_TREE_ROWS} items"
+        first, _cookie = tree.GetFirstChild(tree.GetSelection())
+        assert tree.GetItemText(first) == "Item 1: object, 1 fields"
+        last = tree.GetLastChild(tree.GetSelection())
+        assert "Export JSON saves the whole answer" in tree.GetItemText(last)
+    finally:
+        console.dialog.Destroy()
+
+
 def test_a_console_write_needs_full_access_and_the_method_typed(bench, monkeypatch) -> None:
     console = _console(bench, monkeypatch, AccessLevel.ORGANIZE)
     try:

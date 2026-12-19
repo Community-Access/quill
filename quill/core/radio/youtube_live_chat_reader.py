@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import queue
 import threading
+import time
+from collections import deque
 from collections.abc import Callable, Iterable, Iterator
 
 from quill.core.radio.youtube_live_chat import (
@@ -37,7 +39,21 @@ _FINAL = (
     "VideoUnplayable",
     "InvalidURL",
     "SiteNotSupported",
+    # speakable() already calls this "not a YouTube video address"; retrying
+    # an address that is not one only delays saying so (#4694 row 36).
+    "URLNotProvided",
 )
+
+#: A connection that stayed up this long was a good one, so a failure after it
+#: starts the polite retries from the first wait again. A shorter one does not:
+#: resetting on every message let a chat that delivered one line and dropped
+#: reconnect forever (#4694 row 37).
+HEALTHY_CONNECTION_SECONDS = 60.0
+
+#: How many message ids are remembered to drop the repeats a reconnect resends.
+_SEEN_IDS = 5000
+
+_monotonic = time.monotonic  # a test seam
 
 
 def speakable(error: BaseException) -> str:
@@ -122,8 +138,16 @@ class ChatReader:
         self._waits = retry_waits
         self._stop = threading.Event()
         self._closer: Callable[[], None] | None = None
+        self._closer_lock = threading.Lock()
         self._thread: threading.Thread | None = None
         self.failed = False
+        self._seen: set[str] = set()
+        self._seen_order: deque[str] = deque()
+
+    @property
+    def connected(self) -> bool:
+        """Whether a chat connection is open right now (#4694 row 36)."""
+        return self._closer is not None
 
     @property
     def running(self) -> bool:
@@ -141,12 +165,9 @@ class ChatReader:
     def stop(self, timeout: float = 2.0) -> None:
         """Ask the reader to finish and close its connection. Never raises."""
         self._stop.set()
-        closer, self._closer = self._closer, None
-        if closer is not None:
-            try:
-                closer()
-            except Exception:  # noqa: BLE001 - closing a dead session is fine
-                pass
+        with self._closer_lock:
+            closer, self._closer = self._closer, None
+        _close_quietly(closer)
         thread = self._thread
         if thread is not None and thread is not threading.current_thread():
             thread.join(timeout)
@@ -161,25 +182,53 @@ class ChatReader:
                 break
         return out
 
+    def _register(self, closer: Callable[[], None]) -> bool:
+        """Own *closer* as the open connection; ``False`` when stopping."""
+        with self._closer_lock:
+            if self._stop.is_set():
+                return False
+            self._closer = closer
+            return True
+
+    def _release(self, closer: Callable[[], None]) -> None:
+        """Close this attempt's connection, unless stop() already took it."""
+        with self._closer_lock:
+            if self._closer is not closer:
+                return
+            self._closer = None
+        _close_quietly(closer)
+
+    def _is_repeat(self, message_id: str) -> bool:
+        """A message a reconnect sent again, by its id (#4694 row 37)."""
+        if not message_id:
+            return False
+        if message_id in self._seen:
+            return True
+        self._seen.add(message_id)
+        self._seen_order.append(message_id)
+        if len(self._seen_order) > _SEEN_IDS:
+            self._seen.discard(self._seen_order.popleft())
+        return False
+
     def run(self) -> None:
         """The thread body; public so tests can run it inline."""
         attempt = 0
         while not self._stop.is_set():
+            closer: Callable[[], None] | None = None
+            opened_at = _monotonic()
             try:
                 stream, closer = self._opener(self.url)
-                self._closer = closer
-                if self._stop.is_set():
+                if not self._register(closer):
                     # stop() ran while the connection was opening and found nothing
                     # to close; close it here or it is never closed.
-                    self._closer = None
-                    closer()
+                    _close_quietly(closer)
                     return
+                opened_at = _monotonic()
                 for raw in _iterate(stream):
                     if self._stop.is_set():
                         return
-                    attempt = 0  # a message proves the connection is good
                     message = parse_message(raw)
-                    if message is not None:
+                    if message is not None and not self._is_repeat(message.message_id):
                         # A replay can arrive hours ahead. Wait for space on
                         # the producer only, checking for a closed window.
                         while not self._stop.is_set():
@@ -191,8 +240,14 @@ class ChatReader:
                         else:
                             return
             except Exception as error:  # noqa: BLE001 - every failure is spoken once
+                # The failed attempt's connection is closed before the next one
+                # opens; it used to be overwritten and left open.
+                if closer is not None:
+                    self._release(closer)
                 if self._stop.is_set():
                     return
+                if closer is not None and _monotonic() - opened_at >= HEALTHY_CONNECTION_SECONDS:
+                    attempt = 0
                 final = type(error).__name__ in _FINAL or isinstance(error, LiveChatError)
                 if final or attempt >= len(self._waits):
                     self.failed = True
@@ -202,9 +257,20 @@ class ChatReader:
                     return
                 attempt += 1
                 continue
+            if closer is not None:
+                self._release(closer)
             if not self._stop.is_set():
                 self._on_end()
             return
+
+
+def _close_quietly(closer: Callable[[], None] | None) -> None:
+    if closer is None:
+        return
+    try:
+        closer()
+    except Exception:  # noqa: BLE001 - closing a dead session is fine
+        pass
 
 
 def _iterate(stream: Iterable[dict[str, object]]) -> Iterator[dict[str, object]]:

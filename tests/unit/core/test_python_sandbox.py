@@ -6,6 +6,7 @@ import sys
 
 import pytest
 
+from quill.core import python_sandbox
 from quill.core.python_sandbox import run_python_sandbox
 
 pytestmark = pytest.mark.smoke
@@ -64,7 +65,7 @@ def test_python_sandbox_payload_delivered_via_stdin_not_environment(
         body = json.dumps({"stdout": "", "stderr": "", "result": "ok", "error": ""})
         return subprocess.CompletedProcess(cmd, 0, stdout=body, stderr="")
 
-    monkeypatch.setattr(subprocess, "run", _fake_run)
+    monkeypatch.setattr(python_sandbox, "run_subprocess_safely", _fake_run)
     result = run_python_sandbox("set_result('ok')")
 
     assert result.result == "ok"
@@ -88,7 +89,7 @@ def test_python_sandbox_payload_includes_resource_limits(
         body = json.dumps({"stdout": "", "stderr": "", "result": "", "error": ""})
         return subprocess.CompletedProcess(cmd, 0, stdout=body, stderr="")
 
-    monkeypatch.setattr(subprocess, "run", _fake_run)
+    monkeypatch.setattr(python_sandbox, "run_subprocess_safely", _fake_run)
     run_python_sandbox("set_result(1)", timeout_seconds=3.0, memory_limit_mb=128)
 
     raw = captured["input"]
@@ -169,3 +170,24 @@ def test_ordinary_module_use_still_works() -> None:
     )
     assert result.succeeded, result.error
     assert result.result == "[2, 2, true, true, 2]"
+
+
+def test_python_sandbox_runs_under_the_safe_process_contract(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # #4694 row 13: the child goes through run_subprocess_safely (no console
+    # window, tree kill on timeout) with the caller's timeout, and a timeout
+    # there is still reported as a timed-out run.
+    seen: dict[str, object] = {}
+
+    def _timing_out(cmd: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        seen.update(kwargs)
+        raise subprocess.TimeoutExpired(cmd="python", timeout=2.5)
+
+    monkeypatch.setattr(python_sandbox, "run_subprocess_safely", _timing_out)
+    result = run_python_sandbox("set_result(1)", timeout_seconds=2.5)
+
+    assert seen["timeout_seconds"] == 2.5
+    assert isinstance(seen["input"], str) and seen["input"]
+    assert result.timed_out is True
+    assert result.returncode == 124

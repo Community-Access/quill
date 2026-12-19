@@ -18,6 +18,7 @@ import pytest
 from quill.core.external_change import FileSnapshot, changed_since
 from quill.core.open_sources import (
     FILES,
+    MAX_PATH_LINES,
     NONE,
     NOTHING_TO_OPEN,
     URL,
@@ -28,6 +29,7 @@ from quill.core.open_sources import (
     failure_sentence,
     format_size,
     github_raw_url,
+    is_remote_path,
     path_from_text,
     prepare_url,
 )
@@ -262,3 +264,57 @@ def test_changed_since_sees_a_change_and_ignores_the_rest(tmp_path: Path) -> Non
     assert changed_since(None, target) is None
     target.unlink()
     assert changed_since(baseline, target) is None
+
+
+# -- #4699 D105: inspecting pasted text reaches nowhere and stays quick ---------- #
+
+
+@pytest.mark.parametrize(
+    "pasted",
+    [
+        r"\\attacker.example\share\plan.md",
+        "//attacker.example/share/plan.md",
+        "file://attacker.example/share/plan.md",
+        r"\\?\UNC\attacker.example\share\plan.md",
+        r"\\.\pipe\evil",
+        "C:/x/a.md\n" + r"\\attacker.example\share\b.md",
+    ],
+)
+def test_text_naming_another_machine_is_never_probed(pasted: str) -> None:
+    probed: list[Path] = []
+
+    def spy(path: Path) -> bool:
+        probed.append(path)
+        return True
+
+    found = classify_clipboard([], pasted, is_file=spy)
+    assert found.kind == NONE
+    assert not any(is_remote_path(path) for path in probed)
+
+
+def test_many_lines_of_text_are_not_statted_one_by_one() -> None:
+    calls: list[Path] = []
+    text = "\n".join(f"C:/x/{n}.md" for n in range(MAX_PATH_LINES + 1))
+    found = classify_clipboard([], text, is_file=lambda p: calls.append(p) or True)
+    assert found.kind == NONE
+    assert calls == []
+
+
+def test_the_check_stops_at_the_first_line_that_is_not_a_file() -> None:
+    calls: list[Path] = []
+    text = "not a file\n" + "\n".join(f"C:/x/{n}.md" for n in range(20))
+    found = classify_clipboard([], text, is_file=lambda p: calls.append(p) or False)
+    assert found.kind == NONE
+    assert len(calls) == 1
+
+
+def test_an_oversized_line_is_not_a_path() -> None:
+    calls: list[Path] = []
+    found = classify_clipboard([], "C:/" + "a" * 40_000, is_file=lambda p: calls.append(p) or True)
+    assert found.kind == NONE and calls == []
+
+
+def test_a_local_path_still_opens() -> None:
+    found = classify_clipboard([], r"C:\Plans\plan.md", is_file=_exists("plan.md"))
+    assert found.kind == FILES
+    assert not is_remote_path(Path(r"C:\Plans\plan.md"))

@@ -583,9 +583,10 @@ def _make_temp_root(req: BatchSpeechRequest) -> Path:
     parent = Path(req.temp_folder) if req.temp_folder.strip() else Path(tempfile.gettempdir())
     parent.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    root = parent / f"quill-batch-{stamp}"
-    root.mkdir(parents=True, exist_ok=True)
-    return root
+    # A new folder for every run (#4699 D128): two runs started in the same
+    # second used to share one, and the first to finish deleted the other's
+    # working files.
+    return Path(tempfile.mkdtemp(prefix=f"quill-batch-{stamp}-", dir=parent))
 
 
 def _prompt_chapter_plan_sync(
@@ -804,32 +805,39 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
             transform_preview,
         )
 
-        # Resolve the configured chapter-transition sound once for the whole run;
-        # None falls back to the generated placeholder chime in chapter assembly.
-        sound_dir = Path(tempfile.mkdtemp(prefix="snd_", dir=str(temp_root)))
-        chapter_sound = _resolve_chapter_sound_path(frame, sound_dir) if req.sound_enabled else None
-        done = skipped = errors = total_chapters = total_subs = 0
-        claimed_outputs: set[str] = set()
-        book_summary = ""
-        cancelled = False
-
-        # Pre-count words so progress is reported as a percentage of the corpus.
-        log.log("Counting words...")
-        word_counts = [count_document_words(f) for f in files]
-        total_words = sum(word_counts)
-        log.log(f"Total words to convert: {total_words}")
-        processed_words = 0
-
-        def advance(words: int, message: str) -> None:
-            """Add *words* to the processed count and push percent + message everywhere."""
-            nonlocal processed_words
-            processed_words += words
-            pct = int(processed_words / total_words * 100) if total_words else -1
-            progress_dialog.set_progress(pct, message)
-            log.log(message)
-            frame._wx.CallAfter(frame._set_status, message)
-
+        # Setup runs inside the try (#4699 D128): a failure here -- an unreadable
+        # document while counting words, a chapter sound that cannot be made --
+        # used to leave the progress dialog open, the log open and the scratch
+        # folder behind; the finally below now releases all three, and the
+        # error reaches the task manager, which reports its cause.
         try:
+            # Resolve the configured chapter-transition sound once for the whole run;
+            # None falls back to the generated placeholder chime in chapter assembly.
+            sound_dir = Path(tempfile.mkdtemp(prefix="snd_", dir=str(temp_root)))
+            chapter_sound = (
+                _resolve_chapter_sound_path(frame, sound_dir) if req.sound_enabled else None
+            )
+            done = skipped = errors = total_chapters = total_subs = 0
+            claimed_outputs: set[str] = set()
+            book_summary = ""
+            cancelled = False
+
+            # Pre-count words so progress is reported as a percentage of the corpus.
+            log.log("Counting words...")
+            word_counts = [count_document_words(f) for f in files]
+            total_words = sum(word_counts)
+            log.log(f"Total words to convert: {total_words}")
+            processed_words = 0
+
+            def advance(words: int, message: str) -> None:
+                """Add *words* to the processed count and push percent + message everywhere."""
+                nonlocal processed_words
+                processed_words += words
+                pct = int(processed_words / total_words * 100) if total_words else -1
+                progress_dialog.set_progress(pct, message)
+                log.log(message)
+                frame._wx.CallAfter(frame._set_status, message)
+
             for i, src in enumerate(files, start=1):
                 if cancel_event.is_set():
                     cancelled = True

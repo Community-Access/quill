@@ -31,7 +31,8 @@ from __future__ import annotations
 
 import os
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +63,11 @@ _SPARE_BYTES = 200_000_000
 
 Progress = Callable[[float, str], None]
 
+#: How long a download or removal waits for another app's turn at a model.
+#: A download takes minutes, so waiting it out is not offered: the person is
+#: told and tries again.
+_TURN_TIMEOUT_S = 2.0
+
 
 class ModelDownloadError(CodedError):
     """A speech model could not be downloaded, checked or removed. The message
@@ -90,6 +96,35 @@ def downloads_root() -> Path:
 
 def model_folder(model: DownloadableModel) -> Path:
     return downloads_root() / model.folder
+
+
+@contextmanager
+def _model_turn(model: DownloadableModel) -> Iterator[None]:
+    """Hold *model* against every other QuillVille app while it is downloaded
+    or removed (#4694 row 49): the folder is shared by the family, so two apps
+    writing one ``.part``, or one removing what the other is still writing,
+    damaged the model. The lock files live in ``.locks`` beside the models,
+    never in the model's own folder, which :func:`remove` deletes."""
+    from quill.core.file_lock import serialized_write
+
+    with ExitStack() as held:
+        # Only taking the turn is translated; an error inside the body is its own.
+        try:
+            held.enter_context(
+                serialized_write(
+                    downloads_root() / ".locks" / model.folder, timeout_s=_TURN_TIMEOUT_S
+                )
+            )
+        except TimeoutError as error:
+            raise ModelDownloadError(
+                f"{model.name} is being downloaded or removed by another QuillVille app. "
+                "Wait for it to finish, then try again."
+            ) from error
+        except OSError as error:
+            raise ModelDownloadError(
+                f"The models folder could not be used ({downloads_root()}): {error}"
+            ) from error
+        yield
 
 
 def installed(model: DownloadableModel) -> bool:
@@ -161,12 +196,24 @@ def download(
     ``.part`` files stay, so the next Download resumes). *fetch* stands in for
     :func:`~quill.core.release_assets.download_verified` in tests.
     """
-    from quill.core.release_assets import DownloadCancelled, ReleaseAssetError, download_verified
+    from quill.core.release_assets import download_verified
     from quill.core.windows_dictation.model_catalog_speakers import is_retired
 
     if is_retired(model):
         raise ModelDownloadError(f"{model.name} are no longer offered for download.")
     fetch = fetch or download_verified
+    with _model_turn(model):
+        return _download(model, progress, should_cancel, fetch)
+
+
+def _download(
+    model: DownloadableModel,
+    progress: Progress | None,
+    should_cancel: Callable[[], bool] | None,
+    fetch: Callable[..., Path],
+) -> Path:
+    from quill.core.release_assets import DownloadCancelled, ReleaseAssetError
+
     folder = model_folder(model)
     try:
         folder.mkdir(parents=True, exist_ok=True)
@@ -220,8 +267,8 @@ def download(
             if "Checksum" in said:
                 raise ModelDownloadError(
                     f"{model.name} did not download correctly (a file did not match its "
-                    "checksum), so it was deleted. Try again; if it keeps happening, the "
-                    "file at the source has changed and QUILL needs an update."
+                    "checksum), so it was deleted. Try again; if it keeps happening, QUILL "
+                    "may need an update."
                 ) from error
             raise ModelDownloadError(
                 f"{model.name} could not be downloaded. Check the internet connection and "
@@ -261,10 +308,12 @@ def remove(model_id: str) -> None:
     folder = model_folder(model)
     if not folder.exists():
         return
-    try:
-        shutil.rmtree(folder)
-    except OSError as error:
-        raise ModelDownloadError(
-            f"{model.name} could not be removed, probably because dictation is using it. "
-            "Choose another speech engine, close and reopen the program, then remove it."
-        ) from error
+    with _model_turn(model):
+        try:
+            shutil.rmtree(folder)
+        except OSError as error:
+            raise ModelDownloadError(
+                f"{model.name} could not be removed, probably because dictation is using "
+                "it. Choose another speech engine, close and reopen the program, then "
+                "remove it."
+            ) from error

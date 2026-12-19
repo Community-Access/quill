@@ -15,15 +15,24 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import os
 from dataclasses import dataclass
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-# scrypt cost. Tunable; kept moderate so unit tests stay fast. Production
-# should raise N (e.g. 2**17) per platform guidance.
-_SCRYPT_N = 2**15
+# scrypt cost for a NEW vault: OWASP's minimum for scrypt (N=2**17, r=8, p=1).
+# The only secret is a user-chosen phrase protecting data that sits in a
+# third-party cloud folder, so offline guessing cost is the whole defence
+# (review #2318). Existing vaults keep deriving with the cost stored beside
+# their salt; tests may lower ``_SCRYPT_N`` for speed.
+DEFAULT_SCRYPT_N = 2**17
+_SCRYPT_N = DEFAULT_SCRYPT_N
+#: The cost every key was derived with before #2318. A vault record that does
+#: not store its own cost (Beacon's config, its pairing codes, any envelope
+#: missing ``n``) was made with this, and must keep deriving with it.
+LEGACY_SCRYPT_N = 2**15
 _SCRYPT_R = 8
 _SCRYPT_P = 1
 _KEY_LEN = 32  # 256-bit AES key
@@ -59,6 +68,22 @@ class VaultKey:
 
 #: scrypt's working memory is 128 * n * r bytes; a stored cost past this is refused.
 SCRYPT_MAXMEM = 256 * 1024 * 1024
+
+
+def usable_cost(n: object, r: object = _SCRYPT_R, p: object = _SCRYPT_P) -> bool:
+    """True for an scrypt cost this build will run; a stored cost is untrusted."""
+    if not (isinstance(n, int) and isinstance(r, int) and isinstance(p, int)):
+        return False
+    if any(isinstance(v, bool) for v in (n, r, p)):
+        return False
+    return (
+        n >= 2
+        and n & (n - 1) == 0
+        and n <= 2**20
+        and 1 <= r <= 32
+        and 1 <= p <= 16
+        and 128 * n * r < SCRYPT_MAXMEM
+    )
 
 
 def derive_vault_key(
@@ -133,13 +158,55 @@ def _unb64(s: str) -> bytes:
     return base64.b64decode(s.encode("ascii"))
 
 
-def encrypt_json(dek: bytes, obj: dict) -> bytes:
-    return encrypt_object(dek, json.dumps(obj, ensure_ascii=False).encode("utf-8"))
+def encrypt_json(dek: bytes, obj: dict, aad: bytes = b"") -> bytes:
+    return encrypt_object(dek, json.dumps(obj, ensure_ascii=False).encode("utf-8"), aad)
 
 
-def decrypt_json(dek: bytes, blob: bytes) -> dict:
+def decrypt_json(dek: bytes, blob: bytes, aad: bytes = b"") -> dict:
     # json.loads is Any; the payload is always an object here (encrypt_json is
     # the only writer), and core is strict-typed, so say so rather than
     # letting Any leak out of the sync boundary.
-    decoded: dict = json.loads(decrypt_object(dek, blob).decode("utf-8"))
+    decoded: dict = json.loads(decrypt_object(dek, blob, aad).decode("utf-8"))
     return decoded
+
+
+# -- authenticated format (review #4392) --------------------------------------
+
+#: The manifest-entry format whose object blob is bound to its entity. Format 1
+#: (no ``fmt`` field) encrypted every object with empty associated data, so a
+#: blob decrypted the same whichever entity's entry named it.
+OBJECT_FORMAT = 2
+
+
+def object_aad(entity_type: str, entity_id: str, fmt: int) -> bytes:
+    """The associated data an object of manifest format *fmt* is sealed with.
+
+    Format 1 is empty, exactly as old files were written, so they still open;
+    format 2 names the entity, so a blob cannot stand in for another's.
+    """
+    if fmt < OBJECT_FORMAT:
+        return b""
+    return b"\x00".join((
+        b"quillsync:object:v2",
+        entity_type.encode("utf-8"),
+        entity_id.encode("utf-8"),
+    ))
+
+
+def _manifest_mac_key(vault: VaultKey) -> bytes:
+    # A separate key for the MAC, derived from the vault key: the vault key
+    # itself only ever wraps DEKs.
+    return hmac.new(vault.key, b"quillsync:manifest-mac:v1", hashlib.sha256).digest()
+
+
+def manifest_mac(vault: VaultKey, payload: bytes) -> str:
+    """``v1:`` + base64 HMAC-SHA256 of a commit's canonical bytes."""
+    tag = hmac.new(_manifest_mac_key(vault), payload, hashlib.sha256).digest()
+    return "v1:" + _b64(tag)
+
+
+def verify_manifest_mac(vault: VaultKey, payload: bytes, mac: str) -> bool:
+    """True when *mac* is this vault's MAC of *payload* (constant-time)."""
+    if not mac.startswith("v1:"):
+        return False
+    return hmac.compare_digest(manifest_mac(vault, payload), mac)

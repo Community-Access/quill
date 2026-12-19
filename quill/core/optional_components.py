@@ -505,15 +505,11 @@ def _synthesize_test_clip_with_say(text: str, audio_path: Path) -> None:
     ``say -o <path>`` writes AIFF by default, which the STT providers read via
     soundfile/ffmpeg. No new dependency: ``say`` ships with macOS.
     """
-    import subprocess
+    from quill.stability.safe_subprocess import run_subprocess_safely
 
-    completed = subprocess.run(
-        ["say", "-o", str(audio_path), text],
-        check=False,
-        capture_output=True,
-        text=True,
-        errors="replace",
-    )
+    # The safe-process contract (#4694 row 13): a bounded wait, no console
+    # window, and the whole tree killed on a timeout, which raises.
+    completed = run_subprocess_safely(["say", "-o", str(audio_path), text], timeout_seconds=60.0)
     if completed.returncode != 0 or not audio_path.exists():
         raise RuntimeError(
             "macOS `say` could not synthesize the test clip: "

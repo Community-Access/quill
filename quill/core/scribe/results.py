@@ -22,6 +22,7 @@ or is only offered (7.7). wx-free.
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import zipfile
@@ -196,6 +197,28 @@ def result_notes(outputs: dict[str, str]) -> str:
     return " ".join(note for note in notes if note)
 
 
+def _unpack(archive_path: Path, folder: Path) -> bool:
+    """Unpack *archive_path* into *folder*, or leave no *folder* at all.
+
+    The book is unpacked beside its final name and renamed into place only once
+    every file is out, so a full disk (``OSError``) or a bad archive can never
+    leave a half-unpacked folder that a later open would take as the book
+    (#4694 row 39)."""
+    from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
+
+    partial = folder.with_name(folder.name + ".partial")
+    shutil.rmtree(partial, ignore_errors=True)  # an earlier attempt that died
+    try:
+        partial.mkdir(parents=True)
+        with zipfile.ZipFile(archive_path) as archive:
+            safe_extract_zip(archive, partial)
+        os.replace(partial, folder)
+    except (UnsafeArchiveError, zipfile.BadZipFile, OSError):
+        shutil.rmtree(partial, ignore_errors=True)  # never leave a half-unpacked book
+        return False
+    return True
+
+
 def daisy_entry(path: Path) -> Path | None:
     """The navigation file of a DAISY result: its ``.ncx``. A zip is unpacked
     beside itself first, into a folder of the same name, never outside it.
@@ -208,16 +231,8 @@ def daisy_entry(path: Path) -> Path | None:
     folder = path
     if path.is_file() and zipfile.is_zipfile(path):
         folder = path.with_suffix("")
-        if not folder.exists():
-            folder.mkdir(parents=True)
-            from quill.core.safe_paths import UnsafeArchiveError, safe_extract_zip
-
-            try:
-                with zipfile.ZipFile(path) as archive:
-                    safe_extract_zip(archive, folder)
-            except (UnsafeArchiveError, zipfile.BadZipFile):
-                shutil.rmtree(folder, ignore_errors=True)  # never leave a half-unpacked book
-                return None
+        if not folder.exists() and not _unpack(path, folder):
+            return None
     if not folder.is_dir():
         return None
     for pattern in ("*.ncx", "ncc.html", "NCC.HTML", "*.opf"):

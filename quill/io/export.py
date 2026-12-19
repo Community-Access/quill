@@ -13,6 +13,9 @@ point the UI calls; it routes by the target file extension.
 from __future__ import annotations
 
 import re
+import shutil
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 # Re-exported: the vault renders note bodies through ``quill.io.export``.
@@ -497,8 +500,30 @@ def pandoc_export_source(document: Document) -> Path:
 
     folder = Path(tempfile.mkdtemp(prefix="quill-export-"))
     source = folder / f"{path.stem}.md"
-    source.write_text(absolute_pictures(document.text, path.parent), encoding="utf-8")
+    try:
+        source.write_text(absolute_pictures(document.text, path.parent), encoding="utf-8")
+    except BaseException:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
     return source
+
+
+@contextmanager
+def pandoc_export_input(document: Document) -> Iterator[Path]:
+    """:func:`pandoc_export_source` for the length of one export, then cleaned up.
+
+    The temporary Markdown folder made for an extracted-text document used to
+    be left in the temp folder after every export -- finished, cancelled or
+    failed (#4699 D124). Only that folder is removed: when the document's own
+    file is the source, nothing is deleted.
+    """
+    source = pandoc_export_source(document)
+    made_here = document.path is not None and source != document.path
+    try:
+        yield source
+    finally:
+        if made_here and source.parent.name.startswith("quill-export-"):
+            shutil.rmtree(source.parent, ignore_errors=True)
 
 
 def format_label_for_path(path: Path) -> str:
