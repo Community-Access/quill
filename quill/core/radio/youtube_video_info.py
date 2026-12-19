@@ -20,6 +20,7 @@ import re
 import time
 from dataclasses import dataclass, field
 
+from quill.core.coerce import as_float
 from quill.core.radio.youtube_requests import Fetch, run
 
 _STAMP = re.compile(r"(?<![\d:])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?![\d:])")
@@ -126,7 +127,7 @@ def state_sentence(info: VideoInfo, *, now: float | None = None) -> str:
 def _int(value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return 0
-    return max(0, int(value))
+    return max(0, int(as_float(value, 0.0)))  # inf and nan are 0 (#4697)
 
 
 def parse_info(raw: dict[str, object]) -> VideoInfo:
@@ -140,7 +141,7 @@ def parse_info(raw: dict[str, object]) -> VideoInfo:
         channel_url=str(raw.get("channel_url") or raw.get("uploader_url") or ""),
         description=description.strip(),
         live_status=str(raw.get("live_status") or ""),
-        starts_at=float(starts) if isinstance(starts, (int, float)) else 0.0,
+        starts_at=as_float(starts, 0.0) if isinstance(starts, (int, float)) else 0.0,
         duration=_int(raw.get("duration")),
         views=_int(raw.get("view_count")),
         likes=_int(raw.get("like_count")),
