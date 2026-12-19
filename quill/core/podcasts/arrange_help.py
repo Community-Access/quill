@@ -12,8 +12,8 @@ PURPOSES = {
         "The original stays in your library."
     ),
     "New Collection": "Give this hand-picked list a name. Find the collection in Favorites.",
-    "Save Search in Places": (
-        "Name a shortcut to this library search. It uses the current matches each time you open it."
+    "Save Find in Places": (
+        "Name a shortcut to these Find results. It looks for fresh matches each time you open it."
     ),
     "Save Filter in Places": (
         "Name a shortcut to the current episode filter. Open it again to get an updated list."

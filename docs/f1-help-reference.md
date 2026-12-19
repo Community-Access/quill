@@ -731,9 +731,9 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 
 **Save Filter in Places.** Name a shortcut to the current episode filter. Open it again to get an updated list.
 
-**Save Lineup.** A name for the Play Queue's current order, so Apply Lineup can put it back later. Saving never changes the queue itself.
+**Save Find in Places.** Name a shortcut to these Find results. It looks for fresh matches each time you open it.
 
-**Save Search in Places.** Name a shortcut to this library search. It uses the current matches each time you open it.
+**Save Lineup.** A name for the Play Queue's current order, so Apply Lineup can put it back later. Saving never changes the queue itself.
 
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
 
@@ -992,7 +992,7 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 #### CastMainPanelMixin (`quill/ui/podcasts/main_panel.py`)
 
 - `self._now_playing_text`: What is playing, how far in, and the speed when it is not normal. Read only; arrow through it to check a title. Ctrl+T says it from anywhere.
-- `self._find_box`: Type part of a podcast name, an episode title or one of your notes. The content pane becomes the matches, each row saying what it is and where it lives; Down Arrow moves into them, Enter goes to one, and Escape brings the place back. Ctrl+F comes here from anywhere. Alt+Shift+L saves the current search in Places.
+- `self._find_box`: Type part of a podcast name, an episode title or one of your notes. The content pane becomes the matches, each row saying what it is and where it lives; Down Arrow moves into them, Enter goes to one, and Escape brings the place back. Ctrl+F comes here from anywhere. Alt+Shift+L saves these Find words in Places.
 - `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home chooses a position. Ctrl+X picks up a row without removing it. On a sibling or a row in another folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. Pinned rows move within their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs.
 - `self._play_pause_btn`: Starts the selected podcast or episode when stopped, pauses current playback, or resumes it from the saved position when paused. The label names what it would play, pause or resume.
 - `self._stop_btn`: Stops the current episode. Enabled only while something is playing or paused; Play starts playback again. Ctrl+. stops from anywhere.

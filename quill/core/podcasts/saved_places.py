@@ -192,7 +192,7 @@ def pin(
     elif kind == "search":
         ref = ref.strip()
     elif kind != "filter" or ref not in FILTER_SOURCES or mode not in FILTERS:
-        raise ValueError("Choose a podcast, folder, playlist, collection or search.")
+        raise ValueError("Choose a podcast, folder, playlist or collection, or use Find.")
     if not ref or not name.strip():
         raise ValueError("Give this place a name and choose a source.")
     existing = next(

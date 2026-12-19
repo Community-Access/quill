@@ -3161,8 +3161,8 @@ A shortcut appears in Places. It always opens the current contents.
 Use F2 to rename the shortcut, Delete to hide it, or **View > Places**
 to show it again. Hiding it leaves the original alone.
 
-To save a search, press **Ctrl+F**, type a name or phrase and press
-**Alt+Shift+L** in Find. Give the search a name and press Enter. Cast
+To save Find results, press **Ctrl+F**, type a name or phrase and press
+**Alt+Shift+L** in Find. Name the shortcut and press Enter. Cast
 looks for fresh matches in your library each time you open it. To save
 a filter, choose **Inbox**, **New Episodes**, **Continue Listening**,
 **Personal Audio** or **Downloads**. Choose a filter under **View > Show**.

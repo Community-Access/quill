@@ -73,7 +73,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "The content pane becomes the matches, each row saying what it is and "
             "where it lives; Down Arrow moves into them, Enter goes to one, and "
             "Escape brings the place back. Ctrl+F comes here from anywhere. "
-            "Alt+Shift+L saves the current search in Places."
+            "Alt+Shift+L saves these Find words in Places."
         )
         self._find_box.Bind(wx.EVT_TEXT, self._on_find_text)
         self._find_box.Bind(wx.EVT_KEY_DOWN, self._on_find_key)

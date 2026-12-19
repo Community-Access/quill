@@ -20,7 +20,7 @@ episodes, notes, bookmarks and settings all carry over.
 Press **Alt+Shift+G** on a podcast or episode to add or remove a favorite.
 Use **Alt+Shift+M** to put it in a named collection. Favorites and each
 collection keep their own order. **Alt+Shift+L** adds a folder, podcast,
-playlist, collection, search or episode filter to Places. **Alt+1** through
+playlist, collection, Find results or episode filter to Places. **Alt+1** through
 **Alt+9** jump to the first nine places you have showing.
 
 ### Pin a row and undo an arrangement (2026-12-19)

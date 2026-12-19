@@ -108,7 +108,9 @@ def _pin(host: Any, area: str) -> str | None:
     if area in ("tree", "find") and host._library_find_active():
         kind = "search"
         ref = host._library_find_query()
-        name = name_prompt(host.frame, "Save Search in Places", ref, message="Search name:")
+        name = name_prompt(
+            host.frame, "Save Find in Places", ref, message="Name for these matches:"
+        )
         if not name:
             return None
     elif area == "places":
@@ -116,7 +118,7 @@ def _pin(host: Any, area: str) -> str | None:
         ref = host._places.selected
         mode = host._episode_show_filter()
         if ref not in saved_places.FILTER_SOURCES or mode not in saved_places.FILTERS:
-            raise ValueError("Choose a filtered episode place, a search, or a row in its content.")
+            raise ValueError("Choose a filtered place, use Find or select a row in the content.")
         source = places.label(library, ref)
         name = name_prompt(
             host.frame,
@@ -129,7 +131,7 @@ def _pin(host: Any, area: str) -> str | None:
     else:
         kind, ref = _selected(host, area)
         if kind not in ("collection", "playlist", "folder", "show"):
-            raise ValueError("Choose a folder, podcast, playlist, search or collection.")
+            raise ValueError("Choose a folder, podcast, playlist or collection, or use Find.")
     target = saved_places.pin(library, kind, ref, name, mode=mode)
     return f"{places.label(library, target.key)} added to Places."
 
