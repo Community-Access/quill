@@ -1,6 +1,6 @@
 """GATE-DOCMENU for QUILL Social: what its changelog and guides promise is on its menus.
 
-Builds the real :class:`quill_social.ui.app.SocialFrame` menu bar in memory,
+Builds the real :class:`quill.apps.social.ui.app.SocialFrame` menu bar in memory,
 over an empty data folder (a new install: one workspace and the demo
 account), and reads the documents a listener is handed against it with the
 shared reader in ``menu_claims``: ``standalone/social/CHANGELOG.md``, the user
@@ -9,7 +9,7 @@ Guide** and **Help > Keyboard Reference** open. The PRD working draft is a
 design record, and no other app's gate reads its PRD either.
 
 QUILL Social's code is the one app that still lives under ``standalone/``
-(``standalone/social/quill_social``). The shared venv may also carry an
+(``quill/apps/social``). The shared venv may also carry an
 installed copy of the package; this test imports the worktree's own source,
 because that is the code the documents beside it describe, and puts any
 previously imported copy back afterwards.
@@ -58,25 +58,31 @@ EXTRA_KEYS: dict[str, str] = {}
 
 @pytest.fixture
 def worktree_quill_social(monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
-    """Import ``quill_social`` from this tree, and restore whatever was there."""
-    saved = {n: m for n, m in sys.modules.items() if n.split(".")[0] == "quill_social"}
+    """Import ``quill.apps.social`` from this tree, and restore whatever was there."""
+    saved = {
+        n: m
+        for n, m in sys.modules.items()
+        if n.startswith("quill.apps.social.") or n == "quill.apps.social"
+    }
     for name in saved:
         del sys.modules[name]
-    monkeypatch.syspath_prepend(str(SOCIAL))
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3]))
     try:
         yield
     finally:
-        for name in [n for n in sys.modules if n.split(".")[0] == "quill_social"]:
+        for name in [
+            n for n in sys.modules if n.startswith("quill.apps.social.") or n == "quill.apps.social"
+        ]:
             del sys.modules[name]
         sys.modules.update(saved)
 
 
 def _social_menu_items(monkeypatch: pytest.MonkeyPatch, data_dir) -> list:  # type: ignore[no-untyped-def]
-    import quill_social.ui.app as social_app
-    from quill_social.security.credentials import InMemoryCredentialStore
-    from quill_social.ui.announce import Announcer
+    import quill.apps.social.ui.app as social_app
+    from quill.apps.social.security.credentials import InMemoryCredentialStore
+    from quill.apps.social.ui.announce import Announcer
 
-    assert SOCIAL in Path(social_app.__file__).resolve().parents
+    assert ROOT / "quill/apps/social" in Path(social_app.__file__).resolve().parents
     monkeypatch.setenv("QUILLSOCIAL_DATA", str(data_dir))
     monkeypatch.setattr(Announcer, "_make_speaker", lambda self: None)
     monkeypatch.setattr(social_app, "_make_credential_store", InMemoryCredentialStore)

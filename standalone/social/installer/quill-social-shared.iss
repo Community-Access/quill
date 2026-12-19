@@ -2,11 +2,11 @@
 ;
 ; Promoted from the onedir layout to the shared QuillVille Runtime
 ; (2026-08-18). See standalone\radio\installer\quill-radio.iss for the full
-; rationale. Social's application package (quill_social) ships INSIDE the
+; rationale. Social's application package (quill.apps.social) ships INSIDE the
 ; shared runtime -- the runtime spec has collected it since the design
 ; landed, and the quill-social wheel declared in pyproject [runtime] finally
 ; makes that collection real -- so the per-app payload is just the launcher,
-; the icon, and docs, launched via `{code:RuntimeExe} -m quill_social`.
+; the icon, and docs, launched via `{code:RuntimeExe} -m quill.apps.social`.
 ; Social declares no media components; its build strips any staged
 ; ffmpeg/mpv from the runtime payload before this compiles.
 ;

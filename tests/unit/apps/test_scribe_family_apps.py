@@ -22,20 +22,24 @@ from quill.core.scribe import queue as q
 
 pytestmark = pytest.mark.usefixtures("wx_session_app")
 
-SOCIAL = Path(__file__).resolve().parents[3] / "standalone" / "social"
-
 
 @pytest.fixture
 def worktree_quill_social(monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
-    """Import ``quill_social`` from this tree, and restore whatever was there."""
-    saved = {n: m for n, m in sys.modules.items() if n.split(".")[0] == "quill_social"}
+    """Import ``quill.apps.social`` from this tree, and restore whatever was there."""
+    saved = {
+        n: m
+        for n, m in sys.modules.items()
+        if n.startswith("quill.apps.social.") or n == "quill.apps.social"
+    }
     for name in saved:
         del sys.modules[name]
-    monkeypatch.syspath_prepend(str(SOCIAL))
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3]))
     try:
         yield
     finally:
-        for name in [n for n in sys.modules if n.split(".")[0] == "quill_social"]:
+        for name in [
+            n for n in sys.modules if n.startswith("quill.apps.social.") or n == "quill.apps.social"
+        ]:
             del sys.modules[name]
         sys.modules.update(saved)
 
@@ -293,7 +297,7 @@ def test_cast_converts_the_episodes_linked_document() -> None:
 
 @pytest.mark.usefixtures("worktree_quill_social")
 def test_social_converts_a_posts_linked_document() -> None:
-    from quill_social.ui.scribe import ITEM_ROW, TOOLS_ROWS, SocialScribeMixin
+    from quill.apps.social.ui.scribe import ITEM_ROW, TOOLS_ROWS, SocialScribeMixin
 
     controller = _LinkController()
 
@@ -332,9 +336,8 @@ def test_social_converts_a_posts_linked_document() -> None:
 
 @pytest.mark.usefixtures("worktree_quill_social")
 def test_socials_keymap_gives_every_scribe_row_the_family_key() -> None:
-    from quill_social.keymap import DEFAULT_BINDINGS
-    from quill_social.ui.scribe import ITEM_ROW, TOOLS_ROWS
-
+    from quill.apps.social.keymap import DEFAULT_BINDINGS
+    from quill.apps.social.ui.scribe import ITEM_ROW, TOOLS_ROWS
     from quill.ui.scribe_app_host import COMMON_ROWS, ENTRY_KEY
 
     assert DEFAULT_BINDINGS[ITEM_ROW[1]] == ENTRY_KEY

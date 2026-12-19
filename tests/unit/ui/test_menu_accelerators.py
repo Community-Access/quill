@@ -136,24 +136,27 @@ def beacon_menu_bar(_isolated_profile, monkeypatch: pytest.MonkeyPatch):
 def social_menu_bar(_isolated_profile, monkeypatch: pytest.MonkeyPatch):
     """QUILL Social's real menu bar, imported from this tree's own source.
 
-    The shared venv may carry an installed ``quill_social``; the worktree's
+    The shared venv may carry an installed ``quill.apps.social``; the worktree's
     copy is imported instead and any earlier one is put back afterwards. The
     doors are closed as ``test_documented_menus_social`` closes them: no
     speech engine, nothing deferred, credentials in memory rather than the
     Windows vault, and the scheduler timer stopped before the frame goes.
     """
-    social = _ROOT / "standalone" / "social"
-    saved = {n: m for n, m in sys.modules.items() if n.split(".")[0] == "quill_social"}
+    saved = {
+        n: m
+        for n, m in sys.modules.items()
+        if n.startswith("quill.apps.social.") or n == "quill.apps.social"
+    }
     for name in saved:
         del sys.modules[name]
-    monkeypatch.syspath_prepend(str(social))
+    monkeypatch.syspath_prepend(str(_ROOT))
     frame = None
     try:
-        import quill_social.ui.app as social_app
-        from quill_social.security.credentials import InMemoryCredentialStore
-        from quill_social.ui.announce import Announcer
+        import quill.apps.social.ui.app as social_app
+        from quill.apps.social.security.credentials import InMemoryCredentialStore
+        from quill.apps.social.ui.announce import Announcer
 
-        assert social in Path(social_app.__file__).resolve().parents
+        assert _ROOT / "quill/apps/social" in Path(social_app.__file__).resolve().parents
         monkeypatch.setenv("QUILLSOCIAL_DATA", str(_isolated_profile / "social"))
         monkeypatch.setattr(Announcer, "_make_speaker", lambda self: None)
         monkeypatch.setattr(social_app, "_make_credential_store", InMemoryCredentialStore)
@@ -169,7 +172,9 @@ def social_menu_bar(_isolated_profile, monkeypatch: pytest.MonkeyPatch):
             frame._sched_timer.Stop()
             frame.store.close()
             frame.Destroy()
-        for name in [n for n in sys.modules if n.split(".")[0] == "quill_social"]:
+        for name in [
+            n for n in sys.modules if n.startswith("quill.apps.social.") or n == "quill.apps.social"
+        ]:
             del sys.modules[name]
         sys.modules.update(saved)
 

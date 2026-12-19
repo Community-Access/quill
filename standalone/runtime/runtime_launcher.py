@@ -1,13 +1,13 @@
 """Entry point for the shared QuillVille Runtime bundle.
 
 The shared runtime is ONE PyInstaller onedir (CPython + wxPython + the shared
-``quill`` and ``quill_social`` packages) reused by every QuillVille app. Each
+``quill`` package including Social) reused by every QuillVille app. Each
 app is a thin launcher that runs this bundle's ``QuillVilleRuntime.exe`` with
 the app's own entry module, exactly like ``python -m <module>``:
 
     QuillVilleRuntime.exe -m quill.apps.radio
     QuillVilleRuntime.exe -m quill.apps.podcasts
-    QuillVilleRuntime.exe -m quill_social
+    QuillVilleRuntime.exe -m quill.apps.social
 
 So one Python install serves them all; installing a second app reuses this
 runtime instead of shipping another copy (see the installer program spec).

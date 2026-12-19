@@ -216,15 +216,12 @@ PRODUCTS: dict[str, Product] = {
         icon_dir="beacon",
         icon_name="quill-beacon",
     ),
-    # Social's application package lives at standalone/social/quill_social and
-    # ships inside the shared runtime as the quill-social wheel; the launcher
-    # runs it as `-m quill_social`.
     "social": Product(
         key="social",
         name="QuillSocial",
         display="QUILL Social",
-        module="quill_social",
-        version_from="standalone/social/quill_social/__init__.py",
+        module="quill.apps.social",
+        version_from="social",
         icon_dir="social",
         icon_name="quill-social",
     ),
@@ -427,8 +424,8 @@ def product_version(product: Product) -> str:
     """
     if product.version_from:
         # ``<x>.py`` for module apps; ``<x>/__init__.py`` for package apps
-        # (Beacon); an explicit repo-relative path for apps whose code lives
-        # outside quill/apps entirely (Social's quill_social package).
+        # (Beacon); an explicit repo-relative path when supplied
+        # by the product definition.
         candidates = [
             _REPO_ROOT / "quill" / "apps" / f"{product.version_from}.py",
             _REPO_ROOT / "quill" / "apps" / product.version_from / "__init__.py",
