@@ -10631,7 +10631,10 @@ class MainFrame(
         if not paragraphs:
             paragraphs = [text]
         from quill.core.ai.spell_check import apply_corrections
-        from quill.ui.ai_spell_check_dialog import AISpellCheckInteractiveDialog
+        from quill.ui.ai_spell_check_dialog import (
+            AISpellCheckInteractiveDialog,
+            select_error_in_editor,
+        )
 
         def _apply_accepted(accepted_corrections: list) -> None:
             current = str(self.editor.GetValue())
@@ -10648,6 +10651,8 @@ class MainFrame(
             self._show_modal_dialog,
             _apply_accepted,
             markdown=self._current_markup_context() == "markdown",
+            jump_to_error=lambda para, corr: select_error_in_editor(self.editor, para, corr),
+            announce=self._announce,
         )
         dlg.run()
 

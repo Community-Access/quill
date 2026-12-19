@@ -29,6 +29,7 @@ from quill.core.app_features import (
 )
 from quill.ui.app_features_dialog import CUSTOM_PROFILE, SETTING_WORDS
 from quill.ui.dialog_contract import set_accessible_name
+from quill.ui.dpi import dip
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["ProfileRow"]
@@ -105,7 +106,8 @@ class ProfileRow:
             dialog,
             value="",
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_BESTWRAP,
-            size=(_IMPACT_WIDTH, dialog.GetCharHeight() * _IMPACT_LINES),
+            # Width in DIPs (#3181); the character height already scales.
+            size=(dip(dialog, _IMPACT_WIDTH), dialog.GetCharHeight() * _IMPACT_LINES),
         )
         set_accessible_name(self.impact, "What this profile does")
         set_spoken_name(self.impact, "What this profile does")

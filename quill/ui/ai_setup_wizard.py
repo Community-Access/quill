@@ -544,7 +544,7 @@ class AISetupWizard:
         if self._provider not in added_ids and self._added:
             self._provider, self._provider_name = self._added[0]
 
-        self._body_sizer.Add(wx.StaticText(self._body, label="Default &provider:"), 0, wx.BOTTOM, 2)
+        self._body_sizer.Add(wx.StaticText(self._body, label="Default pro&vider:"), 0, wx.BOTTOM, 2)
         self._model_provider_choice = wx.Choice(
             self._body, choices=[name for _id, name in self._added]
         )
@@ -607,7 +607,7 @@ class AISetupWizard:
         self._pull_choice.SetName("Model to pull")
         self._pull_choice.SetSelection(0)
         self._body_sizer.Add(self._pull_choice, 0, wx.EXPAND | wx.BOTTOM, 4)
-        self._pull_btn = wx.Button(self._body, label="Pu&ll model")
+        self._pull_btn = wx.Button(self._body, label="P&ull model")
         self._body_sizer.Add(self._pull_btn, 0, wx.BOTTOM, 8)
         self._pull_btn.Bind(wx.EVT_BUTTON, lambda _e: self._pull_selected_model())
 

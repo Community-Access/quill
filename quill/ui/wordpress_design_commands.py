@@ -6,6 +6,7 @@ by :class:`~quill.ui.wordpress_admin_commands.WordPressAdminCommands`.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from quill.core.counted import plural
@@ -18,6 +19,12 @@ from quill.ui.wordpress_admin_base import WordPressAdminBase
 
 if TYPE_CHECKING:
     from quill.core.wordpress import sites as st
+
+
+def _refresh(holder: dict[str, Any], rows: list[str]) -> None:
+    if not holder.get("closed"):
+        window = holder["window"]
+        window.set_rows(rows, keep=window.selected())
 
 
 class WordPressDesignCommands(WordPressAdminBase):
@@ -52,6 +59,7 @@ class WordPressDesignCommands(WordPressAdminBase):
 
     def _show_fonts(self, profile: st.SiteProfile, api: Any, fonts: list[lib.Font]) -> None:
         live = list(fonts)
+        holder: dict[str, Any] = {}
 
         def rows() -> list[str]:
             return [f.spoken() for f in live]
@@ -83,6 +91,7 @@ class WordPressDesignCommands(WordPressAdminBase):
 
                 def done(font: lib.Font) -> None:
                     live.append(font)
+                    _refresh(holder, rows())
                     self.host.announce(f"{font.name} installed on {profile.name}.")
 
                 self.background(  # type: ignore[attr-defined]
@@ -109,13 +118,21 @@ class WordPressDesignCommands(WordPressAdminBase):
                 yes_label=f"Delete {font.name}",
             ):
                 return None
-            self.site_job(
+
+            def done(n: Any) -> None:
+                for i, item in enumerate(live):
+                    if item.id == font.id:
+                        del live[i]
+                        _refresh(holder, rows())
+                        break
+                self.host.announce(f"{font.name} deleted from {profile.name}.")
+
+            self.background(  # type: ignore[attr-defined]
                 "deleting a font",
                 lambda: lib.delete_font(api, font.id),
-                lambda _r: f"{font.name} deleted from {profile.name}.",
+                done,
             )
-            live.remove(font)
-            return rows()
+            return None
 
         window = dlg.show_list_window(
             self.host.parent,
@@ -128,6 +145,7 @@ class WordPressDesignCommands(WordPressAdminBase):
             list_label="&Fonts:",
             list_help="Each font's name, its style and what it suits, and how many faces it has.",
             rows=rows(),
+            window_holder=holder,
             actions=[
                 dlg.Action(
                     "&Install...",
@@ -177,6 +195,7 @@ class WordPressDesignCommands(WordPressAdminBase):
         uses: dict[int, list[lib.Use]],
     ) -> None:
         live = list(patterns)
+        holder: dict[str, Any] = {}
 
         def rows() -> list[str]:
             return [p.spoken(len(uses.get(p.id, []))) for p in live]
@@ -221,12 +240,20 @@ class WordPressDesignCommands(WordPressAdminBase):
                 )
             ):
                 return None
-            self.site_job(
+
+            def done(n: Any) -> None:
+                for i, item in enumerate(live):
+                    if item.id == pattern.id:
+                        live[i] = replace(item, content=text)
+                        _refresh(holder, rows())
+                        break
+                self.host.announce(f"{pattern.title} saved on {profile.name}.")
+
+            self.background(  # type: ignore[attr-defined]
                 "saving a pattern",
                 lambda: lib.save_pattern_content(api, pattern.id, text),
-                lambda _r: f"{pattern.title} saved on {profile.name}.",
+                done,
             )
-            live[live.index(pattern)] = lib.Pattern(pattern.id, pattern.title, pattern.synced, text)
             return None
 
         def rename(index: int | None) -> object:
@@ -244,15 +271,21 @@ class WordPressDesignCommands(WordPressAdminBase):
             if not name or not name.strip() or name.strip() == pattern.title:
                 return None
             new = name.strip()
-            self.site_job(
+
+            def done(n: Any) -> None:
+                for i, item in enumerate(live):
+                    if item.id == pattern.id:
+                        live[i] = replace(item, title=new)
+                        _refresh(holder, rows())
+                        break
+                self.host.announce(f"Pattern renamed to {new}.")
+
+            self.background(  # type: ignore[attr-defined]
                 "renaming a pattern",
                 lambda: lib.rename_pattern(api, pattern.id, new),
-                lambda _r: f"Pattern renamed to {new}.",
+                done,
             )
-            live[live.index(pattern)] = lib.Pattern(
-                pattern.id, new, pattern.synced, pattern.content
-            )
-            return rows()
+            return None
 
         def unsync(index: int | None) -> object:
             pattern = at(index)
@@ -273,19 +306,25 @@ class WordPressDesignCommands(WordPressAdminBase):
                 yes_label="Unsync",
             ):
                 return None
-            self.site_job(
-                "unsyncing a pattern",
-                lambda: lib.unsync_pattern(api, pattern, found),
-                lambda n: (
+
+            def done(n: Any) -> None:
+                for i, item in enumerate(live):
+                    if item.id == pattern.id:
+                        live[i] = replace(item, synced=False)
+                        uses.pop(pattern.id, None)
+                        _refresh(holder, rows())
+                        break
+                self.host.announce(
                     f"{pattern.title} is no longer synced; {plural(n, 'page')} now "
                     f"{'holds its' if n == 1 else 'hold their'} own copy."
-                ),
+                )
+
+            self.background(  # type: ignore[attr-defined]
+                "unsyncing a pattern",
+                lambda: lib.unsync_pattern(api, pattern, found),
+                done,
             )
-            live[live.index(pattern)] = lib.Pattern(
-                pattern.id, pattern.title, False, pattern.content
-            )
-            uses.pop(pattern.id, None)
-            return rows()
+            return None
 
         def delete(index: int | None) -> object:
             pattern = at(index)
@@ -306,13 +345,21 @@ class WordPressDesignCommands(WordPressAdminBase):
                 yes_label=f"Delete {pattern.title}",
             ):
                 return None
-            self.site_job(
+
+            def done(n: Any) -> None:
+                for i, item in enumerate(live):
+                    if item.id == pattern.id:
+                        del live[i]
+                        _refresh(holder, rows())
+                        break
+                self.host.announce(f"{pattern.title} deleted from {profile.name}.")
+
+            self.background(  # type: ignore[attr-defined]
                 "deleting a pattern",
                 lambda: lib.delete_pattern(api, pattern.id),
-                lambda _r: f"{pattern.title} deleted from {profile.name}.",
+                done,
             )
-            live.remove(pattern)
-            return rows()
+            return None
 
         def from_selection(_index: int | None) -> object:
             selected = self.host.selected_text()
@@ -332,6 +379,7 @@ class WordPressDesignCommands(WordPressAdminBase):
 
             def done(pattern: lib.Pattern) -> None:
                 live.append(pattern)
+                _refresh(holder, rows())
                 self.host.announce(f"Synced pattern {pattern.title} made on {profile.name}.")
 
             self.background(  # type: ignore[attr-defined]
@@ -350,6 +398,7 @@ class WordPressDesignCommands(WordPressAdminBase):
             list_label="&Patterns:",
             list_help="Each pattern's name, whether it is synced, and how many places use it.",
             rows=rows(),
+            window_holder=holder,
             details=details,
             actions=[
                 dlg.Action("&Edit...", "Change the selected pattern's blocks.", edit),

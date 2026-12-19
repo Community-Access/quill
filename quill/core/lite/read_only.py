@@ -99,6 +99,7 @@ TEXT_CHANGING_HANDLERS: frozenset[str] = frozenset({
     "cmd_demote_heading",
     "cmd_move_section_up",
     "cmd_move_section_down",
+    "cmd_move_section_to",
     "cmd_toggle_task_done",
     # Tools
     "cmd_snippet_gallery",
@@ -112,4 +113,8 @@ TEXT_CHANGING_HANDLERS: frozenset[str] = frozenset({
     "cmd_indentation_to_spaces",
     "cmd_indentation_to_tabs",
     "cmd_dictation_tidy",
+    # Tools > Spelling: both end by writing a correction into the text (#3227).
+    # Next and Previous Misspelling only move, so they stay available.
+    "cmd_spell_review",
+    "cmd_spell_word_at_cursor",
 })

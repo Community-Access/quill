@@ -145,9 +145,16 @@ class LoopToolSession:
             try:
                 step = self.chat(messages, tools)
             except Exception as error:  # noqa: BLE001 - the engine's failure, said plainly
+                from quill.core.ai.task_failures import failure_code
+
                 said = str(error) or f"{self.name} could not answer."
                 self.emit(AgentEvent(AgentEventKind.ERROR, said))
-                return HarnessResult(status="error", error=said)
+                return HarnessResult(
+                    status="error",
+                    error=said,
+                    error_code=failure_code(error),
+                    reset_at=str(getattr(error, "reset_at", "") or ""),
+                )
             if step.text:
                 self.emit(AgentEvent(AgentEventKind.AGENT_TEXT_DELTA, step.text))
             messages.append(_assistant_message(step))

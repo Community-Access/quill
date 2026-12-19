@@ -219,3 +219,15 @@ afterwards. Repeat the reading keys on a recording result with sections.
   language. Open an existing Word file marked with another language.
   Save a copy and confirm it retained its own language. Restart Lite
   and check the preference. Repeat with Safe Mode and no new dictionary.
+
+## Agent tasks: failures, limits and Ask First
+
+- [ ] In Do a Document Task, sign out of Copilot and send a task. Hear one
+  sentence naming the sign-in and what to do, with no error code. Shift+Tab
+  to the conversation; the next line holds the details and was not spoken.
+- [ ] With a spent plan, send a task. Hear "Paused." and when it resets.
+  The status line starts "Paused:". Nothing more is sent. Resume carries on;
+  on another try, Stop ends the pause and Resume says nothing is paused.
+- [ ] Choose Allow for this task. The conversation records it and the status
+  line says some steps are allowed. Press Ask First: hear "Asking first again"
+  once, and the next such step asks. Check braille for each sentence.

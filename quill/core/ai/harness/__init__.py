@@ -129,6 +129,10 @@ class HarnessResult:
     status: str  # "completed" | "cancelled" | "error"
     final_text: str = ""
     error: str = ""
+    #: The failure's code, when the harness had the exception (``task_failures``).
+    error_code: str = ""
+    #: When a provider's limit lifts, when it said (an ISO time or epoch seconds).
+    reset_at: str = ""
 
     @property
     def ok(self) -> bool:

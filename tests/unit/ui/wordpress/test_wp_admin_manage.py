@@ -463,17 +463,19 @@ def test_edit_a_used_synced_pattern_says_how_many_change(wp, wp_site, wp_dialogs
 
 def test_rename_unsync_and_delete_patterns(wp, wp_site, wp_dialogs):
     _patterns(wp_site)
-    wp_site.on("POST", f"{API}/blocks/50", {"id": 50})
-    wp_site.on("POST", BATCH, {"responses": [{}]})
+    wp_site.on("POST", f"{API}/blocks/50", {"id": 50, "wp_pattern_sync_status": "unsynced"})
+    wp_site.on("POST", BATCH, {"responses": [{"status": 200}]})
     wp_site.on("DELETE", f"{API}/blocks/51", {"deleted": True})
     wp.cmd_synced_patterns()
     wp_dialogs.answer("ask_text", "Donate")
-    rows = wp_dialogs.press("Rename...", 0)
+    assert wp_dialogs.press("Rename...", 0) is None
+    rows = wp_dialogs.window["rows"]
     assert rows[0].startswith("Donate, synced")
     assert wp_dialogs.press("Delete...", 0) is None
     assert "Unsync it first" in wp.host.announced[-1]
     wp_dialogs.answer("confirm", True)
-    rows = wp_dialogs.press("Unsync...", 0)
+    assert wp_dialogs.press("Unsync...", 0) is None
+    rows = wp_dialogs.window["rows"]
     batch = wp_site.body(wp_site.sent("POST", BATCH)[0])["requests"]
     assert batch[0]["body"]["content"] == (
         "Hi <!-- wp:paragraph --><p>Give</p><!-- /wp:paragraph --> bye"
@@ -482,7 +484,8 @@ def test_rename_unsync_and_delete_patterns(wp, wp_site, wp_dialogs):
     assert wp_dialogs.press("Unsync...", 1) is None
     assert "already not synced" in wp.host.announced[-1]
     wp_dialogs.answer("confirm", True)
-    assert wp_dialogs.press("Delete...", 1) == ["Donate, not synced, not used"]
+    assert wp_dialogs.press("Delete...", 1) is None
+    assert wp_dialogs.window["rows"] == ["Donate, not synced, not used"]
 
 
 def test_new_pattern_from_the_selection(wp, wp_site, wp_dialogs):

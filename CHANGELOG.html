@@ -244,6 +244,26 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3
+id="agent-tasks-plain-failures-paused-limits-and-ask-first-2026-12-18">Agent
+tasks: plain failures, paused limits and Ask First (2026-12-18)</h3>
+<ul>
+<li>When a document or project task stops early, it says which part
+failed – your sign-in, the network, the AI service refusing, a usage
+limit, one of the task’s tools, or QUILL itself – and what to do next,
+instead of the service’s raw message. The raw words follow on the next
+line of the conversation, unspoken. Nothing is retried
+automatically.</li>
+<li>A declined or empty reply ends the task as Declined, not as a
+failure.</li>
+<li>A usage or rate limit pauses the task, saying when it resets when
+the service said so. Only Resume sends it again; Stop ends the
+pause.</li>
+<li>Allow for this task is recorded in the conversation and shown in the
+status line for the rest of the task, and a project’s Run commands
+without asking is noted at the start of every turn. The new Ask First
+button turns them all off in one step.</li>
+</ul>
 <h3 id="wordpress-image-and-bulk-role-fixes-2026-12-17">WordPress image
 and bulk-role fixes (2026-12-17)</h3>
 <ul>

@@ -131,3 +131,58 @@ def test_every_new_control_has_f1_help(wx_session_app: Any, tmp_path: Path) -> N
     finally:
         for dialog in built:
             dialog.Destroy()
+
+
+def test_bypass_is_named_each_turn_and_ask_first_turns_it_off(
+    wx_session_app: Any, tmp_path: Path
+) -> None:
+    """#2578: never the default, said for the whole turn, one step back to ask-first."""
+    from types import SimpleNamespace
+
+    from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow
+
+    allow = AllowList(tmp_path, "k")
+    assert allow.bypass is False  # never the default
+    allow.set_bypass(True)
+    turns: list[str] = []
+
+    class _Runner:
+        allow_list = allow
+        registry = None
+        emit = None
+
+        def __init__(self) -> None:
+            self.turns: list[str] = []
+
+        def start(self, instruction: str, coach: bool = False) -> object:
+            self.turns.append(instruction)
+            turns.append(instruction)
+            return SimpleNamespace(run=lambda: None)
+
+    said: list[str] = []
+    hooks = ProjectTaskHooks(
+        announce=said.append,
+        connection="copilot",
+        make_runner=lambda _a, _u: _Runner(),
+        make_host=lambda _b, _n: None,
+        project="proj",
+        submit=lambda *_a, **_k: None,
+    )
+    window = ProjectTaskWindow(None, hooks)
+    try:
+        window.instruction.SetValue("Run the tests.")
+        window.send()
+        assert turns == ["Run the tests."]
+        assert "Commands run without asking in this project, this turn included." in (
+            window.transcript.GetValue()
+        )
+        assert "Commands run without asking" in window.status.GetValue()
+
+        window.ask_first()
+
+        assert allow.bypass is False
+        assert said[-1].startswith("Asking first again.")
+        assert "without asking" not in window.status.GetValue()
+    finally:
+        window._running = False
+        window.Destroy()

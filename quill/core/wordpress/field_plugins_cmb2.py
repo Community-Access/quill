@@ -207,22 +207,40 @@ def save_with_cmb2(
     result = save(api, row, main, loaded_modified=loaded_modified, before=before) if main else None
     object_type = object_type_of(row.kind)
     missed: list[str] = []
+    confirmed = []
+    uncertain = []
     for where, value in writes.items():
         box_id, _dot, field_id = where.partition(".")
         route = f"{CMB2_NAMESPACE}/boxes/{box_id}/fields/{field_id}"
-        api.post(route, {"object_id": row.object_id, "object_type": object_type, "value": value})
-        kept = api.get(route, object_id=row.object_id, object_type=object_type)
-        if not _same(kept.get("value") if isinstance(kept, dict) else None, value):
+        try:
+            api.post(
+                route, {"object_id": row.object_id, "object_type": object_type, "value": value}
+            )
+            kept = api.get(route, object_id=row.object_id, object_type=object_type)
+        except WordPressApiError:
+            uncertain.append(f"{CMB2_BODY}.{where}")
+            continue
+        if not isinstance(kept, dict) or "value" not in kept:
+            uncertain.append(f"{CMB2_BODY}.{where}")
+        elif not _same(kept["value"], value):
             missed.append(f"{CMB2_BODY}.{where}")
+        else:
+            confirmed.append(where)
     old = (before or {}).get(CMB2_BODY)
     old = old if isinstance(old, Mapping) else {}
-    undo = {**dict(result.undo if result else {}), CMB2_BODY: {k: old.get(k) for k in writes}}
-    count = len(writes) + sum(
+    undo = dict(result.undo if result else {})
+    if confirmed:
+        undo[CMB2_BODY] = {k: old.get(k) for k in confirmed}
+    count = len(confirmed) + sum(
         len(v) if k in _FIELD_GROUPS and isinstance(v, Mapping) else 1 for k, v in main.items()
     )
+    count -= len(result.not_kept) if result else 0
     noun = "change" if count == 1 else "changes"
     sentence = f"Saved {count} {noun} to {row.title} on {row.site}."
     not_kept = (*(result.not_kept if result else ()), *missed)
     if not_kept:
         sentence += f" The site did not keep: {', '.join(not_kept)}."
+    if uncertain:
+        sentence += f" Could not confirm {', '.join(uncertain)}. Refresh before retrying."
+        not_kept = (*not_kept, *uncertain)
     return SaveResult(result.raw if result else {}, sentence, tuple(not_kept), undo)
