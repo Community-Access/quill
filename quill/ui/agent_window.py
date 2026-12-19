@@ -170,6 +170,11 @@ class AgentWindow(wx.Frame):
         self._running = False
         self._reply: list[str] = []
         self._replied = False
+        #: The instruction last sent, and the one held at a provider's limit (#2617).
+        self._last_instruction = ""
+        self._held = ""
+        #: Whether "Allow for this task" was chosen in the task running now (#2578).
+        self._granted = False
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -216,7 +221,28 @@ class AgentWindow(wx.Frame):
         )
         self.stop_button.Bind(wx.EVT_BUTTON, lambda _e: self.stop())
         self.stop_button.Disable()
-        close = _close_row(self, sizer, self.send_button, self.stop_button)
+        self.resume_button = wx.Button(panel, label="Resu&me")
+        self.resume_button.SetHelpText(
+            "Carries on a task that paused at your AI's usage limit, from where it "
+            "stopped. Nothing is sent again until you press it."
+        )
+        self.resume_button.Bind(wx.EVT_BUTTON, lambda _e: self.resume())
+        self.resume_button.Disable()
+        self.ask_first_button = wx.Button(panel, label="Ask &First")
+        self.ask_first_button.SetHelpText(
+            "Turns off every broader approval at once: steps allowed for this task, "
+            "and in a project, running commands without asking. Every step that "
+            "changes something asks first again."
+        )
+        self.ask_first_button.Bind(wx.EVT_BUTTON, lambda _e: self.ask_first())
+        close = _close_row(
+            self,
+            sizer,
+            self.send_button,
+            self.stop_button,
+            self.resume_button,
+            self.ask_first_button,
+        )
         close.SetHelpText("Closes this window, stopping a task that is still running.")
 
         self.Bind(wx.EVT_CLOSE, self._on_close)
@@ -239,10 +265,50 @@ class AgentWindow(wx.Frame):
         if self._running and self._runner is not None:
             self._runner.send(text)
             return
+        self._release_hold()  # a new instruction replaces a held one
+        self._last_instruction = text
         self._start(text)
+
+    def resume(self) -> None:
+        """Carry on a task held at a limit -- only ever because the person asked."""
+        if self._running or not self._held:
+            self._hooks.announce(words.NOTHING_TO_RESUME)
+            return
+        instruction = self._held
+        self._release_hold()
+        self._write(words.RESUMED)
+        self._start(instruction)
+
+    def ask_first(self) -> None:
+        """One step back to ask-first (#2578): drop every broader approval now."""
+        gate = getattr(getattr(self._runner, "registry", None), "gate", None)
+        dropped = bool(gate is not None and gate.revoke_task_grants()) or self._granted
+        dropped = self._drop_broader_modes() or dropped
+        self._granted = False
+        if not dropped:
+            self._hooks.announce(words.ALREADY_ASKING)
+            return
+        self._write(words.ASK_FIRST_DONE)
+        self._set_status(words.WORKING if self._running else "")
+        self._hooks.announce(words.ASK_FIRST_DONE)
+
+    def _drop_broader_modes(self) -> bool:
+        """A window's own broader modes (a project's bypass); True when one was on."""
+        return False
+
+    def _release_hold(self) -> None:
+        self._held = ""
+        self.resume_button.Disable()
 
     def stop(self) -> None:
         """Stop: the session's cancel, and every open question answered Don't allow."""
+        if self._held and not self._running:  # Stop cancels a hold (#2617)
+            self._release_hold()
+            self.stop_button.Disable()
+            self._write(words.HOLD_ENDED)
+            self._set_status("Stopped.")
+            self._hooks.announce(words.HOLD_ENDED)
+            return
         if not self._running or self._runner is None:
             return
         self._set_status(words.STOPPING)
@@ -319,13 +385,23 @@ class AgentWindow(wx.Frame):
         if outcome.error:
             summary = f"{summary} {outcome.error}".strip()
         self._write(summary)
-        self.stop_button.Disable()
-        self._set_status(summary.split(".", 1)[0] + ".")
+        detail = str(getattr(outcome, "detail", "") or "")
+        if detail:  # the raw words, one line below, never spoken (#2612)
+            self._write(words.details_line(detail))
+        self._granted = False  # a "for this task" grant ends with the task
+        paused = getattr(outcome, "status", "") == "paused"
+        if paused:  # held, never resubmitted: Resume or Stop is the person's (#2617)
+            self._held = self._last_instruction
+            self.resume_button.Enable(bool(self._held))
+        self.stop_button.Enable(paused)
+        status_text = str(getattr(outcome, "status_text", "") or "")
+        self._set_status(status_text or summary.split(".", 1)[0] + ".")
         self._hooks.announce(summary)  # the outcome: spoken and brailled once
         self.instruction.SetFocus()
 
     def _failed(self, error: BaseException) -> None:
         self._running = False
+        self._granted = False
         said = str(getattr(error, "sentence", "") or error) or "The task could not finish."
         if self:
             self._write(said)
@@ -343,6 +419,11 @@ class AgentWindow(wx.Frame):
                 choice = ask_approval(self, request.summary)
         finally:
             request.answer(choice)
+        if choice is ApprovalChoice.TASK and self:
+            # A broader mode names its scope and stays in sight all turn (#2578).
+            self._granted = True
+            self._write(words.task_grant_note(request.summary))
+            self._set_status(words.WORKING)
 
     def _present_user_input(
         self, question: str, choices: tuple[str, ...], allow_freeform: bool
@@ -428,7 +509,11 @@ class AgentWindow(wx.Frame):
         self.transcript.SetInsertionPoint(where)
 
     def _set_status(self, state: str) -> None:
-        self.status.SetValue(words.status_line(self._hooks.connection, state))
+        parts = [state.rstrip(".")] if state else []
+        if self._granted:
+            parts.append(words.GRANTS_STATUS)
+        line = ". ".join(parts) + ("." if parts and state.endswith(".") else "")
+        self.status.SetValue(words.status_line(self._hooks.connection, line))
 
     def _on_close(self, event: Any) -> None:
         if self._running:
