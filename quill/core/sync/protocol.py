@@ -26,6 +26,11 @@ class ManifestEntry:
     tombstone: bool
     blob_hash: str
     wrapped_dek: str  # base64
+    #: The blob this edit started from (the entity's previous synced version),
+    #: so a receiving device can merge against a real common ancestor
+    #: (review #2488). Empty when unknown; older devices neither write nor
+    #: read it.
+    base: str = ""
 
     def to_dict(self) -> dict:
         return self.__dict__
@@ -41,6 +46,7 @@ class ManifestEntry:
             tombstone=bool(d["tombstone"]),
             blob_hash=d["blob_hash"],
             wrapped_dek=d["wrapped_dek"],
+            base=str(d.get("base") or ""),
         )
 
 
@@ -111,6 +117,9 @@ class RecordStore(Protocol):
 
 #: Merge two versions of a record. ``local`` is None when the entity is new.
 #: Returns the merged record plus a list of conflicts for accessible review.
+#: A merge function that also takes a keyword ``base`` receives the common
+#: ancestor record (or None when the engine does not know it) for a real
+#: three-way merge (review #2488).
 MergeFn = Callable[[dict | None, dict], "tuple[dict, list[Conflict]]"]
 
 

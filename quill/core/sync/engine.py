@@ -13,11 +13,15 @@ unit-testable. Nothing here touches the network or any domain model.
 
 from __future__ import annotations
 
+import inspect
 import json
 import logging
 import os
 import time
 from pathlib import Path
+from typing import Any
+
+from cryptography.exceptions import InvalidTag
 
 from quill.core.storage import write_bytes_atomic
 from quill.core.sync import crypto
@@ -55,6 +59,7 @@ class SyncEngine:
         self.device = device
         self.entity_type = entity_type
         self.merge_fn = merge_fn or default_merge
+        self._merge_takes_base = _accepts_base(self.merge_fn)
         self.data_dir = Path(data_dir)
         (self.data_dir / "sync" / "objects").mkdir(parents=True, exist_ok=True)
         self.log_path = self.data_dir / "sync" / "log.jsonl"
@@ -99,6 +104,7 @@ class SyncEngine:
         (PRD 23.5) rather than an instant destroy.
         """
         entries: list[ManifestEntry] = []
+        synced = self._synced_versions()
         for eid in entity_ids:
             record = self.store.get_record(eid)
             if record is None:
@@ -115,6 +121,7 @@ class SyncEngine:
                     False,
                     blob_hash,
                     crypto._b64(crypto.wrap_dek(self.vault, dek)),
+                    base=synced.get(eid, ("", ""))[0],
                 )
             )
         commit = Commit(
@@ -250,9 +257,69 @@ class SyncEngine:
         dek = crypto.unwrap_dek(self.vault, crypto._unb64(entry.wrapped_dek))
         remote_record = crypto.decrypt_json(dek, blob)
         local_record = self.store.get_record(entry.entity_id)
-        merged, conflicts = self.merge_fn(local_record, remote_record)
+        if self._merge_takes_base:
+            base = self._base_record(transport, entry) if local_record is not None else None
+            merge: Any = self.merge_fn
+            merged, conflicts = merge(local_record, remote_record, base=base)
+        else:
+            merged, conflicts = self.merge_fn(local_record, remote_record)
         self.store.put_record(entry.entity_id, merged)
-        return conflicts
+        return list(conflicts)
+
+    # -- merge base (review #2488) -------------------------------------------
+
+    def _synced_versions(self) -> dict[str, tuple[str, str]]:
+        """Entity id -> (blob hash, wrapped DEK) of its newest logged version.
+
+        The log holds this device's commits and every commit it pulled, in
+        the order they happened here, so the newest entry for an entity is
+        the version both sides last agreed on: the base of the next edit.
+        """
+        versions: dict[str, tuple[str, str]] = {}
+        for commit in self._read_log():
+            for entry in commit.entries:
+                if entry.tombstone:
+                    versions.pop(entry.entity_id, None)
+                else:
+                    versions[entry.entity_id] = (entry.blob_hash, entry.wrapped_dek)
+        return versions
+
+    def _base_record(self, transport: Transport, entry: ManifestEntry) -> dict | None:
+        """The record the remote edit started from, when this device has it."""
+        if not entry.base:
+            return None
+        wrapped = next(
+            (
+                e.wrapped_dek
+                for commit in self._read_log()
+                for e in commit.entries
+                if e.blob_hash == entry.base and not e.tombstone
+            ),
+            None,
+        )
+        if wrapped is None:
+            return None
+        try:
+            local_copy = self._local_object_path(entry.base)
+            blob = (
+                local_copy.read_bytes()
+                if local_copy.exists()
+                else transport.read_object(entry.base)
+            )
+            if crypto.object_hash(blob) != entry.base:
+                return None
+            dek = crypto.unwrap_dek(self.vault, crypto._unb64(wrapped))
+            base = crypto.decrypt_json(dek, blob)
+        except (OSError, ValueError, InvalidTag):
+            return None  # no base is a safe answer: the merge is only more cautious
+        return base if isinstance(base, dict) else None
+
+
+def _accepts_base(merge_fn: MergeFn) -> bool:
+    try:
+        return "base" in inspect.signature(merge_fn).parameters
+    except (TypeError, ValueError):
+        return False
 
 
 def _now_ms() -> int:
