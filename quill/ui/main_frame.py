@@ -298,7 +298,7 @@ from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import pin_macos_text_area_role
 from quill.ui.announce_commands import AnnounceCommandsMixin
 from quill.ui.announce_shim import build_announcement
-from quill.ui.atomic_edit import replace_as_one_undo
+from quill.ui.atomic_edit import replace_as_one_undo, replace_changed_text
 from quill.ui.context_help import ContextHelpMixin, warm_help_topics
 from quill.ui.csv_grid import CsvGridSurface
 from quill.ui.dialog_contract import (
@@ -10608,12 +10608,11 @@ class MainFrame(
         if not corrections:
             self._set_status("AI spell check: no issues found.")
             return
-        from quill.ui.ai_spell_check_dialog import AISpellCheckDialog
+        from quill.ui.ai_spell_check_dialog import AISpellCheckDialog, apply_corrections_to_editor
 
         dlg = AISpellCheckDialog(self.frame, text, corrections, self._show_modal_dialog)
-        new_text, count = dlg.show()
-        if count > 0:
-            self.editor.SetValue(new_text)
+        if dlg.show()[1] > 0:
+            count = apply_corrections_to_editor(self.editor, dlg.accepted_corrections)
             self._set_status(f"AI spell check: {count} correction(s) applied.")
         else:
             self._set_status("AI spell check: no corrections applied.")
@@ -10630,17 +10629,15 @@ class MainFrame(
         paragraphs = [p for p in text.split("\n\n") if p.strip()]
         if not paragraphs:
             paragraphs = [text]
-        from quill.core.ai.spell_check import apply_corrections
         from quill.ui.ai_spell_check_dialog import (
             AISpellCheckInteractiveDialog,
+            apply_corrections_to_editor,
             select_error_in_editor,
         )
 
         def _apply_accepted(accepted_corrections: list) -> None:
-            current = str(self.editor.GetValue())
-            new_text, count = apply_corrections(current, accepted_corrections)
+            count = apply_corrections_to_editor(self.editor, accepted_corrections)
             if count > 0:
-                self.editor.SetValue(new_text)
                 self._set_status(f"AI spell check: {count} correction(s) applied.")
 
         dlg = AISpellCheckInteractiveDialog(
@@ -10693,8 +10690,10 @@ class MainFrame(
 
         dlg = AIGrammarCheckDialog(self.frame, text, issues, self._show_modal_dialog)
         new_text, count = dlg.show()
-        if count > 0:
-            self.editor.SetValue(new_text)
+        # Only onto the text it was checked against: positions from a stale copy
+        # would rewrite whatever now sits there (#3544's grammar sibling).
+        current = self.editor.GetValue()
+        if count > 0 and current == text and replace_changed_text(self.editor, text, new_text):
             self._set_status(f"AI grammar check: {count} fix(es) applied.")
         else:
             self._set_status("AI grammar check: no fixes applied.")
@@ -10737,7 +10736,7 @@ class MainFrame(
                 if start != end:
                     self.editor.Replace(start, end, new_text)
             else:
-                self.editor.SetValue(new_text)
+                replace_changed_text(self.editor, self.editor.GetValue(), new_text)
             self._set_status("Translation applied.")
 
         def _on_new_doc(new_text: str, lang_name: str) -> None:
