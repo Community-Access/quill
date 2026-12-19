@@ -209,6 +209,10 @@ NODE_HELP: dict[str, str] = {
         "A repository: its issues, pull requests, actions, code, releases and "
         "settings, each a node below. Ctrl+Shift+1 to Ctrl+Shift+0 jump to them."
     ),
+    "repository:local_checkout": (
+        "Local Checkout: use Edit, Navigation Tools, Choose Local Checkout to inspect "
+        "branches, changes, remotes and worktrees without fetching."
+    ),
     "repository:overview": "Overview: the repository's README, description and community profile.",
     "repository:issues": (
         "Issues: this repository's open issues. Ctrl+N files a new one; Delete "

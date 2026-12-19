@@ -25,7 +25,13 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
-__all__ = ["edits_as_one_undo", "replace_as_one_undo"]
+__all__ = [
+    "apply_text_edits",
+    "edits_as_one_undo",
+    "replace_as_one_undo",
+    "replace_changed_text",
+    "shift_index",
+]
 
 
 class _TextControl(Protocol):  # pragma: no cover - a shape, not behaviour
@@ -92,3 +98,69 @@ def _edit_collection(control: Any) -> Any:
         return _one_undo_step(int(get_handle()))
     except Exception:  # noqa: BLE001 - grouping is an improvement, never a gate
         return _NoCollection()
+
+
+def apply_text_edits(
+    control: Any, text: str, edits: list[tuple[int, int, str]], *, keep_caret: bool = False
+) -> bool:
+    """Make *edits* -- ``(start, end, replacement)`` as **indices into** *text* -- as one undo step.
+
+    *text* is the control's current ``GetValue()``. The indices are converted
+    to the control's own positions here, once (an emoji is one index and two
+    Windows positions), and the edits go through :func:`edits_as_one_undo`, so
+    the rest of the document -- its formatting and its undo history -- is left
+    exactly as it was. This is the replacement for ``SetValue(new_text)``,
+    which threw away every earlier undo step and reset the caret to the top
+    (#3544, #4499).
+
+    With *keep_caret* the caret (or selection) stays on the same text it was
+    on, shifted by whatever the edits before it added or removed. Returns
+    False, touching nothing, when there is nothing to do.
+    """
+    from quill.core.text_units import native_offset, text_index
+
+    edits = [edit for edit in edits if text[edit[0] : edit[1]] != edit[2]]
+    if not edits:
+        return False
+    selection: tuple[int, int] | None = None
+    if keep_caret:
+        start, end = control.GetSelection()
+        selection = (text_index(text, int(start)), text_index(text, int(end)))
+    native = [(native_offset(text, s), native_offset(text, e), r) for s, e, r in edits]
+    edits_as_one_undo(control, native)
+    if selection is not None:
+        after = control.GetValue()
+        anchor, caret = (shift_index(i, edits) for i in selection)
+        control.SetSelection(native_offset(after, anchor), native_offset(after, caret))
+    return True
+
+
+def shift_index(index: int, edits: list[tuple[int, int, str]]) -> int:
+    """Where *index* (into the text before *edits*) lands in the text after them.
+
+    An index inside an edited span moves to that span's end in the new text.
+    """
+    shifted = index
+    for start, end, replacement in edits:
+        if end <= index:
+            shifted += len(replacement) - (end - start)
+        elif start < index:
+            shifted += start + len(replacement) - index
+    return shifted
+
+
+def replace_changed_text(
+    control: Any, before: str, after: str, *, keep_caret: bool = False
+) -> bool:
+    """Turn the control's text *before* into *after* by rewriting only what differs.
+
+    One narrow edit (common prefix and suffix trimmed by
+    :func:`quill.core.selection.changed_span`) as one undo step; False when the
+    two are equal and nothing was touched.
+    """
+    from quill.core.selection import changed_span
+
+    start, end, replacement = changed_span(before, after)
+    if (start, end, replacement) == (0, 0, ""):
+        return False
+    return apply_text_edits(control, before, [(start, end, replacement)], keep_caret=keep_caret)

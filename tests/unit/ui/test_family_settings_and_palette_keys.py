@@ -101,7 +101,7 @@ APPS: dict[str, App] = {
     "scan": App(
         None, "Find a Setting or Command", _IN_ITS_MENUS, folder="quillscan", entry="scan.py"
     ),
-    "social": App("Preferences", "Command Center", folder="social"),
+    "social": App("Preferences", "Command Center", folder="social", entry="social"),
     "press": App(
         None,
         "Command Palette",

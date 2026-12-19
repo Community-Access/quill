@@ -1,13 +1,13 @@
 """Entry point for the shared QuillVille Runtime bundle.
 
 The shared runtime is ONE PyInstaller onedir (CPython + wxPython + the shared
-``quill`` and ``quill_social`` packages) reused by every QuillVille app. Each
+``quill`` package including Social) reused by every QuillVille app. Each
 app is a thin launcher that runs this bundle's ``QuillVilleRuntime.exe`` with
 the app's own entry module, exactly like ``python -m <module>``:
 
     QuillVilleRuntime.exe -m quill.apps.radio
     QuillVilleRuntime.exe -m quill.apps.podcasts
-    QuillVilleRuntime.exe -m quill_social
+    QuillVilleRuntime.exe -m quill.apps.social
 
 So one Python install serves them all; installing a second app reuses this
 runtime instead of shipping another copy (see the installer program spec).
@@ -193,6 +193,10 @@ def main() -> int:
         pass
     # Re-shape argv so the target module sees itself as __main__ with its own
     # arguments, just as `python -m module ...` would.
+    # Keep the published catalogue, installed launchers and pinned shortcuts
+    # working across the package move. Only the import path has changed.
+    if module == "quill_social":
+        module = "quill.apps.social"
     sys.argv = [module, *rest]
     try:
         runpy.run_module(module, run_name="__main__", alter_sys=True)

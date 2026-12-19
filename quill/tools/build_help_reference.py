@@ -151,6 +151,13 @@ APPS: tuple[AppConfig, ...] = (
         "beacon_help_inventory.json",
     ),
     AppConfig(
+        "QUILL Social",
+        "quill.apps.social.surface_help",
+        ("quill/apps/social/ui",),
+        (),
+        "social_help_inventory.json",
+    ),
+    AppConfig(
         "GitHub Workbench",
         "quill.core.github.workbench_help",
         (),

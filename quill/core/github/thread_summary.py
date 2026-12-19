@@ -47,6 +47,8 @@ def compose_thread_text(title: str, author: str, body: str, comments: list[dict[
         parts.append(
             f"Comment by {comment.get('author', '?')} ({comment.get('created_at', '')[:10]}):"
         )
+        if comment.get("id"):
+            parts.append(f"#issuecomment-{comment['id']}")
         parts.append(str(comment.get("body", "")).strip())
         parts.append("")
     text = "\n".join(parts).strip()

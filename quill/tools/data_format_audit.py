@@ -153,10 +153,10 @@ PROBES: dict[str, tuple[str, ...]] = {
         "function:quill.apps.beacon.sync_ui:SyncController._persist_conflicts",
     ),
     "social.settings": (
-        "source:standalone/social/quill_social/a11y.py:A11ySettings",
-        "source:standalone/social/quill_social/a11y.py:save",
-        "source:standalone/social/quill_social/keymap.py:save",
-        "source:standalone/social/quill_social/adapters/oauth.py:_save_all",
+        "source:quill/apps/social/a11y.py:A11ySettings",
+        "source:quill/apps/social/a11y.py:save",
+        "source:quill/apps/social/keymap.py:save",
+        "source:quill/apps/social/adapters/oauth.py:_save_all",
     ),
 }
 

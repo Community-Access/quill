@@ -1766,13 +1766,13 @@
     "social.settings": {
       "current": 1,
       "shape": {
-        "source:standalone/social/quill_social/a11y.py:A11ySettings": "sha256:4919bbebc3eff06c",
-        "source:standalone/social/quill_social/a11y.py:save": "sha256:a30d2907077f544b",
-        "source:standalone/social/quill_social/keymap.py:save": "sha256:fa5b54ced1d13c80",
-        "source:standalone/social/quill_social/adapters/oauth.py:_save_all": "sha256:f8526b85dfd59bbf"
+        "source:quill/apps/social/a11y.py:A11ySettings": "sha256:4919bbebc3eff06c",
+        "source:quill/apps/social/a11y.py:save": "sha256:a30d2907077f544b",
+        "source:quill/apps/social/keymap.py:save": "sha256:fa5b54ced1d13c80",
+        "source:quill/apps/social/adapters/oauth.py:_save_all": "sha256:f8526b85dfd59bbf"
       },
       "classification": "additive, compatible",
-      "note": "Fingerprint Social source serializers without requiring the optional installed package."
+      "note": "Only Social source paths moved under quill/apps/social. Existing data keys and file formats are unchanged."
     },
     "studio.library": {
       "current": 1,

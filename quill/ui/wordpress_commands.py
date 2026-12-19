@@ -263,6 +263,11 @@ class WordPressCommands(
                 self.connect_flow.verify(profile)
             return None
 
+        def password(index: int | None) -> None:
+            profile = chosen(index)
+            if profile is not None:
+                self.connect_flow.replace_password(profile)
+
         def add(_index: int | None) -> object:
             return dlg.CLOSE if self.connect_flow.start() is None else rows()
 
@@ -289,6 +294,17 @@ class WordPressCommands(
                 ),
                 dlg.Action("Re&move...", "Forget the selected site on this computer.", remove),
                 self.which_password_action(),
+                *(
+                    [
+                        dlg.Action(
+                            "Replace Application &Password...",
+                            "Verify a replacement for this site before saving it.",
+                            password,
+                        )
+                    ]
+                    if getattr(self.host, "press_workflows", False)
+                    else []
+                ),
             ],
         )
         window.Destroy()
@@ -393,7 +409,12 @@ class WordPressCommands(
         if not copy.link:
             self.host.announce(f"This is not on {profile.name} yet, so it has no address.")
             return
-        self.host.set_clipboard_text(copy.link)
+        if hasattr(self.host, "press_copy_address"):
+            if not self.host.press_copy_address(copy.link):
+                self.host.announce("The clipboard is busy, so try Copy Address again.")
+                return
+        else:
+            self.host.set_clipboard_text(copy.link)
         if copy.status == "publish":
             self.host.announce("Address copied.")
         else:
@@ -408,6 +429,19 @@ class WordPressCommands(
             self.host.announce(
                 "This is only on this computer. There is nothing on the site to move to the Trash."
             )
+            return
+        if getattr(self.host, "press_open", False):
+            from quill.ui.wordpress_press_open import change
+
+            row = wp.ItemSummary(
+                copy.remote_id,
+                copy.kind,
+                copy.title,
+                copy.status,
+                copy.base_modified_gmt,
+                copy.link,
+            )
+            change(self, profile, self.api(profile), row, False, lambda _changed: None)
             return
         self.trash(profile, copy.kind, copy.remote_id, copy.title)
 
@@ -446,6 +480,8 @@ class WordPressCommands(
         if not copy.remote_id:
             self.host.announce("This is not on the site yet, so there is nothing to compare with.")
             return
+        if getattr(self.host, "press_workflows", False):
+            copy.text = self.host.current_text()
         mine = self.to_html(copy)[0]
         api = self.api(profile)
 
