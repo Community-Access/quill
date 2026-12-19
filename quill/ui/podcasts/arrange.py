@@ -59,7 +59,8 @@ def _pin_title(host: Any, area: str) -> str:
 def append_menu(host: Any, menu: Any, area: str = "") -> None:
     import wx
 
-    submenu = wx.Menu()
+    # Row menus and their submenus must use the same menu factory.
+    submenu = getattr(host, "_wx", wx).Menu()
     for command, title, key in COMMANDS:
         if command not in ("number", "favorite", "place", "collection") and (
             (area == "list" and not getattr(host, "_arrange_scope", ""))
