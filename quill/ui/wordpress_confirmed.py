@@ -19,11 +19,20 @@ from typing import Any
 __all__ = ["confirmed_change", "redraw"]
 
 
-def redraw(holder: dict[str, Any], rows: Callable[[], list[str]]) -> None:
-    """Show *rows* in the window *holder* keeps, if it is still open."""
+def redraw(
+    holder: dict[str, Any],
+    rows: Callable[[], list[str]],
+    select: Callable[[], int | None] | None = None,
+) -> None:
+    """Show *rows* in the window *holder* keeps, if it is still open.
+
+    The selection stays where it was, or moves to *select*'s row (a moved page
+    stays selected, so Move Up can be pressed again).
+    """
     window = holder.get("window")
     if window is not None and not holder.get("closed"):
-        window.set_rows(rows())
+        keep = select() if select is not None else window.selected()
+        window.set_rows(rows(), keep=keep)
 
 
 def confirmed_change(
@@ -35,13 +44,14 @@ def confirmed_change(
     *,
     holder: dict[str, Any],
     rows: Callable[[], list[str]],
+    select: Callable[[], int | None] | None = None,
 ) -> None:
     """Run *work*; on success *apply* it, redraw, and say *said*; on failure say why."""
     from quill.ui.wordpress_commands import failure_sentence
 
     def done(result: Any) -> None:
         apply(result)
-        redraw(holder, rows)
+        redraw(holder, rows, select)
         host.announce(said(result))
 
     def failed(exc: BaseException) -> None:

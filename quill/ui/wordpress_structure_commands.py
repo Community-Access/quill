@@ -6,6 +6,7 @@ by :class:`~quill.ui.wordpress_admin_commands.WordPressAdminCommands`.
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -18,6 +19,7 @@ from quill.core.wordpress import site_library as lib
 from quill.core.wordpress import site_structure as ss
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_admin_base import WordPressAdminBase
+from quill.ui.wordpress_confirmed import confirmed_change
 
 if TYPE_CHECKING:
     from quill.core.wordpress import sites as st
@@ -166,19 +168,39 @@ class WordPressStructureCommands(WordPressAdminBase):
             found = ss.walk_pages(tree)
             return found[index][1] if index is not None and index < len(found) else None
 
+        # A move is made on a copy and shown only once the site has saved it; a
+        # refusal leaves the tree as the site has it, and is said (#4698 row 10).
+        holder: dict[str, Any] = {}
+
         def mover(how: str) -> Any:
             def run(index: int | None) -> object:
                 node = at(index)
                 if node is None:
                     return None
-                said = ss.page_move(tree, node, how)
+                moved = copy.deepcopy(tree)
+                twin = next(n for _d, n, _s in ss.walk_pages(moved) if n.id == node.id)
+                said = ss.page_move(moved, twin, how)
                 if not said:
                     self.host.announce(f"{node.title} cannot move that way.")
                     return None
-                self.site_job(
-                    "saving the page order", lambda: ss.save_page_order(api, tree), lambda _n: said
+
+                def adopt(_n: object) -> None:
+                    tree[:] = moved
+
+                confirmed_change(
+                    self.host,
+                    "saving the page order",
+                    lambda: ss.save_page_order(api, moved),
+                    adopt,
+                    lambda _n: said,
+                    holder=holder,
+                    rows=rows,
+                    select=lambda: next(
+                        (i for i, (_d, n, _s) in enumerate(ss.walk_pages(tree)) if n.id == node.id),
+                        None,
+                    ),
                 )
-                return rows()
+                return None
 
             return run
 
@@ -200,6 +222,7 @@ class WordPressStructureCommands(WordPressAdminBase):
             list_label="&Pages:",
             list_help="Each page's title, its level, and its place among the pages beside it.",
             rows=rows(),
+            window_holder=holder,
             actions=[
                 dlg.Action("Move &Up", "Move the page before the one above it.", mover("up")),
                 dlg.Action("Move &Down", "Move the page after the one below it.", mover("down")),

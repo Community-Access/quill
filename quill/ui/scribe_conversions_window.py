@@ -412,7 +412,7 @@ class ScribeConversionsWindow(wx.Frame):
             wx.CallAfter(self._next_steps, job)
             return
         elif method == "open_folder":
-            _open_folder(Path(job.folder))
+            _open_folder(Path(job.folder), controller.host.scribe_announce)
         elif method == "cancel_waiting":
             controller.cancel_waiting(job.id)
         elif method == "retry":
@@ -424,8 +424,7 @@ class ScribeConversionsWindow(wx.Frame):
         elif method == "ask_review":
             controller.ask_for_review(job.document_id, job.display_name)
         elif method == "copy_details":
-            _copy(job_details(job))
-            controller.host.scribe_announce("Details copied.")
+            controller.host.scribe_announce(_copied(job_details(job)))
         elif method == "remove":
             self._remove(f"job:{job.id}", job.display_name, lambda: controller.remove(job.id))
         self.refresh()
@@ -434,7 +433,7 @@ class ScribeConversionsWindow(wx.Frame):
         """A command on a set's row acts on the whole set, where that makes sense."""
         controller = self._controller
         if method == "open_folder":
-            _open_folder(Path(batch_set.folder))
+            _open_folder(Path(batch_set.folder), controller.host.scribe_announce)
         elif method == "cancel_waiting":
             controller.stop_waiting_set(batch_set.id)
         elif method == "retry":
@@ -444,8 +443,8 @@ class ScribeConversionsWindow(wx.Frame):
         elif method == "copy_details":
             from quill.ui.scribe_set_details import set_details_text
 
-            _copy(set_details_text(batch_set, controller.set_jobs(batch_set.id)))
-            controller.host.scribe_announce("Details copied.")
+            text = set_details_text(batch_set, controller.set_jobs(batch_set.id))
+            controller.host.scribe_announce(_copied(text))
         elif method == "remove":
             self._remove(
                 f"set:{batch_set.id}", batch_set.name, lambda: controller.remove_set(batch_set.id)
@@ -479,17 +478,22 @@ class ScribeConversionsWindow(wx.Frame):
         self._controller.host.scribe_announce(f"{name} removed from the list.")
 
 
-def _copy(text: str) -> None:
-    if wx.TheClipboard.Open():
-        try:
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
-        finally:
-            wx.TheClipboard.Close()
+def _copied(text: str) -> str:
+    """What Copy Details says: only "copied" when the text really landed."""
+    from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+
+    return "Details copied." if write_clipboard_text(wx, text) else CLIPBOARD_FAILED
 
 
-def _open_folder(folder: Path) -> None:
-    if folder.is_dir() and hasattr(os, "startfile"):
-        os.startfile(str(folder))  # noqa: S606 - the person's own download folder
+def _open_folder(folder: Path, say: Any) -> None:
+    """Open *folder*, or say why not: it used to do nothing at all (#4698 row 23)."""
+    if not folder.is_dir():
+        say(f"The folder {folder} is no longer there, so it was not opened.")
+        return
+    try:
+        os.startfile(str(folder))  # type: ignore[attr-defined]  # noqa: S606 - their own folder
+    except (AttributeError, OSError) as error:
+        say(f"The folder {folder} could not be opened. {getattr(error, 'strerror', '') or error}")
 
 
 _COMMAND_HELP = {

@@ -268,7 +268,12 @@ def play(parent: Any, show_modal: ShowModal, playable: mp.Playable, **kwargs: An
     """Open the player window on *playable*, and stop everything when it closes."""
     window = MediaPlayerWindow(parent, playable=playable, show_modal=show_modal, **kwargs)
     try:
-        window.start()
+        if not window.start():  # #4698 row 35: never a player that looks active but is not
+            kwargs["announce"](
+                f"{playable.title or 'This media'} could not start playing here, so no player "
+                "was opened. A web browser can play it from the site."
+            )
+            return
         show_modal(window, window.GetTitle())
     finally:
         window.release()

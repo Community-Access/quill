@@ -121,10 +121,14 @@ class WorkbenchRedirectFiles:
             value=old,
             help_text="Its redirects stay in it.",
         )
-        if not name or name.strip() == old:
+        if name is None or " ".join(name.split()) == " ".join(old.split()):
             return
         module = int(row.raw.get("module_id", 1) or 1)
-        body = files.group_body(name, module)
+        try:
+            body = files.group_body(name, module)
+        except ValueError as exc:  # spaces only (#4698 row 39): the group keeps its name
+            self.say(f"{exc} {old} keeps its name.")
+            return
         route = files.group_route(row.object_id)
         self._redirect_group_send(
             row.site,

@@ -114,6 +114,15 @@ def test_rename_and_turn_off_a_group_each_undo(bench, monkeypatch) -> None:
     )
 
 
+def test_a_blank_new_name_is_refused_and_the_group_keeps_its_own(bench, monkeypatch) -> None:
+    # #4698 row 39: a spaces-only name passed the empty check and reached group_body.
+    _go(bench, _GROUPS)
+    _quiet(monkeypatch, "   ")
+    bench.provider.do_rename_redirect_group(None, bench.rows[1])
+    assert _posts_to(bench.api, "redirection/v1/group/6") == []
+    assert bench.said[-1] == "A group needs a name. Moved posts keeps its name."
+
+
 def test_deleting_a_group_needs_its_name_typed(bench, monkeypatch) -> None:
     _go(bench, _GROUPS)
     _quiet(monkeypatch, "moved")

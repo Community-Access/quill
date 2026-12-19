@@ -187,8 +187,9 @@ def test_page_order_moves_and_saves_in_one_batch(wp, wp_site, wp_dialogs, monkey
         "Team, draft, level 2, 1 of 1",
         "Contact, level 1, 2 of 2",
     ]
-    rows = wp_dialogs.press("Move Up", 2)
-    assert rows[0] == "Contact, level 1, 1 of 2"
+    wp_dialogs.press("Move Up", 2)
+    # Shown once the site saved it, with the moved page still selected (#4698 row 10).
+    assert wp_dialogs.window["rows"][0] == "Contact, level 1, 1 of 2"
     batch = wp_site.body(wp_site.sent("POST", BATCH)[0])["requests"]
     assert {r["path"]: r["body"] for r in batch} == {
         "/wp/v2/pages/42": {"parent": 0, "menu_order": 0},

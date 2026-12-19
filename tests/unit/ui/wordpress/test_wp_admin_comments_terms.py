@@ -293,8 +293,8 @@ def test_add_rename_merge_and_delete_terms(wp, wp_site, wp_dialogs):
     assert "Category Shows added to Community Radio." in wp.host.said
     wp_site.on("POST", f"{API}/categories/2", _term(2, "Gigs"))
     wp_dialogs.answer("ask_text", "Gigs")
-    rows = wp_dialogs.press("Rename...", 1)
-    assert rows[1].startswith("Gigs")
+    wp_dialogs.press("Rename...", 1)
+    assert wp_dialogs.window["rows"][1].startswith("Gigs")  # once the site confirmed
     # deleting the default is refused with the reason
     assert wp_dialogs.press("Delete...", 0) is None
     assert "default category" in wp.host.announced[-1]

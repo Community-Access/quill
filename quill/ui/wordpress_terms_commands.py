@@ -15,6 +15,7 @@ from quill.core.wordpress import site_admin as sa
 from quill.core.wordpress import site_library as lib
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_admin_base import WordPressAdminBase
+from quill.ui.wordpress_confirmed import confirmed_change
 
 if TYPE_CHECKING:
     from quill.core.wordpress import sites as st
@@ -83,6 +84,16 @@ class WordPressTermsCommands(WordPressAdminBase):
         def at(index: int | None) -> wp.Term | None:
             return live[index] if index is not None and index < len(live) else None
 
+        # The list changes only once the site confirms; a refusal leaves it as
+        # the site has it, and is said (#4698 row 10).
+        holder: dict[str, Any] = {}
+
+        def confirmed(doing: str, work: Any, apply: Any, said: Any) -> None:
+            confirmed_change(self.host, doing, work, apply, said, holder=holder, rows=rows)
+
+        def drop(*gone: wp.Term) -> None:
+            live[:] = [t for t in live if t not in gone]
+
         def add(_i: int | None) -> object:
             name = dlg.ask_text(
                 self.host.parent,
@@ -92,12 +103,12 @@ class WordPressTermsCommands(WordPressAdminBase):
                 help_text=f"The new {noun}'s name. WordPress makes its slug from it.",
             )
             if name and name.strip():
-
-                def done(term: wp.Term) -> None:
-                    live.append(term)
-                    self.host.announce(f"{noun.title()} {term.name} added to {profile.name}.")
-
-                self.background("adding", lambda: wp.create_term(api, taxonomy, name.strip()), done)  # type: ignore[attr-defined]
+                confirmed(
+                    "adding",
+                    lambda: wp.create_term(api, taxonomy, name.strip()),
+                    live.append,
+                    lambda term: f"{noun.title()} {term.name} added to {profile.name}.",
+                )
             return None
 
         def rename(index: int | None) -> object:
@@ -115,13 +126,18 @@ class WordPressTermsCommands(WordPressAdminBase):
             if not name or not name.strip() or name.strip() == term.name:
                 return None
             updated = replace(term, name=name.strip())
-            self.site_job(
+
+            def renamed(_t: object) -> None:
+                if term in live:
+                    live[live.index(term)] = updated
+
+            confirmed(
                 "renaming",
                 lambda: wp.update_term(api, updated),
+                renamed,
                 lambda _t: f"Renamed to {updated.name} on {profile.name}.",
             )
-            live[live.index(term)] = updated
-            return rows()
+            return None
 
         def delete(index: int | None) -> object:
             term = at(index)
@@ -151,13 +167,13 @@ class WordPressTermsCommands(WordPressAdminBase):
                 yes_label=f"Delete {term.name}",
             ):
                 return None
-            self.site_job(
+            confirmed(
                 "deleting",
                 lambda: wp.delete_term(api, taxonomy, term.id),
+                lambda _r: drop(term),
                 lambda _r: f"{term.name} deleted from {profile.name}.",
             )
-            live.remove(term)
-            return rows()
+            return None
 
         def merge(index: int | None) -> object:
             source = at(index)
@@ -189,15 +205,15 @@ class WordPressTermsCommands(WordPressAdminBase):
                 yes_label="Merge",
             ):
                 return None
-            self.site_job(
+            confirmed(
                 "merging",
                 lambda: wp.merge_terms(api, taxonomy, source.id, target.id),
+                lambda _moved: drop(source),
                 lambda moved: (
                     f"{plural(moved, 'post')} moved to {target.name}; {source.name} deleted."
                 ),
             )
-            live.remove(source)
-            return rows()
+            return None
 
         def convert(index: int | None) -> object:
             term = at(index)
@@ -221,16 +237,16 @@ class WordPressTermsCommands(WordPressAdminBase):
                 yes_label=f"Convert to {other.title()}",
             ):
                 return None
-            self.site_job(
+            confirmed(
                 f"converting to {a_or_an(other)}",
                 lambda: lib.convert_term(api, term),
+                lambda _result: drop(term),
                 lambda result: (
                     f"{term.name} is now {a_or_an(other)} on {profile.name}; "
                     f"{plural(result[1], 'post')} moved."
                 ),
             )
-            live.remove(term)
-            return rows()
+            return None
 
         def find_unused(_i: int | None) -> object:
             # A term's count is published posts only; drafts, scheduled and private
@@ -260,14 +276,12 @@ class WordPressTermsCommands(WordPressAdminBase):
                     yes_label=f"Delete {len(spare)}",
                 ):
                     return
-                self.site_job(
+                confirmed(
                     f"deleting unused {nouns}",
                     lambda: lib.delete_terms(api, spare),
+                    lambda _n: drop(*spare),
                     lambda n: f"{n} unused {nouns} deleted from {profile.name}.",
                 )
-                for t in spare:
-                    if t in live:
-                        live.remove(t)
 
             self.background(  # type: ignore[attr-defined]
                 f"checking for unused {nouns}",
@@ -291,13 +305,13 @@ class WordPressTermsCommands(WordPressAdminBase):
                 yes_label="Make Default",
             ):
                 return None
-            self.site_job(
+            confirmed(
                 "setting the default category",
                 lambda: lib.set_default_category(api, term.id),
+                lambda _r: default.__setitem__(0, term.id),
                 lambda _r: f"{term.name} is now the default category on {profile.name}.",
             )
-            default[0] = term.id
-            return rows()
+            return None
 
         actions = [
             dlg.Action("&Add...", f"Add a new {noun}.", add, needs_row=False),
@@ -343,5 +357,6 @@ class WordPressTermsCommands(WordPressAdminBase):
             ),
             rows=rows(),
             actions=actions,
+            window_holder=holder,
         )
         window.Destroy()

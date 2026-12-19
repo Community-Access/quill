@@ -63,8 +63,10 @@ def apply_shell_verbs_if_changed(host: Any) -> bool:
         now = _shell_snapshot(settings)
         if before is None or before == now:
             return False
-        host._shell_verbs_applied = now
         _apply_shell_verbs(settings)
+        # Recorded only once the write succeeded: recording it first made a
+        # failed write look applied, so the next OK never tried again (#4698 row 25).
+        host._shell_verbs_applied = now
         return True
     except Exception:  # noqa: BLE001 - no registry (macOS) or a locked key
         return False
