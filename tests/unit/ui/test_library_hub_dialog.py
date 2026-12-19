@@ -180,3 +180,12 @@ def test_a_filter_that_hides_everything_says_so(wx_app, tmp_path) -> None:
     finally:
         dialog.Destroy()
         frame.Destroy()
+
+
+@pytest.fixture(autouse=True)
+def deliver_library_results(monkeypatch):
+    """Deliver injected book fixtures before checking the resulting widgets."""
+    from quill.ui import library_dialog as mod
+
+    monkeypatch.setattr(mod, "_dispatch", lambda fn: fn())
+    monkeypatch.setattr(mod.wx, "CallAfter", lambda fn, *args: fn(*args))

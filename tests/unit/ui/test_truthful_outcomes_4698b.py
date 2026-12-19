@@ -63,6 +63,10 @@ def test_a_failed_library_search_leaves_no_old_books_behind(monkeypatch) -> None
     def fail(*_a: Any, **_k: Any) -> list[Any]:
         raise LibraryError("the catalogue did not answer")
 
+    dialog._job = None
+    dialog.search_btn = SimpleNamespace(SetLabel=lambda *_a: None)
+    monkeypatch.setattr(mod, "_dispatch", lambda fn: fn())
+    monkeypatch.setattr(mod.wx, "CallAfter", lambda fn, *args: fn(*args))
     dialog._search_fn = fail
     dialog._on_search(None)
     assert dialog._results == [] and dialog._works == [] and dialog._shown == []

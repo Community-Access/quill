@@ -273,3 +273,12 @@ def test_catalog_added_in_the_catalogs_window_is_searched(app, tmp_path, monkeyp
     finally:
         dlg.Destroy()
     assert "https://opds.example/feed" in seen[-1].values()
+
+
+@pytest.fixture(autouse=True)
+def deliver_library_results(monkeypatch):
+    """Deliver injected book fixtures before checking the resulting widgets."""
+    from quill.ui import library_dialog as mod
+
+    monkeypatch.setattr(mod, "_dispatch", lambda fn: fn())
+    monkeypatch.setattr(mod.wx, "CallAfter", lambda fn, *args: fn(*args))
