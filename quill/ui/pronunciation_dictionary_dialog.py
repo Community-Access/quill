@@ -23,9 +23,9 @@ from quill.core.speech.pronunciation import (
     PronunciationDictionary,
     PronunciationEntry,
     delete_dictionary,
-    install_starter_dictionary,
     load_dictionaries,
     save_dictionary,
+    starter_dictionary,
 )
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
@@ -361,9 +361,21 @@ class PronunciationDictionaryDialog:
         self._refresh_dict_list()
 
     def _on_restore_starter(self, _evt: object) -> None:
-        install_starter_dictionary(overwrite=False)
-        self._dicts = load_dictionaries(self._project_dir)
+        """Put the starter dictionary back into the draft (#4497).
+
+        Merged, never reloaded from disk: edits and deletions staged in this
+        dialog stay staged, and nothing is written until Save and Close. A
+        starter already in the list is left exactly as it is.
+        """
+        starter = starter_dictionary()
+        self._deleted = [d for d in self._deleted if d.id != starter.id]
+        index = next((i for i, d in enumerate(self._dicts) if d.id == starter.id), None)
+        if index is None:
+            self._dicts.append(starter)
+            index = len(self._dicts) - 1
         self._refresh_dict_list()
+        self._dict_list.SetSelection(index)
+        self._on_select_dict()
 
     # -- entry actions ---------------------------------------------------- #
 

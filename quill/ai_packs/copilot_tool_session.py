@@ -269,7 +269,9 @@ class CopilotToolSession:
         except Exception as exc:  # noqa: BLE001 - an engine failure is a result
             _log.warning("Copilot tool session failed: %s", type(exc).__name__)
             self._emit(AgentEvent(AgentEventKind.ERROR, f"{self._name} could not complete."))
-            return HarnessResult(status="error", error=str(exc))
+            from quill.core.ai.task_failures import failure_code
+
+            return HarnessResult(status="error", error=str(exc), error_code=failure_code(exc))
         finally:
             try:
                 self._tools.gate.end_task()

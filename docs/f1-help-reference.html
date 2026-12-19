@@ -10407,7 +10407,7 @@ id="workbenchstatusbar-quilluiworkbench_status_barpy">WorkbenchStatusBar
 across its cells.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 304 audited sites (304 helped).</p>
+<p>Control coverage: 306 audited sites (306 helped).</p>
 <h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -12197,6 +12197,12 @@ to it as a follow-up.</li>
 sends it to the task that is running.</li>
 <li><code>self.stop_button</code>: Stops the task now. Changes already
 applied stay, and each can be undone with Control Z.</li>
+<li><code>self.resume_button</code>: Carries on a task that paused at
+your AI’s usage limit, from where it stopped. Nothing is sent again
+until you press it.</li>
+<li><code>self.ask_first_button</code>: Turns off every broader approval
+at once: steps allowed for this task, and in a project, running commands
+without asking. Every step that changes something asks first again.</li>
 <li><code>close</code>: Closes this window, stopping a task that is
 still running.</li>
 <li><code>text</code>: Type your answer. Cancel tells Copilot you chose

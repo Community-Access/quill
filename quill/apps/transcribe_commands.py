@@ -337,6 +337,7 @@ class TranscribeCommandsMixin:
         engine, key = self.chosen_engine(), self._settings.dictation_hotkey
         command = self._settings.command_hotkey
         at_login = self.launch_at_startup_enabled()
+        registered = (self.dictation_key(), self.command_key())  # type: ignore[attr-defined]
         while True:
             dialog = SetupDialog(
                 self.frame,
@@ -357,6 +358,7 @@ class TranscribeCommandsMixin:
             finally:
                 dialog.Destroy()
             if answer != wx.ID_OK:
+                self._restore_setup_keys(*registered)
                 if not self._settings.setup_done:
                     self._settings.setup_done = True
                     self._save()
@@ -381,6 +383,10 @@ class TranscribeCommandsMixin:
                 problem = self._setup_command_key_problem(command, key)
             if not problem:
                 break
+            # Nothing is saved until every key passes: a start and stop key
+            # registered before the Command Key was refused must not stay live
+            # behind the saved one (#3021).
+            self._restore_setup_keys(*registered)
             self._show_message_box(problem, "Set Up QUILL Transcribe", wx.OK | wx.ICON_WARNING)  # type: ignore[attr-defined]
         self._settings.dictation = {
             **self._settings.dictation,
@@ -403,6 +409,16 @@ class TranscribeCommandsMixin:
             f"Ready. Model: {model_name(self.chosen_engine())}. To dictate, {how}.{commands} "
             f"{PRACTICE_FIRST}"
         )
+
+    def _restore_setup_keys(self, dictation: str, command: str) -> None:
+        """Put back the start and stop key and Command Key registered when Set Up
+        opened, after a pass that did not commit (#3021)."""
+        if self._safe_mode:
+            return
+        if self.dictation_key() != dictation:  # type: ignore[attr-defined]
+            self._register_dictation_key(dictation)  # type: ignore[attr-defined]
+        if self.command_key() != command:  # type: ignore[attr-defined]
+            self._register_command_key(command)  # type: ignore[attr-defined]
 
     def _setup_command_key_problem(self, command: str, key: str) -> str:
         """Why the Command Key typed in setup cannot be used, or ``""`` once it is

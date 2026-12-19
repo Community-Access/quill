@@ -204,6 +204,14 @@ class FakeHost:
 
 
 class _Closed:
+    kwargs: dict[str, Any]
+
+    def selected(self):
+        return 0
+
+    def set_rows(self, rows, keep=None):
+        self.kwargs["rows"] = rows
+
     def Destroy(self) -> None:  # noqa: N802 - wx's name
         return None
 
@@ -244,8 +252,13 @@ class Script:
         return run
 
     def show_list_window(self, _parent: Any, _show_modal: Any, **kwargs: Any) -> Any:
+        holder = kwargs.pop("window_holder", None)
         self.list_windows.append(kwargs)
-        return _Closed()
+        window = _Closed()
+        if holder is not None:
+            window.kwargs = kwargs
+            holder["window"] = window
+        return window
 
     def show_report(self, _parent: Any, _show_modal: Any, **kwargs: Any) -> None:
         self.reports.append(kwargs)

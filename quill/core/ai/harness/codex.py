@@ -286,7 +286,9 @@ class CodexToolSession:
             _log.warning("Codex tool session failed: %s", type(exc).__name__)
             message = _plain(exc)
             self._emit(AgentEvent(AgentEventKind.ERROR, message))
-            return HarnessResult(status="error", error=message)
+            from quill.core.ai.task_failures import failure_code
+
+            return HarnessResult(status="error", error=message, error_code=failure_code(exc))
         finally:
             self._tools.gate.end_task()
             self._close_server()

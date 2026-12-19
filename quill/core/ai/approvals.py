@@ -138,6 +138,17 @@ class ApprovalGate:
             self._task_grants.clear()
             self._passes.clear()
 
+    def revoke_task_grants(self) -> bool:
+        """Ask First again, mid-task (#2578): drop every "for this task" grant.
+
+        True when there was a grant to drop. One-shot passes are left alone:
+        each is a single step the person has already allowed.
+        """
+        with self._lock:
+            had = bool(self._task_grants)
+            self._task_grants.clear()
+        return had
+
     def granted_for_task(self, tool_name: str) -> bool:
         with self._lock:
             return tool_name in self._task_grants

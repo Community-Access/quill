@@ -24,6 +24,7 @@ from typing import Any
 from quill.core.forms import published as pub
 from quill.core.forms import qaf_site as bs
 from quill.core.wordpress import local as lc
+from quill.core.wordpress.api import WordPressApiError
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.forms_ai_commands import FormsAiCommands
 from quill.ui.forms_export_commands import FormsExportCommands
@@ -58,7 +59,12 @@ class FormsPublishCommands(
         same_site = link is not None and link.site_id == profile.id
 
         def look(api: Any) -> tuple[Any, bs.SiteForm | None]:
-            existing = bs.get_form(api, link.form_id) if same_site and link else None
+            try:
+                existing = bs.get_form(api, link.form_id) if same_site and link else None
+            except WordPressApiError as exc:
+                if exc.status != 404 or exc.wp_code == "rest_no_route":
+                    raise
+                existing = None
             return api, existing
 
         self.with_qaf(
@@ -97,6 +103,8 @@ class FormsPublishCommands(
                 return
             status = STATUSES[picked][0]
             message = f"Publish {title} to {profile.name} as a new form?"
+            if link:
+                message = f"The linked form was not found on {profile.name}. {message}"
             yes = "Publish"
         else:
             status = existing.status

@@ -42,6 +42,7 @@ from quill.core.print_pagination import (
     paginate_lines,
     paper_name,
 )
+from quill.ui.dialog_contract import show_modal_dialog
 from quill.ui.richedit_editing import RICH
 from quill.ui.richedit_printing import (
     format_range_available,
@@ -288,7 +289,9 @@ class DocumentPrintMixin:
         # nothing said why. try/finally does the same job with no assumption.
         dialog = wx.PageSetupDialog(self, data)
         try:
-            if dialog.ShowModal() != wx.ID_OK:
+            # Through the dialog contract, not ShowModal: F1 help, bystander
+            # handling and focus return come with it (#3184).
+            if show_modal_dialog(dialog, "Page Setup") != wx.ID_OK:
                 return
             settings.page_setup = wx.PageSetupDialogData(dialog.GetPageSetupData())
             settings.print_data = wx.PrintData(settings.page_setup.GetPrintData())

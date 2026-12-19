@@ -162,3 +162,58 @@ def test_transcription_queue_uses_the_shared_strict_edit_lock(
     with pytest.raises(TimeoutError):
         queue.add([_job(tmp_path)])
     assert queue.jobs() == []
+
+
+# #3581: a damaged or hand-edited queue file must not break every operation,
+# and nothing the build could not read may be erased by the next write.
+
+
+def _write_raw(queue: TranscriptionQueue, text: str) -> None:
+    queue.folder.mkdir(parents=True, exist_ok=True)
+    queue.path.write_text(text, encoding="utf-8")
+
+
+@pytest.mark.parametrize("bad", ["7", '"seven"', '{"a": 1}', "null"])
+def test_a_row_with_odd_keywords_is_read_not_raised(tmp_path: Path, bad: str) -> None:
+    queue = TranscriptionQueue(tmp_path)
+    _write_raw(
+        queue,
+        '{"version": 1, "jobs": [{"id": "a", "source_path": "x.mp3", "keywords": ' + bad + "}]}",
+    )
+    jobs = queue.jobs()
+    assert [job.id for job in jobs] == ["a"]
+    assert jobs[0].keywords == []
+    assert queue.claim_next() is not None
+
+
+def test_unreadable_rows_survive_the_next_write(tmp_path: Path) -> None:
+    import json
+
+    queue = TranscriptionQueue(tmp_path)
+    _write_raw(
+        queue,
+        json.dumps({
+            "version": 1,
+            "jobs": [
+                "not a job",
+                {"no_id": True, "source_path": "lost.mp3"},
+                {"id": "b", "source_path": "kept.mp3"},
+            ],
+        }),
+    )
+    queue.add([_job(tmp_path)])
+    rows = json.loads(queue.path.read_text(encoding="utf-8"))["jobs"]
+    assert "not a job" in rows
+    assert {"no_id": True, "source_path": "lost.mp3"} in rows
+    assert len(queue.jobs()) == 2
+
+
+@pytest.mark.parametrize("text", ["{not json", '{"version": 1, "jobs": 5}', "[1, 2]"])
+def test_a_damaged_file_is_moved_aside_not_overwritten(tmp_path: Path, text: str) -> None:
+    queue = TranscriptionQueue(tmp_path)
+    _write_raw(queue, text)
+    assert queue.jobs() == []
+    queue.add([_job(tmp_path)])
+    kept = queue.path.with_name(queue.path.name + ".bad-1")
+    assert kept.read_text(encoding="utf-8") == text
+    assert len(queue.jobs()) == 1

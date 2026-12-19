@@ -73,6 +73,18 @@ def test_submit_sends_nothing_and_lists_each_answer() -> None:
     assert "Still needs an answer: Your name." in summary
 
 
+def test_the_report_never_reads_a_password_aloud() -> None:
+    """#3703: the window masks a password, so the spoken report must too."""
+    session = _session('bfl 1\nform "Login"\n\npassword #pw "Password"\ntext #who "Name"\n')
+    assert "Password: no answer" in session.summary()
+    session.answer("pw", "hunter2-secret")
+    session.answer("who", "Ada")
+    summary = session.summary()
+    assert "hunter2-secret" not in summary
+    assert "Password: set, hidden" in summary
+    assert "Name: Ada" in summary
+
+
 def test_each_translation_can_be_tried() -> None:
     model = fd.read(TWO_PAGES).model
     model["translations"] = {

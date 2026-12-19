@@ -66,6 +66,22 @@ def chapter_key_direction(key_code: int, *, ctrl: bool, shift: bool, alt: bool) 
     return 0
 
 
+def space_plays(key_code: int, *, ctrl: bool, shift: bool, alt: bool, focus: object) -> bool:
+    """Whether a plain Space is the window's play/pause key (#3212).
+
+    "Press Space to play" is said with focus on the chapter list, where Space
+    did nothing. It plays from anywhere except where Space already means
+    something: a button or check box presses, an editable field types.
+    """
+    if key_code != wx.WXK_SPACE or ctrl or shift or alt:
+        return False
+    if isinstance(focus, (wx.AnyButton, wx.CheckBox, wx.RadioButton)):
+        return False
+    if isinstance(focus, wx.TextCtrl) and focus.IsEditable():
+        return False
+    return True
+
+
 def _name(ctrl: wx.Control, name: str) -> None:
     ctrl.SetName(name)
 
@@ -269,6 +285,15 @@ class PlayerFrame(wx.Frame):
         )
         if direction:
             self._step_chapter(direction)
+            return
+        if space_plays(
+            event.GetKeyCode(),
+            ctrl=event.ControlDown(),
+            shift=event.ShiftDown(),
+            alt=event.AltDown(),
+            focus=wx.Window.FindFocus(),
+        ):
+            self._on_play()
             return
         event.Skip()
 
