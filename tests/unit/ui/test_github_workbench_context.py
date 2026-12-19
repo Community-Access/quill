@@ -46,3 +46,43 @@ def test_menu_and_item_mirror_show_reasons_and_dispatch_rechecks():
         assert words.startswith(WorkbenchCommandsMixin.reason(frame, command))
     WorkbenchCommandsMixin.run(frame, command)
     frame._say.assert_called_once_with(WorkbenchCommandsMixin.reason(frame, command))
+
+
+def test_group_keys_cover_all_rows_without_duplicates():
+    from quill.core.github.context_menu import resolve
+    from quill.ui.github_workbench_context import access
+
+    for kind in NodeKind:
+        keys = {"": set()}
+        for entry in resolve(Context(kind, depth=1, children_total=2)).rows:
+            group = entry.action.group
+            if group not in keys:
+                access(group, keys[""])
+                keys[group] = set()
+            before = len(keys[group])
+            access(entry.verdict.label, keys[group])
+            assert len(keys[group]) == before + 1, entry.action
+
+
+def test_close_cancel_preview_and_changed_selection_stop_dispatch():
+    from quill.ui.github_workbench_context import intercept
+
+    ctx = Context(
+        NodeKind.ISSUE,
+        repo="o/r",
+        number=3,
+        children_open=2,
+        children_total=2,
+        viewer=ViewerContext(repo_role="admin", viewer={"viewerCanClose": True}),
+    )
+    provider = Mock()
+    frame = SimpleNamespace(issue_context=lambda: ctx, provider=provider, _say=Mock())
+    command = "github.workbench.close_reopen"
+    for index in (-1, 2, 1):
+        provider._choose.return_value = index
+        assert intercept(frame, command)
+    provider._choose.return_value = 0
+    assert not intercept(frame, command)
+    frame.issue_context = Mock(side_effect=[ctx, replace(ctx, number=4)])
+    assert intercept(frame, command)
+    assert "changed" in frame._say.call_args.args[0]

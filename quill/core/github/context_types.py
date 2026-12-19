@@ -52,6 +52,11 @@ class Context:
     depth: int = 0
     parent_id: str | None = None
     parent_closed: bool = False
+    parent_number: int = 0
+    subtree_height: int = 1
+    above_children: int = 0
+    expanded: bool = False
+    linked_number: int = 0
     ancestors: tuple[str, ...] = ()
     children_total: int = 0
     children_open: int = 0

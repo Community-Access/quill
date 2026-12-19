@@ -48,6 +48,8 @@ def fill(frame, menu, resolved, *, flat=False):
             letters[group] = set()
             menu.AppendSubMenu(sub, access(group, letters[""]))
         target = groups.get(group, menu)
+        if action.command_id.endswith(".transfer") and target.GetMenuItemCount():
+            target.AppendSeparator()
         shown = access(verdict.label, letters[group])
         chord = "" if flat else getattr(frame, "_keys", {}).get(action.command_id, "")
         help_text = f"{verdict.reason} {action.help}".strip()
@@ -68,3 +70,41 @@ def popup(frame):
     finally:
         native.Destroy()
     return True
+
+
+def intercept(frame, command):
+    """Consume refusals and cancellation before the provider can send anything."""
+    from quill.core.github.context_confirm import choice_for
+    from quill.core.github.context_menu import Confirm
+
+    if command not in TREE_ACTIONS.commands():
+        return False
+    ctx = frame.issue_context()
+    if ctx is None:
+        return False
+    choice = choice_for(ctx, command)
+    if not choice.enabled:
+        frame._say(choice.detail)
+        return True
+    if choice.confirm == Confirm.NONE:
+        return False
+    if choice.confirm == Confirm.TYPED:
+        answer = frame.provider._ask_text_or_none("Delete issue", choice.detail)
+        if answer != str(ctx.number):
+            if answer is not None:
+                frame._say("The number did not match, so check the issue and try again.")
+            return True
+    elif choice.choices:
+        index = frame.provider._choose("Choose scope", choice.detail, list(choice.choices))
+        if choice.preview_required(index):
+            frame._say("The full preview is unavailable, so choose one issue at a time.")
+            return True
+        if not choice.selection(index):
+            return True
+    else:
+        frame._say("The full preview is unavailable, so choose one item at a time.")
+        return True
+    if frame.issue_context() != ctx:
+        frame._say("The selection or permissions changed, so review the row and try again.")
+        return True
+    return False

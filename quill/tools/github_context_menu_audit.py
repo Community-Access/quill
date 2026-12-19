@@ -55,7 +55,12 @@ def artifacts():
             group = row.group + " > " if row.group else ""
             words.append(f"- **{group}{row.label}**. {row.help}")
         words.append("")
-    return {MATRIX: json.dumps(matrix, indent=2) + "\n", GUIDE: "\n".join(words)}
+    return {
+        MATRIX.with_name("context_reasons.json"): json.dumps(REASONS, indent=2, sort_keys=True)
+        + "\n",
+        MATRIX: json.dumps(matrix, indent=2) + "\n",
+        GUIDE: "\n".join(words),
+    }
 
 
 def problems():

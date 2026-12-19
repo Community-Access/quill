@@ -1,6 +1,7 @@
 """Short spoken explanations for unavailable issue tree commands."""
 
 REASONS = {
+    "above_full": "The issue above already has {limit} sub-issues. Choose another parent.",
     "safe": "QUILL is in Safe Mode, so the Workbench changes nothing on GitHub.",
     "scope": "Add the {scope} scope in Account, Token Scopes to change Projects.",
     "permission": "Ask a maintainer for permission to change this issue.",

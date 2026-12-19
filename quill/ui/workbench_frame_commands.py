@@ -356,13 +356,10 @@ class WorkbenchCommandsMixin:
         """Do *command_id*: a menu row, a context-menu row or a key."""
         verb = command_id.rsplit(".", 1)[-1]
         if getattr(self, "issue_context", None):
-            from quill.ui.github_workbench_context import decision
+            from quill.ui.github_workbench_context import intercept
 
-            verdict = decision(self, command_id)
-            if verdict is not None:
-                if not verdict.enabled:
-                    self._say(verdict.reason)
-                    return
+            if intercept(self, command_id):
+                return
         actions = self._frame_actions()
         walk = getattr(self, "walk", None)  # a walk moves on when a command is done
         if command_id in self.provider.go_nodes:
