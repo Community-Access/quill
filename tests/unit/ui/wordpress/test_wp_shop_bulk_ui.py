@@ -68,10 +68,10 @@ def test_a_refused_product_is_counted_and_reported(shop) -> None:
 
 
 def test_a_category_is_chosen_from_the_sites_own(shop, monkeypatch) -> None:
-    plain = shop.api.get
+    plain = shop.api.iter_collection
     monkeypatch.setattr(
         shop.api,
-        "get",
+        "iter_collection",
         lambda route, **p: (
             [{"id": 4, "name": "Mugs"}]
             if route == "wc/v3/products/categories"
