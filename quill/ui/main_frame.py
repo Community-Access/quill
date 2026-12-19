@@ -12145,6 +12145,7 @@ class MainFrame(
             current_text[start:end],
             replacement,
             position=start,
+            result=updated_text,
         )
         self._atomic_replace(start, end, replacement)
         self.editor.SetSelection(start, start + len(replacement))
@@ -12162,7 +12163,9 @@ class MainFrame(
         message = str(getattr(self, "_status_message", "") or "").strip()
         return message or "Edit"
 
-    def record_edit(self, action: str, before: str, after: str, *, position: int = -1) -> None:
+    def record_edit(
+        self, action: str, before: str, after: str, *, position: int = -1, result: str | None = None
+    ) -> None:
         """Put one edit in the shared journal. Never raises.
 
         Never raises because it is bookkeeping on the edit path: a journal that
@@ -12170,7 +12173,7 @@ class MainFrame(
         (being told what changed) is worth strictly less than the edit itself.
         """
         try:
-            self.doc_text.record(action, before, after, position=position)
+            self.doc_text.record(action, before, after, position=position, result=result)
         except Exception:  # noqa: BLE001 - bookkeeping must never break an edit
             return
 
