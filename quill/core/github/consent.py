@@ -14,7 +14,8 @@ def load_github_consent_complete() -> bool:
     """Return True if the user has already accepted the GitHub access notice."""
     path = _consent_path()
     data = read_json(path, default={}) if path.exists() else {}
-    return bool(data.get("accepted", False))
+    # A hand-edited list or "false" string is not consent (#4697).
+    return isinstance(data, dict) and data.get("accepted") is True
 
 
 def save_github_consent_complete() -> None:

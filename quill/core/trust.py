@@ -16,7 +16,9 @@ def load_trusted_locations() -> set[Path]:
         return set()
     trusted: set[Path] = set()
     for value in raw:
-        if isinstance(value, str):
+        # Only an absolute path is a location: "" or "." would resolve to the
+        # working directory and silently trust it (#4697).
+        if isinstance(value, str) and value.strip() and Path(value).is_absolute():
             trusted.add(Path(value).resolve())
     return trusted
 

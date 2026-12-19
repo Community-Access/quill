@@ -29,6 +29,7 @@ handed to the user as-is.
 from __future__ import annotations
 
 import os
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -138,7 +139,11 @@ def _run(
     """
     try:
         raw = runner(["git", *args], cwd=root, timeout_seconds=timeout_seconds)
-    except OSError as exc:
+    except subprocess.TimeoutExpired as exc:
+        raise WorktreeError(
+            f"git did not finish within {timeout_seconds:g} seconds in {root}."
+        ) from exc
+    except (OSError, ValueError) as exc:
         raise WorktreeError(f"Could not run git in {root}: {exc}") from exc
     return _CommandResult(
         returncode=int(getattr(raw, "returncode", 1)),
