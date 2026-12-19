@@ -300,6 +300,26 @@ def stream_frame(controller: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     from quill.ui.main_frame_scribe_stream import ScribeStreamMixin
 
     monkeypatch.setattr(wx, "CallLater", lambda *_a, **_k: None)
+    held: list[Any] = []
+
+    def background(work: Any, done: Any, failed: Any = None) -> None:
+        """The worker, by hand: queued until the test runs it (or run at once)."""
+
+        def run() -> None:
+            try:
+                result = work()
+            except Exception as error:  # noqa: BLE001 - delivered as the pool would
+                (failed or controller._failed)(error)
+                return
+            done(result)
+
+        held.append(run)
+        if not controller.hold_background:
+            held.pop()()
+
+    controller.hold_background = False
+    controller.held = held
+    monkeypatch.setattr(controller, "_background", background)
 
     class Mixed(_StreamFrame, ScribeStreamMixin):
         pass
@@ -377,6 +397,122 @@ def test_replace_with_finished_document_keeps_the_reading_place(
     assert tab.editor.value[tab.editor.selection[0] :].startswith("Second part")
     assert tab.document.modified is True and tab.document.name == "Notes (Scribe)"
     assert stream_frame.said == ["Replaced with the finished document."]
+
+
+def _streamed(stream_frame: Any, controller: Any, job_id: str) -> Any:
+    stream_frame._scribe_open_stream_tab(q.Job(id=job_id, file_name="Notes.pdf"))
+    controller._on_event("chunk", q.Job(id=job_id, message="<p>Streamed text</p>"))
+    return stream_frame._document_tabs[-1]
+
+
+def test_replace_when_the_queue_cannot_be_read_says_so_and_keeps_the_tab(
+    stream_frame: Any, controller: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4691 row 28: a queue error or timeout is a clear sentence, never a traceback."""
+    _holding(controller)
+    tab = _streamed(stream_frame, controller, "q1")
+    for error in (OSError("locked"), TimeoutError("slow")):
+
+        def broken(_job_id: str, error: BaseException = error) -> Any:
+            raise error
+
+        monkeypatch.setattr(controller.queue, "get", broken)
+        stream_frame.scribe_replace_finished()
+        assert "could not read the list of conversions" in stream_frame.said[-1]
+        assert "unchanged" in stream_frame.said[-1]
+        assert tab.editor.value == "Streamed text"
+        assert tab.document.source_metadata["scribe_job"] == "q1"
+
+
+def test_replace_reads_the_finished_file_off_the_ui_thread_and_into_its_own_tab(
+    stream_frame: Any, controller: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4706 row 24: the parse runs on the worker; the result goes to the tab
+    that asked, even when another tab is in front by the time it is read."""
+    import quill.ui.main_frame_scribe_stream as stream
+    from quill.core.document import Document
+
+    _holding(controller)
+    finished = tmp_path / "Notes.docx"
+    finished.write_bytes(b"docx")
+    read: list[Path] = []
+    monkeypatch.setattr(stream, "_read_text", lambda p: read.append(p) or "Finished text")
+    tab = _streamed(stream_frame, controller, "r1")
+    stream_frame._scribe_stream_table()["r1"].finished_path = str(finished)
+    controller.hold_background = True
+    stream_frame.scribe_replace_finished()
+    assert read == [] and tab.editor.value == "Streamed text"  # nothing parsed here
+    stream_frame.document = Document(text="another tab")  # the person moved on
+    controller.held.pop()()
+    assert read == [finished]
+    assert tab.editor.value == "Finished text" and tab.document.text == "Finished text"
+    assert stream_frame.document.text == "another tab"
+    assert stream_frame.said == ["Replaced with the finished document."]
+
+
+def test_replace_keeps_the_streamed_text_when_the_finished_file_cannot_be_read(
+    stream_frame: Any, controller: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import quill.ui.main_frame_scribe_stream as stream
+
+    def raises(_path: Path) -> str:
+        raise ValueError("bad")
+
+    _holding(controller)
+    finished = tmp_path / "Notes.epub"
+    finished.write_bytes(b"not an epub")
+    tab = _streamed(stream_frame, controller, "f1")
+    stream_frame._scribe_stream_table()["f1"].finished_path = str(finished)
+    for reader in (lambda _p: "", raises):
+        monkeypatch.setattr(stream, "_read_text", reader)
+        stream_frame.scribe_replace_finished()
+        assert stream_frame.said[-1] == (
+            "The finished document could not be read, so the tab is unchanged."
+        )
+        assert tab.editor.value == "Streamed text"
+        assert tab.document.source_metadata["read_only_guard"] is True
+        assert stream_frame._scribe_stream_table()["f1"].reading is False
+
+
+def test_replace_finished_after_its_tab_closed_changes_nothing(
+    stream_frame: Any, controller: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import quill.ui.main_frame_scribe_stream as stream
+
+    _holding(controller)
+    finished = tmp_path / "Notes.docx"
+    finished.write_bytes(b"docx")
+    monkeypatch.setattr(stream, "_read_text", lambda _p: "Finished text")
+    tab = _streamed(stream_frame, controller, "c1")
+    stream_frame._scribe_stream_table()["c1"].finished_path = str(finished)
+    controller.hold_background = True
+    stream_frame.scribe_replace_finished()
+    stream_frame._document_tabs.remove(tab)  # closed while it was being read
+    controller.held.pop()()
+    assert tab.editor.value == "Streamed text" and stream_frame.said == []
+
+
+def test_another_apps_finished_job_fills_its_tab_from_the_worker(
+    stream_frame: Any, controller: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4706 row 24, the fill half: no chunk came, so the finished file is read
+    on the worker and goes into the job's own tab, quietly."""
+    import quill.ui.main_frame_scribe_stream as stream
+
+    _holding(controller)
+    finished = tmp_path / "Notes.html"
+    finished.write_text("<p>x</p>", encoding="utf-8")
+    monkeypatch.setattr(stream, "_read_text", lambda _p: "Whole text")
+    stream_frame._scribe_open_stream_tab(q.Job(id="o1", file_name="Notes.pdf"))
+    tab = stream_frame._document_tabs[0]
+    controller.hold_background = True
+    stream_frame._scribe_stream_event(
+        "done", q.Job(id="o1", outputs={"html": str(finished)}, state=q.DONE)
+    )
+    assert tab.editor.value == "" and len(controller.held) == 1
+    controller.held.pop()()
+    assert tab.editor.value == "Whole text" and tab.document.modified is False
+    assert stream_frame.said == []
 
 
 def test_replace_outside_a_stream_tab_says_where_it_works(stream_frame: Any) -> None:
