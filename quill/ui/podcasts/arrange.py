@@ -5,8 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core import arrange
-from quill.core.podcasts import arrange_tree, places
-from quill.core.podcasts.library_view import NO_FOLDER, setting
+from quill.core.podcasts import arrange_history, arrange_tree, arrangements, places
+from quill.core.podcasts.library_view import setting
+from quill.ui.podcasts import arrange_undo
 from quill.ui.podcasts.arrange_position import choose_position
 
 # These are row gestures, not frame accelerators. In particular Ctrl+X and
@@ -23,8 +24,35 @@ COMMANDS = (
     ("after", "Drop &After", "Ctrl+V"),
     ("before", "Drop Be&fore", "Ctrl+Shift+V"),
     ("cancel", "&Cancel Pick Up", "Escape"),
+    ("pin", "Pin to T&op", "Alt+Shift+End"),
+    ("undo", "Undo Arran&ge", "Ctrl+Z"),
 )
 DROP = ("before", "after")
+
+
+def _pin_title(host: Any, area: str) -> str:
+    library = getattr(host, "_podcast_library", None)
+    if not area or not library or not arrangements.values(library):
+        return "Pin to T&op"
+    # UpdateUI can fire on every idle pass. Never enumerate a whole view here.
+    if area == "places":
+        key = host._places.selected
+        scope = "places"
+    elif area == "list":
+        selected = host._list_selected_data()
+        key = ":".join(selected) if selected else ""
+        scope = host._arrange_scope
+    elif area == "tree" and getattr(host, "_cast_tree_shape", None):
+        selected = host._selected_tree_data()
+        key = ":".join(selected) if selected else ""
+        scope = arrange_undo.scope_for_area(host, area)
+    else:
+        return "Pin to T&op"
+    raw = arrangements.values(library).get(scope)
+    pins = raw.get("pinned") if isinstance(raw, dict) else None
+    if isinstance(pins, list) and key in pins:
+        return "Unp&in"
+    return "Pin to T&op"
 
 
 def append_menu(host: Any, menu: Any, area: str = "") -> None:
@@ -32,13 +60,21 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
 
     submenu = wx.Menu()
     for command, title, key in COMMANDS:
+        if command == "pin" and area:
+            title = _pin_title(host, area)
         label = f"{title} ({key})"
         if area:
             item = submenu.Append(wx.ID_ANY, label)
             submenu.Bind(wx.EVT_MENU, lambda _e, c=command: run(host, c, area), item)
         else:
             item_id = wx.NewIdRef()
-            submenu.Append(item_id, label)
+            item = submenu.Append(item_id, label)
+            if command == "pin":
+
+                def update_pin(event: Any, chord: str = key) -> None:
+                    event.SetText(f"{_pin_title(host, focused_area(host))} ({chord})")
+
+                submenu.Bind(wx.EVT_UPDATE_UI, update_pin, item)
             host.frame.Bind(wx.EVT_MENU, lambda _e, c=command: run(host, c), id=item_id)
             host._keep_menu_ids(item_id)
     menu.AppendSubMenu(submenu, "Arran&ge")
@@ -53,6 +89,13 @@ def focused_area(host: Any) -> str:
             return "places"
         if control is getattr(host, "_shows_tree", None):
             return "tree"
+        if (
+            control is getattr(host, "_episodes", None)
+            and getattr(host, "_arrange_scope", "")
+            and host._content_is_list()
+            and not host._library_find_active()
+        ):
+            return "list"
     return ""
 
 
@@ -66,6 +109,7 @@ def handle_key(host: Any, event: Any) -> bool:
         wx.WXK_HOME,
         wx.WXK_END,
         ord("X"),
+        ord("Z"),
         ord("V"),
         wx.WXK_ESCAPE,
     ):
@@ -84,11 +128,15 @@ def handle_key(host: Any, event: Any) -> bool:
             }.get(code)
         elif code == wx.WXK_HOME:
             command = "position"
+        elif code == wx.WXK_END:
+            command = "pin"
         elif area == "places":
             command = {wx.WXK_UP: "up", wx.WXK_DOWN: "down"}.get(code)
     elif event.ControlDown() and not event.AltDown():
         if code == ord("X") and not event.ShiftDown():
             command = "pick"
+        elif code == ord("Z") and not event.ShiftDown() and arrange_undo.available(host, area):
+            command = "undo"
         elif code == ord("V") and getattr(host, "_arrange_pickup", None):
             command = "before" if event.ShiftDown() else "after"
     elif code == wx.WXK_ESCAPE and not event.ShiftDown() and getattr(host, "_arrange_pickup", None):
@@ -97,6 +145,64 @@ def handle_key(host: Any, event: Any) -> bool:
         return False
     run(host, command, area)
     return True
+
+
+def _content_row(host: Any) -> tuple[arrange.Row, dict[str, tuple[str, ...]]]:
+    scope = getattr(host, "_arrange_scope", "")
+    if not scope or getattr(host, "_cast_list_mutating", False) or host._library_find_active():
+        raise ValueError("Choose a list row after the list finishes updating.")
+    if host._episodes.GetSelectedItemCount() != 1:
+        raise ValueError("Select just one row to arrange.")
+    selected = host._list_selected_data()
+    if not selected:
+        raise ValueError("Choose a row first.")
+    key = ":".join(selected)
+    rows = tuple(":".join(data) for data in host._list_rows)
+    if rows.count(key) != 1:
+        raise ValueError("The item changed. Choose it again.")
+    library = host._podcast_library
+    kind, ident = selected
+    if kind == "playlist" and scope == "playlists":
+        playlist = next((p for p in library.playlists if p.id == ident), None)
+        if playlist:
+            return arrange.Row(scope, key, playlist.name), {scope: rows}
+    if kind == "episode":
+        show_id, _, guid = ident.partition("\x00")
+        show = library.find_show(show_id)
+        episode = show.find_episode(guid) if show else None
+        if (
+            episode
+            and not episode.hidden
+            and (scope in arrangements.PAIRS or scope == arrangements.show_scope(show_id))
+        ):
+            return arrange.Row(scope, key, episode.title), {scope: rows}
+    raise ValueError("The item changed. Choose it again.")
+
+
+def _tree_episode(
+    host: Any, selected: tuple[str, str]
+) -> tuple[arrange.Row, dict[str, tuple[str, ...]]]:
+    show_id, _, guid = selected[1].partition("\x00")
+    show = host._podcast_library.find_show(show_id)
+    episode = show.find_episode(guid) if show else None
+    if not episode or episode.hidden:
+        raise ValueError("The episode is no longer available.")
+    tree = host._shows_tree
+    parent = tree.GetItemParent(tree.GetSelection())
+    if not parent.IsOk() or tree.GetItemData(parent) != ("show", show_id):
+        raise ValueError("Choose an episode under its podcast.")
+    item, cookie = tree.GetFirstChild(parent)
+    keys = []
+    while item.IsOk():
+        data = tree.GetItemData(item)
+        if isinstance(data, tuple) and data[0] == "episode":
+            keys.append(":".join(data))
+        item, cookie = tree.GetNextChild(parent, cookie)
+    scope = arrangements.show_scope(show_id)
+    key = ":".join(selected)
+    if keys.count(key) != 1:
+        raise ValueError("The episode list changed. Choose it again.")
+    return arrange.Row(scope, key, episode.title), {scope: tuple(keys)}
 
 
 def _selected(host: Any, area: str) -> tuple[arrange.Row, dict[str, tuple[str, ...]]]:
@@ -109,22 +215,20 @@ def _selected(host: Any, area: str) -> tuple[arrange.Row, dict[str, tuple[str, .
         if key not in rows:
             raise ValueError("Select a place first.")
         return arrange.Row("places", key, places.label(library, key)), {"places": rows}
+    if area == "list":
+        return _content_row(host)
     if area != "tree" or host._library_find_active() or host._content_is_list():
         raise ValueError("Choose a row in Places or the Podcasts tree first.")
     shape = getattr(host, "_cast_tree_shape", None)
     if shape is None or getattr(host, "_cast_tree_chunks", None) is not None:
         raise ValueError("Wait for the Podcasts tree to finish updating.")
     selected = host._selected_tree_data()
+    if selected and selected[0] == "episode":
+        return _tree_episode(host, selected)
     if not selected or selected[0] not in ("show", "folder"):
         raise ValueError("Choose a podcast or folder first.")
     layout = setting(library, "library_layout")
-    tree = host._shows_tree
-    parent = tree.GetItemParent(tree.GetSelection())
-    data = tree.GetItemData(parent) if parent.IsOk() else None
-    parent_id = data[1] if data and data[0] == "folder" else None
-    scope = arrange_tree.scope_for(parent_id, layout)
-    if data == ("group", NO_FOLDER):
-        scope = arrange_tree.LOOSE
+    scope = arrange_undo.scope_for_area(host, area)
     groups = arrange_tree.tree_groups(shape, layout)
     row = arrange_tree.identify(library, scope, ":".join(selected))
     if row.key not in groups.get(scope, ()):
@@ -132,7 +236,14 @@ def _selected(host: Any, area: str) -> tuple[arrange.Row, dict[str, tuple[str, .
     return row, groups
 
 
-def _restore(host: Any, row: arrange.Row) -> None:
+def _restore(host: Any, row: arrange.Row, area: str = "") -> None:
+    if area == "list":
+        host._select_list_key(tuple(row.key.split(":", 1)))
+        host._episodes.SetFocus()
+        return
+    if row.key.startswith("episode:"):
+        host._shows_tree.SetFocus()
+        return
     if row.scope == "places":
         if host._places.select(row.key):
             if row.key != host._current_place:
@@ -173,12 +284,29 @@ def run(host: Any, command: str, area: str = "") -> None:
             host._announce("No row is picked up.")
         return
     try:
+        if command == "undo":
+            arrange_undo.undo(host, area)
+            return
         target, groups = _selected(host, area)
+        library = host._podcast_library
+        plan = arrangements.state(library, target.scope)
+        if command == "pin":
+            changed = plan.toggle_pin(target.key)
+            outcome = changed.pin_result(target, groups[target.scope])
+            arrangements.save(library, target.scope, changed)
+            arrange_undo.remember(
+                host, target, "unpin" if target.key in plan.pinned else "pin", plan
+            )
+            host._arrange_pickup = None
+            arrange_undo.save_and_focus(host, area, target)
+            host._announce(outcome)
+            return
         if command == "pick":
             host._arrange_pickup = target
             host._announce(f"Picked up {target.name}. Move to where it goes, then paste.")
             return
-        rows = groups[target.scope]
+        rows = plan.band(groups[target.scope], target.key)
+        pinned = target.key in plan.pinned
         relative = ""
         if command in DROP:
             if pickup is None:
@@ -186,6 +314,11 @@ def run(host: Any, command: str, area: str = "") -> None:
             if pickup.scope not in groups or pickup.key not in groups[pickup.scope]:
                 raise ValueError("Pick up a row in this list again. Nothing moved.")
             row = pickup
+            source_plan = arrangements.state(library, row.scope)
+            if (row.key in source_plan.pinned) != pinned:
+                raise ValueError("Drop beside another row in the same group or unpin first.")
+            if pinned and row.scope != target.scope:
+                raise ValueError("Unpin the row before moving it to another folder.")
             move = arrange.drop(
                 rows,
                 row.key,
@@ -200,9 +333,13 @@ def run(host: Any, command: str, area: str = "") -> None:
             if command == "position":
                 position = choose_position(host.frame, row.name, current, len(rows))
                 if position is None:
-                    _restore(host, row)
+                    _restore(host, row, area)
                     return
-                if (target, groups) != _selected(host, area):
+                if (
+                    host._podcast_library is not library
+                    or (target, groups) != _selected(host, area)
+                    or plan != arrangements.state(library, target.scope)
+                ):
                     raise ValueError("The list changed. Choose the position again.")
             else:
                 position = {
@@ -213,19 +350,33 @@ def run(host: Any, command: str, area: str = "") -> None:
                 }[command]
             move = arrange.arrange(rows, row.key, position)
         if move.changed:
-            if area == "places":
+            is_tree = row.scope.startswith("tree:") and not pinned
+            band = arrangements.state(library, row.scope).band(groups[row.scope], row.key)
+            position_before = f"{band.index(row.key) + 1} of {len(band)}"
+            before = (
+                plan if pinned else arrange_history.snapshot(library, row, "move", tree=is_tree)
+            )
+            if area == "places" and not pinned:
                 _commit_place(host, row, move)
-            else:
+            elif is_tree:
+                all_rows = arrange.replace_visible(groups[target.scope], move.order)
                 keep = arrange_tree.save_move(
-                    host._podcast_library, groups, row, target.scope, move
+                    library, groups, row, target.scope, arrange.Move(all_rows, move.position, True)
                 )
                 host._refresh_sort_mode_menu()
                 host._save_podcast_library(keep_key=keep, refresh_now=True)
                 host._shows_tree.SetFocus()
+            else:
+                arrangements.save(library, row.scope, plan.save_band(move))
+                arrange_undo.save_and_focus(host, area, row)
+            arrange_undo.remember(
+                host, row, "move", before, position_before, destination=target.scope
+            )
         else:
-            _restore(host, row)
+            _restore(host, row, area)
         if command in DROP:
             host._arrange_pickup = None
-        host._announce(move.sentence(row.name, relative=relative))
+        outcome = move.sentence(row.name, relative=relative)
+        host._announce(outcome[:-1] + " pinned." if pinned else outcome)
     except ValueError as error:
         host._announce(str(error))

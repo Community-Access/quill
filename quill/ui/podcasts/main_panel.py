@@ -116,7 +116,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "moves to the top or bottom. Alt+Shift+Home chooses a position. "
             "Ctrl+X picks up a row without removing it. On a sibling or a row in another "
             "folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape "
-            "cancels the pickup. Needs Review, at the top while anything "
+            "cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. "
+            "Pinned rows move within their group. Ctrl+Z undoes an arrangement. "
+            "Needs Review, at the top while anything "
             "waits there, lists podcasts whose feeds stopped working; Enter on it, "
             "or on a podcast under it, opens Review Feed Repairs."
         )

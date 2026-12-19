@@ -35,6 +35,19 @@ def _orders(library: PodcastLibrary) -> dict[str, list[str]]:
 
 def project(library: PodcastLibrary, scope: str, nodes: list[Node]) -> list[Node]:
     """Apply just this parent's custom order. Virtual rows never enter the order."""
+    from quill.core.podcasts import arrangements
+
+    rows = _custom(library, scope, nodes)
+    pins = set(arrangements.state(library, scope).pinned)
+    if not pins:
+        return rows
+    for node in rows:
+        if f"{node.kind}:{node.id}" in pins:
+            node.label += ", pinned"
+    return arrangements.project(library, scope, rows, lambda n: f"{n.kind}:{n.id}")
+
+
+def _custom(library: PodcastLibrary, scope: str, nodes: list[Node]) -> list[Node]:
     if getattr(getattr(library, "settings", None), "show_sort_mode", "") != "custom":
         return nodes
     saved = _orders(library).get(scope)

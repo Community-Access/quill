@@ -15,6 +15,14 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Pin a row and undo an arrangement (2026-12-19)
+
+Use **Alt+Shift+End** to pin a row above the sort or unpin it. Arrange
+pinned rows in their own order. Press **Ctrl+Z** in the list to undo a
+move, pin, hide or rename. **Keep downloads** is the new name for the
+storage option that protects a podcast from automatic cleanup. Cast
+keeps your existing choice.
+
 ### Arrange a place, podcast or folder (2026-12-19)
 
 Open **Arrange** from a row or from **View**. Move to the top, bottom
@@ -1266,7 +1274,7 @@ either is a value nobody wants.
   sorted on, and spoken. An episode the feed did not number is not episode zero:
   it sorts to the end and says nothing.
 
-- **Never delete this podcast's downloads**, so protecting the one podcast you
+- **Keep downloads**, so protecting the one podcast you
   archive no longer means switching the automatic sweeps off for everything.
 
 - **Show at most N episodes** -- a view over a four-thousand-episode archive

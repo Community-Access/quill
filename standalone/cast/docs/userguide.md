@@ -3050,6 +3050,31 @@ For example, pick up Downloads, arrow to Inbox and press Ctrl+V.
 Cast tells you where Downloads landed. Hidden and disabled places do
 not count. In a text field the usual Cut and Paste keys still edit text.
 
+#### Pin to Top and undo an arrangement
+
+Choose a single place, folder, podcast in a folder, episode under a podcast,
+playlist, Personal Audio recording or Continue Listening item. Press
+**Alt+Shift+End** or use **Shift+F10 > Arrange > Pin to Top**. The row says
+**pinned**. It stays above the sorted rows when you change the sort. Use
+the same key or choose **Unpin** to put it back among the ordinary rows.
+
+Try pinning two podcasts. On the second, press **Alt+Up**. It becomes the
+first pinned podcast. The move keys, numbered positions and drops work
+within the pinned or ordinary group. To drop a pinned podcast in a
+different folder, unpin it first. A podcast shown in two folders can be
+pinned in just one. An episode under a podcast and its row in Continue
+Listening can also be pinned separately.
+
+With focus in that list, press **Ctrl+Z** or choose **Undo Arrange**.
+You can take back a move, pin, unpin, hide or rename during this session.
+After a removal, Ctrl+Z still brings back the removed item first. In an
+edit box it undoes typing. Pressing Escape in a dialog leaves the list
+as it was.
+
+Pinning changes where a row appears. To keep files during automatic
+cleanup, choose **Settings for This Podcast > Storage > Keep downloads**.
+You can still remove a downloaded copy yourself.
+
 #### Choosing the order of your podcasts
 
 View > **Sort Podcasts** offers **Ascending (A to Z)**, **Descending (Z to
@@ -4818,7 +4843,7 @@ when everything else is holding its tongue.
 saying goodbye. Set a number of weeks, and if nothing new arrives in that
 time, Cast tells you once. It never unfollows anything.
 
-**Never delete this podcast's downloads** (Storage). Keeps one podcast's
+**Keep downloads** (Storage). Keeps one podcast's
 downloads safe from every automatic cleanup, while the others carry on being
 tidied as usual.
 
@@ -6997,6 +7022,8 @@ nothing; type "back up" in the Command Palette instead and press Enter.
 | Move a place up or down | Alt+Up, Alt+Down or Alt+Shift+Up, Alt+Shift+Down |
 | Move to top, bottom or position | Alt+Home, Alt+End or Alt+Shift+Home |
 | Pick up, drop after, drop before, cancel | Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape |
+| Pin to Top or Unpin | Alt+Shift+End |
+| Undo Arrange in the focused list | Ctrl+Z |
 | Hide a place | Delete |
 | Rename a place | F2 |
 | What the whole place can do | Applications key |
@@ -7013,6 +7040,8 @@ nothing; type "back up" in the Command Palette instead and press Enter.
 | Move a podcast or folder in your own order | Alt+Up, Alt+Down |
 | Move to top, bottom or position | Alt+Home, Alt+End or Alt+Shift+Home |
 | Pick up, drop after, drop before, cancel | Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape |
+| Pin to Top or Unpin | Alt+Shift+End |
+| Undo Arrange in the focused list | Ctrl+Z |
 | Bring back an unfollowed podcast | Ctrl+Z |
 
 In Favorites, Enter opens a podcast's episodes and Backspace goes back. In

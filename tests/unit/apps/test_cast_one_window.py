@@ -1024,6 +1024,63 @@ def test_arrange_native_position_dialog_cancel_then_confirm(cast_frame, monkeypa
             assert not tree.GetNextSibling(tree.GetSelection()).IsOk()
 
 
+def test_arrange_pin_and_undo_on_expanded_episode_keep_native_tree_focus(cast_frame, monkeypatch):
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("podcasts")
+    tree = frame._shows_tree
+    _run_cast_until(lambda: getattr(frame, "_cast_tree_chunks", None) is None)
+    show = frame._cast_tree_items[("show", "s2")]
+    tree.Expand(show)
+    _run_cast_until(lambda: ("episode", "s2\x00s2e1") in frame._cast_tree_episode_items)
+    selected = ("episode", "s2\x00s2e1")
+    tree.SelectItem(frame._cast_tree_episode_items[selected])
+    tree.SetFocus()
+    _run_cast_until(tree.HasFocus)
+    said = []
+    monkeypatch.setattr(frame, "_announce", said.append)
+    _arrange_key(frame, wx.WXK_END, alt=True, shift=True)
+    _run_cast_until(lambda: frame._cast_tree_chunks is None)
+    first, _ = tree.GetFirstChild(show)
+    assert tree.GetItemData(first) == selected and tree.GetSelection() == first
+    assert tree.HasFocus() and tree.GetItemText(first).count("pinned") == 1
+    assert len(said) == 1 and "pinned" in said[0]
+    assert not frame._podcast_library.find_show("s2").find_episode("s2e1").played
+    _arrange_key(frame, ord("Z"), control=True)
+    _run_cast_until(lambda: frame._cast_tree_chunks is None)
+    assert tree.GetItemData(tree.GetSelection()) == selected
+    assert tree.HasFocus() and "pinned" not in tree.GetItemText(tree.GetSelection())
+    assert len(said) == 2 and said[-1].startswith("Undid pin")
+
+
+def test_arrange_pin_playlist_and_cancel_position_keep_native_list_focus(cast_frame, monkeypatch):
+    from quill.core.podcasts.models import Playlist
+    from quill.ui.podcasts import arrange
+
+    frame = cast_frame
+    for key in ("Alpha", "Bravo", "Charlie"):
+        frame._podcast_library.add_playlist(Playlist(id=key, name=key))
+    frame.frame.Show()
+    frame.show_place("playlists")
+    frame._select_list_row(2)
+    frame._episodes.SetFocus()
+    _run_cast_until(frame._episodes.HasFocus)
+    said = []
+    monkeypatch.setattr(frame, "_announce", said.append)
+    _arrange_key(frame, wx.WXK_END, alt=True, shift=True)
+    assert frame._episodes.HasFocus()
+    assert frame._list_selected_data() == ("playlist", "Charlie")
+    assert frame._episodes.GetFirstSelected() == 0
+    assert frame._list_cell_text(0, 0).count("pinned") == 1
+    assert len(said) == 1
+    monkeypatch.setattr(arrange, "choose_position", lambda *_a: None)
+    _arrange_key(frame, wx.WXK_HOME, alt=True, shift=True)
+    assert len(said) == 1 and frame._episodes.HasFocus()
+    _arrange_key(frame, ord("Z"), control=True)
+    assert frame._episodes.HasFocus() and frame._episodes.GetFirstSelected() == 2
+    assert len(said) == 2
+
+
 def test_the_places_list_is_the_listeners(cast_frame) -> None:
     frame = cast_frame
     frame.show_place("inbox", focus=False)

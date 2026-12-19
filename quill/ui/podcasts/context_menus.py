@@ -179,6 +179,10 @@ def episode_row_menu(host: Any) -> None:
     if selected_count > 1:
         host._append_bulk_episode_items(menu, selected_count)
         _append_bulk_cast_items(host, menu, selected_count)
+    if selected_count == 1 and getattr(host, "_arrange_scope", ""):
+        from quill.ui.podcasts.arrange import append_menu
+
+        append_menu(host, menu, "list")
     _append_selection_items(host, menu, selected_count)
     # The transport pair and the download-state items act on the player and
     # the transfer, not on the episode, so they stay pinned above the
@@ -271,6 +275,9 @@ def playlist_row_menu(host: Any, playlist_id: str) -> None:
     wx = host._wx
     menu = wx.Menu()
     _append(host, menu, rows)
+    from quill.ui.podcasts.arrange import append_menu
+
+    append_menu(host, menu, "list")
     _popup(host, menu)
 
 

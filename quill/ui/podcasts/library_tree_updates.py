@@ -7,8 +7,9 @@ import logging
 from time import perf_counter
 from typing import Any
 
+from quill.core.podcasts.arrangements import tree_episodes
 from quill.core.podcasts.library_view import NO_FOLDER, library_nodes, set_setting
-from quill.core.podcasts.sorting import sort_episodes, sort_shows
+from quill.core.podcasts.sorting import sort_shows
 from quill.ui.podcasts.library_snapshot import TURN_BUDGET_SECONDS
 
 logger = logging.getLogger(__name__)
@@ -166,12 +167,8 @@ def reload_tree(host: Any, *, keep_key: tuple[Any, ...] | None = None) -> None:
 
     def refresh_expanded_show(item: Any, show: Any) -> Any:
         limit = getattr(host, "_EPISODES_PER_SHOW_NODE", 200)
-        listed = [episode for episode in show.episodes if not episode.hidden]  # Hide Episode
-        ordered = sort_episodes(listed, "newest_first", limit=limit)
-        expected = [
-            ("episode", f"{show.id}\x00{episode.guid}", episode.title) for episode in ordered
-        ]
-        hidden = len(listed) - limit
+        rows, hidden = tree_episodes(host._podcast_library, show, limit)
+        expected = [("episode", identity, label) for identity, label in rows]
         if hidden > 0:
             expected.append((
                 "more",

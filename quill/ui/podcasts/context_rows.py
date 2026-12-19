@@ -410,7 +410,11 @@ def popup_tree_menu(host: Any, entries: list[tuple[str, Any]]) -> None:
     try:
         append_rows(host, menu, entries)
         selected = host._selected_tree_data()
-        if selected and selected[0] in ("show", "folder") and not host._library_find_active():
+        if (
+            selected
+            and selected[0] in ("show", "folder", "episode")
+            and not host._library_find_active()
+        ):
             from quill.ui.podcasts.arrange import append_menu
 
             append_menu(host, menu, "tree")
