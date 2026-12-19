@@ -272,10 +272,12 @@ def _wrap_with_failure_recording(
         try:
             synth(text, out)
         except Exception as exc:  # noqa: BLE001 - record then re-raise unchanged
-            # A network blip, timeout or full disk says nothing about the voice
-            # (an OSError, which covers sockets and timeouts): remembering it would
-            # silently drop the voice from every later run (#3318).
-            if not isinstance(exc, OSError):
+            # A network blip, timeout, full disk, rate limit, busy server or a
+            # cancelled run says nothing about the voice: remembering it would
+            # silently drop the voice from every later run (#3318, #3368).
+            from quill.core.speech.voice_blacklist import blames_voice
+
+            if blames_voice(exc):
                 blacklist.record_failure(engine, voice_id, str(exc))
             raise
 
