@@ -482,18 +482,22 @@ class WordPressSiteCheckCommands:
             ):
                 return
 
-            def send() -> int:
-                # Chunk by chunk, so a later chunk failing still counts what went back.
+            def send() -> set[Key]:
                 stamps, _stopped = sf.send_updates(
                     api, [(i.kind, i.item_id, i.before) for i in safe]
                 )
-                return sum(1 for s in stamps if s)
+                return {
+                    (i.kind, i.item_id) for i, stamp in zip(safe, stamps, strict=True) if not stamp
+                }
 
-            def sent(count: int) -> None:
+            def sent(remaining: set[Key]) -> None:
+                count = len(safe) - len(remaining)
                 said = f"Put back {_pages(count)} on {profile.name}."
-                if count:
+                if changed:
+                    said += f" Left {_pages(len(changed))} alone because they changed."
+                if count or changed:
                     try:
-                        self._fix_store().mark_undone(profile.id, fix.id)
+                        self._fix_store().mark_undone(profile.id, fix.id, remaining=remaining)
                     except StoreUnreadableError as error:
                         said += f" {error.args[0]}"
                 if count < len(safe):

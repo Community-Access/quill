@@ -106,9 +106,11 @@ def _menu_pages(
     ordered = [r.raw for r in tree_order(sorted(rows, key=lambda r: _order(r.raw)))]
     found: list[Mapping[str, Any]] = []
     skipped: list[str] = []
+    more = False
     for item in ordered:
         if len(found) >= limit:
-            return found, True
+            more = True
+            break
         kind = str(item.get("object", "") or "")
         ident = int(item.get("object_id", 0) or 0)
         if item.get("type") != "post_type" or not ident:
@@ -125,7 +127,7 @@ def _menu_pages(
         notes.append(
             f"Links not read, being outside addresses or not published: {', '.join(skipped)}."
         )
-    return found, False
+    return found, more
 
 
 def _order(raw: Mapping[str, Any]) -> int:
@@ -138,7 +140,19 @@ def _demote(markdown: str, by: int = 2) -> str:
     def deeper(match: re.Match[str]) -> str:
         return "#" * min(6, len(match.group(1)) + by) + " "
 
-    return re.sub(r"^(#{1,6}) ", deeper, markdown, flags=re.MULTILINE)
+    fence = ""
+    lines = []
+    for line in markdown.splitlines(keepends=True):
+        if fence:
+            end = line.strip()
+            if len(end) >= len(fence) and set(end) == {fence[0]} and not line.startswith("    "):
+                fence = ""
+        elif match := re.match(r"^ {0,3}(`{3,}|~{3,})", line):
+            fence = match[1]
+        else:
+            line = re.sub(r"^(#{1,6}) ", deeper, line)
+        lines.append(line)
+    return "".join(lines)
 
 
 def _body(raw: Mapping[str, Any]) -> str:

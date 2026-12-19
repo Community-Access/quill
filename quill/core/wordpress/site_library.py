@@ -250,14 +250,22 @@ def unsync_pattern(api: WordPressApi, pattern: Pattern, uses: list[Use]) -> int:
             "path": f"/{kind_route(use.kind)}/{use.id}",
             "body": {"content": replaced},
         })
-    if requests:
-        api.batch(requests)
-    api.post(f"wp/v2/blocks/{pattern.id}", {"wp_pattern_sync_status": "unsynced"})
+    if requests and failed_count(api.batch(requests), len(requests)):
+        raise WordPressApiError(
+            "Some pages could not be changed. Reopen Synced Patterns before retrying."
+        )
+    result = api.post(f"wp/v2/blocks/{pattern.id}", {"wp_pattern_sync_status": "unsynced"})
+    if not isinstance(result, dict) or result.get("wp_pattern_sync_status") != "unsynced":
+        raise WordPressApiError("Unsync was not confirmed. Reopen Synced Patterns to check.")
     return len(requests)
 
 
 def delete_pattern(api: WordPressApi, pattern_id: int) -> None:
-    api.delete(f"wp/v2/blocks/{pattern_id}")
+    result = api.delete(f"wp/v2/blocks/{pattern_id}")
+    if not isinstance(result, dict) or (
+        result.get("deleted") is not True and result.get("status") != "trash"
+    ):
+        raise WordPressApiError("Deletion was not confirmed. Reopen Synced Patterns to check.")
 
 
 # --------------------------------------------------------------------------- #
@@ -361,7 +369,9 @@ def install_font(api: WordPressApi, choice: FontChoice) -> Font:
 
 
 def delete_font(api: WordPressApi, font_id: int) -> None:
-    api.delete(f"wp/v2/font-families/{font_id}", force=True)
+    result = api.delete(f"wp/v2/font-families/{font_id}", force=True)
+    if not isinstance(result, dict) or result.get("deleted") is not True:
+        raise WordPressApiError("Deletion was not confirmed. Reopen Fonts to check.")
 
 
 # --------------------------------------------------------------------------- #

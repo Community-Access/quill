@@ -203,10 +203,8 @@ def duplicate(api: WordPressApi, row: WbRow) -> Any:
 def author_choices(api: WordPressApi) -> tuple[str, ...]:
     """Everyone who can write, as "Name (id)"; empty when the site will not list them."""
     try:
-        people = api.get("wp/v2/users", who="authors", per_page=100, _fields="id,name")
+        people = list(api.iter_collection("wp/v2/users", {"who": "authors", "_fields": "id,name"}))
     except WordPressApiError:
-        return ()
-    if not isinstance(people, list):
         return ()
     return tuple(
         labelled(str(p.get("name", "")), int(p.get("id", 0) or 0))
