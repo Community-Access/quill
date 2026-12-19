@@ -68,6 +68,11 @@ class FirstFrameGrace:
 class Framing:
     faces: int
     sentence: str
+    #: #3409: the advice has ended for good (no face detector on this computer,
+    #: or one that stopped answering). Said at once and never held by the grace
+    #: or the stability count, because nothing will follow it -- unlike
+    #: :data:`NO_FACE`, which is a picture judged and may change next frame.
+    final: bool = False
 
     @property
     def in_view(self) -> bool:
@@ -153,6 +158,11 @@ class FramingAnnouncer:
         return "in" if result.in_view else "out"
 
     def feed(self, result: Framing) -> str | None:
+        if result.final:
+            if self._spoken == result.sentence:
+                return None
+            self._spoken = self._candidate = result.sentence
+            return result.sentence
         grace = self.grace
         if grace is not None and result.sentence == NO_FACE and not grace.settled:
             return None  # Still starting: neither spoken nor counted towards a change.
