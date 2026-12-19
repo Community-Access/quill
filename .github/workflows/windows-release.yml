@@ -196,6 +196,9 @@ jobs:
           VERSION="${{ github.ref_name }}"
           cd release-assets
           zip -r "Quill-Portable-${VERSION}.zip" portable
+      - name: Prepare the feed signing library on the release runner
+        if: steps.channel.outputs.feed == 'true'
+        run: python -m pip install PyNaCl==1.6.2
       - name: Create GitHub release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:

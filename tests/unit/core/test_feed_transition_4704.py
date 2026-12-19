@@ -73,3 +73,16 @@ def test_environment_cannot_disable_later_release_policy(monkeypatch):
     monkeypatch.setattr(updates, "_REQUIRE_SIGNED_MANIFEST", True)
     monkeypatch.setenv("QUILL_REQUIRE_SIGNED_FEED", "0")
     assert updates.signed_manifest_required()
+
+
+def test_feed_job_prepares_signing_dependency_before_release():
+    from pathlib import Path
+
+    text = (
+        Path(__file__).resolve().parents[3] / ".github/workflows/windows-release.yml"
+    ).read_text(encoding="utf-8")
+    job = text.split("\n  release:\n", 1)[1].split("\n  build:", 1)[0]
+    assert job.index("pip install PyNaCl==") < job.index("Create GitHub release")
+    assert job.index("Create GitHub release") < job.index(
+        "generate_update_feed.py --require-ed25519"
+    )
