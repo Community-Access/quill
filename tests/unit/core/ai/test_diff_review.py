@@ -282,3 +282,16 @@ def test_a_rewrite_has_no_word_groups_and_applies_whole() -> None:
     review = build_diff_review(old, new)
     assert review.hunks[0].word_changes == ()
     assert review.apply({0}, {0: set()}) == new  # no groups: the hunk decides
+
+
+def test_a_large_rewrite_stays_line_level_without_a_word_diff(monkeypatch) -> None:
+    """#4694 row 17: past the size guard the quadratic token diff never runs."""
+    from quill.core.ai import diff_review
+
+    def refuse(*_a, **_k):  # noqa: ANN002, ANN003, ANN202
+        raise AssertionError("the word-level diff ran on an oversized hunk")
+
+    old = "alpha beta gamma " * 1300  # 22,100 characters
+    new = "delta beta gamma " * 1300
+    monkeypatch.setattr(diff_review, "SequenceMatcher", refuse)
+    assert diff_review._word_edits(old, new) == ((), ())  # noqa: SLF001

@@ -610,12 +610,12 @@ def next_misspelling(
     # Then skip any whole-word match that doesn't begin strictly after the
     # cursor. This is O(distance-to-next-mistake) rather than O(N).
     scan_from = max(0, cursor)
-    dictionary = _lowered_dictionary(dictionary)  # once, not per word (#4694 row 14)
+    lowered = _lowered_dictionary(dictionary)  # once, not per word (#4694 row 14)
     for match in _WORD_PATTERN.finditer(text, scan_from):
         if match.start() <= cursor:
             continue
         token = match.group(0)
-        if not is_known_word(token, dictionary) and word_is_checkable(
+        if not is_known_word(token, lowered) and word_is_checkable(
             text, match.start(), match.end(), filename
         ):
             return Misspelling(word=token, start=match.start(), end=match.end())
@@ -627,12 +627,12 @@ def previous_misspelling(
 ) -> Misspelling | None:
     previous: Misspelling | None = None
     scan_until = max(0, cursor)
-    dictionary = _lowered_dictionary(dictionary)  # once, not per word (#4694 row 14)
+    lowered = _lowered_dictionary(dictionary)  # once, not per word (#4694 row 14)
     for match in _WORD_PATTERN.finditer(text, 0, scan_until):
         if match.end() > cursor:
             break
         token = match.group(0)
-        if not is_known_word(token, dictionary) and word_is_checkable(
+        if not is_known_word(token, lowered) and word_is_checkable(
             text, match.start(), match.end(), filename
         ):
             previous = Misspelling(word=token, start=match.start(), end=match.end())

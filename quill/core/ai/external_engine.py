@@ -40,6 +40,7 @@ from typing import Any
 
 from quill.core.paths import app_data_dir
 from quill.core.storage import read_json, write_json_atomic
+from quill.stability.redaction import redact_text_for_bundle
 
 _CONFIG_FILE = "external-engines.json"
 
@@ -510,7 +511,7 @@ def run_request(
         )
 
     if returncode != 0:
-        detail = stderr.strip() or f"exit code {returncode}"
+        detail = _stderr_detail(stderr) or f"exit code {returncode}"
         return EngineResult(ok=False, error=f"The {config.engine_id} engine failed: {detail}")
 
     line = stdout.strip().splitlines()[0] if stdout.strip() else ""
@@ -527,3 +528,17 @@ def run_request(
     if parsed.get("error"):
         return EngineResult(ok=False, error=str(parsed["error"]), response=parsed)
     return EngineResult(ok=True, response=parsed)
+
+
+#: The most of an engine's stderr shown in its failure message (#4694 row 18):
+#: the last lines are where the reason is, and the whole stream could be
+#: megabytes of trace that also carries tokens or paths.
+_MAX_STDERR_DETAIL_CHARS = 500
+
+
+def _stderr_detail(stderr: str) -> str:
+    """A failed engine's stderr, redacted and cut to its last few hundred characters."""
+    text = stderr.strip()
+    if len(text) > _MAX_STDERR_DETAIL_CHARS:
+        text = "..." + text[-_MAX_STDERR_DETAIL_CHARS:]
+    return redact_text_for_bundle(text).strip()
