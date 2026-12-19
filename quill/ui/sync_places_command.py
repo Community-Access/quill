@@ -119,26 +119,8 @@ def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
             # "New podcasts sync: No" kept these on this device (ear.md 6.10).
             config.local_only = sorted(set(config.local_only) | set(report.newly_local))
             try:
-                # Sync Now receives an unsaved form. Only the report owns these fields.
-                import json
-
-                from quill.core.storage import write_json_atomic
-
-                path = places_config.config_path(app_data_dir())
-                try:
-                    current = json.loads(path.read_text(encoding="utf-8"))
-                except FileNotFoundError:
-                    current = {}
-                if not isinstance(current, dict):
-                    raise ValueError
-                if report.new_device_id:
-                    current["device_id"] = report.new_device_id
-                if report.newly_local:
-                    previous = places_config.PlacesConfig.from_dict(current)
-                    current["local_only"] = sorted(
-                        set(previous.local_only) | set(report.newly_local)
-                    )
-                write_json_atomic(path, current)
+                changes = places_config.DeviceChanges(report.new_device_id, report.newly_local)
+                places_config.save(app_data_dir(), changes)
             except (OSError, ValueError, TypeError):
                 said.append("Check your data folder because device changes could not be saved.")
         said.append(report.summary())

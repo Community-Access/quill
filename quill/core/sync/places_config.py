@@ -212,9 +212,32 @@ def load(data_dir: Path | str) -> PlacesConfig:
         return PlacesConfig(device=default_device_name())
 
 
-def save(data_dir: Path | str, config: PlacesConfig) -> None:
-    """Persist, atomically, like every other list QUILL owns."""
-    write_json_atomic(config_path(data_dir), config.to_dict())
+@dataclass(frozen=True)
+class DeviceChanges:
+    """State confirmed by one sync, independent of any pending form edits."""
+
+    new_device_id: str
+    newly_local: list[str]
+
+
+def save(data_dir: Path | str, config: PlacesConfig | DeviceChanges) -> None:
+    """Only explicit Save may replace settings. Preserve unknown fields on sync."""
+    path = config_path(data_dir)
+    if isinstance(config, PlacesConfig):
+        write_json_atomic(path, config.to_dict())
+        return
+    try:
+        current = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        current = {}
+    if not isinstance(current, dict):
+        raise ValueError("Unreadable sync settings")
+    if config.new_device_id:
+        current["device_id"] = config.new_device_id
+    if config.newly_local:
+        previous = PlacesConfig.from_dict(current)
+        current["local_only"] = sorted(set(previous.local_only) | set(config.newly_local))
+    write_json_atomic(path, current)
 
 
 #: The credential-store key the recovery phrase is filed under. One constant so
