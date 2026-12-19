@@ -22,6 +22,8 @@ Wx-free; the loaders make their requests through the site's own client.
 from __future__ import annotations
 
 import json
+import math
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -335,18 +337,33 @@ def ability_values(ability: Ability) -> dict[str, Any]:
     return values
 
 
+_INTEGER = re.compile(r"[+-]?[0-9]+")
+
+
 def _typed(value: Any, spec: Mapping[str, Any]) -> Any:
+    """*value* as the schema's type where it plainly is one, else as it was typed.
+
+    Text that is not a number (``--5``, ``nan``, ``inf``) is sent as the text,
+    for the site's own validation to name, never as a number JSON cannot carry
+    or an exception (#4697).
+    """
     kind = spec.get("type")
     kinds = kind if isinstance(kind, list) else [kind]
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
     if isinstance(value, str):
         text = value.strip()
-        if "integer" in kinds and text.lstrip("-").isdigit():
-            return int(text)
+        if "integer" in kinds and _INTEGER.fullmatch(text):
+            try:
+                return int(text)
+            except ValueError:  # more digits than Python converts
+                return text
         if "number" in kinds:
             try:
-                return float(text)
+                number = float(text)
             except ValueError:
                 return text
+            return number if math.isfinite(number) else text
         if "boolean" in kinds:
             return text.lower() in ("1", "true", "yes", "on")
     if isinstance(value, tuple):
