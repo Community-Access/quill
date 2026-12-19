@@ -373,6 +373,22 @@ class OwnKeyDialog(wx.Dialog):
 
         return load_provider_api_key(self._provider)
 
+    def _key_subject(self) -> str:
+        """Which key Test the Key tests, as the subject of its sentence (#2525).
+
+        A typed key is tested before it is saved; otherwise the saved key, which
+        always outranks one set in the environment (``load_provider_api_key``),
+        and only then the environment's. Naming it ends the guessing when a
+        freshly saved key "does not work" because a different one was tested.
+        """
+        if self.key.GetValue().strip():
+            return "The key you typed"
+        from quill.core.assistant_ai import provider_api_key_source
+
+        if provider_api_key_source(self._provider) == "environment":
+            return "The key set in the environment"
+        return "The saved key"
+
     def _set_status(self, text: str) -> None:
         if not self:
             return
@@ -421,6 +437,7 @@ class OwnKeyDialog(wx.Dialog):
         from quill.ui.update_download import thread_submit
 
         current = self._selected_model() if self._listed else ""
+        subject = self._key_subject() if keyed else ""
         typed_host = self._host()  # read here, on the UI thread, never in work()
         host = typed_host or host_for(provider)
         self._set_status(f"Checking the key with {name}..." if keyed else f"Checking {name}...")
@@ -428,12 +445,12 @@ class OwnKeyDialog(wx.Dialog):
         def work(**_kwargs: Any) -> tuple[list[str], str, str]:
             models, error = self._list(key, provider, typed_host)
             if error:
-                failed = "The key did not work." if keyed else f"{name} did not answer."
+                failed = f"{subject} did not work." if keyed else f"{name} did not answer."
                 return [], "", f"{failed} {error}"
             model = self._preferred(models, current)
             connection = AssistantConnectionSettings(provider=provider, host=host, model=model)
             ok, message = test_chat(connection, key)
-            works = f"The key works with {name}." if keyed else f"{name} is running."
+            works = f"{subject} works with {name}." if keyed else f"{name} is running."
             listed = f"{works} {len(models)} models are listed"
             if ok:
                 return models, model, f"{listed}, and {model} answered."
