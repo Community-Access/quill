@@ -3597,7 +3597,8 @@ class MainFrame(
         # sees the correct chrome even before the first document tab.
         editor = getattr(self, "editor", None)
         if editor is not None:
-            editor.SetForegroundColour(foreground)
+            with self._rich_author_colours_kept(foreground):  # #4514: SCF_ALL otherwise
+                editor.SetForegroundColour(foreground)
             editor.SetBackgroundColour(background)
             editor.Refresh()
         # With the theme: a theme change rebuilds the control's appearance and
