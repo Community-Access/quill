@@ -76,7 +76,7 @@ class SftpTransport(RemoteTransport):
         if self._client is not None and self._sftp is not None:
             return self._client, self._sftp
         paramiko = _import_paramiko()
-        from quill.core.ssh.client import apply_pinned_host_keys
+        from quill.core.ssh.client import apply_pinned_host_keys, trust_on_first_use_policy
 
         client = paramiko.SSHClient()
         # Same pinning story as File > SSH: known keys (user known_hosts +
@@ -86,7 +86,7 @@ class SftpTransport(RemoteTransport):
         # BadHostKeyException instead of being silently trusted every time.
         apply_pinned_host_keys(client, writable=self._site.trust_first_use)
         if self._site.trust_first_use:
-            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            client.set_missing_host_key_policy(trust_on_first_use_policy(paramiko))
         else:
             client.set_missing_host_key_policy(paramiko.RejectPolicy())
         try:

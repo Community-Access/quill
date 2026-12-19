@@ -222,7 +222,7 @@ def _load_pinned_host_keys(client: Any, *, writable: bool) -> None:
 
     Always merges the user's ``~/.ssh/known_hosts`` (read-only). When
     ``writable`` is true, the QUILL-managed ``known_hosts`` is loaded via
-    ``load_host_keys`` so that paramiko's ``AutoAddPolicy`` persists a
+    ``load_host_keys`` so that :func:`trust_on_first_use_policy` persists a
     newly-accepted key back to it -- turning "trust first use" into real
     trust-on-first-use pinning: the *first* key seen for a host is saved,
     and a *different* key on a later connect raises ``BadHostKeyException``
@@ -242,10 +242,44 @@ def _load_pinned_host_keys(client: Any, *, writable: bool) -> None:
         managed.parent.mkdir(parents=True, exist_ok=True)
         if not managed.exists():
             managed.touch()
-        # Sets the save target so AutoAddPolicy writes accepted keys back.
+        # Sets the save target so trust_on_first_use_policy writes accepted keys back.
         client.load_host_keys(str(managed))
     except Exception:  # noqa: BLE001 - fall back to in-memory-only if the store is unusable
         pass
+
+
+def trust_on_first_use_policy(paramiko: Any) -> Any:
+    """The missing-host-key policy for a user who opted into trust-on-first-use.
+
+    Used only when ``trust_first_use`` (``settings.ssh_trust_first_use`` or a
+    Remote Site's own flag) is on; the default everywhere stays
+    ``paramiko.RejectPolicy``. It does what ``paramiko.AutoAddPolicy`` did,
+    written out so the one thing it accepts is plain: a host with *no* key on
+    record, whose key it pins (and saves to the managed known_hosts when one
+    is the save target). paramiko consults this policy only when it has no key
+    for the host, so a *changed* key is rejected with ``BadHostKeyException``
+    before this runs; the policy checks that again rather than rely on it.
+    """
+    base = getattr(paramiko, "MissingHostKeyPolicy", object)
+    bad_host_key = getattr(paramiko, "BadHostKeyException", None)
+
+    class _TrustOnFirstUsePolicy(base):  # type: ignore[misc, valid-type]
+        def missing_host_key(self, client: Any, hostname: str, key: Any) -> None:
+            host_keys = client.get_host_keys()
+            known = host_keys.lookup(hostname)
+            if known:
+                if all(candidate != key for candidate in known.values()):
+                    expected = next(iter(known.values()))
+                    if bad_host_key is not None:
+                        raise bad_host_key(hostname, key, expected)
+                    raise RuntimeError(f"The host key for {hostname} has changed.")
+                return
+            host_keys.add(hostname, key.get_name(), key)
+            filename = getattr(client, "_host_keys_filename", None)
+            if filename is not None:
+                client.save_host_keys(filename)
+
+    return _TrustOnFirstUsePolicy()
 
 
 def apply_pinned_host_keys(client: Any, *, writable: bool) -> None:
@@ -296,12 +330,12 @@ def connect(
         _load_pinned_host_keys(client, writable=bool(trust_first_use))
         if trust_first_use:
             # Trust-on-first-use: an *unknown* host is accepted and its key is
-            # persisted to the managed known_hosts (via AutoAddPolicy + the
+            # persisted to the managed known_hosts (via trust_on_first_use_policy + the
             # save target set in _load_pinned_host_keys). A subsequent connect
             # presenting a *different* key raises BadHostKeyException before
             # this policy is ever consulted -- so this is genuine pinning, not
             # blanket acceptance.
-            client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            client.set_missing_host_key_policy(trust_on_first_use_policy(paramiko))
         else:
             # Default: reject unknown host keys. ``paramiko.RejectPolicy``
             # is the strongest available; it raises ``SSHException`` on any
