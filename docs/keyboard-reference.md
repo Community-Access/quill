@@ -1397,6 +1397,17 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Shift+F6 | Previous Pane | `wordpress.workbench.previous_pane` |
 | Shift+F9 | Explain That | `wordpress.workbench.explain_result` |
 
+## QUILL Social (app keys)
+
+App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
+
+| Key | Command | Command id |
+| --- | --- | --- |
+| Ctrl+F5 | Describe a Picture... | `social.describe` |
+| Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
+| Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
+| Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
+
 ## Read-only transcript reader
 
 These shortcuts apply while the read-only transcript has focus. Press Escape to leave Key Describer, then to clear a speaker filter.
