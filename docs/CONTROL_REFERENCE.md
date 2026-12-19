@@ -1562,7 +1562,7 @@ Convert braille back to print. Back-translation is always opened as a clearly la
 
 ### BRF Tools Preferences
 
-The BRF Tools Quillin adds a four-tab preferences dialog. The Translation tab picks the default UEB or legacy table. The Page tab sets the line and cell counts per braille page and chooses form-feed handling. The Proofing tab stores per-document sidecar paths and the proofed-pages color. The Advanced tab exposes NABCC mode, output line endings, and developer diagnostics. The dialog is only available when the BRF Tools Quillin is installed.
+The BRF Tools Quillin adds one preference: whether opening a .brf or .brl file also announces how many braille pages it has. Braille translation, page size and proofing settings live in QUILL's own Braille settings, not here. The page is only available when the BRF Tools Quillin is installed.
 
 ### Go to Longest Braille Line
 

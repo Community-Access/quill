@@ -3957,8 +3957,7 @@
     "PATCH",
     "/repos/owner/repo/hooks/9",
     {
-     "active": true,
-     "config": {}
+     "active": true
     }
    ]
   ]
@@ -3968,11 +3967,9 @@
   "set": [
    [
     "PATCH",
-    "/repos/owner/repo/hooks/9",
+    "/repos/owner/repo/hooks/9/config",
     {
-     "config": {
-      "url": "new words"
-     }
+     "url": "new words"
     }
    ]
   ]
@@ -3981,11 +3978,9 @@
   "set": [
    [
     "PATCH",
-    "/repos/owner/repo/hooks/9",
+    "/repos/owner/repo/hooks/9/config",
     {
-     "config": {
-      "content_type": "form"
-     }
+     "content_type": "form"
     }
    ]
   ]
@@ -3996,7 +3991,6 @@
     "PATCH",
     "/repos/owner/repo/hooks/9",
     {
-     "config": {},
      "events": []
     }
    ]
@@ -4006,7 +4000,6 @@
     "PATCH",
     "/repos/owner/repo/hooks/9",
     {
-     "config": {},
      "events": [
       "one",
       "two"

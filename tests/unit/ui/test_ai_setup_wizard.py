@@ -136,8 +136,11 @@ def test_consent_checkbox_gates_add(wx_app, monkeypatch):
         dlg._verify_and_add()
         assert "allow" in dlg._status.GetLabel().lower()
         assert granted == [] and dlg._added == []
-        # A successful add grants standing consent for that provider.
+        # A successful add grants standing consent for that provider -- at Next,
+        # since the step is a draft until then (#3550).
         dlg._on_verify_result(avail[keyed_idx].id, avail[keyed_idx].name, "sk-test", True, "")
+        assert granted == []
+        dlg._go_next()
         assert avail[keyed_idx].id in granted
         assert (avail[keyed_idx].id, avail[keyed_idx].name) in dlg._added
     finally:
@@ -716,3 +719,29 @@ def test_agent_path_wires_to_the_engines_tab() -> None:
     from quill.core.ai import onboarding as ob
 
     assert any(p.id == "agent" for p in ob.ONBOARDING_PATHS)
+
+
+def test_e1_14_remove_and_add_apply_only_at_next_and_cancel_loses_nothing(wx_app, monkeypatch):
+    """#4715 E1-14 (#3550): the providers step is a draft until Next."""
+    calls: list[tuple[str, str]] = []
+    monkeypatch.setattr(ob, "remember_provider_key", lambda pid, key: calls.append(("key", pid)))
+    monkeypatch.setattr(ob, "grant_provider_consent", lambda pid: calls.append(("consent", pid)))
+    monkeypatch.setattr(ob, "forget_provider_key", lambda pid: calls.append(("forget", pid)))
+    frame, dlg = _wizard(wx_app)
+    try:
+        saved = ob.CLOUD_PROVIDER_OPTIONS[0]
+        fresh = ob.CLOUD_PROVIDER_OPTIONS[1]
+        dlg._added = [(saved.id, saved.name)]  # configured before this run
+        dlg._path = "cloud"
+        dlg._step = _STEP_CONFIG
+        dlg._render()
+        dlg._on_verify_result(fresh.id, fresh.name, "sk-new", True, "")
+        dlg._added_list.SetSelection(0)
+        dlg._remove_selected()  # the saved one
+        assert calls == []  # nothing stored or forgotten during the draft
+        dlg._go_next()
+        assert ("forget", saved.id) in calls
+        assert ("key", fresh.id) in calls and ("consent", fresh.id) in calls
+    finally:
+        dlg.close()
+        frame.Destroy()

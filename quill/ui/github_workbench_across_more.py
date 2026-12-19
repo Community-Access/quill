@@ -134,9 +134,13 @@ class GitHubWorkbenchAcrossMoreMixin:
             f"The new value of {hit.name}, typed once. It is sealed for each repository before "
             "it leaves this computer and is never shown again:",
         )
-        if value:
-            plan = plan_set_secret(found, hit.name, targets)
-            self._run_plan("across_set_secret", plan, "Set", secret=value)
+        if value is None:
+            return
+        if not value:  # refused, and said: every repository keeps what it has (#3761)
+            self._say(f"Nothing was set: {hit.name} cannot be empty. Every copy is unchanged.")
+            return
+        plan = plan_set_secret(found, hit.name, targets)
+        self._run_plan("across_set_secret", plan, "Set", secret=value)
 
     def _do_across_hooks_on_off(self, _ref: Any, row: object) -> None:
         from quill.core.github.across_more_changes import plan_hooks_on_off

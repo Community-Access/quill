@@ -121,3 +121,37 @@ def test_verify_disables_button_and_shows_progress(monkeypatch) -> None:
             break
         threading.Event().wait(0.01)
     assert dialog.verify_button.enabled is True
+
+
+def test_e1_15_reveal_keeps_the_key_field_before_its_button_in_tab_order() -> None:
+    """#4715 E1-15 (#3596): the recreated key field stays in its tab position."""
+    import pytest
+
+    wx = pytest.importorskip("wx")
+    from tests.wx_session import shared_wx_app
+
+    shared_wx_app()
+    frame = wx.Frame(None)
+    try:
+        panel = wx.Panel(frame)
+        label = wx.StaticText(panel, label="API &key:")
+        dialog = AssistantConnectionDialog.__new__(AssistantConnectionDialog)
+        dialog._wx = wx
+        dialog.dialog = frame
+        dialog.api_key_row = wx.BoxSizer(wx.HORIZONTAL)
+        dialog.api_key = wx.TextCtrl(panel, style=wx.TE_PASSWORD)
+        dialog.api_key.SetValue("sk-secret")
+        dialog.reveal_api_key = wx.Button(panel, label="Reveal")
+        after = wx.TextCtrl(panel)
+        dialog.api_key_row.Add(dialog.api_key, 1)
+        dialog.api_key_row.Add(dialog.reveal_api_key, 0)
+        dialog._api_key_revealed = False
+        for revealed in (True, False):
+            dialog._set_api_key_revealed(revealed)
+            order = list(panel.GetChildren())
+            assert order.index(label) < order.index(dialog.api_key)
+            assert order.index(dialog.api_key) + 1 == order.index(dialog.reveal_api_key)
+            assert order.index(dialog.reveal_api_key) < order.index(after)
+            assert dialog.api_key.GetValue() == "sk-secret"
+    finally:
+        frame.Destroy()

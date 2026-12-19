@@ -12,6 +12,7 @@ def choose_position(parent: Any, name: str, current: int, total: int) -> int | N
 
     from quill.ui.accessible_names import set_accessible_name
     from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+    from quill.ui.spin_value import spin_value
 
     dialog = wx.Dialog(parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     try:
@@ -55,6 +56,7 @@ def choose_position(parent: Any, name: str, current: int, total: int) -> int | N
         choice.SetFocus()
         if show_modal_dialog(dialog, TITLE) != wx.ID_OK:
             return None
-        return (1, total, number.GetValue())[choice.GetSelection()]
+        selected = choice.GetSelection()
+        return int(spin_value(number)) if selected == 2 else (1, total)[selected]
     finally:
         dialog.Destroy()

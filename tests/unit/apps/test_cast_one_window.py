@@ -997,7 +997,9 @@ def test_arrange_native_position_dialog_cancel_then_confirm(cast_frame, monkeypa
                 choice = next(c for c in dialog.GetChildren() if isinstance(c, wx.Choice))
                 number = next(c for c in dialog.GetChildren() if isinstance(c, wx.SpinCtrl))
                 observed.append((title, choice.GetSelection(), number.GetValue(), number.GetMax()))
-                number.SetValue(3)
+                # A listener can press Enter before the spin loses focus.
+                number.SetFocus()
+                number.SetValue("3")
             finally:
                 dialog.EndModal(next(answers))
 
