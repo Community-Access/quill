@@ -143,6 +143,8 @@ class SavedConversationsDialog(wx.Dialog):
         index = self._list.GetSelection()
         store.delete_session(summary.session_id, directory=self._directory)
         self._refresh(keep=index)
+        if not self._rows:
+            self._list.SetFocus()
         # The list does not announce a row vanishing from under it.
         self._announce("Deleted.")
 
