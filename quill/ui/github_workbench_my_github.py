@@ -122,7 +122,7 @@ class GitHubWorkbenchMyGitHubMixin:
     signed_in: bool
     _say: Callable[[str], None]
     _choose: Callable[[str, str, list[str]], int]
-    _ask_text: Callable[..., str]
+    _ask_text_or_none: Callable[..., str | None]
 
     def _explore_client(self) -> Any:
         raise NotImplementedError
@@ -148,11 +148,13 @@ class GitHubWorkbenchMyGitHubMixin:
         )
         if kinds < 0:
             return
-        repository = self._ask_text(
+        repository = self._ask_text_or_none(
             title,
             "Only one repository? owner/name, or blank for every repository:",
             value=prefs.repository,
         )
+        if repository is None:
+            return
         unread = self._choose(
             title,
             "Notifications you have already read:",
