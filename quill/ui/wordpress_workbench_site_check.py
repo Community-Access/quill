@@ -59,6 +59,7 @@ class WorkbenchSiteCheck:
         ctx.info, ctx.account = info, account  # the claims are always the fresh ones
         changes = stamp_changes(last[1], stamp)
         if changes:
+            self.forget_facts(ctx.name)
             forget_site(ctx.api)
             self.discover(ctx.name)
             self._after_ui(lambda: self._site_moved(ctx.name, changes))
@@ -78,8 +79,17 @@ class WorkbenchSiteCheck:
             "types and fields were read again."
         )
 
+    def forget_facts(self, site: str) -> None:
+        """The two command readers share one cache keyed by profile id."""
+        commands = getattr(self, "commands", None)
+        profile = self.profile(site) if commands is not None else None
+        if profile is not None:
+            cache = getattr(commands, "_wp_site_facts", {})
+            cache.pop(profile.id, None)
+
     def site_changed(self, site: str) -> None:
         """The Workbench changed *site*'s plugins: forget its claims and discover it again."""
+        self.forget_facts(site)
         ctx = self._contexts.get(site)
         if ctx is not None:
             ctx.account = ctx.info = None

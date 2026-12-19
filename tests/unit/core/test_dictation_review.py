@@ -643,3 +643,41 @@ def test_a_damaged_rescue_file_still_brings_the_words_back(tmp_path: Path, revis
     assert session is not None
     assert session.current == "hello there"
     assert session.revisions == []
+
+
+class _BrokenDesk(_Desk):
+    """A review window that fails to open (#3598)."""
+
+    def open(self, text: str) -> None:
+        raise RuntimeError("the window could not be made")
+
+
+def test_a_review_that_cannot_open_leaves_the_last_phrase_written() -> None:
+    from quill.core.windows_dictation.review_mixin import REVIEW_DID_NOT_OPEN
+
+    controller, document, feedback, desk = _controller(desk=_BrokenDesk())
+    _say(controller, "see you next Thursday")
+    _say(controller, "quill review that")
+    assert document.text == "See you next Thursday"
+    assert feedback.said[-1] == REVIEW_DID_NOT_OPEN
+    # Still taken back by a later review once the window works.
+    working = _Desk()
+    working.controller = controller
+    feedback.review = lambda: working  # type: ignore[attr-defined]
+    _say(controller, "quill review that")
+    assert working.opened == ["See you next Thursday"]
+    assert document.text == ""
+
+
+def test_a_review_that_cannot_open_keeps_the_held_words() -> None:
+    from quill.core.windows_dictation.review_mixin import REVIEW_DID_NOT_OPEN
+
+    document = _Document()
+    document.holds_phrases = True  # type: ignore[misc]
+    controller, document, feedback, _desk = _controller(document, desk=_BrokenDesk())
+    document.reason = "The focus moved."
+    _say(controller, "first held")
+    _say(controller, "second held")
+    _say(controller, "quill review that")
+    assert feedback.said[-1] == REVIEW_DID_NOT_OPEN
+    assert controller.held_count == 2 and controller.state is DictationState.PAUSED

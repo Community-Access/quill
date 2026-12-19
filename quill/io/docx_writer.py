@@ -203,8 +203,9 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
                     run.font.superscript = True
                 elif span.subscript:
                     run.font.subscript = True
-                if span.font_family:
-                    run.font.name = span.font_family
+                font_family, _removed = strip_xml_incompatible(span.font_family or "")
+                if font_family:
+                    run.font.name = font_family
                 if span.font_size_pt:
                     run.font.size = Pt(span.font_size_pt)
                 if span.color:
@@ -214,8 +215,11 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
                 if span.highlight:
                     name = docx_highlight_member(span.highlight) or "YELLOW"
                     run.font.highlight_color = getattr(WD_COLOR_INDEX, name)
-            if span.href and span_runs:
-                _wrap_runs_in_hyperlink(para, span.href, span_runs)
+            # The relationship target is XML too: a control character in it
+            # would make python-docx refuse the whole save (#3642).
+            href, _removed = strip_xml_incompatible(span.href or "")
+            if href and span_runs:
+                _wrap_runs_in_hyperlink(para, href, span_runs)
 
     paras = document.paragraphs
     index = 0

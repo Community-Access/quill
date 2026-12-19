@@ -189,13 +189,21 @@ def apply_corrections(
     if not corrections:
         return document_text, 0
 
-    # Find all positions for each correction using context
+    # Choose one span per correction against the one unmodified source text.
+    # Two corrections may never claim the same or overlapping characters
+    # (#2909): the model reports a word twice when it occurs twice, and
+    # stacking both edits on the first occurrence wrote "occurredd" and left
+    # the second untouched while counting two fixes.
     replacements: list[tuple[int, int, str]] = []  # (start, end, replacement)
 
     for corr in corrections:
-        positions = _find_positions(document_text, corr)
-        for start, end in positions:
+        for start, end in _find_positions(document_text, corr):
+            if any(
+                start < kept_end and kept_start < end for kept_start, kept_end, _ in replacements
+            ):
+                continue
             replacements.append((start, end, corr.correction))
+            break
 
     if not replacements:
         return document_text, 0
@@ -203,19 +211,24 @@ def apply_corrections(
     # Sort in reverse order and apply
     replacements.sort(key=lambda r: r[0], reverse=True)
     result = document_text
-    applied = 0
     for start, end, replacement in replacements:
         result = result[:start] + replacement + result[end:]
-        applied += 1
 
-    return result, applied
+    return result, len(replacements)
 
 
 def _find_positions(text: str, corr: SpellCorrection) -> list[tuple[int, int]]:
-    """Find occurrence positions of corr.original in text, using context to disambiguate."""
+    """Candidate spans for corr.original in text, best first.
+
+    Occurrences whose surroundings contain the correction's context come
+    first; every other occurrence follows in document order, so a caller
+    that finds the best span already taken can fall back to the next unused
+    occurrence instead of stacking two edits on one spot.
+    """
     original = corr.original
     context = corr.context
-    positions: list[tuple[int, int]] = []
+    matched: list[tuple[int, int]] = []
+    others: list[tuple[int, int]] = []
 
     start = 0
     while True:
@@ -224,21 +237,13 @@ def _find_positions(text: str, corr: SpellCorrection) -> list[tuple[int, int]]:
             break
         end = pos + len(original)
 
-        if context:
-            # Check if context matches around this occurrence
-            ctx_start = max(0, pos - 20)
-            ctx_end = min(len(text), end + 20)
-            surrounding = text[ctx_start:ctx_end]
-            if context in surrounding:
-                positions.append((pos, end))
+        ctx_start = max(0, pos - 20)
+        ctx_end = min(len(text), end + 20)
+        if not context or context in text[ctx_start:ctx_end]:
+            matched.append((pos, end))
         else:
-            positions.append((pos, end))
+            others.append((pos, end))
 
         start = end
 
-    # If context matching found nothing, fall back to first occurrence only
-    if not positions and original in text:
-        pos = text.find(original)
-        positions.append((pos, pos + len(original)))
-
-    return positions[:1]  # Only replace first matching occurrence per correction
+    return matched + others

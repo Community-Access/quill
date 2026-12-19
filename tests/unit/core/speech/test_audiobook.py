@@ -352,3 +352,91 @@ def test_build_keeps_finished_mp3_if_the_chapter_writer_fails_mid_write(
     else:
         assert out.read_bytes() == b"markers:finished audio"
         assert result.notes == []
+
+
+# ---------------------------------------------------------------------------
+# Cancel during a long build (#2896)
+
+
+def test_polish_stops_at_the_next_file_once_cancel_is_set(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    from quill.core.speech import audio_edit
+    from quill.core.speech.ffmpeg import TranscodeError
+
+    sources = []
+    for n in range(3):
+        path = tmp_path / f"{n:02d}.wav"
+        path.write_bytes(b"x")
+        sources.append(path)
+    cancel = threading.Event()
+    trimmed: list[str] = []
+
+    def fake_trim(source, out):  # type: ignore[no-untyped-def]
+        trimmed.append(Path(source).name)
+        cancel.set()  # the user presses Cancel while the first file is polished
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"y")
+        return out
+
+    monkeypatch.setattr("quill.core.speech.silence.trim_silence", fake_trim)
+    with pytest.raises(TranscodeError, match="cancelled"):
+        audio_edit.prepare_chapter_files(
+            sources, tmp_path / "work", trim_silence_files=True, cancelled=cancel.is_set
+        )
+    assert trimmed == ["00.wav"]
+
+
+def test_build_audiobook_forwards_cancel_into_polish(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    from quill.core.speech.ffmpeg import TranscodeError
+
+    source = tmp_path / "01.wav"
+    source.write_bytes(b"x")
+    cancel = threading.Event()
+
+    def fake_prepare(paths, _work, *, cancelled, **_kwargs):  # type: ignore[no-untyped-def]
+        cancel.set()
+        assert cancelled() is True
+        raise TranscodeError("Audiobook build cancelled.")
+
+    monkeypatch.setattr("quill.core.speech.audio_edit.prepare_chapter_files", fake_prepare)
+    monkeypatch.setattr("quill.core.speech.ffmpeg.find_ffmpeg", lambda: "ffmpeg")
+    chapter = AudiobookChapter(path=source, title="One", duration_ms=1000)
+    with pytest.raises(TranscodeError, match="cancelled"):
+        build_audiobook([chapter], tmp_path / "book.m4b", tempo=1.2, cancel_event=cancel)
+
+
+def test_cancel_during_encode_stops_ffmpeg_and_keeps_the_previous_book(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    from quill.core.speech.ffmpeg import TranscodeError
+
+    source = tmp_path / "01.wav"
+    source.write_bytes(b"x")
+    out = tmp_path / "book.m4b"
+    out.write_bytes(b"the book from last time")
+    cancel = threading.Event()
+    asked: list[bool] = []
+
+    def fake_cancellable(args, *, timeout_seconds, cancelled):  # type: ignore[no-untyped-def]
+        Path(args[-1]).write_bytes(b"half an encode")
+        cancel.set()
+        asked.append(cancelled())
+        return None  # what run_ffmpeg_cancellable returns once it has killed ffmpeg
+
+    monkeypatch.setattr("quill.core.speech.ffmpeg.find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr("quill.core.media.ffmpeg_run.run_ffmpeg_cancellable", fake_cancellable)
+    chapter = AudiobookChapter(path=source, title="One", duration_ms=1000)
+    with pytest.raises(TranscodeError, match="cancelled"):
+        build_audiobook([chapter], out, cancel_event=cancel)
+    assert asked == [True]
+    assert out.read_bytes() == b"the book from last time"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["01.wav", "book.m4b"]

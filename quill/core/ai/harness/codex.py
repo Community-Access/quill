@@ -93,7 +93,10 @@ LIMIT_SENTENCE = (
     "Your ChatGPT plan's usage limit is reached. It resets on its own; "
     "Manage usage in ChatGPT shows when."
 )
-_SIGNED_OUT = "Your ChatGPT sign-in has ended. Sign in again in Choose Your AI."
+#: Codex's own wording, not the plain ChatGPT plan's (codex.md 10A.5).
+_SIGNED_OUT = "Your Codex sign-in (ChatGPT plan) has ended. Nothing was sent. " + (
+    "Sign in again in Choose Your AI."
+)
 
 #: ``(folders, token, on_notification, on_request) -> CodexAppServer`` (not started).
 ServerFactory = Callable[[AgentFolders, str, NotificationHandler, RequestHandler], CodexAppServer]
@@ -286,7 +289,9 @@ class CodexToolSession:
             _log.warning("Codex tool session failed: %s", type(exc).__name__)
             message = _plain(exc)
             self._emit(AgentEvent(AgentEventKind.ERROR, message))
-            return HarnessResult(status="error", error=message)
+            from quill.core.ai.task_failures import failure_code
+
+            return HarnessResult(status="error", error=message, error_code=failure_code(exc))
         finally:
             self._tools.gate.end_task()
             self._close_server()

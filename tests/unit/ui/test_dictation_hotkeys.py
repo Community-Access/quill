@@ -46,3 +46,31 @@ def test_all_hotkey_commands_are_declared() -> None:
         "tools.dictation_emergency_stop",
         "tools.dictation_cancel",
     }
+
+
+def test_the_watchdog_no_longer_looks_up_the_removed_hold_command() -> None:
+    """#4555: the tick keeps max-duration and focus-loss handling, and never asks
+    for ``tools.dictation_hold``, which Hold-to-Dictate's removal took away."""
+    from types import SimpleNamespace
+
+    from quill.ui.main_frame_dictation_hotkeys import DictationHotkeysMixin
+
+    calls: list[str] = []
+    controller = SimpleNamespace(
+        is_busy=True,
+        is_recording=True,
+        state=DictationState.HOLD_RECORDING,
+        tick=lambda: calls.append("tick"),
+        on_focus_lost=lambda: calls.append("focus_lost"),
+        on_missing_keyup=lambda: calls.append("missing_keyup"),
+    )
+    host = SimpleNamespace(
+        _live_dictation=controller,
+        _dictation_timer=None,
+        frame=SimpleNamespace(IsActive=lambda: False),
+        _binding_for=lambda command_id: calls.append(command_id) or "F9",
+        _parse_keybinding=lambda _binding: (0, 120),
+        _wx=SimpleNamespace(GetKeyState=lambda _key: False),
+    )
+    DictationHotkeysMixin._on_dictation_tick(host, None)  # type: ignore[arg-type]
+    assert calls == ["tick", "focus_lost"]

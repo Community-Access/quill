@@ -14,6 +14,24 @@ from quill.ui.dialog_contract import apply_modal_ids, dialog_alive, set_accessib
 from quill.ui.dpi import dip, dip_size
 
 
+def select_error_in_editor(editor: object, paragraph: str, correction: SpellCorrection) -> bool:
+    """Select *correction*'s misspelling inside *paragraph* in the editor (#3547).
+
+    Returns False, leaving the editor alone, when the paragraph or the word is
+    no longer in the document (the user edited it while the dialog was open).
+    """
+    text = str(editor.GetValue())  # type: ignore[attr-defined]
+    start = text.find(paragraph)
+    offset = paragraph.find(correction.original) if start >= 0 else -1
+    if offset < 0:
+        return False
+    begin = start + offset
+    editor.SetSelection(begin, begin + len(correction.original))  # type: ignore[attr-defined]
+    if hasattr(editor, "ShowPosition"):
+        editor.ShowPosition(begin)
+    return True
+
+
 class AISpellCheckDialog:
     """Review dialog for Quick mode AI spell check.
 
@@ -122,26 +140,38 @@ class AISpellCheckDialog:
         self._bind_events()
 
         if self._corrections:
-            self._list.SetItemState(
-                0,
-                wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED,
-                wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED,
-            )
-            self._update_detail(0)
+            self._focus_row(0)
         wx.CallAfter(self._list.SetFocus)
 
     def _populate_list(self) -> None:
-        self._list.DeleteAllItems()
+        """Build the rows once, then only relabel them (#2675).
+
+        Rebuilding with DeleteAllItems dropped the selection and the focused
+        row, so a screen reader lost its place after every Accept or Skip.
+        """
+        if self._list.GetItemCount() != len(self._corrections):
+            self._list.DeleteAllItems()
+            for i, corr in enumerate(self._corrections):
+                self._list.InsertItem(i, str(i + 1))
+                self._list.SetItem(i, 2, corr.correction)
+                self._list.SetItem(i, 3, corr.context[:60])
         for i, corr in enumerate(self._corrections):
             state = ""
             if i in self._accepted:
                 state = " [Accepted]"
             elif i in self._skipped:
                 state = " [Skipped]"
-            self._list.InsertItem(i, str(i + 1))
             self._list.SetItem(i, 1, corr.original + state)
-            self._list.SetItem(i, 2, corr.correction)
-            self._list.SetItem(i, 3, corr.context[:60])
+
+    def _focus_row(self, idx: int) -> None:
+        """Select, focus and reveal row *idx* (clamped), and show its detail."""
+        if not self._corrections:
+            return
+        idx = max(0, min(idx, len(self._corrections) - 1))
+        both = self._wx.LIST_STATE_SELECTED | self._wx.LIST_STATE_FOCUSED
+        self._list.SetItemState(idx, both, both)
+        self._list.EnsureVisible(idx)
+        self._update_detail(idx)
 
     def _update_detail(self, idx: int) -> None:
         if idx < 0 or idx >= len(self._corrections):
@@ -182,12 +212,7 @@ class AISpellCheckDialog:
         self._accepted.add(idx)
         self._skipped.discard(idx)
         self._populate_list()
-        next_idx = min(idx + 1, len(self._corrections) - 1)
-        if next_idx != idx:
-            self._list.SetItemState(
-                next_idx, self._wx.LIST_STATE_SELECTED, self._wx.LIST_STATE_SELECTED
-            )
-            self._update_detail(next_idx)
+        self._focus_row(idx + 1)  # the last row stays put
 
     def _skip_current(self) -> None:
         idx = self._list.GetFirstSelected()
@@ -196,12 +221,7 @@ class AISpellCheckDialog:
         self._skipped.add(idx)
         self._accepted.discard(idx)
         self._populate_list()
-        next_idx = min(idx + 1, len(self._corrections) - 1)
-        if next_idx != idx:
-            self._list.SetItemState(
-                next_idx, self._wx.LIST_STATE_SELECTED, self._wx.LIST_STATE_SELECTED
-            )
-            self._update_detail(next_idx)
+        self._focus_row(idx + 1)  # the last row stays put
 
     def _accept_all_like_current(self) -> None:
         idx = self._list.GetFirstSelected()
@@ -213,6 +233,7 @@ class AISpellCheckDialog:
                 self._accepted.add(i)
                 self._skipped.discard(i)
         self._populate_list()
+        self._focus_row(idx)
 
     def _skip_all_like_current(self) -> None:
         idx = self._list.GetFirstSelected()
@@ -224,12 +245,15 @@ class AISpellCheckDialog:
                 self._skipped.add(i)
                 self._accepted.discard(i)
         self._populate_list()
+        self._focus_row(idx)
 
     def _accept_all(self) -> None:
+        idx = self._list.GetFirstSelected()
         for i in range(len(self._corrections)):
             self._accepted.add(i)
             self._skipped.discard(i)
         self._populate_list()
+        self._focus_row(max(idx, 0))
 
     def _on_reject_all(self, event: object) -> None:
         self.result_text = self._document_text
@@ -273,12 +297,17 @@ class AISpellCheckInteractiveDialog:
         apply_to_document: Callable[[list[SpellCorrection]], None],
         *,
         markdown: bool = False,
+        jump_to_error: Callable[[str, SpellCorrection], bool] | None = None,
+        announce: Callable[[str], None] | None = None,
     ) -> None:
         import wx
 
         self._wx = wx
         #: A Markdown document: the model is told to leave its syntax alone.
         self._markdown = markdown
+        #: Selects an error in the document; without it Jump to Error is disabled.
+        self._jump_to_error_cb = jump_to_error
+        self._announce = announce or (lambda _message: None)
         self._paragraphs = paragraphs
         self._connection = connection
         self._api_key = api_key
@@ -337,6 +366,7 @@ class AISpellCheckInteractiveDialog:
         self._next_btn = wx.Button(self.dialog, label="&Next Paragraph (Alt+N)")
         self._finish_btn = wx.Button(self.dialog, label="&Finish")
         self._next_btn.Enable(False)
+        self._jump_btn.Enable(self._jump_to_error_cb is not None)
         for b in (
             self._accept_btn,
             self._skip_btn,
@@ -360,6 +390,7 @@ class AISpellCheckInteractiveDialog:
         wx = self._wx
         self._accept_btn.Bind(wx.EVT_BUTTON, lambda _e: self._accept_current())
         self._skip_btn.Bind(wx.EVT_BUTTON, lambda _e: self._skip_current())
+        self._jump_btn.Bind(wx.EVT_BUTTON, lambda _e: self._jump_to_error())
         self._next_btn.Bind(wx.EVT_BUTTON, lambda _e: self._advance_paragraph())
         self._finish_btn.Bind(wx.EVT_BUTTON, self._on_finish)
 
@@ -448,14 +479,46 @@ class AISpellCheckInteractiveDialog:
         if idx < 0 or idx >= len(self._pending_corrections):
             return
         self._all_accepted.append(self._pending_corrections[idx])
-        self._list.DeleteItem(idx)
-        self._pending_corrections.pop(idx)
+        self._remove_row(idx)
 
     def _skip_current(self) -> None:
         idx = self._list.GetFirstSelected()
         if idx >= 0 and idx < len(self._pending_corrections):
-            self._list.DeleteItem(idx)
-            self._pending_corrections.pop(idx)
+            self._remove_row(idx)
+
+    def _remove_row(self, idx: int) -> None:
+        """Drop a handled row and keep the next one selected and focused (#2675)."""
+        self._list.DeleteItem(idx)
+        self._pending_corrections.pop(idx)
+        remaining = len(self._pending_corrections)
+        if remaining:
+            row = min(idx, remaining - 1)
+            both = self._wx.LIST_STATE_SELECTED | self._wx.LIST_STATE_FOCUSED
+            self._list.SetItemState(row, both, both)
+            self._list.EnsureVisible(row)
+            return
+        message = "All issues in this paragraph handled. Press Next Paragraph to continue."
+        self._status.SetLabel(message)
+        self._announce(message)
+        if self._next_btn.IsEnabled():
+            self._next_btn.SetFocus()
+
+    def _jump_to_error(self) -> None:
+        """Select the chosen error in the document; focus stays in this list (#3547)."""
+        idx = self._list.GetFirstSelected()
+        if self._jump_to_error_cb is None or not 0 <= idx < len(self._pending_corrections):
+            message = "Select an error in the list first."
+            if not self._pending_corrections:
+                message = "No error to jump to in this paragraph."
+        else:
+            corr = self._pending_corrections[idx]
+            paragraph = self._paragraphs[self._current_para]
+            if self._jump_to_error_cb(paragraph, corr):
+                message = f"{corr.original} selected in the document."
+            else:
+                message = f"{corr.original} is no longer in the document."
+        self._status.SetLabel(message)
+        self._announce(message)
 
     def _advance_paragraph(self) -> None:
         self._current_para += 1

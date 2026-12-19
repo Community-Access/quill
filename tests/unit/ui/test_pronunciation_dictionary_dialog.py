@@ -163,3 +163,58 @@ def test_edit_selection_contract(monkeypatch):
     assert dictionary.entries[0].term == "B"
     entries.SetFocus.assert_called_once()
     assert dictionary.enabled
+
+
+# #4497: Restore Starter merges the starter into the draft instead of reloading
+# every dictionary from disk over the person's unsaved edits.
+
+
+def test_restore_starter_keeps_staged_edits_and_deletions(wx_app, monkeypatch):
+    import quill.ui.pronunciation_dictionary_dialog as module
+    from quill.core.speech.pronunciation import starter_dictionary
+
+    on_disk = [
+        PronunciationDictionary(id="a", name="A"),
+        PronunciationDictionary(id="b", name="B"),
+    ]
+    monkeypatch.setattr(module, "load_dictionaries", lambda *_a, **_k: list(on_disk))
+    writes: list[object] = []
+    monkeypatch.setattr(module, "save_dictionary", lambda *a, **_k: writes.append(a))
+    frame = wx.Frame(None)
+    try:
+        dlg = PronunciationDictionaryDialog(frame, project_dir=None, enabled_ids=set())
+        dlg._dicts[0].entries.append(PronunciationEntry(term="QUILL", replacement="kwill"))
+        dlg._dict_list.SetSelection(1)
+        dlg._on_delete_dict(None)  # B staged for deletion
+        dlg._on_restore_starter(None)
+        ids = [d.id for d in dlg._dicts]
+        starter_id = starter_dictionary().id
+        assert ids == ["a", starter_id]
+        assert [d.id for d in dlg._deleted] == ["b"]
+        assert dlg._dicts[0].entries[0].term == "QUILL"
+        assert dlg._dict_list.GetSelection() == 1
+        assert writes == []  # nothing saved before Save and Close
+        dlg._on_restore_starter(None)  # a second press adds no duplicate
+        assert [d.id for d in dlg._dicts] == ["a", starter_id]
+        dlg.dialog.Destroy()
+    finally:
+        frame.Destroy()
+
+
+def test_restore_starter_unstages_a_deleted_starter(wx_app, monkeypatch):
+    import quill.ui.pronunciation_dictionary_dialog as module
+    from quill.core.speech.pronunciation import starter_dictionary
+
+    starter = starter_dictionary()
+    monkeypatch.setattr(module, "load_dictionaries", lambda *_a, **_k: [starter])
+    frame = wx.Frame(None)
+    try:
+        dlg = PronunciationDictionaryDialog(frame, project_dir=None, enabled_ids=set())
+        dlg._dict_list.SetSelection(0)
+        dlg._on_delete_dict(None)
+        dlg._on_restore_starter(None)
+        assert [d.id for d in dlg._dicts] == [starter.id]
+        assert dlg._deleted == []
+        dlg.dialog.Destroy()
+    finally:
+        frame.Destroy()

@@ -1279,3 +1279,73 @@ def test_the_full_list_is_what_works_there_with_your_own_phrases(
     text = host._external_reference()
     assert "my address: 1 Main St" in text
     assert '"select that"' not in text and '"insert snippet ..."' in text
+
+
+class _RejectedCommandSetup:
+    """Set Up answers: a new start key with a Command Key equal to it (refused)."""
+
+    keys = ["Ctrl+Alt+PageDown"]
+
+    def __init__(self, *_a: Any, **_k: Any) -> None:
+        self.at_login = type("C", (), {"GetValue": lambda _s: False})()
+        self.key = type(self).keys.pop(0) if len(type(self).keys) > 1 else type(self).keys[0]
+
+    def chosen_microphone(self) -> str:
+        return ""
+
+    def chosen_engine(self) -> str:
+        return "windows"
+
+    def chosen_key(self) -> str:
+        return self.key
+
+    def chosen_command_key(self) -> str:
+        return "Ctrl+Alt+PageDown"  # the same as the new start key: refused
+
+    def Destroy(self) -> None:  # noqa: N802
+        pass
+
+
+def test_skip_after_a_refused_command_key_restores_the_saved_start_key(
+    host: Host, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#3021: the unsaved key registered before the refusal must not stay live."""
+    import wx
+
+    host._settings.dictation_hotkey = "Ctrl+Alt+PageUp"
+    host._start_transcribe_keys()
+    assert host.dictation_key() == "Ctrl+Alt+PageUp"
+    _RejectedCommandSetup.keys = ["Ctrl+Alt+PageDown"]
+    monkeypatch.setattr(transcribe_dialogs, "SetupDialog", _RejectedCommandSetup)
+    monkeypatch.setattr(host, "launch_at_startup_enabled", lambda: False)
+    answers = iter([wx.ID_OK, wx.ID_CANCEL])
+    host.modal = lambda _d, _l: next(answers)
+    host.open_setup()
+    assert host.boxes and "must be different" in host.boxes[-1]
+    assert host._settings.dictation_hotkey == "Ctrl+Alt+PageUp"
+    assert host.dictation_key() == "Ctrl+Alt+PageUp"
+    assert host.command_key() == ""
+
+
+def test_returning_to_the_saved_key_after_a_refusal_leaves_it_registered(
+    host: Host, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import wx
+
+    host._settings.dictation_hotkey = "Ctrl+Alt+PageUp"
+    host._settings.command_hotkey = ""
+    host._start_transcribe_keys()
+    _RejectedCommandSetup.keys = ["Ctrl+Alt+PageDown", "Ctrl+Alt+PageUp"]
+
+    class Second(_RejectedCommandSetup):
+        def chosen_command_key(self) -> str:
+            return "Ctrl+Alt+PageDown" if self.key == "Ctrl+Alt+PageDown" else ""
+
+    monkeypatch.setattr(transcribe_dialogs, "SetupDialog", Second)
+    monkeypatch.setattr(host, "launch_at_startup_enabled", lambda: False)
+    answers = iter([wx.ID_OK, wx.ID_OK])
+    host.modal = lambda _d, _l: next(answers, wx.ID_CANCEL)
+    host.open_setup()
+    assert len(host.boxes) == 1
+    assert load_settings(host._data_dir).dictation_hotkey == "Ctrl+Alt+PageUp"
+    assert host.dictation_key() == "Ctrl+Alt+PageUp"

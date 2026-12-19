@@ -253,6 +253,14 @@ yourself with a screen reader; passing automated tests do not count.</p>
 is wrong, write down the check, the screen reader and its version, and
 exactly what you heard. Never put document text, passwords or keys in a
 report.</p>
+<p>Every failure is recorded in three parts: what you heard, <strong>the
+sentence it should have said</strong>, and the reader and version. The
+second part is the acceptance record. A fix is done when this check is
+run again and the app says that sentence; passing automated tests do not
+close it on their own (see “How we respond” in <a
+href="../ACCESSIBILITY.md#how-we-respond">ACCESSIBILITY.md</a>). For
+example: heard “Edit, multi-line, blank”; should have said “Reply ready,
+3 lines. Press F6 to read it.”; NVDA 2026.4.</p>
 <p>This list used to live in the working file qc.md, which was retired
 on 2026-10-03 once all its code work was done. The app-by-app sign-off
 sheets in this folder are still the place to start for a release; this

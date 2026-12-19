@@ -284,6 +284,8 @@ class ProjectTaskWindow(AgentWindow):
             self._hooks.announce(said)
             return
         self._write(words.turn_started(len(self._runner.turns), coach))
+        if self._bypass_on():
+            self._write(words.BYPASS_TURN_NOTE)  # named for the whole turn (#2578)
         self._launch(session)
 
     def _launch(self, session: Any) -> None:
@@ -315,6 +317,7 @@ class ProjectTaskWindow(AgentWindow):
     def stop(self) -> None:
         """Stop: the session, the running command's whole tree, and every open question."""
         if not self._running:
+            super().stop()  # ends a task held at a limit, if there is one
             return
         self.ui.cancel()
         for waiting in self._present_next:
@@ -451,8 +454,9 @@ class ProjectTaskWindow(AgentWindow):
             super()._set_status(state)
             return
         parts = [state] if state else []
-        allow = getattr(self._runner, "allow_list", None)
-        if allow is not None and allow.bypass:
+        if self._granted:
+            parts.append(task_words.GRANTS_STATUS)
+        if self._bypass_on():
             parts.append(words.BYPASS_ON_STATUS)
         if self.coach.GetValue():
             parts.append(words.COACH_STATUS)
@@ -461,6 +465,17 @@ class ProjectTaskWindow(AgentWindow):
                 hooks.connection, hooks.project, ". ".join(p.rstrip(".") for p in parts)
             )
         )
+
+    def _bypass_on(self) -> bool:
+        allow = getattr(self._runner, "allow_list", None)
+        return bool(allow is not None and allow.bypass)
+
+    def _drop_broader_modes(self) -> bool:
+        """Ask First turns the project's Run Commands Without Asking off, too."""
+        if not self._bypass_on():
+            return False
+        self._runner.allow_list.set_bypass(False)
+        return True
 
 
 def _thread_submit(name: str, work: Any, *, on_success: Any, on_failure: Any) -> None:

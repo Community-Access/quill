@@ -19,6 +19,9 @@ from quill.core.header_footer import PRESETS, HeaderFooterSpec, PageNumberStyle
 from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
+
+_NO_KEYS = ("Left", "Center", "Right")
 
 
 class HeaderFooterDialog:
@@ -45,22 +48,30 @@ class HeaderFooterDialog:
         self._preset_choice.SetName("Header and footer preset")
         root.Add(self._preset_choice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
+        # Four groups share one window, so their zones cannot all be Alt+L/C/R
+        # (#4492): the header keeps them, the footer takes Le&ft, C&enter and
+        # Ri&ght, and the first-page groups -- whose every remaining letter is
+        # taken -- get none (GATE-14: silence over a duplicate); Tab after
+        # Alt+D reaches them. Each field speaks its group and zone.
         root.Add(self._zone_group("Header", "header"), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         root.Add(
-            self._zone_group("Footer", "footer"), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8
+            self._zone_group("Footer", "footer", ("Le&ft", "C&enter", "Ri&ght")),
+            0,
+            wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP,
+            8,
         )
 
         self._first_page_check = wx.CheckBox(self.dialog, label="&Different first page")
         self._first_page_check.SetName("Different first page")
         root.Add(self._first_page_check, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         root.Add(
-            self._zone_group("First page header", "first_page_header"),
+            self._zone_group("First page header", "first_page_header", _NO_KEYS),
             0,
             wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP,
             8,
         )
         root.Add(
-            self._zone_group("First page footer", "first_page_footer"),
+            self._zone_group("First page footer", "first_page_footer", _NO_KEYS),
             0,
             wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP,
             8,
@@ -116,13 +127,19 @@ class HeaderFooterDialog:
         self._on_first_page_toggle(None)
         self._preset_choice.SetFocus()
 
-    def _zone_group(self, label: str, prefix: str) -> object:
+    def _zone_group(
+        self,
+        label: str,
+        prefix: str,
+        captions: tuple[str, str, str] = ("&Left", "&Center", "&Right"),
+    ) -> object:
         box = wx.StaticBoxSizer(wx.HORIZONTAL, self.dialog, label)
-        for zone, mnemonic in (("left", "&Left"), ("center", "&Center"), ("right", "&Right")):
+        for zone, caption in zip(("left", "center", "right"), captions, strict=True):
             column = wx.BoxSizer(wx.VERTICAL)
-            column.Add(wx.StaticText(self.dialog, label=f"{mnemonic}:"), 0)
+            column.Add(wx.StaticText(self.dialog, label=f"{caption}:"), 0)
             ctrl = wx.TextCtrl(self.dialog)
             ctrl.SetName(f"{label} {zone}")
+            set_spoken_name(ctrl, f"{label} {zone}")
             setattr(self, f"_{prefix}_{zone}", ctrl)
             column.Add(ctrl, 0, wx.EXPAND)
             box.Add(column, 1, wx.EXPAND | wx.RIGHT, 6)

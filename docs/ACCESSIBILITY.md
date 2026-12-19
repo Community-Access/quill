@@ -188,7 +188,11 @@ task. Reporters do not need to choose one; we assign or confirm it in triage.
   steps and your setup, never whether the barrier is real.
 - We label the issue `accessibility`, give it a severity, and say who is
   working on it. Accessibility issues are exempt from the stale bot, so they are
-  never closed for inactivity.
+  never closed for inactivity. They are also left out of every bulk closure,
+  milestone sweep and cleanup by reactions or votes: each one is closed on its
+  own, with its own outcome. A blind reporter cannot easily re-file a report
+  that a script closed, and the same barrier tends to come back under a new
+  number.
 - Where we can, we offer a workaround while a fix is in progress, and add the
   barrier to [Known limitations](#known-limitations) if it affects others.
 - We post an update on the issue whenever its status or expected timing
@@ -196,6 +200,12 @@ task. Reporters do not need to choose one; we assign or confirm it in triage.
 - Before closing, we write down the outcome: what changed, in which version,
   or why it cannot be fixed yet and what to do instead. When a fix lands we
   invite you, or another person affected, to confirm it works.
+- A fix for something a screen reader said, or failed to say, is done only
+  when the screen-reader check that accepts it records **the sentence the app
+  should have said**, word for word, beside what the reader said before the
+  fix. Passing automated tests do not close such a report on their own. The
+  checks live in [the screen-reader checks](qa/screen-reader-checks-2026-10.md)
+  and its successors.
 - We thank you for the report, and credit you in the release notes only if you
   agree (see [Recognition](#recognition)).
 

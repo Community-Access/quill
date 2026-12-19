@@ -84,3 +84,33 @@ def test_roman_page_style_round_trips_through_the_form(wx_app) -> None:
     assert dlg._page_style_choice.GetSelection() == 1
     dlg.dialog.Destroy()
     frame.Destroy()
+
+
+def test_zone_fields_have_distinct_access_keys_and_full_spoken_names(wx_app) -> None:
+    """#4492: four groups all claimed &Left/&Center/&Right, so Alt+L cycled
+    between four fields, and each field was announced as a bare "Left"."""
+    from quill.tools.check_access_keys import mnemonic_of
+    from quill.ui.spoken_name import spoken_name
+
+    frame = wx.Frame(None)
+    dlg = HeaderFooterDialog(frame, None)
+    try:
+        labels = [
+            child.GetLabel()
+            for child in dlg.dialog.GetChildren()
+            if isinstance(child, (wx.Button, wx.StaticText, wx.CheckBox))
+        ]
+        keys = [key for key in map(mnemonic_of, labels) if key]
+        assert len(keys) == len(set(keys)), labels
+        for group, prefix in (
+            ("Header", "header"),
+            ("Footer", "footer"),
+            ("First page header", "first_page_header"),
+            ("First page footer", "first_page_footer"),
+        ):
+            for zone in ("left", "center", "right"):
+                ctrl = getattr(dlg, f"_{prefix}_{zone}")
+                assert spoken_name(ctrl) == f"{group} {zone}"
+    finally:
+        dlg.dialog.Destroy()
+        frame.Destroy()

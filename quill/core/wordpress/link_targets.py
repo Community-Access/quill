@@ -86,6 +86,8 @@ class DocLink:
     words: str
     url: str
     text_format: str
+    prefix: str = ""
+    suffix: str = ""
 
     @property
     def vague(self) -> bool:
@@ -93,6 +95,13 @@ class DocLink:
 
     def with_words(self, words: str) -> str:
         """This link's markup with new words, in the document's own format."""
+        if self.prefix:
+            safe = (
+                html.escape(words, quote=False)
+                if self.text_format == "html"
+                else words.replace("[", r"\[").replace("]", r"\]")
+            )
+            return self.prefix + safe + self.suffix
         if self.text_format == "html":
             return (
                 f'<a href="{html.escape(self.url, quote=True)}">'
@@ -112,10 +121,30 @@ def links_in(text: str, text_format: str) -> list[DocLink]:
     if text_format != "html":
         for m in _MD_LINK.finditer(text):
             words = re.sub(r"\\(.)", r"\1", m.group(1))
-            found.append(DocLink(m.start(), m.end(), words, m.group(2), "markdown"))
+            found.append(
+                DocLink(
+                    m.start(),
+                    m.end(),
+                    words,
+                    m.group(2),
+                    "markdown",
+                    text[m.start() : m.start(1)],
+                    text[m.end(1) : m.end()],
+                )
+            )
     for m in _HTML_LINK.finditer(text):
         words = _clean(re.sub(r"<[^>]+>", "", m.group(3)))
-        found.append(DocLink(m.start(), m.end(), words, html.unescape(m.group(2)), "html"))
+        found.append(
+            DocLink(
+                m.start(),
+                m.end(),
+                words,
+                html.unescape(m.group(2)),
+                "html",
+                text[m.start() : m.start(3)],
+                text[m.end(3) : m.end()],
+            )
+        )
     return sorted(found, key=lambda link: link.start)
 
 

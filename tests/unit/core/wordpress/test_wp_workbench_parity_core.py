@@ -94,6 +94,9 @@ def test_picture_choices_offer_only_what_the_site_takes() -> None:
 
 
 class _ChoiceApi:
+    def iter_collection(self, route, params):
+        yield from self.get(route, **params)
+
     def get(self, route: str, **params: Any) -> Any:
         if route == "wp/v2/users":
             assert params["who"] == "authors"

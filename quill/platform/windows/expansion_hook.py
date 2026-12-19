@@ -59,6 +59,7 @@ _VK_RETURN = 0x0D
 _VK_SHIFT = 0x10
 _VK_CONTROL = 0x11
 _VK_MENU = 0x12
+_VK_LCONTROL = 0xA2  # left Ctrl -- how Windows reports AltGr's first half
 _VK_RMENU = 0xA5  # right Alt -- AltGr's other half
 _VK_CAPITAL = 0x14
 _VK_ESCAPE = 0x1B
@@ -562,6 +563,14 @@ def _key_to_char(vk: int) -> str | None:
     # modifiers of the thread actually typing; ask the system directly.
     state[_VK_SHIFT] = _HIGH_BIT if _key_down(_VK_SHIFT) else 0
     state[_VK_CAPITAL] = 0x01 if (_user32.GetKeyState(_VK_CAPITAL) & 0x0001) else 0
+    # Ctrl and Alt likewise. AltGr must reach the layout as Ctrl+Alt, or it
+    # answers with the key's unshifted letter (Polish AltGr+W gives "w", not
+    # "l with stroke") and the buffer records text the user never typed (#3418).
+    # Only AltGr gets here with a modifier down: a plain Ctrl or Alt chord is
+    # treated as a command before this is asked.
+    altgr = _HIGH_BIT if _key_down(_VK_RMENU) else 0
+    for modifier in (_VK_CONTROL, _VK_LCONTROL, _VK_MENU, _VK_RMENU):
+        state[modifier] = altgr
 
     scan = _user32.MapVirtualKeyExW(vk, 0, layout)  # MAPVK_VK_TO_VSC
     buf = ctypes.create_unicode_buffer(8)

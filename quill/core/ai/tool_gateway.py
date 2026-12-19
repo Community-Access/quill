@@ -19,6 +19,11 @@ This module promotes it into one typed object:
 Because it is wx-free and host-injected, it is fully unit-testable with a fake
 host. Native and every SDK-pack harness drive this identical surface; none edits
 the buffer directly.
+
+An agent task reaches this gateway only through
+:meth:`quill.core.ai.family_tools.FamilyToolRegistry.call`, which discards
+anything an engine delivers after Stop or the turn's end (#2622), so a late
+proposed edit never reaches the diff review or the buffer.
 """
 
 from __future__ import annotations

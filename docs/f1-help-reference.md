@@ -5294,7 +5294,7 @@ Control coverage: 413 audited sites (413 helped).
 
 ## QUILL Lite
 
-Control coverage: 304 audited sites (304 helped).
+Control coverage: 306 audited sites (306 helped).
 
 ### Every window, and what it is for
 
@@ -5971,6 +5971,8 @@ Control coverage: 304 audited sites (304 helped).
 - `self.instruction`: Type what you want done to this document, then press Enter. While a task runs, what you type here goes to it as a follow-up.
 - `self.send_button`: Starts a task with what you typed, or sends it to the task that is running.
 - `self.stop_button`: Stops the task now. Changes already applied stay, and each can be undone with Control Z.
+- `self.resume_button`: Carries on a task that paused at your AI's usage limit, from where it stopped. Nothing is sent again until you press it.
+- `self.ask_first_button`: Turns off every broader approval at once: steps allowed for this task, and in a project, running commands without asking. Every step that changes something asks first again.
 - `close`: Closes this window, stopping a task that is still running.
 - `text`: Type your answer. Cancel tells Copilot you chose not to answer.
 #### (module level) (`quill/ui/paste_file.py`)

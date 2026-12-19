@@ -8,14 +8,23 @@ reads. ``prism_bridge`` notes each route as it takes it (one line per branch)
 and ``diagnostics_block`` turns the record plus a fresh reader detection into
 flat ``speech_route_*`` keys for the diagnostics environment.
 
+Each distinct route and reason is also written to the log once per session
+(#2588), so a log attached to a report says how announcements were spoken --
+by the screen reader, by a Windows voice because none runs, or why nothing
+spoke -- without one line per announcement. Neither the log line nor the
+diagnostics block ever holds what was announced: only the route and the reason.
+
 wx-free, never raises, safe to call from the SAPI worker thread.
 """
 
 from __future__ import annotations
 
+import logging
 import threading
 from collections.abc import Callable
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 _NO_ROUTE = "none yet"
 _NO_REASON = "nothing has been announced this session"
@@ -25,14 +34,24 @@ _route = _NO_ROUTE
 _why = _NO_REASON
 _self_voice_with_reader = 0
 _self_voice_total = 0
+_logged: set[tuple[str, str]] = set()
 
 
 def record(route: str, why: str) -> None:
-    """Remember the route the latest announcement took and the reason."""
+    """Remember the route the latest announcement took and the reason.
+
+    The first time a route and reason pair is seen this session it is logged;
+    after that it is only remembered, so a log stays readable.
+    """
     global _route, _why
     with _lock:
         _route = route
         _why = why
+        first = (route, why) not in _logged
+        if first:
+            _logged.add((route, why))
+    if first:
+        logger.info("Speech route: %s (%s).", route, why)
 
 
 def note_self_voice(reader_detected: bool) -> None:
@@ -55,6 +74,7 @@ def reset_for_tests() -> None:
         _why = _NO_REASON
         _self_voice_with_reader = 0
         _self_voice_total = 0
+        _logged.clear()
 
 
 def diagnostics_block(detect: Callable[[], Any] | None = None) -> dict[str, object]:

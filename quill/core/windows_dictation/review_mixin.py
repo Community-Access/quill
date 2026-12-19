@@ -34,6 +34,8 @@ wx-free.
 
 from __future__ import annotations
 
+import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from quill.core.windows_dictation.parser import RecognizedPhrase
@@ -55,6 +57,10 @@ __all__ = ["NOT_HERE", "ReviewMixin"]
 
 #: A host with no review window (Quill Inkwell).
 NOT_HERE = "Review is not available here."
+#: Said when the review window could not open: nothing was taken out (#3598).
+REVIEW_DID_NOT_OPEN = "The review could not open, so your words are where they were."
+
+_log = logging.getLogger(__name__)
 
 
 def _said(phrase: RecognizedPhrase) -> str:
@@ -221,34 +227,53 @@ class ReviewMixin(SnippetFillMixin):  # and VoiceCommandsMixin under that
         if voice and desk.ai_reason():
             self._say(AI_OFF)
             return
-        text = self._take_for_review()
-        if text is None and voice:
+        taken = self._take_for_review()
+        if taken is None and voice:
             self._say(NOTHING_TO_REVIEW)
             return
-        desk.open(text or "")
+        text, take_out = taken if taken is not None else ("", None)
+        try:
+            desk.open(text)
+        except Exception:  # noqa: BLE001 - said; the words stay where they were
+            _log.exception("The dictation review did not open")
+            self._say(REVIEW_DID_NOT_OPEN)
+            return
+        # Only once the review holds the words (and its own rescue file) are
+        # they taken out of the document or the held copy (#3598).
+        if take_out is not None:
+            take_out()
 
-    def _take_for_review(self) -> str | None:
-        """The held words, or the last phrase taken back out; ``None`` if neither."""
+    def _take_for_review(self) -> tuple[str, Callable[[], None]] | None:
+        """The held words or the last phrase, and how to take them out once the
+        review has them; ``None`` if neither. Nothing is removed here."""
         held = list(getattr(self, "_held", []) or [])
         if held:
-            from quill.core.windows_dictation.ports import DictationState
             from quill.core.windows_dictation.rescue_mixin import held_text
 
-            text = held_text(held)  # one after another, as they would have been written
-            self._rescue_held_done()  # the review keeps them now (its own rescue file)
-            self._drop_held()
-            if self.active:
-                self._set_state(DictationState.LISTENING)
-            return text
+            # One after another, as they would have been written.
+            return held_text(held), self._release_held_for_review
         phrase = self.history.peek()
         if phrase is None:
             return None
-        if self._document.text_between(phrase.start, phrase.end) != phrase.inserted:
+        document = self._document  # the review retargets dictation when it opens
+        if document.text_between(phrase.start, phrase.end) != phrase.inserted:
             self.history.clear()
             return None
-        self.history.pop()
-        try:
-            self._document.remove(phrase.start, phrase.end)
-        except Exception:  # noqa: BLE001 - it stays written; the review still gets a copy
-            self._say("The phrase could not be taken back out, so it is still written.")
-        return " ".join(phrase.inserted.split())
+
+        def take_out() -> None:
+            self.history.pop()
+            try:
+                document.remove(phrase.start, phrase.end)
+            except Exception:  # noqa: BLE001 - it stays written; the review has a copy
+                self._say("The phrase could not be taken back out, so it is still written.")
+
+        return " ".join(phrase.inserted.split()), take_out
+
+    def _release_held_for_review(self) -> None:
+        """The review keeps the held words now (its own rescue file)."""
+        from quill.core.windows_dictation.ports import DictationState
+
+        self._rescue_held_done()
+        self._drop_held()
+        if self.active:
+            self._set_state(DictationState.LISTENING)

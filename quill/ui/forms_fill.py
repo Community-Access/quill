@@ -28,6 +28,8 @@ NOT_HERE: frozenset[str] = frozenset({
 NOT_QUESTIONS: frozenset[str] = frozenset({"hidden", "submit", "save", "progress", "summary"})
 #: Types whose answer is worked out, not typed.
 WORKED_OUT: frozenset[str] = frozenset({"calculation", "total", "price"})
+#: Answers the window masks; the report says one is set, never what it is.
+SECRET_TYPES: frozenset[str] = frozenset({"password", "user_password"})
 #: Several answers at once.
 MANY: frozenset[str] = frozenset({"checkbox", "multiselect"})
 #: One answer from a list.
@@ -211,6 +213,10 @@ class FillSession:
         value = self.answers.get(item_id)
         if value is None or value == "" or value == []:
             return "no answer"
+        if item.get("type") in SECRET_TYPES:
+            # The window masks it; the report is read aloud and brailled, so
+            # it must not undo that (#3703). Say only that one is set.
+            return "set, hidden"
         labels = dict(choices_of(item, self.model))
         if isinstance(value, list):
             return ", ".join(labels.get(str(v), str(v)) for v in value)

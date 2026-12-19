@@ -316,6 +316,11 @@ def revoked_sentence(connection: str) -> str:
             "Your GitHub Copilot sign-in has ended. Nothing was sent. "
             "Press Ctrl+4 to sign in again or choose another."
         )
+    if connection == CODEX:
+        return (
+            "Your Codex sign-in (ChatGPT plan) has ended. Nothing was sent. "
+            "Press Ctrl+4 to sign in again or choose another."
+        )
     return (
         "Your ChatGPT plan sign-in has ended. Nothing was sent. "
         "Press Ctrl+4 to sign in again or choose another."
@@ -357,7 +362,7 @@ def not_ready_sentence(facts: ConnectionFacts) -> str:
         name = "My GitHub Copilot" if stored == COPILOT else "Codex"
         return f"{name} is not available yet. Nothing was sent. Press Ctrl+4 to choose another."
     if stored in (CHATGPT, CODEX) and facts.chatgpt_ended:
-        return revoked_sentence(CHATGPT)
+        return revoked_sentence(stored)
     if stored == COPILOT and facts.copilot_policy_off:
         return not_for_account_sentence()
     if stored == COPILOT and facts.copilot_ended:
