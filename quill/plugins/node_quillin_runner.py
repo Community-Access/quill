@@ -145,12 +145,39 @@ def run_node_command(
     if not result.ok:
         return result
 
-    response = result.response or {}
-    for action in response.get("actions", []):
-        if isinstance(action, dict):
-            _dispatch_action(action, services)
+    return _apply_actions(result, services)
 
-    return result
+
+def _apply_actions(result: EngineResult, services: HostServices) -> EngineResult:
+    """Apply each returned action on its own, and say exactly what did not apply.
+
+    One malformed entry, or one whose host call fails, used to abort every
+    action after it with no word of which had already happened (#3480).
+    """
+    actions = (result.response or {}).get("actions", [])
+    if actions is None:
+        return result
+    if not isinstance(actions, list):
+        return EngineResult(
+            ok=False, response=result.response, error="The Quillin's actions were not a list."
+        )
+    problems: list[str] = []
+    for number, action in enumerate(actions, start=1):
+        if not isinstance(action, dict):
+            problems.append(f"action {number} is not an object")
+            continue
+        try:
+            _dispatch_action(action, services)
+        except Exception as error:  # noqa: BLE001 - one bad action must not stop the rest
+            problems.append(f"action {number} ({action.get('type', '?')}) failed: {error}")
+    if not problems:
+        return result
+    applied = len(actions) - len(problems)
+    return EngineResult(
+        ok=False,
+        response=result.response,
+        error=f"{applied} of {len(actions)} actions applied; " + "; ".join(problems) + ".",
+    )
 
 
 def _handler_for(manifest: ExtensionManifest, command_id: str) -> str:

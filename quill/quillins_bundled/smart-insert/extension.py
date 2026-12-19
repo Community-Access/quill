@@ -167,7 +167,7 @@ def insert_log_entry(api: object) -> None:
     fmt = str(_get(api, "timestamp_format", "long"))
     custom_fmt = str(_get(api, "custom_timestamp_format", ""))
     stamp = _log_timestamp(fmt, custom_fmt)
-    api.write(stamp + "\n")  # type: ignore[union-attr]
+    api.insert_text(stamp + "\n")  # type: ignore[union-attr]
     api.announce("Log timestamp inserted. Type your entry.")  # type: ignore[union-attr]
 
 
