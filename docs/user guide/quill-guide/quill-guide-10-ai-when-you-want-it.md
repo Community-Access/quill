@@ -1039,6 +1039,28 @@ could not finish starts "The task could not finish." The AI's own short
 summary follows in the conversation. The conversation and status fill in
 quietly; `Shift+Tab` takes you to them.
 
+**When a task stops early, it says which part failed.** A task that could not
+finish says, in one sentence, whether it was your sign-in, the network, the
+AI service refusing, one of the task's tools, or a fault in QUILL itself, and
+what to do next. Nothing is ever retried for you. The service's own words,
+for a support request, are on the next line of the conversation, and are not
+spoken. When the AI declines a request, or answers with nothing, the task
+ends "Declined." instead: nothing was changed, and it is not sent again.
+
+**A usage limit pauses the task.** When your plan or service says a limit is
+reached, the task pauses rather than failing, and says when the limit resets
+if the service said so, for example "Paused: your GitHub Copilot limit is
+reached, it resets at 3:40 PM." The status line says the same. Nothing is
+sent again until you choose **Resume**, which sends your last instruction
+again from where your document is now; **Stop** ends the pause instead.
+
+**Broader approvals stay in sight.** When you choose **Allow for this task**,
+the conversation records what you allowed, and the status line says "Some
+steps allowed for this task" until the task ends. In a project, Run commands
+without asking is noted at the start of every turn and stays in the status
+line. **Ask First** turns every one of them off at once, even while a task is
+running, and from then on each step asks again.
+
 **What a task can use.** By default, QUILL's own document tools: reading the
 outline, a section, the selection or the whole document, checking
 accessibility, proposing an edit, and running a short list of QUILL commands

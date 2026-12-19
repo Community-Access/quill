@@ -15,18 +15,15 @@ test doubles.
 
 from __future__ import annotations
 
-import re
 import time
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.transcription.recording_output import RecordingOutput
 from quill.core.windows_dictation.audio_file import RATE, AudioSource, first_seconds, open_audio
-from quill.core.windows_dictation.composer import compose
-from quill.core.windows_dictation.editing import _CONTINUATIONS
 from quill.core.windows_dictation.file_segments import Segment, Segmenter, silero_segmenter
 from quill.core.windows_dictation.file_transcript import (
     FileTranscript,
@@ -35,9 +32,7 @@ from quill.core.windows_dictation.file_transcript import (
     clamp_phrases,
     timestamp,
 )
-from quill.core.windows_dictation.options import clean_phrase
-from quill.core.windows_dictation.parser import Piece, RecognizedPhrase, parse, words_from_text
-from quill.core.windows_dictation.vocabulary import Command, vocabulary_for
+from quill.core.windows_dictation.file_writer import _Writer, commands_written_sentence
 from quill.core.windows_dictation.whole_turns import (
     JOIN_GAP_SECONDS,
     PIECE_SECONDS,
@@ -78,8 +73,6 @@ _CLOUD_UNIT_SECONDS = 60.0
 _HINTED_UNIT_SECONDS = PIECE_SECONDS
 #: Between joined phrases in one OpenAI request, at most this much quiet.
 _JOIN_GAP_SECONDS = JOIN_GAP_SECONDS
-_WORD = re.compile(r"[a-z0-9']+")
-_GLUED_CURRENCY = re.compile(r"(?<=[a-z])(?=[$\u00a3\u20ac]\d)")
 
 
 class FileTranscribeError(CodedError):
@@ -229,110 +222,6 @@ def openai_engine(
         return ""
 
     return recognise
-
-
-@dataclass
-class _Writer:
-    """The transcript as it grows: paragraphs, tidied the way dictation tidies."""
-
-    job: FileJob
-    rewrite: Callable[[str], str] | None = None
-    paragraphs: list[Paragraph] = field(default_factory=list)
-    _text: str = ""
-    _start: float = 0.0
-    #: Each phrase's written length, and its (start, end): a paragraph's text is
-    #: exactly these pieces in order, so a phrase's text is its slice of it.
-    _pieces_added: list[int] = field(default_factory=list)
-    _times: list[tuple[float, float]] = field(default_factory=list)
-    _auto_period: bool = False
-    #: Who is speaking now, for an engine that names speakers.
-    speaker: str = ""
-
-    def break_paragraph(self) -> None:
-        text = self._text.strip()
-        if text:
-            self.paragraphs.append(Paragraph(self._start, text, self._phrases(), self.speaker))
-        self._text = ""
-        self._pieces_added = []
-        self._times = []
-        self._auto_period = False
-
-    def _phrases(self) -> tuple[Phrase, ...]:
-        out, at = [], 0
-        for size, (start, end) in zip(self._pieces_added, self._times, strict=True):
-            piece, at = self._text[at : at + size].strip(), at + size
-            if piece:
-                out.append(Phrase(start, max(start, end), piece, self.speaker))
-        return tuple(out)
-
-    def add(self, heard: str, start: float, end: float, *, carry_on: bool = True) -> None:
-        """One phrase's words. *carry_on* False keeps a full stop the engine
-        wrote: within one recognised turn the punctuation is the engine's own,
-        not a breath's."""
-        # Parakeet's tokens join a currency sign to the word before it
-        # ("about$12,000", measured 2026-10-05); a space puts it back.
-        heard = _GLUED_CURRENCY.sub(" ", " ".join(heard.split()))
-        if not heard:
-            return
-        if self.rewrite is not None:
-            try:
-                heard = " ".join(self.rewrite(heard).split()) or heard
-            except Exception:  # noqa: BLE001 - a broken profile never stops a transcription
-                pass
-        phrase = clean_phrase(
-            RecognizedPhrase(words_from_text(heard), text=heard),
-            remove_fillers=self.job.remove_fillers,
-            strip_punctuation=False,
-            language=self.job.language,
-        )
-        if self.job.obey_commands:
-            parsed = parse(phrase, vocabulary=vocabulary_for(self.job.language))
-            if parsed.command is Command.SCRATCH:
-                self._scratch()
-                return
-            if parsed.command is not None:
-                return  # editing commands mean nothing in a recording
-            pieces, auto = parsed.pieces, parsed.auto_period
-        else:
-            pieces = tuple(Piece(word.display) for word in phrase.words if word.display)
-            last = pieces[-1].text if pieces else ""
-            auto = last.endswith(".") and not last.endswith("..")
-        if not pieces:
-            return
-        if not self._text:
-            self._start = start
-        if carry_on:
-            pieces = self._carry_on(pieces)
-        written = compose(
-            pieces, before=self._text[-300:], dash=self.job.dash, close_paragraphs=True
-        )
-        if not written.strip():
-            return
-        self._text += written
-        self._pieces_added.append(len(written))
-        self._times.append((start, end))
-        self._auto_period = auto
-
-    def _carry_on(self, pieces: tuple[Piece, ...]) -> tuple[Piece, ...]:
-        """Take back a full stop a breath put in, when this phrase continues it."""
-        first = pieces[0]
-        if not self._auto_period or first.mark is not None or not self._text.endswith("."):
-            return pieces
-        word = "".join(_WORD.findall(first.text.lower()))
-        if word not in _CONTINUATIONS:
-            return pieces
-        self._text = self._text[:-1]
-        if self._pieces_added:
-            self._pieces_added[-1] -= 1
-        lowered = first.text[:1].lower() + first.text[1:] if first.text != "I" else first.text
-        return (Piece(lowered, first.mark, first.verbatim), *pieces[1:])
-
-    def _scratch(self) -> None:
-        if self._pieces_added:
-            size = self._pieces_added.pop()
-            self._times.pop()
-            self._text = self._text[:-size] if size else self._text
-            self._auto_period = False
 
 
 @dataclass
@@ -536,7 +425,10 @@ class FileTranscriber:
         writer.break_paragraph()
         audio = source.duration or heard / RATE
         paragraphs = clamp_phrases(tuple(writer.paragraphs), audio)
-        transcript = FileTranscript(paragraphs, audio, 0.0, notice)
+        said = commands_written_sentence(writer.commands_written)
+        transcript = FileTranscript(
+            paragraphs, audio, 0.0, " ".join(part for part in (notice, said) if part)
+        )
         if first:
             transcript = first.label(transcript)
         elif self.job.find_speakers:

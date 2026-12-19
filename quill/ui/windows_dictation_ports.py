@@ -42,6 +42,9 @@ _ANCHOR_CHARS = 40
 #: How long after a phrase is written its words are read back -- long enough
 #: for the editor's own reaction to the edit to have been said first.
 _READ_BACK_DELAY_MS = 250
+#: Positions line_bounds reads first either side of the caret; doubled until
+#: the line's end is inside.
+_LINE_WINDOW = 4000
 
 
 def _shared() -> Any:
@@ -209,15 +212,33 @@ class EditorDocument:
         self._edited()
 
     def line_bounds(self) -> tuple[int, int]:
+        """The caret's logical line, however long it is (#4511).
+
+        Reads a window either side of the caret and doubles it until a newline
+        or the document's edge is inside, so a short line reads little and a
+        long one is never cut off at the window's edge.
+        """
         control = self._control
         caret = control.GetInsertionPoint()
         last = control.GetLastPosition()
-        before = control.GetRange(max(0, caret - 4000), caret)
-        after = control.GetRange(caret, min(last, caret + 4000))
+        span = _LINE_WINDOW
+        while True:
+            low = max(0, caret - span)
+            before = control.GetRange(low, caret)
+            if low == 0 or "\n" in before:
+                break
+            span *= 2
+        span = _LINE_WINDOW
+        while True:
+            high = min(last, caret + span)
+            after = control.GetRange(caret, high)
+            newline = after.find("\n")
+            if high >= last or newline >= 0:
+                break
+            span *= 2
         # native_length, not len: the control counts an emoji as two positions
         # and GetRange hands it back as one character.
         start = caret - native_length(before[before.rfind("\n") + 1 :])
-        newline = after.find("\n")
         end = caret + native_length(after[:newline] if newline >= 0 else after)
         return start, end
 

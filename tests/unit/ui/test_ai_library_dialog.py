@@ -176,3 +176,38 @@ def test_agent_tab_has_no_promote_or_delete(wx_app, tmp_path):
     finally:
         dlg.close()
         frame.Destroy()
+
+
+def _mnemonics(labels):
+    from quill.tools.check_access_keys import mnemonic_of
+
+    return [m for m in (mnemonic_of(label) for label in labels) if m]
+
+
+def test_each_page_claims_every_access_key_once(wx_app, tmp_path):
+    """#3513: Delete/Details, Build/Disable/Enable and Remove/Promote shared letters.
+
+    The verbs come from a tuple table GATE-14 cannot read, so this test reads the
+    built window instead: every static label and verb button on a page, both
+    states of the Enable/Disable toggle, and the dialog's own buttons.
+    """
+    frame, dlg, _lib, _store = _make(wx_app, tmp_path)
+    try:
+        chrome = [
+            child.GetLabel() for child in dlg.dialog.GetChildren() if isinstance(child, wx.Button)
+        ]
+        for page in (dlg._prompt_page, dlg._skill_page, dlg._agent_page):
+            toggle = page._buttons.get("toggle")
+            labels = [
+                child.GetLabel()
+                for child in page.panel.GetChildren()
+                if isinstance(child, (wx.Button, wx.StaticText)) and child is not toggle
+            ]
+            states = ["Ena&ble", "Disa&ble"] if toggle is not None else [""]
+            for state in states:
+                window = [*labels, state, *chrome]
+                keys = _mnemonics(window)
+                assert len(keys) == len(set(keys)), repr((page._kind, window))
+    finally:
+        dlg.close()
+        frame.Destroy()

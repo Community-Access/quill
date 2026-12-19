@@ -710,3 +710,25 @@ def test_a_notebook_opened_as_a_summary_cannot_be_saved_over_the_original(tmp_pa
     with pytest.raises(UnsupportedSaveFormatError):
         write_document_as(document, target)
     assert target.read_text(encoding="utf-8") == original
+
+
+class _PaddedWorksheet:
+    """A sheet whose declared width runs far past its content (#2858)."""
+
+    title = "Padded"
+
+    def iter_rows(self, values_only: bool = True):
+        yield ("Name", "Score") + (None,) * 498
+        yield ("Ada", 3) + ("",) * 498
+
+
+def test_spreadsheet_padding_past_the_column_cap_is_not_reported_as_truncation() -> None:
+    # #2858: openpyxl pads rows to the declared width; empty padding past the
+    # cap is not content, so the reader must not claim it cut anything.
+    from quill.io.office_sheets import render_workbook
+
+    notes: list[str] = []
+    text = render_workbook(_StubWorkbook([_PaddedWorksheet()]), notes)
+
+    assert "| Name | Score |" in text
+    assert notes == []

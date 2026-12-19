@@ -111,11 +111,14 @@ PROFILES: tuple[ConvertProfile, ...] = (
         name="instructor_handout",
         label="Instructor Handout",
         description=(
-            "Produce a Word document with line numbers on every line and "
-            "table of contents from the headings. Useful when you are handing "
-            "a draft out for inline comments."
+            "Produce a Word document that opens with a table of contents "
+            "built from the headings. Useful when you are handing a draft out "
+            "for inline comments."
         ),
-        flags=("--standalone", "--number-lines"),
+        # Not --number-lines: Pandoc has no such option (it is a code-block
+        # attribute) and exits "Unknown option", so this profile never ran
+        # (#2846). Word line numbering is a page setting Pandoc cannot set.
+        flags=("--standalone", "--toc"),
         target_format="docx",
     ),
     ConvertProfile(

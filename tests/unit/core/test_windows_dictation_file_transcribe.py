@@ -175,6 +175,30 @@ def test_obeyed_commands_write_marks_and_scratch_that() -> None:
     assert text.endswith("see you soon.")
 
 
+def test_obeyed_editing_commands_keep_the_words_and_say_so() -> None:
+    """#3572: nothing in a recording can act on an editing command, so its words
+    are written, with a notice, instead of vanishing from the transcript."""
+    phrases = [
+        (1.0, 2.0, "The meeting opened."),
+        (4.0, 1.0, "Select next."),
+        (6.5, 1.0, "Undo."),
+        (9.0, 1.0, "Select the second option"),
+    ]
+    transcript, _sent = _run(phrases, obey_commands=True)
+    text = transcript.text().lower()
+    assert "select next" in text
+    assert "undo" in text
+    assert "select the second option" in text
+    assert "3 phrases sounded like editing commands" in transcript.notice
+
+
+def test_scratch_that_is_still_honoured_without_a_notice() -> None:
+    phrases = [(1.0, 2.0, "this is wrong."), (3.5, 1.0, "scratch that"), (5.0, 1.0, "Hello.")]
+    transcript, _sent = _run(phrases, obey_commands=True)
+    assert "wrong" not in transcript.text()
+    assert "editing command" not in transcript.notice
+
+
 def test_fillers_go_only_when_dictation_removes_them() -> None:
     phrases = [(1.0, 2.0, "Um, so the plan is ready.")]
     kept, _ = _run(phrases)

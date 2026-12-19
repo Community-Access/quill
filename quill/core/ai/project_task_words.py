@@ -58,6 +58,11 @@ NO_TASK_RUNNING = "No agent task is running."
 PROJECT_CLOSED = "The project is closed."
 STOP_FIRST = "A project task is running. Stop it, or let it finish, before closing the project."
 BYPASS_ON_STATUS = "Commands run without asking"
+#: Written at the start of every turn while the bypass is on (#2578).
+BYPASS_TURN_NOTE = (
+    "Commands run without asking in this project, this turn included. Ask First "
+    "turns that off and asks before each command again."
+)
 BYPASS_CONFIRM = (
     "Run commands without asking in this project? The agent will run any command "
     "it chooses without showing it to you first, except pushing, publishing and "
@@ -221,7 +226,12 @@ def turn_summary(
     commands: list[str],
 ) -> str:
     """The closing sentence for one turn, from what actually happened."""
-    lead = {"cancelled": "Stopped.", "error": "The turn could not finish."}.get(status, "Done.")
+    lead = {
+        "cancelled": "Stopped.",
+        "error": "The turn could not finish.",
+        "declined": "Declined.",
+        "paused": "Paused.",
+    }.get(status, "Done.")
     parts: list[str] = []
     if written:
         parts.append("Changed " + _join(written))

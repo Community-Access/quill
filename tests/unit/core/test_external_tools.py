@@ -137,3 +137,59 @@ def test_libreoffice_executable_prefers_path_when_available(monkeypatch):
     )
     monkeypatch.setattr("quill.core.external_tools.sys.platform", "darwin")
     assert libreoffice_executable() == "/usr/local/bin/soffice"
+
+
+def test_tool_version_runs_through_safe_subprocess_once_per_file(
+    monkeypatch, tmp_path: Path
+) -> None:
+    # #3044: every status lookup re-ran "<tool> --version" through a raw
+    # subprocess.run. The probe now goes through safe_subprocess and is cached
+    # until the executable itself changes.
+    import subprocess
+
+    from quill.core import external_tools
+
+    executable = tmp_path / "pandoc.exe"
+    executable.write_text("v1", encoding="utf-8")
+    calls: list[list[str]] = []
+
+    def fake_run(args, *, timeout_seconds=30.0, **_kwargs):
+        calls.append(list(args))
+        return subprocess.CompletedProcess(args, 0, stdout=f"pandoc {len(calls)}\n", stderr="")
+
+    monkeypatch.setattr("quill.stability.safe_subprocess.run_subprocess_safely", fake_run)
+    monkeypatch.setattr(
+        "quill.core.external_tools.subprocess.run",
+        lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("raw subprocess.run")),
+    )
+    monkeypatch.setattr(external_tools, "_version_cache", {})
+
+    assert external_tools._tool_version(executable) == "pandoc 1"
+    assert external_tools._tool_version(executable) == "pandoc 1"
+    assert len(calls) == 1
+
+    executable.write_text("version two", encoding="utf-8")
+    assert external_tools._tool_version(executable) == "pandoc 2"
+
+
+def test_tool_statuses_are_probed_side_by_side(monkeypatch) -> None:
+    # #3044: four slow tools probed one after another cost four timeouts.
+    # Every probe must be in flight at once, or this barrier never opens.
+    import threading
+
+    from quill.core import external_tools
+
+    count = len(external_tools.TOOL_DEFINITIONS)
+    barrier = threading.Barrier(count, timeout=5)
+
+    def slow_detect(definition):
+        barrier.wait()
+        return external_tools.ExternalToolStatus(
+            definition=definition, installed=False, path=None, source="missing", version=None
+        )
+
+    monkeypatch.setattr(external_tools, "detect_tool", slow_detect)
+
+    statuses = external_tools.get_external_tool_statuses()
+
+    assert [s.definition for s in statuses] == list(external_tools.TOOL_DEFINITIONS)

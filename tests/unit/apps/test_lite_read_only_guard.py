@@ -176,3 +176,92 @@ def test_the_command_palette_goes_through_the_guard(lite_window, lite_data, tmp_
     _run_guarded(win, "cmd_upper_case")
     assert win.control.GetValue() == DOC
     assert win.announcements[-1] == READ_ONLY_REFUSAL
+
+
+# #3227: Move Section To and both spelling commands write through
+# replace_as_one_undo, which a read-only control still obeys, so the guard has
+# to refuse them by name -- before any chooser opens, so a listener is never
+# walked through a choice that cannot be applied.
+
+SPELL_DOC = "the quick brxwn fox\n"
+
+
+def _guarded(lite_window, tmp_path: Path, text: str, cursor: int):
+    path = tmp_path / "Reference Book.md"
+    path.write_text(text, encoding="utf-8")
+    win = lite_window(text, cursor=cursor)
+    win.path = path
+    win._language_override = "markdown"
+    win._spell_dictionary_cache = {"the", "quick", "brown", "fox"}
+    win.cmd_toggle_read_only()
+    win.control.SetInsertionPoint(cursor)
+    return win
+
+
+def _assert_refused_and_untouched(win, text: str) -> None:
+    assert win.control.GetValue() == text
+    assert win.modified is False
+    assert win.announcements[-1] == READ_ONLY_REFUSAL
+
+
+def test_move_section_to_is_refused_while_locked(
+    lite_window, lite_data, tmp_path, monkeypatch
+) -> None:
+    outline = "# Top\n\ntop\n\n## Bread\n\nbread\n\n## Soup\n\nsoup\n"
+    asked: list[str] = []
+
+    def choose(_parent, *, choices, **_kwargs):
+        asked.append("chooser")
+        rows = list(choices)
+        return next(row for row in rows if "Bread" in row or "Before" in row)
+
+    monkeypatch.setattr("quill.apps.lite_dialogs.choose_searchable", choose)
+    win = _guarded(lite_window, tmp_path, outline, outline.index("## Soup"))
+
+    win.run_unless_read_only("cmd_move_section_to")
+
+    assert asked == []
+    _assert_refused_and_untouched(win, outline)
+
+
+def test_spelling_suggestions_are_refused_while_locked(
+    lite_window, lite_data, lite_dialogs, tmp_path
+) -> None:
+    lite_dialogs.answer("choose_from_rows", "brown")
+    win = _guarded(lite_window, tmp_path, SPELL_DOC, 13)
+
+    win.run_unless_read_only("cmd_spell_word_at_cursor")
+
+    assert lite_dialogs.names() == []
+    _assert_refused_and_untouched(win, SPELL_DOC)
+
+
+def test_the_spelling_review_is_refused_while_locked(
+    lite_window, lite_data, lite_dialogs, tmp_path
+) -> None:
+    win = _guarded(lite_window, tmp_path, SPELL_DOC, 0)
+
+    win.run_unless_read_only("cmd_spell_review")
+
+    assert "review_textctrl" not in lite_dialogs.names()
+    _assert_refused_and_untouched(win, SPELL_DOC)
+
+
+def test_a_context_menu_suggestion_is_refused_while_locked(
+    lite_window, lite_data, tmp_path
+) -> None:
+    from quill.core.spelling.context_menu import spelling_context
+
+    win = _guarded(lite_window, tmp_path, SPELL_DOC, 13)
+    context = spelling_context(SPELL_DOC, 13, {"the", "quick", "brown", "fox"})
+    assert context is not None
+
+    win._replace_from_context(context, "brown")
+
+    _assert_refused_and_untouched(win, SPELL_DOC)
+
+
+def test_spelling_navigation_still_works_while_locked(lite_window, lite_data, tmp_path) -> None:
+    win = _guarded(lite_window, tmp_path, SPELL_DOC, 0)
+    assert win.refuse_while_read_only("cmd_next_misspelling") is False
+    assert win.refuse_while_read_only("cmd_previous_misspelling") is False

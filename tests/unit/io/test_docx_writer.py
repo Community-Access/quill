@@ -81,3 +81,25 @@ def test_write_docx_roundtrips_through_file(tmp_path: Path) -> None:
     reopened = docx.Document(str(target))
     sizes = [r.font.size.pt for p in reopened.paragraphs for r in p.runs if r.font.size]
     assert 24 in sizes
+
+
+def test_control_characters_in_font_name_and_link_target_are_stripped() -> None:
+    # #3642: run text was already sanitized, but the font name and the
+    # hyperlink relationship target went into the XML raw, so a stray
+    # control character made python-docx refuse the whole document.
+    import io
+
+    import docx
+
+    from quill.io.rtf_model import InlineSpan, RichDocument, RichParagraph
+
+    span = InlineSpan(text="link", href="https://exa\x0bmple.com/", font_family="Ari\x01al")
+    built = rich_to_docx(RichDocument(paragraphs=[RichParagraph(spans=[span])]))
+    buffer = io.BytesIO()
+    built.save(buffer)
+
+    reopened = docx.Document(io.BytesIO(buffer.getvalue()))
+    targets = [rel.target_ref for rel in reopened.part.rels.values() if rel.is_external]
+    assert targets == ["https://example.com/"]
+    xml = reopened.element.xml
+    assert 'w:ascii="Arial"' in xml

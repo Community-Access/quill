@@ -407,6 +407,40 @@ def test_pull_section_offers_only_uninstalled_recommendations(wx_app, monkeypatc
         frame.Destroy()
 
 
+def _window_mnemonics(window):
+    from quill.tools.check_access_keys import mnemonic_of
+
+    keys = []
+    for child in window.GetChildren():
+        if not child.IsShown():
+            continue
+        if isinstance(child, (wx.Button, wx.StaticText, wx.CheckBox, wx.RadioButton)):
+            key = mnemonic_of(child.GetLabel())
+            if key:
+                keys.append((key, child.GetLabel()))
+        keys.extend(_window_mnemonics(child))
+    return keys
+
+
+def test_model_step_access_keys_are_unique_with_the_pull_section(wx_app, monkeypatch):
+    """#3553: Default provider and Pull a model both took P; List and Pull model both L."""
+    frame, dlg = _wizard(wx_app)
+    monkeypatch.setattr(ob, "ollama_installed_models", lambda host="": [])
+    try:
+        dlg._added = [("ollama", ob.ONDEVICE_PROVIDER_OPTION.name)]
+        dlg._provider, dlg._provider_name = "ollama", ob.ONDEVICE_PROVIDER_OPTION.name
+        dlg._path = "cloud"
+        dlg._step = _STEP_MODEL
+        dlg._render()
+        assert dlg._pull_btn  # the optional section is present
+        keys = _window_mnemonics(dlg.dialog)
+        letters = [key for key, _label in keys]
+        assert len(letters) == len(set(letters)), keys
+    finally:
+        dlg.close()
+        frame.Destroy()
+
+
 def test_pull_model_success_selects_it_as_the_model(wx_app, monkeypatch):
     frame, dlg = _wizard(wx_app)
 

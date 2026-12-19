@@ -2,6 +2,21 @@
 
 ## 1.0.0
 
+### Agent tasks: plain failures, paused limits and Ask First (2026-12-18)
+
+- When a document or project task stops early, it says which part failed --
+  your sign-in, the network, the AI service refusing, a usage limit, one of the
+  task's tools, or QUILL itself -- and what to do next, instead of the
+  service's raw message. The raw words follow on the next line of the
+  conversation, unspoken. Nothing is retried automatically.
+- A declined or empty reply ends the task as Declined, not as a failure.
+- A usage or rate limit pauses the task, saying when it resets when the
+  service said so. Only Resume sends it again; Stop ends the pause.
+- Allow for this task is recorded in the conversation and shown in the status
+  line for the rest of the task, and a project's Run commands without asking
+  is noted at the start of every turn. The new Ask First button turns them all
+  off in one step.
+
 ### WordPress image and bulk-role fixes (2026-12-17)
 
 - A completed Paste Image or Picture Maker upload stays tied to the document

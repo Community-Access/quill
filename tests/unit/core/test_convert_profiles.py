@@ -84,3 +84,49 @@ def test_plain_text_profile_locks_to_plain_text() -> None:
     # No flags that would inject markup into the output.
     for flag in plain.flags:
         assert not flag.startswith("--html"), flag
+
+
+# Every long option Pandoc 3.x accepts that a profile uses. A flag outside this
+# set is a typo or an invented option, and Pandoc exits "Unknown option" (#2846).
+_KNOWN_PANDOC_OPTIONS = frozenset({
+    "--standalone",
+    "--toc",
+    "--toc-depth",
+    "--html-q-tags",
+    "--mathml",
+    "--wrap",
+    "--strip-comments",
+})
+
+
+def test_every_profile_flag_is_a_real_pandoc_option() -> None:
+    for profile in convert_profiles.PROFILES:
+        for flag in profile.flags:
+            assert flag.split("=", 1)[0] in _KNOWN_PANDOC_OPTIONS, (profile.name, flag)
+
+
+def test_instructor_handout_delivers_the_table_of_contents_it_promises() -> None:
+    # #2846: the description promised a table of contents and line numbers,
+    # but the flags had no --toc and an option Pandoc does not have.
+    profile = convert_profiles.get_profile("instructor_handout")
+    assert profile is not None
+    assert "--toc" in profile.flags
+    assert "table of contents" in profile.description
+    assert "line number" not in profile.description
+
+
+def test_profile_flags_are_accepted_by_the_installed_pandoc() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    pandoc = shutil.which("pandoc")
+    if pandoc is None:
+        pytest.skip("Pandoc is not installed")
+    help_text = subprocess.run(
+        [pandoc, "--help"], capture_output=True, text=True, timeout=30, check=False
+    ).stdout
+    for profile in convert_profiles.PROFILES:
+        for flag in profile.flags:
+            assert flag.split("=", 1)[0] in help_text, (profile.name, flag)

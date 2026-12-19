@@ -18,7 +18,15 @@ from __future__ import annotations
 from quill.core.ai.connection_caps import CODEX, COPILOT, OWN_KEY
 
 __all__ = [
+    "ALREADY_ASKING",
     "APPROVAL_TITLE",
+    "ASK_FIRST_DONE",
+    "GRANTS_STATUS",
+    "HOLD_ENDED",
+    "NOTHING_TO_RESUME",
+    "RESUMED",
+    "details_line",
+    "task_grant_note",
     "NO_ENGINE",
     "STOPPING",
     "TITLE",
@@ -39,6 +47,16 @@ _USING: dict[str, str] = {
 }
 
 WORKING = "Working."
+
+# -- broader approval modes (#2578): named when on, shown all turn, one step back -- #
+GRANTS_STATUS = "Some steps allowed for this task"
+ASK_FIRST_DONE = "Asking first again. Every step that changes something asks before it happens."
+ALREADY_ASKING = "Every step already asks first."
+
+# -- a task held at a provider's limit (#2617) ------------------------------------ #
+RESUMED = "Resumed at your request, from where the task paused."
+NOTHING_TO_RESUME = "There is no paused task to resume."
+HOLD_ENDED = "Stopped. The paused task will not resume."
 STOPPING = "Stopping."
 NO_ENGINE = "Document tasks need an AI connection that can run tasks. Press Ctrl+4 to choose one."
 
@@ -67,3 +85,17 @@ def engine_name(connection: str) -> str:
     if connection == OWN_KEY:
         return "Your selected AI"
     return "GitHub Copilot"
+
+
+def task_grant_note(summary: str) -> str:
+    """The transcript's record of "Allow for this task", naming its scope (#2578)."""
+    what = summary.strip().rstrip(".")
+    return (
+        f"Allowed for this task: {what}. Steps like this one now run without asking "
+        "until this task ends; the next task asks afresh. Ask First puts it back now."
+    )
+
+
+def details_line(detail: str) -> str:
+    """A failure's raw words, one line below its plain sentence, never spoken (#2612)."""
+    return f"Details: {detail.strip()}"
