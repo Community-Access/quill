@@ -10,11 +10,13 @@ spreads :data:`WORKBENCH_KEYMAPS` once rather than importing each table.
 from __future__ import annotations
 
 from quill.core.github.workbench_window_menu import WORKBENCH_KEYMAP_ID, WORKBENCH_KEYS
+from quill.core.wordpress.press_keys import PRESS_KEYS
 from quill.core.wordpress.workbench_window_menu import WORDPRESS_KEYMAP_ID, WORDPRESS_KEYS
 
 __all__ = ["WORKBENCH_KEYMAPS"]
 
 WORKBENCH_KEYMAPS: dict[str, dict[str, str]] = {
+    "quillpress": PRESS_KEYS,
     WORKBENCH_KEYMAP_ID: dict(WORKBENCH_KEYS),  # the GitHub Workbench window (PRD Part C)
     WORDPRESS_KEYMAP_ID: dict(WORDPRESS_KEYS),  # the WordPress Workbench window (PRD Part C)
 }

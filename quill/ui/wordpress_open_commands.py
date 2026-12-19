@@ -45,6 +45,11 @@ class WordPressOpenCommands:
         )
 
     def _choose_kind(self, profile: st.SiteProfile, api: Any, kinds: list[tuple[str, str]]) -> None:
+        if getattr(self.host, "press_open", False):
+            from quill.ui.wordpress_press_open import show
+
+            show(self, profile, api, kinds)
+            return
         kind_index = dlg.ask_choice(
             self.host.parent,
             self.host.show_modal,
@@ -127,6 +132,15 @@ class WordPressOpenCommands:
         window.Destroy()
 
     def open_item(self, profile: st.SiteProfile, kind: str, item_id: int) -> None:
+        focus = getattr(self.host, "focus_editor", None)
+        current = self.local.copy_for_path(self.host.current_path()) if focus else None
+        if current and (current.site_id, current.kind, current.remote_id) == (
+            profile.id,
+            kind,
+            item_id,
+        ):
+            focus()
+            return
         existing = self.local.find(profile.id, kind, item_id)
         if existing is not None:
             path = self.local.document_path(existing)

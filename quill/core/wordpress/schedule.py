@@ -116,18 +116,52 @@ def parse_schedule(
     date_text: str, time_text: str, zone_key: str, *, now: datetime | None = None
 ) -> datetime:
     """An aware moment in the future, or :class:`ScheduleError` saying what to fix."""
+    zone = zone_for(zone_key)
+    instant = now or datetime.now(UTC)
+    today = instant.astimezone(zone).date()
+    words = " ".join(date_text.lower().split())
+    elapsed = re.fullmatch(r"in (\d{1,4}) (hour|minute)s?", words)
+    if elapsed:
+        amount = int(elapsed[1])
+        delta = timedelta(hours=amount) if elapsed[2] == "hour" else timedelta(minutes=amount)
+        when = (instant.astimezone(UTC) + delta).astimezone(zone)
+        if not amount:
+            raise ScheduleError("Choose a time in the future.")
+        return when
+    weekdays = "monday tuesday wednesday thursday friday saturday sunday".split()
+    months = (
+        "january february march april may june july august september october november december"
+    ).split()
+    phrase = re.fullmatch(
+        r"(tomorrow|next [a-z]+|[a-z]+ \d{1,2}|\d{4}-\d{2}-\d{2})(?: (.+))?", words
+    )
     try:
-        day = date.fromisoformat(date_text.strip())
-    except ValueError as exc:
+        if not phrase:
+            raise ValueError
+        day_text, inline_time = phrase.groups()
+        if day_text == "tomorrow":
+            day = today + timedelta(days=1)
+        elif day_text.startswith("next "):
+            offset = (weekdays.index(day_text[5:]) - today.weekday()) % 7
+            day = today + timedelta(days=offset or 7)
+        elif day_text[0].isalpha():
+            name, number = day_text.split()
+            month = next(i for i, m in enumerate(months, 1) if name in (m, m[:3]))
+            day = date(today.year, month, int(number))
+        else:
+            day = date.fromisoformat(day_text)
+    except (ValueError, StopIteration) as exc:
         raise ScheduleError(
-            "Type the date as year, month and day, for example 2026-11-20."
+            "Type the date as year, month and day, for example 2026-11-20, or try tomorrow 3pm."
         ) from exc
-    clock = _parse_time(time_text)
+    clock_text = (inline_time or time_text).strip().lower()
+    clock = _parse_time({"noon": "12:00", "midnight": "00:00"}.get(clock_text, clock_text))
     if clock is None:
         raise ScheduleError("Type the time as 24-hour hours and minutes, or like 4:15 PM.")
     naive = datetime(day.year, day.month, day.day, clock[0], clock[1])
-    zone = zone_for(zone_key)
     when = naive.astimezone() if zone is None else naive.replace(tzinfo=zone)
+    if when.astimezone(UTC).astimezone(zone).replace(tzinfo=None) != naive:
+        raise ScheduleError("That time does not exist in this time zone, so choose another time.")
     problem = validate_scheduled_publish_time(when, now=now)
     if problem:
         raise ScheduleError(problem)
@@ -257,7 +291,8 @@ def find_landed(
     slug: str,
     since_gmt: str,
     item_id: int = 0,
-    content: str = "",
+    content: str | None = None,
+    statuses: tuple[str, ...] = (),
 ) -> Item | None:
     """Did a send that was never confirmed reach the site? (wordpress.md 5.10)
 
@@ -265,12 +300,38 @@ def find_landed(
     *since_gmt* and now holds exactly what was sent. For a new item, the site
     is searched by title (and slug) for one changed since the send began.
     """
-    slack = (_stamp(since_gmt) or datetime.min) - timedelta(minutes=5)
+
+    def uncertain() -> WordPressApiError:
+        return WordPressApiError(
+            "QUILL could not confirm this send, so check the site before sending again."
+        )
+
+    def check_payload(raw: Any) -> Item:
+        if not isinstance(raw, dict) or not isinstance(raw.get("id"), int) or raw["id"] <= 0:
+            raise uncertain()
+        if statuses and (
+            not raw.get("status")
+            or not all(
+                isinstance(raw.get(field), dict) and isinstance(raw[field].get("raw"), str)
+                for field in ("title", "content")
+            )
+        ):
+            raise uncertain()
+        return item_from_payload(raw, kind)
+
+    start = _stamp(since_gmt)
+    if start is None:
+        raise uncertain()
+    slack = start - timedelta(minutes=5)
     if item_id:
         raw = api.get(f"{kind_route(kind)}/{item_id}", context="edit")
-        item = item_from_payload(raw, kind)
-        changed = _stamp(item.modified_gmt) or datetime.min
-        same = item.title == title and (not content or item.content == content)
+        if not isinstance(raw, dict) or raw.get("id") != item_id:
+            raise uncertain()
+        item = check_payload(raw)
+        changed = _stamp(item.modified_gmt)
+        if not changed or (statuses and item.status not in statuses):
+            raise uncertain()
+        same = item.title == title and (content is None or item.content == content)
         return item if changed >= slack and same else None
     params: dict[str, Any] = {
         "context": "edit",
@@ -283,12 +344,31 @@ def find_landed(
         params["slug"] = slug
     else:
         params["search"] = title
-    rows = api.get(kind_route(kind), **params)
-    for raw in rows if isinstance(rows, list) else []:
-        if not isinstance(raw, dict):
-            continue
-        item = item_from_payload(raw, kind)
-        changed = _stamp(item.modified_gmt) or datetime.min
-        if changed >= slack and (item.title == title or (slug and item.slug == slug)):
-            return item
-    return None
+    match = None
+    for page in range(1, 101):
+        try:
+            rows = api.get(kind_route(kind), page=page, **params)
+        except WordPressApiError as exc:
+            if page > 1 and exc.wp_code == "rest_post_invalid_page_number":
+                return match
+            raise
+        if not isinstance(rows, list):
+            raise uncertain()
+        for raw in rows:
+            item = check_payload(raw)
+            changed = _stamp(item.modified_gmt)
+            if not changed:
+                raise uncertain()
+            if changed < slack or (item.title != title and not (slug and item.slug == slug)):
+                continue
+            if (
+                match is not None
+                or item.title != title
+                or (content is not None and item.content != content)
+                or (statuses and item.status not in statuses)
+            ):
+                raise uncertain()
+            match = item
+        if len(rows) < params["per_page"]:
+            return match
+    raise uncertain()

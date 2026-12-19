@@ -10,6 +10,13 @@ it assumes ``self.editor``, ``self.frame``, ``self.settings``, ``self.document``
 from __future__ import annotations
 
 
+def _caret_index(editor, text: str) -> int:
+    """The caret as an index into *text*: the control counts an emoji as two (#4526)."""
+    from quill.core.text_units import text_index
+
+    return text_index(text, editor.GetInsertionPoint())
+
+
 class AbbreviationsMixin:
     def _init_abbreviations(self) -> None:
         from quill.core.abbreviations import load_abbreviation_library
@@ -76,7 +83,7 @@ class AbbreviationsMixin:
             return False
         if text is None:
             text = self.editor.GetValue()
-        caret = self.editor.GetInsertionPoint()
+        caret = _caret_index(self.editor, text)
         # #1346 follow-up: the clipboard is fetched lazily, once, and only when
         # an abbreviation actually matched and wants it. Opening the Windows
         # clipboard is a cross-process synchronization point -- a clipboard
@@ -124,6 +131,7 @@ class AbbreviationsMixin:
             new_caret,
             match.token_start,
             original_abbr,
+            text=text,
         )
         return True
 
@@ -173,7 +181,7 @@ class AbbreviationsMixin:
         stored_text, stored_caret, token_start, original_abbr = self._pending_undo  # type: ignore[misc]
         self._pending_undo = None
         current_text = self.editor.GetValue()
-        current_caret = self.editor.GetInsertionPoint()
+        current_caret = _caret_index(self.editor, current_text)
         # Single backspace: caret retreated by 1, that char was deleted.
         if current_caret != stored_caret - 1:
             return False
@@ -192,14 +200,9 @@ class AbbreviationsMixin:
             new_text = before + after
             new_caret = token_start
             label = "Expansion deleted"
-        self._abbreviation_expansion_guard = True
-        try:
-            self.editor.ChangeValue(new_text)
-            self.editor.SetInsertionPoint(new_caret)
-            self.editor.SetSelection(new_caret, new_caret)
-        finally:
-            self._abbreviation_expansion_guard = False
-        self.document.set_text(new_text)
+        from quill.ui.abbreviation_expansion_apply import rewrite_editor_text
+
+        rewrite_editor_text(self, new_text, new_caret, before=current_text)
         from quill.core.sound_events import SoundEvent
         from quill.ui.sound_manager import post_sound
 
@@ -268,7 +271,7 @@ class AbbreviationsMixin:
             self._announce("Abbreviation expansion is disabled")
             return
         text = self.editor.GetValue()
-        caret = self.editor.GetInsertionPoint()
+        caret = _caret_index(self.editor, text)
         if caret == 0:
             self._announce("No word before cursor")
             return
@@ -315,6 +318,7 @@ class AbbreviationsMixin:
             new_caret,
             match.token_start,
             original_abbr,
+            text=text,
         )
 
     # -- manager dialog --

@@ -289,3 +289,166 @@ def test_a_manual_send_that_works_empties_the_queue(wp, wp_site, wp_dialogs) -> 
     wp_site.on("POST", f"{API}/pages", _saved())
     wp.cmd_save_draft()
     assert _queue(wp) == []
+
+
+def test_lost_draft_never_adopts_another_pages_content(wp, wp_site, wp_dialogs) -> None:
+    _new_page(wp, wp_dialogs)
+    wp_site.on("GET", f"{API}/users/me", EDITOR)
+    wp_site.on("POST", f"{API}/pages", URLError("timed out"))
+    wp_site.on("GET", f"{API}/pages", [_saved(content={"raw": "Different"})])
+    wp.cmd_save_draft()
+    assert not wp.local.copy_for_path(wp.host.current_path()).remote_id
+    assert not wp_dialogs.asked("confirm")
+    assert "check" in wp.host.announced[-1].lower()
+
+
+def test_queued_draft_never_resends_after_an_incomplete_check(wp, wp_site, wp_dialogs) -> None:
+    _new_page(wp, wp_dialogs)
+    _offline(wp_site)
+    wp.cmd_save_draft()
+    wp_site.routes.clear()
+    wp_site.on("GET", f"{API}/pages", {"unexpected": True})
+    wp_site.on("GET", f"{API}/users/me", EDITOR)
+    wp.retry_queue()
+    assert not wp_site.sent("POST", f"{API}/pages")
+    assert not wp.local.copy_for_path(wp.host.current_path()).remote_id
+
+
+def test_two_matching_pages_do_not_silently_rebind_a_draft(wp, wp_site, wp_dialogs) -> None:
+    _new_page(wp, wp_dialogs)
+    wp_site.on("GET", f"{API}/users/me", EDITOR)
+    wp_site.on("POST", f"{API}/pages", URLError("timed out"))
+    wp_site.on("GET", f"{API}/pages", [_saved(), _saved(item_id=55)])
+    wp.cmd_save_draft()
+    assert not wp.local.copy_for_path(wp.host.current_path()).remote_id
+    assert not wp_dialogs.asked("confirm")
+
+
+def test_press_fix_and_cancel_never_publish(wp, wp_site, wp_dialogs):
+    _new_page(wp, wp_dialogs)
+    wp.host.press_preflight = True
+    wp.host.text = '<p><img src="https://example.org/image.png"></p>'
+    for choice in (0, None, 2):
+        wp_dialogs.answer("ask_choice", choice)
+        wp.cmd_publish()
+    assert len(wp_dialogs.asked("ask_choice")) == 3
+    assert not wp_dialogs.asked("confirm")
+    assert not wp_site.sent("POST", f"{API}/pages")
+
+
+def test_press_override_still_needs_explicit_consent(wp, wp_site, wp_dialogs):
+    _new_page(wp, wp_dialogs)
+    wp.host.press_preflight = True
+    wp.host.text = '<p><img src="https://example.org/image.png"></p>'
+    wp_dialogs.answer("ask_choice", 1)
+    wp_dialogs.answer("confirm", False)
+    wp.cmd_publish()
+    assert wp_dialogs.asked("ask_choice")
+    assert "Hours" in wp_dialogs.asked("confirm")[0]["message"]
+    assert not wp_site.sent("POST", f"{API}/pages")
+
+
+def test_press_success_names_the_post_and_respects_copy_opt_out(wp, wp_site, wp_dialogs):
+    _new_page(wp, wp_dialogs)
+    wp.host.press_preflight = True
+    wp.host.press_copy_link = False
+    wp.host.set_clipboard_text("untouched")
+    wp_site.on("GET", f"{API}/users/me", EDITOR)
+    wp_site.on("POST", f"{API}/pages", _saved("publish"))
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_publish()
+    assert wp.host.clipboard_text() == "untouched"
+    assert wp.host.announced.count("Published 'Hours' on Community Radio.") == 1
+
+
+def test_uncertain_picture_checks_library_and_refuses_a_second_upload(
+    wp, wp_site, wp_dialogs, tmp_path
+):
+    _new_page(wp, wp_dialogs)
+    copy = wp.local.copy_for_path(wp.host.current_path())
+    path = tmp_path / "garden.png"
+    path.write_bytes(b"example")
+    copy.pending_uploads.append({"path": str(path), "alt": "Garden"})
+    wp.local.save(copy)
+    wp_site.on("GET", f"{API}/users/me", EDITOR)
+    wp_site.on("POST", f"{API}/media", URLError("timed out"))
+    wp_site.on(
+        "GET", f"{API}/media", [{"id": 15, "source_url": "https://radio.example/garden.png"}]
+    )
+    wp.cmd_save_draft()
+    assert wp_site.sent("GET", f"{API}/media")
+    assert "Media Library" in wp.host.announced[-1]
+    wp.cmd_save_draft()
+    assert len(wp_site.sent("POST", f"{API}/media")) == 1
+    assert not wp_site.sent("POST", f"{API}/pages")
+
+
+def test_recent_publish_undo_checks_the_live_item_before_writing(wp, wp_site, wp_dialogs):
+    _new_page(wp, wp_dialogs)
+    wp.host.press_preflight = True
+    wp_site.on("GET", f"{API}/users/me", EDITOR)
+    wp_site.on("POST", f"{API}/pages", _saved("publish"))
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_publish()
+    wp_site.on("GET", f"{API}/pages/41", _saved("publish", content={"raw": "Another editor"}))
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_undo_publish()
+    assert not wp_site.sent("POST", f"{API}/pages/41")
+    assert "changed" in wp.host.announced[-1]
+
+
+def test_recent_publish_undo_cancel_then_restore_draft(wp, wp_site, wp_dialogs):
+    _new_page(wp, wp_dialogs)
+    wp.host.press_preflight = True
+    wp_site.on("GET", f"{API}/users/me", EDITOR)
+    wp_site.on("POST", f"{API}/pages", _saved("publish"))
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_publish()
+    wp_site.on("GET", f"{API}/pages/41", _saved("publish"))
+    wp_site.on("POST", f"{API}/pages/41", _saved("draft"))
+    wp_dialogs.answer("confirm", False)
+    wp.cmd_undo_publish()
+    assert not wp_site.sent("POST", f"{API}/pages/41")
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_undo_publish()
+    assert wp_site.body(wp_site.sent("POST", f"{API}/pages/41")[0]) == {"status": "draft"}
+    assert wp.local.copy_for_path(wp.host.current_path()).status == "draft"
+    assert not wp.can_undo_publish()
+
+
+def test_undo_update_restores_previous_title_and_content(wp, wp_site, wp_dialogs):
+    _new_page(wp, wp_dialogs)
+    wp.host.press_preflight = True
+    wp_site.on("GET", f"{API}/users/me", EDITOR)
+    wp_site.on("POST", f"{API}/pages", _saved("publish"))
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_publish()
+    wp.host.text = "<p>Updated</p>"
+    changed = _saved("publish", content={"raw": wp.host.text}, modified_gmt="2099-01-01T00:05:00")
+    wp_site.on("GET", f"{API}/pages/41", _saved("publish"))
+    wp_site.on("POST", f"{API}/pages/41", changed)
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_publish()
+    wp_site.on("GET", f"{API}/pages/41", changed)
+    wp_site.on("POST", f"{API}/pages/41", _saved("publish", modified_gmt="2099-01-01T00:06:00"))
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_undo_publish()
+    assert wp_site.body(wp_site.sent("POST", f"{API}/pages/41")[-1]) == {
+        "title": "Hours",
+        "content": "<p>Hi</p>",
+    }
+    assert wp.host.text == "<p>Updated</p>"
+
+
+def test_press_silent_success_still_copies_the_site_address(wp, wp_site, wp_dialogs):
+    _new_page(wp, wp_dialogs)
+    wp.host.press_preflight = False
+    wp.host.press_feedback = "silent"
+    wp_site.on("GET", f"{API}/users/me", EDITOR)
+    wp_site.on("POST", f"{API}/pages", _saved("publish"))
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_publish()
+    assert wp.host.clipboard_text() == _saved("publish")["link"]
+    assert not any("Link copied" in line for line in wp.host.announced)
+    wp.host.press_undo_minutes = 0
+    assert not wp.can_undo_publish()

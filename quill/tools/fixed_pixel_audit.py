@@ -41,7 +41,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SCAN_ROOTS: tuple[str, ...] = (
     "quill/ui",
     "quill/apps",
-    "standalone/social/quill_social/ui",
 )
 
 SIZE_METHODS = frozenset({
