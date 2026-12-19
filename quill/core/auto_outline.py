@@ -28,7 +28,8 @@ class OutlineStyle(StrEnum):
 
 
 _NUMERIC_PREFIX = re.compile(r"^\d+(\.\d+)*\.\s+")
-_LEGAL_PREFIX = re.compile(r"^(?:[IVXLCDM]+|[A-Z]|\d+)(?:\.(?:[IVXLCDM]+|[A-Z]|\d+))*\.\s+")
+# Later parts may be several letters: the 27th entry at the second level is "AA".
+_LEGAL_PREFIX = re.compile(r"^(?:[IVXLCDM]+|[A-Z]|\d+)(?:\.(?:[A-Z]+|\d+))*\.\s+")
 
 
 def _to_roman(n: int) -> str:
@@ -101,7 +102,10 @@ def apply_auto_outline(text: str, style: OutlineStyle = OutlineStyle.NUMERIC) ->
     for block in blocks:
         level = block.level
         if len(counters) < level:
-            counters.extend([0] * (level - len(counters)))
+            # A skipped level counts as its first entry (Row 14): "1.1.1", not
+            # "1.0.1" -- and never an empty roman or letter, which left legal
+            # labels like ".A.1" that the next run could not strip.
+            counters.extend([1] * (level - len(counters) - 1) + [0])
         else:
             counters = counters[:level]
         counters[level - 1] += 1
