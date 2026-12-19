@@ -10,6 +10,8 @@ the file format is an implementation detail.
 
 from __future__ import annotations
 
+import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -29,9 +31,34 @@ def build_launch_argv(persona_name: str) -> list[str]:
     return [sys.executable, "-m", "quill", "--persona", persona_name]
 
 
+#: Characters a launcher file cannot carry safely: in a ``.bat`` ``%`` and ``!``
+#: expand even inside quotes and ``"`` ends the quoting, and a line break would
+#: start a new command. A persona can be imported or shared, so its name is
+#: untrusted text that would otherwise run on double-click (#4704 Row 14).
+_UNSAFE_NAME_CHARS = frozenset('"%!^')
+
+
+def check_launchable_name(persona_name: str) -> None:
+    """Raise ``ValueError`` when *persona_name* cannot go into a launcher safely."""
+    bad = sorted({c for c in persona_name if c in _UNSAFE_NAME_CHARS or ord(c) < 32})
+    if bad or not persona_name.strip():
+        shown = " ".join(repr(c) for c in bad) or "an empty name"
+        raise ValueError(
+            f"A shortcut cannot be made for this persona name because it contains {shown}. "
+            "Rename the persona and try again."
+        )
+
+
+def _bat_quote(part: str) -> str:
+    """Quote one argument for a ``.bat`` line; the name was already checked."""
+    return f'"{part}"'
+
+
 def _write_bat_shortcut(persona_name: str, target_dir: Path) -> Path:
+    check_launchable_name(persona_name)
     argv = build_launch_argv(persona_name)
-    quoted = " ".join(f'"{part}"' if " " in part else part for part in argv)
+    # Every part quoted, always: unquoted, a name such as ``A&calc`` ran calc.
+    quoted = " ".join(_bat_quote(part) for part in argv)
     safe_name = "".join(c if c.isalnum() or c in " -_" else "_" for c in persona_name).strip()
     path = target_dir / f"QUILL - {safe_name}.bat"
     path.write_text(f'@echo off\r\nstart "" {quoted}\r\n', encoding="utf-8")
@@ -47,8 +74,10 @@ def _write_command_shortcut(persona_name: str, target_dir: Path) -> Path:
     """
     import os
 
+    check_launchable_name(persona_name)
     argv = build_launch_argv(persona_name)
-    quoted = " ".join(f'"{part}"' if " " in part else part for part in argv)
+    # shlex.quote: inside double quotes ``$(...)`` and backticks still ran.
+    quoted = " ".join(shlex.quote(part) for part in argv)
     safe_name = "".join(c if c.isalnum() or c in " -_" else "_" for c in persona_name).strip()
     path = target_dir / f"QUILL - {safe_name}.command"
     path.write_text(f"#!/bin/sh\nexec {quoted}\n", encoding="utf-8")
@@ -64,8 +93,10 @@ def write_launch_shortcut(persona_name: str, target_dir: Path) -> Path:
     object, the standard way to build one); any failure -- not on Windows,
     ``comtypes`` missing, COM unavailable -- falls back to a ``.bat`` file that
     runs the exact same command. Never raises: a persona is always left with
-    *some* double-clickable launcher.
+    *some* double-clickable launcher -- except for a name that cannot be put
+    in a launcher safely, which raises ``ValueError`` before anything is written.
     """
+    check_launchable_name(persona_name)
     target_dir.mkdir(parents=True, exist_ok=True)
     if sys.platform == "darwin":
         return _write_command_shortcut(persona_name, target_dir)
@@ -83,7 +114,7 @@ def write_launch_shortcut(persona_name: str, target_dir: Path) -> Path:
         shell = comtypes.client.CreateObject("WScript.Shell", dynamic=True)
         shortcut = shell.CreateShortCut(str(lnk_path))
         shortcut.TargetPath = argv[0]
-        shortcut.Arguments = " ".join(f'"{part}"' for part in argv[1:])
+        shortcut.Arguments = subprocess.list2cmdline(argv[1:])
         shortcut.Description = f"Launch QUILL with the {persona_name} persona"
         shortcut.Save()
         return lnk_path
