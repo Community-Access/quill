@@ -240,19 +240,31 @@ def _hook(data: Mapping[str, Any]) -> dict[str, Value]:
 def _compose_hook(
     ident: Ident, edits: Mapping[str, Value]
 ) -> list[tuple[str, str, dict[str, object]]]:
-    raw = json.loads(ident.get("raw_json") or "{}")
-    config = dict(raw.get("config") or {})
-    config.pop("secret", None)
+    """The requests an edit makes, never touching the protected configuration
+    it did not change.
+
+    The hook's own PATCH replaces ``config`` whole, and GitHub never returns
+    the secret, so sending ``config`` there would drop it. The address and
+    content type therefore go to the config route, which changes only the
+    fields named, and only when one of them was edited (#3182).
+    """
+    route = f"/repos/{ident['repo']}/hooks/{ident['id']}"
+    requests: list[tuple[str, str, dict[str, object]]] = []
+    config: dict[str, object] = {}
     if "address" in edits:
         config["url"] = str(edits["address"])
     if "content_type" in edits:
         config["content_type"] = str(edits["content_type"])
-    body: dict[str, object] = {"config": config}
+    if config:
+        requests.append(("PATCH", f"{route}/config", config))
+    body: dict[str, object] = {}
     if "active" in edits:
         body["active"] = bool(edits["active"])
     if "events" in edits and isinstance(edits["events"], tuple):
         body["events"] = list(edits["events"])
-    return [("PATCH", f"/repos/{ident['repo']}/hooks/{ident['id']}", body)]
+    if body:
+        requests.append(("PATCH", route, body))
+    return requests
 
 
 WEBHOOK = SheetDef(
