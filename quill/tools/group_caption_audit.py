@@ -33,7 +33,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 #: Every module with UI code in the family: QUILL and QUILL Lite, and the
-#: apps (quill/apps), and the standalone shells (Social keeps its UI there).
+#: apps (quill/apps), and the standalone shells.
 FAMILY: tuple[str, ...] = (
     "quill/ui/**/*.py",
     "quill/apps/**/*.py",

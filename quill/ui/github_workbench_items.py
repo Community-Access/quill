@@ -466,8 +466,7 @@ class GitHubWorkbenchItemsMixin:
         preview: str,
         draft_store: Any = None,
     ) -> None:
-        if not self._confirm("Preview New Issue", preview):
-            return
+        from quill.core.github.intake import check_title
 
         def created(item: Any) -> None:
             # The issue exists now, so its draft is not unsent work any more:
@@ -479,10 +478,14 @@ class GitHubWorkbenchItemsMixin:
             self._say(said)
             self.frame.reload()
 
-        self._background(
-            "create the issue",
-            lambda: self.items.create_issue(
-                repository, title, body, labels=labels, assignees=assignees
-            ),
-            created,
-        )
+        def finish(message: str) -> None:
+            if self._confirm("Preview New Issue", message):
+                self._background(
+                    "create the issue",
+                    lambda: self.items.create_issue(
+                        repository, title, body, labels=labels, assignees=assignees
+                    ),
+                    created,
+                )
+
+        check_title(self, repository, title, preview, finish)

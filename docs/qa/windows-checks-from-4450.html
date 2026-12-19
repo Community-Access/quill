@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Windows checks carried over from the backlog tracker
+(#4450)</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1
+id="windows-checks-carried-over-from-the-backlog-tracker-4450">Windows
+checks carried over from the backlog tracker (#4450)</h1>
+<p>These checks can only be confirmed by a person on real Windows
+hardware: a real key press, a screen reader’s actual speech, a braille
+display, display scaling, a signed build or a live service account. The
+code for each is already on main. They were carried in the backlog
+tracker #4450, and were moved here on 2026-12-18 so that the tracker
+could close without losing them.</p>
+<p><strong>How to use this list.</strong></p>
+<ul>
+<li>Check a box only after doing the check. Record the app, build,
+Windows version, screen reader and version, and display scale beside
+it.</li>
+<li>Use a test profile and synthetic data. Never put recordings,
+credentials or real announcements in a log.</li>
+<li>A check that fails becomes a bug report. Link it from the line.</li>
+<li>Release, signing and live-service checks need Jeff’s go before they
+are run.</li>
+</ul>
+<p>The code-level bugs found in the same tracker are filed as issues
+#4689 to #4719.</p>
+<h2 id="screen-reader-and-keyboard">Screen reader and keyboard</h2>
+<ul class="task-list">
+<li><p><label><input type="checkbox" /><strong>Nested dialogs in the
+Workbench.</strong> With NVDA, open a Workbench dialog from another
+dialog, then close the inner one. Focus returns to the outer dialog, not
+the editor.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Ask QUILL Close.</strong>
+Open the modeless Ask QUILL from the editor.</label></p>
+<ol type="1">
+<li>Close it by keyboard with its footer Close, then again with the
+title-bar Close.</li>
+<li>Do the whole thing twice.</li>
+</ol>
+<p>Each time it is really closed, the menu bar answers again, and focus
+returns to the editor.</p></li>
+<li><p><label><input type="checkbox" /><strong>Test Chat
+result.</strong> With NVDA or JAWS, run Test Chat with a mocked
+reply:</label></p>
+<ul>
+<li>the result comes to the foreground;</li>
+<li>there is one outcome announcement;</li>
+<li>focus returns to Test Chat when it closes.</li>
+</ul></li>
+<li><p><label><input type="checkbox" /><strong>Quillin permission
+prompt.</strong> In QUILL with an inert test Quillin, trigger its
+permission prompt. Press Escape, then the close box, then Cancel. Each
+one denies, and nothing runs.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Authored spoken
+names.</strong> In the QUILL build, focus a control that only has an
+authored spoken name, such as a picture-only button. Record the name and
+role that NVDA, JAWS and Narrator speak, with the build, Windows and
+reader versions.</label></p>
+<p>When recorded, update the dependencies and known-limitations sections
+of <code>docs/ACCESSIBILITY.md</code> with the confirmed scope.</p></li>
+<li><p><label><input type="checkbox" /><strong>Hotkeys.</strong> Assign
+the tray hotkey and the hold-to-talk hotkey to Ctrl+Alt+F9 and
+Ctrl+Alt+Home. Each fires, and releasing the hold key is
+detected.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Radio Find
+Streams.</strong> Run NVDA, JAWS and Narrator through Find Streams, and
+record the results.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>AI surfaces.</strong> In
+both QUILL and QUILL Lite, run NVDA, JAWS and Narrator
+through:</label></p>
+<ul>
+<li>Choose Your AI;</li>
+<li>Ask;</li>
+<li>Do a Document Task;</li>
+<li>the 13 project-task steps.</li>
+</ul>
+<p>Record the date, build, reader and result.</p></li>
+<li><p><label><input type="checkbox" /><strong>Remaining screen-reader
+log.</strong> Run and record each check still open in
+<code>docs/qa/screen-reader-checks-2026-12.md</code>. A missing result
+is not a pass.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Timed help sessions
+(GH-R-119).</strong> Run and record the timed find-the-answer sessions,
+using their documented method.</label></p></li>
+</ul>
+<h2 id="display-scaling">Display scaling</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Watch Profile
+editor.</strong> At 100 and 200 percent scaling, Tab through every Watch
+Profile row. Each scrolls into view, and nothing is
+clipped.</label></li>
+</ul>
+<h2 id="live-services-test-accounts-only-with-jeffs-approval">Live
+services (test accounts only, with Jeff’s approval)</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Podcasts and
+Mastodon.</strong> With an authorized test account, grant the Mastodon
+media permission again and make one test audio post. Check Clip Editor
+and Clips with NVDA and JAWS.</label></li>
+<li><label><input type="checkbox" /><strong>QUILL Lite and
+GitHub.</strong> With approved GitHub test accounts, run Lite’s
+scenarios for:</label>
+<ul>
+<li>roles;</li>
+<li>branch protection;</li>
+<li>organizations;</li>
+<li>secrets;</li>
+<li>Copilot plans.</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>QUILL Lite and
+WordPress.</strong> With an approved test site, run Lite’s scenarios for
+the site, payments, OAuth and the packaged Practice Site. Take no live
+financial action.</label></li>
+<li><label><input type="checkbox" /><strong>QUILL Scan.</strong> Run
+QUILL Scan against a real TWAIN scanner on a packaged build, and record
+the result.</label></li>
+</ul>
+<h2 id="scribe">Scribe</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Stale edit marker.</strong>
+On a Windows build, hold a stale edit marker on a synthetic queue.
+Confirm the bounded error message appears, and that editing works again
+once it is released. Record the build and time.</label></li>
+</ul>
+<h2
+id="release-candidates-per-app-each-needs-a-built-candidate-none-is-published-without-jeffs-go">Release
+candidates per app (each needs a built candidate; none is published
+without Jeff’s go)</h2>
+<ul class="task-list">
+<li><p><label><input
+type="checkbox" /><strong>Weather:</strong></label></p>
+<ul>
+<li>first shared-runtime install;</li>
+<li>braille and alert sounds;</li>
+<li>tray, refresh, reopen and keyboard checks on the 3.1.2
+candidate;</li>
+<li>a one-week soak with no runtime or installer fault.</li>
+</ul></li>
+<li><p><label><input
+type="checkbox" /><strong>Radio:</strong></label></p>
+<ul>
+<li>installer and portable upgrade from 3.0.4 keeps settings, stations
+and favourites;</li>
+<li>clean install;</li>
+<li>catalogue and startup;</li>
+<li>menus and command dispatch on the 4.0 candidate (containing
+#4572);</li>
+<li>a one-week soak.</li>
+</ul></li>
+<li><p><label><input
+type="checkbox" /><strong>Cast:</strong></label></p>
+<ul>
+<li>feed checks;</li>
+<li>list stability with a screen reader;</li>
+<li>lineup handoff to Radio and to QUILL;</li>
+<li>statistics;</li>
+<li>shutdown;</li>
+<li>a one-week soak.</li>
+</ul>
+<p>The joint announcement needs Jeff’s approval.</p></li>
+<li><p><label><input type="checkbox" /><strong>Transcribe</strong> (on
+the intended hardware):</label></p>
+<ul>
+<li>model download and resume;</li>
+<li>queue kept across a restart (#2075);</li>
+<li>engine checks;</li>
+<li>handoff when no editor is installed;</li>
+<li>a one-week soak with no transcript lost.</li>
+</ul></li>
+<li><p><label><input type="checkbox" /><strong>QUILL
+Lite:</strong></label></p>
+<ul>
+<li>recovery;</li>
+<li>update from 1.1.2 through the real release path, keeping drafts and
+settings;</li>
+<li>the Workbench journeys;</li>
+<li>editor, recovery and handoff journeys with NVDA, JAWS and
+Narrator;</li>
+<li>a two-week soak with a daily crash review.</li>
+</ul></li>
+<li><p><label><input
+type="checkbox" /><strong>Studio:</strong></label></p>
+<ul>
+<li>recording recovery;</li>
+<li>credential handling;</li>
+<li>the Chapter Workbench Close prompt (#2090);</li>
+<li>a one-week soak.</li>
+</ul>
+<p>No live broadcast.</p></li>
+<li><p><label><input type="checkbox" /><strong>Inkwell:</strong> the
+shared app checklist, plus a one-week soak.</label></p></li>
+<li><p><label><input
+type="checkbox" /><strong>QUILL:</strong></label></p>
+<ul>
+<li>the build route;</li>
+<li>upgrades from 0.6.0 and from 0.9 Beta;</li>
+<li>approved live checks for GitHub, WordPress, Scribe and Copilot;</li>
+<li>a two-week soak.</li>
+</ul></li>
+</ul>
+<h2 id="updates-and-recovery-across-the-family">Updates and recovery
+across the family</h2>
+<ul class="task-list">
+<li><p><label><input type="checkbox" /><strong>No elevation.</strong>
+Install a signed per-user build under a standard account. Updating never
+asks for administrator rights. Check a genuine machine-wide install
+separately.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Restart
+identity.</strong> Update and restart each app from both the installed
+and the portable launcher, including from a path with spaces and with
+the installer missing. The right app comes back, not a bare
+runtime.</label></p></li>
+<li><p><label><input type="checkbox" /><strong>Data kept and kept
+apart.</strong> For each app, run an upgrade, an interrupted staging, a
+retry, a rollback and an uninstall. Each keeps the person’s:</label></p>
+<ul>
+<li>settings and library;</li>
+<li>favourites;</li>
+<li>timers;</li>
+<li>resume point.</li>
+</ul>
+<p>Installed and portable profiles stay separate.</p></li>
+<li><p><label><input type="checkbox" /><strong>Launcher matrix.</strong>
+Run the whole automated upgrade-and-recovery matrix with the real
+installed and portable launchers against the final candidate, and record
+the results. This includes the Cast-to-Radio handoff
+sign-off.</label></p></li>
+</ul>
+<h2 id="release-engineering-jeffs-go-required-at-each-step">Release
+engineering (Jeff’s go required at each step)</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Signed candidate.</strong>
+Build a signed Stable candidate. Check
+<code>Get-AuthenticodeSignature</code> on every artifact, run the
+release-feed dry run, and record the listing for each app.</label></li>
+<li><label><input type="checkbox" /><strong>Final build matrix.</strong>
+Rebuild the per-app matrix from the final main commit, and record the
+shared-runtime inventory and gate results.</label></li>
+<li><label><input type="checkbox" /><strong>Smoke tests.</strong> For
+each app, installed and portable:</label>
+<ul>
+<li>first launch;</li>
+<li>one useful action;</li>
+<li>settings persist;</li>
+<li>clean exit;</li>
+<li>update check;</li>
+<li>Stable, Beta and Dev coexisting.</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>Same bytes on
+promotion.</strong> Record artifact hashes before and after an approved
+promotion. Nothing is rebuilt between Dev and Beta.</label></li>
+<li><label><input type="checkbox" /><strong>Startup timings.</strong>
+Record installed startup time on an idle machine for each app, including
+a fresh QUILL Lite, and then the soak and exit.</label></li>
+</ul>
+<h2 id="deferred-macos">Deferred: macOS</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>VoiceOver.</strong> On
+macOS, record what an authored-name control speaks, with the macOS and
+build versions. This is deferred while macOS work is
+paused.</label></li>
+</ul>
+</main>
+</body>
+</html>

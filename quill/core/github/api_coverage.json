@@ -1340,7 +1340,7 @@
   "createBranchProtectionRule": {"status": "no_api_needed", "home": "None", "reason": "The same change as PUT /repos/{owner}/{repo}/branches/{branch}/protection, the route the Workbench uses for it (already built); one route per operation."},
   "createCheckRun": {"status": "out_of_scope", "home": "Pull request > Checks (read)", "reason": "Only a GitHub App can create or update check runs and suites."},
   "createCheckSuite": {"status": "out_of_scope", "home": "Pull request > Checks (read)", "reason": "Only a GitHub App can create or update check runs and suites."},
-  "createCommitOnBranch": {"status": "no_api_needed", "home": "None", "reason": "The same change as POST /repos/{owner}/{repo}/git/commits, the route the Workbench uses for it (already built); one route per operation."},
+  "createCommitOnBranch": {"status": "covered", "home": "command:github.workbench.review", "via": "quill/core/github/suggestion_apply.py"},
   "createDeployment": {"status": "no_api_needed", "home": "None", "reason": "The same change as POST /repos/{owner}/{repo}/deployments, the route the Workbench uses for it (planned there); one route per operation."},
   "createDeploymentStatus": {"status": "no_api_needed", "home": "None", "reason": "The same change as POST /repos/{owner}/{repo}/deployments/{deployment_id}/statuses, the route the Workbench uses for it (planned there); one route per operation."},
   "createDiscussion": {"status": "covered", "home": "node:repository:discussions", "via": "quill/core/github/discussion_actions.py"},

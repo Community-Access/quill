@@ -265,6 +265,7 @@ class WordPressPageCommands(WordPressOfflineCommands):
         self, copy: lc.WorkingCopy, profile: Any, saved: wp.Item, *, was_public: bool
     ) -> None:
         self.offline_queue().drop(copy.key)
+        self._refresh_waiting()
         self.watch_documents()
         if saved.kind == "page" and saved.status == "publish" and not was_public:
             self.offer_menu(profile, saved)
