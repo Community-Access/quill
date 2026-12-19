@@ -67,6 +67,12 @@ class GitHubPullReviewMenusMixin:
                 self._react_to_thread_comment,
                 enabled=self._client.can_write,
             )
+            if "```suggestion" in getattr(thread.root, "body", ""):
+                add(
+                    "Preview and Apply Suggestion...",
+                    self._suggestion,
+                    enabled=self._client.can_write,
+                )
             add("Copy Conversation", self._copy_thread)
             add(
                 "Copy Thread Link",
@@ -119,6 +125,7 @@ class GitHubPullReviewMenusMixin:
             self._append_merge_entries(add)
             add("React to Pull Request...", self._react_to_pull, enabled=self._client.can_write)
             add("View Timeline...", self._open_timeline)
+            add("Reviewer Checklist...", self._checklist)
             add("Copy Review Summary", self._copy_summary, enabled=self._state is not None)
             add(
                 "Copy Pull Request Link",
@@ -131,6 +138,82 @@ class GitHubPullReviewMenusMixin:
                 enabled=self._state is not None and bool(self._state.url),
             )
         return menu, menu_ids
+
+    def _checklist(self, _event: object) -> None:
+        from quill.core.github.review_checklist import Checklist
+
+        head = getattr(self._diff, "head_sha", "")
+        if not head:
+            self._announce("Refresh Review to load the current revision.")
+            return
+        if not hasattr(self, "_review_checks"):
+            self._review_checks = Checklist()
+        wx = self._wx
+        while True:
+            with wx.SingleChoiceDialog(
+                self.dialog,
+                "Choose a step to toggle:",
+                "Reviewer Checklist",
+                self._review_checks.rows(head),
+            ) as dialog:
+                dialog.SetName("Reviewer Checklist")
+                dialog.SetHelpText(
+                    "Enter toggles a step for this revision until Review closes. Escape returns."
+                )
+                if self._show_native(dialog, "Reviewer Checklist") != wx.ID_OK:
+                    return
+                index = dialog.GetSelection()
+                if index < 0:
+                    return
+                self._review_checks.toggle(head, index)
+                self._announce(self._review_checks.rows(head)[index])
+
+    def _suggestion(self, _event: object) -> None:
+        from quill.core.github import suggestion_apply as suggestions
+        from quill.core.github.workbench_api import TokenApi
+
+        kind, index = self._node_kind()
+        if self._loading or kind != "thread" or not 0 <= index < len(self._threads):
+            return
+        comment = self._threads[index].root
+        api = TokenApi(self._client._provider.token)
+        repo, number = self._repo, self._number
+        generation = self._refresh_generation
+        self._loading = True
+
+        def ready(plan: object) -> None:
+            if not dialog_alive(self.dialog) or generation != self._refresh_generation:
+                return
+            self._loading = False
+            if not isinstance(plan, suggestions.Plan):
+                self._announce("Check write access and refresh the suggestion in this repository.")
+                return
+            if not self._confirm(
+                f"Commit to {repo}, branch {plan.branch}, for #{number}?\n\n{plan.preview}",
+                "Apply Suggestion",
+            ):
+                return
+
+            def apply() -> None:
+                try:
+                    suggestions.commit(api, repo, number, plan)
+                except Exception as exc:  # noqa: BLE001 - don't expose remote response text
+                    raise GitHubReviewError(
+                        "Check the branch and refresh Review before trying again."
+                    ) from exc
+
+            self._run_action(apply, f"Applied the suggestion to {plan.path} on {plan.branch}.")
+
+        def load() -> None:
+            try:
+                plan = suggestions.prepare(
+                    comment, *suggestions.read(api, repo, number, comment.path)
+                )
+            except Exception:  # noqa: BLE001 - never offer an unverified change
+                plan = None
+            self._wx.CallAfter(ready, plan)
+
+        threading.Thread(target=load, daemon=True).start()  # GATE-40-OK: read revision for preview.
 
     def _copy_text(self, value: str, success: str) -> None:
         wx = self._wx

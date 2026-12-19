@@ -1171,7 +1171,7 @@ Generated from `quill/core/github/api_coverage.json` against the snapshot of Git
 - **Not needed**: plumbing a person never meets as such.
 - **Left to GitHub**: the Workbench does not do it, and the row says why.
 
-In all: 868 yes, 0 planned, 285 not needed and 854 left to GitHub.
+In all: 869 yes, 0 planned, 284 not needed and 854 left to GitHub.
 
 **Wikis** have no API: GitHub serves each one as a Git repository (`owner/name.wiki.git`). Reading and editing them is planned under Repository > Wiki.
 
@@ -2853,11 +2853,11 @@ In all: 868 yes, 0 planned, 285 not needed and 854 left to GitHub.
 
 #### GraphQL: Commits
 
-1 mutations: 1 not needed.
+1 mutations: 1 yes.
 
 | Mutation | Can QUILL do it? | Where, or why |
 | --- | --- | --- |
-| `createCommitOnBranch` | Not needed | The same change as POST /repos/{owner}/{repo}/git/commits, the route the Workbench uses for it (already built); one route per operation. |
+| `createCommitOnBranch` | Yes | context menu > Review... |
 
 #### GraphQL: Copilot
 

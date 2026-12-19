@@ -2,6 +2,9 @@
 
 PRESS_KEYS = {
     "press.document": "Ctrl+Alt+Shift+D",
+    "wordpress.open": "Ctrl+O",
+    "wordpress.open_by_address": "Ctrl+Shift+O",
+    "wordpress.trash": "Ctrl+Shift+Delete",
     "press.undo": "Ctrl+Z",
     "press.undo_time": "Ctrl+Alt+Shift+U",
     "wordpress.check": "Ctrl+Shift+K",

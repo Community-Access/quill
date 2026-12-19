@@ -5063,6 +5063,9 @@ Control coverage: 413 audited sites (413 helped).
 - `self._update_btn`: Merge the base branch into this pull request's branch.
 - `self._merge_btn`: Turn auto-merge on with a merge method or off, add the pull request to the merge queue or take it out, or hear how many required checks pass.
 - `close_btn`: Close the review window.
+#### GitHubPullReviewMenusMixin (`quill/ui/github_pr_review_menus.py`)
+
+- `dialog`: Enter toggles a step for this revision until Review closes. Escape returns.
 #### GitHubProjectsDialog (`quill/ui/github_projects_dialog.py`)
 
 - `self._repo`: The repository, as owner/name. Enter loads its Projects.
