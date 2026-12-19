@@ -151,3 +151,75 @@ def test_a_completed_job_does_not_get_requeued_when_its_host_closes(
     assert stored is not None
     assert stored.state == DONE
     assert (stored.output_id, stored.output_path) == ("abc", "saved.txt")
+
+
+def test_a_job_that_fails_part_way_keeps_the_words_heard_before_it(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """#4694 row 48: an OpenAI failure on a later piece must not lose the earlier ones."""
+    from quill.core import notification_targets
+    from quill.core.transcription import service
+    from quill.core.windows_dictation.file_queue import FAILED
+    from quill.core.windows_dictation.file_transcribe import FileTranscribeError
+    from quill.core.windows_dictation.file_transcript import FileTranscript, Paragraph, Phrase
+    from quill.ui import outcome_report, transcription_notify, windows_dictation_transcribe
+
+    transcription_queue_repository._REPOSITORIES.clear()
+    host = _Host(tmp_path)
+    said: list[str] = []
+    told: list[tuple[str, str]] = []
+    host._dictation_say = said.append
+    host._dictation_notification_path = lambda: tmp_path / "notices.json"
+    saved = tmp_path / "dictation" / "transcripts" / "partial.txt"
+
+    def save(text: str) -> str:
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        saved.write_text(text, encoding="utf-8")
+        return "partial"
+
+    host._dictation_save_transcript = save
+
+    def submit(operation: str, work, **callbacks) -> None:
+        callbacks["on_success"](operation, work())
+
+    host._dictation_task_manager = lambda: SimpleNamespace(submit=submit)
+    heard = FileTranscript(
+        (Paragraph(0.0, "The first minute was heard.", (Phrase(0.0, 125.0, "heard"),)),),
+        audio_seconds=150.0,
+        elapsed_seconds=1.0,
+    )
+
+    def recognize(*_args, **_kwargs):
+        error = FileTranscribeError("OpenAI is rate limiting this account.")
+        error.partial = heard
+        raise error
+
+    monkeypatch.setattr(service, "recognize", recognize)
+    monkeypatch.setattr(outcome_report, "keep_outcome", lambda *_a, **_kw: None)
+    monkeypatch.setattr(
+        transcription_notify,
+        "tell",
+        lambda _host, notice, sentence, **_kw: told.append((notice.target, sentence)),
+    )
+    repository = runtime.repository_for(host)
+    stored = repository.add([
+        TranscriptionJob(app="QUILL", source_path=str(tmp_path / "talk.mp3"), model="moonshine")
+    ])[0]
+    entry = runtime.Entry(stored.file_job(), host, queue_job=stored)
+    monkeypatch.setattr(
+        windows_dictation_transcribe, "_QUEUE", runtime.RuntimeQueue(waiting=[entry])
+    )
+
+    runtime._start_next()
+
+    assert saved.read_text(encoding="utf-8") == "The first minute was heard."
+    job = repository.get(stored.id)
+    assert job is not None and job.state == FAILED
+    assert job.message == (
+        "Transcribed the first 2 minutes, then stopped: OpenAI is rate limiting this "
+        "account. The transcript so far is saved."
+    )
+    assert (job.output_id, job.output_path) == ("partial", str(saved))
+    [(target, sentence)] = told
+    assert target == notification_targets.for_transcript("partial", stored.id)
+    assert sentence.startswith("Could not finish transcribing talk.mp3.")

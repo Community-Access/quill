@@ -38,8 +38,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from quill.core.ai.engine_runner import (  # noqa: F401 - re-exported
+    MAX_ENGINE_OUTPUT_BYTES,
+    OUTPUT_TOO_LARGE,
+    _default_runner,
+    _read_capped,
+)
 from quill.core.paths import app_data_dir
 from quill.core.storage import read_json, write_json_atomic
+from quill.stability.redaction import redact_text_for_bundle
 
 _CONFIG_FILE = "external-engines.json"
 
@@ -441,31 +448,6 @@ class EngineResult:
     unavailable: bool = False
 
 
-def _default_runner(command: list[str], stdin_text: str, timeout: float) -> tuple[int, str, str]:
-    from quill.core.ai.harness_credentials import scrubbed_child_env
-
-    completed = subprocess.run(  # noqa: S603 - command is user-consented and configured
-        command,
-        input=stdin_text,
-        capture_output=True,
-        text=True,
-        # The JSONL protocol is UTF-8. Without this the child's output is read
-        # with the locale code page (cp1252), which garbles every non-ASCII
-        # character and raises UnicodeDecodeError on bytes cp1252 leaves
-        # undefined (review of the shared UI and platform layers).
-        encoding="utf-8",
-        errors="replace",
-        timeout=timeout,
-        check=False,
-        # No console window from the GUI process: a screen reader reads its title.
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        # An engine that needs a key gets it through its own configuration,
-        # never by inheriting QUILL's exported cloud API keys.
-        env=scrubbed_child_env(),
-    )
-    return completed.returncode, completed.stdout, completed.stderr
-
-
 def run_request(
     config: EngineConfig,
     request: JsonlRequest,
@@ -509,8 +491,17 @@ def run_request(
             ok=False, error=f"The {config.engine_id} engine sent unreadable output: {error}"
         )
 
+    if returncode == OUTPUT_TOO_LARGE:
+        limit = MAX_ENGINE_OUTPUT_BYTES // (1024 * 1024)
+        return EngineResult(
+            ok=False,
+            error=(
+                f"The {config.engine_id} engine wrote more than {limit} MB, so it was "
+                "stopped. Ask its author to send a shorter reply."
+            ),
+        )
     if returncode != 0:
-        detail = stderr.strip() or f"exit code {returncode}"
+        detail = _stderr_detail(stderr) or f"exit code {returncode}"
         return EngineResult(ok=False, error=f"The {config.engine_id} engine failed: {detail}")
 
     line = stdout.strip().splitlines()[0] if stdout.strip() else ""
@@ -527,3 +518,17 @@ def run_request(
     if parsed.get("error"):
         return EngineResult(ok=False, error=str(parsed["error"]), response=parsed)
     return EngineResult(ok=True, response=parsed)
+
+
+#: The most of an engine's stderr shown in its failure message (#4694 row 18):
+#: the last lines are where the reason is, and the whole stream could be
+#: megabytes of trace that also carries tokens or paths.
+_MAX_STDERR_DETAIL_CHARS = 500
+
+
+def _stderr_detail(stderr: str) -> str:
+    """A failed engine's stderr, redacted and cut to its last few hundred characters."""
+    text = stderr.strip()
+    if len(text) > _MAX_STDERR_DETAIL_CHARS:
+        text = "..." + text[-_MAX_STDERR_DETAIL_CHARS:]
+    return redact_text_for_bundle(text).strip()

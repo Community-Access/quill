@@ -23,11 +23,9 @@ import time
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from quill.core.github.batch import BatchItem, preview, results_text
 from quill.core.github.permissions import WriteTier
 from quill.core.github.sheet_catalog import (
     LAST_PAGE,
-    SHEETS,
     Target,
     context_for,
     target_for,
@@ -46,13 +44,11 @@ from quill.core.github.sheet_replay import undo_notes
 from quill.core.github.sheet_values import emptied_refusal
 from quill.core.workbench.properties import (
     FieldChange,
-    FieldKind,
-    list_states,
-    merge_values,
     say_value,
 )
 from quill.ui.github_workbench_create import GitHubWorkbenchCreateMixin
 from quill.ui.github_workbench_history import GitHubWorkbenchHistoryMixin
+from quill.ui.github_workbench_properties_many import GitHubWorkbenchPropertiesManyMixin
 
 __all__ = ["PAGE_FOR_VERB", "GitHubWorkbenchPropertiesMixin"]
 
@@ -74,10 +70,10 @@ PAGE_FOR_VERB: dict[str, tuple[str, str]] = {
     "team_members": ("members", ""),
 }
 
-_NOUNS = {"issue": "issues", "pull_request": "pull requests", "repository": "repositories"}
 
-
-class GitHubWorkbenchPropertiesMixin(GitHubWorkbenchHistoryMixin, GitHubWorkbenchCreateMixin):
+class GitHubWorkbenchPropertiesMixin(
+    GitHubWorkbenchPropertiesManyMixin, GitHubWorkbenchHistoryMixin, GitHubWorkbenchCreateMixin
+):
     """Properties for :class:`~quill.ui.github_workbench_window.GitHubWorkbenchProvider`."""
 
     items: Any
@@ -468,130 +464,6 @@ class GitHubWorkbenchPropertiesMixin(GitHubWorkbenchHistoryMixin, GitHubWorkbenc
             if answer == wx.ID_YES:
                 theirs.add(change.key)
         return frozenset(theirs)
-
-    # -- several at once -----------------------------------------------------------
-
-    def _open_many(self, targets: list[Target], page: str = "", field: str = "") -> None:
-        api = self.github_api()
-        sheet = targets[0].sheet
-
-        def work() -> tuple[list[Loaded], dict[str, dict[str, object]]]:
-            return [load(api, sheet, t.ident) for t in targets], load_options(
-                api, sheet, targets[0].ident
-            )
-
-        self._background(
-            f"load {len(targets)} objects",
-            work,
-            lambda got: self._show_many(targets, got[0], got[1], page, field),
-        )
-
-    def _show_many(
-        self,
-        targets: list[Target],
-        loads: list[Loaded],
-        choices: dict[str, dict[str, object]],
-        page: str = "",
-        field: str = "",
-    ) -> None:
-        from quill.ui.workbench_properties_sheet import PropertiesSheet
-
-        sheet = targets[0].sheet
-        objects = [found.values for found in loads]
-        merged = merge_values(objects)
-        counts = {
-            spec.key: list_states(objects, spec.key)
-            for spec in sheet.sheet.fields()
-            if spec.kind is FieldKind.CHECKLIST
-        }
-        from quill.core.github.issue_fields_rows import with_field_page_many
-
-        spec = with_field_page_many(sheet.sheet, objects)  # issue fields: Mixed where they differ
-        keys = [field.key for field in spec.fields()]
-        locked: dict[str, str] = {}
-        for target, found in zip(targets, loads, strict=True):
-            locked.update(locked_fields(sheet, self._context(target, found), keys))
-        noun = _NOUNS.get(sheet.kind, f"{sheet.sheet.title.lower()}s")
-        items = [
-            BatchItem(sheet.title(t.ident) or t.kind, t.ident, found.values)
-            for t, found in zip(targets, loads, strict=True)
-        ]
-        holder: dict[str, Any] = {}
-
-        def apply(changes: Sequence[FieldChange], close: bool) -> None:
-            self._apply_many(sheet.kind, noun, items, changes, choices, holder["sheet"], close)
-
-        view = PropertiesSheet(
-            self.frame.frame,
-            spec,
-            merged,
-            title=f"Properties of {len(targets)} {noun}",
-            copy_text=self.frame.copy_text,
-            on_apply=apply,
-            locked=locked,
-            choices={k: list(v) for k, v in choices.items()},
-            counts=counts,
-            total=len(targets),
-            start_page=page,
-            start_field=field,
-        )
-        holder["sheet"] = view
-        view.show()
-
-    def _apply_many(
-        self,
-        kind: str,
-        noun: str,
-        items: list[BatchItem],
-        changes: Sequence[FieldChange],
-        choices: dict[str, dict[str, object]],
-        view: Any,
-        close: bool,
-        reload: bool = False,
-    ) -> None:
-        from quill.core.github.batch import run
-
-        words = preview(noun, items, mask_secrets(changes, SHEETS[kind].secret_fields))
-        words = " ".join([words, *undo_notes(SHEETS[kind], changes)])
-        target = Target(kind, items[0].ident)
-        if self._save_refused(f"{len(items)} {noun}", self.tier_of(target, changes)):
-            return
-        tier = max(self.tier_of(target, changes), WriteTier.ACCESS)
-        if not self.confirm_tier(tier, words, str(len(items))):
-            return
-        api = self.github_api()
-        sheet = SHEETS[kind]
-
-        def record(item: BatchItem, done: list[FieldChange]) -> None:
-            self.record_change(
-                Target(kind, item.ident), done, sentence(item.name, SaveOutcome(done)), True
-            )
-
-        def work() -> Any:
-            return run(
-                api,
-                sheet,
-                items,
-                changes,
-                choices=choices,
-                pace=self.batch_pace,
-                done=record,
-                reload=reload,
-            )
-
-        def finished(results: Any) -> None:
-            text = results_text(results)
-            self._say(text.rsplit("\n", 1)[-1] + ".")
-            failed = {r.name for r in results if r.status == "Failed"}
-            again = [item for item in items if item.name in failed]
-
-            def retry() -> None:  # read afresh: what took the first time is not a conflict
-                self._apply_many(kind, noun, again, changes, choices, view, close, reload=True)
-
-            self.show_results(f"Changed {len(items)} {noun}", text, retry if again else None)
-            view.saved({}, text.rsplit("\n", 1)[-1], close=close)
-
-        self._background(f"change {len(items)} {noun}", work, finished)
 
     def show_results(self, title: str, text: str, retry: Callable[[], None] | None = None) -> None:
         """A result per item, as a list you can read and copy (never a message box)."""

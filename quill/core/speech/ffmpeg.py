@@ -560,15 +560,21 @@ def transcode_to_wav(
     if not source.is_file():
         raise TranscodeError(f"The audio file was not found: {source}")
 
+    import tempfile
+
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)
-        out_wav = out_dir / f"{source.stem}.transcode.wav"
-    else:
-        import tempfile
-
-        fd, raw = tempfile.mkstemp(prefix="quill_transcode_", suffix=".wav")
-        os.close(fd)
-        out_wav = Path(raw)
+    # A fresh, unique name every time (#4699 D117): ``<stem>.transcode.wav``
+    # collided for same-stem sources (talk.mp3 and talk.m4a), so the second
+    # overwrote -- or was mistaken for -- the first, and a source already named
+    # ``x.transcode.wav`` in *out_dir* was ffmpeg's input and output at once.
+    fd, raw = tempfile.mkstemp(
+        prefix=f"{source.stem[:40]}." if out_dir is not None else "quill_transcode_",
+        suffix=".transcode.wav" if out_dir is not None else ".wav",
+        dir=out_dir,
+    )
+    os.close(fd)
+    out_wav = Path(raw)
 
     if progress is not None:
         progress(0.0, "Preparing audio...")
@@ -576,12 +582,14 @@ def transcode_to_wav(
     try:
         completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
     except FfmpegRunError as exc:
+        out_wav.unlink(missing_ok=True)
         raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0:
         detail = (completed.stderr or "").strip()[:300]
         out_wav.unlink(missing_ok=True)
         raise TranscodeError(f"ffmpeg could not convert the audio. {detail}".strip())
-    if not out_wav.is_file():
+    if not out_wav.is_file() or out_wav.stat().st_size == 0:
+        out_wav.unlink(missing_ok=True)
         raise TranscodeError("ffmpeg produced no output.")
     if progress is not None:
         progress(0.05, "Audio ready.")

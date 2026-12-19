@@ -45,6 +45,8 @@ from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
+from quill.core.storage import write_text_atomic
+
 __all__ = [
     "DEFAULT_BOOST",
     "DEFAULT_THRESHOLD",
@@ -113,8 +115,8 @@ def keyword_lines(
 
 
 def write_keywords_file(path: Path, lines: Iterable[str]) -> Path:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Atomic: a half-written file must never reach the spotter (#4694 row 33).
+    write_text_atomic(path, "\n".join(lines) + "\n")
     return path
 
 

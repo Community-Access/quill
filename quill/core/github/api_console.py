@@ -35,6 +35,7 @@ from quill.core.storage import read_json, write_json_atomic
 
 __all__ = [
     "COMMANDS_FILENAME",
+    "MAX_TREE_ROWS",
     "METHODS",
     "AnswerNode",
     "ConsoleCommand",
@@ -48,6 +49,7 @@ __all__ = [
     "find_operation",
     "is_write",
     "load_operations",
+    "omitted_rows_label",
     "parse_body",
 ]
 
@@ -272,6 +274,19 @@ def answer_tree(value: Any, name: str = "Answer", path: str = "$") -> AnswerNode
         ]
         return node
     return AnswerNode(f"{name}: {_scalar(value)}", path, value)
+
+
+MAX_TREE_ROWS = 5000
+"""The most answer rows the console's tree builds; Export JSON keeps the rest."""
+
+
+def omitted_rows_label(left_out: int) -> str:
+    """The last row (and spoken note) when an answer is longer than the tree shows."""
+    noun = "row" if left_out == 1 else "rows"
+    return (
+        f"Showing the first {MAX_TREE_ROWS:,} rows; {left_out:,} more {noun} not shown. "
+        "Export JSON saves the whole answer."
+    )
 
 
 def export_json(value: Any) -> str:

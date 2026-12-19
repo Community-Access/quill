@@ -216,6 +216,10 @@ class WordDocumentSurface:
         self._document = document
         self._on_change = on_change
         self._suspend_sync = False
+        # Typing in the Text tab marks the structure preview stale; it is
+        # rebuilt once when it is shown again, not from the whole buffer on
+        # every keystroke while it is hidden (#4518).
+        self._preview_stale = False
 
         wx = self._wx
         self.panel = wx.Panel(parent)
@@ -279,6 +283,7 @@ class WordDocumentSurface:
 
     def show_preview_mode(self) -> None:
         self._notebook.ChangeSelection(0)
+        self._refresh_preview_if_stale()
         self._mode_button.SetLabel("Use normal text editor")
         self._mode_label.SetLabel("Word structure view")
         self.preview.SetFocus()
@@ -392,14 +397,24 @@ class WordDocumentSurface:
         else:
             self._mode_button.SetLabel("Use normal text editor")
             self._mode_label.SetLabel("Word structure view")
+            self._refresh_preview_if_stale()
 
     def _on_text_changed(self) -> None:
         if self._suspend_sync:
             return
-        self._refresh_preview(prefer_source=False)
+        if self.is_text_mode():
+            self._preview_stale = True
+        else:
+            self._refresh_preview(prefer_source=False)
         self._on_change()
 
+    def _refresh_preview_if_stale(self) -> None:
+        """Show the newest unsaved text in the preview, once, on arrival."""
+        if self._preview_stale:
+            self._refresh_preview(prefer_source=False)
+
     def _refresh_preview(self, prefer_source: bool = True) -> None:
+        self._preview_stale = False
         preview_text = self._render_preview_text(prefer_source=prefer_source)
         self.preview.ChangeValue(preview_text)
 

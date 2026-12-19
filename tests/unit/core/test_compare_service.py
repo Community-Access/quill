@@ -175,3 +175,35 @@ class TestWhitespaceDescription:
     def test_blank_line(self) -> None:
         desc = _whitespace_description("")
         assert "blank" in desc
+
+
+# --- #2842 (carried in #4718): ignore case and the line-ending kind ---------
+
+
+def test_ignoring_case_finds_no_difference_in_case_alone() -> None:
+    svc = CompareService()
+    groups = svc.compare(
+        "Hello World\n", "hello WORLD\n", options=CompareOptions(case_sensitive=False)
+    )
+    assert groups == []
+
+
+def test_case_sensitive_comparison_still_reports_a_case_change() -> None:
+    svc = CompareService()
+    groups = svc.compare("Hello World\n", "hello WORLD\n", options=CompareOptions())
+    assert len(groups) == 1
+    assert groups[0].kind == "replace"
+
+
+def test_a_crlf_versus_lf_change_is_reported_as_a_line_ending_change() -> None:
+    svc = CompareService()
+    groups = svc.compare(
+        "one\r\ntwo\r\n", "one\ntwo\r\n", options=CompareOptions(ignore_line_endings=False)
+    )
+    assert [g.kind for g in groups] == ["line_ending"]
+    assert "Line-ending change" in groups[0].summary_short
+
+
+def test_line_endings_are_ignored_by_default() -> None:
+    svc = CompareService()
+    assert svc.compare("one\r\ntwo\r\n", "one\ntwo\n") == []

@@ -143,8 +143,11 @@ def existing_properties(path: Path) -> DocxProperties | None:
     try:
         import docx
 
+        from quill.core.safe_archive import check_zip_file_safety
+
         if not Path(path).is_file():
             return None
+        check_zip_file_safety(path)  # never expand a bomb for its properties (#4699 D123)
         built = docx.Document(str(path))
     except Exception:  # noqa: BLE001 - an unreadable original carries nothing over
         return None

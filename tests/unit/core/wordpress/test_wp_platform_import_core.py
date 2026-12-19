@@ -228,3 +228,88 @@ def test_a_converted_export_is_imported_as_drafts_through_the_wxr_import() -> No
     made = [b for _m, r, b in api.writes if r == "wp/v2/posts"]
     assert {b["status"] for b in made} == {"draft"} and {b["author"] for b in made} == {7}
     assert "https://substackcdn.com/image/h.png" in made[0]["content"]
+
+
+# -- #4699 D122: damaged, unsupported and protected members -----------------------------
+
+
+def _stored(files: dict[str, str]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_STORED) as archive:
+        for name, text in files.items():
+            archive.writestr(name, text)
+    return buffer.getvalue()
+
+
+def _corrupt(data: bytes, needle: bytes) -> bytes:
+    raw = bytearray(data)
+    at = raw.find(needle)
+    assert at >= 0
+    raw[at] ^= 0xFF
+    return bytes(raw)
+
+
+def _set_member_flag(data: bytes, *, method: int | None = None, encrypted: bool = False) -> bytes:
+    """Rewrite every header's flag bits / compression method, as a hostile zip would."""
+    raw = bytearray(data)
+    for signature, flag_at, method_at in ((b"PK\x03\x04", 6, 8), (b"PK\x01\x02", 8, 10)):
+        start = 0
+        while (at := raw.find(signature, start)) >= 0:
+            if encrypted:
+                raw[at + flag_at] |= 0x01
+            if method is not None:
+                raw[at + method_at : at + method_at + 2] = method.to_bytes(2, "little")
+            start = at + 4
+    return bytes(raw)
+
+
+_MEDIUM_BODY = "<p>" + "A long Medium story. " * 20 + "</p>"
+_MEDIUM_FILES = {"posts/2021-06-07_Story-1a2b3c4d5e6f.html": _MEDIUM_BODY}
+_SUBSTACK_FILES = {
+    "posts.csv": "post_id,type,title\n101.hello,newsletter,Hello\n",
+    "posts/101.hello.html": "<p>" + "Substack body. " * 20 + "</p>",
+}
+
+
+@pytest.mark.parametrize(
+    ("files", "needle"),
+    [
+        (_MEDIUM_FILES, b"A long Medium story."),
+        (_SUBSTACK_FILES, b"Substack body."),
+        (_SUBSTACK_FILES, b"101.hello,newsletter"),
+    ],
+    ids=["medium-story", "substack-body", "substack-csv"],
+)
+def test_a_damaged_member_is_a_platform_export_error(files, needle) -> None:
+    data = _corrupt(_stored(files), needle)
+    with pytest.raises(pi.PlatformExportError, match="damaged"):
+        pi.read_export(data, "export.zip")
+
+
+@pytest.mark.parametrize("files", [_MEDIUM_FILES, _SUBSTACK_FILES], ids=["medium", "substack"])
+def test_a_password_protected_export_is_refused_in_words(files) -> None:
+    data = _set_member_flag(_stored(files), encrypted=True)
+    with pytest.raises(pi.PlatformExportError, match="password-protected"):
+        pi.read_export(data, "export.zip")
+
+
+@pytest.mark.parametrize("files", [_MEDIUM_FILES, _SUBSTACK_FILES], ids=["medium", "substack"])
+def test_an_unsupported_compression_method_is_refused_in_words(files) -> None:
+    data = _set_member_flag(_stored(files), method=99)  # AES / unknown
+    with pytest.raises(pi.PlatformExportError):
+        pi.read_export(data, "export.zip")
+
+
+def test_an_unreadable_posts_csv_is_refused_in_words() -> None:
+    import csv
+
+    previous = csv.field_size_limit(10)
+    data = _stored({
+        "posts.csv": "post_id,title\n101.x," + "y" * 50 + "\n",
+        "posts/101.x.html": "<p>x</p>",
+    })
+    try:
+        with pytest.raises(pi.PlatformExportError, match="posts.csv"):
+            pi.read_export(data, "export.zip")
+    finally:
+        csv.field_size_limit(previous)

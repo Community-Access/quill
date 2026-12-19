@@ -134,3 +134,25 @@ def test_retry_after_second_page_failure_retains_the_cursor():
     state.frame.rows = model.visible()
     Browser.activate(state, state.frame.rows[-1])
     state.expand.assert_called_once_with(root, append=True)
+
+
+def test_context_commands_cannot_bypass_the_read_only_browser():
+    from types import SimpleNamespace
+
+    from quill.ui.workbench_frame_commands import WorkbenchCommandsMixin
+
+    row = IssueNode(3, "Child", "open", "url", False, repo="o/r", node_id="child")
+    state = SimpleNamespace(model=True, current=lambda: True, ref=SimpleNamespace(instance="o/r"))
+    frame = SimpleNamespace(
+        provider=SimpleNamespace(issue_browser=state, go_nodes={}, run_action=Mock()),
+        selected_row=lambda: row,
+        _say=Mock(),
+        issue_context=lambda: None,
+    )
+    command = "github.workbench.close_reopen"
+    reason = WorkbenchCommandsMixin.reason(frame, command)
+    assert "repository list" in reason
+    assert not WorkbenchCommandsMixin.can_run(frame, command)
+    WorkbenchCommandsMixin.run(frame, command)
+    frame._say.assert_called_once_with(reason)
+    frame.provider.run_action.assert_not_called()

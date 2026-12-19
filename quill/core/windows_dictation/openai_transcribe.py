@@ -46,9 +46,12 @@ from quill.core.windows_dictation.openai_models import API_ROOT, current_model, 
 
 __all__ = [
     "LIVE_URL",
+    "KeyRefusedError",
     "LiveTranscription",
     "ModelGoneError",
     "OpenAIDictationError",
+    "OutOfCreditError",
+    "RateLimitedError",
     "keywords_for",
     "pcm16",
     "transcribe_phrase",
@@ -61,6 +64,14 @@ _LIVE_RATE = 24_000
 _RATE = 16_000
 #: OpenAI asks for one term per keyword, no angle brackets or line breaks.
 _MAX_KEYWORDS = 100
+#: An error body is a sentence or two; a phrase's streamed answer is a few
+#: kilobytes. Past these QUILL stops reading (#4694 rows 33 and 51).
+_MAX_ERROR_BYTES = 64 * 1024
+_MAX_ANSWER_BYTES = 4 * 1024 * 1024
+#: One Realtime event. Transcription events are small; this refuses a runaway.
+MAX_MESSAGE_BYTES = 4 * 1024 * 1024
+#: The longest OpenAI's Retry-After is honoured for.
+_MAX_RETRY_AFTER = 60.0
 
 
 class OpenAIDictationError(CodedError):
@@ -71,6 +82,8 @@ class OpenAIDictationError(CodedError):
         "Check the internet connection and the key in Use My Own AI Key, or choose "
         "a built-in engine in Dictation Settings."
     )
+    #: True when trying the next phrase cannot help: dictation stops instead.
+    fatal: bool = False
 
 
 class ModelGoneError(OpenAIDictationError):
@@ -78,25 +91,90 @@ class ModelGoneError(OpenAIDictationError):
 
     code = "QUILL-DICTATION-OPENAI-MODEL-GONE"
     user_hint = "Choose another OpenAI model in More Dictation Settings."
+    fatal = True
 
 
-def _sentence(status: int, body: str, model: str) -> OpenAIDictationError:
-    text = body.lower()
-    if status == 404 or "model_not_found" in text or "does not exist" in text:
+class KeyRefusedError(OpenAIDictationError):
+    """OpenAI refused the saved key."""
+
+    code = "QUILL-DICTATION-OPENAI-KEY-REFUSED"
+    user_hint = "Check the key in Use My Own AI Key."
+    fatal = True
+
+
+class OutOfCreditError(OpenAIDictationError):
+    """The account has no credit left (billing, not speed)."""
+
+    code = "QUILL-DICTATION-OPENAI-NO-CREDIT"
+    user_hint = "Check your OpenAI account, or choose a built-in engine."
+    fatal = True
+
+
+class RateLimitedError(OpenAIDictationError):
+    """OpenAI asked QUILL to slow down; waiting and trying again can work."""
+
+    code = "QUILL-DICTATION-OPENAI-RATE-LIMITED"
+    user_hint = "Wait a moment and try again."
+
+    def __init__(self, message: str, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        #: Seconds OpenAI asked for (capped), or None when it did not say.
+        self.retry_after = retry_after
+
+
+def _error_fields(body: str) -> tuple[str, str, str]:
+    """``(code, type, message)`` of OpenAI's error object, lower-cased."""
+    try:
+        parsed = json.loads(body)
+    except ValueError:
+        return "", "", body.lower()
+    error = parsed.get("error", parsed) if isinstance(parsed, dict) else None
+    if not isinstance(error, dict):
+        return "", "", body.lower()
+    code, kind, message = (
+        str(error.get(name) or "").lower() for name in ("code", "type", "message")
+    )
+    return code, kind, message
+
+
+def retry_after_seconds(headers: Any) -> float | None:
+    """OpenAI's ``Retry-After`` in seconds, capped; None when absent or unreadable."""
+    try:
+        value = float(str(headers.get("Retry-After") or "").strip())
+    except (AttributeError, TypeError, ValueError):
+        return None
+    return min(_MAX_RETRY_AFTER, value) if value >= 0 else None
+
+
+def _sentence(
+    status: int, body: str, model: str, retry_after: float | None = None
+) -> OpenAIDictationError:
+    """The error for OpenAI's answer, classified by its error *code*, not by
+    words that happen to appear in a message (#4694 row 48)."""
+    code, kind, message = _error_fields(body)
+    missing = "model" in message and ("does not exist" in message or "not found" in message)
+    if status == 404 or code == "model_not_found" or missing:
         return ModelGoneError(
             f"The OpenAI model {model} is no longer available to your key. Choose "
             "another in More Dictation Settings."
         )
-    if status == 401:
-        return OpenAIDictationError(
+    if status == 401 or code == "invalid_api_key":
+        return KeyRefusedError(
             "OpenAI did not accept the saved key. Check it in Use My Own AI Key."
         )
-    if status == 429:
-        return OpenAIDictationError(
-            "OpenAI says the account is out of credit or sending too fast. Check "
-            "your OpenAI account, or choose a built-in engine."
+    if "insufficient_quota" in (code, kind) or "billing" in code:
+        return OutOfCreditError(
+            "OpenAI says the account is out of credit. Check your OpenAI account, "
+            "or choose a built-in engine."
         )
-    return OpenAIDictationError(f"OpenAI could not transcribe that (error {status}).")
+    if status == 429 or code == "rate_limit_exceeded" or kind == "rate_limit_error":
+        return RateLimitedError(
+            "OpenAI says QUILL is sending too fast. QUILL waits and tries again.",
+            retry_after,
+        )
+    if status:
+        return OpenAIDictationError(f"OpenAI could not transcribe that (error {status}).")
+    return OpenAIDictationError("OpenAI could not transcribe that.")
 
 
 def keywords_for(words: Sequence[str]) -> list[str]:
@@ -169,9 +247,10 @@ def transcribe_phrase(
     *on_delta* hears the text so far as it streams in (the preview). *prompt*
     is this document's dictation context (contexts.py), sent when there is one.
     """
-    from urllib.error import HTTPError, URLError
+    from urllib.error import HTTPError
     from urllib.request import Request, urlopen
 
+    from quill.core.ai.response_read import NETWORK_ERRORS
     from quill.core.net import verified_ssl_context
     from quill.core.safe_redirect import keep_credentials_here
 
@@ -194,11 +273,13 @@ def transcribe_phrase(
             return _read_stream(response, on_delta)
     except HTTPError as error:
         try:
-            detail = error.read().decode("utf-8", errors="replace")
+            detail = error.read(_MAX_ERROR_BYTES).decode("utf-8", errors="replace")
         except Exception:  # noqa: BLE001 - the status is enough
             detail = ""
-        raise _sentence(error.code, detail, model) from None
-    except (URLError, OSError, TimeoutError):
+        raise _sentence(error.code, detail, model, retry_after_seconds(error.headers)) from None
+    except NETWORK_ERRORS:
+        # OSError covers URLError and timeouts; HTTPException a connection
+        # dropped part way through the answer.
         raise OpenAIDictationError(
             "OpenAI could not be reached. Check the internet connection."
         ) from None
@@ -209,8 +290,15 @@ def _read_stream(response: Any, on_delta: Callable[[str], None] | None) -> str:
     text = ""
     final = ""
     raw = b""
-    for line in response:
+    while True:
+        # Bounded per line and in total: a server that never stops is a bad
+        # answer, not a reason to hold all of it (#4694 row 51).
+        line = response.readline(_MAX_ANSWER_BYTES + 1 - len(raw))
+        if not line:
+            break
         raw += line
+        if len(raw) > _MAX_ANSWER_BYTES:
+            raise OpenAIDictationError("OpenAI's answer was larger than QUILL reads.")
         line = line.decode("utf-8", errors="replace").strip()
         if not line.startswith("data:"):
             continue
@@ -220,6 +308,8 @@ def _read_stream(response: Any, on_delta: Callable[[str], None] | None) -> str:
         try:
             event = json.loads(payload)
         except ValueError:
+            continue
+        if not isinstance(event, dict):
             continue
         kind = str(event.get("type", ""))
         if kind.endswith(".delta"):
@@ -231,9 +321,10 @@ def _read_stream(response: Any, on_delta: Callable[[str], None] | None) -> str:
     if final or text:
         return (final or text).strip()
     try:  # a server that answered without streaming
-        return str(json.loads(raw.decode("utf-8", errors="replace")).get("text", "")).strip()
+        answer = json.loads(raw.decode("utf-8", errors="replace"))
     except ValueError:
         return raw.decode("utf-8", errors="replace").strip()
+    return str(answer.get("text", "")).strip() if isinstance(answer, dict) else ""
 
 
 def create_connection(url: str, key: str) -> Any:
@@ -256,7 +347,7 @@ def create_connection(url: str, key: str) -> Any:
         additional_headers={"Authorization": f"Bearer {key}"},
         ssl=verified_ssl_context(),
         open_timeout=15,
-        max_size=None,
+        max_size=MAX_MESSAGE_BYTES,
     )
 
 
@@ -394,7 +485,13 @@ class LiveTranscription:
                 event = json.loads(message)
             except ValueError:
                 continue
-            self._handle(event)
+            if not isinstance(event, dict):
+                continue  # not an event; never let it end the reader (#4694 row 52)
+            try:
+                self._handle(event)
+            except Exception:  # noqa: BLE001 - an odd event costs this phrase, not dictation
+                self._error = OpenAIDictationError("OpenAI sent an answer QUILL could not read.")
+                self._done.set()
 
     def _handle(self, event: dict[str, Any]) -> None:
         kind = str(event.get("type", ""))
@@ -409,9 +506,10 @@ class LiveTranscription:
         elif kind == "error" or kind.endswith("input_audio_transcription.failed"):
             detail = event.get("error") or {}
             body = json.dumps(detail) if isinstance(detail, dict) else str(detail)
-            code = 404 if "model" in body.lower() and "not" in body.lower() else 400
             if "input_audio_buffer_commit_empty" in body:
                 self._final = ""
             else:
-                self._error = _sentence(code, body, self._model)
+                # Classified by OpenAI's error code (_sentence), never by
+                # "model" and "not" appearing somewhere (#4694 row 48).
+                self._error = _sentence(0, body, self._model)
             self._done.set()

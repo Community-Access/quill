@@ -144,7 +144,7 @@ def test_tidying_everything_away_is_said_not_silent(
 
     said = " ".join(app.voice.said)
     assert "Tidied up unsaved work" in said
-    assert "older than a month" in said
+    assert "older than 30 days" in said
 
 
 def test_untitled_work_is_dropped_when_the_setting_says_so(

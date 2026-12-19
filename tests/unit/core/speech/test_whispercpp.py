@@ -356,27 +356,10 @@ def test_download_to_file_unmirrored_model_gives_manual_message(
     assert "too large" in str(excinfo.value)
 
 
-def test_progress_tqdm_survives_no_console_stderr(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """QUILL's bundled quill.exe is a windowed pythonw.exe with no console, so
-    sys.stderr is None there. tqdm's own bar rendering defaults to writing to
-    sys.stderr; calling update() must not crash with "'NoneType' object has no
-    attribute 'write'" (regression guard for the whisper.cpp download failure
-    with that exact message on a real bundled build)."""
-    pytest.importorskip("tqdm")
-    monkeypatch.setattr("sys.stderr", None)
-    calls: list[tuple[float, str]] = []
-    info = _sample_model_info("0" * 64)
-    tqdm_cls = whispercpp._make_progress_tqdm(info, lambda f, m: calls.append((f, m)))
-    assert tqdm_cls is not None
-    bar = tqdm_cls(total=100, disable=False)
-    try:
-        bar.update(10)
-        expected_fraction = 0.02 + 0.95 * min(10 / (465 * 1024 * 1024), 1.0)
-        assert calls == [(pytest.approx(expected_fraction), "Downloading Small...")]
-    finally:
-        bar.close()
+def test_no_hugging_face_progress_helper_is_left() -> None:
+    """Downloads come from QUILL's mirror with its own progress; the old
+    Hugging Face tqdm helper was dead code that only tests called (#4694 row 43)."""
+    assert not hasattr(whispercpp, "_make_progress_tqdm")
 
 
 def test_transcribe_requires_installed_model(

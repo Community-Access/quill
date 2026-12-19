@@ -86,7 +86,7 @@ class BatchExportOptions:
     # (cheap resume), "overwrite" re-synthesizes it, "rename" writes a unique
     # sibling ("name (2).mp3"). ``skip_existing`` is the legacy boolean alias for
     # "skip" and is honored when set for backwards compatibility.
-    on_existing: ExistingPolicy = "overwrite"
+    on_existing: ExistingPolicy = "rename"  # never overwrite by default (#2386)
     skip_existing: bool = False
     # Output layout: mirror the source tree (default) or flatten into one folder;
     # ``filename_template`` renames each stem with {stem}/{index}/{index0} fields.

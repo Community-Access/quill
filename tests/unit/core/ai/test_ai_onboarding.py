@@ -233,3 +233,33 @@ def test_needs_setup_only_when_incomplete_and_ai_off(tmp_path, monkeypatch) -> N
     monkeypatch.setattr(mm, "load_ai_enabled", lambda: False)
     ob.mark_onboarding_complete()
     assert ob.ai_needs_setup() is False
+
+
+class _PullStream:
+    """An /api/pull reply: newline-delimited JSON status lines."""
+
+    def __init__(self, lines: list[str]) -> None:
+        self._lines = [line.encode("utf-8") + b"\n" for line in lines]
+
+    def __iter__(self):  # noqa: ANN204
+        return iter(self._lines)
+
+    def __enter__(self) -> _PullStream:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        return None
+
+
+def test_pull_ollama_model_is_not_ready_when_the_stream_ends_early(monkeypatch) -> None:
+    """#4694 row 19: no final "success" status means the model did not arrive."""
+    import urllib.request
+
+    cut_short = _PullStream(['{"status": "downloading", "total": 100, "completed": 40}'])
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: cut_short)
+    ok, message = ob.pull_ollama_model("llama3.2")
+    assert ok is False and "stopped" in message
+
+    finished = _PullStream(['{"status": "downloading"}', '{"status": "success"}'])
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: finished)
+    assert ob.pull_ollama_model("llama3.2") == (True, "")

@@ -69,6 +69,12 @@ class EditRecord:
     characters_after: int
     lines_before: int
     lines_after: int
+    #: ``hash()`` of the whole document right after the edit, when the caller
+    #: knew it, else ``None``. Not the text: a fingerprint that answers "is
+    #: the document still exactly as this edit left it?", which is how Undo
+    #: and Say What Changed knows the undo it just ran took back *this* edit
+    #: and not a same-sized keystroke typed after it (#4542). Process-local.
+    result_fingerprint: int | None = None
 
     @property
     def characters_delta(self) -> int:
@@ -211,7 +217,15 @@ class DocumentText:
 
     # -- the journal ------------------------------------------------------ #
 
-    def record(self, action: str, before: str, after: str, *, position: int = -1) -> EditRecord:
+    def record(
+        self,
+        action: str,
+        before: str,
+        after: str,
+        *,
+        position: int = -1,
+        result: str | None = None,
+    ) -> EditRecord:
         """Remember that *action* turned *before* into *after*, and describe it.
 
         The journal exists for a question nobody could answer before: **what did
@@ -224,6 +238,9 @@ class DocumentText:
         neither owns the other, and bounded because a journal that grows with
         the session is a memory leak wearing a feature's clothes. The oldest
         entry falls off; nobody asks what changed forty edits ago.
+
+        *result*, when given, is the whole document after the edit; only its
+        fingerprint is kept (see :attr:`EditRecord.result_fingerprint`).
         """
         record = EditRecord(
             action=action,
@@ -232,6 +249,7 @@ class DocumentText:
             characters_after=len(after),
             lines_before=before.count("\n") + 1 if before else 0,
             lines_after=after.count("\n") + 1 if after else 0,
+            result_fingerprint=None if result is None else hash(result),
         )
         if self._journal_limit:
             self._journal.append(record)

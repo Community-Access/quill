@@ -25,6 +25,7 @@ wx-free, strict-typed. The single network call is :func:`fetch_segments`.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import urllib.error
@@ -34,6 +35,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 from quill.core.paths import app_data_dir
 from quill.core.storage import read_json, write_json_atomic
@@ -41,6 +43,8 @@ from quill.core.storage import read_json, write_json_atomic
 API_URL = "https://sponsor.ajay.app/api/skipSegments"
 _FILE_NAME = "radio-youtube-sponsorblock.json"
 _TIMEOUT_SECONDS = 15.0
+#: One video's segments are a few kilobytes.
+_MAX_RESPONSE_BYTES = 1024 * 1024
 
 #: ``(SponsorBlock category, what the check box reads)``, in dialog order.
 CATEGORIES: tuple[tuple[str, str], ...] = (
@@ -184,10 +188,16 @@ def fetch_segments(
             with urllib.request.urlopen(
                 request, timeout=_TIMEOUT_SECONDS, context=verified_ssl_context()
             ) as resp:
-                status, raw = int(resp.status or 200), resp.read()
+                status, raw = int(resp.status or 200), read_bounded(resp, _MAX_RESPONSE_BYTES)
         except urllib.error.HTTPError as error:
             status, raw = int(error.code), b""
-        except (urllib.error.URLError, TimeoutError, OSError) as error:
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            OSError,
+            http.client.HTTPException,
+            DownloadError,
+        ) as error:
             raise SponsorBlockError("SponsorBlock could not be reached.") from error
     if status == 404:
         return []

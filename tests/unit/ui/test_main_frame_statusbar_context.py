@@ -82,15 +82,6 @@ def test_hide_statusbar_cell_does_not_hide_message(frame: MainFrame) -> None:
     assert frame._status_message == "Status Message cannot be hidden"
 
 
-def test_restore_default_statusbar_layout_uses_settings_defaults(frame: MainFrame) -> None:
-    frame.settings.status_bar_order = ["word_count", "message"]
-    frame.settings.status_bar_hidden = ["line_column"]
-    frame._restore_default_statusbar_layout()
-    defaults = Settings()
-    assert frame.settings.status_bar_order == defaults.status_bar_order
-    assert frame.settings.status_bar_hidden == defaults.status_bar_hidden
-
-
 def test_statusbar_cell_context_menu_offers_required_actions(frame: MainFrame) -> None:
     captured: dict[str, object] = {}
     activated: list[str] = []

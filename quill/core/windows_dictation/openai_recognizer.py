@@ -35,15 +35,11 @@ from quill.core.windows_dictation.local_recognizer import LocalDictationRecogniz
 from quill.core.windows_dictation.openai_models import cloud_problem, is_live_model, load_key
 from quill.core.windows_dictation.openai_transcribe import (
     LiveTranscription,
-    ModelGoneError,
     OpenAIDictationError,
     transcribe_phrase,
 )
 
 __all__ = ["OpenAIDictationRecognizer"]
-
-#: Problems after which dictation stops rather than trying the next phrase.
-_FATAL_WORDS = ("key", "credit", "no longer available")
 
 
 def _said(error: BaseException) -> str:
@@ -175,7 +171,10 @@ class OpenAIDictationRecognizer(LocalDictationRecognizer):
         if self._stopped_for_problem:
             return
         sentence = _said(error)
-        fatal = isinstance(error, ModelGoneError) or any(word in sentence for word in _FATAL_WORDS)
+        # The error's kind decides (#4694 row 48): a gone model, a refused key
+        # or an empty account stops dictation; being asked to slow down, or a
+        # network hiccup, costs this one phrase.
+        fatal = error.fatal
         if fatal:
             self._stopped_for_problem = True
             self._running.clear()
