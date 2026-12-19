@@ -214,6 +214,11 @@ def main() -> int:
         default="",
         help="Only lock builds at or below this version (empty = all; how a fix lifts it).",
     )
+    parser.add_argument(
+        "--require-ed25519",
+        action="store_true",
+        help="Verify with the bundled client public key before replacing the feed.",
+    )
     args = parser.parse_args()
 
     # Validate every --lock-feature against the real feature catalog before
@@ -247,6 +252,18 @@ def main() -> int:
         tag=args.tag,
         advisories=advisories,
     )
+    if args.require_ed25519:
+        from quill.core.updates import parse_update_manifest
+
+        try:
+            checked = parse_update_manifest(json.dumps(payload))
+            if not checked.signature_ed25519:
+                raise ValueError("Missing Ed25519 signature")
+        except ValueError:
+            print(
+                "Feed verification failed. Check the publisher key and try again.", file=sys.stderr
+            )
+            return 2
     product_name = _resolve_product_name(args.source_root)
     installer_name = _installer_filename(str(payload["version"]))
     args.output.parent.mkdir(parents=True, exist_ok=True)

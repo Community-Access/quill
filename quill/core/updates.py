@@ -575,6 +575,15 @@ def find_release(releases: list[GitHubRelease], version: str) -> GitHubRelease |
     return None
 
 
+# Turn on in a later client only after the served v1 feed has been verified.
+_REQUIRE_SIGNED_MANIFEST = False
+
+
+def signed_manifest_required() -> bool:
+    """The release policy cannot be relaxed by an environment setting."""
+    return _REQUIRE_SIGNED_MANIFEST or os.getenv("QUILL_REQUIRE_SIGNED_FEED", "").strip() == "1"
+
+
 def parse_update_manifest(payload: str) -> UpdateManifest:
     raw = json.loads(payload)
     if not isinstance(raw, dict):
@@ -596,10 +605,8 @@ def parse_update_manifest(payload: str) -> UpdateManifest:
     ed25519_ok = verify_manifest_ed25519(manifest)
     if ed25519_ok is False:
         raise ValueError("Manifest Ed25519 signature verification failed")
-    if ed25519_ok is None and os.getenv("QUILL_REQUIRE_SIGNED_FEED", "").strip() == "1":
-        raise ValueError(
-            "Manifest carries no Ed25519 signature and QUILL_REQUIRE_SIGNED_FEED is set"
-        )
+    if ed25519_ok is None and signed_manifest_required():
+        raise ValueError("Manifest carries no Ed25519 signature (QUILL_REQUIRE_SIGNED_FEED).")
     return manifest
 
 
