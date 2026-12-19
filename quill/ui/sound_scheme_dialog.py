@@ -47,7 +47,6 @@ from quill.core.sound_scheme import (
     SchemeError,
     delete_scheme,
     describe_sound,
-    save_scheme,
     user_schemes,
 )
 from quill.ui.accessible_group import describe_group
@@ -476,23 +475,12 @@ class SoundSchemeDialog:
         self._kept_choices = choices_snapshot(self._draft)
 
     def _save_as(self) -> None:
-        with wx.TextEntryDialog(
-            self.dialog,
-            "Name for this scheme:",
-            "Save Sound Scheme",
-        ) as prompt:
-            if prompt.ShowModal() != wx.ID_OK:
-                return
-            name = prompt.GetValue().strip()
-        if not name:
-            self._announce("A scheme needs a name. Nothing was saved.")
+        from quill.ui.sound_scheme_save import ask_name_and_save
+
+        saved = ask_name_and_save(self.dialog, self._draft, self._data_dir, self._announce)
+        if saved is None:
             return
-        try:
-            path = save_scheme(self._draft, name, self._data_dir)
-        except SchemeError as error:
-            self._announce(str(error))
-            show_message_box(str(error), "Could not save", wx.OK | wx.ICON_WARNING, self.dialog)
-            return
+        name, path = saved
         self._saved_pack = str(path)
         self._changed = True
         self._kept_choices = choices_snapshot(self._draft)
