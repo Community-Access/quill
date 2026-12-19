@@ -105,7 +105,7 @@ class VisionPromptManagerDialog:
 
         btn_sizer.AddStretchSpacer()
 
-        close_btn = wx.Button(panel, id=wx.ID_CLOSE, label="&Close")
+        close_btn = wx.Button(panel, id=wx.ID_CLOSE, label="Close")
         close_btn.SetName("Close")
         close_btn.Bind(wx.EVT_BUTTON, self._on_close)
         btn_sizer.Add(close_btn, 0)
@@ -381,9 +381,9 @@ class VisionPromptManagerDialog:
 
         # Buttons
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        ok_btn = wx.Button(panel, id=wx.ID_OK, label="&OK")
+        ok_btn = wx.Button(panel, id=wx.ID_OK, label="OK")
         ok_btn.SetDefault()
-        cancel_btn = wx.Button(panel, id=wx.ID_CANCEL, label="&Cancel")
+        cancel_btn = wx.Button(panel, id=wx.ID_CANCEL, label="Cancel")
         # #53: native button order -- Cancel-left/OK-right on macOS.
         first_btn, second_btn = ok_cancel_platform_order(ok_btn, cancel_btn)
         btn_sizer.Add(first_btn, 0, wx.RIGHT, 6)
