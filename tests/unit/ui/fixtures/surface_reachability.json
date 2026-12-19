@@ -340,6 +340,7 @@
   "quill.ui.podcasts.add_podcast_dialog": "reachable",
   "quill.ui.podcasts.ai_answer_dialog": "reachable",
   "quill.ui.podcasts.ai_review_dialog": "reachable",
+  "quill.ui.podcasts.arrange_position": "reachable",
   "quill.ui.podcasts.backup_ui": "reachable",
   "quill.ui.podcasts.cast_ai_features": "reachable",
   "quill.ui.podcasts.chapter_analysis": "reachable",

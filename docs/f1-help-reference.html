@@ -1527,7 +1527,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 384 audited sites (295 helped, 89 named-help).</p>
+<p>Control coverage: 388 audited sites (299 helped, 89 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2123,6 +2123,19 @@ accept just a few.</li>
 nothing else.</li>
 <li><code>cancel</code>: Closes this window. Nothing changes.</li>
 </ul>
+<h4 id="module-level-quilluipodcastsarrange_positionpy">(module level)
+(<code>quill/ui/podcasts/arrange_position.py</code>)</h4>
+<ul>
+<li><code>choice</code>: Choose Top, Bottom or Position number. Tab to
+enter the number, or press Enter to move. Escape leaves the order
+unchanged.</li>
+<li><code>number</code>: The current position is selected. Type the new
+position and press Enter.</li>
+<li><code>ok</code>: Moves this row to the chosen position in the same
+list.</li>
+<li><code>cancel</code>: Returns to the selected row without changing
+its position.</li>
+</ul>
 <h4
 id="chapterlistwindow-quilluipodcastschapter_list_windowpy">ChapterListWindow
 (<code>quill/ui/podcasts/chapter_list_window.py</code>)</h4>
@@ -2425,7 +2438,11 @@ from anywhere.</li>
 through them; Enter on a podcast plays its next episode; expand a
 podcast to reach its episodes. Left Arrow collapses an expanded folder
 or podcast; it does not leave the tree. Tab and Shift+Tab move between
-Places and this tree. Shift+F10 offers the row’s actions. Needs Review,
+Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves
+a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home
+chooses a position. Ctrl+X picks up a row without removing it. On a
+sibling or a row in another folder, Ctrl+V drops after it and
+Ctrl+Shift+V drops before it. Escape cancels the pickup. Needs Review,
 at the top while anything waits there, lists podcasts whose feeds
 stopped working; Enter on it, or on a podcast under it, opens Review
 Feed Repairs.</li>
@@ -2610,9 +2627,11 @@ count: the Inbox, New Episodes, Continue Listening, Favorites, Personal
 Audio, the Play Queue, Downloads, Notifications and your Podcasts. Enter
 or Right Arrow updates the content beside this list without moving
 focus. Tab moves to that content; Shift+Tab returns here. Delete hides a
-row; F2 renames it; Alt+Shift+Up and Down move it; the Applications key
-offers what the whole place can do. View &gt; Places restores anything
-hidden.</li>
+row. F2 renames it. Alt+Up and Alt+Down move it, as do Alt+Shift+Up and
+Alt+Shift+Down. Shift+F10 offers Arrange. Alt+Home moves to the top,
+Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up a
+place. Ctrl+V drops it after another place, Ctrl+Shift+V before. Escape
+cancels the pickup. View &gt; Places restores anything hidden.</li>
 </ul>
 <h4
 id="playqueuedialog-quilluipodcastsplay_queue_dialogpy">PlayQueueDialog

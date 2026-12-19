@@ -61,8 +61,6 @@ class CastLibraryActionsMixin:
                 (fav_label, self._on_library_favorite_toggle_context),
                 ("&Move to Folder...\tCtrl+Shift+V", self._on_library_move_to_folder),
                 ("Cop&y to Folder...\tCtrl+Shift+Y", self._on_library_copy_to_folder),
-                ("Move Up in &Custom Order\tAlt+Up", lambda: self._on_library_move_show(-1)),
-                ("Move Do&wn in Custom Order\tAlt+Down", lambda: self._on_library_move_show(1)),
                 ("Download &All Episodes", self._on_library_download_all_episodes),
                 # The symmetric verb: files gone, episodes and played state
                 # kept. Distinct from Remove All Episodes below, which empties
@@ -89,7 +87,7 @@ class CastLibraryActionsMixin:
             # This Podcast.
             from quill.ui.podcasts.folder_menu import folder_items
 
-            entries = list(folder_items(self, key, settings=False))
+            entries = list(folder_items(self, key, settings=False, moves=False))
             entries += [
                 ("Rena&me Folder...\tF2", self._on_library_rename_folder),
                 ("Dele&te Folder...\tDelete", self._on_library_remove),
@@ -481,33 +479,6 @@ class CastLibraryActionsMixin:
         )
         self._announce(f"Downloading {episode.title} from {show.title}.")
 
-    def _on_library_move_show(self, offset: int) -> None:
-        """Alt+Up/Alt+Down (or the context menu): hand-arrange the library.
-
-        Taking manual control IS choosing custom order, so the first move
-        switches the sort mode -- after freezing the on-screen order as the
-        starting point, or that first nudge would scramble everything else.
-        """
-        show = self._selected_show()
-        if show is None:
-            return
-        if self._podcast_library.settings.show_sort_mode != "custom":
-            self._set_show_sort_mode("custom", announce=False)
-        from quill.core.podcasts.folder_membership import reorder
-        from quill.ui.podcasts.library_tree_updates import row_key
-
-        source = show.folder_id
-        if not self._content_is_list():
-            selected = row_key(self, self._shows_tree.GetSelection())
-            if selected is not None and len(selected) == 3:
-                source = selected[2]
-        if not reorder(self._podcast_library, show, offset, folder_id=source):
-            edge = "top" if offset < 0 else "bottom"
-            self._announce(f"{show.title} is already at the {edge}.")
-            return
-        self._save_podcast_library(refresh_now=True)
-        self._announce(f"Moved {show.title} {'up' if offset < 0 else 'down'}.")
-
     def _set_show_sort_mode(self, mode: str, *, announce: bool = True) -> None:
         """Subscriptions > Sort Podcasts, and the silent switch a manual move
         performs. Entering custom mode freezes whatever order is on screen as
@@ -516,6 +487,9 @@ class CastLibraryActionsMixin:
 
         settings = self._podcast_library.settings
         if mode == "custom" and settings.show_sort_mode != "custom":
+            from quill.core.podcasts.arrange_tree import ORDERS
+
+            self._podcast_library.extra_settings.pop(ORDERS, None)
             self._podcast_library.shows[:] = sort_shows(
                 self._podcast_library.shows, settings.show_sort_mode
             )

@@ -62,12 +62,24 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Put them in your own order",
                 body=(
-                    "In the Podcasts place, Alt+Up and Alt+Down move a podcast or a "
-                    "folder. The first time you do it, Cast switches Sort Podcasts to "
-                    "Custom Order for you, starting from the order you already had, so "
-                    "nothing jumps around."
+                    "In Podcasts, press Shift+F10 and open Arrange. Use Move to Position "
+                    "to choose the top, bottom or a number among the rows at this level. "
+                    "Press Tab to type a number and Enter to confirm. Your first move "
+                    "starts Custom Order from what you see. To move to another folder, "
+                    "pick up a podcast with Ctrl+X, find a row in that folder and press "
+                    "Ctrl+Shift+V to drop before it. Escape cancels."
                 ),
-                keys=("Alt+Up", "Alt+Down"),
+                keys=(
+                    "Alt+Up",
+                    "Alt+Down",
+                    "Alt+Home",
+                    "Alt+End",
+                    "Alt+Shift+Home",
+                    "Ctrl+X",
+                    "Ctrl+V",
+                    "Ctrl+Shift+V",
+                    "Escape",
+                ),
                 hear="Where it moved.",
             ),
             Step(

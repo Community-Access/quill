@@ -102,11 +102,8 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
     rows.append(("", None))
     rows.append(("Re&name This Place...\tF2", lambda: host._on_place_rename(place_id)))
     rows.append(("&Hide This Place\tDelete", lambda: host._on_place_hide(place_id)))
-    rows.append(("Move &Up\tAlt+Shift+Up", lambda: host._move_place(place_id, -1)))
-    rows.append(("Move &Down\tAlt+Shift+Down", lambda: host._move_place(place_id, 1)))
     rows.append(("&Places...", host.open_places_chooser))
-    # Several rows share a letter on some places (Move &Up and Choose Col&umns,
-    # &Places and &Pause); the first keeps its key, a later one finds a free one.
+    # If two rows request a letter, the later row takes a free one.
     labels = unique_access_keys([label for label, _run in rows])
     return [(label, run) for label, (_old, run) in zip(labels, rows, strict=True)]
 
@@ -126,7 +123,12 @@ def _open_columns(host: Any) -> None:
 def place_menu(host: Any, place_id: str) -> None:
     wx = host._wx
     menu = wx.Menu()
+    from quill.ui.podcasts.arrange import append_menu
+    from quill.ui.podcasts.context_rows import unique_menu_keys
+
     _append(host, menu, place_menu_rows(host, place_id))
+    append_menu(host, menu, "places")
+    unique_menu_keys(menu)
     places = host._places.box
     try:
         places.PopupMenu(menu)

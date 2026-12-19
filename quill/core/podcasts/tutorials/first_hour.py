@@ -206,13 +206,25 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Put the places in your order",
                 body=(
-                    "On the Places list, move a place up or down and Cast says where "
-                    "it went. Delete hides a place you never use; its key still works "
+                    "In Places, use Alt+Up or Alt+Down. The older Alt+Shift keys still "
+                    "work. Try Ctrl+X on Downloads, arrow to Inbox and press Ctrl+V to "
+                    "drop after it. Escape cancels a pickup. Delete hides a place. "
+                    "Its key still works "
                     "and Ctrl+Z brings it back. F2 gives a place your own name -- call "
                     "the Inbox Morning pile if you like."
                 ),
-                keys=("Alt+Shift+Up", "Alt+Shift+Down", "Delete", "F2"),
-                hear="Where it went, such as Continue Listening moved to first.",
+                keys=(
+                    "Alt+Up",
+                    "Alt+Down",
+                    "Alt+Shift+Up",
+                    "Alt+Shift+Down",
+                    "Ctrl+X",
+                    "Ctrl+V",
+                    "Escape",
+                    "Delete",
+                    "F2",
+                ),
+                hear="The name and new position of the place you moved.",
             ),
             Step(
                 title="Arrange them all at once",

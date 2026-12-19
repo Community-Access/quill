@@ -194,7 +194,7 @@ def decode(text: str) -> PlacesLayout:
     hidden_raw = raw.get("hidden")
     order: list[str] = []
     if isinstance(order_raw, list):
-        order = [str(item) for item in order_raw if str(item) in _BY_ID]
+        order = list(dict.fromkeys(str(item) for item in order_raw if str(item) in _BY_ID))
     seen = set(order)
     order.extend(place_id for place_id in DEFAULT_ORDER if place_id not in seen)
     hidden = (
@@ -221,23 +221,14 @@ def move(layout: PlacesLayout, place_id: str, delta: int) -> PlacesLayout:
     """
     if place_id not in layout.order or delta == 0:
         return layout
-    order = list(layout.order)
-    shown = [item for item in order if item not in layout.hidden]
+    from quill.core.arrange import arrange, replace_visible
+
+    shown = [item for item in layout.order if item not in layout.hidden]
     if place_id not in shown:
         return layout
-    index = shown.index(place_id)
-    target = max(0, min(len(shown) - 1, index + delta))
-    if target == index:
-        return layout
-    shown.pop(index)
-    shown.insert(target, place_id)
-    # Rebuild the full order: shown rows in their new order, hidden rows kept
-    # where they were relative to their neighbours.
-    rebuilt: list[str] = []
-    shown_iter = iter(shown)
-    for item in order:
-        rebuilt.append(item if item in layout.hidden else next(shown_iter))
-    return PlacesLayout(tuple(rebuilt), layout.hidden)
+    position = max(1, min(len(shown), shown.index(place_id) + 1 + delta))
+    result = arrange(shown, place_id, position)
+    return PlacesLayout(replace_visible(layout.order, result.order), layout.hidden)
 
 
 def move_sentence(layout: PlacesLayout, place_id: str, name: str) -> str:
