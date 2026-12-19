@@ -1,5 +1,39 @@
 # Quill GitHub user guide
 
+## Verify a downloaded file
+
+Select a release and press Shift+F10. Choose Verify Downloaded File under More.
+Choose a local file in the Open dialog. Escape cancels. F1 gives help.
+GitHub CLI checks the file against build provenance for the selected repository.
+It looks up the digest online and keeps the file on this computer.
+
+- Verified means GitHub CLI confirmed the build provenance. Check the publisher
+  separately. This check does not establish that a program is safe to run.
+- Verification failed means the evidence did not match or was invalid.
+  Check the file and repository with the publisher.
+- Not verified means the result is unknown. Check CLI access and your connection
+  or ask the publisher for evidence. No sign-in starts automatically.
+
+Use Release Evidence to browse records even without GitHub CLI. For immutable
+releases, check the repository properties first. Enable immutable releases
+before publishing. Prepare all files in a draft. Publishing locks the tag and
+files. Verification does not publish, sign or change anything.
+
+## Workflow starters and Dependabot
+
+In New Workflow choose a local starter. Basic checkout, Python and Node use
+read-only contents access. In the editor select a job and choose Find Action.
+Search for checkout, setup-python or setup-node. Review the labelled input.
+Leave Pin checked for a fixed commit or clear it to follow v7. The step is
+appended. Review step order and job permissions before saving. Saving an
+edited workflow collects YAML comments at the top. Use source editing when
+comment position matters.
+
+In Dependabot Configuration, edit an entry. List reviewers and existing
+registry names separated by commas. Never enter passwords. Groups and cooldown
+take JSON objects. Ignore takes an array of rules. Use F1 for examples.
+Review the changes before confirming a save.
+
 ## Navigation tools
 
 Press Ctrl+Alt+Shift+N or choose Navigation Tools on the Edit menu. Choose Find an Action and type part of a command name. Select a result and press Enter to run it. Recent Locations lists places on the Back and Forward paths. The Workbench remembers up to 50 steps in each direction per account, for locations still available when you reopen it.

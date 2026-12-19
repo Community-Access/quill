@@ -40,7 +40,7 @@ _AMBIGUOUS_LINKS = (
 _URL_RE = re.compile(r"https?://\S+|www\.\S+")
 _WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*")
 _ACRONYM_RE = re.compile(r"\b[A-Z]{2,}(?:s)?\b")
-_EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e6-\U0001f1ff←-⇿⬀-⯿]")
+_EMOJI_RE = re.compile(r"[←-⇿☀-➿⬀-⯿]|[\U0001f1e6-\U0001f1ff]|[\U0001f300-\U0001faff]")
 # Common acronyms most readers know -- not worth flagging (kept small on purpose).
 _ACRONYM_ALLOWLIST = frozenset(
     "US USA UK EU UN AI ML API URL HTML CSS PDF FAQ CEO OK TV PM AM GIF HTTP "

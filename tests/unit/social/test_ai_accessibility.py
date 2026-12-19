@@ -47,6 +47,12 @@ def test_emoji_only_meaning_detected():
     assert "emoji_only_meaning" not in _kinds(a11y.check_text("Party time 🎉"))
 
 
+def test_symbols_and_flags_keep_their_own_ranges():
+    for symbol in ("→", "☀", "⬆", "🇺🇸", "🎉"):
+        assert "emoji_only_meaning" in _kinds(a11y.check_text(symbol))
+    assert "emoji_only_meaning" not in _kinds(a11y.check_text("123"))
+
+
 def test_unexplained_acronym_detected():
     assert "unexplained_acronym" in _kinds(a11y.check_text("The FOOBAR release is out"))
     # Well-known acronyms in the allowlist stay quiet.
