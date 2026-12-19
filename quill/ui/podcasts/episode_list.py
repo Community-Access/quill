@@ -191,7 +191,10 @@ class CastEpisodeListMixin:
             "Continue Listening item or playlist, use Arrange. Alt+Shift+End pins or "
             "unpins. Alt+Up and Alt+Down move within the group, Alt+Home and Alt+End "
             "go to either end and Alt+Shift+Home chooses a number. Ctrl+X picks up. "
-            "Ctrl+V drops after, Ctrl+Shift+V before. Escape cancels. Ctrl+Z undoes."
+            "Ctrl+V drops after, Ctrl+Shift+V before. Escape cancels. Ctrl+Z undoes. "
+            "Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it "
+            "to a collection. In Favorites, press Enter on a collection to open it. "
+            "Backspace returns. Alt+Shift+L adds a collection, podcast or playlist to Places."
         )
         from quill.ui.podcasts import selection_help
 
@@ -221,16 +224,9 @@ class CastEpisodeListMixin:
                     else {"title": episode.title}
                 )
             elif self._list_kind == "podcasts":
-                from quill.core.podcasts.sorting import unheard_count
+                from quill.ui.podcasts.favorite_lists import cells
 
-                show = self._list_items[row]
-                folder = self._library.find_folder(show.folder_id) if show.folder_id else None
-                values = {
-                    "title": show.title,
-                    "unheard": str(unheard_count(show)),
-                    "last_new": max((ep.published for ep in show.episodes), default="")[:16],
-                    "folder": folder.name if folder is not None else "",
-                }
+                values = cells(self, row)
             elif self._list_kind == "playlists":
                 playlist = self._list_items[row]
                 counts = getattr(self, "_cast_playlist_counts", {})
@@ -446,7 +442,7 @@ class CastEpisodeListMixin:
         self._pair_shows = []
         self._list_rows = [("show", show.id) for show in shows]
         self._list_items = shows
-        self._show_list_rows()
+        self._show_list_rows(getattr(self, "_current_place", "favorites"))
 
     def _fill_playlist_rows(self) -> None:
         """Playlists: one row each, smart or by hand, with its live count."""

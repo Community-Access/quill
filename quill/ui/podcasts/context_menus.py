@@ -179,7 +179,7 @@ def episode_row_menu(host: Any) -> None:
     if selected_count > 1:
         host._append_bulk_episode_items(menu, selected_count)
         _append_bulk_cast_items(host, menu, selected_count)
-    if selected_count == 1 and getattr(host, "_arrange_scope", ""):
+    if selected_count == 1:
         from quill.ui.podcasts.arrange import append_menu
 
         append_menu(host, menu, "list")
@@ -281,6 +281,15 @@ def playlist_row_menu(host: Any, playlist_id: str) -> None:
     _popup(host, menu)
 
 
+def collection_row_menu(host: Any, selected: tuple[str, str]) -> None:
+    from quill.ui.podcasts.arrange import append_menu
+
+    menu = host._wx.Menu()
+    _append(host, menu, [("&Open Collection\tEnter", lambda: host._activate_content_row(selected))])
+    append_menu(host, menu, "list")
+    _popup(host, menu)
+
+
 def podcast_row_menu(host: Any) -> None:
     from quill.ui.podcasts.manager_menus import build_menu, ordered_actions, show_actions
 
@@ -314,6 +323,9 @@ def podcast_row_menu(host: Any) -> None:
     # folder and Remove All Downloads: the same rows as the tree's podcast menu.
     context_rows.append_rows(host, menu, context_rows.show_rows(host, show))
     menu.AppendSeparator()
+    from quill.ui.podcasts.arrange import append_menu
+
+    append_menu(host, menu, "list")
     build_menu(host, menu, ordered_actions(host, "show", show_actions(host, show)), chords=_KEYS)
     context_rows.unique_menu_keys(menu)
     _popup(host, menu)

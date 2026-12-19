@@ -15,6 +15,14 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Favorites, collections and shortcuts in Places (2026-12-19)
+
+Press **Alt+Shift+G** on a podcast or episode to add or remove a favorite.
+Use **Alt+Shift+M** to put it in a named collection. Favorites and each
+collection keep their own order. **Alt+Shift+L** adds a folder, podcast,
+playlist, collection, Find results or episode filter to Places. **Alt+1** through
+**Alt+9** jump to the first nine places you have showing.
+
 ### Pin a row and undo an arrangement (2026-12-19)
 
 Use **Alt+Shift+End** to pin a row above the sort or unpin it. Arrange

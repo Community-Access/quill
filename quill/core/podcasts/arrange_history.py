@@ -162,5 +162,5 @@ def hide_next(
     if hidden not in ids or len(ids) < 2:
         raise ValueError("That is the last place. It stays.")
     index = ids.index(hidden)
-    layout = places.hide(places.decode(library.settings.places_layout), hidden)
+    layout = places.hide(places.layout_for(library), hidden)
     return layout, ids[index + 1 if index + 1 < len(ids) else index - 1]

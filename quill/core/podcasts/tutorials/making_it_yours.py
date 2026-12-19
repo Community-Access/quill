@@ -119,13 +119,24 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Keep your favorites close",
                 body=(
-                    "Add to Favorites, in the main window, works on the podcast that "
-                    "is playing. Favorites is a place: Enter on one opens its "
-                    "episodes right there, and Delete takes it out of Favorites while "
-                    "you still follow it."
+                    "Select one episode. Press Alt+Shift+G to add it to Favorites. "
+                    "Press Alt+Shift+M, choose New Collection and type For the car. "
+                    "Press Enter. Open Favorites with Alt+Shift+V. Press Enter on "
+                    "For the car to check the episode, then Backspace to go back."
                 ),
-                keys=("Alt+F", "Ctrl+Shift+V"),
-                hear="Favorites, then the podcasts in it.",
+                keys=("Alt+Shift+G", "Alt+Shift+M", "Alt+Shift+V", "Enter", "Backspace"),
+                hear="Your episode in the collection.",
+            ),
+            Step(
+                title="Give a favorite collection a number",
+                body=(
+                    "On For the car, press Alt+Shift+L to add it to Places. "
+                    "Select that shortcut in Places. Pin it with Alt+Shift+End, "
+                    "then press Alt+Home. From another place press Alt+1 and Tab. "
+                    "The first nine visible places have keys in your order."
+                ),
+                keys=("Alt+Shift+L", "Alt+Shift+End", "Alt+Home", "Alt+1", "Tab"),
+                hear="For the car, followed by the first item when you press Tab.",
             ),
             Step(
                 title="Let a podcast go",

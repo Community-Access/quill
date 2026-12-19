@@ -56,7 +56,8 @@ class PlacesList:
             "Escape cancels the pickup. Alt+Shift+End pins or unpins a place. "
             "Pinned places move within their group. Ctrl+Z undoes a move, pin, hide "
             "or rename. View > Places restores "
-            "anything hidden."
+            "anything hidden. Alt+1 through Alt+9 jump to the first nine shown places "
+            "in your order. Alt+Shift+L saves an episode filter here."
         )
         self.box.Bind(wx.EVT_LISTBOX, self._on_selected)
         self.box.Bind(wx.EVT_LISTBOX_DCLICK, self._on_activated)

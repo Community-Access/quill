@@ -5,6 +5,20 @@ synthetic local recording. Record the app, build, reader version, display
 scale and result. Keep the boxes clear until you have tried each step.
 Do not include recording text, credentials or real announcements in logs.
 
+## Cast Arrange, phase 3 (#4685)
+
+- [ ] In Cast, use Alt+Shift+G on a podcast and on an episode. Open Favorites
+  and reorder the two. Verify each move speaks and brailles once. Check F1
+  and Shift+F10. On the episode press Alt+Shift+M, cancel at each prompt,
+  then create For the car. Check focus after Cancel and Enter.
+- [ ] Open the collection from Favorites. Confirm Enter on an episode
+  uses the right podcast. Backspace returns. Press Alt+Shift+L on the
+  collection. Pin its shortcut, move it first and check Alt+1 and Tab.
+  Hide it, check Alt+1 again and restore it. Test Ctrl+1 still works.
+- [ ] Add shortcuts to a folder, podcast, playlist, filter and current
+  Find query. Rename one, restart and check its position. Remove a member
+  from For the car. The episode and its playback position should survive.
+
 ## Cast Arrange, phase 2 (#4684)
 
 - [ ] In a test library, pin two places with Alt+Shift+End. Verify one
