@@ -247,11 +247,15 @@ def write_json_atomic(
     except BaseException:
         temp_path.unlink(missing_ok=True)
         raise
+    from quill.core import custom_data_ownership
+
+    receipt = custom_data_ownership.prepare(path, temp_path)
     try:
         _atomic_replace(temp_path, path)
     except BaseException:
         temp_path.unlink(missing_ok=True)
         raise
+    custom_data_ownership.commit(receipt)
 
 
 def write_text_atomic(

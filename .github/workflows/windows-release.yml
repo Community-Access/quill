@@ -196,6 +196,9 @@ jobs:
           VERSION="${{ github.ref_name }}"
           cd release-assets
           zip -r "Quill-Portable-${VERSION}.zip" portable
+      - name: Prepare the feed signing library on the release runner
+        if: steps.channel.outputs.feed == 'true'
+        run: python -m pip install PyNaCl==1.6.2
       - name: Create GitHub release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
@@ -217,13 +220,11 @@ jobs:
         if: steps.channel.outputs.feed == 'true'
         # QUILL_FEED_SIGNING_KEY (base64 Ed25519 seed, private counterpart of
         # quill/core/feed-pub.key) enables the real signature_ed25519 field.
-        # Until the secret is provisioned this is empty and the feed carries
-        # only the legacy checksum; clients accept both, but hard-fail a
-        # PRESENT-and-invalid Ed25519 signature.
+        # Refuse unsigned or mismatched output before replacing the v1 feed.
         env:
           QUILL_FEED_SIGNING_KEY: ${{ secrets.QUILL_FEED_SIGNING_KEY }}
         run: |
-          python scripts/generate_update_feed.py \
+          python scripts/generate_update_feed.py --require-ed25519 \
             --output docs/site/updates/.quill-update-feed-v1.json \
             --tag "${{ github.ref_name }}" \
             --notes "$(python scripts/extract_release_body.py --version '${{ github.ref_name }}' --max-chars 800)"

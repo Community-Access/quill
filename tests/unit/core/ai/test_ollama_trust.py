@@ -95,7 +95,9 @@ def test_wizard_reports_verification_failure_and_offers_retry(tmp_path, monkeypa
     monkeypatch.setattr(
         ui.threading, "Thread", lambda target, daemon: SimpleNamespace(start=target)
     )
-    monkeypatch.setattr(ui.wx, "CallAfter", lambda callback, *args: callback(*args))
+    from tests.wx_session import patch_call_after
+
+    patch_call_after(monkeypatch)
     monkeypatch.setattr(
         local_setup, "download_ollama_installer", lambda **kwargs: tmp_path / "missing.exe"
     )
