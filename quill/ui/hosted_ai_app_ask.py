@@ -392,6 +392,11 @@ def show_app_answer(host: Any, answer: str, *, action: str = "", title: str = ""
     if title:
         frame.SetTitle(title)
     host._show_ai_window(frame)
+    # A host can keep the result for later without opening a reading window.
+    if not getattr(frame, "IsShown", lambda: False)():
+        from quill.core.ai.spoken_answer import speakable_line
+
+        host._announce(speakable_line(answer))
 
 
 # Re-exported for the adapters' consent rows.

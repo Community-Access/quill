@@ -19,6 +19,7 @@ from tests.wx_session import patch_call_after
 def test_result_window_owns_the_spoken_answer():
     host = Mock()
     with patch("quill.ui.hosted_ai_pad.AiResultFrame") as result:
+        result.return_value.IsShown.return_value = True
         show_app_answer(host, "An answer")
         host._show_ai_window.assert_called_once_with(result.return_value)
         assert result.call_args.kwargs["text"] == "An answer"
@@ -157,3 +158,11 @@ def test_assistant_completion_ignores_destroyed_dialog(which):
         host._finish_run(NS())
     else:
         getattr(host, "_finish_" + which)(True, "late")
+
+
+def test_no_result_window_keeps_a_single_spoken_answer():
+    host = Mock()
+    with patch("quill.ui.hosted_ai_pad.AiResultFrame") as result:
+        result.return_value.IsShown.return_value = False
+        show_app_answer(host, "An answer")
+        host._announce.assert_called_once_with("An answer")
