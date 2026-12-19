@@ -60,13 +60,6 @@ __all__ = ["PreferencesResult", "edit_preferences"]
 #: Uniform padding, matching the other dialogs. One number, so nothing drifts.
 _PAD = 8
 
-#: How wide the profile impact box is, and how many lines of it are on screen
-#: before it scrolls. Matched to the Customize Features dialog's, because it is
-#: the same text and two different shapes of the same paragraph is a thing
-#: somebody notices and cannot explain.
-_IMPACT_WIDTH = 560
-_IMPACT_LINES = 7
-
 
 #: What the impact box says when the areas match no profile. The same words the
 #: Customize Features dialog uses, for the same reason.
