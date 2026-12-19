@@ -27,6 +27,7 @@ from quill.core.github.explore_models import ExploreRow
 __all__ = ["EVIDENCE_REASONS", "EVIDENCE_VERBS", "GitHubWorkbenchEvidenceMixin"]
 
 EVIDENCE_VERBS: dict[str, frozenset[str]] = {
+    "verify_download": frozenset({"release"}),
     "release_evidence": frozenset({"release"}),
     "asset_attestations": frozenset({"release_asset"}),
     "check_download": frozenset({"release_asset"}),
@@ -34,6 +35,7 @@ EVIDENCE_VERBS: dict[str, frozenset[str]] = {
 }
 
 EVIDENCE_REASONS: dict[str, str] = {
+    "verify_download": "Choose a release in a repository to verify a downloaded file.",
     "release_evidence": "Release Evidence... is for a release in a repository.",
     "asset_attestations": "Attestations... is for a file of a release in a repository.",
     "check_download": "Check Download... is for a file of a release in a repository.",
@@ -63,6 +65,42 @@ class GitHubWorkbenchEvidenceMixin:
 
     def _fits_release_evidence(self, row: object) -> bool:
         return bool(self._release_ident(row, getattr(self.frame, "current", None), "release"))
+
+    _fits_verify_download = _fits_release_evidence
+
+    def _pick_verification_file(self) -> Any:
+        from pathlib import Path
+
+        from quill.ui.dialog_contract import show_modal_dialog
+
+        wx = self.frame._wx
+        title = "Verify Downloaded File"
+        with wx.FileDialog(
+            self.frame.frame, title, style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
+        ) as box:
+            box.SetHelpText(
+                "Choose an existing file to check with GitHub CLI without uploading it."
+            )
+            if show_modal_dialog(box, title) == wx.ID_OK:
+                return Path(box.GetPath())
+        return None
+
+    def _do_verify_download(self, ref: Any, row: object) -> None:
+        from quill.core.github.gh_bridge import verify_local_file
+
+        repo = self._release_ident(row, ref, "release").get("repo", "")
+        if not repo:
+            self._say(EVIDENCE_REASONS["verify_download"])
+            return
+        path = self._pick_verification_file()
+        if path is None:
+            return
+
+        def done(sentence: str) -> None:
+            self.frame.list.SetFocus()
+            self._say(sentence)
+
+        self._background("verify downloaded file", lambda: verify_local_file(path, repo), done)
 
     def _fits_asset_attestations(self, row: object) -> bool:
         ident = self._release_ident(row, getattr(self.frame, "current", None), "release_asset")

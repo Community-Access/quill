@@ -38,6 +38,7 @@ from quill.core.github.workbench_view_menu import (
     GO_ROWS,
     GROUP_SUB,
     LOAD_ALL_ROW,
+    NAVIGATION_ROWS,
     SHOW_SUB,
     SORT_SUB,
     STATE_SUB,
@@ -159,14 +160,7 @@ _EDIT = MenuSpec(
         ),
         _row("copy_link", "Copy &Link", "Ctrl+Shift+C", "Copy the selected row's address."),
         None,
-        _row("filter", "&Filter...", "Ctrl+E", "Move to the filter box. Ctrl+Shift+F too."),
-        _row(
-            "filter_builder",
-            "Filter &Builder...",
-            "Ctrl+Alt+F",
-            "Build a filter one condition at a time: every attribute, an operator and a "
-            "value from the repository, written into the filter box as GitHub's syntax.",
-        ),
+        *NAVIGATION_ROWS,
         None,
         _row(
             "select_all",

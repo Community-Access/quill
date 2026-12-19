@@ -1,5 +1,15 @@
 # Quill GitHub changelog
 
+## Unreleased
+
+- Choose a workflow starter, add a pinned action or edit Dependabot rules.
+- Verify a downloaded file with GitHub CLI and review the steps to lock a release.
+
+- Use Navigation Tools to find an action, revisit a list, restore a named view, inspect a local checkout or copy a reviewed GitHub link.
+
+- Check titles for duplicates, reuse local replies and review changes with
+  a checklist, a patch preview and line references.
+
 ## 1.0.0
 
 - Workbench Options, in the GitHub Workbench's Tools menu, opens on Ctrl+Comma,

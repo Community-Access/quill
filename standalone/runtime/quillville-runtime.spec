@@ -1,13 +1,13 @@
 # PyInstaller spec for the shared QuillVille Runtime onedir.
 #
 # This is the ONE Python runtime every QuillVille app reuses: CPython +
-# wxPython + the shared quill and quill_social packages, with a generic
+# wxPython + the shared quill package including Social, with a generic
 # launcher (runtime_launcher.py) that dispatches `-m <module>` to any app.
 # An app installer installs this bundle once (skipping it when a matching
 # version is already present -- see quill.core.runtime_marker) and ships only
 # a thin per-app launcher that runs QuillVilleRuntime.exe -m <the app>.
 #
-# collect_all("quill") + collect_all("quill_social") bring both packages'
+# collect_all("quill") brings all apps'
 # code and data; nacl is collected explicitly for Ed25519 verification (lazy
 # imports the tracer would miss). The heavy optional ML stacks are NOT
 # excluded here (unlike a single-app spec): the shared runtime is the union
@@ -72,7 +72,6 @@ quill_datas, quill_binaries, quill_hidden = collect_all("quill")
 # below, and let scripts/check_no_credentials.py refuse the build if it or
 # feedback_hub reaches the archive anyway.
 quill_hidden = [m for m in quill_hidden if m != "quill._feedback_token"]
-social_datas, social_binaries, social_hidden = collect_all("quill_social")
 nacl_datas, nacl_binaries, nacl_hidden = collect_all("nacl")
 # yt-dlp: part of the [runtime] dependency set, so the shared runtime
 # carries it for every app that resolves a YouTube or media-page link.
@@ -166,9 +165,9 @@ ytdlp_datas.append((
 a = Analysis(
     ["runtime_launcher.py"],
     pathex=[_CHECKOUT_ROOT],
-    binaries=quill_binaries + social_binaries + nacl_binaries + ytdlp_binaries,
-    datas=drop_dev_caches(quill_datas + social_datas + nacl_datas + ytdlp_datas),
-    hiddenimports=quill_hidden + social_hidden + nacl_hidden + ytdlp_hidden + mutagen_hidden,
+    binaries=quill_binaries + nacl_binaries + ytdlp_binaries,
+    datas=drop_dev_caches(quill_datas + nacl_datas + ytdlp_datas),
+    hiddenimports=quill_hidden + nacl_hidden + ytdlp_hidden + mutagen_hidden,
     hookspath=[],
     runtime_hooks=[],
     excludes=[
@@ -311,7 +310,7 @@ a = Analysis(
         "snappy",
         "cramjam",
         # mcp -> opentelemetry (~1 MB, pure Python). Nothing in quill,
-        # quill_social or any app imports `mcp`; it is installed here for an
+        # quill.apps.social or any app imports `mcp`; it is installed here for an
         # unrelated project (adp-mcp) and reaches the sweep through
         # huggingface_hub's optional inference/_mcp module. Excluded as a pair
         # so the exclude cannot leave a frozen mcp that raises on opentelemetry.

@@ -296,11 +296,11 @@ class GitHubRemoteMixin(GitHubAccountsMixin):
     ) -> None:
         temp_dir = app_data_dir() / "github-temp"
         slot_key = f"{remote_file.repository.full_name}:{remote_file.ref}:{remote_file.path}"
+        slot_key += f":{remote_file.sha}"
         slot_hash = hashlib.sha256(slot_key.encode()).hexdigest()[:16]
         slot_dir = temp_dir / slot_hash
-        slot_dir.mkdir(parents=True, exist_ok=True)
         local_path = slot_dir / Path(remote_file.path).name
-        # Decode as UTF-8 with fallback to Latin-1 for binary/encoded files.
+        # A different revision gets its own slot. Never truncate a local edit.
         try:
             text = remote_file.content.decode("utf-8")
         except UnicodeDecodeError as exc:
@@ -314,7 +314,22 @@ class GitHubRemoteMixin(GitHubAccountsMixin):
                 self._wx.ICON_ERROR | self._wx.OK,
             )
             return
-        local_path.write_text(text, encoding="utf-8", newline="")
+        if self._find_tab_index(local_path) < 0:
+            try:
+                slot_dir.mkdir(parents=True, exist_ok=True)
+                if local_path.exists():
+                    from tempfile import mkdtemp
+
+                    local_path = (
+                        Path(mkdtemp(dir=temp_dir, prefix=slot_hash + "-")) / local_path.name
+                    )
+                with local_path.open("x", encoding="utf-8", newline="") as stream:
+                    stream.write(text)
+            except OSError:
+                self._announce(
+                    "Could not create a working copy. Check available storage and retry."
+                )
+                return
 
         account_id = (
             getattr(identity, "account_id", None) or "github:anonymous"
@@ -331,8 +346,11 @@ class GitHubRemoteMixin(GitHubAccountsMixin):
             url=remote_file.html_url,
             opened_at=datetime.now(UTC).isoformat(),
         )
-        self._gh_state().origins[str(local_path)] = origin
         self.open_file(local_path)
+        index = self._find_tab_index(local_path)
+        if index < 0:
+            return
+        self._gh_state().origins.setdefault(str(local_path), origin)
         if result.line > 0:
             editor = getattr(self, "editor", None)
             if editor is not None and editor.GetLineCount() > 0:
@@ -343,11 +361,9 @@ class GitHubRemoteMixin(GitHubAccountsMixin):
                 editor.SetSelection(start, end)
                 editor.SetFocus()
         label = f"GitHub: {remote_file.repository.full_name} ({remote_file.ref})"
-        tab_count = len(self._document_tabs)
-        if tab_count:
-            tab = self._document_tabs[tab_count - 1]
-            tab.source_label = label
-            tab.read_only_remote = False
+        tab = self._document_tabs[index]
+        tab.source_label = label
+        tab.read_only_remote = False
         self._set_status(
             f"Opened {Path(remote_file.path).name} from "
             f"{remote_file.repository.full_name} on {remote_file.ref}"
@@ -426,7 +442,7 @@ class GitHubRemoteMixin(GitHubAccountsMixin):
                 target = entry.resolve()
             except OSError:
                 continue
-            if target in live_paths:
+            if target in live_paths or any(target in path.parents for path in live_paths):
                 continue
             try:
                 if entry.is_file() or entry.is_symlink():

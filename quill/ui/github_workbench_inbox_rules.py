@@ -30,7 +30,7 @@ class GitHubWorkbenchInboxRulesMixin:
     signed_in: bool
     _say: Callable[[str], None]
     _choose: Callable[[str, str, list[str]], int]
-    _ask_text: Callable[..., str]
+    _ask_text_or_none: Callable[..., str | None]
     _confirm: Callable[[str, str], bool]
 
     def _explore_client(self) -> Any:
@@ -90,11 +90,13 @@ class GitHubWorkbenchInboxRulesMixin:
         if action < 0:
             return
         seed = self._seed_note()
-        repository = self._ask_text(
+        repository = self._ask_text_or_none(
             title,
             "From which repository? owner/name; a * matches any part, as in octo/*; blank for any:",
             value=seed.repository if seed is not None else "",
         )
+        if repository is None:
+            return
         reasons = list(REASON_WORDS)
         reason = self._choose(
             title,
@@ -110,7 +112,9 @@ class GitHubWorkbenchInboxRulesMixin:
         )
         if subject < 0:
             return
-        words = self._ask_text(title, "Words its title must contain, or blank for any:")
+        words = self._ask_text_or_none(title, "Words its title must contain, or blank for any:")
+        if words is None:
+            return
         rule = InboxRule(
             action=actions[action],
             repository=repository.strip(),
