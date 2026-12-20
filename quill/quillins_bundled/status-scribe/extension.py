@@ -11,6 +11,7 @@ and on tab activation.  Demonstrates:
 from __future__ import annotations
 
 _last_count: int = 0
+_last_status: str | None = None
 
 
 def register(api) -> None:
@@ -66,9 +67,17 @@ def on_after_save(api, event: dict) -> None:
         api.announce(_count_text(api))
 
 
-def on_activated(api, event: dict) -> None:
+def _push_changed_count(api) -> None:
+    global _last_status
     _refresh_count(api)
-    api.set_status(_count_text(api))
+    status = _count_text(api)
+    if status != _last_status:
+        api.set_status(status)
+        _last_status = status
+
+
+def on_activated(api, event: dict) -> None:
+    _push_changed_count(api)
 
 
 def on_enabled(api, event: dict) -> None:
@@ -76,7 +85,8 @@ def on_enabled(api, event: dict) -> None:
 
 
 def on_disabled(api, event: dict) -> None:
-    global _last_count
+    global _last_count, _last_status
+    _last_status = None
     _last_count = 0
     api.log("Status Scribe disabled — cell cleared.")
 
@@ -85,8 +95,7 @@ def on_settings_changed(api, event: dict) -> None:
     key: str = event.get("key", "")
     value = event.get("value")
     api.log(f"Status Scribe setting changed: {key} = {value!r}")
-    _refresh_count(api)
-    api.set_status(_count_text(api))
+    _push_changed_count(api)
 
 
 def on_timer_refresh(api, event: dict) -> None:
