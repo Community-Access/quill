@@ -721,7 +721,7 @@ class GitHubItemsDialog(
         model = self._rows[idx]
         if isinstance(model, GitHubItem):
             text, positions = item_detail(model, [])
-            self._details.SetValue(text)
+            self._details.SetValue(self._with_ai_summary(model.number, text))
             self._comment_positions = positions
             self._fetch_comments(idx, model)
         else:
@@ -756,7 +756,7 @@ class GitHubItemsDialog(
             return
         item = self._rows[idx]
         text, positions = item_detail(item, comments)
-        self._details.SetValue(text)
+        self._details.SetValue(self._with_ai_summary(item.number, text))
         self._comments = comments
         self._comment_positions = positions
         self._current_comment = -1
