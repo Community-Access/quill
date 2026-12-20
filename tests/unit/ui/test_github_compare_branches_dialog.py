@@ -104,6 +104,24 @@ def test_commits_and_files_lists_are_populated(wx_app) -> None:
     dlg.dialog.Destroy()
 
 
+def test_commit_lists_have_spoken_names_and_dip_columns(wx_app, monkeypatch) -> None:
+    from quill.ui import github_compare_branches_dialog as module
+
+    named: list[tuple[object, str]] = []
+    monkeypatch.setattr(
+        module, "set_spoken_name", lambda ctrl, name: named.append((ctrl, str(name))) or True
+    )
+    frame = wx.Frame(None)
+    dlg = GitHubCompareBranchesDialog(frame, _FakeProvider(), "owner/repo", _comparison())
+    comparison = _comparison()
+    assert (
+        dlg._commits_list,
+        f"Commits {comparison.head} has that {comparison.base} does not",
+    ) in named
+    assert dlg._commits_list.GetColumnWidth(3) == module.dip(dlg._commits_list, 170)
+    dlg.dialog.Destroy()
+
+
 def test_selecting_a_file_fetches_both_refs_and_renders_diff(wx_app) -> None:
     frame = wx.Frame(None)
     provider = _FakeProvider()
