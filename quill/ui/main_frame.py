@@ -12319,7 +12319,10 @@ class MainFrame(
             def _make_text(value: str, accessible_name: str, multiline: bool) -> wx.TextCtrl:
                 style = wx.TE_MULTILINE if multiline else 0
                 ctrl = wx.TextCtrl(
-                    dialog, value=value, style=style, size=(-1, 90) if multiline else (-1, -1)
+                    dialog,
+                    value=value,
+                    style=style,
+                    size=dip_size(dialog, -1, 90) if multiline else wx.DefaultSize,
                 )
                 ctrl.SetName(accessible_name)
                 set_spoken_name(ctrl, accessible_name)
@@ -12859,7 +12862,7 @@ class MainFrame(
         root.Add(scroll, 1, wx.ALL | wx.EXPAND, 8)
         root.Add(detail_caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         root.Add(detail, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
-        root.SetItemMinSize(detail, (-1, 90))
+        root.SetItemMinSize(detail, dip_size(dialog, -1, 90))
         buttons = dialog.CreateButtonSizer(wx.OK)
         if buttons is not None:
             ok_button = dialog.FindWindowById(wx.ID_OK)
