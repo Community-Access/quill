@@ -67,7 +67,9 @@ PURPOSES: dict[str, str] = dict(SURFACE_PURPOSES)
 
 def _reference_sections() -> tuple[tuple[str, tuple[tuple[str, str], ...]], ...]:
     """The Workbench's help beyond windows and controls, for the F1 reference."""
+    from quill.core.github.issue_tree_keys import TREE_KEYS
     from quill.core.github.item_actions import GITHUB_ACTIONS
+    from quill.core.github.workbench_help_text import PLAN_HELP
     from quill.core.github.workbench_tree import GITHUB_TREE
     from quill.core.github.workbench_window_menu import WINDOW_MENU
     from quill.core.workbench.menus import all_rows
@@ -98,6 +100,7 @@ def _reference_sections() -> tuple[tuple[str, tuple[tuple[str, str], ...]], ...]
         ("Every place in the tree", nodes),
         ("Every menu row", menu),
         ("Every context-menu row", tuple(actions)),
+        ("Work a plan from the keyboard", tuple((TREE_KEYS[k], v) for k, v in PLAN_HELP.items())),
         ("Every Workbench option", options),
     )
 

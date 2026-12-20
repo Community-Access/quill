@@ -4960,6 +4960,22 @@ Control coverage: 414 audited sites (414 helped).
 
 **Copy Reference.** Copy this issue's number with a number sign.
 
+### Work a plan from the keyboard
+
+**Alt+Shift+Up.** Check the order and move up one place.
+
+**Alt+Shift+Down.** Check the order and move down one place.
+
+**Alt+Shift+PageDown.** Move to the next issue under the same parent.
+
+**Alt+Shift+PageUp.** Move to the previous issue under the same parent.
+
+**F8.** Move to the next loaded open issue.
+
+**Shift+F8.** Move to the previous loaded open issue.
+
+**Ctrl+Alt+Home.** Go to the top of the current branch.
+
 ### Every Workbench option
 
 **General: Open the Workbench on.** Where the window opens when no menu row asks for a place: My GitHub (Start Here until you have signed in), Inbox, Start Here, or wherever you were last time.
@@ -5583,7 +5599,7 @@ Control coverage: 414 audited sites (414 helped).
 - `self.panel`: F6 reaches the status bar; arrows move across its cells.
 #### TreeRowView (`quill/ui/workbench_tree_view.py`)
 
-- `control`: Right expands an issue and Left collapses it. Shift+F10 opens its menu.
+- `control`: Right expands an issue and Left collapses it. Shift+F10 opens its menu. Space marks an issue. Press Enter on Load more or Retry to read another page.
 
 ## QUILL Lite
 
