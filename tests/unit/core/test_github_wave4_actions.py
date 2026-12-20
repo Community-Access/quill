@@ -386,6 +386,25 @@ def test_upload_goes_to_the_uploads_host_and_reports_the_stored_asset(tmp_path) 
     assert said == [50]
 
 
+def test_enterprise_upload_stays_on_the_enterprise_host(tmp_path) -> None:
+    """#4704 Row 1: an Enterprise token is never sent to uploads.github.com."""
+    from quill.core.github import hosts
+
+    source = tmp_path / "notes.txt"
+    source.write_bytes(b"abcd")
+    opener = _UploadOpener()
+    hosts.bind_token("ghe-tok", "ghe.example.com")
+    try:
+        GitHubReleaseAdmin("ghe-tok").upload_release_asset(
+            "o/r", ReleaseRecord(id=5, tag="v1.0"), source, opener=opener
+        )
+    finally:
+        hosts.forget_bindings()
+    assert opener.request.full_url == (
+        "https://ghe.example.com/api/uploads/repos/o/r/releases/5/assets?name=notes.txt"
+    )
+
+
 def test_upload_refuses_a_name_already_on_the_release(tmp_path) -> None:
     source = tmp_path / "app.zip"
     source.write_bytes(b"x")

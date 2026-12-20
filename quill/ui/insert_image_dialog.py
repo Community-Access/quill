@@ -31,7 +31,7 @@ import wx
 
 from quill.core.inline_image_alt import build_image_markdown
 from quill.ui.accessible_group import describe_group
-from quill.ui.dpi import dip, dip_size
+from quill.ui.dpi import dip_size
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +67,7 @@ class InsertImageDialog:
         self.dialog = wx.Dialog(
             parent, title="Insert Image", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(wx.Size(dip(self.dialog, 480), 320 if html_mode else 260))
+        self.dialog.SetMinSize(dip_size(self.dialog, 480, 320 if html_mode else 260))
         root = wx.BoxSizer(wx.VERTICAL)
 
         root.Add(
@@ -256,7 +256,7 @@ class InsertImageDialog:
     def _read_int(self, ctrl: wx.TextCtrl | None) -> int | None:
         if ctrl is None:
             return None
-        raw = ctrl.GetValue().strip()
+        raw = ctrl.GetValue().strip().lower().removesuffix("px").strip()
         if not raw:
             return None
         try:
@@ -264,6 +264,19 @@ class InsertImageDialog:
         except ValueError:
             return None
         return value if value > 0 else None
+
+    def _size_problem(self) -> str:
+        """The sentence for a width or height that is not a whole number of pixels.
+
+        Such a value used to be dropped without a word, so the image went in at
+        its natural size (#4698 row 16). Nothing is inserted until it is fixed,
+        and every other field keeps what was typed.
+        """
+        for ctrl, name in ((self._width_ctrl, "Width"), (self._height_ctrl, "Height")):
+            if ctrl is not None and ctrl.GetValue().strip() and self._read_int(ctrl) is None:
+                ctrl.SetFocus()
+                return f"{name} must be a whole number of pixels above 0, such as 300."
+        return ""
 
     def _on_insert(self, _event: object) -> None:
         path = self._path_ctrl.GetValue().strip()
@@ -276,6 +289,11 @@ class InsertImageDialog:
         if not decorative and not alt_text:
             self._status.SetLabel("Enter alt text describing this image, or mark it decorative.")
             self._announce("Enter alt text describing this image, or mark it decorative.")
+            return
+        problem = self._size_problem()
+        if problem:
+            self._status.SetLabel(problem)
+            self._announce(problem)
             return
         self._result = build_image_markdown(path, alt_text, decorative=decorative)
         self._request = ImageInsertRequest(

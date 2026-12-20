@@ -45,7 +45,7 @@ def read_document_or_report(
     from quill.io.open_read import DocumentUnavailableError, read_open_document
 
     try:
-        finish(read_open_document(selected_path, suffix, csv_mode=csv_mode))
+        document = read_open_document(selected_path, suffix, csv_mode=csv_mode)
     except DocumentUnavailableError as error:
         # args[0] rather than str(error): the code prefix belongs in the log and
         # the crash bundle, not in a sentence read out to somebody.
@@ -53,6 +53,14 @@ def read_document_or_report(
         return False
     except OSError as error:
         _report(host, f"{selected_path.name} could not be opened. {error}.")
+        return False
+    # The read succeeded, so a failure from here on is not "could not be
+    # opened": the file is fine and saying otherwise sends somebody looking
+    # for a problem with it that is not there (#4698 row 2).
+    try:
+        finish(document)
+    except OSError as error:
+        _report(host, f"{selected_path.name} was read, but could not be shown. {error}.")
         return False
     return True
 

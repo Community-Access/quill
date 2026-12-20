@@ -54,6 +54,7 @@ class FakeSystem:
     DONE = "done"
     DECLINED = "declined"
     FAILED = "failed"
+    RUNNING = "running"
 
     def __init__(self, reader: FakeReader, *, build: int = 22631, outcome: str = "done") -> None:
         self.reader = reader
@@ -313,6 +314,26 @@ def test_a_declined_prompt_changes_nothing(monkeypatch, answers) -> None:
     host.cmd_toggle_notepad_replacement()
     assert not _on(host)
     assert host.announcements == ["Nothing changed. Windows did not get administrator approval."]
+
+
+def test_a_change_still_running_is_not_reported_as_a_failure(monkeypatch, answers) -> None:
+    """#4704 Row 26: a wait that ran out says still running, not failed."""
+    _system(monkeypatch, _windows_11(), outcome="running")
+    answers.replies = [wx.YES]
+    host = Host()
+    assert host.cmd_toggle_notepad_replacement() == "running"
+    assert host.announcements == [
+        "Windows is still making the change. Check this setting again in a moment."
+    ]
+
+
+def test_the_elevated_outcome_reads_a_timeout_as_running() -> None:
+    from quill.platform.windows import editor_registration as reg
+
+    assert reg.elevated_outcome(0x102, 259) == reg.RUNNING
+    assert reg.elevated_outcome(0, 259) == reg.RUNNING
+    assert reg.elevated_outcome(0, 0) == reg.DONE
+    assert reg.elevated_outcome(0, 5) == reg.FAILED
 
 
 # -- launched as Notepad ---------------------------------------------------------------

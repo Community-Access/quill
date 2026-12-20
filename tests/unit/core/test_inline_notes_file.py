@@ -108,3 +108,38 @@ def test_other_tools_see_a_comment_and_a_rendered_page_shows_nothing() -> None:
 def test_a_comment_that_is_not_ours_is_left_alone() -> None:
     text = "Para\n<!-- a comment -->\n<!-- quill-note: ok --> trailing text\n"
     assert parse_file_notes(text) == []
+
+
+def test_an_unclosed_note_does_not_swallow_the_text_after_it() -> None:
+    """#4714 row 22: the first ``--`` must close the note, or it is not a note."""
+    text = (
+        "Intro.\n<!-- quill-note: never closed\n\nImportant paragraph.\n\n"
+        "Next.\n<!-- quill-note: a real note -->\n"
+    )
+    notes = parse_file_notes(text)
+    assert [note.text for note in notes] == ["a real note"]
+    cleared, count = remove_all_file_notes(text)
+    assert count == 1
+    assert "Important paragraph." in cleared
+    assert "never closed" in cleared
+
+
+def test_a_closed_multi_line_note_still_parses() -> None:
+    text = "Para.\n<!-- quill-note: first line\nsecond line -->\nAfter.\n"
+    (note,) = parse_file_notes(text)
+    assert note.text == "first line\nsecond line"
+    assert remove_file_note(text, note) == "Para.\nAfter.\n"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Para.\n<!-- quill-note: last -->\n", "Para.\n"),
+        ("Para.\n<!-- quill-note: last -->", "Para."),
+        ("Para.\n\n<!-- quill-note: last -->\n", "Para.\n\n"),
+    ],
+)
+def test_deleting_the_last_note_keeps_the_final_newline(text: str, expected: str) -> None:
+    """#4714 row 23: a file that ended in a newline still does."""
+    (note,) = parse_file_notes(text)
+    assert remove_file_note(text, note) == expected

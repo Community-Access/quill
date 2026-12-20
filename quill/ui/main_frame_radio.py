@@ -122,7 +122,10 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         # Stamp that QUILL Radio was running now so the next launch can report
         # scheduled recordings missed while it was closed.
         self._stamp_radio_last_seen()
+        from quill.ui.radio import favorite_volume_save
         from quill.ui.radio.history_save import close_history_writer
+
+        favorite_volume_save.flush_quietly(self)
 
         if not close_history_writer(self):
             self._announce("Radio settings could not be confirmed saved as Quill closed.")
@@ -171,7 +174,9 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
 
     def _save_radio_favorites(self) -> None:
         from quill.core.radio import favorites as radio_favorites
+        from quill.ui.radio import favorite_volume_save
 
+        favorite_volume_save.cancel(self)  # this write carries any pending volume
         radio_favorites.save_favorites(app_data_dir(), self._radio_favorites)
 
     def _persist_radio_favorites(self) -> None:
@@ -185,10 +190,13 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         the station on every keystroke (#1154). Structural changes (add /
         remove / rename / move / sort) still go through
         ``_save_radio_favorites`` so the tree reflects them.
-        """
-        from quill.core.radio import favorites as radio_favorites
 
-        radio_favorites.save_favorites(app_data_dir(), self._radio_favorites)
+        Coalesced: one write once the volume keys go quiet, not one per
+        keystroke on the UI thread (#4706 row 23); Radio's close flushes it.
+        """
+        from quill.ui.radio import favorite_volume_save
+
+        favorite_volume_save.schedule(self)
 
     # -- recording --------------------------------------------------------
 

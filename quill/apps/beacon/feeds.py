@@ -108,15 +108,10 @@ def parse_feed(text: str, *, feed_url: str = "") -> Show:
 
 def fetch_feed(url: str) -> Show:
     """Fetch a feed URL over the network and parse it. Isolated for testability."""
-    import requests
+    from quill.apps.beacon.net_guard import get_public, reply_text
 
-    from quill.apps.beacon.net_guard import read_capped, validate_public_url
-
-    validate_public_url(url)
-    resp = requests.get(url, timeout=20, stream=True)
-    resp.raise_for_status()
-    text = read_capped(resp).decode(resp.encoding or "utf-8", errors="replace")
-    return parse_feed(text, feed_url=url)
+    # Public addresses only, every redirect re-checked, address pinned (#4695 C205).
+    return parse_feed(reply_text(get_public(url)), feed_url=url)
 
 
 def _first_enclosure(entry: dict) -> dict | None:
@@ -158,14 +153,9 @@ def fetch_chapters(url_or_json: str, resource_id: str = "") -> list[MediaChapter
         return media.parse_podcasting2_chapters(url_or_json, resource_id)
     import json as _json
 
-    import requests
+    from quill.apps.beacon.net_guard import get_public, reply_text
 
-    from quill.apps.beacon.net_guard import read_capped, validate_public_url
-
-    validate_public_url(url_or_json)
-    resp = requests.get(url_or_json, timeout=20, stream=True)
-    resp.raise_for_status()
-    payload = _json.loads(read_capped(resp).decode(resp.encoding or "utf-8", errors="replace"))
+    payload = _json.loads(reply_text(get_public(url_or_json)))
     return media.parse_podcasting2_chapters(payload, resource_id)
 
 

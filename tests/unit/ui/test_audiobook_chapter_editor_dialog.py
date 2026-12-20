@@ -143,3 +143,83 @@ def test_import_titles_applies_in_order(wx_app, tmp_path):
     finally:
         dlg.dialog.Destroy()
         frame.Destroy()
+
+
+class _FakeFileDialog:
+    """The native picker, answered without a window: OK with a chosen path."""
+
+    path = ""
+
+    def __init__(self, *_args, **_kwargs) -> None:
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        return None
+
+    def ShowModal(self) -> int:  # noqa: N802 - wx API
+        return wx.ID_OK
+
+    def GetPath(self) -> str:  # noqa: N802 - wx API
+        return self.path
+
+
+def _import_through_the_picker(dlg, monkeypatch, path) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    said: list[str] = []
+    monkeypatch.setattr(dlg, "_error", errors.append)
+    monkeypatch.setattr(dlg, "_announce", said.append)
+    _FakeFileDialog.path = str(path)
+    monkeypatch.setattr(wx, "FileDialog", _FakeFileDialog)
+    dlg._on_import_titles()
+    return errors, said
+
+
+def test_import_reads_a_windows_1252_list_and_says_so(wx_app, tmp_path, monkeypatch):
+    """#3599: a list saved by an older editor imports, and the encoding is named."""
+    frame, dlg = _make(wx_app)
+    try:
+        titles = tmp_path / "titles.txt"
+        titles.write_bytes("Café – One\nNaïve Two\n".encode("cp1252"))
+        errors, said = _import_through_the_picker(dlg, monkeypatch, titles)
+        assert errors == []
+        assert [c.title for c in dlg._chapters] == ["Café – One", "Naïve Two", "outro"]
+        assert said and "read as" in said[0] and "1252" in said[0]
+    finally:
+        dlg.dialog.Destroy()
+        frame.Destroy()
+
+
+def test_import_of_utf8_and_utf16_lists_is_unchanged(wx_app, tmp_path, monkeypatch):
+    frame, dlg = _make(wx_app)
+    try:
+        utf8 = tmp_path / "utf8.txt"
+        utf8.write_text("Été\n", encoding="utf-8-sig")
+        errors, said = _import_through_the_picker(dlg, monkeypatch, utf8)
+        assert errors == [] and dlg._chapters[0].title == "Été"
+        assert said == ["Imported 1 title(s) from utf8.txt"]
+        utf16 = tmp_path / "utf16.txt"
+        utf16.write_text("Un\nDeux\n", encoding="utf-16")
+        errors, said = _import_through_the_picker(dlg, monkeypatch, utf16)
+        assert errors == [] and [c.title for c in dlg._chapters][:2] == ["Un", "Deux"]
+    finally:
+        dlg.dialog.Destroy()
+        frame.Destroy()
+
+
+def test_import_of_a_binary_file_is_refused_and_changes_nothing(wx_app, tmp_path, monkeypatch):
+    frame, dlg = _make(wx_app)
+    try:
+        before = [c.title for c in dlg._chapters]
+        blob = tmp_path / "cover.txt"
+        blob.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+        errors, said = _import_through_the_picker(dlg, monkeypatch, blob)
+        assert [c.title for c in dlg._chapters] == before
+        assert said == []
+        assert len(errors) == 1
+        assert "unchanged" in errors[0] and "UTF-8" in errors[0]
+    finally:
+        dlg.dialog.Destroy()
+        frame.Destroy()

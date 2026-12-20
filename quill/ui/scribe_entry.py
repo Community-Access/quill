@@ -24,17 +24,44 @@ it, and every Tools > Scribe for Documents command.
 
 from __future__ import annotations
 
-import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from quill.core.scribe import PRODUCT_NAME
+from quill.core.scribe import PRODUCT_NAME, send_copy
 from quill.core.scribe.inputs import ACCEPTED_EXTENSIONS
 
 #: Files Scribe takes as they are: the 23 types Pneuma confirmed (3.1). Anything
 #: else -- Markdown, and HTML, which Scribe refuses -- is saved as DOCX first.
 SENDABLE = ACCEPTED_EXTENSIONS
+
+
+def as_sendable_copy(path: Path, text: str) -> Path:
+    """A Markdown or other text document as a copy Scribe takes: DOCX through
+    Pandoc when it is installed, otherwise plain text, which Scribe certainly
+    takes. Runs on the task pool. The copy lives in a folder of its own that
+    :mod:`quill.core.scribe.send_copy` removes once Scribe has it."""
+    folder = send_copy.make_folder()
+    try:
+        from quill.core.external_tools import get_external_tool_status
+        from quill.io.pandoc import convert_file_with_pandoc
+
+        if get_external_tool_status("pandoc").installed:
+            target = folder / f"{path.stem}.docx"
+            # Scribe refuses web pages (3.1), so an HTML document goes as Word.
+            web = path.suffix.lower() in {".html", ".htm", ".xhtml"}
+            source_format = "html" if web else "gfm+hard_line_breaks"
+            convert_file_with_pandoc(path, target, from_format=source_format, to_format="docx")
+            return target
+    except Exception:  # noqa: BLE001 - fall back to the text
+        pass
+    target = folder / f"{path.stem}.txt"
+    try:
+        target.write_text(text, encoding="utf-8")
+    except OSError:
+        send_copy.discard(target)  # nothing half-made is left behind
+        raise
+    return target
 
 
 class ScribeEntryPoints:
@@ -108,8 +135,8 @@ class ScribeEntryPoints:
 
     # -- convert the document in front ------------------------------------
 
-    def _scribe_current_file(self) -> Path | None:
-        """The current document as a file Scribe takes: saved first (8.1.4)."""
+    def _scribe_current_file(self) -> tuple[Path, str] | None:
+        """The current document, saved first (8.1.4): its path and its text."""
         state = self._scribe_document()
         if state is None:
             self._scribe_say("Open or create a document first.")
@@ -122,31 +149,7 @@ class ScribeEntryPoints:
                 self._scribe_say("Nothing was sent: the document needs saving first.")
                 return None
             path = state[0]
-        path = Path(path)
-        if path.suffix.lower() in SENDABLE:
-            return path
-        return self._scribe_as_docx(path, state[2])
-
-    def _scribe_as_docx(self, path: Path, text: str) -> Path | None:
-        """A Markdown or other text document, as DOCX through Pandoc when it is
-        installed, otherwise as plain text, which Scribe certainly takes."""
-        folder = Path(tempfile.mkdtemp(prefix="quill-scribe-"))
-        try:
-            from quill.core.external_tools import get_external_tool_status
-            from quill.io.pandoc import convert_file_with_pandoc
-
-            if get_external_tool_status("pandoc").installed:
-                target = folder / f"{path.stem}.docx"
-                # Scribe refuses web pages (3.1), so an HTML document goes as Word.
-                web = path.suffix.lower() in {".html", ".htm", ".xhtml"}
-                source_format = "html" if web else "gfm+hard_line_breaks"
-                convert_file_with_pandoc(path, target, from_format=source_format, to_format="docx")
-                return target
-        except Exception:  # noqa: BLE001 - fall back to the text
-            pass
-        target = folder / f"{path.stem}.txt"
-        target.write_text(text, encoding="utf-8")
-        return target
+        return Path(path), state[2]
 
     def scribe_convert_this(self) -> None:
         self._scribe_send_current(app_formats=None, open_as="")
@@ -163,13 +166,31 @@ class ScribeEntryPoints:
         controller = self._scribe()
         if not controller.check_available():
             return
-        path = self._scribe_current_file()
-        if path is None:
+        saved = self._scribe_current_file()
+        if saved is None:
             return
-        state = self._scribe_document()
-        source = state[0] if state is not None else None
-        title = Path(source).stem if source else path.stem
-        controller.convert_files([path], app_formats=app_formats, open_as=open_as, title=title)
+        path, text = saved
+
+        def send(file: Path) -> None:
+            jobs = controller.convert_files(
+                [file], app_formats=app_formats, open_as=open_as, title=path.stem
+            )
+            if not jobs:  # Cancel: nothing will ever read the copy
+                send_copy.discard(file)
+
+        if path.suffix.lower() in SENDABLE:
+            send(path)
+            return
+        # Pandoc can take seconds on a long document: on the task pool, never
+        # on the UI thread (#4709 row 7). The dialog opens when the copy is made.
+        controller._background(
+            lambda: as_sendable_copy(path, text),
+            send,
+            lambda error: self._scribe_say(
+                f"Nothing was sent: a copy {PRODUCT_NAME} takes could not be made. "
+                f"{getattr(error, 'strerror', '') or error}"
+            ),
+        )
 
     def scribe_convert_link(self) -> None:
         import wx

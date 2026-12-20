@@ -194,3 +194,28 @@ def test_write_minisig_round_trip(tmp_path: Path) -> None:
     raw_sig, kid = signing.read_minisig(sidecar)
     assert raw_sig == sig
     assert kid == KEY_ID
+
+
+# -- #4704 Row 28 -------------------------------------------------------------
+
+
+def test_keygen_refuses_to_overwrite_an_existing_key(tmp_path: Path) -> None:
+    priv = tmp_path / "kp.priv"
+    pub = tmp_path / "kp.pub"
+    priv.write_text("old private key", encoding="utf-8")
+    code = signing.main(["keygen", "--pub", str(pub), "--priv", str(priv)])
+    assert code == 2
+    assert priv.read_text(encoding="utf-8") == "old private key"
+    assert not pub.exists()
+
+
+def test_keygen_force_replaces_and_default_is_outside_the_working_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(signing, "default_key_dir", lambda: tmp_path / "profile" / "keys")
+    assert signing.main(["keygen"]) == 0
+    assert (tmp_path / "profile" / "keys" / "quill-priv.key").is_file()
+    assert not (tmp_path / "quill-priv.key").exists()
+    assert signing.main(["keygen"]) == 2
+    assert signing.main(["keygen", "--force"]) == 0

@@ -1037,6 +1037,10 @@ def generate_all() -> None:
     generate_radio_resumed()
     generate_find_streams_cues()
     generate_scribe_outcomes()
+    # The default run is the whole inventory: these two were reachable only by
+    # their own flags, so a plain regeneration silently skipped them (#4704 Row 37).
+    generate_inline_note_line()
+    generate_diff_lines()
 
 
 def generate_radio_resumed() -> None:

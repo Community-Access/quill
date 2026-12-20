@@ -322,10 +322,9 @@ class MarkerLog:
 
 
 def format_timestamp(seconds: float) -> str:
-    whole = max(0.0, seconds)
-    hours, rest = divmod(int(whole), 3600)
+    whole, tenths = divmod(round(max(0.0, seconds) * 10), 10)
+    hours, rest = divmod(whole, 3600)
     minutes, secs = divmod(rest, 60)
-    tenths = int(round((whole - int(whole)) * 10)) % 10
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{tenths}"
 
 

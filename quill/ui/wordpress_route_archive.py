@@ -162,10 +162,17 @@ class WordPressRouteArchive:
             def open_it(index: int | None) -> object:
                 if index is None:
                     return None
+                if index >= len(items):
+                    # A "Did not answer" row: nothing to open, and it used to
+                    # raise IndexError (#4698 row 9).
+                    self.host.announce(
+                        "That site did not answer, so there is nothing to open. "
+                        "Choose Coming Up again to ask it once more."
+                    )
+                    return None
                 item = items[index]
-                profile = self.sites().get(  # type: ignore[attr-defined]
-                    next(s[0] for s in sites if s[1] == item.site)
-                )
+                # By the site's id, not its name, which two sites may share.
+                profile = self.sites().get(item.site_id)  # type: ignore[attr-defined]
                 opener = getattr(self, "open_item", None)
                 if profile is not None and opener is not None:
                     self.then_next(lambda: opener(profile, item.kind, item.id))  # type: ignore[attr-defined]

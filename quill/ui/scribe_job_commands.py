@@ -14,6 +14,7 @@ import wx
 
 from quill.core import scribe
 from quill.core.scribe import queue as q
+from quill.core.scribe import send_copy
 from quill.core.scribe import sentences as say
 
 
@@ -67,7 +68,10 @@ class ScribeJobCommands:
             self._service.provide_password(job_id, password)
 
     def remove(self, job_id: str) -> None:
+        job = self.queue.get(job_id)
         self.queue.remove(job_id)
+        if job is not None:
+            send_copy.discard(job.source_path)  # a copy QUILL made to send; never their file
 
     def ask_for_review(self, document_id: str, title: str) -> None:
         if not document_id:

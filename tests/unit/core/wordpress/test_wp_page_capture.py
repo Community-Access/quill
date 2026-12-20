@@ -97,6 +97,7 @@ def test_captures_both_views_with_facts(tmp_path) -> None:
     capture = pc.capture_page(
         "https://radio.example/our-schedule/",
         tmp_path,
+        site_url="https://radio.example",
         style="img { width: 10px }",
         browser=Path("C:/Edge/msedge.exe"),
         launcher=launcher,
@@ -122,7 +123,12 @@ def test_no_browser_raises_before_starting_anything(tmp_path, monkeypatch) -> No
     monkeypatch.setattr(cdp, "find_browser", lambda *_a: None)
     launcher = Launcher(FakeConnection())
     with pytest.raises(cdp.BrowserMissingError, match="does not download a browser"):
-        pc.capture_page("https://radio.example/", tmp_path / "x", launcher=launcher)
+        pc.capture_page(
+            "https://radio.example/",
+            tmp_path / "x",
+            site_url="https://radio.example",
+            launcher=launcher,
+        )
     assert launcher.started == []
     assert not (tmp_path / "x").exists()
 
@@ -141,6 +147,7 @@ def test_a_page_that_will_not_load(tmp_path) -> None:
         pc.capture_page(
             "https://nowhere.example/",
             tmp_path,
+            site_url="https://nowhere.example",
             browser=Path("chrome.exe"),
             launcher=Launcher(connection),
         )
@@ -186,3 +193,33 @@ def test_cache_note() -> None:
     assert pc.cache_note({"age": "60"}, "2026-11-04T00:00:00", now=now) == ""
     assert pc.cache_note(old, "", now=now) == ""
     assert pc.cache_note(old, "not a date", now=now) == ""
+
+
+# -- a page address from a site record is checked like a typed one (#4695 C225)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "javascript:alert(1)",
+        "file://server/share/x.html",
+        "data:text/html,hi",
+        "http://radio.example/",
+        "https://evil.example/",
+        "https://radio.example.evil.example/",
+    ],
+)
+def test_a_hostile_page_address_is_never_captured(url, tmp_path) -> None:
+    from quill.core.wordpress.own_site import PageAddressRefused
+
+    launcher = Launcher(FakeConnection())
+    with pytest.raises(PageAddressRefused):
+        pc.capture_page(
+            url,
+            tmp_path / "x",
+            site_url="https://radio.example",
+            browser=Path("msedge.exe"),
+            launcher=launcher,
+        )
+    assert launcher.started == []
+    assert not (tmp_path / "x").exists()

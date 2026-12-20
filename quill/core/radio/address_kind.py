@@ -6,7 +6,7 @@ a listener pastes whatever the station's website gave them. John Gassman pasted
 Altitude Sports Radio's address, the audio engine was handed a web page, and
 the only thing anybody heard was "source not supported".
 
-Four pure predicates:
+The pure predicates:
 
 * :func:`is_portal_page_url` -- an iHeart or TuneIn landing page (#1087).
 * :func:`is_player_page_url` -- any page that hosts a player: those portals, a
@@ -14,6 +14,10 @@ Four pure predicates:
   (#36). Each answers HTML and hides a real mount one fetch away.
 * :func:`is_help_page_url` -- a help-centre article, which a player page links
   and whose URL can look stream-shaped (#36).
+* :func:`is_subscriber_only_url` -- a mount that plays only with a paid
+  subscription's own listen key (DI.FM's ``premN.di.fm`` hosts, a
+  ``/premium`` path), which Find Streams marks rather than offers as a
+  playable public stream (#2350).
 * :func:`is_web_page_address` -- the wider question Add Custom Station asks:
   a player page, or a site's own home page / ``.html`` page.
 * :func:`is_listen_subdomain` -- ``listen.``, ``play.``, ``player.``,
@@ -28,6 +32,7 @@ wx-free, network-free, strict-typed.
 
 from __future__ import annotations
 
+import re
 import urllib.parse
 
 from quill.core.radio import securenet, triton
@@ -38,6 +43,7 @@ __all__ = [
     "is_listen_subdomain",
     "is_player_page_url",
     "is_portal_page_url",
+    "is_subscriber_only_url",
     "is_web_page_address",
     "same_page",
 ]
@@ -59,6 +65,12 @@ _PORTAL_PAGE_PATH_HINTS = ("/live/", "/radio/", "/podcast/")
 #: ``.../s/article/Stream-doesn-t-start-in-V4-Player...``, which the ``/stream``
 #: hint took for a stream and listed FIRST (#36). An article is never audio.
 _HELP_HOSTS = ("force.com", "zendesk.com", "freshdesk.com", "helpscoutdocs.com")
+
+#: Subscriber-only mounts: DI.FM serves its paid streams from ``prem1.di.fm``,
+#: ``prem2.di.fm``... and only with the subscriber's own listen key, and a
+#: station's paid mount often sits under a ``/premium`` path (#2350).
+_SUBSCRIBER_HOST_RE = re.compile(r"prem\d*\.di\.fm")
+_SUBSCRIBER_PATH_SEGMENTS = frozenset({"premium"})
 
 #: Page suffixes no audio stream wears.
 _PAGE_SUFFIXES = (".html", ".htm", ".php", ".asp", ".aspx", ".jsp")
@@ -102,6 +114,22 @@ def is_help_page_url(url: str) -> bool:
     """True when *url* is on a help-centre host (pure)."""
     host = _host(url)
     return any(host == h or host.endswith("." + h) for h in _HELP_HOSTS)
+
+
+def is_subscriber_only_url(url: str) -> bool:
+    """True when *url* is a mount that plays only for a paying subscriber (pure).
+
+    Judged from the address alone: Find Streams lists such a link as
+    subscriber only and never tries it, so nothing attempts to get past the
+    sign-in.
+    """
+    parts = split_address(url)
+    if parts is None:
+        return False
+    if _SUBSCRIBER_HOST_RE.fullmatch((parts.hostname or "").lower()):
+        return True
+    segments = {segment.lower() for segment in parts.path.split("/") if segment}
+    return not segments.isdisjoint(_SUBSCRIBER_PATH_SEGMENTS)
 
 
 def is_web_page_address(url: str) -> bool:

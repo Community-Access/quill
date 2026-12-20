@@ -136,6 +136,7 @@ _TABLE_WIDTH = 9360
 
 #: One control word, with its optional numeric parameter and one delimiting space.
 _CONTROL = re.compile(r"\\([a-zA-Z]+)(-?\d+)? ?")
+_HEX_PAIR = re.compile(r"[0-9a-fA-F]{2}")
 
 
 def _paragraphs(body: str) -> list[str]:
@@ -190,8 +191,10 @@ def _visible_text(raw: str) -> str:
                 i += 2
                 continue
             if raw.startswith("\\'", i):
-                if skip_depth is None:
-                    out.append(chr(int(raw[i + 2 : i + 4], 16)))
+                hex_digits = raw[i + 2 : i + 4]
+                # A malformed \'zz is dropped, as the main reader does (#4697 row 74).
+                if skip_depth is None and _HEX_PAIR.fullmatch(hex_digits):
+                    out.append(chr(int(hex_digits, 16)))
                 i += 4
                 continue
             if raw.startswith("\\*", i):

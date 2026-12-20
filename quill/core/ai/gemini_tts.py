@@ -31,7 +31,7 @@ import threading
 import wave
 from collections.abc import Callable
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 from quill.core.ai.tts import (
     TTSAuthError,
@@ -188,6 +188,12 @@ def request_speech_pcm(text: str, api_key: str, model: str, voice: str) -> bytes
         except Exception:  # noqa: BLE001
             pass
         raise TTSError(f"Gemini TTS HTTP {exc.code}: {detail[:200]}") from exc
+    except URLError as exc:  # DNS, refused connection, TLS failure
+        raise TTSError(f"Gemini TTS: could not reach the service ({exc.reason}).") from exc
+    except OSError as exc:  # timeout, reset connection mid-read
+        raise TTSError(f"Gemini TTS: the connection failed ({exc}).") from exc
+    except ValueError as exc:  # a reply that is not JSON (or not UTF-8)
+        raise TTSError("Gemini TTS returned a reply QUILL could not read.") from exc
     return _pcm_from_audio(audio_from_reply(data))
 
 
@@ -280,7 +286,11 @@ def speak_text(
     on_chunk_complete: Callable[[int, int], None] | None = None,
     stop_event: threading.Event | None = None,
 ) -> None:
-    """Synthesize *text* and play it, checking *stop_event* between chunks."""
+    """Synthesize *text* and play it; *stop_event* cuts the current chunk short.
+
+    Raises :class:`TTSCancelledError` once *stop_event* is set, whether it was
+    set between chunks, while a chunk was being fetched or while one played.
+    """
     chunks = chunk_text(text, TTS_CHUNK_CHARS)
     if not chunks:
         return
@@ -289,23 +299,53 @@ def speak_text(
         if stop_event is not None and stop_event.is_set():
             raise TTSCancelledError("Playback stopped by user.")
         pcm = request_speech_pcm(chunk, api_key, model, voice)
+        if stop_event is not None and stop_event.is_set():
+            raise TTSCancelledError("Playback stopped by user.")
         _play_wav_bytes(_pcm_to_wav_bytes(pcm), stop_event=stop_event)
+        if stop_event is not None and stop_event.is_set():
+            raise TTSCancelledError("Playback stopped by user.")
         if on_chunk_complete is not None:
             on_chunk_complete(index + 1, total)
 
 
+#: Margin past a clip's length before the Windows fallback's temp file is removed.
+_PLAYBACK_MARGIN_S = 0.1
+
+
+def _wav_seconds(wav_bytes: bytes) -> float:
+    with wave.open(io.BytesIO(wav_bytes), "rb") as handle:
+        rate = handle.getframerate() or _SAMPLE_RATE
+        return handle.getnframes() / float(rate)
+
+
+def _stopped_within(seconds: float, stop_event: threading.Event | None) -> bool:
+    """Wait *seconds* of playback; True the moment *stop_event* is set."""
+    return (stop_event or threading.Event()).wait(max(0.0, seconds))
+
+
 def _play_wav_bytes(wav_bytes: bytes, stop_event: threading.Event | None = None) -> None:
-    """Play WAV *wav_bytes* through the system audio output (best effort)."""
+    """Play WAV *wav_bytes* through the system audio output.
+
+    Playback is asynchronous and waits on *stop_event*, so Stop ends the sound
+    within the chunk rather than after it (#2925). The Windows fallback plays
+    the same 16-bit PCM WAV through ``winsound``; a sound Windows refuses, or a
+    system with no player at all, is a :class:`TTSError` rather than silence.
+    """
     try:
         import sounddevice as sd  # type: ignore[import-not-found,import-untyped]
         import soundfile as sf  # type: ignore[import-not-found,import-untyped]
 
+        have_sounddevice = True
+    except ImportError:
+        have_sounddevice = False
+    if have_sounddevice:
         data, samplerate = sf.read(io.BytesIO(wav_bytes), dtype="float32")
         sd.play(data, samplerate)
+        if _stopped_within(len(data) / float(samplerate or _SAMPLE_RATE), stop_event):
+            sd.stop()
+            return
         sd.wait()
         return
-    except ImportError:
-        pass
     import os
     import sys
     import tempfile
@@ -317,11 +357,20 @@ def _play_wav_bytes(wav_bytes: bytes, stop_event: threading.Event | None = None)
         if sys.platform == "win32":
             import winsound
 
-            winsound.PlaySound(tmp_path, winsound.SND_FILENAME)
+            flags = winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT
+            try:
+                winsound.PlaySound(tmp_path, flags)
+            except RuntimeError as exc:
+                raise TTSError("Windows could not play the AI voice audio.") from exc
+            seconds = _wav_seconds(wav_bytes) + _PLAYBACK_MARGIN_S
+            if _stopped_within(seconds, stop_event):
+                winsound.PlaySound(None, 0)  # None stops the sound now playing
         elif sys.platform == "darwin":
             import subprocess
 
             subprocess.run(["afplay", tmp_path], check=False, timeout=300)
+        else:
+            raise TTSError("No audio player is available for the AI voice on this system.")
     finally:
         try:
             os.unlink(tmp_path)

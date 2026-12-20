@@ -21,8 +21,9 @@ import wx
 
 from quill.core.ai.transcript_actions import BUILTIN_TRANSCRIPT_ACTIONS, action_to_skill_source
 from quill.core.skill_store import SkillConflictError
-from quill.ui.dialog_contract import apply_modal_ids, show_message_box
+from quill.ui.dialog_contract import apply_modal_ids, dialog_alive, show_message_box
 from quill.ui.dpi import dip_size
+from quill.ui.off_thread import LatestOnly, run_off_thread
 
 _BLANK = "Blank (write my own)"
 
@@ -44,7 +45,10 @@ def read_reference_text(path: Any) -> str:
     suffix = p.suffix.lower()
     if suffix in (".txt", ".md", ".markdown", "", ".text"):
         try:
-            text = p.read_text(encoding="utf-8", errors="replace")
+            # Read about what is kept, not the whole file (#3507): the slack
+            # covers leading blank space the strip below removes.
+            with p.open(encoding="utf-8", errors="replace") as handle:
+                text = handle.read(_REFERENCE_CHAR_CAP * 2)
         except OSError:
             text = ""
     else:
@@ -93,6 +97,10 @@ class ActionBuilderDialog:
         self._on_preview = on_preview
         self._saved: Any | None = None
         self._reference_text = ""
+        #: The file being read off the UI thread, or "" (#3507). A newer
+        #: attach supersedes an older read; closing the dialog drops it.
+        self._reference_pending = ""
+        self._reference_reads = LatestOnly()
 
         self.dialog = wx.Dialog(
             parent,
@@ -249,6 +257,8 @@ class ActionBuilderDialog:
         self._on_preview(name or "Preview", instruction)
 
     def _on_attach_reference(self, _event: object) -> None:
+        from pathlib import Path
+
         with wx.FileDialog(
             self.dialog,
             "Attach a reference document",
@@ -257,18 +267,54 @@ class ActionBuilderDialog:
         ) as fdlg:
             if fdlg.ShowModal() != wx.ID_OK:
                 return
-            path = fdlg.GetPath()
-        from pathlib import Path
+            path = Path(fdlg.GetPath())
+        self.attach_reference(path)
 
-        text = read_reference_text(Path(path))
+    def attach_reference(self, path: Any) -> None:
+        """Read *path* off the UI thread and attach it when it arrives (#3507).
+
+        Reading a large Word file used to freeze the dialog. Only the newest
+        attach applies, and only while the dialog is open; the file is read on
+        this computer and nothing is sent anywhere.
+        """
+        self._reference_pending = path.name
+        self._set_status(f"Reading {path.name}...")
+        run_off_thread(
+            lambda: read_reference_text(path),
+            lambda text: self._reference_read(path, text),
+            failed=lambda error: self._reference_failed(path, error),
+            name="action-builder-reference",
+            alive=lambda: dialog_alive(self.dialog),
+            current=self._reference_reads.issue(),
+        )
+
+    def _reference_read(self, path: Any, text: str) -> None:
+        if not dialog_alive(self.dialog):
+            return
+        self._reference_pending = ""
         if not text.strip():
-            self._set_status("Could not read any text from that file.")
+            self._reference_failed(path, None)
             return
         self._reference_text = text
-        self._ref_label.SetLabel(f"Reference attached: {Path(path).name}")
-        self._set_status(f"Reference attached: {Path(path).name}")
+        self._ref_label.SetLabel(f"Reference attached: {path.name}")
+        self._set_status(f"Reference attached: {path.name}")
+
+    def _reference_failed(self, path: Any, error: BaseException | None) -> None:
+        if not dialog_alive(self.dialog):
+            return
+        self._reference_pending = ""
+        said = f"Could not read any text from {path.name}."
+        if error is not None:
+            said = f"Could not read {path.name}: {error}"
+        if self._reference_text:
+            said += " The earlier reference is still attached."
+        self._set_status(said)
 
     def _on_save(self, _event: object) -> None:
+        if self._reference_pending:
+            # Saving now would quietly leave out the file just chosen.
+            self._set_status(f"Still reading {self._reference_pending}. Save once it is attached.")
+            return
         name, instruction = self._values()
         if not name or not instruction:
             self._set_status("Give your action a name and some instructions first.")

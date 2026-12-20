@@ -249,7 +249,11 @@ def read_package(raw: object) -> Package:
     manifest = raw.get("manifest")
     if not isinstance(manifest, dict):
         raise PackageError("Package is missing its manifest.")
-    if int(manifest.get("schema_version", 0)) != SCHEMA_VERSION:
+    try:
+        schema_version = int(manifest.get("schema_version", 0))
+    except (TypeError, ValueError, OverflowError):  # a list, "abc", inf (#4697)
+        schema_version = -1
+    if schema_version != SCHEMA_VERSION:
         raise PackageError("Unsupported package schema version.")
     kind = str(manifest.get("kind", ""))
     if kind not in _KINDS:

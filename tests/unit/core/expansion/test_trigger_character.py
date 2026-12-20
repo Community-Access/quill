@@ -67,11 +67,14 @@ def test_the_hook_swallows_the_key_when_it_expands() -> None:
 
 
 def test_the_injector_types_the_trigger_back_after_the_expansion() -> None:
-    source = (_ROOT / "quill" / "platform" / "windows" / "text_injector.py").read_text(
+    # The live path: the expansion mixin hands the trigger (and any space) to
+    # the transaction as trailing text, which is typed after the expansion.
+    expansion = (_ROOT / "quill" / "ui" / "inkwell_expansion.py").read_text(encoding="utf-8")
+    assert 'return match.trigger_char + (" " if match.trailing_space else "")' in expansion
+    transaction = (_ROOT / "quill" / "platform" / "windows" / "text_transaction.py").read_text(
         encoding="utf-8"
     )
-    assert 'trigger_char: str = ""' in source
-    assert "tail = text + trigger_char" in source
+    assert "payload = text + trailing_text" in transaction
 
 
 def test_automatic_expansion_uses_the_target_bound_runtime() -> None:
@@ -81,7 +84,7 @@ def test_automatic_expansion_uses_the_target_bound_runtime() -> None:
 
 
 def test_the_caret_offset_accounts_for_what_follows_the_expansion() -> None:
-    source = (_ROOT / "quill" / "platform" / "windows" / "text_injector.py").read_text(
+    source = (_ROOT / "quill" / "platform" / "windows" / "text_transaction.py").read_text(
         encoding="utf-8"
     )
-    assert "caret_from_end + len(trigger_char) + (1 if trailing_space else 0)" in source
+    assert "self._move_caret(caret_from_end + len(trailing_text))" in source

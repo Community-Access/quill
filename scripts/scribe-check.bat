@@ -4,7 +4,7 @@ rem Double-click it, or run it from a command prompt. The result is said first.
 rem A live run needs Scribe sign-in first: python -m quill.tools.scribe_check --live quick
 setlocal
 cd /d "%~dp0.."
-where python >/dev/null 2>&1
+where python >nul 2>&1
 if errorlevel 1 (
   echo Python was not found. Install it, or open a console where python works, then run this again.
   pause

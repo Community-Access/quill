@@ -12,6 +12,7 @@ build, matching that module's existing, working approach) and guarding the
 
 from __future__ import annotations
 
+import os
 import sys
 
 try:  # pragma: no cover - Windows-only module
@@ -47,7 +48,7 @@ def is_windows() -> bool:
 
 
 def is_launch_at_startup_enabled() -> bool:
-    """True if QUILL currently has a Run-key entry pointing at this executable."""
+    """True if the ``Quill`` Run-key entry starts this installation of QUILL."""
     from quill.core.paths import portable_bundle_root
 
     if not is_windows() or portable_bundle_root() is not None:
@@ -57,7 +58,38 @@ def is_launch_at_startup_enabled() -> bool:
             value, _kind = winreg.QueryValueEx(key, _VALUE_NAME)
     except OSError:
         return False
-    return bool(value)
+    return isinstance(value, str) and _points_at_this_installation(value)
+
+
+def _points_at_this_installation(stored: str) -> bool:
+    """Whether a Run-key command starts *this* QUILL.
+
+    A ``Quill`` value left by another copy (an uninstalled build, a second
+    install in another folder, a source checkout) is not this installation's
+    autostart, so reporting it as "on" would tell the person QUILL starts with
+    Windows when what starts is something else -- or nothing at all. The
+    executable must be the one :func:`launch_command` would write (compared as
+    Windows compares paths: case-insensitively, normalised) and the arguments
+    must match apart from ``--tray``, which only records Start minimized.
+    """
+    from quill.core.app_command import split_command
+
+    stored_exe, stored_args = split_command(stored)
+    current_exe, current_args = split_command(launch_command(start_minimized=False))
+    if not stored_exe or not _same_path(stored_exe, current_exe):
+        return False
+
+    def _without_tray(args: str) -> list[str]:
+        return [token for token in args.split() if token != "--tray"]
+
+    return _without_tray(stored_args) == _without_tray(current_args)
+
+
+def _same_path(left: str, right: str) -> bool:
+    def _norm(path: str) -> str:
+        return os.path.normcase(os.path.normpath(os.path.expandvars(path.strip())))
+
+    return _norm(left) == _norm(right)
 
 
 def set_launch_at_startup(enabled: bool, *, start_minimized: bool | None = None) -> None:

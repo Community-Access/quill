@@ -25,6 +25,7 @@ from quill.core.wordpress import site as wp
 from quill.core.wordpress import site_admin as sa
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_admin_base import WordPressAdminBase
+from quill.ui.wordpress_confirmed import confirmed_change
 from quill.ui.wordpress_manage_commands import WordPressManageCommands
 from quill.ui.wordpress_menu_commands import WordPressMenuCommands
 from quill.ui.wordpress_people_commands import WordPressPeopleCommands
@@ -141,18 +142,27 @@ class WordPressAdminCommands(
         def at(index: int | None) -> cm.Comment | None:
             return shown[index][1] if index is not None and index < len(shown) else None
 
+        # The list changes only once the site has confirmed (#4698 row 29).
+        holder: dict[str, Any] = {}
+
+        def confirmed(doing: str, work: Any, apply: Any, said: Any) -> None:
+            confirmed_change(self.host, doing, work, apply, said, holder=holder, rows=rows)
+
+        def drop(ids: set[int]) -> None:
+            live[:] = [c for c in live if c.id not in ids]
+
         def moderate(new_status: str, said: str) -> Any:
             def run(index: int | None) -> object:
                 c = at(index)
                 if c is None:
                     return None
-                self.site_job(
+                confirmed(
                     "moderating a comment",
                     lambda: cm.set_status(api, c.id, new_status),
+                    lambda _r: drop({c.id}),
                     lambda _r: f"Comment from {c.author_name} {said}.",
                 )
-                live.remove(c)
-                return rows()
+                return None
 
             return run
 
@@ -194,13 +204,18 @@ class WordPressAdminCommands(
             )
             if text is None or text.strip() == c.content.strip():
                 return None
-            self.site_job(
+            edited = replace(c, content=text.strip())
+
+            def keep(_r: object) -> None:
+                live[:] = [edited if each.id == c.id else each for each in live]
+
+            confirmed(
                 "saving a comment",
                 lambda: cm.edit_comment(api, c.id, text.strip()),
+                keep,
                 lambda _r: f"Comment from {c.author_name} saved on {profile.name}.",
             )
-            live[live.index(c)] = replace(c, content=text.strip())
-            return rows()
+            return None
 
         def open_on_site(index: int | None) -> object:
             c = at(index)
@@ -223,13 +238,13 @@ class WordPressAdminCommands(
             ):
                 return None
             ids = [c.id for c in live]
-            self.site_job(
+            confirmed(
                 "approving comments",
                 lambda: cm.set_many(api, ids, "approve"),
+                lambda _n: drop(set(ids)),
                 lambda n: f"{plural(n, 'comment')} approved on {profile.name}.",
             )
-            live.clear()
-            return rows()
+            return None
 
         def choose_status(_index: int | None) -> object:
             names = [label for _s, label in cm.STATUSES]
@@ -319,5 +334,6 @@ class WordPressAdminCommands(
             rows=rows(),
             details=lambda i: wp.plain_text(shown[i][1].content),
             actions=actions,
+            window_holder=holder,
         )
         window.Destroy()

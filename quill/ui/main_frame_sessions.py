@@ -344,11 +344,16 @@ class SessionsMixin:
         if target is None or not target.exists():
             self._set_status("Session file not found")
             return
+        # Check the snapshot BEFORE closing anything: an unreadable file used to
+        # close every open document and leave a blank one.
+        payload = load_session(target)
+        documents = documents_from_session(payload)
+        if not isinstance(payload.get("documents"), list):
+            self._set_status(f"{target.name} is not a readable snapshot; documents left open")
+            return
         if not self._can_close_all_documents():
             self._set_status("Open session cancelled")
             return
-        payload = load_session(target)
-        documents = documents_from_session(payload)
         caret_positions = caret_positions_from_session(payload)
         raw_active = payload.get("active_index")
         active_index = active_index_from_session(payload, len(documents))

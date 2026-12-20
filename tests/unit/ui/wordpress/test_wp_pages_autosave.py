@@ -140,6 +140,23 @@ def test_only_the_first_autosave_failure_is_spoken(wp, wp_site) -> None:
     assert len(wp.host.announced) == 2
 
 
+def test_a_failed_site_autosave_is_sent_again_on_the_next_tick(wp, wp_site) -> None:
+    # #4698 row 34: the text was marked autosaved before the site answered, so
+    # after a failure an unchanged document was never sent again.
+    timer = _timer(wp)
+    _open_copy(wp)
+    wp_site.on("POST", f"{API}/pages/41/autosaves", URLError("timed out"))
+    wp.host.text = "<p>Kept</p>"
+    timer.fire()
+    wp_site.on("POST", f"{API}/pages/41/autosaves", {"id": 1})
+    timer.fire()  # the same text: sent again, because the site never had it
+    sent = wp_site.sent("POST", f"{API}/pages/41/autosaves")
+    assert len(sent) == 2
+    assert wp_site.body(sent[-1])["content"] == "<p>Kept</p>"
+    timer.fire()  # now the site has it: nothing more
+    assert len(wp_site.sent("POST", f"{API}/pages/41/autosaves")) == 2
+
+
 def test_an_ordinary_file_is_never_autosaved(wp, wp_site, tmp_path) -> None:
     timer = _timer(wp)
     _open_copy(wp)

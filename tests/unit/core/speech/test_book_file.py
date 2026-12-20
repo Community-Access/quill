@@ -111,3 +111,70 @@ def test_real_corpus_sample_round_trips() -> None:
     assert [c.title for c in book.chapters] == ["Opening", "Address", "Closing"]
     assert book.tags.album == "Challenger Address (chaptered sample)"
     assert book.tags.genre == "Speech"
+
+
+def _with_foreign_comments(path: Path) -> None:
+    """Tags a real file carries beside the user's comment (#2877, #3305)."""
+    from mutagen.id3 import APIC, COMM, ID3, TIT2
+
+    id3 = ID3()
+    id3.add(TIT2(encoding=3, text=["Original title"]))
+    id3.add(COMM(encoding=3, lang="eng", desc="", text=["My note"]))
+    id3.add(COMM(encoding=3, lang="eng", desc="iTunSMPB", text=["gapless offsets"]))
+    id3.add(COMM(encoding=3, lang="deu", desc="Notiz", text=["Eine Notiz"]))
+    id3.add(APIC(encoding=3, mime="image/png", type=4, desc="back", data=b"back-cover"))
+    id3.save(str(path), v2_version=3)
+
+
+def test_saving_a_book_keeps_comments_it_does_not_show(silent_mp3: Path) -> None:
+    from mutagen.id3 import ID3
+
+    _with_foreign_comments(silent_mp3)
+    write_mp3_chapters(silent_mp3, _chapters())
+    book = read_book(silent_mp3)
+    assert book.tags.comment == "My note"
+    book.tags.comment = "Edited note"
+    save_mp3_book(book)
+
+    id3 = ID3(str(silent_mp3))
+    comments = {(c.desc, c.lang): str(c.text[0]) for c in id3.getall("COMM")}
+    assert comments == {
+        ("", "eng"): "Edited note",
+        ("iTunSMPB", "eng"): "gapless offsets",
+        ("Notiz", "deu"): "Eine Notiz",
+    }
+    assert [bytes(p.data) for p in id3.getall("APIC")] == [b"back-cover"]
+    assert read_book(silent_mp3).tags.comment == "Edited note"
+
+
+def test_clearing_the_comment_removes_only_that_comment(silent_mp3: Path) -> None:
+    from mutagen.id3 import ID3
+
+    _with_foreign_comments(silent_mp3)
+    write_mp3_chapters(silent_mp3, _chapters())
+    book = read_book(silent_mp3)
+    book.tags.comment = ""
+    save_mp3_book(book)
+
+    id3 = ID3(str(silent_mp3))
+    assert sorted(c.desc for c in id3.getall("COMM")) == ["Notiz", "iTunSMPB"]
+    # A described comment (gapless data, a note) is never shown as the comment,
+    # so the cleared field reopens empty.
+    assert read_book(silent_mp3).tags.comment == ""
+
+
+def test_an_emptied_title_stays_empty_rather_than_becoming_the_album(silent_mp3: Path) -> None:
+    from mutagen.id3 import ID3
+
+    _with_foreign_comments(silent_mp3)
+    write_mp3_chapters(silent_mp3, _chapters())
+    book = read_book(silent_mp3)
+    assert book.tags.title == "Original title"
+    book.tags.title = ""
+    book.tags.album = "My Book"
+    save_mp3_book(book)
+
+    assert "TIT2" not in ID3(str(silent_mp3))
+    again = read_book(silent_mp3)
+    assert again.tags.title == ""
+    assert again.tags.album == "My Book"

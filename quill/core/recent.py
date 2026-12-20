@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -29,11 +30,34 @@ def save_recent_files(paths: list[Path]) -> None:
     write_json_atomic(recent_path(), [str(entry) for entry in paths], base=app_data_dir())
 
 
+def path_key(path: Path | str) -> str:
+    """A comparison key for a remembered path that never touches the disk.
+
+    ``Path.resolve()`` asks the file system (on Windows,
+    GetFinalPathNameByHandle) and on an offline share or a mapped drive off
+    the VPN that waits for the SMB timeout -- tens of seconds -- per entry
+    (#2996). Case and separators are folded and ``..`` collapsed instead, the
+    way ``recent_documents.same_file`` compares, which is what a list of
+    remembered paths needs.
+    """
+    return os.path.normcase(os.path.normpath(os.path.abspath(str(path))))
+
+
+def _absolute(path: Path) -> Path:
+    """*path* made absolute and normalised without asking the file system."""
+    return Path(os.path.normpath(os.path.abspath(str(path))))
+
+
+def dedupe_prepend(new: Path, existing: list[Path], limit: int) -> list[Path]:
+    """*new* first, then *existing* without it, capped at *limit* -- no disk access."""
+    normalized = _absolute(new)
+    key = path_key(normalized)
+    deduped = [entry for entry in existing if path_key(entry) != key]
+    return [normalized, *deduped][:limit]
+
+
 def add_recent_file(path: Path, limit: int) -> list[Path]:
-    normalized = path.resolve()
-    existing = [entry.resolve() for entry in load_recent_files()]
-    deduped = [entry for entry in existing if entry != normalized]
-    updated = [normalized, *deduped][:limit]
+    updated = dedupe_prepend(path, load_recent_files(), limit)
     save_recent_files(updated)
     return updated
 
@@ -100,10 +124,7 @@ def _add_to_path_list(store: Path, path: Path, *, limit: int) -> list[Path]:
     Mirrors :func:`add_recent_file` so the two MRU lists feel the same to
     callers; the only difference is which JSON file the entries land in.
     """
-    normalized = path.resolve()
-    existing = [entry.resolve() for entry in _load_path_list(store)]
-    deduped = [entry for entry in existing if entry != normalized]
-    updated = [normalized, *deduped][:limit]
+    updated = dedupe_prepend(path, _load_path_list(store), limit)
     _save_path_list(store, updated)
     return updated
 
@@ -139,8 +160,8 @@ def remove_recent_audiobook_file(path: Path) -> list[Path]:
     standalone.
     """
     store = _audiobook_files_path()
-    normalized = path.resolve()
-    remaining = [entry for entry in _load_path_list(store) if entry.resolve() != normalized]
+    key = path_key(path)
+    remaining = [entry for entry in _load_path_list(store) if path_key(entry) != key]
     _save_path_list(store, remaining)
     return remaining
 
@@ -171,6 +192,24 @@ def _is_fixed_drive(path: Path) -> bool:
     except (OSError, AttributeError, ValueError):
         return False
     return int(drive_type) == _DRIVE_FIXED
+
+
+def safe_to_probe(path: Path | str) -> bool:
+    """True when asking the file system about *path* cannot stall on a network.
+
+    On Windows only a confirmed fixed drive qualifies: a UNC share, a mapped or
+    removable drive, or anything unknown can block for the SMB timeout when it
+    is offline, so callers at launch treat it as "cannot say" instead of
+    waiting (#2996, #3091). A UNC path is refused on its spelling alone; a
+    drive letter is checked with ``GetDriveTypeW``, which reads the drive
+    table. Elsewhere a probe is allowed, as before.
+    """
+    if sys.platform != "win32":
+        return True
+    text = str(path)
+    if text.startswith(("\\\\", "//")):
+        return False  # a UNC share: never asked, not even for its drive type
+    return _is_fixed_drive(Path(text))
 
 
 def prune_missing_recent_files(

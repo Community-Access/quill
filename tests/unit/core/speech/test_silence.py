@@ -58,9 +58,12 @@ def test_detect_command_shape() -> None:
     assert args[-2:] == ["null", "-"]
 
 
-def test_trim_command_uses_reverse_trick() -> None:
-    args = build_silence_trim_command("ffmpeg", Path("in.mp3"), Path("out.mp3"))
+def test_trim_command_streams_with_atrim_not_areverse() -> None:
+    """#3386: areverse buffered the whole decoded file; atrim streams."""
+    args = build_silence_trim_command(
+        "ffmpeg", Path("in.mp3"), Path("out.mp3"), start_s=1.65, end_s=8.35
+    )
     af = args[args.index("-af") + 1]
-    assert af.count("areverse") == 2
-    assert af.count("silenceremove") == 2
+    assert "areverse" not in af
+    assert af.startswith("atrim=start=1.650000:end=8.350000")
     assert args[-1] == "out.mp3"

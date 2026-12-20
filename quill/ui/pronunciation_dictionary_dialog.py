@@ -36,6 +36,18 @@ from quill.ui.dialog_contract import (
 from quill.ui.dpi import dip_size
 
 
+def _entry_label(entry: PronunciationEntry) -> str:
+    """One row of the entry list, readable aloud.
+
+    An SSML entry keeps its markup in ``replacement``; reading that out is a
+    stream of tag names and attributes (#4705 row 20). The row shows what the
+    entry says instead -- its plain fallback -- and that it is SSML.
+    """
+    if entry.mode == "ssml":
+        return f"{entry.term} -> {entry.plain_fallback or entry.term} (SSML)"
+    return f"{entry.term} -> {entry.replacement or entry.term}"
+
+
 class PronunciationEntryDialog:
     """Edit one pronunciation entry (term + how it should be spoken)."""
 
@@ -45,11 +57,13 @@ class PronunciationEntryDialog:
         entry: PronunciationEntry,
         *,
         on_audition: Any = None,
+        announce: Any = None,
     ) -> None:
         import wx
 
         self._wx = wx
         self._on_audition = on_audition
+        self._announce = announce
         self._result: PronunciationEntry | None = None
 
         self.dialog = wx.Dialog(parent, title="Pronunciation Entry")
@@ -143,6 +157,7 @@ class PronunciationEntryDialog:
             fragment=self._ssml_fragment,
             fallback=self._spoken.GetValue().strip(),
             on_audition=self._on_audition,
+            announce=self._announce,
         )
         result = builder.show(show_modal_dialog)
         if result is not None:
@@ -206,12 +221,14 @@ class PronunciationDictionaryDialog:
         project_dir: Path | None,
         enabled_ids: set[str],
         on_audition: Any = None,
+        announce: Any = None,
     ) -> None:
         import wx
 
         self._wx = wx
         self._project_dir = project_dir
         self._on_audition = on_audition
+        self._announce = announce
         self.dialog = wx.Dialog(
             parent,
             title="Pronunciation Dictionaries",
@@ -311,9 +328,7 @@ class PronunciationDictionaryDialog:
     def _on_select_dict(self) -> None:
         d = self._selected_dict()
         self._enabled.SetValue(bool(d and d.enabled))
-        self._entry_list.Set(
-            [f"{e.term} -> {e.replacement or e.term}" for e in d.entries] if d else []
-        )
+        self._entry_list.Set([_entry_label(e) for e in d.entries] if d else [])
         self._sync_edit()
 
     def _sync_edit(self) -> None:
@@ -397,7 +412,10 @@ class PronunciationDictionaryDialog:
         from quill.ui.dialog_contract import show_modal_dialog
 
         editor = PronunciationEntryDialog(
-            self.dialog, PronunciationEntry(), on_audition=self._on_audition
+            self.dialog,
+            PronunciationEntry(),
+            on_audition=self._on_audition,
+            announce=self._announce,
         )
         result = editor.show(show_modal_dialog)
         if result is not None:
@@ -412,7 +430,7 @@ class PronunciationDictionaryDialog:
         from quill.ui.dialog_contract import show_modal_dialog
 
         editor = PronunciationEntryDialog(
-            self.dialog, d.entries[idx], on_audition=self._on_audition
+            self.dialog, d.entries[idx], on_audition=self._on_audition, announce=self._announce
         )
         result = editor.show(show_modal_dialog)
         if result is not None:
@@ -565,6 +583,7 @@ def run_pronunciation_manager(frame: Any) -> None:
         project_dir=project_dir,
         enabled_ids=enabled_ids,
         on_audition=_make_auditioner(frame),
+        announce=getattr(frame, "_set_status", None),
     )
     if dialog.show(frame._show_modal_dialog):
         from quill.core.settings import save_settings

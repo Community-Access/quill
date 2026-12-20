@@ -21,7 +21,7 @@ def mark_proofed(sidecar: BRFSidecar, page: int) -> str:
     proofing = sidecar.proofing
     proofing.proofed_pages = _sorted_unique([*proofing.proofed_pages, page])
     proofing.pages_needing_review = [p for p in proofing.pages_needing_review if p != page]
-    proofing.last_proofed_braille_page = max(proofing.last_proofed_braille_page, page)
+    proofing.last_proofed_braille_page = max(proofing.proofed_pages, default=0)
     return f"Braille page {page} marked proofed."
 
 
@@ -30,6 +30,7 @@ def mark_needs_review(sidecar: BRFSidecar, page: int) -> str:
     proofing = sidecar.proofing
     proofing.pages_needing_review = _sorted_unique([*proofing.pages_needing_review, page])
     proofing.proofed_pages = [p for p in proofing.proofed_pages if p != page]
+    proofing.last_proofed_braille_page = max(proofing.proofed_pages, default=0)
     return f"Braille page {page} marked needs review."
 
 
@@ -38,6 +39,7 @@ def clear_proofing_mark(sidecar: BRFSidecar, page: int) -> str:
     proofing = sidecar.proofing
     had = page in proofing.proofed_pages or page in proofing.pages_needing_review
     proofing.proofed_pages = [p for p in proofing.proofed_pages if p != page]
+    proofing.last_proofed_braille_page = max(proofing.proofed_pages, default=0)
     proofing.pages_needing_review = [p for p in proofing.pages_needing_review if p != page]
     if had:
         return f"Cleared proofing mark on braille page {page}."
@@ -53,6 +55,11 @@ def add_note(sidecar: BRFSidecar, page: int, text: str) -> str:
     return f"Note added to braille page {page}."
 
 
+def _current_pages(pages: list[int], page_count: int) -> list[int]:
+    """Ignore marks outside the current document without deleting sidecar history."""
+    return sorted({p for p in pages if p > 0 and (page_count <= 0 or p <= page_count)})
+
+
 def progress_summary(
     sidecar: BRFSidecar,
     *,
@@ -62,8 +69,9 @@ def progress_summary(
 ) -> str:
     """Build the spoken progress summary."""
     proofing = sidecar.proofing
-    proofed = len(set(proofing.proofed_pages))
-    review = len(set(proofing.pages_needing_review))
+    pages = _current_pages(proofing.proofed_pages, page_count)
+    proofed = len(pages)
+    review = len(_current_pages(proofing.pages_needing_review, page_count))
     parts = [
         "Progress summary.",
         f"{page_count} braille page{'s' if page_count != 1 else ''}.",
@@ -72,7 +80,7 @@ def progress_summary(
         f"{review} page{'s' if review != 1 else ''} need review."
         if review != 1
         else f"{review} page needs review.",
-        f"Last proofed page {proofing.last_proofed_braille_page}.",
+        f"Last proofed page {max(pages, default=0)}.",
     ]
     if print_page:
         parts.append(f"Current print page {print_page}.")
@@ -94,15 +102,15 @@ def pages_needing_review(sidecar: BRFSidecar) -> list[int]:
 
 def export_report(sidecar: BRFSidecar, *, document_name: str, page_count: int) -> str:
     """Build a plain-text proofing report (for save-to-.txt)."""
-    proofed = proofed_pages(sidecar)
-    review = pages_needing_review(sidecar)
+    proofed = _current_pages(sidecar.proofing.proofed_pages, page_count)
+    review = _current_pages(sidecar.proofing.pages_needing_review, page_count)
     lines = [
         f"Proofing report for {document_name}",
         "=" * 40,
         f"Braille pages: {page_count}",
         f"Proofed pages ({len(proofed)}): {_format_page_list(proofed)}",
         f"Pages needing review ({len(review)}): {_format_page_list(review)}",
-        f"Last proofed braille page: {sidecar.proofing.last_proofed_braille_page}",
+        f"Last proofed braille page: {max(proofed, default=0)}",
     ]
     if page_count > 0:
         lines.append(f"Estimated completion: {round(len(proofed) / page_count * 100)} percent")

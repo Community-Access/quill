@@ -184,6 +184,8 @@ class FakeScribe:
         url = request.full_url
         headers = {k.lower(): v for k, v in request.header_items()}
         body = request.data or b""
+        if hasattr(body, "read"):  # a streamed upload (#4714 row 37)
+            body = body.read()
         method = request.get_method()
         self.requests.append((method, url, headers, body))
         if url.startswith(STORAGE):

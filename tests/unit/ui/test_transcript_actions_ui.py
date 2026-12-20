@@ -117,3 +117,93 @@ def test_run_on_document_hints_to_enable_ai(monkeypatch) -> None:
 
 class _NoopProgress:
     def close(self) -> None: ...
+
+
+# --- Row 52: the standard modal lifecycle, and Cancel for the AI work ---------------
+
+
+class _FakeChoice:
+    """Stands in for wx.SingleChoiceDialog; records that it was destroyed."""
+
+    def __init__(self, *_a, **_k) -> None:
+        self.destroyed = False
+
+    def GetSelection(self) -> int:
+        return 0
+
+    def Destroy(self) -> None:
+        self.destroyed = True
+
+
+def test_chooser_goes_through_show_modal_dialog(monkeypatch) -> None:
+    import wx
+
+    ctrl = _Controller()
+    shown: list[tuple[object, str]] = []
+    ctrl._show_modal_dialog = lambda dlg, label: shown.append((dlg, label)) or wx.ID_CANCEL
+    monkeypatch.setattr(ta_ui, "_action_backend", lambda: _Backend(reply="x"))
+    monkeypatch.setattr(wx, "SingleChoiceDialog", _FakeChoice)
+    monkeypatch.setattr("quill.ui.dialog_contract.apply_modal_ids", lambda *_a, **_k: None)
+    ran: list[object] = []
+    monkeypatch.setattr(ta_ui, "_run_action", lambda *a: ran.append(a))
+
+    assert offer_transcript_actions(ctrl, "Speaker 0: hi", "call.mp3") is False
+    assert len(shown) == 1 and shown[0][1] == "Transcript Actions"
+    assert shown[0][0].destroyed and not ran  # cancelled: closed, nothing run
+
+    ctrl._show_modal_dialog = lambda dlg, label: wx.ID_OK
+    assert offer_transcript_actions(ctrl, "Speaker 0: hi", "call.mp3") is True
+    assert len(ran) == 1
+
+
+class _FakeProgress:
+    instances: list[_FakeProgress] = []
+
+    def __init__(self, parent, title, message, on_cancel=None, **_kw) -> None:
+        self.on_cancel = on_cancel
+        self.closed = 0
+        _FakeProgress.instances.append(self)
+
+    def show(self) -> None: ...
+
+    def close(self) -> None:
+        self.closed += 1
+
+
+def test_cancel_stops_waiting_and_drops_the_late_result(monkeypatch) -> None:
+    import threading
+
+    from tests.wx_session import patch_call_after
+
+    ctrl = _Controller()
+    action = find_action("meeting-minutes")
+    release = threading.Event()
+    finished = threading.Event()
+
+    class _SlowBackend:
+        def respond(self, _prompt: str) -> str:
+            release.wait(5)  # fake AI work still in flight when Cancel arrives
+            return "## Minutes"
+
+    _FakeProgress.instances = []
+    monkeypatch.setattr("quill.ui.ai_transcribe_dialog.AIProgressDialog", _FakeProgress)
+
+    def _after(fn, *a, **k):
+        fn(*a, **k)
+        finished.set()
+
+    patch_call_after(monkeypatch, _after)
+    ta_ui._run_action(ctrl, action, "Speaker 0: hi", "call.mp3", _SlowBackend())
+
+    progress = _FakeProgress.instances[0]
+    assert progress.on_cancel is not None  # a Cancel button (and Escape) exists
+    progress.on_cancel()  # the person cancels while the AI is still working
+    progress.on_cancel()  # Escape then the close box: said once
+    assert progress.closed == 1
+    assert ctrl.statuses == ["Cancelled Meeting Minutes."]
+
+    release.set()  # the fake provider answers late
+    assert finished.wait(5)
+    assert ctrl.new_buffers == []  # the late result is not opened
+    assert progress.closed == 1
+    assert ctrl.statuses == ["Cancelled Meeting Minutes."]

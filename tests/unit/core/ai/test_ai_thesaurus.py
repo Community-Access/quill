@@ -119,8 +119,11 @@ def test_get_synonyms_calls_ai_and_parses(monkeypatch: pytest.MonkeyPatch) -> No
 def test_get_synonyms_raises_auth_error(monkeypatch: pytest.MonkeyPatch) -> None:
     import quill.core.ai.thesaurus as th
 
+    # The sentence QUILL itself reports for a 401, not a word in other text (#2938).
     monkeypatch.setattr(
-        th, "generate_assistant_response", lambda *a, **kw: (None, "401 unauthorized")
+        th,
+        "generate_assistant_response",
+        lambda *a, **kw: (None, "Authentication failed. Check your API key."),
     )
     conn = _make_conn()
     with pytest.raises(ThesaurusAuthError):

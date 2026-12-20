@@ -22,13 +22,38 @@ class YamlNode:
     children: list[YamlNode] = field(default_factory=list)
 
 
+def _block_ends(text: str) -> dict[int, int]:
+    """Use scalar token source marks only. Never construct values or expand aliases."""
+    ends: dict[int, int] = {}
+    if "|" not in text and ">" not in text:
+        return ends
+    import yaml  # type: ignore[import-untyped]
+
+    try:
+        for token in yaml.scan(text, Loader=yaml.SafeLoader):
+            if isinstance(token, yaml.tokens.ScalarToken) and token.style in ("|", ">"):
+                end = token.end_mark
+                ends[token.start_mark.line] = end.line - int(end.column == 0)
+    except yaml.YAMLError:
+        # Keep the outline usable while a later line is still being typed.
+        pass
+    return ends
+
+
 def extract_yaml_nodes(text: str) -> list[YamlNode]:
     roots: list[YamlNode] = []
     stack: list[YamlNode] = []
     offset = 0
+    blocks = _block_ends(text)
+    through = -1
     for line_no, raw_line in enumerate(text.splitlines(keepends=True)):
+        if line_no <= through:
+            offset += len(raw_line)
+            continue
         line = raw_line.rstrip("\r\n")
         stripped = line.lstrip(" \t")
+        if line in {"---", "..."}:
+            stack.clear()
         if not stripped or stripped.startswith("#") or stripped in {"---", "..."}:
             offset += len(raw_line)
             continue
@@ -41,7 +66,19 @@ def extract_yaml_nodes(text: str) -> list[YamlNode]:
         offset += len(raw_line)
         if parsed is None:
             continue
+        if line_no in blocks:
+            through = parsed.end_line = blocks[line_no]
+            if parsed.kind == "sequence" and not parsed.value:
+                parsed.value = parsed.label
         while stack and stack[-1].indent >= parsed.indent:
+            parent = stack[-1]
+            if (
+                parent.indent == parsed.indent
+                and parent.kind == "mapping"
+                and not parent.value
+                and parsed.kind == "sequence"
+            ):
+                break
             stack.pop()
         if stack:
             stack[-1].children.append(parsed)
@@ -98,7 +135,12 @@ def add_yaml_child(text: str, line_no: int, kind: YamlNodeKind, label: str) -> s
         raise ValueError("YAML node was not found")
     if not _node_accepts_children(node):
         raise ValueError("Selected YAML node does not accept children")
-    return _insert_yaml_entry(text, node.end_line + 1, node.indent + 2, kind, label)
+    indent = node.indent + 2
+    if node.children:
+        if node.kind == "mapping" and node.children[0].kind != kind:
+            raise ValueError("Choose the same kind of entry as the other YAML children.")
+        indent = node.children[0].indent
+    return _insert_yaml_entry(text, node.end_line + 1, indent, kind, label)
 
 
 def add_yaml_sibling(text: str, line_no: int, kind: YamlNodeKind, label: str) -> str:
@@ -308,7 +350,7 @@ def _finalize_end_lines(nodes: list[YamlNode]) -> None:
 
 
 def _finalize_node(node: YamlNode) -> int:
-    end_line = node.line_no
+    end_line = node.end_line
     for child in node.children:
         end_line = max(end_line, _finalize_node(child))
     node.end_line = end_line

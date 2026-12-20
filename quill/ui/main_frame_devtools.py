@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
+from contextlib import suppress
 from typing import Any
 
 from quill.core.scripting import QuillScriptAPI
@@ -84,10 +85,8 @@ class DevToolsMixin:
             return ""
 
     def console_set_editor_text(self, text: str) -> None:
-        try:
+        with suppress(Exception):
             self.editor.SetValue(text)
-        except Exception:
-            pass
 
     def console_get_selected_text(self) -> str:
         try:
@@ -96,25 +95,19 @@ class DevToolsMixin:
             return ""
 
     def console_replace_selection(self, text: str) -> None:
-        try:
+        with suppress(Exception):
             self.editor.WriteText(text)
-        except Exception:
-            pass
 
     def console_goto_line(self, line: int) -> None:
-        try:
+        with suppress(Exception):
             idx = self.editor.XYToPosition(0, line - 1)
             self.editor.SetInsertionPoint(idx)
             self.editor.ShowPosition(idx)
-        except Exception:
-            pass
 
     def console_goto_offset(self, offset: int) -> None:
-        try:
+        with suppress(Exception):
             self.editor.SetInsertionPoint(offset)
             self.editor.ShowPosition(offset)
-        except Exception:
-            pass
 
     def console_get_document_name(self) -> str:
         try:
@@ -122,6 +115,13 @@ class DevToolsMixin:
             return path.name if path else ""
         except Exception:
             return ""
+
+    def console_document_state(self) -> tuple[str, bool]:
+        """The active document's full path ("" when unsaved) and whether it is modified."""
+        try:
+            return str(self.document.path or ""), bool(self.document.modified)
+        except Exception:
+            return "", False
 
     def console_run_command(self, command_id: str) -> None:
         self.commands.run(command_id)

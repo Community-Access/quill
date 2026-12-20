@@ -231,6 +231,12 @@ class TextEditorCommandsMixin:
         if outcome == sys_.DECLINED:
             outcome_word = "declined"
             self._announce("Nothing changed. Windows did not get administrator approval.")
+        elif now_on != turning_on and outcome == getattr(sys_, "RUNNING", None):
+            # Still working when the wait ran out: not a failure, not yet done.
+            outcome_word = "running"
+            self._announce(
+                "Windows is still making the change. Check this setting again in a moment."
+            )
         elif now_on != turning_on:
             outcome_word = "failed"
             self._announce("Windows did not make the change, so nothing is different.")

@@ -328,6 +328,38 @@ def test_the_help_menu_command_runs_the_check_and_stamps_the_clock(lite_window, 
     assert "up to date" in updates.boxes[0]
 
 
+def test_a_failed_manual_check_leaves_the_clock_alone(lite_window, updates):
+    """#4704 Row 6: only a check that got an answer is stamped."""
+    win = lite_window("text")
+    win.app.settings.last_update_check = ""
+    updates.error = OSError("no network")
+
+    win.cmd_check_updates()
+
+    assert win.app.settings.last_update_check == ""
+
+
+def test_an_offline_launch_check_is_retried_next_launch(monkeypatch, updates):
+    """#4704 Row 6: the launch check stamps only after the list arrived."""
+    saved: list[int] = []
+    app = SimpleNamespace(
+        shutting_down=False,
+        shell=None,
+        settings=SimpleNamespace(check_updates_on_launch=True, last_update_check=""),
+        save_settings=lambda: saved.append(1),
+    )
+    monkeypatch.setattr(lite_updates, "_confirm_update_started", lambda _app: None)
+    monkeypatch.setattr("quill.ui.maintenance_moment_ui.note_launch", lambda _key: None)
+    updates.error = OSError("no network")
+    lite_updates.check_at_launch(app)
+    assert app.settings.last_update_check == "" and saved == []
+
+    updates.error = None
+    updates.releases = [_Release("1.0.0")]
+    lite_updates.check_at_launch(app)
+    assert app.settings.last_update_check != "" and saved == [1]
+
+
 def test_a_waiting_offer_opens_over_the_document_in_use_now(updates, moment, monkeypatch):
     """The document the check began in may be closed by the time it opens."""
     import quill.ui.update_notice as update_notice

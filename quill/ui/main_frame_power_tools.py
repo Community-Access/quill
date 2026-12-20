@@ -712,36 +712,15 @@ class PowerToolsActionsMixin(
 
     def send_as_email(self) -> None:
         """Open the user's mail client with the selection (or document) as the body."""
-        from quill.core.email_handoff import build_mailto
+        from quill.ui.email_handoff_actions import send_as_email
 
-        frag = self._email_fragment()
-        if not frag.markup.strip():
-            self._set_status("Nothing to send: the document is empty.")
-            return
-        url = build_mailto(frag, self._email_format(), subject=frag.title)
-        webbrowser.open(url)
-        self._set_status("Opened your mail client with this content as the body.")
+        send_as_email(self._email_fragment(), self._email_format(), self._set_status)
 
     def copy_as_email_body(self) -> None:
-        """Copy the selection (or document), rendered for email, to the clipboard.
+        """Copy the selection (or document), rendered for email, to the clipboard."""
+        from quill.ui.email_handoff_actions import copy_as_email_body
 
-        The practical alternative to Send as Email: many mail clients silently
-        truncate or reject a long mailto: body, so this puts the same rendered
-        content straight on the clipboard to paste into a compose window.
-        """
-        import wx
-
-        from quill.core.fragment import render_fragment
-        from quill.ui.outcome_announce import write_clipboard_text
-
-        frag = self._email_fragment()
-        if not frag.markup.strip():
-            self._set_status("Nothing to copy: the document is empty.")
-            return
-        if write_clipboard_text(wx, render_fragment(frag, self._email_format())):
-            self._set_status("Copied to the clipboard as an email body.")
-        else:  # never "Copied" over an empty clipboard another program holds
-            self._set_status("Could not copy: another program is using the clipboard.")
+        copy_as_email_body(self._email_fragment(), self._email_format(), self._set_status)
 
     # ------------------------------------------- AutoOutline (#894)
 
@@ -1045,8 +1024,10 @@ class PowerToolsActionsMixin(
         """Apply the line-break-preservation transform (#257 nl2br)."""
         from quill.core.markdown_extensions import apply_nl2br
 
+        # The breaks are written in the user's chosen spelling (#3058).
+        style = getattr(self.settings, "markdown_hard_break_style", "backslash")
         self._power_tools_transform_selection_or_document(
-            apply_nl2br, "Preserved single line breaks"
+            lambda text: apply_nl2br(text, style), "Preserved single line breaks"
         )
 
     def read_markdown_status(self) -> None:

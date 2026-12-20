@@ -168,9 +168,8 @@ class AiResultFrame(wx.Frame):
         self._announce(f"{said} Press Control Z to undo.")
 
     def _on_copy(self, _event: wx.CommandEvent) -> None:
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(self._text))
-            finally:
-                wx.TheClipboard.Close()
-            self._announce("Copied.")
+        # A busy or refused clipboard is said, and Copy stays to try again
+        # (#4698 row 14); "Copied." only when the text really landed.
+        from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+
+        self._announce("Copied." if write_clipboard_text(wx, self._text) else CLIPBOARD_FAILED)

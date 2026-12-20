@@ -452,8 +452,9 @@ def test_recent_phrases_copy_puts_it_on_the_clipboard(
         def Open(self) -> bool:  # noqa: N802
             return True
 
-        def SetData(self, data: Any) -> None:  # noqa: N802
+        def SetData(self, data: Any) -> bool:  # noqa: N802 - wx answers whether it took
             copied.append(data.GetText())
+            return True
 
         def Close(self) -> None:  # noqa: N802
             pass

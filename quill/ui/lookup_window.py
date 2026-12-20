@@ -38,6 +38,9 @@ from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, 
 from quill.ui.dpi import dip_size
 from quill.ui.update_download import thread_submit
 
+#: Said when the online half of a lookup fails; the offline answer stays.
+ONLINE_FAILED = "The online lookup did not work. Showing the offline answer."
+
 __all__ = ["TITLE", "ONLINE_LABEL", "show_lookup"]
 
 TITLE = "Look Up"
@@ -140,6 +143,10 @@ def show_lookup(
         if arrived_online:
             announce("Online results arrived." if not result.is_empty else "Nothing found online.")
 
+    def _online_failed(generation: int) -> None:
+        if generation == state["generation"] and dialog_alive(dialog):
+            announce(ONLINE_FAILED)
+
     def _sync() -> None:
         has_choice = words.GetSelection() != wx.NOT_FOUND and bool(items)
         replace_btn.Enable(has_choice and replace is not None)
@@ -167,7 +174,10 @@ def show_lookup(
                 wx.CallAfter(_fill, result, arrived_online=True)
 
         def failed(_name: str, _error: BaseException) -> None:
-            return None  # the offline answer stays on screen
+            # The offline answer stays on screen; say the online half did not
+            # come, or "Looking up online." is the last word (#4705 row 15).
+            if generation == state["generation"]:
+                wx.CallAfter(_online_failed, generation)
 
         announce("Looking up online.")
         # The family's one-thread submit (QUILL Lite has no task manager); the

@@ -27,6 +27,12 @@ class WxIndexError(CodedError):
     code = "QUILL-RADIO-WXINDEX-REQUEST"
 
 
+class WxIndexCacheError(WxIndexError):
+    """The directory was fetched but this computer's copy could not be saved."""
+
+    code = "QUILL-RADIO-WXINDEX-CACHE"
+
+
 def refuse_in_safe_mode(safe_mode: bool) -> None:
     if safe_mode:
         raise WxIndexError(
@@ -46,7 +52,6 @@ def _default_fetch(url: str) -> str:
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
             body = read_bounded(resp, _MAX_RESPONSE_BYTES)
-            return body.decode("utf-8")
     except (
         urllib.error.URLError,
         TimeoutError,
@@ -56,6 +61,12 @@ def _default_fetch(url: str) -> str:
         DownloadError,
     ) as error:
         raise WxIndexError(f"Could not reach the NOAA Weather Radio directory: {error}") from error
+    try:
+        return body.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise WxIndexError(
+            "The NOAA Weather Radio directory returned an unreadable reply."
+        ) from error
 
 
 def http_json(path: str, *, fetcher: Fetcher | None = None) -> object:

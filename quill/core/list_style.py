@@ -130,51 +130,49 @@ def list_block_span(text: str, start: int, end: int) -> tuple[int, int] | None:
     items, so a list with a paragraph break inside it stays one list and the
     next list further down the document is a different one.
 
-    This exists because of bad.md R2. QUILL's "turn the list off" ran
-    :func:`strip_list_markers` over **the whole document** and wrote the result
-    back with ``SetValue`` -- so switching one three-item list off silently
-    unmade every other list in the file, and ``SetValue`` also cleared the
-    RichEdit undo stack, so Ctrl+Z could not bring any of them back. The
-    announcement was "Bullet List removed", singular, which is the sentence a
-    listener has to believe.
+    Keep the edit local so other lists and RichEdit's undo history survive
+    the operation (bad.md R2). The spoken item count covers this span only.
     """
-    line_starts: list[int] = [0]
-    for index, character in enumerate(text):
-        if character == "\n":
-            line_starts.append(index + 1)
 
-    def _line_end(line_start: int) -> int:
-        end_index = text.find("\n", line_start)
-        return len(text) if end_index == -1 else end_index
+    def line_at(position: int) -> tuple[int, int]:
+        left = text.rfind("\n", 0, position) + 1
+        right = text.find("\n", position)
+        return left, len(text) if right < 0 else right
 
-    line_spans = [(line_start, _line_end(line_start)) for line_start in line_starts]
+    def item(span: tuple[int, int]) -> bool:
+        line = text[span[0] : span[1]]
+        return bool(_BULLET.match(line) or _NUMBER.match(line))
 
-    def is_item(row: int) -> bool:
-        if not 0 <= row < len(line_spans):
-            return False
-        line = text[line_spans[row][0] : line_spans[row][1]]
-        return _BULLET.match(line) is not None or _NUMBER.match(line) is not None
+    def extend(edge: int, direction: int) -> int:
+        # A single blank between two items belongs to the same list.
+        blank = False
+        current = edge
+        while 0 <= current + direction <= len(text):
+            span = line_at(current + direction)
+            current = span[0] if direction < 0 else span[1]
+            if item(span):
+                edge = current
+                blank = False
+            elif blank or text[span[0] : span[1]].strip():
+                break
+            else:
+                blank = True
+        return edge
 
-    def is_blank(row: int) -> bool:
-        if not 0 <= row < len(line_spans):
-            return False
-        return not text[line_spans[row][0] : line_spans[row][1]].strip()
-
-    if end < start:
-        start, end = end, start
-    first = max(row for row, span in enumerate(line_spans) if span[0] <= start)
-    last = max(row for row, span in enumerate(line_spans) if span[0] <= end)
-    rows = [row for row in range(first, last + 1) if is_item(row)]
-    if not rows:
+    start, end = sorted(max(0, min(len(text), pos)) for pos in (start, end))
+    span = line_at(start)
+    first = last = None
+    while True:
+        if item(span):
+            if first is None:
+                first = span[0]
+            last = span[1]
+        if span[1] >= end:
+            break
+        span = line_at(span[1] + 1)
+    if first is None or last is None:
         return None
-    top, bottom = rows[0], rows[-1]
-    # A blank line only continues the list when another item follows it;
-    # otherwise the list ended and the blank belongs to what comes next.
-    while is_item(top - 1) or (is_blank(top - 1) and is_item(top - 2)):
-        top -= 2 if not is_item(top - 1) else 1
-    while is_item(bottom + 1) or (is_blank(bottom + 1) and is_item(bottom + 2)):
-        bottom += 2 if not is_item(bottom + 1) else 1
-    return line_spans[top][0], line_spans[bottom][1]
+    return extend(first, -1), extend(last, 1)
 
 
 def strip_list_block(text: str, start: int, end: int) -> tuple[int, int, str, int] | None:

@@ -129,6 +129,29 @@ def test_formatted_is_html_with_an_rtf_beside_it() -> None:
     assert "\\bullet" in rtf
 
 
+def test_formatted_escapes_the_text_around_a_link_in_html_and_rtf() -> None:
+    """#4711 B16: a block with a link is still text everywhere but the link."""
+    doc = render_notes(
+        "<p>Use &lt;b&gt; for {bold} &amp; a\\b, see "
+        '<a href="https://example.com/a?x=1&amp;y=2">the &lt;guide&gt;</a> &lt;/p&gt; done</p>'
+        '<ul><li>Café &lt;i&gt; <a href="https://x.org">link</a> {x}</li></ul>'
+    )
+    html = notes_export.export(doc, notes_export.FORMATTED)
+    assert (
+        "<p>Use &lt;b&gt; for {bold} &amp; a\\b, see "
+        '<a href="https://example.com/a?x=1&amp;y=2">the &lt;guide&gt;</a> &lt;/p&gt; done</p>'
+    ) in html
+    assert '<li>Café &lt;i&gt; <a href="https://x.org">link</a> {x}</li>' in html
+    assert "<b>" not in html and "<i>" not in html
+    rtf = notes_export.to_rtf(doc)
+    assert "Use <b> for \\{bold\\} & a\\\\b, see {\\field" in rtf
+    assert "}}} </p> done\\par" in rtf
+    # The list item's bullet becomes RTF's own bullet even when the item has a link.
+    assert "\\bullet  Caf\\u233? <i> {\\field" in rtf
+    assert "}}} \\{x\\}\\par" in rtf
+    assert rtf.count("{") == rtf.count("}") + rtf.count("\\{") - rtf.count("\\}")
+
+
 def test_the_spoken_copy_names_the_format_and_counts_words() -> None:
     doc = render_notes("<p>one two three</p>")
     assert (

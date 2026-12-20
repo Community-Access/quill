@@ -56,6 +56,29 @@ class JobFileError(CodedError):
     code = "QUILL-SPEECH-JOBFILE-INVALID"
 
 
+def _libretranslate_url(value: object) -> str:
+    """The job's LibreTranslate address, or :class:`JobFileError` for a refused one.
+
+    C220 (#4695): a shared job file used to set where document text is sent,
+    verbatim. A refused address (``file:``, ``javascript:``, plain http to
+    another computer ...) now stops the job from opening, saying why; a valid
+    address off this computer is asked about before the run sends anything
+    (``quill/ui/translation_destination.py``).
+    """
+    from quill.core.ai.libretranslate_destination import (
+        LibreTranslateDestinationError,
+        check_libretranslate_url,
+    )
+
+    try:
+        return check_libretranslate_url(str(value))
+    except LibreTranslateDestinationError as exc:
+        reason = exc.args[0] if exc.args else str(exc)
+        raise JobFileError(
+            f"This job file names a LibreTranslate server QUILL will not send text to. {reason}"
+        ) from exc
+
+
 def _not_a_job_message(path: Path) -> str:
     """A speakable explanation for a file that is not a QUILL job file."""
     base = "That is not a QUILL Audio Studio job file."
@@ -110,6 +133,8 @@ def load_job(path: Path, defaults: Any) -> Any:
         current = getattr(request, key)
         if key == "source_folder":
             setattr(request, key, Path(str(value)))
+        elif key == "libretranslate_url":
+            setattr(request, key, _libretranslate_url(value))
         elif isinstance(current, bool):
             setattr(request, key, bool(value))
         elif isinstance(current, int):

@@ -18,6 +18,7 @@ from quill.ui.assistant_error_words import classify_assistant_error
 from quill.ui.assistant_reply_delivery import AssistantReplyDeliveryMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.surface_lifetime import window_is_going
 
 SUGGESTED_PROMPTS: tuple[str, ...] = (
     "Summarize this document",
@@ -585,6 +586,8 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
                 self._thinking_timer.Stop()
 
     def _on_thinking_tick(self, _event: object) -> None:
+        if getattr(self, "_closed", False) or window_is_going(getattr(self, "dialog", self)):
+            return
         import time
 
         wx = self._wx
@@ -782,6 +785,8 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
         return ""
 
     def _apply(self, action: str, text: str, tool: str, error: str) -> None:
+        if getattr(self, "_closed", False) or window_is_going(getattr(self, "dialog", self)):
+            return
         # Phase 4: after a connectivity failure, announce the consent-safe fallback
         # option (posted so it follows the error announcement below). Cleared once used.
         fallback_hint = getattr(self, "_pending_fallback_hint", "")
@@ -1122,6 +1127,7 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
             self._wx.CallAfter(self._focus_composer)
             show_modal_dialog(self.dialog, "Ask Quill")
         finally:
+            self._stop_thinking()
             self.dialog.Destroy()
 
     def show_modeless(self, *, on_close=None) -> None:
@@ -1141,6 +1147,7 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
         self._wx.CallAfter(self._focus_composer)
 
     def _on_evt_close(self, _event: object) -> None:
+        self._stop_thinking()
         cb = getattr(self, "_on_close_cb", None)
         if cb is not None:
             try:
@@ -1148,3 +1155,8 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
             except Exception:  # noqa: BLE001 - close must always proceed
                 pass
         self.dialog.Destroy()
+
+    def _stop_thinking(self) -> None:
+        self._closed = True
+        if getattr(self, "_thinking_timer", None) is not None:
+            self._thinking_timer.Stop()

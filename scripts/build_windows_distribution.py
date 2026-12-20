@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -105,16 +106,15 @@ EMBEDDED_PYTHON_URL = (
 # the build will fail loudly rather than ship an unverified runtime.
 EMBEDDED_PYTHON_SHA256 = "a93abe456ab01bd96d7a085b3cdb6566b3063f4241360d114142fbdb07f0a310"
 
-# Pinned Pandoc Windows release. _download_and_stage_pandoc() tries the
-# latest GitHub release first and falls back to these if the API is unreachable.
+# Pinned Pandoc Windows release. _download_and_stage_pandoc() downloads exactly
+# this, verified by hash; never an unpinned "latest" (#4704 Row 32).
 PANDOC_PINNED_VERSION = "3.10"
 PANDOC_PINNED_URL = (
     "https://github.com/jgm/pandoc/releases/download/3.10/pandoc-3.10-windows-x86_64.zip"
 )
 PANDOC_PINNED_SHA256 = "bb808d00fd58762299d64582a9b4c3e4b106cd929e62c5f19bcdcb496f1e54ae"
 
-# Pinned eSpeak-NG Windows release. _download_and_stage_espeak() tries the
-# latest GitHub release first and falls back to these if the API is unreachable.
+# Pinned eSpeak-NG Windows release, verified by hash.
 ESPEAK_PINNED_VERSION = "1.52.0"
 ESPEAK_PINNED_URL = "https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi"
 ESPEAK_PINNED_SHA256 = "7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9"
@@ -123,8 +123,8 @@ ESPEAK_PINNED_SHA256 = "7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88c
 # fresh installs download the engine + voice on demand from the Voice Picker, so
 # there is no build-time Piper staging and no pinned Piper release to track here.
 
-# Pinned whisper.cpp Windows release. _download_and_stage_whisper() tries the
-# latest GitHub release first and falls back to these if the API is unreachable.
+# Pinned whisper.cpp Windows release. _download_and_stage_whisper() downloads
+# exactly this, verified by hash; never an unpinned "latest" (#4704 Row 32).
 # The plain CPU x64 zip ships whisper-cli.exe (under Release/) alongside its
 # whisper.dll / ggml*.dll dependencies -- the offline speech engine (#617, #742).
 # whisper.cpp is the DEFAULT offline transcription/dictation provider, so unlike
@@ -1054,17 +1054,32 @@ _NOTEPAD_UNINSTALL_CODE: tuple[str, ...] = (
     "procedure PutNotepadBack(CurUninstallStep: TUninstallStep);",
     "var",
     "  Keys: TArrayOfString;",
+    "  I: Integer;",
+    "begin",
+    "  if (CurUninstallStep <> usUninstall) or not IsAdmin then",
+    "    Exit;",
+    "  if NotepadKeysPointingHere(Keys) = 0 then",
+    "    Exit;",
+    "  for I := 0 to GetArrayLength(Keys) - 1 do",
+    "    RegDeleteValue(HKLM64, Keys[I], 'Debugger');",
+    "end;",
+    "",
+    "// Without administrator rights the Debugger values cannot be removed here, and",
+    "// removing the program anyway would leave every Notepad launch failing. So the",
+    "// change is asked for up front, and if Notepad would still point here (a silent",
+    "// uninstall, or a declined prompt) the uninstall stops: QUILL stays, and so does",
+    "// a working Notepad (#4704 Row 33).",
+    "<event('InitializeUninstall')>",
+    "function NotepadStillWorks: Boolean;",
+    "var",
+    "  Keys: TArrayOfString;",
     "  I, ResultCode: Integer;",
     "  Params: String;",
     "begin",
-    "  if (CurUninstallStep <> usUninstall) or (NotepadKeysPointingHere(Keys) = 0) then",
+    "  Result := True;",
+    "  if IsAdmin or (NotepadKeysPointingHere(Keys) = 0) then",
     "    Exit;",
-    "  if IsAdmin then",
-    "  begin",
-    "    for I := 0 to GetArrayLength(Keys) - 1 do",
-    "      RegDeleteValue(HKLM64, Keys[I], 'Debugger');",
-    "  end",
-    "  else if not UninstallSilent then",
+    "  if not UninstallSilent then",
     "  begin",
     "    // One administrator prompt for every key, the same command the app runs.",
     "    Params := '/d /s /c \"';",
@@ -1080,6 +1095,15 @@ _NOTEPAD_UNINSTALL_CODE: tuple[str, ...] = (
     "      'Windows will ask for administrator approval next.', mbInformation, MB_OK);",
     "    ShellExec('runas', ExpandConstant('{cmd}'), Params, '', SW_HIDE,",
     "      ewWaitUntilTerminated, ResultCode);",
+    "  end;",
+    "  if NotepadKeysPointingHere(Keys) > 0 then",
+    "  begin",
+    "    Result := False;",
+    "    Log('Uninstall stopped: Notepad still opens QUILL and that could not be undone.');",
+    "    if not UninstallSilent then",
+    "      MsgBox('Notepad still opens QUILL, and Windows did not allow that to be undone. ' +",
+    "        'The uninstall has stopped so that Notepad keeps working. Turn off Open QUILL ' +",
+    "        'Instead of Notepad in QUILL, or uninstall as an administrator.', mbError, MB_OK);",
     "  end;",
     "end;",
     "",
@@ -1922,10 +1946,50 @@ def build_inno_setup_script(
         "  Result := JsonUnescape(S);",
         "end;",
         "",
-        "// A custom data folder is the user's, often a Dropbox or OneDrive root that",
-        "// holds their own files. Remove only the entries QUILL itself creates in it",
-        "// and never the folder, so nothing QUILL did not make is deleted (and a sync",
-        "// client has nothing to propagate). Names are '|'-separated.",
+        "// Check every component of the path. Refuse reparse points and unreadable paths.",
+        "function QuillFileFlags(Path: String): Integer;",
+        "  external 'GetFileAttributesW@kernel32.dll stdcall';",
+        "",
+        "function PlainLocalPath(Path: String): Boolean;",
+        "var",
+        "  Flags: Integer;",
+        "  Parent: String;",
+        "begin",
+        "  Result := False;",
+        "  if (Length(Path) < 4) or (Copy(Path, 2, 2) <> ':\\') then Exit;",
+        "  while Length(Path) > 3 do",
+        "  begin",
+        "    Flags := QuillFileFlags(Path);",
+        "    if (Flags = -1) or ((Flags and $400) <> 0) then Exit;",
+        "    Parent := ExtractFileDir(Path);",
+        "    if Length(Parent) >= Length(Path) then Exit;",
+        "    Path := Parent;",
+        "  end;",
+        "  Result := True;",
+        "end;",
+        "",
+        "// A name is only a candidate. Require a local manifest entry and the matching",
+        "// stream on an unchanged file. Copies without the stream stay in place.",
+        "function VerifiedDataFile(Path, Name: String): Boolean;",
+        "var",
+        "  Receipt, Token: AnsiString;",
+        "  Entry: String;",
+        "begin",
+        "  Result := False;",
+        "  try",
+        "    if not FileExists(Path) or not PlainLocalPath(Path) then Exit;",
+        "    Entry := ExpandConstant('{userappdata}\\Quill\\owned-files-v1\\') + Name;",
+        "    if not PlainLocalPath(Entry) then Exit;",
+        "    if not LoadStringFromFile(Entry, Receipt) then Exit;",
+        "    if not LoadStringFromFile(Path + ':QuillOwnerV1', Token) then Exit;",
+        "    if Length(Token) <> 32 then Exit;",
+        "    Result := Utf8ToString(Receipt) =",
+        "      Utf8ToString(Token) + '|' + Lowercase(GetSHA256OfFile(Path)) + '|' + Path;",
+        "  except",
+        "    Result := False;",
+        "  end;",
+        "end;",
+        "",
         "function RemoveQuillOwnedEntries(Dir: String): Boolean;",
         "var",
         "  Names, Name, Path: String;",
@@ -1941,16 +2005,9 @@ def build_inno_setup_script(
         "    if Name = '' then",
         "      Continue;",
         "    Path := AddBackslash(Dir) + Name;",
-        "    if DirExists(Path) then",
-        "    begin",
-        "      if DelTree(Path, True, True, True) then",
-        "        Result := True;",
-        "    end",
-        "    else if FileExists(Path) then",
-        "    begin",
+        "    if VerifiedDataFile(Path, Name) then",
         "      if DeleteFile(Path) then",
         "        Result := True;",
-        "    end;",
         "  end;",
         "end;",
         "",
@@ -2003,6 +2060,10 @@ def build_inno_setup_script(
         "    // Read the custom-location pointer BEFORE DataDir is deleted below.",
         "    CustomDir := ReadCustomDataDir();",
         "    HasCustom := (CustomDir <> '') and IsSafeCustomDataDir(CustomDir);",
+        "    // Never recursively clear app data when it also contains a custom folder.",
+        "    if (CustomDir <> '') and",
+        "       (Pos(AddBackslash(NormalizedDir(DataDir)), AddBackslash(NormalizedDir(CustomDir))) = 1) then",
+        "      Exit;",
         "    if (DirExists(DataDir) or HasCustom) and not UninstallSilent then",
         "    begin",
         "      Prompt := 'Also remove your Quill data?' + #13#10 + #13#10 +",
@@ -2011,10 +2072,10 @@ def build_inno_setup_script(
         "      if DirExists(DataDir) then",
         "        Prompt := Prompt + #13#10 + DataDir;",
         "      if HasCustom then",
-        "        Prompt := Prompt + #13#10 + CustomDir + ' (only the files Quill created; the folder and anything else in it stay)';",
+        "        Prompt := Prompt + #13#10 + CustomDir + ' (only verified, unchanged Quill files; the folder and anything else in it stay)';",
         "      Prompt := Prompt + #13#10 + #13#10 +",
         "                'Choose No to keep your documents and settings for a future' + #13#10 +",
-        "                'reinstall. Choose Yes to remove everything.';",
+        "                'reinstall. Choose Yes to remove the listed data.';",
         "      if SuppressibleMsgBox(Prompt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then",
         "      begin",
         "        if HasCustom then",
@@ -2180,7 +2241,7 @@ def bundle_embedded_python(
 
     print(f"Extracting embedded Python to {target_dir}...")
     with zipfile.ZipFile(archive) as zf:
-        zf.extractall(target_dir)
+        _safe_extractall(zf, target_dir)
 
     # Enable site-packages discovery in the embedded distribution.
     pth_files = list(target_dir.glob("python*._pth"))
@@ -3185,7 +3246,7 @@ def _stage_vosk_model(portable_dir: Path, model_id: str = "") -> bool:
                 resolved = (root / member).resolve()
                 if root not in resolved.parents and resolved != root:
                     raise RuntimeError(f"Unsafe path in the Vosk model archive: {member!r}")
-            zf.extractall(root)
+            _safe_extractall(zf, root)
     except BaseException:
         shutil.rmtree(partial, ignore_errors=True)
         raise
@@ -3463,34 +3524,25 @@ def _speech_asset_manifest(
     return manifest
 
 
-def _fetch_latest_github_asset_url(owner: str, repo: str, asset_suffix: str) -> str | None:
-    """Return the download URL for the first release asset whose name ends with asset_suffix.
+def _safe_extractall(zf: zipfile.ZipFile, dest: Path) -> None:
+    """Extract every member of *zf* under *dest*, refusing any that would land outside.
 
-    Queries the GitHub releases API. Returns None on any network or parse error so
-    callers can fall back to pinned versions without aborting the build.
+    A member named ``../x`` or ``C:/x`` (zip-slip) would otherwise write wherever
+    it pleases on the build machine (#4704 Row 32).
     """
-    import json
-
-    api_url = f"https://api.github.com/repos/{owner}/{repo}/releases/latest"
-    try:
-        with urllib.request.urlopen(api_url, timeout=15) as resp:  # noqa: S310
-            release = json.loads(resp.read())
-        for asset in release.get("assets", []):
-            if asset.get("name", "").endswith(asset_suffix):
-                tag = release.get("tag_name", "unknown")
-                print(f"Found latest {owner}/{repo} release {tag}: {asset['name']}")
-                return asset["browser_download_url"]
-    except Exception as exc:
-        print(
-            f"Warning: could not fetch latest {owner}/{repo} release ({exc}); using pinned version."
-        )
-    return None
+    root = dest.resolve()
+    for member in zf.infolist():
+        target = (root / member.filename).resolve()
+        if target != root and root not in target.parents:
+            raise RuntimeError(f"Refusing archive member outside the folder: {member.filename!r}")
+    zf.extractall(root)
 
 
 def _download_and_stage_pandoc(portable_dir: Path) -> Path:
     """Download Pandoc for Windows and return a staging directory for _stage_bundled_tools.
 
-    Tries the latest GitHub release first; falls back to the pinned version.
+    Always the pinned version, verified against its pinned SHA-256: a release
+    build never takes an unidentified "latest" download (#4704 Row 32).
     Stages to portable/_tool-download/pandoc/ so _stage_bundled_tools() copies
     from there to tools/pandoc/. Re-uses a prior download to avoid redundant calls.
     """
@@ -3500,10 +3552,8 @@ def _download_and_stage_pandoc(portable_dir: Path) -> Path:
         print("Pandoc already downloaded; skipping.")
         return stage_dir
 
-    url = (
-        _fetch_latest_github_asset_url("jgm", "pandoc", "-windows-x86_64.zip") or PANDOC_PINNED_URL
-    )
-    sha256 = PANDOC_PINNED_SHA256 if url == PANDOC_PINNED_URL else None
+    url = PANDOC_PINNED_URL
+    sha256 = PANDOC_PINNED_SHA256
 
     archive = stage_dir / "pandoc-windows-x86_64.zip"
     print(f"Downloading Pandoc from {url}...")
@@ -3524,8 +3574,8 @@ def _download_and_stage_pandoc(portable_dir: Path) -> Path:
 def _download_and_stage_whisper(portable_dir: Path) -> Path:
     """Download the whisper.cpp engine for Windows and return a staging directory.
 
-    Tries the latest ggml-org/whisper.cpp GitHub release first; falls back to the
-    pinned version. Stages to portable/_tool-download/whispercpp/stage/ so
+    Always the pinned ggml-org/whisper.cpp release, verified against its pinned
+    SHA-256 (#4704 Row 32). Stages to portable/_tool-download/whispercpp/stage/ so
     _stage_bundled_tools() copies it to tools/speech/whispercpp/. Re-uses a prior
     download. The staged folder keeps whisper-cli.exe alongside its whisper.dll /
     ggml*.dll dependencies so resolve_whisper_executable() finds a runnable engine.
@@ -3540,18 +3590,14 @@ def _download_and_stage_whisper(portable_dir: Path) -> Path:
         print("whisper.cpp already downloaded; skipping.")
         return stage_dir
 
-    url = (
-        _fetch_latest_github_asset_url("ggml-org", "whisper.cpp", "-bin-x64.zip")
-        or WHISPERCPP_PINNED_URL
-    )
-    if url == WHISPERCPP_PINNED_URL and WHISPERCPP_PINNED_SHA256.startswith("<"):
+    url = WHISPERCPP_PINNED_URL
+    if not re.fullmatch(r"[0-9a-f]{64}", WHISPERCPP_PINNED_SHA256):
         raise RuntimeError(
-            "Could not reach the whisper.cpp releases API and the pinned fallback "
-            "SHA-256 is still a placeholder. Set WHISPERCPP_PINNED_URL / "
-            "WHISPERCPP_PINNED_SHA256 to a verified release before building offline, "
-            "or supply --whisper-dir with a local engine."
+            "WHISPERCPP_PINNED_SHA256 is not a real SHA-256. Set WHISPERCPP_PINNED_URL / "
+            "WHISPERCPP_PINNED_SHA256 to a verified release, or supply --whisper-dir "
+            "with a local engine."
         )
-    sha256 = WHISPERCPP_PINNED_SHA256 if url == WHISPERCPP_PINNED_URL else None
+    sha256 = WHISPERCPP_PINNED_SHA256
 
     tmp_dir = portable_dir / "_tool-download" / "whispercpp"
     tmp_dir.mkdir(parents=True, exist_ok=True)
@@ -3564,7 +3610,7 @@ def _download_and_stage_whisper(portable_dir: Path) -> Path:
         shutil.rmtree(extract_dir)
     extract_dir.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(archive) as zf:
-        zf.extractall(extract_dir)
+        _safe_extractall(zf, extract_dir)
 
     # Newer releases ship whisper-cli.exe; older ones shipped main.exe. Either is
     # on resolve_whisper_executable()'s allowlist, so accept whichever is present.

@@ -172,7 +172,7 @@ def _show_dialog(
     set_spoken_name(list_box, "Headings")
     list_box.SetHelpText(
         "Every heading in the document, in the order it appears. Arrow through "
-        "them; Tab demotes the one you are on and Shift+Tab promotes it."
+        "them. Use Alt+D to demote or Alt+P to promote the selected heading."
     )
     preview = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
     set_accessible_name(preview, "Heading preview")
@@ -184,7 +184,7 @@ def _show_dialog(
     instructions = wx.StaticText(
         dialog,
         label=(
-            "Arrow through headings. Tab demotes, Shift+Tab promotes. "
+            "Arrow through headings. Alt+D demotes, Alt+P promotes. "
             "Use Move Up/Down to reorder sections and Rename to edit heading text."
         ),
     )
@@ -327,12 +327,6 @@ def _show_dialog(
 
     def on_key(event: Any) -> None:
         key_code = event.GetKeyCode()
-        if key_code == wx.WXK_TAB:
-            if event.ShiftDown():
-                promote()
-            else:
-                demote()
-            return
         if key_code in (wx.WXK_ADD, wx.WXK_NUMPAD_ADD):
             demote()
             return

@@ -49,6 +49,7 @@ import bisect
 import re
 import threading
 from collections.abc import Iterator
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -138,25 +139,25 @@ _TLDS = (
 )
 _PROSE_SKIP = re.compile(
     r"""
-    (?:[a-z][a-z0-9+.\-]*://|www\.)[^\s<>"'`]+          # scheme URL or www. host
+    (?:(?<![a-z0-9+.\-])[a-z][a-z0-9+.\-]*://|www\.)[^\s<>"'`]+          # scheme URL or www. host
     | (?:mailto|tel|urn|file|data):[^\s<>"'`]+           # schemeless URI forms
-    | [\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+                     # email address
-    | (?<![\w@.])(?:[a-z0-9\-]+\.)+[a-z]{2,}/[^\s<>"'`]*  # bare domain with a path
-    | (?<![\w@.])(?:[a-z0-9\-]+\.)+(?:"""
+    | (?<![\w.+\-])[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+                     # email address
+    | (?<![\w@.\-])(?:[a-z0-9\-]+\.)+[a-z]{2,}/[^\s<>"'`]*  # bare domain with a path
+    | (?<![\w@.\-])(?:[a-z0-9\-]+\.)+(?:"""
     + _TLDS
     + r""")\b(?![\w\-])                                  # bare domain, known ending
     | [a-z]:\\[^\s<>"'`|*?]*                             # Windows drive path
     | \\\\[\w.\-$]+(?:\\[^\s<>"'`|*?]*)?                 # UNC path
     | (?<![\w/.~])(?:~|\.{1,2})/[\w.\-]+(?:/[\w.\-]*)*     # ~/x, ./x, ../x
     | (?<![\w/.~:])/[\w.\-]+(?:/[\w.\-]+)+/?             # /usr/local/bin
-    | (?<![\w\\])[\w.\-]+(?:\\[\w.\-]+)+\\?              # relative backslash path
+    | (?<![\w.\\\-])[\w.\-]+(?:\\[\w.\-]+)+\\?              # relative backslash path
     """,
     re.IGNORECASE | re.VERBOSE,
 )
 
 #: A file name with an extension somebody would recognise: ``readme.txt``.
 _FILE_NAME = re.compile(
-    r"(?<![\w.])[\w\-]+(?:\.[\w\-]+)*\.(?:"
+    r"(?<![\w.\-])[\w\-]+(?:\.[\w\-]+)*\.(?:"
     + "|".join(
         sorted(
             {s.lstrip(".") for s in CODE_SUFFIXES if len(s) > 2}
@@ -250,20 +251,24 @@ def _markdown_fence_ranges(text: str) -> list[tuple[int, int]]:
     return ranges
 
 
+@lru_cache(maxsize=1)
+def _fences(text: str) -> tuple[tuple[int, int], ...]:
+    return tuple(_markdown_fence_ranges(text))
+
+
 def skipped_prose_ranges(text: str, filename: str | Path | None = None) -> list[tuple[int, int]]:
     """Every range the prose (or Markdown) rule skips, merged and sorted."""
     markdown = spell_kind_for(filename) == "markdown"
     ranges = list(_prose_line_skips(text, 0, len(text), markdown))
     if markdown:
-        ranges.extend(_markdown_fence_ranges(text))
+        ranges.extend(_fences(text))
     return _merge(ranges)
 
 
 def _inside_markdown_fence(text: str, line_start: int) -> bool:
-    before = text[:line_start]
-    if "```" not in before and "~~~" not in before:
-        return False
-    return any(start < line_start < end for start, end in _markdown_fence_ranges(text))
+    fences = _fences(text)
+    index = bisect.bisect_left(fences, (line_start, 0)) - 1
+    return index >= 0 and line_start < fences[index][1]
 
 
 def word_is_checkable(text: str, start: int, end: int, filename: str | Path | None = None) -> bool:
@@ -387,6 +392,7 @@ def overlaps_any(ranges: list[tuple[int, int]], start: int, end: int) -> bool:
 def reset_caches() -> None:
     """Forget cached spans, masks and lexers (tests and benchmarks)."""
     with _CACHE_LOCK:
+        _fences.cache_clear()
         _SPAN_CACHE.clear()
         _MASK_CACHE.clear()
         _LEXER_CACHE.clear()

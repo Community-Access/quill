@@ -36,6 +36,7 @@ opening, and are the ones Forget is usually for.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import wx
@@ -90,6 +91,7 @@ def ask_session_restore(
     entries: tuple[SessionEntry, ...],
     *,
     mode: str = ASK_WHEN_IT_MATTERS,
+    announce: Callable[[str], None] | None = None,
 ) -> SessionRestoreAnswer:
     """Ask which of *entries* to reopen, and which to forget.
 
@@ -101,6 +103,10 @@ def ask_session_restore(
     *mode* is the caller's current ``session_restore_ask``. It decides which
     half of the Never Ask Again / Ask Me Next Time pair is offered; the default
     is the shipped value, so an older caller behaves exactly as it did.
+
+    *announce* speaks what a Forget or Clear did while the window stays open
+    (the caller's announcement service, so it is brailled too); the label at
+    the top shows it either way.
     """
     if not entries:
         return SessionRestoreAnswer(remembered=(), spoken="")
@@ -145,18 +151,7 @@ def ask_session_restore(
         # Checked never promises something it must then decline.
         box.SetValue(entry.exists)
         box.Enable(True)
-        box.SetHelpText(
-            (
-                f"{entry.name}, at {entry.path}. Checked means Open Checked opens it "
-                "and Forget Checked takes it off this list."
-            )
-            if entry.exists
-            else (
-                f"{entry.name} is no longer at {entry.path}, so it cannot be "
-                "reopened. Forget Checked takes the row off this list; the row is "
-                "all that goes."
-            )
-        )
+        box.SetHelpText(_row_help(entry))
         set_accessible_name(box, entry.label)
         rows.Add(box, 0, wx.ALL, _PAD // 2)
         boxes.append(box)
@@ -286,6 +281,14 @@ def ask_session_restore(
     live = list(entries)
     forgotten_total = 0
 
+    def _tell(message: str) -> None:
+        """Show *message* at the top and say it once the window is back."""
+        intro.SetLabel(message)
+        if announce is not None:
+            # After the window reappears, so the reader's own title and focus
+            # announcement does not talk over it.
+            wx.CallAfter(announce, message)
+
     def _checked() -> tuple[SessionEntry, ...]:
         return tuple(entry for entry, box in zip(live, boxes, strict=False) if box.GetValue())
 
@@ -321,6 +324,8 @@ def ask_session_restore(
         for entry in live:
             box = wx.CheckBox(panel, label=entry.label)
             box.SetValue(entry.exists)
+            # The rebuilt row keeps its F1 help (#4712 row 19).
+            box.SetHelpText(_row_help(entry))
             set_accessible_name(box, entry.label)
             box.Bind(wx.EVT_CHECKBOX, _refresh_summary)
             rows.Add(box, 0, wx.ALL, _PAD // 2)
@@ -343,15 +348,19 @@ def ask_session_restore(
                 if not doomed:
                     # Says so rather than doing nothing: a button that answers
                     # silently is one somebody presses twice.
-                    intro.SetLabel("Nothing is checked, so nothing was forgotten.")
+                    _tell("Nothing is checked, so nothing was forgotten.")
                     continue
                 dropped = {entry.path for entry in doomed}
                 live = [entry for entry in live if entry.path not in dropped]
                 forgotten_total += len(doomed)
                 _refill()
-                intro.SetLabel(summarise(tuple(live)))
                 if not live:
                     break
+                from quill.core.session_restore import describe_forgotten
+
+                intro.SetLabel(summarise(tuple(live)))
+                if announce is not None:
+                    wx.CallAfter(announce, describe_forgotten(len(doomed), len(live)))
                 continue
 
             if result == _ID_OPEN_ALL:
@@ -375,6 +384,20 @@ def ask_session_restore(
     return _answer((), live, forgotten_total, ask_mode="", opened_nothing=True)
 
 
+def _row_help(entry: SessionEntry) -> str:
+    """The F1 help for one row, the same whether built first or rebuilt."""
+    if entry.exists:
+        return (
+            f"{entry.name}, at {entry.path}. Checked means Open Checked opens it "
+            "and Forget Checked takes it off this list."
+        )
+    return (
+        f"{entry.name} is no longer at {entry.path}, so it cannot be "
+        "reopened. Forget Checked takes the row off this list; the row is "
+        "all that goes."
+    )
+
+
 def _answer(
     chosen: tuple[SessionEntry, ...],
     live: list[SessionEntry],
@@ -392,6 +415,10 @@ def _answer(
         parts.append(describe_forgotten(forgotten, len(remembered)))
     if opened_nothing and not chosen:
         parts.append("Nothing reopened. The same documents are offered next time.")
+    elif not chosen and live:
+        # Open Checked (or either Ask button) with every box clear: say so,
+        # rather than nothing, which sounds like the window failed.
+        parts.append("Nothing was checked, so nothing reopened.")
     if ask_mode == ASK_NEVER:
         parts.append(
             "Last session will reopen without asking from now on. "

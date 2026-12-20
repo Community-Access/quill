@@ -13,6 +13,7 @@ from quill.core.wordpress import site as wp
 from quill.core.wordpress import site_structure as ss
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_admin_base import WordPressAdminBase
+from quill.ui.wordpress_confirmed import confirmed_change
 
 if TYPE_CHECKING:
     from quill.core.wordpress import sites as st
@@ -77,6 +78,17 @@ class WordPressWidgetCommands(WordPressAdminBase):
             items = ordered()
             return items[index] if index is not None and index < len(items) else None
 
+        # The list changes only once the site confirms; a refusal leaves it as
+        # the site has it, and is said (#4698 row 10).
+        holder: dict[str, Any] = {}
+
+        def confirmed(doing: str, work: Any, apply: Any, said: Any) -> None:
+            confirmed_change(self.host, doing, work, apply, said, holder=holder, rows=rows)
+
+        def swap(old: ss.Widget, new: ss.Widget) -> None:
+            if old in live:
+                live[live.index(old)] = new
+
         def choose_area(title: str, exclude: str = "") -> ss.Sidebar | None:
             areas = [s for s in sidebars if s.id != exclude]
             if len(areas) == 1:
@@ -106,14 +118,11 @@ class WordPressWidgetCommands(WordPressAdminBase):
             if not text or not text.strip():
                 return None
 
-            def done(widget: ss.Widget) -> None:
-                live.append(widget)
-                self.host.announce(f"Text widget added to {area.name} on {profile.name}.")
-
-            self.background(  # type: ignore[attr-defined]
+            confirmed(
                 "adding a widget",
                 lambda: ss.add_block_widget(api, area.id, ss.paragraph_block(text.strip())),
-                done,
+                live.append,
+                lambda _w: f"Text widget added to {area.name} on {profile.name}.",
             )
             return None
 
@@ -138,15 +147,14 @@ class WordPressWidgetCommands(WordPressAdminBase):
             )
             if text is None or text == widget.content:
                 return None
-            self.site_job(
+            edited = ss.Widget(widget.id, widget.id_base, widget.sidebar, text, widget.rendered)
+            confirmed(
                 "saving a widget",
                 lambda: ss.edit_block_widget(api, widget, text),
+                lambda _w: swap(widget, edited),
                 lambda _w: f"Widget saved in {names.get(widget.sidebar)}.",
             )
-            live[live.index(widget)] = ss.Widget(
-                widget.id, widget.id_base, widget.sidebar, text, widget.rendered
-            )
-            return rows()
+            return None
 
         def move_to(index: int | None) -> object:
             widget = at(index)
@@ -155,15 +163,14 @@ class WordPressWidgetCommands(WordPressAdminBase):
             area = choose_area("Move Widget To", exclude=widget.sidebar)
             if area is None:
                 return None
-            self.site_job(
+            moved = ss.Widget(widget.id, widget.id_base, area.id, widget.content, widget.rendered)
+            confirmed(
                 "moving a widget",
                 lambda: ss.move_widget(api, widget, area.id),
+                lambda _w: swap(widget, moved),
                 lambda _w: f"Widget moved to {area.name}.",
             )
-            live[live.index(widget)] = ss.Widget(
-                widget.id, widget.id_base, area.id, widget.content, widget.rendered
-            )
-            return rows()
+            return None
 
         def remove(index: int | None) -> object:
             widget = at(index)
@@ -181,13 +188,13 @@ class WordPressWidgetCommands(WordPressAdminBase):
                 yes_label="Remove Widget",
             ):
                 return None
-            self.site_job(
+            confirmed(
                 "removing a widget",
                 lambda: ss.remove_widget(api, widget),
+                lambda _r: live.remove(widget) if widget in live else None,
                 lambda _r: f"Widget removed from {names.get(widget.sidebar)}.",
             )
-            live.remove(widget)
-            return rows()
+            return None
 
         def dashboard(_index: int | None) -> object:
             self.host.open_in_browser(profile.site_url.rstrip("/") + "/wp-admin/widgets.php")
@@ -218,5 +225,6 @@ class WordPressWidgetCommands(WordPressAdminBase):
                     needs_row=False,
                 ),
             ],
+            window_holder=holder,
         )
         window.Destroy()

@@ -104,10 +104,14 @@ class BookmarksFoldsMixin:
             f"(open List Bookmarks with Alt+Shift+B)"
         )
 
-    def _resolve_bookmark_target(self, name: str) -> int | None:
+    def _resolve_bookmark_target(self, name: str, *, persist: bool = True) -> int | None:
         """Best current offset for a bookmark: re-anchored if we have context,
         else the stored offset. Relocates the mark to where its text actually
-        lives now instead of drifting after edits (#Points)."""
+        lives now instead of drifting after edits (#Points).
+
+        ``persist=False`` updates the in-memory maps only, for a caller that
+        resolves many bookmarks and saves once at the end (List Bookmarks).
+        Only *name* is moved; every other bookmark keeps its stored place."""
         stored = bookmark_position(self._bookmarks, name)
         anchor = getattr(self, "_bookmark_anchors", {}).get(name)
         if anchor is None:
@@ -125,7 +129,8 @@ class BookmarksFoldsMixin:
         if stored != resolved:
             self._bookmarks = set_bookmark(self._bookmarks, name, resolved)
             self._capture_bookmark_anchor(name, resolved)
-            self._save_active_bookmarks()
+            if persist:
+                self._save_active_bookmarks()
         return resolved
 
     def set_bookmark(self) -> None:
@@ -185,13 +190,16 @@ class BookmarksFoldsMixin:
             return
         text = self.editor.GetValue()
         nodes: list[_NavigatorNode] = []
+        before = dict(self._bookmarks)
         for name in names:
             # Where the bookmark IS, not where it was stored. The list printed
             # the raw stored offset while jumping re-anchored by snippet, so
             # every row after an edit named a line the jump would not land on --
             # and a list of jump points whose numbers are wrong is worse than a
             # list with no numbers, because it is checkable and wrong (L7).
-            position = self._resolve_bookmark_target(name)
+            # Resolved without saving: every re-anchored row is persisted in
+            # one write after the loop, not one (or two) per row (#4706 Row 17).
+            position = self._resolve_bookmark_target(name, persist=False)
             if position is None:
                 continue
             line, column = line_column_for_position(text, position)
@@ -204,6 +212,8 @@ class BookmarksFoldsMixin:
                     children=[],
                 )
             )
+        if self._bookmarks != before:
+            self._save_active_bookmarks()
         selected = self._show_tree_navigator(
             title="List Bookmarks",
             root_label="Bookmarks (Named Jump Points)",
@@ -502,8 +512,7 @@ class BookmarksFoldsMixin:
         key = DocumentMemory.key_for(getattr(getattr(self, "document", None), "path", None))
         if key:
             try:
-                self._doc_memory.set_bookmarks(key, self._bookmarks)
-                self._doc_memory.set_anchors(key, self._bookmark_anchors)
+                self._doc_memory.set_bookmark_state(key, self._bookmarks, self._bookmark_anchors)
             except Exception:  # noqa: BLE001 - persistence is best-effort
                 pass
 

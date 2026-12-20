@@ -61,6 +61,7 @@ from dataclasses import dataclass, replace
 
 from quill.core import http_client
 from quill.core.auth.token_bundle import TokenBundle
+from quill.core.coerce import as_float
 from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
@@ -245,13 +246,8 @@ class TokenResponse:
 def _coerce_int(value: object) -> int:
     if isinstance(value, bool):
         return 0
-    if isinstance(value, (int, float)):
-        return int(value)
-    if isinstance(value, str) and value.strip():
-        try:
-            return int(float(value))
-        except ValueError:
-            return 0
+    if isinstance(value, (int, float, str)):
+        return int(as_float(value, 0.0))  # "inf", nan and 1e999 are 0 (#4697)
     return 0
 
 

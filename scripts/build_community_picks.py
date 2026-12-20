@@ -141,7 +141,10 @@ def _item_from_issue(issue: dict[str, Any]) -> tuple[str, dict[str, Any]] | None
         return None
 
     item: dict[str, Any] = {
-        "id": slug(title),
+        # A title with no Latin letters or digits (Japanese, Arabic, ...) slugs
+        # to nothing; such an entry gets a stable id from its address instead,
+        # so it is accepted and the build does not fail (#4704 Row 31).
+        "id": slug(title) or "pick-" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:12],
         "type": kind,
         "title": title,
         # The day it was approved, so the picker can say "new since you last

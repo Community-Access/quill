@@ -55,6 +55,13 @@ class TokenApi:
     def signed_in(self) -> bool:
         return bool(self._token)
 
+    @property
+    def host(self) -> str:
+        """The server this token's account lives on (``github.com`` or an Enterprise host)."""
+        from quill.core.github.hosts import host_for_token
+
+        return host_for_token(self._token)
+
     def rest(
         self,
         method: str,

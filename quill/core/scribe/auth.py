@@ -50,6 +50,8 @@ _TOKENS = SecretRef(NAMESPACE, "tokens")
 CALLBACK_PATH = "/scribe/callback"
 REFRESH_SKEW_S = 300.0
 SIGN_IN_TIMEOUT_S = 300.0
+#: How long the sign-in listener waits for one connection to send its request.
+REQUEST_TIMEOUT_S = 5.0
 
 #: The page the browser shows after the redirect (7.2).
 SIGNED_IN_PAGE = "Signed in. You can close this tab and return to {app}."
@@ -106,6 +108,8 @@ class LoopbackListener:
     before the browser opens and a fast redirect cannot arrive to nothing.
     Given a *state*, a redirect whose ``state`` differs is captured as the
     error ``state_mismatch`` with no code, so its code is never exchanged.
+    Another path, or the callback path with neither a code nor an error, is
+    not a reply to this sign-in and does not end it.
     """
 
     def __init__(self, *, app_name: str = "QUILL", state: str = "") -> None:
@@ -116,6 +120,11 @@ class LoopbackListener:
         listener = self
 
         class _Handler(http.server.BaseHTTPRequestHandler):
+            #: A browser's speculative connection that never sends a request
+            #: must not hold the one-at-a-time listener past the attempt's
+            #: deadline, or in front of the real redirect (#4711 B09).
+            timeout = REQUEST_TIMEOUT_S
+
             def do_GET(self) -> None:  # noqa: N802 - http.server API
                 request = urlsplit(self.path)
                 if request.path != CALLBACK_PATH:
@@ -124,7 +133,13 @@ class LoopbackListener:
                 query = parse_qs(request.query)
                 code = (query.get("code") or [""])[0]
                 came_back = (query.get("state") or [""])[0]
-                error = (query.get("error") or [""])[0] or ("" if code else "no_code")
+                error = (query.get("error") or [""])[0]
+                if not code and not error:
+                    # Not an authorization reply (RFC 6749 4.1.2 and 4.1.2.1: it
+                    # carries a code or an error): a reload, a prefetch, a typed
+                    # address. The attempt keeps waiting for the real one (#4711 B09).
+                    self.send_error(400)
+                    return
                 if (
                     code
                     and listener._state

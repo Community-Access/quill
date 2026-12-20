@@ -47,8 +47,9 @@ class _Response:
     def __exit__(self, *_a: Any) -> None:
         return None
 
-    def read(self) -> bytes:
-        return self.body
+    def read(self, size: int = -1) -> bytes:
+        # urllib's shape: reads from the site are capped (#4695 C227).
+        return self.body if size < 0 else self.body[:size]
 
 
 class RedirectApi(PagedApi):
