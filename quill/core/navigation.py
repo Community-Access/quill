@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from bisect import bisect_left, bisect_right
+from collections.abc import Sequence
 from functools import lru_cache
 
 
@@ -346,3 +347,23 @@ def describe_indent(text: str, offset: int) -> str:
     if spaces:
         parts.append(f"{spaces} space" + ("s" if spaces != 1 else ""))
     return " and ".join(parts)
+
+
+def line_numbers_at(text: str, offsets: Sequence[int]) -> list[int]:
+    """The 1-based line number of each offset in *offsets*, counted in one pass.
+
+    Offsets that ascend (headings in document order) are counted from the last
+    one rather than from the start, so ten thousand headings cost one scan of
+    the text, not ten thousand. An offset that goes backwards starts the count
+    again, and any offset is clamped into the text.
+    """
+    lines: list[int] = []
+    line, seen = 1, 0
+    for offset in offsets:
+        offset = max(0, min(offset, len(text)))
+        if offset < seen:
+            line, seen = 1, 0
+        line += text.count("\n", seen, offset)
+        seen = offset
+        lines.append(line)
+    return lines
