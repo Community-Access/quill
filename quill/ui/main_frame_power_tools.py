@@ -1024,8 +1024,10 @@ class PowerToolsActionsMixin(
         """Apply the line-break-preservation transform (#257 nl2br)."""
         from quill.core.markdown_extensions import apply_nl2br
 
+        # The breaks are written in the user's chosen spelling (#3058).
+        style = getattr(self.settings, "markdown_hard_break_style", "backslash")
         self._power_tools_transform_selection_or_document(
-            apply_nl2br, "Preserved single line breaks"
+            lambda text: apply_nl2br(text, style), "Preserved single line breaks"
         )
 
     def read_markdown_status(self) -> None:

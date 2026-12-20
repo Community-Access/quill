@@ -126,7 +126,7 @@ class AIContext:
 class HarnessResult:
     """The terminal outcome of a session."""
 
-    status: str  # "completed" | "cancelled" | "error"
+    status: str  # "completed" | "cancelled" | "error" | "incomplete" (tool-loop step cap)
     final_text: str = ""
     error: str = ""
     #: The failure's code, when the harness had the exception (``task_failures``).

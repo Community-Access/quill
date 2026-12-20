@@ -231,7 +231,13 @@ class WorkbenchDiscoveredCommands:
         )
         if editor.show() != self.frame._wx.ID_OK and not pending:
             return
-        given = ability_input(ability, pending)
+        from quill.core.wordpress.custom_fields import FieldValueError
+
+        try:
+            given = ability_input(ability, pending)
+        except FieldValueError as error:
+            self.say(f"{error.field_label}: {error.reason}")
+            return
         summary, lines = ability_preview(row.site, ability, given)
         if not wdlg.ask_preview(
             self.parent,

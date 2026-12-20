@@ -74,3 +74,24 @@ def test_explanations_are_sentences_not_jargon() -> None:
     for recipe in RECIPES:
         assert recipe.explanation.strip().endswith("."), recipe.name
         assert len(recipe.explanation.split()) >= 5, recipe.name
+
+
+def _apply(name: str, text: str) -> str:
+    recipe = next(r for r in RECIPES if r.name == name)
+    assert recipe.replace_template is not None
+    return re.sub(recipe.pattern, recipe.replace_template, text)
+
+
+def test_replacement_recipes_leave_numbers_and_abbreviations_alone() -> None:
+    """#4714 row 36: the comma, period and thousands templates damaged text
+    they were never meant to touch."""
+    comma = "Missing space after a comma"
+    assert _apply(comma, "One,two and 1,000 or 3,14.") == "One, two and 1,000 or 3,14."
+    period = "Missing space after a period"
+    assert _apply(period, "It ended.Then the U.S.A. Team won.") == (
+        "It ended. Then the U.S.A. Team won."
+    )
+    thousands = "Add a thousands comma"
+    assert _apply(thousands, "In 1999 about 5000 of 3.1415 and 2024.") == (
+        "In 1999 about 5,000 of 3.1415 and 2024."
+    )

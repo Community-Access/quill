@@ -245,9 +245,41 @@ def test_bisect_status_loop_marks_good_or_bad(monkeypatch: pytest.MonkeyPatch) -
         return done  # converge immediately so the mixin's chained call stops
 
     monkeypatch.setattr("quill.core.local_git.bisect_mark", fake_mark)
-    host._local_git_confirm = lambda message, title: True  # "bad"
+    host._local_git_confirm = lambda message, title, **_k: True  # "bad"
     host._on_local_git_bisect_status("/repo", not_done)
     assert marked == ["bad"]
+
+
+def test_bisect_escape_is_neither_good_nor_bad(monkeypatch: pytest.MonkeyPatch) -> None:
+    """#4690 row 5: closing the question must not mark a commit or advance."""
+    host = _Host()
+    not_done = SimpleNamespace(done=False, message="Bisecting", culprit_sha="")
+    marked: list[str] = []
+    monkeypatch.setattr("quill.core.local_git.bisect_mark", lambda *a, **k: marked.append("x"))
+    wx = SimpleNamespace(
+        YES_NO=1,
+        NO_DEFAULT=2,
+        ICON_INFORMATION=4,
+        CANCEL=8,
+        ID_YES=10,
+        ID_NO=11,
+        ID_CANCEL=12,
+        MessageDialog=lambda *a, **k: SimpleNamespace(Destroy=lambda: None),
+    )
+    host._wx = wx
+    host._show_modal_dialog = lambda dialog, title: wx.ID_CANCEL
+    host._on_local_git_bisect_status("/repo", not_done)
+    assert marked == []
+    assert "no commit was marked" in host.statuses[-1]
+    host._show_modal_dialog = lambda dialog, title: wx.ID_NO
+    monkeypatch.setattr(
+        "quill.core.local_git.bisect_mark",
+        lambda root, verdict, **k: (
+            marked.append(verdict) or SimpleNamespace(done=True, message="m", culprit_sha="")
+        ),
+    )
+    host._on_local_git_bisect_status("/repo", not_done)
+    assert marked == ["good"]
 
 
 def test_bisect_status_done_reports_culprit() -> None:

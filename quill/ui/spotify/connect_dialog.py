@@ -10,6 +10,7 @@ the UI thread, following QUILL's modal-dialog accessibility contract.
 
 from __future__ import annotations
 
+import threading
 import time
 import webbrowser
 from collections.abc import Callable
@@ -31,6 +32,7 @@ def perform_sign_in(
     timeout: float = 300.0,
     clock: Callable[[], float] = time.time,
     trace: SignInTrace | None = None,
+    cancelled: Callable[[], bool] | None = None,
 ) -> str:
     """Run the full PKCE sign-in for *client_id*, persisting the result.
 
@@ -39,7 +41,16 @@ def perform_sign_in(
     code, and saves the token bundle and client id. Returns the granted scope
     string (truthy on success). Raises ``SpotifyAuthError`` /
     ``SpotifyCallbackError`` on any failure.
+
+    *cancelled*, when given, is how the window that started the attempt calls
+    it off (#4703 Row 19): the callback server stops listening, and a code
+    that arrives after the cancel is neither exchanged nor saved.
     """
+
+    def _check_cancelled() -> None:
+        if cancelled is not None and cancelled():
+            raise auth.SpotifyAuthError("The Spotify sign-in was cancelled.")
+
     auth.refuse_in_safe_mode(safe_mode)
     client_id = client_id.strip()
     if not client_id:
@@ -64,10 +75,15 @@ def perform_sign_in(
 
         # The server is already bound; open the browser only once wait() signals
         # it is about to serve, so Spotify's redirect can never race an unbound port.
-        code = server.wait(timeout, on_ready=_open)
+        if cancelled is None:
+            code = server.wait(timeout, on_ready=_open)
+        else:
+            code = server.wait(timeout, on_ready=_open, cancelled=cancelled)
         trace.step("Spotify sent the browser back to QUILL with a sign-in code.")
+        _check_cancelled()
         response = auth.exchange_code(code, request.code_verifier, client_id, opener=opener)
         trace.step("Spotify accepted the code and issued access.")
+        _check_cancelled()
         bundle = TokenBundle.from_token_response(response, now=clock())
         token_store.save_tokens(bundle)
         token_store.save_client_id(client_id)
@@ -118,6 +134,8 @@ try:  # pragma: no cover - wx is present in the app, absent in some test envs
             self._announce = announce
             self._task_runner = task_runner
             self._safe_mode = safe_mode
+            #: The sign-in in flight; set means the window has let it go.
+            self._attempt: threading.Event | None = None
 
             outer = wx.BoxSizer(wx.VERTICAL)
             intro = wx.StaticText(
@@ -222,7 +240,30 @@ try:  # pragma: no cover - wx is present in the app, absent in some test envs
                 cancel_label="Close",
             )
             self._connect.Bind(wx.EVT_BUTTON, self._on_connect)
+            # Close, Escape, Alt+F4 and destruction all end the attempt in
+            # flight: the listener stops, and its late result is ignored.
+            self.Bind(wx.EVT_BUTTON, self._on_close_button, id=wx.ID_CANCEL)
+            self.Bind(wx.EVT_CLOSE, self._on_close_window)
+            self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
             self._client_id.SetFocus()
+
+        def _cancel_attempt(self) -> None:
+            if self._attempt is not None:
+                self._attempt.set()
+
+        def _on_close_button(self, event: wx.CommandEvent) -> None:
+            self._cancel_attempt()
+            event.Skip()
+
+        def _on_close_window(self, event: wx.CloseEvent) -> None:
+            self._cancel_attempt()
+            event.Skip()
+
+        def _on_destroy(self, event: wx.WindowDestroyEvent) -> None:
+            # Not propagated from children, so this is the dialog going away;
+            # cancelling is idempotent either way.
+            self._cancel_attempt()
+            event.Skip()
 
         def _set_status(self, message: str) -> None:
             self._status.SetLabel(message)
@@ -270,18 +311,27 @@ try:  # pragma: no cover - wx is present in the app, absent in some test envs
                 "window waits up to five minutes."
             )
 
+            attempt = threading.Event()
+            self._attempt = attempt
+
             def done(_scope: str) -> None:
+                if attempt.is_set():  # the window was closed: nothing to tell
+                    return
                 self._connect.Enable(True)
                 self._set_status("Connected to Spotify.")
                 self.EndModal(wx.ID_OK)
 
             def failed(error: BaseException) -> None:
+                if attempt.is_set():
+                    return
                 self._connect.Enable(True)
                 self._set_status(plain_failure(error))
 
             self._run(
                 "spotify-sign-in",
-                lambda: perform_sign_in(client_id, safe_mode=self._safe_mode),
+                lambda: perform_sign_in(
+                    client_id, safe_mode=self._safe_mode, cancelled=attempt.is_set
+                ),
                 done,
                 failed,
             )

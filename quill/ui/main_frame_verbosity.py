@@ -216,7 +216,7 @@ class VerbosityCommandsMixin:
         sizer.Add(panel, 1, wx.EXPAND | wx.ALL, 8)
         button_row = wx.BoxSizer(wx.HORIZONTAL)
         button_row.AddStretchSpacer()
-        close = wx.Button(dialog, id=wx.ID_CLOSE, label="C&lose")
+        close = wx.Button(dialog, id=wx.ID_CLOSE, label="Close")
         button_row.Add(close)
         sizer.Add(button_row, 0, wx.EXPAND | wx.ALL, 8)
         dialog.SetSizer(sizer)

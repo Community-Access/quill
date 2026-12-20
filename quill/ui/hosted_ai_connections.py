@@ -6,22 +6,9 @@ AI Am I Using pressed twice, by the AI status cell, and by the three older
 account commands -- Use My Own AI Key, Use My ChatGPT Subscription and Connect
 or Sign Out -- each on its own row with its sign-in step ready.
 
-**Five controls, and one more only where it is needed.** The Connections
-list, the About line, the Model choice, one action button whose label follows
-the row, and Close. Focus lands on the list, on the row in use. Enter does the
-button's job; Delete on a signed-in row signs it out after a Yes/No whose
-default is No. While the ChatGPT plan's row (or Codex's) is selected and signed
-in, a **Plan Options** button appears beside the action button: web search and
-Forget on This Computer, which Alt+F5's old window held
-(:mod:`quill.ui.hosted_ai_plan_options`).
-
-**What is spoken (GATE-13).** Nothing on open, on a selection change or on
-focus: the reader already says the title, the row and its state. Only outcomes
-the app alone knows -- "Now using My ChatGPT plan.", "Signed in to My ChatGPT
-plan. It is now in use.", "Signed out. No AI is in use until you choose one."
--- through the host's announcement service, so they are brailled too
-(GATE-BRAILLE). When an action changes a row, the row's text changes with it,
-so arrowing away and back reads the truth.
+Focus starts on the active connection. Enter performs the current action.
+Delete requests sign-out with No as the default. Plan Options offers search
+and local removal. Only outcomes go through the host announcement service.
 
 **Sign-in reuses what exists.** The ChatGPT plan uses the loopback sign-in in
 one small modal step (:class:`SignInStep`), and Codex the same one, because it
@@ -153,6 +140,8 @@ class SignInStep(wx.Dialog):
         self.open_button.SetFocus()
 
     def _open(self) -> None:
+        if not self.open_button.IsEnabled():
+            return
         self.open_button.Disable()
         self.status.SetValue("Waiting for you to finish in your browser...")
         self._on_open(self)
@@ -161,12 +150,15 @@ class SignInStep(wx.Dialog):
         if self and self.IsModal():
             self.EndModal(wx.ID_OK)
 
+    def waiting(self, message: str) -> None:
+        if self and not self.IsBeingDeleted():
+            self.status.SetValue(message)
+            self.status.SetFocus()
+
     def failed(self, message: str) -> None:
-        if not self:
-            return
-        self.status.SetValue(message)
-        self.open_button.Enable()
-        self.status.SetFocus()  # the reader says a field's text as it takes focus
+        if self and not self.IsBeingDeleted():
+            self.open_button.Enable()
+            self.waiting(message)
 
 
 def _chatgpt_sign_in(parent: Any, account: Any, connection: str, app_name: str) -> bool:
@@ -178,7 +170,7 @@ def _chatgpt_sign_in(parent: Any, account: Any, connection: str, app_name: str) 
         def waiting(url: str) -> None:
             if url:  # set only when the browser did not open on its own
                 wx.CallAfter(
-                    step.failed,
+                    step.waiting,
                     f"Your browser did not open. Paste this address into a browser: {url}",
                 )
 
@@ -345,8 +337,9 @@ class ChooseAiFrame(PlanOptionsActionMixin, wx.Frame):
 
     def _disabled_model(self, text: str) -> None:
         self._shown_models = []
-        self._model.Set([text])
-        self._model.SetSelection(0)
+        if list(self._model.GetStrings()) != [text]:
+            self._model.Set([text])
+            self._model.SetSelection(0)
         self._model.Disable()
 
     def _fill_models(self, row: Any) -> None:
@@ -379,10 +372,14 @@ class ChooseAiFrame(PlanOptionsActionMixin, wx.Frame):
             self._disabled_model(models[0][1])  # Copilot Free: Auto only (10A.4)
             return
         self._shown_models = models
-        self._model.Set(words.model_items([label for _id, label in models]))
+        labels = words.model_items([label for _id, label in models])
+        if list(self._model.GetStrings()) != labels:
+            self._model.Set(labels)
         chosen = self._service.connection_model(connection)
         ids = [model_id for model_id, _label in models]
-        self._model.SetSelection(ids.index(chosen) if chosen in ids else 0)
+        selected = ids.index(chosen) if chosen in ids else 0
+        if self._model.GetSelection() != selected:
+            self._model.SetSelection(selected)
         self._model.Enable()
         if chosen not in ids:  # what is shown is what is used: save the recommended one
             self._save_model(connection, ids[0])

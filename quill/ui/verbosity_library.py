@@ -122,7 +122,11 @@ class VerbosityLibraryDialog:
         self._name.SetValue(entry.name)
         self._body.SetValue(entry.template)
         editable = "editable" if entry.editable else f"read-only ({entry.source})"
-        self._set_status(f"{entry.name}: {editable}")
+        # Shown, not spoken: the reader already says the selected row as you
+        # arrow, and speaking it again on every move is the chatter GATE-13
+        # forbids. A read-only template still says so when Save, Rename or
+        # Delete refuses it.
+        self._status.SetLabel(f"{entry.name}: {editable}")
 
     def _on_save(self) -> None:
         name = self._name.GetValue().strip()

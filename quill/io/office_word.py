@@ -42,11 +42,13 @@ from xml.etree.ElementTree import Element
 from quill.core.markdown_breaks import hard_break_suffix
 from quill.core.safe_archive import open_zip
 from quill.core.safe_xml import fromstring as safe_xml_fromstring
+from quill.io.office_repeats import repeat_count
 from quill.io.office_sheets import escape_cell, markdown_table
 from quill.io.omml_text import is_math_element, omml_to_text
 
 __all__ = ["read_docx_xml", "read_odt_xml"]
 
+_MAX_LIST_LEVEL = 8  # OOXML list levels are zero-based.
 _W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 _WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
 _MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -259,7 +261,11 @@ def _paragraph(paragraph: Element, context: _WordContext) -> str:
             ilvl = num.find(_w("ilvl"))
             numbering = (
                 (num_id.get(_w("val")) if num_id is not None else None) or "",
-                int((ilvl.get(_w("val")) if ilvl is not None else None) or 0),
+                repeat_count(
+                    (ilvl.get(_w("val")) if ilvl is not None else None) or "0",
+                    _MAX_LIST_LEVEL,
+                    "list indentation",
+                ),
             )
     heading = _HEADING.match(style)
     if heading:
@@ -298,6 +304,9 @@ def _t(name: str) -> str:
     return f"{{{_ODF_TEXT}}}{name}"
 
 
+_MAX_EXPANDED_SPACES = 1_000_000
+
+
 def read_odt_xml(path: Path) -> str:
     """Render an OpenDocument text file (``.odt``) as Markdown-shaped text."""
     with open_zip(path) as archive:
@@ -312,6 +321,10 @@ def read_odt_xml(path: Path) -> str:
         )
         return f"{words}\n" if words else ""
     blocks: list[str] = []
+    remaining = _MAX_EXPANDED_SPACES
+    for space in root.iter(_t("s")):
+        count = repeat_count(space.get(_t("c")) or "1", remaining, "number of spaces", minimum=1)
+        remaining -= count
     for text_root in root.iter(f"{{{_ODF_OFFICE}}}text"):
         blocks.extend(_odt_blocks(text_root, depth=0))
     return _join_blocks(blocks)

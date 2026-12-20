@@ -11,6 +11,7 @@ import json
 from dataclasses import dataclass
 
 from quill.core.ai.custom_instructions import split_instruction
+from quill.core.ai.provider_errors import is_key_failure
 from quill.core.assistant_ai import AssistantConnectionSettings, generate_assistant_response
 from quill.core.error_codes import CodedError
 
@@ -128,8 +129,7 @@ def _run_spell_check_on_chunk(
         system_prompt=system_prompt,
     )
     if error:
-        msg = error.lower()
-        if "auth" in msg or "401" in msg or "api key" in msg:
+        if is_key_failure(error):
             raise SpellCheckAuthError(error)
         raise SpellCheckError(error)
     if response is None:

@@ -155,3 +155,105 @@ def test_live_probe_does_not_query_uia_for_denied_target(monkeypatch: pytest.Mon
 
     assert snapshot.state is TargetState.DENIED
     assert snapshot.captured_at == 8.0
+
+
+def test_text_pattern_alone_does_not_grant_replace_selection() -> None:
+    # #4714 Row 39: a read-only document (a web page, a PDF) exposes
+    # TextPattern but no ValuePattern; that is not evidence it can be written.
+    snapshot = snapshot_from_foreground(
+        _foreground(process_name="browser.exe", window_class="BrowserWindow"),
+        element=UIAElementSnapshot(
+            control_type=50030,
+            class_name="DocumentHost",
+            is_keyboard_focusable=False,
+            has_text_pattern=True,
+        ),
+    )
+
+    assert snapshot.supports(TextCapability.READ_SELECTION)
+    assert not snapshot.supports(TextCapability.REPLACE_SELECTION)
+    assert not snapshot.supports(TextCapability.INSERT_TEXT)
+
+
+def test_text_pattern_on_a_focusable_document_does_not_grant_replace() -> None:
+    snapshot = snapshot_from_foreground(
+        _foreground(),
+        element=UIAElementSnapshot(
+            control_type=50030,
+            class_name="DocumentHost",
+            is_keyboard_focusable=True,
+            has_text_pattern=True,
+        ),
+    )
+
+    assert not snapshot.supports(TextCapability.REPLACE_SELECTION)
+
+
+def test_text_pattern_on_a_writable_edit_control_grants_replace() -> None:
+    snapshot = snapshot_from_foreground(
+        _foreground(),
+        element=UIAElementSnapshot(
+            control_type=50004,
+            class_name="WpfRichTextBox",
+            is_keyboard_focusable=True,
+            has_text_pattern=True,
+        ),
+    )
+
+    assert snapshot.state is TargetState.SUPPORTED
+    assert snapshot.supports(TextCapability.REPLACE_SELECTION)
+
+
+def test_text_pattern_on_a_native_edit_class_grants_replace() -> None:
+    snapshot = snapshot_from_foreground(
+        _foreground(window_class="Edit"),
+        element=UIAElementSnapshot(class_name="Edit", has_text_pattern=True),
+    )
+
+    assert snapshot.supports(TextCapability.REPLACE_SELECTION)
+
+
+def test_read_only_edit_with_text_pattern_is_refused() -> None:
+    snapshot = snapshot_from_foreground(
+        _foreground(window_class="Edit"),
+        element=UIAElementSnapshot(
+            control_type=50004,
+            class_name="Edit",
+            is_keyboard_focusable=True,
+            has_value_pattern=True,
+            value_is_read_only=True,
+            has_text_pattern=True,
+        ),
+    )
+
+    assert snapshot.state is TargetState.READ_ONLY
+    assert not snapshot.supports(TextCapability.REPLACE_SELECTION)
+    assert not snapshot.supports(TextCapability.INSERT_TEXT)
+    assert not snapshot.supports(TextCapability.EXPAND_TRIGGER)
+
+
+def test_read_only_native_edit_is_refused_by_the_text_transaction() -> None:
+    from quill.core.external_text import ExternalTextReason, OperationStatus
+    from quill.platform.windows.text_injector import InjectionResult
+    from quill.platform.windows.text_transaction import TextTransaction
+
+    snapshot = snapshot_from_foreground(
+        _foreground(window_class="Edit"),
+        focused_control_class="Edit",
+        element=UIAElementSnapshot(
+            class_name="Edit",
+            has_value_pattern=True,
+            value_is_read_only=True,
+        ),
+    )
+    typed: list[str] = []
+    transaction = TextTransaction(
+        lambda: snapshot,
+        send_text=lambda text: typed.append(text) or InjectionResult(2, 2),
+    )
+
+    result = transaction.insert_text("new")
+
+    assert result.status is OperationStatus.UNSUPPORTED
+    assert result.reason is ExternalTextReason.READ_ONLY
+    assert not typed

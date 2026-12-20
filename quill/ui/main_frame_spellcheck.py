@@ -455,7 +455,11 @@ class SpellcheckCommandsMixin:
             return
 
         suggestions = suggest_words(misspelling.word, dictionary)
-        choices = list(suggestions) + ["Add to Dictionary", "Ignore"]
+        # With no suggestion the first row used to be "Add to Dictionary", so
+        # a reflexive Enter saved a word nobody asked to save (#4690 row 35).
+        # A do-nothing row leads instead; adding stays an explicit choice.
+        leave_row = "No suggestions (leave unchanged)"
+        choices = (list(suggestions) or [leave_row]) + ["Add to Dictionary", "Ignore"]
         with wx.SingleChoiceDialog(
             self.frame,
             f'"{misspelling.word}" is not in the dictionary. Choose a correction:',
@@ -470,6 +474,9 @@ class SpellcheckCommandsMixin:
                 return
             choice = dialog.GetStringSelection()
 
+        if choice == leave_row:
+            self._set_status(f'"{misspelling.word}" left unchanged')
+            return
         if choice == "Add to Dictionary":
             self._add_word_to_dictionary_scope(misspelling.word, 0)
             return

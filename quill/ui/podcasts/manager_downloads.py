@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from quill.core.podcasts.download_queue import DownloadItem
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
-from quill.ui.podcasts.manager_lookups import download_id
+from quill.ui.podcasts.manager_lookups import active_download, download_id
 
 
 class ManagerDownloadsMixin:
@@ -32,12 +32,18 @@ class ManagerDownloadsMixin:
             return
         from quill.ui.podcasts.show_actions import enqueue_episode_download
 
+        item_id = download_id(show, episode)
+        if active_download(self._download_queue, item_id):
+            # Nothing was queued: an existing transfer is joined, not restarted.
+            self._announce(f"{episode.title} is already in the download queue")
+            self._refresh_selected_episode_row()
+            return
         enqueue_episode_download(
             self._download_queue,
             self._download_root,
             show,
             episode,
-            item_id=download_id(show, episode),
+            item_id=item_id,
         )
         self._announce(f"Downloading {episode.title}")
         self._refresh_selected_episode_row()

@@ -236,6 +236,10 @@ class AppScribeHost:
 
         return wx.GetActiveWindow() or getattr(self._owner, "frame", None) or self._owner
 
+    def scribe_owner_window(self) -> Any:
+        """The window whose closing releases this host's controller."""
+        return getattr(self._owner, "frame", None)
+
     def scribe_announce(self, text: str) -> None:
         self._owner._announce(text)
         self.scribe_said(text)

@@ -26,6 +26,8 @@ from __future__ import annotations
 import html
 import logging
 from collections.abc import Callable
+from copy import copy
+from pathlib import Path
 
 import wx
 
@@ -718,15 +720,7 @@ class _KeyboardSoundPage(_WizardPage):
 
 
 class _DataLocationPage(_WizardPage):
-    """Where QUILL stores settings, autosaves, and other local data.
-
-    A change here is applied through ``request_data_location_change``
-    (restart-deferred, see ``core.data_location``) rather than written
-    directly, so re-running this wizard on an existing install (Help >
-    Personalise QUILL) never moves real data out from under a running
-    session -- only a true first run, where the target already equals the
-    untouched default, applies immediately.
-    """
+    """Preview a data location. Only Finish may queue a change for restart."""
 
     def __init__(self, parent: wx.Window) -> None:
         super().__init__(parent, "Where QUILL stores your data")
@@ -814,26 +808,19 @@ class _DataLocationPage(_WizardPage):
         self._custom_radio.SetValue(True)
 
     def collect(self, _settings: Settings, overrides: dict) -> None:
-        from pathlib import Path
-
-        if self._custom_radio.GetValue() and self._custom_path:
+        if self._custom_radio.GetValue():
             mode = "custom"
-            custom_path = Path(self._custom_path)
         elif self._portable_radio.GetValue() and self._portable_root is not None:
             mode = "portable"
-            custom_path = None
         else:
             mode = "appdata"
-            custom_path = None
-
+        folder = self._custom_path if mode == "custom" else ""
+        overrides.update(_location_mode=mode, _location_folder=folder)
         try:
-            target = resolve_target(mode, custom_path)
-            request_data_location_change(mode, custom_path)
-        except (ValueError, OSError) as error:
-            _log.warning("Could not record data-location choice %s: %s", mode, error)
-            overrides["_data_location_summary"] = ""
+            target = resolve_target(mode, Path(folder) if folder else None)
+        except (ValueError, OSError):
+            overrides["_data_location_summary"] = _("Go back and choose a valid data folder.")
             return
-
         overrides["_data_location_summary"] = _("Data location: {target}").format(target=target)
 
 
@@ -1130,6 +1117,9 @@ class SetupWizardDialog(wx.Dialog):
 
     def _collect_current(self) -> None:
         page = self._active[self._current_idx]
+        if not hasattr(self, "_live_settings"):
+            self._live_settings = self._settings
+            self._settings = copy(self._settings)
         page.collect(self._settings, self._pending_overrides)
 
     def _on_back(self, _: wx.CommandEvent) -> None:
@@ -1155,7 +1145,7 @@ class SetupWizardDialog(wx.Dialog):
         if self._current_idx < len(self._active) - 1:
             self._show_page(self._current_idx + 1)
 
-    def _on_finish(self, _: wx.CommandEvent) -> None:
+    def _on_finish(self, _event: wx.CommandEvent) -> None:
         self._collect_current()
         failed = self._apply_pending()
         if failed:  # said, and the wizard stays open to try again (#4698 row 26)
@@ -1165,6 +1155,17 @@ class SetupWizardDialog(wx.Dialog):
 
             show_message_box(failure_sentence(failed, FEATURE_DEFINITIONS), "Setup", wx.OK, self)
             return
+        from quill.ui.setup_wizard_apply import commit_settings
+
+        mode = self._pending_overrides.get("_location_mode")
+        if mode:
+            folder = self._pending_overrides.get("_location_folder")
+            try:
+                request_data_location_change(mode, Path(folder) if folder else None)
+            except (ValueError, OSError):
+                self._announce(_("Could not set the data location, go back and choose a folder."))
+                return
+        commit_settings(self._settings, self._live_settings)
         self.EndModal(wx.ID_OK)
 
     def _on_dismiss(self, _: wx.CommandEvent) -> None:

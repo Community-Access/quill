@@ -48,3 +48,15 @@ def test_replace_all_wildcard_replacement_is_literal_too() -> None:
 def test_replace_all_regex_replacement_is_still_a_template() -> None:
     updated, count = replace_all("ab", r"(a)(b)", r"\2\1", SearchOptions(use_regex=True))
     assert (updated, count) == ("ba", 1)
+
+
+def test_whole_word_regex_bounds_every_alternative() -> None:
+    """#4714 row 30: "cat|dog" whole-word matched the "dog" inside "hotdog"."""
+    options = SearchOptions(use_regex=True, whole_word=True)
+    matches = find_matches("cat hotdog dog catalog", "cat|dog", options)
+    assert matches == [(0, 3), (11, 14)]
+
+
+def test_whole_word_regex_keeps_leading_global_flags() -> None:
+    options = SearchOptions(use_regex=True, whole_word=True)
+    assert find_matches("Cat dogs DOG", "(?i)cat|dog", options) == [(0, 3), (9, 12)]

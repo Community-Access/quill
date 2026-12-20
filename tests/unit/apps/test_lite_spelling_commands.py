@@ -112,6 +112,17 @@ def test_previous_misspelling_goes_the_other_way(spelled):
     assert win.announcements[-1] == "Misspelling: brxwn"
 
 
+def test_previous_misspelling_does_not_report_the_word_the_caret_is_inside(spelled):
+    """#3104: the caret inside a good word ("bro|wn") used to cut the scan at
+    the caret, so Previous Misspelling landed on the fragment "bro" and said it
+    was misspelled. The whole word is checked; the real one behind is found."""
+    win = spelled("brxwn the quick brown fox", cursor=19)
+    win.cmd_previous_misspelling()
+    start, end = win.control.GetSelection()
+    assert win.control.GetValue()[start:end] == "brxwn"
+    assert win.announcements[-1] == "Misspelling: brxwn"
+
+
 def test_a_clean_document_says_there_are_no_more(spelled):
     win = spelled("the quick brown fox", cursor=0)
     win.cmd_next_misspelling()

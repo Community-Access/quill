@@ -152,3 +152,40 @@ def test_arrow_move_reads_a_real_table_too() -> None:
     left = arrow_move(text, below.offset, "left")  # the row's start: the row above's last cell
     assert left is not None and left.announcement == "Row 1, column 2: Role"
     assert arrow_move(text, 2, "left") is None  # outside the table, the editor's
+
+
+# -- untouched cells keep their bytes (#3103) --------------------------------
+
+_LITERAL = (
+    "| Path | Pattern | Code |\n"
+    "| --- | --- | --- |\n"
+    "| C:\\temp\\new | \\d+\\.txt | `a \\| b` and \\\\ |\n"
+)
+
+
+def test_an_edit_leaves_backslashes_in_untouched_cells_alone() -> None:
+    """Every edit rewrites the whole table, and the rewrite used to double every
+    backslash that was not an escape: C:\temp became C:\\temp in each cell."""
+    cells = ["C:\\temp\\new", "\\d+\\.txt", "`a \\| b` and \\\\"]
+    for edit in (
+        table_edit.insert_row_below(_LITERAL, _at(_LITERAL, "C:")),
+        table_edit.tidy_table(_LITERAL, _at(_LITERAL, "C:")),
+        table_edit.insert_column_right(_LITERAL, _at(_LITERAL, "Code")),
+    ):
+        out = _apply(_LITERAL, edit)
+        for cell in cells:
+            assert cell in out, (cell, out)
+        assert "\\\\temp" not in out and "\\\\d" not in out
+
+
+def test_a_cell_reads_the_same_after_an_edit() -> None:
+    out = _apply(_LITERAL, table_edit.insert_row_below(_LITERAL, _at(_LITERAL, "C:")))
+    before = table_nav.find_table_at(_LITERAL, 0)
+    after = table_nav.find_table_at(out, 0)
+    assert before is not None and after is not None
+    assert [c.text for c in after.rows[1]] == [c.text for c in before.rows[1]]
+
+
+def test_deleting_another_column_keeps_the_rest_byte_identical() -> None:
+    out = _apply(_LITERAL, table_edit.delete_column(_LITERAL, _at(_LITERAL, "Pattern")))
+    assert out.splitlines()[2] == "| C:\\temp\\new | `a \\| b` and \\\\ |"

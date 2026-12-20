@@ -205,3 +205,91 @@ def test_f2_commit_is_one_undo_step_not_a_wiped_history(app) -> None:
     editor.Undo()
     assert editor.GetValue() == "**Hello** world"
     frame.Destroy()
+
+
+def _editing_hello(frame, markup: str = "**Hello** world"):
+    host, editor, spoken = _make_host(frame, markup)
+    pane = RevealCodesPane(wx, frame, host)
+    pane.rebuild()
+    pane._caret = next(i for i, c in enumerate(pane._flow_view.cells) if c.char == "H")
+    pane._on_flow_key(_FakeEvent(wx.WXK_F2))
+    assert pane._edit_region is not None
+    return pane, editor, spoken
+
+
+def test_leaving_the_pane_mid_edit_does_not_write_and_says_so(app) -> None:
+    # #2672 / #4708 row 58: F6 or Alt+Tab is not Enter; the edit is dropped, aloud.
+    from quill.ui.reveal_codes_pane import EDIT_NOT_APPLIED
+
+    frame = wx.Frame(None)
+    pane, editor, spoken = _editing_hello(frame)
+    pane._flow.SetValue("Goodbye")
+
+    pane._on_flow_blur(_FakeEvent(0))
+
+    assert editor.GetValue() == "**Hello** world"
+    assert pane._edit_region is None
+    assert spoken[-1] == EDIT_NOT_APPLIED
+    assert not any("Applied" in str(s) for s in spoken)
+    frame.Destroy()
+
+
+def test_a_commit_the_editor_refuses_is_reported_not_applied(app) -> None:
+    # #4705 row 22: a read-only document used to hear "Applied." for nothing.
+    from quill.ui.reveal_codes_pane import EDIT_FAILED
+
+    frame = wx.Frame(None)
+    pane, editor, spoken = _editing_hello(frame)
+    editor.SetEditable(False)
+    pane._flow.SetValue("Goodbye")
+
+    pane._on_flow_key(_FakeEvent(wx.WXK_RETURN))
+
+    assert editor.GetValue() == "**Hello** world"
+    assert str(spoken[-1]).startswith(EDIT_FAILED)
+    assert not any(str(s).startswith("Applied") for s in spoken)
+    frame.Destroy()
+
+
+def test_a_commit_that_raises_is_reported_and_keeps_the_document(app, monkeypatch) -> None:
+    import quill.ui.atomic_edit as atomic
+    from quill.ui.reveal_codes_pane import EDIT_FAILED
+
+    def broken(*_a, **_k):
+        raise RuntimeError("the control said no")
+
+    monkeypatch.setattr(atomic, "replace_as_one_undo", broken)
+    frame = wx.Frame(None)
+    pane, editor, spoken = _editing_hello(frame)
+    pane._flow.SetValue("Goodbye")
+
+    pane._on_flow_key(_FakeEvent(wx.WXK_RETURN))
+
+    assert editor.GetValue() == "**Hello** world"
+    assert spoken[-1] == f"{EDIT_FAILED} the control said no"
+    frame.Destroy()
+
+
+def test_a_commit_with_nothing_changed_does_not_claim_applied(app) -> None:
+    frame = wx.Frame(None)
+    pane, editor, spoken = _editing_hello(frame)
+
+    pane._on_flow_key(_FakeEvent(wx.WXK_RETURN))
+
+    assert editor.GetValue() == "**Hello** world"
+    assert spoken[-1] == "No change to apply."
+    frame.Destroy()
+
+
+def test_a_successful_commit_still_says_applied_and_undoes_in_one_step(app) -> None:
+    frame = wx.Frame(None)
+    pane, editor, spoken = _editing_hello(frame)
+    pane._flow.SetValue("Goodbye")
+
+    pane._on_flow_key(_FakeEvent(wx.WXK_RETURN))
+
+    assert editor.GetValue() == "**Goodbye** world"
+    assert str(spoken[-1]).startswith("Applied.")
+    editor.Undo()
+    assert editor.GetValue() == "**Hello** world"
+    frame.Destroy()

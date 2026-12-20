@@ -259,3 +259,13 @@ def test_reconcile_top_drops_only_unknown_top_level_menus() -> None:
     assert cust.top_order == ["file"]
     assert cust.hidden_top == []
     assert cust.item_labels == {"edit.copy": "Copy &Text"}
+
+
+def test_save_button_has_no_access_key_that_collides_with_show_hide() -> None:
+    """#4690 row 27: "&Save" and "&Show/Hide" both claimed S in the same dialog."""
+    import quill.ui.main_frame_menu_editor as module
+
+    source = inspect.getsource(module)
+    assert '"&Save"' not in source
+    assert 'SetLabel("Save")' in source
+    assert source.count("&Show/Hide") >= 1

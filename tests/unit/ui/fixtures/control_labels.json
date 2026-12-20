@@ -10,7 +10,7 @@
     "quill/ui/audio_studio/tag_editor.py:127: wx.TextCtrl": "named with quill.ui.audio_studio.pages_base.set_accessible_name, which attaches a wx.Accessible answering accName (the same mechanism as set_spoken_name), not the SetName-only helper the scanner cannot tell it apart from.",
     "quill/ui/main_frame_preferences.py:887: wx.SpinCtrl": "_make_spin_int is the factory _add_field_row calls after building the row's caption (the setting label, with its unit), so the caption is the static text just before the spin's edit.",
     "quill/ui/mic_sound_dialog.py:150: wx.SpinCtrlDouble": "Spoken through 'control = spin': set_spoken_name(control, name) names the inner edit with the unit (f'{label}, {unit}').",
-    "quill/ui/skill_library_dialog.py:466: wx.SpinCtrl": "_make_control is called right after the caller builds the parameter's caption in the grid, so that caption is the static text just before the spin's edit.",
+    "quill/ui/skill_library_dialog.py:468: wx.SpinCtrl": "_make_control is called right after the caller builds the parameter's caption in the grid, so that caption is the static text just before the spin's edit.",
     "quill/ui/voice_reply_dialog.py:111: wx.SpinCtrlDouble": "Built by a factory inside _add, and set_spoken_name(self._speed, 'Speed, 0.25 to 4.0 times normal') names its inner edit on the returned control."
   },
   "grandfathered": []
