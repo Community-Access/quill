@@ -91,9 +91,36 @@ def test_marked_close_cancel_and_account_failure_preserve_confirmed_results():
     assert marked_close(state)
     assert provider.items.update_items.call_count == 2
     assert state.model.roots[0].state == "closed"
+    assert state.marks.ids == {"2", "3"}
     assert state.model.roots[1:] == rows[1:]
     assert "1 of 3" in frame._say.call_args.args[0]
     assert "untouched" in frame.details.ChangeValue.call_args.args[0].lower()
     assert marked_close(state)
     assert provider.items.update_items.call_count == 2
     assert "refresh" in frame._say.call_args.args[0].lower()
+
+
+def test_delete_never_turns_focus_into_a_marked_change():
+    row = IssueNode(2, "Focused", "open", "two", False, node_id="2")
+    frame = SimpleNamespace(
+        list=object(),
+        _wx=SimpleNamespace(WXK_ESCAPE=27, WXK_DELETE=127, WXK_SPACE=32),
+        selected_row=lambda: row,
+        _say=Mock(),
+        run=Mock(),
+    )
+    state = SimpleNamespace(frame=frame, current=lambda: True, model=True, marks=Marks({"1"}))
+    event = SimpleNamespace(
+        GetKeyCode=lambda: 127,
+        AltDown=lambda: False,
+        ControlDown=lambda: False,
+        ShiftDown=lambda: False,
+        HasAnyModifiers=lambda: False,
+    )
+    assert not tree_key(state, event, object())
+    assert tree_key(state, event, frame.list)
+    frame.run.assert_not_called()
+    assert state.marks.ids == {"1"}
+    assert "Escape" in frame._say.call_args.args[0]
+    state.marks.clear()
+    assert not tree_key(state, event, frame.list)
