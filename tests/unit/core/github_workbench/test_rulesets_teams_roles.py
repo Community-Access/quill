@@ -460,8 +460,8 @@ def test_a_list_github_hides_is_named_never_shown_as_nobody() -> None:
     warnings: list[str] = []
     rows = access_matrix.people_rows(api, "acme", warnings)
     assert warnings == [
-        "Direct access to 1 repository is shown only to its admins, so those rows leave "
-        "direct access out."
+        "Direct access to 1 repository was not read: GitHub refused this account the list, "
+        "which is shown only to admins or owners. Those rows leave direct access out."
     ]
     assert not any(r.label.startswith("kim") for r in rows)
 
