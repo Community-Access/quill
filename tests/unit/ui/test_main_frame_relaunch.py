@@ -14,7 +14,7 @@ from quill.ui.main_frame import MainFrame
 def test_relaunch_spawns_module_invocation(monkeypatch) -> None:
     frame = MainFrame.__new__(MainFrame)
     closed: list[str] = []
-    frame.frame = SimpleNamespace(Close=lambda: closed.append("close"))
+    frame.frame = SimpleNamespace(Close=lambda: closed.append("close") or True)
     commands: list[list[str]] = []
     monkeypatch.setattr("subprocess.Popen", lambda cmd, **kw: commands.append(cmd))
     monkeypatch.setattr(sys, "argv", ["S:/QUILL/quill/__main__.py", "--new-window"])
@@ -26,12 +26,23 @@ def test_relaunch_spawns_module_invocation(monkeypatch) -> None:
     assert closed == ["close"]
 
 
-def test_relaunch_failure_reports_status_and_does_not_close(monkeypatch) -> None:
+def test_relaunch_vetoed_close_spawns_nothing(monkeypatch) -> None:
     frame = MainFrame.__new__(MainFrame)
-    closed: list[str] = []
     statuses: list[str] = []
-    frame.frame = SimpleNamespace(Close=lambda: closed.append("close"))
+    frame.frame = SimpleNamespace(Close=lambda: False)
     frame._set_status = statuses.append  # type: ignore[method-assign]
+    commands: list[list[str]] = []
+    monkeypatch.setattr("subprocess.Popen", lambda cmd, **kw: commands.append(cmd))
+
+    frame._relaunch_quill()
+
+    assert commands == []
+    assert statuses and "cancelled" in statuses[0].lower()
+
+
+def test_relaunch_spawn_failure_after_close_is_swallowed(monkeypatch) -> None:
+    frame = MainFrame.__new__(MainFrame)
+    frame.frame = SimpleNamespace(Close=lambda: True)
 
     def _boom(cmd, **kw):
         raise OSError("nope")
@@ -39,6 +50,3 @@ def test_relaunch_failure_reports_status_and_does_not_close(monkeypatch) -> None
     monkeypatch.setattr("subprocess.Popen", _boom)
 
     frame._relaunch_quill()
-
-    assert closed == []
-    assert statuses and "restart" in statuses[0].lower()
