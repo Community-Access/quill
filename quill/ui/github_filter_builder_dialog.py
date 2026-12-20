@@ -14,7 +14,7 @@ nothing (GATE-13).
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from quill.core.github.filter_builder import (
@@ -40,11 +40,17 @@ class FilterBuilderDialog:
     """Build a filter; :attr:`query` and :attr:`save` are the answer after OK."""
 
     def __init__(
-        self, parent: Any, *, values: Mapping[str, Sequence[str]], initial: str = ""
+        self,
+        parent: Any,
+        *,
+        values: Mapping[str, Sequence[str]],
+        initial: str = "",
+        announce_cb: Callable[[str], None] | None = None,
     ) -> None:
         import wx
 
         self._wx = wx
+        self._announce = announce_cb or (lambda _message: None)
         self._values = {key: list(found) for key, found in values.items()}
         self.rows: list[BuilderRow] = rows_from_query(initial)
         self.query = ""
@@ -165,18 +171,31 @@ class FilterBuilderDialog:
         if operator == "between" and self.second.GetValue().strip():
             values = (*values[:1], self.second.GetValue().strip())
         if not values and operator not in ("has none", "has any"):
+            self._announce("Choose or type a value first. No condition was added.")
             self.value.SetFocus()
             return
-        self.rows.append(BuilderRow(spec.key, operator, values, spin_value(self.group) - 1))
+        row = BuilderRow(spec.key, operator, values, spin_value(self.group) - 1)
+        self.rows.append(row)
         self.value.SetValue("")
         self.second.SetValue("")
         self._refresh()
+        self._announce(f"Added: {describe_row(row)}. {self._count()}.")
+
+    def _count(self) -> str:
+        n = len(self.rows)
+        return f"{n} condition{'' if n == 1 else 's'}"
 
     def remove(self) -> None:
         index = self.conditions.GetSelection()
         if 0 <= index < len(self.rows):
+            gone = describe_row(self.rows[index])
             del self.rows[index]
             self._refresh()
+            if self.rows:
+                self.conditions.SetSelection(min(index, len(self.rows) - 1))
+            self._announce(f"Removed: {gone}. {self._count()} left.")
+        else:
+            self._announce("Select a condition to remove first.")
 
     def text(self) -> str:
         index = self.sort.GetSelection()
