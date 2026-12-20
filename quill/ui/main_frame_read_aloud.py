@@ -525,7 +525,10 @@ class ReadAloudMixin:
         # so it is gated behind a setting screen-reader users can turn off.
         if self.settings.read_aloud_follow_cursor:
             self.editor.SetSelection(start, end)
-            self.editor.SetFocus()
+            # Move focus only when nothing has it: the user may have gone to
+            # another control while the document is still being read (#4690/33).
+            if self._wx.Window.FindFocus() is None:
+                self.editor.SetFocus()
         self._set_status("Read aloud speaking")
 
     def _on_read_aloud_state_change(self, state: str) -> None:
