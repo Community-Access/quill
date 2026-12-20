@@ -595,12 +595,13 @@ follow.
   Decision: **iHeart is Class B permanently, by policy, not by gap** -
   live-drill browsing with the existing short-lived `directory_cache`, same
   posture 3.0.0 already ships. It is never seeded, never persisted into the
-  catalog database, and - a rule this reading forced - **Layer 4
-  write-through applies to Class A sources only**, so an iHeart row fetched
-  live is never upserted into the catalog either. A transient session cache
-  for the listener's own browsing is a materially different act from
-  redistributing listings in a shipped database, and the design now keeps
-  that line bright.
+  catalog database, and - a rule this reading forced - **only Class A
+  sources ever enter the catalog**, so an iHeart row fetched live is never
+  upserted into it either. (The catalog is filled only by the seed and by
+  the refresh engine below, which fetches Class A sources alone.) A
+  transient session cache for the listener's own browsing is a materially
+  different act from redistributing listings in a shipped database, and the
+  design now keeps that line bright.
 
 #### Apple Podcasts (iTunes) - why it is not measured for seeding
 
@@ -1429,14 +1430,18 @@ Layers, mirroring what shipped for scheduling elsewhere in the app:
 - **Layer 3 - manual.** Station menu: "Update Station Catalog..." - refresh
   all due sources now, announce the summary, offer the review dialog. Also
   per-source refresh from the (Phase 3) catalog status view.
-- **Layer 4 - opportunistic write-through, Class A sources only.** When a
-  live fetch of a Class-A source happens anyway (a stream re-resolve,
-  federated search), the slice it returns upserts into the catalog.
-  Freshness for free, zero extra requests. Class B results are **never**
-  written through - for TuneIn and iHeart that is a terms obligation
-  (their listings may not be entered into a persistent database), and for
-  the rest it keeps the rule simple enough to audit: the catalog contains
-  Class A rows, only.
+- **No opportunistic write-through (retired 2026-12-19, #3402).** An
+  earlier draft had a fourth layer: a live Class-A fetch made anyway (a
+  stream re-resolve, federated search) would upsert its slice into the
+  catalog. It was built as a helper but never wired to any caller, and it
+  has been removed rather than wired. Catalog freshness comes from the
+  scheduled refresh (the startup and periodic refreshes, Layers 1 and 2;
+  every 24 hours by default) and the manual "Update Station Catalog..."
+  command (Layer 3); a live fetch never writes to the catalog. Class B
+  results never enter it either - for TuneIn and iHeart that is a terms
+  obligation (their listings may not be entered into a persistent
+  database), and for the rest it keeps the rule simple enough to audit: the
+  catalog contains Class A rows, only.
 
 Mechanics:
 
@@ -1475,7 +1480,8 @@ branch:
                       (rankings are the one thing that should stay live-first)
 
 Fallback ladder per branch: catalog (if enabled and present) -> live fetch
-(which also write-throughs) -> `directory_cache` stale tier -> the existing
+(read-only: it never writes to the catalog, which the scheduled and manual
+refreshes keep current) -> `directory_cache` stale tier -> the existing
 honest empty-state messages. `last_error_was_network` semantics unchanged.
 
 Find Stations gains an FTS lane: local matches appear instantly as the first
@@ -1701,8 +1707,10 @@ browses instantly; suite green; installer size within budget.
 
 #### Phase 2 - it stays fresh, and says so (2 PRs)
 
-4. Refresh engine: startup toggle, interval, staggering, tombstones,
-   write-through; the two new Preferences checkboxes; minute-tick wiring.
+4. Refresh engine: startup toggle, interval, staggering, tombstones;
+   the two new Preferences checkboxes; minute-tick wiring. (Write-through
+   was planned here and retired in 2026-12, #3402: freshness comes from the
+   24-hour scheduled refresh and "Update Station Catalog...".)
 5. "Update Station Catalog..." command, summary model, spoken summary,
    review dialog; inventories regenerated.
 
@@ -1855,7 +1863,8 @@ were fetched and measured today.
   Section 23's "enter into a database... distribute" bars seeding or
   persisting iHeart listings; iHeart set to Class B permanently, and Layer 4
   write-through narrowed to Class A sources only so the catalog database
-  provably contains nothing terms-encumbered.
+  provably contains nothing terms-encumbered. (Layer 4 was later retired
+  outright, 2026-12-19, #3402: it never had a caller.)
 - 2026-08-15 (later, from the prototype): swap design changed to generation
   files plus a pointer after `os.replace` over an open database failed on
   Windows; seed budget halved to 10 MB on a measured 6.4 MB; URL-only merging
