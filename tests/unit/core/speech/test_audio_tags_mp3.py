@@ -192,3 +192,23 @@ def test_a_missing_mp3_is_refused_with_the_coded_error(tmp_path: Path) -> None:
     with pytest.raises(audio_tags.TagWriteError):
         audio_tags.write_tags(tmp_path / "gone.mp3", audio_tags.AudioTags())
     assert not (tmp_path / "gone.mp3").exists()
+
+
+def test_chapters_still_reach_the_writer_when_the_version_pre_read_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Choosing the ID3 version is best effort: it must never skip the write."""
+    from quill.core.speech import audio_tags_core, chapters
+
+    def unreadable(_path):
+        raise audio_tags_core.TagReadError("cannot read")
+
+    seen: list[object] = []
+
+    def writer(path, chapter_list, **kwargs):
+        seen.append(kwargs.get("v2_version"))
+
+    monkeypatch.setattr(chapters, "read_mp3_tags", unreadable)
+    monkeypatch.setattr(audio_tags_core, "write_mp3_chapters", writer)
+    write_mp3_chapters(tmp_path / "x.mp3", [Chapter(index=0, title="A", start_ms=0, end_ms=10)])
+    assert seen == [None]

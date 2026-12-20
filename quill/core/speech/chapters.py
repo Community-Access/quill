@@ -130,7 +130,12 @@ def write_mp3_chapters(
     """
     try:
         if v2_version is None:
-            v2_version = preferred_id3_version(read_mp3_tags(Path(path)))
+            # Best effort: a file that cannot be read is the shared writer's to
+            # report (it raises its own error), not a reason to skip the write.
+            try:
+                v2_version = preferred_id3_version(read_mp3_tags(Path(path)))
+            except AudioTagError:
+                v2_version = None
         _core.write_mp3_chapters(Path(path), chapters, toc_title=toc_title, v2_version=v2_version)
         if v2_version == 3:
             keep_years_v23(Path(path))
