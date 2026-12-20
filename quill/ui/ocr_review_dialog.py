@@ -37,14 +37,27 @@ class OcrReviewDialog:
     ID_INSERT = 5100  # wx.ID_OK (affirmative / default)
     ID_DISCARD = 5101  # wx.ID_CANCEL (escape)
     ID_COPY = 5102  # wx.ID_APPLY (middle action)
+    #: Not a standard id on purpose: the retry button sits beside the standard
+    #: button row, not inside it, so its id must not be one wx would reposition.
+    ID_RETRY = 5110
 
-    def __init__(self, parent: object, title: str, text: str) -> None:
+    def __init__(
+        self,
+        parent: object,
+        title: str,
+        text: str,
+        *,
+        allow_retry: bool = False,
+        text_label: str = "Recognized text",
+    ) -> None:
         """Create an OCR review dialog.
 
         Args:
             parent: The parent window (typically MainFrame).
             title: The dialog title.
             text: The rendered OCR result text to display.
+            allow_retry: Offer "Try a different prompt..." (returns ``ID_RETRY``).
+            text_label: Name of the text box, for text that is not OCR output.
         """
         # Defer wx import to avoid import-time dependency on wx when testing
         import wx
@@ -64,16 +77,16 @@ class OcrReviewDialog:
         # Instructions at the top
         intro = wx.StaticText(
             panel,
-            label="Review the recognized text below, then choose Insert, Copy, or Discard.",
+            label=f"Review the {text_label.lower()} below, then choose Insert, Copy, or Discard.",
         )
         root.Add(intro, 0, wx.EXPAND | wx.ALL, 10)
 
         # Main text display (multiline readonly TextCtrl for screen-reader review)
-        label = wx.StaticText(panel, label="Recognized text")
+        label = wx.StaticText(panel, label=text_label)
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         self.text_ctrl = wx.TextCtrl(panel, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        set_accessible_name(self.text_ctrl, "Recognized text")
+        set_accessible_name(self.text_ctrl, text_label)
         self.text_ctrl.SetMinSize(dip_size(self.text_ctrl, 760, 440))
         root.Add(self.text_ctrl, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -95,6 +108,11 @@ class OcrReviewDialog:
         button_sizer.AddButton(discard_btn)
         button_sizer.Realize()
         insert_btn.SetDefault()
+        if allow_retry:
+            retry_btn = wx.Button(panel, id=self.ID_RETRY, label="Try a different &prompt...")
+            retry_btn.SetHelpText("Describe the picture again in a different style.")
+            retry_btn.Bind(wx.EVT_BUTTON, lambda _e: self._end(self.ID_RETRY))
+            root.Add(retry_btn, 0, wx.LEFT | wx.RIGHT, 10)
         root.Add(button_sizer, 0, wx.EXPAND | wx.ALL, 10)
 
         panel.SetSizer(root)

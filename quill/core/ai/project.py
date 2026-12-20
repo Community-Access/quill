@@ -29,9 +29,12 @@ import fnmatch
 import hashlib
 import os
 import re
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+
+import regex as regex_module
 
 from quill.core.error_codes import CodedError
 
@@ -54,6 +57,9 @@ MAX_READ_LINES = 400
 MAX_LIST_ENTRIES = 600
 #: The most hits one search returns.
 MAX_SEARCH_HITS = 200
+_MAX_PATTERN_LENGTH = 1024
+_SEARCH_SECONDS = 10.0
+_LINE_SECONDS = 0.1
 #: Files bigger than this are never read whole or searched.
 MAX_FILE_BYTES = 2 * 1024 * 1024
 
@@ -485,12 +491,20 @@ class Project:
     ) -> list[SearchHit]:
         if not query:
             return []
+        if regex and len(query) > _MAX_PATTERN_LENGTH:
+            raise ProjectError("Choose a shorter project search pattern.")
+        deadline = time.monotonic() + _SEARCH_SECONDS
         try:
-            pattern = re.compile(query if regex else re.escape(query), re.IGNORECASE)
-        except re.error as error:
+            pattern = regex_module.compile(
+                query if regex else re.escape(query), regex_module.IGNORECASE
+            )
+        except (regex_module.error, OverflowError, RecursionError) as error:
             raise ProjectError(f"That search pattern is not valid: {error}") from error
         hits: list[SearchHit] = []
+        timeout_message = "Project search timed out, try a simpler pattern or a smaller folder."
         for rel, path in self.files():
+            if time.monotonic() >= deadline:
+                raise ProjectError(timeout_message)
             if glob and not fnmatch.fnmatch(rel, glob) and not fnmatch.fnmatch(path.name, glob):
                 continue
             try:
@@ -500,7 +514,14 @@ class Project:
             except (OSError, ProjectError):
                 continue
             for number, line in enumerate(text.splitlines(), start=1):
-                if pattern.search(line):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise ProjectError(timeout_message)
+                try:
+                    match = pattern.search(line, timeout=min(remaining, _LINE_SECONDS))
+                except TimeoutError as error:
+                    raise ProjectError(timeout_message) from error
+                if match:
                     hits.append(SearchHit(rel, number, scrub(line.strip())[:240]))
                     if len(hits) >= limit:
                         return hits

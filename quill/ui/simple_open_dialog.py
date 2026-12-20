@@ -26,6 +26,7 @@ native dialog" from "user cancelled".
 
 from __future__ import annotations
 
+import stat
 import sys
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -143,10 +144,8 @@ class SimpleOpenDialog:
         # An empty path means "parent directory".
         self._rows: list[tuple[Path | None, bool]] = []
 
-        # Start in ``initial_dir`` if it exists and is a directory; otherwise
-        # fall back to the user's home directory.
-        start = initial_dir if initial_dir is not None and initial_dir.is_dir() else None
-        self._cwd: Path = start or Path.home()
+        self._cwd = initial_dir or Path.home()
+        self._request: object | None = None
 
         self._filter_index: int = 0
         if 0 <= initial_filter < len(_FILTERS):
@@ -237,14 +236,13 @@ class SimpleOpenDialog:
         self._list.Bind(wx.EVT_LISTBOX_DCLICK, self._on_activate)
         self._list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
         self._path_ctrl.Bind(wx.EVT_KEY_DOWN, self._on_path_key)
+        self._btn_ok.Bind(wx.EVT_BUTTON, self._on_activate)
         self._btn_up.Bind(wx.EVT_BUTTON, self._on_up)
         self._btn_hidden.Bind(wx.EVT_TOGGLEBUTTON, self._on_hidden_toggle)
         self._btn_recent.Bind(wx.EVT_BUTTON, self._on_recent)
         self._btn_fallback.Bind(wx.EVT_BUTTON, self._on_fallback)
 
-        # Populate initial state. We populate the list before showing so the
-        # initial focus target is computed against real content.
-        self._populate()
+        self._populate(initial=True)
 
     # ------------------------------------------------------------------
     # Public API
@@ -261,19 +259,14 @@ class SimpleOpenDialog:
             self.dialog.CentreOnParent()
             self._path_ctrl.SetFocus()
             self._path_ctrl.SetSelection(-1, -1)  # select all for easy overwrite
-            result = show_modal_dialog(
+            show_modal_dialog(
                 self.dialog,
                 _("Open File"),
                 announce=self._announce,
             )
-            # Honour the explicit focus we set in show() even if the modal
-            # helper moved it.
-            if result == wx.ID_OK:
-                # If the user pressed OK without double-clicking, use the
-                # current list selection.
-                self._accept_from_selection()
             return self._result
         finally:
+            self._request = None
             self.dialog.Destroy()
 
     # ------------------------------------------------------------------
@@ -281,9 +274,8 @@ class SimpleOpenDialog:
     # ------------------------------------------------------------------
 
     def _on_path_changed(self, _event: wx.Event) -> None:
-        # We don't auto-navigate on every keystroke (it would steal focus
-        # from the path field). Instead, only update the list display when
-        # the user presses Enter or Tab-out. For now, just clear errors.
+        # A typed edit supersedes an earlier path lookup.
+        self._request = None
         self._set_status("")
 
     def _on_path_enter(self, _event: wx.Event) -> None:
@@ -296,21 +288,35 @@ class SimpleOpenDialog:
         if not text:
             return
         candidate = Path(text).expanduser()
-        if not candidate.exists():
-            self._set_status(_("Error: path does not exist: ") + text, error=True)
-            return
-        if candidate.is_file():
-            self._result = SimpleOpenResult.opened(candidate.resolve())
-            self.dialog.EndModal(wx.ID_OK)
-            return
-        if candidate.is_dir():
-            self._cwd = candidate.resolve()
-            self._path_ctrl.SetValue(str(self._cwd))
-            self._populate()
-            self._list.SetFocus()
-            self._list.SetSelection(0)
-            return
-        self._set_status(_("Error: not a file or directory: ") + text, error=True)
+        self._resolve_path(candidate)
+
+    def _resolve_path(self, candidate: Path) -> None:
+        from quill.ui.folder_request import request_folder
+
+        def read():
+            path = candidate.resolve(strict=True)
+            return path, path.stat().st_mode
+
+        def resolved(result):
+            path, mode = result
+            if stat.S_ISREG(mode):
+                self._result = SimpleOpenResult.opened(path)
+                self.dialog.EndModal(wx.ID_OK)
+            elif stat.S_ISDIR(mode):
+                self._cwd = path
+                self._path_ctrl.ChangeValue(str(path))
+                self._populate()
+                self._list.SetFocus()
+            else:
+                failed()
+
+        def failed():
+            self._set_status(
+                _("The path does not exist or cannot be opened. Check the path and try again."),
+                error=True,
+            )
+
+        request_folder(self, self.dialog, read, resolved, failed)
 
     def _on_path_key(self, event: wx.KeyEvent) -> None:
         # Ctrl+L is a no-op here because focus is already in the path field,
@@ -372,15 +378,9 @@ class SimpleOpenDialog:
                 self._path_ctrl.SetValue(str(self._cwd))
                 self._populate()
             return
-        if path is not None and path.is_file():
+        if path is not None:
             self._result = SimpleOpenResult.opened(path)
             self.dialog.EndModal(wx.ID_OK)
-
-    def _accept_from_selection(self) -> None:
-        if self._result.cancelled and not self._result.fallback:
-            # The user pressed OK without double-clicking. If a file is
-            # selected, accept it; otherwise leave the result as cancelled.
-            self._activate_selected()
 
     # ------------------------------------------------------------------
     # Toolbar handlers
@@ -411,18 +411,7 @@ class SimpleOpenDialog:
         menu.Destroy()
 
     def _open_recent(self, path: Path) -> None:
-        if not path.exists():
-            self._set_status(_("Error: path no longer exists: ") + str(path), error=True)
-            return
-        if path.is_file():
-            self._result = SimpleOpenResult.opened(path.resolve())
-            self.dialog.EndModal(wx.ID_OK)
-            return
-        if path.is_dir():
-            self._cwd = path.resolve()
-            self._path_ctrl.SetValue(str(self._cwd))
-            self._populate()
-            return
+        self._resolve_path(path)
 
     def _on_fallback(self, _event: wx.Event) -> None:
         self._result = SimpleOpenResult.use_native()
@@ -445,53 +434,61 @@ class SimpleOpenDialog:
     # List population
     # ------------------------------------------------------------------
 
-    def _populate(self) -> None:
-        labels: list[str] = []
-        self._rows = []
-        if self._cwd.parent != self._cwd:
-            labels.append(".. (parent directory)")
-            self._rows.append((None, True))
-        try:
-            entries = sorted(self._cwd.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower()))
-        except PermissionError:
-            self._set_status(_("Error: permission denied: ") + str(self._cwd), error=True)
-            entries = []
-        except OSError as exc:
-            self._set_status(_("Error: cannot read directory: ") + str(exc), error=True)
-            entries = []
+    def _populate(self, *, initial: bool = False) -> None:
+        from quill.ui.folder_request import request_folder
+
+        folder = self._cwd
+        hidden = self._show_hidden
         allowed = _FILTERS[self._filter_index][1]
-        for entry in entries:
-            name = entry.name
-            if not self._show_hidden and self._is_hidden(name, entry):
-                continue
-            if entry.is_dir():
-                labels.append(f"[dir] {name}")
-                self._rows.append((entry, True))
-            elif entry.is_file() and _file_matches_filter(entry, allowed):
-                labels.append(f"      {name}")
-                self._rows.append((entry, False))
-        self._list.Set(labels)
-        if labels:
-            self._list.SetSelection(0)
-        self._set_status(self._cwd_str_with_count(len(self._rows)))
+        self._rows = []
+        self._list.Set([])
+        self._status.SetLabel(_("Loading folder..."))
 
-    @staticmethod
-    def _is_hidden(name: str, entry: Path) -> bool:
-        if name.startswith("."):
-            return True
-        # Windows: treat the hidden attribute as hidden.
-        try:
-            if entry.is_file() or entry.is_dir():
-                attrs = entry.stat().st_file_attributes  # type: ignore[attr-defined]
-                if attrs & 0x2:  # FILE_ATTRIBUTE_HIDDEN
-                    return True
-        except (AttributeError, OSError):
-            pass
-        return False
+        def read():
+            rows = []
+            for entry in folder.iterdir():
+                if not hidden and entry.name.startswith("."):
+                    continue
+                try:
+                    info = entry.stat()
+                except FileNotFoundError:
+                    continue
+                if not hidden and getattr(info, "st_file_attributes", 0) & 2:
+                    continue
+                is_dir = stat.S_ISDIR(info.st_mode)
+                if is_dir or (stat.S_ISREG(info.st_mode) and _file_matches_filter(entry, allowed)):
+                    rows.append((entry, is_dir))
+            return sorted(rows, key=lambda pair: (not pair[1], pair[0].name.lower()))
 
-    def _cwd_str_with_count(self, n: int) -> str:
-        # Status line summary of the current directory plus visible count.
-        return f"{self._cwd}  ({n} entries)"
+        def deliver(rows):
+            if rows is None and initial and folder != Path.home():
+                self._cwd = Path.home()
+                self._path_ctrl.ChangeValue(str(self._cwd))
+                self._set_status(
+                    _("Cannot open the starting folder. Choose a folder from Home."), error=True
+                )
+                self._populate()
+                return
+            labels = []
+            if folder.parent != folder:
+                labels.append(".. (parent directory)")
+                self._rows.append((None, True))
+            if rows is not None:
+                self._rows.extend(rows)
+                labels.extend(
+                    ("[dir] " if directory else "      ") + entry.name for entry, directory in rows
+                )
+            self._list.Set(labels)
+            if labels:
+                self._list.SetSelection(0)
+            if rows is None:
+                self._set_status(
+                    _("Cannot read this directory. Choose another folder or try again."), error=True
+                )
+            else:
+                self._set_status(f"{folder}  ({len(self._rows)} entries)")
+
+        request_folder(self, self.dialog, read, deliver, lambda: deliver(None))
 
     # ------------------------------------------------------------------
     # Status line

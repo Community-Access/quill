@@ -101,3 +101,15 @@ def test_turns_merge_consecutive_same_speaker() -> None:
     md = formatters.to_markdown(result)
     assert "**Speaker 1:** one two" in md
     assert "**Speaker 2:** three" in md
+
+
+def test_json_segments_carry_their_speaker() -> None:
+    """#4708 row 20 (#3337): the JSON export names speakers like SRT/VTT do."""
+    payload = json.loads(formatters.to_json(_DIARIZED))
+    assert [seg["speaker"] for seg in payload["segments"]] == ["Speaker 1", "Speaker 2"]
+    assert payload["segments"][0]["text"] == "Hi there"
+
+
+def test_json_without_speakers_keeps_its_shape() -> None:
+    payload = json.loads(formatters.to_json(_RESULT))
+    assert all("speaker" not in seg for seg in payload["segments"])

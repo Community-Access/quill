@@ -189,6 +189,33 @@ def test_run_agent_on_progress_called(monkeypatch: pytest.MonkeyPatch) -> None:
     assert calls[0] == "Generating..."
 
 
+def test_refine_pass_keeps_the_system_prompt_and_markdown_clause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # #2899: the second pass answers to the same instructions as the first.
+    import quill.core.ai.agent_session as ag
+    from quill.core.ai.custom_instructions import MARKDOWN_PRESERVATION
+
+    calls: list[tuple[str, str]] = []
+    responses = iter([("first draft", None), ("refined draft", None)])
+
+    def fake(conn, key, prompt, **kw):  # type: ignore[no-untyped-def]
+        calls.append((prompt, kw.get("system_prompt", "")))
+        return next(responses)
+
+    monkeypatch.setattr(ag, "generate_assistant_response", fake)
+    ctx = _make_ctx()
+    ctx.markdown = True
+    result = run_agent(ctx, refine=True)
+
+    assert result.final_output == "refined draft"
+    (first_prompt, first_system), (refine_prompt, refine_system) = calls
+    assert MARKDOWN_PRESERVATION in first_system
+    assert refine_system == first_system
+    assert "first draft" in refine_prompt
+    assert first_prompt in refine_prompt
+
+
 def test_run_agent_refine_fallback_on_refine_error(monkeypatch: pytest.MonkeyPatch) -> None:
     import quill.core.ai.agent_session as ag
 

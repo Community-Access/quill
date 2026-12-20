@@ -241,3 +241,74 @@ def test_timeout_aborts_before_input() -> None:
     assert result.status is OperationStatus.TIMEOUT
     assert result.reason is ExternalTextReason.TIMEOUT
     assert not delivered
+
+
+class _RefusingClipboard(FakeClipboard):
+    def write(self, items: Sequence[ClipboardItem]) -> bool:
+        del items
+        return False
+
+
+def test_clipboard_replacement_keeps_typed_text_when_clipboard_write_fails() -> None:
+    # #4711 B03: the payload is committed to the clipboard before anything is
+    # erased, so a refused write leaves the typed abbreviation on screen.
+    target = _target()
+    clipboard = _RefusingClipboard()
+    events: list[tuple[str, int]] = []
+
+    transaction = TextTransaction(
+        lambda: target,
+        clipboard=clipboard,
+        send_backspaces=lambda count: events.append(("backspaces", count)) or InjectionResult(2, 2),
+        send_paste=lambda: events.append(("paste", 0)) or InjectionResult(4, 4),
+    )
+
+    result = transaction.replace_typed_text("replacement", backspace_count=3, use_clipboard=True)
+
+    assert result.status is not OperationStatus.APPLIED
+    assert events == []
+    assert clipboard.items == (ClipboardItem(CF_UNICODETEXT, b"before\x00\x00"),)
+
+
+def test_clipboard_replacement_restores_clipboard_when_erase_is_partial() -> None:
+    target = _target()
+    clipboard = FakeClipboard()
+    pasted: list[bool] = []
+
+    transaction = TextTransaction(
+        lambda: target,
+        clipboard=clipboard,
+        send_backspaces=lambda _count: InjectionResult(6, 3),
+        send_paste=lambda: pasted.append(True) or InjectionResult(4, 4),
+    )
+
+    result = transaction.replace_typed_text("replacement", backspace_count=3, use_clipboard=True)
+
+    assert result.status is OperationStatus.FAILED
+    assert result.reason is ExternalTextReason.PARTIAL_INJECTION
+    assert not pasted
+    assert clipboard.writes[-1] == (ClipboardItem(CF_UNICODETEXT, b"before\x00\x00"),)
+
+
+def test_clipboard_replacement_writes_before_erasing_then_pastes() -> None:
+    target = _target()
+    events: list[str] = []
+
+    class _RecordingClipboard(FakeClipboard):
+        def write(self, items: Sequence[ClipboardItem]) -> bool:
+            events.append("write")
+            return super().write(items)
+
+    clipboard = _RecordingClipboard()
+    transaction = TextTransaction(
+        lambda: target,
+        clipboard=clipboard,
+        send_backspaces=lambda _count: events.append("erase") or InjectionResult(6, 6),
+        send_paste=lambda: events.append("paste") or InjectionResult(4, 4),
+    )
+
+    result = transaction.replace_typed_text("replacement", backspace_count=3, use_clipboard=True)
+
+    assert result.status is OperationStatus.APPLIED
+    assert events == ["write", "erase", "paste", "write"]
+    assert clipboard.items == (ClipboardItem(CF_UNICODETEXT, b"before\x00\x00"),)

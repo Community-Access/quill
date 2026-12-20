@@ -45,7 +45,9 @@ cue out at exactly the moment somebody is halfway through typing one.
 from __future__ import annotations
 
 import re
+from bisect import bisect_left
 from dataclasses import dataclass
+from functools import lru_cache
 
 __all__ = [
     "BULLET",
@@ -300,10 +302,8 @@ def _is_thematic_break(line: str) -> bool:
 
 
 def _line_index_for(lines: list[_Line], offset: int) -> int:
-    for index, line in enumerate(lines):
-        if offset <= line.end:
-            return index
-    return max(0, len(lines) - 1)
+    index = bisect_left(lines, offset, key=lambda line: line.end)
+    return min(index, max(0, len(lines) - 1))
 
 
 def _next_non_blank(lines: list[_Line], start: int) -> int | None:
@@ -347,8 +347,17 @@ def _owning_item(lines: list[_Line], index: int) -> int | None:
     return None
 
 
+@lru_cache(maxsize=1)
+def _markdown_lines(text: str) -> list[_Line]:
+    """Share the last immutable text revision between status and speech.
+
+    The line records are frozen. Consumers only read this private list.
+    """
+    return _scan_markdown(text)
+
+
 def _markdown_context(text: str, offset: int) -> ListContext | None:
-    lines = _scan_markdown(text)
+    lines = _markdown_lines(text)
     if not lines:
         return None
     item_index = _owning_item(lines, _line_index_for(lines, offset))

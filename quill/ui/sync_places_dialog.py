@@ -32,6 +32,7 @@ what went out, and whether two machines disagreed about a place.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -43,6 +44,13 @@ from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
+
+
+def _start_io(work: Callable[[], None]) -> None:
+    threading.Thread(
+        target=work, daemon=True
+    ).start()  # GATE-40-OK: one folder query or manual sync, posts via CallAfter.
+
 
 TITLE = "Carry My Place Between Machines"
 
@@ -77,7 +85,7 @@ class SyncPlacesDialog:
         *,
         config: PlacesConfig,
         on_save: Callable[[PlacesConfig, str], None] | None = None,
-        sync_now: Callable[[PlacesConfig, str], str] | None = None,
+        prepare_sync: Callable[[PlacesConfig, str], Callable[[], Callable[[], str]]] | None = None,
         announce: Callable[[str], None] | None = None,
         show_modal_dialog: Callable[[Any, str], int] | None = None,
         pick_folder: Callable[[], str] | None = None,
@@ -88,7 +96,9 @@ class SyncPlacesDialog:
         self._wx = wx
         self._config = config
         self._on_save = on_save
-        self._sync_now = sync_now
+        self._prepare_sync = prepare_sync
+        self._closed = self._syncing = False
+        self._probe: Any = None
         self._announce = announce or (lambda _m: None)
         self._show_modal_dialog = show_modal_dialog
         self._pick_folder = pick_folder
@@ -241,13 +251,39 @@ class SyncPlacesDialog:
         to already understand the thing they are setting up.
         """
         folder = self._folder.GetValue().strip()
-        joining = bool(folder) and vault_file.exists(folder)
-        self._heading.SetLabel(JOIN_VAULT_HEADING if joining else NEW_VAULT_HEADING)
-        # Making a fresh phrase for a folder that already has one can only
-        # produce a phrase that will be rejected, so the button says so by
-        # being unavailable rather than by failing after it is pressed.
-        self._make_btn.Enable(not joining)
-        self._dialog.Layout()
+        if self._probe is not None:
+            self._probe.Stop()
+            self._probe = None
+        token = self._probe_token = object()
+
+        def apply(joining: bool | None) -> None:
+            if (
+                self._closed
+                or token is not self._probe_token
+                or folder != self._folder.GetValue().strip()
+            ):
+                return
+            if joining is None:
+                self._set_status("Could not check this folder. Choose an accessible folder.")
+                return
+            self._heading.SetLabel(JOIN_VAULT_HEADING if joining else NEW_VAULT_HEADING)
+            self._make_btn.Enable(not joining)
+            self._dialog.Layout()
+
+        if not folder:
+            apply(False)
+            return
+        self._make_btn.Enable(False)
+        self._heading.SetLabel("Checking the folder...")
+
+        def probe() -> None:
+            try:
+                joining: bool | None = vault_file.exists(folder)
+            except OSError:
+                joining = None
+            self._wx.CallAfter(apply, joining)
+
+        self._probe = self._wx.CallLater(350, lambda: _start_io(probe))
 
     def config(self) -> PlacesConfig:
         """What the fields currently say, as a config record."""
@@ -383,14 +419,14 @@ class SyncPlacesDialog:
         self._announce(recovery_phrase.spoken(phrase))
         return True
 
-    def _validate(self) -> str:
+    def _validate(self, *, check_folder: bool = True) -> str:
         """Everything wrong with the form, as one sentence, or ""."""
         config = self.config()
         if not config.enabled:
             return ""
         if not config.remote_dir:
             return "Choose a folder both machines can see first."
-        if not Path(config.remote_dir).is_dir():
+        if check_folder and not Path(config.remote_dir).is_dir():
             return "That folder does not exist. Choose one both machines can see."
         if not config.encrypted and not config.interchange:
             return "Choose at least one thing to put in that folder."
@@ -401,6 +437,9 @@ class SyncPlacesDialog:
         return recovery_phrase.describe_problem(self._phrase.GetValue())
 
     def _on_save_clicked(self, event: Any) -> None:
+        if self._syncing:
+            self._set_status("Wait for Sync Now to finish before saving.")
+            return
         problem = self._validate()
         if problem:
             # Never closes on a form that would not work: saving a half-set-up
@@ -413,21 +452,52 @@ class SyncPlacesDialog:
 
     def sync(self) -> bool:
         """Run one sync now and report what it did."""
-        problem = self._validate()
+        if self._syncing:
+            return False
+        problem = self._validate(check_folder=False)
         if problem:
             self._set_status(problem)
             return False
-        if self._sync_now is None:
+        if self._prepare_sync is None:
             self._set_status("Syncing is not available here.")
             return False
         config = self.config()
         if not config.enabled:
             self._set_status("Turn on carrying your place first.")
             return False
+        work = self._prepare_sync(config, recovery_phrase.normalise(self._phrase.GetValue()))
+        self._syncing = True
+        self._sync_btn.Enable(False)
         self._set_status("Syncing...")
-        said = self._sync_now(config, recovery_phrase.normalise(self._phrase.GetValue()))
-        self._set_status(said)
-        self._sync_heading()
+
+        def done(finish: Callable[[], str]) -> None:
+            self._syncing = False
+            self._config.device_id = config.device_id
+            self._config.local_only = list(config.local_only)
+            if self._closed:
+                return
+            self._sync_btn.Enable(True)
+            self._set_status(finish())
+            self._sync_heading()
+
+        def run() -> None:
+            try:
+                if not Path(config.remote_dir).is_dir():
+                    self._wx.CallAfter(
+                        done,
+                        lambda: "That folder does not exist. Choose one both machines can see.",
+                    )
+                    return
+                result = work()
+            except Exception:
+                self._wx.CallAfter(
+                    done,
+                    lambda: "Sync did not finish. Check the shared folder before trying again.",
+                )
+                return
+            self._wx.CallAfter(done, result)
+
+        _start_io(run)
         return True
 
     def show(self) -> int:
@@ -437,4 +507,7 @@ class SyncPlacesDialog:
                 return int(self._show_modal_dialog(self._dialog, TITLE))
             return int(self._dialog.ShowModal())  # dialog_button_contract: exempt
         finally:
+            self._closed = True
+            if self._probe is not None:
+                self._probe.Stop()
             self._dialog.Destroy()

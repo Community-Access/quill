@@ -120,20 +120,46 @@ def list_files_in_favorites(
     results: list[FavoriteFile] = []
     for folder, label in zip(vault.folders, names, strict=True):
         root = Path(folder)
+        if recursive:
+            # The cap bounds the *walk*, not just the result: the tree is read
+            # lazily and the walk stops at the cap, and only what was kept is
+            # sorted. Sorting ``rglob`` first built and sorted the whole tree
+            # before the cap could help.
+            remaining = _RECURSIVE_SCAN_CAP - len(results)
+            found = _walk_files_capped(root, remaining)
+            found.sort(key=lambda p: p.name.lower())
+            results.extend(FavoriteFile(path=entry, folder_label=label) for entry in found)
+            if len(results) >= _RECURSIVE_SCAN_CAP:
+                return results
+            continue
         try:
-            entries = (
-                sorted(root.rglob("*"), key=lambda p: p.name.lower())
-                if recursive
-                else sorted(root.iterdir(), key=lambda p: p.name.lower())
-            )
+            entries = sorted(root.iterdir(), key=lambda p: p.name.lower())
         except OSError:
             continue
         for entry in entries:
             if entry.is_file():
                 results.append(FavoriteFile(path=entry, folder_label=label))
-                if recursive and len(results) >= _RECURSIVE_SCAN_CAP:
-                    return results
     return results
+
+
+def _walk_files_capped(root: Path, limit: int) -> list[Path]:
+    """Up to *limit* files under *root*, stopping the walk as soon as it has them.
+
+    An unreadable folder, or one that fails part-way, gives what was found
+    before the failure (the favorite may be on a drive that went offline).
+    """
+    found: list[Path] = []
+    if limit <= 0:
+        return found
+    try:
+        for entry in root.rglob("*"):
+            if entry.is_file():
+                found.append(entry)
+                if len(found) >= limit:
+                    break
+    except OSError:
+        pass
+    return found
 
 
 def filter_favorite_files(files: list[FavoriteFile], query: str) -> list[FavoriteFile]:

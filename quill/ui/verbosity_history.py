@@ -12,7 +12,7 @@ from collections.abc import Callable
 import wx
 
 from quill.core.verbosity.history import AnnouncementHistory
-from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
 
 __all__ = ["VerbosityHistoryDialog"]
@@ -138,6 +138,21 @@ class VerbosityHistoryDialog:
             self._announce(entry.trace.to_text())
 
     def _on_clear(self) -> None:
+        if not self._entries:
+            self._announce("History is already empty.")
+            return
+        # Clearing cannot be undone, so it asks first, with No as the default
+        # (the same contract as Delete in the template library).
+        count = len(self._entries)
+        noun = "announcement" if count == 1 else "announcements"
+        confirm = show_message_box(
+            f"Clear all {count} {noun} from the history? This cannot be undone.",
+            "Clear history",
+            wx.YES_NO | wx.ICON_QUESTION | wx.NO_DEFAULT,
+            self.dialog,
+        )
+        if confirm not in (wx.YES, wx.ID_YES):
+            return
         self._history.clear()
         self._entries = []
         self._repopulate()

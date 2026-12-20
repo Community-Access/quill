@@ -18,6 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from quill.core.error_codes import CodedError
+from quill.core.skill_run_limit import StepBudget
 
 SQP_SCHEMA = "quill.skill/1"
 
@@ -335,6 +336,7 @@ def parse_skill(source: str) -> SkillPack:
 
     Raises :class:`SkillValidationError` on structural problems.
     """
+    source = source.replace("\r\n", "\n").replace("\r", "\n")  # CRLF keeps blocks
     meta, body = _parse_frontmatter(source)
     errors: list[str] = []
 
@@ -533,7 +535,7 @@ def run_skill(
     it receives the final prompt string and must return the response text.
 
     Raises ``RecursionError`` when nested skill depth exceeds
-    :data:`_MAX_SKILL_DEPTH`.
+    :data:`_MAX_SKILL_DEPTH`; a looping condition raises ``SkillRunLimitError``.
     """
     if depth > _MAX_SKILL_DEPTH:
         raise RecursionError(f"Skill nesting depth {depth} exceeds maximum ({_MAX_SKILL_DEPTH})")
@@ -544,9 +546,11 @@ def run_skill(
     # Build a mutable context that gets step outputs added as we run
     ctx = dict(context)
 
+    budget = StepBudget(pack.name)
     current_step_index = 1
     while current_step_index <= len(pack.steps):
         step = pack.steps[current_step_index - 1]
+        budget.visit(step, results)
 
         # Determine the prompt to send
         if step.use_prompt:

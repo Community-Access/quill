@@ -56,8 +56,10 @@ def test_a_binary_file_is_refused(store: Path, tmp_path: Path) -> None:
 
 def test_a_good_file_still_imports(store: Path, tmp_path: Path) -> None:
     source = tmp_path / "incoming.json"
-    source.write_text(json.dumps({"edit.find": _free_chord()}), encoding="utf-8")
-    assert import_keymap(source)["edit.find"] == _free_chord()
+    # skip=1: the store already gave _free_chord() to file.new, and an import
+    # no longer takes a chord the user chose for a command it does not name (#3047).
+    source.write_text(json.dumps({"edit.find": _free_chord(skip=1)}), encoding="utf-8")
+    assert import_keymap(source)["edit.find"] == _free_chord(skip=1)
 
 
 def test_the_menu_command_keeps_the_keymap_and_says_why(

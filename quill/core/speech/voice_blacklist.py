@@ -11,6 +11,13 @@ considered blacklisted once it has failed at least ``threshold`` times (default 
 so a single hard failure is enough to skip it next time, while the count is kept so
 a caller could require repeated failures if it prefers.
 
+Only a failure that blames the voice is recorded (:func:`blames_voice`): a
+cancelled run, a dropped connection, a timeout, a rate limit, a busy server or a
+rejected key says nothing about the voice and is never remembered (#3318,
+#3368). And nothing is remembered for ever: an entry stops counting
+:data:`DEFAULT_EXPIRY_S` after its last failure and is dropped on the next load,
+so a voice the user has since repaired comes back by itself.
+
 ``wx``-free and strict-typed. Persistence is atomic JSON in the app data dir
 (:func:`default_path`); a missing or corrupt file is treated as an empty blacklist
 — a robustness aid must never itself block an export.
@@ -18,6 +25,8 @@ a caller could require repeated failures if it prefers.
 
 from __future__ import annotations
 
+import asyncio
+import concurrent.futures
 import threading
 import time
 from dataclasses import dataclass, field
@@ -28,6 +37,54 @@ from typing import Any
 # failure is enough — the voice is unusable until the user fixes it (and the count
 # lets a stricter caller wait for repeats if it wants).
 DEFAULT_THRESHOLD = 1
+
+#: How long a recorded failure keeps a voice out of later runs. A voice that is
+#: really broken costs one failed attempt a day; one that failed for a reason
+#: :func:`blames_voice` could not see is back by tomorrow (#3318).
+DEFAULT_EXPIRY_S = 24 * 60 * 60
+
+#: HTTP statuses that describe the service or the account, not the voice:
+#: bad or expired key, timeout, rate limit, server error or overload.
+_NOT_THE_VOICE_HTTP = frozenset({401, 403, 408, 425, 429, 500, 502, 503, 504})
+
+#: Words in an exception's class name that mark a cancel, a timeout, a rate
+#: limit or an account problem (TTSCancelledError, SpeechCancelledError,
+#: TTSQuotaError, TTSAuthError, a provider's RateLimitError, ...).
+_NOT_THE_VOICE_NAMES = ("cancel", "timeout", "quota", "ratelimit", "auth")
+
+
+def _blames_voice_alone(exc: BaseException) -> bool | None:
+    """False when *exc* itself clears the voice; None when it cannot tell."""
+    from urllib.error import HTTPError
+
+    if isinstance(exc, HTTPError):
+        # A 404 or 400 is a service rejecting this voice id: that one counts.
+        return False if exc.code in _NOT_THE_VOICE_HTTP else None
+    if isinstance(exc, OSError):  # network, socket, timeout, disk (#3318/#3890)
+        return False
+    if isinstance(exc, (concurrent.futures.CancelledError, asyncio.CancelledError)):
+        return False
+    name = type(exc).__name__.lower()
+    if any(word in name for word in _NOT_THE_VOICE_NAMES):
+        return False
+    return None
+
+
+def blames_voice(exc: BaseException) -> bool:
+    """True when *exc* is a failure of the voice itself, worth remembering.
+
+    The exception and everything it was raised from (``__cause__`` and
+    ``__context__``) are checked, so a provider error wrapping a refused
+    connection is still a refused connection.
+    """
+    seen: set[int] = set()
+    current: BaseException | None = exc
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if _blames_voice_alone(current) is False:
+            return False
+        current = current.__cause__ or current.__context__
+    return True
 
 
 def voice_key(engine: str, voice_id: str) -> str:
@@ -72,10 +129,24 @@ class VoiceBlacklist:
     entries: dict[str, VoiceFailure] = field(default_factory=dict)
 
     def is_blacklisted(
-        self, engine: str, voice_id: str, *, threshold: int = DEFAULT_THRESHOLD
+        self,
+        engine: str,
+        voice_id: str,
+        *,
+        threshold: int = DEFAULT_THRESHOLD,
+        now: float | None = None,
     ) -> bool:
         entry = self.entries.get(voice_key(engine, voice_id))
-        return entry is not None and entry.count >= max(1, threshold)
+        if entry is None or _expired(entry, now):
+            return False
+        return entry.count >= max(1, threshold)
+
+    def prune_expired(self, now: float | None = None) -> int:
+        """Drop every entry past :data:`DEFAULT_EXPIRY_S`; return how many went."""
+        stale = [key for key, entry in self.entries.items() if _expired(entry, now)]
+        for key in stale:
+            del self.entries[key]
+        return len(stale)
 
     def record_failure(self, engine: str, voice_id: str, error: str = "") -> VoiceFailure:
         """Increment (or create) the failure record for this engine/voice."""
@@ -122,6 +193,16 @@ class VoiceBlacklist:
         return out
 
 
+def _expired(entry: VoiceFailure, now: float | None) -> bool:
+    """True once *entry*'s last failure is :data:`DEFAULT_EXPIRY_S` old.
+
+    An entry with no time (written before failures were timed) counts as
+    expired: there is no telling how stale it is.
+    """
+    current = time.time() if now is None else now
+    return entry.last_failed_at <= 0 or current - entry.last_failed_at >= DEFAULT_EXPIRY_S
+
+
 _LOCK = threading.Lock()
 
 
@@ -143,7 +224,9 @@ def load_blacklist(path: Path | None = None) -> VoiceBlacklist:
         return VoiceBlacklist()
     if not isinstance(data, dict):
         return VoiceBlacklist()
-    return VoiceBlacklist.from_dict(data)
+    blacklist = VoiceBlacklist.from_dict(data)
+    blacklist.prune_expired()
+    return blacklist
 
 
 def save_blacklist(blacklist: VoiceBlacklist, path: Path | None = None) -> None:

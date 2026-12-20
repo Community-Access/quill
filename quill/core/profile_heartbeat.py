@@ -67,12 +67,24 @@ def refresh_profile_use(data_dir: Path) -> None:
     Call freely from a periodic tick; it writes at most every
     :data:`REFRESH_SECONDS`, so a synced folder is not uploaded once a
     minute for a timestamp.
+
+    A *fresh* stamp from another machine is left alone (Row 28, #4714). This
+    used to overwrite it on every tick, so two running machines took the
+    stamp from each other once a minute each, forever -- a synced upload per
+    tick, and a file that never settled. Now the machine that stamped last
+    keeps the stamp (its own refresh, every :data:`REFRESH_SECONDS`, renews it
+    well inside :data:`FRESH_SECONDS`), and this machine only takes it back
+    once it has gone stale, which means the other machine stopped.
     """
     try:
         document = read_json(_path(data_dir), default={})
-        if isinstance(document, dict) and document.get("machine") == _machine_name():
+        if isinstance(document, dict):
+            machine = str(document.get("machine") or "")
             age = time.time() - float(document.get("at") or 0.0)
-            if age < REFRESH_SECONDS:
+            if machine == _machine_name():
+                if age < REFRESH_SECONDS:
+                    return
+            elif machine and 0 <= age < FRESH_SECONDS:
                 return
         note_profile_use(data_dir)
     except Exception:  # noqa: BLE001

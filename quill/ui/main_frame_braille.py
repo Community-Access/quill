@@ -144,6 +144,7 @@ class BrailleCommandsMixin:
     def _build_translation_menu(self) -> object:
         """Build the dynamic Translation submenu from brf_profiles.json."""
         from quill.core.braille_pack import get_brf_profiles
+        from quill.core.menu_text import literal_keyed_labels
 
         wx = self._wx
         translation = wx.Menu()
@@ -227,20 +228,28 @@ class BrailleCommandsMixin:
 
             self._id_braille_lang_items: dict[str, object] = {}
             lang_menu = wx.Menu()
-            for lang_name in sorted(by_lang.keys()):
-                lang_profiles = by_lang[lang_name]
+            # Profile and language names come from the pack: show them literally
+            # (an "&" is text, not a key) and give each row in this menu its own
+            # access key.
+            groups = [(name, by_lang[name]) for name in sorted(by_lang)]
+            shown = [g[1][0]["name"] if len(g[1]) == 1 else g[0] for g in groups]
+            for (_lang, lang_profiles), label in zip(
+                groups, literal_keyed_labels(shown), strict=True
+            ):
                 if len(lang_profiles) == 1:
                     p = lang_profiles[0]
                     item_id = wx.NewIdRef()
                     self._id_braille_lang_items[p["id"]] = item_id
-                    lang_menu.Append(item_id, p["name"])
-                else:
-                    sub = wx.Menu()
-                    for p in sorted(lang_profiles, key=lambda x: x.get("name", "")):
-                        item_id = wx.NewIdRef()
-                        self._id_braille_lang_items[p["id"]] = item_id
-                        sub.Append(item_id, p["name"])
-                    lang_menu.AppendSubMenu(sub, lang_name)
+                    lang_menu.Append(item_id, label)
+                    continue
+                sub = wx.Menu()
+                ordered = sorted(lang_profiles, key=lambda x: x.get("name", ""))
+                sub_labels = literal_keyed_labels([x["name"] for x in ordered])
+                for p, sub_label in zip(ordered, sub_labels, strict=True):
+                    item_id = wx.NewIdRef()
+                    self._id_braille_lang_items[p["id"]] = item_id
+                    sub.Append(item_id, sub_label)
+                lang_menu.AppendSubMenu(sub, label)
             translation.AppendSubMenu(lang_menu, "&More Languages")
         else:
             self._id_braille_lang_items = {}

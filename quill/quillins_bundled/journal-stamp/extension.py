@@ -22,15 +22,26 @@ def on_document_created(api, event: dict) -> None:
         return
 
     fmt = api.get_setting("date_format", "long")
+    today = date.today()
     if fmt == "iso":
-        header = date.today().isoformat()
+        header = today.isoformat()
     elif fmt == "us":
-        header = date.today().strftime("%B %-d, %Y")
+        # The day without a leading zero, built by hand: "%-d" is a glibc
+        # extension that Windows' strftime rejects with ValueError (#3477).
+        header = f"{today:%B} {today.day}, {today:%Y}"
     elif fmt == "custom":
         pattern = api.get_setting("custom_date_pattern", "%A, %d %B %Y")
-        header = date.today().strftime(pattern)
+        header = _custom_header(today, pattern)
+        if not header:
+            # Nothing is inserted, so the new document stays exactly as it was.
+            api.announce(
+                "Journal Stamp did not add a date header: the custom date pattern "
+                f"{pattern!r} is not one this computer can use. Change it in "
+                "Journal Stamp's settings."
+            )
+            return
     else:
-        header = date.today().strftime("%A, %d %B %Y")
+        header = today.strftime("%A, %d %B %Y")
 
     sep = api.get_setting("header_separator", "blank_line")
     if sep == "blank_line":
@@ -42,6 +53,20 @@ def on_document_created(api, event: dict) -> None:
 
     api.insert_text(text)
     api.announce(f"Journal header: {header}")
+
+
+def _custom_header(today: date, pattern: object) -> str:
+    """*today* in the user's own strftime *pattern*, or "" when it cannot be used.
+
+    A pattern Windows rejects ("%-d", "%Q", a stray "%") raises ValueError; a
+    non-text setting raises TypeError. Either way, and for a pattern that
+    produces only blanks, the answer is "" so the caller can say so.
+    """
+    try:
+        header = today.strftime(str(pattern))
+    except (ValueError, TypeError):
+        return ""
+    return header if header.strip() else ""
 
 
 def on_after_save(api, event: dict) -> None:

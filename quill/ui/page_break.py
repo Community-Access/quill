@@ -11,7 +11,6 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.tagging import build_page_break
-from quill.platform.sr_announce import announce
 
 __all__ = ["insert_page_break"]
 
@@ -60,6 +59,5 @@ def insert_page_break(host: Any) -> None:
     host.editor.Replace(start, end, f"\n{marker}\n")
     host.editor.SetInsertionPoint(start + len(marker) + 2)
     host.editor.SetFocus()
-    status = "Page break inserted"
-    host._set_status(status)
-    announce(status)
+    # _set_status speaks it already; a second announce said it twice (#4705 row 18).
+    host._set_status("Page break inserted")

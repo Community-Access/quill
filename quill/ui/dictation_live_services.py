@@ -162,6 +162,16 @@ class _LiveDictationServices:
 
         if event is FeedbackEvent.INSERTED and session is not None:
             self._settle_recovery(session)
+        elif (
+            event is FeedbackEvent.NO_SPEECH
+            and session is not None
+            and getattr(session, "transcription_state", "") == "empty"
+        ):
+            # A take with no recognized speech was saved as pending before it was
+            # transcribed; record that it is settled, so it is cleaned up under
+            # the same retention as a completed one and never announced at the
+            # next launch as a dictation that was never inserted (row 23, #3320).
+            self._settle_recovery(session)
         elif event is FeedbackEvent.REVIEW and session is not None:
             self._keep_transcript_for_review(session)
         self._frame._dictation_feedback(event, session)

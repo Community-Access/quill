@@ -117,19 +117,30 @@ def launch_tesseract_installer(installer: Path) -> None:
 
 
 def tesseract_version_installed(executable: Path) -> str:
-    """Best-effort ``tesseract --version`` banner line, or ``""`` on failure."""
-    try:
-        completed = subprocess.run(
-            [str(executable), "--version"],
-            capture_output=True,
-            text=True,
-            timeout=15,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired):
+    """The ``tesseract --version`` banner line, or ``""`` when it is unavailable.
+
+    Launched through :func:`quill.stability.safe_subprocess.run_subprocess_safely`
+    (no console window, argv only, a timeout that ends the whole process tree).
+    "Unavailable" is accurate rather than best-effort: a missing file, a launch
+    failure, a timeout, a non-zero exit, or a program that does not identify
+    itself as Tesseract all answer ``""`` -- never an error message dressed up
+    as a version. Same acceptance rule as QUILL Scan's Get Tesseract check.
+    """
+    from quill.stability.safe_subprocess import run_subprocess_safely  # noqa: PLC0415
+
+    if not executable.is_file():
         return ""
-    banner = (completed.stdout or completed.stderr or "").strip().splitlines()
-    return banner[0] if banner else ""
+    try:
+        completed = run_subprocess_safely([str(executable), "--version"], timeout_seconds=15)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return ""
+    if completed.returncode != 0:
+        return ""
+    lines = (completed.stdout.strip() or completed.stderr.strip()).splitlines()
+    banner = lines[0].strip() if lines else ""
+    if not banner.lower().startswith("tesseract "):
+        return ""
+    return banner
 
 
 __all__ = [

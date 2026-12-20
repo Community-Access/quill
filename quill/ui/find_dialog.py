@@ -26,6 +26,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from quill.core.find_edit_ranges import rich_edit_ranges
 from quill.core.find_model import (
     NAMED_CHARACTERS,
     FindMatch,
@@ -62,6 +63,7 @@ class FindHost:
     # THIS search after the dialog closes. Args: literal query text,
     # case_sensitive, whole_word.
     remember_query: Callable[[str, bool, bool], None] | None = None
+    rich_text: Callable[[], bool] | None = None
 
 
 class QuillFindDialog:
@@ -378,7 +380,12 @@ class QuillFindDialog:
         if not matches:
             self._host.announce(f'No matches for "{query.text}"')
             return
-        if len(matches) <= 100:
+        if self._host.rich_text is not None and self._host.rich_text():
+            # Replacing across even one gap removes formatting from its text.
+            # Convert each segment once before edits change the control offsets.
+            for left, right in reversed(rich_edit_ranges(text, matches)):
+                self._host.replace_range(left, right, replacement)
+        elif len(matches) <= 100:
             # Back to front so earlier offsets stay valid, via range
             # replacement so every change stays on the editor's undo stack
             # (one undo step per occurrence).
@@ -567,6 +574,7 @@ def open_for_main_frame(controller: object, *, replace: bool) -> None:
         announce=lambda message: controller._announce(message),
         is_read_only=lambda: bool(getattr(controller, "_document_is_read_only", lambda: False)()),
         remember_query=_remember,
+        rich_text=lambda: getattr(controller, "_current_editor_mode", lambda: "plain")() == "rich",
     )
     seed = str(_editor().GetStringSelection()) or getattr(controller, "_last_find_query", "")
     if "\n" in seed:  # a multi-line selection is context, not a query
