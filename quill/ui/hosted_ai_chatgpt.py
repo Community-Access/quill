@@ -100,6 +100,8 @@ class ChatGptFrame(wx.Frame):
         self._models: list[Any] = []
         self._confirming_sign_out = False
         self._busy = False
+        self._closed = False
+        self.Bind(wx.EVT_CLOSE, self._on_close)
 
         panel = wx.Panel(self)
         self._sizer = wx.BoxSizer(wx.VERTICAL)
@@ -188,8 +190,16 @@ class ChatGptFrame(wx.Frame):
         focus_on(self, about if not said else self._status)
         take_focus(self)
 
+    def _on_close(self, event: Any) -> None:
+        self._closed = True
+        try:
+            if self._busy:
+                self._account.cancel_sign_in()
+        finally:
+            event.Skip()
+
     def _on_continue(self) -> None:
-        if self._busy:
+        if self._busy or self._closed:
             return
         self._busy = True
         self._show_waiting()
@@ -198,9 +208,14 @@ class ChatGptFrame(wx.Frame):
         account = self._account
 
         def waiting(url: str) -> None:
+            if self._closed:
+                account.cancel_sign_in()
+                return
             wx.CallAfter(self._browser_state, url)
 
         def work(**_kwargs: Any) -> Any:
+            if self._closed:
+                return None
             return account.sign_in(on_waiting=waiting)
 
         def done(_name: str, _state: Any) -> None:
@@ -240,7 +255,7 @@ class ChatGptFrame(wx.Frame):
 
     def _browser_state(self, url: str) -> None:
         """The browser has been asked to open; *url* is set only when it could not be."""
-        if not self or self._account.signed_in and not self._busy:
+        if not self or self._closed or not self._busy:
             return
         if url:
             self._status.SetValue(
@@ -265,19 +280,17 @@ class ChatGptFrame(wx.Frame):
             self._announce(CLIPBOARD_FAILED)
 
     def _sign_in_failed(self, message: str) -> None:
-        self._busy = False
-        if not self:
-            self._announce(message)
+        if not self or self._closed:
             return
+        self._busy = False
         self._show_signed_out(said=message)
         self._announce(message)
 
     def _after_sign_in(self) -> None:
+        if not self or self._closed:
+            return
         self._busy = False
         self._changed()
-        if not self:
-            self._announce(f"Signed in with ChatGPT as {self._account.state.account_label}.")
-            return
         self._show_signed_in(fresh=True)
 
     # -- state 3: signed in ---------------------------------------------------- #
