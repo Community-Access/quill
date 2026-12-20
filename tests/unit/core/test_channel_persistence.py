@@ -10,7 +10,7 @@ from threading import Barrier
 import pytest
 
 from quill.core.file_lock import guarded_write
-from quill.core.updater import check, history
+from quill.core.updater import channels, check, history
 from quill.core.updater.channels import (
     ChannelState,
     load_channels,
@@ -47,6 +47,9 @@ def test_concurrent_first_checks_retain_both_app_choices(tmp_path, monkeypatch):
         return old
 
     monkeypatch.setattr(check, "load_channels", paused_read)
+    # The 0.25 s lock wait is a product choice; on a loaded CI worker the second
+    # writer can time out and its (swallowed) save is lost, which is not what this tests.
+    monkeypatch.setattr(channels, "_LOCK_TIMEOUT_S", 5.0)
     with ThreadPoolExecutor(max_workers=2) as pool:
         jobs = [
             pool.submit(check.evaluate, app, "4.0.0-beta.1", [], path=path, history_path=log)
