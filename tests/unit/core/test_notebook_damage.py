@@ -54,15 +54,11 @@ def test_an_entry_with_no_path_does_not_raise_a_keyerror(tmp_path) -> None:
 def test_a_file_damaged_any_other_way_is_still_a_notebook_format_error(tmp_path) -> None:
     """The caller has one except clause. Every kind of damage has to land in it,
     or the next unhandled shape is the next crash report."""
-    # A goal with an unrecognised field is NOT in this list, deliberately: an
-    # unknown key there falls back to the default target, which is tolerance
-    # working rather than damage. These four are files that cannot be read.
-    for broken in (
-        {"schema": SCHEMA},  # no name at all
-        {"schema": SCHEMA, "name": "n", "snapshots": [{"id": "s"}]},
-        {"schema": SCHEMA, "name": "n", "saved_searches": [{}]},
-        {"schema": SCHEMA, "name": "n", "goal": "a daily word target"},
-    ):
+    # Damaged snapshot, saved-search and goal sections are tolerated now (#4697):
+    # the readable rows load and the damaged ones are written back untouched
+    # (see test_notebook_sections_4697.py). What still cannot be read is a file
+    # with no name at all.
+    for broken in ({"schema": SCHEMA},):  # no name at all
         with pytest.raises(NotebookFormatError):
             load_notebook(_file(tmp_path, broken))
 
