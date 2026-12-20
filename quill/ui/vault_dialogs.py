@@ -172,14 +172,58 @@ class VaultFilterDialog:
             for label, cb in zip(self._option_labels, self._checkboxes, strict=False)
         }
 
+    def cancel_search(self) -> None:
+        self._request = None
+        if timer := getattr(self, "_debounce", None):
+            timer.Stop()
+            self._debounce = None
+
     def _refresh(self) -> None:
-        query = self._field.GetValue() if self._field is not None else ""
-        count = self.update(query, self._options())
-        if self._listbox is not None:
+        from quill.ui import off_thread
+        from quill.ui.surface_lifetime import window_is_going
+
+        self.cancel_search()
+        token = self._request = object()
+        query = self._field.GetValue()
+        options = self._options()
+        self._items = []
+        self._listbox.Set([])
+
+        def current() -> bool:
+            return self._request is token
+
+        def alive() -> bool:
+            return not window_is_going(self._dialog)
+
+        def finish(items: list) -> None:
+            self._request = None
+            self._items = items
             self._listbox.Set(self.labels)
-            if self._items:
+            if items:
                 self._listbox.SetSelection(0)
-        self._announce(f"{count} {self._count_verb}")
+            count = len(items)
+            verb = self._count_verb
+            if count == 1:
+                verb = {"matches": "match", "results": "result"}.get(verb, verb)
+            self._announce(f"{count} {verb}")
+
+        def fail(_error: BaseException) -> None:
+            self._request = None
+            self._announce("Search failed, change the search and try again.")
+
+        def start() -> None:
+            if current() and alive():
+                self._debounce = None
+                off_thread.run_off_thread(
+                    lambda: list(self._call_provider(query, options)),
+                    finish,
+                    failed=fail,
+                    name="vault-search",
+                    alive=alive,
+                    current=current,
+                )
+
+        self._debounce = self._wx.CallLater(250, start)
 
     def populate(self, dialog: Any) -> Any:
         from quill.ui.dialog_contract import apply_listbox_activation
@@ -353,8 +397,17 @@ def show_vault_filter_modal(
     apply_modal_ids(
         dialog, affirmative_id=wx.ID_OK, affirmative_label="&Open", cancel_id=wx.ID_CANCEL
     )
+
+    def open_ready(event: Any) -> None:
+        if getattr(view, "_request", None) is None:
+            event.Skip()
+        else:
+            frame._announce("Search is running, press Open when results arrive.")
+
+    dialog.Bind(wx.EVT_BUTTON, open_ready, id=wx.ID_OK)
     try:
         if frame._show_modal_dialog(dialog, heading) == wx.ID_OK:
             view.activate_selected()
     finally:
+        view.cancel_search()
         dialog.Destroy()
