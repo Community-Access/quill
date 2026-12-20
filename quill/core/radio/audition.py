@@ -44,6 +44,30 @@ class AuditionState:
         if self.focused_key not in keys:
             self.focused_key = ""
 
+    def preview(self, key: str) -> bool:
+        """Select a result for preview without changing the playing item."""
+        if key not in self.visible_keys:
+            return False
+        self.focused_key = key
+        return True
+
+    def mark_playing(self, key: str) -> None:
+        self.playing_key = key
+
+    def go_to_playing(self) -> str:
+        """Return the playing key for an explicit Go to Playing Item action."""
+        return self.playing_key if self.playing_key in self.visible_keys else ""
+
+    def next_new_page(
+        self, old_keys: tuple[str, ...], new_keys: tuple[str, ...]
+    ) -> tuple[str, ...]:
+        """Append one page, never duplicate a result already on screen."""
+        combined = list(old_keys)
+        for key in new_keys:
+            if key not in combined:
+                combined.append(key)
+        return tuple(combined)
+
 
 def result_key(item: Any) -> str:
     for name in ("episode_id", "station_uuid", "stream_url", "feed_url", "id"):

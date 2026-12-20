@@ -298,3 +298,57 @@ def copy_files_to_folder(
         return True
     manager.submit("cast-copy-files-to-folder", _work, on_success=_done, on_failure=_failed)
     return True
+
+
+def export_listening_queue(host: Any) -> bool:
+    """Save the current Cast queue as an ordered XSPF playlist."""
+    import wx
+
+    from quill.core.listening_queue_export import QueueItem, queue_playlist_text
+    from quill.core.storage import write_text_atomic
+    from quill.ui.dialog_contract import show_modal_dialog
+
+    library = _library(host)
+    items: list[QueueItem] = []
+    for queued in getattr(library, "queue", ()) or ():
+        show = library.find_show(queued.show_id)
+        episode = show.find_episode(queued.episode_guid) if show is not None else None
+        if episode is None:
+            continue
+        items.append(
+            QueueItem(
+                title=episode.title,
+                source_id=f"{show.id}:{episode.guid}",
+                local_path=str(getattr(episode, "downloaded_path", "") or ""),
+                downloadable_url=str(getattr(episode, "audio_url", "") or ""),
+                public_identifier=f"cast:{show.id}:{episode.guid}",
+                expires=bool(getattr(episode, "expired", False)),
+            )
+        )
+    if not items:
+        host._announce("The listening queue is empty.")
+        return False
+    dialog = wx.FileDialog(
+        getattr(host, "frame", None),
+        "Export Listening Queue",
+        defaultFile="QUILL Listening Queue.xspf",
+        wildcard="XSPF playlist (*.xspf)|*.xspf",
+        style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+    )
+    try:
+        if show_modal_dialog(dialog, "Export Listening Queue") != wx.ID_OK:
+            return False
+        destination = Path(dialog.GetPath())
+    finally:
+        dialog.Destroy()
+    if destination.suffix.lower() != ".xspf":
+        destination = destination.with_suffix(".xspf")
+    try:
+        write_text_atomic(destination, queue_playlist_text(tuple(items)))
+    except OSError as error:
+        host._announce(f"Could not export the listening queue: {error}")
+        return False
+    host._announce(
+        f"Exported {len(items)} queued item{'s' if len(items) != 1 else ''} to {destination}."
+    )
+    return True

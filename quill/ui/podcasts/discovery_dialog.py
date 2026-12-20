@@ -11,6 +11,7 @@ from quill.core.podcasts import apple_episode_discovery as episodes
 from quill.core.podcasts import apple_podcasts as apple
 from quill.core.podcasts import cast_discovery as discovery
 from quill.core.podcasts.itunes_search import PodcastSearchResult
+from quill.core.radio.audition import AuditionState
 from quill.ui.dialog_contract import bind_close_button
 from quill.ui.dpi import dip_size
 from quill.ui.podcasts import context_help
@@ -67,6 +68,7 @@ class DiscoveryWindow:
         self._revision = 0
         self._play_request = 0
         self._opening = False
+        self._audition_state = AuditionState()
         self.tree.Bind(wx.EVT_TREE_ITEM_EXPANDING, self._expanding)
         self.tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, lambda e: self._activate(e.GetItem()))
         self.tree.Bind(wx.EVT_TREE_ITEM_MENU, lambda e: self._menu(e.GetItem()))
@@ -196,6 +198,34 @@ class DiscoveryWindow:
         followed = result.feed_url and self._owner._library.find_show_by_feed_url(result.feed_url)
         return f"{result.display_name}, {row.source}" + (", Following" if followed else "")
 
+    def _go_to_playing_item(self) -> None:
+        """Select the currently playing discovery show if it is still visible."""
+        controller = getattr(self._owner, "_podcast_controller", None)
+        state = getattr(controller, "state", None)
+        show_id = str(getattr(state, "show_id", "") or "")
+        if not show_id:
+            self._say("Nothing is playing.")
+            return
+        root = self.tree.GetRootItem()
+        pending = [root] if root.IsOk() else []
+        while pending:
+            item = pending.pop()
+            data = self.tree.GetItemData(item)
+            if isinstance(data, discovery.DiscoveryShow):
+                feed = str(getattr(data.result, "feed_url", "") or "")
+                show = self._owner._library.find_show_by_feed_url(feed)
+                if show is not None and show.id == show_id:
+                    self.tree.SelectItem(item)
+                    self.tree.EnsureVisible(item)
+                    self.tree.SetFocus()
+                    self._say("The playing item is selected.")
+                    return
+            child, cookie = self.tree.GetFirstChild(item)
+            while child.IsOk():
+                pending.append(child)
+                child, cookie = self.tree.GetNextChild(item, cookie)
+        self._say("The playing item is no longer in these results.")
+
     def _activate(self, item: Any) -> None:
         data = self.tree.GetItemData(item)
         if isinstance(data, discovery.DiscoveryShow):
@@ -227,6 +257,19 @@ class DiscoveryWindow:
                 )
             recommended = menu.Append(wx.ID_ANY, "&Recommended by This Show")
             menu.Bind(wx.EVT_MENU, lambda _e: self._recommend(item, data), recommended)
+            keep = menu.AppendCheckItem(wx.ID_ANY, "Keep Results &Open")
+            keep.Check(bool(getattr(self._audition_state, "keep_results_open", True)))
+            menu.Bind(
+                wx.EVT_MENU,
+                lambda event: setattr(
+                    self._audition_state,
+                    "keep_results_open",
+                    event.IsChecked(),
+                ),
+                keep,
+            )
+            go_playing = menu.Append(wx.ID_ANY, "Go to &Playing Item")
+            menu.Bind(wx.EVT_MENU, lambda _e: self._go_to_playing_item(), go_playing)
             self.tree.PopupMenu(menu)
         finally:
             menu.Destroy()

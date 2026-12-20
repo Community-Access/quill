@@ -17,6 +17,10 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
   confirmation, RDS/signal reporting and named receiver presets.
 - Added Victor Reader Stream XSPF review and export, ooTunes exclusions,
   duplicate collapsing, atomic writes and return-import review.
+- Added named pinned listening slots, audition-state controls, live-moment
+  persistence, listening-note Markdown/HTML export and listening-queue XSPF
+  export. Added shared device-routing policy for output, monitor and capture
+  transitions.
 
 ### Transcribe Recording (2026-12-16)
 

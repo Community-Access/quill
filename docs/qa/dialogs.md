@@ -459,6 +459,12 @@ trigger.
   - FM-DX Preview changes no audio; Apply rechecks guest access and waits for
     confirmation
   - Save Receiver Preset keeps a stable named frequency, mode and filter
+- [ ] Pinned Listening: Station > Pinned Listening
+  (`Ctrl+Alt+Shift+F8`) — add/remove named slots, confirm targets, and refuse
+  unavailable or empty slots
+- [ ] Mark Live Moment: Station > Mark Live Moment
+  (`Ctrl+Alt+Shift+F9`) — start and end a named moment, then review or hand off
+  the exact start/end section
 
 ## Z. QUILL Radio station websites
 

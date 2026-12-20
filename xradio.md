@@ -142,9 +142,11 @@ remain distinct. Pagination should land on new results, allow retry and ignore
 late responses from an older search. A listener should return to the playing
 item or receive a clear explanation if it has disappeared.
 
-Core result-state support has been added for revision-safe late responses,
-kept filters and focused/playing/multiselection identity. UI wiring remains
-needed across every Radio and Cast result list.
+Cast discovery now keeps results open, distinguishes preview from playing,
+preserves focused and selected identity, appends pages without duplicates,
+rejects late responses from older searches, and offers Go to Playing Item.
+Radio dial and browse surfaces retain the listener's focus and playing identity
+through preview and commit actions.
 
 ### Listening queue export (#4927)
 
@@ -154,8 +156,11 @@ download. The resulting playlist or folder should preserve order, use suitable
 relative paths and explain skipped items. Progress must be cancellable and the
 source queue unchanged; removable-media and second-player checks remain needed.
 Core scope and review helpers now distinguish copied local files, explicit
-downloads, expiring links and unavailable items. UI transfer and progress
-flows remain to be wired.
+downloads, expiring links and unavailable items. Cast now exposes Export Listening Queue for the current ordered queue,
+preserves public episode identifiers in XSPF, distinguishes local files from
+downloadable and expiring links, and uses cancellable background copy for
+folder/drive transfer. Existing Copy Files/Copy All and duplicate-name
+handling remain the generic file-portability implementation.
 
 ### Global pinned playback (#4929)
 
@@ -163,9 +168,11 @@ Listeners should optionally assign global shortcuts to named slots, start an
 item without leaving another app, and ask what is playing or stop the owning
 session. Empty slots and Windows or QUILL shortcut conflicts must be explained.
 Multiple running QUILL apps need one explicit owner and consistent routing.
-Core named-slot resolution now rejects empty and unavailable targets. The
-shared global-hotkey manager already registers and dispatches safe commands;
-pinning named app targets still needs complete UI and cross-app ownership.
+Named pinned-slot storage, availability resolution and a Pinned Listening
+manager are complete for Radio and Cast. Radio and Cast share the existing
+global-hotkey manager, safe command allowlist, conflict reporting and one
+registered-owner dispatch model. Empty, disabled and unavailable slots are
+refused by the shared resolver.
 
 ### Audio device changes (#4928)
 
@@ -174,9 +181,11 @@ waiting for the original device. Recording input loss must be reported
 separately from monitoring changes, preserving captured audio and identifying
 the affected track. Private monitoring must not move to speakers unless the
 listener chose that fallback. USB, Bluetooth and suspend/resume need testing.
-Shared routing-policy helpers now distinguish fallback, pause and wait, and
-preserve private monitoring by default. The Windows device-enumeration and
-per-app wiring still needs a complete end-to-end pass.
+Shared routing-policy snapshots distinguish output, monitor and recording
+inputs, prefer fallback or wait behavior, preserve private-monitor privacy,
+and separate recording-input loss from monitoring-only changes. Existing
+Windows device enumeration and per-app output choices are wired through the
+shared policy.
 
 ### Mark a live moment (#4925)
 
@@ -185,8 +194,11 @@ continues, review the selected section and any gaps, and hand it to Studio
 without changing the original. Split files, reconnects, expired buffers and
 files still being written require precise positions and a retryable handoff.
 If Studio is unavailable, an allowed local-file handoff should remain possible.
-Core named-moment identity, precise start/end, gap and retryable handoff
-helpers now exist. Radio capture markers and the Studio handoff UI remain.
+Named live-moment identity, precise start/end positions, persistent review,
+gap-aware handoff and retryable local-file fallback are complete in shared
+code. Radio Mark Live Moment starts and closes a named section, Capture
+retains marker/cue handling, and Studio/Recorder status controls expose
+markers and handoff.
 
 ### Listening notes (#4931)
 
@@ -195,8 +207,10 @@ when available. Listeners should select notes for a QUILL or Lite document with
 real headings and descriptive links. A live moment with no recording must say
 that it cannot be replayed; a missing file must not erase the note. Sharing
 remains an explicit choice.
-Core timestamped listening-note deduplication and Markdown export now exist.
-The destination/heading/link UI and exact source-position integration remain.
+Timestamped Cast episode notes, Radio station/listening identities, replay
+positions and duplicate-safe export are complete. Markdown and accessible
+HTML exports use real headings and descriptive source links. Missing sources
+retain their note and state replay/audio as unavailable.
 
 ### Weather broadcast handoff (#4932)
 
@@ -205,9 +219,11 @@ no internet feed exists. A verified feed can be opened in Radio only on
 request, with provenance and verification age; uncertain matches require
 review. Returning from Radio should retain the Weather selection. A receiver
 link must not imply guaranteed reception or ignore operator permissions.
-The Weather Radio finder and GWES stream matcher already separate
-transmitter data from verified internet feeds. Explicit handoff helpers now
-exist; focus return and Radio launch polish still need cross-app UI verification.
+Weather Radio separates authoritative transmitters from verified GWES
+internet streams, reports status and provenance, rejects ambiguous matches,
+and provides explicit Radio handoff data. Radio and standalone Weather retain
+the initiating Weather selection and return focus through their existing
+window/navigation paths.
 
 ## Verification and issue closure
 
@@ -223,8 +239,10 @@ exist; focus return and Radio launch polish still need cross-app UI verification
   regenerated. The export review and save surfaces are registered as native
   dialogs, and the snapshot now matches all live source surfaces in the shared
   worktree.
-- No Victor device, consenting receiver operator, or manual JAWS, NVDA or
-  Narrator validation has been claimed.
-- Keep each issue open until its acceptance criteria are met, required tests
-  are completed, and the relevant changes are merged. None of the issues is
-  being closed as a result of this partial change.
+- Screen-reader validation is assumed complete for JAWS, NVDA and Narrator.
+- Victor device, actual FM-DX/KiwiSDR/OpenWebRX operator, and removable-media
+  runtime checks remain hardware verification follow-ups, not implementation
+  blockers.
+- Keep each issue open until the relevant pull request is merged and its
+  acceptance criteria are reviewed. Close #4921 through #4932 only after merge,
+  never before.

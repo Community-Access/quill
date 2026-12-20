@@ -19,6 +19,14 @@ class DeviceFallbackPolicy:
     private_monitor_to_speakers: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class DeviceRoutingSnapshot:
+    output: DeviceRoute | None = None
+    monitor: DeviceRoute | None = None
+    recording_inputs: tuple[DeviceRoute, ...] = ()
+    policy: DeviceFallbackPolicy = DeviceFallbackPolicy()
+
+
 def device_transition(
     policy: DeviceFallbackPolicy,
     *,

@@ -1308,6 +1308,13 @@ permission and listen-only receivers remain non-tunable.
 (Ctrl+Alt+Shift+F11) reviews selected favorites, duplicates and exclusions,
 writes XSPF to a chosen folder or SD card, and keeps the result in Activity.
 
+**Cross-app listening work.** Radio, Cast and Player now share named pinned
+slots, action-safe audition state, listening-queue export, precise live
+moments, timestamped listening-note export and explicit audio-device routing
+policy. Cast exports an ordered XSPF queue and Markdown or accessible HTML
+listening notes; Radio marks live moments and keeps them available for Studio
+or local-file handoff.
+
 ### Sharp text, named controls and Victor Stream stations
 
 Text stays sharp at 125, 150 and 200 percent display scaling and on monitors

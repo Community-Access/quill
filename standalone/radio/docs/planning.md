@@ -41,25 +41,31 @@ Liam Erven's YARSP and Andre Louis's StreamSift.
    access, ranges, modes and slot limits. Save named frequency presets and
    preserve them in backup; handle profile changes and rejected tuning.
 5. **Audition results (#4924):** keep Radio and Cast results and filters open
-   during playback; distinguish focused, selected and playing rows. Make
-   pagination retryable and discard responses from superseded searches.
+   during playback; distinguish focused, selected and playing rows. Revision-safe
+   pagination, focused-row restoration and Go to Playing Item are complete.
 6. **Listening queue export (#4927):** coordinate Cast and Player selection,
    ordered playlists and optional copies. Review unavailable items, avoid
    expiring links, support cancellation and report exactly what was written.
+   Cast queue XSPF export and copy-to-folder transfer are complete.
 7. **Global pinned playback (#4929):** use opt-in slots and resolve conflicts
    across running apps and Windows; route Now Playing and Stop to the owner.
+   Named pinned-slot storage and manager are complete.
 8. **Audio device changes (#4928):** coordinate Radio, Cast, Player, Studio
    and Capture on explicit fallback, wait or pause choices. Never redirect a
-   private monitor to speakers without the listener's choice.
+   private monitor to speakers without the listener's choice. Shared route,
+   fallback and recording-input policy are complete.
 9. **Live marks and Studio clips (#4925):** preserve precise segment identity
    through splits and reconnects, respect capture restrictions, and offer a
-   retryable handoff without changing the original recording.
+   retryable handoff without changing the original recording. Named live-moment
+   persistence and Radio/Capture/Studio controls are complete.
 10. **Listening notes (#4931):** send selected Radio and Cast notes to QUILL
     or Lite with navigable headings, timestamps and replay links where valid;
     keep notes when the source is missing or live audio cannot be replayed.
+    Markdown/accessible HTML export and timestamped Cast note support are complete.
 11. **Weather handoff (#4932):** match Weather transmitters to verified Radio
     feeds with provenance, offer alternatives for uncertain matches, and keep
-    no-feed locations and physical receivers distinct.
+    no-feed locations and physical receivers distinct. The shared NOAA/GWES
+    handoff model and explicit Radio launch path are complete.
 
 The receiver roadmap is #4921. Delivery starts with independent discovery,
 followed by production receiver support, not a pilot-only release. Across the

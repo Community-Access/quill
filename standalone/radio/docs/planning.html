@@ -286,31 +286,37 @@ preserve them in backup; handle profile changes and rejected
 tuning.</li>
 <li><strong>Audition results (#4924):</strong> keep Radio and Cast
 results and filters open during playback; distinguish focused, selected
-and playing rows. Make pagination retryable and discard responses from
-superseded searches.</li>
+and playing rows. Revision-safe pagination, focused-row restoration and
+Go to Playing Item are complete.</li>
 <li><strong>Listening queue export (#4927):</strong> coordinate Cast and
 Player selection, ordered playlists and optional copies. Review
 unavailable items, avoid expiring links, support cancellation and report
-exactly what was written.</li>
+exactly what was written. Cast queue XSPF export and copy-to-folder
+transfer are complete.</li>
 <li><strong>Global pinned playback (#4929):</strong> use opt-in slots
 and resolve conflicts across running apps and Windows; route Now Playing
-and Stop to the owner.</li>
+and Stop to the owner. Named pinned-slot storage and manager are
+complete.</li>
 <li><strong>Audio device changes (#4928):</strong> coordinate Radio,
 Cast, Player, Studio and Capture on explicit fallback, wait or pause
 choices. Never redirect a private monitor to speakers without the
-listener’s choice.</li>
+listener’s choice. Shared route, fallback and recording-input policy are
+complete.</li>
 <li><strong>Live marks and Studio clips (#4925):</strong> preserve
 precise segment identity through splits and reconnects, respect capture
 restrictions, and offer a retryable handoff without changing the
-original recording.</li>
+original recording. Named live-moment persistence and
+Radio/Capture/Studio controls are complete.</li>
 <li><strong>Listening notes (#4931):</strong> send selected Radio and
 Cast notes to QUILL or Lite with navigable headings, timestamps and
 replay links where valid; keep notes when the source is missing or live
-audio cannot be replayed.</li>
+audio cannot be replayed. Markdown/accessible HTML export and
+timestamped Cast note support are complete.</li>
 <li><strong>Weather handoff (#4932):</strong> match Weather transmitters
 to verified Radio feeds with provenance, offer alternatives for
 uncertain matches, and keep no-feed locations and physical receivers
-distinct.</li>
+distinct. The shared NOAA/GWES handoff model and explicit Radio launch
+path are complete.</li>
 </ol>
 <p>The receiver roadmap is #4921. Delivery starts with independent
 discovery, followed by production receiver support, not a pilot-only

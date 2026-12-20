@@ -3443,6 +3443,23 @@ built and said to be one.
   fields where their directory/session reports them. Browser handoff remains
   available when native playback or tuning is unavailable.
 
+### 26.9 Cross-app listening portability
+
+- Audition search results keep filters and the focused/playing/multiselected
+  rows distinct, reject late older-search responses and provide Go to Playing
+  Item and retryable pagination.
+- Listening queues expose explicit scope, review downloading/copying choices,
+  preserve order and public episode identities, reject expiring links, and
+  support cancellable transfer to folders, removable media or XSPF.
+- Pinned listening slots are opt-in, named, stable and routed through one
+  global-hotkey owner across running QUILL apps.
+- Audio-device transitions distinguish output, monitor and recording input,
+  preserve private monitoring, and honor fallback/wait/pause choices.
+- Live moments retain precise source, start/end, gaps and segment identity,
+  and hand off retryably to Studio or a local file.
+- Listening notes retain source identity and replay position, export with real
+  headings and descriptive links, and remain local until explicit export/share.
+
 ## 26a. Dictate Here through QUILL Transcribe (unreleased, 2026-10-16)
 
 Edit > Dictate Here, `app.dictate_here` on Ctrl+F11 in `APP_KEYMAPS["radio"]`

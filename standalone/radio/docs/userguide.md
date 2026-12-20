@@ -3683,6 +3683,17 @@ presets are shown from advertised receiver capabilities where available;
 native protocol tuning can be handed to the receiver's own website until
 that receiver reports a supported native session.
 
+#### Mark a live moment and keep pinned listening
+
+Choose **Mark Live Moment** on the Station menu to start a named section.
+Choose it again to mark the end and save the precise start/end position.
+The moment keeps the station or capture identity and can be handed to Studio
+or a local file where available.
+
+Choose **Pinned Listening** to manage named slots for a station, queue or
+playlist. Pinned slots stay opt-in and can be assigned system-wide shortcuts.
+An empty or unavailable slot is announced and never opens unrelated content.
+
 #### Export for Victor Reader Stream
 
 Choose **Station > Export for Victor Reader Stream...**, or press

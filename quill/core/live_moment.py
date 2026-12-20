@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
+
+from quill.core.storage import read_json, write_json_atomic
+
+LIVE_MOMENTS_FILE = "live_moments.json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,6 +37,63 @@ class MomentHandoff:
     local_file: str = ""
 
 
+def live_moments_path(data_dir: Path) -> Path:
+    return data_dir / LIVE_MOMENTS_FILE
+
+
+def load_live_moments(data_dir: Path) -> tuple[LiveMoment, ...]:
+    raw = read_json(live_moments_path(data_dir), [])
+    if not isinstance(raw, list):
+        return ()
+    moments: list[LiveMoment] = []
+    for row in raw:
+        if not isinstance(row, dict):
+            continue
+        try:
+            captured = str(row.get("captured_at") or "")
+            captured_at = datetime.fromisoformat(captured) if captured else None
+            end = row.get("end_ms")
+            moments.append(
+                LiveMoment(
+                    identity=str(row["identity"]),
+                    name=str(row.get("name") or ""),
+                    start_ms=max(0, int(row["start_ms"])),
+                    end_ms=None if end is None else max(0, int(end)),
+                    source=str(row.get("source") or ""),
+                    source_name=str(row.get("source_name") or ""),
+                    recording_path=str(row.get("recording_path") or ""),
+                    captured_at=captured_at,
+                )
+            )
+        except (KeyError, TypeError, ValueError):
+            continue
+    return tuple(moments)
+
+
+def save_live_moment(data_dir: Path, moment: LiveMoment) -> bool:
+    moments = list(load_live_moments(data_dir))
+    moments = [item for item in moments if item.identity != moment.identity]
+    moments.append(moment)
+    payload = [
+        {
+            "identity": item.identity,
+            "name": item.name,
+            "start_ms": item.start_ms,
+            "end_ms": item.end_ms,
+            "source": item.source,
+            "source_name": item.source_name,
+            "recording_path": item.recording_path,
+            "captured_at": item.captured_at.isoformat() if item.captured_at else None,
+        }
+        for item in moments
+    ]
+    try:
+        write_json_atomic(live_moments_path(data_dir), payload)
+    except (OSError, TypeError, ValueError):
+        return False
+    return True
+
+
 def create_moment(
     identity: str,
     name: str,
@@ -56,7 +117,6 @@ def create_moment(
 
 
 def close_moment(moment: LiveMoment, end_ms: int) -> LiveMoment:
-    from dataclasses import replace
 
     end = max(moment.start_ms, int(end_ms))
     return replace(moment, end_ms=end)

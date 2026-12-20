@@ -4,10 +4,26 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from quill.core.audio_device_policy import DeviceFallbackPolicy, device_transition
-from quill.core.listening_notes import ListeningNote, insert_export_deduplicated, render_markdown
-from quill.core.listening_queue_export import QueueItem, review_queue
-from quill.core.live_moment import close_moment, create_moment, handoff_moment
-from quill.core.pinned_playback import PinnedSlot, resolve_pinned_slot
+from quill.core.listening_notes import (
+    ListeningNote,
+    insert_export_deduplicated,
+    render_html,
+    render_markdown,
+)
+from quill.core.listening_queue_export import QueueItem, queue_playlist_text, review_queue
+from quill.core.live_moment import (
+    close_moment,
+    create_moment,
+    handoff_moment,
+    load_live_moments,
+    save_live_moment,
+)
+from quill.core.pinned_playback import (
+    PinnedSlot,
+    load_pinned_slots,
+    resolve_pinned_slot,
+    save_pinned_slots,
+)
 from quill.core.radio.audition import AuditionState
 
 
@@ -87,3 +103,56 @@ def test_audio_device_policy_never_routes_private_monitor_to_speakers() -> None:
     )
     assert action == "pause"
     assert "private monitor" in sentence
+
+
+def test_audition_go_to_playing_and_page_append() -> None:
+    state = AuditionState()
+    state.reset_results(("one", "two"))
+    state.preview("two")
+    state.mark_playing("one")
+    assert state.go_to_playing() == "one"
+    assert state.next_new_page(("one", "two"), ("two", "three")) == ("one", "two", "three")
+
+
+def test_queue_playlist_is_ordered_and_preserves_identifier() -> None:
+    text = queue_playlist_text((
+        QueueItem("First", "one", downloadable_url="https://example.org/1.mp3"),
+        QueueItem(
+            "Second",
+            "two",
+            downloadable_url="https://example.org/2.mp3",
+            public_identifier="cast:episode:two",
+        ),
+    ))
+    assert text.index("First") < text.index("Second")
+    assert "cast:episode:two" in text
+
+
+def test_live_moment_persistence_round_trips(tmp_path: Path) -> None:
+    moment = create_moment("m-1", "Interview", 12000, "radio", "Test station")
+    moment = close_moment(moment, 190000)
+    assert save_live_moment(tmp_path, moment)
+    assert load_live_moments(tmp_path) == (moment,)
+
+
+def test_listening_notes_html_is_accessible(tmp_path: Path) -> None:
+    at = datetime(2026, 12, 20, tzinfo=UTC)
+    note = ListeningNote(
+        "episode-1",
+        "A Show",
+        "podcast",
+        125000,
+        "Remember & review",
+        at,
+        replay_url="https://example.org/episode?a=1&b=2",
+    )
+    html = render_html((note,))
+    assert "<h1>Listening Notes</h1>" in html
+    assert "<h2>A Show</h2>" in html
+    assert "Remember &amp; review" in html
+
+
+def test_pinned_slots_persist_by_name_and_target(tmp_path: Path) -> None:
+    slot = PinnedSlot("Morning", "radio", "morning-station", "Ctrl+Alt+1")
+    assert save_pinned_slots(tmp_path, (slot,))
+    assert load_pinned_slots(tmp_path) == (slot,)
