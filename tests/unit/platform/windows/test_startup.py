@@ -120,3 +120,52 @@ def test_set_launch_at_startup_swallows_registry_errors(fake_winreg: _FakeWinreg
 
     fake_winreg.OpenKey = _boom  # type: ignore[method-assign]
     startup.set_launch_at_startup(True)  # no raise
+
+
+def test_status_is_on_only_when_the_entry_points_at_this_installation(
+    fake_winreg: _FakeWinreg, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # #4714 Row 42: a Quill value written by another copy is not ours.
+    monkeypatch.setattr(startup, "launch_command", _fixed_launch_command)
+    fake_winreg.store["Quill"] = '"D:\\Old Quill\\quill.exe"'
+    assert startup.is_launch_at_startup_enabled() is False
+
+    fake_winreg.store["Quill"] = '"C:\\Program Files\\Quill\\quill.exe"'
+    assert startup.is_launch_at_startup_enabled() is True
+
+
+def test_status_accepts_start_minimized_and_windows_path_spelling(
+    fake_winreg: _FakeWinreg, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(startup, "launch_command", _fixed_launch_command)
+    fake_winreg.store["Quill"] = '"c:\\program files\\quill\\QUILL.EXE" --tray'
+    assert startup.is_launch_at_startup_enabled() is True
+
+
+def test_status_rejects_an_entry_with_different_arguments(
+    fake_winreg: _FakeWinreg, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(startup, "launch_command", _fixed_launch_command)
+    fake_winreg.store["Quill"] = '"C:\\Program Files\\Quill\\quill.exe" -m quill.apps.radio'
+    assert startup.is_launch_at_startup_enabled() is False
+    fake_winreg.store["Quill"] = ""
+    assert startup.is_launch_at_startup_enabled() is False
+
+
+def test_status_matches_a_source_run_command(
+    fake_winreg: _FakeWinreg, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def _source_command(*, start_minimized: bool | None = None) -> str:
+        suffix = " --tray" if start_minimized else ""
+        return '"C:\\Python\\python.exe" -m quill' + suffix
+
+    monkeypatch.setattr(startup, "launch_command", _source_command)
+    fake_winreg.store["Quill"] = '"C:\\Python\\python.exe" -m quill --tray'
+    assert startup.is_launch_at_startup_enabled() is True
+    fake_winreg.store["Quill"] = '"C:\\Python\\python.exe"'
+    assert startup.is_launch_at_startup_enabled() is False
+
+
+def _fixed_launch_command(*, start_minimized: bool | None = None) -> str:
+    suffix = " --tray" if start_minimized else ""
+    return '"C:\\Program Files\\Quill\\quill.exe"' + suffix
