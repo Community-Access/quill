@@ -13,6 +13,7 @@ import threading
 from typing import TYPE_CHECKING
 
 from quill.core.github.items_provider import GitHubItemsError
+from quill.ui.dialog_contract import dialog_alive
 from quill.ui.github_items_view import VIEW_RUNS
 
 if TYPE_CHECKING:
@@ -90,13 +91,22 @@ class GitHubRunActionsUiMixin:
             try:
                 message = work()
             except GitHubItemsError as exc:
-                wx.CallAfter(self._set_status, str(exc.args[0]) if exc.args else str(exc))
+                wx.CallAfter(self._late_status, str(exc.args[0]) if exc.args else str(exc))
                 return
             wx.CallAfter(self._run_action_done, message, then_reload)
 
         threading.Thread(target=worker, daemon=True).start()  # GATE-40-OK: consented run action.
 
+    def _late_status(self, message: str) -> None:
+        """A worker's answer, said only while the window is still open (#4704 Row 29)."""
+        if dialog_alive(self.dialog):
+            self._set_status(message)
+
     def _run_action_done(self, message: str, then_reload: bool) -> None:
+        # The run, workflow, branch or batch finished after the window closed:
+        # its controls are gone, so there is nothing to update.
+        if not dialog_alive(self.dialog):
+            return
         self._set_status(message)
         if then_reload:
             self._reload()

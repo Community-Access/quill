@@ -34,6 +34,7 @@ from xml.etree.ElementTree import Element
 
 from quill.core.safe_archive import open_zip
 from quill.core.safe_xml import fromstring as safe_xml_fromstring
+from quill.io.office_repeats import repeat_count
 from quill.io.office_sheets import escape_cell, markdown_table
 
 __all__ = ["PPTX_NAMESPACES", "SlideText", "read_odp_text", "read_pptx_text", "slide_table_blocks"]
@@ -44,6 +45,7 @@ PPTX_NAMESPACES = {
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
     "pr": "http://schemas.openxmlformats.org/package/2006/relationships",
 }
+_MAX_LIST_LEVEL = 8  # OOXML list levels are zero-based.
 _NS = PPTX_NAMESPACES
 _TITLE_TYPES = {"title", "ctrTitle"}
 _ODF_DRAW = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
@@ -183,7 +185,7 @@ def _slide_body_lines(root: Element) -> list[str]:
                     continue
                 props = paragraph.find("a:pPr", _NS)
                 raw = props.get("lvl") if props is not None else None
-                level = int(raw) if raw and raw.isdigit() else 0
+                level = repeat_count(raw or "0", _MAX_LIST_LEVEL, "list indentation")
                 lines.append(f"{'  ' * level}- {text}")
         elif shape.tag == f"{{{_NS['p']}}}pic":
             described = shape.find("p:nvPicPr/p:cNvPr", _NS)

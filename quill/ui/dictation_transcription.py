@@ -99,18 +99,23 @@ def start_transcription(frame: Any, session: Any) -> None:
         percent = int(max(0.0, min(1.0, fraction)) * 100)
         progress.set_progress(percent, f"{message} {percent}%")
 
+    def _finish(text: str = "", detected: str = "", *, error: str | None = None) -> None:
+        # Cancel can win even after the engine returns and queues its result.
+        progress.close()
+        if cancel.is_set():
+            controller.transcription_failed(session_id, "Transcription cancelled.")
+        elif error is not None:
+            controller.transcription_failed(session_id, error)
+        else:
+            controller.transcription_succeeded(session_id, text, detected)
+
     def _run() -> None:
         try:
             provider = frame._dictation_provider()
             active_provider.append(provider)
             installed = provider.list_installed_models()
             if not installed:
-                wx.CallAfter(progress.close)
-                wx.CallAfter(
-                    controller.transcription_failed,
-                    session_id,
-                    "No speech model installed.",
-                )
+                wx.CallAfter(_finish, error="No speech model installed.")
                 return
             model_id = frame._default_model_id(installed)
             from quill.core.speech.dictation_profile import load_profile
@@ -130,10 +135,12 @@ def start_transcription(frame: Any, session: Any) -> None:
                 from quill.core.speech.speech_vad import trim_for_transcription
 
                 trim = trim_for_transcription(request.source_path, Path(vad_tmp))
+                if cancel.is_set():
+                    wx.CallAfter(_finish)
+                    return
                 if trim.silent:
                     logger.info("dictation: VAD found no speech; engine skipped")
-                    wx.CallAfter(progress.close)
-                    wx.CallAfter(controller.transcription_succeeded, session_id, "")
+                    wx.CallAfter(_finish)
                     return
                 if trim.path != request.source_path:
                     logger.info("dictation: VAD trimmed %.1fs of silence", trim.trimmed_seconds)
@@ -147,6 +154,9 @@ def start_transcription(frame: Any, session: Any) -> None:
                     effective = replace(request, source_path=trim.path)
                 from quill.core.transcription.service import transcribe_provider
 
+                if cancel.is_set():
+                    wx.CallAfter(_finish)
+                    return
                 result = transcribe_provider(provider, effective, _on_progress)
             text = (getattr(result, "full_text", "") or "").strip()
             text = profile.apply_replacements(text)
@@ -158,11 +168,9 @@ def start_transcription(frame: Any, session: Any) -> None:
             logger.info("dictation: transcription ok, %d chars", len(text))
         except Exception as exc:  # noqa: BLE001 - report failure to the controller
             logger.warning("dictation: transcription failed: %s", exc)
-            wx.CallAfter(progress.close)
-            wx.CallAfter(controller.transcription_failed, session_id, str(exc))
+            wx.CallAfter(_finish, error=str(exc))
             return
-        wx.CallAfter(progress.close)
-        wx.CallAfter(controller.transcription_succeeded, session_id, text, detected)
+        wx.CallAfter(_finish, text, detected)
 
     threading.Thread(  # GATE-40-OK: dictation transcription worker.
         target=_run, daemon=True

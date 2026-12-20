@@ -28,15 +28,18 @@ def _make_node_zip(include_node_exe: bool = True) -> bytes:
     """Create an in-memory zip that mirrors the official Node.js Windows layout."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
-        zf.writestr("node-v20.0.0-win-x64/node_modules/.placeholder", "")
+        zf.writestr("node-v24.0.0-win-x64/node_modules/.placeholder", "")
         if include_node_exe:
-            zf.writestr("node-v20.0.0-win-x64/node.exe", b"fake-node-binary")
+            zf.writestr("node-v24.0.0-win-x64/node.exe", b"fake-node-binary")
     return buf.getvalue()
 
 
-def _fake_shasums(filename: str = "node-v20.0.0-win-x64.zip") -> str:
+_SHA = "ab" * 32
+
+
+def _fake_shasums(filename: str = "node-v24.0.0-win-x64.zip") -> str:
     return (
-        f"aabbcc  {filename}\nddeeff  node-v20.0.0-win-x64.tar.gz\n001122  node-v20.0.0-x64.msi\n"
+        f"{_SHA}  {filename}\nddeeff  node-v24.0.0-win-x64.tar.gz\n001122  node-v24.0.0-x64.msi\n"
     )
 
 
@@ -86,15 +89,15 @@ class _FakeResponse:
 
 
 def test_resolve_zip_url_picks_win_x64() -> None:
-    url, sha = _resolve_zip_url_from_shasums(_fake_shasums("node-v20.5.1-win-x64.zip"))
-    assert url.endswith("node-v20.5.1-win-x64.zip")
-    assert url.startswith("https://nodejs.org/dist/latest-v20.x/")
-    assert sha == "aabbcc"  # the digest column from SHASUMS256.txt
+    url, sha = _resolve_zip_url_from_shasums(_fake_shasums("node-v24.5.1-win-x64.zip"))
+    assert url.endswith("node-v24.5.1-win-x64.zip")
+    assert url.startswith("https://nodejs.org/dist/latest-v24.x/")
+    assert sha == _SHA  # the digest column from SHASUMS256.txt
 
 
 def test_resolve_zip_url_raises_when_not_found() -> None:
     with pytest.raises(NodeInstallError, match="Could not find"):
-        _resolve_zip_url_from_shasums("aabbcc  node-v20.0.0-x64.msi\n")
+        _resolve_zip_url_from_shasums(f"{_SHA}  node-v24.0.0-x64.msi\n")
 
 
 def test_extract_node_from_zip_succeeds(tmp_path: Path) -> None:
@@ -208,7 +211,7 @@ def test_install_node_runtime_downloads_and_extracts(
     monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
     _patch_ssl_context_for_fake_platform(monkeypatch)
 
-    shasums_payload = _fake_shasums("node-v20.9.0-win-x64.zip").encode()
+    shasums_payload = _fake_shasums("node-v24.9.0-win-x64.zip").encode()
     node_zip_payload = _make_node_zip()
 
     # Step 1: the SHASUMS index fetch still goes through node_install's urllib.
@@ -263,8 +266,8 @@ def test_install_node_runtime_rejects_http_zip_url(
     monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
     _patch_ssl_context_for_fake_platform(monkeypatch)
 
-    http_shasums = "aabb  node-v20.0.0-win-x64.zip\n"
-    http_base_url = "http://insecure.example.com/dist/latest-v20.x"
+    http_shasums = f"{_SHA}  node-v24.0.0-win-x64.zip\n"
+    http_base_url = "http://insecure.example.com/dist/latest-v24.x"
 
     monkeypatch.setattr(node_mod, "_SHASUMS_URL", f"{http_base_url}/SHASUMS256.txt")
     monkeypatch.setattr(
@@ -288,3 +291,33 @@ def test_node_executable_path_returns_the_bundled_exe_not_its_folder(
     monkeypatch.setattr(node_mod.shutil, "which", lambda _: None)
 
     assert node_executable_path() == bundled / "node.exe"
+
+
+def test_the_managed_node_stream_is_a_supported_lts() -> None:
+    """#4704 Row 12: Node 20 reached end of life on 2026-04-30."""
+    assert node_mod.NODE_LTS_MAJOR >= 22
+
+
+def test_an_index_entry_from_another_stream_or_without_a_digest_is_refused() -> None:
+    with pytest.raises(NodeInstallError):
+        _resolve_zip_url_from_shasums(f"{_SHA}  node-v18.0.0-win-x64.zip")
+    with pytest.raises(NodeInstallError):
+        _resolve_zip_url_from_shasums("aabbcc  node-v24.0.0-win-x64.zip")
+
+
+def test_a_failed_extraction_keeps_the_working_node_exe(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4704 Rows 12/13: extraction is staged and swapped in whole."""
+    (tmp_path / "node.exe").write_bytes(b"old-working-node")
+    archive = tmp_path / "node.zip"
+    archive.write_bytes(_make_node_zip())
+
+    def _full_disk(_src: object, _dst: object) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(node_mod.shutil, "copyfileobj", _full_disk)
+    with pytest.raises(OSError):
+        _extract_node_from_zip(archive, tmp_path)
+    assert (tmp_path / "node.exe").read_bytes() == b"old-working-node"
+    assert not (tmp_path / "node.exe.tmp").exists()

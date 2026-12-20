@@ -503,11 +503,12 @@ class ReportDialog(wx.Dialog):
         apply_modal_ids(self)
 
     def _on_copy(self, _event: object) -> None:
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(self.text.GetValue()))
-            finally:
-                wx.TheClipboard.Close()
+        # Said once, and only when it is true (#4698 row 30).
+        from quill.platform.sr_announce import announce
+        from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+
+        ok = write_clipboard_text(wx, self.text.GetValue())
+        announce("Report copied." if ok else CLIPBOARD_FAILED)
 
 
 def show_report(

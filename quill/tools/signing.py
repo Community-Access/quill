@@ -248,12 +248,31 @@ def _load_secret_key(path: Path) -> nacl_signing.SigningKey:
     return _b64_to_secret_key(path.read_text(encoding="utf-8").strip().splitlines()[-1])
 
 
+def default_key_dir() -> Path:
+    """Where ``keygen`` writes when no path is given: a folder in the profile."""
+    return Path.home() / ".quill-signing"
+
+
 def _cmd_keygen(args: argparse.Namespace) -> int:
     from nacl import signing as nacl_signing
 
-    pub_path = Path(args.pub) if args.pub else Path("quill-pub.key")
-    priv_path = Path(args.priv) if args.priv else Path("quill-priv.key")
+    # Default to a private folder in the user's profile, never the working
+    # directory -- usually a checkout, one ``git add .`` from publishing the
+    # key -- and never over an existing key (#4704 Row 28).
+    folder = default_key_dir()
+    pub_path = Path(args.pub) if args.pub else folder / "quill-pub.key"
+    priv_path = Path(args.priv) if args.priv else folder / "quill-priv.key"
+    existing = [str(p) for p in (pub_path, priv_path) if p.exists()]
+    if existing and not getattr(args, "force", False):
+        print(
+            f"Refusing to overwrite {', '.join(existing)}: replacing a signing key "
+            "orphans everything signed with it. Pass --force to replace it.",
+            file=sys.stderr,
+        )
+        return 2
     sk = nacl_signing.SigningKey.generate()
+    pub_path.parent.mkdir(parents=True, exist_ok=True)
+    priv_path.parent.mkdir(parents=True, exist_ok=True)
     pub_path.write_text(base64.b64encode(bytes(sk.verify_key)).decode() + "\n", encoding="utf-8")
     priv_path.write_text(
         "untrusted comment: quill signing key - do not commit\n" + _secret_key_to_b64(sk) + "\n",
@@ -298,6 +317,9 @@ def main(argv: list[str] | None = None) -> int:
     p_keygen = sub.add_parser("keygen", help="Generate a new keypair.")
     p_keygen.add_argument("--pub", help="Public key output path.")
     p_keygen.add_argument("--priv", help="Private key output path.")
+    p_keygen.add_argument(
+        "--force", action="store_true", help="Replace an existing key (orphans old signatures)."
+    )
     p_sign = sub.add_parser("sign", help="Sign an artifact.")
     p_sign.add_argument("path", help="Artifact to sign.")
     p_sign.add_argument("--secret-key", required=True, help="Path to secret key.")

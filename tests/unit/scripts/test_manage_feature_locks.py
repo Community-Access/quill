@@ -6,6 +6,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 _ROOT = Path(__file__).resolve().parents[3]
 _spec = importlib.util.spec_from_file_location(
     "manage_feature_locks", _ROOT / "scripts" / "manage_feature_locks.py"
@@ -62,3 +64,48 @@ def test_save_feed_round_trip(tmp_path) -> None:
     mfl.save_feed(path, feed)  # raises if it doesn't verify
     reloaded = mfl.load_feed(path)
     assert mfl.list_locks(reloaded)[0]["feature_id"] == "core.ai.x"
+
+
+# -- #4704 Row 39: publish commits the feed alone; a bad feed is never written --
+
+
+class _Runs:
+    def __init__(self, staged: str = "") -> None:
+        self.calls: list[list[str]] = []
+        self.staged = staged
+
+    def __call__(self, args, **_kw):
+        from types import SimpleNamespace
+
+        self.calls.append(list(args))
+        if args[:3] == ["git", "diff", "--cached"]:
+            return SimpleNamespace(returncode=0, stdout=self.staged)
+        return SimpleNamespace(returncode=0, stdout="")
+
+
+def test_publish_refuses_when_other_files_are_staged(tmp_path) -> None:
+    feed_path = tmp_path / "feed.json"
+    mfl.save_feed(feed_path, _base_feed())
+    runs = _Runs(staged="quill/secret_work.py\n")
+    assert mfl.publish(feed_path, "msg", run=runs) == 3
+    assert not any(call[:2] == ["git", "commit"] for call in runs.calls)
+
+
+def test_publish_commits_only_the_feed_path(tmp_path) -> None:
+    feed_path = tmp_path / "feed.json"
+    mfl.save_feed(feed_path, _base_feed())
+    runs = _Runs()
+    assert mfl.publish(feed_path, "msg", run=runs) == 0
+    commit = next(call for call in runs.calls if call[:2] == ["git", "commit"])
+    assert commit[-2:] == ["--", str(feed_path)]
+    assert runs.calls[-1] == ["git", "push"]
+
+
+def test_a_feed_that_does_not_verify_is_never_written(tmp_path) -> None:
+    feed_path = tmp_path / "feed.json"
+    mfl.save_feed(feed_path, _base_feed())
+    before = feed_path.read_text(encoding="utf-8")
+    broken = dict(_base_feed(), signature="forged")
+    with pytest.raises(ValueError):
+        mfl.save_feed(feed_path, broken)
+    assert feed_path.read_text(encoding="utf-8") == before

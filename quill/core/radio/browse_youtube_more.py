@@ -75,6 +75,21 @@ def _flat(target: str, *, page: int = 1, size: int = PAGE_SIZE) -> dict[str, obj
     )
 
 
+def tab_is_missing(error: YouTubeRequestError) -> bool:
+    """True when YouTube said the channel simply has no such tab (pure).
+
+    A channel that never streamed has no Live tab, and one that never posted a
+    Short has no Shorts tab; YouTube reports both as errors, and those are an
+    empty folder. Any other failure -- the network, a refusal, yt-dlp's generic
+    "did not answer" -- is a failure the listener must hear, never an empty
+    folder that looks like a channel with nothing in it.
+    """
+    if "not available" in str(error):
+        return True
+    cause = str(error.__cause__ or "").casefold()
+    return "does not have a" in cause and "tab" in cause
+
+
 def _page(args: list[str]) -> int:
     return int(args[1]) if len(args) > 1 and args[1].isdigit() else 1
 
@@ -149,8 +164,8 @@ def browse_streams(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
         info = _flat(f"{base}/streams", page=page)
     except YouTubeRequestError as error:
         # A channel that has never streamed has no live tab, and YouTube says
-        # so as an error. That is an empty folder, not a failure.
-        if "not available" in str(error) or "did not answer" in str(error):
+        # so as an error. That is an empty folder; any other error is not.
+        if tab_is_missing(error):
             return []
         raise
     rows, more = _videos(info)

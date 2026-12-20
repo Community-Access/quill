@@ -18,11 +18,13 @@ from quill.core.ssh.sites import (
     SiteConfig,
     delete_site,
     load_sites,
+    name_taken,
     upsert_site,
 )
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
     apply_modal_ids,
+    show_message_box,
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
@@ -355,9 +357,22 @@ class SiteManagerDialog:
             return None
         return self._sites[index]
 
+    def _may_take(self, name: str, besides: str = "") -> bool:
+        """True unless another saved site has *name* and the person keeps it (#4698 row 27)."""
+        if not name_taken(name, besides=besides):
+            return True
+        wx = self._wx
+        answer = show_message_box(
+            f'A saved site is already called "{name.strip()}". Replace it with this one?',
+            "Replace Site",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self.dialog,
+        )
+        return answer == wx.YES
+
     def _on_new(self, _event: object) -> None:
         site = SiteEditDialog(self.dialog).show()
-        if site is not None:
+        if site is not None and self._may_take(site.name):
             upsert_site(site)
             self._refresh(site.name)
 
@@ -366,8 +381,8 @@ class SiteManagerDialog:
         if current is None:
             return
         site = SiteEditDialog(self.dialog, site=current).show()
-        if site is not None:
-            upsert_site(site)
+        if site is not None and self._may_take(site.name, besides=current.name):
+            upsert_site(site, replacing=current.name)  # a rename keeps one record
             self._refresh(site.name)
 
     def _on_delete(self, _event: object) -> None:
@@ -440,6 +455,7 @@ class RemoteBrowserDialog:
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
         self.dialog.SetSizer(root)
 
+        self.dialog.Bind(wx.EVT_BUTTON, self._on_activate, id=wx.ID_OK)
         apply_listbox_activation(self.listbox, self._on_activate)
         self._populate()
 
@@ -448,19 +464,30 @@ class RemoteBrowserDialog:
         return f"{base}/{name}" if base else f"/{name}"
 
     def _populate(self) -> None:
+        from quill.ui.folder_request import request_folder
+
+        cwd = self._cwd
+        self._rows = []
+        self.listbox.Set([])
+        self.path_label.SetLabel(f"Loading {cwd}...")
+        request_folder(
+            self, self.dialog, lambda: self._list_dir(cwd), self._loaded, lambda: self._loaded(None)
+        )
+
+    def _loaded(self, entries) -> None:
         self.path_label.SetLabel(self._cwd)
-        self._announce(self._cwd)
         labels: list[str] = []
         self._rows = []
         if self._cwd not in ("", "/"):
             labels.append(".. (parent directory)")
             self._rows.append(("", True))
-        try:
-            entries = self._list_dir(self._cwd)
-        except Exception as error:  # noqa: BLE001 - surface listing errors in the list
-            labels.append(f"[error] {error}")
-            self._rows.append(("", False))
+        if entries is None:
+            message = "Could not read the folder. Choose another folder or reconnect and try again."
+            self.path_label.SetLabel(message)
+            self._announce(message)
             entries = []
+        else:
+            self._announce(f"{self._cwd}, {len(entries)} entries.")
         for entry in entries:
             prefix = "[dir] " if entry.is_dir else "      "
             labels.append(f"{prefix}{entry.name}")
@@ -500,4 +527,5 @@ class RemoteBrowserDialog:
                         self.selected_path = path
             return self.selected_path
         finally:
+            self._request = None
             self.dialog.Destroy()

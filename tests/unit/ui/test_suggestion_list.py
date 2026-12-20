@@ -290,3 +290,64 @@ def test_a_loose_file_starts_no_project_walk(tmp_path, monkeypatch) -> None:
     host.document = SimpleNamespace(path=str(tmp_path / "main.py"))
     host._show_intellisense_popup(manual=True)
     assert jobs == []
+
+
+def test_typing_reuses_other_lines_but_refreshes_words_and_dictionary(monkeypatch):
+    from quill.ui import suggestion_list
+
+    scanned = []
+    dictionaries = []
+    collect = suggestion_list.collect_document_words
+
+    def measure(text):
+        scanned.append(text)
+        return collect(text)
+
+    def predict(text, cursor, dictionary, **kwargs):
+        dictionaries.append(dictionary)
+        return None, []
+
+    monkeypatch.setattr(suggestion_list, "collect_document_words", measure)
+    monkeypatch.setattr(suggestion_list, "build_intellisense_suggestions", predict)
+    host = _Host("apple\npear\nlime", 10, as_you_type=True)
+    personal = {"orange"}
+    monkeypatch.setattr(host, "_spell_dictionary", lambda: personal)
+    monkeypatch.setattr(host, "_present_suggestions", lambda *args, **kwargs: True)
+    host._refresh_intellisense_popup()
+    personal.clear()
+    personal.add("lemon")
+    host.editor.text = "apple\npears\nlime"
+    host.editor.caret += 1
+    host._refresh_intellisense_popup()
+    assert dictionaries == [
+        {"apple", "pear", "lime", "orange"},
+        {"apple", "pears", "lime", "lemon"},
+    ]
+    assert sum("apple" in part for part in scanned) == 1
+    host.editor.text = "berry\npears\nlime"
+    host._refresh_intellisense_popup()
+    assert dictionaries[-1] == {"berry", "pears", "lime", "lemon"}
+
+
+def test_typing_in_one_paragraph_only_recollects_the_edited_word(monkeypatch):
+    from quill.ui import suggestion_list
+
+    collect = suggestion_list.collect_document_words
+    scans = []
+
+    def measured(part):
+        scans.append(part)
+        return collect(part)
+
+    monkeypatch.setattr(suggestion_list, "collect_document_words", measured)
+    host = _Host("apple pear lime", 10, as_you_type=True)
+    monkeypatch.setattr(host, "_present_suggestions", lambda *args, **kwargs: True)
+    monkeypatch.setattr(
+        suggestion_list, "build_intellisense_suggestions", lambda *args, **kwargs: (None, [])
+    )
+    host._refresh_intellisense_popup()
+    scans.clear()
+    host.editor.text = "apple pears lime"
+    host.editor.caret += 1
+    host._refresh_intellisense_popup()
+    assert scans == ["pears"]

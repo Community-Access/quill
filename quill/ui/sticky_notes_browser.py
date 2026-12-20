@@ -147,8 +147,8 @@ class StickyNotesBrowserDialog:
         note = self._selected_note()
         if note is None or self._on_edit is None:
             return
+        self._pending_edit = note.id
         self.dialog.EndModal(self._wx.ID_OK)
-        self._on_edit(note.id)
 
     # -- lifecycle ------------------------------------------------------------
 
@@ -158,8 +158,11 @@ class StickyNotesBrowserDialog:
         wx = self._wx
         self.dialog.CentreOnParent()
         apply_modal_ids(self.dialog, escape_id=wx.ID_CANCEL)
-        count = len(self._all_notes)
-        self._announce(f"Sticky Notes Browser: {count} note(s). Type to search, Down for results.")
+        self._pending_edit: str | None = None
         self._search.SetFocus()
-        show_modal_dialog(self.dialog, "Sticky Notes Browser", announce=self._announce)
-        self.dialog.Destroy()
+        try:
+            result = show_modal_dialog(self.dialog, "Sticky Notes Browser", announce=self._announce)
+        finally:
+            self.dialog.Destroy()
+        if result == wx.ID_OK and self._pending_edit is not None and self._on_edit is not None:
+            wx.CallAfter(self._on_edit, self._pending_edit)

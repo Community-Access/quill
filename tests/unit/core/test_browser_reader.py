@@ -129,3 +129,17 @@ def test_remove_reader_pages_deletes_html_and_tmp(tmp_path: Path) -> None:
 def test_remove_reader_pages_is_safe_when_dir_absent(tmp_path: Path) -> None:
     # Must not raise when the directory was never created (nothing to clean).
     remove_reader_pages(tmp_path / "does-not-exist")
+
+
+def test_document_text_cannot_end_the_script_element() -> None:
+    """#4714 row 15: the spoken text is data, even when it contains </script>."""
+    text = 'Before </script><script>document.title="x"</script> <!-- & after'
+    page = build_reader_html("t", text)
+    script = page.split("<script>", 1)[1]
+    # Only the page's own closing tag ends the script; the document adds none.
+    assert script.count("</script>") == 1
+    assert "<!--" not in script
+    literal = script.split("var TEXT = ", 1)[1].split(";\n", 1)[0]
+    assert json.loads(literal) == text  # the same string reaches speech
+    # The visible copy is still escaped markup.
+    assert "&lt;/script&gt;" in page.split("<script>", 1)[0]

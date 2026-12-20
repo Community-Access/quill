@@ -13,6 +13,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.wordpress import workbench_shop_order_edit as edit
+from quill.core.wordpress.collect import collect, partial_note
 from quill.core.wordpress.plugin_shop_seo import SHOP_NAMESPACE, ShopValueError
 from quill.core.wordpress.site import raw_text
 from quill.core.wordpress.workbench_rows import WbRow
@@ -118,10 +119,19 @@ class WorkbenchShopOrderEditCommands(WorkbenchShopAnalyticsCommands):
             return
         api = self.ctx(site).api
 
-        def read() -> tuple[list[Any], list[tuple[int, str]]]:
-            people = api.get(f"{SHOP_NAMESPACE}/customers", per_page=100, role="all")
-            goods = api.get(f"{SHOP_NAMESPACE}/products", per_page=100, status="publish")
-            return (people if isinstance(people, list) else []), _product_choices(goods)
+        def read() -> tuple[list[Any], list[tuple[int, str]], str]:
+            # Every page, not the first 100, and a cut is said (#4698 row 12).
+            people, more = collect(api, f"{SHOP_NAMESPACE}/customers", role="all")
+            goods, more_goods = collect(api, f"{SHOP_NAMESPACE}/products", status="publish")
+            note = " ".join(
+                n
+                for n in (
+                    partial_note("customers", len(people), more),
+                    partial_note("products", len(goods), more_goods),
+                )
+                if n
+            )
+            return people, _product_choices(goods), note
 
         self.background(
             f"reading {site}'s customers and products",
@@ -129,8 +139,12 @@ class WorkbenchShopOrderEditCommands(WorkbenchShopAnalyticsCommands):
             lambda got: self._new_order(site, *got),
         )
 
-    def _new_order(self, site: str, people: list[Any], products: list[tuple[int, str]]) -> None:
+    def _new_order(
+        self, site: str, people: list[Any], products: list[tuple[int, str]], note: str = ""
+    ) -> None:
         title = "New Order"
+        if note:
+            self.say(note)
         if not products:
             self.say(f"{site} has no published products to put on an order.")
             return
@@ -205,10 +219,10 @@ class WorkbenchShopOrderEditCommands(WorkbenchShopAnalyticsCommands):
             return
         api = self.ctx(row.site).api
 
-        def read() -> tuple[Any, list[tuple[int, str]]]:
+        def read() -> tuple[Any, list[tuple[int, str]], str]:
             order = api.get(edit.order_route(row.object_id))
-            goods = api.get(f"{SHOP_NAMESPACE}/products", per_page=100, status="publish")
-            return order, _product_choices(goods)
+            goods, more = collect(api, f"{SHOP_NAMESPACE}/products", status="publish")
+            return order, _product_choices(goods), partial_note("products", len(goods), more)
 
         self.background(
             f"reading shop order {row.raw.get('order', row.key)}",
@@ -216,7 +230,11 @@ class WorkbenchShopOrderEditCommands(WorkbenchShopAnalyticsCommands):
             lambda got: self._change_items(row, *got),
         )
 
-    def _change_items(self, row: WbRow, order: Any, products: list[tuple[int, str]]) -> None:
+    def _change_items(
+        self, row: WbRow, order: Any, products: list[tuple[int, str]], note: str = ""
+    ) -> None:
+        if note:
+            self.say(note)
         number = str(row.raw.get("order", row.key))
         title = f"Change Items - Shop Order {number}"
         items = edit.order_items(order if isinstance(order, dict) else {})

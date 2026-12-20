@@ -47,3 +47,29 @@ def test_render_markdown_table() -> None:
         EngineTiming(engine_id="e", display_name="Eng", available=True, note="")
     ])
     assert "| Eng |" in md and "Cold start" in md
+
+
+def test_rss_sampling_stops_at_the_deadline_while_the_child_runs(monkeypatch) -> None:
+    """#4704 Row 36: with psutil present the sampler looped until the child exited."""
+    import sys
+    import time
+    import types
+
+    class _Proc:
+        def poll(self):
+            return None  # never exits
+
+    class _Target:
+        def memory_info(self):
+            return types.SimpleNamespace(rss=10)
+
+        def children(self, recursive=True):
+            return []
+
+    fake_psutil = types.SimpleNamespace(Process=lambda _pid: _Target())
+    monkeypatch.setitem(sys.modules, "psutil", fake_psutil)
+    monkeypatch.setattr(footprint_live, "_SAMPLE_INTERVAL_S", 0.01)
+    started = time.monotonic()
+    peak = footprint_live._sample_peak_rss(1, _Proc(), time.monotonic() + 0.2)
+    assert peak == 10
+    assert time.monotonic() - started < 5

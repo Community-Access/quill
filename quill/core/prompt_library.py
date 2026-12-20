@@ -271,16 +271,49 @@ class PromptLibrary:
     def import_pqp(self, path: Path) -> list[Prompt]:
         """Import prompts from a .pqp file. Returns newly added prompts."""
         data = json.loads(path.read_text(encoding="utf-8"))
+        invalid = "Choose a prompt pack with a list of named text prompts."
+        if not isinstance(data, dict) or not isinstance(data.get("prompts"), list):
+            raise ValueError(invalid)
+        candidates: list[tuple[str, str, str]] = []
+        for item in data["prompts"]:
+            if not isinstance(item, dict):
+                raise ValueError(invalid)
+            name, text, category = (
+                item.get("name"),
+                item.get("text"),
+                item.get("category", "Custom"),
+            )
+            if (
+                not isinstance(name, str)
+                or not isinstance(text, str)
+                or not isinstance(category, str)
+            ):
+                raise ValueError(invalid)
+            if not name.strip() or not text.strip():
+                raise ValueError(invalid)
+            candidates.append((name.strip(), text.strip(), category))
+
         added: list[Prompt] = []
-        for item in data.get("prompts", []):
-            name = str(item.get("name", "")).strip()
-            text = str(item.get("text", "")).strip()
-            category = str(item.get("category", "Custom"))
-            if not name or not text:
-                continue
-            if self.find_by_name(name) is not None:
-                continue
-            added.append(self.add(name, text, category))
+        with file_lock.guarded_write(self._path, require_lock=True, stale_after_s=60.0):
+            prompts, original = self._read_prompts()
+            names = {p.name.lower() for p in prompts.values()}
+            names.update(p.name.lower() for p in self._quillin_prompts)
+            for name, text, category in candidates:
+                if name.lower() in names:
+                    continue
+                prompt = Prompt(
+                    id=str(uuid.uuid4()),
+                    name=name,
+                    text=text,
+                    category=category if category in CATEGORIES else "Custom",
+                    source="user",
+                )
+                names.add(name.lower())
+                prompts[prompt.id] = prompt
+                added.append(prompt)
+            if added:
+                self._save(prompts, original)
+            self._prompts = prompts
         return added
 
     # -- persistence ----------------------------------------------------------

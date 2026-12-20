@@ -40,12 +40,20 @@ class SsmlBuilderDialog:
         fragment: str = "",
         fallback: str = "",
         on_audition: Any = None,
+        announce: Any = None,
     ) -> None:
         import wx
 
         self._wx = wx
         self._on_audition = on_audition
         self._result: tuple[str, str] | None = None
+        # Validity is spoken only when it *changes*, and only once typing has
+        # paused, so a fragment being typed is not narrated tag by tag
+        # (#4705 row 25). The label beside the field shows every state.
+        self._announce = announce
+        self._validity = ""
+        self._spoken_validity = ""
+        self._validity_timer: Any = None
 
         self.dialog = wx.Dialog(
             parent,
@@ -84,7 +92,7 @@ class SsmlBuilderDialog:
         )
         set_accessible_name(self._fragment, "SSML fragment")
         self._fragment.SetMinSize(dip_size(self._fragment, -1, 90))
-        self._fragment.Bind(wx.EVT_TEXT, lambda _e: self._validate())
+        self._fragment.Bind(wx.EVT_TEXT, lambda _e: self._on_fragment_changed())
         root.Add(self._fragment, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
 
         self._status = wx.StaticText(self.dialog, label="")
@@ -120,6 +128,8 @@ class SsmlBuilderDialog:
         apply_modal_ids(self.dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         self.dialog.SetSizer(root)
         self._validate()
+        # What the dialog opens with is on screen, not news.
+        self._spoken_validity = self._validity
 
     # -- helpers ---------------------------------------------------------- #
 
@@ -133,13 +143,37 @@ class SsmlBuilderDialog:
     def _validate(self) -> bool:
         frag = self._fragment.GetValue().strip()
         if not frag:
+            self._validity = "empty"
             self._status.SetLabel("Empty - add a fragment or use an Insert button.")
             return False
         if validate_ssml_fragment(frag):
+            self._validity = "valid"
             self._status.SetLabel("Valid SSML.")
             return True
+        self._validity = "invalid"
         self._status.SetLabel("Not well-formed XML - check the tags.")
         return False
+
+    #: How long typing must pause before a validity change is spoken.
+    _VALIDITY_PAUSE_MS = 800
+
+    def _on_fragment_changed(self) -> None:
+        self._validate()
+        if self._announce is None:
+            return
+        if self._validity_timer is None:
+            self._validity_timer = self._wx.CallLater(
+                self._VALIDITY_PAUSE_MS, self._speak_validity_change
+            )
+        else:
+            self._validity_timer.Start(self._VALIDITY_PAUSE_MS)
+
+    def _speak_validity_change(self) -> None:
+        """Say the validity once typing has paused, if it differs from last said."""
+        if self._announce is None or self._validity == self._spoken_validity:
+            return
+        self._spoken_validity = self._validity
+        self._announce(self._status.GetLabel())
 
     # -- quick inserts ---------------------------------------------------- #
 
@@ -188,5 +222,7 @@ class SsmlBuilderDialog:
     def show(self, show_modal_dialog: Any) -> tuple[str, str] | None:
         code = show_modal_dialog(self.dialog, "SSML Builder")
         result = self._result if code == self._wx.ID_OK else None
+        if self._validity_timer is not None:
+            self._validity_timer.Stop()
         self.dialog.Destroy()
         return result

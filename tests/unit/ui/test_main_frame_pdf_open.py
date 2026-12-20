@@ -217,7 +217,7 @@ def test_quills_go_to_says_a_nested_entrys_level_and_lands_on_its_title() -> Non
     ]
 
 
-def test_import_and_go_to_index_pages_once_for_many_outline_entries() -> None:
+def test_import_and_go_to_index_pages_once_for_many_outline_entries(monkeypatch) -> None:
     """Count document walks, independent of clock speed or the PDF reader."""
     from quill.ui.main_frame_bookmarks import BookmarksFoldsMixin
 
@@ -227,6 +227,22 @@ def test_import_and_go_to_index_pages_once_for_many_outline_entries() -> None:
         def __iter__(self):
             self.scans += 1
             return super().__iter__()
+
+    # A native page scan bypasses str.__iter__. Count both paths so a
+    # second scan through either one still fails the one-walk assertion.
+    from quill.core import navigation
+
+    navigation._page_offsets.cache_clear()
+    native = navigation.re
+
+    def measured(pattern, document, *args, **kwargs):
+        if isinstance(document, DocumentText):
+            document.scans += 1
+        return native.finditer(pattern, document, *args, **kwargs)
+
+    instrumented = Mock(wraps=native)
+    instrumented.finditer = measured
+    monkeypatch.setattr(navigation, "re", instrumented)
 
     page = "Introduction\nBody\nSummary\nSummary"
     text = DocumentText("\f".join([page] * 200))

@@ -30,7 +30,9 @@ Scoping, and why it is shaped this way:
   control, so whole windows reported clean while carrying duplicates. Nine
   collisions surfaced the moment it landed, five of them in one window.
 
-* Still invisible, and worth knowing before trusting a clean run: a label
+* Common label-first builders and second-argument button helpers count,
+  including standalone dialogs with nested field builders. Other shapes
+  remain outside this scan. For example, a label
   handed to a **helper** (``self._tag_field(grid, _("&Genre:"), ...)``) or
   read from a **tuple table** the constructor loops over. Those are not
   ``wx.<Control>(...)`` calls, so no amount of unwrapping reaches them, and
@@ -179,9 +181,14 @@ def _labeled_constructions(scope: ast.AST) -> list[tuple[int, str, str]]:
             continue
         func = node.func
         name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
-        if name not in _LABELED_CONTROLS:
+        if name in _LABELED_CONTROLS:
+            label = _label_of(node)
+        elif name in {"label", "labelled", "_add", "_add_field", "_add_detail_field"} and node.args:
+            label = _string_within(node.args[0])
+        elif name == "_button" and len(node.args) > 1:
+            label = _string_within(node.args[1])
+        else:
             continue
-        label = _label_of(node)
         if not label:
             continue
         letter = mnemonic_of(label)
@@ -214,6 +221,25 @@ def _check_file(path: Path) -> list[Collision]:
     except SyntaxError:
         return []
     collisions: list[Collision] = []
+    for builder in tree.body:
+        if (
+            isinstance(builder, ast.FunctionDef)
+            and any(
+                isinstance(node, ast.Call)
+                and getattr(node.func, "id", "")
+                in {"_add_field", "_add_detail_field", "labelled", "label", "_add"}
+                for node in ast.walk(builder)
+            )
+            and any(
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "Dialog"
+                for node in ast.walk(builder)
+            )
+        ):
+            collisions.extend(
+                _collisions_in_scope(rel, builder.name, _labeled_constructions(builder))
+            )
     for cls in ast.walk(tree):
         if not isinstance(cls, ast.ClassDef):
             continue

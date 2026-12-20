@@ -87,6 +87,7 @@ class GitHubWorkbenchViewMixin(GitHubWorkbenchListOrderMixin):
     _say: Callable[[str], None]
     _ask_text: Callable[..., str]
     _view: dict[str, str]
+    issue_browser: Any = None
     local_note: str = ""
     _load_all_for: Any = None
 
@@ -106,7 +107,15 @@ class GitHubWorkbenchViewMixin(GitHubWorkbenchListOrderMixin):
         return self.view_choice("state") or getattr(self, "_default_state", "open")
 
     def is_checked(self, command_id: str) -> bool:
+        from quill.ui.github_workbench_issue_tree import VIEW_COMMANDS, displayed
+
         verb = command_id.removeprefix(_P)
+        if verb in VIEW_COMMANDS:
+            browser = displayed(self)
+            tree = bool(browser and browser.model)
+            if verb == "children_open_only":
+                return tree and browser.model.open_only
+            return tree if verb == "as_tree" else not tree
         for name in ("show", "state", "sort", "group"):
             if verb.startswith(f"{name}_"):
                 current = self.view_choice(name) or {
@@ -120,7 +129,16 @@ class GitHubWorkbenchViewMixin(GitHubWorkbenchListOrderMixin):
         return False
 
     def supports_view(self, command_id: str) -> bool:
+        from quill.ui.github_workbench_issue_tree import VIEW_COMMANDS, displayed, list_of_issues
+
         verb = command_id.removeprefix(_P)
+        if verb in VIEW_COMMANDS:
+            browser = displayed(self)
+            if verb == "children_open_only":
+                return bool(browser and browser.model)
+            return list_of_issues(self.frame)
+        if verb.startswith("group_") and self.issue_browser and self.issue_browser.model:
+            return False
         if verb in ("column_sort", "column_group"):
             return self.column_list_shown()
         if verb.startswith("sort_") or (
@@ -143,8 +161,13 @@ class GitHubWorkbenchViewMixin(GitHubWorkbenchListOrderMixin):
         """The View and Go rows above; False when *command_id* is not one of them."""
         verb = command_id.removeprefix(_P)
         frame = self.frame
+        from quill.ui.github_workbench_issue_tree import VIEW_COMMANDS, choose
+
         if frame is None or not self.supports_view(command_id):
             return False
+        if verb in VIEW_COMMANDS:
+            choose(self, verb)
+            return True
         for name in ("show", "state", "sort", "group"):
             if verb.startswith(f"{name}_"):
                 self.view_choice(name)
@@ -293,6 +316,9 @@ class GitHubWorkbenchViewMixin(GitHubWorkbenchListOrderMixin):
 
     def after_fill(self, frame: Any) -> None:
         """After a list fills: the title names the filters, the groups are rebuilt."""
+        from quill.ui.github_workbench_issue_tree import start
+
+        start(self, frame)
         current = frame.current
         instance = current.instance if current is not None else ""
         state = self.state_in_force()

@@ -224,3 +224,26 @@ def test_journal_stamp_does_not_repeat_the_hosts_saved_prefix(tmp_path: Path) ->
         f"the host says 'Saved <name>'; journal-stamp must not lead with it too: {spoken}"
     )
     assert any("386 words" in msg for msg in spoken), spoken
+
+
+def test_status_scribe_only_pushes_changed_counts_and_resets_when_disabled():
+    source = bundled_extensions_root() / "status-scribe" / "extension.py"
+    spec = importlib.util.spec_from_file_location("status_scribe_events", source)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    settings = {}
+    api = _FakeApi({}, "one two", settings)
+    mod.on_activated(api, {})
+    mod.on_activated(api, {})
+    mod.on_settings_changed(api, {"key": "announce_on_save"})
+    assert api.statused == ["Words: 2"]
+    settings["count_mode"] = "chars"
+    mod.on_settings_changed(api, {"key": "count_mode"})
+    api._text = "hello"
+    mod.on_activated(api, {})
+    mod.on_disabled(api, {})
+    mod.on_enabled(api, {})
+    mod.on_activated(api, {})
+    assert api.statused == ["Words: 2", "Chars: 7", "Chars: 5", "Chars: 5"]
+    assert not api.announced

@@ -51,6 +51,14 @@ def test_title_case_capitalises_each_word(lite_window) -> None:
     assert win.control.GetValue() == "Hello Wide World"
 
 
+def test_title_case_leaves_contractions_alone(lite_window) -> None:
+    """#4714 row 34: Title Case wrote "Don'T" and "It'S"."""
+    win = lite_window("don't say it's late", cursor=0)
+    win.control.SelectAll()
+    win.cmd_title_case()
+    assert win.control.GetValue() == "Don't Say It's Late"
+
+
 def test_sentence_case_lowers_the_rest(lite_window) -> None:
     win = lite_window("HELLO WORLD", cursor=0)
     win.control.SelectAll()

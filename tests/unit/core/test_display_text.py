@@ -105,6 +105,8 @@ _ALLOWED = {
     # XML attribute values (an enclosure URL, an attribute): exactly one layer.
     ("quill/core/podcasts/namespace_tags.py", "_attr"),
     ("quill/core/podcasts/namespace_tags.py", "parse_live_items"),
+    # A security check reads an address exactly as a browser does: one layer (#4695 C208).
+    ("quill/core/preview_safety.py", "_scheme_and_rest"),
 }
 
 

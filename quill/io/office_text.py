@@ -389,6 +389,11 @@ def read_office_text_preferring_markitdown(
     kind = path.suffix.lower().lstrip(".")
     if path.suffix.lower() not in MARKITDOWN_SUFFIXES:
         return read_office_text(path, legacy_converter=legacy_converter)
+    if path.suffix.lower() == ".csv":
+        try:
+            _check_csv_size(path)
+        except ValueError as exc:  # before MarkItDown, which has no bound of its own
+            raise OfficeReadError(str(exc)) from exc
     try:
         text = (markitdown or _default_markitdown)(path)
     except Exception as exc:  # noqa: BLE001 - every MarkItDown failure has the same answer
@@ -399,12 +404,12 @@ def read_office_text_preferring_markitdown(
         reason = "MarkItDown returned no text."
     if path.suffix.lower() in MARKUP_SUFFIXES:
         try:
-            text = read_markup_text(path)
+            text, notes = _read_markup(path)
         except (ValueError, UnicodeDecodeError, zipfile.BadZipFile, KeyError) as exc:
             raise OfficeReadError(_unreadable_sentence(path, exc)) from exc
         if not text.strip():
             raise OfficeReadError(f"{path.name} has no text in it to read.")
-        return OfficeText(text, f"quill-{kind}", kind, markitdown_failure=reason)
+        return OfficeText(text, f"quill-{kind}", kind, notes=notes, markitdown_failure=reason)
     own = read_office_text(path, legacy_converter=legacy_converter)
     return replace(own, markitdown_failure=reason)
 
@@ -495,30 +500,91 @@ def markitdown_or_own_reader(path: Path) -> tuple[str, str]:
     return text + "\n", "QUILL's own PDF reader"
 
 
+#: The largest CSV Import / Convert reads (the GATE-PERF buffer size). Past it
+#: the file is refused with a sentence rather than read whole into memory.
+MAX_CSV_BYTES = 50 * 1024 * 1024
+
+
 def read_markup_text(path: Path) -> str:
     """HTML, EPUB and CSV -- Import / Convert's other born-digital formats -- without MarkItDown.
 
     The same readers File > Open uses. Raises ``ValueError`` for a suffix it
-    does not handle.
+    does not handle, and with a sentence for a CSV it cannot read.
     """
+    return _read_markup(path)[0]
+
+
+def _read_markup(path: Path) -> tuple[str, tuple[str, ...]]:
+    """:func:`read_markup_text`, with any note about a table that was cut short."""
     suffix = path.suffix.lower()
     if suffix == ".epub":
         from quill.core.epub import load_epub_book, render_epub_book
 
-        return render_epub_book(load_epub_book(path))
+        return render_epub_book(load_epub_book(path)), ()
+    if suffix == ".csv":
+        return _read_csv_markup(path)
     from quill.io.text import read_text_document
 
     raw = read_text_document(path).text
     if suffix in {".html", ".htm"}:
         from quill.core.html_to_markdown import html_to_markdown
 
-        return html_to_markdown(raw)
-    if suffix == ".csv":
-        import csv
-        import io
-
-        from quill.io.office_sheets import escape_cell, markdown_table
-
-        rows = [[escape_cell(cell) for cell in row] for row in csv.reader(io.StringIO(raw))]
-        return "\n".join(markdown_table(rows)) + "\n"
+        return html_to_markdown(raw), ()
     raise ValueError(f"{path.suffix or 'This file type'} has no built-in reader.")
+
+
+def _check_csv_size(path: Path) -> None:
+    """Raise ``ValueError`` with a sentence when *path* is over :data:`MAX_CSV_BYTES`."""
+    try:
+        size = path.stat().st_size
+    except OSError:
+        return  # the reader that follows reports the real problem
+    if size > MAX_CSV_BYTES:
+        raise ValueError(
+            f"{path.name} is larger than {MAX_CSV_BYTES // (1024 * 1024)} MB, more than "
+            "QUILL reads from a CSV file. Open it in a spreadsheet program and save a "
+            "smaller part of it, then try again."
+        )
+
+
+def _read_csv_markup(path: Path) -> tuple[str, tuple[str, ...]]:
+    """A CSV as one Markdown table, bounded like the spreadsheet readers (#2857).
+
+    At most :data:`~quill.io.office_sheets.MAX_ROWS` rows and
+    :data:`~quill.io.office_sheets.MAX_COLS` columns are read, and a table cut
+    short says so in the notes. A file over :data:`MAX_CSV_BYTES`, or one the
+    ``csv`` module rejects (a field over its 131,072-character limit, say),
+    raises ``ValueError`` with a sentence instead of a raw ``_csv.Error``.
+    """
+    import csv
+    import io
+
+    from quill.io.office_sheets import MAX_COLS, MAX_ROWS, escape_cell, markdown_table
+    from quill.io.text import read_text_document
+
+    _check_csv_size(path)
+    raw = read_text_document(path).text
+    rows: list[list[str]] = []
+    truncated = False
+    reader = csv.reader(io.StringIO(raw))
+    try:
+        for row in reader:
+            if len(rows) >= MAX_ROWS:
+                truncated = True
+                break
+            if len(row) > MAX_COLS:
+                truncated = truncated or any(cell.strip() for cell in row[MAX_COLS:])
+                row = row[:MAX_COLS]
+            rows.append([escape_cell(cell) for cell in row])
+    except csv.Error as exc:
+        raise ValueError(
+            f"{path.name} could not be read as CSV at line {reader.line_num} ({exc}). "
+            "Open it in a spreadsheet program, save it again as CSV, and try once more."
+        ) from exc
+    notes: tuple[str, ...] = ()
+    if truncated:
+        notes = (
+            f"{path.name} is larger than {MAX_ROWS} rows or {MAX_COLS} columns; "
+            "only that much of it was read.",
+        )
+    return "\n".join(markdown_table(rows)) + "\n", notes

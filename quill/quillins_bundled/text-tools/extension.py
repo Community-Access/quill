@@ -1,18 +1,22 @@
 """Text Tools - a bundled Layer 2 Quillin (Tier C).
 
-Six on-demand text transforms converted out of QUILL's core/UI Python into a
+Seven on-demand text commands converted out of QUILL's core/UI Python into a
 genuine sandboxed Quillin (``docs/quillins.md`` Wave 1):
-number lines, hard-wrap lines, count/extract regex matches, and the two
-cursor-split set operations. Each runs out-of-process through the same
-capability-gated host path offered to third-party authors, proving the platform
-can carry features users already rely on.
+number lines, hard-wrap lines, count/extract regex matches, the two
+cursor-split set operations, and Paste Clipboard HTML as Markdown. Each runs
+out-of-process through the same capability-gated host path offered to
+third-party authors, proving the platform can carry features users already
+rely on.
 
-Capabilities used: ``editor.read`` (read the buffer/selection and cursor),
+Capabilities used, each by at least one command (the manifest asks for these
+and no more): ``editor.read`` (read the buffer/selection and cursor),
 ``editor.write`` (replace the selection, the whole document, or open a results
 buffer), ``ui.announce`` (report the outcome for NVDA/JAWS/Narrator parity),
-``ui.prompt`` (ask for the start number / wrap width / regex pattern), and
-``ui.command`` because these are handler commands. No filesystem, network, or
-clipboard access, so no consent prompt is ever raised.
+``ui.prompt`` (ask for the start number / wrap width / regex pattern),
+``ui.command`` because these are handler commands, and ``clipboard.read``,
+used only by Paste Clipboard HTML as Markdown to read the HTML it converts.
+No clipboard write, filesystem or network access. None of these capabilities
+is consent-gated, so no consent prompt is ever raised.
 """
 
 from __future__ import annotations

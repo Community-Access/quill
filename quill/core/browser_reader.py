@@ -65,6 +65,17 @@ def remove_reader_pages(reader_dir: Path) -> None:
                 candidate.unlink()
 
 
+def _script_json(value: str) -> str:
+    """*value* as a JSON string literal that is safe inside a ``<script>`` element.
+
+    ``json.dumps`` alone is not: a document containing ``</script>`` would end
+    the script there and the rest of the text would be parsed as markup. With
+    ``<``, ``>`` and ``&`` written as ``\\u`` escapes, the literal holds the same
+    string and contains nothing the HTML parser can act on.
+    """
+    return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
 def build_reader_html(title: str, text: str, *, lang: str = "en", chunk_chars: int = 240) -> str:
     """Return a self-contained accessible read-aloud page for ``text``.
 
@@ -83,9 +94,9 @@ def build_reader_html(title: str, text: str, *, lang: str = "en", chunk_chars: i
     """
     safe_title = html.escape(title or "Document")
     body_text = html.escape(text or "")
-    data = json.dumps(text or "")  # embedded as a JS string literal
+    data = _script_json(text or "")  # embedded as a JS string literal
     base_lang = (lang or "").replace("_", "-").split("-", 1)[0].strip().lower()
-    lang_data = json.dumps(base_lang)  # "" means no filtering
+    lang_data = _script_json(base_lang)  # "" means no filtering
     # The page chrome (title, controls) is English; the document text carries the
     # document's own language so a screen reader pronounces it correctly. When we
     # have no document language, fall back to English on the article too.

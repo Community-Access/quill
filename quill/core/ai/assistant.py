@@ -19,6 +19,7 @@ from quill.core.ai.quality_filter import (
     negative_examples_block,
     retry_instruction,
 )
+from quill.core.ai.summary_reduce import reduce_summaries
 from quill.core.ai.tools import AITool, build_tools_from_registry, run_tool
 from quill.core.ai.two_pass import DEFAULT_WORD_BUDGET, observe_prompt, rewrite_prompt
 
@@ -338,6 +339,7 @@ class Assistant:
             raise ValueError(f"Unknown operation: {operation}")
         template = _OPERATION_PROMPTS[operation]
         shape = operation in _GENERATIVE_OPS
+        self.last_context_note = ""
         if len(text) <= _CHUNK_CHARS:
             if operation == "summarize":
                 return self._summarize(text)
@@ -347,11 +349,9 @@ class Assistant:
         pieces = [
             self._respond_quality(self._wrap(template.format(text=c)), shape=shape) for c in chunks
         ]
-        if operation == "summarize":
-            # Map-reduce: summarize the combined chunk summaries.
-            combined = "\n\n".join(pieces)
-            if len(combined) > _CHUNK_CHARS:
-                combined = combined[:_CHUNK_CHARS]
+        if operation == "summarize":  # map-reduce, every chunk counted (4708 row 11)
+            reduce = reduce_summaries(pieces, self._summarize, _CHUNK_CHARS, _split_into_chunks)
+            combined, self.last_context_note = reduce
             return self._summarize(combined)
         return "\n".join(pieces)
 

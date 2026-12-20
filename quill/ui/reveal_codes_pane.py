@@ -53,6 +53,11 @@ from quill.core.reveal_nav import (
 )
 from quill.ui.spoken_name import set_spoken_name
 
+#: Said when an F2 edit is dropped because focus left the pane.
+EDIT_NOT_APPLIED = "Reveal Codes edit not applied. Press F2 to edit again."
+#: The start of what is said when an F2 edit could not be written.
+EDIT_FAILED = "Could not apply the edit."
+
 
 def _item_label(token: CodeToken) -> str:
     """The text shown for a token in the structured list."""
@@ -240,9 +245,12 @@ class RevealCodesPane:
 
     def _on_flow_blur(self, event: Any) -> None:
         event.Skip()
-        # Leaving the pane commits any open edit and re-arms the entry announcement.
+        # Leaving the pane is not Enter: an open F2 edit is dropped, as Escape
+        # drops it, and that is said -- a stray F6 or Alt+Tab used to write the
+        # half-finished edit into the document without a word (#2672, #4708
+        # row 58). Re-arms the entry announcement either way.
         if self._edit_region is not None:
-            self._commit_region_edit(announce=False)
+            self._cancel_region_edit(announce=EDIT_NOT_APPLIED)
         self._entered = False
 
     def _on_flow_click(self, event: Any) -> None:
@@ -350,7 +358,7 @@ class RevealCodesPane:
             f"Type to edit. Enter to apply, Escape to cancel."
         )
 
-    def _commit_region_edit(self, *, announce: bool = True) -> None:
+    def _commit_region_edit(self) -> None:
         region = self._edit_region
         if region is None:
             return
@@ -358,28 +366,42 @@ class RevealCodesPane:
         original = self._edit_original
         self._end_region_edit()
         editor = getattr(self._host, "editor", None)
-        if editor is not None and new_text != original:
-            try:
-                from quill.ui.atomic_edit import replace_as_one_undo
-
-                # Replace only the region: SetValue would wipe the undo history.
-                length = len(str(editor.GetValue()))
-                start = max(0, min(region.markup_start, length))
-                end = max(start, min(region.markup_end, length))
-                replace_as_one_undo(editor, start, end, new_text)
-                editor.SetInsertionPoint(region.markup_start + len(new_text))
-            except Exception:  # noqa: BLE001
-                pass
+        said = f"Applied. {region.on_label} region is now {new_text!r}."
+        if new_text == original:
+            said = "No change to apply."
+        elif editor is None:
+            said = f"{EDIT_FAILED} There is no document to apply it to."
+        else:
+            said = self._write_region(editor, region, new_text) or said
         self.rebuild()
-        if announce:
-            self._announce(f"Applied. {region.on_label} region is now {new_text!r}.")
+        self._announce(said)
 
-    def _cancel_region_edit(self) -> None:
+    def _write_region(self, editor: Any, region: EditableRegion, new_text: str) -> str:
+        """Write *new_text* over *region* as one undo step; the failure to say, or ""."""
+        from quill.ui.atomic_edit import replace_as_one_undo
+
+        try:
+            if not editor.IsEditable():
+                return f"{EDIT_FAILED} The document is read-only, so it was not changed."
+            before = str(editor.GetValue())
+            # Replace only the region: SetValue would wipe the undo history.
+            start = max(0, min(region.markup_start, len(before)))
+            end = max(start, min(region.markup_end, len(before)))
+            replace_as_one_undo(editor, start, end, new_text)
+            if str(editor.GetValue()) != before[:start] + new_text + before[end:]:
+                # Never "Applied." for a write that did not land (#4705 row 22).
+                return f"{EDIT_FAILED} The editor did not take the change."
+            editor.SetInsertionPoint(region.markup_start + len(new_text))
+        except Exception as error:  # noqa: BLE001 - said, never swallowed
+            return f"{EDIT_FAILED} {error}".strip()
+        return ""
+
+    def _cancel_region_edit(self, *, announce: str = "Edit cancelled.") -> None:
         region = self._edit_region
         self._end_region_edit()
         self.rebuild()
         if region is not None:
-            self._announce("Edit cancelled.")
+            self._announce(announce)
 
     def _end_region_edit(self) -> None:
         """Restore the read-only flowed view after an edit ends (commit or cancel)."""

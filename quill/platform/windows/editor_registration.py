@@ -43,6 +43,20 @@ __all__ = [
 DONE = "done"
 DECLINED = "declined"
 FAILED = "failed"
+#: The elevated program was still running when the wait ran out: nothing is
+#: known yet, so it is neither done nor failed (#4704 Row 26).
+RUNNING = "running"
+
+_WAIT_TIMEOUT = 0x00000102
+_STILL_ACTIVE = 259
+
+
+def elevated_outcome(wait_result: int, exit_code: int) -> str:
+    """DONE, FAILED or RUNNING from what WaitForSingleObject and the exit code said."""
+    if wait_result == _WAIT_TIMEOUT or exit_code == _STILL_ACTIVE:
+        return RUNNING
+    return DONE if exit_code == 0 else FAILED
+
 
 _ERROR_CANCELLED = 1223  # the user said No to the administrator prompt
 
@@ -129,7 +143,7 @@ def open_settings(uri: str) -> bool:
 
 
 def run_elevated(executable: str, parameters: str, *, timeout_ms: int = 120_000) -> str:
-    """Run *executable* as administrator and wait for it; DONE, DECLINED or FAILED.
+    """Run *executable* as administrator and wait for it; DONE, DECLINED, FAILED or RUNNING.
 
     ``ShellExecuteEx`` with ``runas`` is the documented way to ask: Windows shows
     its own prompt, and the program runs only if the user approves it.
@@ -176,9 +190,9 @@ def run_elevated(executable: str, parameters: str, *, timeout_ms: int = 120_000)
     if not info.hProcess:
         return FAILED
     try:
-        kernel32.WaitForSingleObject(info.hProcess, timeout_ms)
+        waited = int(kernel32.WaitForSingleObject(info.hProcess, timeout_ms))
         code = wintypes.DWORD()
         kernel32.GetExitCodeProcess(info.hProcess, ctypes.byref(code))
     finally:
         kernel32.CloseHandle(info.hProcess)
-    return DONE if code.value == 0 else FAILED
+    return elevated_outcome(waited, int(code.value))

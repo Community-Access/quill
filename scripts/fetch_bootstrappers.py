@@ -93,17 +93,37 @@ def _save_checksums(checksum_path: Path, checksums: dict[str, str]) -> None:
     checksum_path.write_text("".join(lines), encoding="utf-8")
 
 
-def _download(filename: str, dest: Path, base_url: str) -> str:
+class ChecksumMismatch(RuntimeError):
+    """A download whose bytes are not the ones the committed checksum names."""
+
+
+def _fetch(url: str) -> bytes:
+    with urllib.request.urlopen(url) as resp:  # noqa: S310 - pinned base URL
+        return bytes(resp.read())
+
+
+def _download(filename: str, dest: Path, base_url: str, expected: str = "") -> str:
+    """Fetch *filename* and write it only when it matches *expected*.
+
+    The committed ``checksums.sha256`` is the verification metadata: a file
+    that does not match it is refused and never written, rather than written
+    and its new digest recorded over the old one (#4704 Row 35). An empty
+    *expected* is a file with no committed digest yet, accepted only by an
+    explicit ``--record-new`` run.
+    """
     url = base_url + filename
     print(f"  Downloading {filename} from {url} ...")
-    with urllib.request.urlopen(url) as resp:  # noqa: S310
-        data = resp.read()
-    dest.write_bytes(data)
+    data = _fetch(url)
     digest = hashlib.sha256(data).hexdigest()
+    if expected and digest != expected:
+        raise ChecksumMismatch(
+            f"{filename}: expected {expected[:12]}..., got {digest[:12]}...; not written"
+        )
+    dest.write_bytes(data)
     return digest
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Fetch bootstrapper binaries for the autoupdate vendor package."
     )
@@ -132,7 +152,15 @@ def main() -> int:
             "at HEAD/master/main so release CI cannot ship unpinned bytes."
         ),
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--record-new",
+        action="store_true",
+        help=(
+            "Accept and record a file that has no committed checksum yet. Never "
+            "replaces a recorded checksum: a changed file is always refused."
+        ),
+    )
+    args = parser.parse_args(argv)
 
     base_url = _resolve_base_url(args.base_url)
 
@@ -172,8 +200,17 @@ def main() -> int:
             print(f"  SKIP     {filename}  (hash matches, use --force to re-download)")
             continue
 
+        if not recorded_digest and not args.record_new:
+            print(f"  REFUSED  {filename}  (no committed checksum; pass --record-new)")
+            failures.append(filename)
+            continue
         bootstrapper_dir.mkdir(parents=True, exist_ok=True)
-        digest = _download(filename, dest, base_url)
+        try:
+            digest = _download(filename, dest, base_url, recorded_digest)
+        except ChecksumMismatch as exc:
+            print(f"  MISMATCH {exc}")
+            failures.append(filename)
+            continue
         updated[filename] = digest
         print(f"  OK       {filename}  {digest[:12]}...")
 

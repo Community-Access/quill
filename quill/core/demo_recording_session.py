@@ -9,6 +9,7 @@ the recording after a crash (REC-015).
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
@@ -143,33 +144,65 @@ class SessionRecord:
             raise DemoRecordingError(f"{work.name} has no readable recording session.")
         try:
             return cls._from_raw(raw)
-        except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        except (AttributeError, KeyError, OverflowError, TypeError, ValueError) as exc:
             # A truncated or hand-edited session.json is named, never a crash
             # of the recovery offer, and its pieces stay on disk (#2643).
             raise DemoRecordingError(f"{work.name} has a damaged recording session.") from exc
 
     @classmethod
     def _from_raw(cls, raw: dict[str, Any]) -> SessionRecord:
-        segments = [
-            SegmentRecord(**{k: v for k, v in seg.items() if k in SegmentRecord.__annotations__})
-            for seg in raw.get("segments", [])
-            if isinstance(seg, dict)
-        ]
+        state = raw.get("state", "recording")
+        plan = raw.get("plan", {})
+        markers = raw.get("markers", [])
+        rows = raw.get("segments", [])
+        failures = raw.get("stream_failures", {})
+        if (
+            state not in ("recording", "paused", "finalizing", "finished", "failed")
+            or not isinstance(plan, dict)
+            or not isinstance(failures, dict)
+            or not all(isinstance(reason, str) for reason in failures.values())
+            or not all(isinstance(raw.get(key, ""), str) for key in ("output", "started", "saved"))
+            or not isinstance(rows, list)
+            or not isinstance(markers, list)
+            or not all(isinstance(marker, dict) for marker in markers)
+        ):
+            raise ValueError("Invalid recording metadata")
         return cls(
-            plan=dict(raw.get("plan", {})),
-            output=str(raw["output"]),
-            started=str(raw.get("started", "")),
-            segments=segments,
-            markers=list(raw.get("markers", [])),
-            state=raw.get("state", "recording"),
-            stream_failures={
-                str(name): str(reason)
-                for name, reason in (raw.get("stream_failures") or {}).items()
-            }
-            if isinstance(raw.get("stream_failures"), dict)
-            else {},
-            saved=str(raw.get("saved", "") or ""),
+            plan=plan,
+            output=raw["output"],
+            started=raw.get("started", ""),
+            segments=[_segment(row) for row in rows],
+            markers=markers,
+            state=state,
+            stream_failures=failures,
+            saved=raw.get("saved", ""),
         )
+
+
+def _segment(row: object) -> SegmentRecord:
+    if not isinstance(row, dict):
+        raise ValueError("Invalid recording segment")
+    segment = SegmentRecord(**{k: v for k, v in row.items() if k in SegmentRecord.__annotations__})
+    if (
+        type(segment.index) is not int
+        or not isinstance(segment.folder, str)
+        or not isinstance(segment.closed, bool)
+        or not isinstance(segment.audio_starts, dict)
+        or not isinstance(segment.audio_timing, dict)
+        or not all(isinstance(stats, dict) for stats in segment.audio_timing.values())
+    ):
+        raise ValueError("Invalid recording segment")
+    times = [
+        segment.duration,
+        segment.video_start,
+        segment.camera_start,
+        *segment.audio_starts.values(),
+    ]
+    for stats in segment.audio_timing.values():
+        times.extend(stats.values())
+    if any(type(value) not in (int, float) or not math.isfinite(value) for value in times):
+        raise ValueError("Invalid recording time")
+    return segment
 
 
 def source_timing_summary(
@@ -260,17 +293,20 @@ def work_folder(output: Path, recording_id: str) -> Path:
 
 def find_unfinished(folders: Iterable[Path]) -> list[Path]:
     """Hidden work folders a crash left behind, oldest first."""
-    found: list[Path] = []
+    found: list[tuple[float, Path]] = []
     for folder in folders:
         try:
             children = list(folder.iterdir())
         except OSError:
             continue
         for child in children:
-            if child.is_dir() and child.name.startswith(WORK_PREFIX):
-                if (child / SESSION_FILE).is_file():
-                    found.append(child)
-    return sorted(found, key=lambda path: path.stat().st_mtime)
+            try:
+                if child.name.startswith(WORK_PREFIX) and (child / SESSION_FILE).is_file():
+                    found.append((child.stat().st_mtime, child))
+            except OSError:
+                # A recording may finish between listing the folder and reading its time.
+                continue
+    return [path for _, path in sorted(found, key=lambda entry: entry[0])]
 
 
 def markers_from_session(session: SessionRecord) -> MarkerLog:

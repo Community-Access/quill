@@ -254,3 +254,25 @@ def test_directory_tracks_still_reads_well_formed_and_mixed_anchors() -> None:
     )
     rows = src.directory_tracks(page, "https://x.example/d/")
     assert [r.url for r in rows] == ["https://x.example/d/one.mp3", "https://x.example/d/two.mp3"]
+
+
+def test_an_oversize_or_non_finite_size_is_refused_without_overflow() -> None:
+    """#4713 row 26: a run of digits beside a file name must not raise OverflowError."""
+    huge = "9" * 290
+    page = (
+        "Index of /d\n"
+        f'<a href="big.mp3">big.mp3</a> 2024-01-02 03:04 {huge}G\n'
+        '<a href="tera.mp3">tera.mp3</a> 2024-01-02 03:04 5000G\n'
+        '<a href="ok.mp3">ok.mp3</a> 2024-01-02 03:04 5M\n'
+    )
+    fetch = _fetch({"/d/": _reply(page)})
+    found = io.find_audio("https://x.example/d/", safe_mode=False, fetch=fetch)
+    assert found is not None
+    sizes = {r.label: r.size_bytes for r in found.scan.candidates}
+    assert sizes == {"big.mp3": 0, "tera.mp3": 0, "ok.mp3": 5 * 1024**2}
+
+
+def test_a_directory_cut_off_mid_row_keeps_the_rows_before_the_cut() -> None:
+    page = APACHE[: APACHE.index("cover.jpg") - 20] + '<a href="Tra'
+    rows = src.directory_tracks(page, "https://files.example.org/music/album/")
+    assert [r.label for r in rows] == ["Track 10.mp3", "track 2.MP3", "Track 1.ogg"]

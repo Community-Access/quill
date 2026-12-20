@@ -161,15 +161,24 @@ _DIGITS = re.compile(r"(\d+)")
 def natural_key(text: str) -> tuple[tuple[int, int, str], ...]:
     """Case and accents ignored, and numbers by value: "Track 2" before "Track 10".
 
-    Each piece is ``(0, number, "")`` or ``(1, 0, text)``, so a number never
-    has to be compared with text, and "track 02" and "track 2" tie.
+    Each piece is ``(0, length, digits)`` or ``(1, 0, text)``, so a number never
+    has to be compared with text, and "track 02" and "track 2" tie. A number is
+    compared by its digit count and then its digits, leading zeros dropped,
+    which is its value without ever calling ``int``: a 5,000-digit run in a
+    station name is past Python's int-from-text limit and raised (#4697).
     """
     parts = _DIGITS.split(_fold(text))
     return tuple(
-        (0, int(piece), "") if index % 2 else (1, 0, piece)
+        _number_piece(piece) if index % 2 else (1, 0, piece)
         for index, piece in enumerate(parts)
         if piece != ""
     )
+
+
+def _number_piece(digits: str) -> tuple[int, int, str]:
+    """A run of digits as ``(0, length, digits)``, any script read as 0-9."""
+    plain = "".join(str(unicodedata.decimal(ch, 0)) for ch in digits).lstrip("0")
+    return (0, len(plain), plain)
 
 
 def _date_number(text: str) -> int:

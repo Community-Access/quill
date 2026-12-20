@@ -182,12 +182,12 @@ def _gen_kokoro(
     *,
     overwrite: bool,
 ) -> tuple[int, int, int]:
-    """Synthesize all Kokoro voices. Returns (generated, skipped)."""
+    """Synthesize all Kokoro voices. Returns (generated, skipped, errored)."""
     from quill.core.read_aloud import kokoro_onnx_ready, list_kokoro_voices, synthesize_with_kokoro
 
     if not kokoro_onnx_ready():
         print("  [kokoro] SKIP — Kokoro ONNX model files not found")
-        return 0, 0
+        return 0, 0, 0
 
     voices = list_kokoro_voices()
     generated = skipped = errored = 0
@@ -235,7 +235,7 @@ def _gen_espeak(
     exe = discover_espeak_executable(espeak_exe or "")
     if exe is None:
         print("  [espeak] SKIP — espeak-ng executable not found (pass --espeak-exe)")
-        return 0, 0
+        return 0, 0, 0
 
     voices = list_espeak_english_voices()
     generated = skipped = errored = 0

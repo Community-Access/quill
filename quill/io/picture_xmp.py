@@ -37,8 +37,11 @@ from __future__ import annotations
 
 import html
 import re
+import time
 from dataclasses import dataclass, fields, replace
 from xml.sax.saxutils import escape
+
+import regex
 
 from quill.core.error_codes import CodedError
 
@@ -319,12 +322,28 @@ def _prefixes(text: str, namespace: str) -> set[str]:
     return set(re.findall(declared, text))
 
 
-def _without(text: str, prefix: str, name: str) -> str:
+_MAX_MERGE_BYTES = 4 * 1024 * 1024
+_MERGE_SECONDS = 1.0
+
+
+def _without(text: str, prefix: str, name: str, deadline: float) -> str:
     """*text* with every ``prefix:name`` property taken out, element or attribute."""
     tag = re.escape(prefix) + ":" + name
-    text = re.sub(rf"<{tag}(\s[^>]*)?/>", "", text)
-    text = re.sub(rf"<({tag})(\s[^>]*)?>.*?</\1\s*>", "", text, flags=re.DOTALL)
-    return re.sub(rf"\s{tag}\s*=\s*(\"[^\"]*\"|'[^']*')", "", text)
+
+    def remove(pattern: str, source: str, flags: int = 0) -> str:
+        try:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError
+            return str(regex.sub(pattern, "", source, flags=flags, timeout=remaining))
+        except TimeoutError as exc:
+            raise DescribedCopyError(
+                "Metadata took too long to merge, try a simpler copy."
+            ) from exc
+
+    text = remove(rf"<{tag}(\s[^>]*)?/>", text)
+    text = remove(rf"<({tag})(\s[^>]*)?>.*?</\1\s*>", text, flags=regex.DOTALL)
+    return remove(rf"\s{tag}\s*=\s*(\"[^\"]*\"|'[^']*')", text)
 
 
 def merged_xmp_packet(existing: bytes, words: PictureWords | str) -> bytes:
@@ -337,6 +356,9 @@ def merged_xmp_packet(existing: bytes, words: PictureWords | str) -> bytes:
     A packet that cannot be read as text, or has no ``rdf:RDF``, gives way to a
     fresh :func:`xmp_packet`.
     """
+    if len(existing) > _MAX_MERGE_BYTES:
+        raise DescribedCopyError("Metadata is too large to merge, choose a smaller copy.")
+    deadline = time.monotonic() + _MERGE_SECONDS
     chosen = _as_words(words)
     try:
         text = existing.decode("utf-8")
@@ -345,14 +367,14 @@ def merged_xmp_packet(existing: bytes, words: PictureWords | str) -> bytes:
     if _RDF_CLOSE.search(text) is None:
         return xmp_packet(chosen)
     for prefix in _prefixes(text, DC_NAMESPACE):
-        text = _without(text, prefix, "description")
+        text = _without(text, prefix, "description", deadline)
         if chosen.title:
-            text = _without(text, prefix, "title")
+            text = _without(text, prefix, "title", deadline)
     for prefix in _prefixes(text, IPTC_NAMESPACE):
-        text = _without(text, prefix, "AltTextAccessibility")
-        text = _without(text, prefix, "ExtDescrAccessibility")
+        text = _without(text, prefix, "AltTextAccessibility", deadline)
+        text = _without(text, prefix, "ExtDescrAccessibility", deadline)
     for prefix in _prefixes(text, QUILL_NAMESPACE):
-        text = _without(text, prefix, r"[A-Za-z]\w*")
+        text = _without(text, prefix, r"[A-Za-z]\w*", deadline)
     close = list(_RDF_CLOSE.finditer(text))[-1]
     block = _block(chosen, close.group("prefix"))
     return (text[: close.start()] + block + text[close.start() :]).encode("utf-8")

@@ -81,6 +81,35 @@ def test_hand_edited_dictionary_is_recovered_not_wiped(
     assert words == {"qwertyword", "zzgreat"}
 
 
+def test_recovery_keeps_words_with_digits_and_punctuation(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """#3101: recovery kept only letters, hyphens and apostrophes, and the next
+    Add Word wrote that partial set back -- deleting COVID-19 and node.js from
+    the user's own file. Every taught token survives recovery and the add."""
+    monkeypatch.setenv("QUILL_DATA_DIR", str(tmp_path))
+    path = tmp_path / "dictionaries" / "personal.json"
+    path.parent.mkdir(parents=True)
+    # JSON broken mid-edit (a trailing comma and no closing bracket).
+    path.write_text(
+        '[\n  "covid-19",\n  "node.js",\n  "c#",\n  "x86",\n  "zzgreat",\n', encoding="utf-8"
+    )
+    expected = {"covid-19", "node.js", "c#", "x86", "zzgreat"}
+    assert spellcheck.load_scope_dictionary("personal", None, None) == expected
+    assert spellcheck.add_word_to_scope("newword", "personal", None, None)
+    assert spellcheck.load_scope_dictionary("personal", None, None) == expected | {"newword"}
+
+
+def test_previous_misspelling_checks_the_whole_word_at_the_caret() -> None:
+    """#3104: "neces|sary" is a good word, not the misspelled fragment "neces"."""
+    text = "necessary"
+    assert previous_misspelling(text, 5, {"necessary"}) is None
+    text = "earlywrong necessary"
+    item = previous_misspelling(text, text.index("sary"), {"necessary"})
+    assert item is not None
+    assert item.word == "earlywrong"
+
+
 def test_suggest_words_returns_close_matches() -> None:
     suggestions = suggest_words("navigtion", {"navigation", "navigator"})
     assert "navigation" in suggestions

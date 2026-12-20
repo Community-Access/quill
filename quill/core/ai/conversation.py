@@ -67,31 +67,28 @@ class TurnResult:
     """
 
     answer: str
-    status: str  # "completed" | "error"
+    status: str  # "completed" | "error" | "incomplete" (stopped at the step cap)
     edited: bool = False
     error: str = ""
     tools_used: tuple[str, ...] = field(default_factory=tuple)
 
 
 class _RecordingPlanner:
-    """Wrap a planner to capture its steps and the fullest transcript it saw.
+    """Wrap a planner to capture the steps it chose.
 
     Non-invasive: it forwards every ``next_step`` to the inner planner and records
-    the returned step plus the transcript passed in. The transcript handed to the
-    call that returns the ``final`` step contains every executed tool's result, so
-    it is the authoritative record of what actually ran and whether it applied.
+    the returned step. What actually ran, and whether it applied, comes from the
+    loop's ``on_result`` instead: the planner never sees the result of the step
+    that ends a run at the step cap, so its transcript under-reports edits (#3164).
     """
 
     def __init__(self, inner: ToolPlanner) -> None:
         self._inner = inner
         self.steps: list[ToolStep] = []
-        self.last_transcript: tuple[ToolResult, ...] = ()
 
     def next_step(
         self, agent: AgentSpec, ctx: AIContext, transcript: tuple[ToolResult, ...]
     ) -> ToolStep:
-        if len(transcript) >= len(self.last_transcript):
-            self.last_transcript = transcript
         step = self._inner.next_step(agent, ctx, transcript)
         self.steps.append(step)
         return step
@@ -143,18 +140,32 @@ class ConversationSession:
             prompt=self._render_prompt(), context_text=context_text, file_type=file_type
         )
         recorder = _RecordingPlanner(self._planner)
-        result = run_tool_loop(
-            recorder, self._agent, ctx, self._gateway, self._emit, max_steps=self._max_steps
-        )
+        ran: list[ToolResult] = []
+        try:
+            result = run_tool_loop(
+                recorder,
+                self._agent,
+                ctx,
+                self._gateway,
+                self._emit,
+                max_steps=self._max_steps,
+                on_result=ran.append,
+            )
+        except BaseException:
+            # A failed submission leaves no half a turn behind for the next one
+            # to answer to (#3164).
+            self._turns.pop()
+            raise
 
         answer = result.final_text
-        self._turns.append(ConversationTurn("assistant", answer))
-
         tools_used = tuple(s.tool for s in recorder.steps if s.kind == "tool")
-        edited = any(
-            r.tool in MUTATING_TOOLS and r.ok and r.output == "True"
-            for r in recorder.last_transcript
-        )
+        edited = any(r.tool in MUTATING_TOOLS and r.ok and r.output == "True" for r in ran)
+        if result.status == "completed" or edited:
+            # Remembered when it answered, or when it changed the document --
+            # the next turn may well say "undo that" or "now shorten it".
+            self._turns.append(ConversationTurn("assistant", answer))
+        else:
+            self._turns.pop()
         return TurnResult(
             answer=answer,
             status=result.status,

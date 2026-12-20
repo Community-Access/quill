@@ -37,6 +37,7 @@ from quill.core.scribe import queue as q
 from quill.core.scribe import sentences as say
 from quill.core.scribe.feedback import Moment, plan
 from quill.core.sound_events import SoundEvent
+from quill.ui.scribe_open_pending import OpenPending
 
 #: Job ``open_as`` values with their own speakers or openers.
 WATCH = "watch"
@@ -322,7 +323,19 @@ class ScribeEventsMixin:
             finished = getattr(self.host, "scribe_stream_finished", None)
             opened = finished(job) if callable(finished) else ""
         elif mine and on_its_own and options.open_results == "yes" and self._may_open_now():
-            opened = self.open_job_result(job, speak=False)
+            # Said once the result is open: a result read first opens off the UI
+            # thread, and a failure to read it goes inside the one sentence.
+            self.open_job_result(
+                job,
+                speak=False,
+                then=lambda phrase, problem: self._tell_result(
+                    job, " ".join(n for n in (note, problem) if n), phrase, options
+                ),
+            )
+            return
+        self._tell_result(job, note, opened, options)
+
+    def _tell_result(self, job: q.Job, note: str, opened: str, options: Any) -> None:
         from quill.core.scribe.results import result_notes
 
         self._tell(
@@ -346,8 +359,52 @@ class ScribeEventsMixin:
         return bool(may()) if callable(may) else True
 
     def open_job_result(
-        self, job: q.Job, *, speak: bool = True, browser: bool | None = None
+        self,
+        job: q.Job,
+        *,
+        speak: bool = True,
+        browser: bool | None = None,
+        then: Callable[[str, str], None] | None = None,
     ) -> str:
+        """Open Result, and say it (*speak*); *then* gets ``(phrase, problem)``
+        exactly once, when the result is open. A host that has to read a result
+        first returns an :class:`OpenPending` (#4706 row 24): this returns ``""``
+        at once, and the phrase, or the one sentence saying why it could not be
+        read, is said when the read finishes. See :meth:`_open_first`."""
+        said = self._open_first(job, speak if browser is None else browser)
+        if isinstance(said, OpenPending):
+
+            def finished(phrase: str, problem: str) -> None:
+                if speak and (phrase or problem):
+                    self._say(f"{phrase}." if phrase else problem)
+                if then is not None:
+                    then(phrase, problem)
+
+            said.when_done(finished)
+            return ""
+        if speak:
+            self._say_opened(job, said)
+        if then is not None:
+            then(said, "")
+        return said
+
+    def _say_opened(self, job: q.Job, said: str) -> None:
+        from quill.core.scribe.results import open_order
+        from quill.core.scribe.sentences import friendly_folder
+
+        if said:
+            self._say(said + ".")
+        elif any(path.exists() for _format_id, path in open_order(job.outputs)):
+            where = friendly_folder(job.folder) if job.folder else "its folder"
+            note = self._host_note(job)
+            self._say(
+                f"{job.display_name} was saved in {where}. Open Folder shows it."
+                + (f" {note}" if note else "")
+            )
+        else:
+            self._say(f"{job.display_name} has no result to open yet.")
+
+    def _open_first(self, job: q.Job, chosen: bool) -> str | OpenPending:
         """Open Result: the first output that opens somewhere, in the tool where it
         is used (section 9). A tagged PDF, MOBI or offline page is only saved, so
         a BRF or MP3 made with it still opens. The accessible HTML is what opens
@@ -355,49 +412,31 @@ class ScribeEventsMixin:
 
         The tagged PDF, and the offline page when it is all that opens, open
         only on a command the person chose (*browser*, which is *speak*
-        unless given); the offline page opens in the browser:
+        unless given: *chosen*); the offline page opens in the browser:
         never in the editor, where each embedded picture would be one long
         line of base64. A result opened by itself never starts the browser."""
         from quill.core.scribe.results import ON_COMMAND_ONLY, browser_page, open_order
-        from quill.core.scribe.sentences import friendly_folder
 
-        chosen = speak if browser is None else browser
-        saved = False
         for format_id, path in open_order(job.outputs):
             if not path.exists():
                 continue
-            saved = True
             if format_id in ON_COMMAND_ONLY and not chosen:
                 continue  # the tagged PDF opens on the person's command only
             said = self.host.scribe_open_result(job, format_id, path)
             if said:
-                if speak:
-                    self._say(said + ".")
-                return said
+                return said if isinstance(said, OpenPending) else str(said)
         page = browser_page(job.outputs)
         if page is not None and chosen:
             from quill.ui import scribe_entry
             from quill.ui.scribe_after_sentence import browser_opening
 
-            said = "Opening the Web page for offline reading in your browser"
+            text = "Opening the Web page for offline reading in your browser"
             hold = getattr(self.host, "scribe_hold", None)
             if callable(hold):  # the browser comes to the front after the sentence
-                hold(browser_opening(page, self.host.scribe_announce), said)
-            elif not scribe_entry.open_in_browser(page):
-                said = ""
-            if said:
-                if speak:
-                    self._say(said + ".")
-                return said
-        if speak and saved:
-            where = friendly_folder(job.folder) if job.folder else "its folder"
-            note = self._host_note(job)
-            self._say(
-                f"{job.display_name} was saved in {where}. Open Folder shows it."
-                + (f" {note}" if note else "")
-            )
-        elif speak:
-            self._say(f"{job.display_name} has no result to open yet.")
+                hold(browser_opening(page, self.host.scribe_announce), text)
+                return text
+            if scribe_entry.open_in_browser(page):
+                return text
         return ""
 
     def _host_note(self, job: q.Job) -> str:

@@ -242,6 +242,9 @@ class Notebook:
     #: that was read rather than the notebook that will be written. The window
     #: says the number rather than showing a silently shorter list.
     unreadable_entries: int = field(default=0, init=False, repr=False, compare=False)
+    # The damaged rows themselves, written back unchanged on save so an
+    # unrelated save never deletes them (#4704 Row 13).
+    unreadable_raw: list[Any] = field(default_factory=list, init=False, repr=False, compare=False)
 
     @property
     def path(self) -> Path | None:
@@ -312,7 +315,7 @@ class Notebook:
             "root_dir": self.root_dir,
             "created": self.created,
             "last_opened": self.last_opened,
-            "entries": [e.to_dict() for e in self.entries],
+            "entries": [e.to_dict() for e in self.entries] + list(self.unreadable_raw),
             "snapshots": [s.to_dict() for s in self.snapshots],
             "goal": self.goal.to_dict(),
             "vocabulary": list(self.vocabulary),
@@ -339,6 +342,7 @@ class Notebook:
                 nb.entries.append(NotebookEntry.from_dict(raw_entry))
             except NotebookFormatError:
                 nb.unreadable_entries += 1
+                nb.unreadable_raw.append(raw_entry)
         nb.snapshots = [NotebookSnapshot.from_dict(s) for s in data.get("snapshots", [])]
         goal_data = data.get("goal")
         nb.goal = NotebookGoal.from_dict(goal_data) if goal_data else NotebookGoal()

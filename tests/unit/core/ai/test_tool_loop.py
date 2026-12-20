@@ -11,7 +11,13 @@ from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.core.ai.harness import AgentSpec, AIContext
 from quill.core.ai.permissions import PermissionBroker, RiskLevel, SafetyProfile
 from quill.core.ai.tool_gateway import AgentIdentity, SafeEditorToolGateway
-from quill.core.ai.tool_loop import ToolResult, ToolStep, run_tool_loop
+from quill.core.ai.tool_loop import (
+    DECLINED_AGAIN,
+    STEP_LIMIT_STATUS,
+    ToolResult,
+    ToolStep,
+    run_tool_loop,
+)
 
 
 @dataclass
@@ -174,8 +180,84 @@ def test_loop_respects_max_steps(tmp_path: Path) -> None:
     # A planner that never finishes; the cap must stop it.
     planner = ScriptedPlanner([ToolStep("tool", "read_selection")] * 10)
     result = run_tool_loop(planner, _agent(), AIContext(prompt="p"), gw, events.append, max_steps=3)
-    assert result.status == "completed"
+    # Running out of steps is not finishing (#2814).
+    assert result.status == STEP_LIMIT_STATUS
+    assert result.status != "completed" and not result.ok
+    assert "Stopped after 3 steps without finishing" in result.error
     assert AgentEventKind.WARNING in [e.kind for e in events]
+    assert AgentEventKind.AGENT_COMPLETED not in [e.kind for e in events]
+
+
+def test_step_cap_after_an_edit_says_the_change_is_in_the_document(tmp_path: Path) -> None:
+    host = FakeHost(selection="x")
+    events: list[AgentEvent] = []
+    gw = _gateway(tmp_path, host, events)
+    planner = ScriptedPlanner([
+        ToolStep("tool", "replace_selection", {"text": "y"}),
+        ToolStep("tool", "read_document"),
+    ])
+    seen: list[ToolResult] = []
+    result = run_tool_loop(
+        planner,
+        _agent(),
+        AIContext(prompt="p"),
+        gw,
+        events.append,
+        max_steps=2,
+        on_result=seen.append,
+    )
+    assert result.status == STEP_LIMIT_STATUS
+    assert "Control Z" in result.error
+    assert host.replacements == ["y"]
+    # on_result sees the last step too, which the planner never does.
+    assert [r.tool for r in seen] == ["replace_selection", "read_document"]
+    assert len(planner.seen_transcripts[-1]) == 1
+
+
+def test_declined_edit_is_not_shown_again_unchanged(tmp_path: Path) -> None:
+    # The user declines a previewed whole-document patch; the model proposes the
+    # very same patch again. The second proposal must not reach the user.
+    host = FakeHost(document="old")
+    previews: list[object] = []
+
+    def decline(review: object) -> bool:
+        previews.append(review)
+        return False
+
+    host.preview_diff = decline  # type: ignore[assignment]
+    events: list[AgentEvent] = []
+    gw = _gateway(tmp_path, host, events, profile=SafetyProfile.BALANCED)
+    patch = ToolStep("tool", "apply_patch", {"original": "old", "proposed": "new"})
+    planner = ScriptedPlanner([patch, patch, ToolStep("final", final_text="Left it alone.")])
+    result = run_tool_loop(planner, _agent(), AIContext(prompt="p"), gw, events.append)
+
+    assert result.status == "completed"
+    assert len(previews) == 1  # asked once, not twice
+    assert host.doc_writes == []
+    told = planner.seen_transcripts[-1][-1]
+    assert told.ok is False and told.output == DECLINED_AGAIN
+
+
+def test_a_different_proposal_after_a_decline_is_still_shown(tmp_path: Path) -> None:
+    host = FakeHost(document="old")
+    answers = iter([False, True])
+    previews: list[object] = []
+
+    def review(r: object) -> bool:
+        previews.append(r)
+        return next(answers)
+
+    host.preview_diff = review  # type: ignore[assignment]
+    events: list[AgentEvent] = []
+    gw = _gateway(tmp_path, host, events, profile=SafetyProfile.BALANCED)
+    planner = ScriptedPlanner([
+        ToolStep("tool", "apply_patch", {"original": "old", "proposed": "new"}),
+        ToolStep("tool", "apply_patch", {"original": "old", "proposed": "newer"}),
+        ToolStep("final", final_text="done"),
+    ])
+    run_tool_loop(planner, _agent(), AIContext(prompt="p"), gw, events.append)
+    assert len(previews) == 2
+    assert host.doc_writes == ["newer"]
 
 
 def test_loop_stops_after_one_applied_edit(tmp_path: Path) -> None:

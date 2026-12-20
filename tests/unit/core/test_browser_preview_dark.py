@@ -1,3 +1,5 @@
+import re
+
 from quill.core.browser_preview import render_preview_body, render_preview_html
 
 
@@ -46,7 +48,8 @@ def test_render_preview_html_never_emits_a_refresh_tag() -> None:
     page = render_preview_html("Doc", "hello", "markdown")
     # Assert the specific meta-refresh mechanism is absent rather than the bare
     # word "refresh", which could legitimately appear in future copy or script.
-    assert "http-equiv" not in page.lower()
+    # The only http-equiv is the Content-Security-Policy (#4695 C208); never a refresh.
+    assert re.findall(r'http-equiv="([^"]+)"', page, re.IGNORECASE) == ["Content-Security-Policy"]
 
 
 def test_render_preview_html_preserves_scroll_across_live_reloads() -> None:
@@ -58,7 +61,7 @@ def test_render_preview_html_preserves_scroll_across_live_reloads() -> None:
     assert "quillPreviewScroll" in page
     assert "window.scrollTo(0" in page
     # Still no timer-based reload.
-    assert "http-equiv" not in page
+    assert "refresh" not in "".join(re.findall(r'http-equiv="([^"]+)"', page)).lower()
 
 
 def test_render_preview_html_anchor_takes_precedence_over_scroll_restore() -> None:

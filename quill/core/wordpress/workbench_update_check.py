@@ -63,17 +63,41 @@ def theme_info_url(slug: str) -> str:
     return f"https://{dotorg.DOTORG_HOST}/themes/info/1.2/?{urlencode(query)}"
 
 
-def _parts(version: str) -> tuple[int, ...]:
-    return tuple(int(n) for n in re.findall(r"\d+", version or ""))
+#: WordPress's prerelease words, in the order they come: 6.5-alpha < 6.5-beta1
+#: < 6.5-RC1 < 6.5. A final release has none and sorts after all of them.
+_STAGES = {"dev": 0, "alpha": 1, "a": 1, "beta": 2, "b": 2, "rc": 3}
+_FINAL = 4
+
+
+def _split(version: str) -> tuple[tuple[int, ...], tuple[int, int]]:
+    """``(release numbers, (stage, stage number))`` -- the stage is final when absent."""
+    text = (version or "").strip().lower()
+    match = re.match(r"^v?(\d+(?:\.\d+)*)(.*)$", text)
+    if match is None:
+        return (), (_FINAL, 0)
+    numbers = tuple(int(n) for n in match.group(1).split("."))
+    rest = match.group(2)
+    stage = re.search(r"(dev|alpha|beta|rc|a|b)[.-]?(\d*)", rest)
+    if stage is None:
+        return numbers, (_FINAL, 0)
+    return numbers, (_STAGES[stage.group(1)], int(stage.group(2) or 0))
 
 
 def is_newer(installed: str, latest: str) -> bool:
-    """Whether *latest* is a later version than *installed* (both as WordPress writes them)."""
-    have, offered = _parts(installed), _parts(latest)
+    """Whether *latest* is a later version than *installed* (both as WordPress writes them).
+
+    The release numbers decide first; on a tie a final release is newer than
+    any prerelease of it (6.5 is newer than 6.5-RC1, never the reverse, #4704 Row 25).
+    """
+    (have, have_stage), (offered, offered_stage) = _split(installed), _split(latest)
     if not have or not offered:
         return False
     width = max(len(have), len(offered))
-    return offered + (0,) * (width - len(offered)) > have + (0,) * (width - len(have))
+    have_padded = have + (0,) * (width - len(have))
+    offered_padded = offered + (0,) * (width - len(offered))
+    if offered_padded != have_padded:
+        return offered_padded > have_padded
+    return offered_stage > have_stage
 
 
 def latest_core(*, opener: dotorg.Opener | None = None) -> str:
@@ -147,7 +171,7 @@ def update_word(installed: str, latest: str | None) -> str:
     """The Update cell: waiting (with the version), up to date, or unknown."""
     if not latest:
         return UNKNOWN
-    if not _parts(installed):
+    if not _split(installed)[0]:
         return NOT_SAID
     if is_newer(installed, latest):
         return f"{_WAITING}: version {latest}"

@@ -173,9 +173,10 @@ def _font_size(attrs: dict[str, str], inherited: int | None) -> int | None:
     value = attrs.get("size", "").strip()
     if not value:
         return inherited
-    if value[0] in "+-" and value[1:].isdigit():
+    # isdecimal, not isdigit: "²".isdigit() is True and int("²") raises (#4697 row 72).
+    if value[0] in "+-" and value[1:].isdecimal() and len(value) <= 8:
         return (inherited or _BODY_SIZE) + int(value)
-    return int(value) if value.isdigit() else inherited
+    return int(value) if value.isdecimal() and len(value) <= 8 else inherited
 
 
 def _paragraphs(tokens: list[_Token]) -> tuple[list[KindleParagraph], list[int]]:
@@ -316,7 +317,7 @@ _BOLD_CELL = re.compile(r"^\s*<(?:b|strong)>([^<]*)</(?:b|strong)>\s*$")
 def _picture(attrs: dict[str, str], number: int, picture_link: PictureLink) -> str:
     """An ``<img>`` the HTML reader turns into ``![alt](src)``, or nothing."""
     index_text = attrs.get("recindex", "").strip()
-    if not index_text.isdigit():
+    if not index_text.isdecimal() or len(index_text) > 9:
         return ""
     source = picture_link(int(index_text))
     if source is None:

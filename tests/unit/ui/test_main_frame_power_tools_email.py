@@ -50,7 +50,12 @@ def wx_app():
 
 def _opened_urls(monkeypatch) -> list[str]:
     opened: list[str] = []
-    monkeypatch.setattr("webbrowser.open", lambda url: opened.append(url))
+
+    def _open(url: str) -> bool:
+        opened.append(url)
+        return True
+
+    monkeypatch.setattr("webbrowser.open", _open)
     return opened
 
 
@@ -137,3 +142,66 @@ def test_copy_as_email_body_never_says_copied_when_the_clipboard_is_held(
     assert held.opens > 1  # a moment's contention is retried, as reads are
     assert held.written == []
     assert host.status == ["Could not copy: another program is using the clipboard."]
+
+
+# ------------------------------------------------- C210 (#4695)
+
+
+def test_send_as_email_too_long_is_shortened_and_full_text_goes_to_clipboard(
+    wx_app, monkeypatch
+) -> None:
+    """A long document used to make a mailto: URL the shell refuses or cuts.
+
+    Now the URL fits the hand-off limit, the shortened body says so, and the
+    complete text is on the clipboard before the mail client opens.
+    """
+    from quill.core.support_message import MAILTO_URL_LIMIT
+
+    opened = _opened_urls(monkeypatch)
+    text = "été 中文 line\n" * 2000  # non-Latin: 6-9 chars a letter encoded
+    host = _Host(text, selection=(0, 0), doc_name="É " * 400)
+    host.send_as_email()
+    assert len(opened) == 1
+    assert len(opened[0]) <= MAILTO_URL_LIMIT
+    body = parse_qs(urlparse(opened[0]).query)["body"][0]
+    assert "shortened" in body and "clipboard" in body
+    assert body.startswith("été 中文 line")
+    copied = read_clipboard_text(wx, surface_errors=False).replace("\r\n", "\n")
+    assert copied.rstrip() == text.rstrip()
+    assert host.status == [
+        "Opened your mail client with the beginning of this content. "
+        "It was too long for an email link; the complete text is on the clipboard."
+    ]
+
+
+def test_send_as_email_too_long_with_clipboard_held_opens_nothing(wx_app, monkeypatch) -> None:
+    opened = _opened_urls(monkeypatch)
+    monkeypatch.setattr(wx, "TheClipboard", _HeldClipboard())
+    monkeypatch.setattr("time.sleep", lambda _seconds: None)
+    host = _Host("x" * 10_000, selection=(0, 0))
+    host.send_as_email()
+    assert opened == []
+    assert host.status == [
+        "Not sent: this is too long for an email link, and another "
+        "program is using the clipboard. Try Copy as Email Body."
+    ]
+
+
+@pytest.mark.parametrize("outcome", [False, None, OSError("no handler")])
+def test_send_as_email_never_reports_success_when_the_system_refused(
+    wx_app, monkeypatch, outcome
+) -> None:
+    """webbrowser.open's result used to be ignored and success said anyway."""
+
+    def _open(url: str) -> object:
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr("webbrowser.open", _open)
+    host = _Host("short body", selection=(0, 0))
+    host.send_as_email()
+    assert host.status == [
+        "Could not open your mail client. Check that a default email "
+        "program is set, or use Copy as Email Body."
+    ]

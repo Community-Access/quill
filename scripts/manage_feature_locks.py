@@ -30,6 +30,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
@@ -123,10 +124,13 @@ def load_feed(path: Path) -> dict:
 
 
 def save_feed(path: Path, feed: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(feed, indent=2) + "\n", encoding="utf-8")
-    # Prove it verifies before we hand it to users.
+    # Prove it verifies BEFORE it replaces anything: a feed that fails is never
+    # written, so the previous one stays intact (#4704 Row 39).
     parse_update_manifest(json.dumps(feed))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(path.name + ".tmp")
+    partial.write_text(json.dumps(feed, indent=2) + "\n", encoding="utf-8")
+    partial.replace(path)
 
 
 def _known_feature_ids() -> list[str]:
@@ -157,16 +161,42 @@ def _unknown_feature_message(feature_id: str) -> str:
     return f"Unknown feature id {feature_id!r} — not in the catalog.{hint}"
 
 
-def publish(path: Path, message: str) -> int:
-    """git add + commit + push the feed file. Returns the process exit code."""
+def publish(path: Path, message: str, run: Any = subprocess.run) -> int:
+    """Commit the feed file alone and push it. Returns the process exit code.
+
+    Refuses when anything else is staged, and commits with a pathspec, so a
+    publish can never sweep unrelated staged work into the feed commit; the
+    feed is verified before anything is committed or pushed (#4704 Row 39).
+    """
+    parse_update_manifest(path.read_text(encoding="utf-8"))
+    staged = run(
+        ["git", "diff", "--cached", "--name-only"],
+        cwd=str(_ROOT),
+        capture_output=True,
+        text=True,
+    )
+    if staged.returncode != 0:
+        return int(staged.returncode)
+    try:
+        mine = path.resolve().relative_to(_ROOT.resolve()).as_posix()
+    except ValueError:
+        mine = path.as_posix()
+    others = [name for name in (staged.stdout or "").splitlines() if name and name != mine]
+    if others:
+        print(
+            "Refusing to publish: other files are staged (" + ", ".join(others[:5]) + "). "
+            "Commit or unstage them first.",
+            file=sys.stderr,
+        )
+        return 3
     for args in (
-        ["git", "add", str(path)],
-        ["git", "commit", "-m", message],
+        ["git", "add", "--", str(path)],
+        ["git", "commit", "-m", message, "--", str(path)],
         ["git", "push"],
     ):
-        result = subprocess.run(args, cwd=str(_ROOT))  # noqa: S603 - fixed argv
+        result = run(args, cwd=str(_ROOT))  # noqa: S603 - fixed argv
         if result.returncode != 0:
-            return result.returncode
+            return int(result.returncode)
     return 0
 
 

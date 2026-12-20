@@ -81,6 +81,7 @@ class _MarkdownWriter(HTMLParser):
         self._parts: list[str] = []
         self._list_stack: list[_ListContext] = []
         self._pre_depth = 0
+        self._quotes: list[int] = []
         self._link_href: str | None = None
         self._link_text: list[str] = []
         self._skip_depth = 0
@@ -130,7 +131,7 @@ class _MarkdownWriter(HTMLParser):
             self._write_list_marker()
         elif tag == "blockquote":
             self._newline_block()
-            self._parts.append("> ")
+            self._quotes.append(len(self._parts))
         elif tag == "a":
             href = next((value for name, value in attrs if name == "href"), None)
             self._link_href = href or ""
@@ -166,7 +167,9 @@ class _MarkdownWriter(HTMLParser):
         elif tag == "code" and self._pre_depth == 0:
             self._emit("`")
         elif tag == "pre":
-            self._pre_depth = max(0, self._pre_depth - 1)
+            if not self._pre_depth:
+                return
+            self._pre_depth -= 1
             if not self._parts[-1].endswith("\n"):
                 self._parts.append("\n")
             self._parts.append("```")
@@ -181,7 +184,7 @@ class _MarkdownWriter(HTMLParser):
             if self._parts and not self._parts[-1].endswith("\n"):
                 self._parts.append("\n")
         elif tag == "blockquote":
-            self._newline_block()
+            self._finish_quote()
         elif tag == "a":
             text = "".join(self._link_text).strip()
             href = self._link_href or ""
@@ -204,7 +207,19 @@ class _MarkdownWriter(HTMLParser):
         if collapsed:
             self._emit(collapsed)
 
+    def _finish_quote(self) -> None:
+        if not self._quotes:
+            return
+        start = self._quotes.pop()
+        quoted = "".join(self._parts[start:]).strip("\n")
+        self._parts[start:] = [
+            "\n".join("> " + line if line else ">" for line in quoted.splitlines())
+        ]
+        self._newline_block()
+
     def result(self) -> str:
+        while self._quotes:
+            self._finish_quote()
         text = "".join(self._parts)
         text = re.sub(r"[ \t]+\n", "\n", text)
         text = re.sub(r"\n{3,}", "\n\n", text)

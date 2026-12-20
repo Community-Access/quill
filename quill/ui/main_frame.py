@@ -8971,9 +8971,22 @@ class MainFrame(
 
         build_tree()
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
-        if self._show_modal_dialog(dialog, "YAML Structure Editor") != wx.ID_OK:
-            return None
-        return working_text
+        try:
+            while True:
+                if self._show_modal_dialog(dialog, "YAML Structure Editor") == wx.ID_OK:
+                    return working_text
+                if (
+                    working_text == self.editor.GetValue()
+                    or self._show_message_box(
+                        "Close without applying? Your structure edits will be discarded.",
+                        "YAML Structure Editor",
+                        wx.ICON_QUESTION | wx.YES_NO | wx.NO_DEFAULT,
+                    )
+                    == wx.YES
+                ):
+                    return None
+        finally:
+            dialog.Destroy()
 
     def _build_outline_navigator_nodes(
         self,
@@ -10677,7 +10690,7 @@ class MainFrame(
         import threading
 
         from quill.core.ai import cloud_tts
-        from quill.core.ai.tts import TTSError
+        from quill.core.ai.tts import TTSCancelledError
 
         provider, model, voice, speed, api_key, key_hint = self._resolve_ai_tts_config()
         if not api_key:
@@ -10715,8 +10728,11 @@ class MainFrame(
                 )
                 if not stop_event.is_set():
                     _wx.CallAfter(self._set_status, "AI reading complete.")
-            except TTSError as exc:
-                _wx.CallAfter(self._set_status, f"AI reading failed: {exc}")
+            except TTSCancelledError:
+                pass  # Stop (or a newer reading) already reported its own state
+            except Exception as exc:  # noqa: BLE001 - never leave "AI reading..." standing
+                if not stop_event.is_set():
+                    _wx.CallAfter(self._set_status, f"AI reading failed: {exc}")
 
         threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
 
@@ -10724,7 +10740,6 @@ class MainFrame(
         import wx
 
         from quill.core.ai import cloud_tts
-        from quill.core.ai.tts import TTSError
 
         provider, model, voice, speed, api_key, key_hint = self._resolve_ai_tts_config()
         if not api_key:
@@ -10781,7 +10796,7 @@ class MainFrame(
                     on_progress=None,
                 )
                 _wx.CallAfter(self._set_status, f"Audio exported: {written}")
-            except TTSError as exc:
+            except Exception as exc:  # noqa: BLE001 - every failure ends the export visibly
                 _wx.CallAfter(self._set_status, f"Audio export failed: {exc}")
 
         threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
@@ -12286,7 +12301,10 @@ class MainFrame(
     def insert_snippet(self) -> None:
         snippet = self._prompt_for_snippet()
         if snippet is None:
-            self._set_status("No snippets available. Open Manage Snippets to add one.")
+            if self._snippet_library.snippets:
+                self._set_status("Insert snippet cancelled")
+            else:
+                self._set_status("No snippets available. Open Manage Snippets to add one.")
             return
         try:
             rendered = self._render_snippet_with_prompts(snippet)

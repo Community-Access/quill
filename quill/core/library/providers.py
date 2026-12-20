@@ -117,6 +117,7 @@ def search(
     safe_mode: bool = False,
     dedupe: bool = True,
     catalogs: dict[str, str] | None = None,
+    cancelled: Callable[[], bool] | None = None,
 ) -> list[Book]:
     """Search the enabled sources for ``query``; merge, dedupe, and cap results.
 
@@ -127,6 +128,8 @@ def search(
     catalog_urls = {**OPDS_CATALOGS, **(catalogs or {})}
     results: list[Book] = []
     for source in sources:
+        if cancelled and cancelled():
+            return []
         if source == "gutenberg":
             results.extend(gutendex.search(query, fetch=fetch, limit=limit, safe_mode=safe_mode))
         elif source == "googlebooks":
@@ -210,6 +213,7 @@ def download_to_path(
     *,
     fetch: Fetch | None = None,
     safe_mode: bool = False,
+    begin_save: Callable[[], bool] | None = None,
 ) -> Path:
     """Download a book into ``dest_dir`` and return the file path.
 
@@ -225,6 +229,8 @@ def download_to_path(
     fmt_key, url = resolved
     do_fetch = fetch or (lambda u: fetch_bytes(u, safe_mode=safe_mode))
     data = do_fetch(url)
+    if begin_save and not begin_save():
+        raise LibraryError("Download cancelled.")
     directory = Path(dest_dir)
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{_safe_filename(book.title)}{_FORMAT_EXT.get(fmt_key, '.txt')}"

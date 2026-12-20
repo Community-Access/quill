@@ -278,3 +278,28 @@ def test_fix_in_bulk_keeps_undo_for_chunks_that_landed_before_one_failed(
     assert said.endswith("Sending stopped part-way: Community Radio could not be reached.")
     record = sf.FixRecordStore(wp.local.root).load("radio")[0]
     assert len(record.items) == 25
+
+
+def test_site_record_links_off_the_site_are_not_visited_and_said(
+    wp, wp_site, wp_dialogs, monkeypatch
+) -> None:
+    """#4695 C225: a page's link comes from the site and may name anything."""
+    calls = _with_axe(monkeypatch, pa.PageAudit("u", ()))
+    hostile = [
+        "javascript:alert(1)",
+        "file://server/share/x.html",
+        "http://radio.example/?p=3",
+        "https://evil.example/?p=4",
+    ]
+    pages = [_page(1, "<p>Fine</p>")] + [
+        {**_page(i, "<p>Fine</p>", f"P{i}"), "link": link}
+        for i, link in enumerate(hostile, start=2)
+    ]
+    _site(wp_site, pages)
+    wp_dialogs.answer("ask_choice", 1)
+    wp.cmd_check_site()
+    assert calls == [["https://radio.example/?p=1"]]
+    assert (
+        "4 pages not visited: their address is not an https:// page on Community Radio."
+        in wp.host.said
+    )

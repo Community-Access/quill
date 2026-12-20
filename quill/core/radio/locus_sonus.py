@@ -118,7 +118,11 @@ def parse_active_list(payload: str) -> list[RadioStation]:
         if not isinstance(entry, dict):
             continue
         url = str(entry.get("url") or "").strip()
-        parts = urllib.parse.urlsplit(url)
+        try:
+            parts = urllib.parse.urlsplit(url)
+            _port = parts.port  # an out-of-range port raises here, not later
+        except ValueError:
+            continue  # "http://[abc" loses its own row, not the list (#4697)
         if parts.scheme not in ("https", "http") or not parts.hostname or parts.query:
             continue
         name = _name(entry)

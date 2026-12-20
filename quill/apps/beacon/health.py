@@ -102,21 +102,23 @@ def _check_one(uri: str, kind: str, *, fetcher: Fetcher | None, timeout: int) ->
 
 
 def default_fetcher(url: str, timeout: int):
-    """A real HTTP HEAD fetcher using requests, if installed.
+    """Whether *url* still answers: ``(status, content type)``.
 
-    Returned to callers that want the network on; ``revalidate`` itself never
-    imports requests, so the module loads without it.
+    Read through the public-only fetch (#4695 C205): each redirect hop is
+    checked again and the connection is pinned, so a saved link cannot be
+    redirected into this computer or the home network. Only the first byte of
+    the body is read. A refused address raises (``revalidate`` marks it broken).
     """
+    import urllib.error
+
+    from quill.apps.beacon.net_guard import get_public
+
     try:
-        import requests
-    except ImportError as ex:  # pragma: no cover - exercised when requests absent
-        raise RuntimeError("requests is not installed") from ex
-
-    from quill.apps.beacon.net_guard import validate_public_url
-
-    validate_public_url(url)
-    r = requests.head(url, timeout=timeout, allow_redirects=True)
-    return r.status_code, r.headers.get("Content-Type", "")
+        reply = get_public(url, timeout=float(timeout), limit=1, truncate=True)
+    except urllib.error.HTTPError as exc:
+        return exc.code, (exc.headers.get("Content-Type", "") if exc.headers else "")
+    headers = {k.lower(): v for k, v in dict(reply.headers).items()}
+    return reply.status, headers.get("content-type", "")
 
 
 def _has_requests() -> bool:
