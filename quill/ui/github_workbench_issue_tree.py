@@ -78,8 +78,10 @@ def start(provider, frame, explicit=False):
     ):
         return
     from quill.ui.github_workbench_hierarchy_commands import selected_context
+    from quill.ui.github_workbench_marks import tree_key
     from quill.ui.github_workbench_outline import cancel
 
+    frame.plan_key = lambda event, focus: tree_key(provider.issue_browser, event, focus)
     frame.issue_context = lambda: selected_context(frame)
     frame.stop_expansion = lambda: cancel(provider.issue_browser)
     state = Browser(provider, frame, token)
@@ -97,6 +99,9 @@ class Browser:
         self.rows = list(frame.rows)
         self.repo = self.ref.instance or repository(self.rows[0], "")
         self.place = (account_key_for_token(token), self.ref)
+        from quill.core.github.issue_tree_marks import Marks
+
+        self.marks = Marks()
         self.model = None
         self.cache = None
         self.painting = False
@@ -231,7 +236,7 @@ class Browser:
         focus = focus or self.focus_path()
         rows = self.model.visible()
         landing = next((i for i, r in enumerate(rows) if r.path == focus), 0)
-        cells = [[r.label(self.repo)] for r in rows]
+        cells = [[("• " if r.node_id in self.marks.ids else "") + r.label(self.repo)] for r in rows]
         self.painting = True
         try:
             frame.rows, frame._shown_cells = rows, cells
@@ -356,6 +361,10 @@ def row_refusal(frame, command):
     if isinstance(row, IssueNode):
         if row.placeholder or row.leaf_reason:
             return "Select an issue to use this command."
+        if getattr(getattr(state, "marks", None), "ids", None) and requirement_for(command):
+            if verb == "close_reopen":
+                return ""
+            return "Clear the marks before using a single-issue command."
         if verb in {"move_sub_issue", "move_sub_issue_down"} or (
             verb == "undo_change" and getattr(state, "last_order", None)
         ):
