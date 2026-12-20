@@ -661,6 +661,7 @@
   "quill/ui/main_frame.py::MainFrame.manage_macros::wx.Dialog": "hardened_custom",
   "quill/ui/main_frame.py::MainFrame.manage_snippets::wx.FileDialog": "native",
   "quill/ui/main_frame.py::MainFrame.manage_snippets::wx.FileDialog#2": "native",
+  "quill/ui/main_frame.py::MainFrame.manage_snippets::wx.MessageDialog": "native",
   "quill/ui/main_frame.py::MainFrame.manage_snippets::wx.SingleChoiceDialog": "native",
   "quill/ui/main_frame.py::MainFrame.manage_snippets::wx.SingleChoiceDialog#2": "native",
   "quill/ui/main_frame.py::MainFrame.open_csv_studio::wx.FileDialog": "native",
