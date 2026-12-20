@@ -82,14 +82,35 @@ def test_a_bookmark_that_has_not_moved_writes_nothing(_resolves_to) -> None:
     assert host.saves == 0
 
 
-def test_the_list_asks_for_the_resolved_position_not_the_stored_one() -> None:
-    """A source contract: the loop must go through the resolver."""
-    source = (
-        Path(__file__).resolve().parents[3] / "quill" / "ui" / "main_frame_bookmarks.py"
-    ).read_text(encoding="utf-8")
-    listing = source[source.index("    def list_bookmarks(self)") :][:1600]
-    assert "position = self._resolve_bookmark_target(name)" in listing
-    assert "position = self._bookmarks[name]" not in listing
+def test_the_list_asks_for_the_resolved_position_not_the_stored_one(_resolves_to) -> None:
+    """Behavioural: the row's line/column come from the re-anchored offset."""
+    from quill.ui.main_frame_bookmarks import BookmarksFoldsMixin
+
+    _resolves_to(20)
+    # offset 20 is line 3; the stored offset 10 would be line 2
+    text = "\n".join(["aaaaaaaaa", "bbbbbbbbb", "cccccccc"])
+
+    class _ListHost(_BookmarkHost):
+        list_bookmarks = BookmarksFoldsMixin.list_bookmarks
+
+        def __init__(self) -> None:
+            super().__init__(text, stored=10, resolved=20)
+            self.nodes: list = []
+            self.status: list[str] = []
+
+        def _set_status(self, message: str) -> None:
+            self.status.append(message)
+
+        def _show_tree_navigator(self, *, title, root_label, nodes):
+            self.nodes = nodes
+            return None
+
+    host = _ListHost()
+    host.list_bookmarks()
+
+    assert [node.label for node in host.nodes] == ["start (Ln 3, Col 1)"]
+    assert host._bookmarks["start"] == 20
+    assert host.saves == 1, "one write after the loop, not one per row"
 
 
 def test_converting_to_rich_then_applies_the_command_that_asked() -> None:
