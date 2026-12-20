@@ -52,8 +52,10 @@ class HygieneReviewDialog:
         on_apply_fix: Callable[[HygieneFinding], str | None],
         on_go_to: Callable[[HygieneFinding], None],
         on_rescan: Callable[[], None],
+        announce: Callable[[str], None] | None = None,
     ) -> None:
         self._parent = parent
+        self._announce = announce
         self._findings: list[HygieneFinding] = list(findings)
         self._ignored: set[int] = set()  # indices of ignored findings
         self._stale: set[int] = set()  # moved by a fix in a way we cannot follow
@@ -287,24 +289,31 @@ class HygieneReviewDialog:
         # hold back any the fix overlapped until a rescan (#4500).
         self._findings, stale = refresh_after_fix(self._findings, orig_idx, result)
         self._stale |= stale
-        old_row = self._selected_list_index()
-        self._rebuild_list()
-        n_remaining = self._list.GetItemCount()
-        if n_remaining > 0:
-            next_row = min(old_row, n_remaining - 1)
-            self._select_list_row(next_row)
+        self._advance()
 
     def _on_ignore(self, _event: wx.CommandEvent) -> None:
         orig_idx = self._selected_orig_index()
         if orig_idx is None:
             return
         self._ignored.add(orig_idx)
+        self._advance()
+
+    def _advance(self) -> None:
         old_row = self._selected_list_index()
         self._rebuild_list()
         n_remaining = self._list.GetItemCount()
         if n_remaining > 0:
             next_row = min(old_row, n_remaining - 1)
             self._select_list_row(next_row)
+            return
+        self._update_detail(None)
+        self._btn_rescan.SetFocus()
+        if self._announce:
+            self._announce(
+                _("Rescan to check issues affected by the edit.")
+                if self._stale
+                else _("No more issues to review.")
+            )
 
     def _on_goto(self, _event: wx.CommandEvent) -> None:
         orig_idx = self._selected_orig_index()

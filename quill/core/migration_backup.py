@@ -66,7 +66,9 @@ def backup_before_migration(name: str, raw: dict[str, Any], *, version_tag: str)
     try:
         backups_dir.mkdir(parents=True, exist_ok=True)
         write_json_atomic(backups_dir / f"{name}-v{version_tag}-{stamp}.json", raw)
-        _prune(backups_dir, f"{name}-")
+        # Migration backups and corrupt-file copies are pruned separately, so a
+        # run of corrupt starts can never push the real backups out (#4704 Row 13).
+        _prune(backups_dir, f"{name}-v")
     except OSError as exc:
         logger.debug("Could not back up %s before migration: %s", name, exc)
     # Record even if the backup write failed: a migration still happened and the
@@ -93,7 +95,7 @@ def backup_corrupt_file(name: str, path: Path) -> None:
     try:
         backups_dir.mkdir(parents=True, exist_ok=True)
         (backups_dir / f"{name}-corrupt-{stamp}.json").write_bytes(data)
-        _prune(backups_dir, f"{name}-")
+        _prune(backups_dir, f"{name}-corrupt-")
     except OSError as exc:
         logger.debug("Could not back up corrupt %s file: %s", name, exc)
     if name not in _recent_migrations:

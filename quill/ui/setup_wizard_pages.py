@@ -26,6 +26,8 @@ from __future__ import annotations
 import html
 import logging
 from collections.abc import Callable
+from copy import copy
+from pathlib import Path
 
 import wx
 
@@ -718,15 +720,7 @@ class _KeyboardSoundPage(_WizardPage):
 
 
 class _DataLocationPage(_WizardPage):
-    """Where QUILL stores settings, autosaves, and other local data.
-
-    A change here is applied through ``request_data_location_change``
-    (restart-deferred, see ``core.data_location``) rather than written
-    directly, so re-running this wizard on an existing install (Help >
-    Personalise QUILL) never moves real data out from under a running
-    session -- only a true first run, where the target already equals the
-    untouched default, applies immediately.
-    """
+    """Preview a data location. Only Finish may queue a change for restart."""
 
     def __init__(self, parent: wx.Window) -> None:
         super().__init__(parent, "Where QUILL stores your data")
@@ -814,26 +808,19 @@ class _DataLocationPage(_WizardPage):
         self._custom_radio.SetValue(True)
 
     def collect(self, _settings: Settings, overrides: dict) -> None:
-        from pathlib import Path
-
-        if self._custom_radio.GetValue() and self._custom_path:
+        if self._custom_radio.GetValue():
             mode = "custom"
-            custom_path = Path(self._custom_path)
         elif self._portable_radio.GetValue() and self._portable_root is not None:
             mode = "portable"
-            custom_path = None
         else:
             mode = "appdata"
-            custom_path = None
-
+        folder = self._custom_path if mode == "custom" else ""
+        overrides.update(_location_mode=mode, _location_folder=folder)
         try:
-            target = resolve_target(mode, custom_path)
-            request_data_location_change(mode, custom_path)
-        except (ValueError, OSError) as error:
-            _log.warning("Could not record data-location choice %s: %s", mode, error)
-            overrides["_data_location_summary"] = ""
+            target = resolve_target(mode, Path(folder) if folder else None)
+        except (ValueError, OSError):
+            overrides["_data_location_summary"] = _("Go back and choose a valid data folder.")
             return
-
         overrides["_data_location_summary"] = _("Data location: {target}").format(target=target)
 
 
@@ -1130,6 +1117,9 @@ class SetupWizardDialog(wx.Dialog):
 
     def _collect_current(self) -> None:
         page = self._active[self._current_idx]
+        if not hasattr(self, "_live_settings"):
+            self._live_settings = self._settings
+            self._settings = copy(self._settings)
         page.collect(self._settings, self._pending_overrides)
 
     def _on_back(self, _: wx.CommandEvent) -> None:
@@ -1155,9 +1145,27 @@ class SetupWizardDialog(wx.Dialog):
         if self._current_idx < len(self._active) - 1:
             self._show_page(self._current_idx + 1)
 
-    def _on_finish(self, _: wx.CommandEvent) -> None:
+    def _on_finish(self, _event: wx.CommandEvent) -> None:
         self._collect_current()
-        self._apply_pending()
+        failed = self._apply_pending()
+        if failed:  # said, and the wizard stays open to try again (#4698 row 26)
+            from quill.core.feature_catalog import FEATURE_DEFINITIONS
+            from quill.ui.dialog_contract import show_message_box
+            from quill.ui.setup_wizard_apply import failure_sentence
+
+            show_message_box(failure_sentence(failed, FEATURE_DEFINITIONS), "Setup", wx.OK, self)
+            return
+        from quill.ui.setup_wizard_apply import commit_settings
+
+        mode = self._pending_overrides.get("_location_mode")
+        if mode:
+            folder = self._pending_overrides.get("_location_folder")
+            try:
+                request_data_location_change(mode, Path(folder) if folder else None)
+            except (ValueError, OSError):
+                self._announce(_("Could not set the data location, go back and choose a folder."))
+                return
+        commit_settings(self._settings, self._live_settings)
         self.EndModal(wx.ID_OK)
 
     def _on_dismiss(self, _: wx.CommandEvent) -> None:
@@ -1166,48 +1174,28 @@ class SetupWizardDialog(wx.Dialog):
 
     # -- apply ---------------------------------------------------------------
 
-    def _apply_pending(self) -> None:
+    def _apply_pending(self) -> list[str]:
+        """Apply the choices; the feature ids that could not be switched (#4698 row 26)."""
         from quill.core.feature_catalog import FEATURE_DEFINITIONS
+        from quill.ui.setup_wizard_apply import apply_feature_wishes
 
-        intent_id = self._pending_overrides.pop("_intent_profile", DEFAULT_INTENT_ID)
+        # Read, not popped, so a Finish that has to be retried sees the same choices.
+        pending = dict(self._pending_overrides)
+        intent_id = pending.pop("_intent_profile", DEFAULT_INTENT_ID)
         intent = get_intent_profile(intent_id)
 
         self._feature_manager.switch_profile(intent.technical_profile)
-
-        for feature_id, state in intent.feature_overrides.items():
-            if feature_id not in FEATURE_DEFINITIONS:
-                continue
-            enabled = state == FEATURE_STATE_ON
-            try:
-                self._feature_manager.set_feature_enabled(feature_id, enabled)
-            except Exception:
-                _log.debug("Could not set %s to %s", feature_id, state)
-
-        # Apply extras overrides
-        ai_on = self._pending_overrides.pop("_extras_ai", "off") == "on"
-        braille_on = self._pending_overrides.pop("_extras_braille", "off") == "on"
-        automation_on = self._pending_overrides.pop("_extras_automation", "off") == "on"
-
-        if ai_on and "future.ai" in FEATURE_DEFINITIONS:
-            try:
-                self._feature_manager.set_feature_enabled("future.ai", True)
-            except Exception:
-                pass
-        if braille_on and "core.braille" in FEATURE_DEFINITIONS:
-            try:
-                self._feature_manager.set_feature_enabled("core.braille", True)
-            except Exception:
-                pass
+        ai_on = pending.pop("_extras_ai", "off") == "on"
+        braille_on = pending.pop("_extras_braille", "off") == "on"
+        automation_on = pending.pop("_extras_automation", "off") == "on"
+        wishes = [(f, state == FEATURE_STATE_ON) for f, state in intent.feature_overrides.items()]
+        extras = {"future.ai": ai_on, "core.braille": braille_on, "core.macros": automation_on}
+        wishes += [(feature_id, True) for feature_id, on in extras.items() if on]
+        failed = apply_feature_wishes(self._feature_manager, wishes, FEATURE_DEFINITIONS)
 
         # Store intent and extras on settings so main_frame can apply Quillins
         self._settings.setup_wizard_intent = intent_id
         self._settings.setup_wizard_wants_ai = ai_on
         self._settings.setup_wizard_wants_braille = braille_on
         self._settings.setup_wizard_wants_automation = automation_on
-
-        # Apply remaining feature overrides (automation affects macros flag)
-        if automation_on and "core.macros" in FEATURE_DEFINITIONS:
-            try:
-                self._feature_manager.set_feature_enabled("core.macros", True)
-            except Exception:
-                pass
+        return failed

@@ -626,9 +626,13 @@ def previous_misspelling(
     text: str, cursor: int, dictionary: set[str], *, filename: str | Path | None = None
 ) -> Misspelling | None:
     previous: Misspelling | None = None
-    scan_until = max(0, cursor)
     lowered = _lowered_dictionary(dictionary)  # once, not per word (#4694 row 14)
-    for match in _WORD_PATTERN.finditer(text, 0, scan_until):
+    # No endpos (#3104): with the string cut off at the caret, a good word the
+    # caret sits inside ("neces|sary") matched as the fragment "neces" and was
+    # reported as misspelled. Scanning on lets the regex see the whole word, and
+    # a word that runs past the caret is not behind it -- the same line
+    # no_misspelling_message draws (``end <= cursor``) when it counts.
+    for match in _WORD_PATTERN.finditer(text, 0):
         if match.end() > cursor:
             break
         token = match.group(0)

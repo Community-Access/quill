@@ -11,6 +11,8 @@ inner wx.Dialog.
 
 from __future__ import annotations
 
+from typing import Any
+
 import wx
 
 from quill.core.abbreviations import (
@@ -26,10 +28,14 @@ from quill.ui.spoken_name import set_spoken_name
 class QuickInsertDialog:
     """A type-to-filter picker over the abbreviation library."""
 
-    def __init__(self, parent: object, library: AbbreviationLibrary) -> None:
+    def __init__(self, parent: object, library: AbbreviationLibrary, announce: Any = None) -> None:
+        # Says "no matches" -- the list emptying is not something the reader
+        # announces while focus is in Find (#4698 row 21).
+        self._announce = announce or (lambda _message: None)
         self._entries = quick_insert_order(library)
         self._visible: list[Abbreviation] = list(self._entries)
         self._chosen: Abbreviation | None = None
+        self._had_matches = True
 
         self.dialog = wx.Dialog(
             parent,
@@ -132,6 +138,9 @@ class QuickInsertDialog:
             self._update_preview(0)
         else:
             self._preview.SetValue("")
+            if query and self._had_matches:
+                self._announce(f"No abbreviations match {query}.")
+        self._had_matches = bool(self._visible)
 
     def _update_preview(self, index: int) -> None:
         if 0 <= index < len(self._visible):
@@ -157,3 +166,8 @@ class QuickInsertDialog:
         if 0 <= index < len(self._visible):
             self._chosen = self._visible[index]
             self.dialog.EndModal(wx.ID_OK)
+            return
+        # Enter with nothing matching inserts nothing, and says so, rather than
+        # doing nothing at all (#4698 row 21).
+        self._chosen = None
+        self._announce("Nothing matches, so there is nothing to insert.")

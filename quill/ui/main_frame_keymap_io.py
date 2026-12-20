@@ -470,7 +470,7 @@ class KeymapIoMixin(KeymapImportMixin):
         shortcut change.
         """
         from quill.core.migration_backup import pop_recent_migrations
-        from quill.core.settings_migration import pop_retired_settings_keys
+        from quill.core.settings_migration import pop_retired_settings_keys, pop_timeout_notice
 
         migrated_stores = pop_recent_migrations()
         retired_keys = pop_retired_settings_keys()
@@ -479,6 +479,9 @@ class KeymapIoMixin(KeymapImportMixin):
             # load; write the cleaned delta back so the file matches what loaded.
             save_settings(self.settings)
         shortcut_summaries = list(getattr(self, "_recommended_update_summaries", []))
+        timeout_notice = pop_timeout_notice(self.settings)
+        if timeout_notice:
+            shortcut_summaries.append(timeout_notice)
         if not migrated_stores and not shortcut_summaries and not retired_keys:
             return
         mode = getattr(self.settings, "migration_notice", "announce")

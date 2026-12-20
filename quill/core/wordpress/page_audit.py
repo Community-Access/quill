@@ -205,6 +205,7 @@ def _audit_one(connection: Any, url: str, axe: str, timeout: float) -> PageAudit
 def audit_urls(
     urls: Iterable[str],
     *,
+    site_url: str,
     browser: Path | None = None,
     axe: str | None = None,
     timeout: float = _PAGE_TIMEOUT,
@@ -213,8 +214,14 @@ def audit_urls(
     """Check each public page in one hidden browser. Runs off the UI thread.
 
     Raises :class:`AxeMissingError` or :class:`~cdp.BrowserMissingError` before
-    starting anything when either is missing.
+    starting anything when either is missing, and
+    :class:`~quill.core.wordpress.own_site.PageAddressRefused` when any address
+    is not an https:// page on *site_url*'s own host (or the Practice Site):
+    an address from a site record can name anything (#4695 C224, C225).
     """
+    from quill.core.wordpress.own_site import require_page_address
+
+    checked = [require_page_address(url, site_url) for url in urls]
     script = axe if axe is not None else axe_source()
     executable = browser or cdp.find_browser()
     if executable is None:
@@ -224,7 +231,7 @@ def audit_urls(
         )
     audits: list[PageAudit] = []
     with launcher(executable) as connection:
-        for url in urls:
+        for url in checked:
             audits.append(_audit_one(connection, url, script, timeout))
     return audits
 

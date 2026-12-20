@@ -54,6 +54,9 @@ class _Watch:
     autosaving: bool = False
     autosave_failed: bool = False
     retrying: bool = False
+    #: Copies whose site autosave failed: the next tick sends them again even
+    #: though the text is unchanged (#4698 row 34).
+    autosave_unsent: set[str] = field(default_factory=set)
 
 
 def _now_gmt() -> str:
@@ -127,7 +130,8 @@ class WordPressOfflineCommands:
         if copy is None:
             return
         text = self.host.current_text()
-        if text == state.autosaved.get(copy.key, copy.text):
+        unsent = copy.key in state.autosave_unsent
+        if text == state.autosaved.get(copy.key, copy.text) and not unsent:
             return
         copy.text = text
         self.local.save(copy)  # the working copy beside the file; the file is Save's
@@ -147,12 +151,16 @@ class WordPressOfflineCommands:
         )
         api = self.api(profile)  # type: ignore[attr-defined]
 
+        key = copy.key
+
         def saved(_result: object) -> None:
             state.autosaving = False
             state.autosave_failed = False
+            state.autosave_unsent.discard(key)
 
         def failed(exc: BaseException) -> None:
             state.autosaving = False
+            state.autosave_unsent.add(key)  # the next tick tries again
             if state.autosave_failed:
                 return
             state.autosave_failed = True

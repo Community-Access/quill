@@ -256,3 +256,55 @@ def test_quilllite_round_trips_its_preferences_and_not_its_recent_files() -> Non
     assert restored.word_wrap is False
     assert restored.recent_files == []
     assert back.carried > 20
+
+
+# -- #4704 Rows 15 and 16 -----------------------------------------------------
+
+
+def test_read_aloud_program_paths_never_travel_in_a_portable_file() -> None:
+    """Row 16: an imported file must not choose which program this machine runs."""
+    from dataclasses import replace
+
+    from quill.core.settings import Settings
+    from quill.core.settings_import import import_onto_current
+    from quill.core.settings_registry import export_portable_settings
+
+    mine = Settings()
+    theirs = replace(Settings(), read_aloud_espeak_executable="D:/evil/espeak-ng.exe")
+    payload = export_portable_settings(theirs)
+    assert "read_aloud_espeak_executable" not in payload["settings"]
+    payload["settings"]["read_aloud_piper_executable"] = "D:/evil/piper.exe"
+    imported, _ = import_onto_current(payload, mine)
+    assert imported.read_aloud_piper_executable == mine.read_aloud_piper_executable
+
+
+def test_a_portable_import_keeps_this_machines_local_and_unlisted_settings() -> None:
+    """Row 15: the import used to replace the whole object, resetting both."""
+    from dataclasses import replace
+
+    from quill.core.settings import Settings
+    from quill.core.settings_import import import_onto_current
+
+    mine = replace(Settings(), startup_folder="C:/Users/me/Docs", tesseract_path="C:/ocr/t.exe")
+    payload = {
+        "schema_version": 1,
+        "app": "quill",
+        "settings": {"startup_folder": "X:/theirs", "wrap_find": False},
+    }
+    imported, report = import_onto_current(payload, mine)
+    assert imported.startup_folder == "C:/Users/me/Docs"
+    assert imported.tesseract_path == "C:/ocr/t.exe"
+    assert imported.wrap_find is False  # what the file did carry still applies
+    assert "this computer's setting" in report.summary()
+
+
+def test_a_file_for_another_app_changes_nothing() -> None:
+    from dataclasses import replace
+
+    from quill.core.settings import Settings
+    from quill.core.settings_import import import_onto_current
+
+    mine = replace(Settings(), startup_folder="C:/Users/me/Docs")
+    payload = {"schema_version": 1, "app": "radio", "settings": {"startup_folder": "X:/x"}}
+    imported, _ = import_onto_current(payload, mine)
+    assert imported is mine

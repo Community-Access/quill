@@ -189,7 +189,7 @@ class ListStudioDialog:
         # Outdent / Add child operate on the selected item's subtree via the
         # wx-free quill.core.lists.nesting ops (PRD Phase 2).
         nest_row = wx.BoxSizer(wx.HORIZONTAL)
-        self._btn_indent = wx.Button(dlg, label="&Indent")
+        self._btn_indent = wx.Button(dlg, label="I&ndent")
         self._btn_outdent = wx.Button(dlg, label="&Outdent")
         self._btn_add_child = wx.Button(dlg, label="Add &child")
         self._btn_indent.Bind(wx.EVT_BUTTON, lambda _e: self._on_indent())
@@ -206,7 +206,7 @@ class ListStudioDialog:
         # nothing reaches the document until OK.
         import_row = wx.BoxSizer(wx.HORIZONTAL)
         self._btn_import_clip = wx.Button(dlg, label="Import from clip&board")
-        self._btn_import_file = wx.Button(dlg, label="Import from fil&e...")
+        self._btn_import_file = wx.Button(dlg, label="Import from fi&le...")
         self._btn_import_clip.Bind(wx.EVT_BUTTON, lambda _e: self._on_import_clipboard())
         self._btn_import_file.Bind(wx.EVT_BUTTON, lambda _e: self._on_import_file())
         for btn in (self._btn_import_clip, self._btn_import_file):
@@ -231,14 +231,14 @@ class ListStudioDialog:
 
         # Definition editor (term + definition). One term per line lets an entry
         # carry synonyms, which render as multiple <dt> (§15.3).
-        self._term_label = wx.StaticText(dlg, label="Te&rms (one per line):")
+        self._term_label = wx.StaticText(dlg, label="Ter&ms (one per line):")
         panel.Add(self._term_label, 0, wx.BOTTOM, 4)
         self._term_text = wx.TextCtrl(dlg, style=wx.TE_MULTILINE)
         set_accessible_name(self._term_text, "Terms, one per line")
         self._term_text.Bind(wx.EVT_TEXT, self._on_term_text)
         panel.Add(self._term_text, 1, wx.EXPAND | wx.BOTTOM, 6)
         self._def_label = wx.StaticText(
-            dlg, label="&Definition or description (blank line between several):"
+            dlg, label="Definition or descri&ption (blank line between several):"
         )
         panel.Add(self._def_label, 0, wx.BOTTOM, 4)
         self._def_text = wx.TextCtrl(dlg, style=wx.TE_MULTILINE)
@@ -524,21 +524,21 @@ class ListStudioDialog:
             if dlg.ShowModal() != wx.ID_OK:  # GATE-42-OK: native wx.FileDialog
                 return
             path = dlg.GetPath()
-        try:
-            from pathlib import Path
+        from quill.core.lists.import_source import read_import_file
 
-            text = Path(path).read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            text = ""
-        self._import_text(text)
+        self._import_text(*read_import_file(path))
 
-    def _import_text(self, text: str) -> None:
+    def _import_text(self, text: str, problem: str = "") -> None:
         """Replace the current model with one interpreted from imported text.
 
         Nothing reaches the document until OK, so a replace is safe; the live
         source preview is the interpretation preview (§17.4–§17.5).
         """
-        if not text.strip():
+        if problem or not text.strip():  # said, and the list kept (#4698 row 18)
+            from quill.core.lists.import_source import import_refusal
+            from quill.ui.dialog_contract import show_message_box
+
+            show_message_box(import_refusal(problem), "Import List", self._wx.OK, self.dialog)
             return
         if self._is_definition():
             self._definition = interpret_text_into_definition(text, self._settings)

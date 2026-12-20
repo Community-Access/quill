@@ -272,10 +272,12 @@ def _wrap_with_failure_recording(
         try:
             synth(text, out)
         except Exception as exc:  # noqa: BLE001 - record then re-raise unchanged
-            # A network blip, timeout or full disk says nothing about the voice
-            # (an OSError, which covers sockets and timeouts): remembering it would
-            # silently drop the voice from every later run (#3318).
-            if not isinstance(exc, OSError):
+            # A network blip, timeout, full disk, rate limit, busy server or a
+            # cancelled run says nothing about the voice: remembering it would
+            # silently drop the voice from every later run (#3318, #3368).
+            from quill.core.speech.voice_blacklist import blames_voice
+
+            if blames_voice(exc):
                 blacklist.record_failure(engine, voice_id, str(exc))
             raise
 
@@ -479,6 +481,7 @@ def synthesize_document_to_separate_files(
     voice_rotation: list[str] | None = None,
     translate: Translator | None = None,
     voice_blacklist: Any | None = None,
+    on_progress: Any | None = None,
 ) -> list[Path]:
     """Convert one document to **one audio file per article** (the `separate` mode).
 
@@ -489,7 +492,9 @@ def synthesize_document_to_separate_files(
     and format/encoding match), just without an inter-article boundary. With
     *combine_headings*, heading-only sections fold into the next article; with
     *voice_rotation*, each file is voiced by the next voice in the list. Returns
-    the written paths in order.
+    the written paths in order. *on_progress* ``(parts_done, parts_total)`` is
+    reported per audio chunk of the article being made; raising from it stops the
+    run there, leaving only the articles already finished.
     """
     sections = extract_sections(
         source, combine_headings=combine_headings, max_heading_level=max_heading_level
@@ -517,7 +522,12 @@ def synthesize_document_to_separate_files(
             out = output_dir / f"{stem}{suffix}"
             file_synth = rotation[(index - 1) % len(rotation)] if rotation else synth
             result = assemble_chaptered_audio(
-                [section], out, file_synth, options, work_dir=work_dir / f"sep_{index:04d}"
+                [section],
+                out,
+                file_synth,
+                options,
+                work_dir=work_dir / f"sep_{index:04d}",
+                on_progress=on_progress,
             )
             written.append(result.output_path)
     finally:

@@ -33,11 +33,16 @@ def test_remote_field_is_flagged_not_blocked() -> None:
     assert "remote content references" in report.warnings
 
 
-def test_binary_payload_is_neutralized() -> None:
+def test_binary_payload_is_removed_and_reported_as_blocked() -> None:
     rtf = r"{\rtf1\ansi \bin8 \x00\x01 trailing}"
     report = scan_rtf_safety(rtf)
-    assert "binary data" in report.warnings
+    # Removed, so it is reported with what was blocked and the file is not "safe".
+    assert "binary data" in report.blocked
+    assert "binary data" not in report.warnings
+    assert report.safe is False
     assert "\\bin8" not in report.sanitized_rtf
+    assert r"\x00\x01" not in report.sanitized_rtf
+    assert "trailing" in report.sanitized_rtf
 
 
 def test_nested_object_group_skipped_entirely() -> None:

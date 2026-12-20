@@ -63,3 +63,48 @@ def test_a_crash_is_repaired_on_next_launch(tmp_path, quiet_hours):
     assert restore_after_crash(tmp_path)
     assert quiet_hours["value"] == focus_guard.QUIET_OFF
     assert not restore_after_crash(tmp_path)
+
+
+def test_a_failed_restore_keeps_the_record_and_can_be_retried(tmp_path, quiet_hours):
+    # #4714 Row 40: the restore file is the only record of what to put back.
+    guard = DoNotDisturb(tmp_path)
+    assert guard.start() == ""
+    quiet_hours["writable"] = False
+    assert guard.stop() is False
+    assert (tmp_path / "studio-dnd-restore.json").is_file()
+    assert quiet_hours["value"] == focus_guard.QUIET_PRIORITY
+
+    quiet_hours["writable"] = True
+    assert guard.stop() is True
+    assert quiet_hours["value"] == focus_guard.QUIET_OFF
+    assert not (tmp_path / "studio-dnd-restore.json").exists()
+
+
+def test_a_failed_stop_is_repaired_on_next_launch(tmp_path, quiet_hours):
+    guard = DoNotDisturb(tmp_path)
+    guard.start()
+    quiet_hours["writable"] = False
+    guard.stop()
+
+    quiet_hours["writable"] = True
+    assert restore_after_crash(tmp_path)
+    assert quiet_hours["value"] == focus_guard.QUIET_OFF
+    assert not (tmp_path / "studio-dnd-restore.json").exists()
+
+
+def test_crash_restore_keeps_the_record_when_windows_refuses(tmp_path, quiet_hours):
+    DoNotDisturb(tmp_path).start()
+    quiet_hours["writable"] = False
+    assert not restore_after_crash(tmp_path)
+    assert (tmp_path / "studio-dnd-restore.json").is_file()
+
+    quiet_hours["writable"] = True
+    assert restore_after_crash(tmp_path)
+    assert quiet_hours["value"] == focus_guard.QUIET_OFF
+    assert not (tmp_path / "studio-dnd-restore.json").exists()
+
+
+def test_a_damaged_record_is_discarded(tmp_path, quiet_hours):
+    (tmp_path / "studio-dnd-restore.json").write_text('{"before": "loud"}', encoding="utf-8")
+    assert not restore_after_crash(tmp_path)
+    assert not (tmp_path / "studio-dnd-restore.json").exists()

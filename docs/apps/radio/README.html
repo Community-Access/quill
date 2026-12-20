@@ -488,10 +488,15 @@ stream sends or, if it sends none, the station’s name from the directory
 or server that listed it, or else the server’s web address. Next come
 the links that could not be checked, each with its name and why: “Not
 checked: Capital UK, there were too many links to check them all”, “Not
-checked: live on stream.example.org, the server refused to let QUILL
-check (403)”. They stay in the list because a busy server is not a
-broken one; Test them yourself. Audio files come last. The Link and
-Found by columns follow.</li>
+checked: live on stream.example.org, the server asks for a sign-in or
+subscription, so QUILL could not check it (403)”. They stay in the list
+because a busy server is not a broken one; Test them yourself. Audio
+files come next. Last come the links for paying subscribers only, such
+as DI.FM’s premium streams: “Subscriber only: ambient_hi on prem2.di.fm,
+it needs a paid subscription, so QUILL did not try to play or check it”.
+QUILL knows them by their address and never opens them, so it never
+tries to get past a sign-in; if you subscribe, add the address your
+service gives you. The Link and Found by columns follow.</li>
 <li><strong>What is left out.</strong> A link that answers with a web
 page, or that the server says is gone, is not audio, so it is not
 listed. The status line says how many were left out. If every link was

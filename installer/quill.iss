@@ -1043,10 +1043,50 @@ begin
   Result := JsonUnescape(S);
 end;
 
-// A custom data folder is the user's, often a Dropbox or OneDrive root that
-// holds their own files. Remove only the entries QUILL itself creates in it
-// and never the folder, so nothing QUILL did not make is deleted (and a sync
-// client has nothing to propagate). Names are '|'-separated.
+// Check every component of the path. Refuse reparse points and unreadable paths.
+function QuillFileFlags(Path: String): Integer;
+  external 'GetFileAttributesW@kernel32.dll stdcall';
+
+function PlainLocalPath(Path: String): Boolean;
+var
+  Flags: Integer;
+  Parent: String;
+begin
+  Result := False;
+  if (Length(Path) < 4) or (Copy(Path, 2, 2) <> ':\') then Exit;
+  while Length(Path) > 3 do
+  begin
+    Flags := QuillFileFlags(Path);
+    if (Flags = -1) or ((Flags and $400) <> 0) then Exit;
+    Parent := ExtractFileDir(Path);
+    if Length(Parent) >= Length(Path) then Exit;
+    Path := Parent;
+  end;
+  Result := True;
+end;
+
+// A name is only a candidate. Require a local manifest entry and the matching
+// stream on an unchanged file. Copies without the stream stay in place.
+function VerifiedDataFile(Path, Name: String): Boolean;
+var
+  Receipt, Token: AnsiString;
+  Entry: String;
+begin
+  Result := False;
+  try
+    if not FileExists(Path) or not PlainLocalPath(Path) then Exit;
+    Entry := ExpandConstant('{userappdata}\Quill\owned-files-v1\') + Name;
+    if not PlainLocalPath(Entry) then Exit;
+    if not LoadStringFromFile(Entry, Receipt) then Exit;
+    if not LoadStringFromFile(Path + ':QuillOwnerV1', Token) then Exit;
+    if Length(Token) <> 32 then Exit;
+    Result := Utf8ToString(Receipt) =
+      Utf8ToString(Token) + '|' + Lowercase(GetSHA256OfFile(Path)) + '|' + Path;
+  except
+    Result := False;
+  end;
+end;
+
 function RemoveQuillOwnedEntries(Dir: String): Boolean;
 var
   Names, Name, Path: String;
@@ -1062,16 +1102,9 @@ begin
     if Name = '' then
       Continue;
     Path := AddBackslash(Dir) + Name;
-    if DirExists(Path) then
-    begin
-      if DelTree(Path, True, True, True) then
-        Result := True;
-    end
-    else if FileExists(Path) then
-    begin
+    if VerifiedDataFile(Path, Name) then
       if DeleteFile(Path) then
         Result := True;
-    end;
   end;
 end;
 
@@ -1145,17 +1178,32 @@ end;
 procedure PutNotepadBack(CurUninstallStep: TUninstallStep);
 var
   Keys: TArrayOfString;
+  I: Integer;
+begin
+  if (CurUninstallStep <> usUninstall) or not IsAdmin then
+    Exit;
+  if NotepadKeysPointingHere(Keys) = 0 then
+    Exit;
+  for I := 0 to GetArrayLength(Keys) - 1 do
+    RegDeleteValue(HKLM64, Keys[I], 'Debugger');
+end;
+
+// Without administrator rights the Debugger values cannot be removed here, and
+// removing the program anyway would leave every Notepad launch failing. So the
+// change is asked for up front, and if Notepad would still point here (a silent
+// uninstall, or a declined prompt) the uninstall stops: QUILL stays, and so does
+// a working Notepad (#4704 Row 33).
+<event('InitializeUninstall')>
+function NotepadStillWorks: Boolean;
+var
+  Keys: TArrayOfString;
   I, ResultCode: Integer;
   Params: String;
 begin
-  if (CurUninstallStep <> usUninstall) or (NotepadKeysPointingHere(Keys) = 0) then
+  Result := True;
+  if IsAdmin or (NotepadKeysPointingHere(Keys) = 0) then
     Exit;
-  if IsAdmin then
-  begin
-    for I := 0 to GetArrayLength(Keys) - 1 do
-      RegDeleteValue(HKLM64, Keys[I], 'Debugger');
-  end
-  else if not UninstallSilent then
+  if not UninstallSilent then
   begin
     // One administrator prompt for every key, the same command the app runs.
     Params := '/d /s /c "';
@@ -1171,6 +1219,15 @@ begin
       'Windows will ask for administrator approval next.', mbInformation, MB_OK);
     ShellExec('runas', ExpandConstant('{cmd}'), Params, '', SW_HIDE,
       ewWaitUntilTerminated, ResultCode);
+  end;
+  if NotepadKeysPointingHere(Keys) > 0 then
+  begin
+    Result := False;
+    Log('Uninstall stopped: Notepad still opens QUILL and that could not be undone.');
+    if not UninstallSilent then
+      MsgBox('Notepad still opens QUILL, and Windows did not allow that to be undone. ' +
+        'The uninstall has stopped so that Notepad keeps working. Turn off Open QUILL ' +
+        'Instead of Notepad in QUILL, or uninstall as an administrator.', mbError, MB_OK);
   end;
 end;
 
@@ -1190,6 +1247,10 @@ begin
     // Read the custom-location pointer BEFORE DataDir is deleted below.
     CustomDir := ReadCustomDataDir();
     HasCustom := (CustomDir <> '') and IsSafeCustomDataDir(CustomDir);
+    // Never recursively clear app data when it also contains a custom folder.
+    if (CustomDir <> '') and
+       (Pos(AddBackslash(NormalizedDir(DataDir)), AddBackslash(NormalizedDir(CustomDir))) = 1) then
+      Exit;
     if (DirExists(DataDir) or HasCustom) and not UninstallSilent then
     begin
       Prompt := 'Also remove your Quill data?' + #13#10 + #13#10 +
@@ -1198,10 +1259,10 @@ begin
       if DirExists(DataDir) then
         Prompt := Prompt + #13#10 + DataDir;
       if HasCustom then
-        Prompt := Prompt + #13#10 + CustomDir + ' (only the files Quill created; the folder and anything else in it stay)';
+        Prompt := Prompt + #13#10 + CustomDir + ' (only verified, unchanged Quill files; the folder and anything else in it stay)';
       Prompt := Prompt + #13#10 + #13#10 +
                 'Choose No to keep your documents and settings for a future' + #13#10 +
-                'reinstall. Choose Yes to remove everything.';
+                'reinstall. Choose Yes to remove the listed data.';
       if SuppressibleMsgBox(Prompt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
       begin
         if HasCustom then

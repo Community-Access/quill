@@ -285,6 +285,14 @@ class FamilyQueue:
         parsed = [BatchSet.from_mapping(item) for item in (items or [])]
         return [made for made in parsed if made is not None]
 
+    def snapshot(self) -> tuple[list[Job], list[BatchSet]]:
+        """Every job and every named set from ONE read of the queue file -- what
+        a window showing both needs, instead of reading the file twice."""
+        data = self._read()
+        jobs = [Job.from_mapping(item) for item in (data.get("jobs") or [])]
+        made = [BatchSet.from_mapping(item) for item in (data.get("sets") or [])]
+        return [j for j in jobs if j is not None], [s for s in made if s is not None]
+
     def get_set(self, set_id: str) -> BatchSet | None:
         if not set_id:
             return None

@@ -187,6 +187,47 @@ def test_insert_section_and_page_break(forms, forms_host, forms_dialogs) -> None
     assert (first["type"], first["label"]) == ("section", "About you")
 
 
+def test_page_break_with_no_question_above_the_caret_is_refused(
+    forms, forms_host, forms_dialogs
+) -> None:
+    # #3702: the cut at 0 moved the whole page into page two, leaving page one empty.
+    from quill.ui.forms_commands import PAGE_BREAK_NEEDS_A_QUESTION
+
+    before = forms_host.text
+    forms_host.caret = 0
+    forms_dialogs.answer("pick_from_list", _pick("page_break"))
+    forms_dialogs.answer("ask_fields", {"label": "Too early"})
+    forms.cmd_insert_field()
+    assert forms_host.text == before and forms_host.replaced == 0
+    assert forms_host.announced == [PAGE_BREAK_NEEDS_A_QUESTION]
+    # A break after a question still works.
+    forms_host.caret = forms_host.text.index("email #email")
+    forms_dialogs.answer("pick_from_list", _pick("page_break"))
+    forms_dialogs.answer("ask_fields", {"label": ""})
+    forms.cmd_insert_field()
+    model = _model(forms_host)
+    assert [[i["id"] for i in p["items"]] for p in model["pages"]] == [
+        ["name", "email"],
+        ["heard", "heard_other"],
+    ]
+
+
+def test_distinct_choice_lines_get_distinct_values(forms, forms_host, forms_dialogs) -> None:
+    # #3705: "A b" and "a-b" both slugged to "a-b"; "!!!" fell back to a
+    # choice-N that a typed line could also be.
+    lines = ["A b", "a-b", "!!!", "choice 3", "Small"]
+    forms_dialogs.answer("pick_from_list", _pick("radio"))
+    forms_dialogs.answer(
+        "ask_fields",
+        {"label": "Pick", "id": "pick", "choices": "\n".join(lines)},
+    )
+    forms.cmd_insert_field()
+    choices = M.find(_model(forms_host), "pick")["choices"]
+    assert [c["label"] for c in choices] == ["A b", "a-b", "!!!", "choice 3", "Small"]
+    assert [c["value"] for c in choices] == ["a-b", "a-b-2", "choice-3", "choice-3-2", "small"]
+    assert len({c["value"] for c in choices}) == len(choices)
+
+
 # -- Check This Form --------------------------------------------------------- #
 
 

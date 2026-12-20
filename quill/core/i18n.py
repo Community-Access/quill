@@ -25,6 +25,8 @@ from __future__ import annotations
 import gettext
 import locale
 import logging
+import os
+import re
 from pathlib import Path
 
 _LOCALE_DIR = Path(__file__).resolve().parents[1] / "locale"
@@ -65,6 +67,13 @@ def init_locale(language: str | None = None) -> str:
     except FileNotFoundError:
         _translation = gettext.NullTranslations()
         _log.debug("i18n: no translation for %r, using fallback", tag)
+    except Exception:  # noqa: BLE001 - a damaged .mo must never stop startup
+        # A truncated or corrupt catalogue raises OSError ("Bad magic
+        # number"), struct.error, UnicodeDecodeError or similar from
+        # GNUTranslations._parse. Startup carries on in English rather than
+        # failing before the first window exists.
+        _translation = gettext.NullTranslations()
+        _log.warning("i18n: translation for %r is damaged, using English", tag, exc_info=True)
 
     return tag
 
@@ -180,12 +189,67 @@ def available_languages() -> list[str]:
     return sorted(tags)
 
 
-def _detect_os_language() -> str:
-    """Return the best-guess UI language from the OS."""
+#: A tag gettext can look up: ``fr``, ``fr_FR``, ``pt-BR``, ``zh_Hans``.
+_GETTEXT_TAG = re.compile(r"^[A-Za-z]{2,3}(?:[_-][A-Za-z0-9]{2,8})*$")
+
+
+def _windows_ui_language() -> str | None:
+    """The Windows display language as a gettext tag (``"fr_FR"``), or None.
+
+    Uses the UI language LCID and Python's own ``locale.windows_locale``
+    table, so the answer is the language Windows shows its menus in rather
+    than the regional format setting.
+    """
+    if os.name != "nt":
+        return None
     try:
-        tag, _ = locale.getlocale()
-        if tag:
-            return tag.replace("_", "-").split(".")[0]
-    except Exception:
-        pass
+        import ctypes  # noqa: PLC0415 - Windows-only
+
+        lcid = int(ctypes.windll.kernel32.GetUserDefaultUILanguage())  # type: ignore[attr-defined]
+    except Exception:  # noqa: BLE001
+        return None
+    return locale.windows_locale.get(lcid)
+
+
+def _to_gettext_tag(name: str) -> str | None:
+    """Map an OS locale name to a gettext tag, or None when it cannot be mapped.
+
+    ``getlocale()`` on Windows answers with names such as
+    ``"French_France"`` or ``"English_United States"``, which gettext cannot
+    match against ``quill/locale/fr_FR``. POSIX names pass through with any
+    hyphen turned into gettext's underscore; Windows names go through
+    ``locale.normalize``, and failing that the bare language is used.
+    """
+    base = name.split(".", 1)[0].split("@", 1)[0].strip()
+    if not base or base.upper() in {"C", "POSIX"}:
+        return None
+    if _GETTEXT_TAG.match(base):
+        return base.replace("-", "_")
+    candidate = locale.normalize(base).split(".", 1)[0]
+    if candidate != base and _GETTEXT_TAG.match(candidate):
+        return candidate.replace("-", "_")
+    language = base.split("_", 1)[0].split("(", 1)[0].strip().lower()
+    if not language:
+        return None
+    candidate = locale.normalize(language).split(".", 1)[0]
+    if candidate.lower() != language and _GETTEXT_TAG.match(candidate):
+        # Only the language half is trustworthy here ("english" normalizes to
+        # the invented "en_EN"), so drop the region.
+        return candidate.split("_", 1)[0]
+    return None
+
+
+def _detect_os_language() -> str:
+    """Return the best-guess UI language from the OS, as a gettext tag."""
+    tag = _windows_ui_language()
+    if tag:
+        return tag
+    try:
+        name, _encoding = locale.getlocale()
+    except Exception:  # noqa: BLE001
+        name = None
+    if name:
+        mapped = _to_gettext_tag(name)
+        if mapped:
+            return mapped
     return "en"

@@ -84,6 +84,20 @@ def test_upsert_replaces_same_name_case_insensitively(temp_app_data) -> None:
     assert loaded[0].host == "new.example"
 
 
+def test_a_rename_replaces_the_record_instead_of_adding_one(temp_app_data) -> None:
+    # #4698 row 27: renaming a site used to leave the old one beside the new.
+    sites_mod.upsert_site(SiteConfig(name="Work", host="w.example"))
+    sites_mod.upsert_site(SiteConfig(name="Office", host="w.example"), replacing="Work")
+    assert [s.name for s in sites_mod.load_sites()] == ["Office"]
+
+
+def test_name_taken_sees_another_site_but_not_itself(temp_app_data) -> None:
+    sites_mod.upsert_site(SiteConfig(name="Work", host="w.example"))
+    assert sites_mod.name_taken("work")
+    assert not sites_mod.name_taken("Work", besides="WORK")
+    assert not sites_mod.name_taken("Home")
+
+
 def test_delete_site(temp_app_data) -> None:
     sites_mod.upsert_site(SiteConfig(name="Keep", host="k.example"))
     sites_mod.upsert_site(SiteConfig(name="Drop", host="d.example"))

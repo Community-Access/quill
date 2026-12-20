@@ -41,6 +41,7 @@ from quill.core import word_lookup
 from quill.core.ai import word_tools
 from quill.core.ai.word_tools import WordTool
 from quill.core.read_only_guards import refuse_if_guarded
+from quill.core.text_units import native_length, native_offset, text_index
 from quill.core.word_lookup import WordSpan
 from quill.ui.atomic_edit import replace_as_one_undo
 
@@ -52,6 +53,7 @@ NEEDS_DIRECT_ROUTE = (
     "with Use My ChatGPT Subscription, or save a key with Use My Own AI Key, and "
     "try again."
 )
+
 
 #: Replacements the context menu puts in the first level of the Thesaurus
 #: submenu: enough to choose from by ear, few enough to arrow through.
@@ -145,9 +147,9 @@ class WordToolsMixin:
     def _word_context(self) -> tuple[str, int, tuple[int, int]]:
         control = self._ai_control()  # type: ignore[attr-defined]
         text = str(control.GetValue())
-        caret = int(control.GetInsertionPoint())
+        caret = int(control.GetInsertionPoint())  # UTF-16 units: returned as indices (#4712 row 6)
         start, end = control.GetSelection()
-        return text, caret, (int(start), int(end))
+        return text, text_index(text, caret), (text_index(text, start), text_index(text, end))
 
     def _current_word(self) -> tuple[str, WordSpan | None]:
         text, caret, selection = self._word_context()
@@ -176,16 +178,16 @@ class WordToolsMixin:
         if refuse_if_guarded(self):
             return False
         control = self._ai_control()  # type: ignore[attr-defined]
-        replace_as_one_undo(control, span.start, span.end, replacement)
-        control.SetInsertionPoint(span.start + len(replacement))
+        start, end = (native_offset(str(control.GetValue()), i) for i in (span.start, span.end))
+        replace_as_one_undo(control, start, end, replacement)
+        control.SetInsertionPoint(start + native_length(replacement))
         return True
 
-    def _insert_at_caret(self, text: str) -> None:
-        control = self._ai_control()  # type: ignore[attr-defined]
-        start, end = control.GetSelection()
+    def _insert_at_caret(self, text: str) -> bool:
+        _text, caret, (start, end) = self._word_context()
         if end <= start:
-            start = end = int(control.GetInsertionPoint())
-        self._replace_word(WordSpan("", int(start), int(end)), text)
+            start = end = caret
+        return self._replace_word(WordSpan("", start, end), text)
 
     # ------------------------------------------------------------------ #
     # The thesaurus (offline)
@@ -418,7 +420,7 @@ class WordToolsMixin:
         self._announce("Working.")  # type: ignore[attr-defined]
 
         def done(answer: str, _quota: Any) -> None:
-            on_use: Callable[[str], None] | None = None
+            on_use: Callable[[str], bool] | None = None
             if tool.offers_choices and self._word_still_there(text, span):
                 on_use = lambda chosen: self._replace_word(span, chosen)  # noqa: E731
             self._show_word_answer(tool, span.word, answer, on_use=on_use)
@@ -438,7 +440,7 @@ class WordToolsMixin:
         word: str,
         raw: str,
         *,
-        on_use: Callable[[str], None] | None,
+        on_use: Callable[[str], bool] | None,
     ) -> None:
         from quill.ui.word_tools_window import WordAnswerFrame
 
@@ -482,8 +484,8 @@ class WordToolsMixin:
 
         Returns whether anything was added, so the caller can place a separator.
         """
-        if selection is not None and selection[0] == selection[1]:
-            selection = None
+        caret, *ends = (text_index(text, p) for p in (caret, *(selection or ())))  # native in
+        selection = (ends[0], ends[1]) if ends and ends[0] != ends[1] else None
         span = word_lookup.find_word(text, caret, selection)
         if span is None:
             return False
@@ -554,12 +556,10 @@ class WordToolsMixin:
             menu.Bind(wx.EVT_MENU, lambda _e, w=span: self._look_up_word(w.word, w), look)
             if ai:
                 sub.AppendSeparator()
-        if not ai:
-            pass
-        elif not self._ai_direct():  # type: ignore[attr-defined]
+        if ai and not self._ai_direct():  # type: ignore[attr-defined]
             setup = sub.Append(wx.ID_ANY, "&Set Up the Dictionary (your own key or ChatGPT)...")
             menu.Bind(wx.EVT_MENU, lambda _e: self._dictionary_ready(), setup)
-        else:
+        elif ai:
             handlers = {
                 "define": self.cmd_word_define,
                 "synonyms": self.cmd_word_synonyms,
@@ -575,7 +575,7 @@ class WordToolsMixin:
             }
             for tool in word_tools.TOOLS:
                 item = sub.Append(
-                    wx.ID_ANY, self._word_row_label(tool.label, f"cmd_word_{tool.id}")
+                    wx.ID_ANY, self._word_row_label(tool.label, handlers[tool.id].__name__)
                 )
                 menu.Bind(wx.EVT_MENU, lambda _e, run=handlers[tool.id]: run(), item)
             sub.AppendSeparator()

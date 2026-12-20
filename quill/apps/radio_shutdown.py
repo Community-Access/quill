@@ -34,6 +34,9 @@ def run_radio_shutdown(app: Any) -> None:
     if windows is not None:
         report.step("peer_windows", BEST_EFFORT, lambda: windows.destroy_all_except(app.frame))
     report.step("last_seen", MUST_RECORD, lambda: app._stamp_radio_last_seen())
+    # A favorite's volume is saved a moment after the keys go quiet; write
+    # one still waiting now, before the window (and its timer) goes.
+    report.step("favorite_volume", MUST_RECORD, lambda: _flush_favorite_volume(app))
     # Stop Weather Guardian's timer without flipping its persisted on state, so
     # a clean exit resumes monitoring on the next launch.
     report.step(
@@ -79,6 +82,12 @@ def run_radio_shutdown(app: Any) -> None:
     report.step("second_output", BEST_EFFORT, lambda: _stop_second_output(app))
     report.step("tray", BEST_EFFORT, lambda: app._remove_tray_icon())
     report.persist(app_data_dir())
+
+
+def _flush_favorite_volume(app: Any) -> None:
+    from quill.ui.radio import favorite_volume_save
+
+    favorite_volume_save.flush(app)
 
 
 def _stop_catalog_refresh(app: Any) -> None:

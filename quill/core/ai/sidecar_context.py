@@ -61,7 +61,10 @@ def load_sidecar_context(document_path: Path | str | None) -> SidecarContext:
     if path is None or not path.exists():
         return SidecarContext()
     try:
-        raw = path.read_text(encoding="utf-8", errors="replace")
+        # Read no more than the bound (plus one character, to know whether
+        # there was more): a huge sidecar is never loaded whole (#2940).
+        with path.open(encoding="utf-8", errors="replace") as handle:
+            raw = handle.read(_MAX_CONTEXT_CHARS + 1)
     except OSError:
         return SidecarContext()
     truncated = len(raw) > _MAX_CONTEXT_CHARS

@@ -87,8 +87,24 @@ class HighlightCommandsMixin(EditorHostMixin):
     def _highlight_passages(self) -> list[HighlightPassage]:
         """Every highlighted passage in the document, as positions in its control."""
         control = self._host_control()
-        text = str(control.GetValue())
         wrapper = self._host_rich_wrapper()
+        revision = self._host_text_revision() if hasattr(control, "GetLastPosition") else None
+        owner = getattr(self, "document", None)
+        if owner is None:
+            owner = getattr(self, "doc_text", None)
+        # Keep a single snapshot. Never reuse highlights on length alone:
+        # a formatting change may leave every character untouched.
+        if owner is None or revision is None or revision[0] is None:
+            return self._read_passages(str(control.GetValue()), wrapper)
+        key = (id(owner), id(control), id(wrapper), revision, self._host_kind(), self._host_path())
+        cached = getattr(self, "_passage_cache", None)
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        passages = self._read_passages(str(control.GetValue()), wrapper)
+        self._passage_cache = (key, passages)
+        return passages
+
+    def _read_passages(self, text: str, wrapper: Any) -> list[HighlightPassage]:
         if wrapper is not None:
             rtf: str | None
             try:

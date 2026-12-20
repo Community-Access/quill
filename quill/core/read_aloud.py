@@ -738,6 +738,24 @@ def synthesize_with_kokoro(
     sf.write(str(output_path), np.concatenate(samples_list), 24000)
 
 
+def _espeak_input_args(executable_path: Path, text: str) -> tuple[list[str], bool]:
+    """The arguments that end every eSpeak-NG command, file or live (#2987).
+
+    ``-m`` for an assembled ``<speak>`` utterance, or its tags are read aloud.
+    ``--path`` at a portable copy's own espeak-ng-data: without it eSpeak-NG
+    looks for a data path that does not exist and crashes (access violation)
+    instead of failing cleanly. Then the text: piped via ``--stdin`` when long,
+    since argv overflows near 32,767 characters on Windows (#64/#77), else after
+    ``--`` so text starting with a dash is spoken, never taken as an option
+    (#2684). Returns ``(arguments, use_stdin)``.
+    """
+    args = ["-m"] if text.lstrip().startswith("<speak") else []
+    if (executable_path.parent / "espeak-ng-data").is_dir():
+        args.append(f"--path={executable_path.parent}")
+    use_stdin = len(text) > 8000
+    return [*args, *(["--stdin"] if use_stdin else ["--", text])], use_stdin
+
+
 def synthesize_with_espeak(
     text: str,
     output_path: Path,
@@ -768,24 +786,8 @@ def synthesize_with_espeak(
         command += ["-p", str(max(0, min(99, int(pitch))))]
     if word_gap_ms is not None:
         command += ["-g", str(max(0, int(word_gap_ms) // 10))]
-    # SSML/markup input (an assembled <speak> utterance) needs eSpeak-NG's markup
-    # mode (-m); otherwise the tags would be read aloud literally.
-    if text.lstrip().startswith("<speak"):
-        command.append("-m")
-    # A portable / managed eSpeak-NG (the in-app download and the bundled copy)
-    # ships its espeak-ng-data beside the executable. Without --path eSpeak-NG
-    # falls back to a compiled-in/registry data path that does not exist for a
-    # portable copy and crashes (access violation) instead of failing cleanly,
-    # so point it explicitly at the co-located data directory when present.
-    if (executable_path.parent / "espeak-ng-data").is_dir():
-        command.append(f"--path={executable_path.parent}")
-    # Pipe very long input via --stdin: a long utterance as a trailing argv
-    # element can overflow the OS command-line length (Windows ~32,767) (#64/#77).
-    use_stdin = len(text) > 8000
-    if use_stdin:
-        command.append("--stdin")
-    else:
-        command.append(text)
+    tail, use_stdin = _espeak_input_args(executable_path, text)
+    command += tail
     try:
         completed = subprocess.run(
             command,
@@ -860,7 +862,7 @@ def synthesize_with_macos(
             input_file = Path(fh.name)
         command += ["-f", str(input_file)]
     else:
-        command.append(text)
+        command += ["--", text]  # after "--": a leading dash is text, not an option
     try:
         completed = subprocess.run(
             command,
@@ -1658,15 +1660,12 @@ class ReadAloudController:
             if on_progress is not None:
                 on_progress(span.start, span.end)
             bounded_rate = max(80, min(450, int(rate)))
-            # #64/#77: pipe very long input via --stdin to avoid OS command-line
-            # length overflow (Windows ~32,767) -- same guard as the batch synth
-            # path. A long utterance as a trailing argv element can fail or truncate.
-            use_stdin = len(sentence) > 8000
-            command = [str(executable), "-v", voice, "-s", str(bounded_rate)]
-            if use_stdin:
-                command.append("--stdin")
-            else:
-                command.append(sentence)
+            # The same -m, --path and --stdin / "--" handling as file synthesis.
+            tail, use_stdin = _espeak_input_args(executable, sentence)
+            command = [str(executable), "-v", voice, "-s", str(bounded_rate), *tail]
+            # Live speech takes as long as it takes to say (~10 * chars / wpm seconds):
+            # allow twice that over the fixed ceiling before eSpeak counts as hung (#2987).
+            allowance = _MAX_SYNTHESIS_SECONDS + 20 * len(sentence) / bounded_rate
             process = subprocess.Popen(
                 command,
                 stdin=subprocess.PIPE if use_stdin else subprocess.DEVNULL,
@@ -1688,10 +1687,11 @@ class ReadAloudController:
                 if self._stop_event.is_set() or self._pause_event.is_set():
                     process.terminate()
                     break
-                if time.monotonic() - start >= _MAX_SYNTHESIS_SECONDS:
+                if time.monotonic() - start >= allowance:
                     process.kill()
                     raise ReadAloudUnavailableError(
-                        f"eSpeak-NG did not complete within {_MAX_SYNTHESIS_SECONDS:.0f} seconds."
+                        f"eSpeak-NG stopped responding: one sentence ran past {allowance:.0f} "
+                        "seconds, so reading was stopped."
                     )
                 time.sleep(0.05)
             self._active_process = None

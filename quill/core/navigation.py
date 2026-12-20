@@ -1,18 +1,22 @@
 from __future__ import annotations
 
 import re
+from bisect import bisect_left, bisect_right
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def _page_offsets(text: str) -> tuple[int, ...]:
+    """Keep immutable offsets for only the most recent document."""
+    return (0, *(match.end() for match in re.finditer("\f", text)))
 
 
 def page_starts(text: str) -> list[int]:
-    starts = [0]
-    for index, char in enumerate(text):
-        if char == "\f":
-            starts.append(index + 1)
-    return starts
+    return list(_page_offsets(text))
 
 
 def page_start_for_number(text: str, page_number: int) -> int | None:
-    starts = page_starts(text)
+    starts = _page_offsets(text)
     if page_number < 1 or page_number > len(starts):
         return None
     return starts[page_number - 1]
@@ -25,10 +29,10 @@ def page_position(text: str, position: int) -> tuple[int, int] | None:
     Both editors' status bars ask this one question, so "page 3 of 12" cannot
     mean two different things in the two products.
     """
-    starts = page_starts(text)
+    starts = _page_offsets(text)
     if len(starts) < 2:
         return None
-    current = sum(1 for start in starts if start <= position)
+    current = bisect_right(starts, position)
     return max(1, min(current, len(starts))), len(starts)
 
 
@@ -104,9 +108,9 @@ def estimate_page_for_position(text: str, position: int, words_per_page: int) ->
     if not starts:
         return 1
     position = max(0, min(position, len(text)))
-    words_before = sum(1 for start in starts if start < position)
+    words_before = bisect_left(starts, position)
     page = words_before // words_per_page + 1
-    total = estimate_page_count(text, words_per_page)
+    total = max(1, -(-len(starts) // words_per_page)) if starts else 1
     return max(1, min(page, total))
 
 
@@ -115,7 +119,7 @@ def estimate_page_start_for_number(text: str, page_number: int, words_per_page: 
     if page_number < 1:
         return None
     starts = _word_starts(text)
-    total = estimate_page_count(text, words_per_page)
+    total = max(1, -(-len(starts) // words_per_page)) if starts else 1
     if page_number > total:
         return None
     if page_number == 1:
@@ -158,20 +162,14 @@ def parse_line_column(value: str) -> tuple[int, int | None]:
 
 def next_heading_start(text: str, cursor: int, markup_kind: str) -> int | None:
     starts = _heading_starts(text, markup_kind)
-    for start in starts:
-        if start > cursor:
-            return start
-    return None
+    index = bisect_right(starts, cursor)
+    return starts[index] if index < len(starts) else None
 
 
 def previous_heading_start(text: str, cursor: int, markup_kind: str) -> int | None:
     starts = _heading_starts(text, markup_kind)
-    previous: int | None = None
-    for start in starts:
-        if start >= cursor:
-            break
-        previous = start
-    return previous
+    index = bisect_left(starts, cursor)
+    return starts[index - 1] if index else None
 
 
 def next_block_start(text: str, cursor: int, pattern: str = "") -> int | None:
@@ -194,6 +192,7 @@ def previous_block_start(text: str, cursor: int, pattern: str = "") -> int | Non
     return previous
 
 
+@lru_cache(maxsize=1)
 def _heading_starts(text: str, markup_kind: str) -> list[int]:
     if markup_kind == "markdown":
         # Fence-aware, and [ \t] rather than \s so a bare "#" line followed by

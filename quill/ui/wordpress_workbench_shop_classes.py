@@ -57,8 +57,10 @@ class WorkbenchShopClassCommands(WorkbenchShopOrderEditCommands):
 
     def with_shipping_classes(self, api: Any, sheet: SheetSpec, values: dict[str, Any]) -> Any:
         """A product's sheet with its shipping class a choice by name. Off the UI thread."""
+        from quill.core.wordpress.collect import collect
+
         try:
-            found = api.get(classes.ROUTE, per_page=100)
+            found, _more = collect(api, classes.ROUTE)  # every page, not 100 (#4698 row 12)
         except Exception:  # noqa: BLE001 - a role that cannot read them keeps the typed slug
             return sheet
         return classes.with_class_choice(sheet, values, found if isinstance(found, list) else [])

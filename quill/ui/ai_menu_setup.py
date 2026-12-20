@@ -31,11 +31,22 @@ def append_ai_setup_items(controller: Any, menu: wx.Menu) -> None:
 
     # Labeled "start here" and shown first until AI is set up, then it stays
     # as a quiet re-run point.
-    setup_id = wx.NewIdRef()
+    frame = controller.frame
+    frame._ai_setup_controller = controller
+    if getattr(frame, "_ai_setup_ids", None) is None:
+        frame._ai_setup_ids = (wx.NewIdRef(), wx.NewIdRef())
+        frame.Bind(
+            wx.EVT_MENU,
+            lambda _e: run_ai_setup_wizard(frame._ai_setup_controller),
+            id=frame._ai_setup_ids[0],
+        )
+        frame.Bind(
+            wx.EVT_MENU,
+            lambda _e: run_local_ai_setup(frame._ai_setup_controller),
+            id=frame._ai_setup_ids[1],
+        )
+
+    setup_id, local_id = frame._ai_setup_ids
     setup_label = _("&Set Up AI... (start here)") if ai_needs_setup() else _("&Set Up AI...")
     menu.Append(setup_id, setup_label)
-    controller.frame.Bind(wx.EVT_MENU, lambda _e: run_ai_setup_wizard(controller), id=setup_id)
-
-    local_id = wx.NewIdRef()
     menu.Append(local_id, _("Set Up Local AI (&Ollama)..."))
-    controller.frame.Bind(wx.EVT_MENU, lambda _e: run_local_ai_setup(controller), id=local_id)

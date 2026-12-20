@@ -455,8 +455,9 @@ class _FakeProgressDialog:
 
     instances: list[_FakeProgressDialog] = []
 
-    def __init__(self, parent, title, message, on_cancel=None, status_fn=None):
+    def __init__(self, parent, title, message, on_cancel=None, status_fn=None, **kw):
         self.on_cancel = on_cancel
+        self.kwargs = kw
         self.messages: list[str] = []
         _FakeProgressDialog.instances.append(self)
 

@@ -98,17 +98,24 @@ class AccessibilityAnnouncer:
         self._announce(msg)
         self._schedule_spell(word)
 
-    def announce_action_result(self, result: str, index: int, total: int) -> None:
+    def announce_action_result(
+        self, result: str, index: int, total: int, *, word: str = "", wrapped: bool = False
+    ) -> None:
         """Announce the result of an action before moving to the next issue."""
         self._cancel_pending_spell()
         if index > total:
             # Completion will be announced separately.
             self._announce(result)
             return
-        if self._verbosity == "concise":
-            self._announce(f"Issue {index} of {total}.")
+        progress = f"Issue {index} of {total}."
+        if wrapped:
+            self._announce(f"{result} Wrapping to the beginning. {progress}")
+        elif self._verbosity == "concise":
+            self._announce(progress)
         else:
-            self._announce(f"{result} Issue {index} of {total}.")
+            self._announce(f"{result} {progress}")
+        if word:
+            self._schedule_spell(word)
 
     def announce_no_issues(self, scope_label: str) -> None:
         self._cancel_pending_spell()

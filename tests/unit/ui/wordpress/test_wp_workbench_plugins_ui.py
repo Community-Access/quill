@@ -75,6 +75,8 @@ class FakeApi:
             "baf/v1/views": [{"title": "Map", "form_id": 2, "view_type": "map"}],
             "baf/v1/entries/8": {"id": 8, "is_starred": False},
         }
+        if route.endswith("/variations"):  # read page by page now (#4698 row 12)
+            return list(self.iter_collection(route)) if _p.get("page", 1) == 1 else []
         return answers.get(route, [])
 
     def iter_collection(self, route: str, *_a: Any, **_k: Any):
@@ -451,3 +453,31 @@ def test_changes_need_workbench_access(bench) -> None:
     assert "Workbench access" in bench.provider.refusal_for(
         "wordpress.workbench.refund_order", _order()
     )
+
+
+def test_a_status_changed_on_the_site_meanwhile_is_not_overwritten(bench, monkeypatch) -> None:
+    # #4698 row 40: the change was sent against the row as listed, so somebody
+    # else's newer status was silently replaced. It is checked first now.
+    plain = bench.api.get
+    monkeypatch.setattr(
+        bench.api,
+        "get",
+        lambda route, **p: {**ORDER, "status": "cancelled"} if route == "wc/v3/orders/77"
+        else plain(route, **p),
+    )  # fmt: skip
+    bench.answers.choices += [2]
+    bench.provider.do_change_order_status(_ref("shop_orders"), _order())
+    assert bench.api.sent == []
+    assert bench.said[-1].startswith(
+        "Not changing shop order 1077: its status changed on the site since it was listed"
+    )
+
+
+def test_stale_fields_compare_term_lists_by_id() -> None:
+    from quill.core.wordpress.shop_fresh import stale_fields
+
+    listed = {"categories": [{"id": 3, "name": "Gifts"}], "regular_price": "12.00"}
+    fresh = {"categories": [{"id": 3, "name": "Gifts!"}], "regular_price": "13.00"}
+    assert stale_fields(listed, fresh, ["categories", "regular_price", "sale_price"]) == [
+        "regular_price"
+    ]

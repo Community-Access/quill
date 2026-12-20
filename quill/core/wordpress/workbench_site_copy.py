@@ -40,7 +40,6 @@ import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.parse import urlparse
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.menu_swap import delete_menu_items, rolled_back_on_error
@@ -65,18 +64,19 @@ _IMG = re.compile(r"""<img[^>]+src=["']([^"']+)["']""", re.IGNORECASE)
 _FILE = "picture or file"
 
 
-def fetch_site_file(api: WordPressApi, url: str) -> bytes:
-    """A file from the connected site itself (a picture to copy); never another host."""
-    from urllib.request import Request
+#: The largest picture or file Copy to Site reads into memory to upload.
+SITE_FILE_LIMIT = 64 * 1024 * 1024
 
-    from quill.core.wordpress import api as wpapi
 
-    site = urlparse(api.address.site_url).hostname or ""
-    if (urlparse(url).hostname or "") != site:
-        raise WordPressApiError(f"{url} is not on {api.site_name}, so it is not read.")
-    request = Request(url, method="GET")
-    with api._opener(request, timeout=max(api.timeout, 60.0), context=wpapi._context(url)) as r:
-        return bytes(r.read())
+def fetch_site_file(api: WordPressApi, url: str, *, limit: int = SITE_FILE_LIMIT) -> bytes:
+    """A file from the connected site itself (a picture to copy); never another origin.
+
+    The whole origin -- scheme, host and port -- must be the site's, before and
+    after any redirect, and no more than *limit* bytes are read (#4695 C227).
+    """
+    from quill.core.wordpress.own_site import read_site_file
+
+    return read_site_file(api, url, limit=limit, timeout=max(api.timeout, 60.0))
 
 
 def rewrite_links(text: str, source_url: str, target_url: str) -> str:

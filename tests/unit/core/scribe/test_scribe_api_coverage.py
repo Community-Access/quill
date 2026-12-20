@@ -116,6 +116,87 @@ def test_a_redirect_without_our_state_is_refused_and_never_exchanged(
     assert server.token_posts == [] and not session.is_signed_in()
 
 
+def _waiting(attempt) -> tuple[threading.Thread, dict]:
+    result: dict = {}
+
+    def wait() -> None:
+        try:
+            result["bundle"] = attempt.wait(20)
+        except e.ScribeSignInError as error:
+            result["error"] = error
+
+    thread = threading.Thread(target=wait)
+    thread.start()
+    return thread, result
+
+
+def _status(url: str) -> int:
+    try:
+        with urllib.request.urlopen(url, timeout=5) as reply:  # noqa: S310 - loopback
+            return int(reply.status)
+    except urllib.error.HTTPError as error:
+        return int(error.code)
+
+
+def test_an_unrelated_browser_request_does_not_end_the_sign_in(server: FakeScribe) -> None:
+    """#4711 B09: a request to the callback with neither a code nor an error is
+    not an authorization reply (RFC 6749 4.1.2, 4.1.2.1) -- a reload, a
+    prefetch, a typed address. It used to end the attempt as a refusal; now
+    the attempt keeps waiting, and the real reply still signs in."""
+    session = _session(server)
+    attempt = session.begin_sign_in()
+    inner = _inner(attempt.url)
+    redirect, state = inner["redirect_uri"][0], inner["state"][0]
+    thread, result = _waiting(attempt)
+    root = redirect.rsplit("/scribe/", 1)[0]
+    assert _status(f"{root}/favicon.ico") == 404
+    assert _status(redirect) == 400
+    assert _status(f"{redirect}?state={state}") == 400
+    assert thread.is_alive() and not result  # still waiting
+    assert _status(f"{redirect}?code=good-code&state={state}") == 200
+    thread.join(20)
+    assert "error" not in result and result["bundle"] is not None
+    assert session.is_signed_in()
+
+
+def test_a_real_refusal_still_ends_the_sign_in_as_one(server: FakeScribe) -> None:
+    session = _session(server)
+    attempt = session.begin_sign_in()
+    inner = _inner(attempt.url)
+    thread, result = _waiting(attempt)
+    redirect, state = inner["redirect_uri"][0], inner["state"][0]
+    assert _status(f"{redirect}?error=access_denied&state={state}") == 400
+    thread.join(20)
+    assert result["error"].reason == "access_denied"
+    assert result["error"].message == "Scribe for Documents did not sign you in. Try again."
+    assert server.token_posts == [] and not session.is_signed_in()
+
+
+def test_a_connection_that_never_asks_does_not_hold_up_the_sign_in(
+    server: FakeScribe, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A browser's speculative connection that sends nothing used to hold the
+    one-at-a-time listener until it closed, past the deadline and Cancel."""
+    import socket
+
+    from quill.core.scribe import auth
+
+    monkeypatch.setattr(auth, "REQUEST_TIMEOUT_S", 0.3)
+    session = _session(server)
+    attempt = session.begin_sign_in()
+    inner = _inner(attempt.url)
+    redirect, state = inner["redirect_uri"][0], inner["state"][0]
+    parts = urlsplit(redirect)
+    idle = socket.create_connection((parts.hostname, parts.port), timeout=5)
+    try:
+        thread, result = _waiting(attempt)
+        assert _status(f"{redirect}?code=good-code&state={state}") == 200
+        thread.join(20)
+        assert result.get("bundle") is not None
+    finally:
+        idle.close()
+
+
 # ------------------------------------------------------- chunk replay on join
 
 

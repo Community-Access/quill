@@ -46,6 +46,10 @@ GITHUB_WORKBENCH_EGRESS: dict[str, str] = {
         "shows the stored body, so an unchanged refresh costs no rate limit."
     ),
     "core/github/rest_transport.py::request_json": (
+        "Issue plan reads use the same fixed transport. POST /graphql sends repository "
+        "names, issue numbers, node ids and cursors for parent and sub-issue summaries, "
+        "one level of children and viewer permissions. Signed-out expansion uses GET "
+        "/repos/{owner}/{repo}/issues/{number}/sub_issues without a token. "
         "The GitHub workbench's REST calls that PyGithub lacks or whose headers it "
         "hides, all to the fixed api.github.com host with the signed-in token in "
         "the Authorization header: Explore's notifications inbox (GET /notifications "

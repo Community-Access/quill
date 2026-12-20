@@ -33,11 +33,13 @@ wx-free, strict-typed. No network in this module beyond
 
 from __future__ import annotations
 
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from urllib.parse import quote_plus
 
+from quill.core.coerce import as_float
 from quill.core.radio.browse_nodes import BrowseNode, folder, leaf, make_id
 from quill.core.radio.models import RadioStation
 from quill.core.radio.youtube_requests import Fetch, YouTubeRequestError, plain, run
@@ -147,7 +149,8 @@ def note_for(result: YouTubeResult) -> str:
 def _int(value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return 0
-    return int(value) if value > 0 else 0
+    number = as_float(value, 0.0)  # inf and nan are 0, not a crash (#4697)
+    return int(number) if number > 0 else 0
 
 
 def parse_entry(entry: dict[str, object], kind: str) -> YouTubeResult | None:
@@ -162,7 +165,7 @@ def parse_entry(entry: dict[str, object], kind: str) -> YouTubeResult | None:
         live = str(entry.get("live_status") or "") == "is_live" or bool(entry.get("is_live"))
         duration = entry.get("duration")
         millis = (
-            int(float(duration) * 1000)
+            int(as_float(duration, 0.0, 0.0, sys.float_info.max / 1000) * 1000)
             if isinstance(duration, (int, float)) and not isinstance(duration, bool)
             else 0
         )

@@ -58,11 +58,19 @@ def base_url() -> str:
     Overridable because the hostname is a deployment decision, not a product
     one: a fork, a staging box or somebody self-hosting the gateway needs a
     different value and should not need a different build to get it.
+
+    The override is honoured only in a development build, and only over
+    ``https``: in a release build an environment variable must not be able to
+    send a signed-in user's requests and session to another server, or over
+    plain HTTP (#4704 Row 18).
     """
+    from quill.core import paths
     from quill.core.ai.gateway_client import DEFAULT_BASE_URL
 
     override = (os.environ.get("QUILL_AI_GATEWAY_URL") or "").strip()
-    return (override or DEFAULT_BASE_URL).rstrip("/")
+    if override and paths._DEV_BUILD and override.lower().startswith("https://"):
+        return override.rstrip("/")
+    return DEFAULT_BASE_URL.rstrip("/")
 
 
 def support_id_for(user_or_device_id: str) -> str:

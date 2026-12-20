@@ -384,3 +384,15 @@ def test_each_command_is_offered_where_it_belongs_with_help_and_a_reason() -> No
     assert CHECK_LINKS.command_id in offered["value"]
     for row in (ITEM_VERSIONS, UPDATE_CHECK, CHECK_LINKS):
         assert row.help and KEYLESS[row.command_id], row.command_id
+
+
+def test_a_final_release_is_newer_than_its_prerelease() -> None:
+    """#4704 Row 25: digits alone made 6.5-RC1 look newer than 6.5."""
+    from quill.core.wordpress.workbench_update_check import is_newer
+
+    assert is_newer("6.5-RC1", "6.5")
+    assert not is_newer("6.5", "6.5-RC1")
+    assert is_newer("6.5-beta2", "6.5-RC1")
+    assert is_newer("6.4.3", "6.5-RC1")
+    assert not is_newer("6.5", "6.5")
+    assert is_newer("6.5", "6.5.1")

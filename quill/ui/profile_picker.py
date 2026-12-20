@@ -14,13 +14,44 @@ profile-switching side effects in ``MainFrame`` and this surface thin.
 
 from __future__ import annotations
 
+import sys
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 
 # One row in the picker: (kind, profile_id, name, description).
 ProfileEntry = tuple[str, str, str, str]
+
+
+def _item_description_accessible(wx: Any, listbox: Any, describe: Callable[[int], str]) -> Any:
+    """An accessible for *listbox* that gives each row its profile description.
+
+    The screen reader already speaks the row's name as you arrow, so the app
+    announces nothing (GATE-13). Instead each row answers ``accDescription``
+    with its profile's description, which the reader adds after the name --
+    one utterance per move, from the reader itself, never doubled. Name, role,
+    state and focus all fall through to the native list box
+    (``ACC_NOT_IMPLEMENTED``). Returns None where wx has no accessibility or
+    off Windows; the description box below the list still shows it.
+    """
+    accessible = getattr(wx, "Accessible", None)
+    if accessible is None or sys.platform != "win32":
+        return None
+
+    class _ProfileListAccessible(accessible):  # type: ignore[misc, valid-type]
+        def GetDescription(self, child_id: int) -> tuple[int, str]:  # noqa: N802 - wx API
+            if child_id <= 0:
+                return (wx.ACC_NOT_IMPLEMENTED, "")
+            text = describe(child_id - 1)
+            return (wx.ACC_OK, text) if text else (wx.ACC_NOT_IMPLEMENTED, "")
+
+    try:
+        return _ProfileListAccessible(listbox)
+    except Exception:  # noqa: BLE001 - a description is never worth a broken dialog
+        return None
 
 
 @dataclass(slots=True)
@@ -70,6 +101,11 @@ class ProfilePickerDialog:
         if entries:
             self.listbox.SetSelection(active_index)
         root.Add(self.listbox, 0, wx.EXPAND | wx.ALL, 10)
+        # Each row carries its own description for the reader (#4705 row 19).
+        # SetAccessible keeps no Python reference, so the dialog holds it.
+        self._list_accessible = _item_description_accessible(wx, self.listbox, self.description_for)
+        if self._list_accessible is not None:
+            self.listbox.SetAccessible(self._list_accessible)
 
         root.Add(wx.StaticText(self.dialog, label="About this profile:"), 0, wx.LEFT | wx.RIGHT, 10)
         self.description = wx.TextCtrl(
@@ -103,6 +139,12 @@ class ProfilePickerDialog:
 
         self.listbox.Bind(wx.EVT_LISTBOX, lambda _e: self._refresh_description())
         self._refresh_description()
+
+    def description_for(self, index: int) -> str:
+        """The description of row *index*, or "" when there is none."""
+        if 0 <= index < len(self._entries):
+            return " ".join(str(self._entries[index][3]).split())
+        return ""
 
     def _refresh_description(self) -> None:
         index = self.listbox.GetSelection()

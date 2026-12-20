@@ -49,31 +49,45 @@ class WatchWorker:
         self._stop_event = threading.Event()
         self._wake = threading.Event()
         self._running = False
+        self._lifecycle = threading.Lock()
 
     @property
     def is_running(self) -> bool:
         return self._running
 
     def start(self) -> bool:
-        if self._running:
-            return False
-        self._stop_event.clear()
-        self._running = True
+        with self._lifecycle:
+            if self._running:
+                return False
+            self._running = True
+            # A timed-out Stop still owns its last action. Its exit will
+            # start the requested successor, unless Stop intervenes again.
+            if self._thread is None:
+                self._launch()
+            return True
+
+    def _launch(self) -> None:
+        self._stop_event = threading.Event()
+        self._wake.clear()
         self._thread = threading.Thread(
             target=self._run_loop, name="quill-watch-worker", daemon=True
         )
-        self._thread.start()
-        return True
+        try:
+            self._thread.start()
+        except RuntimeError:
+            self._running = False
+            self._thread = None
+            raise
 
     def stop(self) -> None:
-        if not self._running:
-            return
-        self._stop_event.set()
-        self._wake.set()
-        self._running = False
-        thread = self._thread
-        self._thread = None
-        if thread is not None:
+        with self._lifecycle:
+            if not self._running:
+                return
+            self._running = False
+            self._stop_event.set()
+            self._wake.set()
+            thread = self._thread
+        if thread is not None and thread is not threading.current_thread():
             thread.join(timeout=5.0)
 
     def wake(self) -> None:
@@ -93,13 +107,24 @@ class WatchWorker:
         return True
 
     def _run_loop(self) -> None:
+        try:
+            self._drain_until_stopped()
+        finally:
+            with self._lifecycle:
+                self._thread = None
+                if self._running and self._stop_event.is_set():
+                    self._launch()
+                else:
+                    self._running = False
+
+    def _drain_until_stopped(self) -> None:
         while not self._stop_event.is_set():
             processed = False
             try:
                 processed = self.drain_once()
             except Exception:  # a crash here must never kill the worker thread
                 logger.exception("Watch worker iteration failed")
-            if not processed:
+            if not processed and not self._stop_event.is_set():
                 self._wake.wait(self._idle_wait)
                 self._wake.clear()
 

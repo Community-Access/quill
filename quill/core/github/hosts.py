@@ -109,6 +109,11 @@ def graphql_url(host: str) -> str:
     return "https://api.github.com/graphql" if host == DOTCOM else f"https://{host}/api/graphql"
 
 
+def upload_root(host: str) -> str:
+    """Where *host* takes release-asset uploads: ``uploads.github.com`` or ``https://HOST/api/uploads``."""
+    return "https://uploads.github.com" if host == DOTCOM else f"https://{host}/api/uploads"
+
+
 def web_root(host: str) -> str:
     return f"https://{host}"
 

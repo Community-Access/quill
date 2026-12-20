@@ -71,7 +71,7 @@ class LiteRecoveryMixin:
         from quill.core.lite import recovery as recovery_mod
         from quill.ui.recovery_dialog import ask_recovery
 
-        answer = ask_recovery(self.shell, result)
+        answer = ask_recovery(self.shell, result, announce=self.voice.speak)
         for slot in answer.discard:
             recovery_mod.discard(slot)
         if answer.offer_untitled is not None:

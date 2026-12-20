@@ -45,6 +45,7 @@ from quill.core.action_feedback import resolve
 from quill.core.windows_dictation.anywhere import EXTERNAL_COMMANDS, external_refusal
 from quill.core.windows_dictation.history import DictatedPhrase, PhraseHistory
 from quill.core.windows_dictation.parser import ParsedPhrase, Piece
+from quill.core.windows_dictation.ports import char_index, position_length
 from quill.core.windows_dictation.targets import (
     Target,
     find_target,
@@ -285,8 +286,23 @@ class VoiceCommandsMixin:
             self.spelling = False
 
     def _text_and_caret(self) -> tuple[str, int]:
+        """The document's text and the caret as an index into it (#3557): the
+        document's positions may count an emoji as two (UTF-16 on Windows)."""
         document = self._document
-        return document.text_between(0, document.last_position()), document.selection()[0]
+        text = document.text_between(0, document.last_position())
+        return text, char_index(document, text, document.selection()[0])
+
+    def _at(self, text: str, index: int) -> int:
+        """The document position of character *index* in *text*."""
+        return position_length(self._document, text[:index])
+
+    def _select_chars(self, text: str, start: int, end: int) -> None:
+        """Select characters *start* to *end* of *text*, in the document's positions."""
+        self._document.select(self._at(text, start), self._at(text, end))
+
+    def _selection_chars(self, text: str) -> tuple[int, int]:
+        start, end = self._document.selection()
+        return char_index(self._document, text, start), char_index(self._document, text, end)
 
     def _write_instead(self, parsed: ParsedPhrase, preferences: DictationPreferences) -> None:
         """Nothing to act on: write what was said, so nothing is lost."""
@@ -315,7 +331,7 @@ class VoiceCommandsMixin:
         step = 1 if parsed.command is Command.SELECT_NEXT else -1
         # Searched again in the text as it is now: an edit since the last
         # search moves every later match, so stored offsets would be stale.
-        moved = self._target.stepped(text, self._document.selection(), step)
+        moved = self._target.stepped(text, self._selection_chars(text), step)
         if moved is None:
             self._say("No more." if step > 0 else "None before that.")
             return
@@ -328,19 +344,20 @@ class VoiceCommandsMixin:
         mode = self._target_mode
         self._correcting = None
         if mode is Command.GO_TO_WORDS:
-            self._document.select(target.start, target.start)
+            self._select_chars(text, target.start, target.start)
             said = f"Before {matched}"
         elif mode is Command.GO_AFTER_WORDS:
-            self._document.select(target.end, target.end)
+            self._select_chars(text, target.end, target.end)
             said = f"After {matched}"
         elif mode is Command.CORRECT_WORDS:
-            self._document.select(target.start, target.end)
+            self._select_chars(text, target.start, target.end)
             # D-21: what the next phrase replaces, so a repeated correction
-            # can be offered for My Words (correction_learning.py).
-            self._correcting = (text[target.start : target.end], target.start)
+            # can be offered for My Words (correction_learning.py). The start
+            # is a document position: it is compared with the phrase history.
+            self._correcting = (text[target.start : target.end], self._at(text, target.start))
             said = f"Correcting {matched}. Say the new words"
         else:
-            self._document.select(target.start, target.end)
+            self._select_chars(text, target.start, target.end)
             said = f"Selected: {matched}"
         line = line_number(text, target.start)
         if abs(line - line_number(text, caret)) >= _FAR_LINES:
@@ -353,14 +370,14 @@ class VoiceCommandsMixin:
         if not text[start:end].strip():
             self._say(f"There is no {unit} here.")
             return
-        self._document.select(start, end)
+        self._select_chars(text, start, end)
         self._say(f"Selected the {unit}: {_short(text[start:end])}")
 
     def _paragraph_edge(self, at_start: bool) -> None:
         text, caret = self._text_and_caret()
         start, end = paragraph_bounds(text, caret)
         place = start if at_start else end
-        self._document.select(place, place)
+        self._select_chars(text, place, place)
         self._say("Start of paragraph." if at_start else "End of paragraph.")
 
     def _read_unit(self, unit: str, preferences: DictationPreferences) -> None:
@@ -369,7 +386,7 @@ class VoiceCommandsMixin:
 
         text, caret = self._text_and_caret()
         if unit == "selection":
-            start, end = self._document.selection()
+            start, end = self._selection_chars(text)
             if start == end:
                 self._say("Nothing is selected.")
                 return

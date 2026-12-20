@@ -30,6 +30,7 @@ from typing import Any
 from quill.core.wordpress import workbench_item_versions as iv
 from quill.core.wordpress import workbench_link_check as lk
 from quill.core.wordpress import workbench_update_check as uc
+from quill.core.wordpress.api import WordPressApiError
 from quill.core.wordpress.site import Revision
 from quill.core.wordpress.workbench_rows import WbRow
 from quill.core.wordpress.workbench_updates import update_rows
@@ -240,7 +241,7 @@ class WorkbenchGapCommands:
         _refresh_status(self.frame)
         extra = [kind for kind, _label in getattr(self, "_types", {}).get(site, [])]
 
-        def work() -> lk.LinkCheck | None:
+        def check() -> lk.LinkCheck | None:
             api = self.ensure(self.ctx(site)).api
             if not lk.has_link_route(api):
                 return None
@@ -254,10 +255,22 @@ class WorkbenchGapCommands:
                 progress=lambda done, total, bad: self._link_tick(site, done, total, bad),
             )
 
-        def done(result: lk.LinkCheck | None) -> None:
+        def work() -> lk.LinkCheck | BaseException | None:
+            # A failure comes back as a value, so done() always lets go of the
+            # status count and the stop switch (#4698 row 38).
+            try:
+                return check()
+            except Exception as exc:  # noqa: BLE001 - said in done(), never lost
+                return exc
+
+        def done(result: lk.LinkCheck | BaseException | None) -> None:
             self.__dict__["_link_stop"] = None
             self.__dict__["_link_state"] = None
             _refresh_status(self.frame)
+            if isinstance(result, BaseException):
+                why = result.plain if isinstance(result, WordPressApiError) else str(result)
+                self.say(f"Check Every Link on {site} stopped. {why or 'That did not work.'}")
+                return
             if result is None:
                 self.say(
                     f"{site} does not offer WordPress's link-check route, so its links cannot "

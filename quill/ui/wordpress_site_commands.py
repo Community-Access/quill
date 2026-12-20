@@ -60,14 +60,32 @@ def picture_size_text(path: Path) -> str:
         return wp.human_size(path.stat().st_size)
 
 
-def backup_media(api: Any, media: wpm.MediaItem, site_name: str) -> Path:
-    """Download a copy before a permanent removal (6.3)."""
+def backup_media(
+    api: Any, media: wpm.MediaItem, site_name: str, *, root: Path | None = None
+) -> Path:
+    """Download a copy before a permanent removal (6.3).
+
+    The site names the file, so the name is made safe for this computer and a
+    copy already in the folder is never overwritten: a second file of the same
+    name is kept beside it as ``name (2).ext`` (#4698 row 32).
+    """
     from urllib.request import Request
 
-    folder = Path.home() / "Documents" / "Removed from WordPress" / site_name
+    from quill.core.safe_paths import safe_filename, unique_path
+
+    base = root if root is not None else Path.home() / "Documents"
+    folder = base / "Removed from WordPress" / safe_filename(site_name, fallback="WordPress site")
     folder.mkdir(parents=True, exist_ok=True)
-    target = folder / (media.filename or f"media-{media.id}")
+    name = safe_filename(media.filename or "", fallback=f"media-{media.id}")
     request = Request(media.source_url, headers={"User-Agent": "QUILL"})
     with api._opener(request, timeout=api.timeout) as response:
-        target.write_bytes(response.read())
-    return target
+        data = response.read()
+    for _attempt in range(100):
+        target = unique_path(folder, name)
+        try:
+            with target.open("xb") as out:  # x: never replace a file that appeared meanwhile
+                out.write(data)
+        except FileExistsError:
+            continue
+        return target
+    raise FileExistsError(f"No free name for {name} in {folder}.")

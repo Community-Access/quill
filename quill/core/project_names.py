@@ -48,7 +48,6 @@ PROJECT_MARKERS = (
     "package.json",
     "Cargo.toml",
     "go.mod",
-    ".sln",
     "composer.json",
 )
 
@@ -88,9 +87,8 @@ _DEFINITION = re.compile(
 )
 _CLASS_WORDS = frozenset({"class", "struct", "interface", "enum", "trait"})
 _IMPORT = re.compile(
-    r"^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w.]+)|.*?require\(\s*['\"]([^'\"]+)['\"]"
-    r"|.*?\bfrom\s+['\"]([^'\"]+)['\"]|#include\s+[<\"]([^>\"]+)[>\"]|use\s+([\w:]+))",
-    re.MULTILINE,
+    r"^(?:from\s+([\w.]+)\s+import|import\s+([\w.]+)|#include\s+[<\"]([^>\"]+)[>\"]|use\s+([\w:]+))"
+    r"|\brequire\(\s*['\"]([^'\"]+)['\"]|\bfrom\s+['\"]([^'\"]+)['\"]"
 )
 
 
@@ -118,13 +116,25 @@ def marked_project_root(path: Path | str | None) -> Path | None:
     for folder in (start, *start.parents):
         if any((folder / marker).exists() for marker in PROJECT_MARKERS):
             return folder
+        try:
+            with os.scandir(folder) as entries:
+                if any(
+                    entry.name.lower().endswith(".sln") and entry.is_file(follow_symlinks=False)
+                    for entry in entries
+                ):
+                    return folder
+        except OSError:
+            continue
     return None
 
 
 def imported_modules(text: str) -> set[str]:
     """The module stems *text* imports: ``from a.b import c`` gives ``b``, and so on."""
     stems: set[str] = set()
-    for match in _IMPORT.finditer(text):
+    for line in text.splitlines():
+        match = _IMPORT.search(line.lstrip())
+        if not match:
+            continue
         target = next((group for group in match.groups() if group), "")
         if not target:
             continue

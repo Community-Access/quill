@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from quill.core.section_tree import parse_heading_blocks
+
 
 @dataclass(frozen=True, slots=True)
 class OutlineEntry:
@@ -11,7 +13,6 @@ class OutlineEntry:
     position: int
 
 
-_MD_HEADING_PATTERN = re.compile(r"^(#{1,6})\s+(.+)$", re.MULTILINE)
 _HTML_HEADING_PATTERN = re.compile(r"<h([1-6])[^>]*>(.*?)</h\1>", re.IGNORECASE | re.DOTALL)
 _HTML_TAG_PATTERN = re.compile(r"<[^>]+>")
 _YAML_DOC_MARKERS = {"---", "..."}
@@ -20,9 +21,9 @@ _YAML_DOC_MARKERS = {"---", "..."}
 def extract_outline_entries(text: str, markup_kind: str) -> list[OutlineEntry]:
     if markup_kind == "markdown":
         return [
-            OutlineEntry(level=len(prefix), title=title.strip(), position=match.start())
-            for match in _MD_HEADING_PATTERN.finditer(text)
-            for prefix, title in [(match.group(1), match.group(2))]
+            OutlineEntry(level=block.level, title=block.title, position=block.start)
+            for block in parse_heading_blocks(text, markup_kind)
+            if text[block.start + block.level : block.start + block.level + 1] in (" ", "\t")
         ]
     if markup_kind == "html":
         entries: list[OutlineEntry] = []

@@ -549,6 +549,19 @@ class WatchProfileDialogMixin:
                 # needs a dialog later (review 2026-11-21).
                 problem = scribe_controls.problem() if _selected_action_id() == SCRIBE else None
                 if problem is None:
+                    # Validate before the dialog closes: afterwards the typed
+                    # profile was thrown away on the first mistake (#4690 row 9).
+                    found = _build_profile().validate()
+                    if found:
+                        field = (
+                            post_dest_input
+                            if "destination" in found[0].lower()
+                            else start_hour
+                            if "start and end" in found[0]
+                            else path_input
+                        )
+                        problem = ("Please fix the following:\n\n- " + "\n- ".join(found), field)
+                if problem is None:
                     event.Skip()
                     return
                 self._show_message_box(problem[0], title, wx.ICON_INFORMATION | wx.OK)

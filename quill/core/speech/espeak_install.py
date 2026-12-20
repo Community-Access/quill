@@ -131,27 +131,39 @@ def _extract_msi(msi_path: Path, dest_dir: Path) -> None:
     """
     # msiexec requires an absolute path ending with a backslash for TARGETDIR.
     target = str(dest_dir.resolve()).rstrip("\\") + "\\"
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    # The Windows copy by full path, never whatever "msiexec" a search of the
+    # working folder or PATH finds first (#4704 Row 22).
+    msiexec = _system_msiexec()
+    if msiexec is None:
+        raise EspeakInstallError("msiexec was not found in Windows' System32 folder.")
     try:
-        result = subprocess.run(
+        result = run_subprocess_safely(
             [
-                "msiexec",
+                str(msiexec),
                 "/a",
                 str(msi_path.resolve()),
                 "/qn",  # quiet, no UI
                 f"TARGETDIR={target}",
             ],
-            capture_output=True,
-            timeout=300,
-            check=False,
+            timeout_seconds=300,
         )
-    except FileNotFoundError as exc:
-        raise EspeakInstallError("msiexec not found — this feature requires Windows.") from exc
     except subprocess.TimeoutExpired as exc:
         raise EspeakInstallError("eSpeak-NG extraction timed out.") from exc
+    except OSError as exc:
+        raise EspeakInstallError(f"msiexec could not be started: {exc}") from exc
     # msiexec exit 0 = success; 3010 = success, reboot suggested (rare for /a).
     if result.returncode not in (0, 3010):
-        detail = (result.stderr or result.stdout or b"").decode(errors="replace").strip()
+        detail = (result.stderr or result.stdout or "").strip()
         raise EspeakInstallError(f"msiexec extraction failed (exit {result.returncode}). {detail}")
+
+
+def _system_msiexec() -> Path | None:
+    """Windows' own ``System32/msiexec.exe`` when it exists, else ``None``."""
+    root = os.environ.get("SystemRoot") or os.environ.get("windir") or r"C:\Windows"
+    candidate = Path(root) / "System32" / "msiexec.exe"
+    return candidate if candidate.is_file() else None
 
 
 def _find_espeak_exe(search_root: Path) -> Path:
