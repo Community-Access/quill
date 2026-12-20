@@ -332,7 +332,7 @@ class DemoRecorder(RecorderTransport, PictureWatch):
         sentence = self._face_announcer.feed(result)
         if sentence is None:
             return
-        if not result.in_view:
+        if not result.in_view and not result.final:
             self.mark("Face out of camera view")
         if self.on_framing is not None:
             self.on_framing(sentence)
