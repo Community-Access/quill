@@ -7,7 +7,8 @@ instead exhausts the process-wide pool in a long-lived tray app.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from functools import wraps
 from typing import Any
 
@@ -38,8 +39,56 @@ def destroy_menu(menu: Any) -> None:
 def keep_ids(host: Any, refs: Iterable[object]) -> None:
     """Collect rebuildable rows separately from commands installed once at startup."""
     pending = getattr(host, "_building_menu_ids", None)
-    target = pending if pending is not None else host._menu_id_refs
-    target.extend(ref for ref in refs if ref is not None)
+    target = pending if pending is not None else host.__dict__.setdefault("_menu_id_refs", [])
+    held = {id(ref) for ref in target}
+    for ref in refs:
+        if ref is not None and id(ref) not in held:
+            held.add(id(ref))
+            target.append(ref)
+
+
+@contextmanager
+def retaining_new_ids(host: Any, wx: Any) -> Iterator[None]:
+    """Reserve every ID a menu build allocates, even one held only in a local.
+
+    A row built with ``item_id = wx.NewIdRef()`` and a frame binding loses its
+    reservation when the build returns, and wx may then hand the number to a
+    different command. While ``rebuilt_menu_bar`` is collecting a generation,
+    each reference is added to it, so it lives exactly as long as the bar.
+    """
+    original = wx.NewIdRef
+
+    def new_id_ref(*args: Any, **kwargs: Any) -> Any:
+        ref = original(*args, **kwargs)
+        keep_ids(host, [ref])
+        return ref
+
+    wx.NewIdRef = new_id_ref
+    try:
+        yield
+    finally:
+        wx.NewIdRef = original
+
+
+#: Rows the editor lists in two menus (Import / Convert, Watch Folder). A wx ID
+#: names one row, so each listing owns its ID and both bind the same handler;
+#: otherwise enabling or checking one would move the other.
+EDITOR_TWICE_LISTED_IDS = (
+    "_id_import_convert",
+    "_id_import_convert_tools",
+    "_id_watch_folder_toggle",
+    "_id_watch_folder_settings",
+    "_id_watch_folder_status",
+    "_id_watch_folder_toggle_whisperer",
+    "_id_watch_folder_settings_whisperer",
+    "_id_watch_folder_status_whisperer",
+)
+
+
+def allocate_ids(host: Any, wx: Any, names: Iterable[str]) -> None:
+    """Give *host* a fresh reference under each attribute name."""
+    for name in names:
+        setattr(host, name, wx.NewIdRef())
 
 
 def _unbind(frame: Any, retiring: list[Any], live: list[Any]) -> None:
@@ -158,3 +207,20 @@ def show_status_actions(bar: Any, spec: Any, hide: Callable[[], Any]) -> None:
         (target or bar._panel).PopupMenu(menu)
     finally:
         destroy_menu(menu)
+
+
+def build_editor_menu(host: Any, body: Callable[[], None]) -> None:
+    """Run the editor's bar build as one generation (R3).
+
+    Every ID the build allocates is reserved for as long as the bar that uses it,
+    the old bar's handlers are unbound once the new one is in place, and a build
+    that fails leaves the previous bar and its handlers working.
+    """
+    host.__dict__.setdefault("_menu_id_refs", [])
+
+    @rebuilt_menu_bar
+    def generation(owner: Any) -> None:
+        with retaining_new_ids(owner, owner._wx):
+            body()
+
+    generation(host)

@@ -44,6 +44,7 @@ from typing import Any
 from quill.core.bookmark_anchor import capture_anchor
 from quill.core.bookmarks import DocumentMemory
 from quill.core.numbered_bookmarks import MAX_BOOKMARKS, Bookmark, BookmarkSet, label_for
+from quill.ui.menu_lifetime import keep_ids
 
 __all__ = ["NumberedBookmarksMixin"]
 
@@ -120,12 +121,17 @@ class NumberedBookmarksMixin:
                 self.clear_numbered_bookmarks,
             ),
         ]
+        # Keep each reference for as long as this bar can fire it. The frame
+        # binding below is retired with the bar by ``rebuilt_menu_bar``, so a
+        # rebuild neither reuses a live number nor stacks a second handler.
+        keep_ids(self, [row[0] for row in rows])
         for item_id, label, command_id, handler in rows:
             menu.Append(item_id, self._menu_label(label, command_id))
             self.frame.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
         menu.AppendSeparator()
         for slot in range(1, MAX_BOOKMARKS + 1):
             item_id = wx.NewIdRef()
+            keep_ids(self, [item_id])
             menu.Append(
                 item_id,
                 self._menu_label(f"Set Bookmark &{slot}", f"navigate.set_numbered_bookmark_{slot}"),
