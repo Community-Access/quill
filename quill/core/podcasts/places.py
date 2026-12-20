@@ -21,6 +21,7 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from quill.core.podcasts import saved_places
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
 __all__ = [
@@ -38,6 +39,7 @@ __all__ = [
     "encode",
     "hide",
     "label",
+    "layout_for",
     "move",
     "move_sentence",
     "place",
@@ -95,7 +97,7 @@ PLACES: tuple[Place, ...] = (
         "Favorites",
         KIND_PODCASTS,
         "",
-        "No favourites yet. Add to Favorites on any podcast.",
+        "No favorites yet. Use Add to Favorites or press Alt+Shift+G on a podcast or episode.",
     ),
     Place(
         "playlists",
@@ -161,8 +163,15 @@ DEFAULT_ORDER: tuple[str, ...] = tuple(entry.id for entry in PLACES)
 DEFAULT_HIDDEN: frozenset[str] = frozenset({"recently_expired"})
 
 
-def place(place_id: str) -> Place | None:
-    return _BY_ID.get(place_id)
+def place(place_id: str, library: PodcastLibrary | None = None) -> Place | None:
+    entry = _BY_ID.get(place_id)
+    if library is None or entry:
+        return entry
+    target = saved_places.get(library, place_id)
+    if target is None:
+        return None
+    kind = KIND_PODCASTS if target.kind in ("folder", "collection") else KIND_EPISODES
+    return Place(place_id, target.label, kind, target.area, f"{target.label} is empty.")
 
 
 # -- the layout ---------------------------------------------------------------- #
@@ -180,25 +189,33 @@ class PlacesLayout:
         return self.order == DEFAULT_ORDER and self.hidden == DEFAULT_HIDDEN
 
 
-def decode(text: str) -> PlacesLayout:
+def layout_for(library: PodcastLibrary, *, reset_order: bool = False) -> PlacesLayout:
+    """Keep shortcuts specific to this library through hide, move and reset."""
+    shortcuts = tuple(t.key for t in saved_places.targets(library) if t.visible)
+    return decode("" if reset_order else library.settings.places_layout, custom_ids=shortcuts)
+
+
+def decode(text: str, *, custom_ids: tuple[str, ...] = ()) -> PlacesLayout:
     """The saved string, tolerant: anything unreadable is the shipped layout,
     an unknown id is dropped, and a place missing from a saved order (a build
     newer than the file) is appended where it ships."""
+    default = DEFAULT_ORDER + custom_ids
+    valid = set(default)
     try:
         raw = json.loads(text or "")
     except (TypeError, ValueError):
-        return PlacesLayout()
+        return PlacesLayout(default)
     if not isinstance(raw, dict):
-        return PlacesLayout()
+        return PlacesLayout(default)
     order_raw = raw.get("order")
     hidden_raw = raw.get("hidden")
     order: list[str] = []
     if isinstance(order_raw, list):
-        order = list(dict.fromkeys(str(item) for item in order_raw if str(item) in _BY_ID))
+        order = list(dict.fromkeys(str(item) for item in order_raw if str(item) in valid))
     seen = set(order)
-    order.extend(place_id for place_id in DEFAULT_ORDER if place_id not in seen)
+    order.extend(place_id for place_id in default if place_id not in seen)
     hidden = (
-        frozenset(str(item) for item in hidden_raw if str(item) in _BY_ID)
+        frozenset(str(item) for item in hidden_raw if str(item) in valid)
         if isinstance(hidden_raw, list)
         else DEFAULT_HIDDEN
     )
@@ -254,7 +271,7 @@ def _ordinal(number: int) -> str:
 
 
 def hide(layout: PlacesLayout, place_id: str) -> PlacesLayout:
-    if place_id not in _BY_ID:
+    if place_id not in layout.order:
         return layout
     return PlacesLayout(layout.order, layout.hidden | {place_id})
 
@@ -272,6 +289,7 @@ def visible(
     *,
     enabled: Callable[[str], bool] = lambda _area: True,
     include_hidden: bool = False,
+    library: PodcastLibrary | None = None,
 ) -> list[Place]:
     """The rows the list shows, in order.
 
@@ -281,7 +299,7 @@ def visible(
     """
     rows: list[Place] = []
     for place_id in layout.order:
-        entry = _BY_ID.get(place_id)
+        entry = place(place_id, library)
         if entry is None:
             continue
         if entry.area and not enabled(entry.area):
@@ -297,7 +315,7 @@ def visible(
 
 def label(library: PodcastLibrary, place_id: str) -> str:
     """The row's name: the listener's own when they gave one, else as shipped."""
-    entry = _BY_ID.get(place_id)
+    entry = place(place_id, library)
     if entry is None:
         return place_id
     custom = str(library.settings.view_names.get(place_id, "") or "").strip()
@@ -311,7 +329,9 @@ def count(library: PodcastLibrary, place_id: str, *, unread_notices: int = 0) ->
     if place_id == "podcasts":
         return len(library.shows)
     if place_id == "favorites":
-        return sum(1 for show_ in library.shows if show_.is_favorite)
+        return saved_places.favorite_count(library)
+    if place_id.startswith(saved_places.PREFIX):
+        return saved_places.count(library, place_id)
     if place_id == "personal_audio":
         return sum(len(show_.episodes) for show_ in library.shows if show_.is_local)
     if place_id == "queue":
@@ -327,7 +347,7 @@ def count(library: PodcastLibrary, place_id: str, *, unread_notices: int = 0) ->
 
 def empty_state(library: PodcastLibrary, place_id: str) -> str:
     """What an empty place says on arrival, once (qc.md 4.9)."""
-    entry = _BY_ID.get(place_id)
+    entry = place(place_id, library)
     if entry is None:
         return ""
     if place_id == "inbox":

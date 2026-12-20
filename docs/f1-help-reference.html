@@ -1541,6 +1541,9 @@ feed, not hidden by Cast.</p>
 directories by name, or paste a feed address you already have. What you
 add lands in your library, and its episodes appear the first time the
 feed is read.</p>
+<p><strong>Add to Collection.</strong> Put a podcast or episode in an
+existing collection or create one in Favorites. The original stays in
+your library.</p>
 <p><strong>Add to Lineup.</strong> Choose the lineup to add to, or New
 Lineup to make one. Items you add stay until you remove them, whatever
 the rules say.</p>
@@ -1667,6 +1670,8 @@ folder answers for the rest.</p>
 a newer version. When Stable can read everything you have saved, you can
 go back now. When it can’t, you can wait for Stable to catch up, or go
 back to the copy saved when you joined. Close changes nothing.</p>
+<p><strong>Go to Place by Number.</strong> Open one of your first nine
+visible places in its current order.</p>
 <p><strong>Go to a Lineup.</strong> Choose a lineup by name to open it
 in the Lineups window: quicker than arrowing when you have many.</p>
 <p><strong>Going straight back isn’t safe yet.</strong> How to come back
@@ -1710,6 +1715,8 @@ wrote from the transcript. Suggestions from AI help, for you to decide.
 Each row starts accepted; Space switches it between Accept and Skip, and
 Accept All and Skip All change every row. Apply Selected does only the
 accepted rows; Cancel or Escape changes nothing.</p>
+<p><strong>New Collection.</strong> Give this hand-picked list a name.
+Find the collection in Favorites.</p>
 <p><strong>New Lineup.</strong> Type a name for the new lineup. Names
 are unique, ignoring capitals.</p>
 <p><strong>New from an Example.</strong> Ready-made lineups, each
@@ -1835,6 +1842,10 @@ what it brings in, how long its items stay, and what it finds now.
 Anything any rule finds is in the lineup. Below them, where new items
 go, a play-through budget, and whether live items are skipped when the
 lineup plays through.</p>
+<p><strong>Save Filter in Places.</strong> Name a shortcut to the
+current episode filter. Open it again to get an updated list.</p>
+<p><strong>Save Find in Places.</strong> Name a shortcut to these Find
+results. It looks for fresh matches each time you open it.</p>
 <p><strong>Save Lineup.</strong> A name for the Play Queue’s current
 order, so Apply Lineup can put it back later. Saving never changes the
 queue itself.</p>
@@ -2315,7 +2326,10 @@ Personal Audio item, Continue Listening item or playlist, use Arrange.
 Alt+Shift+End pins or unpins. Alt+Up and Alt+Down move within the group,
 Alt+Home and Alt+End go to either end and Alt+Shift+Home chooses a
 number. Ctrl+X picks up. Ctrl+V drops after, Ctrl+Shift+V before. Escape
-cancels. Ctrl+Z undoes.</li>
+cancels. Ctrl+Z undoes. Alt+Shift+G adds or removes a favorite episode
+or podcast. Alt+Shift+M adds it to a collection. In Favorites, press
+Enter on a collection to open it. Backspace returns. Alt+Shift+L adds a
+collection, podcast or playlist to Places.</li>
 </ul>
 <h4
 id="feedcheckwindow-quilluipodcastsfeed_check_dialogpy">FeedCheckWindow
@@ -2439,7 +2453,7 @@ check a title. Ctrl+T says it from anywhere.</li>
 title or one of your notes. The content pane becomes the matches, each
 row saying what it is and where it lives; Down Arrow moves into them,
 Enter goes to one, and Escape brings the place back. Ctrl+F comes here
-from anywhere.</li>
+from anywhere. Alt+Shift+L saves these Find words in Places.</li>
 <li><code>self._shows_tree</code>: Your podcasts and folders. Arrow
 through them; Enter on a podcast plays its next episode; expand a
 podcast to reach its episodes. Left Arrow collapses an expanded folder
@@ -2450,7 +2464,9 @@ chooses a position. Ctrl+X picks up a row without removing it. On a
 sibling or a row in another folder, Ctrl+V drops after it and
 Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End
 pins or unpins a podcast, folder or episode. Pinned rows move within
-their group. Ctrl+Z undoes an arrangement. Needs Review, at the top
+their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or
+folder to Places. Alt+Shift+G adds or removes a favorite episode or
+podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top
 while anything waits there, lists podcasts whose feeds stopped working;
 Enter on it, or on a podcast under it, opens Review Feed Repairs.</li>
 <li><code>self._play_pause_btn</code>: Starts the selected podcast or
@@ -2613,6 +2629,12 @@ unreachable feeds. The source file is preserved.</li>
 <li><code>close_btn</code>: Hide this report and return to the window
 that opened it.</li>
 </ul>
+<h4 id="module-level-quilluipodcastsplace_shortcutspy">(module level)
+(<code>quill/ui/podcasts/place_shortcuts.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Use the arrow keys, then press Enter. Escape
+goes back without making a change.</li>
+</ul>
 <h4 id="placeschooser-quilluipodcastsplaces_chooserpy">PlacesChooser
 (<code>quill/ui/podcasts/places_chooser.py</code>)</h4>
 <ul>
@@ -2640,7 +2662,9 @@ Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up a
 place. Ctrl+V drops it after another place, Ctrl+Shift+V before. Escape
 cancels the pickup. Alt+Shift+End pins or unpins a place. Pinned places
 move within their group. Ctrl+Z undoes a move, pin, hide or rename. View
-&gt; Places restores anything hidden.</li>
+&gt; Places restores anything hidden. Alt+1 through Alt+9 jump to the
+first nine shown places in your order. Alt+Shift+L saves an episode
+filter here.</li>
 </ul>
 <h4
 id="playqueuedialog-quilluipodcastsplay_queue_dialogpy">PlayQueueDialog

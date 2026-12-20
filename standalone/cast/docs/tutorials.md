@@ -933,7 +933,7 @@ Tidy a library that has grown, choose what a row says and what Enter does, and m
 
 Put your podcasts in folders and in your own order, listen from a whole folder at once, and hide what you have caught up on. You will also keep favorites close, and let a podcast go when you are done.
 
-*9 steps, about 6 minutes.*
+*10 steps, about 6 minutes.*
 
 1. **Make a folder.** Once you follow more than a handful, folders help: News, Comedy, Long Drives, whatever suits you. New Folder, on the Podcasts menu, asks for a name. Folders live in the Podcasts place.
    - Keys: Ctrl+Shift+F
@@ -963,11 +963,15 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Ctrl+Shift+H
    - You should hear: Caught-up podcasts hidden, and how many.
 
-8. **Keep your favorites close.** Add to Favorites, in the main window, works on the podcast that is playing. Favorites is a place: Enter on one opens its episodes right there, and Delete takes it out of Favorites while you still follow it.
-   - Keys: Alt+F, Ctrl+Shift+V
-   - You should hear: Favorites, then the podcasts in it.
+8. **Keep your favorites close.** Select one episode. Press Alt+Shift+G to add it to Favorites. Press Alt+Shift+M, choose New Collection and type For the car. Press Enter. Open Favorites with Alt+Shift+V. Press Enter on For the car to check the episode, then Backspace to go back.
+   - Keys: Alt+Shift+G, Alt+Shift+M, Alt+Shift+V, Enter, Backspace
+   - You should hear: Your episode in the collection.
 
-9. **Let a podcast go.** Unfollow, in the main window, or Delete on a podcast in the Podcasts place. Cast asks first, and asks separately about any downloads. Changed your mind? Ctrl+Z brings it back with its episodes and your place in them.
+9. **Give a favorite collection a number.** On For the car, press Alt+Shift+L to add it to Places. Select that shortcut in Places. Pin it with Alt+Shift+End, then press Alt+Home. From another place press Alt+1 and Tab. The first nine visible places have keys in your order.
+   - Keys: Alt+Shift+L, Alt+Shift+End, Alt+Home, Alt+1, Tab
+   - You should hear: For the car, followed by the first item when you press Tab.
+
+10. **Let a podcast go.** Unfollow, in the main window, or Delete on a podcast in the Podcasts place. Cast asks first, and asks separately about any downloads. Changed your mind? Ctrl+Z brings it back with its episodes and your place in them.
    - Keys: Alt+U, Ctrl+Z
    - You should hear: A question that starts on No; after Ctrl+Z, the podcast back.
 

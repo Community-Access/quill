@@ -1081,6 +1081,94 @@ def test_arrange_pin_playlist_and_cancel_position_keep_native_list_focus(cast_fr
     assert len(said) == 2
 
 
+def test_arrange_native_favorite_episode_collection_and_place_number(cast_frame, monkeypatch):
+    from quill.core.podcasts import saved_places
+    from quill.ui import dialog_contract
+    from quill.ui.podcasts import place_shortcuts
+
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("new_episodes")
+    listing = frame._episodes
+    frame._select_list_row(0)
+    listing.SetFocus()
+    _run_cast_until(listing.HasFocus)
+    selected = frame._list_selected_data()
+    owner, episode = frame._selected_episode()
+    old_position = episode.position_ms
+    said = []
+    monkeypatch.setattr(frame, "_announce", said.append)
+    _arrange_key(frame, ord("G"), alt=True, shift=True)
+    assert frame._list_selected_data() == selected and listing.HasFocus()
+    assert len(said) == 1 and "added to Favorites" in said[0]
+    answers = iter([wx.ID_CANCEL, wx.ID_OK])
+
+    def answer(dialog, title, **kw):
+        assert title == "Add to Collection" and dialog.GetSelection() == 0
+        return next(answers)
+
+    monkeypatch.setattr(dialog_contract, "show_modal_dialog", answer)
+    _arrange_key(frame, ord("M"), alt=True, shift=True)
+    assert len(said) == 1 and not saved_places.targets(frame._podcast_library)
+    monkeypatch.setattr(place_shortcuts, "name_prompt", lambda *a, **kw: "For the car")
+    _arrange_key(frame, ord("M"), alt=True, shift=True)
+    assert len(said) == 2
+    collection = saved_places.targets(frame._podcast_library)[0]
+    frame.show_place("favorites")
+    frame._select_list_key(("collection", collection.key))
+    listing.SetFocus()
+    _run_cast_until(listing.HasFocus)
+    seen = []
+    monkeypatch.setattr(listing, "PopupMenu", lambda menu: seen.append(set(_arrange_rows(menu))))
+    frame._on_content_context_menu(None)
+    assert "Pin to Places" in seen[0]
+    _arrange_key(frame, ord("L"), alt=True, shift=True)
+    assert frame._list_selected_data() == ("collection", collection.key)
+    assert listing.HasFocus() and len(said) == 3
+    frame._activate_content_row(frame._list_selected_data())
+    assert frame._current_place == collection.key
+    assert frame._list_selected_data() == selected
+    assert frame._selected_episode() == (owner, episode)
+    assert frame._back_from_show_in_place()
+    assert frame._list_selected_data() == ("collection", collection.key)
+    frame.show_place(collection.key, focus=False)
+    frame._places.focus()
+    _run_cast_until(frame._places.box.HasFocus)
+    _arrange_key(frame, wx.WXK_HOME, alt=True)
+    assert frame._places.box.GetSelection() == 0
+    _arrange_key(frame, ord("2"), alt=True)
+    assert frame._current_place == "inbox"
+    _arrange_key(frame, ord("1"), alt=True)
+    assert frame._places.box.HasFocus() and frame._places.selected == collection.key
+    assert frame._selected_episode() == (owner, episode)
+    assert episode.position_ms == old_position
+
+
+def test_arrange_saved_search_reopens_find_and_number_key_supersedes_it(cast_frame, monkeypatch):
+    from quill.core.podcasts import saved_places
+    from quill.ui.podcasts import place_shortcuts
+
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("podcasts")
+    _run_cast_until(lambda: getattr(frame, "_cast_tree_chunks", None) is None)
+    frame._find_box.SetFocus()
+    _run_cast_until(frame._find_box.HasFocus)
+    frame._find_box.ChangeValue("Show 2")
+    frame._run_library_find()
+    monkeypatch.setattr(place_shortcuts, "name_prompt", lambda *args, **kw: "Evening")
+    _arrange_key(frame, ord("L"), alt=True, shift=True)
+    saved = saved_places.targets(frame._podcast_library)[0]
+    assert saved.kind == "search" and saved.ref == "Show 2"
+    _arrange_key(frame, ord("1"), alt=True)
+    assert not frame._library_find_active() and frame._current_place == "inbox"
+    frame.show_place(saved.key)
+    assert frame._library_find_query() == "Show 2"
+    _run_cast_until(lambda: frame._selected_tree_data() == ("show", "s2"))
+    _arrange_key(frame, ord("1"), alt=True)
+    assert not frame._library_find_active() and frame._content_is_list()
+
+
 def test_the_places_list_is_the_listeners(cast_frame) -> None:
     frame = cast_frame
     frame.show_place("inbox", focus=False)
