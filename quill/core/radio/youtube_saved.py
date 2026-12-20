@@ -32,6 +32,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
+from quill.core.coerce import as_float
 from quill.core.file_lock import guarded_write
 from quill.core.paths import app_data_dir
 from quill.core.radio.youtube_channels import YouTubeStoreWriteError
@@ -379,7 +380,7 @@ class SavedStore:
 
 
 def _as_int(value: object) -> int:
-    """A non-negative int from stored JSON, or 0. Never raises."""
+    """A non-negative int from stored JSON, or 0. Never raises (``inf``/``nan`` too, #4697)."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return 0
-    return max(0, int(value))
+    return max(0, int(as_float(value, 0.0)))

@@ -34,6 +34,7 @@ from quill.ui.dialog_contract import (
     set_accessible_name,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.export_failure import report_export_failure
 from quill.ui.keymap_migration_notice import migration_message
 from quill.ui.main_frame_keymap_import import KeymapImportMixin
 
@@ -69,7 +70,11 @@ class KeymapIoMixin(KeymapImportMixin):
             if self._show_modal_dialog(dialog, "Export keymap") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
-        export_keymap(target, self.keymap)
+        try:
+            export_keymap(target, self.keymap)
+        except OSError as exc:
+            report_export_failure(self, target, exc, "Export keymap")
+            return
         self._set_status(f"Exported keymap to {target.name}")
 
     def open_share_export_dialog(self) -> None:
@@ -369,7 +374,11 @@ class KeymapIoMixin(KeymapImportMixin):
             target = Path(file_dlg.GetPath())
         if target.suffix.lower() != KQP_EXTENSION:
             target = target.with_suffix(KQP_EXTENSION)
-        export_keyboard_pack(target, self.keymap, name=name, description=description)
+        try:
+            export_keyboard_pack(target, self.keymap, name=name, description=description)
+        except OSError as exc:
+            report_export_failure(self, target, exc, "Export keyboard pack")
+            return
         self._set_status(f"Exported keyboard pack to {target.name}")
 
     def import_keyboard_pack_file(self) -> None:
@@ -470,7 +479,7 @@ class KeymapIoMixin(KeymapImportMixin):
         shortcut change.
         """
         from quill.core.migration_backup import pop_recent_migrations
-        from quill.core.settings_migration import pop_retired_settings_keys
+        from quill.core.settings_migration import pop_retired_settings_keys, pop_timeout_notice
 
         migrated_stores = pop_recent_migrations()
         retired_keys = pop_retired_settings_keys()
@@ -479,6 +488,9 @@ class KeymapIoMixin(KeymapImportMixin):
             # load; write the cleaned delta back so the file matches what loaded.
             save_settings(self.settings)
         shortcut_summaries = list(getattr(self, "_recommended_update_summaries", []))
+        timeout_notice = pop_timeout_notice(self.settings)
+        if timeout_notice:
+            shortcut_summaries.append(timeout_notice)
         if not migrated_stores and not shortcut_summaries and not retired_keys:
             return
         mode = getattr(self.settings, "migration_notice", "announce")

@@ -106,17 +106,45 @@ def _iter_body_blocks(source: Any) -> Any:
     from docx.table import Table
     from docx.text.paragraph import Paragraph
 
-    body = source.element.body
-    for child in body.iterchildren():
-        if isinstance(child, CT_P):
-            yield Paragraph(child, source)
-        elif isinstance(child, CT_Tbl):
-            yield Table(child, source)
+    def walk(container: Any) -> Any:
+        for child in container.iterchildren():
+            if isinstance(child, CT_P):
+                yield Paragraph(child, source)
+            elif isinstance(child, CT_Tbl):
+                yield Table(child, source)
+            elif child.tag == f"{_W_NS}sdt":
+                # A block content control (cover page, form, TOC) holds its
+                # paragraphs in w:sdtContent; skipping it dropped them (#2855).
+                content = child.find(f"{_W_NS}sdtContent")
+                if content is not None:
+                    yield from walk(content)
+
+    yield from walk(source.element.body)
+
+
+def _cell_paragraphs(cell: Any) -> list[Any]:
+    """A cell's paragraphs, including those inside a content control."""
+    from docx.text.paragraph import Paragraph
+
+    found: list[Any] = []
+
+    def walk(container: Any) -> None:
+        for child in container.iterchildren():
+            if child.tag == f"{_W_NS}p":
+                found.append(Paragraph(child, cell))
+            elif child.tag == f"{_W_NS}sdt":
+                content = child.find(f"{_W_NS}sdtContent")
+                if content is not None:
+                    walk(content)
+
+    walk(cell._tc)
+    return found
 
 
 def _cell_text(cell: Any) -> str:
     """Flatten a table cell to a single line, escaped for a Markdown table."""
-    text = " ".join(p.text for p in cell.paragraphs).strip()
+    paragraphs = _cell_paragraphs(cell)
+    text = " ".join("".join(run.text for run, _ in _inner_runs(p)) for p in paragraphs).strip()
     return text.replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ")
 
 
@@ -153,21 +181,37 @@ def _paragraph_spans(paragraph: Any) -> list[InlineSpan]:
     alone omits runs nested inside ``<w:hyperlink>``, which is why link hrefs
     were previously lost on a docx read.
     """
+    return [_span_from_run(run, href=href) for run, href in _inner_runs(paragraph) if run.text]
+
+
+#: Inline wrappers whose runs are the paragraph's own words: a tracked
+#: insertion, an inline content control and its content, a smart tag, a simple
+#: field. ``iter_inner_content`` yields only top-level runs and hyperlinks, so
+#: these used to vanish (#2855). A tracked deletion (``w:del``) stays out.
+_RUN_WRAPPERS = frozenset(
+    f"{{http://schemas.openxmlformats.org/wordprocessingml/2006/main}}{name}"
+    for name in ("ins", "sdt", "sdtContent", "smartTag", "fldSimple")
+)
+
+
+def _inner_runs(paragraph: Any) -> list[tuple[Any, str | None]]:
+    """``(Run, href)`` for every run the paragraph shows, in reading order."""
     from docx.text.hyperlink import Hyperlink
     from docx.text.run import Run
 
-    spans: list[InlineSpan] = []
-    iter_inner = getattr(paragraph, "iter_inner_content", None)
-    if not callable(iter_inner):  # pragma: no cover - very old python-docx
-        return [_span_from_run(run) for run in paragraph.runs if run.text]
-    for item in iter_inner():
-        if isinstance(item, Hyperlink):
-            for run in item.runs:
-                if run.text:
-                    spans.append(_span_from_run(run, href=item.address or None))
-        elif isinstance(item, Run) and item.text:
-            spans.append(_span_from_run(item))
-    return spans
+    found: list[tuple[Any, str | None]] = []
+
+    def walk(node: Any, href: str | None) -> None:
+        for child in node.iterchildren():
+            if child.tag == f"{_W_NS}r":
+                found.append((Run(child, paragraph), href))
+            elif child.tag == f"{_W_NS}hyperlink":
+                walk(child, Hyperlink(child, paragraph).address or None)
+            elif child.tag in _RUN_WRAPPERS:
+                walk(child, href)
+
+    walk(paragraph._p, None)
+    return found
 
 
 def _paragraph_to_rich(paragraph: Any) -> RichParagraph:
@@ -210,8 +254,6 @@ def _split_at_page_breaks(paragraph: Any) -> list[RichParagraph]:
     standing alone (which is what Word and our own writer make) is not a blank
     paragraph plus a break.
     """
-    from docx.text.hyperlink import Hyperlink
-    from docx.text.run import Run
 
     shape = _paragraph_to_rich(paragraph)
     pieces: list[list[InlineSpan]] = [[]]
@@ -238,12 +280,8 @@ def _split_at_page_breaks(paragraph: Any) -> list[RichParagraph]:
                 text.append("\n")
         flush()
 
-    for item in paragraph.iter_inner_content():
-        if isinstance(item, Hyperlink):
-            for run in item.runs:
-                add_run(run, item.address or None)
-        elif isinstance(item, Run):
-            add_run(item, None)
+    for run, href in _inner_runs(paragraph):
+        add_run(run, href)
 
     out: list[RichParagraph] = []
     for index, spans in enumerate(pieces):
@@ -275,6 +313,10 @@ def read_docx_rich(path: Path) -> RichDocument:
     import docx
     from docx.table import Table
 
+    from quill.core.safe_archive import check_zip_file_safety
+
+    # python-docx has no decompression-bomb guard of its own (#4699 D123).
+    check_zip_file_safety(path)
     source = docx.Document(str(path))
     rich = RichDocument()
     # Word's List Number style auto-numbers; the per-item number is not stored,
@@ -328,6 +370,9 @@ def scan_docx_features(path: Path) -> list[str]:
     try:
         import docx
 
+        from quill.core.safe_archive import check_zip_file_safety
+
+        check_zip_file_safety(path)  # a bomb is refused here, not expanded (#4699 D123)
         source = docx.Document(str(path))
     except Exception:  # noqa: BLE001 - the scan must never block the open path
         return findings
@@ -362,6 +407,9 @@ def scan_docx_features(path: Path) -> list[str]:
         body_xml = source.element.body.xml
         if "<w:ins " in body_xml or "<w:del " in body_xml:
             findings.append("tracked changes")
+        if "<w:sdt>" in body_xml or "<w:sdt " in body_xml:
+            # The words are kept; the control around them is not written back.
+            findings.append("content controls")
         if "<w:commentReference" in body_xml:
             findings.append("comments")
         if "<w:footnoteReference" in body_xml:

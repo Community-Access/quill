@@ -52,6 +52,7 @@ class GitHubWorkbenchProjectAdminMixin:
     _choose: Callable[[str, str, list[str]], int]
     _confirm: Callable[[str, str], bool]
     _ask_text: Callable[..., str]
+    _ask_text_or_none: Callable[..., str | None]
 
     def _project(self, row: object) -> ExploreRow | None:
         if isinstance(row, ExploreRow) and row.kind == "project" and row.key:
@@ -87,7 +88,9 @@ class GitHubWorkbenchProjectAdminMixin:
         title = self._ask_text("Add Draft Issue", "Draft issue title:")
         if not title:
             return
-        body = self._ask_text("Add Draft Issue", "Body (optional):", multiline=True)
+        body = self._ask_text_or_none("Add Draft Issue", "Body (optional):", multiline=True)
+        if body is None:
+            return
         name = _title(project)
         self._background(
             "add the draft issue",
@@ -172,8 +175,14 @@ class GitHubWorkbenchProjectAdminMixin:
         )
         if index < 0:
             return
-        body = self._ask_text("Post Status Update", "What to say (optional):", multiline=True)
-        target = self._ask_text("Post Status Update", "Target date, YYYY-MM-DD (optional):")
+        body = self._ask_text_or_none(
+            "Post Status Update", "What to say (optional):", multiline=True
+        )
+        if body is None:
+            return
+        target = self._ask_text_or_none("Post Status Update", "Target date, YYYY-MM-DD (optional):")
+        if target is None:
+            return
         code, words = STATUS_CHOICES[index]
         self._background(
             "post the status update",

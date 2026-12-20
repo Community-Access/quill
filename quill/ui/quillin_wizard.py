@@ -170,13 +170,13 @@ def open_quillin_wizard(
     name_ctrl = _add_field("Display &name *", lambda: wx.TextCtrl(scrolled))
     name_ctrl.SetName("Display name")
 
-    ext_id_ctrl = _add_field("Extension &ID *", lambda: wx.TextCtrl(scrolled))
+    ext_id_ctrl = _add_field("E&xtension ID *", lambda: wx.TextCtrl(scrolled))
     ext_id_ctrl.SetName("Extension ID")
 
     version_ctrl = _add_field("&Version *", lambda: wx.TextCtrl(scrolled, value="1.0.0"))
     version_ctrl.SetName("Version")
 
-    author_ctrl = _add_field("&Author", lambda: wx.TextCtrl(scrolled))
+    author_ctrl = _add_field("A&uthor", lambda: wx.TextCtrl(scrolled))
     author_ctrl.SetName("Author")
 
     license_ctrl = _add_field("&License", lambda: wx.TextCtrl(scrolled, value="MIT"))
@@ -193,7 +193,7 @@ def open_quillin_wizard(
 
     cmd_box = wx.StaticBoxSizer(wx.StaticBox(scrolled, label="Commands"), wx.VERTICAL)
 
-    cmd_box.Add(wx.StaticText(scrolled, label="Commands &list:"), 0, wx.LEFT | wx.TOP, 8)
+    cmd_box.Add(wx.StaticText(scrolled, label="C&ommands list:"), 0, wx.LEFT | wx.TOP, 8)
     chooser = wx.ListBox(scrolled, choices=["(untitled 1)"], size=dip_size(scrolled, -1, 76))
     chooser.SetName("Commands list")
     chooser.SetSelection(0)
@@ -228,7 +228,7 @@ def open_quillin_wizard(
         wx.StaticText(
             scrolled,
             label=(
-                "&Snippet body * "
+                "Snippet &body * "
                 "(tokens: ${selection} ${clipboard} ${date} ${time} "
                 "${filename} ${title} ${line_number} ${word_at_cursor} ${uuid} ${cursor})"
             ),

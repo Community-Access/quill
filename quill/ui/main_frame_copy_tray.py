@@ -19,6 +19,7 @@ from collections.abc import Callable
 import wx
 
 from quill.core.copy_tray import CopyTray
+from quill.core.menu_text import escape_mnemonic
 from quill.core.multi_press import MultiPressDispatcher
 from quill.ui.dpi import dip_size
 from quill.ui.sound_manager import post_sound
@@ -66,7 +67,7 @@ class _TraySearchDialog:
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._btn_paste = wx.Button(self.dialog, wx.ID_OK, "&Paste")
-        btn_cancel = wx.Button(self.dialog, wx.ID_CANCEL, "&Cancel")
+        btn_cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         btn_row.AddStretchSpacer(1)
         btn_row.Add(self._btn_paste, 0, wx.RIGHT, 4)
         btn_row.Add(btn_cancel, 0)
@@ -318,10 +319,9 @@ class CopyTrayMixin:
             if slot.is_empty():
                 label = f"{accel} (empty)"
             else:
-                label_part = f" ({slot.label})" if slot.label else ""
+                label_part = f" ({escape_mnemonic(slot.label)})" if slot.label else ""
                 pinned_part = " [pinned]" if slot.pinned else ""
-                preview = slot.preview(40)
-                label = f"{accel}{label_part}{pinned_part} — {preview}"
+                label = f"{accel}{label_part}{pinned_part} — {escape_mnemonic(slot.preview(40))}"
             item.SetItemLabel(label)
 
     # -- management commands --
@@ -333,29 +333,36 @@ class CopyTrayMixin:
         dlg = CopyTrayDialog(
             self.frame, tray, self._get_editor_selection(), announce_cb=self._announce
         )
-        result = self._show_modal_dialog(dlg.dialog, "Copy Tray")
-        if result == wx.ID_OK and (text := dlg.selected_text_to_paste()):
+        try:
+            result = self._show_modal_dialog(dlg.dialog, "Copy Tray")
+            text = dlg.selected_text_to_paste() if result == wx.ID_OK else ""
             n = dlg.selected_slot()
-            # Insert directly — the tray data is already up to date
-            start, end = self.editor.GetSelection()
-            current = self.editor.GetValue()
-            if start != end:
-                updated = current[:start] + text + current[end:]
-                new_pos = start + len(text)
-            else:
-                pos = self.editor.GetInsertionPoint()
-                updated = current[:pos] + text + current[pos:]
-                new_pos = pos + len(text)
-            self._replace_document_text(updated)
-            self.document.set_text(updated)
-            self.editor.SetInsertionPoint(new_pos)
-            self.editor.SetSelection(new_pos, new_pos)
-            slot = tray.slot(n)
-            label = f" ({slot.label})" if slot.label else ""
-            self._set_status(f"Pasted from slot {n}{label}")
-        dlg.close()
-        self._update_paste_tray_labels()
-        self._refresh_statusbar()
+        finally:
+            # A read-only document refuses the paste below by raising; the
+            # dialog must be gone and the menu labels current either way.
+            dlg.close()
+        try:
+            if text:
+                # Insert directly -- the tray data is already up to date
+                start, end = self.editor.GetSelection()
+                current = self.editor.GetValue()
+                if start != end:
+                    updated = current[:start] + text + current[end:]
+                    new_pos = start + len(text)
+                else:
+                    pos = self.editor.GetInsertionPoint()
+                    updated = current[:pos] + text + current[pos:]
+                    new_pos = pos + len(text)
+                self._replace_document_text(updated)
+                self.document.set_text(updated)
+                self.editor.SetInsertionPoint(new_pos)
+                self.editor.SetSelection(new_pos, new_pos)
+                slot = tray.slot(n)
+                label = f" ({slot.label})" if slot.label else ""
+                self._set_status(f"Pasted from slot {n}{label}")
+        finally:
+            self._update_paste_tray_labels()
+            self._refresh_statusbar()
 
     def _get_editor_selection(self) -> str:
         start, end = self.editor.GetSelection()

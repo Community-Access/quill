@@ -341,12 +341,20 @@ def _bind_link_buttons(
     no-op rather than a confusing error.
     """
 
+    active = None
+
+    def _remember(event: Any) -> None:
+        nonlocal active
+        active = event.GetEventObject()
+        event.Skip()
+
     def _selected_url() -> str:
-        for lst in lists:
-            idx = lst.GetFirstSelected()
-            if idx >= 0:
-                return lst.GetItem(idx, 1).GetText()
-        return ""
+        focused = wx.Window.FindFocus()
+        target = next((lst for lst in lists if lst is focused), active)
+        if target is None:
+            return ""
+        idx = target.GetFirstSelected()
+        return target.GetItem(idx, 1).GetText() if idx >= 0 else ""
 
     def _on_visit(_event: Any) -> None:
         url = _selected_url()
@@ -370,6 +378,7 @@ def _bind_link_buttons(
     visit_btn.Bind(wx.EVT_BUTTON, _on_visit)
     copy_btn.Bind(wx.EVT_BUTTON, _on_copy)
     for lst in lists:
+        lst.Bind(wx.EVT_SET_FOCUS, _remember)
         lst.Bind(wx.EVT_LIST_ITEM_ACTIVATED, _on_visit)
 
 

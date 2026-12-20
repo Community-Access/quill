@@ -21,13 +21,16 @@ render and announce changes without the core knowing about the UI.
 from __future__ import annotations
 
 import logging
+import math
 import threading
 import time
 import uuid
 from collections.abc import Callable, Iterable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from . import watch_queue_bounds as _bounds
 from .storage import read_json, write_json_atomic
 
 logger = logging.getLogger(__name__)
@@ -138,20 +141,23 @@ _ALL_STATES = frozenset({STATE_QUEUED, STATE_PROCESSING, STATE_DONE, STATE_FAILE
 
 
 def _as_int(value: object, default: int) -> int:
+    # OverflowError: int(float("inf")) from a hand-edited or corrupt file.
     if isinstance(value, (int, float, str)):
         try:
             return int(value)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return default
     return default
 
 
 def _as_float(value: object, default: float) -> float:
+    # A non-finite time ("inf", "nan") would park an item forever or never.
     if isinstance(value, (int, float, str)):
         try:
-            return float(value)
-        except (TypeError, ValueError):
+            number = float(value)
+        except (TypeError, ValueError, OverflowError):
             return default
+        return number if math.isfinite(number) else default
     return default
 
 
@@ -197,6 +203,9 @@ class WatchQueue:
         self._primed_count = 0
         self._paused_profiles: set[str] = set()
         self._globally_paused = False
+        # Inside :meth:`deferred_saves` a change only marks the file dirty
+        # (#4694 row 15); see :class:`watch_queue_bounds.SaveDeferral`.
+        self._deferral = _bounds.SaveDeferral()
         if storage_path is not None:
             self._load()
 
@@ -297,7 +306,9 @@ class WatchQueue:
                     updated_at=now,
                 )
                 self._items[item_id] = claimed
-                self._save_locked()
+                # Not persisted: a ``processing`` item is re-queued on load, so
+                # writing the whole queue here bought nothing a crash could use
+                # and doubled the writes per file (#4694 row 15).
                 self._emit("claimed", claimed)
                 return claimed
             return None
@@ -331,7 +342,9 @@ class WatchQueue:
             failed = replace(item, state=STATE_FAILED, updated_at=now, message=message)
             self._items[item_id] = failed
             self._save_locked()
-        self._emit("failed", self._items[item_id])
+        # Emit what was written, not a re-read: another worker may remove the
+        # item the moment the lock is released (#3123).
+        self._emit("failed", failed)
 
     def retry(self, item_id: str) -> bool:
         """Manually re-queue a failed item, resetting its backoff window."""
@@ -343,7 +356,7 @@ class WatchQueue:
             requeued = replace(item, state=STATE_QUEUED, updated_at=now, not_before=now, message="")
             self._items[item_id] = requeued
             self._save_locked()
-        self._emit("retry", self._items[item_id])
+        self._emit("retry", requeued)
         return True
 
     def _finalize(self, item_id: str, state: str, message: str, result_path: str) -> None:
@@ -369,8 +382,20 @@ class WatchQueue:
                 result_path=result_path,
             )
             self._items[item_id] = finished
+            if state in _TERMINAL_STATES:  # the oldest finished go (#4694 row 15)
+                stale = _bounds.oldest_finished(
+                    self._order, lambda i: self._items[i].state in _TERMINAL_STATES
+                )
+                for item_id in stale:
+                    del self._items[item_id]
+                self._order = [item_id for item_id in self._order if item_id not in stale]
             self._save_locked()
-        self._emit(state, self._items[item_id])
+        self._emit(state, finished)
+
+    def deferred_saves(self) -> AbstractContextManager[None]:
+        """Persist once at the end of the block rather than once per change: a
+        poller's scan that finds a hundred files writes once (#4694 row 15)."""
+        return self._deferral.block(self._lock, self._save_locked)
 
     # -- pause / resume --------------------------------------------------
 
@@ -489,6 +514,8 @@ class WatchQueue:
 
     def _save_locked(self) -> None:
         if self._storage_path is None:
+            return
+        if self._deferral.defer():
             return
         payload = {
             "schema_version": SCHEMA_VERSION,

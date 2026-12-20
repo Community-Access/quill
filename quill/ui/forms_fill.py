@@ -28,6 +28,8 @@ NOT_HERE: frozenset[str] = frozenset({
 NOT_QUESTIONS: frozenset[str] = frozenset({"hidden", "submit", "save", "progress", "summary"})
 #: Types whose answer is worked out, not typed.
 WORKED_OUT: frozenset[str] = frozenset({"calculation", "total", "price"})
+#: Answers the window masks; the report says one is set, never what it is.
+SECRET_TYPES: frozenset[str] = frozenset({"password", "user_password"})
 #: Several answers at once.
 MANY: frozenset[str] = frozenset({"checkbox", "multiselect"})
 #: One answer from a list.
@@ -56,6 +58,8 @@ class Change:
 
     appeared: list[str] = field(default_factory=list)
     disappeared: list[str] = field(default_factory=list)
+    #: ``(name, new value)`` for each worked-out answer on the page that changed.
+    recalculated: list[tuple[str, str]] = field(default_factory=list)
 
     def sentence(self) -> str:
         parts = []
@@ -68,6 +72,9 @@ class Change:
                 _listed(self.disappeared)
                 + (" is hidden." if len(self.disappeared) == 1 else " are hidden.")
             )
+        # A calculated answer is a read-only field away from focus, so nothing
+        # else says it moved (#3700, #4708 row 37).
+        parts.extend(f"{name} is now {value}." for name, value in self.recalculated)
         return " ".join(parts)
 
 
@@ -140,6 +147,7 @@ class FillSession:
     def answer(self, item_id: str, value: Any) -> Change:
         """Record an answer; say what it showed or hid on this page."""
         before = {str(i.get("id")) for _d, i in self.page_items() if self.is_shown(i)}
+        worked_before = self._worked_here()
         if value in ("", [], None):
             self.answers.pop(item_id, None)
         else:
@@ -147,10 +155,27 @@ class FillSession:
         self.state = self._evaluate()
         after = {str(i.get("id")) for _d, i in self.page_items() if self.is_shown(i)}
         names = {str(i.get("id")): fd.name_of(i) for _d, i in self.page_items()}
+        worked_after = self._worked_here()
         return Change(
             [names[i] for i in names if i in after - before],
             [names[i] for i in names if i in before - after],
+            [
+                (names[i], worked_after[i] or "nothing yet")
+                for i in names
+                if i != item_id
+                and i in worked_before
+                and i in worked_after
+                and worked_before[i] != worked_after[i]
+            ],
         )
+
+    def _worked_here(self) -> dict[str, str]:
+        """Each shown worked-out answer on this page, as the window shows it."""
+        return {
+            str(i.get("id")): self.worked_out(str(i.get("id")))
+            for _d, i in self.page_items()
+            if self.is_shown(i) and (i.get("type") in WORKED_OUT or i.get("calculation"))
+        }
 
     def missing_here(self) -> list[str]:
         """The required questions on this page that still need an answer, by name."""
@@ -211,6 +236,10 @@ class FillSession:
         value = self.answers.get(item_id)
         if value is None or value == "" or value == []:
             return "no answer"
+        if item.get("type") in SECRET_TYPES:
+            # The window masks it; the report is read aloud and brailled, so
+            # it must not undo that (#3703). Say only that one is set.
+            return "set, hidden"
         labels = dict(choices_of(item, self.model))
         if isinstance(value, list):
             return ", ".join(labels.get(str(v), str(v)) for v in value)

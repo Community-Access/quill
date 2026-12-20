@@ -39,7 +39,9 @@ __all__ = [
     "export_sentence",
     "import_abbreviations",
     "import_sentence",
+    "incoming_entries",
     "merge_imported",
+    "not_a_list_sentence",
 ]
 
 _WILDCARD = "JSON files (*.json)|*.json|All files (*.*)|*.*"
@@ -81,6 +83,30 @@ def export_sentence(path: str | Path, count: int) -> str:
     from quill.core.action_feedback import written_result
 
     return written_result(f"Exported {_abbreviations(count)}", path)
+
+
+def incoming_entries(raw: object) -> list[Any] | None:
+    """The file's ``abbreviations`` list, or ``None`` when it has no usable one (#3498).
+
+    ``raw.get("abbreviations", [])`` passed a missing list as an empty import,
+    and ``list(None)`` -- for ``"abbreviations": null`` -- raised outside the
+    try, so the window crashed instead of refusing. A file that is not an
+    object, or whose ``abbreviations`` is missing or not a list, is refused.
+    """
+    if not isinstance(raw, dict):
+        return None
+    entries = raw.get("abbreviations")
+    if not isinstance(entries, list):
+        return None
+    return list(entries)
+
+
+def not_a_list_sentence(path: str | Path) -> str:
+    """Why a file was refused, and that nothing changed."""
+    return (
+        f"{Path(path).name} has no list of abbreviations in it, so nothing was imported "
+        "and your abbreviations are unchanged."
+    )
 
 
 def merge_imported(library: AbbreviationLibrary, incoming: list[Any]) -> ImportCounts:
@@ -153,11 +179,15 @@ def import_abbreviations(parent: Any, library: AbbreviationLibrary, host: Any = 
         return False
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-        incoming = raw.get("abbreviations", [])
     except Exception as exc:  # noqa: BLE001 - any unreadable file is reported
         _error(parent, f"Could not read file: {exc}", "Import Failed")
         return False
-    counts = merge_imported(library, list(incoming))
+    incoming = incoming_entries(raw)
+    if incoming is None:
+        # Refused before anything is merged: the library is exactly as it was.
+        _error(parent, not_a_list_sentence(path), "Import Failed")
+        return False
+    counts = merge_imported(library, incoming)
     if counts.added:
         try:
             save_abbreviation_library(library)

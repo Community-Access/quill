@@ -11,13 +11,18 @@ cannot be shared, and it is deliberately thin:
   its own code, and forbids the ``class X(Exception, CodedError)`` MRO. The
   shared module cannot import ``CodedError``, so it raises plain exceptions
   and they are retranslated here, at the boundary, once.
+* **MP3 frames the editor does not own.** The shared writer replaces every
+  comment and lyrics frame and drops every picture, and moves a bare year to
+  ID3v2.4; :mod:`quill.core.speech.audio_tags_mp3` reads and writes MP3s
+  here instead, so the vendored module stays byte-identical (#2877, #3281).
 * **The ``AudioMetadata`` bridge.** ``BookFile``, the M4B re-mux and the batch
   document-to-speech pipeline all speak the seven-field
   :class:`~quill.core.speech.ffmpeg.AudioMetadata`. These converters let the
   full 26-field editor and that seven-field view edit the same file without
   either discarding the other's work.
 
-Everything re-exported below is the shared module's, unchanged. Import from
+Everything re-exported below is the shared module's, unchanged, except
+``preferred_id3_version``, which is the MP3 writer's. Import from
 here rather than from ``audio_tags_core`` so the coded errors are the ones
 callers see.
 """
@@ -62,9 +67,10 @@ from quill.core.speech.audio_tags_core import (
 from quill.core.speech.audio_tags_core import (
     parse_time as parse_time,
 )
-from quill.core.speech.audio_tags_core import (
+from quill.core.speech.audio_tags_mp3 import (
     preferred_id3_version as preferred_id3_version,
 )
+from quill.core.speech.audio_tags_mp3 import read_mp3_tags, write_mp3_tags
 
 if TYPE_CHECKING:
     from quill.core.speech.ffmpeg import AudioMetadata
@@ -112,6 +118,11 @@ def _coded(exc: AudioTagError, write: bool = False) -> CodedError:
     return TagReadError(str(exc))
 
 
+def _is_mp3(path: Path) -> bool:
+    """Everything the shared module does not treat as MP4 is an ID3 file."""
+    return not _core._is_mp4(path)
+
+
 def read_tags(path: Path) -> AudioTags:
     """Every modelled tag on *path* (MP3, or M4A/M4B/MP4).
 
@@ -119,6 +130,8 @@ def read_tags(path: Path) -> AudioTags:
     untagged file is exactly the one somebody opens the editor to fix.
     """
     try:
+        if _is_mp3(Path(path)):
+            return read_mp3_tags(Path(path))
         return _core.read_tags(Path(path))
     except AudioTagError as exc:
         raise _coded(exc) from exc
@@ -128,10 +141,15 @@ def write_tags(path: Path, tags: AudioTags) -> None:
     """Write every modelled tag onto *path*, leaving everything else alone.
 
     Load-modify-save, so the chapter CHAP/CTOC frames and anything else this
-    editor does not model come through untouched.
+    editor does not model come through untouched. An MP3 also keeps the
+    comments, lyrics and pictures the editor does not own, and stays at
+    ID3v2.3 for a bare year (:mod:`quill.core.speech.audio_tags_mp3`).
     """
     try:
-        _core.write_tags(Path(path), tags)
+        if _is_mp3(Path(path)):
+            write_mp3_tags(Path(path), tags)
+        else:
+            _core.write_tags(Path(path), tags)
     except AudioTagError as exc:
         raise _coded(exc, write=True) from exc
 

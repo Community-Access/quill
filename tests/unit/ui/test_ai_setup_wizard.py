@@ -136,8 +136,11 @@ def test_consent_checkbox_gates_add(wx_app, monkeypatch):
         dlg._verify_and_add()
         assert "allow" in dlg._status.GetLabel().lower()
         assert granted == [] and dlg._added == []
-        # A successful add grants standing consent for that provider.
+        # A successful add grants standing consent for that provider -- at Next,
+        # since the step is a draft until then (#3550).
         dlg._on_verify_result(avail[keyed_idx].id, avail[keyed_idx].name, "sk-test", True, "")
+        assert granted == []
+        dlg._go_next()
         assert avail[keyed_idx].id in granted
         assert (avail[keyed_idx].id, avail[keyed_idx].name) in dlg._added
     finally:
@@ -402,6 +405,40 @@ def test_pull_section_offers_only_uninstalled_recommendations(wx_app, monkeypatc
         dlg._render()
         assert already_installed not in dlg._pull_models
         assert set(dlg._pull_models) == {g.model for g in guidance if g.model != already_installed}
+    finally:
+        dlg.close()
+        frame.Destroy()
+
+
+def _window_mnemonics(window):
+    from quill.tools.check_access_keys import mnemonic_of
+
+    keys = []
+    for child in window.GetChildren():
+        if not child.IsShown():
+            continue
+        if isinstance(child, (wx.Button, wx.StaticText, wx.CheckBox, wx.RadioButton)):
+            key = mnemonic_of(child.GetLabel())
+            if key:
+                keys.append((key, child.GetLabel()))
+        keys.extend(_window_mnemonics(child))
+    return keys
+
+
+def test_model_step_access_keys_are_unique_with_the_pull_section(wx_app, monkeypatch):
+    """#3553: Default provider and Pull a model both took P; List and Pull model both L."""
+    frame, dlg = _wizard(wx_app)
+    monkeypatch.setattr(ob, "ollama_installed_models", lambda host="": [])
+    try:
+        dlg._added = [("ollama", ob.ONDEVICE_PROVIDER_OPTION.name)]
+        dlg._provider, dlg._provider_name = "ollama", ob.ONDEVICE_PROVIDER_OPTION.name
+        dlg._path = "cloud"
+        dlg._step = _STEP_MODEL
+        dlg._render()
+        assert dlg._pull_btn  # the optional section is present
+        keys = _window_mnemonics(dlg.dialog)
+        letters = [key for key, _label in keys]
+        assert len(letters) == len(set(letters)), keys
     finally:
         dlg.close()
         frame.Destroy()
@@ -682,3 +719,29 @@ def test_agent_path_wires_to_the_engines_tab() -> None:
     from quill.core.ai import onboarding as ob
 
     assert any(p.id == "agent" for p in ob.ONBOARDING_PATHS)
+
+
+def test_e1_14_remove_and_add_apply_only_at_next_and_cancel_loses_nothing(wx_app, monkeypatch):
+    """#4715 E1-14 (#3550): the providers step is a draft until Next."""
+    calls: list[tuple[str, str]] = []
+    monkeypatch.setattr(ob, "remember_provider_key", lambda pid, key: calls.append(("key", pid)))
+    monkeypatch.setattr(ob, "grant_provider_consent", lambda pid: calls.append(("consent", pid)))
+    monkeypatch.setattr(ob, "forget_provider_key", lambda pid: calls.append(("forget", pid)))
+    frame, dlg = _wizard(wx_app)
+    try:
+        saved = ob.CLOUD_PROVIDER_OPTIONS[0]
+        fresh = ob.CLOUD_PROVIDER_OPTIONS[1]
+        dlg._added = [(saved.id, saved.name)]  # configured before this run
+        dlg._path = "cloud"
+        dlg._step = _STEP_CONFIG
+        dlg._render()
+        dlg._on_verify_result(fresh.id, fresh.name, "sk-new", True, "")
+        dlg._added_list.SetSelection(0)
+        dlg._remove_selected()  # the saved one
+        assert calls == []  # nothing stored or forgotten during the draft
+        dlg._go_next()
+        assert ("forget", saved.id) in calls
+        assert ("key", fresh.id) in calls and ("consent", fresh.id) in calls
+    finally:
+        dlg.close()
+        frame.Destroy()

@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import asdict, fields
 
 from quill.core.settings import Settings
+from quill.core.settings_import import PROGRAM_PATH_SETTINGS
 from quill.core.settings_portable import (
     PortabilityReport,
     portable_export,
@@ -141,12 +142,10 @@ def reset_all() -> Settings:
 #: land on a different machine -- where a path to somebody else's Downloads
 #: folder is not a preference, it is a broken setting (#1501). Left out rather
 #: than blanked, so importing an old file cannot wipe a good local value either.
-#:
-#: API keys are deliberately absent from this list because they are absent from
-#: Settings entirely: they live in the OS credential store, so a .qsf has never
-#: been able to carry one. The reporter was right to ask; the answer is that it
-#: was already safe.
-LOCAL_SETTINGS: frozenset[str] = frozenset({
+#: So are Read Aloud's program paths (#4704 Row 16). API keys are deliberately
+#: absent: they are not Settings at all but live in the OS credential store, so
+#: a .qsf has never been able to carry one.
+_MACHINE_PATHS: frozenset[str] = frozenset({
     "abbreviation_expansion_sound_file",
     "batch_speech_temp_folder",
     "convert_file_last_output_dir",
@@ -161,6 +160,7 @@ LOCAL_SETTINGS: frozenset[str] = frozenset({
     "vault_templates_folder",
     "watch_folder_path",
 })
+LOCAL_SETTINGS: frozenset[str] = _MACHINE_PATHS | PROGRAM_PATH_SETTINGS
 
 
 def export_settings(settings: Settings) -> dict[str, object]:

@@ -43,8 +43,8 @@ from quill.ui.workbench_frame_commands import WorkbenchCommandsMixin
 from quill.ui.workbench_frame_groups import GroupRef, WorkbenchGroupsMixin
 from quill.ui.workbench_frame_help import WorkbenchHelpMixin
 from quill.ui.workbench_frame_layout import hold_panes
-from quill.ui.workbench_list_fill import fill_rows
 from quill.ui.workbench_status_bar import StatusCell, WorkbenchStatusBar
+from quill.ui.workbench_tree_view import ListRowView, RowView, swap_rows
 
 __all__ = ["GroupRef", "NodeRef", "WorkbenchFrame", "WorkbenchProvider"]
 
@@ -214,10 +214,8 @@ class WorkbenchFrame(
         self.tree.Bind(wx.EVT_TREE_SEL_CHANGED, self._on_tree_selected)
         self.tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, lambda _e: self.list.SetFocus())
         self.tree.Bind(wx.EVT_CONTEXT_MENU, lambda _e: self.show_node_menu())
-        self.list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_row_selected)
-        self.list.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda _e: self.status.refresh())
-        self.list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self.default_action())
-        self.list.Bind(wx.EVT_CONTEXT_MENU, lambda _e: self.show_row_menu())
+        self.rows_view: RowView = ListRowView(self.list, self)
+        self.rows_view.bind(self)
         self.filter.Bind(wx.EVT_TEXT_ENTER, lambda _e: self.apply_filter())
 
     def _build_tree(self) -> None:
@@ -272,11 +270,10 @@ class WorkbenchFrame(
         return spec.template_node(ref.template, ref.key) if ref.template else spec.node(ref.key)
 
     def selected_indices(self) -> list[int]:
-        found, index = [], self.list.GetFirstSelected()
-        while index != -1:
-            found.append(index)
-            index = self.list.GetNextSelected(index)
-        return [i for i in found if 0 <= i < len(self.rows)]
+        return [i for i in self.rows_view.selected_indices() if 0 <= i < len(self.rows)]
+
+    def use_tree_rows(self, tree: bool) -> None:
+        swap_rows(self, tree)
 
     def selected_row(self) -> object | None:
         chosen = self.selected_indices()
@@ -420,6 +417,7 @@ class WorkbenchFrame(
     # -- loading ------------------------------------------------------------------
 
     def _set_columns(self, node: NodeSpec) -> None:
+        self.use_tree_rows(False)
         self.list.ClearAll()
         self._columns = self.provider.columns(node)
         for index, name in enumerate(self._columns or ("name",)):
@@ -503,9 +501,10 @@ class WorkbenchFrame(
         ]
         cells = [self.provider.cells(row, columns) for row in rows]
         landing = self.landing_for(rows)
-        gone = fill_rows(
-            self, rows, cells, landing, ours=ours or self._report_for == self._generation
+        gone = self.rows_view.set_rows(
+            rows, cells, landing, ours=ours or self._report_for == self._generation
         )
+        self.rows, self._shown_cells = rows, cells
         chosen = self.selected_row()
         said = self.provider.detail(chosen) if chosen is not None else None
         if said is not None and said != self.details.GetValue():
@@ -540,12 +539,6 @@ class WorkbenchFrame(
         self.apply_filter()
 
     # -- acting -------------------------------------------------------------------
-
-    def _on_row_selected(self, _event: Any) -> None:
-        row = self.selected_row()
-        if row is not None:
-            self.details.ChangeValue(self.provider.detail(row))
-        self.status.refresh()
 
     def row_actions(self, row: object) -> tuple[list[ActionRow], list[ActionRow]]:
         assert self.current is not None

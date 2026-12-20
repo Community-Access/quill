@@ -47,7 +47,8 @@ def fake_fetch(monkeypatch, tmp_path):
 
 def test_one_chapter_is_saved_under_a_readable_name(fake_fetch, tmp_path) -> None:
     path = download_one(_chapter("Middlemarch, chapter 4"), tmp_path)
-    assert path.name == "Middlemarch chapter 4.mp3"
+    # The readable title, then a short tag from the address (#4694 row 29).
+    assert path.name.startswith("Middlemarch chapter 4 (") and path.suffix == ".mp3"
     assert path.read_bytes() == b"audio"
 
 
@@ -259,3 +260,70 @@ def test_a_complete_body_is_saved(monkeypatch, tmp_path) -> None:
     _serve(monkeypatch, body)
     assert media_download._fetch_to_file("https://a/ch.mp3", destination) == destination
     assert destination.read_bytes() == b"abcdef"
+
+
+# --- storage preparation failures (#3461) ---------------------------------------
+
+
+def test_an_unusable_folder_is_a_download_error_not_a_raw_oserror(tmp_path) -> None:
+    blocker = tmp_path / "not-a-folder"
+    blocker.write_bytes(b"a file where the folder should be")
+    with pytest.raises(DownloadError):
+        media_download._fetch_to_file("https://a/ch.mp3", blocker / "ch.mp3")
+
+
+def test_a_folder_failure_costs_one_chapter_and_the_rest_are_saved(monkeypatch, tmp_path) -> None:
+    from pathlib import Path
+
+    real_mkdir = Path.mkdir
+    failures = {"left": 1}
+
+    def flaky_mkdir(self, *args, **kwargs):  # type: ignore[no-untyped-def]
+        if failures["left"]:
+            failures["left"] -= 1
+            raise PermissionError("drive removed")
+        return real_mkdir(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", flaky_mkdir)
+    _serve_each = lambda *_a, **_k: _Body(b"abc", headers={"Content-Type": "audio/mpeg"})  # noqa: E731
+    monkeypatch.setattr(media_download.urllib.request, "urlopen", _serve_each)
+    chapters = [
+        _chapter("One"),
+        _chapter("Two", "https://a/2.mp3"),
+        _chapter("Three", "https://a/3.mp3"),
+    ]
+    progress = download_book(chapters, tmp_path / "book")
+    assert progress.done == 2
+    assert progress.failed == ["One"]
+    assert summarise(progress).startswith("Downloaded 2 of 3.")
+
+
+def test_a_part_file_that_vanishes_mid_check_starts_over(monkeypatch, tmp_path) -> None:
+    from pathlib import Path
+
+    real_exists = Path.exists
+
+    def racing_exists(self, *args, **kwargs):  # type: ignore[no-untyped-def]
+        # It was there when asked about; another process deletes it before stat.
+        return True if self.name.endswith(".part") else real_exists(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "exists", racing_exists)
+    _serve(monkeypatch, _Body(b"abcdef", headers={"Content-Type": "audio/mpeg"}))
+    destination = tmp_path / "ch.mp3"
+    assert media_download._fetch_to_file("https://a/ch.mp3", destination) == destination
+
+
+def test_an_oversize_part_file_is_discarded_instead_of_resumed(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(media_download, "MAX_FILE_BYTES", 4)
+    (tmp_path / "ch.mp3.part").write_bytes(b"0123456789")
+    sent: list[dict] = []
+
+    def _open(request, **_k):  # type: ignore[no-untyped-def]
+        sent.append(dict(request.header_items()))
+        return _Body(b"abc", headers={"Content-Type": "audio/mpeg"}, status=206)
+
+    monkeypatch.setattr(media_download.urllib.request, "urlopen", _open)
+    destination = tmp_path / "ch.mp3"
+    assert media_download._fetch_to_file("https://a/ch.mp3", destination) == destination
+    assert destination.read_bytes() == b"abc"
+    assert "Range" not in sent[0]

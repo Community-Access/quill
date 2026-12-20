@@ -23,7 +23,6 @@ same button, so there is one Copy vocabulary.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 from html import escape
 
@@ -34,6 +33,7 @@ from quill.core.podcasts.notes_render import (
     Block,
     NotesDocument,
 )
+from quill.core.podcasts.notes_sanitize import BROWSER_PAGE_POLICY, sanitize_notes_html
 
 PLAIN = "plain"
 PLAIN_LINKS = "plain_links"
@@ -54,15 +54,23 @@ def normalize_format(value: object) -> str:
     return text if text in FORMATS else DEFAULT_FORMAT
 
 
-def _with_links(block: Block, render: Callable[[str, str], str]) -> str:
-    """The block's text with each link rewritten by *render(text, url)*."""
+def _with_links(
+    block: Block,
+    render: Callable[[str, str], str],
+    plain: Callable[[str], str] = lambda text: text,
+) -> str:
+    """The block's text with each link rewritten by *render(text, url)*.
+
+    The text between links goes through *plain* -- the format's own escaping --
+    so a block with a link is still text everywhere else (#4711 B16).
+    """
     out: list[str] = []
     cursor = 0
     for span in sorted(block.links, key=lambda s: s.start):
-        out.append(block.text[cursor : span.start])
+        out.append(plain(block.text[cursor : span.start]))
         out.append(render(block.text[span.start : span.end], span.url))
         cursor = span.end
-    out.append(block.text[cursor:])
+    out.append(plain(block.text[cursor:]))
     return "".join(out)
 
 
@@ -112,7 +120,9 @@ def to_html(doc: NotesDocument, *, title: str = "", page_title: str = "") -> str
     for block in doc.blocks:
         text = (
             _with_links(
-                block, lambda t, u: f'<a href="{escape(u, quote=True)}">{escape(t or u)}</a>'
+                block,
+                lambda t, u: f'<a href="{escape(u, quote=True)}">{escape(t or u)}</a>',
+                escape,
             )
             if block.links
             else escape(block.text)
@@ -146,21 +156,19 @@ def to_html(doc: NotesDocument, *, title: str = "", page_title: str = "") -> str
     )
 
 
-_SCRIPTS = re.compile(
-    r"<(script|style|iframe|object|embed)\b.*?</\1\s*>", re.IGNORECASE | re.DOTALL
-)
-_EVENT_ATTRS = re.compile(r"\son[a-z]+\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", re.IGNORECASE)
-
-
 def browser_page(html: str, *, title: str, page_title: str = "") -> str:
     """The notes as the podcast wrote them, with images, as a page without scripts.
 
-    Scripts, styles, frames and event handlers are removed; everything else --
-    images by address, formatting, links -- is the podcast's own.
+    The notes are rebuilt from an allowlist (:mod:`notes_sanitize`): the
+    readable structure, links and images by address are the podcast's own;
+    scripts, frames, forms, handlers and styles are not. The page also carries
+    a policy that forbids any script or outside load but images (#4699 D113).
     """
-    body = _EVENT_ATTRS.sub("", _SCRIPTS.sub("", html or ""))
+    body = sanitize_notes_html(html or "")
     return (
         '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
+        f'<meta http-equiv="Content-Security-Policy" content="{BROWSER_PAGE_POLICY}">'
+        '<meta name="referrer" content="no-referrer">'
         f"<title>{escape(page_title or title)}</title></head>\n<body>\n<main>\n"
         f"<h1>{escape(title)}</h1>\n{body}\n</main>\n</body></html>\n"
     )
@@ -194,6 +202,7 @@ def to_rtf(doc: NotesDocument) -> str:
                     '{\\field{\\*\\fldinst{HYPERLINK "' + _rtf_escape(u) + '"}}'
                     "{\\fldrslt{\\ul\\cf1 " + _rtf_escape(t or u) + "}}}"
                 ),
+                _rtf_escape,
             )
             if block.links
             else _rtf_escape(block.text)

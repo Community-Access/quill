@@ -29,6 +29,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from quill.core.error_codes import CodedError
+from quill.core.github.dry_run import DryRunStop, stop_if_dry
 
 __all__ = [
     "CopyResult",
@@ -147,6 +148,23 @@ def plan_save(repo: Any, repository: str, path: str) -> SavePlan:
     )
 
 
+def state_for_retry(repo: Any, plan: SavePlan, sha: str, error: BaseException) -> tuple[str, Any]:
+    """The ``(sha, plan)`` a reopened draft should save against after *error*.
+
+    After a :class:`TemplateSaveConflict` the file moved on GitHub, so the
+    draft is reopened against the file as it is now; keeping the old sha made
+    every retry conflict again, forever (#4698 row 1). Any other failure, or a
+    refresh that itself fails, keeps what the draft had.
+    """
+    if repo is None or not isinstance(error, TemplateSaveConflict):
+        return sha, plan
+    try:
+        fresh = plan_save(repo, plan.repository, plan.path)
+    except Exception:  # noqa: BLE001 - the retry still works, and still conflicts honestly
+        return sha, plan
+    return fresh.current_sha, fresh
+
+
 def _branch_name(path: str, taken: Callable[[str], bool]) -> str:
     stem = re.sub(r"[^a-z0-9]+", "-", path.rsplit("/", 1)[-1].casefold()).strip("-") or "template"
     base = f"quill/template-{stem}-{datetime.now(UTC):%Y%m%d}"
@@ -221,6 +239,7 @@ def save_template(
         raise TemplateSaveError(
             f"You do not have write access to {plan.repository}; nothing was saved."
         )
+    stop_if_dry("save a template")
     path = plan.path
     current = _current_sha(repo, path, plan.default_branch)
     if current != expected_sha:
@@ -339,6 +358,8 @@ def copy_template(
             plan = plan_save(repo, target.repository, path)
             done = save_template(repo, plan, text, expected_sha=target.sha, message=message)
             results.append(CopyResult(target.repository, True, done.sentence()))
+        except DryRunStop:
+            raise
         except Exception as exc:  # noqa: BLE001 - one failure never stops the rest
             results.append(CopyResult(target.repository, False, f"{target.repository}: {exc}"))
     return results
@@ -363,6 +384,7 @@ def rename_templates(
         )
     if not renames:
         raise TemplateSaveError("The order is unchanged; nothing to rename.")
+    stop_if_dry("rename templates")
     pull = plan.needs_pull_request if use_pull_request is None else use_pull_request
     branch = plan.default_branch
     if pull:
@@ -432,6 +454,7 @@ def files_pull_request(
     """
     if not files:
         raise TemplateSaveError("Nothing was chosen to update.")
+    stop_if_dry("open a pull request for template files")
     for path, _text, expected in files:
         current = _current_sha(repo, path, base_branch)
         if current != expected:

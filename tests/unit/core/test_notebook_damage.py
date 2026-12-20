@@ -54,15 +54,11 @@ def test_an_entry_with_no_path_does_not_raise_a_keyerror(tmp_path) -> None:
 def test_a_file_damaged_any_other_way_is_still_a_notebook_format_error(tmp_path) -> None:
     """The caller has one except clause. Every kind of damage has to land in it,
     or the next unhandled shape is the next crash report."""
-    # A goal with an unrecognised field is NOT in this list, deliberately: an
-    # unknown key there falls back to the default target, which is tolerance
-    # working rather than damage. These four are files that cannot be read.
-    for broken in (
-        {"schema": SCHEMA},  # no name at all
-        {"schema": SCHEMA, "name": "n", "snapshots": [{"id": "s"}]},
-        {"schema": SCHEMA, "name": "n", "saved_searches": [{}]},
-        {"schema": SCHEMA, "name": "n", "goal": "a daily word target"},
-    ):
+    # Damaged snapshot, saved-search and goal sections are tolerated now (#4697):
+    # the readable rows load and the damaged ones are written back untouched
+    # (see test_notebook_sections_4697.py). What still cannot be read is a file
+    # with no name at all.
+    for broken in ({"schema": SCHEMA},):  # no name at all
         with pytest.raises(NotebookFormatError):
             load_notebook(_file(tmp_path, broken))
 
@@ -152,11 +148,19 @@ def test_a_notebook_that_round_trips_is_unchanged(tmp_path) -> None:
 
 
 def test_the_dropped_count_is_not_written_back_out(tmp_path) -> None:
-    """It describes the file that was read, not the notebook to be written; a
-    saved copy of a repaired notebook is simply a healthy notebook."""
+    """Recount from the saved rows. Only a repair should clear the warning."""
     path = _file(tmp_path, _notebook([{"id": "1", "path": "a.md"}, {"id": "2"}]))
     notebook = load_notebook(path)
     assert notebook.unreadable_entries == 1
     save_notebook(notebook, path)
     assert "unreadable_entries" not in path.read_text(encoding="utf-8")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["entries"][1] == {"id": "2"}
+    assert load_notebook(path).unreadable_entries == 1
+    # Repair the missing path in this synthetic file and check the next round trip.
+    saved["entries"][1]["path"] = "b.md"
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    repaired = load_notebook(path)
+    assert [entry.path for entry in repaired.entries] == ["a.md", "b.md"]
+    save_notebook(repaired, path)
     assert load_notebook(path).unreadable_entries == 0

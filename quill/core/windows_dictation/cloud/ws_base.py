@@ -148,16 +148,23 @@ class SocketSession:
             raise
         except Exception as error:  # noqa: BLE001 - one sentence, never the key
             raise failure(name, error, auth_field=self._adapter.auth_field) from None
-        for message in self._adapter.opening():
-            self._send(message)
-        self._reader = threading.Thread(
-            target=self._read, name=f"dictation-{name.lower().replace(' ', '-')}", daemon=True
-        )
-        self._reader.start()
-        if self._adapter.keepalive_seconds > 0:
-            threading.Thread(
-                target=self._keep_alive, name="dictation-keepalive", daemon=True
-            ).start()
+        self._closed.clear()
+        self._settled.clear()
+        try:
+            for message in self._adapter.opening():
+                self._send(message)
+            self._reader = threading.Thread(
+                target=self._read, name=f"dictation-{name.lower().replace(' ', '-')}", daemon=True
+            )
+            self._reader.start()
+            if self._adapter.keepalive_seconds > 0:
+                threading.Thread(
+                    target=self._keep_alive, name="dictation-keepalive", daemon=True
+                ).start()
+        except Exception:
+            self.close()
+            self._reader = None
+            raise
 
     def append(self, samples: Any) -> None:
         self._buffer += pcm16(samples, self._adapter.rate)
@@ -176,7 +183,7 @@ class SocketSession:
         """The phrase's final words, once the provider has settled them."""
         with self._lock:
             # Everything already final and nothing provisional: no need to wait.
-            ready = bool(self._finals) and not self._partial
+            ready = self._error is not None or (bool(self._finals) and not self._partial)
             if not ready:
                 self._settled.clear()
         if not ready:
@@ -253,8 +260,19 @@ class SocketSession:
                         )
                 self._settled.set()
                 return
-            if message:
+            if not message:
+                continue
+            try:
                 self._take(self._adapter.hear(message))
+            except Exception:  # noqa: BLE001 - an odd message costs this phrase, not dictation
+                # Outside a try, one message the adapter could not read ended
+                # this thread silently and every later commit timed out
+                # empty (#4694 row 52). Say so on the next commit, read on.
+                with self._lock:
+                    self._error = CloudSpeechError(
+                        f"{self._adapter.name} sent an answer QUILL could not read."
+                    )
+                self._settled.set()
 
     def _take(self, heard: Heard) -> None:
         delta = None

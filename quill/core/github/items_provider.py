@@ -45,6 +45,8 @@ from quill.core.github.auth_diagnostics import github_exception_hint
 from quill.core.github.branch_compare import GitHubBranchComparison, fetch_branch_comparison
 from quill.core.github.branch_divergence import with_divergence
 from quill.core.github.discussion_actions import GitHubDiscussionActionsMixin
+from quill.core.github.download_guard import on_tokens_host as _on_tokens_host
+from quill.core.github.download_guard import open_redirect_target, save_response
 from quill.core.github.dry_run import stop_if_dry
 from quill.core.github.github_provider import _get_gh_module, pygithub_host, require_pygithub
 from quill.core.github.issue_comments import list_comments as _list_issue_comments
@@ -315,6 +317,7 @@ class GitHubPullDiff:
     head_ref: str
     head_sha: str
     files: tuple[GitHubPullFile, ...] = ()
+    truncated: bool = False  # more than the 300 files QUILL lists were changed
 
 
 @dataclass(frozen=True, slots=True)
@@ -396,16 +399,13 @@ def _logins_of(items: Any) -> tuple[str, ...]:
     return tuple(out)
 
 
-def _take(iterable: Any, limit: int) -> list[Any]:
-    """Return up to *limit* items from *iterable* (PyGithub paginated lists)."""
+def _take(iterable: Any, limit: int | None) -> list[Any]:
+    """Up to *limit* items of a PyGithub paginated list; a failed page raises (#4694)."""
     out: list[Any] = []
-    try:
-        for item in iterable or ():
-            out.append(item)
-            if len(out) >= limit:
-                break
-    except Exception:  # noqa: BLE001
-        pass
+    for item in iterable or ():
+        out.append(item)
+        if limit is not None and len(out) >= limit:
+            break
     return out
 
 
@@ -586,7 +586,7 @@ class GitHubItemsProvider(
         self,
         full_name: str,
         *,
-        limit: int = DEFAULT_PAGE_LIMIT,
+        limit: int | None = None,
     ) -> list[GitHubBranch]:
         repo = self._repo(full_name)
         try:
@@ -810,7 +810,7 @@ class GitHubItemsProvider(
         repo = self._repo(full_name)
         try:
             pull = repo.get_pull(number)
-            rows = _take(pull.get_files(), 300)
+            rows = _take(pull.get_files(), 301)
         except Exception as exc:  # noqa: BLE001 - surface as a coded error
             raise GitHubItemsError(f"Could not load the pull request's files: {exc}") from exc
         files = tuple(
@@ -823,7 +823,7 @@ class GitHubItemsProvider(
                 previous_filename=_safe_str(getattr(row, "previous_filename", "") or ""),
                 patch=_safe_str(getattr(row, "patch", "") or ""),
             )
-            for row in rows
+            for row in rows[:300]
         )
         base = getattr(pull, "base", None)
         head = getattr(pull, "head", None)
@@ -835,6 +835,7 @@ class GitHubItemsProvider(
             head_ref=_safe_str(getattr(head, "ref", "")) if head is not None else "",
             head_sha=_safe_str(getattr(head, "sha", "")) if head is not None else "",
             files=files,
+            truncated=len(rows) > 300,
         )
 
     def fetch_file_text(self, full_name: str, path: str, ref: str) -> str:
@@ -1129,6 +1130,10 @@ class GitHubItemsProvider(
             raise GitHubItemsError("Downloading an artifact needs a signed-in GitHub account.")
         if not artifact.archive_download_url.lower().startswith("https://"):
             raise GitHubItemsError("Refusing a non-HTTPS artifact download URL.")
+        if not _on_tokens_host(artifact.archive_download_url, self._token):
+            raise GitHubItemsError(  # the token stays on its own server (#4695 C202/C203)
+                "Refusing to send your GitHub account to a download address on another server."
+            )
 
         request = urllib.request.Request(
             artifact.archive_download_url,
@@ -1146,7 +1151,6 @@ class GitHubItemsProvider(
         ctx = verified_ssl_context()
         opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=ctx))
         try:
-            final_request = request
             try:
                 probe = opener.open(request, timeout=60)  # noqa: S310 - HTTPS enforced above
             except urllib.error.HTTPError as exc:
@@ -1154,26 +1158,21 @@ class GitHubItemsProvider(
                     location = exc.headers.get("Location", "")
                     if not location.lower().startswith("https://"):
                         raise GitHubItemsError("Artifact redirect target was not HTTPS.") from exc
-                    # Deliberately no Authorization header on the redirect target.
-                    final_request = urllib.request.Request(location)
-                    probe = urllib.request.urlopen(final_request, timeout=60, context=ctx)  # noqa: S310
+                    # No Authorization on the redirect target; no second redirect.
+                    probe = open_redirect_target(
+                        opener, location, lambda e: self._refusal("download the artifact", e)
+                    )
                 else:
                     raise GitHubItemsError(self._refusal("download the artifact", exc)) from exc
             with probe as response:
-                total = int(response.headers.get("Content-Length") or artifact.size_bytes or 0)
-                downloaded = 0
-                dest_path.parent.mkdir(parents=True, exist_ok=True)
-                with dest_path.open("wb") as out:
-                    while True:
-                        if should_cancel is not None and should_cancel():
-                            raise GitHubItemsError("Download cancelled.")
-                        chunk = response.read(1024 * 1024)
-                        if not chunk:
-                            break
-                        out.write(chunk)
-                        downloaded += len(chunk)
-                        if progress is not None:
-                            progress(downloaded, total)
+                save_response(
+                    response,
+                    dest_path,
+                    name=artifact.name,
+                    size_hint=int(artifact.size_bytes or 0),
+                    progress=progress,
+                    should_cancel=should_cancel,
+                )
         except GitHubItemsError:
             raise
         except Exception as exc:  # noqa: BLE001

@@ -33,6 +33,7 @@ from pathlib import Path
 
 from quill.core.error_codes import CodedError
 from quill.core.speech import models
+from quill.core.speech.encode_timeout import timeout_for
 
 # (fraction 0.0-1.0, human message) — same shape as the speech ProgressCallback.
 ProgressCallback = Callable[[float, str], None]
@@ -316,7 +317,7 @@ def transcode_audio(
     *,
     mp3_vbr_quality: str = MP3_VBR_QUALITY,
     metadata: AudioMetadata | None = None,
-    timeout_seconds: float = 600.0,
+    timeout_seconds: float | None = None,
 ) -> Path:
     """Encode a speech ``source_wav`` to ``out_path`` in ``fmt`` (mp3/m4b/opus/…).
 
@@ -337,7 +338,7 @@ def transcode_audio(
         ffmpeg, source_wav, out_path, fmt, mp3_vbr_quality=mp3_vbr_quality, metadata=metadata
     )
     try:
-        completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
+        completed = run_ffmpeg(args, timeout_seconds=timeout_for(source_wav, timeout_seconds))
     except FfmpegRunError as exc:
         raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0:
@@ -430,7 +431,7 @@ def encode_m4b_with_chapters(
     chapters: list[tuple[str, int, int]],
     *,
     metadata: AudioMetadata | None = None,
-    timeout_seconds: float = 600.0,
+    timeout_seconds: float | None = None,
 ) -> Path:
     """Encode ``source`` audio to an M4B audiobook with native chapter atoms.
 
@@ -452,7 +453,7 @@ def encode_m4b_with_chapters(
         meta_path.write_text(build_ffmetadata(chapters, metadata), encoding="utf-8")
         args = build_m4b_command(ffmpeg, source, meta_path, out_m4b)
         try:
-            completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
+            completed = run_ffmpeg(args, timeout_seconds=timeout_for(source, timeout_seconds))
         except FfmpegRunError as exc:
             raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0:
@@ -470,7 +471,7 @@ def transcode_to_mp3(
     *,
     vbr_quality: str = MP3_VBR_QUALITY,
     metadata: AudioMetadata | None = None,
-    timeout_seconds: float = 600.0,
+    timeout_seconds: float | None = None,
 ) -> Path:
     """Encode a speech ``source_wav`` to ``out_mp3`` (listening-grade MP3)."""
     return transcode_audio(
@@ -512,7 +513,7 @@ def conform_wav(
     *,
     sample_rate: int | None = None,
     channels: int | None = None,
-    timeout_seconds: float = 600.0,
+    timeout_seconds: float | None = None,
 ) -> Path:
     """Re-sample/down-mix ``source`` to ``out_wav`` (PCM s16le). Returns ``out_wav``."""
     from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
@@ -527,7 +528,7 @@ def conform_wav(
         ffmpeg, source, out_wav, sample_rate=sample_rate, channels=channels
     )
     try:
-        completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
+        completed = run_ffmpeg(args, timeout_seconds=timeout_for(source, timeout_seconds))
     except FfmpegRunError as exc:
         raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0:
@@ -544,7 +545,7 @@ def transcode_to_wav(
     *,
     out_dir: Path | None = None,
     progress: ProgressCallback | None = None,
-    timeout_seconds: float = 600.0,
+    timeout_seconds: float | None = None,
 ) -> Path:
     """Convert ``source`` to a 16 kHz mono WAV whisper.cpp can read.
 
@@ -560,28 +561,36 @@ def transcode_to_wav(
     if not source.is_file():
         raise TranscodeError(f"The audio file was not found: {source}")
 
+    import tempfile
+
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)
-        out_wav = out_dir / f"{source.stem}.transcode.wav"
-    else:
-        import tempfile
-
-        fd, raw = tempfile.mkstemp(prefix="quill_transcode_", suffix=".wav")
-        os.close(fd)
-        out_wav = Path(raw)
+    # A fresh, unique name every time (#4699 D117): ``<stem>.transcode.wav``
+    # collided for same-stem sources (talk.mp3 and talk.m4a), so the second
+    # overwrote -- or was mistaken for -- the first, and a source already named
+    # ``x.transcode.wav`` in *out_dir* was ffmpeg's input and output at once.
+    fd, raw = tempfile.mkstemp(
+        prefix=f"{source.stem[:40]}." if out_dir is not None else "quill_transcode_",
+        suffix=".transcode.wav" if out_dir is not None else ".wav",
+        dir=out_dir,
+    )
+    os.close(fd)
+    out_wav = Path(raw)
 
     if progress is not None:
         progress(0.0, "Preparing audio...")
     args = build_transcode_command(ffmpeg, source, out_wav)
     try:
-        completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
+        completed = run_ffmpeg(args, timeout_seconds=timeout_for(source, timeout_seconds))
     except FfmpegRunError as exc:
+        out_wav.unlink(missing_ok=True)
         raise TranscodeError(exc.reason) from exc
     if completed.returncode != 0:
         detail = (completed.stderr or "").strip()[:300]
         out_wav.unlink(missing_ok=True)
         raise TranscodeError(f"ffmpeg could not convert the audio. {detail}".strip())
-    if not out_wav.is_file():
+    if not out_wav.is_file() or out_wav.stat().st_size == 0:
+        out_wav.unlink(missing_ok=True)
         raise TranscodeError("ffmpeg produced no output.")
     if progress is not None:
         progress(0.05, "Audio ready.")

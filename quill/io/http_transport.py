@@ -6,7 +6,11 @@ transport is the supporting infrastructure for the new behaviour:
 * Stream the response to a local temp file so binary formats (PDF, DOCX,
   images) are no longer corrupted by a forced ``str.decode``.
 * Enforce a redirect cap (5) so a malicious server cannot loop the editor
-  into a denial-of-service.
+  into a denial-of-service. Redirects are followed here, hop by hop, never by
+  urllib: each hop must be ``http``/``https`` with no user name, may not drop
+  from ``https`` to ``http``, and a host only a redirect named must be on the
+  public internet (pinned through :mod:`quill.core.net_public`), so a page
+  cannot bounce the download into the person's own network (#4695 C228).
 * Invoke a progress callback at ~20 Hz for the screen-reader progress
   dialog (handled by the dialog, not by this module).
 * Infer a filename from the ``Content-Disposition`` header, then from the
@@ -30,6 +34,7 @@ from __future__ import annotations
 
 import os
 import re
+import ssl
 import tempfile
 import time
 import urllib.error
@@ -38,9 +43,10 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO
+from typing import IO, Any
 
 from quill.core.net import verified_ssl_context
+from quill.core.net_public import RefusedAddress
 from quill.io.remote_transport import (
     ProgressCallback,
     RemoteAuthError,
@@ -50,6 +56,7 @@ from quill.io.remote_transport import (
 )
 
 _MAX_REDIRECTS = 5
+_REDIRECT_CODES = frozenset({301, 302, 303, 307, 308})
 _MAX_BYTES = 256 * 1024 * 1024  # 256 MiB cap; matches the S3 transport.
 
 # Conservative defaults: most servers happily serve 8 MiB chunks, and we want
@@ -121,42 +128,45 @@ def download_url(
         raise RemoteTransportError(f"Unsupported URL scheme: {parsed.scheme!r}")
     start = time.monotonic()
     current_url = url
-    visited_hosts: set[str] = {parsed.hostname or ""}
+    typed_host = (parsed.hostname or "").lower()
     last_headers: dict[str, str] = {}
     request_headers = {"User-Agent": "QUILL/1.0", "Accept": "*/*"}
     for redirect_index in range(_MAX_REDIRECTS + 1):
         request = urllib.request.Request(current_url, headers=request_headers)
+        hop_host = (urllib.parse.urlparse(current_url).hostname or "").lower()
         try:
-            response = urllib.request.urlopen(
-                request,
-                timeout=timeout,
-                context=verified_ssl_context(),
-            )
+            if redirect_index == 0 or hop_host == typed_host:
+                # The address the person typed, even one on their own network.
+                response = _open_direct(request, timeout=timeout, context=verified_ssl_context())
+            else:
+                # A host only a redirect named: public addresses only, pinned (#4695 C228).
+                response = _open_public(request, timeout=timeout)
         except urllib.error.HTTPError as exc:
             status = int(exc.code or 0)
+            if status in _REDIRECT_CODES:
+                location = exc.headers.get("Location") if exc.headers else None
+                exc.close()
+                current_url = _next_hop(current_url, location, redirect_index)
+                continue
             message = exc.reason or f"HTTP {status}"
             if status in (401, 403):
                 raise RemoteAuthError(f"HTTP {status}: {message}") from exc
             if status == 404:
                 raise RemoteNotFoundError(f"HTTP 404: {message}") from exc
             raise RemoteTransportError(f"HTTP {status}: {message}") from exc
+        except RefusedAddress as exc:
+            raise RemoteTransportError(
+                f"The address redirected to {hop_host}, which QUILL does not open from "
+                f"a redirect: {exc}"
+            ) from exc
         except urllib.error.URLError as exc:
             raise RemoteTransportError(f"GET {current_url} failed: {exc.reason}") from exc
         except TimeoutError as exc:
             raise RemoteTransportError(f"GET {current_url} timed out") from exc
         with response:
-            if response.status in (301, 302, 303, 307, 308):
+            if response.status in _REDIRECT_CODES:
                 location = response.headers.get("Location")
-                if not location:
-                    raise RemoteTransportError("Server returned a redirect with no Location header")
-                if redirect_index >= _MAX_REDIRECTS:
-                    raise RemoteTransportError(f"Too many redirects (>{_MAX_REDIRECTS})")
-                next_url = urllib.parse.urljoin(current_url, location)
-                next_parsed = urllib.parse.urlparse(next_url)
-                next_host = next_parsed.hostname or ""
-                if next_host and next_host not in visited_hosts:
-                    visited_hosts.add(next_host)
-                current_url = next_url
+                current_url = _next_hop(current_url, location, redirect_index)
                 continue
             last_headers = merge_headers(response.headers.items())
             mime_type = last_headers.get("Content-Type", "") or ""
@@ -198,6 +208,59 @@ def download_url(
                 headers=last_headers,
             )
     raise RemoteTransportError(f"Too many redirects (>{_MAX_REDIRECTS})")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Hand every redirect back as an ``HTTPError`` so each hop is checked here."""
+
+    def redirect_request(self, *_args: object, **_kwargs: object) -> None:
+        return None
+
+
+def _open_direct(
+    request: urllib.request.Request, *, timeout: float, context: ssl.SSLContext
+) -> Any:
+    """Open one hop without following its redirect (the hop loop does that).
+
+    Only ``http``/``https`` addresses reach here: the first is checked by
+    :func:`download_url` and every later one by :func:`_next_hop`.
+    """
+    opener = urllib.request.build_opener(
+        _NoRedirect(), urllib.request.HTTPSHandler(context=context)
+    )
+    return opener.open(request, timeout=timeout)
+
+
+def _open_public(request: urllib.request.Request, *, timeout: float) -> Any:
+    """Open one redirect hop on the public internet only, pinned to the checked address."""
+    from quill.core.net_public import open_public_once
+
+    return open_public_once(request, timeout=timeout)
+
+
+def _next_hop(current_url: str, location: str | None, redirect_index: int) -> str:
+    """Where a redirect leads, checked before anything is sent there (#4695 C228).
+
+    Refuses a redirect with no ``Location``, one past :data:`_MAX_REDIRECTS`,
+    one to anything but ``http``/``https``, one carrying a user name or
+    password, and one that drops from ``https`` to plain ``http``.
+    """
+    if not location:
+        raise RemoteTransportError("Server returned a redirect with no Location header")
+    if redirect_index >= _MAX_REDIRECTS:
+        raise RemoteTransportError(f"Too many redirects (>{_MAX_REDIRECTS})")
+    next_url = urllib.parse.urljoin(current_url, location.strip())
+    parts = urllib.parse.urlsplit(next_url)
+    scheme = parts.scheme.lower()
+    if scheme not in {"http", "https"}:
+        raise RemoteTransportError(f"The address redirected to an unsupported kind: {scheme!r}")
+    if parts.username is not None or parts.password is not None or not parts.hostname:
+        raise RemoteTransportError("The address redirected somewhere QUILL will not open.")
+    if urllib.parse.urlsplit(current_url).scheme.lower() == "https" and scheme == "http":
+        raise RemoteTransportError(
+            "The secure address redirected to an insecure one, so QUILL stopped."
+        )
+    return next_url
 
 
 def _stream_to_file(

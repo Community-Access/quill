@@ -18,13 +18,15 @@ set and the suggestion corpus.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
 import re
 import threading
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
 from dataclasses import dataclass
 from difflib import get_close_matches
+from functools import lru_cache
 from pathlib import Path
 
 # The language catalogue lives in spell_languages (a GATE-11 extraction). The
@@ -210,7 +212,12 @@ _LENGTH_BUCKETS_BY_WORDLIST_ID: dict[int, dict[int, list[str]]] = {}
 # the cache automatically.
 #: Keyed on the text, the dictionary, and the spell rule and extension the
 #: file name picked, because the same text checks differently as a script.
-_MISSPELLINGS_CACHE: dict[tuple[str, int, str, str], list[Misspelling]] = {}
+#: Bounded LRU keyed on a digest, not the text itself (#4694 row 14): an
+#: unbounded dict keyed on whole documents kept every version of every
+#: document typed since the last reset alive.
+_MISSPELLINGS_CACHE: OrderedDict[tuple[bytes, int, str, str], list[Misspelling]] = OrderedDict()
+_MISSPELLINGS_CACHE_MAX = 32
+_MISSPELLINGS_LOCK = threading.Lock()
 
 
 @dataclass(frozen=True, slots=True)
@@ -325,7 +332,8 @@ def reset_caches() -> None:
         _ENCHANT_TRIED = False
     with _LENGTH_BUCKETS_LOCK:
         _LENGTH_BUCKETS_BY_WORDLIST_ID.clear()
-    _MISSPELLINGS_CACHE.clear()
+    with _MISSPELLINGS_LOCK:
+        _MISSPELLINGS_CACHE.clear()
 
 
 def backend_info() -> BackendInfo:
@@ -384,7 +392,7 @@ def is_known_word(token: str, extra: set[str] | frozenset[str] | None = None) ->
     if not token:
         return True
     lowered = token.lower()
-    if extra and lowered in {item.lower() for item in extra}:
+    if extra and lowered in _lowered_dictionary(extra):
         return True
     enchant_dict = _try_enchant()
     if enchant_dict is not None:
@@ -407,6 +415,18 @@ def is_known_word(token: str, extra: set[str] | frozenset[str] | None = None) ->
     if wordlist:
         return lowered in wordlist
     return lowered in _STUB_WORDS
+
+
+def _lowered_dictionary(extra: set[str] | frozenset[str]) -> frozenset[str]:
+    """*extra* lower-cased; built once per dictionary, not once per word (#4694 row 14)."""
+    if isinstance(extra, frozenset):
+        return _lowered_frozen(extra)
+    return frozenset(item.lower() for item in extra)
+
+
+@lru_cache(maxsize=8)
+def _lowered_frozen(extra: frozenset[str]) -> frozenset[str]:
+    return frozenset(item.lower() for item in extra)
 
 
 def _suffix_of(filename: str | Path | None) -> str:
@@ -439,17 +459,23 @@ def list_misspellings(
     or markup only the strings, comments and text are. The scan runs over a
     same-length mask, so every offset is still an offset in *text*.
     """
-    dictionary_key = frozenset(item.lower() for item in dictionary)
-    cache_key = (text, hash(dictionary_key), spell_kind_for(filename), _suffix_of(filename))
-    cached = _MISSPELLINGS_CACHE.get(cache_key)
-    if cached is not None:
-        return list(cached)
+    dictionary_key = _lowered_dictionary(dictionary)
+    digest = hashlib.blake2b(text.encode("utf-8", "surrogatepass"), digest_size=20).digest()
+    cache_key = (digest, hash(dictionary_key), spell_kind_for(filename), _suffix_of(filename))
+    with _MISSPELLINGS_LOCK:
+        cached = _MISSPELLINGS_CACHE.get(cache_key)
+        if cached is not None:
+            _MISSPELLINGS_CACHE.move_to_end(cache_key)
+            return list(cached)
     misspellings: list[Misspelling] = []
     for match in _WORD_PATTERN.finditer(masked_for_checking(text, filename)):
         token = match.group(0)
         if not is_known_word(token, dictionary_key):
             misspellings.append(Misspelling(word=token, start=match.start(), end=match.end()))
-    _MISSPELLINGS_CACHE[cache_key] = misspellings
+    with _MISSPELLINGS_LOCK:
+        _MISSPELLINGS_CACHE[cache_key] = misspellings
+        while len(_MISSPELLINGS_CACHE) > _MISSPELLINGS_CACHE_MAX:
+            _MISSPELLINGS_CACHE.popitem(last=False)
     return list(misspellings)
 
 
@@ -584,11 +610,12 @@ def next_misspelling(
     # Then skip any whole-word match that doesn't begin strictly after the
     # cursor. This is O(distance-to-next-mistake) rather than O(N).
     scan_from = max(0, cursor)
+    lowered = _lowered_dictionary(dictionary)  # once, not per word (#4694 row 14)
     for match in _WORD_PATTERN.finditer(text, scan_from):
         if match.start() <= cursor:
             continue
         token = match.group(0)
-        if not is_known_word(token, dictionary) and word_is_checkable(
+        if not is_known_word(token, lowered) and word_is_checkable(
             text, match.start(), match.end(), filename
         ):
             return Misspelling(word=token, start=match.start(), end=match.end())
@@ -599,12 +626,17 @@ def previous_misspelling(
     text: str, cursor: int, dictionary: set[str], *, filename: str | Path | None = None
 ) -> Misspelling | None:
     previous: Misspelling | None = None
-    scan_until = max(0, cursor)
-    for match in _WORD_PATTERN.finditer(text, 0, scan_until):
+    lowered = _lowered_dictionary(dictionary)  # once, not per word (#4694 row 14)
+    # No endpos (#3104): with the string cut off at the caret, a good word the
+    # caret sits inside ("neces|sary") matched as the fragment "neces" and was
+    # reported as misspelled. Scanning on lets the regex see the whole word, and
+    # a word that runs past the caret is not behind it -- the same line
+    # no_misspelling_message draws (``end <= cursor``) when it counts.
+    for match in _WORD_PATTERN.finditer(text, 0):
         if match.end() > cursor:
             break
         token = match.group(0)
-        if not is_known_word(token, dictionary) and word_is_checkable(
+        if not is_known_word(token, lowered) and word_is_checkable(
             text, match.start(), match.end(), filename
         ):
             previous = Misspelling(word=token, start=match.start(), end=match.end())

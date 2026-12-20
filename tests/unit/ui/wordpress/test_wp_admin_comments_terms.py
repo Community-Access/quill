@@ -83,8 +83,8 @@ def test_approve_sends_the_status_and_drops_the_row(wp, wp_site, wp_dialogs):
     _site(wp_site, comments=[_comment(1)])
     wp_site.on("POST", f"{API}/comments/1", _comment(1, status="approved"))
     wp.cmd_comments()
-    rows = wp_dialogs.press("&Approve", 0)
-    assert rows == []
+    assert wp_dialogs.press("&Approve", 0) is None  # the list waits for the site
+    assert wp_dialogs.window["rows"] == []
     assert wp_site.body(wp_site.sent("POST", f"{API}/comments/1")[0]) == {"status": "approve"}
     assert wp.host.announced[-1] == "Comment from Ann approved."
 
@@ -154,11 +154,11 @@ def test_edit_saves_the_new_text(wp, wp_site, wp_dialogs):
     wp_site.on("POST", f"{API}/comments/1", _comment(1))
     wp_dialogs.answer("ask_text", "Fixed spelling")
     wp.cmd_comments()
-    rows = wp_dialogs.press("Edit...", 0)
+    wp_dialogs.press("Edit...", 0)
     assert wp_site.body(wp_site.sent("POST", f"{API}/comments/1")[0]) == {
         "content": "Fixed spelling"
     }
-    assert "Fixed spelling" in rows[0]
+    assert "Fixed spelling" in wp_dialogs.window["rows"][0]
 
 
 def test_edit_unchanged_sends_nothing(wp, wp_site, wp_dialogs):
@@ -185,7 +185,8 @@ def test_approve_all_confirms_with_the_count(wp, wp_site, wp_dialogs):
     assert wp_dialogs.press("Approve All...", None) is None  # cancelled
     assert wp_site.sent("POST", f"{API}/comments/1") == []
     wp_dialogs.answer("confirm", True)
-    assert wp_dialogs.press("Approve All...", None) == []
+    assert wp_dialogs.press("Approve All...", None) is None
+    assert wp_dialogs.window["rows"] == []
     assert "Approve 2" in wp_dialogs.asked("confirm")[-1]["yes_label"]
     assert wp.host.announced[-1] == "2 comments approved on Community Radio."
 
@@ -292,8 +293,8 @@ def test_add_rename_merge_and_delete_terms(wp, wp_site, wp_dialogs):
     assert "Category Shows added to Community Radio." in wp.host.said
     wp_site.on("POST", f"{API}/categories/2", _term(2, "Gigs"))
     wp_dialogs.answer("ask_text", "Gigs")
-    rows = wp_dialogs.press("Rename...", 1)
-    assert rows[1].startswith("Gigs")
+    wp_dialogs.press("Rename...", 1)
+    assert wp_dialogs.window["rows"][1].startswith("Gigs")  # once the site confirmed
     # deleting the default is refused with the reason
     assert wp_dialogs.press("Delete...", 0) is None
     assert "default category" in wp.host.announced[-1]
@@ -330,8 +331,8 @@ def test_convert_category_to_tag(wp, wp_site, wp_dialogs):
     assert wp_dialogs.press("Convert to Tag...", 0) is None  # the default
     assert "cannot become a tag" in wp.host.announced[-1]
     wp_dialogs.answer("confirm", True)
-    rows = wp_dialogs.press("Convert to Tag...", 1)
-    assert len(rows) == 1
+    wp_dialogs.press("Convert to Tag...", 1)
+    assert len(wp_dialogs.window["rows"]) == 1  # redrawn once the site confirmed (#4698 row 10)
     batch = wp_site.body(wp_site.sent("POST", "/wp-json/batch/v1")[0])
     assert batch["requests"][0]["body"] == {"categories": [1], "tags": [5, 7]}
     assert wp.host.announced[-1] == "Events is now a tag on Community Radio; 1 post moved."
@@ -414,9 +415,9 @@ def test_make_default_sets_the_setting(wp, wp_site, wp_dialogs):
     wp_site.on("POST", f"{API}/settings", {"default_category": 2})
     wp_dialogs.answer("ask_choice", 0).answer("confirm", True)
     wp.cmd_manage_terms()
-    rows = wp_dialogs.press("Make Default...", 1)
+    wp_dialogs.press("Make Default...", 1)
     assert wp_site.body(wp_site.sent("POST", f"{API}/settings")[0]) == {"default_category": 2}
-    assert rows[1].endswith("the default")
+    assert wp_dialogs.window["rows"][1].endswith("the default")  # once confirmed (#4698 row 10)
     assert wp.host.announced[-1] == "Events is now the default category on Community Radio."
 
 
@@ -429,3 +430,33 @@ def test_an_editor_is_not_offered_the_default_category(wp, wp_site, wp_dialogs):
     assert "Make De&fault..." not in labels
     assert wp_site.sent("GET", f"{API}/settings") == []
     assert dlg.CLOSE is not None
+
+
+# #4698 row 29: the list changes only once the site has confirmed the change.
+
+
+def test_a_refused_moderation_keeps_the_comment_listed(wp, wp_site, wp_dialogs):
+    _site(wp_site, comments=[_comment(1)])
+    wp.cmd_comments()
+    before = list(wp_dialogs.window["rows"])
+    assert wp_dialogs.press("&Approve", 0) is None  # never a list without the comment
+    assert wp_dialogs.window["rows"] == before
+    assert "approved" not in wp.host.announced[-1]
+    assert "The list still shows the site as it is." in wp.host.announced[-1]
+
+
+def test_a_refused_edit_keeps_the_old_text(wp, wp_site, wp_dialogs):
+    _site(wp_site, comments=[_comment(1)])
+    wp_dialogs.answer("ask_text", "Fixed spelling")
+    wp.cmd_comments()
+    assert wp_dialogs.press("Edit...", 0) is None
+    assert "Fixed spelling" not in wp_dialogs.window["rows"][0]
+    assert "saved" not in wp.host.announced[-1]
+
+
+def test_a_refused_approve_all_keeps_every_comment(wp, wp_site, wp_dialogs):
+    _site(wp_site, comments=[_comment(1), _comment(2)])
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_comments()
+    assert wp_dialogs.press("Approve All...", None) is None
+    assert len(wp_dialogs.window["rows"]) == 2

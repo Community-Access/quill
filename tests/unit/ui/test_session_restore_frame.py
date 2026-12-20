@@ -71,6 +71,7 @@ class _Asked(list):  # type: ignore[type-arg]
     def __init__(self) -> None:
         super().__init__()
         self.modes: list[str] = []
+        self.announcers: list = []
 
 
 def _answer(monkeypatch, answer: SessionRestoreAnswer) -> _Asked:
@@ -86,8 +87,10 @@ def _answer(monkeypatch, answer: SessionRestoreAnswer) -> _Asked:
         entries: tuple[SessionEntry, ...],
         *,
         mode: str = ASK_WHEN_IT_MATTERS,
+        announce=None,
     ) -> SessionRestoreAnswer:
         asked.append(entries)
+        asked.announcers.append(announce)
         asked.modes.append(mode)
         return answer
 
@@ -116,6 +119,9 @@ def test_three_files_bring_the_chooser_up(monkeypatch, three: list[str]) -> None
 
     assert len(asked) == 1
     assert host.opened == [Path(three[1])]
+    # Forget says what it did while the window is open, through QUILL's
+    # announcement service (#4712 row 19).
+    assert asked.announcers == [host._announce]
 
 
 def test_a_file_that_moved_brings_it_up_on_its_own(monkeypatch, tmp_path: Path) -> None:

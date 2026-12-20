@@ -110,6 +110,17 @@ class CodeToken:
     visible_end: int
     pair_index: int | None = None  # index of the matching ON/OFF partner
     attrs: dict[str, str] = field(default_factory=dict)
+    # A TEXT run's own editor offset for each character (#2994). A run only
+    # breaks when attributes change, so markup that changes none (``**a****b**``,
+    # ``[a](u)[b](u)``) sits inside it and ``markup_start + i`` lands in that
+    # markup. Empty means the characters are contiguous from ``markup_start``.
+    markup_offsets: tuple[int, ...] = ()
+
+    def char_markup_offset(self, index: int) -> int:
+        """Editor offset of the run's ``index``-th visible character."""
+        if 0 <= index < len(self.markup_offsets):
+            return self.markup_offsets[index]
+        return self.markup_start + index
 
     @property
     def is_code(self) -> bool:
@@ -183,33 +194,35 @@ class _StreamBuilder:
         self._markup_len = markup_len
         self._plain_len = plain_len
         self._run: list[str] = []
-        self._run_md_start = 0
-        self._run_md_last = 0
+        self._run_md: list[int] = []
         self._run_vis_start = 0
 
     def add_to_run(self, char: str, md_offset: int, plain_offset: int) -> None:
         if not self._run:
-            self._run_md_start = md_offset
             self._run_vis_start = plain_offset
         self._run.append(char)
-        self._run_md_last = md_offset
+        self._run_md.append(md_offset)
 
     def flush_run(self) -> None:
         if not self._run:
             return
         text = "".join(self._run)
+        offsets = tuple(self._run_md)
+        contiguous = offsets == tuple(range(offsets[0], offsets[0] + len(offsets)))
         self.tokens.append(
             CodeToken(
                 kind=TokenKind.TEXT,
                 label=text,
                 spoken=text,
-                markup_start=self._run_md_start,
-                markup_end=self._run_md_last + 1,
+                markup_start=offsets[0],
+                markup_end=offsets[-1] + 1,
                 visible_start=self._run_vis_start,
                 visible_end=self._run_vis_start + len(text),
+                markup_offsets=() if contiguous else offsets,
             )
         )
         self._run = []
+        self._run_md = []
 
     def emit(self, token: CodeToken) -> None:
         self.flush_run()

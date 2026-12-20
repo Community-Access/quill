@@ -28,6 +28,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from quill.core.glow import audit_text
+from quill.core.markdown_fences import plausible_heading, trim_markdown_prose, tune_up_lines
 from quill.core.mermaid_a11y import check_mermaid
 from quill.core.plain_language import lint_plain_language
 
@@ -154,14 +155,14 @@ def build_plan(
         if transform is not None:
             transforms[step_id] = transform
 
-    lines = text.split("\n")
-
+    lines = tune_up_lines(text) if markup == "markdown" else text.split("\n")
+    prose = "\n".join(lines)
     _collect_structure_steps(lines, markup, add)
     _collect_alt_text_steps(text, lines, markup, add)
     _collect_link_text_steps(lines, markup, add)
     _collect_diagram_steps(text, markup, add)
-    _collect_plain_language_steps(text, lines, add)
-    _collect_cleanup_steps(text, add)
+    _collect_plain_language_steps(prose, lines, add)
+    _collect_cleanup_steps(prose, add, markup)
 
     steps.sort(
         key=lambda step: (
@@ -176,7 +177,7 @@ def build_plan(
         markup=markup,
         scope_label=scope_label,
         steps=tuple(steps),
-        findings_before=len(audit_text(text, markup)),
+        findings_before=len(audit_text(prose, markup)),
         _transforms=transforms,
     )
 
@@ -205,7 +206,8 @@ def apply_plan(
                 continue
         skipped.append(step)
 
-    findings_after = len(audit_text(updated, plan.markup))
+    after = "\n".join(tune_up_lines(updated)) if plan.markup == "markdown" else updated
+    findings_after = len(audit_text(after, plan.markup))
     report = build_run_report(
         plan,
         applied=tuple(applied),
@@ -331,9 +333,7 @@ def _describe_step(index: int, step: AgentStep) -> list[str]:
     return out
 
 
-# ---------------------------------------------------------------------------
 # Step collectors
-# ---------------------------------------------------------------------------
 
 
 def _collect_structure_steps(
@@ -345,7 +345,7 @@ def _collect_structure_steps(
         previous_level = 0
         for index, line in enumerate(lines):
             tight = re.match(r"^(#{1,6})([^\s#].*)$", line)
-            if tight is not None:
+            if tight is not None and plausible_heading(line):
                 marker = tight.group(1)
                 rest = tight.group(2)
                 add(
@@ -539,8 +539,8 @@ def _collect_plain_language_steps(
         )
 
 
-def _collect_cleanup_steps(text: str, add: Callable[..., None]) -> None:
-    if any(line != line.rstrip() for line in text.split("\n")):
+def _collect_cleanup_steps(text: str, add: Callable[..., None], markup: str) -> None:
+    if any(line != line.rstrip() for line in text.splitlines()):
         add(
             CATEGORY_CLEANUP,
             "Trim trailing whitespace",
@@ -549,13 +549,11 @@ def _collect_cleanup_steps(text: str, add: Callable[..., None]) -> None:
             "lines with trailing spaces",
             "lines without trailing spaces",
             None,
-            _trim_trailing_whitespace_transform,
+            trim_markdown_prose if markup == "markdown" else _trim_trailing_whitespace_transform,
         )
 
 
-# ---------------------------------------------------------------------------
 # Transforms (each operates on the full document text, order-stable)
-# ---------------------------------------------------------------------------
 
 
 def _markdown_heading_space_transform(line_index: int) -> _TransformFn:

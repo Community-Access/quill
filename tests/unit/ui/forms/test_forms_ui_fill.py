@@ -50,6 +50,14 @@ def test_defaults_start_filled_and_calculations_follow() -> None:
     assert session.worked_out("cost") == "15"
 
 
+def test_a_changed_calculation_is_said_with_its_new_value() -> None:
+    # #3700 / #4708 row 37: the worked-out field is away from focus, so say it.
+    session = _session()
+    assert session.answer("tickets", "3").sentence() == "Cost is now 15."
+    assert session.answer("tickets", "3").sentence() == ""  # unchanged: nothing said
+    assert session.answer("name", "Jo").sentence() == ""
+
+
 def test_next_stops_at_a_missing_answer_and_back_returns() -> None:
     session = _session()
     assert session.heading() == "Page 1 of 2"
@@ -71,6 +79,18 @@ def test_submit_sends_nothing_and_lists_each_answer() -> None:
     assert "Membership number: no answer" in summary
     assert "Cost: 10" in summary
     assert "Still needs an answer: Your name." in summary
+
+
+def test_the_report_never_reads_a_password_aloud() -> None:
+    """#3703: the window masks a password, so the spoken report must too."""
+    session = _session('bfl 1\nform "Login"\n\npassword #pw "Password"\ntext #who "Name"\n')
+    assert "Password: no answer" in session.summary()
+    session.answer("pw", "hunter2-secret")
+    session.answer("who", "Ada")
+    summary = session.summary()
+    assert "hunter2-secret" not in summary
+    assert "Password: set, hidden" in summary
+    assert "Name: Ada" in summary
 
 
 def test_each_translation_can_be_tried() -> None:
@@ -153,3 +173,9 @@ def test_submit_shows_the_report(window: Any, monkeypatch: pytest.MonkeyPatch) -
     window.on_submit()
     assert shown[0]["title"] == "What Would Be Sent"
     assert shown[0]["text"].startswith("Nothing was sent.")
+
+
+def test_answering_in_the_window_says_a_changed_calculation(window: Any) -> None:
+    window.answer("tickets", "4")
+    assert window.said == ["Cost is now 20."]
+    assert window.worked["cost"].GetValue() == "20"

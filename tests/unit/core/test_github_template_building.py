@@ -590,3 +590,28 @@ def test_a_surveyjs_file_starts_an_issue_form_and_says_what_it_left_out(tmp_path
     assert any("Sign" in line for line in report)
     with pytest.raises(ValueError, match="SurveyJS"):
         form_file_to_draft(str(tmp_path / "notes.txt"))
+
+
+def test_a_conflicted_draft_is_retried_against_the_file_as_it_is_now() -> None:
+    # #4698 row 1: the builder reopened with the stale sha, so every retry of
+    # the kept draft conflicted again.
+    from quill.core.github.template_save import state_for_retry
+
+    repo = _Repo("o/r", {".github/ISSUE_TEMPLATE/bug.yml": FORM})
+    plan = plan_save(repo, "o/r", ".github/ISSUE_TEMPLATE/bug.yml")
+    try:
+        save_template(repo, plan, FORM, expected_sha="an-older-sha")
+    except TemplateSaveConflict as conflict:
+        fresh_sha, fresh_plan = state_for_retry(repo, plan, "an-older-sha", conflict)
+    assert fresh_sha == "sha-0" and fresh_plan.current_sha == "sha-0"
+    save_template(repo, fresh_plan, FORM + "# mine\n", expected_sha=fresh_sha)
+    assert repo.writes == [("update", ".github/ISSUE_TEMPLATE/bug.yml", "main")]
+
+
+def test_another_failure_keeps_the_drafts_own_state() -> None:
+    from quill.core.github.template_save import state_for_retry
+
+    repo = _Repo("o/r", {".github/ISSUE_TEMPLATE/bug.yml": FORM})
+    plan = plan_save(repo, "o/r", ".github/ISSUE_TEMPLATE/bug.yml")
+    assert state_for_retry(repo, plan, "sha-x", TemplateSaveError("no")) == ("sha-x", plan)
+    assert state_for_retry(None, plan, "sha-x", TemplateSaveConflict("c")) == ("sha-x", plan)

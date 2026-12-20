@@ -21,7 +21,8 @@ WORDPRESS_ENTRIES: dict[str, str] = {
     # site checks: what was changed, so it can be put back.
     "core/wordpress/site_fixes.py::_write": "content",
     "core/wordpress/site_report.py::add": "content",
-    "ui/wordpress_structure_commands.py::_keep_bulk_record": "content",
+    "ui/wordpress_structure_commands.py::_push_bulk_record": "content",
+    "ui/wordpress_structure_commands.py::_settle_bulk_record": "content",
     # Earlier looks and logos kept on this computer to go back to.
     "core/wordpress/site_styles.py::keep_previous": "content",
     "core/wordpress/looks_history.py::remember": "content",

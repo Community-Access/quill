@@ -82,11 +82,16 @@ def _read(path: Path) -> dict[str, dict[str, int]]:
 
 
 def _int(value: object) -> int:
+    """A count, or 0 for anything that is not one -- ``Infinity`` included.
+
+    JSON's ``Infinity`` and ``NaN`` load as floats; ``int()`` of the first
+    raises OverflowError, which the record must survive (#3162).
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float, str)):
         return 0
     try:
         return int(value)
-    except ValueError:
+    except (ValueError, OverflowError):
         return 0
 
 
@@ -109,8 +114,8 @@ def record_request(
                 today.isoformat(), {"requests": 0, "input_tokens": 0, "output_tokens": 0}
             )
             slot["requests"] += 1
-            slot["input_tokens"] += max(0, int(input_tokens))
-            slot["output_tokens"] += max(0, int(output_tokens))
+            slot["input_tokens"] += max(0, _int(input_tokens))
+            slot["output_tokens"] += max(0, _int(output_tokens))
             oldest = today - timedelta(days=_KEEP_DAYS - 1)
             kept = {k: v for k, v in days.items() if date.fromisoformat(k) >= oldest}
             path.parent.mkdir(parents=True, exist_ok=True)

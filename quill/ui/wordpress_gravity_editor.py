@@ -133,7 +133,7 @@ class GravityFormEditor(wx.Dialog):
             (
                 "Ot&her Notifications and Confirmations...",
                 self.other_messages,
-                "The form's other emails and thank-you messages (complete.md 2.3).",
+                "The form's other notification emails and confirmation (thank-you) messages.",
             ),
         ):
             button = wx.Button(self, label=label)

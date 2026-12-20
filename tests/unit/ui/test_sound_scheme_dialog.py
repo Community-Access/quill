@@ -285,3 +285,151 @@ def test_a_rostered_list_keeps_the_catalogue_order() -> None:
     clipboard group sits should find it in the same place in either app."""
     lite = known_events("quilllite")
     assert lite == [event for event in known_events() if event in set(lite)]
+
+
+# ---------------------------------------------------------------------------
+# Switching schemes with unsaved per-event choices (#4489)
+
+
+def _with_second_scheme(built: _Window, tmp_path: Path) -> None:
+    other = tmp_path / "other"
+    other.mkdir()
+    built.dialog._schemes = [("Ink", ""), ("Other", str(other))]
+    built.dialog.scheme_choice.Set(["Ink", "Other"])
+    built.dialog.scheme_choice.SetSelection(0)
+
+
+def _answer(monkeypatch, answer: int) -> list[str]:
+    asked: list[str] = []
+
+    def fake_box(message, *_args, **_kwargs):
+        asked.append(message)
+        return answer
+
+    monkeypatch.setattr("quill.ui.sound_scheme_switch.show_message_box", fake_box)
+    return asked
+
+
+def test_switching_scheme_with_unsaved_choices_asks_and_no_keeps_them(
+    parent, tmp_path, monkeypatch
+) -> None:
+    built = _Window(parent, tmp_path)
+    try:
+        _with_second_scheme(built, tmp_path)
+        asked = _answer(monkeypatch, wx.NO)
+        built.select("document_saved")
+        built.dialog._silence()
+        built.dialog.scheme_choice.SetSelection(1)
+        built.dialog._on_scheme_chosen()
+        assert len(asked) == 1 and "1 event" in asked[0]
+        assert "document_saved" in built.dialog._draft.removed
+        assert built.dialog.scheme_choice.GetSelection() == 0
+        assert built.dialog._saved_pack == ""
+    finally:
+        built.close()
+
+
+def test_switching_scheme_after_confirming_drops_the_choices(parent, tmp_path, monkeypatch) -> None:
+    built = _Window(parent, tmp_path)
+    try:
+        _with_second_scheme(built, tmp_path)
+        asked = _answer(monkeypatch, wx.YES)
+        built.select("document_saved")
+        built.dialog._silence()
+        built.dialog.scheme_choice.SetSelection(1)
+        built.dialog._on_scheme_chosen()
+        assert len(asked) == 1
+        assert not built.dialog._draft.removed
+        assert built.dialog._saved_pack == str(tmp_path / "other")
+    finally:
+        built.close()
+
+
+def test_switching_scheme_with_nothing_unsaved_does_not_ask(parent, tmp_path, monkeypatch) -> None:
+    built = _Window(parent, tmp_path)
+    try:
+        _with_second_scheme(built, tmp_path)
+        asked = _answer(monkeypatch, wx.NO)
+        built.dialog.scheme_choice.SetSelection(1)
+        built.dialog._on_scheme_chosen()
+        assert asked == []
+        assert built.dialog._saved_pack == str(tmp_path / "other")
+    finally:
+        built.close()
+
+
+# ---------------------------------------------------------------------------
+# C211 (#4695): Save As asks before replacing a scheme saved under that name
+
+
+class _NamePrompt:
+    answer = ""
+
+    def __init__(self, *_args, **_kwargs) -> None:
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        return None
+
+    def ShowModal(self) -> int:
+        return wx.ID_OK
+
+    def GetValue(self) -> str:
+        return self.answer
+
+
+def _save_as(window, monkeypatch, name: str, reply: int) -> list[str]:
+    asked: list[str] = []
+
+    def fake_box(message, caption, style, parent=None, **_kw):
+        asked.append(caption)
+        return reply
+
+    _NamePrompt.answer = name
+    monkeypatch.setattr("quill.ui.sound_scheme_save.wx.TextEntryDialog", _NamePrompt)
+    monkeypatch.setattr("quill.ui.sound_scheme_save.show_message_box", fake_box)
+    window.dialog._save_as()
+    return asked
+
+
+def test_save_as_an_existing_name_asks_and_no_keeps_the_saved_scheme(
+    window, tmp_path, monkeypatch
+) -> None:
+    import json
+
+    from quill.core.sound_scheme import user_schemes
+
+    assert _save_as(window, monkeypatch, "Mine", wx.NO) == []  # a new name: no question
+    folder = user_schemes(tmp_path / "data")[0].path
+    before = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    window.dialog._draft.silence("document_saved")
+    assert _save_as(window, monkeypatch, "Mine", wx.NO) == ["Replace Scheme"]
+    after = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert after == before
+
+
+def test_save_as_an_existing_name_replaces_after_yes(window, tmp_path, monkeypatch) -> None:
+    import json
+
+    from quill.core.sound_scheme import user_schemes
+
+    _save_as(window, monkeypatch, "Mine", wx.NO)
+    window.dialog._draft.silence("document_saved")
+    assert _save_as(window, monkeypatch, "Mine", wx.YES) == ["Replace Scheme"]
+    schemes = user_schemes(tmp_path / "data")
+    assert [scheme.name for scheme in schemes] == ["Mine"]
+    events = json.loads((schemes[0].path / "manifest.json").read_text(encoding="utf-8"))["events"]
+    assert "document_saved" not in events
+
+
+def test_save_as_a_case_colliding_name_is_a_new_scheme_not_a_replace(
+    window, tmp_path, monkeypatch
+) -> None:
+    from quill.core.sound_scheme import user_schemes
+
+    _save_as(window, monkeypatch, "Calm", wx.NO)
+    assert _save_as(window, monkeypatch, "calm", wx.NO) == []
+    assert sorted(s.name for s in user_schemes(tmp_path / "data")) == ["Calm", "calm"]

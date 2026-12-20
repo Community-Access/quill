@@ -284,3 +284,40 @@ def test_number_lines_advanced_right_align_pads_with_spaces() -> None:
     # Right-aligned numbers share a common column width across all rendered numbers.
     widths = {len(line.split(".", 1)[0]) for line in lines}
     assert len(widths) == 1
+
+
+# --- #4694 row 12: Number Lines (Advanced) bounds ----------------------------------
+
+
+def test_number_lines_options_parses_and_bounds_the_form() -> None:
+    from quill.core.line_ops import number_lines_options
+
+    options, problem = number_lines_options({
+        "start": "3",
+        "increment": "2",
+        "style": "roman",
+        "pad_width": "",
+        "suffix": ") ",
+    })
+    assert problem == ""
+    assert options == {
+        "start": 3,
+        "increment": 2,
+        "style": "roman",
+        "pad_width": 0,
+        "suffix": ") ",
+        "align": "left",
+    }
+    assert number_lines_options({"start": "x"})[0] is None
+    assert number_lines_options({"pad_width": "33"})[1].startswith("Pad width")
+    assert number_lines_options({"start": "4000", "style": "roman"})[1].startswith("Roman")
+    assert number_lines_options({"increment": "2000000000"})[0] is None
+
+
+def test_number_lines_advanced_refuses_out_of_range_roman_and_padding() -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="Roman numbering would reach 4000"):
+        number_lines_advanced("a\nb", start=3999, style="roman")
+    with pytest.raises(ValueError, match="Pad width"):
+        number_lines_advanced("a", pad_width=10**8)

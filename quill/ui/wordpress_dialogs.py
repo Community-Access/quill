@@ -128,9 +128,8 @@ class ConnectSiteDialog(wx.Dialog):
         labelled_row(sizer, self, "&Kind of site:", self.kind)
         self.site_url = wx.TextCtrl(self, value=answer.site_url if answer else "")
         self.site_url.SetHelpText(
-            "The site's web address, for example https://example.org. QUILL only connects over "
-            "HTTPS, "
-            "so your password is never sent in the clear."
+            "Type the site address, for example https://example.org. In QuillPress, press "
+            "Enter for browser approval or fill in the username and application password."
         )
         labelled_row(sizer, self, "Site &address:", self.site_url)
         self.username = wx.TextCtrl(self, value=answer.username if answer else "")
@@ -504,11 +503,12 @@ class ReportDialog(wx.Dialog):
         apply_modal_ids(self)
 
     def _on_copy(self, _event: object) -> None:
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(self.text.GetValue()))
-            finally:
-                wx.TheClipboard.Close()
+        # Said once, and only when it is true (#4698 row 30).
+        from quill.platform.sr_announce import announce
+        from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+
+        ok = write_clipboard_text(wx, self.text.GetValue())
+        announce("Report copied." if ok else CLIPBOARD_FAILED)
 
 
 def show_report(

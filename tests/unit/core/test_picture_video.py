@@ -94,3 +94,15 @@ def test_upload_text_and_metadata(tmp_path):
     assert meta.startswith(";FFMETADATA1\ntitle=Episode 4") and meta.count("[CHAPTER]") == 3
     assert "END=200000" in meta
     assert video_name(Path("C:/x/show.m4a")).name == "show - video.mp4"
+
+
+def test_a_markers_file_that_is_not_utf8_says_so(tmp_path):
+    """Row 26 (#4714): a decode error is an actionable refusal, not a crash."""
+    markers = tmp_path / "show.markers.txt"
+    markers.write_bytes(b"00:00:15.0  Caf\xe9\n")
+    with pytest.raises(DemoRecordingError, match="not UTF-8 text"):
+        read_markers(markers)
+
+
+def test_a_missing_markers_file_gives_no_chapters(tmp_path):
+    assert read_markers(tmp_path / "nothing.markers.txt") == ()

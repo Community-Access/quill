@@ -98,6 +98,8 @@ _PHONE = re.compile(
 )
 _EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 _URL = re.compile(r"\b(?:https?://|www\.)[^\s<>()]+", re.IGNORECASE)
+# Sentence punctuation that ends a URL belongs to the sentence, not the address.
+_URL_TRAILING = re.compile(r"[.,;:!?'\"]+$")
 _ACRONYMS_THAT_ARE_WORDS = {"NASA", "RADAR", "LASER", "SCUBA", "NATO", "PIN", "ZIP"}
 
 
@@ -241,6 +243,19 @@ def _normalize_address(token: str, opts: TextNormalizationOptions) -> str:
     return f" {spoken}. "
 
 
+def _normalize_url(token: str, opts: TextNormalizationOptions) -> str:
+    """A URL spoken without the sentence punctuation that follows it (#2871).
+
+    "Visit https://example.com." must not say "example dot com dot", twice:
+    the trailing mark stays outside the address and ends the spoken form.
+    """
+    trail = _URL_TRAILING.search(token)
+    if trail is None:
+        return _normalize_address(token, opts)
+    spoken = _normalize_address(token[: trail.start()], opts).rstrip().rstrip(".")
+    return f"{spoken}{trail.group(0)} "
+
+
 # --- main ------------------------------------------------------------------ #
 
 
@@ -259,7 +274,7 @@ def normalize_for_tts(text: str, options: TextNormalizationOptions | None = None
         result = _PHONE.sub(_normalize_phone, result)
     if opts.addresses:
         result = _EMAIL.sub(lambda m: _normalize_address(m.group(0), opts), result)
-        result = _URL.sub(lambda m: _normalize_address(m.group(0), opts), result)
+        result = _URL.sub(lambda m: _normalize_url(m.group(0), opts), result)
 
     if opts.invisibles:
         result = _INVISIBLE_REMOVE.sub("", result)
@@ -299,6 +314,10 @@ def normalize_for_tts(text: str, options: TextNormalizationOptions | None = None
     if opts.fractions:
         for src, dst in _FRACTIONS.items():
             result = result.replace(src, f" {dst} ")
+    if opts.repeated_punctuation:
+        # Before the symbol pass, or a ===== rule is read as "equals equals ..."
+        # (#2867); an = in ordinary text is still spoken.
+        result = _RULE_LINE.sub("", result)
     if opts.symbols == "speak":
         for pattern, word in _CURRENCY:
             result = pattern.sub(word, result)
@@ -311,7 +330,6 @@ def normalize_for_tts(text: str, options: TextNormalizationOptions | None = None
         result = _EMOJI.sub("", result)
     if opts.repeated_punctuation:
         result = _REPEAT_PUNCT.sub(r"\1", result)
-        result = _RULE_LINE.sub("", result)
     if opts.citations:
         result = _CITATION.sub("", result)
     if opts.acronyms:

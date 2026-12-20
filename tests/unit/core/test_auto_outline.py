@@ -97,9 +97,25 @@ def test_remove_outline_numbers_is_a_no_op_on_unnumbered_text() -> None:
     assert remove_outline_numbers(text) == text
 
 
-def test_skipped_heading_level_fills_a_zero_placeholder() -> None:
-    # Level jumps from 1 straight to 3 with no intervening level 2.
+def test_skipped_heading_level_is_numbered_from_one() -> None:
+    # Level jumps from 1 straight to 3 with no intervening level 2 (Row 14).
     text = "# Top\n### Deep\n"
     result = apply_auto_outline(text)
     assert "# 1. Top" in result
-    assert "### 1.0.1. Deep" in result
+    assert "### 1.1.1. Deep" in result
+
+
+def test_skipped_levels_in_legal_style_have_no_empty_parts_and_are_stable() -> None:
+    text = "## Starts deep\n# Top\n### Deep\n"
+    once = apply_auto_outline(text, OutlineStyle.LEGAL)
+    assert once == "## I.A. Starts deep\n# II. Top\n### II.A.1. Deep\n"
+    assert apply_auto_outline(once, OutlineStyle.LEGAL) == once
+    assert remove_outline_numbers(once) == text
+
+
+def test_legal_style_is_stable_past_twenty_six_subsections() -> None:
+    text = "# Top\n" + "".join(f"## Part {n}\n" for n in range(1, 29))
+    once = apply_auto_outline(text, OutlineStyle.LEGAL)
+    assert "## I.AA. Part 27\n" in once
+    assert apply_auto_outline(once, OutlineStyle.LEGAL) == once
+    assert remove_outline_numbers(once) == text

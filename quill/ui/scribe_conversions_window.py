@@ -1,7 +1,8 @@
 """Conversions on This Computer: the family queue, in a modeless window (PRD 7.4, 12).
 
 Each app shows its own instance, read from the shared queue file (refreshed
-on the runner's events and every two seconds, for jobs another app runs).
+on the runner's events and every two seconds, for jobs another app runs --
+that periodic read happens on the task pool, never on the UI thread).
 Several files chosen together run one after another on their own (the
 exception Pneuma approved on 2026-11-21), so there is no Send Next File.
 
@@ -114,6 +115,14 @@ class ScribeConversionsWindow(wx.Frame):
         #: Each row's key ("job:<id>" or "set:<id>"), its item and its text.
         self._items: dict[str, Any] = {}
         self._texts: dict[str, str] = {}
+        #: The last queue read. Rows, Details and the buttons are drawn from it, so
+        #: moving between rows never reads the queue file (#4709 row 6).
+        self._jobs: dict[str, q.Job] = {}
+        self._sets: dict[str, Any] = {}
+        #: Bumped by every read on the UI thread, so a slower background read
+        #: started before it can never put older rows back.
+        self._generation = 0
+        self._tick_pending = False
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -168,7 +177,7 @@ class ScribeConversionsWindow(wx.Frame):
         self.Bind(wx.EVT_CLOSE, self._on_close)
         self.tree.Hide()  # shown by refresh() once there is a row
         self._timer = wx.Timer(self)
-        self.Bind(wx.EVT_TIMER, lambda _e: self.refresh(), self._timer)
+        self.Bind(wx.EVT_TIMER, lambda _e: self._tick(), self._timer)
         self.refresh()
 
     # ------------------------------------------------------------- showing
@@ -257,12 +266,41 @@ class ScribeConversionsWindow(wx.Frame):
         self.tree.Delete(item)
 
     def refresh(self, _job_id: str = "") -> None:
-        """Bring the rows up to date in place; never move focus or announce."""
+        """Bring the rows up to date in place; never move focus or announce.
+        Called on the runner's events and after a command: one queue read."""
         try:
-            jobs = self._controller.queue.jobs()
-            named = {made.id: made for made in self._controller.queue.sets()}
+            jobs, made = self._controller.queue.snapshot()
         except (OSError, TimeoutError):
             return
+        self._generation += 1
+        self._apply(jobs, made)
+
+    def _tick(self) -> None:
+        """The two-second refresh, for jobs another app runs. The queue file is
+        read on the controller's task pool, never on the UI thread, and only
+        one such read is ever outstanding (#4709 row 6)."""
+        if self._tick_pending:
+            return
+        self._tick_pending = True
+        generation = self._generation
+
+        def done(result: Any) -> None:
+            if not self:
+                return  # closed while the read ran
+            self._tick_pending = False
+            if generation == self._generation:
+                self._apply(*result)
+
+        def failed(_error: BaseException) -> None:
+            if self:
+                self._tick_pending = False  # an unreadable queue waits for the next tick
+
+        self._controller._background(self._controller.queue.snapshot, done, failed)
+
+    def _apply(self, jobs: list[q.Job], made: list[Any]) -> None:
+        named = {batch_set.id: batch_set for batch_set in made}
+        self._jobs = {job.id: job for job in jobs}
+        self._sets = named
         keys = {f"job:{job.id}" for job in jobs}
         keys |= {f"set:{set_id}" for set_id in named if any(j.batch == set_id for j in jobs)}
         for key in [k for k in self._items if k not in keys]:
@@ -310,6 +348,17 @@ class ScribeConversionsWindow(wx.Frame):
             pass
         return "", None
 
+    def _shown(self) -> tuple[str, Any]:
+        """What :meth:`selected` answers, from the last read rather than the file."""
+        kind, _sep, ident = self._key_of(self.tree.GetSelection()).partition(":")
+        found = self._sets.get(ident) if kind == "set" else self._jobs.get(ident)
+        return (kind, found) if found is not None else ("", None)
+
+    def _members(self, set_id: str) -> list[q.Job]:
+        """A set's documents, in the order chosen, from the last read."""
+        members = (job for job in self._jobs.values() if job.batch == set_id)
+        return sorted(members, key=lambda job: job.created)
+
     def selected_job(self) -> q.Job | None:
         kind, found = self.selected()
         return found if kind == "job" else None
@@ -317,14 +366,14 @@ class ScribeConversionsWindow(wx.Frame):
     def _show_details(self) -> None:
         if wx.Window.FindFocus() is self.details:
             return  # never rewrite what is being read
-        kind, found = self.selected()
+        kind, found = self._shown()
         text = ""
         if kind == "job" and found is not None:
             text = job_details(found)
         elif kind == "set" and found is not None:
             from quill.ui.scribe_set_details import set_details_text
 
-            text = set_details_text(found, self._controller.set_jobs(found.id))
+            text = set_details_text(found, self._members(found.id))
         if self.details.GetValue() != text:
             self.details.SetValue(text)
             self.details.SetInsertionPoint(0)
@@ -334,7 +383,7 @@ class ScribeConversionsWindow(wx.Frame):
         job = found if kind == "job" else None
         state = job.state if job is not None else ""
         if kind == "set" and found is not None:
-            states = {j.state for j in self._controller.set_jobs(found.id)}
+            states = {j.state for j in self._members(found.id)}
             rules = {
                 "open_folder": True,
                 "cancel_waiting": bool(states & (q.ACTIVE | q.NEEDS_PERSON)),
@@ -412,7 +461,7 @@ class ScribeConversionsWindow(wx.Frame):
             wx.CallAfter(self._next_steps, job)
             return
         elif method == "open_folder":
-            _open_folder(Path(job.folder))
+            _open_folder(Path(job.folder), controller.host.scribe_announce)
         elif method == "cancel_waiting":
             controller.cancel_waiting(job.id)
         elif method == "retry":
@@ -424,8 +473,7 @@ class ScribeConversionsWindow(wx.Frame):
         elif method == "ask_review":
             controller.ask_for_review(job.document_id, job.display_name)
         elif method == "copy_details":
-            _copy(job_details(job))
-            controller.host.scribe_announce("Details copied.")
+            controller.host.scribe_announce(_copied(job_details(job)))
         elif method == "remove":
             self._remove(f"job:{job.id}", job.display_name, lambda: controller.remove(job.id))
         self.refresh()
@@ -434,7 +482,7 @@ class ScribeConversionsWindow(wx.Frame):
         """A command on a set's row acts on the whole set, where that makes sense."""
         controller = self._controller
         if method == "open_folder":
-            _open_folder(Path(batch_set.folder))
+            _open_folder(Path(batch_set.folder), controller.host.scribe_announce)
         elif method == "cancel_waiting":
             controller.stop_waiting_set(batch_set.id)
         elif method == "retry":
@@ -444,8 +492,8 @@ class ScribeConversionsWindow(wx.Frame):
         elif method == "copy_details":
             from quill.ui.scribe_set_details import set_details_text
 
-            _copy(set_details_text(batch_set, controller.set_jobs(batch_set.id)))
-            controller.host.scribe_announce("Details copied.")
+            text = set_details_text(batch_set, controller.set_jobs(batch_set.id))
+            controller.host.scribe_announce(_copied(text))
         elif method == "remove":
             self._remove(
                 f"set:{batch_set.id}", batch_set.name, lambda: controller.remove_set(batch_set.id)
@@ -479,17 +527,22 @@ class ScribeConversionsWindow(wx.Frame):
         self._controller.host.scribe_announce(f"{name} removed from the list.")
 
 
-def _copy(text: str) -> None:
-    if wx.TheClipboard.Open():
-        try:
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
-        finally:
-            wx.TheClipboard.Close()
+def _copied(text: str) -> str:
+    """What Copy Details says: only "copied" when the text really landed."""
+    from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+
+    return "Details copied." if write_clipboard_text(wx, text) else CLIPBOARD_FAILED
 
 
-def _open_folder(folder: Path) -> None:
-    if folder.is_dir() and hasattr(os, "startfile"):
-        os.startfile(str(folder))  # noqa: S606 - the person's own download folder
+def _open_folder(folder: Path, say: Any) -> None:
+    """Open *folder*, or say why not: it used to do nothing at all (#4698 row 23)."""
+    if not folder.is_dir():
+        say(f"The folder {folder} is no longer there, so it was not opened.")
+        return
+    try:
+        os.startfile(str(folder))  # type: ignore[attr-defined]  # noqa: S606 - their own folder
+    except (AttributeError, OSError) as error:
+        say(f"The folder {folder} could not be opened. {getattr(error, 'strerror', '') or error}")
 
 
 _COMMAND_HELP = {

@@ -5,11 +5,6 @@ from collections.abc import Callable
 from html.parser import HTMLParser
 
 from quill.core.document import Document
-from quill.io.pandoc import (
-    PandocConversionError,
-    PandocUnavailableError,
-    convert_document_with_pandoc,
-)
 from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.spoken_name import set_spoken_name
 
@@ -216,6 +211,10 @@ class WordDocumentSurface:
         self._document = document
         self._on_change = on_change
         self._suspend_sync = False
+        # Typing in the Text tab marks the structure preview stale; it is
+        # rebuilt once when it is shown again, not from the whole buffer on
+        # every keystroke while it is hidden (#4518).
+        self._preview_stale = False
 
         wx = self._wx
         self.panel = wx.Panel(parent)
@@ -279,6 +278,7 @@ class WordDocumentSurface:
 
     def show_preview_mode(self) -> None:
         self._notebook.ChangeSelection(0)
+        self._refresh_preview_if_stale()
         self._mode_button.SetLabel("Use normal text editor")
         self._mode_label.SetLabel("Word structure view")
         self.preview.SetFocus()
@@ -302,7 +302,7 @@ class WordDocumentSurface:
         self._suspend_sync = True
         try:
             self.text_ctrl.ChangeValue(value)
-            self._refresh_preview()
+            self._update_preview()
         finally:
             self._suspend_sync = False
 
@@ -392,28 +392,54 @@ class WordDocumentSurface:
         else:
             self._mode_button.SetLabel("Use normal text editor")
             self._mode_label.SetLabel("Word structure view")
+            self._refresh_preview_if_stale()
 
     def _on_text_changed(self) -> None:
         if self._suspend_sync:
             return
-        self._refresh_preview(prefer_source=False)
+        self._update_preview()
         self._on_change()
 
-    def _refresh_preview(self, prefer_source: bool = True) -> None:
-        preview_text = self._render_preview_text(prefer_source=prefer_source)
-        self.preview.ChangeValue(preview_text)
+    def _update_preview(self) -> None:
+        self._preview_request = None
+        self._preview_stale = True
+        if not self.is_text_mode():
+            self._refresh_preview_if_stale()
 
-    def _render_preview_text(self, prefer_source: bool = False) -> str:
+    def _refresh_preview_if_stale(self) -> None:
+        """Show the newest unsaved text in the preview, once, on arrival."""
+        if not self._preview_stale:
+            return
+        self._preview_stale = False
+        # The source file can predate unsaved edits. Use the editor's existing
+        # accessible Markdown renderer on the current buffer in both cases.
         text = self.text_ctrl.GetValue()
-        source_html: str | None = None
-        if prefer_source and self._document.path is not None:
-            try:
-                converted = convert_document_with_pandoc(self._document.path, "html")
-            except (PandocUnavailableError, PandocConversionError, OSError, ValueError):
-                pass
-            else:
-                source_html = converted.text
-        return render_word_accessible_preview(text, source_html)
+        if len(text) <= 16384:
+            self.preview.ChangeValue(render_word_accessible_preview(text))
+            return
+
+        from quill.ui import off_thread
+        from quill.ui.surface_lifetime import window_is_going
+
+        token = self._preview_request = object()
+        self.preview.ChangeValue("Preparing Word view…")
+
+        def failed(_error: BaseException) -> None:
+            from quill.platform.sr_announce import announce
+
+            self._preview_stale = True
+            message = "Could not prepare Word view, switch to Text and try again."
+            self.preview.ChangeValue(message)
+            announce(message)
+
+        off_thread.run_off_thread(
+            lambda: render_word_accessible_preview(text),
+            self.preview.ChangeValue,
+            name="word-preview",
+            failed=failed,
+            current=lambda: self._preview_request is token,
+            alive=lambda: not window_is_going(self.panel),
+        )
 
     def _ensure_text_mode(self) -> None:
         if not self.is_text_mode():

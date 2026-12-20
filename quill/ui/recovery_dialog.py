@@ -22,6 +22,7 @@ reading.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import wx
@@ -31,6 +32,7 @@ from quill.core.recovery_triage import (
     Triage,
     describe_plan,
     is_untitled,
+    keep_window_phrase,
     row_label,
     summarise_recovery,
 )
@@ -72,7 +74,9 @@ class RecoveryAnswer:
     spoken: str = ""
 
 
-def ask_recovery(parent: object, result: Triage) -> RecoveryAnswer:
+def ask_recovery(
+    parent: object, result: Triage, *, announce: Callable[[str], None] | None = None
+) -> RecoveryAnswer:
     """Ask which of the recovered documents to restore, and which to drop.
 
     *result* is a :class:`~quill.core.recovery_triage.Triage`, so the rows are
@@ -94,7 +98,7 @@ def ask_recovery(parent: object, result: Triage) -> RecoveryAnswer:
     intro.SetHelpText(
         "How many documents had unsaved work when this app last closed, and what "
         "was folded away before the list was built -- identical copies, and "
-        "anything older than a month."
+        f"anything older than {keep_window_phrase(result.keep_days)}."
     )
     root.Add(intro, 0, wx.ALL, _PAD)
 
@@ -147,7 +151,7 @@ def ask_recovery(parent: object, result: Triage) -> RecoveryAnswer:
     # focusable, so it can be Tabbed to and read at the reader's own pace with
     # arrow keys, and a long StaticText can only be heard once, whole, when it
     # happens to be announced. TE_READONLY, so nothing here can be typed into.
-    summary_label = wx.StaticText(dialog, label="What this would &do:")
+    summary_label = wx.StaticText(dialog, label="&What this would do:")
     root.Add(summary_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
     summary = wx.TextCtrl(
         dialog,
@@ -290,6 +294,7 @@ def ask_recovery(parent: object, result: Triage) -> RecoveryAnswer:
             stale=result.stale,
             untitled=result.untitled,
             copies=result.copies,
+            keep_days=result.keep_days,
         )
 
     for box in boxes:
@@ -340,13 +345,19 @@ def ask_recovery(parent: object, result: Triage) -> RecoveryAnswer:
                 if not doomed:
                     # Says so rather than doing nothing: a button that answers
                     # silently is one somebody presses twice.
-                    intro.SetLabel("Nothing is checked, so nothing was discarded.")
+                    message = "Nothing is checked. Check a document to discard it."
+                    intro.SetLabel(message)
+                    if announce:
+                        announce(message)
                     continue
                 discarded.extend(doomed)
                 dropped = {id(slot) for slot in doomed}
                 live = [slot for slot in live if id(slot) not in dropped]
                 _refill()
-                intro.SetLabel(_after_discard(len(doomed), len(live)))
+                message = _after_discard(len(doomed), len(live))
+                intro.SetLabel(message)
+                if live and announce:
+                    announce(message)
                 if not live:
                     break
                 continue
@@ -390,7 +401,7 @@ def _after_discard(dropped: int, remaining: int) -> str:
     if remaining <= 0:
         return f"Discarded {dropped} {noun}. Nothing is left to offer."
     left = "1 document" if remaining == 1 else f"{remaining} documents"
-    return f"Discarded {dropped} {noun}. {left} still listed."
+    return f"Marked {dropped} {noun} for discard. {left} still listed."
 
 
 def _confirm_discard_all(parent: wx.Window, count: int) -> bool:

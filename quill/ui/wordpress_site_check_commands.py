@@ -27,6 +27,7 @@ from quill.core.wordpress import local as lc
 from quill.core.wordpress import page_audit as pa
 from quill.core.wordpress import site_fixes as sf
 from quill.core.wordpress import site_report as rpt
+from quill.core.wordpress.own_site import page_address_problem
 from quill.ui import wordpress_dialogs as dlg
 
 if TYPE_CHECKING:
@@ -131,13 +132,17 @@ class WordPressSiteCheckCommands:
         visitor: list[Any],
         start: int,
     ) -> None:
-        chunk = [p for p in pages[start : start + _CHUNK] if p.link]
+        linked = [p for p in pages[start : start + _CHUNK] if p.link]
+        # A page's link is the site's say-so and may name anything: only an
+        # https:// page on the site's own host is visited (#4695 C225).
+        chunk = [p for p in linked if not page_address_problem(p.link, profile.site_url)]
+        skipped = len(linked) - len(chunk)
 
         def work() -> list[pa.PageAudit] | BaseException:
             if not chunk:
                 return []
             try:
-                return pa.audit_urls([p.link for p in chunk])
+                return pa.audit_urls([p.link for p in chunk], site_url=profile.site_url)
             except (cdp.CdpError, cdp.BrowserMissingError, pa.AxeMissingError) as exc:
                 return exc
 
@@ -156,6 +161,11 @@ class WordPressSiteCheckCommands:
                     if f.outcome == "violation"
                 ]
                 visitor.append((_ref(page), rules))
+            if skipped:
+                self.host.announce(
+                    f"{plural(skipped, 'page')} not visited: {'its' if skipped == 1 else 'their'} "
+                    f"address is not an https:// page on {profile.name}."
+                )
             following = start + _CHUNK
             if following < len(pages):
                 self.host.announce(
@@ -482,18 +492,22 @@ class WordPressSiteCheckCommands:
             ):
                 return
 
-            def send() -> int:
-                # Chunk by chunk, so a later chunk failing still counts what went back.
+            def send() -> set[Key]:
                 stamps, _stopped = sf.send_updates(
                     api, [(i.kind, i.item_id, i.before) for i in safe]
                 )
-                return sum(1 for s in stamps if s)
+                return {
+                    (i.kind, i.item_id) for i, stamp in zip(safe, stamps, strict=True) if not stamp
+                }
 
-            def sent(count: int) -> None:
+            def sent(remaining: set[Key]) -> None:
+                count = len(safe) - len(remaining)
                 said = f"Put back {_pages(count)} on {profile.name}."
-                if count:
+                if changed:
+                    said += f" Left {_pages(len(changed))} alone because they changed."
+                if count or changed:
                     try:
-                        self._fix_store().mark_undone(profile.id, fix.id)
+                        self._fix_store().mark_undone(profile.id, fix.id, remaining=remaining)
                     except StoreUnreadableError as error:
                         said += f" {error.args[0]}"
                 if count < len(safe):

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
+
+import pytest
 
 from quill.core.watch_queue import (
     STATE_DONE,
@@ -325,3 +328,88 @@ def test_prime_of_own_output_is_not_counted_as_an_ignored_existing_file(tmp_path
     queue.prime(output, count=False)
     assert queue.primed_count() == 0
     assert queue.enqueue(output, "p1", "copy") is None
+
+
+class _RemovingLock:
+    """An RLock stand-in that runs a hook after every release: the gap in
+    which another worker can change the queue before an event is emitted."""
+
+    def __init__(self) -> None:
+        import threading
+
+        self._inner = threading.RLock()
+        self.after_release: Callable[[], None] | None = None
+
+    def __enter__(self) -> _RemovingLock:
+        self._inner.__enter__()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self._inner.__exit__(*exc)
+        if self.after_release is not None:
+            self.after_release()
+
+
+@pytest.mark.parametrize(
+    ("finish", "written_state", "event"),
+    [
+        (lambda q, i: q.mark_done(i), STATE_DONE, STATE_DONE),
+        (lambda q, i: q.mark_skipped(i), STATE_SKIPPED, STATE_SKIPPED),
+        (lambda q, i: q.mark_failed(i, "boom"), STATE_FAILED, "failed"),
+        (lambda q, i: q.retry(i), STATE_QUEUED, "retry"),
+    ],
+)
+def test_an_item_removed_right_after_it_is_written_does_not_break_the_event(
+    finish: Callable[[WatchQueue, str], object], written_state: str, event: str
+) -> None:
+    # #3123: the finishing calls re-read self._items[item_id] after releasing
+    # the lock, so another worker removing the item in that gap raised KeyError.
+    events: list[tuple[str, QueueItem | None]] = []
+    queue = WatchQueue(max_attempts=1, listener=lambda name, item: events.append((name, item)))
+    item = queue.enqueue(Path("a.txt"), "p1", "open")
+    assert item is not None
+    queue.claim_next()
+    if event == "retry":
+        queue.mark_failed(item.item_id, "first")
+    lock = _RemovingLock()
+    queue._lock = lock  # type: ignore[assignment]
+
+    def remove_once_written() -> None:
+        current = queue._items.get(item.item_id)
+        if current is not None and current.state == written_state:
+            queue._items.pop(item.item_id)
+
+    lock.after_release = remove_once_written
+    finish(queue, item.item_id)
+
+    name, emitted = events[-1]
+    assert name == event
+    assert emitted is not None and emitted.state == written_state
+
+
+@pytest.mark.parametrize("bad", ["inf", "-inf", "nan", float("inf"), float("nan"), "1e400"])
+def test_non_finite_times_and_counts_load_as_defaults(bad: object) -> None:
+    # #3123: int(inf) raised OverflowError, and an infinite not_before parked
+    # an item forever; a corrupt queue file must still load.
+    item = QueueItem.from_dict({
+        "item_id": "x",
+        "attempts": bad,
+        "not_before": bad,
+        "created_at": bad,
+    })
+    assert item.attempts == 0
+    assert item.not_before == 0.0
+    assert item.created_at == 0.0
+
+
+def test_non_finite_profile_numbers_load_as_defaults() -> None:
+    from quill.core.watch_profiles import WatchProfile
+
+    profile = WatchProfile.from_dict({
+        "profile_id": "p",
+        "min_size_bytes": float("inf"),
+        "min_age_seconds": "nan",
+    })
+    default = WatchProfile.from_dict({"profile_id": "p"})
+    assert profile.min_size_bytes == default.min_size_bytes
+    assert profile.min_age_seconds == default.min_age_seconds

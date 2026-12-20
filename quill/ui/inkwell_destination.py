@@ -130,7 +130,7 @@ class InkwellDestinationMixin:
         from quill.ui.quick_insert_dialog import QuickInsertDialog
 
         start = self._destination_now()
-        dlg = QuickInsertDialog(self.frame, self._library)
+        dlg = QuickInsertDialog(self.frame, self._library, self._announce)
         result = self._show_modal_dialog(dlg.dialog, "Quick Insert")
         chosen = dlg.chosen
         dlg.close()

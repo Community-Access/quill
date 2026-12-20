@@ -18,6 +18,7 @@ and the Workbench asks before saving.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -53,6 +54,39 @@ def _listed(value: Any) -> str:
 
 def _split(text: str) -> list[str]:
     return [p.strip() for p in text.replace("\n", ",").split(",") if p.strip()]
+
+
+_STRUCTURED = {"groups": dict, "ignore": list, "cooldown": dict}
+
+
+def _advanced(values: dict[str, Any]) -> dict[str, Any]:
+    result = {}
+    for key, kind in _STRUCTURED.items():
+        raw = str(values.get(key, "")).strip()
+        if not raw:
+            continue
+        try:
+            item = json.loads(raw)
+        except (ValueError, RecursionError):
+            raise ValueError(f"Check the JSON in {key} and try again.") from None
+        if not isinstance(item, kind):
+            raise ValueError(f"Use a JSON {'array' if kind is list else 'object'} for {key}.")
+        if key == "ignore" and any(
+            not isinstance(rule, dict) or not rule.get("dependency-name") for rule in item
+        ):
+            raise ValueError("Give each ignore rule a dependency-name.")
+        if key == "groups" and any(not isinstance(rule, dict) for rule in item.values()):
+            raise ValueError("Give each group a JSON object with its rules.")
+        result[key] = item
+    return result
+
+
+def _problem(values: dict[str, Any]) -> str:
+    try:
+        _advanced(values)
+    except ValueError as error:
+        return str(error)
+    return ""
 
 
 def entry_fields(entry: dict[str, Any]) -> list[Field]:
@@ -110,6 +144,32 @@ def entry_fields(entry: dict[str, Any]) -> list[Field]:
             str(entry.get("target-branch", "")),
             "Empty is the default branch.",
         ),
+        Field(
+            "reviewers",
+            "Reviewers:",
+            _listed(entry.get("reviewers")),
+            "Separate reviewer names with commas.",
+        ),
+        Field(
+            "registries",
+            "Registry names:",
+            _listed(entry.get("registries")),
+            "Existing registry names separated by commas, or * for all. Never enter secrets.",
+        ),
+        *(
+            Field(
+                key,
+                key.title() + " (JSON):",
+                json.dumps(entry[key], ensure_ascii=False, indent=2) if key in entry else "",
+                help_text,
+                "multiline",
+            )
+            for key, help_text in (
+                ("groups", 'Group rules, for example {"docs":{"patterns":["docs*"]}}.'),
+                ("ignore", 'Rules, for example [{"dependency-name":"example"}].'),
+                ("cooldown", 'Wait before updating, for example {"default-days":4}.'),
+            )
+        ),
         Field("labels", "Labels:", _listed(entry.get("labels")), "Separated by commas."),
     ]
 
@@ -150,6 +210,14 @@ def entry_from(values: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
         kept["labels"] = labels
     else:
         kept.pop("labels", None)
+    for key in ("reviewers", "registries", *_STRUCTURED):
+        if key in values:
+            kept.pop(key, None)
+    for key in ("reviewers", "registries"):
+        names = _split(str(values.get(key, "")))
+        if names:
+            kept[key] = "*" if key == "registries" and names == ["*"] else names
+    kept.update(_advanced(values))
     order = ["package-ecosystem", "directory", "directories", "schedule"]
     return {
         **{k: kept[k] for k in order if k in kept},
@@ -204,7 +272,7 @@ class DependabotDialog(_Sheet):
         self.refresh(0)
 
     def ask(self, title: str, fields: Sequence[Field]) -> dict[str, Any] | None:
-        return ask_fields(self.dialog, title, fields, announce=self._announce)
+        return ask_fields(self.dialog, title, fields, check=_problem, announce=self._announce)
 
     def refresh(self, select: int = -1) -> None:
         self.rows.set_rows([entry_summary(e) for e in self.draft.entries], select)

@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import queue
 import threading
-import time
 from collections.abc import Callable
 from typing import Any, Protocol
 
@@ -44,6 +43,7 @@ from quill.core.windows_dictation.engines import (
     vad_model_path,
 )
 from quill.core.windows_dictation.keep_up import IdleUnloader, KeepUpWatchdog
+from quill.core.windows_dictation.microphone_retry import reconnect, release_stream
 from quill.core.windows_dictation.model_catalog import downloadable
 from quill.core.windows_dictation.parser import RecognizedPhrase
 from quill.core.windows_dictation.reader_gate import reader_gate
@@ -410,6 +410,8 @@ class LocalDictationRecognizer(WorkerMixin):
         self._discard_requested = threading.Event()
         self._silent_blocks = 0  # consecutive all-zero blocks from the device
         self._device_lost = threading.Event()
+        self._stream_lock = threading.Lock()
+        self._watch_stop = threading.Event()
         self._watcher: threading.Thread | None = None
         #: Set by :meth:`start` when a downloaded model gave way to the built-in one.
         self.fallback_notice = ""
@@ -452,6 +454,8 @@ class LocalDictationRecognizer(WorkerMixin):
         vad = _vad(self._pause)
         self._microphone = microphone
         try:
+            self._watch_stop = threading.Event()
+            self._device_lost.clear()
             self._running.set()
             self._gate = self._reader_gate()  # reader_gate.py: not while the reader talks
             self._stream = self._open_stream()
@@ -478,6 +482,7 @@ class LocalDictationRecognizer(WorkerMixin):
 
     def stop(self) -> None:
         """Close the microphone and let the worker finish. Never raises."""
+        self._watch_stop.set()
         self._running.clear()
         self._close_stream()
         worker, self._worker = self._worker, None
@@ -527,13 +532,9 @@ class LocalDictationRecognizer(WorkerMixin):
         )
 
     def _close_stream(self) -> None:
-        stream, self._stream = self._stream, None
-        if stream is not None:
-            for step in (stream.stop, stream.close):
-                try:
-                    step()
-                except Exception:  # noqa: BLE001 - it is being released either way
-                    pass
+        with self._stream_lock:
+            stream, self._stream = self._stream, None
+        release_stream(stream)
 
     def _lose_microphone(self) -> None:
         """The worker's verdict: the device is gone. Say so once, then watch for it."""
@@ -543,27 +544,27 @@ class LocalDictationRecognizer(WorkerMixin):
         self._silent_blocks = 0
         self._close_stream()
         self._post(self._microphone_event, "on_microphone_lost")
+        stopped = self._watch_stop
         self._watcher = threading.Thread(
-            target=self._watch_for_device, name="dictation-microphone-watch", daemon=True
+            target=lambda: self._watch_for_device(stopped),
+            name="dictation-microphone-watch",
+            daemon=True,
         )
         self._watcher.start()
 
-    def _watch_for_device(self) -> None:
-        """Try the microphone every couple of seconds until a stream opens."""
-        while self._running.is_set() and self._device_lost.is_set():
-            time.sleep(_RETRY_SECONDS)
-            if not self._running.is_set():
-                return
-            try:
-                stream = self._open_stream()
-                stream.start()
-            except Exception:  # noqa: BLE001 - not back yet
-                continue
-            self._stream = stream
-            self._silent_blocks = 0
-            self._device_lost.clear()
+    def _watch_for_device(self, stopped: threading.Event) -> None:
+
+        def accept(stream: Any) -> bool:
+            with self._stream_lock:
+                if stopped.is_set() or stopped is not self._watch_stop:
+                    return False
+                self._stream = stream
+                self._silent_blocks = 0
+                self._device_lost.clear()
+                return True
+
+        if reconnect(stopped, _RETRY_SECONDS, self._open_stream, accept) and not stopped.is_set():
             self._post(self._microphone_event, "on_microphone_back")
-            return
 
     def _microphone_event(self, name: str) -> None:
         """Deliver a watchdog event to a listener that has it; the controller does."""

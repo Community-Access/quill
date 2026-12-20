@@ -222,7 +222,7 @@ def test_the_summary_leads_with_the_count_and_says_what_was_tidied(tmp_path: Pat
     said = summarise_recovery(result)
     assert said.startswith("Unsaved work from 1 document.")
     assert "66 identical copies" in said
-    assert "older than a month" in said
+    assert "older than 30 days" in said
 
 
 def test_tidying_is_never_silent_but_says_nothing_when_nothing_happened(
@@ -281,3 +281,20 @@ def test_opening_words_stops_at_the_count() -> None:
     assert opening_words_of_text("one two three", count=2) == "one two..."
     assert opening_words_of_text("one two", count=2) == "one two"
     assert opening_words_of_text("> - [x] **done** item") == "- x done item"
+
+
+def test_the_tidy_sentence_names_the_configured_keep_window(tmp_path: Path) -> None:
+    # #3001 (carried in #4718): recovery_keep_days is a setting, so a fixed
+    # "older than a month" was wrong for anybody who had changed it.
+    slots = [_slot(tmp_path, "new.txt", "body"), _slot(tmp_path, "old.txt", "gone", age_days=9)]
+    result = triage(slots, now=_NOW, keep_days=7)
+    said = summarise_recovery(result)
+    assert "older than 7 days" in said
+    assert "month" not in said
+    assert "older than 1 day dropped" in summarise_recovery(
+        triage(
+            [_slot(tmp_path, "a.txt", "a"), _slot(tmp_path, "b.txt", "b", age_days=3)],
+            now=_NOW,
+            keep_days=1,
+        )
+    )

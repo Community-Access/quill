@@ -57,7 +57,6 @@ import webbrowser
 from typing import TYPE_CHECKING
 
 from quill.core.github.items_provider import (
-    DEFAULT_PAGE_LIMIT,
     GitHubBranch,
     GitHubItem,
     GitHubItemsError,
@@ -67,7 +66,7 @@ from quill.core.github.items_provider import (
     GitHubRepoForkInfo,
 )
 from quill.core.github.references import GitHubReference
-from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, dialog_alive, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.github_items_dialog_ai import GitHubItemsAiMixin
 from quill.ui.github_items_dialog_branches import GitHubBranchActionsMixin
@@ -75,6 +74,7 @@ from quill.ui.github_items_dialog_copilot import GitHubItemsCopilotMixin
 from quill.ui.github_items_dialog_filter import GitHubQuickFilterMixin
 from quill.ui.github_items_dialog_housekeeping import GitHubItemsHousekeepingMixin
 from quill.ui.github_items_dialog_issue_templates import GitHubIssueTemplatesMixin
+from quill.ui.github_items_dialog_loading import GitHubItemsLoadingMixin
 from quill.ui.github_items_dialog_menus import GitHubItemsMenusMixin
 from quill.ui.github_items_dialog_navigation import GitHubNavigationMixin
 from quill.ui.github_items_dialog_reactions import GitHubItemsReactionsMixin
@@ -92,7 +92,6 @@ from quill.ui.github_items_view import (
     VIEW_ISSUES,
     VIEW_RELEASES,
     VIEW_RUNS,
-    VIEW_TAGS,
     VIEW_WORKFLOWS,
     VIEWS,
     item_detail,
@@ -102,8 +101,6 @@ from quill.ui.github_items_view import (
     parse_repo_reference,
     release_drill_status,
     row_cells,
-    sort_items,
-    view_label,
 )
 from quill.ui.spoken_name import set_spoken_name
 
@@ -112,6 +109,7 @@ if TYPE_CHECKING:
 
 
 class GitHubItemsDialog(
+    GitHubItemsLoadingMixin,
     GitHubItemsHousekeepingMixin,
     GitHubReferenceMixin,
     GitHubIssueTemplatesMixin,
@@ -591,6 +589,7 @@ class GitHubItemsDialog(
         try:
             show_modal_dialog(self.dialog, "GitHub Items", announce=self._announce)
         finally:
+            self._closed = True
             self._save_navigation_state()
             self.dialog.Destroy()
 
@@ -645,7 +644,7 @@ class GitHubItemsDialog(
         wx.CallAfter(self._on_fork_info_loaded, repo, info)
 
     def _on_fork_info_loaded(self, repo: str, info: GitHubRepoForkInfo) -> None:
-        if repo != self._repo:
+        if getattr(self, "_closed", False) or repo != self._repo:
             return  # the user moved on to a different repo before this returned
         self._fork_info = info
         self._upstream_btn.Enable(info.is_fork and bool(info.parent_full_name))
@@ -659,80 +658,6 @@ class GitHubItemsDialog(
             return
         self._repo_ctrl.SetValue(self._fork_info.parent_full_name)
         self._on_load(None)
-
-    def _reload(self) -> None:
-        if not self._repo:
-            return
-        limit = self._page * DEFAULT_PAGE_LIMIT
-        self._set_loading(True)
-        self._set_status(f"Loading {self._repo} ({view_label(self._view)})...")
-        self._clear_list()
-        threading.Thread(  # GATE-40-OK: items loader; bounded by limit (page * 30).
-            target=self._load_worker,
-            args=(self._repo, self._view, self._show, self._state, limit),
-            daemon=True,
-        ).start()
-
-    def _load_worker(self, repo: str, view: str, show: str, state: str, limit: int) -> None:
-        wx = self._wx
-        try:
-            rows = self._load_reference_rows(
-                repo,
-                view,
-                self._fetch(repo, view, show, state, limit),
-            )
-        except GitHubItemsError as exc:
-            wx.CallAfter(self._on_load_error, str(exc))
-            return
-        except Exception as exc:  # noqa: BLE001
-            wx.CallAfter(self._on_load_error, str(exc))
-            return
-        wx.CallAfter(self._on_rows_loaded, rows, view)
-
-    def _fetch(self, repo: str, view: str, show: str, state: str, limit: int) -> list[object]:
-        if view == VIEW_ISSUES:
-            if self._search_query:
-                # Advanced filtering: full GitHub search syntax, repo-scoped.
-                found = self._provider.search_items(repo, self._search_query, limit=limit)
-                return sort_items(found, self._sort)
-            out: list[object] = []
-            if show in ("issues", "both"):
-                out += self._provider.fetch_issues(repo, state=state, limit=limit)
-            if show in ("prs", "both"):
-                out += self._provider.fetch_pulls(repo, state=state, limit=limit)
-            return sort_items([r for r in out if isinstance(r, GitHubItem)], self._sort)
-        if view == VIEW_BRANCHES:
-            return self._provider.fetch_branches(repo, limit=limit)
-        if view == VIEW_COMMITS:
-            return self._provider.fetch_commits(repo, branch=self._drill_branch, limit=limit)
-        if view == VIEW_TAGS:
-            return self._provider.fetch_tags(repo, limit=limit)
-        if view == VIEW_RELEASES:
-            return self._provider.fetch_releases(repo, limit=limit)
-        if view == VIEW_WORKFLOWS:
-            return self._provider.fetch_workflows(repo, limit=limit)
-        if view == VIEW_RUNS:
-            return self._provider.fetch_workflow_runs(repo, limit=limit)
-        return []
-
-    def _on_rows_loaded(self, rows: list[object], view: str) -> None:
-        if view != self._view:
-            return  # a stale worker for a view the user already left
-        self._unfiltered_rows = rows
-        if self._repo:
-            self._saved.remember_repo(self._repo)
-        self._set_loading(False)
-        self._apply_quick_filter(move_focus=True)
-        self._restore_saved_selection()
-        self._select_initial_reference()
-        if self._resume_selection_missing:
-            self._update_navigation_buttons()
-            return
-        self._record_navigation_location()
-
-    def _on_load_error(self, message: str) -> None:
-        self._set_loading(False)
-        self._set_status(f"Error: {message}")
 
     def _on_more(self, _event: object) -> None:
         self._page += 1
@@ -1142,6 +1067,8 @@ class GitHubItemsDialog(
         ).start()
 
     def _on_batch_done(self, requested: int, errors: list[str]) -> None:
+        if not dialog_alive(self.dialog):  # finished after the window closed (#4704 Row 29)
+            return
         done = requested - len(errors)
         message = f"Batch change applied to {done} of {requested} item(s)."
         if errors:
@@ -1422,6 +1349,9 @@ class GitHubItemsDialog(
         self._more_btn.Enable(not loading)
 
     def _set_status(self, message: str, *, announce: bool = True) -> None:
+        # A worker's late answer must never touch a closed window's controls (#4704 Row 29).
+        if not dialog_alive(self.dialog):
+            return
         self._status.SetLabel(message)
         parent = self._status.GetParent()
         if parent is not None:

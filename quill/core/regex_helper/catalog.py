@@ -739,8 +739,11 @@ RECIPES: tuple[RegexRecipe, ...] = (
     ),
     RegexRecipe(
         name="Missing space after a comma",
-        pattern=r",(?=\S)",
-        explanation="Finds commas jammed against the next word with no space after them.",
+        # A letter must follow (#4714 row 36): "\S" also matched the comma in
+        # 1,000 and 3,14, and the replacement turned them into "1, 000".
+        pattern=r",(?=[^\W\d_])",
+        explanation="Finds commas jammed against the next word with no space after them. "
+        "A comma between digits, as in 1,000, is left alone.",
         sample="One,two and three,four need spaces.",
         category="Punctuation and dialogue",
         difficulty="intermediate",
@@ -897,8 +900,12 @@ RECIPES: tuple[RegexRecipe, ...] = (
     ),
     RegexRecipe(
         name="Missing space after a period",
-        pattern=r"\.(?=[A-Z])",
-        explanation="Finds a period jammed straight against the next sentence's capital letter.",
+        # Two lower-case letters before and a capitalised word after (#4714
+        # row 36): "\.(?=[A-Z])" also split U.S.A. into "U. S. A." and Mr.Smith
+        # is better left to the writer than guessed at.
+        pattern=r"(?<=[a-z]{2})\.(?=[A-Z][a-z])",
+        explanation="Finds a period jammed straight against the next sentence's capital letter. "
+        "Initials and abbreviations such as U.S.A. are left alone.",
         sample="It ended.Then it began again.",
         category="OCR and scan cleanup",
         difficulty="intermediate",
@@ -1073,8 +1080,11 @@ RECIPES: tuple[RegexRecipe, ...] = (
     ),
     RegexRecipe(
         name="Add a thousands comma",
-        pattern=r"\b(\d)(\d{3})\b",
-        explanation="Captures a four-digit number in two pieces so a comma can slide between them.",
+        # Not a year, and not the digits after a decimal point (#4714 row 36):
+        # "\b(\d)(\d{3})\b" turned 1999 into 1,999 and 3.1415 into 3.1,415.
+        pattern=r"(?<![\d.,])\b(?!(?:1[5-9]|20)\d\d\b)(\d)(\d{3})\b(?![.,]\d)",
+        explanation="Captures a four-digit number in two pieces so a comma can slide between them. "
+        "Years from 1500 to 2099 and decimals are left alone.",
         sample="About 5000 people attended.",
         category="Capture and replace",
         difficulty="intermediate",

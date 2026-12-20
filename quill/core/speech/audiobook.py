@@ -458,7 +458,8 @@ def build_audiobook(
     head/tail silence trim (when *trim_silence_files*), fade-in/fade-out
     (when *fade_in_ms* / *fade_out_ms*), and pitch-preserving tempo
     (*tempo* != 1.0). A failure in one step keeps the file's previous form
-    and the build continues — polish must never sink a book. Polish writes
+    and the build continues — polish must never sink a book — and the result
+    carries a note naming each such file and step (#3289). Polish writes
     to a per-chapter stage directory under the build's tempdir, so the
     caller's source files are never modified.
 
@@ -467,13 +468,19 @@ def build_audiobook(
     """
     import tempfile
 
-    from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg
-    from quill.core.speech.audio_edit import prepare_chapter_files
+    from quill.core.media.ffmpeg_run import (
+        FfmpegRun,
+        FfmpegRunError,
+        run_ffmpeg,
+        run_ffmpeg_cancellable,
+    )
+    from quill.core.speech.audio_edit import polish_failure_notes, prepare_chapter_files
     from quill.core.speech.chapters import (
         ChapterSection,
         compute_chapters,
         tag_exported_mp3,
     )
+    from quill.core.speech.encode_timeout import encode_timeout_seconds
     from quill.core.speech.ffmpeg import build_ffmetadata, find_ffmpeg
 
     fmt = output_format.strip().lower()
@@ -482,7 +489,13 @@ def build_audiobook(
     speakable = [c for c in chapters if c.path.is_file()]
     if not speakable:
         raise ValueError("No audio files to build an audiobook from.")
-    if cancel_event is not None and cancel_event.is_set():
+
+    # Cancel is honoured between polish files and during the encode, not just
+    # here: a long book's polish and master take many minutes (#2896).
+    def cancelled() -> bool:
+        return cancel_event is not None and cancel_event.is_set()
+
+    if cancelled():
         raise TranscodeError("Audiobook build cancelled.")
 
     ffmpeg = find_ffmpeg()
@@ -499,6 +512,7 @@ def build_audiobook(
         trim_silence_files or fade_in_ms > 0 or fade_out_ms > 0 or abs(float(tempo) - 1.0) > 1e-6
     )
     concat_paths: list[Path]
+    polish_failures: list[str] = []
     with tempfile.TemporaryDirectory(prefix="quill_audiobook_") as tmp:
         tmp_dir = Path(tmp)
         if want_polish:
@@ -513,6 +527,8 @@ def build_audiobook(
                 fade_out_ms=fade_out_ms,
                 tempo=float(tempo),
                 on_progress=on_progress,
+                cancelled=cancelled,
+                failures=polish_failures,
             )
         else:
             concat_paths = [p for c in speakable for p in c.all_paths if p.is_file()]
@@ -531,7 +547,7 @@ def build_audiobook(
             ],
             gap_ms=0,
         )
-        notes: list[str] = []
+        notes = polish_failure_notes(polish_failures, len(concat_paths))
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         if on_progress is not None:
@@ -559,11 +575,22 @@ def build_audiobook(
             map_chapters=(fmt == "m4b"),
             acx_normalize=acx_normalize,
         )
+        # A fixed half hour stopped a healthy long build (#2373).
+        timeout_s = encode_timeout_seconds(sum(durations), floor=1800.0)
         try:
-            completed = run_ffmpeg(args, timeout_seconds=1800.0)
+            completed: FfmpegRun | None
+            if cancel_event is None:
+                completed = run_ffmpeg(args, timeout_seconds=timeout_s)
+            else:
+                completed = run_ffmpeg_cancellable(
+                    args, timeout_seconds=timeout_s, cancelled=cancelled
+                )
         except FfmpegRunError as exc:
             staged_output.unlink(missing_ok=True)
             raise TranscodeError(exc.reason) from exc
+        if completed is None:  # cancelled: the book already there is untouched
+            staged_output.unlink(missing_ok=True)
+            raise TranscodeError("Audiobook build cancelled.")
 
     if completed.returncode != 0:
         staged_output.unlink(missing_ok=True)

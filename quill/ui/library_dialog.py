@@ -33,8 +33,10 @@ injectable, so the whole window is unit-testable with no network.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import wx
 
@@ -63,6 +65,36 @@ _SOURCES: list[tuple[str, tuple[str, ...]]] = [
 ]
 
 
+def _dispatch(work: Callable[[], None]) -> None:
+    threading.Thread(  # GATE-40-OK: bounded library request, completion via CallAfter
+        target=work, daemon=True
+    ).start()
+
+
+class _Job:
+    """Only one of cancellation and starting the final save can win."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.cancelled = threading.Event()
+        self.lock = threading.Lock()
+        self.saving = False
+
+    def cancel(self) -> bool:
+        with self.lock:
+            if self.saving:
+                return False
+            self.cancelled.set()
+            return True
+
+    def begin_save(self) -> bool:
+        with self.lock:
+            if self.cancelled.is_set():
+                return False
+            self.saving = True
+            return True
+
+
 class LibraryDialog(wx.Dialog):
     """Search a book library and open a chosen title in QUILL."""
 
@@ -85,6 +117,7 @@ class LibraryDialog(wx.Dialog):
         # Where the catalogue list lives. Separate from where books are saved:
         # one is a setting and the other is a folder somebody may well move.
         self._data_dir = Path(data_dir) if data_dir is not None else Path(dest_dir).parent
+        self._job: _Job | None = None
         self._search_fn = search_fn or library.search
         self._download_fn = download_fn or library.download_to_path
         self._announce = announce or getattr(parent, "_announce", lambda _t: None)
@@ -211,6 +244,9 @@ class LibraryDialog(wx.Dialog):
         self.SetSize(dip_size(self, 560, 520))
         self.query.SetFocus()
 
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._leaving)
+        self.Bind(wx.EVT_BUTTON, self._leaving, id=wx.ID_CANCEL)
+        self.Bind(wx.EVT_CLOSE, self._leaving)
         self.search_btn.Bind(wx.EVT_BUTTON, self._on_search)
         self.query.Bind(wx.EVT_TEXT_ENTER, self._on_search)
         from quill.ui.search_reset import bind_empty_query_reset
@@ -247,8 +283,63 @@ class LibraryDialog(wx.Dialog):
         idx = self.source.GetSelection()
         return _SOURCES[idx][1] if idx >= 0 else _SOURCES[0][1]
 
+    def _leaving(self, event: Any) -> None:
+        if event.GetEventObject() is self or event.GetId() == wx.ID_CANCEL:
+            if self._job:
+                self._job.cancel()
+                self._job = None
+        event.Skip()
+
+    def _cancel(self) -> None:
+        if self._job and self._job.cancel():
+            name = self._job.name
+            self._job = None
+            self.search_btn.SetLabel("&Search")
+            self._set_status(f"{name} cancelled.")
+        else:
+            self._set_status("The book is already being saved. Wait for it to finish.")
+
+    def _run(self, job: _Job, work: Callable[[], Any], success: Callable[[Any], None]) -> None:
+        self._job = job
+        self.search_btn.SetLabel("Cancel &Search" if job.name == "Search" else "Cancel &Save")
+
+        def finish(value: Any, error: str) -> None:
+            if self._job is not job:
+                return
+            self._job = None
+            self.search_btn.SetLabel("&Search")
+            if error:
+                hint = (
+                    "No results are shown. Try another source."
+                    if job.name == "Search"
+                    else "Try another format or folder."
+                )
+                self._set_status(f"{job.name} failed: {error.rstrip('.')}. {hint}")
+            else:
+                success(value)
+
+        def worker() -> None:
+            if job.cancelled.is_set():
+                return
+            try:
+                value = work()
+            except Exception as exc:
+                wx.CallAfter(
+                    finish,
+                    None,
+                    str(exc)
+                    if isinstance(exc, LibraryError) and str(exc)
+                    else "The request did not finish",
+                )
+            else:
+                wx.CallAfter(finish, value, "")
+
+        _dispatch(worker)
+
     def _reset_results(self) -> None:
         """Emptying the search field empties the results (search_reset.py)."""
+        if self._job and self._job.name == "Search":
+            self._cancel()
         if not self._results:
             return
         self._results = []
@@ -258,33 +349,33 @@ class LibraryDialog(wx.Dialog):
         self._set_status("Search cleared.")
 
     def _on_search(self, _e) -> None:
+        if self._job:
+            self._cancel()
+            return
         query = self.query.GetValue().strip()
         if not query:
             self._set_status("Type what to search for first.")
             return
+        # Forget the last search's books before this one runs: a failed search
+        # used to leave them, so the Show filter brought them back (#4698 row 17).
         self.results.Clear()
-        self._results = []
-        self._set_status("Searching the library...")
-        wx.BeginBusyCursor()
-        wx.SafeYield(self)
-        try:
-            books = self._search_fn(
-                query,
-                sources=self._selected_sources(),
-                safe_mode=self._safe_mode,
-                # Catalogues somebody added themselves are searched like any
-                # other source; the search facade never has to know they exist.
-                catalogs=catalogs_module.enabled_urls(catalogs_module.load(self._data_dir)),
-            )
-        except LibraryError as exc:
-            wx.EndBusyCursor()
-            self._set_status(f"Search failed: {exc}")
-            return
-        except Exception as exc:  # noqa: BLE001 - surface any error to the user
-            wx.EndBusyCursor()
-            self._set_status(f"Error: {exc}")
-            return
-        wx.EndBusyCursor()
+        self._results, self._works, self._shown = [], [], []
+        self._set_status("Searching the library. Press Alt+S to cancel.")
+        sources = self._selected_sources()
+        job = _Job("Search")
+        search = self._search_fn
+        data_dir, safe = self._data_dir, self._safe_mode
+
+        def work() -> list[Book]:
+            catalogs = catalogs_module.enabled_urls(catalogs_module.load(data_dir))
+            options: dict[str, Any] = {}
+            if search is library.search:
+                options["cancelled"] = job.cancelled.is_set
+            return search(query, sources=sources, safe_mode=safe, catalogs=catalogs, **options)
+
+        self._run(job, work, self._found)
+
+    def _found(self, books: list[Book]) -> None:
         self._results = books
         # One row per book, not one per library: four catalogues holding the same
         # title used to be four near-identical rows read out in full.
@@ -414,6 +505,9 @@ class LibraryDialog(wx.Dialog):
         return -1
 
     def _download(self, *, open_after: bool) -> None:
+        if self._job:
+            self._set_status("Wait for the current request or press Alt+S to cancel it.")
+            return
         book = self.selected_book()
         if book is None:
             self._set_status("Choose a book in the results first.")
@@ -425,20 +519,19 @@ class LibraryDialog(wx.Dialog):
             self._set_status(availability.describe(book))
             return
         fmt = self._chosen_format()
-        self._set_status(f"Downloading {book.title}...")
-        wx.BeginBusyCursor()
-        wx.SafeYield(self)
-        try:
-            path = self._download_fn(book, self._dest_dir, fmt=fmt, safe_mode=self._safe_mode)
-        except LibraryError as exc:
-            wx.EndBusyCursor()
-            self._set_status(f"Download failed: {exc}")
-            return
-        except Exception as exc:  # noqa: BLE001
-            wx.EndBusyCursor()
-            self._set_status(f"Error: {exc}")
-            return
-        wx.EndBusyCursor()
+        self._set_status(f"Downloading {book.title}. Press Alt+S to cancel.")
+        job = _Job("Download")
+        download, dest, safe = self._download_fn, self._dest_dir, self._safe_mode
+
+        def work() -> Path:
+            options: dict[str, Any] = {}
+            if download is library.download_to_path:
+                options["begin_save"] = job.begin_save
+            return download(book, dest, fmt=fmt, safe_mode=safe, **options)
+
+        self._run(job, work, lambda path: self._saved(book, path, open_after))
+
+    def _saved(self, book: Book, path: Path, open_after: bool) -> None:
         self._set_status(f"Saved {book.title} to {path}.")
         if open_after and self._on_open is not None:
             self._on_open(path)

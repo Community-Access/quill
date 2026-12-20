@@ -50,6 +50,12 @@ from quill.core.radio.mpv_devices import (  # noqa: F401 - re-exported for calle
     output_device_choices,
     parse_audio_device_list,
 )
+from quill.core.radio.mpv_stream_guard import (
+    PROTOCOL_WHITELIST,
+    STREAM_RECONNECT_OPTIONS,
+    is_stream_location,
+    stream_lavf_options,
+)
 from quill.ui.audio.mpv_engine import _MpvClient, find_libmpv, mpv_speed
 from quill.ui.radio.mpv_video_mixin import VideoOutputMixin
 
@@ -87,24 +93,10 @@ _POLL_MS = 200
 #: and reading as a dead stream. Thirty still errors a genuinely dead URL out
 #: quickly enough to be spoken while somebody is still listening for it.
 _NETWORK_TIMEOUT_SECONDS = 30
-#: ffmpeg-level reconnect, passed through to the demuxer as `stream-lavf-o`.
-#:
-#: Without these a **single** failed read is terminal: mpv reaches EOF, the poll
-#: reports ACTION_FINISHED, and a live station stops. That is the exact shape of
-#: the reported KFI fault -- iHeart serves those stations as HLS with a
-#: three-segment (30-second) window behind a per-listener redirect and a
-#: five-second token, so one missed playlist refresh drains the buffer and the
-#: audio simply runs out twenty to thirty seconds later.
-#:
-#: ``reconnect_streamed`` is the one that matters here: without it ffmpeg
-#: refuses to reconnect a non-seekable stream, which is every live station.
-#: ``reconnect_delay_max`` bounds the retry backoff so a genuinely dead server
-#: still fails rather than retrying forever behind a silent player -- the
-#: controller's own bounded reconnect (``live_reconnect.py``) is the layer that
-#: then speaks.
-_STREAM_LAVF_OPTIONS = (
-    "reconnect=1,reconnect_streamed=1,reconnect_on_network_error=1,reconnect_delay_max=30"
-)
+#: The ffmpeg reconnect options (the KFI fault) and the C216 protocol
+#: whitelist live in quill/core/radio/mpv_stream_guard.py.
+_STREAM_LAVF_OPTIONS = STREAM_RECONNECT_OPTIONS
+_PROTOCOL_WHITELIST = PROTOCOL_WHITELIST
 #: The live-radio DVR buffer's size and home are decided in
 #: ``quill.core.radio.timeshift`` (on disk since 2026-10-15, a listener-chosen
 #: length, capped in bytes); this engine only applies the plan.
@@ -210,7 +202,10 @@ class MpvRadioEngine(VideoOutputMixin):
         self._mpv.set_str("network-timeout", str(_NETWORK_TIMEOUT_SECONDS))
         # Self-heal a transient read failure instead of ending the stream.
         # Re-decided for every load (see load()), because YouTube must not get it.
-        self._mpv.set_str("stream-lavf-o", _STREAM_LAVF_OPTIONS)
+        self._mpv.set_str("stream-lavf-o", stream_lavf_options(True))
+        # C216: nested HLS opens obey the whitelist too; unsafe playlists stay off.
+        self._mpv.set_str("demuxer-lavf-o", _PROTOCOL_WHITELIST)
+        self._mpv.set_str("load-unsafe-playlists", "no")
         # Identify as Quill Radio (not the default "libmpv") in station logs
         # (quill-radio #6).
         from quill.core import http_client
@@ -367,6 +362,10 @@ class MpvRadioEngine(VideoOutputMixin):
         # station after a YouTube video would leave the station claiming a
         # timeline it does not have.
         self._bounded = False
+        if not is_stream_location(path):  # C216: no file:, smb:, data: ... ever reaches mpv
+            _log.warning("mpv load refused: not an http(s) stream location")
+            self._on_error("That stream could not be opened.")
+            return False
         try:
             # Live radio starts playing as soon as it can -- no pause-then-
             # play handshake (that is the audiobook engine's shape). Volume
@@ -386,9 +385,7 @@ class MpvRadioEngine(VideoOutputMixin):
             # client-wide option, and on a YouTube live stream they turn the
             # end of every five-second segment into a half-minute stall
             # (stream_headers._NO_STREAMED_RECONNECT has the measurements).
-            self._mpv.set_str(
-                "stream-lavf-o", _STREAM_LAVF_OPTIONS if wants_streamed_reconnect(path) else ""
-            )
+            self._mpv.set_str("stream-lavf-o", stream_lavf_options(wants_streamed_reconnect(path)))
             # And the same rule for the external audio track. Showing the
             # picture for a YouTube video sets ``audio-files`` to that video's
             # separate audio stream (YouTube serves the two apart) -- and

@@ -215,3 +215,23 @@ def test_delayed_status_survives_nested_windows_layout_and_refreshes_again(monke
     assert host.frame.bar.text == "Finished"
     assert host._statusbar_cells[0].button.GetLabel() == "Finished"
     assert spoken == ["Working", "Finished"]
+
+
+def test_failures_bypass_announcement_throttle(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    host = _host()
+    host.settings = SimpleNamespace(announcement_throttle_ms=60_000)
+    spoken: list[str] = []
+    monkeypatch.setattr("quill.ui.main_frame_statusbar.announce", spoken.append)
+    host._set_status("Working")
+    host._set_status("Could not save the document")
+    assert spoken == ["Working", "Could not save the document"]
+
+
+def test_tab_activation_flushes_outgoing_persistent_undo_and_skips_same_tab() -> None:
+    from pathlib import Path
+
+    source = Path("quill/ui/main_frame.py").read_text(encoding="utf-8")
+    assert 'flush = getattr(self, "flush_persistent_undo", None)' in source
+    assert 'if index == getattr(self, "_active_tab_index", -1)' in source

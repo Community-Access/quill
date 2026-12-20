@@ -232,6 +232,24 @@ def _parse_translation_response(response: str) -> tuple[str, str]:
     return translation, source_lang
 
 
+def _libretranslate_target(target: str) -> str:
+    """The ISO code LibreTranslate is asked for, or :class:`TranslationError`.
+
+    A language QUILL does not list is refused, never sent as English: the old
+    fallback turned a region code such as ``pt-BR`` or ``zh-TW`` (or any name
+    it did not know) into an English translation (4708 row 12).
+    """
+    wanted = (target or "").strip()
+    folded = wanted.casefold()
+    for name, code in SUPPORTED_LANGUAGES.items():
+        if folded in (name.casefold(), code.casefold()):
+            return code
+    raise TranslationError(
+        f"LibreTranslate cannot translate into {wanted or 'an unnamed language'}: it is "
+        "not a language QUILL knows. Choose a language from the list."
+    )
+
+
 def _translate_libretranslate(
     text: str,
     target: str,
@@ -239,7 +257,24 @@ def _translate_libretranslate(
     *,
     source: str = "",
 ) -> tuple[str, str]:
-    """Translate via a local LibreTranslate instance (*source* is an ISO code, or "")."""
+    """Translate via a local LibreTranslate instance (*source* is an ISO code, or "").
+
+    C220-C222 (#4695): the address is checked before any request -- https to
+    any host, plain http only to this computer, no other scheme -- so no
+    loader (job file, project profile, a typed field) can route text around
+    it. Consent for a host off this computer is asked by the caller's UI.
+    """
+    from quill.core.ai.libretranslate_destination import (
+        LibreTranslateDestinationError,
+        check_libretranslate_url,
+    )
+
+    try:
+        base_url = check_libretranslate_url(base_url)
+    except LibreTranslateDestinationError as exc:
+        raise TranslationError(str(exc.args[0] if exc.args else exc)) from exc
+    # Refused before anything is sent, the detect request included.
+    target_code = _libretranslate_target(target)
     endpoint = base_url.rstrip("/") + "/translate"
     # Detect source language first, unless the person named it
     detect_endpoint = base_url.rstrip("/") + "/detect"
@@ -265,7 +300,7 @@ def _translate_libretranslate(
     payload = json.dumps({
         "q": text,
         "source": source_lang if source_lang != "auto" else "auto",
-        "target": target if len(target) == 2 else SUPPORTED_LANGUAGES.get(target, "en"),
+        "target": target_code,
         "format": "text",
     }).encode()
     req = Request(

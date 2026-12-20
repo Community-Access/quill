@@ -49,7 +49,7 @@ def browse_shorts(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
     try:
         info = more._flat(f"{base}/shorts", page=page)
     except YouTubeRequestError as error:
-        if "not available" in str(error) or "did not answer" in str(error):
+        if more.tab_is_missing(error):
             return []
         raise
     rows, has_more = more._videos(info)

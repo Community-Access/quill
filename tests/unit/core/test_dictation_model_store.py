@@ -233,3 +233,48 @@ def test_the_only_way_out_is_the_shared_reviewed_downloader() -> None:
     assert "urlopen" not in source and "requests" not in source
     assert "download_verified" in source
     assert "model_store.py" in _REVIEWED_EGRESS["core/release_assets.py::_download_resumable"]
+
+
+# -- #4694 row 49: one app at a time per model, across the family --------------- #
+
+
+def test_another_apps_download_holds_the_model_against_download_and_remove(
+    root, monkeypatch
+) -> None:
+    from quill.core.file_lock import guarded_write
+
+    model = _model()
+    monkeypatch.setattr(model_store, "downloadable", lambda _id: model)
+    monkeypatch.setattr(model_store, "_TURN_TIMEOUT_S", 0.1)
+    model_store.download(model, fetch=_fake_fetch([]))
+    calls: list[str] = []
+    (root / "test-model" / "encoder.onnx").unlink()
+    # The OS lock alone stands in for another QuillVille process.
+    with guarded_write(root / ".locks" / "test-model", timeout_s=1.0, require_lock=True):
+        with pytest.raises(model_store.ModelDownloadError, match="another QuillVille app"):
+            model_store.download(model, fetch=_fake_fetch(calls))
+        with pytest.raises(model_store.ModelDownloadError, match="another QuillVille app"):
+            model_store.remove(model.id)
+    assert calls == []
+    assert (root / "test-model" / "tokens.txt").exists()
+    model_store.download(model, fetch=_fake_fetch(calls))  # its turn now
+    assert calls == ["encoder.onnx"]
+
+
+def test_removing_a_model_while_it_downloads_is_refused(root, monkeypatch) -> None:
+    model = _model()
+    monkeypatch.setattr(model_store, "downloadable", lambda _id: model)
+    monkeypatch.setattr(model_store, "_TURN_TIMEOUT_S", 0.1)
+    refused: list[str] = []
+    inner = _fake_fetch([])
+
+    def fetch_and_remove(url, dest, **kwargs):
+        try:
+            model_store.remove(model.id)
+        except model_store.ModelDownloadError as error:
+            refused.append(str(error))
+        return inner(url, dest, **kwargs)
+
+    model_store.download(model, fetch=fetch_and_remove)
+    assert refused and all("another QuillVille app" in said for said in refused)
+    assert model_store.installed(model)

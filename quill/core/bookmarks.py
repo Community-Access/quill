@@ -282,6 +282,25 @@ class DocumentMemory:
         self._entry(key)["anchors"] = {name: a.to_dict() for name, a in anchors.items()}
         self.save()
 
+    def set_bookmark_state(
+        self,
+        key: str | None,
+        bookmarks: dict[str, int],
+        anchors: dict[str, BookmarkAnchor],
+    ) -> None:
+        """Store a document's named bookmarks and their anchors in ONE write.
+
+        ``set_bookmarks`` then ``set_anchors`` wrote the whole memory file
+        twice, synchronously, every time a bookmark was set or re-anchored --
+        and List Bookmarks re-anchors each one it lists (Row 17, #4706).
+        """
+        if not key:
+            return
+        entry = self._entry(key)
+        entry["bookmarks"] = {n: max(0, int(p)) for n, p in bookmarks.items()}
+        entry["anchors"] = {name: a.to_dict() for name, a in anchors.items()}
+        self.save()
+
     def last_position(self, key: str | None) -> int | None:
         if not key:
             return None

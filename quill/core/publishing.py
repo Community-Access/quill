@@ -49,23 +49,6 @@ from quill.platform.windows.dpapi import protect_secret, unprotect_secret
 _PUBLISHING_CONNECTIONS_FILE = "publishing-connections.json"
 PUBLISHING_OPEN_REPRESENTATION_READABLE_MARKDOWN = "readable_markdown"
 PUBLISHING_OPEN_REPRESENTATION_RAW_HTML = "raw_html"
-_RAW_HTML_FALLBACK_TAGS = (
-    "<table",
-    "<tr",
-    "<td",
-    "<th",
-    "<figure",
-    "<figcaption",
-    "<iframe",
-    "<svg",
-    "<math",
-    "<form",
-    "<input",
-    "<textarea",
-    "<select",
-    "<video",
-    "<audio",
-)
 
 
 @dataclass(slots=True)
@@ -238,14 +221,33 @@ def load_publishing_secret(connection_id: str) -> str:
     encrypted = str(raw.get("protected_secret", "")).strip()
     if not encrypted:
         return ""
-    decrypted = unprotect_secret(encrypted)
+    try:
+        decrypted = unprotect_secret(encrypted)
+    except Exception:  # noqa: BLE001 - any decrypt failure means "cannot unlock"
+        # Saved for another Windows user, or protected storage is unavailable
+        # (#2366): the caller sees "no saved password" and asks again; the file
+        # is kept, so nothing is lost if this machine can unlock it later.
+        return ""
     if not decrypted:
         return ""
     if _save_secret_with_credential_manager(normalized_id, decrypted):
-        path = _publishing_secret_path(normalized_id)
-        if path.exists():
-            path.unlink()
+        try:
+            _publishing_secret_path(normalized_id).unlink(missing_ok=True)
+        except OSError:
+            pass  # the credential store has it; a stale file is harmless
     return decrypted
+
+
+def publishing_secret_unlock_failed(connection_id: str) -> bool:
+    """Whether a saved password exists for *connection_id* but cannot be unlocked."""
+    raw = read_json(_publishing_secret_path(connection_id.strip()), default={})
+    encrypted = str(raw.get("protected_secret", "")).strip() if isinstance(raw, dict) else ""
+    if not encrypted:
+        return False
+    try:
+        return not unprotect_secret(encrypted)
+    except Exception:  # noqa: BLE001
+        return True
 
 
 def clear_publishing_secret(connection_id: str) -> bool:
@@ -578,7 +580,9 @@ def prepare_publishing_remote_content(
             authoring_surface="html",
             open_representation=PUBLISHING_OPEN_REPRESENTATION_RAW_HTML,
         )
-    if _should_fallback_to_raw_html(body_html):
+    from quill.core.wordpress.edit_source import needs_source
+
+    if needs_source(body_html):
         return PreparedPublishingRemoteContent(
             text=body_html,
             authoring_surface="html",
@@ -669,11 +673,6 @@ def _provider_operation_error(provider_id: str, operation: str) -> str | None:
     provider_name = publishing_provider_display_name(provider_id)
     operation_label = operation.replace("_", " ")
     return f"{provider_name} {operation_label} is not implemented yet."
-
-
-def _should_fallback_to_raw_html(body_html: str) -> bool:
-    lowered = body_html.lower()
-    return any(tag in lowered for tag in _RAW_HTML_FALLBACK_TAGS)
 
 
 def _publishing_secret_path(connection_id: str) -> Path:

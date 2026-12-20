@@ -95,7 +95,7 @@ class TestApplyNl2br:
 
     def test_adds_hard_break_within_paragraph(self) -> None:
         text = "Line one\nLine two\n\nNext paragraph"
-        result = apply_nl2br(text)
+        result = apply_nl2br(text, "spaces")
         assert "Line one  \nLine two" in result
         assert "Next paragraph" in result
         assert "Next paragraph  " not in result
@@ -118,14 +118,80 @@ class TestApplyNl2br:
         # themselves do not close the tilde fence.
         text = "~~~\n```\nstill inside\n```\n~~~\n"
         result = apply_nl2br(text)
-        # Trailing blank line is collapsed by splitlines(); only the
-        # structural equality matters here.
-        assert result == text.rstrip("\n")
+        assert result == text
         assert "still inside" in result
-        assert "\n~~~\n" not in result  # closing tilde fence did not gain a hard break
 
     def test_closing_fence_must_be_at_least_as_long(self) -> None:
         # Three backticks open, three tildes do NOT close (different char);
         # a shorter backtick run also does not close.
         text = "```\nline a\n~~\nstill inside\n```"
         assert apply_nl2br(text) == text
+
+
+class TestLineEndingsAndHardBreakStyle:
+    """#3058: both commands keep the final newline, the line endings and fences."""
+
+    def test_nl2br_keeps_trailing_newline(self) -> None:
+        assert apply_nl2br("a\nb\n") == "a\\\nb\n"
+
+    def test_nl2br_keeps_crlf_endings(self) -> None:
+        assert apply_nl2br("a\r\nb\r\n") == "a\\\r\nb\r\n"
+
+    def test_nl2br_writes_the_chosen_style(self) -> None:
+        assert apply_nl2br("a\nb", "backslash") == "a\\\nb"
+        assert apply_nl2br("a\nb", "spaces") == "a  \nb"
+        assert apply_nl2br("a\nb", "nonsense") == "a\\\nb"
+
+    def test_nl2br_converts_rather_than_doubles_existing_breaks(self) -> None:
+        assert apply_nl2br("a  \nb\\\nc", "backslash") == "a\\\nb\\\nc"
+        assert apply_nl2br(apply_nl2br("a\nb\nc")) == apply_nl2br("a\nb\nc")
+
+    def test_nl2br_leaves_headings_lists_tables_and_setext_alone(self) -> None:
+        text = (
+            "# Heading\nText under it\n\n"
+            "- one\n- two\n\n"
+            "| a | b |\n|---|---|\n| 1 | 2 |\n\n"
+            "Title\n=====\n\n"
+            "Lead in\n> quoted\n"
+        )
+        assert apply_nl2br(text) == text
+
+    def test_nl2br_skips_fence_with_info_string(self) -> None:
+        text = "Intro\n```python\nx = 1\ny = 2\n```\nOutro\n"
+        assert apply_nl2br(text) == text
+
+    def test_insert_toc_keeps_trailing_newline(self) -> None:
+        updated, count = insert_toc("# Title\n\nBody.\n")
+        assert count == 1
+        assert updated.startswith("# Title\n\n- [Title](#title)\n\n")
+        assert updated.endswith("\nBody.\n")
+
+    def test_insert_toc_heading_last_line_without_newline(self) -> None:
+        updated, _count = insert_toc("# Title")
+        assert updated == "# Title\n\n- [Title](#title)\n"
+
+    def test_insert_toc_marker_keeps_crlf(self) -> None:
+        updated, count = insert_toc("# T\r\n\r\n[TOC]\r\n\r\n## S\r\n")
+        assert count == 2
+        assert updated == "# T\r\n\r\n- [T](#t)\r\n  - [S](#s)\r\n\r\n## S\r\n"
+        assert "\n" not in updated.replace("\r\n", "")
+
+    def test_preserve_line_breaks_command_uses_the_setting(self) -> None:
+        from types import SimpleNamespace
+
+        from quill.ui.main_frame_power_tools import PowerToolsActionsMixin
+
+        calls: list[tuple[object, str]] = []
+        frame = SimpleNamespace(
+            settings=SimpleNamespace(markdown_hard_break_style="spaces"),
+            _power_tools_transform_selection_or_document=lambda t, s: calls.append((t, s)),
+        )
+        PowerToolsActionsMixin.toggle_preserve_line_breaks(frame)  # type: ignore[arg-type]
+        transform, _status = calls[0]
+        assert transform("a\nb\n") == "a  \nb\n"  # type: ignore[operator]
+
+    def test_insert_toc_ignores_marker_in_fence(self) -> None:
+        text = "# T\n\n```\n[TOC]\n```\n"
+        updated, _count = insert_toc(text)
+        assert "```\n[TOC]\n```\n" in updated
+        assert updated.endswith("\n")

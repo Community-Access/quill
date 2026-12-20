@@ -62,6 +62,9 @@ class AISetupWizard:
         # Providers verified and added during this run, as (id, name). Primed from any
         # already-configured providers so relaunching "Set Up AI" remembers them.
         self._added: list[tuple[str, str]] = []
+        # Added and removed on the providers step, applied only by its Next.
+        self._pending_keys: dict[str, str] = {}
+        self._pending_forget: set[str] = set()
         self._busy = False
         self._configured = False
         self._prime_from_existing_config()
@@ -511,8 +514,9 @@ class AISetupWizard:
             # Remember the address that actually answered -- Finish and the model-pull
             # step must keep talking to this server, not silently fall back to localhost.
             self._ollama_host = host
-        ob.remember_provider_key(provider_id, key)  # no-op for an empty (on-device) key
-        ob.grant_provider_consent(provider_id)  # the allow checkbox was required to get here
+        # Nothing is stored yet: Next applies the step, Cancel leaves it as it was (#3550).
+        self._pending_keys[provider_id] = key
+        self._pending_forget.discard(provider_id)
         self._added.append((provider_id, name))
         self._render()  # rebuild: combo drops the added one, list gains it
         # Announce after the rebuild so the success line is the last thing spoken.
@@ -526,9 +530,20 @@ class AISetupWizard:
             self._set_status("Select a provider in the Added list to remove.")
             return
         provider_id, name = self._added.pop(idx)
-        ob.forget_provider_key(provider_id)
+        if self._pending_keys.pop(provider_id, None) is None:
+            self._pending_forget.add(provider_id)  # a saved one: forgotten at Next
         self._render()
         self._set_status(f"{name} removed. It's back in the provider list.")
+
+    def _apply_provider_changes(self) -> None:
+        """Store the providers step's adds and removes: Next's job, never Cancel's."""
+        for provider_id in sorted(self._pending_forget):
+            ob.forget_provider_key(provider_id)
+        for provider_id, key in self._pending_keys.items():
+            ob.remember_provider_key(provider_id, key)  # no-op for an on-device empty key
+            ob.grant_provider_consent(provider_id)  # the allow checkbox was required
+        self._pending_forget.clear()
+        self._pending_keys.clear()
 
     def _render_model(self) -> None:
         """Cloud-only: choose the default provider (from those added) and its model.
@@ -544,7 +559,7 @@ class AISetupWizard:
         if self._provider not in added_ids and self._added:
             self._provider, self._provider_name = self._added[0]
 
-        self._body_sizer.Add(wx.StaticText(self._body, label="Default &provider:"), 0, wx.BOTTOM, 2)
+        self._body_sizer.Add(wx.StaticText(self._body, label="Default pro&vider:"), 0, wx.BOTTOM, 2)
         self._model_provider_choice = wx.Choice(
             self._body, choices=[name for _id, name in self._added]
         )
@@ -607,7 +622,7 @@ class AISetupWizard:
         self._pull_choice.SetName("Model to pull")
         self._pull_choice.SetSelection(0)
         self._body_sizer.Add(self._pull_choice, 0, wx.EXPAND | wx.BOTTOM, 4)
-        self._pull_btn = wx.Button(self._body, label="Pu&ll model")
+        self._pull_btn = wx.Button(self._body, label="P&ull model")
         self._body_sizer.Add(self._pull_btn, 0, wx.BOTTOM, 8)
         self._pull_btn.Bind(wx.EVT_BUTTON, lambda _e: self._pull_selected_model())
 
@@ -831,6 +846,7 @@ class AISetupWizard:
                     "different option."
                 )
                 return
+            self._apply_provider_changes()
             self._step = _STEP_MODEL
             self._set_status("")
             self._render()

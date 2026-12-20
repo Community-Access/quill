@@ -19,13 +19,14 @@ from quill.core.skill_pack import (
     SkillValidationError,
     StepResult,
     parse_skill,
-    run_skill,
     validate_skill,
 )
+from quill.core.skill_store import SkillConflictError, SkillStore
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
     apply_modal_ids,
     show_message_box,
+    show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
@@ -37,10 +38,13 @@ if TYPE_CHECKING:
 
 def open_skill_library(controller: object) -> None:
     """Open the Skill Library for the host MainFrame (keeps main_frame thin)."""
+    from quill.ui.ai_library_dialog import skill_store_for
+
     dlg = SkillLibraryDialog(
         controller.frame,  # type: ignore[attr-defined]
         controller._get_skill_files(),  # type: ignore[attr-defined]
         controller.settings,  # type: ignore[attr-defined]
+        store=skill_store_for(controller),
         selection=str(controller.editor.GetStringSelection()),  # type: ignore[attr-defined]
         document=str(controller.editor.GetValue()),  # type: ignore[attr-defined]
         title_text=controller._current_document_title(),  # type: ignore[attr-defined]
@@ -52,10 +56,6 @@ def open_skill_library(controller: object) -> None:
     dlg.close()
 
 
-class _SkillCancelled(Exception):
-    pass
-
-
 class SkillLibraryDialog:
     """Browse installed skills and run them against the current selection."""
 
@@ -65,6 +65,7 @@ class SkillLibraryDialog:
         skill_files: list[Path],
         settings: Settings,
         *,
+        store: SkillStore,
         selection: str = "",
         document: str = "",
         title_text: str = "",
@@ -73,6 +74,7 @@ class SkillLibraryDialog:
         announce_cb: Callable[[str], None] | None = None,
     ) -> None:
         self._settings = settings
+        self._store = store
         self._skill_files = list(skill_files)
         self._packs: dict[str, SkillPack] = {}
         self._context: dict[str, str] = {
@@ -160,6 +162,15 @@ class SkillLibraryDialog:
                 self._list.Append(pack.name)
             except Exception:
                 pass
+        try:
+            installed = self._store.all()
+        except OSError:
+            self._set_status("Could not load installed skills. Check the skills folder.")
+            installed = []
+        for saved in installed:
+            if saved.enabled and saved.name not in self._packs:
+                self._packs[saved.name] = parse_skill(saved.source)
+                self._list.Append(saved.name)
         if self._list.GetCount():
             self._list.SetSelection(0)
             self._on_select(None)
@@ -250,7 +261,6 @@ class SkillLibraryDialog:
         ollama_url = getattr(self._settings, "ollama_base_url", "") or "http://localhost:11434"
         base_url = ollama_url if provider_id.startswith("ollama") else ""
 
-        total = len(pack.steps)
         self._cancel_event.clear()
         self._running = True
         self._run_btn.SetLabel("&Cancel")
@@ -259,34 +269,22 @@ class SkillLibraryDialog:
             self._set_status(msg)
             self.dialog.Layout()
 
-        def worker() -> None:
-            step_n = [0]
+        from quill.ui.library_worker import start_skill
 
-            def send_fn(prompt: str) -> str:
-                n = step_n[0] + 1
-                step_n[0] = n
-                heading = pack.steps[n - 1].heading if n <= len(pack.steps) else ""
-                status = f"Running step {n} of {total}"
-                if heading:
-                    status += f": {heading}"
-                wx.CallAfter(_update_step_status, status + "...")
-                if self._cancel_event.is_set():
-                    raise _SkillCancelled()
-                return send_prompt(
-                    provider_id, model_id, prompt, api_key=api_key, base_url=base_url
-                )
+        def send(prompt: str) -> str:
+            return send_prompt(provider_id, model_id, prompt, api_key=api_key, base_url=base_url)
 
-            try:
-                results = run_skill(pack, ctx, send_fn)
-                wx.CallAfter(self._on_done, pack, results)
-            except _SkillCancelled:
-                wx.CallAfter(self._on_cancelled)
-            except Exception as exc:
-                wx.CallAfter(self._on_error, str(exc))
-
-        threading.Thread(  # GATE-40-OK: skill pack worker; bounded by steps.
-            target=worker, daemon=True
-        ).start()
+        start_skill(
+            self,
+            pack,
+            ctx,
+            self._cancel_event,
+            send,
+            _update_step_status,
+            self._on_done,
+            self._on_cancelled,
+            self._on_error,
+        )
 
     def _reset_run_button(self) -> None:
         self._running = False
@@ -364,53 +362,39 @@ class SkillLibraryDialog:
             wildcard="Skill Quill Pack (*.sqp)|*.sqp",
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
         )
-        if dlg.ShowModal() != wx.ID_OK:
-            return
-        path = Path(dlg.GetPath())
+        try:
+            if show_modal_dialog(dlg, "Import Skill Quill Pack") != wx.ID_OK:
+                return
+            path = Path(dlg.GetPath())
+        finally:
+            dlg.Destroy()
         try:
             source = path.read_text(encoding="utf-8")
             pack = parse_skill(source)
-            errors = validate_skill(pack)
-        except SkillValidationError as exc:
-            show_message_box(
-                "Parse errors:\n\n" + "\n".join(exc.errors),
-                "Invalid skill",
-                wx.OK | wx.ICON_ERROR,
-                self.dialog,
-                announce=self._announce,
-            )
+            if validate_skill(pack):
+                self._set_status("Could not import this skill. Check its steps and parameters.")
+                return
+            if any(name.casefold() == pack.name.casefold() for name in self._packs):
+                self._set_status("Could not import a duplicate name. Choose another skill.")
+                return
+            saved = self._store.add_source(source)
+        except SkillConflictError:
+            self._set_status("Could not replace an installed skill. Review it in AI Library.")
             return
-        except Exception as exc:
-            show_message_box(
-                str(exc),
-                "Import failed",
-                wx.OK | wx.ICON_ERROR,
-                self.dialog,
-                announce=self._announce,
-            )
+        except (SkillValidationError, UnicodeError):
+            self._set_status("Could not read this skill. Choose a valid UTF-8 skill pack.")
             return
-        if errors:
-            show_message_box(
-                "Validation errors:\n\n" + "\n".join(errors),
-                "Invalid skill",
-                wx.OK | wx.ICON_ERROR,
-                self.dialog,
-                announce=self._announce,
-            )
+        except OSError:
+            self._set_status("Could not import this skill. Check file and folder permissions.")
             return
-        self._skill_files.append(path)
+        if not saved.enabled:
+            self._set_status("This skill is disabled. Enable it in AI Library to use it.")
+            return
         self._packs[pack.name] = pack
-        if self._list.FindString(pack.name) == wx.NOT_FOUND:
-            self._list.Append(pack.name)
+        self._list.Append(pack.name)
         self._list.SetStringSelection(pack.name)
         self._on_select(None)
-        show_message_box(
-            f"Imported: {pack.name}",
-            "Skill imported",
-            wx.OK | wx.ICON_INFORMATION,
-            self.dialog,
-            announce=self._announce,
-        )
+        self._set_status(f"Imported {pack.name}.")
 
     # ------------------------------------------------------------------
     # Lifecycle
@@ -421,6 +405,8 @@ class SkillLibraryDialog:
         self.dialog.ShowModal()
 
     def close(self) -> None:
+        self._closed = True
+        self._cancel_event.set()
         # open_skill_library() runs the modal loop via _show_modal_dialog and
         # then calls close(); the Close button and the window-close handler also
         # call close(). End the modal loop if we are still in it; otherwise the

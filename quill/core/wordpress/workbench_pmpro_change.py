@@ -67,13 +67,22 @@ PAYMENT_DETAIL_KEYS = frozenset({
 
 
 def without_payment_details(item: Mapping[str, Any]) -> dict[str, Any]:
-    """*item* with every card and billing field removed, however the site nests them."""
+    """*item* with every card and billing field removed, however the site nests
+    them -- in mappings and in lists of mappings alike (#3338)."""
     clean: dict[str, Any] = {}
     for key, value in item.items():
         if str(key).lower() in PAYMENT_DETAIL_KEYS:
             continue
-        clean[key] = without_payment_details(value) if isinstance(value, Mapping) else value
+        clean[key] = _scrubbed(value)
     return clean
+
+
+def _scrubbed(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return without_payment_details(value)
+    if isinstance(value, (list, tuple)):
+        return [_scrubbed(entry) for entry in value]
+    return value
 
 
 def member_subscriptions(api: WordPressApi, user_id: int) -> list[dict[str, Any]] | None:

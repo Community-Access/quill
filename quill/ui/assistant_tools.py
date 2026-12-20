@@ -53,6 +53,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.surface_lifetime import window_is_going
 
 
 class RunPythonDialog:
@@ -164,6 +165,8 @@ class RunPythonDialog:
         ).start()
 
     def _finish_run(self, result: PythonSandboxResult) -> None:
+        if window_is_going(getattr(self, "dialog", self)):
+            return
         self._latest_result = result
         self.preview.SetValue(self._render_result(result))
         self.apply_button.Enable(
@@ -533,8 +536,9 @@ class WritingAssistantDialog:
             self.dialog.Destroy()
 
     def _on_char_hook(self, event: object) -> None:
-        key_code = event.GetKeyCode()
-        if key_code in (self._wx.WXK_RETURN, self._wx.WXK_NUMPAD_ENTER) and not event.ShiftDown():
+        # Enter runs the action only from the action list; elsewhere it is the control's (#3588).
+        is_enter = event.GetKeyCode() in (self._wx.WXK_RETURN, self._wx.WXK_NUMPAD_ENTER)
+        if is_enter and not event.ShiftDown() and self._wx.Window.FindFocus() is self.results:
             self._run_selected()
             return
         event.Skip()
@@ -1224,6 +1228,7 @@ class AssistantConnectionDialog:
         self.api_key = self._wx.TextCtrl(parent, style=style)
         self.api_key.SetValue(value)
         self.api_key.SetName("API key")
+        self.api_key.MoveBeforeInTabOrder(self.reveal_api_key)  # tab position kept (#3596)
         self.api_key_row.Insert(0, self.api_key, 1, self._wx.EXPAND | self._wx.RIGHT, 8)
         self._api_key_revealed = revealed
         self.reveal_api_key.SetLabel("Hide" if revealed else "Reveal")
@@ -1244,20 +1249,17 @@ class AssistantConnectionDialog:
                 ok, message = verify_assistant_connection(settings, api_key)
             except Exception as exc:  # noqa: BLE001 - surface any failure as a result
                 ok, message = False, f"Could not verify the connection: {exc}"
-            call_after = getattr(self._wx, "CallAfter", None)
-            if callable(call_after):
-                call_after(self._finish_verify_connection, ok, message)
-            else:  # pragma: no cover - fallback when CallAfter is unavailable
-                self._finish_verify_connection(ok, message)
+            post = getattr(self._wx, "CallAfter", None) or (lambda fn, *args: fn(*args))
+            post(self._finish_verify_connection, ok, message)
 
         threading.Thread(  # GATE-40-OK: connection probe; posts via CallAfter.
             target=worker, daemon=True
         ).start()
 
     def _finish_verify_connection(self, ok: bool, message: str) -> None:
-        """UI-thread completion for the async verify (#127)."""
-        enable = getattr(self.verify_button, "Enable", None)
-        if callable(enable):
+        if window_is_going(getattr(self, "dialog", self)):
+            return
+        if callable(getattr(self.verify_button, "Enable", None)):
             self.verify_button.Enable(True)
         self.connection_status.SetLabel(message)
         icon = self._wx.ICON_INFORMATION if ok else self._wx.ICON_WARNING
@@ -1348,19 +1350,17 @@ class AssistantConnectionDialog:
                 ok, message = test_chat(settings, api_key)
             except Exception as exc:  # noqa: BLE001 - surface any failure as a result
                 ok, message = False, f"Could not test chat: {exc}"
-            call_after = getattr(self._wx, "CallAfter", None)
-            if callable(call_after):
-                call_after(self._finish_test_chat, ok, message)
-            else:  # pragma: no cover - fallback when CallAfter is unavailable
-                self._finish_test_chat(ok, message)
+            post = getattr(self._wx, "CallAfter", None) or (lambda fn, *args: fn(*args))
+            post(self._finish_test_chat, ok, message)
 
         threading.Thread(  # GATE-40-OK: chat probe; posts via CallAfter.
             target=worker, daemon=True
         ).start()
 
     def _finish_test_chat(self, ok: bool, message: str) -> None:
-        enable = getattr(self.test_chat_button, "Enable", None)
-        if callable(enable):
+        if window_is_going(getattr(self, "dialog", self)):
+            return
+        if callable(getattr(self.test_chat_button, "Enable", None)):
             self.test_chat_button.Enable(True)
         self.connection_status.SetLabel(message)
         icon = self._wx.ICON_INFORMATION if ok else self._wx.ICON_WARNING

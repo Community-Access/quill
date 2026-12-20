@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from quill.core import read_aloud as read_aloud_module
 from quill.core.read_aloud import (
     ReadAloudController,
@@ -1545,3 +1547,171 @@ def test_stop_then_start_does_not_revive_the_old_reader(monkeypatch) -> None:
     new.join(timeout=5)
 
     assert spoken == ["One one.", "Preview sample."]
+
+
+# ---------------------------------------------------------------------------
+# #4708 rows 8 and 9: text is data after "--", and live eSpeak takes the same
+# options as file synthesis with a time allowance that grows with the sentence.
+# ---------------------------------------------------------------------------
+
+
+def _capture_espeak_run(monkeypatch) -> dict[str, object]:
+    called: dict[str, object] = {}
+
+    class Completed:
+        returncode = 0
+        stderr = b""
+        stdout = b""
+
+    def fake_run(command, **kwargs):
+        called["command"] = command
+        return Completed()
+
+    monkeypatch.setattr(read_aloud_module.subprocess, "run", fake_run)
+    return called
+
+
+def test_espeak_file_synthesis_passes_text_after_double_dash(monkeypatch, tmp_path: Path) -> None:
+    exe = tmp_path / "espeak-ng.exe"
+    exe.write_text("binary", encoding="utf-8")
+    called = _capture_espeak_run(monkeypatch)
+    synthesize_with_espeak("-w evil.wav", tmp_path / "o.wav", executable_path=exe, voice="en")
+    cmd = called["command"]
+    assert cmd[-2:] == ["--", "-w evil.wav"]
+
+
+def test_macos_say_passes_text_after_double_dash(monkeypatch, tmp_path: Path) -> None:
+    _force_macos(monkeypatch)
+    called = _capture_espeak_run(monkeypatch)
+    synthesize_with_macos("-o elsewhere", tmp_path / "o.wav", voice="Alex")
+    assert called["command"][-2:] == ["--", "-o elsewhere"]
+
+
+class _LiveProc:
+    """A live eSpeak process that finishes after a few polls."""
+
+    def __init__(self) -> None:
+        self._polls = 0
+        self.killed = False
+
+    def poll(self) -> int | None:
+        self._polls += 1
+        return 0 if self._polls >= 3 else None
+
+    def terminate(self) -> None: ...
+
+    def kill(self) -> None:
+        self.killed = True
+
+    def wait(self, timeout: float | None = None) -> int:
+        return 0
+
+
+def test_live_espeak_uses_the_same_options_as_file_synthesis(monkeypatch, tmp_path) -> None:
+    from quill.core.sentence_split import SentenceSpan
+
+    exe = tmp_path / "espeak-ng.exe"
+    exe.write_text("binary", encoding="utf-8")
+    (tmp_path / "espeak-ng-data").mkdir()
+    commands: list[list[str]] = []
+
+    def fake_popen(command, **kwargs):
+        commands.append(command)
+        return _LiveProc()
+
+    monkeypatch.setattr(read_aloud_module.subprocess, "Popen", fake_popen)
+    controller = ReadAloudController()
+    controller._run_espeak_live(
+        [SentenceSpan(start=0, end=12)],
+        "-hello there",
+        executable=exe,
+        voice="en",
+        rate=175,
+        on_progress=None,
+    )
+    (command,) = commands
+    assert f"--path={tmp_path}" in command
+    assert command[-2:] == ["--", "-hello there"]
+
+    file_called = _capture_espeak_run(monkeypatch)
+    synthesize_with_espeak("-hello there", tmp_path / "o.wav", executable_path=exe, voice="en")
+    file_cmd = file_called["command"]
+    assert file_cmd[file_cmd.index("-w") + 2 :] == command[5:]
+
+
+def test_live_espeak_ssml_uses_markup_mode(monkeypatch, tmp_path) -> None:
+    from quill.core.sentence_split import SentenceSpan
+
+    commands: list[list[str]] = []
+    monkeypatch.setattr(
+        read_aloud_module.subprocess,
+        "Popen",
+        lambda command, **kwargs: commands.append(command) or _LiveProc(),
+    )
+    controller = ReadAloudController()
+    monkeypatch.setattr(controller, "_apply_pronunciation", lambda s: f"<speak>{s}</speak>")
+    controller._run_espeak_live(
+        [SentenceSpan(start=0, end=6)],
+        "Hello.",
+        executable=tmp_path / "espeak-ng",
+        voice="en",
+        rate=175,
+        on_progress=None,
+    )
+    assert "-m" in commands[0]
+
+
+def test_live_espeak_allows_a_long_sentence_past_the_fixed_ceiling(monkeypatch, tmp_path) -> None:
+    """#2987: a valid long sentence at a slow rate is not cut off at 120 s."""
+    from quill.core.sentence_split import SentenceSpan
+
+    sentence = "word " * 1000  # ~5,000 characters: about 10 minutes at 80 wpm
+    clock = {"now": 0.0}
+
+    class _SlowProc(_LiveProc):
+        def poll(self) -> int | None:
+            clock["now"] += 30.0  # each poll, half a minute of real speech
+            return 0 if clock["now"] >= 600.0 else None
+
+    proc = _SlowProc()
+    monkeypatch.setattr(read_aloud_module.subprocess, "Popen", lambda *a, **k: proc)
+    monkeypatch.setattr(read_aloud_module.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(read_aloud_module.time, "sleep", lambda _s: None)
+    controller = ReadAloudController()
+    controller._run_espeak_live(
+        [SentenceSpan(start=0, end=len(sentence))],
+        sentence,
+        executable=tmp_path / "espeak-ng",
+        voice="en",
+        rate=80,
+        on_progress=None,
+    )
+    assert not proc.killed
+    assert controller._cursor == len(sentence)
+
+
+def test_live_espeak_still_stops_a_hung_process_with_a_reason(monkeypatch, tmp_path) -> None:
+    from quill.core.sentence_split import SentenceSpan
+
+    clock = {"now": 0.0}
+
+    class _HungProc(_LiveProc):
+        def poll(self) -> int | None:
+            clock["now"] += 60.0
+            return None
+
+    proc = _HungProc()
+    monkeypatch.setattr(read_aloud_module.subprocess, "Popen", lambda *a, **k: proc)
+    monkeypatch.setattr(read_aloud_module.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(read_aloud_module.time, "sleep", lambda _s: None)
+    controller = ReadAloudController()
+    with pytest.raises(ReadAloudUnavailableError, match="stopped responding"):
+        controller._run_espeak_live(
+            [SentenceSpan(start=0, end=6)],
+            "Hello.",
+            executable=tmp_path / "espeak-ng",
+            voice="en",
+            rate=175,
+            on_progress=None,
+        )
+    assert proc.killed

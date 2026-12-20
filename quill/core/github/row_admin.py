@@ -184,9 +184,17 @@ def repository_dispatch(api: GitHubApi, repo: str, event_type: str, payload: str
     return f"Sent {name}. Workflows that listen for repository_dispatch of that type start now."
 
 
-def source_download(repo: str, ref: str, archive: str = "zip") -> GitHubArtifact:
-    """The repository's files at *ref*, as a download the artifact downloader can stream."""
+def source_download(
+    repo: str, ref: str, archive: str = "zip", *, token: str | None = None
+) -> GitHubArtifact:
+    """The repository's files at *ref*, as a download the artifact downloader can stream.
+
+    The address is on *token*'s own server (#4695 C203): an Enterprise
+    repository is fetched from its Enterprise host, never from GitHub.com.
+    """
+    from quill.core.github.hosts import api_url
+
     kind = "zipball" if archive == "zip" else "tarball"
-    url = f"https://api.github.com{_repo(repo)}/{kind}/{quote(ref, safe='')}"
+    url = api_url(token, f"{_repo(repo)}/{kind}/{quote(ref, safe='')}")
     name = f"{repo.rsplit('/', 1)[-1]}-{ref.replace('/', '-')}"
     return GitHubArtifact(id=0, name=name, size_bytes=0, expired=False, archive_download_url=url)

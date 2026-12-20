@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import ssl
 import urllib.error
@@ -9,10 +10,13 @@ import urllib.request
 from collections.abc import Callable
 
 from quill.core import http_client
+from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 
 _BASE = "https://api.wxindex.org"
 _TIMEOUT_SECONDS = 15.0
+#: The whole directory is a few hundred kilobytes; a reply past this is not one.
+_MAX_RESPONSE_BYTES = 16 * 1024 * 1024
 
 Fetcher = Callable[[str], str]
 
@@ -21,6 +25,12 @@ class WxIndexError(CodedError):
     """A WeatherIndex request failed, was refused, or returned bad data."""
 
     code = "QUILL-RADIO-WXINDEX-REQUEST"
+
+
+class WxIndexCacheError(WxIndexError):
+    """The directory was fetched but this computer's copy could not be saved."""
+
+    code = "QUILL-RADIO-WXINDEX-CACHE"
 
 
 def refuse_in_safe_mode(safe_mode: bool) -> None:
@@ -41,10 +51,22 @@ def _default_fetch(url: str) -> str:
     context = verified_ssl_context()
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            body: bytes = resp.read()
-            return body.decode("utf-8")
-    except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
+            body = read_bounded(resp, _MAX_RESPONSE_BYTES)
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ssl.SSLError,
+        OSError,
+        http.client.HTTPException,
+        DownloadError,
+    ) as error:
         raise WxIndexError(f"Could not reach the NOAA Weather Radio directory: {error}") from error
+    try:
+        return body.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise WxIndexError(
+            "The NOAA Weather Radio directory returned an unreadable reply."
+        ) from error
 
 
 def http_json(path: str, *, fetcher: Fetcher | None = None) -> object:

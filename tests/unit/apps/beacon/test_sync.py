@@ -129,6 +129,22 @@ class SyncEngineTests(unittest.TestCase):
         merged = self.store2.get_beacon(b.beacon_id)
         self.assertIn("local edit", merged.note)
 
+    def test_a_reworded_note_on_one_device_is_taken_not_marked(self):
+        # Review #2488: with no merge base, rewording a line on one device was
+        # a conflict and the marked text was stored as the note.
+        b = self._add(self.store1, title="A", note="milk\neggs")
+        self.eng1.commit("add", [b.beacon_id])
+        self.eng1.push(self.transport)
+        self.eng2.pull(self.transport)
+        b1 = self.store1.get_beacon(b.beacon_id)
+        b1.note = "milk\nbread"
+        self.store1.put_beacon(b1)
+        self.eng1.commit("reword", [b.beacon_id])
+        self.eng1.push(self.transport)
+        applied, conflicts = self.eng2.pull(self.transport)
+        self.assertEqual(conflicts, [])
+        self.assertEqual(self.store2.get_beacon(b.beacon_id).note, "milk\nbread")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -159,3 +159,59 @@ def test_a_blank_url_is_ignored_rather_than_stored(store) -> None:
 def test_spoken_resume_is_words_not_a_clock(ms, expected) -> None:
     # "12:08" read aloud is an ambiguous pair of numbers.
     assert spoken_resume(ms) == expected
+
+
+# --- junk records and odd addresses are never fatal (#3489) --------------------
+
+
+@pytest.mark.parametrize("junk", ["abc", 1e999, None, [1], {"x": 1}])
+def test_a_junk_position_reads_as_no_position_rather_than_raising(store, junk) -> None:
+    key = stream_identity("https://a.example/bad.mp3")
+    store.put_record(key, {"position_ms": junk, "url": "https://a.example/bad.mp3"})
+    assert store.position_for("https://a.example/bad.mp3") is None
+
+
+def test_one_junk_row_does_not_break_the_unfinished_listing(store) -> None:
+    store.remember("https://a.example/good.mp3", 90_000, label="Good")
+    store.put_record(
+        "a.example/junk.mp3",
+        {"position_ms": 90_000, "duration_ms": "x", "saved_at": "soon", "url": "https://j"},
+    )
+    store.put_record("a.example/worse.mp3", {"position_ms": "abc", "url": "https://w"})
+    rows = store.unfinished()
+    assert [row.label for row in rows][0] == "Good"
+    assert {row.url for row in rows} == {"https://a.example/good.mp3", "https://j"}
+
+
+def test_eviction_stays_stable_past_a_malformed_row(store, tmp_path) -> None:
+    import json
+
+    entries = {f"a.example/{n}.mp3": {"position_ms": 60_000, "saved_at": n} for n in range(1, 500)}
+    entries["a.example/odd.mp3"] = "not a record"
+    (tmp_path / "radio-resume.json").write_text(json.dumps(entries), encoding="utf-8")
+    store.remember("https://a.example/new.mp3", 90_000)
+    assert store.count() == MAX_ENTRIES
+    assert store.position_for("https://a.example/new.mp3") is not None
+
+
+def test_a_synced_record_that_is_not_a_record_is_not_stored(store) -> None:
+    store.put_record("a.example/x.mp3", "junk")  # type: ignore[arg-type]
+    assert store.count() == 0
+
+
+def test_merge_tolerates_junk_saved_at_and_position() -> None:
+    from quill.core.radio.resume import merge_resume_points
+
+    winner, _conflicts = merge_resume_points(
+        {"saved_at": "yesterday", "position_ms": "abc"},
+        {"saved_at": 5.0, "position_ms": 90_000, "url": "https://a"},
+    )
+    assert winner["position_ms"] == 90_000
+
+
+@pytest.mark.parametrize("url", ["http://host:99999/x.mp3", "http://[bad/x.mp3"])
+def test_an_odd_address_still_saves_and_never_raises(store, url) -> None:
+    assert stream_identity(url)
+    store.remember(url, 90_000)
+    point = store.position_for(url)
+    assert point is not None and point.position_ms == 90_000

@@ -47,7 +47,6 @@ from quill.core.sound_scheme import (
     SchemeError,
     delete_scheme,
     describe_sound,
-    save_scheme,
     user_schemes,
 )
 from quill.ui.accessible_group import describe_group
@@ -59,6 +58,7 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.sound_event_labels import EVENT_GROUPS, GROUP_FOR, label_for
+from quill.ui.sound_scheme_switch import choices_snapshot, confirm_switch
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["SoundSchemeDialog", "SoundSchemeResult", "draft_for_pack", "known_events"]
@@ -121,6 +121,7 @@ class SoundSchemeDialog:
         self._announce = announce or (lambda _m: None)
         self._saved_pack = current_pack
         self._changed = False
+        self._kept_choices = choices_snapshot(draft)  # unsaved = differs from this
         #: (event id, group) in display order, so the list index maps back to an
         #: event without a second lookup table to keep in step.
         self._rows: list[str] = []
@@ -443,6 +444,12 @@ class SoundSchemeDialog:
         if index < 0 or index >= len(self._schemes):
             return
         name, value = self._schemes[index]
+        if value == self._saved_pack:
+            return
+        if not confirm_switch(self.dialog, self._draft, self._kept_choices, name):
+            where = {pack: i for i, (_name, pack) in enumerate(self._schemes)}
+            self.scheme_choice.SetSelection(where.get(self._saved_pack, 0))
+            return
         self._saved_pack = value
         self._changed = True
         self._announce(
@@ -465,27 +472,18 @@ class SoundSchemeDialog:
         self._draft.removed.clear()
         self._draft.base_dir = path if path is not None and path.is_dir() else None
         self._draft.base_events = _manifest_events(path)
+        self._kept_choices = choices_snapshot(self._draft)
 
     def _save_as(self) -> None:
-        with wx.TextEntryDialog(
-            self.dialog,
-            "Name for this scheme:",
-            "Save Sound Scheme",
-        ) as prompt:
-            if prompt.ShowModal() != wx.ID_OK:
-                return
-            name = prompt.GetValue().strip()
-        if not name:
-            self._announce("A scheme needs a name. Nothing was saved.")
+        from quill.ui.sound_scheme_save import ask_name_and_save
+
+        saved = ask_name_and_save(self.dialog, self._draft, self._data_dir, self._announce)
+        if saved is None:
             return
-        try:
-            path = save_scheme(self._draft, name, self._data_dir)
-        except SchemeError as error:
-            self._announce(str(error))
-            show_message_box(str(error), "Could not save", wx.OK | wx.ICON_WARNING, self.dialog)
-            return
+        name, path = saved
         self._saved_pack = str(path)
         self._changed = True
+        self._kept_choices = choices_snapshot(self._draft)
         self._refresh_scheme_choices(select=str(path))
         self._announce(
             f"Saved as {name}, and it is now the scheme in use. It is a folder you "

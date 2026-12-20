@@ -256,3 +256,22 @@ def test_quills_caret_handler_asks_for_the_cue() -> None:
     )
     MainFrame._on_editor_caret_activity(frame, SimpleNamespace(Skip=quiet))
     assert asked == ["inline_note_line", "page"]
+
+
+def test_quill_note_cue_token_follows_the_document_revision() -> None:
+    """#4516: QUILL's cue keys its noted stretches on the Document's revision,
+    so a same-length edit is seen without reading the text."""
+    from types import SimpleNamespace
+
+    from quill.core.document import Document
+    from quill.ui.main_frame_editor_host import QuillEditorHostMixin
+
+    document = Document(text="abc")
+    host = SimpleNamespace(
+        document=document,
+        editor=SimpleNamespace(GetLastPosition=lambda: len(document.text)),
+    )
+    host._host_control = lambda: host.editor
+    before = QuillEditorHostMixin._host_text_revision(host)
+    document.set_text("abd")  # same length
+    assert QuillEditorHostMixin._host_text_revision(host) != before

@@ -30,6 +30,7 @@ from quill.core.features import (
 )
 from quill.core.paths import app_data_dir
 from quill.core.settings import Settings, save_settings
+from quill.core.settings_import import import_onto_current
 from quill.ui.accessible_names import ensure_accessible_names
 from quill.ui.app_context_help import ensure_help_provider
 from quill.ui.dialog_contract import (
@@ -292,6 +293,21 @@ class PreferencesMixin:
             master.Bind(wx.EVT_CHECKBOX, _apply)
         _apply()
 
+    _BRAILLE_RESTART_KEYS = ("braille_editor_system_edit_fix", "braille_editor_hide_border")
+
+    def _braille_restart_notice(self, before: dict[str, object]) -> None:
+        """The braille editor fix needs a restart; say so on Apply and on OK alike."""
+        if all(getattr(self.settings, k, None) == v for k, v in before.items()):
+            return
+        self._show_message_box(
+            "The braille editor fix settings have changed. Restart QUILL "
+            "so every document uses the new setting; documents you open "
+            "before restarting may still use the previous one.",
+            "Restart to apply",
+            self._wx.ICON_INFORMATION | self._wx.OK,
+        )
+        self._announce("Restart QUILL to apply the braille editor fix change.")
+
     def _settings_dialog_apply_refresh(self, status: str) -> None:
         """Persist ``self.settings`` and re-run every UI side effect.
 
@@ -365,18 +381,18 @@ class PreferencesMixin:
             self._relaunch_quill()
 
     def _relaunch_quill(self) -> None:
-        """Spawn a new QUILL process with the same arguments, then close this one."""
+        """Close this window, and only if the close is not vetoed, start a new QUILL."""
         import subprocess
         import sys
 
         from quill.core.relaunch import build_relaunch_command
 
+        if not self.frame.Close():
+            return self._set_status("Restart cancelled. QUILL is still running.")
         try:
             subprocess.Popen(build_relaunch_command(sys.executable, sys.argv))
-        except OSError as error:
-            self._set_status(f"Could not restart automatically: {error}. Please restart QUILL.")
-            return
-        self.frame.Close()
+        except OSError:  # window already closed: nothing left to report to
+            pass
 
     def _surface_data_migration_notice(self) -> None:
         """Announce the one-time data move/import result from a prior launch.
@@ -877,24 +893,24 @@ class PreferencesMixin:
                     choice.Bind(wx.EVT_CHOICE, _mark_dirty)
                     return
                 if spec.kind == "int":
-                    # #265 follow-up: the custom-ms spec is rendered as a
-                    # sibling SpinCtrl of browse_mode_followon_timeout's
-                    # chooser above; skip its own row to avoid duplication.
-                    if spec.key == "browse_mode_followon_custom_ms":
+                    if spec.key == "browse_mode_followon_custom_ms":  # Paired above.
                         return
 
                     def _make_spin_int(_pp=parent_panel, _spec=spec, _cur=int(current)):
+                        row = wx.BoxSizer(wx.HORIZONTAL)
+                        caption = wx.StaticText(_pp, label=_spec.label)
                         s = wx.SpinCtrl(_pp)
+                        row.Add(caption, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+                        row.Add(s, 1, wx.EXPAND)
+                        sizer.Add(row, 0, wx.EXPAND | wx.ALL, 6)
                         if _spec.minimum is not None and _spec.maximum is not None:
                             s.SetRange(int(_spec.minimum), int(_spec.maximum))
                         s.SetValue(_cur)
-                        # support#69: VoiceOver reads the inner TextCtrl, not the
-                        # composite's Name -- the helper names both (#1012).
                         set_accessible_name(s, _spec.label)
                         set_spoken_name(s, _spec.label)
                         return s
 
-                    spin = _add_field_row(parent_panel, sizer, spec.label, _make_spin_int)
+                    spin = _make_spin_int()
                     readers[spec.key] = lambda c=spin: int(c.GetValue())
                     writers[spec.key] = lambda v, c=spin: c.SetValue(int(v))
                     control_index[spec.key] = (page_index, spin)
@@ -1189,11 +1205,10 @@ class PreferencesMixin:
                             except (OSError, ValueError):
                                 self._set_status(f"Could not read settings from {source.name}")
                                 return
-                            imported, report = registry.import_portable_settings_with_report(raw)
+                            imported, report = import_onto_current(raw, self.settings)
                             action["mode"] = "import"
                             action["imported"] = imported
-                            # What changed about the file, rather than a wizard
-                            # asking about three hundred settings one at a time.
+                            # The report of what changed, not a wizard asking one at a time.
                             action["import_report"] = report.summary()
                             dialog.EndModal(wx.ID_CANCEL)
 
@@ -1334,20 +1349,11 @@ class PreferencesMixin:
                 if getattr(dialog, "text_editor_prefs", None) is not None:
                     dialog.text_editor_prefs.commit()  # quill/ui/text_editor_prefs.py
                 _c = {k: r() for k, r in readers.items()}
-                # The braille editor fix only takes full effect on restart; warn if
-                # the user changed it so they are not confused that nothing changed.
-                _restart_keys = (
-                    "braille_editor_system_edit_fix",
-                    "braille_editor_hide_border",
-                )
-                _before = {k: getattr(self.settings, k, None) for k in _restart_keys}
+                _before = {k: getattr(self.settings, k, None) for k in self._BRAILLE_RESTART_KEYS}
                 upd = self.settings
                 for k, v in _c.items():
                     upd = registry.set_value(upd, k, v)
                 self.settings = upd
-                _editor_restart_changed = any(
-                    getattr(self.settings, k, None) != _before[k] for k in _restart_keys
-                )
                 _ai_cb2 = _ai_refs.get("ai_enabled_cb")
                 if _ai_cb2 is not None:
                     save_ai_enabled(bool(_ai_cb2.GetValue()))
@@ -1373,15 +1379,7 @@ class PreferencesMixin:
                         except ValueError as _ve:
                             self._set_status(str(_ve))
                 self._settings_dialog_apply_refresh("Settings applied")
-                if _editor_restart_changed:
-                    self._show_message_box(
-                        "The braille editor fix settings have changed. Restart QUILL "
-                        "so every document uses the new setting; documents you open "
-                        "before restarting may still use the previous one.",
-                        "Restart to apply",
-                        wx.ICON_INFORMATION | wx.OK,
-                    )
-                    self._announce("Restart QUILL to apply the braille editor fix change.")
+                self._braille_restart_notice(_before)
                 _dirty[0] = False
                 _apply_btn.Enable(False)
 
@@ -1477,6 +1475,7 @@ class PreferencesMixin:
             self._set_status_quiet("Settings cancelled")
             return
 
+        _restart_before = {k: getattr(self.settings, k, None) for k in self._BRAILLE_RESTART_KEYS}
         updated = self.settings
         for key, value in collected.items():
             updated = registry.set_value(updated, key, value)
@@ -1524,6 +1523,7 @@ class PreferencesMixin:
                         else:
                             self._confirm_restart_for_data_location(target_dir)
         self._settings_dialog_apply_refresh("Updated settings")
+        self._braille_restart_notice(_restart_before)
 
     def open_ai_preferences(self) -> None:
         from quill.ui.ai_connection_flow import open_ai_connection

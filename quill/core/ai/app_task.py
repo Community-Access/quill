@@ -201,6 +201,7 @@ class AppTaskRunner:
         registry = self._registry
         if registry is None:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
+        registry.end_turn()  # nothing an engine delivers late is applied (#2622)
         return summarize_app_outcome(result, registry, self.spec)
 
     def run(self, instruction: str, context_text: str = "") -> DocumentTaskOutcome:
@@ -217,5 +218,7 @@ class AppTaskRunner:
             self._session.end()
 
     def cancel(self) -> None:
+        if self._registry is not None:
+            self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         if self._session is not None:
             self._session.cancel()

@@ -56,6 +56,7 @@ _redirect_comtypes_gen_dir()
 # SpFileStream.Open mode and SpeechVoiceSpeakFlags / SpeechStreamFileMode.
 _SSFM_CREATE_FOR_WRITE = 3
 _SVSF_IS_XML = 8  # speak the argument as SSML
+_SVSF_IS_NOT_XML = 16  # speak the argument literally: < and > are text
 # SpeechAudioFormatType: 22.05 kHz, 16-bit, mono -- a good default for speech.
 _SAFT_22KHZ_16BIT_MONO = 22
 
@@ -226,7 +227,8 @@ def synthesize_to_wav(
 
     When *as_ssml* is true (or ``None`` and ``text`` begins with a ``<speak>``
     root) the text is spoken as W3C SSML via the ``_SVSF_IS_XML`` flag; otherwise
-    as plain text. Raises :class:`RuntimeError` when SAPI is unavailable or
+    as plain text with ``_SVSF_IS_NOT_XML``, so ``<`` and ``>`` are read, never
+    parsed as SAPI XML (#2601). Raises :class:`RuntimeError` when SAPI is unavailable or
     synthesis fails.
     """
     if not text.strip():
@@ -235,7 +237,7 @@ def synthesize_to_wav(
         raise RuntimeError("comtypes is not available; SAPI 5 cannot be used.")
     if as_ssml is None:
         as_ssml = text.lstrip().startswith("<speak")
-    speak_flags = _SVSF_IS_XML if as_ssml else 0
+    speak_flags = _SVSF_IS_XML if as_ssml else _SVSF_IS_NOT_XML
     try:
         # Rendered beside the target and moved into place only when Speak
         # finished: a failed Speak (bad SSML, a removed voice) leaves neither a

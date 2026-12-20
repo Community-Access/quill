@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import mimetypes
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -168,6 +169,7 @@ class WordPressListenPages:
         copy, profile = found
         text = self.host.current_text()
         islands = dict(copy.properties.get("islands") or {})
+        path = self.host.current_path()
         embeds = ls.find_embeds(text, copy.text_format, islands)
         if not embeds:
             self.host.announce("This document has no embeds to name.")
@@ -189,7 +191,19 @@ class WordPressListenPages:
             return answers
 
         def done(answers: dict[str, ls.OEmbedInfo | str]) -> None:
-            self._apply_embed_names(copy, profile, text, islands, todo, answers, len(embeds))
+            fresh = self.local.copy_for_path(self.host.current_path())
+            if (
+                self.host.current_path() != path
+                or fresh is None
+                or fresh.key != copy.key
+                or self.host.current_text() != text
+                or (fresh.properties.get("islands") or {}) != islands
+            ):
+                self.host.announce(
+                    "The document changed. Return to the original and run Name Embeds again."
+                )
+                return
+            self._apply_embed_names(fresh, profile, text, islands, todo, answers, len(embeds))
 
         self.background(f"asking {profile.name} what each embed is", work, done)  # type: ignore[attr-defined]
 
@@ -238,9 +252,8 @@ class WordPressListenPages:
         if new_text != text:
             self.host.replace_text(new_text)
         if copy.text_format == "markdown" and named:
-            fresh = self.local.copy_for_path(self.host.current_path()) or copy
-            fresh.properties["islands"] = islands
-            self.local.save(fresh)
+            copy.properties["islands"] = islands
+            self.local.save(copy)
         already = total - len(todo)
         head = f"{named} of {len(todo)} embeds named"
         head += f"; {already} already had a caption." if already else "."
@@ -374,15 +387,31 @@ class WordPressListenPages:
     # uploads shared by the documents and the family apps
 
     def upload_with_reuse(
-        self, profile: st.SiteProfile, path: Path, *, title: str, then: Any
+        self,
+        profile: st.SiteProfile,
+        path: Path,
+        *,
+        title: str,
+        then: Any,
+        failed: Callable[[BaseException], None] | None = None,
     ) -> None:
-        """Upload *path*, offering the library's own copy when it is already there (6.2)."""
+        """Upload *path*, offering the library's own copy when it is already there (6.2).
+
+        With *failed*, a failure goes to it instead of being said here, so a
+        caller sending several files can carry on and report each one.
+        """
         api = self.api(profile)  # type: ignore[attr-defined]
         size = _size(path)
 
+        def run(doing: str, work: Callable[[], Any], done: Any) -> None:
+            if failed is None:
+                self.background(doing, work, done)  # type: ignore[attr-defined]
+            else:
+                self.host.run_task(f"WordPress: {doing}", work, done, failed)
+
         def upload() -> None:
             content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-            self.background(  # type: ignore[attr-defined]
+            run(
                 f"uploading {path.name} to {profile.name}",
                 lambda: wpm.upload_media(
                     api, path.name, path.read_bytes(), content_type, title=title
@@ -405,7 +434,7 @@ class WordPressListenPages:
                 return
             upload()
 
-        self.background(  # type: ignore[attr-defined]
+        run(
             f"looking for {path.name} in {profile.name}'s Media Library",
             lambda: wpm.find_duplicate_media(api, path.name, size),
             checked,
@@ -425,20 +454,13 @@ class WordPressListenPages:
         if profile is None:
             return
         addresses: list[str] = []
+        # Each file's own outcome; a later failure keeps the earlier addresses (#4698 row 33).
+        missed = [f"{p.name} is not on this computer any more." for p in paths if p not in present]
 
         def finish() -> None:
-            self.host.set_clipboard_text("\n".join(addresses))
-            if len(present) == 1:
-                self.host.announce(
-                    f"{present[0].name} is in {profile.name}'s Media Library. Its address is "
-                    "copied."
-                )
-            else:
-                self.host.announce(
-                    f"{plural(len(present), 'file')} {'is' if len(present) == 1 else 'are'} "
-                    f"in {profile.name}'s Media Library. Their "
-                    "addresses are copied, one on each line."
-                )
+            if addresses:
+                self.host.set_clipboard_text("\n".join(addresses))
+            self.host.announce(_upload_outcome(profile.name, present, len(addresses), missed))
 
         def send(index: int) -> None:
             if index >= len(present):
@@ -452,7 +474,15 @@ class WordPressListenPages:
                 addresses.append(media.source_url)
                 send(index + 1)
 
-            self.upload_with_reuse(profile, path, title=ep.title_from_file(path.name), then=sent)
+            def not_sent(exc: BaseException) -> None:
+                from quill.ui.wordpress_commands import failure_sentence
+
+                missed.append(f"{path.name} was not uploaded: {failure_sentence(exc)}")
+                send(index + 1)
+
+            self.upload_with_reuse(
+                profile, path, title=ep.title_from_file(path.name), then=sent, failed=not_sent
+            )
 
         send(0)
 
@@ -544,3 +574,23 @@ def _size(path: Path) -> int:
         return path.stat().st_size
     except OSError:
         return 0
+
+
+def _upload_outcome(site: str, present: list[Path], sent: int, missed: list[str]) -> str:
+    """Upload to WordPress, said once: what arrived, what was copied, and each miss."""
+    if not sent:
+        said = f"Nothing was uploaded to {site}."
+    elif len(present) == 1 and not missed:
+        said = f"{present[0].name} is in {site}'s Media Library. Its address is copied."
+    elif sent == len(present):
+        said = (
+            f"{plural(sent, 'file')} {'is' if sent == 1 else 'are'} in {site}'s Media "
+            "Library. Their addresses are copied, one on each line."
+        )
+    else:
+        copied = "its address is" if sent == 1 else "their addresses are"
+        said = (
+            f"{sent} of {plural(len(present), 'file')} {'is' if sent == 1 else 'are'} in "
+            f"{site}'s Media Library; {copied} copied."
+        )
+    return " ".join([said, *missed])

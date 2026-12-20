@@ -168,3 +168,15 @@ def test_code_mode_words() -> None:
     ]
     created = ChangeSet().propose_create("n.py", "a = 1\nb = 2\n")
     assert describe_file(created).heading.startswith("New file n.py, 2 lines.")
+
+
+def test_text_that_cannot_be_encoded_rolls_back_and_leaves_no_temp(project: Project) -> None:
+    """#4694 row 18: a UnicodeEncodeError while staging is reported, and its temp file removed."""
+    changes = ChangeSet()
+    _two_hunk_edit(changes)
+    changes.propose_create("made.py", "bad = '\ud800'\n")  # a lone surrogate: not UTF-8
+    report = changes.apply(project.resolve)
+    assert not report.ok and "Nothing was written" in report.error
+    assert (project.root / "cli.py").read_text(encoding="utf-8") == ORIGINAL
+    assert not (project.root / "made.py").exists()
+    assert not list(project.root.rglob(".quill-*.tmp"))

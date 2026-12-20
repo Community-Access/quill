@@ -12,6 +12,39 @@ from pathlib import Path
 
 from quill.ui.dialog_contract import apply_modal_ids, dialog_alive
 from quill.ui.dpi import dip, dip_size
+from quill.ui.off_thread import LatestOnly, run_off_thread
+
+_WORD_SUFFIXES = frozenset({".docx", ".docm"})
+
+
+def read_document_for_questions(path: Path) -> str:
+    """The text Document Q&A asks about, or :class:`ValueError` saying why not.
+
+    A Word file is a ZIP package: it used to be read as UTF-8 text, so the AI
+    was handed compressed bytes as if they were the document (#4699 D125). Word
+    now goes through QUILL's own Word reader (guarded against decompression
+    bombs), and a binary file that is not a supported format is refused rather
+    than sent as noise.
+    """
+    suffix = path.suffix.lower()
+    if suffix == ".pdf":
+        from quill.io.pdf import format_pdf_document
+
+        return format_pdf_document(path)
+    if suffix in _WORD_SUFFIXES:
+        from quill.io.docx_text import read_docx_text, read_docx_xml_text
+
+        text = read_docx_text(path) or read_docx_xml_text(path)
+        if not text.strip() or text.strip() == "(no extractable text)":
+            raise ValueError(f"{path.name} has no text to ask about.")
+        return text
+    raw = path.read_bytes()
+    if b"\0" in raw[:8192]:
+        raise ValueError(
+            f"{path.name} is not a text document. Choose a PDF, Word, Markdown or text file."
+        )
+    text = raw.decode("utf-8", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")  # as read_text gave it
 
 
 class AIDocumentQADialog:
@@ -42,6 +75,10 @@ class AIDocumentQADialog:
         self._on_insert = on_insert_text
         self._show_modal = show_modal_dialog
         self._working = False
+        #: The file being read off the UI thread, or "" (#3516). A newer
+        #: Browse, or Use Current Document, supersedes an older read.
+        self._loading = ""
+        self._loads = LatestOnly()
 
         from quill.core.ai.document_qa import ConversationContext
 
@@ -176,7 +213,7 @@ class AIDocumentQADialog:
     def _on_browse(self, event: object) -> None:
         wx = self._wx
         wildcard = (
-            "Documents and PDFs (*.pdf;*.txt;*.md;*.docx)|*.pdf;*.txt;*.md;*.docx"
+            "Documents and PDFs (*.pdf;*.txt;*.md;*.docx;*.docm)|*.pdf;*.txt;*.md;*.docx;*.docm"
             "|All files (*.*)|*.*"
         )
         with wx.FileDialog(
@@ -191,17 +228,43 @@ class AIDocumentQADialog:
         self._load_file(path)
 
     def _load_file(self, path: Path) -> None:
-        try:
-            if path.suffix.lower() == ".pdf":
-                from quill.io.pdf import format_pdf_document
+        """Read *path* off the UI thread; it becomes the document when it arrives.
 
-                text = format_pdf_document(path)
-            else:
-                text = path.read_text(encoding="utf-8", errors="replace")
-        except Exception as exc:  # noqa: BLE001
-            self._status_label.SetLabel(f"Could not open file: {exc}")
+        A PDF or a Word file can take seconds to read, and reading it in the
+        button handler froze the dialog (#3516). Until it arrives the current
+        document stays the one questions are asked about, and nothing is sent.
+        """
+        if self._working:
+            # The answer on its way belongs to the document it was asked about.
+            self._set_status_spoken("Wait for the answer before choosing another document.")
             return
+        self._loading = path.name
+        self._set_status_spoken(f"Reading {path.name}...")
+        run_off_thread(
+            lambda: read_document_for_questions(path),
+            lambda text: self._on_file_loaded(path, text),
+            failed=lambda error: self._on_file_failed(path, error),
+            name="document-qa-load",
+            alive=lambda: dialog_alive(self.dialog),
+            current=self._loads.issue(),
+        )
 
+    def _on_file_failed(self, path: Path, error: BaseException) -> None:
+        if not dialog_alive(self.dialog):
+            return
+        self._loading = ""
+        self._set_status_spoken(
+            f"Could not open {path.name}: {error}. Questions still go to {self._document_title}."
+        )
+
+    def _set_status_spoken(self, message: str) -> None:
+        self._status_label.SetLabel(message)
+        self._announce_status(message)
+
+    def _on_file_loaded(self, path: Path, text: str) -> None:
+        if not dialog_alive(self.dialog):
+            return
+        self._loading = ""
         from quill.core.ai.document_qa import ConversationContext
 
         self._context = ConversationContext(document_text=text)
@@ -210,13 +273,16 @@ class AIDocumentQADialog:
         self._doc_path_ctrl.SetValue(str(path))
         self._history.DeleteAllItems()
         self._answer_ctrl.SetValue("")
-        self._status_label.SetLabel(
+        self._set_status_spoken(
             f"Loaded {path.name} ({len(text):,} characters). Ask your first question."
         )
 
     def _on_use_editor(self, event: object) -> None:
         # Caller must have passed document text at construction time.
-        # This button signals intent to re-confirm that source.
+        # This button signals intent to re-confirm that source -- and drops a
+        # file still being read, which would otherwise replace it (#3516).
+        self._loads.issue()
+        self._loading = ""
         self._status_label.SetLabel(
             f"Using current document ({len(self._context.document_text):,} characters)."
         )
@@ -227,6 +293,10 @@ class AIDocumentQADialog:
         question = self._question_ctrl.GetValue().strip()
         if not question:
             self._status_label.SetLabel("Type a question first.")
+            return
+        if self._loading:
+            # Asked now, the question would go to the previous document.
+            self._status_label.SetLabel(f"Still reading {self._loading}. Ask when it is loaded.")
             return
         if not self._context.document_text.strip():
             self._status_label.SetLabel("No document loaded. Browse or use current document.")

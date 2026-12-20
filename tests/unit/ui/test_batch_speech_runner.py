@@ -455,8 +455,9 @@ class _FakeProgressDialog:
 
     instances: list[_FakeProgressDialog] = []
 
-    def __init__(self, parent, title, message, on_cancel=None, status_fn=None):
+    def __init__(self, parent, title, message, on_cancel=None, status_fn=None, **kw):
         self.on_cancel = on_cancel
+        self.kwargs = kw
         self.messages: list[str] = []
         _FakeProgressDialog.instances.append(self)
 
@@ -707,3 +708,53 @@ def test_audio_studio_tells_the_user_when_only_chapter_markers_failed(tmp_path, 
     assert reports[0][1]
     log = next(tmp_path.glob("quill-batch-speech-*.log"))
     assert "Chapter markers not written" in log.read_text(encoding="utf-8")
+
+
+def test_assemble_book_forwards_the_run_cancel_event(tmp_path: Path, monkeypatch) -> None:
+    """#2896: the book step must hand the run's Cancel to the build, or pressing
+    Cancel during the audiobook stage waits out the whole ffmpeg master."""
+    import threading
+
+    from quill.core.speech import audiobook
+    from quill.ui.batch_speech_runner import _assemble_book
+
+    folder = tmp_path / "Book"
+    folder.mkdir()
+    audio = folder / "01.wav"
+    audio.write_bytes(b"x")
+    req = BatchSpeechRequest(
+        source_folder=folder,
+        recursive=False,
+        extensions=(".md",),
+        engine="sapi5",
+        voice="",
+        rate=200,
+        speed=1.0,
+        output_format="wav",
+        sound_enabled=False,
+        sound_volume=0,
+        article_gap_ms=0,
+        sentence_gap_ms=0,
+        tail_padding_ms=0,
+        speak_headings=True,
+        skip_existing=False,
+        make_book=True,
+        book_format="m4b",
+    )
+    cancel = threading.Event()
+    seen: dict[str, object] = {}
+
+    def fake_build(_chapters, _out, **kwargs):  # type: ignore[no-untyped-def]
+        seen["cancel_event"] = kwargs.get("cancel_event")
+        raise audiobook.TranscodeError("Audiobook build cancelled.")
+
+    monkeypatch.setattr(audiobook, "build_audiobook", fake_build)
+    monkeypatch.setattr(audiobook, "probe_stream_stats", lambda _p: None)
+    monkeypatch.setattr(audiobook, "preflight_check", lambda _s: SimpleNamespace(notes=[]))
+    monkeypatch.setattr(audiobook, "estimate_output", lambda _c: (0, 0))
+    log = SimpleNamespace(log=lambda _m: None)
+    try:
+        _assemble_book(req, [audio], log, cancel_event=cancel)
+    except audiobook.TranscodeError:
+        pass
+    assert seen["cancel_event"] is cancel

@@ -34,7 +34,21 @@ def wx_app():
     app.Destroy()
 
 
-def _make_dialog(frame, *, preview_fn, preview_stop_fn=None):
+def _wait_for_voices(app, dlg, timeout: float = 20.0) -> None:
+    """Let the off-thread voice load land (it ends by clearing ``_voice_request``).
+
+    Pump only the wx-level queue (never the native loop; see the module note).
+    """
+    import time
+
+    deadline = time.monotonic() + timeout
+    while getattr(dlg, "_voice_request", None) is not None:
+        assert time.monotonic() < deadline, "voices never finished loading"
+        app.ProcessPendingEvents()
+        time.sleep(0.01)
+
+
+def _make_dialog(frame, *, preview_fn, preview_stop_fn=None, app=None):
     from quill.ui.voice_browser_dialog import VoiceBrowserDialog
 
     dlg = VoiceBrowserDialog(
@@ -48,6 +62,8 @@ def _make_dialog(frame, *, preview_fn, preview_stop_fn=None):
         preview_fn=preview_fn,
         preview_stop_fn=preview_stop_fn,
     )
+    if app is not None:
+        _wait_for_voices(app, dlg)
     dlg._all_voices = [type("V", (), {"id": "v1", "name": "Voice 1", "installed": True})()]
     dlg._displayed_voices = dlg._all_voices
     dlg._voice_lb.Append("Voice 1")
@@ -79,6 +95,7 @@ def test_missing_dectalk_has_no_download_button(wx_app, tmp_path) -> None:
         preview_fn=lambda *_args, **_kwargs: None,
         engine_available={"dectalk": False},
     )
+    _wait_for_voices(wx_app, dlg)
     assert not dlg._download_btn.IsShown()
     assert "QUILL does not distribute it" in dlg._detail_lbl.GetLabel()
     frame.Destroy()
@@ -93,7 +110,7 @@ def test_preview_button_toggles_to_stop_while_active(wx_app) -> None:
             on_state_change("playing")
 
     frame = wx.Frame(None)
-    dlg = _make_dialog(frame, preview_fn=fake_preview)
+    dlg = _make_dialog(frame, preview_fn=fake_preview, app=wx_app)
 
     dlg._do_preview()
 
@@ -112,7 +129,9 @@ def test_second_click_while_active_stops_preview_and_reverts_label(wx_app) -> No
         stop_calls.append("stopped")
 
     frame = wx.Frame(None)
-    dlg = _make_dialog(frame, preview_fn=fake_preview, preview_stop_fn=fake_preview_stop)
+    dlg = _make_dialog(
+        frame, preview_fn=fake_preview, preview_stop_fn=fake_preview_stop, app=wx_app
+    )
 
     dlg._do_preview()
     assert dlg._preview_btn.GetLabel() == "&Stop Preview"
@@ -131,7 +150,7 @@ def test_on_state_change_idle_reverts_label(wx_app) -> None:
             on_state_change("playing")
 
     frame = wx.Frame(None)
-    dlg = _make_dialog(frame, preview_fn=fake_preview)
+    dlg = _make_dialog(frame, preview_fn=fake_preview, app=wx_app)
 
     dlg._do_preview()
     assert dlg._preview_btn.GetLabel() == "&Stop Preview"
@@ -160,7 +179,9 @@ def test_preview_button_stays_enabled_after_selecting_a_not_ready_voice(wx_app) 
         stop_calls.append("stopped")
 
     frame = wx.Frame(None)
-    dlg = _make_dialog(frame, preview_fn=fake_preview, preview_stop_fn=fake_preview_stop)
+    dlg = _make_dialog(
+        frame, preview_fn=fake_preview, preview_stop_fn=fake_preview_stop, app=wx_app
+    )
     # A second voice that is neither downloaded nor has a bundled sample clip,
     # so _on_voice_selected would ordinarily disable the button for it.
     not_ready_voice = type("V", (), {"id": "v2", "name": "Voice 2", "installed": False})()
@@ -203,7 +224,7 @@ def test_a_preview_gives_back_the_saved_rate_and_volume_on_close(wx_app) -> None
 
     frame = wx.Frame(None)
     try:
-        dlg = _make_dialog(frame, preview_fn=fake_preview, preview_stop_fn=lambda: None)
+        dlg = _make_dialog(frame, preview_fn=fake_preview, preview_stop_fn=lambda: None, app=wx_app)
         dlg._rate_spin.SetValue(dlg._rate_spin.GetValue() + 3)
         dlg._vol_spin.SetValue(50)
         dlg._do_preview()
@@ -225,7 +246,7 @@ def test_escape_stops_a_preview_and_leaves_the_window_open(wx_app) -> None:
     frame = wx.Frame(None)
     try:
         dlg = _make_dialog(
-            frame, preview_fn=fake_preview, preview_stop_fn=lambda: stops.append(True)
+            frame, preview_fn=fake_preview, preview_stop_fn=lambda: stops.append(True), app=wx_app
         )
         reached: list[bool] = []
         dlg._do_preview()

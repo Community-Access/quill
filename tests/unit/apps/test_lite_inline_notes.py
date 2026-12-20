@@ -209,6 +209,27 @@ def test_list_remove_all_copy_and_export(lite_window, monkeypatch, fake_wx_dialo
     assert "2 notes removed" in win.announcements
 
 
+def test_export_confirms_the_normalized_existing_target(
+    lite_window, monkeypatch, fake_wx_dialog, tmp_path
+) -> None:
+    win, _text = _with_both_kinds(lite_window)
+    target = tmp_path / "notes.json"
+    target.write_text("keep me", encoding="utf-8")
+    fake_wx_dialog("FileDialog", wx.ID_OK, GetPath=str(tmp_path / "notes"), GetFilterIndex=1)
+    asked: list[str] = []
+    monkeypatch.setattr(win, "_host_ask_yes_no", lambda m, _c: asked.append(m) or False)
+
+    def fake_list(_wx, _parent, _show, host):
+        host.export(host.rows())
+        return None
+
+    monkeypatch.setattr("quill.ui.inline_notes_list_dialog.show_inline_notes_list", fake_list)
+    win.cmd_list_inline_notes()
+    assert target.read_text(encoding="utf-8") == "keep me"
+    assert 'Replace the existing file "notes.json"' in asked[0]
+    assert win.announcements[-1] == "Inline notes export cancelled."
+
+
 def test_an_orphaned_note_is_listed_last_and_cannot_be_gone_to(lite_window, monkeypatch):
     from quill.core.inline_notes import InlineNote
 
@@ -360,3 +381,47 @@ def test_retry_private_note_keeps_the_text(lite_window, note_dialog, monkeypatch
     ] == ["keep this"]
     assert win.announcements.count("Inline note added.") == 1
     assert win.control.GetValue() == DOC
+
+
+def test_typing_does_not_rescan_the_document_for_notes(lite_window, monkeypatch) -> None:
+    """#4516: every typed character changed the length, invalidated the noted
+    stretches and re-read and re-scanned the whole document from the caret
+    cue. An edit now only marks them stale; the first plain move rescans once."""
+    import quill.ui.inline_notes_commands as commands
+
+    win, line = _noted_window(lite_window)
+    heard = _cue_recorder(win, monkeypatch)
+    scans: list[int] = []
+    real_collect = commands.collect_rows
+
+    def counting_collect(*args, **kwargs):
+        scans.append(1)
+        return real_collect(*args, **kwargs)
+
+    monkeypatch.setattr(commands, "collect_rows", counting_collect)
+    _caret_to(win, 2)
+    assert scans == [1]
+
+    for _ in range(5):  # five typed characters on the first line
+        win.control.WriteText("x")
+        win.doc_text.invalidate()  # the window's text hook (DocumentFrame._on_text)
+        win.cue_inline_note_line()  # the key-up after each one
+    win.cue_inline_note_line()  # a modifier key-up: nothing moved
+    assert scans == [1], "the document was re-scanned while typing"
+    assert heard["sound"] == []
+
+    line += 5  # the noted line moved down by what was typed
+    _caret_to(win, line)
+    assert scans == [1, 1], "the first plain move rescans once"
+    assert heard["sound"] == ["inline_note_line"], "arriving still cues after typing"
+    _caret_to(win, line + 4)
+    assert scans == [1, 1] and heard["sound"] == ["inline_note_line"]
+
+    # A same-length edit is still seen: overtype the line's first letter.
+    _caret_to(win, 0)
+    win.control.Replace(0, 1, "%")
+    win.doc_text.invalidate()
+    win.cue_inline_note_line()
+    _caret_to(win, line)
+    assert len(scans) == 3
+    assert heard["sound"] == ["inline_note_line"] * 2

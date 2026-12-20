@@ -1,5 +1,5 @@
 """The narrow `gh`-CLI bridge (`docs/planning/github.md` section 1's Tier 3):
-GitHub Codespaces lifecycle management.
+GitHub Codespaces lifecycle management and read-only attestation verification.
 
 Deliberately not a general `gh api` passthrough or an extension-ecosystem
 bridge -- those stay out of scope per the PRD. This module covers the one
@@ -21,8 +21,10 @@ shipping "needs on-device confirmation").
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 from quill.core.error_codes import CodedError
 from quill.core.vault.sync import Runner
@@ -71,7 +73,7 @@ _CODESPACE_JSON_FIELDS = (
     "name,displayName,repository,state,gitStatus,createdAt,lastUsedAt,machineDisplayName,location"
 )
 _CODESPACE_NAME_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$")
-_LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+_LOGIN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
 def _codespace_name(value: str) -> str:
@@ -241,3 +243,83 @@ __all__ = [
     "stop_codespace",
     "view_codespace",
 ]
+
+
+def verify_local_file(path: Path, repository: str) -> str:
+    """Use only the configured gh installation, on demand."""
+    from quill.core.git_binaries import resolve_gh
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    if os.environ.get("QUILL_SAFE_MODE") == "1":
+        return "Not verified. Leave Safe Mode to use GitHub CLI."
+    executable = resolve_gh()
+    if executable is None:
+        return "Not verified. Check that GitHub CLI is available."
+    return verify_download(path, repository, gh_path=str(executable), runner=run_subprocess_safely)
+
+
+def verify_download(path: Path, repository: str, *, gh_path: str, runner: Runner) -> str:
+    """Delegate artifact, signature and provenance verification to GitHub CLI."""
+    uncertain = "Not verified. Check GitHub CLI access and your connection, then try again."
+    failed = "Verification failed. Check the file and repository with the publisher."
+    predicate = "https://slsa.dev/provenance/v1"
+    if not re.fullmatch(r"[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+", repository) or not path.is_file():
+        return "Not verified. Choose a local file and a GitHub repository."
+    try:
+        result = runner(
+            [
+                gh_path,
+                "attestation",
+                "verify",
+                str(path.absolute()),
+                "--repo",
+                repository,
+                "--predicate-type",
+                predicate,
+                "--format",
+                "json",
+            ],
+            timeout_seconds=90.0,
+            env={
+                **os.environ,
+                "GH_HOST": "github.com",
+                "GH_PROMPT_DISABLED": "1",
+                "GH_NO_UPDATE_NOTIFIER": "1",
+                "GH_PAGER": "cat",
+            },
+        )
+        code = getattr(result, "returncode", None)
+        if code != 0:
+            detail = str(getattr(result, "stderr", "")).casefold()
+            if code == 1 and "no attestations found" in detail:
+                return "Not verified. Ask the publisher for build provenance."
+            if code == 1 and any(
+                marker in detail
+                for marker in (
+                    "expected sourcerepositoryuri to be",
+                    "artifact digest mismatch",
+                    "invalid signature",
+                    "digest does not match",
+                )
+            ):
+                return failed
+            return uncertain
+        entries = json.loads(str(getattr(result, "stdout", "")))
+        if not isinstance(entries, list) or not entries:
+            return uncertain
+        for entry in entries:
+            verified = entry["verificationResult"]
+            statement = verified["statement"]
+            if statement.get("predicateType") != predicate or not statement.get("subject"):
+                return uncertain
+            cert = verified["signature"]["certificate"]
+            source = cert.get("sourceRepositoryURI") or cert.get("extensions", {}).get(
+                "sourceRepositoryURI"
+            )
+            if not source:
+                return uncertain
+            if source.casefold() != "https://github.com/" + repository.casefold():
+                return failed
+        return f"Verified. GitHub CLI confirmed build provenance from {repository}."
+    except Exception:  # noqa: BLE001 - timeouts, interrupted checks and unfamiliar CLI output
+        return uncertain

@@ -200,6 +200,25 @@ def test_choosing_it_again_while_it_runs_stops_it(bench, monkeypatch) -> None:
     assert bench.said[-1] == "No link check is running."
 
 
+def test_a_link_check_that_fails_lets_go_and_can_run_again(bench, monkeypatch) -> None:
+    # #4698 row 38: a failure left the status count and the stop switch set, so
+    # choosing it again only "stopped" a check that was no longer running.
+    from quill.core.wordpress.api import WordPressApiError
+
+    asked: list[str] = []
+    monkeypatch.setattr(dlg, "confirm", lambda *_a, **k: asked.append(k["title"]) or True)
+
+    def refuse(*_a: Any, **_k: Any) -> Any:
+        raise WordPressApiError("The site did not answer.")
+
+    monkeypatch.setattr(lk, "collect_links", refuse)
+    bench.provider.do_check_every_link(None, _links_row())
+    assert bench.said[-1] == f"Check Every Link on {SITE} stopped. The site did not answer."
+    assert bench.provider.link_check_status() == ""
+    bench.provider.do_check_every_link(None, _links_row())  # a new check, not a "stop"
+    assert asked == ["Check Every Link", "Check Every Link"]
+
+
 def test_check_every_link_is_only_for_links(bench) -> None:
     row = WbRow("value", SITE, "Shows", {"value": "Shows"}, "", subkind="terms")
     bench.provider.do_check_every_link(None, row)

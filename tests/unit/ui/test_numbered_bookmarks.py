@@ -256,6 +256,19 @@ def test_a_bookmark_past_the_end_is_pulled_back_inside(host: _Host) -> None:
     assert host.numbered_bookmarks.get(1).position <= len("short")
 
 
+def test_reanchor_runs_after_live_text_and_undo_text_changes(host: _Host) -> None:
+    text = "alpha line\nbeta line\n"
+    host.editor._text = text
+    host.editor.SetInsertionPoint(text.index("beta"))
+    host.set_numbered_bookmark_3()
+
+    host.reanchor_numbered_bookmarks("prefix\nalpha line\nbeta line\n")
+    assert host.numbered_bookmarks.get(3).position == len("prefix\n") + text.index("beta")
+
+    host.reanchor_numbered_bookmarks("beta line\n")
+    assert host.numbered_bookmarks.get(3).position <= len("beta line\n")
+
+
 # -- the list --------------------------------------------------------------------
 
 

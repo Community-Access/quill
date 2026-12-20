@@ -1,14 +1,6 @@
-"""What can be done to each kind of GitHub row: the Workbench's context menus as data.
+"""GitHub item actions (PRD section 5). Enter reads first and Properties stays last.
 
-GitHub PRD section 5. Each row type lists its commands in menu order: the
-default first (what Enter does), Properties last, and every row about the
-selected row only. The window shows about eight and puts the rest under
-More (:meth:`ActionTable.menu_for`); the Item menu is the same rows, so
-nothing is reachable only by right-clicking.
-
-GitHub's own rules, tested beside this table: Codespaces only on a repository,
-a branch or a pull request; the API rate limit on no row at all (it lives in the
-Account menu and the status bar); and no default that deletes: Enter never destroys.
+The Item menu mirrors the grouped issue commands as a flat list.
 """
 
 from __future__ import annotations
@@ -39,6 +31,7 @@ from quill.core.github.item_action_parts import (
     _a,
     _default,
 )
+from quill.core.github.item_action_tree_rows import tree_table
 from quill.core.github.item_shortcuts import DELETE_COMMANDS, NEW_HERE
 from quill.core.github.quick_tables import QUICK_ROWS
 from quill.core.workbench.actions import ActionRow, ActionTable
@@ -290,6 +283,11 @@ _ROWS: dict[str, tuple[ActionRow, ...]] = {
             "Release Evidence...",
             help="Its commit, the checks that passed, where it deployed, whether it is "
             "immutable, and each file's attestations.",
+        ),
+        _a(
+            "verify_download",
+            "Verify Downloaded File...",
+            help="Use GitHub CLI to verify a local file against this repository without upload.",
         ),
         _a("delete_release", "Delete Release...", _D, "push", "Delete it, and its tag if you say."),
         _COMPARE_PREVIOUS,
@@ -592,5 +590,10 @@ for _type, _extra in (*QUICK_ROWS.items(), *AUTHORING_ROWS.items(), *COLLAB_ROWS
     _have = _ROWS.get(_type, (_PROPERTIES,))
     _ROWS[_type] = (*_have[:-1], *_extra, _have[-1])
 
-GITHUB_ACTIONS = ActionTable(_ROWS, properties_command=PROPERTIES_COMMAND)
+TREE_ACTIONS = tree_table(ActionTable(_ROWS, properties_command=PROPERTIES_COMMAND))
+GITHUB_ACTIONS = ActionTable(
+    {**_ROWS, "tree_issue": TREE_ACTIONS.rows_for("tree_issue")},
+    properties_command=PROPERTIES_COMMAND,
+    grouped=False,
+)
 """Every GitHub row type's menu, checked against the shared rules on import."""

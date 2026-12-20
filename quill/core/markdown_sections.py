@@ -39,6 +39,7 @@ which the main editor produces when text is pasted from certain sources.
 
 from __future__ import annotations
 
+import html
 from typing import Literal
 
 from quill.core.section_speech import (
@@ -243,17 +244,16 @@ def _rewrite_first_heading(
 ) -> str:
     normalized_level = min(6, max(1, int(level)))
     normalized_title = title.strip()
+    if (normalized_level, normalized_title) == (original.level, original.title.strip()):
+        return section  # unchanged: keep the authored form byte for byte (#3057)
+    # The title is literal text, never a re.sub template (a backslash raised).
     if markup_kind == "markdown":
-        return MD_HEADING_PATTERN.sub(
-            f"{'#' * normalized_level} {normalized_title}",
-            section,
-            count=1,
-        )
+        heading = f"{'#' * normalized_level} {normalized_title}"
+        return MD_HEADING_PATTERN.sub(lambda _match: heading, section, count=1)
     if markup_kind == "html":
-        replacement = (
-            f"<h{normalized_level}{original.attributes}>{normalized_title}</h{normalized_level}>"
-        )
-        return HTML_HEADING_PATTERN.sub(replacement, section, count=1)
+        body = html.escape(html.unescape(normalized_title), quote=False)
+        heading = f"<h{normalized_level}{original.attributes}>{body}</h{normalized_level}>"
+        return HTML_HEADING_PATTERN.sub(lambda _match: heading, section, count=1)
     return section
 
 

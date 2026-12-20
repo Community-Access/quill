@@ -45,6 +45,14 @@ episodes, notes, bookmarks and settings all carry over.
 - **Cancel Download** stops the whole download, onnxruntime included. A
   download that is missing a part says which part, and is never called ready.
 
+### Clip times and player startup (2026-12-16)
+
+If you enter an out-of-range start or end time in the Clip Editor, you can
+correct the field without losing the rest of your edits.
+
+If the Spotify player cannot open, QUILL now closes the local player
+resources before you try again.
+
 ### Switch menus during a long session (2026-12-16)
 
 When you switch between Simple and Advanced or customize features, Cast

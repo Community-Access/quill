@@ -175,6 +175,30 @@ def test_obeyed_commands_write_marks_and_scratch_that() -> None:
     assert text.endswith("see you soon.")
 
 
+def test_obeyed_editing_commands_keep_the_words_and_say_so() -> None:
+    """#3572: nothing in a recording can act on an editing command, so its words
+    are written, with a notice, instead of vanishing from the transcript."""
+    phrases = [
+        (1.0, 2.0, "The meeting opened."),
+        (4.0, 1.0, "Select next."),
+        (6.5, 1.0, "Undo."),
+        (9.0, 1.0, "Select the second option"),
+    ]
+    transcript, _sent = _run(phrases, obey_commands=True)
+    text = transcript.text().lower()
+    assert "select next" in text
+    assert "undo" in text
+    assert "select the second option" in text
+    assert "3 phrases sounded like editing commands" in transcript.notice
+
+
+def test_scratch_that_is_still_honoured_without_a_notice() -> None:
+    phrases = [(1.0, 2.0, "this is wrong."), (3.5, 1.0, "scratch that"), (5.0, 1.0, "Hello.")]
+    transcript, _sent = _run(phrases, obey_commands=True)
+    assert "wrong" not in transcript.text()
+    assert "editing command" not in transcript.notice
+
+
 def test_fillers_go_only_when_dictation_removes_them() -> None:
     phrases = [(1.0, 2.0, "Um, so the plan is ready.")]
     kept, _ = _run(phrases)
@@ -681,3 +705,30 @@ def test_a_hand_built_paragraph_still_works_and_spans_to_the_next() -> None:
     assert transcript.text() == "One.\n\nTwo."
     assert transcript.spans() == ((0, 5.0), (5.0, 9.0))
     assert transcript.cues() == (TranscriptCue(0, 5000, "One."), TranscriptCue(5000, 9000, "Two."))
+
+
+def test_a_later_piece_failing_keeps_the_words_already_recognised() -> None:
+    # #4694 row 48: the transcript used to be built only at the very end.
+    np = _numpy()
+    detector = _Phrases([(1.0, 2.0, "First thought."), (83.0, 2.0, "Never heard.")])
+
+    def engine(_job: FileJob) -> tuple[Any, str]:
+        def recognise(samples: Any) -> str:
+            markers = [int(value) for value in dict.fromkeys(np.asarray(samples)) if value]
+            words = " ".join(detector.words[marker] for marker in markers)
+            if "Never" in words:
+                raise file_transcribe.FileTranscribeError("OpenAI could not be reached.")
+            return words
+
+        return recognise, ""
+
+    transcriber = FileTranscriber(
+        FileJob(Path("talk.mp3"), "moonshine"),
+        opener=lambda path: _source(90, path),
+        segmenter=lambda: detector,
+        engine=engine,
+    )
+    with pytest.raises(file_transcribe.FileTranscribeError) as caught:
+        transcriber.run()
+    assert caught.value.partial is not None
+    assert caught.value.partial.text() == "First thought."

@@ -63,11 +63,13 @@ def _lavf(sets):
 def test_each_load_sets_the_options_for_its_own_stream():
     engine, sets = _engine()
     assert me.MpvRadioEngine.load(engine, YOUTUBE_LIVE)
-    assert _lavf(sets) == [""]
+    # No reconnect options -- only the protocol whitelist (C216), which every
+    # load carries.
+    assert _lavf(sets) == [me._PROTOCOL_WHITELIST]
 
     # A station after the YouTube stream gets them back: the option is
     # client-wide, so it must never carry over from the last stream.
     sets.clear()
     assert me.MpvRadioEngine.load(engine, KFI)
-    assert _lavf(sets) == [me._STREAM_LAVF_OPTIONS]
+    assert _lavf(sets) == [f"{me._STREAM_LAVF_OPTIONS},{me._PROTOCOL_WHITELIST}"]
     assert "reconnect_streamed=1" in me._STREAM_LAVF_OPTIONS

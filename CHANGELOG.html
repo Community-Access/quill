@@ -257,6 +257,38 @@ entries that are still at the role from the original action; entries
 changed since then are left untouched and reported.</li>
 </ul>
 <h3
+id="agent-tasks-plain-failures-paused-limits-and-ask-first-2026-12-18">Agent
+tasks: plain failures, paused limits and Ask First (2026-12-18)</h3>
+<ul>
+<li>When a document or project task stops early, it says which part
+failed – your sign-in, the network, the AI service refusing, a usage
+limit, one of the task’s tools, or QUILL itself – and what to do next,
+instead of the service’s raw message. The raw words follow on the next
+line of the conversation, unspoken. Nothing is retried
+automatically.</li>
+<li>A declined or empty reply ends the task as Declined, not as a
+failure.</li>
+<li>A usage or rate limit pauses the task, saying when it resets when
+the service said so. Only Resume sends it again; Stop ends the
+pause.</li>
+<li>Allow for this task is recorded in the conversation and shown in the
+status line for the rest of the task, and a project’s Run commands
+without asking is noted at the start of every turn. The new Ask First
+button turns them all off in one step.</li>
+</ul>
+<h3 id="wordpress-image-and-bulk-role-fixes-2026-12-17">WordPress image
+and bulk-role fixes (2026-12-17)</h3>
+<ul>
+<li>A completed Paste Image or Picture Maker upload stays tied to the
+document that started it. Switching documents while the upload finishes
+cannot add the picture or change the featured-image metadata in the new
+document.</li>
+<li>Bulk Change Role Undo now restores every original role for each
+user, including multiple roles and an empty role set. It restores only
+entries that are still at the role from the original action; entries
+changed since then are left untouched and reported.</li>
+</ul>
+<h3
 id="find-speakers-a-more-accurate-model-and-who-talked-how-long-2026-12-16">Find
 speakers: a more accurate model, and who talked how long
 (2026-12-16)</h3>
@@ -301,6 +333,36 @@ and is never called ready.</li>
 now announces an empty description as decorative. For an HTML image
 without an <code>alt</code> attribute, QUILL announces missing alt text.
 Descriptions keep quotation marks and apostrophes.</p>
+<h3
+id="dictation-keeps-the-original-recording-available-during-transcription-2026-12-16">Dictation
+keeps the original recording available during transcription
+(2026-12-16)</h3>
+<p>When QUILL trims silence from a dictation, it finishes writing the
+temporary copy before using it. If that write fails, QUILL transcribes
+the original recording. You do not need to dictate again just because
+trimming failed.</p>
+<h3
+id="private-notes-copy-feedback-and-keyboard-navigation-2026-12-16">Private
+notes, copy feedback and keyboard navigation (2026-12-16)</h3>
+<p>If a private inline note cannot be saved, your previous notes stay in
+place. The Add or Edit dialog reopens with your draft so you can try
+again. In Go To, use the arrow keys to choose a kind of destination,
+then press Tab for the number or list. In Insert Special Character,
+pause in the search box to hear the number of matches or that nothing
+matched.</p>
+<p>If the clipboard refuses a copy, including Copy With Source, QUILL
+reports the failure and leaves your selection intact. In Pronunciation
+Dictionaries, Alt+X toggles Enabled for export. Select a word to enable
+Edit (Alt+E).</p>
+<p>In Podcast Manager, the podcast and episode menus now give each
+underlined letter a single action, even after you reorder Quick Actions.
+Press Alt+Y for Search Everywhere, Alt+M for Import OPML or Alt+C for
+Chapters. Use Tab for New Folder and Pause or Resume Download. You can
+close the manager during a download and reopen it to find the completed
+episode.</p>
+<p>The Clip Editor now lets you correct an out-of-range time without an
+error interrupting the dialog. If the Spotify player cannot open, QUILL
+now closes the local player resources before you try again.</p>
 <h3 id="phonon-english-voices-when-you-choose-them">Phonon English
 voices when you choose them</h3>
 <p><strong>QUILL</strong> keeps the local speech engine and offers a

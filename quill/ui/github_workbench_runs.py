@@ -252,17 +252,29 @@ class GitHubWorkbenchRunsMixin:
         repo, name = self._repo_for(ref), row.name or row.path
         workflow_id = str(row.id) if row.id else row.path.rsplit("/", 1)[-1]
         title = "Run Workflow on Branch"
-        branch = self._ask_text(title, f"Run {name} on which branch or tag:", value="main")
-        question = f"Run the workflow {name} on {branch} in {repo}?"
-        if not branch or not self._confirm(title, question):
-            return
-        self._background(
-            f"run {name}",
-            lambda: self.items.dispatch_workflow(repo, workflow_id, branch),
-            lambda _r: self._say(
-                f"GitHub accepted {name} on {branch}; its run appears in Runs shortly."
-            ),
-        )
+
+        def default_branch() -> str:
+            # The repository's own default, not a fixed "main" (#4704 Row 30);
+            # the box stays editable, so a failed read just leaves it empty.
+            try:
+                return str(self.items.fetch_default_branch(repo) or "")
+            except Exception:  # noqa: BLE001 - a prefill, never a reason to stop
+                return ""
+
+        def ask(prefill: str) -> None:
+            branch = self._ask_text(title, f"Run {name} on which branch or tag:", value=prefill)
+            question = f"Run the workflow {name} on {branch} in {repo}?"
+            if not branch or not self._confirm(title, question):
+                return
+            self._background(
+                f"run {name}",
+                lambda: self.items.dispatch_workflow(repo, workflow_id, branch),
+                lambda _r: self._say(
+                    f"GitHub accepted {name} on {branch}; its run appears in Runs shortly."
+                ),
+            )
+
+        self._background(f"read {repo}'s default branch", default_branch, ask)
 
     # -- branches ------------------------------------------------------------------------
 

@@ -90,15 +90,27 @@ def _fetch_to_file(
     *,
     cancel: threading.Event | None = None,
     on_bytes: Callable[[int], None] | None = None,
+    adopt: Path | None = None,
 ) -> Path:
     """One resumable HTTPS GET into *destination* -- the reviewed egress site.
 
     Reads in bounded chunks so a cancel takes effect inside a file rather than
     only between files.
+
+    *adopt* is an older file that may already be this download under a name
+    that did not identify it (#4694 row 29). When a fresh transfer begins and
+    the server declares exactly that file's size, the file is renamed to
+    *destination* and nothing more is read; otherwise it is left alone and the
+    download proceeds into *destination*.
     """
     if not url.lower().startswith(("https://", "http://")):
         raise DownloadError("Only web addresses can be downloaded.")
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Storage preparation fails as a DownloadError, never a raw OSError: an
+    # unwritable or vanished folder must cost one chapter, not the book (#3461).
+    try:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        raise DownloadError(f"Could not save to that folder: {error}") from error
     # A destination that already exists is complete: files only ever arrive via
     # ``partial.replace``, so there is no half-written state to distrust. This
     # is what makes re-queueing a stopped book *resume* -- the saved chapters
@@ -110,7 +122,15 @@ def _fetch_to_file(
     except OSError:
         pass
     partial = destination.with_suffix(destination.suffix + ".part")
-    resume_from = partial.stat().st_size if partial.exists() else 0
+    try:
+        resume_from = partial.stat().st_size if partial.exists() else 0
+    except OSError:  # deleted between the two calls: start from the beginning
+        resume_from = 0
+    if resume_from > MAX_FILE_BYTES:
+        # An oversize scratch file would make every retry resume past the cap
+        # and fail at once; start this file over instead.
+        _discard(partial)
+        resume_from = 0
 
     headers = {"User-Agent": http_client.user_agent()}
     if resume_from:
@@ -128,6 +148,13 @@ def _fetch_to_file(
             mode = "ab" if resumed else "wb"
             written = resume_from if resumed else 0
             declared = _declared_length(resp)
+            if adopt is not None and not resume_from and declared:
+                try:
+                    adopt_size = adopt.stat().st_size
+                except OSError:
+                    adopt_size = -1
+                if declared == adopt_size:
+                    return _adopt(adopt, destination)
             with partial.open(mode) as handle:
                 while True:
                     if cancel is not None and cancel.is_set():
@@ -186,6 +213,32 @@ def _fetch_to_file(
     return destination
 
 
+def _non_empty_file(path: Path) -> bool:
+    try:
+        return path.is_file() and path.stat().st_size > 0
+    except OSError:
+        return False
+
+
+def _adopt(legacy: Path, destination: Path) -> Path:
+    """Give an old untagged file, now known to be this one, its tagged name.
+
+    Its licence note moves with it. When the rename cannot happen (the file is
+    open in a player), the old name is still this row's copy and is returned.
+    """
+    try:
+        legacy.replace(destination)
+    except OSError:
+        return legacy
+    note = legacy.with_suffix(legacy.suffix + ".licence.txt")
+    try:
+        if note.is_file():
+            note.replace(destination.with_suffix(destination.suffix + ".licence.txt"))
+    except OSError:
+        pass
+    return destination
+
+
 def _discard(path: Path) -> None:
     try:
         path.unlink()
@@ -241,7 +294,14 @@ def download_one(
         raise DownloadError(decision.reason)
     url = str(getattr(station, "stream_url", ""))
     target = Path(folder) / downloadable.suggested_filename(station, url=url)
-    written = _fetch_to_file(url, target, cancel=cancel)
+    legacy = Path(folder) / downloadable.legacy_filename(station, url=url)
+    if _non_empty_file(legacy) and not _non_empty_file(target):
+        # Saved before names carried their tag: maybe this row's, maybe another
+        # row's with the same title. _fetch_to_file adopts it only when the
+        # server's own size for this address matches (#4694 row 29).
+        written = _fetch_to_file(url, target, cancel=cancel, adopt=legacy)
+    else:
+        written = _fetch_to_file(url, target, cancel=cancel)
     _write_licence(station, written)
     return written
 
@@ -294,7 +354,7 @@ def download_book(
         try:
             download_one(chapter, destination, cancel=cancel)
             progress.done += 1
-        except DownloadError:
+        except (DownloadError, OSError):
             if cancel is not None and cancel.is_set():
                 break
             progress.failed.append(progress.current or "one chapter")

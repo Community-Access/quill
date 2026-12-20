@@ -236,3 +236,13 @@ def test_build_page_break_marker() -> None:
     from quill.core.tagging import build_page_break
 
     assert build_page_break().inserted_text == "::: pagebreak"
+
+
+def test_clear_formatting_keeps_bullets_and_literal_asterisks() -> None:
+    """#4714 row 32: italics spanned lines, so a bullet list lost its bullets."""
+    from quill.core.tagging import build_clear_formatting
+
+    bullets = "* one\n* two *real* end\n* three"
+    assert build_clear_formatting(bullets).inserted_text == "* one\n* two real end\n* three"
+    assert build_clear_formatting("2 * 3 * 4").inserted_text == "2 * 3 * 4"
+    assert build_clear_formatting("an *a* and *b c*").inserted_text == "an a and b c"

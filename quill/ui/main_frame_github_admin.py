@@ -31,6 +31,7 @@ described in ``docs/planning/github.md`` section 4.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Any
 
 from quill.core.github.repo_admin import GitHubRepoAdminError, GitHubRepoAdminProvider
@@ -303,7 +304,7 @@ class GitHubAdminMixin:
         def fetch(_progress: object) -> object:
             provider = GitHubItemsProvider(token=token)
             try:
-                return [b.name for b in provider.fetch_branches(full_name, limit=100)]
+                return [b.name for b in provider.fetch_branches(full_name, limit=None)]
             finally:
                 provider.close()
 
@@ -358,7 +359,7 @@ class GitHubAdminMixin:
             items = GitHubItemsProvider(token=token)
             try:
                 repo = admin_repo_provider.get_repository(full_name)
-                names = tuple(b.name for b in items.fetch_branches(full_name, limit=100))
+                names = tuple(b.name for b in items.fetch_branches(full_name, limit=None))
                 return (repo.default_branch, names)
             finally:
                 admin_repo_provider.close()
@@ -434,7 +435,7 @@ class GitHubAdminMixin:
             items = GitHubItemsProvider(token=token)
             try:
                 default_branch = remote.get_repository(full_name).default_branch
-                names = [b.name for b in items.fetch_branches(full_name, limit=100)]
+                names = [b.name for b in items.fetch_branches(full_name, limit=None)]
                 return [n for n in names if n != default_branch]
             finally:
                 remote.close()
@@ -514,9 +515,11 @@ class GitHubAdminMixin:
         )
         if not message:
             return
-        listing = "\n".join(f"  {p}" for p in local_paths[:10])
-        if len(local_paths) > 10:
-            listing += f"\n  and {len(local_paths) - 10} more"
+        destinations = [(Path(p), Path(p).name) for p in local_paths]
+        if len({name.casefold() for _, name in destinations}) != len(destinations):
+            self._announce("Two files have the same destination. Rename one and try again.")
+            return
+        listing = "\n".join(f"  {p} to {name}" for p, name in destinations)
         if not self._gh_admin_confirm(
             f"Commit {len(local_paths)} file(s) to {full_name} on {branch!r}?\n\n{listing}",
             "Confirm Multi-File Commit",
@@ -525,13 +528,7 @@ class GitHubAdminMixin:
             return
 
         def work(_progress: object) -> object:
-            files: list[tuple[str, bytes]] = []
-            for local_path in local_paths:
-                from pathlib import Path
-
-                p = Path(local_path)
-                repo_path = p.name
-                files.append((repo_path, p.read_bytes()))
+            files = [(name, path.read_bytes()) for path, name in destinations]
             provider = GitHubRepoAdminProvider(token)
             try:
                 return provider.commit_files(full_name, branch, files, message)

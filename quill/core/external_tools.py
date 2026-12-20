@@ -4,6 +4,8 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -127,7 +129,12 @@ TOOL_DEFINITIONS: tuple[ExternalToolDefinition, ...] = (
 
 
 def get_external_tool_statuses() -> list[ExternalToolStatus]:
-    return [detect_tool(definition) for definition in TOOL_DEFINITIONS]
+    # Probed side by side, so one slow or hung tool costs its own timeout
+    # rather than adding to every other tool's (#3044).
+    with ThreadPoolExecutor(
+        max_workers=len(TOOL_DEFINITIONS), thread_name_prefix="quill-tool-probe"
+    ) as pool:
+        return list(pool.map(detect_tool, TOOL_DEFINITIONS))
 
 
 def get_external_tool_status(tool_id: str) -> ExternalToolStatus:
@@ -135,6 +142,34 @@ def get_external_tool_status(tool_id: str) -> ExternalToolStatus:
         if definition.tool_id == tool_id:
             return detect_tool(definition)
     raise KeyError(tool_id)
+
+
+def _system_executable(name: str) -> str | None:
+    """Use only exact Windows executables under explicit absolute PATH entries."""
+    if sys.platform != "win32":
+        return shutil.which(name)
+    if not any(name in tool.executable_names for tool in TOOL_DEFINITIONS):
+        return None
+    filename = name if name.endswith(".exe") else name + ".exe"
+    try:
+        current = Path.cwd().resolve()
+    except (OSError, RuntimeError):
+        return None
+    for raw in os.get_exec_path():
+        directory = Path(raw.strip('"'))
+        if not directory.is_absolute():
+            continue
+        try:
+            folder = directory.resolve()
+            if folder == current:
+                continue
+            candidate = folder / filename
+            found = shutil.which(str(candidate))
+            if found and Path(found).resolve() == candidate:
+                return str(candidate)
+        except (OSError, RuntimeError):
+            continue
+    return None
 
 
 def detect_tool(definition: ExternalToolDefinition) -> ExternalToolStatus:
@@ -157,7 +192,7 @@ def detect_tool(definition: ExternalToolDefinition) -> ExternalToolStatus:
             version=_tool_version(managed),
         )
     for executable_name in definition.executable_names:
-        discovered = shutil.which(executable_name)
+        discovered = _system_executable(executable_name)
         if discovered:
             return ExternalToolStatus(
                 definition=definition,
@@ -238,7 +273,7 @@ def libreoffice_executable() -> str | None:
     so the bare ``"soffice"`` argv used to fail on every standard Mac (#41).
     Returns the executable path, or None when LibreOffice is not installed.
     """
-    found = shutil.which("soffice")
+    found = _system_executable("soffice")
     if found:
         return found
     if sys.platform == "win32":
@@ -284,17 +319,39 @@ def _managed_tool_path(definition: ExternalToolDefinition) -> Path | None:
     return managed.resolve() if managed is not None else None
 
 
+_VERSION_TIMEOUT_SECONDS = 5.0
+# (path, mtime_ns, size) -> first line of "--version", or None when the probe
+# failed. A tool's version only changes when its file does, so the status
+# window and every "is Pandoc installed?" check reuse one probe (#3044).
+_version_cache: dict[tuple[str, int, int], str | None] = {}
+_version_cache_lock = threading.Lock()
+
+
 def _tool_version(executable: Path) -> str | None:
-    command = [str(executable), "--version"]
     try:
-        completed = subprocess.run(
-            command,
-            capture_output=True,
-            check=True,
-            text=True,
-            timeout=5,
-        )
-    except (OSError, subprocess.SubprocessError):
+        stat = executable.stat()
+    except OSError:
         return None
-    output = (completed.stdout or completed.stderr).strip().splitlines()
+    key = (str(executable), stat.st_mtime_ns, stat.st_size)
+    with _version_cache_lock:
+        if key in _version_cache:
+            return _version_cache[key]
+    version = _probe_version(executable)
+    with _version_cache_lock:
+        _version_cache[key] = version
+    return version
+
+
+def _probe_version(executable: Path) -> str | None:
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    try:
+        completed = run_subprocess_safely(
+            [str(executable), "--version"], timeout_seconds=_VERSION_TIMEOUT_SECONDS
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    if completed.returncode != 0:
+        return None
+    output = (completed.stdout or completed.stderr or "").strip().splitlines()
     return output[0].strip() if output else None

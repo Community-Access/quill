@@ -28,6 +28,7 @@ it on subsequent fence lines.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 
 # Matches a fence line: up to 3 spaces of indent, then 3+ backticks or
 # tildes, then an optional info string (only meaningful for opening fences).
@@ -58,4 +59,74 @@ def fence_open_char(line: str) -> str | None:
     return "`" if fence[0] == "`" else "~"
 
 
-__all__ = ["_FENCE_PATTERN", "is_fence_line", "fence_open_char"]
+def fenced_lines(lines: Iterable[str]) -> list[bool]:
+    """For each line, whether it belongs to a fenced code block, fences included.
+
+    The one fence-tracking pass the heading scanners share (#3056): a closer
+    must use the opener's character, be at least as long, and carry no info
+    string; a backtick opener's info string may not contain a backtick. An
+    unclosed fence runs to the end of the document, as CommonMark says.
+    """
+    flags: list[bool] = []
+    open_char: str | None = None
+    open_length = 0
+    for line in lines:
+        match = _FENCE_PATTERN.match(line.rstrip("\r\n"))
+        fence = match.group("fence") if match is not None else ""
+        info = match.group("info") if match is not None else ""
+        if open_char is None:
+            if fence and not (fence[0] == "`" and "`" in info):
+                open_char, open_length = fence[0], len(fence)
+            flags.append(bool(open_char))
+            continue
+        flags.append(True)
+        if fence and fence[0] == open_char and len(fence) >= open_length and not info.strip():
+            open_char = None
+    return flags
+
+
+def literal_lines(lines: list[str]) -> list[bool]:
+    """Ignore only a closed initial metadata block, then apply Markdown fences."""
+    start = 0
+    if lines and lines[0].lstrip("\ufeff").rstrip() == "---":
+        for i, line in enumerate(lines[1:], 1):
+            if line.rstrip() in ("---", "..."):
+                start = i + 1
+                break
+    return [True] * start + fenced_lines(lines[start:])
+
+
+def plausible_heading(line: str) -> bool:
+    """Allow a capitalized missing-space repair (#359), never a directive or number."""
+    body = line.lstrip("#")
+    return len(line) - len(body) <= 6 and (not body or body[0].isspace() or body[0].isupper())
+
+
+def tune_up_lines(text: str) -> list[str]:
+    """Preserve line indexes and keep automated edits off lines containing code."""
+    lines = text.split("\n")
+    return [
+        "" if literal or "`" in line else line
+        for line, literal in zip(lines, literal_lines(lines), strict=True)
+    ]
+
+
+def trim_markdown_prose(text: str) -> str:
+    """Keep line endings and literal lines intact when trimming prose."""
+    lines = text.split("\n")
+    for i, line in enumerate(tune_up_lines(text)):
+        if line:
+            lines[i] = line.removesuffix("\r").rstrip() + ("\r" if line.endswith("\r") else "")
+    return "\n".join(lines)
+
+
+__all__ = [
+    "_FENCE_PATTERN",
+    "is_fence_line",
+    "fence_open_char",
+    "fenced_lines",
+    "literal_lines",
+    "plausible_heading",
+    "tune_up_lines",
+    "trim_markdown_prose",
+]

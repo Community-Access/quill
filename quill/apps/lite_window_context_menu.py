@@ -285,11 +285,13 @@ class DocumentContextMenuMixin:
         more = spelling.Append(
             wx.ID_ANY, self._context_label("&More Suggestions...", "cmd_spell_word_at_cursor")
         )
-        menu.Bind(wx.EVT_MENU, lambda _e: self.cmd_spell_word_at_cursor(), more)
+        menu.Bind(
+            wx.EVT_MENU, lambda _e: self.run_unless_read_only("cmd_spell_word_at_cursor"), more
+        )
         review = spelling.Append(
             wx.ID_ANY, self._context_label("Chec&k Document...", "cmd_spell_review")
         )
-        menu.Bind(wx.EVT_MENU, lambda _e: self.cmd_spell_review(), review)
+        menu.Bind(wx.EVT_MENU, lambda _e: self.run_unless_read_only("cmd_spell_review"), review)
         nxt = spelling.Append(
             wx.ID_ANY, self._context_label("&Next Misspelling", "cmd_next_misspelling")
         )
@@ -409,6 +411,10 @@ class DocumentContextMenuMixin:
         here -- so a document that has moved underneath gets an announcement
         and no edit.
         """
+        # The Read-Only Guard refuses a suggestion as it refuses Shift+F7 (#3227).
+        refuse = getattr(self, "refuse_while_read_only", None)
+        if callable(refuse) and refuse("cmd_spell_word_at_cursor"):
+            return
         if not self._context_still_valid(context):
             self._announce("That word has changed. Nothing was replaced.")
             return

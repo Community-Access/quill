@@ -236,6 +236,42 @@ def from_versioned(raw: object) -> Settings:
     return _safe_from_dict(migrate(raw))
 
 
+_TIMEOUT_LABELS = {
+    "quill_key_timeout_seconds": "Quill key",
+    "console_python_timeout": "Python console",
+    "console_typescript_timeout": "TypeScript console",
+}
+_timeout_changes: dict[str, float] = {}
+
+
+def load_with_timeout_notice(raw: object) -> Settings:
+    """Remember repairs from disk only, never from previews or validation."""
+    flat = migrate(raw)
+    settings = _safe_from_dict(flat)
+    for key in _TIMEOUT_LABELS.keys() & flat.keys():
+        value = getattr(settings, key)
+        try:
+            if float(flat[key]) == value:
+                continue
+        except (ValueError, TypeError, OverflowError):
+            pass
+        _timeout_changes[key] = value
+    return settings
+
+
+def pop_timeout_notice(settings: Settings) -> str:
+    """Describe only corrections still in effect at startup, once."""
+    parts = [
+        f"{label} {value:g} seconds"
+        for key, label in _TIMEOUT_LABELS.items()
+        if (value := _timeout_changes.get(key)) is not None and getattr(settings, key) == value
+    ]
+    _timeout_changes.clear()
+    if not parts:
+        return ""
+    return "QUILL adjusted invalid timeouts to " + ", ".join(parts) + ". Review them in Settings."
+
+
 def is_future_settings_document(raw: object) -> bool:
     """Return True when ``raw`` was written by a *newer* schema than this build.
 

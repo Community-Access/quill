@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
+from quill.ui.dialog_contract import apply_modal_ids, dialog_alive, set_accessible_name
 from quill.ui.dpi import dip_size
 
 
@@ -19,11 +19,16 @@ class AIProgressDialog:
         on_cancel: Callable[[], None] | None = None,
         status_fn: Callable[[str], None] | None = None,
         announce_fn: Callable[[str], None] | None = None,
+        stay_open_until_done: bool = False,
     ) -> None:
         import wx
 
         self._wx = wx
         self._on_cancel = on_cancel
+        # Opt-in (#2379): the close box and Alt+F4 then behave exactly like Cancel
+        # and Escape -- ask the work to stop and keep the window, so its controls
+        # live until the work itself calls close() or switch_to_ok().
+        self._stay_open_until_done = stay_open_until_done and on_cancel is not None
         # When provided, a "Minimize to status bar" button lets the user dismiss
         # the dialog while the download keeps running, with progress mirrored to
         # the status bar.
@@ -44,6 +49,10 @@ class AIProgressDialog:
         # box, Alt+F4, or Escape doesn't fire the relabeled button's click event,
         # so _on_dialog_close below is the fallback that still runs it (#kokoro-focus).
         self._completion_on_ok: Callable[[], None] | None = None
+        # The work finished (switch_to_ok) or was already told to stop, so
+        # closing the window must not ask it to stop (again) (#4694 row 59).
+        self._finished = False
+        self._cancel_requested = False
 
         self.dialog = wx.Dialog(
             parent,
@@ -69,7 +78,7 @@ class AIProgressDialog:
             btn_row.Add(min_btn, 0, wx.RIGHT, 8)
         if on_cancel is not None:
             cancel_btn = wx.Button(self.dialog, id=wx.ID_CANCEL, label="&Cancel")
-            cancel_btn.Bind(wx.EVT_BUTTON, lambda _e: on_cancel())
+            cancel_btn.Bind(wx.EVT_BUTTON, lambda _e: self._request_cancel())
             btn_row.Add(cancel_btn, 0)
             self._cancel_btn = cancel_btn
         btn_row.AddStretchSpacer()
@@ -88,14 +97,44 @@ class AIProgressDialog:
         without this the caller's on_ok (e.g. reopening the Download Optional
         Components hub) was silently skipped.
         """
+        if (
+            self._stay_open_until_done
+            and not self._finished
+            and getattr(event, "CanVeto", lambda: False)()
+        ):
+            # One lifecycle with Cancel and Escape: ask the work to stop and keep
+            # the window; the work closes it once it has really stopped (#2379).
+            event.Veto()  # type: ignore[attr-defined]
+            self._request_cancel()
+            return
         on_ok = self._completion_on_ok
         self._completion_on_ok = None
+        if not self._finished:
+            # Closed while the work runs: stop it, as Cancel would, so no worker
+            # is left posting into a window that is gone (#4694 row 59).
+            self._request_cancel()
         try:
             self.dialog.Destroy()
         except Exception:  # noqa: BLE001
             pass
         if on_ok is not None:
             on_ok()
+
+    def _request_cancel(self) -> None:
+        """Ask the work to stop, once, however many ways the person asked."""
+        if self._cancel_requested or self._on_cancel is None:
+            return
+        self._cancel_requested = True
+        self._on_cancel()
+
+    def _when_alive(self, apply: Callable[[], None]) -> None:
+        """Run *apply* on the UI thread, unless the dialog has been closed by then."""
+
+        def _guarded() -> None:
+            if dialog_alive(self.dialog):
+                apply()
+
+        self._wx.CallAfter(_guarded)
 
     def _minimize(self) -> None:
         """Hide the dialog and continue showing progress in the status bar."""
@@ -108,7 +147,7 @@ class AIProgressDialog:
             self._status_fn(f"{self._title} continues in the status bar.")
 
     def update_message(self, message: str) -> None:
-        self._wx.CallAfter(self._label.SetLabel, message)
+        self._when_alive(lambda: self._label.SetLabel(message))
 
     def set_progress(self, percent: int, message: str | None = None) -> None:
         """Switch the gauge to a determinate value (0-100) and optionally relabel.
@@ -125,7 +164,7 @@ class AIProgressDialog:
             else:
                 self._gauge.SetValue(max(0, min(100, int(percent))))
 
-        self._wx.CallAfter(_apply)
+        self._when_alive(_apply)
         # Progress as audio (audio identity): a short rising blip at every
         # 5-percent step. A sound never interrupts what the screen reader is
         # saying the way a spoken percentage does; the spoken 25/50/75
@@ -161,6 +200,7 @@ class AIProgressDialog:
         If no cancel button was created, adds a new OK button to the sizer.
         """
         wx = self._wx
+        self._finished = True
 
         # If the user minimized the dialog, it is hidden — don't pop an OK button
         # they can't see. Report completion on the status bar and close. The
@@ -202,10 +242,11 @@ class AIProgressDialog:
                 self.dialog.Fit()
             self.dialog.SetTitle(self.dialog.GetTitle() + " — Done")
 
-        wx.CallAfter(_apply)
+        self._when_alive(_apply)
 
     def close(self) -> None:
-        self._wx.CallAfter(self.dialog.Destroy)
+        self._finished = True  # the caller is done with it: closing is not a cancel
+        self._when_alive(self.dialog.Destroy)
 
     def show(self) -> None:
         # Center, raise, and focus so the dialog actually presents itself: a

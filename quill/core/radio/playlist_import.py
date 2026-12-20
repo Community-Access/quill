@@ -20,7 +20,12 @@ from typing import Any
 from urllib.parse import urlparse
 
 from quill.core.radio.models import RadioStation
-from quill.core.radio.playlist_formats import PlaylistFormatError, parse_playlist, sniff
+from quill.core.radio.playlist_formats import (
+    PlaylistFormatError,
+    parse_playlist,
+    sniff,
+    split_url,
+)
 
 __all__ = [
     "IMPORT_WILDCARD",
@@ -37,7 +42,8 @@ __all__ = [
 
 def _name_from_url(url: str) -> str:
     """A readable fallback station name from a stream URL (its host)."""
-    host = urlparse(url).hostname or url
+    parts = split_url(url)
+    host = (parts.hostname if parts else None) or url
     return host[4:] if host.startswith("www.") else host
 
 
@@ -63,8 +69,8 @@ def parse_m3u(text: str) -> list[RadioStation]:
             continue
         if line.startswith("#"):
             continue  # other directives / comments
-        if not line.lower().startswith(("http://", "https://")):
-            pending_name = ""
+        if not line.lower().startswith(("http://", "https://")) or split_url(line) is None:
+            pending_name = ""  # "http://[abc" costs its own line, not the file (#4697)
             continue
         if line in seen:
             pending_name = ""

@@ -26,6 +26,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.menu_text import escape_mnemonic
+from quill.ui.workbench_frame_actions import intercept_issue, issue_verdict
 
 __all__ = ["WorkbenchCommandsMixin", "bound_keys"]
 
@@ -203,6 +204,13 @@ class WorkbenchCommandsMixin:
     def _fill_row_actions(self, sub: Any) -> None:
         """Item > Commands for This Row: all the context menu has, More included (item 31)."""
         wx = self._wx
+        if getattr(self, "issue_context", None):
+            from quill.ui.github_workbench_context import fill, snapshot
+
+            resolved = snapshot(self)
+            if resolved is not None:
+                fill(self, sub, resolved, flat=True)
+                return
         row = self.selected_row() if self.current is not None else None
         if row is not None:
             top, more = self.row_actions(row)
@@ -274,6 +282,8 @@ class WorkbenchCommandsMixin:
 
     def reason(self, command_id: str) -> str:
         """Why *command_id* is greyed here, in a sentence."""
+        if (verdict := issue_verdict(self, command_id)) is not None:
+            return verdict.reason
         hook = getattr(self.provider, "reason", None)
         said = hook(command_id) if callable(hook) else ""
         return str(said or "Not available here.")
@@ -281,6 +291,8 @@ class WorkbenchCommandsMixin:
     # -- routing -------------------------------------------------------------
 
     def can_run(self, command_id: str) -> bool:
+        if (verdict := issue_verdict(self, command_id)) is not None:
+            return verdict.enabled
         verb = command_id.rsplit(".", 1)[-1]
         if command_id in self.provider.go_nodes:
             return True
@@ -336,6 +348,8 @@ class WorkbenchCommandsMixin:
     def run(self, command_id: str) -> None:
         """Do *command_id*: a menu row, a context-menu row or a key."""
         verb = command_id.rsplit(".", 1)[-1]
+        if intercept_issue(self, command_id):
+            return
         actions = self._frame_actions()
         walk = getattr(self, "walk", None)  # a walk moves on when a command is done
         if command_id in self.provider.go_nodes:
@@ -420,10 +434,26 @@ class WorkbenchCommandsMixin:
         if text_box is not None:
             text_box.SelectAll()
             return
-        for index in range(self.list.GetItemCount()):
-            self.list.Select(index)
+        self._select_all_suppress_refresh = True
+        try:
+            for index in range(self.list.GetItemCount()):
+                self.list.Select(index)
+        finally:
+            self._select_all_suppress_refresh = False
         self.list.SetFocus()
         self.status.refresh()
+
+    def _on_row_selected(self, _event: Any) -> None:
+        if getattr(self, "_select_all_suppress_refresh", False):
+            return
+        row = self.selected_row()
+        if row is not None:
+            self.details.ChangeValue(self.provider.detail(row))
+        self.status.refresh()
+
+    def _on_row_deselected(self, _event: Any) -> None:
+        if not getattr(self, "_select_all_suppress_refresh", False):
+            self.status.refresh()
 
     # -- keys the focused control owns -----------------------------------------
 

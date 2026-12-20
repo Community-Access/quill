@@ -98,6 +98,51 @@ def test_refresh_is_throttled_so_a_synced_folder_is_not_churned(tmp_path) -> Non
     assert json.loads(stamp_path.read_text(encoding="utf-8"))["at"] > time.time() - 60
 
 
+def test_refresh_leaves_a_fresh_foreign_stamp_alone(tmp_path) -> None:
+    """Row 28 (#4714): two running machines must not take the stamp every tick."""
+    _stamp(tmp_path, machine="LAPTOP-ELSEWHERE", age_seconds=120)
+    stamp_path = tmp_path / "profile-heartbeat.json"
+    before = stamp_path.read_text(encoding="utf-8")
+    for _tick in range(3):
+        profile_heartbeat.refresh_profile_use(tmp_path)
+    assert stamp_path.read_text(encoding="utf-8") == before
+
+
+def test_refresh_takes_back_a_stale_foreign_stamp(tmp_path) -> None:
+    _stamp(
+        tmp_path,
+        machine="LAPTOP-ELSEWHERE",
+        age_seconds=profile_heartbeat.FRESH_SECONDS + 60,
+    )
+    profile_heartbeat.refresh_profile_use(tmp_path)
+    stamp = json.loads((tmp_path / "profile-heartbeat.json").read_text(encoding="utf-8"))
+    assert stamp["machine"] != "LAPTOP-ELSEWHERE"
+    assert stamp["at"] > time.time() - 60
+
+
+def test_two_machines_ticking_converge_on_one_stamp(tmp_path, monkeypatch) -> None:
+    """Whoever stamped last keeps the stamp; the other machine's ticks write nothing."""
+    writes: list[str] = []
+    real_note = profile_heartbeat.note_profile_use
+
+    def counting_note(data_dir):
+        writes.append(profile_heartbeat._machine_name())
+        real_note(data_dir)
+
+    monkeypatch.setattr(profile_heartbeat, "note_profile_use", counting_note)
+    for machine in ("DESK", "LAPTOP"):
+        monkeypatch.setattr(profile_heartbeat, "_machine_name", lambda m=machine: m)
+        profile_heartbeat.startup_profile_guard(tmp_path)  # LAPTOP launches last
+    writes.clear()
+    for _tick in range(5):
+        for machine in ("DESK", "LAPTOP"):
+            monkeypatch.setattr(profile_heartbeat, "_machine_name", lambda m=machine: m)
+            profile_heartbeat.refresh_profile_use(tmp_path)
+    assert writes == []
+    stamp = json.loads((tmp_path / "profile-heartbeat.json").read_text(encoding="utf-8"))
+    assert stamp["machine"] == "LAPTOP"
+
+
 # --- every app applies a queued move at launch ----------------------------------
 
 

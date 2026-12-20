@@ -85,7 +85,8 @@ def _answer_with(monkeypatch: pytest.MonkeyPatch, build) -> list[Any]:
     """Replace the chooser with a recorder that answers however *build* says."""
     seen: list[Any] = []
 
-    def fake(_parent, result):
+    def fake(_parent, result, *, announce):
+        assert callable(announce)
         seen.append(result)
         return build(result)
 
@@ -144,7 +145,7 @@ def test_tidying_everything_away_is_said_not_silent(
 
     said = " ".join(app.voice.said)
     assert "Tidied up unsaved work" in said
-    assert "older than a month" in said
+    assert "older than 30 days" in said
 
 
 def test_untitled_work_is_dropped_when_the_setting_says_so(

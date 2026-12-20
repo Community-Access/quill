@@ -1884,6 +1884,10 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
                     wx.CallAfter(self._download_piper_voice, ra_result.voice_id)
                 elif ra_result.engine == "kokoro":
                     wx.CallAfter(self._download_kokoro_models)
+                elif ra_result.engine == "phonon":
+                    from quill.ui.phonon_voice_download import download_phonon_voice
+
+                    wx.CallAfter(download_phonon_voice, self, ra_result.voice_id)
             elif ra_result.action == "download_engine":
                 if ra_result.engine == "dectalk":
                     wx.CallAfter(self.download_dectalk_exe)
@@ -1893,6 +1897,13 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
                     wx.CallAfter(self.download_espeak_exe)
             else:  # 'select' or 'export'
                 eng = ra_result.engine
+                if eng == "phonon" and ra_result.voice_id.startswith("phonon-extra:"):
+                    from quill.core.speech.phonon_extra_voices import installed_path
+
+                    if installed_path(ra_result.voice_id) is None:
+                        self._announce("Download this Phonon voice in Speech Hub before using it.")
+                        wx.CallAfter(self.choose_read_aloud_configuration)
+                        return
                 piper_dir = default_piper_model_dir()
                 self.settings.read_aloud_engine = eng
                 if ra_result.voice_id:
@@ -1965,67 +1976,9 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         run_pronunciation_manager(self)
 
     def _download_piper_voice(self, voice_id: str) -> None:
-        """Download a Piper ONNX voice model in the background."""
-        from quill.core.read_aloud import default_piper_model_dir
-        from quill.core.voice_catalog import piper_voice_download_urls
-        from quill.ui.ai_transcribe_dialog import AIProgressDialog
+        from quill.ui.studio_piper_download import download_studio_piper_voice
 
-        piper_dir = default_piper_model_dir()
-        urls = piper_voice_download_urls(voice_id)
-        if urls is None:
-            self._show_message_box(
-                f"Cannot determine download URL for: {voice_id}",
-                "Download Piper Voice",
-                wx.ICON_WARNING | wx.OK,
-            )
-            return
-        onnx_path = piper_dir / f"{voice_id}.onnx"
-        json_path = piper_dir / f"{voice_id}.onnx.json"
-        if onnx_path.exists() and json_path.exists():
-            self._announce(f"Piper voice '{voice_id}' is already downloaded.")
-            self.choose_read_aloud_configuration()
-            return
-        from quill.core.speech.piper_install import install_bundled_piper_voice
-
-        if install_bundled_piper_voice(voice_id, dest_dir=piper_dir) is not None:
-            self._announce(f"Piper voice '{voice_id}' installed from the offline bundle.")
-            self.choose_read_aloud_configuration()
-            return
-        piper_dir.mkdir(parents=True, exist_ok=True)
-
-        cancel = threading.Event()
-        progress = AIProgressDialog(
-            self.frame,
-            f"Downloading Piper voice: {voice_id}",
-            "Preparing download...",
-            on_cancel=cancel.set,
-        )
-        progress.show()
-        self._announce(f"Downloading Piper voice {voice_id}.")
-
-        def _run() -> None:
-            from quill.core.speech.piper_install import download_piper_voice
-
-            try:
-                # Mirror-first (assets-v1, SHA-verified), upstream files as fallback.
-                download_piper_voice(
-                    voice_id,
-                    piper_dir,
-                    progress=lambda fr, msg: wx.CallAfter(
-                        progress.set_progress, int(fr * 100), msg
-                    ),
-                    should_cancel=cancel.is_set,
-                )
-            except Exception as error:  # noqa: BLE001 - reported on the UI thread
-                message = "Download cancelled." if cancel.is_set() else f"Download failed: {error}"
-                wx.CallAfter(progress.close)
-                wx.CallAfter(self._set_status, message)
-                return
-            wx.CallAfter(progress.close)
-            wx.CallAfter(self._announce, f"Piper voice {voice_id} is ready.")
-            wx.CallAfter(self.choose_read_aloud_configuration)
-
-        threading.Thread(target=_run, daemon=True).start()
+        download_studio_piper_voice(self, voice_id)
 
     # -- component helpers the downloads mixin's Optional Components rows use ----
 

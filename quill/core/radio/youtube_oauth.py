@@ -47,6 +47,7 @@ developer build (``QUILL_DEV_BUILD=1``) for testing against Google's own
 
 from __future__ import annotations
 
+import http.client
 import http.server
 import json
 import ssl
@@ -60,6 +61,8 @@ from dataclasses import dataclass, replace
 
 from quill.core import http_client
 from quill.core.auth.token_bundle import TokenBundle
+from quill.core.coerce import as_float
+from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.secrets import SecretRef, default_secrets_manager
@@ -107,6 +110,27 @@ DEFAULT_REDIRECT_URI = "http://127.0.0.1:8912/callback"
 
 _TIMEOUT_SECONDS = 30.0
 _CALLBACK_TIMEOUT_SECONDS = 600.0
+#: A token answer is a few hundred bytes and an error body a sentence (#4694
+#: rows 6 and 34): past these the reply is not one Google sent on purpose.
+_MAX_RESPONSE_BYTES = 256 * 1024
+_MAX_ERROR_BYTES = 64 * 1024
+#: Everything a request that never produced an answer can raise.
+_UNREACHABLE = (
+    urllib.error.URLError,
+    TimeoutError,
+    OSError,
+    http.client.HTTPException,
+    DownloadError,
+)
+
+
+def _error_body(error: urllib.error.HTTPError) -> bytes:
+    """An HTTP error's body, bounded; ``b""`` when even that cannot be read."""
+    try:
+        return read_bounded(error, _MAX_ERROR_BYTES)
+    except (DownloadError, OSError, http.client.HTTPException):
+        return b""
+
 
 #: An opener performs one prepared request and returns ``(status, body_bytes)``.
 Opener = Callable[[urllib.request.Request], "tuple[int, bytes]"]
@@ -222,13 +246,8 @@ class TokenResponse:
 def _coerce_int(value: object) -> int:
     if isinstance(value, bool):
         return 0
-    if isinstance(value, (int, float)):
-        return int(value)
-    if isinstance(value, str) and value.strip():
-        try:
-            return int(float(value))
-        except ValueError:
-            return 0
+    if isinstance(value, (int, float, str)):
+        return int(as_float(value, 0.0))  # "inf", nan and 1e999 are 0 (#4697)
     return 0
 
 
@@ -357,10 +376,10 @@ def _token_request(fields: dict[str, str], *, opener: Opener | None = None) -> T
             with urllib.request.urlopen(
                 request, timeout=_TIMEOUT_SECONDS, context=_context_for(TOKEN_URL)
             ) as resp:
-                status, raw = int(resp.status or 200), resp.read()
+                status, raw = int(resp.status or 200), read_bounded(resp, _MAX_RESPONSE_BYTES)
         except urllib.error.HTTPError as error:
-            status, raw = int(error.code), error.read()
-        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            status, raw = int(error.code), _error_body(error)
+        except _UNREACHABLE as error:
             raise YouTubeUnreachableError(f"Could not reach Google to sign in: {error}") from error
     return _parse_token_response(status, raw)
 
@@ -510,10 +529,10 @@ def revoke(token: str, *, opener: Opener | None = None) -> bool:
             with urllib.request.urlopen(
                 request, timeout=_TIMEOUT_SECONDS, context=_context_for(REVOKE_URL)
             ) as resp:
-                status, raw = int(resp.status or 200), resp.read()
+                status, raw = int(resp.status or 200), read_bounded(resp, _MAX_ERROR_BYTES)
     except urllib.error.HTTPError as error:
-        status, raw = int(error.code), error.read()
-    except (urllib.error.URLError, TimeoutError, OSError):
+        status, raw = int(error.code), _error_body(error)
+    except _UNREACHABLE:
         return False
     return _revoke_succeeded(status, raw)
 

@@ -37,8 +37,16 @@ class LinkTarget:
     #: False when the site could not fetch the page: gone, moved, or refusing.
     reachable: bool = True
     why: str = ""
+    #: True when the question itself failed -- the site was busy (429), erring
+    #: (5xx) or out of reach -- so nothing is known about the page. Such a link
+    #: is not *reachable* but is not dead either (#4694 row 53).
+    unchecked: bool = False
+    #: The HTTP status of a failed check (0 when the site was not reached).
+    status: int = 0
 
     def spoken(self) -> str:
+        if self.unchecked:
+            return f"{self.url} could not be checked just now: {self.why}"
         if not self.reachable:
             return f"{self.url} could not be reached: {self.why}"
         if not self.title:
@@ -54,13 +62,28 @@ def read_target(api: WordPressApi, url: str) -> LinkTarget:
     except WordPressApiError as exc:
         if exc.status in (401, 403) and exc.wp_code != "no_response":
             raise
-        return LinkTarget(url, reachable=False, why=_gone(exc))
+        if _temporary(exc):
+            why = exc.plain.rstrip(".") + "." if exc.plain else "the site did not answer."
+            return LinkTarget(url, reachable=False, why=why, unchecked=True, status=exc.status)
+        return LinkTarget(url, reachable=False, why=_gone(exc), status=exc.status)
     raw = raw if isinstance(raw, dict) else {}
     return LinkTarget(
         url,
         title=_clean(str(raw.get("title", "") or "")),
         description=_clean(str(raw.get("description", "") or "")),
     )
+
+
+def _temporary(exc: WordPressApiError) -> bool:
+    """Whether the failure was the site's (busy, erring, out of reach), not the page's.
+
+    WordPress answers a page it fetched and could not use as ``no_response``;
+    a 429, a 5xx or no answer at all says nothing about the link, and calling
+    it broken sent people to fix links that worked (#4694 row 53).
+    """
+    if exc.wp_code == "no_response":
+        return False
+    return exc.status == 0 or exc.status == 429 or exc.status >= 500
 
 
 def _gone(exc: WordPressApiError) -> str:
@@ -86,6 +109,8 @@ class DocLink:
     words: str
     url: str
     text_format: str
+    prefix: str = ""
+    suffix: str = ""
 
     @property
     def vague(self) -> bool:
@@ -93,6 +118,13 @@ class DocLink:
 
     def with_words(self, words: str) -> str:
         """This link's markup with new words, in the document's own format."""
+        if self.prefix:
+            safe = (
+                html.escape(words, quote=False)
+                if self.text_format == "html"
+                else words.replace("[", r"\[").replace("]", r"\]")
+            )
+            return self.prefix + safe + self.suffix
         if self.text_format == "html":
             return (
                 f'<a href="{html.escape(self.url, quote=True)}">'
@@ -112,10 +144,30 @@ def links_in(text: str, text_format: str) -> list[DocLink]:
     if text_format != "html":
         for m in _MD_LINK.finditer(text):
             words = re.sub(r"\\(.)", r"\1", m.group(1))
-            found.append(DocLink(m.start(), m.end(), words, m.group(2), "markdown"))
+            found.append(
+                DocLink(
+                    m.start(),
+                    m.end(),
+                    words,
+                    m.group(2),
+                    "markdown",
+                    text[m.start() : m.start(1)],
+                    text[m.end(1) : m.end()],
+                )
+            )
     for m in _HTML_LINK.finditer(text):
         words = _clean(re.sub(r"<[^>]+>", "", m.group(3)))
-        found.append(DocLink(m.start(), m.end(), words, html.unescape(m.group(2)), "html"))
+        found.append(
+            DocLink(
+                m.start(),
+                m.end(),
+                words,
+                html.unescape(m.group(2)),
+                "html",
+                text[m.start() : m.start(3)],
+                text[m.end(3) : m.end()],
+            )
+        )
     return sorted(found, key=lambda link: link.start)
 
 
@@ -144,7 +196,7 @@ def dead_links(
     dead: list[LinkTarget] = []
     for number, url in enumerate(wanted, 1):
         target = read_target(api, url)
-        if not target.reachable:
+        if not target.reachable and not target.unchecked:
             dead.append(target)
         if progress is not None:
             progress(number, len(wanted))

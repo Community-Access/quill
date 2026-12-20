@@ -411,5 +411,6 @@
   "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor.__init__::wx.Button#4": "helped",
   "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor._control::wx.Choice": "helped",
   "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor._control::wx.TextCtrl": "helped",
-  "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor._with_buttons::wx.Button": "helped"
+  "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor._with_buttons::wx.Button": "helped",
+  "quill/ui/workbench_tree_view.py::TreeRowView.create::wx.TreeCtrl": "helped"
 }

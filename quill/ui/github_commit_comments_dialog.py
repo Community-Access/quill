@@ -229,6 +229,12 @@ class GitHubCommitCommentsDialog:
 
     def _posted(self, result: Any) -> None:
         if not dialog_alive(self.dialog):
+            # Closed while the post was in flight: the controls are gone, but
+            # the user still needs to know whether the comment reached GitHub.
+            if isinstance(result, GitHubItemsError):
+                self._announce(f"The comment was not posted. {_words(result)}")
+            else:
+                self._announce(f"Comment posted on {result.where}.")
             return
         self._posting = False
         if isinstance(result, GitHubItemsError):

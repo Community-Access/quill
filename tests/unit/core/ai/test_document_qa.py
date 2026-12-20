@@ -164,8 +164,11 @@ def test_ask_document_reports_truncation(monkeypatch: pytest.MonkeyPatch) -> Non
 def test_ask_document_raises_auth_error_on_auth_message(monkeypatch: pytest.MonkeyPatch) -> None:
     from quill.core.ai import document_qa as dq
 
+    # The sentence QUILL itself reports for a 401, not a word in other text (#2938).
     monkeypatch.setattr(
-        dq, "generate_assistant_response", lambda *a, **kw: (None, "401 auth failed")
+        dq,
+        "generate_assistant_response",
+        lambda *a, **kw: (None, "Authentication failed. Check your API key."),
     )
     conn = _make_mock_connection()
     with pytest.raises(DocumentQAAuthError):

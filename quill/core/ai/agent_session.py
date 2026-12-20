@@ -199,15 +199,20 @@ def run_agent(ctx: AgentContext, *, refine: bool = False) -> AgentResult:
         return result
 
     refine_prompt = _REFINE_PROMPT.format(
-        task_prompt=ctx.plan.prompt,
+        task_prompt=user_prompt,
         previous_output=step_output,
     )
+    # The refinement answers to the same instructions as the first draft: the
+    # accepted system prompt and, for a Markdown document, the
+    # Markdown-preservation clause (#2899). Without it the second pass could
+    # rewrite a draft that honoured them into one that does not.
     refined, refine_error = generate_assistant_response(
         ctx.connection,
         ctx.api_key,
         refine_prompt,
         max_tokens=2048,
         timeout_seconds=90.0,
+        system_prompt=system_prompt,
     )
 
     if ctx.is_cancelled():

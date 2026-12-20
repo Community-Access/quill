@@ -58,7 +58,7 @@ def load_library(data_dir: Path) -> LibraryState:
     if not p.exists():
         return LibraryState()
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(storage.read_text_retrying(p))
     except (OSError, json.JSONDecodeError):
         return LibraryState()
     if not isinstance(data, dict):

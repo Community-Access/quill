@@ -1050,6 +1050,15 @@ def test_extract_list_manager_state_tracks_nested_items() -> None:
     assert [item.level for item in state.items] == [0, 1, 0]
 
 
+def test_list_manager_move_uses_sibling_subtree_operation() -> None:
+    from pathlib import Path
+
+    source = Path("quill/ui/main_frame_list_manager.py").read_text(encoding="utf-8")
+    assert "from quill.core.lists.nesting import move_subtree" in source
+    assert "move_subtree(working_items, index, -1)" in source
+    assert "move_subtree(working_items, index, 1)" in source
+
+
 def test_open_outline_navigator_routes_epub_to_epub_navigator() -> None:
     frame = _build_frame("# EPUB: Book", insertion_point=0)
     frame.document.path = Path("book.epub")
@@ -3025,3 +3034,43 @@ def test_a_bracket_on_a_heading_line_is_named_as_the_bracket() -> None:
     text = "## Install (Windows)\n"
     said, heading = describe_structure_target(text, text.index("("), "markdown")
     assert (said, heading) == ("Opening parenthesis", False)
+
+
+def test_compare_groups_align_an_inserted_line_as_its_own_hunk() -> None:
+    # #4540: a single line inserted before a four-line document used to make
+    # one five-line difference, because lines were compared by index.
+    frame = _build_frame("Alpha")
+    base = "one\ntwo\nthree\nfour\n"
+    groups = frame._build_compare_groups([("left.txt", base), ("right.txt", "new\n" + base)])
+    assert len(groups) == 1
+    assert groups[0].kind == "added"
+    left, right = groups[0].blocks
+    assert (left.start_line, left.text, left.gap_line) == (None, [], 1)
+    assert (right.start_line, right.end_line, right.text) == (1, 1, ["new"])
+    spoken = frame._render_compare_group(groups[0], 1)
+    assert "left.txt: no corresponding lines, before line 1." in spoken
+
+
+def test_compare_groups_respect_options_and_map_lines_after_an_insertion() -> None:
+    frame = _build_frame("Alpha")
+    frame._compare_ignore_trailing_spaces = True
+    left = "a\nb  \nc\nd\n"
+    right = "a\ninserted\nb\nc\nD\n"
+    groups = frame._build_compare_groups([("left.txt", left), ("right.txt", right)])
+    assert [(g.kind, [(b.start_line, b.end_line) for b in g.blocks]) for g in groups] == [
+        ("added", [(None, None), (2, 2)]),
+        ("case-only", [(4, 4), (5, 5)]),
+    ]
+
+
+def test_compare_focus_moves_the_caret_to_a_gap() -> None:
+    frame = _build_frame("one\ntwo\nthree\n")
+    frame.document.path = Path("left.txt")
+    moved: list[int] = []
+    frame._move_caret_to_line = moved.append  # type: ignore[method-assign]
+    groups = frame._build_compare_groups([
+        ("left.txt", "one\nthree\n"),
+        ("right.txt", "one\ntwo\nthree\n"),
+    ])
+    frame._focus_active_document_on_difference(groups[0])
+    assert moved == [2]

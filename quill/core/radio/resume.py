@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from quill.core.sync.protocol import Conflict
 
 import logging
+import math
 import time
 import urllib.parse
 from dataclasses import dataclass
@@ -107,6 +108,48 @@ class ResumePoint:
         return (self.position_ms / self.duration_ms) if self.duration_ms > 0 else 0.0
 
 
+def _number(value: object) -> float:
+    """A stored number, or 0 for anything that is not a finite one (#3489).
+
+    Records arrive from a hand-editable file and from other devices' syncs, so
+    ``"abc"``, ``None`` or ``1e999`` must read as "no saved position", never as
+    an exception in the player's play or save path.
+    """
+    try:
+        number = float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    return number if math.isfinite(number) else 0.0
+
+
+def _ms(value: object) -> int:
+    return int(_number(value))
+
+
+def _clean_record(record: object) -> dict | None:
+    """*record* with every field coerced to its type, or ``None`` when it holds
+    no usable place (#4694 row 32).
+
+    A synced or hand-edited row is checked before it is stored or allowed to
+    win a merge, so a junk row from another device can never replace a good
+    place on this one -- it is set aside and the good place stays.
+    """
+    if not isinstance(record, dict):
+        return None
+    position = _ms(record.get("position_ms"))
+    if position < MIN_RESUME_MS:
+        return None
+    label = record.get("label")
+    url = record.get("url")
+    return {
+        "position_ms": position,
+        "duration_ms": max(0, _ms(record.get("duration_ms"))),
+        "saved_at": max(0.0, _number(record.get("saved_at"))),
+        "label": label if isinstance(label, str) else "",
+        "url": url.strip() if isinstance(url, str) else "",
+    }
+
+
 def stream_identity(url: str) -> str:
     """A stable key for a stream URL (pure).
 
@@ -119,15 +162,22 @@ def stream_identity(url: str) -> str:
     cleaned = (url or "").strip()
     if not cleaned:
         return ""
-    parsed = urllib.parse.urlsplit(cleaned)
+    try:
+        parsed = urllib.parse.urlsplit(cleaned)
+    except ValueError:  # "http://[bad/" -- still a stable key, just not normalised
+        return cleaned.lower()
     kept = [
         (key, value)
         for key, value in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
         if key.lower() not in _VOLATILE_PARAMS
     ]
     host = (parsed.hostname or "").lower()
-    if parsed.port and parsed.port not in (80, 443):
-        host = f"{host}:{parsed.port}"
+    try:
+        port = parsed.port
+    except ValueError:  # an out-of-range port such as :99999
+        port = None
+    if port and port not in (80, 443):
+        host = f"{host}:{port}"
     return urllib.parse.urlunsplit(("", host, parsed.path, urllib.parse.urlencode(kept), ""))
 
 
@@ -181,13 +231,13 @@ class ResumeStore:
         record = self._read().get(key)
         if not isinstance(record, dict):
             return None
-        position = int(record.get("position_ms") or 0)
+        position = _ms(record.get("position_ms"))
         if position < MIN_RESUME_MS:
             return None
         return ResumePoint(
             position_ms=position,
-            duration_ms=int(record.get("duration_ms") or 0),
-            saved_at=float(record.get("saved_at") or 0.0),
+            duration_ms=_ms(record.get("duration_ms")),
+            saved_at=_number(record.get("saved_at")),
             label=str(record.get("label") or ""),
             url=str(record.get("url") or ""),
         )
@@ -226,7 +276,8 @@ class ResumeStore:
         if len(entries) > MAX_ENTRIES:
             # Oldest first; a dict of 500 is small enough to sort outright.
             ordered = sorted(
-                entries.items(), key=lambda row: float((row[1] or {}).get("saved_at") or 0.0)
+                entries.items(),
+                key=lambda row: _number(row[1].get("saved_at")) if isinstance(row[1], dict) else 0,
             )
             entries = dict(ordered[-MAX_ENTRIES:])
         self._write(entries)
@@ -259,8 +310,13 @@ class ResumeStore:
         return dict(record) if isinstance(record, dict) else None
 
     def put_record(self, entity_id: str, record: dict) -> None:
+        # A malformed synced row, or one with no usable place, is not stored:
+        # storing it would replace whatever good place this device had.
+        cleaned = _clean_record(record)
+        if cleaned is None or not entity_id:
+            return
         entries = self._read()
-        entries[entity_id] = dict(record)
+        entries[entity_id] = cleaned
         self._write(entries)
 
     def delete_record(self, entity_id: str) -> None:
@@ -287,14 +343,14 @@ class ResumeStore:
             if not isinstance(record, dict):
                 continue
             url = str(record.get("url") or "")
-            position = int(record.get("position_ms") or 0)
+            position = _ms(record.get("position_ms"))
             if not url or position < MIN_RESUME_MS:
                 continue
             rows.append(
                 ResumePoint(
                     position_ms=position,
-                    duration_ms=int(record.get("duration_ms") or 0),
-                    saved_at=float(record.get("saved_at") or 0.0),
+                    duration_ms=_ms(record.get("duration_ms")),
+                    saved_at=_number(record.get("saved_at")),
                     label=str(record.get("label") or ""),
                     url=url,
                 )
@@ -318,11 +374,18 @@ def merge_resume_points(local: dict | None, remote: dict) -> tuple[dict, list[Co
     """
     from quill.core.sync.protocol import Conflict
 
-    if local is None:
-        return dict(remote), []
+    usable_local = _clean_record(local)
+    usable_remote = _clean_record(remote)
+    if usable_remote is None:
+        # Nothing usable arrived: keep what this device has (a junk remote is
+        # not a newer place, whatever its saved_at claims).
+        return (usable_local if usable_local is not None else _plain(remote)), []
+    if usable_local is None:
+        return usable_remote, []
+    local, remote = usable_local, usable_remote
 
-    local_at = float(local.get("saved_at") or 0.0)
-    remote_at = float(remote.get("saved_at") or 0.0)
+    local_at = _number(local.get("saved_at"))
+    remote_at = _number(remote.get("saved_at"))
     local_wins = local_at > remote_at
     winner = dict(local if local_wins else remote)
     loser = remote if local_wins else local
@@ -331,8 +394,8 @@ def merge_resume_points(local: dict | None, remote: dict) -> tuple[dict, list[Co
     if not winner.get("url") and loser.get("url"):
         winner["url"] = loser["url"]
 
-    local_ms = int(local.get("position_ms") or 0)
-    remote_ms = int(remote.get("position_ms") or 0)
+    local_ms = _ms(local.get("position_ms"))
+    remote_ms = _ms(remote.get("position_ms"))
     conflicts: list[Conflict] = []
     if abs(local_ms - remote_ms) >= CONFLICT_GAP_MS:
         conflicts.append(
@@ -341,7 +404,7 @@ def merge_resume_points(local: dict | None, remote: dict) -> tuple[dict, list[Co
                 field="position_ms",
                 local=spoken_resume(local_ms),
                 remote=spoken_resume(remote_ms),
-                merged=spoken_resume(int(winner.get("position_ms") or 0)),
+                merged=spoken_resume(_ms(winner.get("position_ms"))),
                 message=(
                     "Two devices remembered different places in "
                     f"{winner.get('label') or 'this recording'}. "
@@ -350,6 +413,10 @@ def merge_resume_points(local: dict | None, remote: dict) -> tuple[dict, list[Co
             )
         )
     return winner, conflicts
+
+
+def _plain(record: object) -> dict:
+    return dict(record) if isinstance(record, dict) else {}
 
 
 #: How far apart two saved places must be before the difference is worth

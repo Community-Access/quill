@@ -2,6 +2,21 @@
 
 ## 1.0.0
 
+### Agent tasks: plain failures, paused limits and Ask First (2026-12-18)
+
+- When a document or project task stops early, it says which part failed --
+  your sign-in, the network, the AI service refusing, a usage limit, one of the
+  task's tools, or QUILL itself -- and what to do next, instead of the
+  service's raw message. The raw words follow on the next line of the
+  conversation, unspoken. Nothing is retried automatically.
+- A declined or empty reply ends the task as Declined, not as a failure.
+- A usage or rate limit pauses the task, saying when it resets when the
+  service said so. Only Resume sends it again; Stop ends the pause.
+- Allow for this task is recorded in the conversation and shown in the status
+  line for the rest of the task, and a project's Run commands without asking
+  is noted at the start of every turn. The new Ask First button turns them all
+  off in one step.
+
 ### WordPress image and bulk-role fixes (2026-12-17)
 
 - A completed Paste Image or Picture Maker upload stays tied to the document
@@ -48,6 +63,34 @@
 description as decorative. For an HTML image without an `alt` attribute,
 QUILL announces missing alt text. Descriptions keep quotation marks and
 apostrophes.
+
+### Dictation keeps the original recording available during transcription (2026-12-16)
+
+When QUILL trims silence from a dictation, it finishes writing the temporary
+copy before using it. If that write fails, QUILL transcribes the original
+recording. You do not need to dictate again just because trimming failed.
+
+### Private notes, copy feedback and keyboard navigation (2026-12-16)
+
+If a private inline note cannot be saved, your previous notes stay in place.
+The Add or Edit dialog reopens with your draft so you can try again.
+In Go To, use the arrow keys to choose a kind of destination, then press Tab
+for the number or list. In Insert Special Character, pause in the search box
+to hear the number of matches or that nothing matched.
+
+If the clipboard refuses a copy, including Copy With Source, QUILL reports
+the failure and leaves your selection intact. In Pronunciation Dictionaries,
+Alt+X toggles Enabled for export. Select a word to enable Edit (Alt+E).
+
+In Podcast Manager, the podcast and episode menus now give each underlined
+letter a single action, even after you reorder Quick Actions. Press Alt+Y
+for Search Everywhere, Alt+M for Import OPML or Alt+C for Chapters. Use Tab
+for New Folder and Pause or Resume Download. You can close the manager
+during a download and reopen it to find the completed episode.
+
+The Clip Editor now lets you correct an out-of-range time without an error
+interrupting the dialog. If the Spotify player cannot open, QUILL now closes the local player
+resources before you try again.
 
 ### Phonon English voices when you choose them
 

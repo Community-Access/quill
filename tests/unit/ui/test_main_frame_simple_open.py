@@ -24,6 +24,17 @@ from quill.ui.simple_open_dialog import (  # noqa: E402
 )
 
 
+def _await_listing(dialog):
+    """Pump the real wx queue until the selected folder has been delivered."""
+    import time
+
+    deadline = time.monotonic() + 5
+    while dialog._request is not None and time.monotonic() < deadline:
+        wx.YieldIfNeeded()
+        time.sleep(0.01)
+    assert dialog._request is None
+
+
 @pytest.fixture(scope="module")
 def wx_app():
     app = shared_wx_app()
@@ -79,6 +90,7 @@ def test_supported_filter_excludes_non_text_files(wx_app, sample_dir):
     try:
         dialog = SimpleOpenDialog(parent, initial_dir=sample_dir)
         try:
+            _await_listing(dialog)
             labels = dialog._list.GetStrings()
             # Default filter is "Supported files" (txt, md, html, htm, rtf).
             # The .png file must not appear; subdir and txt/md/html/rtf must.
@@ -102,6 +114,7 @@ def test_all_files_filter_includes_everything(wx_app, sample_dir):
             # Switch the filter dropdown to "All files" (last entry, index 5).
             dialog._filter_choice.SetSelection(5)
             dialog._on_filter_changed(None)
+            _await_listing(dialog)
             labels = dialog._list.GetStrings()
             assert any("ignored.png" in label for label in labels)
         finally:
@@ -115,6 +128,7 @@ def test_parent_row_present_when_not_at_filesystem_root(wx_app, sample_dir):
     try:
         dialog = SimpleOpenDialog(parent, initial_dir=sample_dir)
         try:
+            _await_listing(dialog)
             labels = dialog._list.GetStrings()
             assert labels[0] == ".. (parent directory)"
         finally:
@@ -131,6 +145,7 @@ def test_go_up_navigates_to_parent_directory(wx_app, sample_dir):
             assert dialog._cwd == sample_dir / "subdir"
             dialog._go_up()
             assert dialog._cwd == sample_dir
+            _await_listing(dialog)
             labels = dialog._list.GetStrings()
             assert any("subdir" in label for label in labels)
             assert any("a.txt" in label for label in labels)
@@ -164,6 +179,7 @@ def test_dialog_rejects_nonexistent_path(wx_app, sample_dir):
         try:
             dialog._path_ctrl.SetValue(str(sample_dir / "does_not_exist.txt"))
             dialog._on_path_enter(None)
+            _await_listing(dialog)
             status = dialog._status.GetLabel()
             assert "does not exist" in status
             # Dialog must stay open and the result must still be the cancelled
@@ -182,10 +198,12 @@ def test_dialog_accepts_directory_in_path_field(wx_app, sample_dir):
         try:
             dialog._path_ctrl.SetValue(str(sample_dir / "subdir"))
             dialog._on_path_enter(None)
+            _await_listing(dialog)
             # Compare resolved paths: on CI runners the temp dir is an 8.3 short
             # path (RUNNER~1) while the dialog stores the resolved long form.
             assert dialog._cwd.resolve() == (sample_dir / "subdir").resolve()
             # The subdir contains deep.txt.
+            _await_listing(dialog)
             labels = dialog._list.GetStrings()
             assert any("deep.txt" in label for label in labels)
         finally:

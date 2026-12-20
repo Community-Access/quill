@@ -47,6 +47,7 @@ ENTRY_GLOBS: tuple[str, ...] = (
     "quill/__main__.py",
     "quill/apps/*.py",
     "quill/apps/beacon/__init__.py",
+    "quill/apps/social/__init__.py",
     "quill/ui/main_frame*.py",
 )
 
@@ -138,10 +139,11 @@ def reachable_modules() -> set[str]:
 
 
 def surface_modules() -> list[str]:
-    """Every module under ``quill/ui`` that puts something on screen."""
+    """Every module in the editor and Social UI that puts something on screen."""
     return sorted(
         _module_name(path)
-        for path in REPO_ROOT.glob("quill/ui/**/*.py")
+        for pattern in ("quill/ui/**/*.py", "quill/apps/social/ui/**/*.py")
+        for path in REPO_ROOT.glob(pattern)
         if path.name != "__init__.py" and _defines_surface(path)
     )
 

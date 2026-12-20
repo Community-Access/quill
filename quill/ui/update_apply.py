@@ -8,6 +8,11 @@ window so the detached helper can swap the files and relaunch. This is that one
 shared bridge, kept thin and wx-free at the boundary -- callers pass their own
 ``announce``/``show_error`` hooks -- so the behavior lives (and is tested) in
 exactly one place instead of being copy-pasted into each app's frame.
+
+It is also the one place that refuses to restart under unfinished work (#2560):
+while an AI task or a command runs, or an instruction is typed and not sent
+(:mod:`quill.core.work_in_progress`), "now" becomes "when you close the app",
+and one sentence says why.
 """
 
 from __future__ import annotations
@@ -25,6 +30,7 @@ def apply_update_and_restart(
     announce: Callable[[str], None],
     show_error: Callable[[str], None],
     when: str = "now",
+    busy: Callable[[], str] | None = None,
 ) -> bool:
     """Stage + launch the update helper for the downloaded ``target``.
 
@@ -35,10 +41,22 @@ def apply_update_and_restart(
     the app), or ``False`` on failure -- in which case ``show_error`` has already
     been called and the app should stay open so the user can update manually via
     Open folder.
+
+    *busy* answers what is unfinished (default: every window's registered
+    reason). When something is and *when* is ``"now"``, the restart is refused:
+    the update is arranged for when the app closes instead (Later), the reason
+    is said in one sentence, and ``False`` keeps the window open.
     """
     from quill.core import self_update
+    from quill.core.work_in_progress import why_not_now
 
-    if when == "on_close":
+    reason = (busy or why_not_now)() if when == "now" else ""
+    if reason:
+        when = "on_close"
+        announce(
+            f"{reason}, so update {version} will be installed when you close the app, not now."
+        )
+    elif when == "on_close":
         announce(f"Update {version} will be installed when you close the app.")
     else:
         announce(f"Installing update {version} and restarting")
@@ -56,4 +74,4 @@ def apply_update_and_restart(
             "You can still choose Open folder to update manually."
         )
         return False
-    return True
+    return not reason

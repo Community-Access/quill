@@ -2082,10 +2082,12 @@ ahead of their surfaces</h3>
 <p>Three wx-free modules shipped with tests and no window yet:
 <code>core/podcasts/refresh_audio.py</code> (get this episode’s file
 again from wherever the feed now says it is; position, played mark and
-note untouched), <code>core/podcasts/inbox_removal.py</code> (Remove
-from Inbox is a triage decision with its own marker, so a publisher’s
-re-issue cannot undo a listener’s dismissal; the download goes only if
-the show’s own settings say downloads go when done), and
+note untouched), <code>core/podcasts/inbox_removal.py</code> (since
+removed, #3255: Remove from Inbox in
+<code>ui/podcasts/places_host.py</code> writes its own marker, so a
+publisher’s re-issue cannot undo a listener’s dismissal, and deletes a
+download only through <code>retention.remove_downloaded_copy</code>,
+which never deletes Personal Audio), and
 <code>core/podcasts/quick_plays.py</code> (Play an Unheard Episode:
 queue, then Inbox, then everything unplayed, never anything already
 started; Play Queue Shuffled; Clear Entire Queue). The three quick plays

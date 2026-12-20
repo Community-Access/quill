@@ -134,9 +134,16 @@ def render_workbook(workbook: Any, notes: list[str] | None = None) -> str:
         rows: list[list[str]] = []
         truncated = False
         for row in worksheet.iter_rows(values_only=True):
-            cells = ["" if cell is None else escape_cell(_value_text(cell)) for cell in row]
-            truncated = truncated or len(cells) > MAX_COLS
-            rows.append(_trim(cells[:MAX_COLS]))
+            values = tuple(row)
+            cells = [
+                "" if cell is None else escape_cell(_value_text(cell)) for cell in values[:MAX_COLS]
+            ]
+            # openpyxl pads every row to the sheet's declared width, so a row
+            # is only cut short when a cell past the cap actually holds text.
+            truncated = truncated or any(
+                cell is not None and _value_text(cell).strip() for cell in values[MAX_COLS:]
+            )
+            rows.append(_trim(cells))
             if len(rows) >= MAX_ROWS:
                 total = getattr(worksheet, "max_row", None)
                 truncated = truncated or (isinstance(total, int) and total > MAX_ROWS)
@@ -175,6 +182,11 @@ def read_xlsx_text(path: Path) -> SheetText:
         load_workbook = None
     if load_workbook is not None:
         try:
+            # openpyxl has no bomb guard of its own (#4699 D123); a refused file
+            # falls to the XML reader, whose open_zip refuses it in words.
+            from quill.core.safe_archive import check_zip_file_safety
+
+            check_zip_file_safety(path)
             workbook = load_workbook(str(path), data_only=True, read_only=True)
         except Exception:  # noqa: BLE001 - any openpyxl failure tries the XML reader
             workbook = None

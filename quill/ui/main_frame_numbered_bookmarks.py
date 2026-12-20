@@ -41,8 +41,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.bookmark_anchor import capture_anchor
 from quill.core.bookmarks import DocumentMemory
 from quill.core.numbered_bookmarks import MAX_BOOKMARKS, Bookmark, BookmarkSet, label_for
+from quill.ui.menu_lifetime import keep_ids
 
 __all__ = ["NumberedBookmarksMixin"]
 
@@ -119,12 +121,17 @@ class NumberedBookmarksMixin:
                 self.clear_numbered_bookmarks,
             ),
         ]
+        # Keep each reference for as long as this bar can fire it. The frame
+        # binding below is retired with the bar by ``rebuilt_menu_bar``, so a
+        # rebuild neither reuses a live number nor stacks a second handler.
+        keep_ids(self, [row[0] for row in rows])
         for item_id, label, command_id, handler in rows:
             menu.Append(item_id, self._menu_label(label, command_id))
             self.frame.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
         menu.AppendSeparator()
         for slot in range(1, MAX_BOOKMARKS + 1):
             item_id = wx.NewIdRef()
+            keep_ids(self, [item_id])
             menu.Append(
                 item_id,
                 self._menu_label(f"Set Bookmark &{slot}", f"navigate.set_numbered_bookmark_{slot}"),
@@ -186,8 +193,14 @@ class NumberedBookmarksMixin:
 
     def _set_numbered_bookmark(self, number: int) -> None:
         position = self.editor.GetInsertionPoint()
-        label = label_for(self.editor.GetValue(), position)
-        mark = self.numbered_bookmarks.set(number, position, label)
+        text = self.editor.GetValue()
+        label = label_for(text, position)
+        mark = self.numbered_bookmarks.set(
+            number,
+            position,
+            label,
+            anchor=capture_anchor(text, position),
+        )
         self._save_numbered_bookmarks()
         self._announce_result(f"Bookmark {mark.number} set: {mark.label}")
 
@@ -289,6 +302,15 @@ class NumberedBookmarksMixin:
             marks.clamped_to(self.editor.GetLastPosition())
         except Exception:  # noqa: BLE001 - a dead control during teardown
             return
+
+    def reanchor_numbered_bookmarks(self, text: str) -> None:
+        """Re-anchor every numbered bookmark after live text or undo/redo changes."""
+        marks = self.numbered_bookmarks
+        if not len(marks):
+            return
+        marks.reanchor(text)
+        marks.clamped_to(len(text))
+        self._save_numbered_bookmarks()
 
     def numbered_bookmark_rows(self) -> list[tuple[int, str, int]]:
         """``(number, label, position)`` for every set slot, for a list dialog.

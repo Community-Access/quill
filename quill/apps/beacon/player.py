@@ -66,6 +66,22 @@ def chapter_key_direction(key_code: int, *, ctrl: bool, shift: bool, alt: bool) 
     return 0
 
 
+def space_plays(key_code: int, *, ctrl: bool, shift: bool, alt: bool, focus: object) -> bool:
+    """Whether a plain Space is the window's play/pause key (#3212).
+
+    "Press Space to play" is said with focus on the chapter list, where Space
+    did nothing. It plays from anywhere except where Space already means
+    something: a button or check box presses, an editable field types.
+    """
+    if key_code != wx.WXK_SPACE or ctrl or shift or alt:
+        return False
+    if isinstance(focus, (wx.AnyButton, wx.CheckBox, wx.RadioButton)):
+        return False
+    if isinstance(focus, wx.TextCtrl) and focus.IsEditable():
+        return False
+    return True
+
+
 def _name(ctrl: wx.Control, name: str) -> None:
     ctrl.SetName(name)
 
@@ -191,20 +207,50 @@ class PlayerFrame(wx.Frame):
         self.chapter_list.SetFocus()
 
     def _load_chapters(self) -> None:
+        """Show saved chapters now; fetch missing ones off the UI thread (#3207).
+
+        The fetch used to run here, in the constructor, so a slow chapters
+        server froze the window before it was even shown, and a failure was
+        swallowed in silence. Now the window opens at once and the result --
+        or the reason there is none -- arrives through ``wx.CallAfter``.
+        """
         if not self.resource:
             return
         self.chapters = self.store.chapters_for(self.resource.resource_id)
-        if not self.chapters:
-            url = (self.resource.metadata or {}).get("chapters_url", "")
-            if url:
-                try:
-                    from quill.apps.beacon import feeds
+        url = "" if self.chapters else (self.resource.metadata or {}).get("chapters_url", "")
+        if not url:
+            return
+        from quill.ui.update_download import thread_submit
 
-                    self.chapters = feeds.fetch_chapters(url, self.resource.resource_id)
-                    for ch in self.chapters:
-                        self.store.put_chapter(ch)
-                except Exception:
-                    self.chapters = []
+        resource_id = self.resource.resource_id
+
+        def work(**_kwargs):
+            from quill.apps.beacon import feeds
+
+            return feeds.fetch_chapters(url, resource_id)
+
+        thread_submit(
+            "beacon-chapters",
+            work,
+            on_success=lambda _name, found: wx.CallAfter(self._chapters_arrived, found),
+            on_failure=lambda _name, error: wx.CallAfter(self._chapters_failed, error),
+        )
+
+    def _chapters_arrived(self, found) -> None:
+        if not self or self.chapters:  # closed meanwhile, or saved chapters already shown
+            return
+        self.chapters = list(found or [])
+        for ch in self.chapters:
+            self.store.put_chapter(ch)
+        self._refresh_chapter_list()
+        if self.chapters:
+            count = len(self.chapters)
+            self.announcer.say(f"{count} chapter{'' if count == 1 else 's'} loaded.", "normal")
+
+    def _chapters_failed(self, _error) -> None:
+        if not self:  # the window closed before the answer came back
+            return
+        self.announcer.say("Could not load this episode's chapters.", "normal")
 
     def _refresh_chapter_list(self) -> None:
         self.chapter_list.Clear()
@@ -239,6 +285,15 @@ class PlayerFrame(wx.Frame):
         )
         if direction:
             self._step_chapter(direction)
+            return
+        if space_plays(
+            event.GetKeyCode(),
+            ctrl=event.ControlDown(),
+            shift=event.ShiftDown(),
+            alt=event.AltDown(),
+            focus=wx.Window.FindFocus(),
+        ):
+            self._on_play()
             return
         event.Skip()
 

@@ -13,7 +13,9 @@ Two pieces of text, kept here so they are tested without wx:
   (FUX-04), in the same order as the list: live, then not checked, then audio
   files, and, when the scan's own limits are why links went unchecked, why:
   "Found 12 live streams and 36 links not checked, because one scan checks at
-  most 48 links." Links proven not to be audio are mentioned only in the status label
+  most 48 links." Links whose address marks them as for paying subscribers
+  only come last and are counted apart, never as playable (#2350). Links
+  proven not to be audio are mentioned only in the status label
   while there are rows to read; when nothing is left, they are the result and
   are said.
 
@@ -47,6 +49,10 @@ NOT_PUBLIC_SENTENCE = (
     "That address is on this computer or your own network, which Find Streams does not scan. "
     "To list a server on your network, add it under My Servers in Browse Stations."
 )
+
+
+#: How a subscriber-only link is counted in the summary (#2350).
+_SUBSCRIBER_ONLY_SAID = "for subscribers only, which QUILL did not try"
 
 
 def _plural(count: int, one: str, many: str) -> str:
@@ -109,13 +115,18 @@ def row_status(candidate: PageStreamCandidate) -> str:
     if candidate.check == "not checked":
         note = candidate.check_note or "no answer"
         return f"Not checked: {_name(candidate)}, {note}"
+    if candidate.check == live_check.SUBSCRIBER_ONLY:
+        note = candidate.check_note or live_check.SUBSCRIBER_NOTE
+        return f"Subscriber only: {_name(candidate)}, {note}"
     return f"Not checked: {_name(candidate)}"
 
 
-def _counts(candidates: Sequence[PageStreamCandidate]) -> tuple[int, int, int]:
+def _counts(candidates: Sequence[PageStreamCandidate]) -> tuple[int, int, int, int]:
+    """Live, not checked, audio files and subscriber only, in list order."""
     live = sum(1 for c in candidates if c.check == "live")
     files = sum(1 for c in candidates if c.check == "file")
-    return live, len(candidates) - live - files, files
+    paid = sum(1 for c in candidates if c.check == live_check.SUBSCRIBER_ONLY)
+    return live, len(candidates) - live - files - paid, files, paid
 
 
 def _because(candidates: Sequence[PageStreamCandidate], check_limit: int) -> str:
@@ -168,11 +179,14 @@ def summary_sentence(
                 f"but {'it was not' if left_out == 1 else 'none of them were'} audio."
             )
         return "No stream links were found on that page."
+    live, unchecked, files, paid = _counts(candidates)
     if not checked:
-        return f"Found {_plural(len(candidates), 'stream link', 'stream links')}."
-    live, unchecked, files = _counts(candidates)
+        found = f"Found {_plural(len(candidates), 'stream link', 'stream links')}"
+        if paid:
+            return f"{found}, {paid:,} of them {_SUBSCRIBER_ONLY_SAID}."
+        return f"{found}."
     because = _because(candidates, check_limit)
-    if not live and not files:
+    if not live and not files and not paid:
         if unchecked == 1:
             return f"Found 1 link; it could not be checked{because}."
         return f"Found {unchecked:,} links; none could be checked{because}."
@@ -183,6 +197,9 @@ def summary_sentence(
         parts.append(_plural(unchecked, "link", "links") + " not checked")
     if files:
         parts.append(_plural(files, "audio file", "audio files"))
+    if paid:
+        # Last, as in the list, and never counted as playable (#2350).
+        parts.append(f"{_plural(paid, 'link', 'links')} {_SUBSCRIBER_ONLY_SAID}")
     if len(parts) == 1:
         joined = parts[0]
     else:

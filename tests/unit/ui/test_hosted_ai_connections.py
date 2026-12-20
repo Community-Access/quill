@@ -362,3 +362,99 @@ def test_auto_does_not_retry_non_connectivity_failures(world) -> None:
     assert errors == [
         "The AI service is not answering right now. Try again in a moment. Nothing was used."
     ]
+
+
+# -- the Auto and agent rules, pinned (#2527, codex.md 10A.15, decision 15) ------- #
+
+
+def test_a_codex_401_says_codex_and_is_not_retried(world) -> None:
+    account = _Account(signed_in=True)
+    service = world.make("codex", account=account)
+    sentence = service._failure_sentence(ChatGptSignedOutError("gone"), "codex")
+    assert sentence == (
+        "Your Codex sign-in (ChatGPT plan) has ended. Nothing was sent. "
+        "Press Ctrl+4 to sign in again or choose another."
+    )
+    assert account.marked == 1 and world.submitted == []
+
+
+def test_an_agent_task_is_never_offered_a_retry_even_in_auto(world) -> None:
+    from urllib.error import URLError
+
+    from quill.core.ai.connection_caps import AGENT_TOOLS
+    from quill.core.ai.connection_choice import ConnectionFacts
+
+    service = world.make("auto", account=_Account(signed_in=True))
+    service.connection_facts = lambda: ConnectionFacts(
+        stored="auto",
+        chatgpt_signed_in=True,
+        copilot_available=True,
+        copilot_signed_in=True,
+        codex_available=True,
+    )
+    service.confirm_route_change = lambda _q: pytest.fail("an agent task was offered a retry")
+    # A connectivity failure, with other connections ready, is never offered for a task.
+    assert service.confirm_auto_retry(URLError("offline"), "copilot", (AGENT_TOOLS,)) == ""
+    told: list[str] = []
+    service.ask(
+        "task", "t", None, on_done=lambda *_a: None, on_error=told.append, requires=(AGENT_TOOLS,)
+    )
+    assert len(world.submitted) == 1
+    world.submitted[0][3]("quill-ai-ask", URLError("offline"))
+    assert len(world.submitted) == 1 and len(told) == 1
+
+
+def test_the_agent_task_path_has_no_retry_or_fallback(world) -> None:
+    """No module a task runs through can reach the Auto retry or a fallback."""
+    import ast
+    import importlib
+    import inspect
+
+    banned = {"_auto_retry", "confirm_auto_retry", "plan_fallback", "plan_substitution"}
+    modules = [
+        "quill.ui.hosted_ai_task_commands",
+        "quill.ui.agent_window",
+        "quill.ui.app_agent_task",
+        "quill.core.ai.app_task",
+        "quill.core.ai.harness.codex",
+        "quill.core.ai.harness.native",
+        "quill.core.ai.harness.loop_session",
+        "quill.core.ai.harness.ollama_tools",
+    ]
+    for name in modules:
+        tree = ast.parse(inspect.getsource(importlib.import_module(name)))
+        used = {
+            node.attr if isinstance(node, ast.Attribute) else node.id
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.Attribute, ast.Name))
+        }
+        assert not used & banned, (name, used & banned)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        pytest.param("free", id="free-ai-limit"),
+        pytest.param("own_key", id="own-key-limit"),
+    ],
+)
+def test_an_own_key_or_free_limit_never_offers_a_switch(world, error) -> None:
+    from quill.core.ai.connection_choice import ConnectionFacts
+    from quill.core.ai.gateway_errors import GatewayQuotaError
+    from quill.core.ai.own_key import OwnKeyError
+
+    failure: BaseException = (
+        GatewayQuotaError("You have used today's free requests.", scope="day")
+        if error == "free"
+        else OwnKeyError("OpenAI says this key has reached its limit.")
+    )
+    service = world.make("auto", account=_Account(signed_in=True))
+    service.connection_facts = lambda: ConnectionFacts(
+        stored="auto", chatgpt_signed_in=True, own_key_ready=True, free_connected=True
+    )
+    service.confirm_route_change = lambda _q: pytest.fail("a limit offered a switch")
+    assert service.confirm_auto_retry(failure, error, ("text",)) == ""
+    told: list[str] = []
+    service.ask("rewrite", "t", None, on_done=lambda *_a: None, on_error=told.append)
+    world.submitted[0][3]("quill-ai-ask", failure)
+    assert len(world.submitted) == 1 and len(told) == 1

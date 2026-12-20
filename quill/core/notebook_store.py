@@ -143,6 +143,21 @@ class NotebookSnapshot:
         )
 
 
+def _safe_count(value: Any, default: int) -> int:
+    """Whole non-negative number from a hand-edited field, else *default*.
+
+    Bools, NaN, infinities, huge floats, words and negatives all fall back, so
+    one bad goal field never costs the writer the notebook.
+    """
+    if isinstance(value, bool):
+        return default
+    try:
+        number = int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return number if number >= 0 else default
+
+
 @dataclass
 class NotebookGoal:
     """Daily word-count (or character-count) goal."""
@@ -166,9 +181,9 @@ class NotebookGoal:
     def from_dict(cls, data: dict[str, Any]) -> NotebookGoal:
         return cls(
             enabled=bool(data.get("enabled", False)),
-            daily_target=int(data.get("daily_target", 500)),
+            daily_target=_safe_count(data.get("daily_target", 500), 500),
             unit=str(data.get("unit", "words")),
-            today_count=int(data.get("today_count", 0)),
+            today_count=_safe_count(data.get("today_count", 0), 0),
             today_date=data.get("today_date"),
         )
 
@@ -215,6 +230,11 @@ class SavedSearch:
         )
 
 
+def _rows(value: Any) -> list[Any]:
+    """The list a section should iterate: anything that is not a list is empty."""
+    return value if isinstance(value, list) else []
+
+
 # ---------------------------------------------------------------------------
 # Notebook
 # ---------------------------------------------------------------------------
@@ -242,6 +262,17 @@ class Notebook:
     #: that was read rather than the notebook that will be written. The window
     #: says the number rather than showing a silently shorter list.
     unreadable_entries: int = field(default=0, init=False, repr=False, compare=False)
+    # The damaged rows themselves, written back unchanged on save so an
+    # unrelated save never deletes them (#4704 Row 13).
+    unreadable_raw: list[Any] = field(default_factory=list, init=False, repr=False, compare=False)
+    # Same promise for damaged snapshot and saved-search rows: the other rows
+    # load, the damaged ones are written back untouched.
+    unreadable_snapshots_raw: list[Any] = field(
+        default_factory=list, init=False, repr=False, compare=False
+    )
+    unreadable_searches_raw: list[Any] = field(
+        default_factory=list, init=False, repr=False, compare=False
+    )
 
     @property
     def path(self) -> Path | None:
@@ -312,11 +343,13 @@ class Notebook:
             "root_dir": self.root_dir,
             "created": self.created,
             "last_opened": self.last_opened,
-            "entries": [e.to_dict() for e in self.entries],
-            "snapshots": [s.to_dict() for s in self.snapshots],
+            "entries": [e.to_dict() for e in self.entries] + list(self.unreadable_raw),
+            "snapshots": [s.to_dict() for s in self.snapshots]
+            + list(self.unreadable_snapshots_raw),
             "goal": self.goal.to_dict(),
             "vocabulary": list(self.vocabulary),
-            "saved_searches": [ss.to_dict() for ss in self.saved_searches],
+            "saved_searches": [ss.to_dict() for ss in self.saved_searches]
+            + list(self.unreadable_searches_raw),
         }
 
     @classmethod
@@ -334,16 +367,28 @@ class Notebook:
         # count is carried out so the window can say what it dropped rather than
         # quietly showing a shorter list (#1499).
         nb.entries = []
-        for raw_entry in data.get("entries", []) or []:
+        for raw_entry in _rows(data.get("entries")):
             try:
                 nb.entries.append(NotebookEntry.from_dict(raw_entry))
-            except NotebookFormatError:
+            except (NotebookFormatError, TypeError, ValueError, AttributeError):
                 nb.unreadable_entries += 1
-        nb.snapshots = [NotebookSnapshot.from_dict(s) for s in data.get("snapshots", [])]
+                nb.unreadable_raw.append(raw_entry)
+        for raw_snap in _rows(data.get("snapshots")):
+            try:
+                nb.snapshots.append(NotebookSnapshot.from_dict(raw_snap))
+            except (KeyError, TypeError, ValueError, AttributeError):
+                nb.unreadable_snapshots_raw.append(raw_snap)
         goal_data = data.get("goal")
-        nb.goal = NotebookGoal.from_dict(goal_data) if goal_data else NotebookGoal()
-        nb.vocabulary = list(data.get("vocabulary", []))
-        nb.saved_searches = [SavedSearch.from_dict(ss) for ss in data.get("saved_searches", [])]
+        nb.goal = (
+            NotebookGoal.from_dict(goal_data) if isinstance(goal_data, dict) else NotebookGoal()
+        )
+        vocabulary = data.get("vocabulary")
+        nb.vocabulary = [str(w) for w in vocabulary] if isinstance(vocabulary, list) else []
+        for raw_search in _rows(data.get("saved_searches")):
+            try:
+                nb.saved_searches.append(SavedSearch.from_dict(raw_search))
+            except (KeyError, TypeError, ValueError, AttributeError):
+                nb.unreadable_searches_raw.append(raw_search)
         return nb
 
 

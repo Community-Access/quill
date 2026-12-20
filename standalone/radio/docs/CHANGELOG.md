@@ -22,6 +22,11 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
   export. Added shared device-routing policy for output, monitor and capture
   transitions.
 
+### Spotify player startup (2026-12-16)
+
+If the Spotify player cannot open, QUILL now closes the local player
+resources before you try again.
+
 ### Transcribe Recording (2026-12-16)
 
 - Select one finished local recording and press **Shift+F10**, then **T**.

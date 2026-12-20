@@ -21,6 +21,9 @@ class _FakeHost:
         self.cursor_line = 1
         self.cursor_offset = 0
         self.doc_name = "test.txt"
+        self.doc_path = "C:/work/test.txt"
+        self.doc_modified = True
+        self.ran: list[str] = []
         self.commands_db = {
             "file.save": "Save",
             "edit.copy": "Copy",
@@ -64,6 +67,10 @@ class _FakeHost:
     def console_run_command(self, command_id: str) -> None:
         if command_id not in self.commands_db:
             raise KeyError(command_id)
+        self.ran.append(command_id)
+
+    def console_document_state(self) -> tuple[str, bool]:
+        return self.doc_path, self.doc_modified
 
     def console_command_exists(self, command_id: str) -> bool:
         return command_id in self.commands_db
@@ -211,6 +218,25 @@ def test_active_document_snapshot(api):
     snap = api.active_document()
     assert isinstance(snap, DocumentSnapshot)
     assert snap.name == "test.txt"
+
+
+def test_active_document_reports_the_real_path_and_unsaved_state(api, host):
+    # #3090 / #4708 row 10: path was always "" and modified always False.
+    snap = api.active_document()
+    assert snap.path == "C:/work/test.txt"
+    assert snap.modified is True
+    host.doc_path, host.doc_modified = "", False
+    snap = api.active_document()
+    assert (snap.path, snap.modified) == ("", False)
+
+
+def test_run_command_refuses_arguments_instead_of_dropping_them(api, host):
+    # #4708 row 10: **kwargs used to be accepted and silently ignored.
+    with pytest.raises(TypeError, match="takes no arguments.*'file.save' was not run"):
+        api.run_command("file.save", path="C:/elsewhere.txt")
+    assert host.ran == []
+    api.run_command("file.save")
+    assert host.ran == ["file.save"]
 
 
 def test_document_stats(api):

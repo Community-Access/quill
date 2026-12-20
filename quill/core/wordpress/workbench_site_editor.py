@@ -292,10 +292,41 @@ def css_problem(css: str) -> str:
     if _MARKUP.search(css):
         return "WordPress refuses markup such as <style> in CSS; take the tags out."
     depth = 0
-    for char in re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL):
+    quote = ""
+    url = False
+    i = 0
+    while i < len(css):
+        char = css[i]
+        i += 1
+        if char == "\\":
+            i += 1
+            continue
+        if quote:
+            if char == quote:
+                quote = ""
+            continue
+        if char in ("'", '"'):
+            quote = char
+            continue
+        if url:
+            if char == ")":
+                url = False
+            continue
+        if css.startswith("/*", i - 1):
+            end = css.find("*/", i + 1)
+            if end < 0:
+                return "Close the CSS comment with */."
+            i = end + 2
+            continue
+        if css[i - 1 : i + 3].lower() == "url(":
+            url = True
+            i += 3
+            continue
         depth += 1 if char == "{" else -1 if char == "}" else 0
         if depth < 0:
             return "A closing brace comes before its opening one."
+    if quote or url:
+        return "Close the quoted text or address in the CSS."
     return "" if depth == 0 else f"{depth} opening brace{'' if depth == 1 else 's'} never closed."
 
 

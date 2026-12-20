@@ -54,9 +54,10 @@ class ScheduleDialog(wx.Dialog):
             labelled_row(sizer, self, "&Problem:", self.error)
         self.date = wx.TextCtrl(self, value=date_text)
         self.date.SetHelpText(
-            "The day to publish, as year, month and day with hyphens, for example 2026-11-20."
+            "Type a date like 2026-11-20 or a phrase like tomorrow 3pm, next Tuesday 9am, "
+            "in 2 hours or Dec 24 noon. A time here replaces the Time field."
         )
-        labelled_row(sizer, self, "&Date (year-month-day):", self.date)
+        labelled_row(sizer, self, "&Date or phrase:", self.date)
         self.time = wx.TextCtrl(self, value=time_text)
         self.time.SetHelpText(
             "The time to publish, in 24-hour hours and minutes such as 16:15, or like 4:15 PM."

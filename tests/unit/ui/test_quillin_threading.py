@@ -331,3 +331,75 @@ def test_show_choices_builds_and_shows_the_dialog_on_the_ui_thread(ui: _UiLoop) 
     assert picked == "b"
     assert made_on == [ui.thread]
     assert shown_on == [ui.thread]
+
+
+def test_e2_15_rapid_activations_coalesce_to_one_worker_and_the_last_tab(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#4715 E2-15 (#2712): a burst of tab switches runs one worker, ending on the last."""
+    seen: list[str] = []
+    threads: set[int] = set()
+    gate = threading.Event()
+
+    class _Host(_BlockingHost):
+        def invoke_event(self, name: str, context: dict) -> None:
+            threads.add(threading.get_ident())
+            seen.append(context["title"])
+            if len(seen) == 1:
+                gate.wait(10)  # the first run is still going while the burst arrives
+
+    monkeypatch.setattr(runner, "ExtensionHost", _Host)
+    monkeypatch.setattr(runner, "_EditorHostServices", lambda frame: None)
+    frame, manifest = _frame(), _manifest()
+    for title in ("one", "two", "three", "four"):
+        assert runner.run_event_handler_async(
+            frame, manifest, None, "on_activated", {"title": title}, coalesce=True
+        )
+    gate.set()
+    for _ in range(200):
+        if runner._active == 0:
+            break
+        threading.Event().wait(0.05)
+    assert seen == ["one", "four"]  # the first, then only the latest
+    assert len(threads) == 1 and runner._active == 0
+    assert "document.activated" in runner.COALESCED_EVENTS
+
+
+def test_show_choices_parent_is_the_native_window_not_the_main_frame_object(
+    ui: _UiLoop,
+) -> None:
+    parents: list[Any] = []
+    focus: list[bool] = []
+
+    class _Choice:
+        def __init__(self, parent: Any, *args: Any) -> None:
+            parents.append(parent)
+
+        def GetStringSelection(self) -> str:  # noqa: N802 - wx spelling
+            return "a"
+
+        def Destroy(self) -> None:  # noqa: N802 - wx spelling
+            return None
+
+    wx = SimpleNamespace(
+        CallAfter=ui.CallAfter,
+        IsMainThread=ui.IsMainThread,
+        SingleChoiceDialog=_Choice,
+        ID_OK=1,
+    )
+    native = object()
+    modal = object()
+
+    def _show(dialog: Any, title: str) -> int:
+        focus.append(True)  # _show_modal_dialog is what restores editor focus
+        return 1
+
+    frame = SimpleNamespace(
+        _wx=wx, _show_modal_dialog=_show, frame=native, _dialog_parent=lambda: native
+    )
+    assert _on_worker(lambda: _EditorHostServices(frame).show_choices("t", ["a"])) == "a"
+    assert parents == [native] and focus == [True]
+
+    frame._dialog_parent = lambda: modal  # opened from inside another dialog
+    _on_worker(lambda: _EditorHostServices(frame).show_choices("t", ["a"]))
+    assert parents[-1] is modal

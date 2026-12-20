@@ -81,6 +81,35 @@ def test_hand_edited_dictionary_is_recovered_not_wiped(
     assert words == {"qwertyword", "zzgreat"}
 
 
+def test_recovery_keeps_words_with_digits_and_punctuation(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """#3101: recovery kept only letters, hyphens and apostrophes, and the next
+    Add Word wrote that partial set back -- deleting COVID-19 and node.js from
+    the user's own file. Every taught token survives recovery and the add."""
+    monkeypatch.setenv("QUILL_DATA_DIR", str(tmp_path))
+    path = tmp_path / "dictionaries" / "personal.json"
+    path.parent.mkdir(parents=True)
+    # JSON broken mid-edit (a trailing comma and no closing bracket).
+    path.write_text(
+        '[\n  "covid-19",\n  "node.js",\n  "c#",\n  "x86",\n  "zzgreat",\n', encoding="utf-8"
+    )
+    expected = {"covid-19", "node.js", "c#", "x86", "zzgreat"}
+    assert spellcheck.load_scope_dictionary("personal", None, None) == expected
+    assert spellcheck.add_word_to_scope("newword", "personal", None, None)
+    assert spellcheck.load_scope_dictionary("personal", None, None) == expected | {"newword"}
+
+
+def test_previous_misspelling_checks_the_whole_word_at_the_caret() -> None:
+    """#3104: "neces|sary" is a good word, not the misspelled fragment "neces"."""
+    text = "necessary"
+    assert previous_misspelling(text, 5, {"necessary"}) is None
+    text = "earlywrong necessary"
+    item = previous_misspelling(text, text.index("sary"), {"necessary"})
+    assert item is not None
+    assert item.word == "earlywrong"
+
+
 def test_suggest_words_returns_close_matches() -> None:
     suggestions = suggest_words("navigtion", {"navigation", "navigator"})
     assert "navigation" in suggestions
@@ -395,3 +424,40 @@ def test_an_empty_word_is_not_a_word(tmp_path: Path) -> None:
     doc = tmp_path / "note.md"
     doc.write_text("x", encoding="utf-8")
     assert add_word_to_scope("   ", "document", doc, tmp_path) is False
+
+
+# --- #4694 row 14: bounded misspellings cache, dictionary lowered once -------------
+
+
+def test_misspellings_cache_is_bounded_and_does_not_hold_the_text() -> None:
+    from quill.core import spellcheck
+
+    spellcheck.reset_caches()
+    texts = [
+        f"helo wurld number {index}" for index in range(spellcheck._MISSPELLINGS_CACHE_MAX + 10)
+    ]
+    for text in texts:
+        spellcheck.list_misspellings(text, set())
+    assert len(spellcheck._MISSPELLINGS_CACHE) == spellcheck._MISSPELLINGS_CACHE_MAX
+    assert not any(text in key for key in spellcheck._MISSPELLINGS_CACHE for text in texts)
+    # The newest entries survive; a repeat call is still answered from the cache.
+    assert spellcheck.list_misspellings(texts[-1], set()) == spellcheck.list_misspellings(
+        texts[-1], set()
+    )
+    spellcheck.reset_caches()
+
+
+def test_is_known_word_does_not_relower_a_frozen_dictionary_per_word(monkeypatch) -> None:
+    from quill.core import spellcheck
+
+    class _Counting(str):
+        calls = 0
+
+        def lower(self) -> str:
+            type(self).calls += 1
+            return str.lower(self)
+
+    dictionary = frozenset({_Counting("Quillish"), _Counting("Zorbly")})
+    for _ in range(50):
+        assert spellcheck.is_known_word("quillish", dictionary)
+    assert _Counting.calls <= len(dictionary)

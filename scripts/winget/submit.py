@@ -62,7 +62,10 @@ class GitHubAPI:
 
 
 def _api_path(repository: str, suffix: str) -> str:
-    return f"/repos/{repository}/{suffix.lstrip('/')}"
+    # No trailing slash for the repository itself: GitHub answers
+    # "/repos/o/r/" with 404 (#4704 Row 42).
+    tail = suffix.lstrip("/")
+    return f"/repos/{repository}/{tail}" if tail else f"/repos/{repository}"
 
 
 def _branch_name(package_id: str, version: str) -> str:

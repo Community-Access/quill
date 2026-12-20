@@ -224,6 +224,27 @@ def load_local(
         if host is not None:
             host.local_note = note
         return list(rows)
+    if node.loader == "local:checkout":
+        from quill.core.github.handoffs import checkout
+        from quill.stability.safe_subprocess import run_subprocess_safely
+
+        root = getattr(host, "_checkout_roots", {}).get(instance)
+        if not root:
+            return [
+                ExploreRow(
+                    "Choose Local Checkout",
+                    "Use Edit, Navigation Tools to choose a checkout for this repository.",
+                )
+            ]
+        try:
+            return checkout(root, instance, run_subprocess_safely)
+        except Exception:  # noqa: BLE001 - keep local Git output private
+            return [
+                ExploreRow(
+                    "Could not read this checkout",
+                    "Check Git and choose a matching folder in Navigation Tools.",
+                )
+            ]
     if prefix == "local":
         return _local_rows(items, view)
     if prefix == "files":

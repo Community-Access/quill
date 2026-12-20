@@ -6,17 +6,20 @@ by :class:`~quill.ui.wordpress_admin_commands.WordPressAdminCommands`.
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from quill.core.counted import plural
 from quill.core.storage import read_json, write_json_atomic
+from quill.core.wordpress import bulk_undo_stack as bulk_stack
 from quill.core.wordpress import navigation as nav
 from quill.core.wordpress import site as wp
 from quill.core.wordpress import site_library as lib
 from quill.core.wordpress import site_structure as ss
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_admin_base import WordPressAdminBase
+from quill.ui.wordpress_confirmed import confirmed_change
 
 if TYPE_CHECKING:
     from quill.core.wordpress import sites as st
@@ -165,19 +168,39 @@ class WordPressStructureCommands(WordPressAdminBase):
             found = ss.walk_pages(tree)
             return found[index][1] if index is not None and index < len(found) else None
 
+        # A move is made on a copy and shown only once the site has saved it; a
+        # refusal leaves the tree as the site has it, and is said (#4698 row 10).
+        holder: dict[str, Any] = {}
+
         def mover(how: str) -> Any:
             def run(index: int | None) -> object:
                 node = at(index)
                 if node is None:
                     return None
-                said = ss.page_move(tree, node, how)
+                moved = copy.deepcopy(tree)
+                twin = next(n for _d, n, _s in ss.walk_pages(moved) if n.id == node.id)
+                said = ss.page_move(moved, twin, how)
                 if not said:
                     self.host.announce(f"{node.title} cannot move that way.")
                     return None
-                self.site_job(
-                    "saving the page order", lambda: ss.save_page_order(api, tree), lambda _n: said
+
+                def adopt(_n: object) -> None:
+                    tree[:] = moved
+
+                confirmed_change(
+                    self.host,
+                    "saving the page order",
+                    lambda: ss.save_page_order(api, moved),
+                    adopt,
+                    lambda _n: said,
+                    holder=holder,
+                    rows=rows,
+                    select=lambda: next(
+                        (i for i, (_d, n, _s) in enumerate(ss.walk_pages(tree)) if n.id == node.id),
+                        None,
+                    ),
                 )
-                return rows()
+                return None
 
             return run
 
@@ -199,6 +222,7 @@ class WordPressStructureCommands(WordPressAdminBase):
             list_label="&Pages:",
             list_help="Each page's title, its level, and its place among the pages beside it.",
             rows=rows(),
+            window_holder=holder,
             actions=[
                 dlg.Action("Move &Up", "Move the page before the one above it.", mover("up")),
                 dlg.Action("Move &Down", "Move the page after the one below it.", mover("down")),
@@ -219,18 +243,19 @@ class WordPressStructureCommands(WordPressAdminBase):
         return Path(base or app_data_dir()) / BULK_UNDO_FILE
 
     def _bulk_record(self, site_id: str) -> dict[str, Any] | None:
-        records = read_json(self._bulk_path(), default=None)
-        record = records.get(site_id) if isinstance(records, dict) else None
-        return record if isinstance(record, dict) else None
+        """The newest bulk edit on the site still to undo (#4698 row 37: one per edit)."""
+        return bulk_stack.newest(read_json(self._bulk_path(), default=None), site_id)
 
-    def _keep_bulk_record(self, site_id: str, record: dict[str, Any] | None) -> None:
+    def _bulk_depth(self, site_id: str) -> int:
+        return bulk_stack.depth(read_json(self._bulk_path(), default=None), site_id)
+
+    def _push_bulk_record(self, site_id: str, record: dict[str, Any]) -> None:
         records = read_json(self._bulk_path(), default=None)
-        records = records if isinstance(records, dict) else {}
-        if record is None:
-            records.pop(site_id, None)
-        else:
-            records[site_id] = record
-        write_json_atomic(self._bulk_path(), records)
+        write_json_atomic(self._bulk_path(), bulk_stack.push(records, site_id, record))
+
+    def _settle_bulk_record(self, site_id: str, left: dict[str, Any] | None) -> None:
+        records = read_json(self._bulk_path(), default=None)
+        write_json_atomic(self._bulk_path(), bulk_stack.settle_newest(records, site_id, left))
 
     def cmd_bulk_edit(self) -> None:
         profile = self.admin_site("Bulk Edit")
@@ -335,7 +360,7 @@ class WordPressStructureCommands(WordPressAdminBase):
                 failed = int(record.get("failed", 0))
                 if changed:
                     # An edit the site refused entirely leaves the last Undo in place.
-                    self._keep_bulk_record(profile.id, record)
+                    self._push_bulk_record(profile.id, record)
                 said = (
                     f"{plural(changed, kind)} changed on {profile.name}."
                     if changed
@@ -373,7 +398,7 @@ class WordPressStructureCommands(WordPressAdminBase):
                 return None
 
             def done(result: lib.BulkUndo) -> None:
-                self._keep_bulk_record(profile.id, result.left)
+                self._settle_bulk_record(profile.id, result.left)
                 said = f"{plural(result.put_back, 'item')} put back on {profile.name}."
                 if result.changed_since:
                     said += (
@@ -385,6 +410,9 @@ class WordPressStructureCommands(WordPressAdminBase):
                         f" {plural(result.failed, 'item')} could not be put back; "
                         "Undo Bulk Edit can try those again."
                     )
+                earlier = self._bulk_depth(profile.id) - (1 if result.left else 0)
+                if earlier > 0:
+                    said += f" {plural(earlier, 'earlier bulk edit')} can still be undone."
                 self.host.announce(said)
 
             self.background("undoing a bulk edit", lambda: lib.undo_bulk_edit(api, record), done)  # type: ignore[attr-defined]

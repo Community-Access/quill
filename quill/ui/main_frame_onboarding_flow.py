@@ -57,7 +57,7 @@ class OnboardingFlowMixin:
         dialog = wx.MessageDialog(
             self.frame,
             message,
-            "Trust, Privacy, and Responsible AI Use",
+            title,
             wx.YES_NO | wx.ICON_INFORMATION,
         )
         if hasattr(dialog, "SetYesNoLabels"):

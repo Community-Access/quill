@@ -76,14 +76,30 @@ def validate_prompt_store_data(path: Path, data: dict[str, Any]) -> None:
             )
     for override in overrides.values():
         if (
-            set(override) - {"text", "enabled"}
-            or ("text" in override and not isinstance(override["text"], str))
+            set(override) - set(_OVERRIDABLE)
+            or any(
+                key in override and not isinstance(override[key], str)
+                for key in ("name", "text", "category", "shortcut")
+            )
             or ("enabled" in override and not isinstance(override["enabled"], bool))
         ):
             raise StoreUnreadableError(
                 f"{path.name} contains an invalid prompt override; it was left as it is.",
                 damaged=True,
             )
+
+
+#: What a person may change on a built-in prompt; every one survives a reload (#3070).
+_OVERRIDABLE: tuple[str, ...] = ("name", "text", "category", "shortcut", "enabled")
+
+
+def _changed_labels(prompt: Prompt) -> dict[str, str]:
+    shipped = next((b for b in BUILTIN_PROMPTS if b.id == prompt.id), None)
+    return {
+        key: str(getattr(prompt, key))
+        for key in ("name", "category", "shortcut")
+        if shipped is not None and getattr(prompt, key) != getattr(shipped, key)
+    }
 
 
 class PromptLibrary:
@@ -231,6 +247,8 @@ class PromptLibrary:
             if category not in CATEGORIES:
                 category = "Custom"
             pid = f"{source}-{name.lower().replace(' ', '-')}"
+            # Reloading the same Quillin replaces its prompts, never doubles them.
+            self._quillin_prompts = [p for p in self._quillin_prompts if p.id != pid]
             self._quillin_prompts.append(
                 Prompt(id=pid, name=name, text=text, category=category, source=source)
             )
@@ -253,16 +271,49 @@ class PromptLibrary:
     def import_pqp(self, path: Path) -> list[Prompt]:
         """Import prompts from a .pqp file. Returns newly added prompts."""
         data = json.loads(path.read_text(encoding="utf-8"))
+        invalid = "Choose a prompt pack with a list of named text prompts."
+        if not isinstance(data, dict) or not isinstance(data.get("prompts"), list):
+            raise ValueError(invalid)
+        candidates: list[tuple[str, str, str]] = []
+        for item in data["prompts"]:
+            if not isinstance(item, dict):
+                raise ValueError(invalid)
+            name, text, category = (
+                item.get("name"),
+                item.get("text"),
+                item.get("category", "Custom"),
+            )
+            if (
+                not isinstance(name, str)
+                or not isinstance(text, str)
+                or not isinstance(category, str)
+            ):
+                raise ValueError(invalid)
+            if not name.strip() or not text.strip():
+                raise ValueError(invalid)
+            candidates.append((name.strip(), text.strip(), category))
+
         added: list[Prompt] = []
-        for item in data.get("prompts", []):
-            name = str(item.get("name", "")).strip()
-            text = str(item.get("text", "")).strip()
-            category = str(item.get("category", "Custom"))
-            if not name or not text:
-                continue
-            if self.find_by_name(name) is not None:
-                continue
-            added.append(self.add(name, text, category))
+        with file_lock.guarded_write(self._path, require_lock=True, stale_after_s=60.0):
+            prompts, original = self._read_prompts()
+            names = {p.name.lower() for p in prompts.values()}
+            names.update(p.name.lower() for p in self._quillin_prompts)
+            for name, text, category in candidates:
+                if name.lower() in names:
+                    continue
+                prompt = Prompt(
+                    id=str(uuid.uuid4()),
+                    name=name,
+                    text=text,
+                    category=category if category in CATEGORIES else "Custom",
+                    source="user",
+                )
+                names.add(name.lower())
+                prompts[prompt.id] = prompt
+                added.append(prompt)
+            if added:
+                self._save(prompts, original)
+            self._prompts = prompts
         return added
 
     # -- persistence ----------------------------------------------------------
@@ -298,6 +349,9 @@ class PromptLibrary:
                     ),
                     "text": prompt.text,
                     "enabled": prompt.enabled,
+                    # Renames, categories and shortcuts only when changed, so a
+                    # store nobody renamed stays readable by older builds.
+                    **_changed_labels(prompt),
                 }
             else:
                 builtin_overrides.pop(prompt.id, None)
@@ -328,10 +382,9 @@ class PromptLibrary:
         for pid, override in data.get("builtin_overrides", {}).items():
             if pid in prompts and isinstance(override, dict):
                 p = prompts[pid]
-                if "text" in override:
-                    p.text = override["text"]
-                if "enabled" in override:
-                    p.enabled = override["enabled"]
+                for key in _OVERRIDABLE:
+                    if key in override:
+                        setattr(p, key, override[key])
         return prompts, data
 
     @staticmethod
@@ -342,4 +395,4 @@ class PromptLibrary:
         orig = next((b for b in BUILTIN_PROMPTS if b.id == p.id), None)
         if orig is None:
             return False
-        return p.text != orig.text or not p.enabled
+        return any(getattr(p, key) != getattr(orig, key) for key in _OVERRIDABLE)

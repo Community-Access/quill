@@ -263,6 +263,24 @@ def delete_responses(api: Any, ids: list[int]) -> int:
     return gone
 
 
+def confirmed_deletions(api: Any, ids: list[int]) -> set[int]:
+    """Return only the ids the site confirmed before a refusal or interruption."""
+    gone: set[int] = set()
+    namespace = _ns(api)
+    for response_id in ids:
+        try:
+            result = api.delete(f"{namespace}/entries/{int(response_id)}")
+        except WordPressApiError:
+            break
+        if isinstance(result, dict) and (
+            result.get("deleted") is True
+            or result.get("trashed") is True
+            or result.get("status") == "trash"
+        ):
+            gone.add(response_id)
+    return gone
+
+
 # --------------------------------------------------------------------------- #
 # putting a form on a page
 
@@ -352,6 +370,7 @@ __all__ = [
     "block_markup",
     "builder_url",
     "create_form",
+    "confirmed_deletions",
     "delete_responses",
     "form_from_payload",
     "get_form",

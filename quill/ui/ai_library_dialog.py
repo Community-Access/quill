@@ -43,9 +43,9 @@ from quill.ui.dialog_contract import (
     show_message_box,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.library_worker import post_if_open
 from quill.ui.prompt_edit_dialog import PromptEditDialog
 from quill.ui.skill_library_dialog import (
-    _SkillCancelled,
     _SkillParameterDialog,
     _SkillResultDialog,
 )
@@ -153,6 +153,10 @@ class AILibraryDialog:
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
         btns.AddStretchSpacer(1)
+        self._cancel_btn = wx.Button(self.dialog, label="Cancel Run")
+        self._cancel_btn.Disable()
+        self._cancel_btn.Bind(wx.EVT_BUTTON, self._cancel_run)
+        btns.Add(self._cancel_btn, 0, wx.RIGHT, 8)
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, label="C&lose")
         btns.Add(close_btn, 0)
         root.Add(btns, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -169,15 +173,13 @@ class AILibraryDialog:
         self.reload()
         self._check_ai_configured()
 
-    # -- lifecycle ------------------------------------------------------------
-
     def show(self) -> int:
         return self.dialog.ShowModal()
 
     def close(self) -> None:
+        self._closed = True
+        self._cancel.set()
         self.dialog.Destroy()
-
-    # -- shared services ------------------------------------------------------
 
     def _set_status(self, msg: str) -> None:
         self._status.SetLabel(msg)
@@ -218,16 +220,13 @@ class AILibraryDialog:
         self._prompt_page.set_items(library.list_prompts(self._lib))
         self._skill_page.set_items(library.list_skills(self._skills))
         self._agent_page.set_items(library.list_agents(self._agents))
-
-    # -- item lookups ---------------------------------------------------------
+        self._set_status(self._skills.unreadable_summary())  # named, not hidden (#4699 D108)
 
     def _prompt_by_id(self, item_id: str) -> Any:
         return self._lib.find_by_id(item_id)
 
     def _skill_by_id(self, item_id: str) -> Any:
         return self._skills.find_by_id(item_id)
-
-    # -- run dispatch ---------------------------------------------------------
 
     def run_item(self, item: LibraryItem) -> None:
         if item.kind == "prompt":
@@ -274,9 +273,9 @@ class AILibraryDialog:
         def run() -> None:
             try:
                 result = backend.respond(prompt_text)
-                wx.CallAfter(self._on_prompt_result, result, model, provider)
+                post_if_open(self, self._on_prompt_result, result, model, provider)
             except Exception as exc:  # noqa: BLE001
-                wx.CallAfter(self._on_run_error, str(exc))
+                post_if_open(self, self._on_run_error, str(exc))
 
         threading.Thread(  # GATE-40-OK: AI Library prompt send worker.
             target=run, daemon=True
@@ -292,6 +291,7 @@ class AILibraryDialog:
         dlg.close()
 
     def _on_run_error(self, message: str) -> None:
+        self._cancel_btn.Disable()
         self._running = False
         self._set_status("")
         show_message_box(
@@ -326,42 +326,32 @@ class AILibraryDialog:
         self._start_skill_run(pack, ctx)
 
     def _start_skill_run(self, pack: Any, ctx: dict[str, str]) -> None:
-        from quill.core.skill_pack import run_skill
+        from quill.ui.library_worker import start_skill
 
         backend = self._backend()
-        total = len(pack.steps)
         self._cancel.clear()
         self._running = True
         self._set_status(f"Running skill: {pack.name}...")
 
-        def worker() -> None:
-            step_n = [0]
+        self._cancel_btn.Enable()
+        start_skill(
+            self,
+            pack,
+            ctx,
+            self._cancel,
+            backend.respond,
+            self._set_status,
+            self._on_skill_done,
+            self._on_skill_cancelled,
+            self._on_run_error,
+        )
 
-            def send_fn(prompt: str) -> str:
-                n = step_n[0] + 1
-                step_n[0] = n
-                heading = pack.steps[n - 1].heading if n <= len(pack.steps) else ""
-                status = f"Running step {n} of {total}"
-                if heading:
-                    status += f": {heading}"
-                wx.CallAfter(self._set_status, status + "...")
-                if self._cancel.is_set():
-                    raise _SkillCancelled()
-                return backend.respond(prompt)
-
-            try:
-                results = run_skill(pack, ctx, send_fn)
-                wx.CallAfter(self._on_skill_done, pack, results)
-            except _SkillCancelled:
-                wx.CallAfter(self._on_skill_cancelled)
-            except Exception as exc:  # noqa: BLE001
-                wx.CallAfter(self._on_run_error, str(exc))
-
-        threading.Thread(  # GATE-40-OK: AI Library skill worker; bounded by steps.
-            target=worker, daemon=True
-        ).start()
+    def _cancel_run(self, _event: object) -> None:
+        self._cancel.set()
+        self._set_status("Cancelling after the current step...")
 
     def _on_skill_done(self, pack: Any, results: list[Any]) -> None:
+        self._cancel_btn.Disable()
         self._running = False
         self._set_status("")
         active = [r for r in results if not r.skipped]
@@ -398,6 +388,7 @@ class AILibraryDialog:
         rdlg.dialog.Destroy()
 
     def _on_skill_cancelled(self) -> None:
+        self._cancel_btn.Disable()
         self._running = False
         self._set_status("Skill cancelled.")
 
@@ -475,7 +466,7 @@ class AILibraryDialog:
         if path is None:
             return
         try:
-            skill = self._skills.import_sqp(path)
+            skill = self._skills.import_sqp(path, confirm=self._confirm)
         except Exception as exc:  # noqa: BLE001
             self._error(f"Import failed: {exc}")
             return
@@ -558,7 +549,7 @@ class AILibraryDialog:
                 item.name, item.detail, description=item.description
             )
             try:
-                skill = self._skills.add_source(source)
+                skill = self._skills.add_source(source, confirm=self._confirm)
             except Exception as exc:  # noqa: BLE001
                 self._error(f"Could not create skill: {exc}")
                 return
@@ -636,18 +627,18 @@ _VERBS: dict[str, list[tuple[str, str]]] = {
         ("&New", "new"),
         ("&Edit", "edit"),
         ("Disa&ble", "toggle"),
-        ("&Delete", "delete"),
+        ("Dele&te", "delete"),
         ("&Import", "import"),
         ("E&xport", "export"),
         ("Pro&mote to Skill", "promote"),
     ],
     "skill": [
         ("&Run", "run"),
-        ("&Build Action...", "build"),
+        ("B&uild Action...", "build"),
         ("&Import", "import"),
         ("E&xport", "export"),
         ("Disa&ble", "toggle"),
-        ("Re&move", "remove"),
+        ("Remo&ve", "remove"),
         ("Pro&mote to Agent", "promote"),
     ],
     "agent": [
@@ -712,6 +703,8 @@ class _LibraryPage:
         self._rebuild()
 
     def _rebuild(self) -> None:
+        previous = self.current()
+        index = max(0, self._list.GetSelection())
         query = self._search.GetValue().lower().strip()
         self._items = [
             it
@@ -723,8 +716,12 @@ class _LibraryPage:
             tag = "" if it.enabled else " [disabled]"
             builtin = " [built-in]" if it.is_builtin else ""
             self._list.Append(f"{it.name}{builtin}{tag}")
-        if self._list.GetCount():
-            self._list.SetSelection(0)
+        if self._items:
+            index = next(
+                (i for i, it in enumerate(self._items) if previous and it.id == previous.id),
+                min(index, len(self._items) - 1),
+            )
+            self._list.SetSelection(index)
         self._on_select()
 
     def select_by_id(self, item_id: str) -> None:

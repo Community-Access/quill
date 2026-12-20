@@ -15,7 +15,7 @@ class _FakeResponse:
     def __init__(self, payload: bytes) -> None:
         self._payload = payload
 
-    def read(self) -> bytes:
+    def read(self, size: int | None = None) -> bytes:
         return self._payload
 
     def __enter__(self) -> _FakeResponse:

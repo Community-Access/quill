@@ -340,3 +340,22 @@ def test_wordpress_commands_say_the_count_too(
 
     assert "Community Radio: 1 new response to Spring fair." in pub_host.said
     base.forget_told()
+
+
+def test_missing_linked_form_needs_confirmation(fp, pub_site, pub_dialogs, pub_host, make_form):
+    import io
+    from urllib.error import HTTPError
+
+    from quill.core.forms import published as pub
+
+    fp.published().set_link(pub_host.path, pub.Link("radio", 9, "Old", ""))
+    pub_site.on(
+        "GET",
+        f"{QAF}/forms/9",
+        HTTPError("", 404, "missing", {}, io.BytesIO(b'{"code":"form_not_found"}')),
+    )
+    pub_site.on("POST", f"{QAF}/forms", _created(make_form))
+    pub_dialogs.answer("ask_choice", 0).answer("confirm", True)
+    fp.cmd_publish_form()
+    assert "new form" in pub_dialogs.asked("confirm")[0]["message"]
+    assert fp.published().link_for(pub_host.path).form_id == 12

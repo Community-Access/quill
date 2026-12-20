@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from quill.core.podcasts.download_queue import DownloadItem
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
-from quill.ui.podcasts.manager_lookups import download_id
+from quill.ui.podcasts.manager_lookups import active_download, download_id
 
 
 class ManagerDownloadsMixin:
@@ -32,12 +32,18 @@ class ManagerDownloadsMixin:
             return
         from quill.ui.podcasts.show_actions import enqueue_episode_download
 
+        item_id = download_id(show, episode)
+        if active_download(self._download_queue, item_id):
+            # Nothing was queued: an existing transfer is joined, not restarted.
+            self._announce(f"{episode.title} is already in the download queue")
+            self._refresh_selected_episode_row()
+            return
         enqueue_episode_download(
             self._download_queue,
             self._download_root,
             show,
             episode,
-            item_id=download_id(show, episode),
+            item_id=item_id,
         )
         self._announce(f"Downloading {episode.title}")
         self._refresh_selected_episode_row()
@@ -110,27 +116,53 @@ class ManagerDownloadsMixin:
         self._wx.CallAfter(apply)
 
     def on_download_completed(self, item: DownloadItem) -> None:
-        def apply() -> None:
-            for show in self._library.shows:
-                if show.id != item.show_id:
-                    continue
-                episode = show.find_episode(item.episode_guid)
-                if episode is not None:
-                    episode.downloaded_path = str(item.destination)
-            self._on_library_changed()
-            if not getattr(self, "_podcast_manager_closed", False):
-                self._refresh_episode_row_for_item(item)
-
-        self._wx.CallAfter(apply)
+        # The owning frame (_apply_podcast_download_completed) has already
+        # recorded the path, applied retention and saved the library before it
+        # calls here. The Manager only repaints; a queued second write would
+        # replay that save after the window is gone (#4534).
+        self.on_download_status_changed(item)
 
     def _refresh_episode_row_for_item(self, item: DownloadItem) -> None:
-        for row, episode in enumerate(self._current_episodes):
-            if episode.guid == item.episode_guid:
-                show = self._row_show(row)
-                if show is None or show.id != item.show_id:
-                    continue
-                self._rewrite_episode_row(row, episode)
-                break
+        # Progress arrives up to twice a second per transfer. Find the row
+        # through an index built once per fill, not a scan of every row, and
+        # rewrite only that row: set_row leaves selection and focus alone.
+        row = self._episode_row_for(item.show_id, item.episode_guid)
+        if row is not None:
+            self._rewrite_episode_row(row, self._current_episodes[row])
+
+    def _episode_row_for(self, show_id: str, guid: str) -> int | None:
+        """The row showing *guid* of *show_id*, or None.
+
+        The index is rebuilt only when the list itself was replaced (every fill
+        assigns a new ``_current_episodes``), and a hit is re-checked against the
+        row, so an in-place change can cost a rebuild but never a wrong row.
+        """
+        episodes = self._current_episodes
+        pair_shows = getattr(self, "_pair_shows", None)
+        current = getattr(self, "_current_show", None)
+        cached = getattr(self, "_episode_row_index", None)
+        if (
+            cached is not None
+            and cached[0] is episodes
+            and cached[1] is pair_shows
+            and cached[2] is current
+        ):
+            row = cached[3].get((show_id, guid))
+            if row is None or self._row_matches(row, show_id, guid):
+                return row
+        index: dict[tuple[str, str], int] = {}
+        for row, episode in enumerate(episodes):
+            show = self._row_show(row)
+            if show is not None and episode.guid:
+                index.setdefault((show.id, episode.guid), row)
+        self._episode_row_index = (episodes, pair_shows, current, index)
+        return index.get((show_id, guid))
+
+    def _row_matches(self, row: int, show_id: str, guid: str) -> bool:
+        if not 0 <= row < len(self._current_episodes):
+            return False
+        show = self._row_show(row)
+        return show is not None and show.id == show_id and self._current_episodes[row].guid == guid
 
     def _refresh_selected_episode_row(self) -> None:
         episode = self._verb_selected_episode()

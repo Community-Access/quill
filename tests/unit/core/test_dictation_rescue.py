@@ -404,3 +404,62 @@ def test_a_hand_edited_saved_at_skips_only_that_entry(tmp_path: Path) -> None:
     data["saved_at"] = "yesterday"
     path.write_text(json.dumps(data), encoding="utf-8")
     assert [k.entry_id for k in _keep(tmp_path).kept()] == [good]
+
+
+# -- #4694 row 50: a failed Resume keeps only what was not written --------------- #
+
+
+class _FailsAfter(_Field):
+    """Writes *good* phrases, then Windows stops taking keys."""
+
+    def __init__(self, good: int) -> None:
+        super().__init__()
+        self.good = good
+
+    def insert(self, text: str) -> tuple[int, int]:
+        if self.good <= 0:
+            raise OSError("Windows stopped taking keys")
+        self.good -= 1
+        return super().insert(text)
+
+
+def _paused_with_three(keep: DictationKeep) -> tuple[DictationController, _FailsAfter, _Feedback]:
+    field = _FailsAfter(good=1)
+    feedback = _Feedback(keep)
+    settings = DictationPreferences(phrase_feedback="silent", announce=False)
+    controller = DictationController(
+        recognizer=lambda _c, _p: _Recognizer(),
+        document=field,
+        feedback=feedback,
+        preferences=lambda: settings,
+    )
+    controller.start()
+    field.reason = "The focus moved."
+    for words in ("first part", "second part", "third part"):
+        _hear(controller, words)
+    field.reason = ""
+    return controller, field, feedback
+
+
+def test_a_resume_that_fails_part_way_keeps_only_the_unwritten_phrases(tmp_path: Path) -> None:
+    controller, field, feedback = _paused_with_three(_keep(tmp_path))
+    assert controller.resume_held() is False
+    assert field.text == "First part"
+    texts = [k.text for k in _keep(tmp_path).kept()]
+    assert texts and all("First" not in text and "first" not in text for text in texts)
+    assert any("second part" in text.lower() and "third part" in text.lower() for text in texts)
+    assert "2 phrases held while paused were not written." in feedback.said[-1]
+    assert KEPT_SENTENCE in feedback.said[-1]
+
+
+def test_when_the_rewrite_fails_too_the_stale_entry_does_not_repeat_written_words(
+    tmp_path: Path,
+) -> None:
+    keep = _keep(tmp_path)
+    controller, field, feedback = _paused_with_three(keep)
+    keep.keep = lambda *_args, **_kwargs: ""  # type: ignore[method-assign]
+    assert controller.resume_held() is False
+    assert field.text == "First part"
+    assert all("first" not in k.text.lower() for k in _keep(tmp_path).kept())
+    assert "2 phrases held while paused were not written." in feedback.said[-1]
+    assert KEPT_SENTENCE not in feedback.said[-1]

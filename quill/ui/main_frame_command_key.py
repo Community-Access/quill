@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.menu_lifetime import keep_ids
+
 __all__ = ["COMMAND_KEY", "CommandKeyMixin"]
 
 COMMAND_KEY = "app.command_key"
@@ -39,6 +41,9 @@ class CommandKeyMixin:
 
         host: Any = self
         self._id_command_key = wx.NewIdRef()
+        # The reference outlives this call for as long as the bar that shows it;
+        # the binding is retired with that bar rather than stacked per rebuild.
+        keep_ids(self, [self._id_command_key])
         menu.Append(
             self._id_command_key, host._menu_label(_("Say or Type a Command..."), COMMAND_KEY)
         )

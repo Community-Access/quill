@@ -8,12 +8,14 @@ import ssl
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from http.client import HTTPException
 from typing import Protocol
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
 
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
+from quill.core.publishing_item_ids import INVALID_ITEM_ID, is_wordpress_item_id
 from quill.core.publishing_providers import (
     WORDPRESS_PROVIDER_ID,
     PublishingOperationCancelled,
@@ -161,14 +163,8 @@ class WordPressPublishingClient:
                     f"{exc.code} while verifying the connection."
                 ),
             )
-        except URLError as exc:
-            reason = getattr(exc, "reason", None)
-            text = str(reason).strip() or "unknown network error"
-            if "timed out" in text.lower():
-                return False, "Connection timed out. Check the site URL and try again."
-            return False, f"Could not reach the publishing site: {text}"
-        except TimeoutError:
-            return False, "Connection timed out. Check the site URL and try again."
+        except (OSError, HTTPException) as exc:  # URLError, timeout, reset, bad status line
+            return False, _network_failure(exc)
         except json.JSONDecodeError:
             return False, "The publishing site returned an invalid response."
         if not isinstance(payload, dict):
@@ -256,6 +252,8 @@ class WordPressPublishingClient:
             return False, "Enter a username or email before opening publishing content.", None
         if not secret.strip():
             return False, "Enter an application password before opening publishing content.", None
+        if not is_wordpress_item_id(remote_id):
+            return False, INVALID_ITEM_ID, None
         endpoint = _wordpress_item_endpoint(site_url, content_kind, remote_id)
         try:
             payload = _request_json(
@@ -293,11 +291,10 @@ class WordPressPublishingClient:
             return False, "Enter a username or email before updating publishing content.", None
         if not secret.strip():
             return False, "Enter an application password before updating publishing content.", None
+        if not is_wordpress_item_id(remote_id):
+            return False, INVALID_ITEM_ID, None
         endpoint = _wordpress_item_endpoint(site_url, content_kind, remote_id)
-        payload = {
-            "title": title,
-            "content": body_html,
-        }
+        payload = {"title": title, "content": body_html}
         if status is not None:
             clean_status = status.strip().lower()
             if clean_status:
@@ -346,11 +343,7 @@ class WordPressPublishingClient:
                 None,
             )
         endpoint = _wordpress_collection_write_endpoint(site_url, content_kind)
-        payload = {
-            "title": title,
-            "content": body_html,
-            "status": status,
-        }
+        payload = {"title": title, "content": body_html, "status": status}
         if scheduled_at is not None:
             payload["date_gmt"] = _wordpress_date_gmt(scheduled_at)
         try:
@@ -449,20 +442,20 @@ def _request_json(
             f"Publishing site returned HTTP {exc.code} while "
             f"{'loading content' if method == 'GET' else 'updating content'}."
         ) from exc
-    except URLError as exc:
-        reason = getattr(exc, "reason", None)
-        text = str(reason).strip() or "unknown network error"
-        if "timed out" in text.lower():
-            raise _PublishingRequestError(
-                "Connection timed out. Check the site URL and try again."
-            ) from exc
-        raise _PublishingRequestError(f"Could not reach the publishing site: {text}") from exc
-    except TimeoutError as exc:
-        raise _PublishingRequestError(
-            "Connection timed out. Check the site URL and try again."
-        ) from exc
+    except (OSError, HTTPException) as exc:  # URLError, timeout, reset, bad status line
+        raise _PublishingRequestError(_network_failure(exc)) from exc
     except json.JSONDecodeError as exc:
         raise _PublishingRequestError("The publishing site returned an invalid response.") from exc
+
+
+def _network_failure(exc: BaseException) -> str:
+    """One sentence for any transport failure. A reset or an ``http.client`` error
+    used to escape both handlers as a traceback (#4694 row 45)."""
+    reason = getattr(exc, "reason", None) if isinstance(exc, URLError) else exc
+    text = str(reason).strip() or "unknown network error"
+    if isinstance(exc, TimeoutError) or "timed out" in text.lower():
+        return "Connection timed out. Check the site URL and try again."
+    return f"Could not reach the publishing site: {text}"
 
 
 def _wordpress_collection_endpoint(
@@ -543,25 +536,25 @@ def _wordpress_document_from_payload(
     remote_id = str(payload.get("id", "")).strip()
     if not remote_id:
         return None
-    body = _wordpress_rendered_text(payload.get("content"))
     return PublishingRemoteDocument(
         provider_id=WORDPRESS_PROVIDER_ID,
         site_url=site_url,
         remote_id=remote_id,
         remote_url=str(payload.get("link", "")).strip(),
-        title=_wordpress_rendered_text(payload.get("title")) or "(untitled)",
+        title=_wordpress_rendered_text(payload.get("title"), edit=True),
         status=str(payload.get("status", "")).strip() or "unknown",
         content_kind=_normalized_content_kind(payload.get("type"), fallback=content_kind),
-        body=body,
+        body=_wordpress_rendered_text(payload.get("content"), edit=True),
         updated_at=str(payload.get("modified_gmt", "")).strip(),
         scheduled_for=str(payload.get("date_gmt", "")).strip(),
     )
 
 
-def _wordpress_rendered_text(value: object) -> str:
+def _wordpress_rendered_text(value: object, *, edit: bool = False) -> str:
     if isinstance(value, dict):
-        rendered = value.get("rendered")
-        return _normalize_remote_html_text(str(rendered).strip()) if rendered is not None else ""
+        if edit and isinstance(value.get("raw"), str):
+            return str(value["raw"])
+        value = value.get("rendered")
     if value is None:
         return ""
     return _normalize_remote_html_text(str(value).strip())

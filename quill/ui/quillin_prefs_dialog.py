@@ -20,7 +20,16 @@ from quill.ui.dpi import dip_size
 class _Ref:
     """Slim bundle that tracks one rendered setting control."""
 
-    __slots__ = ("key", "ctrl", "label", "kind", "choice_values", "visible_when", "enabled_when")
+    __slots__ = (
+        "key",
+        "ctrl",
+        "label",
+        "kind",
+        "choice_values",
+        "visible_when",
+        "enabled_when",
+        "hint",
+    )
 
     def __init__(
         self,
@@ -31,6 +40,7 @@ class _Ref:
         choice_values: list[str] | None,
         visible_when: dict | None,
         enabled_when: dict | None,
+        hint: Any = None,
     ) -> None:
         self.key = key
         self.ctrl = ctrl
@@ -38,6 +48,8 @@ class _Ref:
         self.kind = kind
         self.choice_values = choice_values
         self.visible_when = visible_when
+        #: The setting's description line, which shows and hides with it.
+        self.hint = hint
         self.enabled_when = enabled_when
 
 
@@ -129,6 +141,7 @@ def _build_setting(
         return
 
     desc = s.get("description")
+    hint = None
     if desc:
         hint = wx.StaticText(panel, label=desc)
         hint.Wrap(440)
@@ -144,6 +157,7 @@ def _build_setting(
             choice_values=choice_values,
             visible_when=visible_when,
             enabled_when=enabled_when,
+            hint=hint,
         )
     )
 
@@ -195,15 +209,22 @@ def _wire_conditions(refs: list[_Ref], wx: Any) -> None:
         ) -> Any:
             def _update(_evt: Any = None) -> None:
                 active = _get_ctrl_value(_ctl) == _eq
+                # The description goes with its control: a hidden setting
+                # must not leave its explanation behind, read on its own by a
+                # reader walking the panel (#4712 row 18).
                 if _vis:
                     _dep.ctrl.Show(active)
                     if _dep.label is not None:
                         _dep.label.Show(active)
+                    if _dep.hint is not None:
+                        _dep.hint.Show(active)
                     _dep.ctrl.GetParent().Layout()
                 else:
                     _dep.ctrl.Enable(active)
                     if _dep.label is not None:
                         _dep.label.Enable(active)
+                    if _dep.hint is not None:
+                        _dep.hint.Enable(active)
                 if _evt is not None:
                     _evt.Skip()
 
@@ -237,9 +258,22 @@ def build_quillin_pref_dialog(
     if not page_dicts:
         return
     page = page_dicts[0]
+    # Every declared page, not only the first (#4698 row 20): each page's tabs,
+    # in order, named after their page when there is more than one.
+    many = len(page_dicts) > 1
+    tabs = [
+        {
+            **tab,
+            "title": f"{p.get('title') or manifest.name}: {tab.get('title', tab.get('id', ''))}",
+        }
+        if many
+        else tab
+        for p in page_dicts
+        for tab in sorted(p.get("tabs", []), key=lambda t: t.get("order", 0))
+    ]
     quillin_id = manifest.id
     current = quillin_settings.load_settings(quillin_id)
-    title = page.get("title") or manifest.name
+    title = manifest.name if many else (page.get("title") or manifest.name)
     dialog = wx.Dialog(
         parent,
         title=f"{title} Settings",
@@ -247,7 +281,6 @@ def build_quillin_pref_dialog(
     )
     dialog.SetSize(dip_size(dialog, 520, 560))
     root = wx.BoxSizer(wx.VERTICAL)
-    tabs = sorted(page.get("tabs", []), key=lambda t: t.get("order", 0))
     refs: list[_Ref] = []
 
     if len(tabs) == 1:
@@ -291,8 +324,13 @@ def build_quillin_pref_dialog(
             new_values = _collect_values(refs)
             all_values = dict(current)
             all_values.update(new_values)
-            quillin_settings.save_settings(quillin_id, all_values)
+            try:
+                quillin_settings.save_settings(quillin_id, all_values)
+            except Exception as error:  # noqa: BLE001 - a failed save is said, never lost
+                said = f"{manifest.name} preferences could not be saved: {error}. Nothing changed."
+            else:
+                said = f"{manifest.name} preferences saved"
             if announce_fn is not None:
-                announce_fn(f"{manifest.name} preferences saved")
+                announce_fn(said)
     finally:
         dialog.Destroy()

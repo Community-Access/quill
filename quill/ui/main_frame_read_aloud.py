@@ -92,15 +92,15 @@ class ReadAloudMixin:
             str(getattr(self.settings, "read_aloud_elevenlabs_model", "") or ""),
         )
 
-    def toggle_read_aloud(self) -> None:
+    def toggle_read_aloud(self, *, force_start: bool = False) -> None:
         wx = self._wx
         state = self._read_aloud.state
-        if state == "playing":
+        if state == "playing" and not force_start:
             self._read_aloud.pause()
             self._set_status("Read aloud paused")
             return
         text = self.editor.GetValue()
-        if state == "paused":
+        if state == "paused" and not force_start:
             start = self._read_aloud.cursor
             end = None
         else:
@@ -108,6 +108,8 @@ class ReadAloudMixin:
             if start == end:
                 start = self.editor.GetInsertionPoint()
                 end = None
+        if force_start:
+            self._read_aloud.stop()
         try:
             read_aloud_engine = self.settings.read_aloud_engine.strip().lower() or "sapi5"
             if read_aloud_engine == "phonon":
@@ -523,7 +525,10 @@ class ReadAloudMixin:
         # so it is gated behind a setting screen-reader users can turn off.
         if self.settings.read_aloud_follow_cursor:
             self.editor.SetSelection(start, end)
-            self.editor.SetFocus()
+            # Move focus only when nothing has it: the user may have gone to
+            # another control while the document is still being read (#4690/33).
+            if self._wx.Window.FindFocus() is None:
+                self.editor.SetFocus()
         self._set_status("Read aloud speaking")
 
     def _on_read_aloud_state_change(self, state: str) -> None:

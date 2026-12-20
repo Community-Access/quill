@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Any
 
 from quill.ui.audio_studio.request import BatchSpeechRequest
+from quill.ui.batch_speech_book import assemble_book as _assemble_book
+from quill.ui.batch_speech_book import book_output_path as _book_output_path
 
 
 class _BookReviewCancelled(Exception):
@@ -29,6 +31,14 @@ class _BookReviewCancelled(Exception):
 
 class _BookStepDone(Exception):
     """Internal: the book step already finished on another path (library mode)."""
+
+
+class _RunStopped(Exception):
+    """Internal: Cancel arrived mid-document, so the document in flight stops (#2379)."""
+
+
+class _ChapterReviewFailed(Exception):
+    """Internal: the chapter-review dialog failed -- a failure, never a cancel (#3602)."""
 
 
 _ENGINE_OPTIONS = [
@@ -529,14 +539,6 @@ def _persist_choices(frame: Any, req: BatchSpeechRequest) -> None:
         pass
 
 
-def _book_output_path(req: BatchSpeechRequest) -> Path:
-    """Where the assembled audiobook is written (explicit path, or named from folder)."""
-    if req.book_output_path.strip():
-        return Path(req.book_output_path).with_suffix(f".{req.book_format}")
-    folder = req.source_folder
-    return folder / f"{folder.name}.{req.book_format}"
-
-
 _WAV_OUTPUT_SUBFOLDER = "Audio Output"
 
 
@@ -589,22 +591,24 @@ def _make_temp_root(req: BatchSpeechRequest) -> Path:
     parent = Path(req.temp_folder) if req.temp_folder.strip() else Path(tempfile.gettempdir())
     parent.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    root = parent / f"quill-batch-{stamp}"
-    root.mkdir(parents=True, exist_ok=True)
-    return root
+    # A new folder for every run (#4699 D128): two runs started in the same
+    # second used to share one, and the first to finish deleted the other's
+    # working files.
+    return Path(tempfile.mkdtemp(prefix=f"quill-batch-{stamp}-", dir=parent))
 
 
 def _prompt_chapter_plan_sync(
-    frame: Any, audio_files: list[Path]
+    frame: Any, audio_files: list[Path], cancel_event: threading.Event | None = None
 ) -> list[tuple[str, list[str]]] | None | object:
     """Show the chapter editor on the UI thread and block until the user closes it.
 
-    Returns the edited ``(title, [paths])`` plan, or ``None`` when the user cancels.
-    Runs from the background task, so it marshals the modal to the UI thread via
-    ``CallAfter`` and waits on an event for the result. A sentinel is unnecessary:
-    the dialog always yields a plan or None, both meaningful to the caller.
+    Returns the edited ``(title, [paths])`` plan, or ``None`` when the user cancels
+    (or the run is cancelled while waiting). Runs from the background task, so it
+    marshals the modal to the UI thread via ``CallAfter`` and waits on an event for
+    the result. A dialog that fails to open or show raises
+    :class:`_ChapterReviewFailed` instead, so the run reports a failure rather than
+    a deliberate cancel (#3602).
     """
-    import threading
 
     from quill.core.speech.audiobook import title_from_filename
     from quill.ui.audiobook_chapter_editor_dialog import ChapterEditorDialog
@@ -628,96 +632,20 @@ def _prompt_chapter_plan_sync(
         finally:
             done.set()
 
-    frame._wx.CallAfter(_show)
-    done.wait()
-    return holder.get("plan")
-
-
-def _assemble_book(
-    frame: Any,
-    req: BatchSpeechRequest,
-    audio_files: list[Path],
-    log: Any,
-    *,
-    plan: list[tuple[str, list[str]]] | None = None,
-) -> str:
-    """Combine *audio_files* into one chaptered audiobook; return a summary line.
-
-    When *plan* is given (the user reviewed/edited chapters) it drives the chapter
-    titles and any merges; otherwise one filename-derived chapter per file is used.
-    """
-    from quill.core.speech.audiobook import (
-        build_audiobook,
-        build_chapter_list,
-        chapters_from_plan,
-        estimate_output,
-        find_cover,
-        format_size,
-        preflight_check,
-        probe_stream_stats,
-        verify_audiobook,
-        write_book_sidecars,
-    )
-    from quill.core.speech.ffmpeg import AudioMetadata
-
-    out = _book_output_path(req)
-    # Never fold a previously built book (or this run's own target) back in as a chapter.
-    sources = [p for p in audio_files if p.is_file() and p.resolve() != out.resolve()]
-    if not sources:
-        log.log("Audiobook: no audio files to assemble.")
-        return "audiobook skipped (no audio found)"
-    if plan is not None:
-        chapters = chapters_from_plan([(title, [Path(p) for p in paths]) for title, paths in plan])
-    else:
-        chapters = build_chapter_list(sources)
-    cover_text = req.book_cover_path.strip()
-    cover = Path(cover_text) if cover_text else find_cover(req.source_folder)
-    metadata = AudioMetadata(
-        album=req.book_title or req.source_folder.name,
-        artist=req.book_author,
-        album_artist=req.book_narrator or req.book_author,
-        genre=req.book_genre,
-        year=req.book_year,
-    )
-    out.parent.mkdir(parents=True, exist_ok=True)
-    # Pre-flight: mixed stream shapes are fine (the build re-encodes) but the
-    # user should hear about them in the log before a long run.
-    preflight = preflight_check([probe_stream_stats(p) for c in chapters for p in c.all_paths])
-    for note in preflight.notes:
-        log.log(f"Audiobook pre-flight: {note}")
-    total_ms, est_bytes = estimate_output(chapters)
-    log.log(
-        f"Audiobook: assembling {len(chapters)} chapter(s) -> {out.name} "
-        f"({req.book_format}, about {total_ms // 60000} min, ~{format_size(est_bytes)})"
-    )
-    result = build_audiobook(
-        chapters,
-        out,
-        output_format=req.book_format,
-        metadata=metadata,
-        cover=cover if (cover and cover.is_file()) else None,
-        acx_normalize=req.book_acx_normalize,
-        trim_silence_files=req.trim_silence_files,
-        fade_in_ms=req.book_fade_in_ms,
-        fade_out_ms=req.book_fade_out_ms,
-        tempo=req.book_tempo,
-        on_progress=lambda m: log.log(f"Audiobook: {m}"),
-    )
-    for note in result.notes:
-        log.log(f"Audiobook: {note}")
     try:
-        for sidecar in write_book_sidecars(out, chapters, title=req.book_title):
-            log.log(f"Audiobook sidecar: {sidecar.name}")
-    except OSError as exc:  # sidecars are best-effort artifacts
-        log.log(f"Audiobook sidecars not written: {exc}")
-    # Post-build read-back: report what a player will actually see.
-    verdict = verify_audiobook(out, expected_chapters=result.chapter_count)
-    if verdict.ok and not result.notes:
-        verified = f"verified {verdict.chapter_count} chapters"
-    else:
-        verified = " ".join([*result.notes, *verdict.issues]).rstrip(".") or "verification failed"
-    log.log(f"Audiobook built: {result.output_path} ({verified})")
-    return f"audiobook {out.name} ({verified})"
+        frame._wx.CallAfter(_show)
+    except Exception as exc:  # noqa: BLE001 - no UI thread to show it on
+        holder["error"] = exc
+        done.set()
+    # Wait in slices so a cancelled run is never left waiting on a dialog that
+    # may never answer (#3602).
+    while not done.wait(0.25):
+        if cancel_event is not None and cancel_event.is_set():
+            return None
+    error = holder.get("error")
+    if error is not None:
+        raise _ChapterReviewFailed(f"the chapter review could not open: {error}") from error
+    return holder.get("plan")
 
 
 def _run(frame: Any, req: BatchSpeechRequest) -> None:
@@ -785,6 +713,13 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
 
     spec = synthesis_spec(req)
     dictionaries = _active_pronunciation_dictionaries(frame, req.engine, req.source_folder)
+    from quill.ui.translation_destination import confirm_translation_destination
+
+    # C220-C222 (#4695): a server off this computer is the person's decision,
+    # however its address arrived (job file, chosen or discovered profile).
+    if not confirm_translation_destination(frame, req):
+        frame._set_status("Batch speech export cancelled")
+        return
     for_language = _build_translator(req)
     # Cost surfacing (roadmap §7): when cloud translated targets are configured,
     # estimate the combined translation + TTS cost from the corpus size (a byte
@@ -838,23 +773,31 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
         f"per-document format={effective_format}, book={book_mode}, dry_run={req.dry_run}"
     )
 
-    # Cooperative cancellation: Cancel/Escape sets this rather than tearing anything
-    # down immediately. The loop below only checks it between documents, so whatever
-    # file is currently synthesizing always finishes -- no partial/corrupt output.
+    # Cooperative cancellation: Cancel, Escape and the close box all set this rather
+    # than tearing anything down (#2379). The loop checks it between documents and
+    # at every audio chunk inside one, so a long document stops at its next chunk;
+    # a stopped document is synthesized into a scratch folder and never copied to
+    # its output, so nothing partial or corrupt is left behind.
     cancel_event = threading.Event()
 
     def _on_cancel_clicked() -> None:
         cancel_event.set()
-        progress_dialog.update_message("Cancelling after the current file finishes...")
+        progress_dialog.update_message("Cancelling...")
+
+    def _stop_if_cancelled(*_progress: object) -> None:
+        if cancel_event.is_set():
+            raise _RunStopped
 
     # A focused, non-modal progress dialog (screen reader announces it on open) that
     # can be minimized to the status bar; percentage = words processed / total words.
+    # It stays open until the work closes it, so no update lands on a dead window.
     progress_dialog = AIProgressDialog(
         frame.frame,
         "Batch Export to Speech Audio",
         "Preparing...",
         on_cancel=_on_cancel_clicked,
         status_fn=frame._set_status,
+        stay_open_until_done=True,
     )
     # Defer the show so it runs *after* the modal config dialog has finished tearing
     # down — otherwise the closing modal reclaims focus right after our SetFocus and
@@ -890,32 +833,39 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
             transform_preview,
         )
 
-        # Resolve the configured chapter-transition sound once for the whole run;
-        # None falls back to the generated placeholder chime in chapter assembly.
-        sound_dir = Path(tempfile.mkdtemp(prefix="snd_", dir=str(temp_root)))
-        chapter_sound = _resolve_chapter_sound_path(frame, sound_dir) if req.sound_enabled else None
-        done = skipped = errors = total_chapters = total_subs = 0
-        claimed_outputs: set[str] = set()
-        book_summary = ""
-        cancelled = False
-
-        # Pre-count words so progress is reported as a percentage of the corpus.
-        log.log("Counting words...")
-        word_counts = [count_document_words(f) for f in files]
-        total_words = sum(word_counts)
-        log.log(f"Total words to convert: {total_words}")
-        processed_words = 0
-
-        def advance(words: int, message: str) -> None:
-            """Add *words* to the processed count and push percent + message everywhere."""
-            nonlocal processed_words
-            processed_words += words
-            pct = int(processed_words / total_words * 100) if total_words else -1
-            progress_dialog.set_progress(pct, message)
-            log.log(message)
-            frame._wx.CallAfter(frame._set_status, message)
-
+        # Setup runs inside the try (#4699 D128): a failure here -- an unreadable
+        # document while counting words, a chapter sound that cannot be made --
+        # used to leave the progress dialog open, the log open and the scratch
+        # folder behind; the finally below now releases all three, and the
+        # error reaches the task manager, which reports its cause.
         try:
+            # Resolve the configured chapter-transition sound once for the whole run;
+            # None falls back to the generated placeholder chime in chapter assembly.
+            sound_dir = Path(tempfile.mkdtemp(prefix="snd_", dir=str(temp_root)))
+            chapter_sound = (
+                _resolve_chapter_sound_path(frame, sound_dir) if req.sound_enabled else None
+            )
+            done = skipped = errors = total_chapters = total_subs = 0
+            claimed_outputs: set[str] = set()
+            book_summary = ""
+            cancelled = False
+
+            # Pre-count words so progress is reported as a percentage of the corpus.
+            log.log("Counting words...")
+            word_counts = [count_document_words(f) for f in files]
+            total_words = sum(word_counts)
+            log.log(f"Total words to convert: {total_words}")
+            processed_words = 0
+
+            def advance(words: int, message: str) -> None:
+                """Add *words* to the processed count and push percent + message everywhere."""
+                nonlocal processed_words
+                processed_words += words
+                pct = int(processed_words / total_words * 100) if total_words else -1
+                progress_dialog.set_progress(pct, message)
+                log.log(message)
+                frame._wx.CallAfter(frame._set_status, message)
+
             for i, src in enumerate(files, start=1):
                 if cancel_event.is_set():
                     cancelled = True
@@ -974,10 +924,15 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                             combine_headings=req.combine_headings,
                             voice_rotation=list(req.round_robin_voices),
                             voice_blacklist=voice_blacklist,
+                            on_progress=_stop_if_cancelled,
                         )
                         done += 1
                         total_chapters += len(written)
                         advance(words, f"[{i}/{total}] {src.stem}: {len(written)} article file(s)")
+                    except _RunStopped:
+                        cancelled = True
+                        log.log(f"Cancelled during {src.name}; after {i - 1}/{total} file(s).")
+                        break
                     except DocumentSpeechError as exc:
                         errors += 1
                         advance(words, f"[{i}/{total}] Skipped {src.name}: {exc}")
@@ -1019,6 +974,7 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                     _words: int = words,
                 ) -> None:
                     """Move the bar within a single document as each audio chunk lands."""
+                    _stop_if_cancelled()  # Cancel stops at the next chunk (#2379)
                     frac = parts_done / parts_total if parts_total else 1.0
                     pct = (
                         int((processed_words + frac * _words) / total_words * 100)
@@ -1061,7 +1017,7 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                     chapter_count = len(result.chapters)
                     total_chapters += chapter_count
                     advance(words, f"[{i}/{total}] {final.name}: {chapter_count} chapter(s)")
-                    if for_language is not None:
+                    if for_language is not None and not cancel_event.is_set():
                         total_chapters += _export_translations(
                             frame,
                             req,
@@ -1074,6 +1030,10 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                             voice_blacklist,
                             temp_root,
                         )
+                except _RunStopped:
+                    cancelled = True
+                    log.log(f"Cancelled during {src.name}; after {i - 1}/{total} file(s).")
+                    break
                 except DocumentSpeechError as exc:
                     errors += 1
                     advance(words, f"[{i}/{total}] Skipped {src.name}: {exc}")
@@ -1096,6 +1056,8 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
 
                         built = 0
                         for sub in sorted(p for p in req.source_folder.iterdir() if p.is_dir()):
+                            if cancel_event.is_set():
+                                break
                             sub_audio = scan_audio_folder(sub, recursive=req.recursive)
                             if not sub_audio:
                                 continue
@@ -1104,13 +1066,15 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                                 req, source_folder=sub, book_title=sub.name, book_output_path=""
                             )
                             try:
-                                log.log(
-                                    f"Library: {_assemble_book(frame, sub_req, sub_audio, log)}"
+                                said = _assemble_book(
+                                    sub_req, sub_audio, log, cancel_event=cancel_event
                                 )
+                                log.log(f"Library: {said}")
                                 built += 1
                             except Exception as exc:  # noqa: BLE001 - keep building the rest
-                                errors += 1
+                                errors += 0 if cancel_event.is_set() else 1
                                 log.log(f"Library: {sub.name} failed: {exc}")
+                        cancelled = cancel_event.is_set()
                         book_summary = f"library: {built} audiobook(s) built"
                         frame._wx.CallAfter(frame._set_status, book_summary)
                         raise _BookStepDone
@@ -1129,6 +1093,7 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                                 spec,
                                 ChapterAssembleOptions(output_format="wav"),
                                 temp_root / "credits",
+                                pronunciation_dictionaries=dictionaries,
                             )
                             audio = [opening, *audio, closing]
                         except Exception as exc:  # noqa: BLE001 - credits never sink a book
@@ -1140,7 +1105,9 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                     if audio and (req.book_review_chapters or not files):
                         progress_dialog.set_progress(-1, "Review chapters before building...")
                         log.log("Opening the chapter editor for review...")
-                        plan = _prompt_chapter_plan_sync(frame, audio)  # type: ignore[assignment]
+                        # A dialog failure raises and is reported below as a failure,
+                        # never as this deliberate cancel (#3602).
+                        plan = _prompt_chapter_plan_sync(frame, audio, cancel_event)  # type: ignore[assignment]
                         if plan is None:
                             book_summary = "audiobook cancelled at chapter review"
                             log.log(book_summary)
@@ -1148,15 +1115,20 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                             raise _BookReviewCancelled
                     progress_dialog.set_progress(-1, "Assembling audiobook...")
                     log.log("Assembling audiobook...")
-                    book_summary = _assemble_book(frame, req, audio, log, plan=plan)
+                    book_summary = _assemble_book(
+                        req, audio, log, plan=plan, cancel_event=cancel_event
+                    )
                     frame._wx.CallAfter(frame._set_status, book_summary)
                 except _BookStepDone:
                     pass  # library mode built its books; the summary is already set
                 except _BookReviewCancelled:
                     pass  # user cancelled the review; keep the synthesized audio, skip the book
                 except Exception as exc:  # noqa: BLE001 - report, don't crash the run
-                    errors += 1
-                    book_summary = f"audiobook failed: {exc}"
+                    cancelled = cancel_event.is_set()  # Cancel stops the build (#2896)
+                    errors += 0 if cancelled else 1
+                    book_summary = (
+                        "audiobook cancelled" if cancelled else f"audiobook failed: {exc}"
+                    )
                     log.log(book_summary)
                     frame._wx.CallAfter(frame._set_status, book_summary)
 

@@ -21,6 +21,7 @@ from quill.core.markdown_sections import current_section_at, parse_heading_block
 from quill.core.metrics import READING_WORDS_PER_MINUTE, reading_minutes
 from quill.core.navigation import estimate_page_count, estimate_page_for_position, page_position
 from quill.core.palette import load_palette_usage, top_suggestion
+from quill.core.per_document import per_document_store
 from quill.core.settings import STATUS_BAR_ITEMS, Settings, save_settings
 from quill.core.status_cell_width import ratchet_width
 from quill.core.status_message import (
@@ -169,19 +170,20 @@ class StatusBarMixin:
 
     @property
     def doc_text(self) -> DocumentText:
-        """The document's text and its cached answers, synced to the revision.
+        """The active document's text, cached answers and edit journal.
 
-        Lazy and per-frame rather than per-tab: the read closure asks
-        ``_document_text_for_display`` for whatever the *active* document says,
-        so switching tabs needs nothing but the revision check the next reader
-        does anyway. Tab-scoped mirrors would be one per tab to invalidate and
-        one per tab to get wrong.
+        One mirror per document (#4520, #4542): a revision is a per-document
+        counter, so one frame-wide mirror answered with the previous tab's text,
+        counts and journal whenever the new tab was at the same revision. The
+        read closure asks for the active document, the only one ever read.
         """
-        mirror = getattr(self, "_doc_text_mirror", None)
-        if mirror is None:
-            mirror = DocumentText(self._document_text_for_display)
-            self._doc_text_mirror = mirror
-        mirror.sync_to(getattr(getattr(self, "document", None), "revision", None))
+        document = getattr(self, "document", None)
+        mirror: DocumentText = per_document_store(self, "_doc_text_mirrors").get_or_create(
+            document,
+            lambda: DocumentText(self._document_text_for_display),
+            (getattr(tab, "document", None) for tab in getattr(self, "_document_tabs", [])),
+        )
+        mirror.sync_to(getattr(document, "revision", None))
         return mirror
 
     def _document_text_for_display(self) -> str:
@@ -948,11 +950,6 @@ class StatusBarMixin:
         label = self._STATUS_BAR_LABELS.get(item, item)
         self._set_status(f"Hid {label} from status bar")
 
-    def _restore_default_statusbar_layout(self) -> None:
-        defaults = Settings()
-        self.settings.status_bar_order = list(defaults.status_bar_order)
-        self.settings.status_bar_hidden = list(defaults.status_bar_hidden)
-
     def _on_statusbar_cell_context_menu(self, event: object, item: str) -> None:
         wx = self._wx
         menu = wx.Menu()
@@ -1050,10 +1047,13 @@ class StatusBarMixin:
         self._record_spoken(message)
         self._refresh_statusbar()
         throttle_ms = int(getattr(self.settings, "announcement_throttle_ms", 0) or 0)
+        from quill.core.status_message import is_important_status
+
+        important = is_important_status(message)
         if throttle_ms > 0:
             now = time.monotonic()
             last = getattr(self, "_last_status_announce_at", 0.0)
-            if (now - last) * 1000.0 < throttle_ms:
+            if not important and (now - last) * 1000.0 < throttle_ms:
                 return
             self._last_status_announce_at = now
         announce(message)
@@ -1181,7 +1181,6 @@ class StatusBarMixin:
             root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         dialog.SetSizer(root)
-        restore_defaults_selected = False
 
         def swap_items(first: int, second: int) -> None:
             if first < 0 or second < 0:
@@ -1235,9 +1234,16 @@ class StatusBarMixin:
             self._popup_context_menu(chooser, menu, event)
 
         def on_restore_defaults(_event: object) -> None:
-            nonlocal restore_defaults_selected
-            restore_defaults_selected = True
-            self._set_status("Status bar defaults selected")
+            # A draft, not a verdict (#4522): show the defaults so later moves
+            # and toggles still count, and OK saves exactly what is shown.
+            defaults = Settings()
+            item_order[:] = list(defaults.status_bar_order)
+            default_hidden = set(defaults.status_bar_hidden)
+            chooser.Set([state_label(item, item not in default_hidden) for item in item_order])
+            for index, item in enumerate(item_order):
+                chooser.Check(index, item not in default_hidden)
+            chooser.SetSelection(0)
+            self._set_status("Status bar defaults restored. Press OK to keep them.")
 
         move_up.Bind(wx.EVT_BUTTON, on_move_up)
         move_down.Bind(wx.EVT_BUTTON, on_move_down)
@@ -1251,13 +1257,10 @@ class StatusBarMixin:
         try:
             if self._show_modal_dialog(dialog, "Status Bar Layout") != wx.ID_OK:
                 return
-            if restore_defaults_selected:
-                self._restore_default_statusbar_layout()
-            else:
-                self.settings.status_bar_order = list(item_order)
-                self.settings.status_bar_hidden = [
-                    item for index, item in enumerate(item_order) if not chooser.IsChecked(index)
-                ]
+            self.settings.status_bar_order = list(item_order)
+            self.settings.status_bar_hidden = [
+                item for index, item in enumerate(item_order) if not chooser.IsChecked(index)
+            ]
             save_settings(self.settings)
             self._apply_statusbar_layout()
             self._set_status("Status bar layout updated")

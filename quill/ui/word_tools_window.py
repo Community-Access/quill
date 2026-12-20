@@ -46,7 +46,7 @@ class WordAnswerFrame(wx.Frame):
         answer: str,
         choices: Sequence[WordChoice],
         action: str,
-        on_use: Callable[[str], None] | None,
+        on_use: Callable[[str], bool | None] | None,
         announce: Callable[[str], None],
         on_ask_again: Callable[[], None] | None = None,
     ) -> None:
@@ -158,7 +158,11 @@ class WordAnswerFrame(wx.Frame):
                 "replaced from here. Copy Choice puts it on the clipboard instead."
             )
             return
-        self._on_use(chosen)
+        if self._on_use(chosen) is False:
+            # Refused (the Read-Only Guard has already said why): nothing was
+            # written, so there is nothing to undo, and the answer stays open
+            # for Copy Choice (#4705 row 11).
+            return
         self._announce(f"{chosen}. Press Control Z to undo.")
         self.Close()
 
@@ -166,9 +170,7 @@ class WordAnswerFrame(wx.Frame):
         if not text:
             self._announce("Nothing to copy.")
             return
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(text))
-            finally:
-                wx.TheClipboard.Close()
-            self._announce("Copied.")
+        from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+
+        # Said either way (#4698 row 28): a refused Open used to be silent.
+        self._announce("Copied." if write_clipboard_text(wx, text) else CLIPBOARD_FAILED)

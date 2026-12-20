@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from quill.core.highlights import docx_highlight_member
-from quill.io.docx_math import omml_fragment_for_latex, split_math_segments
+from quill.io.docx_math import convert_equations, omml_fragment_for_latex, split_math_segments
 from quill.io.docx_properties import (
     DocxProperties,
     apply_properties,
@@ -151,6 +151,17 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
     }
 
     out = docx.Document()
+    keys = list(
+        dict.fromkeys(
+            (part.content, part.display)
+            for para in document.paragraphs
+            for span in para.spans
+            if "$$" in span.text or "\\(" in span.text
+            for part in split_math_segments(span.text)
+            if part.is_math
+        )
+    )
+    batch = convert_equations(keys) if len(keys) > 1 else None
 
     def add_paragraph(paragraph: RichParagraph) -> None:
         para = out.add_paragraph()
@@ -177,7 +188,11 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
             span_runs = []
             for segment in split_math_segments(span.text):
                 if segment.is_math:
-                    fragment = omml_fragment_for_latex(segment.content, display=segment.display)
+                    fragment = (
+                        batch.get((segment.content, segment.display))
+                        if batch is not None
+                        else omml_fragment_for_latex(segment.content, display=segment.display)
+                    )
                     if fragment is not None:
                         from docx.oxml import parse_xml
 
@@ -203,8 +218,9 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
                     run.font.superscript = True
                 elif span.subscript:
                     run.font.subscript = True
-                if span.font_family:
-                    run.font.name = span.font_family
+                font_family, _removed = strip_xml_incompatible(span.font_family or "")
+                if font_family:
+                    run.font.name = font_family
                 if span.font_size_pt:
                     run.font.size = Pt(span.font_size_pt)
                 if span.color:
@@ -214,8 +230,11 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
                 if span.highlight:
                     name = docx_highlight_member(span.highlight) or "YELLOW"
                     run.font.highlight_color = getattr(WD_COLOR_INDEX, name)
-            if span.href and span_runs:
-                _wrap_runs_in_hyperlink(para, span.href, span_runs)
+            # The relationship target is XML too: a control character in it
+            # would make python-docx refuse the whole save (#3642).
+            href, _removed = strip_xml_incompatible(span.href or "")
+            if href and span_runs:
+                _wrap_runs_in_hyperlink(para, href, span_runs)
 
     paras = document.paragraphs
     index = 0

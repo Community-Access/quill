@@ -161,6 +161,11 @@ class MenuBindingsMixin:
         )
         self.frame.Bind(
             wx.EVT_MENU,
+            lambda _e: self.import_convert_document(),
+            id=self._id_import_convert_tools,
+        )
+        self.frame.Bind(
+            wx.EVT_MENU,
             lambda _e: self.install_local_ocr_engine(),
             id=self._id_install_local_ocr,
         )
@@ -1553,9 +1558,8 @@ class MenuBindingsMixin:
             lambda _e: self.generate_speech_audio(),
             id=self._id_read_aloud_generate_audio,
         )
-        # Experimental in-browser reading. Bound unconditionally (the menu item
-        # only appears when opted in, and the handler self-guards on the
-        # setting), so an accidental invocation degrades gracefully.
+        # Experimental in-browser reading. Bound unconditionally (the item only appears
+        # when opted in, the handler self-guards), so a stray invocation degrades gracefully.
         self.frame.Bind(
             wx.EVT_MENU,
             lambda _e: self.read_document_in_browser(),
@@ -1688,13 +1692,28 @@ class MenuBindingsMixin:
         )
         self.frame.Bind(
             wx.EVT_MENU,
+            lambda _e: self.toggle_watch_folder_monitoring(),
+            id=self._id_watch_folder_toggle_whisperer,
+        )
+        self.frame.Bind(
+            wx.EVT_MENU,
             lambda _e: self.open_watch_folder_settings(),
             id=self._id_watch_folder_settings,
         )
         self.frame.Bind(
             wx.EVT_MENU,
+            lambda _e: self.open_watch_folder_settings(),
+            id=self._id_watch_folder_settings_whisperer,
+        )
+        self.frame.Bind(
+            wx.EVT_MENU,
             lambda _e: self.show_watch_folder_status(),
             id=self._id_watch_folder_status,
+        )
+        self.frame.Bind(
+            wx.EVT_MENU,
+            lambda _e: self.show_watch_folder_status(),
+            id=self._id_watch_folder_status_whisperer,
         )
         self.frame.Bind(
             wx.EVT_MENU,

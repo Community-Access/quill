@@ -11,6 +11,7 @@ import json
 from dataclasses import dataclass
 
 from quill.core.ai.custom_instructions import split_instruction
+from quill.core.ai.provider_errors import is_key_failure
 from quill.core.assistant_ai import AssistantConnectionSettings, generate_assistant_response
 from quill.core.error_codes import CodedError
 
@@ -128,8 +129,7 @@ def _run_spell_check_on_chunk(
         system_prompt=system_prompt,
     )
     if error:
-        msg = error.lower()
-        if "auth" in msg or "401" in msg or "api key" in msg:
+        if is_key_failure(error):
             raise SpellCheckAuthError(error)
         raise SpellCheckError(error)
     if response is None:
@@ -176,6 +176,33 @@ def _parse_corrections(response: str, source_text: str) -> list[SpellCorrection]
     return corrections
 
 
+def plan_corrections(
+    document_text: str,
+    corrections: list[SpellCorrection],
+) -> list[tuple[int, int, str]]:
+    """Where each of *corrections* lands in *document_text*: ``(start, end, replacement)``.
+
+    One span per correction, chosen against the one unmodified source text and
+    never overlapping another, in document order. The edits a caller makes in
+    the editor itself, so only the misspelt words change and the rest of the
+    document -- its formatting and its undo history -- is left alone (#3544).
+    """
+    # Two corrections may never claim the same or overlapping characters
+    # (#2909): the model reports a word twice when it occurs twice, and
+    # stacking both edits on the first occurrence wrote "occurredd" and left
+    # the second untouched while counting two fixes.
+    replacements: list[tuple[int, int, str]] = []  # (start, end, replacement)
+    for corr in corrections:
+        for start, end in _find_positions(document_text, corr):
+            if any(
+                start < kept_end and kept_start < end for kept_start, kept_end, _ in replacements
+            ):
+                continue
+            replacements.append((start, end, corr.correction))
+            break
+    return sorted(replacements)
+
+
 def apply_corrections(
     document_text: str,
     corrections: list[SpellCorrection],
@@ -186,36 +213,25 @@ def apply_corrections(
     Applies in reverse position order to preserve earlier offsets.
     Returns (corrected_text, applied_count).
     """
-    if not corrections:
-        return document_text, 0
-
-    # Find all positions for each correction using context
-    replacements: list[tuple[int, int, str]] = []  # (start, end, replacement)
-
-    for corr in corrections:
-        positions = _find_positions(document_text, corr)
-        for start, end in positions:
-            replacements.append((start, end, corr.correction))
-
-    if not replacements:
-        return document_text, 0
-
-    # Sort in reverse order and apply
-    replacements.sort(key=lambda r: r[0], reverse=True)
+    replacements = plan_corrections(document_text, corrections)
     result = document_text
-    applied = 0
-    for start, end, replacement in replacements:
+    for start, end, replacement in reversed(replacements):
         result = result[:start] + replacement + result[end:]
-        applied += 1
-
-    return result, applied
+    return result, len(replacements)
 
 
 def _find_positions(text: str, corr: SpellCorrection) -> list[tuple[int, int]]:
-    """Find occurrence positions of corr.original in text, using context to disambiguate."""
+    """Candidate spans for corr.original in text, best first.
+
+    Occurrences whose surroundings contain the correction's context come
+    first; every other occurrence follows in document order, so a caller
+    that finds the best span already taken can fall back to the next unused
+    occurrence instead of stacking two edits on one spot.
+    """
     original = corr.original
     context = corr.context
-    positions: list[tuple[int, int]] = []
+    matched: list[tuple[int, int]] = []
+    others: list[tuple[int, int]] = []
 
     start = 0
     while True:
@@ -224,21 +240,13 @@ def _find_positions(text: str, corr: SpellCorrection) -> list[tuple[int, int]]:
             break
         end = pos + len(original)
 
-        if context:
-            # Check if context matches around this occurrence
-            ctx_start = max(0, pos - 20)
-            ctx_end = min(len(text), end + 20)
-            surrounding = text[ctx_start:ctx_end]
-            if context in surrounding:
-                positions.append((pos, end))
+        ctx_start = max(0, pos - 20)
+        ctx_end = min(len(text), end + 20)
+        if not context or context in text[ctx_start:ctx_end]:
+            matched.append((pos, end))
         else:
-            positions.append((pos, end))
+            others.append((pos, end))
 
         start = end
 
-    # If context matching found nothing, fall back to first occurrence only
-    if not positions and original in text:
-        pos = text.find(original)
-        positions.append((pos, pos + len(original)))
-
-    return positions[:1]  # Only replace first matching occurrence per correction
+    return matched + others

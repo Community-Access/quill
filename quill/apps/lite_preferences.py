@@ -60,13 +60,6 @@ __all__ = ["PreferencesResult", "edit_preferences"]
 #: Uniform padding, matching the other dialogs. One number, so nothing drifts.
 _PAD = 8
 
-#: How wide the profile impact box is, and how many lines of it are on screen
-#: before it scrolls. Matched to the Customize Features dialog's, because it is
-#: the same text and two different shapes of the same paragraph is a thing
-#: somebody notices and cannot explain.
-_IMPACT_WIDTH = 560
-_IMPACT_LINES = 7
-
 
 #: What the impact box says when the areas match no profile. The same words the
 #: Customize Features dialog uses, for the same reason.
@@ -178,8 +171,8 @@ def edit_preferences(
         "a file. Off: only documents with a file are offered, and the copies of "
         "untitled ones are deleted rather than kept -- keeping something that is "
         "never offered would be a promise nothing can redeem. Identical copies "
-        "are folded into one either way, and anything older than a month is "
-        "dropped. QUILL has the same setting."
+        "are folded into one either way, and anything older than the days you "
+        "keep recovery copies is dropped. QUILL has the same setting."
     )
     keep_untitled.SetValue(bool(getattr(settings, "recover_untitled_documents", True)))
     root.Add(keep_untitled, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
@@ -456,7 +449,7 @@ def edit_preferences(
             )
         )
         with wx.FontDialog(dialog, data) as picker:
-            if picker.ShowModal() != wx.ID_OK:
+            if show_modal_dialog(picker, "Font") != wx.ID_OK:  # not ShowModal (#3184)
                 return
             font = picker.GetFontData().GetChosenFont()
         chosen["name"], chosen["size"] = font.GetFaceName(), font.GetPointSize()

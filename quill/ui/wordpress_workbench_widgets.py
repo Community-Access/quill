@@ -83,7 +83,11 @@ class WorkbenchWidgetCommands:
         """The widget's own form; its answers as form data, or None when cancelled."""
         from quill.ui import wordpress_block_dialogs as bdlg
 
-        controls = wt.form_fields(encoded.form)
+        try:
+            controls = wt.form_fields(encoded.form, require_complete=True)
+        except ValueError as error:
+            self.say(str(error))
+            return None
         if not controls:
             return ""
         answers = bdlg.ask_fields(
@@ -247,7 +251,10 @@ class WorkbenchWidgetCommands:
         def form(found: tuple[dict[str, Any], wt.Encoded]) -> None:
             loaded, encoded = found
             data = self._ask_widget_form(f"Change {name}", encoded)
-            if not data:
+            if data is None:
+                return
+            if not data:  # #4698 row 41: said, not silent; its settings stay as they are
+                self.say(f"{name} has no settings to change, so nothing was changed.")
                 return
             self.background(
                 f"reading {name}",

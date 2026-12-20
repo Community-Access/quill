@@ -36,7 +36,7 @@ class _Window(GitHubWorkbenchInboxRulesMixin):
         self.asked.append(("choose", labels))
         return self.choices.pop(0)
 
-    def _ask_text(self, title: str, prompt: str, **kw: Any) -> str:
+    def _ask_text_or_none(self, title: str, prompt: str, **kw: Any) -> str:
         self.asked.append(("text", kw.get("value", "")))
         return self.texts.pop(0)
 

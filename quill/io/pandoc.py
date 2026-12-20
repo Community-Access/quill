@@ -83,6 +83,20 @@ class PandocConversionResult:
     pandoc_path: str
 
 
+def _refuse_zip_bomb(source_path: Path) -> None:
+    """Refuse a ZIP-container input (docx, odt, epub, pptx) that is a bomb.
+
+    Pandoc expands every entry it reads with no limit of its own, so a small
+    crafted file could exhaust memory or disk before it fails (#4699 D123).
+    """
+    from quill.core.safe_archive import DecompressionBombError, check_zip_file_safety
+
+    try:
+        check_zip_file_safety(source_path)
+    except DecompressionBombError as exc:
+        raise PandocConversionError(str(exc.args[0]) if exc.args else str(exc)) from exc
+
+
 # ---------------------------------------------------------------------------
 # Text conversion (used when the target is editable in QUILL).
 # ---------------------------------------------------------------------------
@@ -111,6 +125,7 @@ def convert_document_with_pandoc(
         raise PandocUnavailableError("Pandoc is not installed or bundled with Quill.")
     if not source_path.is_file():
         raise PandocConversionError(f"Input file not found: {source_path}")
+    _refuse_zip_bomb(source_path)
 
     writer = _resolve_writer(output_kind)
     if writer in _BINARY_WRITERS:
@@ -220,6 +235,7 @@ def convert_file_with_pandoc(
         raise PandocUnavailableError("Pandoc is not installed or bundled with Quill.")
     if not source_path.is_file():
         raise PandocConversionError(f"Input file not found: {source_path}")
+    _refuse_zip_bomb(source_path)
 
     writer = _resolve_writer(to_format) if resolve_writer else to_format.strip()
     if not writer:

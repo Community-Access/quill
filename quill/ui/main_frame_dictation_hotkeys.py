@@ -435,17 +435,10 @@ class DictationHotkeysMixin(WindowsDictationCommandsMixin):
                 controller.on_focus_lost()
         except Exception:  # noqa: BLE001 - foreground probe is best-effort
             pass
-        # Missing key-up recovery: if the physical hold key is no longer down.
-        from quill.core.speech.dictation import DictationState
-
-        if controller.state is DictationState.HOLD_RECORDING:
-            parsed = self._parse_keybinding(self._binding_for("tools.dictation_hold"))
-            if parsed is not None:
-                try:
-                    if not self._wx.GetKeyState(parsed[1]):
-                        controller.on_missing_keyup()
-                except Exception:  # noqa: BLE001 - key-state probe is best-effort
-                    pass
+        # No missing-key-up probe: Hold-to-Dictate and its command
+        # (tools.dictation_hold) were removed, nothing in the editor starts a
+        # hold session, and the probe only looked up a command that no longer
+        # exists (#4555).
 
     # -- feedback (earcons + announcements) -------------------------------- #
 
@@ -509,6 +502,11 @@ def _build_feedback() -> dict:
         FeedbackEvent.MAX_TIME: (
             "transcription_stopped",
             "Maximum dictation time reached. Recording stopped and is being transcribed.",
+            "",
+        ),
+        FeedbackEvent.PAUSE_EXPIRED: (
+            "transcription_stopped",
+            "Dictation was paused too long. Recording stopped and is being transcribed.",
             "",
         ),
         FeedbackEvent.FOCUS_LOST: (

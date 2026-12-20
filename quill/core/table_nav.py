@@ -123,11 +123,20 @@ def split_row(line: str) -> list[str]:
     return [text for text, _offset in _split_cells(line, 0)]
 
 
+def split_row_raw(line: str) -> list[str]:
+    """The cell texts of one pipe row exactly as written, escapes and all.
+
+    What a table edit writes back for a cell it did not change (#3103): undoing
+    the escapes and redoing them is not a round trip, because ``\\temp`` in
+    ``C:\\temp`` is no escape and would come back doubled."""
+    return [text for text, _offset in _split_cells(line, 0, unescape=False)]
+
+
 def _looks_blank(line: str) -> bool:
     return not line.strip()
 
 
-def _split_cells(line: str, line_start: int) -> list[tuple[str, int]]:
+def _split_cells(line: str, line_start: int, *, unescape: bool = True) -> list[tuple[str, int]]:
     """Split one pipe row into ``(cell_text, text_offset)`` pairs. The offset is
     the absolute position of the first non-space character of the cell's text
     (where the caret should land), falling back to the cell's start when empty."""
@@ -149,7 +158,8 @@ def _split_cells(line: str, line_start: int) -> list[tuple[str, int]]:
         piece = line[pos:stop]
         text = piece.strip()
         # Offset of the trimmed text within this piece (or the piece start).
-        cells.append((_unescape(text), line_start + pos + piece.index(text)))
+        shown = _unescape(text) if unescape else text
+        cells.append((shown, line_start + pos + piece.index(text)))
         pos = stop + 1  # + 1 for the consumed "|"
     return cells
 

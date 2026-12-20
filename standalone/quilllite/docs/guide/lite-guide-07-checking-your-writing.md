@@ -488,6 +488,10 @@ Features. Chapter 10, AI help, explains how to connect a key or sign in.
 
 ## Inline notes
 
+If a private note cannot be saved, the previous notes stay unchanged.
+When adding or editing, your draft reopens. Copy it elsewhere if needed,
+then try saving again. Cancel discards the draft.
+
 An inline note is a comment you attach to a line or a selection: a question, a
 reminder, or what you think of a plan somebody sent you. They are on **Tools >
 Inline Notes**, on the same keys as in QUILL.

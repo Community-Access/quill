@@ -80,3 +80,81 @@ def test_successful_download_returns_the_installer_path(monkeypatch) -> None:
 def test_launch_refuses_missing_installer(tmp_path: Path) -> None:
     with pytest.raises(TesseractInstallError):
         launch_tesseract_installer(tmp_path / "gone.exe")
+
+
+def _fake_exe(tmp_path: Path) -> Path:
+    exe = tmp_path / "tesseract.exe"
+    exe.write_bytes(b"")
+    return exe
+
+
+def test_version_probe_launches_through_safe_subprocess(tmp_path: Path, monkeypatch) -> None:
+    import subprocess
+
+    from quill.stability import safe_subprocess
+
+    calls: list[tuple[list[str], float]] = []
+
+    def _run(args, *, timeout_seconds, **_kwargs):
+        calls.append((list(args), timeout_seconds))
+        return subprocess.CompletedProcess(args, 0, "tesseract v5.4.0.20240606\n leptonica\n", "")
+
+    monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", _run)
+    exe = _fake_exe(tmp_path)
+
+    assert tesseract_install.tesseract_version_installed(exe) == "tesseract v5.4.0.20240606"
+    assert calls == [([str(exe), "--version"], 15)]
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        (1, "", "error while loading shared libraries"),
+        (0, "Usage: something-else [options]", ""),
+        (0, "", ""),
+    ],
+)
+def test_version_probe_reports_unavailable_for_a_bad_answer(
+    tmp_path: Path, monkeypatch, outcome
+) -> None:
+    import subprocess
+
+    from quill.stability import safe_subprocess
+
+    returncode, stdout, stderr = outcome
+    monkeypatch.setattr(
+        safe_subprocess,
+        "run_subprocess_safely",
+        lambda args, **_kw: subprocess.CompletedProcess(args, returncode, stdout, stderr),
+    )
+
+    assert tesseract_install.tesseract_version_installed(_fake_exe(tmp_path)) == ""
+
+
+@pytest.mark.parametrize("error", [OSError("cannot start"), "timeout"])
+def test_version_probe_reports_unavailable_when_launch_fails(
+    tmp_path: Path, monkeypatch, error
+) -> None:
+    import subprocess
+
+    from quill.stability import safe_subprocess
+
+    def _run(args, **_kwargs):
+        if error == "timeout":
+            raise subprocess.TimeoutExpired(args, 15)
+        raise error
+
+    monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", _run)
+
+    assert tesseract_install.tesseract_version_installed(_fake_exe(tmp_path)) == ""
+
+
+def test_version_probe_does_not_launch_a_missing_executable(tmp_path: Path, monkeypatch) -> None:
+    from quill.stability import safe_subprocess
+
+    def _never(*_args, **_kwargs):
+        raise AssertionError("a missing executable must not be launched")
+
+    monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", _never)
+
+    assert tesseract_install.tesseract_version_installed(tmp_path / "gone.exe") == ""

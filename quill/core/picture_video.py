@@ -82,10 +82,20 @@ def video_name(sound: Path) -> Path:
 
 
 def read_markers(path: Path) -> tuple[Chapter, ...]:
-    """Chapters from a recording's ``.markers.txt`` (``00:01:02.5  Label``)."""
+    """Chapters from a recording's ``.markers.txt`` (``00:01:02.5  Label``).
+
+    A missing or unreadable file gives no chapters. A file that is not UTF-8
+    text raises :class:`DemoRecordingError` saying so (Row 26, #4714), rather
+    than an unhandled ``UnicodeDecodeError`` escaping the Make Video dialog.
+    """
     chapters = []
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
+    except UnicodeDecodeError as error:
+        raise DemoRecordingError(
+            f"The markers file {path.name} is not UTF-8 text, so its chapters could not "
+            "be read. Save it as UTF-8, or turn off chapters."
+        ) from error
     except OSError:
         return ()
     for line in lines:

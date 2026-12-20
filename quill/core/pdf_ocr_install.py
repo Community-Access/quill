@@ -28,6 +28,7 @@ import importlib
 import importlib.util
 import logging
 import os
+import shutil
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -154,7 +155,13 @@ def install_pdf_ocr_support(
         raise PdfOcrInstallError("Could not locate the Python runtime to install into.")
     if progress is not None:
         progress(0.05, "Preparing to install PDF/Office text extraction...")
-    command = _pip_command(dest, _PDF_OCR_REQUIREMENTS, python_exe)
+    # pip installs into a fresh staging folder; the pack in use is replaced
+    # only after pip succeeds, so a failed or cut-off install leaves the
+    # previous working copy exactly as it was (#2766).
+    staging = dest.with_name(dest.name + ".staging")
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True, exist_ok=True)
+    command = _pip_command(staging, _PDF_OCR_REQUIREMENTS, python_exe)
     run = runner if runner is not None else _default_runner
     _LOG.info("PDF/Office text extraction install: running %s", " ".join(command))
     if progress is not None:
@@ -163,9 +170,11 @@ def install_pdf_ocr_support(
         result = run(command, timeout_seconds=timeout_seconds)
     except Exception as exc:  # noqa: BLE001
         _LOG.exception("PDF/Office text extraction install: pip runner could not start")
+        shutil.rmtree(staging, ignore_errors=True)
         raise PdfOcrInstallError(f"Could not run the installer: {exc}") from exc
     returncode = int(getattr(result, "returncode", 1))
     if returncode != 0:
+        shutil.rmtree(staging, ignore_errors=True)
         detail = _tail(getattr(result, "stderr", "") or getattr(result, "stdout", ""))
         _LOG.error(
             "PDF/Office text extraction install failed (pip exit %s). Output tail: %s",
@@ -175,6 +184,7 @@ def install_pdf_ocr_support(
         raise PdfOcrInstallError(
             f"PDF/Office text extraction installation failed (pip exit {returncode}). {detail}"
         )
+    _swap_in(staging, dest)
     if progress is not None:
         progress(0.9, "Finishing up...")
     if str(dest) not in sys.path:
@@ -194,6 +204,25 @@ def install_pdf_ocr_support(
     if progress is not None:
         progress(1.0, "Done.")
     return dest
+
+
+def _swap_in(staging: Path, dest: Path) -> None:
+    """Replace *dest* with the finished *staging* folder, keeping *dest* on failure."""
+    retired = dest.with_name(dest.name + ".old")
+    shutil.rmtree(retired, ignore_errors=True)
+    try:
+        if dest.exists():
+            dest.rename(retired)
+        staging.rename(dest)
+    except OSError as exc:
+        if not dest.exists() and retired.exists():
+            retired.rename(dest)
+        shutil.rmtree(staging, ignore_errors=True)
+        raise PdfOcrInstallError(
+            "PDF/Office text extraction was downloaded but could not replace the copy "
+            f"in use ({exc}). Restart QUILL and install again."
+        ) from exc
+    shutil.rmtree(retired, ignore_errors=True)
 
 
 def _pip_command(dest: Path, requirements: Sequence[str], python_executable: str) -> list[str]:

@@ -142,10 +142,32 @@ class WorkflowDraft:
         return not same_data(self.data, self.original_data)
 
 
+def _comments(text: str) -> str:
+    """Keep YAML comments together at the top, excluding quoted strings and shell bodies."""
+    import yaml  # type: ignore[import-untyped]
+
+    header = header_comments(text)
+    lines = text.splitlines(keepends=True)
+    masked = list(text)
+    for token in yaml.scan(text, Loader=yaml.SafeLoader):
+        if isinstance(token, yaml.tokens.ScalarToken):
+            for i in range(token.start_mark.index, token.end_mark.index):
+                if masked[i] not in "\r\n":
+                    masked[i] = "x"
+    retained = header.splitlines()
+    for i, line in enumerate("".join(masked).splitlines()):
+        if i < len(header.splitlines()):
+            continue
+        pos = line.find("#")
+        if pos >= 0 and (not pos or line[pos - 1].isspace()):
+            retained.append(lines[i][pos:].rstrip())
+    return "\n".join(retained)
+
+
 def load_workflow(text: str) -> WorkflowDraft:
     """Read a workflow; raises :class:`~quill.core.github.actions_yaml.ActionsYamlError`."""
     data = load_mapping(text, "workflow")
-    return WorkflowDraft(data, header_comments(text), text, copy.deepcopy(data))
+    return WorkflowDraft(data, _comments(text), text, copy.deepcopy(data))
 
 
 def dump_workflow(draft: WorkflowDraft) -> str:
@@ -309,6 +331,8 @@ def job_name(draft: WorkflowDraft, job_id: str) -> str:
 
 
 def needs_of(spec: Mapping[str, Any]) -> list[str]:
+    if not isinstance(spec, Mapping):  # a hand-written ``job: 1`` has no needs (#4704 Row 21)
+        return []
     needs = spec.get("needs")
     if isinstance(needs, str):
         return [needs]

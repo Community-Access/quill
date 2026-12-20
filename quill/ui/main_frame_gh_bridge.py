@@ -219,7 +219,7 @@ class GhBridgeMixin:
             target += f" in {repository}"
         if not self._gh_bridge_confirm(
             f"Stop {target} using GitHub account {login}?\n\n"
-            "No remote action will happen unless you confirm.",
+            "No remote action happens unless you confirm.",
             "Confirm Stop Codespace",
         ):
             self._set_status("Codespace stop cancelled")
