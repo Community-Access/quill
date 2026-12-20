@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from quill.core.mastodon.social import Account, Relationship
+from quill.core.mastodon.social import Account, Relationship, Status
 from quill.ui.mastodon_social_dialogs import MastodonProfileDialog
 
 
@@ -59,3 +59,38 @@ def test_on_follow_failure_leaves_state() -> None:
     )
     d._on_follow(None)
     assert d._relationship.following is False  # unchanged
+
+
+def test_every_access_key_in_the_profile_window_is_claimed_once(wx_session_app) -> None:
+    """Bio, Follow, posts and the two people lists each get their own letter.
+
+    The lists' labels are built per heading, so the static GATE-14 scan cannot
+    see them: this builds the real window and reads the letters off the controls.
+    """
+    import wx
+
+    from quill.tools.check_access_keys import mnemonic_of
+
+    people = [Account(id="2", acct="bob", display_name="Bob")]
+    frame = wx.Frame(None)
+    try:
+        profile = MastodonProfileDialog(
+            frame,
+            account=Account(id="1", acct="alice", display_name="Alice", note="Hello"),
+            relationship=Relationship("1", following=False, followed_by=False),
+            on_toggle_follow=lambda _follow: None,
+            favouriters=people,
+            boosters=people,
+            statuses=[Status("9", people[0], "hi", "", "", "")],
+        )
+        letters = [
+            mnemonic_of(child.GetLabel())
+            for child in profile.dialog.GetChildren()
+            if isinstance(child, (wx.StaticText, wx.Button, wx.CheckBox))
+        ]
+        letters = [letter for letter in letters if letter]
+        assert len(letters) >= 5
+        assert len(letters) == len(set(letters)), letters
+        profile.dialog.Destroy()
+    finally:
+        frame.Destroy()
