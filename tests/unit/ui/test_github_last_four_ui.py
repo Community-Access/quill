@@ -11,7 +11,7 @@ import wx
 
 from quill.core.github.commit_comments import CommitComment
 from quill.core.github.copilot import CopilotAssignment
-from quill.core.github.explore_models import ExploreRow
+from quill.core.github.explore_models import ExploreRow, GitHubExploreError
 from quill.core.github.fetch_results import GitHubFetchResult
 from quill.core.github.gists import Gist, GistDraft, GistFile
 from quill.core.github.items_errors import GitHubItemsError
@@ -285,6 +285,27 @@ def test_a_stale_comment_list_is_dropped(comments) -> None:
     window._generation = 5
     window._loaded(4, GitHubFetchResult(()))
     assert window._list.GetStrings() == []
+
+
+def test_explore_failures_are_plain_sentences_with_the_detail_kept_aside(explore) -> None:
+    explore._write_token = 0
+    explore._status = type(
+        "S", (), {"label": "", "SetLabel": lambda s, v: setattr(s, "label", v)}
+    )()
+
+    def refused() -> None:
+        raise GitHubExploreError("Not allowed.")
+
+    explore._run_write(refused, "ok")
+    assert explore.spoken[-1] == "Action failed: Not allowed."
+    assert "QUILL-" not in explore.spoken[-1]
+
+    def broken() -> None:
+        raise RuntimeError("boom 0x80")
+
+    explore._run_write(broken, "ok")
+    assert explore.spoken[-1] == "The action did not work. Try again in a moment."
+    assert explore._status.label.endswith("Support detail: RuntimeError: boom 0x80")
 
 
 # -- Gists in Explore ------------------------------------------------------------------
