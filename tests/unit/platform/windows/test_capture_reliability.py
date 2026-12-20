@@ -480,7 +480,18 @@ def test_a_stalled_callback_is_spoken_once_and_counted(fake_sd, monkeypatch, tmp
     assert mic.glitches.counts["stall"] == 2
 
 
-def test_a_device_that_only_takes_44_1_khz_is_resampled_to_48(fake_sd, tmp_path):
+def test_a_device_that_only_takes_44_1_khz_is_resampled_to_48(fake_sd, tmp_path, monkeypatch):
+    # This device supplies one uninterrupted second. A descheduled test worker
+    # must not turn a pause between feed() calls into a real microphone outage.
+    clock = time.monotonic()
+    adc = demo_microphone.adc_monotonic
+
+    def device_time(info, *, frames, rate):
+        nonlocal clock
+        clock += frames / rate
+        return adc(info, frames=frames, rate=rate, now=clock)
+
+    monkeypatch.setattr(demo_microphone, "adc_monotonic", device_time)
     sd = fake_sd(
         [_device("ASIO Interface", "ASIO", 1, rate=44_100.0)],
         refuse=lambda settings: settings["samplerate"] != 44_100,
@@ -497,7 +508,9 @@ def test_a_device_that_only_takes_44_1_khz_is_resampled_to_48(fake_sd, tmp_path)
     assert wait_for(lambda: mic.stream.frames >= 47_900)
     mic.close()
     written = mic.stream.frames
+    filled = mic.stream.filled_frames
     mic.end_segment(time.time())
+    assert filled == 0
     assert written == pytest.approx(48_000, abs=40)
 
 
