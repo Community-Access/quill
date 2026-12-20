@@ -42,6 +42,7 @@ from typing import Any
 
 from quill.core.counted import plural
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.media_match import media_use_pattern
 from quill.core.wordpress.site import raw_text, rendered
 from quill.core.wordpress.workbench_no_rest import across_note
 from quill.core.wordpress.workbench_rows import WbRow
@@ -289,6 +290,18 @@ def kind_rows(scan: SiteScan, kind: str) -> list[WbRow]:
             rows.append(_row(site, kind, str(author), name, sum(counts.values()), said, []))
     else:
         found: dict[str, list[str]] = defaultdict(list)
+        # One pattern per file, built once -- an exact address or id, never a
+        # stem substring (logo is not logo-dark.png).
+        media_patterns = [
+            (
+                int(media.get("id", -1)),
+                str(media.get("source_url", "") or ""),
+                media_use_pattern(
+                    str(media.get("source_url", "") or ""), int(media.get("id", 0) or 0)
+                ),
+            )
+            for media in scan.media
+        ]
         for raw in scan.items:
             text, title = _content(raw), _title(raw)
             values: set[str] = set()
@@ -298,12 +311,9 @@ def kind_rows(scan: SiteScan, kind: str) -> list[WbRow]:
                     if value not in ("", None, [], {}) and not str(key).startswith("_"):
                         values.add(f"{key}: {value}")
             elif kind == "media_usage":
-                for media in scan.media:
-                    url = str(media.get("source_url", "") or "")
-                    stem = url.rsplit(".", 1)[0] if url else ""
-                    if (stem and stem in text) or int(raw.get("featured_media", 0) or 0) == int(
-                        media.get("id", -1)
-                    ):
+                featured = int(raw.get("featured_media", 0) or 0)
+                for media_id, url, pattern in media_patterns:
+                    if pattern.search(text) or featured == media_id:
                         values.add(url.rsplit("/", 1)[-1])
             elif kind == "patterns":
                 for ref in _REF.findall(text):
