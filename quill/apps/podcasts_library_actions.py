@@ -512,10 +512,17 @@ class CastLibraryActionsMixin:
         selected = self._selected_tree_data()
         if selected is None or selected[0] != "folder":
             return
+        from quill.ui.podcasts.arrange_undo import rename_start, renamed
+
+        folder = self._podcast_library.find_folder(selected[1])
+        if not folder:
+            return
+        start = rename_start(self, "tree", "folder:" + folder.id, folder.name)
         if rename_folder_prompt(
             self.frame, self._podcast_library, selected[1], announce=self._announce
         ):
-            self._save_podcast_library()
+            renamed(self, start)
+            self._save_podcast_library(keep_key=selected, refresh_now=True)
 
     def _on_library_new_folder(self) -> None:
         from quill.ui.podcasts.show_actions import create_folder_prompt

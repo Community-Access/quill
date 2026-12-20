@@ -83,6 +83,19 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="Where it moved.",
             ),
             Step(
+                title="Keep a row at the top",
+                body=(
+                    "Choose a podcast, folder, episode, playlist, place or Personal Audio "
+                    "recording. In Arrange, choose Pin to Top. Use Alt+Up or Alt+Down "
+                    "to move it among other pinned rows. Press Alt+Shift+End again to "
+                    "unpin it. Ctrl+Z undoes an arrangement in this list. To protect "
+                    "files from automatic cleanup, use Keep downloads under Storage in "
+                    "Settings for This Podcast."
+                ),
+                keys=("Alt+Shift+End", "Ctrl+Z"),
+                hear="The word pinned in the row, including after a change of sort.",
+            ),
+            Step(
                 title="Listen from a whole folder",
                 body=(
                     "On a folder's menu, Play All Unplayed queues the newest unplayed "

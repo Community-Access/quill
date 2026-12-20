@@ -146,6 +146,8 @@
   ["QUILL Cast", "ui/podcasts/arrange.py Move to Position...", "Alt+Shift+Home"],
   ["QUILL Cast", "ui/podcasts/arrange.py Move to Top", "Alt+Home"],
   ["QUILL Cast", "ui/podcasts/arrange.py Pick Up", "Ctrl+X"],
+  ["QUILL Cast", "ui/podcasts/arrange.py Pin to Top", "Alt+Shift+End"],
+  ["QUILL Cast", "ui/podcasts/arrange.py Undo Arrange", "Ctrl+Z"],
   ["QUILL Cast", "ui/podcasts/check_run.py Stop checks", "Alt+S"],
   ["QUILL Cast", "ui/podcasts/context_menus.py Delete Playlist...", "Delete"],
   ["QUILL Cast", "ui/podcasts/context_menus.py Hide This Place", "Delete"],
