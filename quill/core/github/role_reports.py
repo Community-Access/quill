@@ -34,6 +34,7 @@ from quill.core.github.role_evidence import (
     branch_rules,
     documented_need,
     fetch,
+    fetch_every,
     person_role,
     team_role,
     token_facts,
@@ -110,15 +111,19 @@ def _org_facts(api: GitHubApi, org: str, login: str, *, me: bool) -> list[Fact]:
 
 def _team_facts(api: GitHubApi, repo: str, login: str, *, me: bool) -> list[Fact]:
     path = f"/repos/{repo}/teams"
-    teams = fetch(api, path, {"per_page": "100"})
+    teams = fetch_every(api, path, {"per_page": "100"})
     if not teams.ok or not isinstance(teams.data, list):
         return [Fact(teams.why_not(f"the teams with access to {repo}"))]
     if not teams.data:
         return [Fact(f"GitHub lists no team with access to {repo}.", path)]
+    capped = teams.partial
+    if not capped and len(teams.data) > 30:
+        capped = f"Only the first 30 of {len(teams.data)} teams were checked."
     org = _owner(repo)
     mine: set[str] = set()
     if me:
-        own = fetch(api, "/user/teams", {"per_page": "100"})
+        own = fetch_every(api, "/user/teams", {"per_page": "100"})
+        capped = capped or own.partial
         rows = own.data if own.ok and isinstance(own.data, list) else []
         mine = {
             str(t.get("slug", ""))
@@ -142,6 +147,9 @@ def _team_facts(api: GitHubApi, repo: str, login: str, *, me: bool) -> list[Fact
             on = membership.ok and (membership.data or {}).get("state") == "active"
         if on:
             found.append(Fact(f"Through the team {slug}: {role}.", path))
+    if capped:
+        note = Fact(f"This may be incomplete: {capped}")
+        return [*found, note] if found else [note]
     return found or [
         Fact(f"No team that has access to {repo} has {'you' if me else login} on it.", path)
     ]
@@ -230,9 +238,11 @@ def why_cant_they(api: GitHubApi, repo: str, login: str, ability: str, branch: s
 def role_holders(api: GitHubApi, repo: str) -> tuple[dict[str, list[str]], str]:
     """Who GitHub says has each role on *repo* (``role_name``), or why it would not say."""
     path = f"/repos/{repo}/collaborators"
-    read = fetch(api, path, {"per_page": "100"})
+    read = fetch_every(api, path, {"per_page": "100"})
     if not read.ok or not isinstance(read.data, list):
         return {}, read.why_not(f"who has which role on {repo}")
+    if read.partial:  # a partial list would turn "nobody has it" into a false negative
+        return {}, f"QUILL could not read everyone with access to {repo}: {read.partial}"
     found: dict[str, list[str]] = {}
     for row in read.data:
         if isinstance(row, Mapping):
@@ -281,10 +291,13 @@ def review_by_repository(
     api: GitHubApi, org: str, *, pause: Callable[[], None] = lambda: None
 ) -> dict[str, list[AccessRow]]:
     """``{repository: rows}``: who GitHub says has access, how much, and from where."""
-    repos = fetch(api, f"/orgs/{org}/repos", {"per_page": "100"})
+    repos = fetch_every(api, f"/orgs/{org}/repos", {"per_page": "100"})
     if not repos.ok or not isinstance(repos.data, list):
         return {org: [AccessRow("(unknown)", "person", "", repos.why_not(f"{org}'s repositories"))]}
     access: dict[str, list[AccessRow]] = {}
+    if repos.partial:
+        note = f"QUILL could not list every repository in {org}: {repos.partial}"
+        access[f"{org} (incomplete)"] = [AccessRow("(unknown)", "person", "", note)]
     for repo in repos.data:
         if not isinstance(repo, Mapping):
             continue
@@ -295,17 +308,20 @@ def review_by_repository(
 
 
 def _logins(api: GitHubApi, path: str, affiliation: str) -> set[str] | None:
-    read = fetch(api, path, {"per_page": "100", "affiliation": affiliation})
-    if not read.ok or not isinstance(read.data, list):
+    read = fetch_every(api, path, {"per_page": "100", "affiliation": affiliation})
+    if not read.ok or not isinstance(read.data, list) or read.partial:
         return None
     return {str(r.get("login", "")) for r in read.data if isinstance(r, Mapping)}
 
 
 def _repository_rows(api: GitHubApi, repo: str) -> list[AccessRow]:
     path = f"/repos/{repo}/collaborators"
-    every = fetch(api, path, {"per_page": "100", "affiliation": "all"})
+    every = fetch_every(api, path, {"per_page": "100", "affiliation": "all"})
     if not every.ok or not isinstance(every.data, list):
         return [AccessRow("(unknown)", "person", "", every.why_not(f"who has access to {repo}"))]
+    if every.partial:
+        note = f"QUILL could not read everyone with access to {repo}: {every.partial}"
+        return [AccessRow("(unknown)", "person", "", note)]
     direct = _logins(api, path, "direct")
     outside = _logins(api, path, "outside")
     rows: list[AccessRow] = []
@@ -323,7 +339,10 @@ def _repository_rows(api: GitHubApi, repo: str) -> list[AccessRow]:
         else:
             source = "through the organization or a team"
         rows.append(AccessRow(login, "person", role, source))
-    teams = fetch(api, f"/repos/{repo}/teams", {"per_page": "100"})
+    teams = fetch_every(api, f"/repos/{repo}/teams", {"per_page": "100"})
+    if teams.partial:
+        note = f"QUILL could not read every team on {repo}: {teams.partial}"
+        rows.append(AccessRow("(unknown)", "team", "", note))
     for team in teams.data if teams.ok and isinstance(teams.data, list) else []:
         if isinstance(team, Mapping):
             rows.append(
