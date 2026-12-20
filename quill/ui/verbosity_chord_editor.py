@@ -39,6 +39,11 @@ class VerbosityChordEditorDialog:
         self._registry = registry or default_registry()
         self._announce = announce_cb or (lambda _m: None)
         self._result: dict[str, str] | None = None
+        # Templates typed but not yet applied, per chord. Moving to another
+        # chord or pressing Save must not throw away what was typed (#4712
+        # row 21): the draft is kept here and committed, validated, on Save.
+        self._drafts: dict[str, str] = {}
+        self._shown_chord: str | None = None
 
         self.dialog = wx.Dialog(
             parent, title="Chord overrides", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -94,30 +99,55 @@ class VerbosityChordEditorDialog:
         index = self._list.GetSelection()
         return self._chords[index] if index >= 0 else None
 
+    def _stash_draft(self) -> None:
+        """Keep what is typed for the chord on screen if it differs from its override."""
+        chord = self._shown_chord
+        if chord is None:
+            return
+        typed = self._template.GetValue().strip()
+        if typed != self._overrides.get(chord, ""):
+            self._drafts[chord] = typed
+        else:
+            self._drafts.pop(chord, None)
+
     def _on_select(self) -> None:
         chord = self._current_chord()
         if chord is None:
             return
-        self._template.SetValue(self._overrides.get(chord, ""))
+        if chord != self._shown_chord:
+            self._stash_draft()
+        self._shown_chord = chord
+        self._template.SetValue(self._drafts.get(chord, self._overrides.get(chord, "")))
         verb_id = self._chord_verbs[chord]
         self._status.SetLabel(f"{chord} fires {verb_id}")
+
+    def _invalid_reason(self, chord: str, template: str) -> str | None:
+        """Why *template* cannot be the override for *chord*, or None if it can."""
+        verb = self._registry.get(self._chord_verbs[chord])
+        if template and verb is not None:
+            report = validate(template, verb)
+            if not report.ok:
+                return str(report.spoken_summary)
+        return None
+
+    def _commit(self, chord: str, template: str) -> None:
+        if template:
+            self._overrides[chord] = template
+        else:
+            self._overrides.pop(chord, None)
+        self._drafts.pop(chord, None)
 
     def _on_apply(self) -> None:
         chord = self._current_chord()
         if chord is None:
             return
         template = self._template.GetValue().strip()
-        verb = self._registry.get(self._chord_verbs[chord])
-        if template and verb is not None:
-            report = validate(template, verb)
-            if not report.ok:
-                self._status.SetLabel(report.spoken_summary)
-                self._announce(f"Cannot apply. {report.spoken_summary}")
-                return
-        if template:
-            self._overrides[chord] = template
-        else:
-            self._overrides.pop(chord, None)
+        reason = self._invalid_reason(chord, template)
+        if reason is not None:
+            self._status.SetLabel(reason)
+            self._announce(f"Cannot apply. {reason}")
+            return
+        self._commit(chord, template)
         self._announce(f"Applied override to {chord}")
         self._status.SetLabel(f"Override set for {chord}")
 
@@ -126,10 +156,27 @@ class VerbosityChordEditorDialog:
         if chord is None:
             return
         self._overrides.pop(chord, None)
+        self._drafts.pop(chord, None)
         self._template.SetValue("")
         self._announce(f"Cleared override for {chord}")
 
     def _on_save(self) -> None:
+        # A typed template counts as meant: commit every draft, and refuse to
+        # close on one that does not validate rather than dropping it silently.
+        self._stash_draft()
+        for chord in self._chords:
+            if chord not in self._drafts:
+                continue
+            reason = self._invalid_reason(chord, self._drafts[chord])
+            if reason is not None:
+                self._list.SetSelection(self._chords.index(chord))
+                self._on_select()
+                self._status.SetLabel(reason)
+                self._announce(f"Cannot save. The template for {chord} has a problem. {reason}")
+                self._template.SetFocus()
+                return
+        for chord, template in list(self._drafts.items()):
+            self._commit(chord, template)
         self._result = dict(self._overrides)
         self.dialog.EndModal(wx.ID_SAVE)
 
