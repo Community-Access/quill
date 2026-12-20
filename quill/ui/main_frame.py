@@ -8971,9 +8971,22 @@ class MainFrame(
 
         build_tree()
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
-        if self._show_modal_dialog(dialog, "YAML Structure Editor") != wx.ID_OK:
-            return None
-        return working_text
+        try:
+            while True:
+                if self._show_modal_dialog(dialog, "YAML Structure Editor") == wx.ID_OK:
+                    return working_text
+                if (
+                    working_text == self.editor.GetValue()
+                    or self._show_message_box(
+                        "Close without applying? Your structure edits will be discarded.",
+                        "YAML Structure Editor",
+                        wx.ICON_QUESTION | wx.YES_NO | wx.NO_DEFAULT,
+                    )
+                    == wx.YES
+                ):
+                    return None
+        finally:
+            dialog.Destroy()
 
     def _build_outline_navigator_nodes(
         self,
