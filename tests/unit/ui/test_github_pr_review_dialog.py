@@ -316,6 +316,43 @@ def test_selected_thread_can_be_replied_to(review_dialog, monkeypatch) -> None:
     assert opened[0]["title"] == "Reply to Review Thread"  # the one comment window
 
 
+def test_a_reply_written_during_a_refresh_is_kept_not_dropped(review_dialog, monkeypatch) -> None:
+    review_dialog._refresh_ready(_state(), (_thread(),))
+    root = review_dialog._outline.GetRootItem()
+    files, _ = review_dialog._outline.GetFirstChild(root)
+    file_node, _ = review_dialog._outline.GetFirstChild(files)
+    thread_node, _ = review_dialog._outline.GetFirstChild(file_node)
+    review_dialog._outline.SelectItem(thread_node)
+    review_dialog._select_node(None)
+    said: list[str] = []
+    review_dialog._announce = said.append
+    seen: list[str] = []
+
+    def compose(*_a: object, text: str = "", **_k: object) -> str:
+        seen.append(text)
+        review_dialog._loading = True  # a refresh starts while the person is typing
+        return "A long careful reply."
+
+    monkeypatch.setattr("quill.ui.github_comment_composer.compose_with_provider", compose)
+    ran: list[str] = []
+    monkeypatch.setattr(review_dialog, "_run_action", lambda action, _m: ran.append("sent"))
+    review_dialog._loading = False
+    review_dialog._reply_to_thread(None)
+    assert ran == [] and "Your reply is kept" in said[-1]
+
+    # While still loading, Reply refuses before the composer opens, so nothing is typed in vain.
+    review_dialog._reply_to_thread(None)
+    assert len(seen) == 1 and "wait" in said[-1]
+
+    review_dialog._loading = False
+    monkeypatch.setattr(
+        "quill.ui.github_comment_composer.compose_with_provider",
+        lambda *_a, text="", **_k: seen.append(text) or text,
+    )
+    review_dialog._reply_to_thread(None)
+    assert seen[-1] == "A long careful reply." and ran == ["sent"]
+
+
 def test_closed_pull_request_disables_review_actions(review_dialog) -> None:
     review_dialog._refresh_ready(_state(state="closed"), (_thread(),))
     assert all(not button.IsEnabled() for button in review_dialog._write_buttons)
