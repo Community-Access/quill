@@ -9760,9 +9760,12 @@ class MainFrame(
             if chosen is None:
                 preview.SetValue("")
                 return
-            quillin_name, _qid, entry = chosen
+            _quillin_name, _qid, entry = chosen
+            # Text only. The list already says the selected row (name and
+            # Quillin), so announcing it again doubled every arrow press, and
+            # the call before ShowModal spoke before the dialog existed
+            # (GATE-13). The preview is one Tab away.
             preview.SetValue(entry.body)
-            self._announce(f"{entry.name} from {quillin_name}")
 
         chooser.Bind(wx.EVT_LISTBOX, lambda _e: refresh_preview())
         insert_button.SetDefault()
