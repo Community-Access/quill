@@ -17,6 +17,8 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
+from quill.ui.capture_temp import discard_capture, discard_capture_after
+
 
 class ImageCaptureMixin:
     """Image-source picking, OCR, and AI description, mixed into MainFrame."""
@@ -65,7 +67,8 @@ class ImageCaptureMixin:
             self._set_status("Clipboard OCR failed")
             return
         self._set_status("Reading clipboard image...")
-        self._run_ocr_on_path(image_path, confirm=False)
+        with discard_capture_after(image_path):
+            self._run_ocr_on_path(image_path, confirm=False)
 
     def ocr_screen_capture(self) -> None:
         """Capture the screen or active window and OCR it (OCR-3)."""
@@ -93,7 +96,8 @@ class ImageCaptureMixin:
             self._set_status("Screen OCR failed")
             return
         self._set_status("Reading screen capture...")
-        self._run_ocr_on_path(image_path, confirm=False)
+        with discard_capture_after(image_path):
+            self._run_ocr_on_path(image_path, confirm=False)
 
     def _run_ocr_on_path(
         self, image_path: Path, *, confirm: bool, structured: bool = False
@@ -322,10 +326,13 @@ class ImageCaptureMixin:
         dest = Path(tempfile.gettempdir())
         try:
             if selection == 1:
-                return capture_clipboard_image(dest)
-            if selection == 2:
-                return capture_screen(dest, "screen")
-            return capture_screen(dest, "active_window")
+                captured = capture_clipboard_image(dest)
+            elif selection == 2:
+                captured = capture_screen(dest, "screen")
+            else:
+                captured = capture_screen(dest, "active_window")
+            self._picked_capture_temp = captured
+            return captured
         except ClipboardImageEmpty:
             self._show_message_box(
                 "There is no image on the clipboard. Copy an image first, then try again.",
@@ -340,6 +347,14 @@ class ImageCaptureMixin:
             return None
 
     def describe_image_with_ai(self) -> None:
+        """Describe an image, then delete any capture it made."""
+        self._picked_capture_temp = None
+        try:
+            ImageCaptureMixin._describe_image_with_ai_flow(self)
+        finally:
+            discard_capture(self._picked_capture_temp)
+
+    def _describe_image_with_ai_flow(self) -> None:
         """Describe an image on demand with the configured vision model (AI).
 
         Lets the user pick an image (file, clipboard, or screen capture), sends
