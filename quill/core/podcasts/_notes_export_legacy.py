@@ -54,15 +54,23 @@ def normalize_format(value: object) -> str:
     return text if text in FORMATS else DEFAULT_FORMAT
 
 
-def _with_links(block: Block, render: Callable[[str, str], str]) -> str:
-    """The block's text with each link rewritten by *render(text, url)*."""
+def _with_links(
+    block: Block,
+    render: Callable[[str, str], str],
+    plain: Callable[[str], str] = lambda text: text,
+) -> str:
+    """The block's text with each link rewritten by *render(text, url)*.
+
+    The text between links goes through *plain* -- the format's own escaping --
+    so a block with a link is still text everywhere else (#4711 B16).
+    """
     out: list[str] = []
     cursor = 0
     for span in sorted(block.links, key=lambda s: s.start):
-        out.append(block.text[cursor : span.start])
+        out.append(plain(block.text[cursor : span.start]))
         out.append(render(block.text[span.start : span.end], span.url))
         cursor = span.end
-    out.append(block.text[cursor:])
+    out.append(plain(block.text[cursor:]))
     return "".join(out)
 
 
@@ -112,7 +120,9 @@ def to_html(doc: NotesDocument, *, title: str = "", page_title: str = "") -> str
     for block in doc.blocks:
         text = (
             _with_links(
-                block, lambda t, u: f'<a href="{escape(u, quote=True)}">{escape(t or u)}</a>'
+                block,
+                lambda t, u: f'<a href="{escape(u, quote=True)}">{escape(t or u)}</a>',
+                escape,
             )
             if block.links
             else escape(block.text)
@@ -192,6 +202,7 @@ def to_rtf(doc: NotesDocument) -> str:
                     '{\\field{\\*\\fldinst{HYPERLINK "' + _rtf_escape(u) + '"}}'
                     "{\\fldrslt{\\ul\\cf1 " + _rtf_escape(t or u) + "}}}"
                 ),
+                _rtf_escape,
             )
             if block.links
             else _rtf_escape(block.text)
