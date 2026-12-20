@@ -17,6 +17,7 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
+import math
 import threading
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -95,10 +96,18 @@ def _header(headers: Any, name: str) -> str:
 
 
 def _number(text: str) -> int | None:
+    """A header's count, or None when it is not a finite, non-negative number.
+
+    ``inf`` and ``nan`` parse as floats; ``int()`` of the first raises
+    OverflowError, so they are refused here rather than as an error (#3162).
+    """
     try:
-        return int(float(text)) if text else None
+        value = float(text) if text else None
     except ValueError:
         return None
+    if value is None or not math.isfinite(value) or value < 0:
+        return None
+    return int(value)
 
 
 def remember_rate_limits(provider: str, headers: Any) -> None:

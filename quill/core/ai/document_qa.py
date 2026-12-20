@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from quill.core.ai.custom_instructions import split_instruction
+from quill.core.ai.provider_errors import is_key_failure
 from quill.core.assistant_ai import AssistantConnectionSettings, generate_assistant_response
 from quill.core.error_codes import CodedError
 
@@ -89,15 +90,7 @@ def ask_document(
         timeout_seconds=120.0,
     )
 
-    if error:
-        msg = error.lower()
-        if "auth" in msg or "401" in msg or "api key" in msg:
-            raise DocumentQAAuthError(error)
-        raise DocumentQAError(error)
-    if not response:
-        raise DocumentQAError("AI returned no response.")
-
-    answer_text = response.strip()
+    answer_text = _checked_answer(response, error)
     excerpt = _find_source_excerpt(answer_text, document_text)
 
     return QAAnswer(
@@ -108,6 +101,23 @@ def ask_document(
         used_chars=len(doc_for_prompt),
         total_chars=len(document_text),
     )
+
+
+def _checked_answer(response: object, error: object) -> str:
+    """The answer text from a provider's ``(response, error)``, or raise.
+
+    The shape is checked rather than assumed (#3166): an error is classified by
+    QUILL's own key-failure sentences, not by a word in it (#2938), and a
+    response that is not text -- or is only whitespace -- is no answer.
+    """
+    if error:
+        said = str(error)
+        if is_key_failure(said):
+            raise DocumentQAAuthError(said)
+        raise DocumentQAError(said)
+    if not isinstance(response, str) or not response.strip():
+        raise DocumentQAError("AI returned no response.")
+    return response.strip()
 
 
 def ask_pdf(
@@ -179,16 +189,19 @@ class ConversationContext:
             f"{history}"
             f"QUESTION: {question}\n\nANSWER:"
         )
+        # A follow-up answers to the same Document Q&A instruction the person
+        # chose as the first question did (#3166).
+        system_prompt, user_prompt = split_instruction("document_qa", prompt)
 
         response, error = generate_assistant_response(
-            connection, api_key, prompt, max_tokens=2048, timeout_seconds=120.0
+            connection,
+            api_key,
+            user_prompt,
+            max_tokens=2048,
+            system_prompt=system_prompt,
+            timeout_seconds=120.0,
         )
-        if error:
-            raise DocumentQAError(error)
-        if not response:
-            raise DocumentQAError("AI returned no response.")
-
-        answer_text = response.strip()
+        answer_text = _checked_answer(response, error)
         self.turns.append((question, answer_text))
         return QAAnswer(
             question=question,
