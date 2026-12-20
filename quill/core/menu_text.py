@@ -88,3 +88,16 @@ def unique_access_keys(labels: list[str]) -> list[str]:
             seen.add(letter)
         out.append(title + tab + accel)
     return out
+
+
+def literal_keyed_labels(names: list[str]) -> list[str]:
+    """Menu labels for user/data-supplied *names*: literal text, one unique key each.
+
+    A name is shown exactly as written (``&`` doubled), and gets an access key on
+    its first letter, moving to a free letter when an earlier name took it.
+    """
+    keyed = [
+        "&" + escape_mnemonic(name) if name[:1].isalnum() else escape_mnemonic(name)
+        for name in names
+    ]
+    return unique_access_keys(keyed)
