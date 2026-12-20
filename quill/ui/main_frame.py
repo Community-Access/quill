@@ -5576,8 +5576,8 @@ class MainFrame(
 
     def _refresh_help_status_tabs(self) -> None:
         dlg = getattr(self, "_help_status_dialog", None)
-        if dlg is not None and dlg.is_alive():
-            dlg.refresh(self._build_help_status_data())
+        if dlg is not None and dlg.is_visible():
+            dlg.update_live(self._build_help_status_data(), self._announce)
         else:
             self._set_status_page_live_updates(False)
 
@@ -5587,8 +5587,9 @@ class MainFrame(
         self._refresh_help_status_tabs()
 
     def _on_status_page_timer(self, _event: object) -> None:
-        self._refresh_help_status_tabs()
-        self._maybe_announce_status_page_refresh(self._status_page_refresh_signature())
+        self._maybe_refresh_live_status_tabs()
+        if self._status_page_live_updates:
+            self._maybe_announce_status_page_refresh(self._status_page_refresh_signature())
 
     def _open_generated_tab(self, title: str, text: str) -> int:
         index = self._create_document_tab(
@@ -9462,29 +9463,18 @@ class MainFrame(
 
         self._ensure_status_page_timer()
         dlg = getattr(self, "_help_status_dialog", None)
-        if dlg is not None and dlg.is_alive():
-            dlg.refresh(self._build_help_status_data())
-            dlg.show()
-        else:
-            self._help_status_dialog = HelpStatusDialog(
-                self.frame, self._wx, self._build_help_status_data()
-            )
-            self._help_status_dialog.set_refresh_callback(
-                lambda: self._help_status_dialog.refresh(self._build_help_status_data())
-            )
-            self._help_status_dialog.show()
+        if dlg is None or not dlg.is_alive():
+            dlg = HelpStatusDialog(self.frame, self._wx, self._build_help_status_data())
+            self._help_status_dialog = dlg
+            dlg.set_refresh_callback(self._refresh_help_status_tabs)
+            dlg.set_hide_callback(lambda: self._set_status_page_live_updates(False))
+        dlg.show()
         self._set_status_page_live_updates(True)
+        self._refresh_help_status_tabs()
         self._set_status("Opened application status page")
 
     def _build_help_status_data(self) -> dict:
         """Collect runtime status into a structured dict for HelpStatusDialog."""
-        from quill.core.bw_providers import get_provider as bw_get_provider
-        from quill.core.bw_providers import provider_readiness as bw_provider_readiness
-        from quill.core.bw_providers import recommended_provider_id as bw_recommended_provider_id
-        from quill.core.bw_speech import downloaded_model_ids as bw_downloaded_model_ids
-        from quill.core.bw_speech import faster_whisper_status
-        from quill.core.bw_speech import list_models as bw_list_models
-
         settings = self.settings
         notification_count = len(getattr(self, "_notifications", []))
         active_tasks = int(getattr(self, "_background_task_count", 0))
@@ -9497,40 +9487,14 @@ class MainFrame(
             ("Overview", "Notifications queued", str(notification_count)),
         ]
 
+        whisper_settings = None
         if self.features.is_enabled("core.bw_whisperer"):
-            bw_mode = str(getattr(settings, "bw_provider_mode", "local_first"))
-            bw_local_first = bw_mode == "local_first"
-            bw_provider_id = str(getattr(settings, "bw_provider_id", "local_whisper"))
-            bw_provider = bw_get_provider(bw_provider_id, include_cloud=True)
-            bw_recommended_provider = bw_recommended_provider_id(local_first=bw_local_first)
-            bw_recommended_provider_spec = bw_get_provider(
-                bw_recommended_provider, include_cloud=True
+            whisper_settings = (
+                str(getattr(settings, "bw_provider_mode", "local_first")),
+                str(getattr(settings, "bw_provider_id", "local_whisper")),
+                str(getattr(settings, "bw_speech_selection_mode", "recommended")),
+                str(getattr(settings, "bw_speech_model_id", "whisper-base")),
             )
-            bw_ready = bw_provider_readiness(bw_provider_id, local_first=bw_local_first)
-            bw_models = bw_list_models()
-            bw_downloaded = bw_downloaded_model_ids()
-            bw_engine_ok, bw_engine_status = faster_whisper_status()
-            for name, value in [
-                ("Provider mode", "Local-first" if bw_local_first else "Cloud-first"),
-                ("Configured provider", bw_provider.name if bw_provider else bw_provider_id),
-                (
-                    "Recommended provider",
-                    bw_recommended_provider_spec.name
-                    if bw_recommended_provider_spec
-                    else bw_recommended_provider,
-                ),
-                ("Provider readiness", "Ready" if bw_ready.ready else "Needs setup"),
-                ("Model mode", str(getattr(settings, "bw_speech_selection_mode", "recommended"))),
-                (
-                    "Configured speech model",
-                    str(getattr(settings, "bw_speech_model_id", "whisper-base")),
-                ),
-                ("Whisper models downloaded", f"{len(bw_downloaded)} of {len(bw_models)}"),
-                ("faster-whisper engine", "Ready" if bw_engine_ok else "Not installed"),
-                ("Engine detail", bw_engine_status),
-                ("Last refresh", datetime.now(UTC).isoformat()),
-            ]:
-                status_rows.append(("QUILL Whisperer", name, str(value)))
 
         for name, value in [
             ("Engine", settings.read_aloud_engine),
@@ -9586,6 +9550,7 @@ class MainFrame(
             "Open Tools > Support > Show Notifications for detailed alerts and outcomes.",
         ]
         return {
+            "whisper_settings": whisper_settings,
             "status_rows": status_rows,
             "task_rows": task_rows,
             "feature_rows": feature_rows,
