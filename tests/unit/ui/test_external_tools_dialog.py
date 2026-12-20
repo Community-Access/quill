@@ -130,3 +130,49 @@ def test_copy_install_command_does_not_probe_again(wx_session_app, monkeypatch) 
     finally:
         frame.Destroy()
     assert host.copied == [TOOL_DEFINITIONS[0].install_command]
+
+
+def _open_wizard(dialog: Any) -> None:
+    for child in dialog.GetChildren():
+        if isinstance(child, wx.Button) and child.GetLabel() == "Open Wizard":
+            child.ProcessEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, child.GetId()))
+
+
+def test_open_wizard_starts_after_the_window_closes_and_restores_focus(
+    wx_session_app,
+) -> None:
+    frame = wx.Frame(None)
+    try:
+        events: list[str] = []
+
+        def on_modal(dialog: Any) -> int:
+            _open_wizard(dialog)
+            events.append("modal-returned")
+            return wx.ID_OK
+
+        host = _host(frame, on_modal)
+        host.editor = SimpleNamespace(SetFocus=lambda: events.append("focus-editor"))
+        host.open_pandoc_wizard = lambda: events.append("wizard")
+        MainFrame.show_external_tools_dialog(host)
+    finally:
+        frame.Destroy()
+    assert events == ["modal-returned", "wizard", "focus-editor"]
+
+
+def test_a_cancelled_wizard_still_restores_focus(wx_session_app) -> None:
+    frame = wx.Frame(None)
+    try:
+        events: list[str] = []
+        host = _host(frame, lambda dialog: _open_wizard(dialog) or wx.ID_OK)
+
+        def wizard() -> None:
+            events.append("wizard")
+            raise RuntimeError("cancelled")
+
+        host.editor = SimpleNamespace(SetFocus=lambda: events.append("focus-editor"))
+        host.open_pandoc_wizard = wizard
+        with pytest.raises(RuntimeError):
+            MainFrame.show_external_tools_dialog(host)
+    finally:
+        frame.Destroy()
+    assert events == ["wizard", "focus-editor"]
