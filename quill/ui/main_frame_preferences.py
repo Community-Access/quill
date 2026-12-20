@@ -1206,6 +1206,20 @@ class PreferencesMixin:
                                 self._set_status(f"Could not read settings from {source.name}")
                                 return
                             imported, report = import_onto_current(raw, self.settings)
+                            # Nothing is replaced, and the edits made in this
+                            # dialog stay put, until the user says yes.
+                            if (
+                                self._show_message_box(
+                                    f"Import settings from {source.name}? This replaces your"
+                                    " current settings with the ones in the file, and discards"
+                                    " any changes you have made in this dialog that are not"
+                                    " yet applied.",
+                                    "Import Settings",
+                                    wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
+                                )
+                                != wx.YES
+                            ):
+                                return
                             action["mode"] = "import"
                             action["imported"] = imported
                             # The report of what changed, not a wizard asking one at a time.
