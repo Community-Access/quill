@@ -66,7 +66,7 @@ class _TraySearchDialog:
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._btn_paste = wx.Button(self.dialog, wx.ID_OK, "&Paste")
-        btn_cancel = wx.Button(self.dialog, wx.ID_CANCEL, "&Cancel")
+        btn_cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         btn_row.AddStretchSpacer(1)
         btn_row.Add(self._btn_paste, 0, wx.RIGHT, 4)
         btn_row.Add(btn_cancel, 0)
