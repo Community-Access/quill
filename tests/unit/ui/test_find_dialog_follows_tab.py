@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from quill.ui import find_dialog
+from quill.ui.find_dialog import QuillFindDialog
 
 
 class _Editor:
@@ -105,3 +106,29 @@ def test_closing_after_the_opening_tab_was_destroyed_still_closes(opened) -> Non
 
     assert controller._quill_find_dialog is None
     assert tab_b.focused
+
+
+def test_large_replace_all_only_touches_matches_in_a_rich_tab(opened):
+    from quill.core.find_model import FindQuery
+
+    controller, _, rich = opened
+    controller.editor = rich
+    controller._current_editor_mode = lambda: "rich"
+    rich.text = "Heading " + "one bold " * 101 + "Footer"
+    edits = []
+    replace = rich.Replace
+
+    def record(start, end, value):
+        edits.append(rich.text[start:end])
+        replace(start, end, value)
+
+    rich.Replace = record
+    dialog = SimpleNamespace(
+        _host=controller._quill_find_dialog.host,
+        _build_query=lambda: FindQuery("one"),
+        _translated_replacement=lambda: "three",
+        _remember_for_global_repeat=lambda query: None,
+    )
+    QuillFindDialog.replace_everywhere(dialog)
+    assert rich.text == "Heading " + "three bold " * 101 + "Footer"
+    assert edits == ["one"] * 101
