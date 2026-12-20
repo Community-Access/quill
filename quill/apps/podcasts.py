@@ -454,9 +454,7 @@ class PodcastsAppFrame(
         if code == wx.WXK_F2:
             self._on_library_rename_key()
             return
-        if code in (wx.WXK_UP, wx.WXK_DOWN) and event.AltDown():
-            self._on_library_move_show(-1 if code == wx.WXK_UP else 1)
-            return
+        # Row moves are handled before native menu accelerators in the frame hook.
         if code == wx.WXK_LEFT and not self._library_find_active():
             tree = self._shows_tree
             item = tree.GetSelection()

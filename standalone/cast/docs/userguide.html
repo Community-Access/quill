@@ -929,9 +929,9 @@ most people. If you live in the Play Queue and rarely open the Inbox,
 put the Play Queue at the top. Go to the Places list, arrow to a place,
 and then:</p>
 <ul>
-<li><strong>Alt+Shift+Up</strong> and <strong>Alt+Shift+Down</strong>
-move it, and Cast says where it went: “Continue Listening moved to
-first.”</li>
+<li><strong>Alt+Up</strong> and <strong>Alt+Down</strong> move it one
+place. <strong>Alt+Shift+Up</strong> and <strong>Alt+Shift+Down</strong>
+still work. Cast gives the new position once.</li>
 <li><strong>Delete</strong> hides a place you never use. Its key still
 works, and Ctrl+Z brings it back straight away.</li>
 <li><strong>F2</strong> gives it your own name. Call the Inbox “Morning
@@ -940,11 +940,11 @@ pile” if you like. Cast remembers.</li>
 what the whole place can do, such as Clear Entire Queue in the Play
 Queue or Mark All as Played in the Inbox. The same menu has
 <strong>Rename This Place…</strong>, <strong>Hide This Place</strong>,
-<strong>Move Up</strong> and <strong>Move Down</strong>, in case you
-forget the keys, and <strong>Places…</strong> at the bottom for the
-whole list at once. On a list of episodes, such as the Inbox or the Play
-Queue, it also has <strong>Choose Columns…</strong>, which Chapter 6,
-Making Cast yours, explains.</li>
+<strong>Arrange</strong> for moving one place and
+<strong>Places…</strong> for the whole list at once. On a list of
+episodes, such as the Inbox or the Play Queue, it also has
+<strong>Choose Columns…</strong>, which Chapter 6, Making Cast yours,
+explains.</li>
 </ul>
 <p>To rearrange everything in one go, choose <strong>View &gt;
 Places</strong> (Ctrl+Shift+G). You can move, hide, show and rename
@@ -1151,10 +1151,9 @@ folder.</li>
 or folder into your own order.</li>
 <li><strong>Shift+F10</strong> opens the menu for the row you are on. On
 a podcast it has <strong>Play Next Episode</strong>, Add to Favorites,
-Move to Folder, <strong>Move Up in Custom Order</strong> and
-<strong>Move Down in Custom Order</strong>, Download All Episodes,
-Remove All Downloads, Remove All Episodes, Feed Credentials for a
-private feed, Unfollow and New Folder. On a folder it has <strong>Rename
+Move to Folder, <strong>Arrange</strong>, Download All Episodes, Remove
+All Downloads, Remove All Episodes, Feed Credentials for a private feed,
+Unfollow and New Folder. On a folder it has <strong>Rename
 Folder…</strong>, Delete Folder, New Folder and Add Podcast. On an
 episode inside an open podcast it has <strong>Play Episode</strong>, and
 either Download Episode or, once it is saved, Stop and <strong>Remove
@@ -3734,23 +3733,49 @@ episode from each podcast in it and starts playing. One from each keeps
 the queue a sensible length.</li>
 <li><strong>Add All to Queue</strong>, for every unplayed episode in
 it.</li>
-<li><strong>Move Up</strong> and <strong>Move Down</strong>, which move
-the folder among its neighbours. Cast tells you where it is now, such as
-“News, 2 of 5”.</li>
+<li><strong>Arrange</strong> moves the folder among its neighbours. Cast
+tells you the new position, such as “News, 2 of 5”.</li>
 <li><strong>Export This Folder as OPML…</strong>, to share one folder
 and what is inside it with another computer or another person.</li>
 </ul>
 <p>If you would rather be walked through it, Help &gt; Tutorials has a
 lesson called <strong>Arrange a library that has grown</strong>.</p>
+<h4 id="arrange-a-place-podcast-or-folder">Arrange a place, podcast or
+folder</h4>
+<p>Start on the row in Places or in the Podcasts tree. Press
+<strong>Shift+F10</strong> and open <strong>Arrange</strong>, or use
+<strong>View &gt; Arrange</strong>. Every move keeps the row selected.
+The next arrow takes you to its new neighbour. Cast saves your order
+with your library.</p>
+<ul>
+<li><strong>Alt+Up</strong> or <strong>Alt+Down</strong> moves one step.
+<strong>Alt+Home</strong> goes to the top and <strong>Alt+End</strong>
+to the bottom.</li>
+<li>For a long list, press <strong>Alt+Shift+Home</strong> for
+<strong>Move to Position…</strong>. Choose <strong>Top</strong>,
+<strong>Bottom</strong> or <strong>Position number</strong>. For a
+number, press Tab, replace the selected number and press Enter. Count
+visible rows from one, within the same parent. Escape keeps your place
+and order. Choosing the current number also leaves the order alone.</li>
+<li>To find the destination by listening, press <strong>Ctrl+X</strong>
+on a row. Nothing leaves the list or goes onto the clipboard. Arrow to
+another row and press <strong>Ctrl+V</strong> to drop after it or
+<strong>Ctrl+Shift+V</strong> to drop before it. <strong>Escape</strong>
+cancels a pickup. In the tree you can expand another folder and drop
+beside a row inside it. To move a podcast into an empty folder, use
+<strong>Move to Folder…</strong> without picking it up.</li>
+</ul>
+<p>For example, pick up Downloads, arrow to Inbox and press Ctrl+V. Cast
+tells you where Downloads landed. Hidden and disabled places do not
+count. In a text field the usual Cut and Paste keys still edit text.</p>
 <h4 id="choosing-the-order-of-your-podcasts">Choosing the order of your
 podcasts</h4>
 <p>View &gt; <strong>Sort Podcasts</strong> offers <strong>Ascending (A
 to Z)</strong>, <strong>Descending (Z to A)</strong>, or <strong>Custom
-Order</strong>, and the menu always shows which one is in use. Custom
-Order is the one you build yourself. The first time you press Alt+Up or
-Alt+Down in the Podcasts place, Cast switches to Custom Order for you,
-starting from the order you were looking at, so nothing jumps
-around.</p>
+Order</strong>, and the menu always shows which one is in use. The first
+move in the Podcasts tree starts Custom Order from the rows you see,
+even in descending order. Picking up a row alone leaves sorting
+unchanged. Only a drop in another branch changes the parent.</p>
 <h4 id="choosing-how-the-library-looks">Choosing how the library
 looks</h4>
 <p>A long library is easier to move around when it is shaped the way you
@@ -8429,7 +8454,15 @@ Enter.</p>
 </tr>
 <tr>
 <td>Move a place up or down</td>
-<td>Alt+Shift+Up, Alt+Shift+Down</td>
+<td>Alt+Up, Alt+Down or Alt+Shift+Up, Alt+Shift+Down</td>
+</tr>
+<tr>
+<td>Move to top, bottom or position</td>
+<td>Alt+Home, Alt+End or Alt+Shift+Home</td>
+</tr>
+<tr>
+<td>Pick up, drop after, drop before, cancel</td>
+<td>Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape</td>
 </tr>
 <tr>
 <td>Hide a place</td>
@@ -8477,6 +8510,14 @@ Enter.</p>
 <tr>
 <td>Move a podcast or folder in your own order</td>
 <td>Alt+Up, Alt+Down</td>
+</tr>
+<tr>
+<td>Move to top, bottom or position</td>
+<td>Alt+Home, Alt+End or Alt+Shift+Home</td>
+</tr>
+<tr>
+<td>Pick up, drop after, drop before, cancel</td>
+<td>Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape</td>
 </tr>
 <tr>
 <td>Bring back an unfollowed podcast</td>

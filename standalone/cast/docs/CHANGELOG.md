@@ -15,6 +15,14 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Arrange a place, podcast or folder (2026-12-19)
+
+Open **Arrange** from a row or from **View**. Move to the top, bottom
+or a numbered position. To move by listening, press **Ctrl+X**, find the
+destination and press **Ctrl+V** to drop after it or **Ctrl+Shift+V** to
+drop before it. Escape cancels. Cast keeps the moved row selected and
+tells you its new position. Existing move keys still work.
+
 ### Find speakers: a more accurate model, and who talked how long (2026-12-16)
 
 - **A new speaker model.** Find speakers now uses NVIDIA's Nemotron-3

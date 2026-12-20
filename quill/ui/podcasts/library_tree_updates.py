@@ -393,6 +393,8 @@ def reload_tree(host: Any, *, keep_key: tuple[Any, ...] | None = None) -> None:
             host._cast_tree_mutating = True
             try:
                 write(tree.SelectItem, item)
+                if keep_key is not None:
+                    tree.EnsureVisible(item)
             finally:
                 host._cast_tree_mutating = False
 

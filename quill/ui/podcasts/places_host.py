@@ -316,15 +316,10 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         self._announce(f"Renamed to {name}.")  # type: ignore[attr-defined]
 
     def _move_place(self, place_id: str, delta: int) -> None:
-        layout = self._places_layout()
-        moved = places_model.move(layout, place_id, delta)
-        if moved == layout:
-            self._announce("It is already at the end.")  # type: ignore[attr-defined]
-            return
-        self._save_places_layout(moved)
-        self._rebuild_places(keep=place_id)
-        name = places_model.label(self._podcast_library, place_id)  # type: ignore[attr-defined]
-        self._announce(places_model.move_sentence(moved, place_id, name))  # type: ignore[attr-defined]
+        from quill.ui.podcasts.arrange import run
+
+        if self._places.selected == place_id:
+            run(self, "up" if delta < 0 else "down", "places")
 
     def _on_place_menu(self, place_id: str) -> None:
         from quill.ui.podcasts.context_menus import place_menu

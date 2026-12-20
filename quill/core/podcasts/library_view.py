@@ -187,6 +187,8 @@ def library_nodes(
 def _library_nodes(
     library: Any, shows: list[Any], *, unheard: dict[str, int] | None = None
 ) -> list[Node]:
+    from quill.core.podcasts.arrange_tree import FLAT, LOOSE, ROOT, project, scope_for
+
     layout = str(setting(library, "library_layout"))
     counts = str(setting(library, "library_counts"))
     opened = str(setting(library, "library_folders_open")) == "open"
@@ -200,7 +202,7 @@ def _library_nodes(
         return Node("show", show.id, _show_label(library, show, unheard.get(show.id, 0), counts))
 
     if layout == "podcasts_only":
-        return [show_node(show) for show in shows]
+        return project(library, FLAT, [show_node(show) for show in shows])
 
     known = {folder.id for folder in library.folders}
     from quill.core.podcasts.folder_membership import placements
@@ -235,13 +237,16 @@ def _library_nodes(
             )
             sub = folder_nodes(folder.id)
             members = [show_node(s) for s in members_by_folder[folder.id]]
-            node.children = _arrange(sub, members, layout)
+            node.children = project(
+                library, scope_for(folder.id, layout), _arrange(sub, members, layout)
+            )
             nodes.append(node)
         return nodes
 
     top_folders = folder_nodes(None)
     loose = [show_node(show) for show in loose_shows]
     if layout == "folders_only":
+        top_folders = project(library, ROOT, top_folders)
         if loose:
             podcasts = len(loose)
             heard = sum(unheard.get(node.id, 0) for node in loose)
@@ -250,14 +255,14 @@ def _library_nodes(
                     "folder",
                     NO_FOLDER,
                     _folder_label(NO_FOLDER_LABEL, podcasts, heard, counts),
-                    children=loose,
+                    children=project(library, LOOSE, loose),
                     open=False,
                 )
             )
         for node in top_folders:
             node.open = False  # folders only: the top level is the point
         return top_folders
-    return _arrange(top_folders, loose, layout)
+    return project(library, ROOT, _arrange(top_folders, loose, layout))
 
 
 def _arrange(folders: list[Node], shows: list[Node], layout: str) -> list[Node]:
