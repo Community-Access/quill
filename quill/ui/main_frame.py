@@ -12288,7 +12288,10 @@ class MainFrame(
     def insert_snippet(self) -> None:
         snippet = self._prompt_for_snippet()
         if snippet is None:
-            self._set_status("No snippets available. Open Manage Snippets to add one.")
+            if self._snippet_library.snippets:
+                self._set_status("Insert snippet cancelled")
+            else:
+                self._set_status("No snippets available. Open Manage Snippets to add one.")
             return
         try:
             rendered = self._render_snippet_with_prompts(snippet)
