@@ -2373,6 +2373,12 @@ class MainFrame(
         self._ipc_timer = timer
 
     def _on_ipc_timer(self, _event: object) -> None:
+        # A Send to / second-launch request must not open a file, start OCR or
+        # start reading under a dialog the listener is answering. Leave the
+        # queue untouched (drain_open_requests is what consumes it) so the
+        # request is dispatched on the first poll after the dialog closes.
+        if len(modal_stack.stack_of(self)):
+            return
         requests = drain_open_requests()
         if not requests:
             return
