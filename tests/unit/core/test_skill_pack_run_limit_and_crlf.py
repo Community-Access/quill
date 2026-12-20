@@ -6,14 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from quill.core.skill_pack import (
-    MAX_RUNS_PER_STEP,
-    SQP_SCHEMA,
-    SkillRunLimitError,
-    parse_skill,
-    run_skill,
-    validate_skill,
-)
+from quill.core.skill_pack import SQP_SCHEMA, parse_skill, run_skill, validate_skill
+from quill.core.skill_run_limit import MAX_RUNS_PER_STEP, SkillRunLimitError
 from quill.core.skill_store import SkillStore
 
 # Step 2's condition always sends the run back to step 1: an endless loop.

@@ -12,7 +12,8 @@ import threading
 from types import SimpleNamespace
 from typing import Any
 
-from quill.core.skill_pack import MAX_RUNS_PER_STEP, SQP_SCHEMA, parse_skill
+from quill.core.skill_pack import SQP_SCHEMA, parse_skill
+from quill.core.skill_run_limit import MAX_RUNS_PER_STEP
 
 _LOOPING = f"""\
 ---
