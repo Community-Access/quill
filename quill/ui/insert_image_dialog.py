@@ -31,7 +31,7 @@ import wx
 
 from quill.core.inline_image_alt import build_image_markdown
 from quill.ui.accessible_group import describe_group
-from quill.ui.dpi import dip, dip_size
+from quill.ui.dpi import dip_size
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +67,7 @@ class InsertImageDialog:
         self.dialog = wx.Dialog(
             parent, title="Insert Image", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
-        self.dialog.SetMinSize(wx.Size(dip(self.dialog, 480), 320 if html_mode else 260))
+        self.dialog.SetMinSize(dip_size(self.dialog, 480, 320 if html_mode else 260))
         root = wx.BoxSizer(wx.VERTICAL)
 
         root.Add(
