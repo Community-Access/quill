@@ -145,7 +145,9 @@ def load_scope_dictionary(
     words: set[str] = set()
     for line in text.splitlines():
         token = line.strip().strip("[],").strip().strip('"').strip("'").strip().lower()
-        if any(ch.isalnum() for ch in token):
+        # One entry is one token: a line with whitespace inside it ("{{{ not
+        # json at all") is garbage from a broken file, not a taught word.
+        if any(ch.isalnum() for ch in token) and not any(ch.isspace() for ch in token):
             words.add(token)
     if words:
         logger.warning(
