@@ -230,6 +230,31 @@ class SuggestionListMixin(SuggestionWatchMixin):
     _intellisense_suggestions: list[IntellisenseSuggestion] = []  # noqa: RUF012 - replaced, never mutated
     _intellisense_guard: bool = False
 
+    _surrounding_words: tuple[str, str, set[str]] | None = None
+
+    def _prediction_words(self, text: str, cursor: int) -> set[str]:
+        """Reuse surrounding vocabulary only while both sides still match."""
+        start = end = cursor
+        while start > 0 and not text[start - 1].isspace():
+            start -= 1
+        while end < len(text) and not text[end].isspace():
+            end += 1
+        cached = self._surrounding_words
+        if (
+            cached is None
+            or len(cached[0]) != start
+            or len(cached[1]) != len(text) - end
+            or not text.startswith(cached[0])
+            or not text.endswith(cached[1])
+        ):
+            before, after = text[:start], text[end:]
+            cached = self._surrounding_words = (
+                before,
+                after,
+                collect_document_words(before + after),
+            )
+        return cached[2] | collect_document_words(text[start:end])
+
     # -- opening and refreshing --------------------------------------------- #
 
     def _show_intellisense_popup(self, *, manual: bool) -> bool:
@@ -245,6 +270,7 @@ class SuggestionListMixin(SuggestionWatchMixin):
         cursor = text_index(text, self._suggest_caret())
         alias = code_language_for(self._suggest_path())
         if alias is not None:
+            self._surrounding_words = None
             # A code file: its own names, with their kinds (layer 1), then
             # the rest of the project's (layer 2) while there is room.
             context, suggestions = build_code_suggestions(
@@ -255,7 +281,7 @@ class SuggestionListMixin(SuggestionWatchMixin):
                     text, context.fragment, {item.label for item in suggestions}
                 )
         else:
-            dictionary = self._suggest_dictionary() | collect_document_words(text)
+            dictionary = self._suggest_dictionary() | self._prediction_words(text, cursor)
             context, suggestions = build_intellisense_suggestions(
                 text, cursor, dictionary, limit=SUGGESTION_LIMIT
             )
@@ -350,6 +376,7 @@ class SuggestionListMixin(SuggestionWatchMixin):
         self._show_intellisense_popup(manual=popup_visible)
 
     def _hide_intellisense_popup(self) -> None:
+        self._surrounding_words = None
         popup = self._suggest_popup(create=False)
         if popup is not None:
             popup.hide()
