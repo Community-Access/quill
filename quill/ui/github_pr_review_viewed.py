@@ -48,14 +48,19 @@ class GitHubPullReviewViewedMixin:
 
         return TokenApi(getattr(self._client._provider, "token", None))  # noqa: SLF001
 
-    def _in_background(self, work: Callable[[], Any], done: Callable[[Any], None]) -> None:
+    def _in_background(
+        self,
+        work: Callable[[], Any],
+        done: Callable[[Any], None],
+        failed: Callable[[str], None] | None = None,
+    ) -> None:
         wx = self._wx
 
         def run() -> None:
             try:
                 result = work()
             except Exception as exc:  # noqa: BLE001 - said on the UI thread
-                wx.CallAfter(self._viewed_failed, str(exc))
+                wx.CallAfter(failed or self._viewed_failed, str(exc))
                 return
             wx.CallAfter(done, result)
 
@@ -165,6 +170,7 @@ class GitHubPullReviewViewedMixin:
         def background(_name: str, work: Callable[[], Any], done: Callable[[Any], None]) -> None:
             self._in_background(work, done)
 
+        drafts = self.__dict__.setdefault("_unposted_file_comments", {})
         body = compose_comment(
             self.dialog,
             show_modal_dialog,
@@ -173,6 +179,7 @@ class GitHubPullReviewViewedMixin:
             repository=self._repo,
             background=background,
             say=self._announce,
+            text=drafts.get(path, ""),
         )
         if not body:
             return
@@ -186,4 +193,16 @@ class GitHubPullReviewViewedMixin:
             )
             return f"Comment posted on {path}."
 
-        self._in_background(post, self._announce)
+        def posted(said: str) -> None:
+            drafts.pop(path, None)
+            self._announce(said)
+
+        def not_posted(message: str) -> None:
+            # Its own failure path: this was a comment, not a viewed-state change,
+            # and the text is kept so the next Comment on This File starts from it.
+            drafts[path] = body
+            said = f"The comment on {path} was not posted: {message} Your text is kept."
+            self._status.SetLabel(said)
+            self._announce(said)
+
+        self._in_background(post, posted, not_posted)
