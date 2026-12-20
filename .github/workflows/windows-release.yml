@@ -200,7 +200,7 @@ jobs:
         if: steps.channel.outputs.feed == 'true'
         run: python -m pip install PyNaCl==1.6.2
       - name: Create GitHub release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
         with:
           name: "QUILL for All ${{ github.ref_name }}${{ steps.channel.outputs.label }}"
           body_path: release-body.md
