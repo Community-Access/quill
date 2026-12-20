@@ -143,6 +143,10 @@ class QuillScribeHost:
 
         return wx.GetActiveWindow() or self._mf.frame
 
+    def scribe_owner_window(self) -> Any:
+        """The window whose closing releases this host's controller."""
+        return getattr(self._mf, "frame", None)
+
     def scribe_announce(self, text: str) -> None:
         self._mf._announce(text)
         self._after.said(text)
