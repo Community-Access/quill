@@ -94,15 +94,21 @@ class BRFPageMap:
 
         Clamps to the first / last page when ``char_offset`` falls
         outside the document (a common case when the caret is at EOF).
+
+        Pages are half-open: a page owns every offset from its own start up
+        to the next page's start. In calculated mode a page ends exactly where
+        the next begins, so a closed range handed a page's first character to
+        the page before it (#2903); a form feed still belongs to the page it
+        terminates, because the next page starts one past it.
         """
         if not self.pages:
             raise IndexError("page map is empty")
-        if char_offset <= self.pages[0].start_offset:
-            return self.pages[0]
+        found = self.pages[0]
         for page in self.pages:
-            if page.start_offset <= char_offset <= page.end_offset:
-                return page
-        return self.pages[-1]
+            if page.start_offset > char_offset:
+                break
+            found = page
+        return found
 
     def page_index_for(self, one_based_page: int) -> BRFPage:
         """Return the 1-based ``one_based_page`` page, clamped to the valid range."""
