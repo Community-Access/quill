@@ -52,6 +52,9 @@ def export_keyboard_pack(
 def import_keyboard_pack(source: Path) -> tuple[str, str, dict[str, str]]:
     """Read a .kqp file. Return (name, description, merged_keymap).
 
+    The pack's bindings are merged over the user's current keymap, not over
+    the defaults: only the commands the pack names change.
+
     Raises ValueError if the file is missing, malformed, uses an unsupported
     kqp_version, or fails the kqp validator.  The merged keymap is persisted
     via save_keymap *only* after validation succeeds (finding #42: a bad
@@ -80,6 +83,11 @@ def import_keyboard_pack(source: Path) -> tuple[str, str, dict[str, str]]:
     if issues:
         joined = "; ".join(issues)
         raise ValueError(f"{source.name} failed keyboard pack validation: {joined}")
-    merged = _keymap.merge_keymaps(bindings)
+    # A pack is a delta of deliberate choices written by a current-epoch build,
+    # so it is applied as one over the user's own keymap (#3047): its unbindings
+    # and swaps hold, and commands it does not name keep their assignments.
+    from quill.core.keymap_import import merge_imported_bindings
+
+    merged = merge_imported_bindings(bindings)
     _keymap.save_keymap(merged)
     return name, description, merged
