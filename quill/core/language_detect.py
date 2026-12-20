@@ -30,6 +30,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from itertools import islice
 
 # Profile names this detector can return (must match language_profile names).
 HTML = "HTML"
@@ -210,13 +211,21 @@ def _looks_like_json(sample: str) -> float:
 
 def _raw_scores(sample: str) -> dict[str, float]:
     scores: dict[str, float] = {}
+    # Match line rules against a single line so whitespace cannot span a
+    # paragraph. Keep indentation on nonblank lines for Markdown detection.
+    lines = [line for line in sample.splitlines() if line.strip()]
     for rule in _RULES:
         if rule.per_line:
-            count = sum(1 for _ in rule.pattern.finditer(sample))
+            count = 0
+            for line in lines:
+                if rule.pattern.match(line):
+                    count += 1
+                    if count == rule.cap:
+                        break
         else:
-            count = len(rule.pattern.findall(sample))
+            count = sum(1 for _ in islice(rule.pattern.finditer(sample), rule.cap))
         if count:
-            scores[rule.lang] = scores.get(rule.lang, 0.0) + rule.weight * min(count, rule.cap)
+            scores[rule.lang] = scores.get(rule.lang, 0.0) + rule.weight * count
     json_score = _looks_like_json(sample)
     if json_score:
         scores[JSON_] = scores.get(JSON_, 0.0) + json_score
