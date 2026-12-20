@@ -280,6 +280,24 @@ def test_post_failure_is_said_not_claimed(comments) -> None:
     assert window._body.GetValue() == "x"
 
 
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        (CommitComment(2, "me", "2026-11-07", "Why?"), "Comment posted on the whole commit."),
+        (GitHubItemsError("Denied."), "The comment was not posted. Denied."),
+    ],
+)
+def test_a_post_that_ends_after_close_is_still_reported(
+    comments, monkeypatch: pytest.MonkeyPatch, answer, expected
+) -> None:
+    window, provider, spoken = comments
+    provider.answers["add_commit_comment"] = answer
+    monkeypatch.setattr(github_commit_comments_dialog, "dialog_alive", lambda _d: False)
+    window._body.SetValue("Why?")
+    window._post(None)
+    assert spoken[-1] == expected
+
+
 def test_a_stale_comment_list_is_dropped(comments) -> None:
     window, _provider, _spoken = comments
     window._generation = 5
