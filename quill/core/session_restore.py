@@ -122,12 +122,27 @@ def read_entries(paths: object) -> tuple[SessionEntry, ...]:
         if not text or text in seen:
             continue
         seen.add(text)
-        try:
-            exists = Path(text).is_file()
-        except OSError:
-            exists = False
-        entries.append(SessionEntry(text, exists))
+        entries.append(SessionEntry(text, _is_there(text)))
     return tuple(entries)
+
+
+def _is_there(text: str) -> bool:
+    """Whether the remembered file is there, without waiting on a network path.
+
+    A path on a share, a mapped or removable drive is not probed at launch: on
+    a laptop off the office network ``is_file`` waits out the SMB timeout per
+    entry before the window is usable (#3091). It is kept as openable -- the
+    document is still usable when the share is back, and opening it reports
+    its own failure -- rather than being called missing on no evidence.
+    """
+    from quill.core.recent import safe_to_probe
+
+    try:
+        if not safe_to_probe(text):
+            return True
+        return Path(text).is_file()
+    except (OSError, ValueError):
+        return False
 
 
 def openable(entries: tuple[SessionEntry, ...]) -> tuple[SessionEntry, ...]:

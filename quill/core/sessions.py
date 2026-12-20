@@ -28,10 +28,11 @@ def load_recent_sessions() -> list[Path]:
 
 
 def add_recent_session(path: Path, limit: int) -> list[Path]:
-    normalized = path.resolve()
-    existing = [entry.resolve() for entry in load_recent_sessions()]
-    deduped = [entry for entry in existing if entry != normalized]
-    updated = [normalized, *deduped][:limit]
+    # Compared without resolve(): a remembered session on an offline share
+    # must not stall every save for the SMB timeout (#3091).
+    from quill.core.recent import dedupe_prepend
+
+    updated = dedupe_prepend(path, load_recent_sessions(), limit)
     write_json_atomic(recent_sessions_path(), [str(entry) for entry in updated])
     return updated
 
