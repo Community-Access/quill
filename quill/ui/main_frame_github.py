@@ -211,14 +211,24 @@ class GitHubRemoteMixin(GitHubAccountsMixin):
         )
         from quill.ui.github_repository_browser_dialog import GitHubRepositoryBrowserDialog
 
-        result = GitHubRepositoryBrowserDialog(
-            self.frame,
-            provider=provider,
-            identity_label=identity_label,
-            announce_cb=self._announce,
-        ).show()
+        try:
+            result = GitHubRepositoryBrowserDialog(
+                self.frame,
+                provider=provider,
+                identity_label=identity_label,
+                announce_cb=self._announce,
+            ).show()
+        except BaseException:
+            provider.close()
+            raise
         if result is None:
+            # The provider is ours until a download takes it over; cancelling
+            # leaves nothing else to close it.
+            provider.close()
             self._set_status("GitHub browse cancelled")
+            editor = getattr(self, "editor", None)
+            if editor is not None:
+                editor.SetFocus()
             return
         self._github_open_file(provider, result, identity)
 
