@@ -47,6 +47,13 @@ FACE_DETECTION_STOPPED = (
     "Face detection stopped answering, so framing advice has stopped. "
     "Close the camera check and open it again, or restart the computer if it keeps happening."
 )
+#: #3409: the detector could not be created at all -- a missing Windows
+#: component, never "no face", so it names what to do rather than where to sit.
+FACE_DETECTION_UNAVAILABLE = (
+    "Windows face detection is not available on this computer, so there is no framing "
+    "advice. The camera itself still works. On a Windows N edition, add the Media Feature "
+    "Pack in Settings, Apps, Optional features, then check the camera again."
+)
 
 
 def probe_capabilities(ffmpeg: str) -> Capabilities:
@@ -273,9 +280,12 @@ class FaceWatcher:
         width, height = FACE_FRAME_SIZE
         try:
             detector = FaceDetector()
-        except FaceDetectionError as error:
+        except (FaceDetectionError, OSError, ValueError) as error:
+            # #3409: a missing component used to surface as a bare ValueError
+            # that ended this thread silently; every way of failing to start is
+            # now the one actionable state, distinct from "no face in view".
             self.error = str(error)
-            self.on_framing(Framing(0, f"Face detection is unavailable: {error}"))
+            self.on_framing(Framing(0, FACE_DETECTION_UNAVAILABLE, final=True))
             return
         # A detector that stops answering is replaced, not asked again, and after
         # three failures in a row the advice stops with one sentence rather than
@@ -300,7 +310,7 @@ class FaceWatcher:
                             raise FaceDetectionError(str(error))
                         detector = FaceDetector()
                     except FaceDetectionError:
-                        self.on_framing(Framing(0, FACE_DETECTION_STOPPED))
+                        self.on_framing(Framing(0, FACE_DETECTION_STOPPED, final=True))
                         return
                     continue
                 failures = 0

@@ -23,13 +23,13 @@ strict-typed.
 
 from __future__ import annotations
 
-import gzip
 import http.client
 import json
 import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -155,7 +155,7 @@ def _post(body: bytes) -> str:
         with urllib.request.urlopen(
             request, timeout=_TIMEOUT_SECONDS, context=verified_ssl_context()
         ) as resp:
-            payload: bytes = resp.read(_MAX_BYTES)
+            payload: bytes = resp.read(_MAX_BYTES + 1)
             encoding = str(resp.headers.get("Content-Encoding", "") or "").lower()
     except urllib.error.HTTPError as error:
         # AcoustID answers a rejected key with a 400 *and* a JSON body that says
@@ -173,12 +173,30 @@ def _post(body: bytes) -> str:
         http.client.HTTPException,
     ) as error:
         raise AcoustIdError("Could not reach AcoustID. Check the internet connection.") from error
+    if len(payload) > _MAX_BYTES:
+        raise AcoustIdError("AcoustID's answer was far larger than a lookup.")
     if encoding == "gzip":
-        try:
-            payload = gzip.decompress(payload)
-        except OSError as error:
-            raise AcoustIdError("AcoustID's answer could not be read.") from error
+        payload = _inflate(payload)
     return payload.decode("utf-8", errors="replace")
+
+
+def _inflate(data: bytes) -> bytes:
+    """Gunzip *data*, refusing more than ``_MAX_BYTES`` unpacked or a cut-off stream.
+
+    ``gzip.decompress`` has no output ceiling (a small answer can unpack to
+    gigabytes) and raises ``EOFError`` -- not ``OSError`` -- on a truncated
+    stream, which escaped the lookup as an unexplained failure.
+    """
+    unpacker = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        out = unpacker.decompress(data, _MAX_BYTES + 1)
+    except zlib.error as error:
+        raise AcoustIdError("AcoustID's answer could not be read.") from error
+    if len(out) > _MAX_BYTES or unpacker.unconsumed_tail:
+        raise AcoustIdError("AcoustID's answer was far larger than a lookup.")
+    if not unpacker.eof:
+        raise AcoustIdError("AcoustID's answer was cut off before it finished.")
+    return out
 
 
 def parse_lookup(json_text: str) -> list[Match]:

@@ -102,7 +102,8 @@ class PageStreamCandidate:
     #: Visible link text or the audio tag's nearby label, if any.
     label: str = ""
     #: The live check's verdict (:mod:`quill.core.radio.live_check`): "live",
-    #: "file", "not checked", or "" when no check was asked for.
+    #: "file", "not checked", "subscriber only" (judged from the address and
+    #: never opened, #2350), or "" when no check was asked for.
     check: str = ""
     codec: str = ""
     bitrate_kbps: int = 0

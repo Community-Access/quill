@@ -175,6 +175,7 @@ def prepare_chapter_files(
     tempo: float = 1.0,
     on_progress: Callable[[str], None] | None = None,
     cancelled: Callable[[], bool] | None = None,
+    failures: list[str] | None = None,
 ) -> list[Path]:
     """Run each source file through the enabled polish steps; returns new paths.
 
@@ -183,7 +184,10 @@ def prepare_chapter_files(
     chapter titles and natural ordering are unchanged. With nothing enabled
     the original paths come back untouched — zero cost on the default path.
     A file that fails a step keeps its previous form and the run continues;
-    polish must never sink a book. *cancelled* is asked before each file;
+    polish must never sink a book -- but it must not pass for polished either:
+    each such file is appended to *failures* as ``"<name> (<step>): <reason>"``
+    so the caller can say which chapters went out unpolished (#3289).
+    *cancelled* is asked before each file;
     when it answers true the run stops with :class:`TranscodeError` (#2896).
     """
     from quill.core.speech.ffmpeg import probe_duration_ms
@@ -199,12 +203,15 @@ def prepare_chapter_files(
             raise TranscodeError("Audiobook build cancelled.")
         current = source
         stage_dir = work_dir / f"{index:03d}"
+        step = ""
         try:
             if trim_silence_files:
+                step = "silence trim"
                 if on_progress is not None:
                     on_progress(f"Trimming silence: {source.name}")
                 current = trim_silence(current, stage_dir / f"trim_{source.name}")
             if fade_in_ms > 0 or fade_out_ms > 0:
+                step = "fades"
                 if on_progress is not None:
                     on_progress(f"Applying fades: {source.name}")
                 current = apply_fades(
@@ -215,11 +222,16 @@ def prepare_chapter_files(
                     fade_out_ms=fade_out_ms,
                 )
             if wants_tempo:
+                step = "tempo"
                 if on_progress is not None:
                     on_progress(f"Adjusting tempo: {source.name}")
                 current = apply_tempo(current, stage_dir / f"tempo_{source.name}", speed=tempo)
-        except TranscodeError:
-            pass  # keep the last good form of this file; the build goes on
+        except TranscodeError as exc:
+            # Keep the last good form of this file; the build goes on, and the
+            # caller hears which file and step did not take (#3289).
+            if failures is not None:
+                reason = str(exc.args[0]) if exc.args else str(exc)
+                failures.append(f"{source.name} ({step}): {reason}")
         # The final copy carries the ORIGINAL name so titles/order are stable.
         if current != source:
             final = stage_dir / source.name
@@ -230,6 +242,19 @@ def prepare_chapter_files(
                 pass
         prepared.append(current)
     return prepared
+
+
+def polish_failure_notes(failures: list[str], total: int) -> list[str]:
+    """The build note for files that went into a book unpolished (#3289).
+
+    Empty when every step took, so a clean build stays a clean build.
+    """
+    if not failures:
+        return []
+    return [
+        f"Polish was not applied to {len(failures)} of {total} file(s), which went "
+        "in as they were: " + "; ".join(failures)
+    ]
 
 
 def safe_chapter_filename(index: int, title: str, extension: str) -> str:

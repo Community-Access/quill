@@ -19,7 +19,6 @@ from quill.core.skill_pack import (
     SkillValidationError,
     StepResult,
     parse_skill,
-    run_skill,
     validate_skill,
 )
 from quill.ui.dialog_contract import (
@@ -50,10 +49,6 @@ def open_skill_library(controller: object) -> None:
     dlg.dialog.CenterOnParent()
     controller._show_modal_dialog(dlg.dialog, "Skill Library")  # type: ignore[attr-defined]
     dlg.close()
-
-
-class _SkillCancelled(Exception):
-    pass
 
 
 class SkillLibraryDialog:
@@ -250,7 +245,6 @@ class SkillLibraryDialog:
         ollama_url = getattr(self._settings, "ollama_base_url", "") or "http://localhost:11434"
         base_url = ollama_url if provider_id.startswith("ollama") else ""
 
-        total = len(pack.steps)
         self._cancel_event.clear()
         self._running = True
         self._run_btn.SetLabel("&Cancel")
@@ -259,34 +253,22 @@ class SkillLibraryDialog:
             self._set_status(msg)
             self.dialog.Layout()
 
-        def worker() -> None:
-            step_n = [0]
+        from quill.ui.library_worker import start_skill
 
-            def send_fn(prompt: str) -> str:
-                n = step_n[0] + 1
-                step_n[0] = n
-                heading = pack.steps[n - 1].heading if n <= len(pack.steps) else ""
-                status = f"Running step {n} of {total}"
-                if heading:
-                    status += f": {heading}"
-                wx.CallAfter(_update_step_status, status + "...")
-                if self._cancel_event.is_set():
-                    raise _SkillCancelled()
-                return send_prompt(
-                    provider_id, model_id, prompt, api_key=api_key, base_url=base_url
-                )
+        def send(prompt: str) -> str:
+            return send_prompt(provider_id, model_id, prompt, api_key=api_key, base_url=base_url)
 
-            try:
-                results = run_skill(pack, ctx, send_fn)
-                wx.CallAfter(self._on_done, pack, results)
-            except _SkillCancelled:
-                wx.CallAfter(self._on_cancelled)
-            except Exception as exc:
-                wx.CallAfter(self._on_error, str(exc))
-
-        threading.Thread(  # GATE-40-OK: skill pack worker; bounded by steps.
-            target=worker, daemon=True
-        ).start()
+        start_skill(
+            self,
+            pack,
+            ctx,
+            self._cancel_event,
+            send,
+            _update_step_status,
+            self._on_done,
+            self._on_cancelled,
+            self._on_error,
+        )
 
     def _reset_run_button(self) -> None:
         self._running = False
@@ -421,6 +403,8 @@ class SkillLibraryDialog:
         self.dialog.ShowModal()
 
     def close(self) -> None:
+        self._closed = True
+        self._cancel_event.set()
         # open_skill_library() runs the modal loop via _show_modal_dialog and
         # then calls close(); the Close button and the window-close handler also
         # call close(). End the modal loop if we are still in it; otherwise the

@@ -10677,7 +10677,7 @@ class MainFrame(
         import threading
 
         from quill.core.ai import cloud_tts
-        from quill.core.ai.tts import TTSError
+        from quill.core.ai.tts import TTSCancelledError
 
         provider, model, voice, speed, api_key, key_hint = self._resolve_ai_tts_config()
         if not api_key:
@@ -10715,8 +10715,11 @@ class MainFrame(
                 )
                 if not stop_event.is_set():
                     _wx.CallAfter(self._set_status, "AI reading complete.")
-            except TTSError as exc:
-                _wx.CallAfter(self._set_status, f"AI reading failed: {exc}")
+            except TTSCancelledError:
+                pass  # Stop (or a newer reading) already reported its own state
+            except Exception as exc:  # noqa: BLE001 - never leave "AI reading..." standing
+                if not stop_event.is_set():
+                    _wx.CallAfter(self._set_status, f"AI reading failed: {exc}")
 
         threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
 
@@ -10724,7 +10727,6 @@ class MainFrame(
         import wx
 
         from quill.core.ai import cloud_tts
-        from quill.core.ai.tts import TTSError
 
         provider, model, voice, speed, api_key, key_hint = self._resolve_ai_tts_config()
         if not api_key:
@@ -10781,7 +10783,7 @@ class MainFrame(
                     on_progress=None,
                 )
                 _wx.CallAfter(self._set_status, f"Audio exported: {written}")
-            except TTSError as exc:
+            except Exception as exc:  # noqa: BLE001 - every failure ends the export visibly
                 _wx.CallAfter(self._set_status, f"Audio export failed: {exc}")
 
         threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
