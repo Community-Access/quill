@@ -137,12 +137,22 @@ class DoNotDisturb:
         self.active = True
         return ""
 
-    def stop(self) -> None:
+    def stop(self) -> bool:
+        """Put back what was there before. False if Windows refused.
+
+        When the restore does not take, the crash-restore file is **kept** and
+        the guard stays active: the person's notifications are still off, and
+        that file is the only record of what to put back. A later
+        :meth:`stop` retries, and so does :func:`restore_after_crash` on the
+        next launch.
+        """
         if self.active and self.before is not None:
             if not _set_dnd(self.before):
                 logger.warning("Could not restore Do Not Disturb to %s", self.before)
+                return False
         self.active = False
         self._forget()
+        return True
 
     def _forget(self) -> None:
         try:
@@ -158,9 +168,20 @@ def restore_after_crash(data_dir: Path) -> bool:
         return False
     saved = read_json(path, {})
     before = saved.get("before") if isinstance(saved, dict) else None
-    restored = isinstance(before, int) and _set_dnd(before)
+    if not isinstance(before, int) or before not in (QUIET_OFF, QUIET_PRIORITY, QUIET_ALARMS):
+        # Unreadable or damaged: there is nothing safe to put back.
+        _unlink(path)
+        return False
+    if not _set_dnd(before):
+        # Keep the record so the next launch can try again.
+        logger.warning("Could not restore Do Not Disturb to %s; will retry next launch", before)
+        return False
+    _unlink(path)
+    return True
+
+
+def _unlink(path: Path) -> None:
     try:
         path.unlink()
     except OSError:
         pass
-    return bool(restored)
