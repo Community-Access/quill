@@ -144,6 +144,34 @@ def get_external_tool_status(tool_id: str) -> ExternalToolStatus:
     raise KeyError(tool_id)
 
 
+def _system_executable(name: str) -> str | None:
+    """Use only exact Windows executables under explicit absolute PATH entries."""
+    if sys.platform != "win32":
+        return shutil.which(name)
+    if not any(name in tool.executable_names for tool in TOOL_DEFINITIONS):
+        return None
+    filename = name if name.endswith(".exe") else name + ".exe"
+    try:
+        current = Path.cwd().resolve()
+    except (OSError, RuntimeError):
+        return None
+    for raw in os.get_exec_path():
+        directory = Path(raw.strip('"'))
+        if not directory.is_absolute():
+            continue
+        try:
+            folder = directory.resolve()
+            if folder == current:
+                continue
+            candidate = folder / filename
+            found = shutil.which(str(candidate))
+            if found and Path(found).resolve() == candidate:
+                return str(candidate)
+        except (OSError, RuntimeError):
+            continue
+    return None
+
+
 def detect_tool(definition: ExternalToolDefinition) -> ExternalToolStatus:
     bundled = _bundled_tool_path(definition)
     if bundled is not None:
@@ -164,7 +192,7 @@ def detect_tool(definition: ExternalToolDefinition) -> ExternalToolStatus:
             version=_tool_version(managed),
         )
     for executable_name in definition.executable_names:
-        discovered = shutil.which(executable_name)
+        discovered = _system_executable(executable_name)
         if discovered:
             return ExternalToolStatus(
                 definition=definition,
@@ -245,7 +273,7 @@ def libreoffice_executable() -> str | None:
     so the bare ``"soffice"`` argv used to fail on every standard Mac (#41).
     Returns the executable path, or None when LibreOffice is not installed.
     """
-    found = shutil.which("soffice")
+    found = _system_executable("soffice")
     if found:
         return found
     if sys.platform == "win32":
