@@ -1194,9 +1194,13 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Right | Forward | `github.workbench.forward` |
 | Alt+Shift+A | Ask How... | `github.workbench.ask_how` |
 | Alt+Shift+B | Compare With Previous | `github.workbench.compare_previous` |
+| Alt+Shift+Down | Move the issue down one place (issue tree) | `github.workbench.move_sub_issue_down` |
 | Alt+Shift+F1 | Workbench Keys | `github.workbench.keys` |
 | Alt+Shift+Home | My GitHub | `github.workbench.go_my_github` |
+| Alt+Shift+PageDown | Next sibling issue (issue tree) | `github.workbench.next_issue_sibling` |
+| Alt+Shift+PageUp | Previous sibling issue (issue tree) | `github.workbench.previous_issue_sibling` |
 | Alt+Shift+T | Take the Tour | `github.workbench.tour` |
+| Alt+Shift+Up | Move the issue up one place (issue tree) | `github.workbench.move_sub_issue` |
 | Alt+Up | Parent Node | `github.workbench.go_parent` |
 | Ctrl+, | Workbench Options... | `github.workbench.options` |
 | Ctrl+. | Next Unread | `github.workbench.next_unread` |
@@ -1216,6 +1220,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+E | Find a Person or Organization... | `github.workbench.find_account` |
 | Ctrl+Alt+F | Filter Builder... | `github.workbench.filter_builder` |
 | Ctrl+Alt+F1 | GitHub Service Status... | `github.workbench.service_status` |
+| Ctrl+Alt+Home | Top of this issue plan (issue tree) | `github.workbench.top_of_plan` |
 | Ctrl+Alt+I | Import Issues from a Spreadsheet... | `github.workbench.import_issues` |
 | Ctrl+Alt+K | Key Describer | `github.workbench.key_describer` |
 | Ctrl+Alt+L | New Issues from Lines... | `github.workbench.issues_from_lines` |
@@ -1286,10 +1291,12 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | F11 | Say or Type a Command... | `github.workbench.command_key` |
 | F5 | Refresh | `github.workbench.refresh` |
 | F6 | Next Pane | `github.workbench.next_pane` |
+| F8 | Next loaded open issue (issue tree) | `github.workbench.next_open_below` |
 | F9 | Say Last Result Again | `github.workbench.repeat_result` |
 | Shift+Enter | Open on GitHub | `github.workbench.open_on_github` |
 | Shift+F1 | What Can I Do Here?... | `github.workbench.what_can_i_do` |
 | Shift+F6 | Previous Pane | `github.workbench.previous_pane` |
+| Shift+F8 | Previous loaded open issue (issue tree) | `github.workbench.previous_open_below` |
 | Shift+F9 | Explain That | `github.workbench.explain_result` |
 
 ## WordPress Workbench (app keys)

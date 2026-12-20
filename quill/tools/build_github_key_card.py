@@ -45,6 +45,7 @@ _ALSO_NAMES = {
 
 def card() -> list[tuple[str, list[tuple[str, str]]]]:
     """(menu title, [(key, what it does)]) for every menu, then the second keys."""
+    from quill.core.github.issue_tree_keys import TREE_LABELS
     from quill.core.github.workbench_window_menu import ALIAS_KEYS, CONTROL_KEYS, WINDOW_MENU
     from quill.core.workbench.menus import MenuSub
 
@@ -61,7 +62,11 @@ def card() -> list[tuple[str, list[tuple[str, str]]]]:
         if rows:
             sections.append((spec.title.replace("&", ""), rows))
     also = [
-        (key, _ALSO_NAMES.get(command_id.rsplit(".", 1)[-1], command_id))
+        (
+            key,
+            TREE_LABELS.get(command_id)
+            or _ALSO_NAMES.get(command_id.rsplit(".", 1)[-1], command_id),
+        )
         for command_id, key in {**ALIAS_KEYS, **CONTROL_KEYS}.items()
     ]
     sections.append(("Also", also))

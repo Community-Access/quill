@@ -28,6 +28,7 @@ Backspace, Escape) are not menu rows; the window handles them, listed in :data:`
 
 from __future__ import annotations
 
+from quill.core.github.issue_tree_keys import TREE_KEYS
 from quill.core.github.item_actions import PROPERTIES_COMMAND
 from quill.core.github.workbench_my_github_menu import GO_MY_GITHUB_ROW, MY_GITHUB_OPTIONS_ROW
 from quill.core.github.workbench_view_menu import (
@@ -578,6 +579,7 @@ ALIAS_KEYS: dict[str, str] = {
 #: Keys the focused control owns, answered only in the tree or the list (C2, C3): Delete removes
 #: safely, Ctrl+Break cancels a run after asking. Enter, Backspace and Escape are in the reference.
 CONTROL_KEYS: dict[str, str] = {
+    **TREE_KEYS,
     f"{_P}remove": "Delete",
     f"{_P}cancel_run": "Ctrl+Cancel",
 }
