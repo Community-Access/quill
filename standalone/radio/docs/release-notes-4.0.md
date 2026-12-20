@@ -1291,6 +1291,23 @@ Quill Radio now closes cleanly after Windows audio-device enumeration or a
 device switch. This fixes a process-exit crash; choosing an output device and
 playing through Windows Media work as before.
 
+### Public remote receivers
+
+**Find Radio Receivers.** **Station > Radio Receivers**
+(Ctrl+Alt+Shift+F7) opens public FM-DX and KiwiSDR listings from attributed
+directories. Search by place or name, filter by type and access, read source
+and operator notes, refresh without losing filters, and open the receiver
+website without starting playback or occupying a session.
+
+**Tune where the operator allows it.** FM-DX listeners can preview and apply a
+frequency, recheck guest controls before tuning, hear confirmation and RDS or
+signal details where available, and save named frequency presets. Unknown
+permission and listen-only receivers remain non-tunable.
+
+**Victor and Internet Radio playlists.** Export for Victor Reader Stream
+(Ctrl+Alt+Shift+F11) reviews selected favorites, duplicates and exclusions,
+writes XSPF to a chosen folder or SD card, and keeps the result in Activity.
+
 ### Sharp text, named controls and Victor Stream stations
 
 Text stays sharp at 125, 150 and 200 percent display scaling and on monitors

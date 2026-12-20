@@ -1428,6 +1428,9 @@ wherever you like.</li>
 stations from an M3U, M3U8, PLS, XSPF or ASX file.</li>
 <li><strong>Export Favorites to Playlist…</strong> (Ctrl+Shift+X): write
 your favorites to an M3U file.</li>
+<li><strong>Export for Victor Reader Stream…</strong>
+(Ctrl+Alt+Shift+F11): review and save selected favorites as an XSPF
+Internet Radio playlist.</li>
 <li><strong>Back Up Stations and Settings…</strong> (Ctrl+Shift+U) and
 <strong>Restore from Backup…</strong> (Ctrl+Alt+Shift+W): see “Backing
 up and restoring” in Chapter 7.</li>
@@ -4429,10 +4432,59 @@ to an email or a web page, it may be called something like
 <code>Radio Reading Services.xspf.txt</code>. That is fine: the file
 window shows it under <strong>Playlists</strong>, and Quill Radio looks
 at what is inside rather than at the name. A Victor list can also hold
-stations that only play through the Victor’s own directory. Those have
-no web address, so they are left out, and the count you hear is the
-stations that came in. If one line of the file is damaged, you lose at
-most that station’s name, never the rest of the list.</p>
+stations that only play through the Victor’s ooTunes directory. Those
+have no direct stream address and cannot be imported as playable
+stations. Quill Radio announces how many need a replacement; open
+<strong>Activity</strong> with Shift+F9 and read the playlist review’s
+Details for their names. Search for each station to find a direct
+stream. The import count includes only stations that came in. If one
+line of the file is damaged, you lose at most that station’s name, never
+the rest of the list.</p>
+<h4 id="radio-receivers">Radio Receivers</h4>
+<p>Choose <strong>Station &gt; Radio Receivers…</strong>, or press
+<strong>Ctrl+Alt+Shift+F7</strong>. The window searches public FM-DX and
+AetherSDR KiwiSDR listings. Search place names, call signs or receiver
+names, and filter by receiver type or access. Each row says the receiver
+name, location, type and access state. Unknown access is distinct from
+listen-only and denied access. The window does not play or occupy a
+receiver merely because a row is highlighted.</p>
+<p>Refresh preserves the search and filters and reports failed providers
+and cached-data age. <strong>Open Receiver Website</strong> hands the
+highlighted receiver to the default browser. <strong>Add Manual
+Receiver</strong> accepts a public HTTPS address and keeps it in the
+session for review.</p>
+<p>For an FM-DX receiver whose operator allows guest tuning, enter a
+frequency such as <code>88.1 MHz</code> or <code>88100 kHz</code>,
+choose the mode, and press <strong>Preview</strong> before
+<strong>Apply</strong>. QUILL keeps the current audio while previewing,
+rechecks guest controls immediately before a tune, waits for
+confirmation, and reports RDS station name and signal when the receiver
+provides them. Unknown permission and listen-only access cannot tune.
+FM-DX tuning changes may be heard by other listeners, and the operator’s
+time limits and native policy still apply.</p>
+<p>Named frequency presets can be saved for the highlighted receiver and
+are kept in the shared Radio data folder. KiwiSDR and OpenWebRX ranges
+and presets are shown from advertised receiver capabilities where
+available; native protocol tuning can be handed to the receiver’s own
+website until that receiver reports a supported native session.</p>
+<h4 id="export-for-victor-reader-stream">Export for Victor Reader
+Stream</h4>
+<p>Choose <strong>Station &gt; Export for Victor Reader
+Stream…</strong>, or press <strong>Ctrl+Alt+Shift+F11</strong>. The
+review lists favorites in display order; available addresses are
+selected initially. Choose the entries you want and continue, then
+choose a folder or SD card and a distinct <code>.xspf</code> filename.
+Duplicate addresses are written once. Browse places, ooTunes-only
+entries, recordings, local files and unusable addresses are excluded.
+HTTP and HTTPS addresses are not checked: a website or a receiver page
+can still appear as available, and neither playback nor compatibility
+with a Victor device is assured.</p>
+<p>The result is spoken and retained in <strong>Activity</strong>
+(Shift+F9), where you can open the destination folder. On the Stream,
+use the Online Services menu to import a custom playlist from the SD
+card. This export has not yet been verified on Stream 2, Stream 3 or
+Trek. To bring the file back into Radio, use <strong>Import Stations
+from Playlist</strong> and choose a Favorites folder.</p>
 <h3 id="what-you-learned-and-where-to-go-next-5">What you learned, and
 where to go next</h3>
 <p>You can now wander Browse Stations, look up what a row offers, leave

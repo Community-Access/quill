@@ -1,6 +1,6 @@
 # Quill Radio Planning
 
-Updated 2026-09-26, for the 3.0.0 release.
+Updated 2026-12-20, for 4.0 planning.
 
 This is the list of Quill Radio work that has not been built yet. Features that
 already shipped are in the release notes and the user guide, not here.
@@ -11,6 +11,61 @@ key. Directories that need any of those are non-goals, and the reasons are in
 the PRD, section 7. Being allowed to read a directory's listings is also not the
 same as being allowed to play or record its audio, so each source needs its own
 check.
+
+## 4.0 listening and interoperability work
+
+These are planned outcomes, not claims that a feature has shipped. The issues
+are the working acceptance criteria; hardware, operator and screen-reader
+checks remain open until actually performed. Credit for the review and ideas:
+Liam Erven's YARSP and Andre Louis's StreamSift.
+
+1. **Victor Internet Radio playlists (#4930):** review selected Favorites and
+   exclusions, write a named XSPF to a chosen folder or SD card, and import
+   back into a named folder. Import now identifies ooTunes-only entries in
+   Activity so a listener can search for replacements. A selectable XSPF
+   export is in development; integrated replacement search and Stream 2,
+   Stream 3 and Trek compatibility tests remain open. File import and
+   successful stream playback must be recorded separately; this is the Internet
+   Radio bookshelf.
+2. **Receiver discovery (#4922):** search and filter attributed listings,
+   retain operator notes, make access states explicit, preserve selection on
+   refresh, and offer a browser handoff without occupying a receiver. FM-DX
+   and AetherSDR KiwiSDR directories, manual public entries and cache-age
+   reporting are implemented; provider reuse and refresh behavior remain
+   maintained separately.
+3. **FM-DX support (#4923):** work with consenting listen-only and shared-tuning
+   operators. Check access before connecting or retuning, warn before a shared
+   change, preview separately from applying, and wait for confirmation. Stop
+   releases the slot; do not add unattended recording or automatic reconnect.
+4. **KiwiSDR and OpenWebRX (#4926):** respect advertised
+   access, ranges, modes and slot limits. Save named frequency presets and
+   preserve them in backup; handle profile changes and rejected tuning.
+5. **Audition results (#4924):** keep Radio and Cast results and filters open
+   during playback; distinguish focused, selected and playing rows. Make
+   pagination retryable and discard responses from superseded searches.
+6. **Listening queue export (#4927):** coordinate Cast and Player selection,
+   ordered playlists and optional copies. Review unavailable items, avoid
+   expiring links, support cancellation and report exactly what was written.
+7. **Global pinned playback (#4929):** use opt-in slots and resolve conflicts
+   across running apps and Windows; route Now Playing and Stop to the owner.
+8. **Audio device changes (#4928):** coordinate Radio, Cast, Player, Studio
+   and Capture on explicit fallback, wait or pause choices. Never redirect a
+   private monitor to speakers without the listener's choice.
+9. **Live marks and Studio clips (#4925):** preserve precise segment identity
+   through splits and reconnects, respect capture restrictions, and offer a
+   retryable handoff without changing the original recording.
+10. **Listening notes (#4931):** send selected Radio and Cast notes to QUILL
+    or Lite with navigable headings, timestamps and replay links where valid;
+    keep notes when the source is missing or live audio cannot be replayed.
+11. **Weather handoff (#4932):** match Weather transmitters to verified Radio
+    feeds with provenance, offer alternatives for uncertain matches, and keep
+    no-feed locations and physical receivers distinct.
+
+The receiver roadmap is #4921. Delivery starts with independent discovery,
+followed by production receiver support, not a pilot-only release. Across the
+roadmap, verify keyboard and JAWS, NVDA and Narrator workflows, preserve ordinary station
+playback, and keep receivers distinct from streams in favorites, history,
+backup and export. Update F1 help and tutorials alongside shipped behavior.
 
 ## Public software-defined radio receivers
 
@@ -23,8 +78,8 @@ time-signal frequencies, with ready-made presets for each. Why: no accessible
 receiver interface exists for blind radio listeners, and nothing else on this
 list is as new. Constraint: a receiver being listed publicly does not mean it
 may be embedded or automated, so this starts as open-in-browser and connects
-directly only to receivers whose operators opt in. Status: not started. The
-first step is a discovery-only prototype.
+directly only to receivers whose operators opt in. The first step is the
+discovery-only work in #4922.
 
 ## Community feeds
 

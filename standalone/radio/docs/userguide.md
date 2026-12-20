@@ -998,6 +998,8 @@ rather than something to learn.
   M3U8, PLS, XSPF or ASX file.
 - **Export Favorites to Playlist...** (Ctrl+Shift+X): write your favorites to
   an M3U file.
+- **Export for Victor Reader Stream...** (Ctrl+Alt+Shift+F11): review and
+  save selected favorites as an XSPF Internet Radio playlist.
 - **Back Up Stations and Settings...** (Ctrl+Shift+U) and **Restore from
   Backup...** (Ctrl+Alt+Shift+W): see "Backing up and restoring" in Chapter 7.
 - **Play Last Station** (Ctrl+L): whatever you had on last.
@@ -3644,10 +3646,59 @@ and it imports the same way. If the file came to you attached to an email or a
 web page, it may be called something like `Radio Reading Services.xspf.txt`.
 That is fine: the file window shows it under **Playlists**, and Quill Radio
 looks at what is inside rather than at the name. A Victor list can also hold
-stations that only play through the Victor's own directory. Those have no web
-address, so they are left out, and the count you hear is the stations that
-came in. If one line of the file is damaged, you lose at most that station's
-name, never the rest of the list.
+stations that only play through the Victor's ooTunes directory. Those have no
+direct stream address and cannot be imported as playable stations. Quill Radio
+announces how many need a replacement; open **Activity** with Shift+F9 and read
+the playlist review's Details for their names. Search for each station to find
+a direct stream. The import count includes only stations that came in. If one
+line of the file is damaged, you lose at most that station's name, never the
+rest of the list.
+
+#### Radio Receivers
+
+Choose **Station > Radio Receivers...**, or press **Ctrl+Alt+Shift+F7**.
+The window searches public FM-DX and AetherSDR KiwiSDR listings. Search
+place names, call signs or receiver names, and filter by receiver type or
+access. Each row says the receiver name, location, type and access state.
+Unknown access is distinct from listen-only and denied access. The window
+does not play or occupy a receiver merely because a row is highlighted.
+
+Refresh preserves the search and filters and reports failed providers and
+cached-data age. **Open Receiver Website** hands the highlighted receiver
+to the default browser. **Add Manual Receiver** accepts a public HTTPS
+address and keeps it in the session for review.
+
+For an FM-DX receiver whose operator allows guest tuning, enter a frequency
+such as `88.1 MHz` or `88100 kHz`, choose the mode, and press **Preview**
+before **Apply**. QUILL keeps the current audio while previewing, rechecks
+guest controls immediately before a tune, waits for confirmation, and
+reports RDS station name and signal when the receiver provides them.
+Unknown permission and listen-only access cannot tune. FM-DX tuning changes
+may be heard by other listeners, and the operator's time limits and native
+policy still apply.
+
+Named frequency presets can be saved for the highlighted receiver and are
+kept in the shared Radio data folder. KiwiSDR and OpenWebRX ranges and
+presets are shown from advertised receiver capabilities where available;
+native protocol tuning can be handed to the receiver's own website until
+that receiver reports a supported native session.
+
+#### Export for Victor Reader Stream
+
+Choose **Station > Export for Victor Reader Stream...**, or press
+**Ctrl+Alt+Shift+F11**. The review lists favorites in display order; available
+addresses are selected initially. Choose the entries you want and continue,
+then choose a folder or SD card and a distinct `.xspf` filename. Duplicate
+addresses are written once. Browse places, ooTunes-only entries, recordings,
+local files and unusable addresses are excluded. HTTP and HTTPS addresses are
+not checked: a website or a receiver page can still appear as available, and
+neither playback nor compatibility with a Victor device is assured.
+
+The result is spoken and retained in **Activity** (Shift+F9), where you can
+open the destination folder. On the Stream, use the Online Services menu to
+import a custom playlist from the SD card. This export has not yet been
+verified on Stream 2, Stream 3 or Trek. To bring the file back into Radio,
+use **Import Stations from Playlist** and choose a Favorites folder.
 
 ### What you learned, and where to go next
 

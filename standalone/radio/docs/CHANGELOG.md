@@ -8,6 +8,16 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+### Public receivers and Victor round trips
+
+- Added **Station > Radio Receivers** (Ctrl+Alt+Shift+F7) for public FM-DX
+  and KiwiSDR discovery, operator notes, access states, manual entries,
+  cache/failure reporting and browser handoff.
+- Added FM-DX Preview and Apply tuning with guest-control rechecks,
+  confirmation, RDS/signal reporting and named receiver presets.
+- Added Victor Reader Stream XSPF review and export, ooTunes exclusions,
+  duplicate collapsing, atomic writes and return-import review.
+
 ### Transcribe Recording (2026-12-16)
 
 - Select one finished local recording and press **Shift+F10**, then **T**.

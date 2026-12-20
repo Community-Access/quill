@@ -125,3 +125,85 @@ def test_partial_export_reports_the_count_and_preserves_valid_rows(chooser, mode
         message = host._announce.call_args.args[0]
     assert "Exported 1 station" in message and "Skipped 1 stream" in message
     assert [s.stream_url for s in parse_playlist(target.read_text(encoding="utf-8"))] == [_URL]
+
+
+def test_victor_export_selects_and_round_trips_candidates(chooser, monkeypatch):
+    factory, target = chooser
+    target = target.with_suffix(".xspf")
+    factory.return_value.GetPath.return_value = str(target)
+    review = MagicMock()
+    review.__enter__.return_value = review
+    review.GetSelections.return_value = [0, 1, 2]
+    monkeypatch.setattr(wx, "MultiChoiceDialog", Mock(return_value=review))
+    host = Mock()
+    host._radio_favorites.favorites_in_display_order.return_value = [
+        _entry(_URL),
+        _entry(_URL),
+        _entry("ootunes"),
+    ]
+    playlist_export_ui.export_victor_playlist(host)
+
+    review.SetSelections.assert_called_once_with([0, 1])
+    assert [s.stream_url for s in parse_playlist(target.read_text(encoding="utf-8"))] == [_URL]
+    assert "<title>music</title>" in target.read_text(encoding="utf-8")
+    assert (
+        "Playback and device compatibility have not been verified"
+        in (outcome_report.report_outcome.call_args.args[2])
+    )
+
+
+def test_victor_export_cancel_and_wrong_extension_do_not_write(chooser, monkeypatch):
+    factory, target = chooser
+    review = MagicMock()
+    review.__enter__.return_value = review
+    review.GetSelections.return_value = [0]
+    monkeypatch.setattr(wx, "MultiChoiceDialog", Mock(return_value=review))
+    host = Mock()
+    host._radio_favorites.favorites_in_display_order.return_value = [_entry(_URL)]
+    playlist_export_ui.export_victor_playlist(host)
+    assert target.read_bytes() == b"previous playlist"
+    assert "ending in .xspf" in host._announce.call_args.args[0]
+    outcome_report.report_outcome.assert_not_called()
+
+    monkeypatch.setattr(dialog_contract, "show_modal_dialog", lambda *a, **kw: wx.ID_CANCEL)
+    factory.reset_mock()
+    playlist_export_ui.export_victor_playlist(host)
+    factory.assert_not_called()
+
+
+def test_victor_export_without_exportable_selection_does_not_open_save(chooser, monkeypatch):
+    factory, target = chooser
+    review = MagicMock()
+    review.__enter__.return_value = review
+    review.GetSelections.return_value = [0]
+    monkeypatch.setattr(wx, "MultiChoiceDialog", Mock(return_value=review))
+    host = Mock()
+    host._radio_favorites.favorites_in_display_order.return_value = [_entry("ootunes")]
+
+    playlist_export_ui.export_victor_playlist(host)
+
+    factory.assert_not_called()
+    assert target.read_bytes() == b"previous playlist"
+    assert "No exportable stations" in host._announce.call_args.args[0]
+
+
+def test_victor_export_write_failure_reports_error_and_preserves_file(chooser, monkeypatch):
+    from quill.core import storage
+
+    factory, target = chooser
+    target = target.with_suffix(".xspf")
+    target.write_bytes(b"previous playlist")
+    factory.return_value.GetPath.return_value = str(target)
+    review = MagicMock()
+    review.__enter__.return_value = review
+    review.GetSelections.return_value = [0]
+    monkeypatch.setattr(wx, "MultiChoiceDialog", Mock(return_value=review))
+    monkeypatch.setattr(storage, "_atomic_replace", Mock(side_effect=OSError("media removed")))
+    host = Mock()
+    host._radio_favorites.favorites_in_display_order.return_value = [_entry(_URL)]
+
+    playlist_export_ui.export_victor_playlist(host)
+
+    assert target.read_bytes() == b"previous playlist"
+    assert "media removed" in host._announce.call_args.args[0]
+    outcome_report.report_outcome.assert_not_called()

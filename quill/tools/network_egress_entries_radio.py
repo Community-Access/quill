@@ -18,6 +18,30 @@ GATE-11 when the public-only guard was added, 2026-11-22).
 from __future__ import annotations
 
 RADIO_EGRESS: dict[str, str] = {
+    "io/radio_receivers.py::fm_dx_guest_access": (
+        "FM-DX guest-control recheck (#4923): reads the selected public receiver "
+        "page immediately before Apply. It does not send tuning, do not start "
+        "audio, or retry a denied session. Unknown or denied access is spoken "
+        "and tuning remains unavailable."
+    ),
+    "io/radio_receivers.py::fm_dx_live_state": (
+        "FM-DX receiver status (#4923): reads /api only after a receiver has "
+        "been selected and playback or a status command has made it live. It "
+        "returns frequency, RDS station name, signal and mono state. No session "
+        "is occupied and no tuning command is sent; HTTPS is required. Refused "
+        "when the receiver is unknown or in Safe Mode."
+    ),
+    "io/radio_receivers.py::_get_json": (
+        "QUILL Radio receiver discovery (#4922): two explicit directory fetches "
+        "for FM-DX (servers.fmdx.org/api/) and AetherSDR's public KiwiSDR "
+        "directory (cdn.aethersdr.com/kiwi.json). Reached only when the listener "
+        "opens or refreshes Radio Receivers; no automatic polling or playback "
+        "starts. Requests no account credentials or receiver session data, and "
+        "only one bounded 2 MB JSON response is retained per provider. HTTPS "
+        "redirects are not followed. Results are cached for review and partial "
+        "provider failures remain visible. Safe Mode disables the directory UI "
+        "and no fetch is started."
+    ),
     "core/radio/youtube_oauth.py::_token_request": (
         "Connect YouTube Account (future.youtube_oauth, locked off in public "
         "builds): the OAuth authorization-code and refresh-token exchanges "

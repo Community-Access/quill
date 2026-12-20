@@ -181,3 +181,14 @@ def test_county_zone_does_not_send_representative_point(monkeypatch):
     place = WeatherLocation("Pima County", 32, -110, zone_id="AZC019")
     assert "WXL30" in radio.lookup(place).text
     assert requests == [radio._COVERAGE_URL, radio._STREAM_URL]
+
+
+def test_weather_radio_handoff_is_explicit_and_handles_no_feed():
+    stream = radio.Stream("KIG86", "KIG86 - Primary (GWES)", "https://wxr.gwes-cdn.net/KIG86")
+    report = radio.RadioReport("NOAA report", (stream,))
+    handoff = radio.radio_handoff(report, radio_available=True)
+    assert handoff.has_feed
+    assert handoff.call_sign == "KIG86"
+    assert handoff.stream_url == stream.url
+    no_feed = radio.radio_handoff(radio.RadioReport("No feed"), radio_available=True)
+    assert not no_feed.has_feed

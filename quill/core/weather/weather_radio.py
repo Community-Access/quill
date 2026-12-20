@@ -60,6 +60,46 @@ class RadioReport:
     streams: tuple[Stream, ...] = ()
 
 
+@dataclass(frozen=True, slots=True)
+class RadioHandoff:
+    """A listener-confirmed station handoff to Quill Radio."""
+
+    call_sign: str
+    frequency: str
+    label: str
+    stream_url: str = ""
+    radio_available: bool = False
+
+    @property
+    def has_feed(self) -> bool:
+        return bool(self.stream_url)
+
+
+def radio_handoff(
+    report: RadioReport,
+    *,
+    radio_available: bool,
+    selected_stream_index: int = 0,
+) -> RadioHandoff:
+    """Build an explicit handoff without implying that a feed is a guarantee."""
+    if not report.streams:
+        return RadioHandoff(
+            call_sign="",
+            frequency="",
+            label="No verified internet feed is available.",
+            radio_available=radio_available,
+        )
+    index = max(0, min(selected_stream_index, len(report.streams) - 1))
+    stream = report.streams[index]
+    return RadioHandoff(
+        call_sign=stream.call_sign,
+        frequency="",
+        label=stream.label,
+        stream_url=stream.url,
+        radio_available=radio_available,
+    )
+
+
 def _county(location: WeatherLocation) -> str | None:
     if _COUNTY_ZONE.fullmatch(location.zone_id):
         return location.zone_id
