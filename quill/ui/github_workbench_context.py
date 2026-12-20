@@ -15,7 +15,19 @@ def snapshot(frame):
     return resolve(ctx)
 
 
+def browser_refusal(frame, command):
+    if getattr(getattr(frame, "provider", None), "__dict__", {}).get("issue_browser"):
+        from quill.ui.github_workbench_issue_tree import row_refusal
+
+        return row_refusal(frame, command)
+    return ""
+
+
 def decision(frame, command):
+    if reason := browser_refusal(frame, command):
+        from quill.core.github.context_menu import Confirm, Verdict
+
+        return Verdict(True, False, reason, Confirm.NONE, "")
     if not getattr(frame, "issue_context", None) or command not in TREE_ACTIONS.commands():
         return None
     menu = snapshot(frame)
@@ -40,6 +52,10 @@ def fill(frame, menu, resolved, *, flat=False):
     letters = {"": set()}
     for entry in resolved.rows:
         action, verdict = entry.action, entry.verdict
+        if verdict.enabled and (reason := browser_refusal(frame, action.command_id)):
+            from dataclasses import replace
+
+            verdict = replace(verdict, enabled=False, reason=reason)
         group = "" if flat else action.group
         if group and group not in groups:
             sub = wx.Menu()
@@ -77,6 +93,19 @@ def intercept(frame, command):
     from quill.core.github.context_confirm import choice_for
     from quill.core.github.context_menu import Confirm
 
+    if reason := browser_refusal(frame, command):
+        frame._say(reason)
+        return True
+    if getattr(getattr(frame, "provider", None), "__dict__", {}).get("issue_browser"):
+        from quill.ui.github_workbench_issue_tree import handle_row
+
+        if command.endswith(".undo_change"):
+            from quill.ui.github_workbench_hierarchy_commands import sibling_move
+
+            if sibling_move(frame, command):
+                return True
+        if handle_row(frame, command):
+            return True
     if command not in TREE_ACTIONS.commands():
         return False
     ctx = frame.issue_context()
@@ -86,6 +115,15 @@ def intercept(frame, command):
     if not choice.enabled:
         frame._say(choice.detail)
         return True
+    if getattr(getattr(frame, "provider", None), "__dict__", {}).get("issue_browser"):
+        from quill.ui.github_workbench_outline import run_outline
+
+        if run_outline(frame.provider.issue_browser, command.rsplit(".", 1)[-1]):
+            return True
+    if command.endswith((".move_sub_issue", ".move_sub_issue_down")):
+        from quill.ui.github_workbench_hierarchy_commands import sibling_move
+
+        return sibling_move(frame, command)
     if choice.confirm == Confirm.NONE:
         return False
     if choice.confirm == Confirm.TYPED:
