@@ -98,3 +98,9 @@ def test_authenticated_login_rejects_unexpected_output() -> None:
 
     with pytest.raises(GhBridgeError, match="valid signed-in account"):
         authenticated_login(gh_path="gh.exe", runner=runner)
+
+
+def test_authenticated_login_accepts_enterprise_login_characters() -> None:
+    runner = FakeRunner(["octo_cat.sh\n"])
+
+    assert authenticated_login(gh_path="gh.exe", runner=runner) == "octo_cat.sh"

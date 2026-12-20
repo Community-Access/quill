@@ -73,7 +73,7 @@ _CODESPACE_JSON_FIELDS = (
     "name,displayName,repository,state,gitStatus,createdAt,lastUsedAt,machineDisplayName,location"
 )
 _CODESPACE_NAME_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$")
-_LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+_LOGIN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
 def _codespace_name(value: str) -> str:
