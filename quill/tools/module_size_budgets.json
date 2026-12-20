@@ -778,6 +778,8 @@
     "quill/ui/main_frame_updates.py": 951,
     "quill/ui/main_frame_spellcheck.py": 760,
     "quill/ui/main_frame_devtools.py": 631,
+    "quill/ui/word_tools_commands.py": 609,
+    "_rebaseline_2026-12-19_word_tools_native_offsets": "quill/ui/word_tools_commands.py 600 -> 609 (new entry; it sat exactly at the default cap). #4712 row 6: the thesaurus, dictionary tools, Find the Word For and the word context menu read the control's UTF-16 positions as string indices, so after an emoji they found and replaced the wrong range. The conversion has to stand at the three seams where a control position meets the text (_word_context, _replace_word, append_word_submenus) and uses the shared quill/core/text_units helpers; #4705 row 11 makes _insert_at_caret return the refusal it used to drop. One-time acknowledgment, not license for further growth.",
     "quill/ui/main_frame_bw.py": 708,
     "quill/ui/main_frame_menu_editor.py": 623,
     "quill/ui/main_frame_search.py": 540,
