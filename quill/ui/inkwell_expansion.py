@@ -95,11 +95,34 @@ class InkwellExpansionMixin:
             self._hook.stop()
             self._hook = None
         if getattr(self, "_uses_pending", 0):
-            self._uses_pending = 0
-            try:
-                save_abbreviation_library(self._library, self._data_dir)
-            except Exception:  # noqa: BLE001 - shutdown must not fail on a counter
-                pass
+            self._flush_usage(stopping=True)
+
+    def _restore_usage(self) -> None:
+        """Carry unconfirmed counts over a library reload without replaying increments."""
+        pending = getattr(self, "_usage_counts", {})
+        for entry in self._library.abbreviations:
+            if entry.id in pending:
+                count, last = pending[entry.id]
+                entry.usage_count = max(entry.usage_count, count)
+                entry.last_used = max(entry.last_used, last)
+
+    def _flush_usage(self, *, stopping: bool = False) -> None:
+        self._restore_usage()
+        try:
+            save_abbreviation_library(self._library, self._data_dir)
+        except (OSError, ValueError, TypeError):
+            if stopping:
+                self._announce("Usage counts could not be saved, check the data folder.")
+            elif not getattr(self, "_usage_warned", False):
+                self._usage_warned = True
+                self._announce(
+                    "Usage counts could not be saved, Inkwell will retry on the next expansion."
+                )
+            return
+        self._uses_pending = 0
+        self._usage_counts = {}
+        self._usage_warned = False
+        self._library_stamp = None
 
     def _current_library(self) -> AbbreviationLibrary:
         """The library as the hook should see it right now.
@@ -369,13 +392,18 @@ class InkwellExpansionMixin:
         """UI-thread follow-up: usage counters, speech, and sound."""
         entry = match.abbreviation
         if entry is not None:
+            if getattr(self, "_usage_library", None) is not self._library:
+                self._restore_usage()
+                self._usage_library = self._library
             record_use(self._library, entry.id)
-            # Batched, not per-expansion: a disk write belongs nowhere near typing.
-            self._uses_pending = getattr(self, "_uses_pending", 0) + 1
-            if self._uses_pending >= USAGE_SAVE_EVERY:
-                self._uses_pending = 0
-                save_abbreviation_library(self._library, self._data_dir)
-                self._library_stamp = None  # our own write; force a re-read next time
+            used = next((item for item in self._library.abbreviations if item.id == entry.id), None)
+            if used is not None:
+                pending = getattr(self, "_usage_counts", {})
+                pending[used.id] = (used.usage_count, used.last_used)
+                self._usage_counts = pending
+                self._uses_pending = getattr(self, "_uses_pending", 0) + 1
+                if self._uses_pending >= USAGE_SAVE_EVERY:
+                    self._flush_usage()
             if entry.sound == "on" or (
                 entry.sound == "inherit" and self._settings.announce_expansions
             ):
