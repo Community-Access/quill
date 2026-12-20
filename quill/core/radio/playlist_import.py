@@ -14,6 +14,7 @@ Pure and wx-free so it is unit-tested without files or a UI.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 from typing import Any
 from urllib.parse import urlparse
@@ -32,7 +33,9 @@ __all__ = [
     "dedup_key",
     "parse_m3u",
     "parse_playlist_file",
+    "parse_playlist_with_report",
     "read_playlist_file",
+    "read_playlist_with_report",
     "split_new_and_duplicates",
 ]
 
@@ -94,6 +97,36 @@ IMPORT_WILDCARD = (
     "|StreamSift shared favorites (*.json)|*.json"
     "|All files (*.*)|*.*"
 )
+
+
+@dataclass(frozen=True, slots=True)
+class PlaylistImportReport:
+    """Playable stations and Victor directory entries needing a replacement."""
+
+    stations: list[RadioStation]
+    ootunes_names: tuple[str, ...] = ()
+
+
+def parse_playlist_with_report(text: str, filename: str = "") -> PlaylistImportReport:
+    """Parse once, retaining the names of Victor's directory-only entries."""
+    name = PureWindowsPath(filename).name if filename else ""
+    if sniff(text, url=name) == "xspf":
+        from quill.core.radio.xspf import parse_xspf_entries, stations_from_entries
+
+        entries = parse_xspf_entries(text)
+        names = tuple(
+            entry.title or entry.annotation or "Unnamed station"
+            for entry in entries
+            if entry.location.strip().casefold() == "ootunes"
+        )
+        return PlaylistImportReport(stations_from_entries(entries), names)
+    return PlaylistImportReport(parse_playlist_file(text, filename))
+
+
+def read_playlist_with_report(path: Path) -> PlaylistImportReport:
+    """Read a playlist and retain directory-only entries for review."""
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
+    return parse_playlist_with_report(text, path.name)
 
 
 def parse_playlist_file(text: str, filename: str = "") -> list[RadioStation]:

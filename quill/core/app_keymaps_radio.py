@@ -53,6 +53,10 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.import_youtube_subscriptions": "Ctrl+Alt+Shift+Y",
     "radio.find_streams": "Ctrl+Alt+S",
     "radio.manage_favorites": "Ctrl+Shift+M",
+    "radio.receivers": "Ctrl+Alt+Shift+F7",
+    "radio.pinned_playback": "Ctrl+Alt+Shift+F8",
+    "radio.mark_live_moment": "Ctrl+Alt+Shift+F9",
+    "radio.export_victor": "Ctrl+Alt+Shift+F11",
     # Saving whatever is playing. It lived only on a button until
     # 2026-08-21, so it had no key and no menu home at all. Beside
     # Ctrl+Shift+M so the favorites pair is one thing to remember;

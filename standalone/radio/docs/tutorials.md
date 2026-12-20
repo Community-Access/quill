@@ -486,6 +486,11 @@ Four ways to add a station that is not in any directory: paste its stream addres
    - You should hear: How many stations were saved, the file's name and how many streams were skipped, if any.
    - Worth knowing: An M3U file has no folders, so your folders do not come along. To keep everything, folders included, use Back Up Stations and Settings instead.
 
+7. **Review a Victor Internet Radio playlist.** Choose Export for Victor Reader Stream on the Station menu. Review the selected favorites and exclusions, continue, and save an `.xspf` file to a folder or SD card. Duplicate addresses are written once. You can import the file back into a Favorites folder with Ctrl+I.
+   - Keys: Ctrl+Alt+Shift+F11
+   - You should hear: The number exported and where the file was saved. Activity (Shift+F9) keeps the result.
+   - Worth knowing: Web addresses are not tested for playback; a receiver or website address might not be a stream. Device compatibility has not yet been verified.
+
 With these four, you can bring almost any station into Quill Radio, even one that only exists as a link in an email. Nicely done.
 
 Next: The catalog on your own disk; When a station will not play.

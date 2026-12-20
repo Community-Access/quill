@@ -15,9 +15,11 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from urllib.parse import urlsplit
 from xml.sax.saxutils import escape, quoteattr
 
-from quill.core.radio.favorites import FavoriteStation
+from quill.core.radio.favorites import FavoriteStation, is_place
 
 # Labels may be normalized, but never rewrite the middle of a stream address.
 _INVALID_TEXT = re.compile(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff\ufffe\uffff]")
@@ -94,7 +96,9 @@ def export_pls(favorites: Iterable[FavoriteStation]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def export_xspf(favorites: Iterable[FavoriteStation]) -> str:
+def export_xspf(
+    favorites: Iterable[FavoriteStation], *, title: str = "Quill Radio Favorites"
+) -> str:
     """Serialize *favorites* to XSPF text.
 
     Xiph's own playlist format, which is what ``dir.xiph.org`` serves and what
@@ -106,7 +110,7 @@ def export_xspf(favorites: Iterable[FavoriteStation]) -> str:
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<playlist version="1" xmlns="http://xspf.org/ns/0/">',
-        "  <title>Quill Radio Favorites</title>",
+        f"  <title>{escape(_clean_label(title))}</title>",
         "  <trackList>",
     ]
     for fav in favorites:
@@ -128,6 +132,65 @@ def export_xspf(favorites: Iterable[FavoriteStation]) -> str:
     lines.append("  </trackList>")
     lines.append("</playlist>")
     return "\n".join(lines) + "\n"
+
+
+@dataclass(frozen=True, slots=True)
+class VictorExportRow:
+    """A favorite and the reason it can or cannot be offered for export."""
+
+    favorite: FavoriteStation
+    available: bool
+    description: str
+
+
+def victor_export_rows(favorites: Iterable[FavoriteStation]) -> list[VictorExportRow]:
+    """Describe candidates without contacting the addresses or claiming they play."""
+    rows: list[VictorExportRow] = []
+    seen: set[str] = set()
+    for favorite in favorites:
+        station = favorite.station
+        url = playlist_url(station.stream_url)
+        if is_place(station):
+            reason = "browse place, not a stream"
+        elif station.stream_url.strip().casefold() == "ootunes":
+            reason = "ooTunes directory entry, no direct address"
+        elif station.is_recording:
+            reason = "recording, not an Internet Radio station"
+        elif not url:
+            reason = "no usable address"
+        else:
+            try:
+                parts = urlsplit(url)
+                valid = parts.scheme.lower() in ("http", "https") and bool(parts.hostname)
+            except ValueError:
+                valid = False
+            if not valid:
+                reason = "local file or unsupported address"
+            else:
+                duplicate = url in seen
+                seen.add(url)
+                detail = "duplicate address; " if duplicate else ""
+                rows.append(VictorExportRow(favorite, True, f"{detail}playback not verified"))
+                continue
+        rows.append(VictorExportRow(favorite, False, reason))
+    return rows
+
+
+def selected_victor_favorites(
+    rows: list[VictorExportRow], selections: Iterable[int]
+) -> list[FavoriteStation]:
+    """Keep selected candidates in display order, collapsing duplicate addresses."""
+    selected = set(selections)
+    seen: set[str] = set()
+    result: list[FavoriteStation] = []
+    for index, row in enumerate(rows):
+        if index not in selected or not row.available:
+            continue
+        url = playlist_url(row.favorite.station.stream_url)
+        if url not in seen:
+            seen.add(url)
+            result.append(row.favorite)
+    return result
 
 
 def export_asx(favorites: Iterable[FavoriteStation]) -> str:

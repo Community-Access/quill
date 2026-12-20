@@ -17,7 +17,11 @@ from quill.core.radio.favorites import FavoriteStation
 from quill.core.radio.models import RadioStation
 from quill.core.radio.playlist_export import export_xspf
 from quill.core.radio.playlist_formats import PlaylistFormatError, parse_xspf, sniff
-from quill.core.radio.playlist_import import IMPORT_WILDCARD, read_playlist_file
+from quill.core.radio.playlist_import import (
+    IMPORT_WILDCARD,
+    parse_playlist_with_report,
+    read_playlist_file,
+)
 from quill.core.radio.xspf import XspfEntry, parse_xspf_entries, stations_from_entries
 
 _FIXTURE = Path(__file__).parent / "fixtures" / "victor_stream_reading_services.xspf"
@@ -71,6 +75,34 @@ def test_ootunes_locations_are_read_but_not_offered_as_stations() -> None:
     assert all(s.stream_url.startswith("http") for s in parse_xspf(_fixture_text()))
 
 
+def test_import_report_keeps_ootunes_names_and_playable_order() -> None:
+    report = parse_playlist_with_report(_fixture_text(), "reading.xspf.txt")
+    assert report.stations == parse_xspf(_fixture_text())
+    assert len(report.ootunes_names) == 2
+    assert report.ootunes_names[0].startswith("Radio Eye")
+    assert report.ootunes_names[1].startswith("89.9FM WJCT")
+
+
+def test_import_report_handles_unnamed_ootunes_and_other_formats() -> None:
+    report = parse_playlist_with_report(
+        "<playlist><trackList><track><location> ooTunes </location></track></trackList></playlist>"
+    )
+    assert report.stations == []
+    assert report.ootunes_names == ("Unnamed station",)
+    other = parse_playlist_with_report("#EXTM3U\n#EXTINF:-1,One\nhttps://example.org/live\n")
+    assert [station.name for station in other.stations] == ["One"]
+    assert not other.ootunes_names
+
+
+def test_victor_playlist_round_trips_playable_entries_through_xspf() -> None:
+    report = parse_playlist_with_report(_fixture_text())
+    exported = export_xspf([FavoriteStation(station=station) for station in report.stations])
+    restored = parse_xspf(exported)
+    assert [(s.name, s.stream_url, s.homepage) for s in restored] == [
+        (s.name, s.stream_url, s.homepage) for s in report.stations
+    ]
+
+
 def test_well_formed_xspf_reads_info_and_image_per_the_spec() -> None:
     text = """<?xml version="1.0" encoding="UTF-8"?>
 <playlist version="1" xmlns="http://xspf.org/ns/0/"><trackList><track>
@@ -111,6 +143,8 @@ def test_hostile_xspf_is_still_refused_not_swept_by_the_fallback() -> None:
     )
     with pytest.raises(PlaylistFormatError):
         parse_xspf(hostile)
+    with pytest.raises(PlaylistFormatError):
+        parse_playlist_with_report(hostile)
 
 
 def test_export_carries_home_page_and_logo_and_reads_back() -> None:

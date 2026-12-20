@@ -8,6 +8,20 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+### Public receivers and Victor round trips
+
+- Added **Station > Radio Receivers** (Ctrl+Alt+Shift+F7) for public FM-DX
+  and KiwiSDR discovery, operator notes, access states, manual entries,
+  cache/failure reporting and browser handoff.
+- Added FM-DX Preview and Apply tuning with guest-control rechecks,
+  confirmation, RDS/signal reporting and named receiver presets.
+- Added Victor Reader Stream XSPF review and export, ooTunes exclusions,
+  duplicate collapsing, atomic writes and return-import review.
+- Added named pinned listening slots, audition-state controls, live-moment
+  persistence, listening-note Markdown/HTML export and listening-queue XSPF
+  export. Added shared device-routing policy for output, monitor and capture
+  transitions.
+
 ### Spotify player startup (2026-12-16)
 
 If the Spotify player cannot open, QUILL now closes the local player

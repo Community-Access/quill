@@ -3434,6 +3434,41 @@ built and said to be one.
 - Song-boundary recording (xradio2 4.8) and pitch shift / station crossfade
   (4.11 and 4.12, which xradio2 defers and places in Player or Studio first).
 
+### 26.8 Public receiver discovery and native FM-DX tuning
+
+- **Radio Receivers** (Ctrl+Alt+Shift+F7) discovers attributed FM-DX and
+  AetherSDR KiwiSDR listings. Search and type/access filters do not rebuild
+  the dialog or occupy a receiver. Failed providers and cached-data age are
+  explicit. Manual public HTTPS entries are supported.
+- A selected FM-DX receiver exposes separate Preview and Apply actions.
+  Unknown tuning permission is never changed. Apply rechecks the operator's
+  guest controls, sends one frequency command, waits for confirmation, and
+  reports RDS and signal data when available. Stop/release behavior and
+  operator time/session limits are not bypassed.
+- Named presets retain frequency, mode and filter for a stable receiver
+  identity through backup and restore. Range and mode controls come from
+  the receiver where available; unsupported presets are not silently retuned.
+- KiwiSDR and OpenWebRX use the receiver-advertised range and native policy
+  fields where their directory/session reports them. Browser handoff remains
+  available when native playback or tuning is unavailable.
+
+### 26.9 Cross-app listening portability
+
+- Audition search results keep filters and the focused/playing/multiselected
+  rows distinct, reject late older-search responses and provide Go to Playing
+  Item and retryable pagination.
+- Listening queues expose explicit scope, review downloading/copying choices,
+  preserve order and public episode identities, reject expiring links, and
+  support cancellable transfer to folders, removable media or XSPF.
+- Pinned listening slots are opt-in, named, stable and routed through one
+  global-hotkey owner across running QUILL apps.
+- Audio-device transitions distinguish output, monitor and recording input,
+  preserve private monitoring, and honor fallback/wait/pause choices.
+- Live moments retain precise source, start/end, gaps and segment identity,
+  and hand off retryably to Studio or a local file.
+- Listening notes retain source identity and replay position, export with real
+  headings and descriptive links, and remain local until explicit export/share.
+
 ## 26a. Dictate Here through QUILL Transcribe (unreleased, 2026-10-16)
 
 Edit > Dictate Here, `app.dictate_here` on Ctrl+F11 in `APP_KEYMAPS["radio"]`
