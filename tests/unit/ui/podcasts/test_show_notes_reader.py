@@ -153,3 +153,48 @@ def test_each_copy_menu_owns_its_handlers(wx_app, monkeypatch) -> None:
         assert selected == list(notes_export.FORMATS) * 5
     finally:
         frame.Destroy()
+
+
+def test_copy_as_formatted_keeps_the_text_around_a_link_as_text(wx_app, monkeypatch) -> None:
+    """#4711 B16: Copy Notes > Formatted escapes the words beside a link.
+
+    The clipboard is a recording fake, so this never touches the real one.
+    """
+    from quill.core.podcasts import notes_export
+    from quill.ui.notes_reader import NotesReader
+
+    class _Clipboard:
+        def __init__(self) -> None:
+            self.data = []
+
+        def Open(self) -> bool:
+            return True
+
+        def Close(self) -> None:
+            pass
+
+        def SetData(self, data) -> bool:
+            self.data.append(data)
+            return True
+
+    clipboard = _Clipboard()
+    monkeypatch.setattr(wx, "TheClipboard", clipboard)
+    spoken = []
+    frame = wx.Frame(None)
+    try:
+        reader = NotesReader(wx.Panel(frame), wx.BoxSizer(wx.VERTICAL), announce=spoken.append)
+        reader.set_notes(
+            '<p>Use &lt;b&gt; tags, see <a href="https://example.com/g">the guide</a>'
+            " &amp; more</p>",
+            title="Episode",
+        )
+        html = reader.copy_notes(notes_export.FORMATTED)
+        assert (
+            '<p>Use &lt;b&gt; tags, see <a href="https://example.com/g">the guide</a>'
+            " &amp; more</p>"
+        ) in html
+        assert "<b>" not in html
+        assert len(clipboard.data) == 1
+        assert spoken and spoken[-1].startswith("Copied")
+    finally:
+        frame.Destroy()

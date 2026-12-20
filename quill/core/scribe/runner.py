@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.scribe import queue as q
-from quill.core.scribe import sets
+from quill.core.scribe import send_copy, sets
 from quill.core.scribe.channel import ChannelEvent, DocumentChannel, default_channel_opener
 from quill.core.scribe.client import ScribeClient
 from quill.core.scribe.errors import (
@@ -322,6 +322,7 @@ class QueueService:
                 except ScribeBusyError:
                     self._rate_limited(job, q.UPLOADING)
             self._set(job, document_id=document_id)
+            send_copy.discard(job.source_path)  # Scribe has it: QUILL's own copy goes
             sets.note(self.queue, job, "uploaded")
         if fresh and settings is not None:
             if job.reuse:  # only formats not made yet; the upload fixed the rest

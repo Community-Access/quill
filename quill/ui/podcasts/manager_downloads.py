@@ -117,13 +117,46 @@ class ManagerDownloadsMixin:
         self.on_download_status_changed(item)
 
     def _refresh_episode_row_for_item(self, item: DownloadItem) -> None:
-        for row, episode in enumerate(self._current_episodes):
-            if episode.guid == item.episode_guid:
-                show = self._row_show(row)
-                if show is None or show.id != item.show_id:
-                    continue
-                self._rewrite_episode_row(row, episode)
-                break
+        # Progress arrives up to twice a second per transfer. Find the row
+        # through an index built once per fill, not a scan of every row, and
+        # rewrite only that row: set_row leaves selection and focus alone.
+        row = self._episode_row_for(item.show_id, item.episode_guid)
+        if row is not None:
+            self._rewrite_episode_row(row, self._current_episodes[row])
+
+    def _episode_row_for(self, show_id: str, guid: str) -> int | None:
+        """The row showing *guid* of *show_id*, or None.
+
+        The index is rebuilt only when the list itself was replaced (every fill
+        assigns a new ``_current_episodes``), and a hit is re-checked against the
+        row, so an in-place change can cost a rebuild but never a wrong row.
+        """
+        episodes = self._current_episodes
+        pair_shows = getattr(self, "_pair_shows", None)
+        current = getattr(self, "_current_show", None)
+        cached = getattr(self, "_episode_row_index", None)
+        if (
+            cached is not None
+            and cached[0] is episodes
+            and cached[1] is pair_shows
+            and cached[2] is current
+        ):
+            row = cached[3].get((show_id, guid))
+            if row is None or self._row_matches(row, show_id, guid):
+                return row
+        index: dict[tuple[str, str], int] = {}
+        for row, episode in enumerate(episodes):
+            show = self._row_show(row)
+            if show is not None and episode.guid:
+                index.setdefault((show.id, episode.guid), row)
+        self._episode_row_index = (episodes, pair_shows, current, index)
+        return index.get((show_id, guid))
+
+    def _row_matches(self, row: int, show_id: str, guid: str) -> bool:
+        if not 0 <= row < len(self._current_episodes):
+            return False
+        show = self._row_show(row)
+        return show is not None and show.id == show_id and self._current_episodes[row].guid == guid
 
     def _refresh_selected_episode_row(self) -> None:
         episode = self._verb_selected_episode()

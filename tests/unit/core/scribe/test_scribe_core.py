@@ -385,6 +385,39 @@ def test_a_job_uploads_converts_each_format_and_downloads(
     assert Library(tmp_path / "scribe" / "library.json").files_for(job.document_id)
 
 
+def test_quills_own_copy_is_removed_once_scribe_has_it_and_never_the_persons_file(
+    server: FakeScribe, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4709 row 7: the copy Export with Scribe makes of a Markdown document is
+    working data. The runner removes it after the upload; a file the person
+    chose is never touched, even one named like a copy."""
+    from quill.core.scribe import send_copy
+
+    temp = tmp_path / "temp"
+    temp.mkdir()
+    monkeypatch.setattr("tempfile.tempdir", str(temp))
+    folder = send_copy.make_folder()
+    copy = folder / "Notes.docx"
+    copy.write_bytes(b"PK fake")
+    assert folder.parent == temp and send_copy.is_send_copy(copy)
+    theirs = tmp_path / "quill-scribe-mine" / "Notes.pdf"  # not in the temporary folder
+    theirs.parent.mkdir()
+    theirs.write_bytes(b"%PDF fake")
+    assert not send_copy.is_send_copy(theirs) and not send_copy.discard(theirs)
+    assert not send_copy.is_send_copy(temp / "Notes.pdf") and not send_copy.is_send_copy("")
+
+    service = _service(server, tmp_path, [])
+    service.queue.add([
+        q.Job(file_name="Notes.docx", source_path=str(copy), formats=["pdf"]),
+        q.Job(file_name="Notes.pdf", source_path=str(theirs), formats=["pdf"]),
+    ])
+    while service.tick():
+        pass
+    assert all(job.document_id for job in service.queue.jobs())
+    assert not folder.exists()  # Scribe has it: the copy and its folder are gone
+    assert theirs.exists()
+
+
 def test_two_library_instances_do_not_lose_each_others_records(tmp_path: Path) -> None:
     """#3690: the UI and the worker each hold a Library; the lock must be shared."""
     path = tmp_path / "library.json"

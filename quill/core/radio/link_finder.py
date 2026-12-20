@@ -104,7 +104,7 @@ _MAX_STATUS_SERVERS = 2
 _LISTING_CHECKS = 48
 #: Notes for a listed link QUILL never contacted (the scan's limits).
 _NEVER_ASKED = (live_check.TOO_MANY, live_check.OUT_OF_TIME)
-_CHECK_RANK = {live_check.LIVE: 0, live_check.UNCHECKED: 1, "": 1, live_check.FILE: 2}
+_CHECK_RANK = live_check.LIST_ORDER  # live, not checked, files, subscriber only
 
 
 class LinkFinderError(CodedError):

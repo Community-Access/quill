@@ -35,6 +35,7 @@ from quill.ui.dialog_contract import (
     apply_listbox_activation,
     apply_modal_ids,
     set_accessible_name,
+    show_message_box,
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
@@ -145,13 +146,47 @@ def ask_go_to(
     def _on_kind(_event: wx.CommandEvent) -> None:
         _sync()
 
+    def _destination() -> GoToResult | None:
+        kind = _chosen_kind()
+        if kind == "Line":
+            try:
+                wanted = int(line_field.GetValue().strip())
+            except ValueError:
+                show_message_box(
+                    "Enter a line number and try again.",
+                    "Go To",
+                    wx.OK | wx.ICON_INFORMATION,
+                    dialog,
+                )
+                line_field.SetFocus()
+                line_field.SelectAll()
+                return None
+            return GoToResult(line=max(1, min(last_line, wanted)))
+        index = places.GetSelection()
+        targets = kinds.get(kind, [])
+        if index == wx.NOT_FOUND or not 0 <= index < len(targets):
+            show_message_box(
+                f"No {kind.lower()} is selected. Choose a destination or change the kind.",
+                "Go To",
+                wx.OK | wx.ICON_INFORMATION,
+                dialog,
+            )
+            (places if targets else kind_box).SetFocus()
+            return None
+        return GoToResult(position=targets[index].position)
+
+    def _accept(_event: object) -> None:
+        if _destination() is not None:
+            dialog.EndModal(wx.ID_OK)
+
+    dialog.Bind(wx.EVT_BUTTON, _accept, id=wx.ID_OK)
     kind_box.Bind(wx.EVT_RADIOBOX, _on_kind)
-    line_field.Bind(wx.EVT_TEXT_ENTER, lambda _e: dialog.EndModal(wx.ID_OK))
+    line_field.Bind(wx.EVT_TEXT_ENTER, _accept)
     # Enter and Space as well as a double-click. A wx.ListBox raises no
     # item-activated event of its own, so binding only the double-click leaves
     # the whole list unreachable from the keyboard -- which in this window is
     # every bookmark and every heading (GATE-13).
-    apply_listbox_activation(places, lambda _e: dialog.EndModal(wx.ID_OK))
+    apply_listbox_activation(places, _accept)
 
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
     if initial_kind in names:
@@ -167,17 +202,6 @@ def ask_go_to(
     try:
         if show_modal_dialog(dialog, "Go To") != wx.ID_OK:
             return None
-        kind = _chosen_kind()
-        if kind == "Line":
-            try:
-                wanted = int(line_field.GetValue().strip())
-            except ValueError:
-                return None
-            return GoToResult(line=max(1, min(last_line, wanted)))
-        index = places.GetSelection()
-        targets = kinds.get(kind, [])
-        if index == wx.NOT_FOUND or not 0 <= index < len(targets):
-            return None
-        return GoToResult(position=targets[index].position)
+        return _destination()
     finally:
         dialog.Destroy()

@@ -167,10 +167,23 @@ class AIAgentResultDialog:
 
     def _on_rerun_clicked(self, event: object) -> None:
         self.dialog.EndModal(self._wx.ID_RETRY)
-        if self._on_rerun:
-            self._on_rerun()
 
     def show(self) -> int:
-        result = self._show_modal(self.dialog, self._title)
-        self.dialog.Destroy()
+        from quill.ui.surface_lifetime import window_is_going
+
+        window = getattr(self._wx, "Window", None)
+        previous = window.FindFocus() if window else None
+        try:
+            result = self._show_modal(self.dialog, self._title)
+        finally:
+            self.dialog.Destroy()
+        rerun = self._on_rerun
+        if result == self._wx.ID_RETRY and rerun:
+
+            def resume() -> None:
+                if previous is not None and not window_is_going(previous):
+                    previous.SetFocus()
+                rerun()
+
+            self._wx.CallAfter(resume)
         return result
