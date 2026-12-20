@@ -172,3 +172,22 @@ def test_export_list_writes_the_report_as_shown(shop, tmp_path, monkeypatch) -> 
     assert table[0][:3] == ["When", "Orders", "Gross"]
     assert table[1][0] == "Total, last 7 days" and table[1][-1] == "$1,240.00"
     assert shop.said[-1].startswith("Exported 2 rows to revenue.csv.")
+
+
+def test_export_list_names_a_file_it_could_not_write_and_never_says_exported(
+    shop, tmp_path, monkeypatch
+) -> None:
+    _open(shop, "shop_analytics_revenue")
+    path = tmp_path / "revenue.csv"
+    monkeypatch.setattr(shop.provider, "_file", lambda *_a, **_k: path)
+
+    def locked(*_a, **_k):
+        raise PermissionError(13, "Permission denied")
+
+    from quill.ui import wordpress_workbench_bold_lists as lists
+
+    monkeypatch.setattr(lists, "export_rows", locked)
+    shop.provider.do_export_list(_ref("shop_analytics_revenue"), None)
+    assert shop.said[-1].startswith("revenue.csv could not be saved (Permission denied).")
+    assert "Nothing was exported" in shop.said[-1]
+    assert not any(line.startswith("Exported") for line in shop.said[-3:])
