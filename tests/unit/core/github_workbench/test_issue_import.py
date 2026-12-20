@@ -97,3 +97,27 @@ def test_the_shared_reader_reads_csv_and_excel(tmp_path: Path) -> None:
     xlsx = tmp_path / "issues.xlsx"
     book.save(str(xlsx))
     assert read_spreadsheet(xlsx) == [{"title": "Three", "body": ""}]
+
+
+def test_labels_keep_a_leading_at_sign_and_assignees_lose_it() -> None:
+    row = ii.import_plan([{"Title": "T", "Labels": "@mention, bug", "Assignees": "@ada"}])[0]
+    payload = ii.issue_payload(row)
+    assert payload["labels"] == ["@mention", "bug"]
+    assert payload["assignees"] == ["ada"]
+
+
+def test_an_unresolved_milestone_is_refused_not_dropped() -> None:
+    import pytest
+
+    row = ii.import_plan([{"Title": "T", "Milestone": "1.0"}], milestones=["1.0"])[0]
+    with pytest.raises(ii.IssueImportError, match="no milestone called 1.0"):
+        ii.issue_payload(row)
+    with pytest.raises(ii.IssueImportError):
+        ii.issue_payload(row, {"2.0": 3})
+
+
+def test_rows_past_the_cap_are_listed_as_skipped() -> None:
+    rows = [{"Title": f"Issue {n}"} for n in range(ii.MAX_IMPORT_ROWS + 2)]
+    plan = ii.import_plan(rows)
+    assert sum(1 for r in plan if not r.problem) == ii.MAX_IMPORT_ROWS
+    assert "limited to" in plan[-1].sentence

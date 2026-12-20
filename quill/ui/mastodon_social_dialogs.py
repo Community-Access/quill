@@ -94,10 +94,15 @@ class MastodonProfileDialog:
             set_accessible_name(posts, f"Recent posts, {len(statuses)} items")
             root.Add(posts, 1, wx.EXPAND | wx.ALL, 12)
 
-        for heading, people in (("Favourited by", favouriters), ("Boosted by", boosters)):
+        # Access keys: Bio B, Follow F, posts P, so the two lists take V and T
+        # (a repeat of B or F would make Windows cycle focus, not press).
+        for heading, label, people in (
+            ("Favourited by", "Fa&vourited by:", favouriters),
+            ("Boosted by", "Boos&ted by:", boosters),
+        ):
             if not people:
                 continue
-            root.Add(wx.StaticText(self.dialog, label=f"&{heading}:"), 0, wx.LEFT, 12)
+            root.Add(wx.StaticText(self.dialog, label=label), 0, wx.LEFT, 12)
             listbox = wx.ListBox(self.dialog, choices=[p.label for p in people])
             set_accessible_name(listbox, f"{heading} {len(people)} accounts")
             root.Add(listbox, 1, wx.EXPAND | wx.ALL, 12)
