@@ -99,7 +99,13 @@ def to_vtt(segments: tuple[TranscriptionSegment, ...]) -> str:
 
 
 def to_json(result: TranscriptionResult) -> str:
-    """A structured JSON transcript (stable keys, 2-space indent)."""
+    """A structured JSON transcript (stable keys, 2-space indent).
+
+    When any segment is attributed to a speaker, every segment carries a
+    ``speaker`` key (empty for an unattributed one), as the text, SRT and
+    VTT exports already name speakers; an unattributed transcript is unchanged.
+    """
+    speakers = _has_speakers(result)
     payload = {
         "provider_id": result.provider_id,
         "model_id": result.model_id,
@@ -111,6 +117,7 @@ def to_json(result: TranscriptionResult) -> str:
                 "start_seconds": round(seg.start_seconds, 3),
                 "end_seconds": round(seg.end_seconds, 3),
                 "text": seg.text,
+                **({"speaker": seg.speaker} if speakers else {}),
             }
             for seg in result.segments
         ],
