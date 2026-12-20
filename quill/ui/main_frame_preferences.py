@@ -293,6 +293,21 @@ class PreferencesMixin:
             master.Bind(wx.EVT_CHECKBOX, _apply)
         _apply()
 
+    _BRAILLE_RESTART_KEYS = ("braille_editor_system_edit_fix", "braille_editor_hide_border")
+
+    def _braille_restart_notice(self, before: dict[str, object]) -> None:
+        """The braille editor fix needs a restart; say so on Apply and on OK alike."""
+        if all(getattr(self.settings, k, None) == v for k, v in before.items()):
+            return
+        self._show_message_box(
+            "The braille editor fix settings have changed. Restart QUILL "
+            "so every document uses the new setting; documents you open "
+            "before restarting may still use the previous one.",
+            "Restart to apply",
+            self._wx.ICON_INFORMATION | self._wx.OK,
+        )
+        self._announce("Restart QUILL to apply the braille editor fix change.")
+
     def _settings_dialog_apply_refresh(self, status: str) -> None:
         """Persist ``self.settings`` and re-run every UI side effect.
 
@@ -1334,20 +1349,11 @@ class PreferencesMixin:
                 if getattr(dialog, "text_editor_prefs", None) is not None:
                     dialog.text_editor_prefs.commit()  # quill/ui/text_editor_prefs.py
                 _c = {k: r() for k, r in readers.items()}
-                # The braille editor fix only takes full effect on restart; warn if
-                # the user changed it so they are not confused that nothing changed.
-                _restart_keys = (
-                    "braille_editor_system_edit_fix",
-                    "braille_editor_hide_border",
-                )
-                _before = {k: getattr(self.settings, k, None) for k in _restart_keys}
+                _before = {k: getattr(self.settings, k, None) for k in self._BRAILLE_RESTART_KEYS}
                 upd = self.settings
                 for k, v in _c.items():
                     upd = registry.set_value(upd, k, v)
                 self.settings = upd
-                _editor_restart_changed = any(
-                    getattr(self.settings, k, None) != _before[k] for k in _restart_keys
-                )
                 _ai_cb2 = _ai_refs.get("ai_enabled_cb")
                 if _ai_cb2 is not None:
                     save_ai_enabled(bool(_ai_cb2.GetValue()))
@@ -1373,15 +1379,7 @@ class PreferencesMixin:
                         except ValueError as _ve:
                             self._set_status(str(_ve))
                 self._settings_dialog_apply_refresh("Settings applied")
-                if _editor_restart_changed:
-                    self._show_message_box(
-                        "The braille editor fix settings have changed. Restart QUILL "
-                        "so every document uses the new setting; documents you open "
-                        "before restarting may still use the previous one.",
-                        "Restart to apply",
-                        wx.ICON_INFORMATION | wx.OK,
-                    )
-                    self._announce("Restart QUILL to apply the braille editor fix change.")
+                self._braille_restart_notice(_before)
                 _dirty[0] = False
                 _apply_btn.Enable(False)
 
@@ -1477,6 +1475,7 @@ class PreferencesMixin:
             self._set_status_quiet("Settings cancelled")
             return
 
+        _restart_before = {k: getattr(self.settings, k, None) for k in self._BRAILLE_RESTART_KEYS}
         updated = self.settings
         for key, value in collected.items():
             updated = registry.set_value(updated, key, value)
@@ -1524,6 +1523,7 @@ class PreferencesMixin:
                         else:
                             self._confirm_restart_for_data_location(target_dir)
         self._settings_dialog_apply_refresh("Updated settings")
+        self._braille_restart_notice(_restart_before)
 
     def open_ai_preferences(self) -> None:
         from quill.ui.ai_connection_flow import open_ai_connection
