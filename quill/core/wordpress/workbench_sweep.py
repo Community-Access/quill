@@ -40,6 +40,7 @@ from functools import partial
 from typing import Any
 
 from quill.core.counted import plural
+from quill.core.wordpress.media_match import media_use_pattern
 from quill.core.wordpress.readability import describe, reading_level
 from quill.core.wordpress.site import friendly_date, human_size
 from quill.core.wordpress.workbench_across import SiteScan
@@ -223,23 +224,24 @@ def content_audit(scan: SiteScan, *, now: datetime | None = None) -> list[WbRow]
     today = now or datetime.now(UTC)
     rows: list[WbRow] = []
     items = [i for i in scan.items if i.get("status") == "publish"]
-    every_text = "\n".join(_text(i.get("content")) for i in scan.items)
+    # Each item's text, extracted once: the audit used to rebuild every other
+    # item's text for every item it looked at.
+    texts = {id(i): _text(i.get("content")) for i in scan.items}
+    every_text = "\n".join(texts.values())
     titles = Counter(_title(i).strip().casefold() for i in items)
     prints = Counter(
-        p
-        for i in items
-        if _words(_text(i.get("content"))) >= 50 and (p := _fingerprint(_text(i.get("content"))))
+        p for i in items if _words(texts[id(i)]) >= 50 and (p := _fingerprint(texts[id(i)]))
     )
     for item in items:
         title = _title(item)
         link = str(item.get("link", "") or "")
-        content = _text(item.get("content"))
+        content = texts[id(item)]
         key = str(item.get("id", ""))
         path = link.rstrip("/").rsplit("/", 1)[-1] if link else ""
         linking = [
             _title(other)
             for other in scan.items
-            if other is not item and path and f"/{path}" in _text(other.get("content"))
+            if other is not item and path and f"/{path}" in texts[id(other)]
         ]
         base = {
             "route": _route(item),
@@ -305,6 +307,7 @@ def media_housekeeping(scan: SiteScan) -> list[WbRow]:
     """Unused files, copies, very large files, video with no captions, audio with no transcript."""
     rows: list[WbRow] = []
     texts = [(_title(i), _text(i.get("content"))) for i in scan.items]
+    every_text = "\n".join(text for _title_of, text in texts)
     featured: dict[int, list[str]] = defaultdict(list)
     for item in scan.items:
         featured[int(item.get("featured_media", 0) or 0)].append(_title(item))
@@ -313,10 +316,17 @@ def media_housekeeping(scan: SiteScan) -> list[WbRow]:
     for media in scan.media:
         url = str(media.get("source_url", "") or "")
         name = url.rsplit("/", 1)[-1] or f"media {media.get('id')}"
-        stem = url.rsplit(".", 1)[0] if url else ""
         ident = int(media.get("id", 0) or 0)
-        using = [t for _title_of, t in texts if stem and stem in t]
-        places = [title for title, t in texts if stem and stem in t]
+        pattern = media_use_pattern(url, ident)
+        # One look at all the text first: most files are in few posts, and a
+        # file that is nowhere skips the per-post scan altogether.
+        hits = (
+            [(title, t) for title, t in texts if pattern.search(t)]
+            if pattern.search(every_text)
+            else []
+        )
+        using = [t for _title_of, t in hits]
+        places = [title for title, _t in hits]
         places += [f"{title} (featured image)" for title in featured.get(ident, [])]
         mime = str(media.get("mime_type", "") or "")
         details = media.get("media_details") if isinstance(media.get("media_details"), dict) else {}
