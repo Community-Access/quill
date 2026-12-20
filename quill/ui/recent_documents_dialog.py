@@ -24,7 +24,6 @@ case where saying nothing is misleading.
 
 from __future__ import annotations
 
-import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -87,9 +86,15 @@ def confirm_clear_recent(parent: wx.Window, removed: int, kept: int) -> bool:
 
 
 def _reveal(path: str) -> None:
-    from quill.core.file_manager import reveal_command
+    """Show *path* in the file manager; raise ``OSError`` when that fails (C107).
 
-    subprocess.Popen(reveal_command(path))  # noqa: S603 - a fixed, tested argv
+    Through the shared ``reveal_in_file_manager`` -- the same launch every
+    other Open Containing Folder uses, run by ``safe_subprocess`` -- instead of
+    a bare ``Popen`` of its own.
+    """
+    from quill.core.file_manager import reveal_in_file_manager
+
+    reveal_in_file_manager(path)
 
 
 class RecentDocumentsWindow:
@@ -362,13 +367,21 @@ class RecentDocumentsWindow:
         if row is None:
             return
         if row.exists:
-            self._reveal(row.path)
-            self._say(f"Showing {row.name} in its folder.")
+            target, success = row.path, f"Showing {row.name} in its folder."
         elif Path(row.folder).is_dir():
-            self._reveal(row.folder)
-            self._say(f"{row.name} is not there any more. Showing the folder it was in.")
+            target = row.folder
+            success = f"{row.name} is not there any more. Showing the folder it was in."
         else:
             self._say(f"{row.name} and its folder are both gone.")
+            return
+        try:
+            self._reveal(target)
+        except OSError as exc:
+            # Said as it is: the folder did not open, so "Showing" would be false.
+            reason = exc.strerror or str(exc) or "the file manager did not start"
+            self._say(f"Could not open the folder for {row.name}: {reason}.")
+            return
+        self._say(success)
 
     def show(self) -> None:
         """Show the window modally, through the announcing shared helper."""
