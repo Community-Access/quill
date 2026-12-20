@@ -41,18 +41,22 @@ def test_clipboard_ocr_deletes_capture_on_completion_and_error(tmp_path, monkeyp
         assert not capture.exists()
 
 
-def test_describe_deletes_capture_but_not_user_file(tmp_path) -> None:
+def test_describe_deletes_capture_but_not_user_file(tmp_path, monkeypatch) -> None:
     capture = tmp_path / "cap.png"
     capture.write_bytes(b"x")
     user = tmp_path / "mine.png"
     user.write_bytes(b"x")
     host = ImageCaptureMixin()
 
-    host._describe_image_with_ai_flow = lambda: setattr(host, "_picked_capture_temp", capture)
+    monkeypatch.setattr(
+        ImageCaptureMixin,
+        "_describe_image_with_ai_flow",
+        lambda self: setattr(self, "_picked_capture_temp", capture),
+    )
     host.describe_image_with_ai()
     assert not capture.exists()
 
-    host._describe_image_with_ai_flow = lambda: None  # user picked a file
+    monkeypatch.setattr(ImageCaptureMixin, "_describe_image_with_ai_flow", lambda self: None)
     host.describe_image_with_ai()
     assert user.exists()
 
