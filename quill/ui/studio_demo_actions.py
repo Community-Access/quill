@@ -14,6 +14,15 @@ from quill.core.demo_recording import DemoRecordingError
 
 
 class DemoActionsMixin:
+    def _bind_plan_controls(self) -> None:
+        """The countdown and the sound-track choice are part of the plan a Check approves."""
+        if getattr(self, "_plan_bound", False):
+            return
+        self._plan_bound = True
+        self.countdown.Bind(wx.EVT_SPINCTRL, self._stale)
+        self.countdown.Bind(wx.EVT_TEXT, self._stale)
+        self.stems.Bind(wx.EVT_CHOICE, self._stale)
+
     def _stale(self, _event: wx.Event | None) -> None:
         if self.checked_plan is not None:
             self.checked_plan = None
