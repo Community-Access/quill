@@ -200,10 +200,12 @@ from quill.core.snippets import (
     extract_placeholders,
     find_snippet_by_trigger,
     load_snippet_library,
+    merge_imported_snippets,
     merge_starter_pack,
     render_snippet,
     save_snippet_library,
     search_snippets,
+    snippet_import_conflicts,
     starter_pack_names,
 )
 from quill.core.sound_events import SoundEvent
@@ -12495,15 +12497,33 @@ class MainFrame(
             if not incoming.snippets:
                 self._set_status("No snippets found in selected file")
                 return
-            by_id = {snippet.id: snippet for snippet in self._snippet_library.snippets}
-            for snippet in incoming.snippets:
-                by_id[snippet.id] = snippet
-            self._snippet_library = SnippetLibrary(
-                version=self._snippet_library.version,
-                snippets=sorted(by_id.values(), key=lambda item: item.name.lower()),
+            conflicts = snippet_import_conflicts(self._snippet_library, incoming)
+            replace_existing = False
+            if conflicts:
+                # Same-id snippets used to overwrite silently (#4690 row 17).
+                prompt = wx.MessageDialog(
+                    self.frame,
+                    f"{len(conflicts)} imported snippet(s) have the same ID as snippets "
+                    "you already have but different content.\n\n"
+                    "Yes replaces yours with the imported versions.\n"
+                    "No keeps yours and imports only the new snippets.\n"
+                    "Cancel imports nothing.",
+                    "Import snippet library",
+                    style=wx.YES_NO | wx.CANCEL | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                )
+                with prompt:
+                    answer = self._show_modal_dialog(prompt, "Import snippet library conflicts")
+                if answer == wx.ID_CANCEL:
+                    self._set_status("Snippet import cancelled")
+                    return
+                replace_existing = answer == wx.ID_YES
+            self._snippet_library = merge_imported_snippets(
+                self._snippet_library, incoming, replace_existing=replace_existing
             )
             self._save_snippets()
-            self._set_status(f"Imported {len(incoming.snippets)} snippet(s).")
+            kept = len(conflicts) if conflicts and not replace_existing else 0
+            note = f" ({kept} existing kept)" if kept else ""
+            self._set_status(f"Imported {len(incoming.snippets) - kept} snippet(s){note}.")
             return
         if action == 4:
             with wx.FileDialog(
