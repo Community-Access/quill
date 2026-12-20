@@ -202,8 +202,9 @@ def test_compare_hands_take_changes_the_two_texts_it_compared(parent, wx_call_af
     frame._show_modal_dialog = lambda dialog, _title: TAKE_CHANGES
     frame._run_compare_dialog("a\nb\n", "a\nB\n", left_label="mine.txt", right_label="b.txt")
     # Posted, not called: the closed window's editor focus must settle first.
+    # The last flag is the shared compare default (trailing spaces ignored, #4690).
     takes = [(a, k) for fn, a, k in posted if fn == frame._take_compare_changes]
-    assert takes == [(("a\nb\n", "a\nB\n", "b.txt", False), {})]
+    assert takes == [(("a\nb\n", "a\nB\n", "b.txt", True), {})]
 
 
 def test_restore_previous_version_compares_the_chosen_version(
