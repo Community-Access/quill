@@ -312,6 +312,9 @@ class StickyNotesVaultDialog:
         self._update_preview()
 
     def _on_char_hook(self, event: object) -> None:
+        if self._wx.Window.FindFocus() is not self.list:
+            event.Skip()
+            return
         key_code = event.GetKeyCode()
         if key_code == self._wx.WXK_DELETE:
             self._delete_selected()
