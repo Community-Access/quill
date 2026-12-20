@@ -28,6 +28,7 @@ __all__ = [
     "FeedbackPort",
     "Moment",
     "RecognizerPort",
+    "char_index",
     "position_length",
 ]
 
@@ -119,6 +120,29 @@ def position_length(document: object, text: str) -> int:
     """
     counter = getattr(document, "position_length", None)
     return int(counter(text)) if callable(counter) else len(text)
+
+
+def char_index(document: object, text: str, position: int) -> int:
+    """The index in *text* of *document*'s *position*: the reverse of
+    :func:`position_length` (#3557).
+
+    *text* is the document's text from its first position, as ``text_between``
+    gives it, so a caret after an emoji on Windows is one character less than
+    its position. A position inside a character (half of an emoji) counts as
+    before it. Clamped to ``0..len(text)``.
+    """
+    position = max(0, position)
+    counter = getattr(document, "position_length", None)
+    if not callable(counter):
+        return min(position, len(text))
+    low, high = 0, min(position, len(text))  # every character takes one position or more
+    while low < high:
+        middle = (low + high + 1) // 2
+        if int(counter(text[:middle])) <= position:
+            low = middle
+        else:
+            high = middle - 1
+    return low
 
 
 class FeedbackPort(Protocol):

@@ -40,6 +40,7 @@ from quill.core.windows_dictation.composer import compose
 from quill.core.windows_dictation.external_edits import EXTERNAL_EDIT_COMMANDS
 from quill.core.windows_dictation.history import DictatedPhrase, PhraseHistory
 from quill.core.windows_dictation.parser import ParsedPhrase, Piece
+from quill.core.windows_dictation.ports import char_index, position_length
 from quill.core.windows_dictation.targets import find_target
 from quill.core.windows_dictation.vocabulary import Command
 
@@ -254,17 +255,21 @@ class CorrectionsMixin:
         document = self._document
         text = document.text_between(0, document.last_position())
         caret = document.selection()[0]
-        target = find_target(text, caret, find)
+        # find_target works in characters; the document's positions may count
+        # an emoji as two (UTF-16 on Windows), so map both ways (#3557).
+        target = find_target(text, char_index(document, text, caret), find)
         if target is None:
             self._write_instead(parsed, preferences)
             return
         old = text[target.start : target.end]
         fitted = fit_to(new, old)
-        start, end = document.replace(target.start, target.end, fitted)
-        delta = (end - start) - (target.end - target.start)
-        place = caret + delta if caret >= target.end else min(caret, end)
+        old_start = position_length(document, text[: target.start])
+        old_end = old_start + position_length(document, old)
+        start, end = document.replace(old_start, old_end, fitted)
+        delta = (end - start) - (old_end - old_start)
+        place = caret + delta if caret >= old_end else min(caret, end)
         document.select(place, place)
-        if not self._shift_history(target.start, target.end, fitted, delta):
+        if not self._shift_history(old_start, old_end, fitted, delta):
             keep_revision(self.recent, old, "")
         self._say(f"Replaced {_short(old)} with {_short(fitted)}.")
 
@@ -278,7 +283,10 @@ class CorrectionsMixin:
             return False
         if last.start <= start and end <= last.end:
             inside = last.inserted
-            changed = inside[: start - last.start] + fitted + inside[end - last.start :]
+            document = self._document
+            cut_start = char_index(document, inside, start - last.start)
+            cut_end = char_index(document, inside, end - last.start)
+            changed = inside[:cut_start] + fitted + inside[cut_end:]
             self.history.replace_last(DictatedPhrase(changed, last.start, last.end + delta))
             keep_revision(self.recent, inside, changed)
             return True
@@ -305,8 +313,10 @@ class CorrectionsMixin:
         old = inside[target.start : target.end]
         fitted = fit_to(new, old)
         changed = inside[: target.start] + fitted + inside[target.end :]
-        self._document.replace(last.start + target.start, last.end, changed[target.start :])
-        self.history.replace_last(DictatedPhrase(changed, last.start, last.start + len(changed)))
+        lead = position_length(self._document, inside[: target.start])
+        self._document.replace(last.start + lead, last.end, changed[target.start :])
+        end = last.start + position_length(self._document, changed)
+        self.history.replace_last(DictatedPhrase(changed, last.start, end))
         keep_revision(self.recent, inside, changed)
         self._say(f"Replaced {_short(old)} with {_short(fitted)}.")
 
@@ -326,8 +336,10 @@ class CorrectionsMixin:
         same = 0  # retype only from the first character that differs
         while same < min(len(inside), len(changed)) and inside[same] == changed[same]:
             same += 1
-        self._document.replace(last.start + same, last.end, changed[same:])
-        self.history.replace_last(DictatedPhrase(changed, last.start, last.start + len(changed)))
+        lead_units = position_length(self._document, changed[:same])
+        self._document.replace(last.start + lead_units, last.end, changed[same:])
+        end = last.start + position_length(self._document, changed)
+        self.history.replace_last(DictatedPhrase(changed, last.start, end))
         self._alternatives = ()
         keep_revision(self.recent, inside, changed)
         self._say(f"Changed to: {_short(changed)}")
@@ -349,7 +361,9 @@ class CorrectionsMixin:
         if not removed.strip():
             self._say("No paragraph before the cursor.")
             return
-        document.remove(end - window + cut, end)
+        # cut is a character index; the window may hold an emoji that takes
+        # two positions, so measure back from the cursor (#3557).
+        document.remove(end - position_length(document, removed), end)
         self.history.clear()
         self._say(f"Deleted the paragraph: {_short(removed)}")
 
