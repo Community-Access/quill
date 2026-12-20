@@ -73,8 +73,13 @@ class ExternalChangeTimer:
 
     def start(self) -> None:
         if self._timer is None:
-            self._timer = wx.Timer(self._owner)
-            self._owner.Bind(wx.EVT_TIMER, lambda _event: self.tick(), self._timer)
+            timer = self._timer = wx.Timer(self._owner)
+
+            def on_timer(_event: Any) -> None:
+                if self._timer is timer:
+                    self.tick()
+
+            self._owner.Bind(wx.EVT_TIMER, on_timer, timer)
         self._running_ms = int(self._interval())
         self._timer.Start(self._running_ms)
 
@@ -83,6 +88,7 @@ class ExternalChangeTimer:
         if timer is not None:
             try:
                 timer.Stop()
+                self._owner.Unbind(wx.EVT_TIMER, source=timer)
             except RuntimeError:
                 pass  # the owner is already being destroyed
 
