@@ -188,7 +188,10 @@ class DictationRecoveryRepository:
 
         A session is "incomplete" (and therefore offered for recovery) when its
         sidecar exists and its ``insertion_state`` is not ``inserted`` — i.e. the
-        audio/transcript was never successfully placed into a document.
+        audio/transcript was never successfully placed into a document. A take
+        in which no speech was recognized is settled, not incomplete: there are
+        no words waiting to go in, so it is never announced as "never inserted"
+        (#3320, row 23) and :meth:`cleanup_expired` treats it like an inserted one.
         """
         if not self._root.is_dir():
             return []
@@ -198,7 +201,7 @@ class DictationRecoveryRepository:
             if data is None:
                 continue
             session = DictationSession.from_dict(data)
-            if session.insertion_state == "inserted":
+            if _settled(session):
                 continue
             audio = self.audio_path(session.session_id)
             transcript = self.transcript_path(session.session_id)
@@ -228,10 +231,12 @@ class DictationRecoveryRepository:
                 pass
 
     def cleanup_expired(self, *, retain_seconds: float, now: float | None = None) -> int:
-        """Delete *successfully inserted* sessions older than ``retain_seconds``.
+        """Delete *settled* sessions older than ``retain_seconds``.
 
-        Only sessions whose insertion succeeded are eligible — incomplete
-        sessions are kept until the user acts on them (PRD §22.3). ``retain_seconds``
+        Only sessions whose insertion succeeded, or in which no speech was
+        recognized, are eligible — incomplete sessions are kept until the user
+        acts on them (PRD §22.3). A no-speech take is kept exactly as long as a
+        completed one: the same deliberate retention setting, no longer. ``retain_seconds``
         of 0 means "never keep a completed recording" (delete immediately).
         Returns the number of sessions deleted. Negative ``retain_seconds`` is
         treated as "keep forever" and deletes nothing.
@@ -245,10 +250,15 @@ class DictationRecoveryRepository:
             if data is None:
                 continue
             session = DictationSession.from_dict(data)
-            if session.insertion_state != "inserted":
+            if not _settled(session):
                 continue
             stamp = session.stopped_at or session.started_at
             if clock - stamp >= retain_seconds:
                 self.delete(session.session_id)
                 removed += 1
         return removed
+
+
+def _settled(session: DictationSession) -> bool:
+    """Nothing is waiting to go in: the words landed, or there were none."""
+    return session.insertion_state == "inserted" or session.transcription_state == "empty"
