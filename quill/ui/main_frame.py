@@ -2508,8 +2508,17 @@ class MainFrame(
             and self._run_chord_through_registry("Ctrl+K")
         ):
             return
-        if event.ControlDown() and event.ShiftDown() and event.GetKeyCode() in (ord("O"), ord("o")):
-            self.open_outline_navigator()
+        # Ctrl+Shift+O is not special here: Outline is a command like any other,
+        # so its chord comes from the keymap (and a keyboard pack, and the user's
+        # own binding) and is dispatched through the registry and its gates --
+        # the same route as Ctrl+K above. Whatever is bound to the chord now runs.
+        if (
+            event.ControlDown()
+            and event.ShiftDown()
+            and not event.AltDown()
+            and event.GetKeyCode() in (ord("O"), ord("o"))
+            and self._run_chord_through_registry("Ctrl+Shift+O")
+        ):
             return
         f8_key = getattr(wx, "WXK_F8", None)
         if (
@@ -3045,13 +3054,11 @@ class MainFrame(
             menu.Append(spell_id, self._menu_label("Spell Check...", "tools.spell_check_dialog"))
             menu.Append(
                 next_spell_id,
-                self._menu_label("Next Misspelling\tCtrl+F7", "tools.next_misspelling"),
+                self._menu_label("Next Misspelling", "tools.next_misspelling"),
             )
             menu.Append(
                 prev_spell_id,
-                self._menu_label(
-                    "Previous Misspelling\tCtrl+Shift+F7", "tools.previous_misspelling"
-                ),
+                self._menu_label("Previous Misspelling", "tools.previous_misspelling"),
             )
             menu.Bind(wx.EVT_MENU, lambda _e: self.open_spell_check_dialog(), id=spell_id)
             menu.Bind(wx.EVT_MENU, lambda _e: self.next_misspelling(), id=next_spell_id)
