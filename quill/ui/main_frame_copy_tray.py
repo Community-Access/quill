@@ -333,29 +333,36 @@ class CopyTrayMixin:
         dlg = CopyTrayDialog(
             self.frame, tray, self._get_editor_selection(), announce_cb=self._announce
         )
-        result = self._show_modal_dialog(dlg.dialog, "Copy Tray")
-        if result == wx.ID_OK and (text := dlg.selected_text_to_paste()):
+        try:
+            result = self._show_modal_dialog(dlg.dialog, "Copy Tray")
+            text = dlg.selected_text_to_paste() if result == wx.ID_OK else ""
             n = dlg.selected_slot()
-            # Insert directly — the tray data is already up to date
-            start, end = self.editor.GetSelection()
-            current = self.editor.GetValue()
-            if start != end:
-                updated = current[:start] + text + current[end:]
-                new_pos = start + len(text)
-            else:
-                pos = self.editor.GetInsertionPoint()
-                updated = current[:pos] + text + current[pos:]
-                new_pos = pos + len(text)
-            self._replace_document_text(updated)
-            self.document.set_text(updated)
-            self.editor.SetInsertionPoint(new_pos)
-            self.editor.SetSelection(new_pos, new_pos)
-            slot = tray.slot(n)
-            label = f" ({slot.label})" if slot.label else ""
-            self._set_status(f"Pasted from slot {n}{label}")
-        dlg.close()
-        self._update_paste_tray_labels()
-        self._refresh_statusbar()
+        finally:
+            # A read-only document refuses the paste below by raising; the
+            # dialog must be gone and the menu labels current either way.
+            dlg.close()
+        try:
+            if text:
+                # Insert directly -- the tray data is already up to date
+                start, end = self.editor.GetSelection()
+                current = self.editor.GetValue()
+                if start != end:
+                    updated = current[:start] + text + current[end:]
+                    new_pos = start + len(text)
+                else:
+                    pos = self.editor.GetInsertionPoint()
+                    updated = current[:pos] + text + current[pos:]
+                    new_pos = pos + len(text)
+                self._replace_document_text(updated)
+                self.document.set_text(updated)
+                self.editor.SetInsertionPoint(new_pos)
+                self.editor.SetSelection(new_pos, new_pos)
+                slot = tray.slot(n)
+                label = f" ({slot.label})" if slot.label else ""
+                self._set_status(f"Pasted from slot {n}{label}")
+        finally:
+            self._update_paste_tray_labels()
+            self._refresh_statusbar()
 
     def _get_editor_selection(self) -> str:
         start, end = self.editor.GetSelection()
