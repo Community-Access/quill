@@ -137,7 +137,8 @@ def test_menu_editor_discovers_menu_items() -> None:
     """The Menu Editor should have a method to discover menu items."""
     frame = MainFrame
     assert hasattr(frame, "_discover_menu_items")
-    assert hasattr(frame, "_discover_context_menu_items")
+    # The context tab is unavailable: no placeholder discovery list is built (#4716 R5).
+    assert not hasattr(frame, "_discover_context_menu_items")
     assert hasattr(frame, "_find_command_key_for_id")
 
 
