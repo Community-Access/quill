@@ -413,6 +413,7 @@ class ImageCaptureMixin:
         # Cache the first successful description so we can fall back if a
         # retry fails (§8.2).
         fallback_description: str | None = None
+        reshow_text: str | None = None
 
         while True:
             active_prompt = resolve_prompt_text(
@@ -421,14 +422,22 @@ class ImageCaptureMixin:
 
             from quill.ui.cancellable_progress import run_cancellable
 
-            self._announce("Asking the model to describe the image")
-            outcome, failure, cancelled = run_cancellable(
-                wx,
-                self.frame,
-                _TITLE,
-                "Asking the model to describe the image...",
-                lambda _p=active_prompt: describe_image(connection, api_key, image_path, prompt=_p),
-            )
+            if reshow_text is not None:
+                # The style picker was cancelled: show the same review again
+                # without sending the image to the model a second time.
+                outcome, failure, cancelled = (reshow_text, None), None, False
+                reshow_text = None
+            else:
+                self._announce("Asking the model to describe the image")
+                outcome, failure, cancelled = run_cancellable(
+                    wx,
+                    self.frame,
+                    _TITLE,
+                    "Asking the model to describe the image...",
+                    lambda _p=active_prompt: describe_image(
+                        connection, api_key, image_path, prompt=_p
+                    ),
+                )
             if cancelled:
                 self._set_status("Image description cancelled")
                 if fallback_description is None:
@@ -490,6 +499,7 @@ class ImageCaptureMixin:
                 if picked is None:
                     # User cancelled the picker — re-show the same review
                     # dialog with the same text (no re-describe).
+                    reshow_text = str(description)
                     continue
                 current_style_id = picked
                 continue  # loop back to describe with the new style
