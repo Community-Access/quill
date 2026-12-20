@@ -160,15 +160,19 @@ class KeymapIoMixin(KeymapImportMixin):
         kind_choice.Bind(wx.EVT_RADIOBOX, sync_private)
         sync_private()
 
-        if self._show_modal_dialog(dialog, "Export and Back Up") != wx.ID_OK:
-            self._set_status("Export cancelled")
-            return
-        profile_mode = kind_choice.GetSelection() == 0
+        try:
+            if self._show_modal_dialog(dialog, "Export and Back Up") != wx.ID_OK:
+                self._set_status("Export cancelled")
+                return
+            profile_mode = kind_choice.GetSelection() == 0
+            selected_ids = [
+                offers[index].id for index in range(len(offers)) if chooser.IsChecked(index)
+            ]
+            name = name_field.GetValue().strip() or "My QUILL setup"
+        finally:
+            # _show_modal_dialog ends the dialog but never destroys it.
+            dialog.Destroy()
         kind = KIND_PROFILE if profile_mode else KIND_BACKUP
-        selected_ids = [
-            offers[index].id for index in range(len(offers)) if chooser.IsChecked(index)
-        ]
-        name = name_field.GetValue().strip() or "My QUILL setup"
         if not selected_ids:
             self._set_status("Select at least one section to export")
             return
@@ -298,12 +302,15 @@ class KeymapIoMixin(KeymapImportMixin):
             root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         dialog.SetSizerAndFit(root)
-        if self._show_modal_dialog(dialog, "Import and Restore") != wx.ID_OK:
-            self._set_status("Import cancelled")
-            return
-        selected_ids = [
-            sections[index][0] for index in range(len(sections)) if chooser.IsChecked(index)
-        ]
+        try:
+            if self._show_modal_dialog(dialog, "Import and Restore") != wx.ID_OK:
+                self._set_status("Import cancelled")
+                return
+            selected_ids = [
+                sections[index][0] for index in range(len(sections)) if chooser.IsChecked(index)
+            ]
+        finally:
+            dialog.Destroy()
         if not selected_ids:
             self._set_status("Select at least one section to import")
             return
@@ -356,10 +363,13 @@ class KeymapIoMixin(KeymapImportMixin):
         apply_modal_ids(dlg, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         dlg.SetSizer(root)
 
-        if self._show_modal_dialog(dlg, "Export Keyboard Pack") != wx.ID_OK:
-            return
-        name = name_ctrl.GetValue().strip() or pack_name
-        description = desc_ctrl.GetValue().strip()
+        try:
+            if self._show_modal_dialog(dlg, "Export Keyboard Pack") != wx.ID_OK:
+                return
+            name = name_ctrl.GetValue().strip() or pack_name
+            description = desc_ctrl.GetValue().strip()
+        finally:
+            dlg.Destroy()
 
         default_file = name.replace(" ", "-").lower() + KQP_EXTENSION
         with wx.FileDialog(
