@@ -383,7 +383,7 @@ from quill.ui.main_frame_magical import MagicalTierMixin
 from quill.ui.main_frame_mastodon_social import MastodonSocialMixin
 from quill.ui.main_frame_media_player import MediaPlayerMixin
 from quill.ui.main_frame_media_sleep_timer import MediaSleepTimerMixin
-from quill.ui.main_frame_menu import MenuBuilderMixin
+from quill.ui.main_frame_menu import MenuBuilderMixin, _tray_slot_accel
 from quill.ui.main_frame_menu_bindings import MenuBindingsMixin
 from quill.ui.main_frame_menu_editor import (
     _TOP_MENU_DEFS,
@@ -6653,7 +6653,7 @@ class MainFrame(
         menu = wx.Menu()
         show_id = wx.NewIdRef()
         exit_id = wx.NewIdRef()
-        menu.Append(show_id, "Show Quill")
+        menu.Append(show_id, "Show &Quill")
         menu.Bind(wx.EVT_MENU, lambda _e: self._restore_from_tray(), id=show_id)
         if self._feature_enabled("core.abbreviations"):
             menu.AppendSeparator()
@@ -6663,8 +6663,12 @@ class MainFrame(
             for n, slot in tray.all_slots():
                 if not slot.is_empty():
                     has_any = True
-                    label_part = f" ({slot.label})" if slot.label else ""
-                    item_label = f"&{n}.{label_part} {slot.preview(50)}"
+                    # The slot number is the only mnemonic: what the user typed
+                    # (a label, copied text) is shown literally.
+                    label_part = f" ({escape_mnemonic(slot.label)})" if slot.label else ""
+                    item_label = (
+                        f"{_tray_slot_accel(n)}.{label_part} {escape_mnemonic(slot.preview(50))}"
+                    )
                     slot_id = wx.NewIdRef()
                     ct_sub.Append(slot_id, item_label)
                     menu.Bind(
@@ -6685,8 +6689,8 @@ class MainFrame(
             sticky_id = wx.NewIdRef()
             new_sticky_id = wx.NewIdRef()
             menu.AppendSeparator()
-            menu.Append(sticky_id, "Sticky Notes...")
-            menu.Append(new_sticky_id, "New Sticky Note...")
+            menu.Append(sticky_id, "&Sticky Notes...")
+            menu.Append(new_sticky_id, "&New Sticky Note...")
             menu.Bind(wx.EVT_MENU, lambda _e: self.manage_sticky_notes(), id=sticky_id)
             menu.Bind(wx.EVT_MENU, lambda _e: self.create_sticky_note(), id=new_sticky_id)
         if self._feature_enabled("core.radio"):
@@ -6696,7 +6700,7 @@ class MainFrame(
             menu.AppendSeparator()
             self._build_podcast_tray_menu(menu)
         menu.AppendSeparator()
-        menu.Append(exit_id, "Exit Quill")
+        menu.Append(exit_id, "E&xit Quill")
         menu.Bind(wx.EVT_MENU, lambda _e: self._exit_from_tray(), id=exit_id)
         self._tray_icon.PopupMenu(menu)
         menu.Destroy()
