@@ -7520,7 +7520,7 @@ review.</li>
 <li><code>close_btn</code>: Close the approvals window.</li>
 </ul>
 <h2 id="github-workbench">GitHub Workbench</h2>
-<p>Control coverage: 413 audited sites (413 helped).</p>
+<p>Control coverage: 414 audited sites (414 helped).</p>
 <h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
 for</h3>
 <p><strong>Add Entry.</strong> A new Dependabot entry: ecosystem,
@@ -8459,6 +8459,12 @@ over the loaded rows is sure to see everything.</p>
 <p><strong>View &gt; Pull Requests.</strong> Show pull requests
 here.</p>
 <p><strong>View &gt; Both.</strong> Show both here.</p>
+<p><strong>View &gt; As Tree.</strong> Browse issues by parent and
+sub-issue.</p>
+<p><strong>View &gt; As List.</strong> Show the original issue
+columns.</p>
+<p><strong>View &gt; Open Sub-issues Only.</strong> Hide closed children
+while keeping true progress counts.</p>
 <p><strong>View &gt; Open.</strong> Show open items.</p>
 <p><strong>View &gt; Closed.</strong> Show closed items.</p>
 <p><strong>View &gt; All.</strong> Show all items.</p>
@@ -9480,6 +9486,31 @@ sponsorship, and whether you get the maintainer’s emails.</p>
 <p><strong>Publish Tier.</strong> Publish one of your draft tiers.</p>
 <p><strong>Retire Tier.</strong> Stop offering one of your tiers;
 sponsors on it stay.</p>
+<p><strong>Expand.</strong> Show or hide the sub-issues.</p>
+<p><strong>Add Sub-issue.</strong> Choose an existing issue to link
+here.</p>
+<p><strong>Cut.</strong> Choose a new parent with Paste as
+Sub-issue.</p>
+<p><strong>Paste as Sub-issue.</strong> Move the cut issue under this
+one.</p>
+<p><strong>Move Up.</strong> Move before the preceding sibling.</p>
+<p><strong>Move Down.</strong> Move after the following sibling.</p>
+<p><strong>Indent.</strong> Make this a child of the issue above.</p>
+<p><strong>Outdent.</strong> Move to the level of its parent.</p>
+<p><strong>Remove from Parent.</strong> Keep the issue and remove its
+parent link.</p>
+<p><strong>Create Sub-issue.</strong> Create and link a new issue
+here.</p>
+<p><strong>Set Plan Root.</strong> Remember where this plan starts on
+this device.</p>
+<p><strong>Expand All Below.</strong> Show the issues under this
+one.</p>
+<p><strong>Collapse All Below.</strong> Hide the issues under this
+one.</p>
+<p><strong>Copy Outline.</strong> Copy the loaded plan as an
+outline.</p>
+<p><strong>Copy Reference.</strong> Copy this issue’s number with a
+number sign.</p>
 <h3 id="every-workbench-option">Every Workbench option</h3>
 <p><strong>General: Open the Workbench on.</strong> Where the window
 opens when no menu row asks for a place: My GitHub (Start Here until you
@@ -10801,6 +10832,12 @@ id="workbenchstatusbar-quilluiworkbench_status_barpy">WorkbenchStatusBar
 <ul>
 <li><code>self.panel</code>: F6 reaches the status bar; arrows move
 across its cells.</li>
+</ul>
+<h4 id="treerowview-quilluiworkbench_tree_viewpy">TreeRowView
+(<code>quill/ui/workbench_tree_view.py</code>)</h4>
+<ul>
+<li><code>control</code>: Right expands an issue and Left collapses it.
+Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
 <p>Control coverage: 306 audited sites (306 helped).</p>

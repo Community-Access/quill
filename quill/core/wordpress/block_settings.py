@@ -22,6 +22,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from quill.core.wordpress import custom_field_shapes as shapes
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.block_catalog import Field, assign_access_keys
 from quill.core.wordpress.blocks import Block
@@ -33,6 +34,7 @@ from quill.core.wordpress.contrast import (
     nearest_colour_name,
     rating,
 )
+from quill.core.wordpress.custom_fields import FieldValueError
 
 __all__ = [
     "Preset",
@@ -411,12 +413,26 @@ def apply_settings(block: Block, answers: Mapping[str, Any]) -> None:
     attrs = dict(block.attrs)
     for key, value in answers.items():
         before = old.get(key)
-        if isinstance(before, (int, float)) and not isinstance(before, bool):
-            if isinstance(value, str):
-                try:
-                    value = int(value) if isinstance(before, int) else float(value)
-                except ValueError:
-                    value = before
+        if (block.name, key) in (
+            ("core/spacer", "height"),
+            ("core/column", "width"),
+        ) and value not in (None, ""):
+            if not isinstance(value, str) or not re.fullmatch(
+                r"0|(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                r"(?:px|em|rem|%|vh|vw|pt|cm|mm|in|ch|vmin|vmax)",
+                value.strip(),
+                re.I,
+            ):
+                continue
+            value = value.strip()
+        elif isinstance(before, (int, float)) and not isinstance(before, bool):
+            kind = "integer" if isinstance(before, int) else "number"
+            try:
+                value = shapes.coerce({"type": kind}, value, key)
+            except FieldValueError:
+                continue
+            if value is None:
+                continue
         if not _acceptable(key, value):
             value = before
         if value is None or value == "":

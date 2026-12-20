@@ -191,3 +191,53 @@ def test_the_confirmation_defaults_to_no(app, monkeypatch) -> None:
     assert seen["style"] & wx.NO_DEFAULT
     assert "Pinned documents stay" in seen["message"]
     assert seen["destroyed"] == 1
+
+
+def test_open_containing_folder_says_when_the_folder_did_not_open(app, files) -> None:
+    """C107 (#4702): a failed launch is reported as a failure, never as "Showing"."""
+    said: list[str] = []
+
+    def _fail(_path: str) -> None:
+        raise FileNotFoundError(2, "The system cannot find the file specified")
+
+    window = RecentDocumentsWindow(
+        None,
+        files,
+        (),
+        limit=10,
+        auto_clear_missing=False,
+        announce=said.append,
+        reveal=_fail,
+    )
+    try:
+        window.listbox.SetSelection(0)
+        window.open_folder_selected()
+        assert len(said) == 1
+        assert said[0].startswith("Could not open the folder for one.txt")
+        assert "cannot find the file" in said[0]
+        assert not any("Showing" in line for line in said)
+    finally:
+        _close(window)
+
+
+def test_the_default_reveal_uses_the_shared_launch_contract(monkeypatch, tmp_path) -> None:
+    """C107: Open Containing Folder goes through file_manager.reveal_in_file_manager
+    (safe_subprocess, bounded, logged) like every other surface, not a bare Popen."""
+    from quill.core import file_manager
+
+    seen: list[str] = []
+    monkeypatch.setattr(file_manager, "reveal_in_file_manager", lambda path: seen.append(path))
+    target = str(tmp_path / "one.txt")
+    dialog_mod._reveal(target)
+    assert seen == [target]
+
+
+def test_a_launch_failure_in_the_shared_contract_reaches_the_caller(monkeypatch, tmp_path) -> None:
+    from quill.stability import safe_subprocess
+
+    def _cannot_start(*_args, **_kwargs):
+        raise FileNotFoundError(2, "No such file or directory", "explorer")
+
+    monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", _cannot_start)
+    with pytest.raises(OSError):
+        dialog_mod._reveal(str(tmp_path / "one.txt"))

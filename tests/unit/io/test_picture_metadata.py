@@ -201,3 +201,28 @@ def test_merge_removes_a_description_written_as_an_attribute() -> None:
 
 def test_an_unreadable_packet_gives_way_to_a_fresh_one() -> None:
     assert pm.merged_xmp_packet(b"\xff\xfe junk", "x") == pm.xmp_packet("x")
+
+
+@pytest.mark.parametrize("limit,value", [("_MAX_MERGE_BYTES", 12), ("_MERGE_SECONDS", 0.0)])
+def test_copy_batch_reports_only_failed_sources_and_continues(tmp_path, monkeypatch, limit, value):
+    from quill.core.ai.picture_batch import Description, new_result, with_description
+    from quill.io import picture_xmp
+
+    folder = tmp_path / "inputs"
+    first = _jpeg_with_their_xmp(folder / "archive.jpg")
+    broken = folder / "unfinished.jpg"
+    broken.write_bytes(b"unfinished picture")
+    last = _picture(folder / "portrait.jpg", "JPEG")
+    original = first.read_bytes()
+    results = [
+        with_description(
+            new_result(folder, path), Description(text="Landscape.", connection="local")
+        )
+        for path in (first, broken, last)
+    ]
+    monkeypatch.setattr(picture_xmp, limit, value)
+    outcome = pm.write_described_copies(results, tmp_path / "copies")
+    assert outcome.failed == ["archive.jpg", "unfinished.jpg"]
+    assert [path.name for path in outcome.written] == ["portrait.jpg"]
+    assert first.read_bytes() == original
+    assert not (tmp_path / "copies" / first.name).exists()

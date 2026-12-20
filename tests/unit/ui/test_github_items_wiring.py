@@ -182,3 +182,21 @@ def test_initial_repo_survives_missing_gh_state() -> None:
             raise RuntimeError("boom")
 
     assert _Broken()._github_items_initial_repo() == ""
+
+
+def test_initial_repo_matches_origin_for_path_object_document(tmp_path) -> None:
+    # Origins are keyed by str(local_path); Document.path is a Path.
+    doc = tmp_path / "x.md"
+    other = tmp_path / "other.md"
+    origins = {
+        str(doc): RemoteOrigin(
+            "github", "github:alice", "owner/repo", "main", "docs/x.md", "sha", "url", "2026"
+        )
+    }
+    assert (
+        _OriginStub(safe_mode=False, origins=origins, doc_path=doc)._github_items_initial_repo()
+        == "owner/repo"
+    )
+    # A different document must not inherit the record.
+    stub = _OriginStub(safe_mode=False, origins=origins, doc_path=other)
+    assert stub._github_items_initial_repo() != "owner/repo"

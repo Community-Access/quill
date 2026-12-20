@@ -148,6 +148,23 @@ def plan_save(repo: Any, repository: str, path: str) -> SavePlan:
     )
 
 
+def state_for_retry(repo: Any, plan: SavePlan, sha: str, error: BaseException) -> tuple[str, Any]:
+    """The ``(sha, plan)`` a reopened draft should save against after *error*.
+
+    After a :class:`TemplateSaveConflict` the file moved on GitHub, so the
+    draft is reopened against the file as it is now; keeping the old sha made
+    every retry conflict again, forever (#4698 row 1). Any other failure, or a
+    refresh that itself fails, keeps what the draft had.
+    """
+    if repo is None or not isinstance(error, TemplateSaveConflict):
+        return sha, plan
+    try:
+        fresh = plan_save(repo, plan.repository, plan.path)
+    except Exception:  # noqa: BLE001 - the retry still works, and still conflicts honestly
+        return sha, plan
+    return fresh.current_sha, fresh
+
+
 def _branch_name(path: str, taken: Callable[[str], bool]) -> str:
     stem = re.sub(r"[^a-z0-9]+", "-", path.rsplit("/", 1)[-1].casefold()).strip("-") or "template"
     base = f"quill/template-{stem}-{datetime.now(UTC):%Y%m%d}"

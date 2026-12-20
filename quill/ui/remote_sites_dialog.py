@@ -139,6 +139,9 @@ class RemoteSitesDialog(wx.Dialog):
         super().__init__(
             parent, title=title, size=dip_size(parent, 820, 480), style=wx.DEFAULT_DIALOG_STYLE
         )
+        from quill.platform.sr_announce import announce
+
+        self._announce = announce
         self._mode = mode
         self._result: RemoteSitesResult | None = None
         self._build_ui()
@@ -229,6 +232,7 @@ class RemoteSitesDialog(wx.Dialog):
         panel.SetSizer(root)
 
         # --- Bindings ---
+        self._site_list.SetHelpText("Press Enter on a site to list its remote folder.")
         self._site_list.Bind(wx.EVT_LISTBOX, self._on_site_selected)
         apply_listbox_activation(self._site_list, self._on_site_activated)
         apply_listbox_activation(self._dir_list, self._on_dir_activated)
@@ -245,17 +249,57 @@ class RemoteSitesDialog(wx.Dialog):
         self._site_list.replace_sites(load_sites())
         if self._site_list.sites:
             self._site_list.SetSelection(0)
-            self._on_site_selected(None)
+        self._on_site_selected(None)
 
     def _on_site_selected(self, _event: wx.Event | None) -> None:
+        self._request = None
         site = self._site_list.selected_site()
-        if site is None:
-            return
-        self._path_text.SetValue(site.root_dir or "/")
-        self._dir_list.populate([], site.root_dir or "/")
+        path = (site.root_dir or "/") if site else ""
+        self._path_text.SetValue(path)
+        self._target_text.SetValue("")
+        self._dir_list.populate([], path)
 
     def _on_site_activated(self, _event: wx.Event) -> None:
-        self._on_site_selected(None)
+        site = self._site_list.selected_site()
+        if site:
+            self._browse(site, site.root_dir or "/")
+
+    def _browse(self, site: RemoteSite, path: str) -> None:
+        from quill.ui.folder_request import request_folder
+
+        self._target_text.SetValue("")
+        self._dir_list.populate([], path)
+        self._path_text.SetValue(path)
+        self._announce("Loading remote folder.")
+
+        def read():
+            from quill.io.ftp_transport import FtpTransport
+            from quill.io.s3_transport import S3Transport
+            from quill.io.sftp_transport import SftpTransport
+            from quill.io.webdav_transport import WebDavTransport
+
+            provider = {
+                PROTOCOL_FTP: FtpTransport,
+                PROTOCOL_SFTP: SftpTransport,
+                PROTOCOL_WEBDAV: WebDavTransport,
+                PROTOCOL_S3: S3Transport,
+            }[site.protocol]
+            transport = provider(site, password=load_password(site.id))
+            try:
+                return transport.list_dir(path)
+            finally:
+                transport.close()
+
+        def loaded(entries):
+            self._dir_list.populate(entries, path)
+            self._announce(f"{path}, {len(entries)} entries.")
+
+        def failed() -> None:
+            message = "Could not list this folder. Check the site settings and try again."
+            self._path_text.SetValue(message)
+            self._announce(message)
+
+        request_folder(self, self, read, loaded, failed)
 
     def _on_dir_selected(self, _event: wx.Event) -> None:
         entry = self._dir_list.selected_entry()
@@ -276,7 +320,11 @@ class RemoteSitesDialog(wx.Dialog):
         if entry is None:
             return
         if getattr(entry, "is_dir", False):
+            site = self._site_list.selected_site()
+            if site:
+                self._browse(site, self._dir_list.current_path.rstrip("/") + "/" + entry.name)
             return
+        self._on_dir_selected(None)
         self._on_accept(None)
 
     def _on_new_site(self, _event: wx.Event) -> None:

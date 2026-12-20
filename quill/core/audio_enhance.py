@@ -395,7 +395,7 @@ def probe_source_duration_ms(source: str, *, timeout_seconds: float = 15.0) -> i
     ]
     try:
         completed = run_subprocess_safely(args, timeout_seconds=timeout_seconds)
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired):
         return 0
     try:
         return int(round(float((completed.stdout or "").strip()) * 1000))

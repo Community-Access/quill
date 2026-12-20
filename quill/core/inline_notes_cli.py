@@ -29,7 +29,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TextIO
 
-from quill.core.inline_notes_file import remove_all_file_notes
+from quill.core.inline_notes_file import parse_file_notes, removal_span
 from quill.core.inline_notes_list import collect_rows, rows_as_json, rows_as_text
 from quill.core.storage import write_bytes_atomic
 
@@ -47,8 +47,8 @@ def _kind_for(path: Path) -> str:
     return "html" if path.suffix.lower() in _HTML_SUFFIXES else "markdown"
 
 
-def _read(path: Path) -> tuple[str, str, str]:
-    """``(text with LF endings, encoding, original newline)``."""
+def _read(path: Path) -> tuple[str, str]:
+    """``(text exactly as decoded, encoding)``: line endings left as they are."""
     raw = path.read_bytes()
     for encoding in ("utf-8-sig", "utf-8", "cp1252"):
         try:
@@ -60,8 +60,30 @@ def _read(path: Path) -> tuple[str, str, str]:
         text, encoding = raw.decode("latin-1"), "latin-1"
     if encoding == "utf-8-sig" and not raw.startswith(b"\xef\xbb\xbf"):
         encoding = "utf-8"
-    newline = "\r\n" if "\r\n" in text else "\n"
-    return text.replace("\r\n", "\n"), encoding, newline
+    return text, encoding
+
+
+def _clear_notes(raw: str, kind: str) -> tuple[str, int]:
+    """*raw* with every note removed, and how many went.
+
+    Notes are found in the LF form of the text, then each removal is mapped
+    back onto *raw* and cut there, so only the notes' own lines change: a file
+    that mixes CRLF and LF lines keeps every other line ending as it was
+    (#2952), instead of being rewritten in one style throughout.
+    """
+    text = raw.replace("\r\n", "\n")
+    # to_raw[i] is where offset i of the LF text falls in raw (end included).
+    to_raw: list[int] = []
+    index = 0
+    while index < len(raw):
+        to_raw.append(index)
+        index += 2 if raw.startswith("\r\n", index) else 1
+    to_raw.append(len(raw))
+    notes = parse_file_notes(text, kind)
+    for note in reversed(notes):
+        start, end = removal_span(text, note)
+        raw = raw[: to_raw[start]] + raw[to_raw[end] :]
+    return raw, len(notes)
 
 
 def _attach_parent_console() -> None:
@@ -105,11 +127,11 @@ def run(argv: Sequence[str], out: TextIO | None = None, err: TextIO | None = Non
     path: Path = args.file
     kind = _kind_for(path)
     try:
-        text, encoding, newline = _read(path)
+        raw, encoding = _read(path)
     except OSError as error:
         print(f"Cannot read {path}: {error.strerror or error}", file=err)
         return EXIT_ERROR
-    rows = collect_rows(text, [], kind)
+    rows = collect_rows(raw.replace("\r\n", "\n"), [], kind)
     if args.action == "list":
         if args.json:
             out.write(rows_as_json(rows, str(path)))
@@ -125,10 +147,10 @@ def run(argv: Sequence[str], out: TextIO | None = None, err: TextIO | None = Non
             return EXIT_OK
         print(f"{count} note{'s' if count != 1 else ''} left.", file=out)
         return EXIT_NOTES_LEFT
-    cleared, count = remove_all_file_notes(text, kind)
+    cleared, count = _clear_notes(raw, kind)
     if count:
         try:
-            write_bytes_atomic(path, cleared.replace("\n", newline).encode(encoding))
+            write_bytes_atomic(path, cleared.encode(encoding))
         except (OSError, UnicodeEncodeError) as error:
             print(f"Cannot write {path}: {error}", file=err)
             return EXIT_ERROR

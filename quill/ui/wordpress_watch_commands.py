@@ -19,7 +19,7 @@ import logging
 import time
 from typing import Any
 
-from quill.core.wordpress.workbench_editorial import load_reviews, save_reviews
+from quill.core.wordpress.workbench_editorial import drop_finished_reviews, load_reviews
 from quill.core.wordpress.workbench_options import load_options
 from quill.core.wordpress.workbench_watch_log import one_announcement
 from quill.core.wordpress.workbench_watches import check, due, load_state, save_state
@@ -74,14 +74,13 @@ def watch_round(commands: Any) -> None:
             context=context,
         )
         save_state(state, base)
-        if reviews:
-            waiting = [
-                r
-                for r in reviews
-                if state.reviews.get(f"{r.site}:{r.item_id}") in (None, "pending")
-            ]
-            if len(waiting) != len(reviews):
-                save_reviews(waiting, base)
+        finished = [
+            r
+            for r in reviews
+            if state.reviews.get(f"{r.site}:{r.item_id}") not in (None, "pending")
+        ]
+        if finished:  # against the file as it is now, not this round's copy (#4698 row 36)
+            drop_finished_reviews(base, finished)
         return said
 
     def done(said: list[str]) -> None:

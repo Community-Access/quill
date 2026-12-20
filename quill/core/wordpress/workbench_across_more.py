@@ -203,16 +203,19 @@ def _role_pages(api: WordPressApi, unread: list[str]) -> dict[str, Mapping[str, 
 
 
 def _redirects(api: WordPressApi, site: str, unread: list[str]) -> dict[str, Mapping[str, Any]]:
-    from quill.core.wordpress.workbench_redirects import read_pages
+    from quill.core.wordpress.workbench_redirects import read_list
 
     if not _offers(api, _REDIRECTION):
         unread.append(f"{_REDIRECTION}/redirect: {site} does not run the Redirection plugin")
         return {}
     try:
-        items = read_pages(api, "redirect")
+        listed = read_list(api, "redirect")
     except WordPressApiError as exc:
         unread.append(f"{_REDIRECTION}/redirect: {exc.plain or exc}")
         return {}
+    if listed.shortfall:  # compared in part, and said so (#4695 C226)
+        unread.append(f"{_REDIRECTION}/redirect: {listed.shortfall}")
+    items = listed.items
     found: dict[str, Mapping[str, Any]] = {}
     for raw in items:
         data = raw.get("action_data")

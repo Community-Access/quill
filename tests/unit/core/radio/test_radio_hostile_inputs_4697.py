@@ -27,7 +27,7 @@ from quill.core.radio.recent_websites import from_json, storable
 from quill.core.radio.resume import ResumeStore, stream_identity
 
 HOSTILE = [math.inf, -math.inf, math.nan, 1e999]
-BAD_ADDRESSES = ["http://[abc", "http://host.example:99999999/x"]
+BAD_ADDRESSES = ["https:///missing-host", "http://[abc", "http://host.example:99999999/x"]
 
 
 # --- Row 1: YouTube loaders on inf and nan -----------------------------------------
@@ -64,8 +64,9 @@ def test_a_saved_row_with_an_infinite_duration_keeps_every_row(tmp_path) -> None
     assert items[1].item_count == 3
 
 
-def test_a_search_entry_with_an_infinite_duration_is_still_listed() -> None:
-    entry = {"title": "A talk", "id": "abc", "duration": math.inf, "playlist_count": math.nan}
+@pytest.mark.parametrize("duration", [math.inf, 1e308])
+def test_a_search_entry_with_an_unusable_duration_is_still_listed(duration) -> None:
+    entry = {"title": "A talk", "id": "abc", "duration": duration, "playlist_count": math.nan}
     found = youtube_search.parse_entry(entry, youtube_search.VIDEO)
     assert found is not None and found.duration_ms == 0
 
@@ -130,7 +131,7 @@ def test_a_malformed_radio_garden_paste_is_not_a_station() -> None:
 # --- Row 36: the three source URL helpers ---------------------------------------------
 
 
-@pytest.mark.parametrize("bad", [*BAD_ADDRESSES, "http://h:abc/x"])
+@pytest.mark.parametrize("bad", [*BAD_ADDRESSES[1:], "http://h:abc/x"])  # [0] is playlist-only
 def test_the_source_url_helpers_give_their_invalid_address_outcome(bad: str) -> None:
     from quill.core.radio.page_url import normalize_page_url
 

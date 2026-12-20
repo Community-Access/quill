@@ -59,6 +59,25 @@ SHOW_SUB = MenuSub(
             radio="show",
         )
         for key, label in SHOW_CHOICES
+    )
+    + (
+        None,
+        MenuRow(
+            f"{_P}as_tree",
+            "As &Tree",
+            help="Browse issues by parent and sub-issue.",
+            radio="layout",
+        ),
+        MenuRow(
+            f"{_P}as_list", "As &List", help="Show the original issue columns.", radio="layout"
+        ),
+        None,
+        MenuRow(
+            f"{_P}children_open_only",
+            "&Open Sub-issues Only",
+            help="Hide closed children while keeping true progress counts.",
+            check=True,
+        ),
     ),
     help="Issues, pull requests or both, in the Issues lists.",
 )

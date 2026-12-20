@@ -154,8 +154,11 @@ class WorkbenchProblemCommands:
             content = raw.get("content") if isinstance(raw, dict) else None
             return str(content.get("raw", "") if isinstance(content, dict) else content or "")
 
+        from quill.core.wordpress.link_fix import replace_link
+
         def done(text: str) -> None:
-            count = text.count(old)
+            # Only the link itself, never the same address written as text (#4698 row 11).
+            changed, count = replace_link(text, old, new)
             if not count:
                 self.say(f"{holder} no longer holds {old}, so nothing was changed.")
                 return
@@ -168,14 +171,18 @@ class WorkbenchProblemCommands:
                 yes="Change",
             ):
                 return
-            changed = text.replace(old, new)
 
             def saved(_raw: object) -> None:
                 said = f"Changed the link in {holder} on {row.site}."
                 self.say(said)
 
                 def undo() -> str:
-                    api.post(route, {"content": text})
+                    # Put back only this link, in the post as it is now: posting
+                    # the earlier body wiped edits made since (#4698 row 11).
+                    reverted, back = replace_link(read(), new, old)
+                    if not back:
+                        return f"{holder} no longer holds {new}, so nothing was put back."
+                    api.post(route, {"content": reverted})
                     return f"The link in {holder} is back as it was."
 
                 self.history.record(Change(holder, said, undo=undo))

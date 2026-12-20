@@ -132,3 +132,19 @@ def test_plain_text_says_why() -> None:
     host = _Host(text="plain words", caret=2)
     host.insert_page_break()
     assert host.statuses == ["A page break needs a Word, Rich Text, Markdown or braille document"]
+
+
+def test_markdown_page_break_is_announced_once(monkeypatch) -> None:
+    # #4705 row 18: _set_status speaks; a second announce() said it twice.
+    import quill.platform.sr_announce as sr_announce
+    import quill.ui.page_break as page_break
+
+    spoken: list[str] = []
+    monkeypatch.setattr(page_break, "announce", spoken.append, raising=False)
+    monkeypatch.setattr(sr_announce, "announce", lambda message, *a, **k: spoken.append(message))
+    host = _Host(surface="markdown", text="one", caret=3)
+
+    host.insert_page_break()
+
+    assert host.statuses == ["Page break inserted"]
+    assert spoken == []

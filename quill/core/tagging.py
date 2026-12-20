@@ -41,7 +41,10 @@ _SPAN_ATTR_PAIR_RE = re.compile(r'([A-Za-z][\w-]*)\s*=\s*"([^"]*)"|([A-Za-z][\w-
 _EXISTING_SPAN_RE = re.compile(r"^\[(.*)\]\{([^}]*)\}$", re.DOTALL)
 _EXISTING_DIV_RE = re.compile(r"^:::\s*\{([^}]*)\}\n(.*)\n:::$", re.DOTALL)
 _BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
-_ITALIC_RE = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
+#: Italic stays on one line and its asterisks hug the text, as Markdown's do:
+#: "* one\n* two" is a bullet list and "2 * 3 * 4" arithmetic, and Clear
+#: Formatting used to read both as italics and delete the asterisks (#4714 row 32).
+_ITALIC_RE = re.compile(r"(?<!\*)\*(?![\s*])([^*\n]*[^*\s])\*(?!\*)")
 _U_TAG_RE = re.compile(r"<u>(.*?)</u>", re.DOTALL | re.IGNORECASE)
 
 #: Every Markdown construction the builder below can write.

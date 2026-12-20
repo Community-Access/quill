@@ -286,7 +286,11 @@ class WorkPersonaDialog:
             if pick.ShowModal() != wx.ID_OK:
                 return
             target_dir = Path(pick.GetPath())
-        path = write_launch_shortcut(persona.name, target_dir)
+        try:
+            path = write_launch_shortcut(persona.name, target_dir)
+        except (ValueError, OSError) as exc:
+            self._set_status(f"No shortcut was saved: {exc}")
+            return
         self._set_status(f"Shortcut saved to {path}.")
 
     def _on_browse_folder(self, _event: object) -> None:

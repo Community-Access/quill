@@ -21,6 +21,7 @@ import threading
 from typing import TYPE_CHECKING
 
 from quill.core.github.items_provider import GitHubBranch, GitHubBranchComparison, GitHubItemsError
+from quill.ui.dialog_contract import dialog_alive
 from quill.ui.github_items_view import (
     RELEASE_ASSET_COLUMNS,
     VIEW_BRANCHES,
@@ -190,6 +191,8 @@ class GitHubBranchActionsMixin:
         threading.Thread(target=worker, daemon=True).start()  # GATE-40-OK: consented delete.
 
     def _on_branch_deleted(self, branch_name: str) -> None:
+        if not dialog_alive(self.dialog):  # deleted after the window closed (#4704 Row 29)
+            return
         self._set_status(f"Deleted branch {branch_name}")
         self._reload()
 

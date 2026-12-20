@@ -166,6 +166,10 @@ def choose_searchable_option(
                 dialog.EndModal(wx.ID_CANCEL)
                 return
             if key_code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+                focused = wx.Window.FindFocus()
+                if focused is not None and focused.GetId() == wx.ID_CANCEL:
+                    dialog.EndModal(wx.ID_CANCEL)
+                    return
                 _accept(event)
                 return
             # From the search box only: inside the list the arrows move by one

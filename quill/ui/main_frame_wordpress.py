@@ -97,7 +97,9 @@ class QuillWordPressHost:
         write_clipboard_text(text)
 
     def open_in_browser(self, url: str) -> None:
-        webbrowser.open(url)
+        from quill.ui.wordpress_host import open_checked
+
+        open_checked(url, self.announce, webbrowser.open)
 
     def clipboard_image_png(self) -> bytes | None:
         from quill.ui.wordpress_media_host import read_clipboard_png

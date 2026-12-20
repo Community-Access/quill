@@ -228,7 +228,7 @@ def test_saving_twice_replaces_rather_than_accumulating(draft: SchemeDraft, tmp_
     data = tmp_path / "data"
     save_scheme(draft, "Mine", data)
     draft.silence("document_saved")
-    out = save_scheme(draft, "Mine", data)
+    out = save_scheme(draft, "Mine", data, replace_existing=True)
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert "document_saved" not in manifest["events"]
     assert len(user_schemes(data)) == 1
@@ -258,3 +258,111 @@ def test_a_deleted_scheme_is_gone(draft: SchemeDraft, tmp_path: Path) -> None:
 
 def test_no_schemes_yet_is_an_empty_list_not_an_error(tmp_path: Path) -> None:
     assert user_schemes(tmp_path / "nothing-here") == []
+
+
+# ---------------------------------------------------------------------------
+# C211 (#4695): one scheme can never replace another, and a failed save keeps
+# the version the user had.
+
+
+def _events(folder: Path) -> dict[str, str]:
+    return json.loads((folder / "manifest.json").read_text(encoding="utf-8"))["events"]
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ("日本の音", "Русский", "عربي"),
+        ("Calm", "calm", "CALM!", "calm?"),
+        ("scheme", "中文"),
+    ],
+)
+def test_names_that_slug_alike_are_still_separate_schemes(
+    draft: SchemeDraft, tmp_path: Path, names: tuple[str, ...]
+) -> None:
+    """Every non-Latin name used to become the folder ``scheme``, and case and
+    punctuation were folded away, so saving one silently replaced another."""
+    data = tmp_path / "data"
+    folders = [save_scheme(draft, name, data) for name in names]
+    assert len(set(folders)) == len(names)
+    assert sorted(scheme.name for scheme in user_schemes(data)) == sorted(names)
+    for folder in folders:
+        assert data.resolve() in folder.resolve().parents
+
+
+def test_saving_over_an_existing_name_needs_confirmation(
+    draft: SchemeDraft, tmp_path: Path
+) -> None:
+    from quill.core.sound_scheme import SchemeExistsError
+
+    data = tmp_path / "data"
+    first = save_scheme(draft, "Mine", data)
+    before = _events(first)
+    draft.silence("document_saved")
+    with pytest.raises(SchemeExistsError):
+        save_scheme(draft, "Mine", data)
+    assert _events(first) == before
+
+
+def test_a_failed_swap_puts_the_previous_version_back(
+    draft: SchemeDraft, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = tmp_path / "data"
+    first = save_scheme(draft, "Mine", data)
+    before = _events(first)
+    draft.silence("document_saved")
+    real_replace = Path.replace
+
+    def failing_replace(self: Path, target: Path) -> Path:
+        if self.name.endswith(".saving"):
+            raise OSError("disk full")
+        return real_replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", failing_replace)
+    with pytest.raises(SchemeError, match="disk full"):
+        save_scheme(draft, "Mine", data, replace_existing=True)
+    monkeypatch.undo()
+    assert _events(first) == before
+    assert (first / "document_saved.wav").is_file()
+    assert [scheme.name for scheme in user_schemes(data)] == ["Mine"]
+    assert sorted(p.name for p in (data / "sound_schemes").iterdir()) == [first.name]
+
+
+def test_a_failed_copy_leaves_the_previous_version_untouched(
+    draft: SchemeDraft, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = tmp_path / "data"
+    first = save_scheme(draft, "Mine", data)
+    before = _events(first)
+
+    def failing_copy(*_args: object, **_kwargs: object) -> None:
+        raise OSError("source vanished")
+
+    monkeypatch.setattr("quill.core.sound_scheme.shutil.copyfile", failing_copy)
+    with pytest.raises(SchemeError):
+        save_scheme(draft, "Mine", data, replace_existing=True)
+    assert _events(first) == before
+    assert [scheme.name for scheme in user_schemes(data)] == ["Mine"]
+
+
+def test_a_swap_interrupted_between_renames_gives_the_old_scheme_back(
+    draft: SchemeDraft, tmp_path: Path
+) -> None:
+    data = tmp_path / "data"
+    first = save_scheme(draft, "Mine", data)
+    first.replace(first.with_name(first.name + ".previous"))  # the process died here
+    assert [scheme.name for scheme in user_schemes(data)] == ["Mine"]
+    assert (first / "manifest.json").is_file()
+
+
+def test_staging_folders_are_never_listed_as_schemes(draft: SchemeDraft, tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    first = save_scheme(draft, "Mine", data)
+    import shutil
+
+    shutil.copytree(first, first.with_name(first.name + ".saving"))
+    assert [scheme.name for scheme in user_schemes(data)] == ["Mine"]
+    # A scheme whose own name ends like a staging folder still gets a folder.
+    out = save_scheme(draft, "odd.saving", data)
+    assert not out.name.endswith(".saving")
+    assert "odd.saving" in [scheme.name for scheme in user_schemes(data)]

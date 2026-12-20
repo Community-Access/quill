@@ -74,8 +74,8 @@ def test_colour_slug_with_a_quote_is_refused() -> None:
 
 def test_safe_spacer_height_is_still_written() -> None:
     block = _block(SPACER)
-    bset.apply_settings(block, {"height": "calc(2rem + 4px)"})
-    assert 'style="height:calc(2rem + 4px)"' in serialize([block])
+    bset.apply_settings(block, {"height": "3rem"})
+    assert 'style="height:3rem"' in serialize([block])
 
 
 # --------------------------------------------------------------------------- #
@@ -329,24 +329,30 @@ def test_convert_term_refuses_clearly_when_nothing_matches(monkeypatch: Any) -> 
 
 @pytest.mark.parametrize(
     ("typed", "kind", "sent"),
+    [("-5", "integer", -5), ("+7", "integer", 7), ("2.5", "number", 2.5)],
+)
+def test_ability_input_types_real_numbers(typed: Any, kind: str, sent: Any) -> None:
+    assert wd._typed(typed, {"type": kind}, "n") == sent
+
+
+@pytest.mark.parametrize(
+    ("typed", "kind"),
     [
-        ("--5", "integer", "--5"),
-        ("-5", "integer", -5),
-        ("+7", "integer", 7),
-        ("nan", "number", "nan"),
-        ("inf", "number", "inf"),
-        (float("nan"), "number", "nan"),
-        ("2.5", "number", 2.5),
-        ("²", "integer", "²"),
+        ("--5", "integer"),
+        ("nan", "number"),
+        ("inf", "number"),
+        (float("nan"), "number"),
+        ("²", "integer"),
+        ("1" * 5000, "integer"),
     ],
 )
-def test_ability_input_types_only_real_numbers(typed: Any, kind: str, sent: Any) -> None:
-    assert wd._typed(typed, {"type": kind}) == sent
+def test_ability_input_refuses_what_is_not_a_number_with_a_named_error(
+    typed: Any, kind: str
+) -> None:
+    from quill.core.wordpress.custom_fields import FieldValueError
 
-
-def test_ability_input_with_too_many_digits_is_sent_as_text() -> None:
-    text = "1" * 5000
-    assert wd._typed(text, {"type": "integer"}) == text
+    with pytest.raises(FieldValueError):
+        wd._typed(typed, {"type": kind}, "n")
 
 
 # --------------------------------------------------------------------------- #

@@ -22,12 +22,11 @@ Wx-free; the loaders make their requests through the site's own client.
 from __future__ import annotations
 
 import json
-import math
-import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
 from quill.core.counted import a_or_an, plural
+from quill.core.wordpress import custom_field_shapes as shapes
 from quill.core.wordpress.abilities import Ability
 from quill.core.wordpress.api import WordPressApi
 from quill.core.wordpress.workbench_coverage import classify, namespace_of, status_words
@@ -337,35 +336,12 @@ def ability_values(ability: Ability) -> dict[str, Any]:
     return values
 
 
-_INTEGER = re.compile(r"[+-]?[0-9]+")
-
-
-def _typed(value: Any, spec: Mapping[str, Any]) -> Any:
-    """*value* as the schema's type where it plainly is one, else as it was typed.
-
-    Text that is not a number (``--5``, ``nan``, ``inf``) is sent as the text,
-    for the site's own validation to name, never as a number JSON cannot carry
-    or an exception (#4697).
-    """
-    kind = spec.get("type")
-    kinds = kind if isinstance(kind, list) else [kind]
-    if isinstance(value, float) and not math.isfinite(value):
-        return str(value)
-    if isinstance(value, str):
-        text = value.strip()
-        if "integer" in kinds and _INTEGER.fullmatch(text):
-            try:
-                return int(text)
-            except ValueError:  # more digits than Python converts
-                return text
-        if "number" in kinds:
-            try:
-                number = float(text)
-            except ValueError:
-                return text
-            return number if math.isfinite(number) else text
-        if "boolean" in kinds:
-            return text.lower() in ("1", "true", "yes", "on")
+def _typed(value: Any, spec: Mapping[str, Any], label: str) -> Any:
+    kind = shapes.json_type(spec)
+    if kind in ("integer", "number"):
+        return shapes.coerce(spec, value, label)
+    if isinstance(value, str) and kind == "boolean":
+        return value.strip().lower() in ("1", "true", "yes", "on")
     if isinstance(value, tuple):
         return list(value)
     return value
@@ -380,7 +356,7 @@ def ability_input(ability: Ability, pending: Mapping[str, Any]) -> dict[str, Any
         if key == "about" or value in (None, ""):
             continue
         spec = specs.get(key)
-        given[key] = _typed(value, spec if isinstance(spec, dict) else {})
+        given[key] = _typed(value, spec if isinstance(spec, dict) else {}, key)
     return given
 
 

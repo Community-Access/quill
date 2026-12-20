@@ -104,6 +104,12 @@ def validate(suggestion: Suggestion, *, known_urls: set[str] | None = None) -> V
         errors.append("The address should start with https:// or http://.")
     elif " " in url:
         errors.append("The address has a space in it. Check it was pasted whole.")
+    elif any(ord(char) < 32 or ord(char) == 127 for char in url):
+        # A line break or other control character would be carried into the
+        # email and the issue body, where it ends the address line early.
+        errors.append(
+            "The address has a line break or hidden character in it. Check it was pasted whole."
+        )
 
     if known_urls and _normalise(url) in known_urls:
         errors.append("That one is already in the Community Picks list.")
@@ -159,15 +165,33 @@ def issue_body(suggestion: Suggestion, *, submitted_from: str = "") -> str:
         lines += ["", "Why it belongs:", "", suggestion.why.strip()]
     if submitted_from:
         lines += ["", f"_Submitted from {submitted_from}._"]
+    # Typed text is escaped in the prose too: a backtick run there could open a
+    # second ``json pick`` fence, and parse_issue_body refuses two blocks.
+    lines = [_escape_backticks(line) for line in lines]
     lines += [
         "",
         "<!-- picks-build.yml reads the block below. Edit it, not the prose, "
         "to change what lands in the catalogue. -->",
         _BLOCK_START,
-        json.dumps(payload, indent=2, ensure_ascii=False),
+        _fenced_json(payload),
         _BLOCK_END,
     ]
     return "\n".join(lines)
+
+
+def _escape_backticks(text: str) -> str:
+    """Markdown-escape every backtick: typed text shows as typed and never opens a fence."""
+    return text.replace("`", r"\`")
+
+
+def _fenced_json(payload: dict[str, str]) -> str:
+    r"""The JSON for the fenced block, with every backtick written as ``\u0060``.
+
+    A backtick run in free text (a description quoting code) would otherwise
+    close the fence early, and ``parse_issue_body`` would read a truncated
+    block. The escape is ordinary JSON, so the value reads back unchanged.
+    """
+    return json.dumps(payload, indent=2, ensure_ascii=False).replace("`", r"\u0060")
 
 
 def parse_issue_body(body: str) -> dict[str, str] | None:

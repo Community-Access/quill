@@ -91,6 +91,7 @@ def station_id(text: str) -> str:
         return ""
     try:
         parts = urllib.parse.urlsplit(value if "://" in value else f"https://{value}")
+        _port = parts.port
     except ValueError:  # "http://[abc" is not a station page (#4697)
         return ""
     host = (parts.hostname or "").lower().removeprefix("www.")

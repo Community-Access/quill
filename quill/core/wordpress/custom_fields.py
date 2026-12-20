@@ -46,10 +46,9 @@ class CustomFields:
     site_values: dict[str, Any] = field(default_factory=dict)
     #: Key -> JSON type ("string", "integer", "number", "boolean", "array", "object").
     types: dict[str, str] = field(default_factory=dict)
-    #: Key -> the field's schema, for the limits a number must keep to (minimum, maximum).
-    specs: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: The lists and groups, each edited on its own (WP-R-033).
     structured: list[shapes.StructuredField] = field(default_factory=list)
+    number_specs: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: How many registered fields QUILL cannot edit safely, left as they are.
     left_alone: int = 0
     #: Other plugins' fields not shown, by plugin (custom_field_owners); empty with show_all.
@@ -185,7 +184,8 @@ def build_form(
         current = kept.get(key, values.get(key, spec.get("default")))
         out.site_values[key] = values.get(key, spec.get("default"))
         out.types[key] = shapes.json_type(spec)
-        out.specs[key] = dict(spec)
+        if out.types[key] in ("integer", "number"):
+            out.number_specs[key] = dict(spec)
         out.fields.append(field_for(key, spec, current, help_text=help_for(key, spec)))
     for f, label in zip(out.fields, assign_access_keys([f.label for f in out.fields]), strict=True):
         f.label = label
@@ -246,8 +246,9 @@ def changes(form: CustomFields, answers: Mapping[str, Any]) -> dict[str, Any]:
         kind = form.types.get(key, "string")
         value: Any = answer
         if kind in ("integer", "number"):
-            spec = form.specs.get(key) or {"type": kind}
-            value = shapes.coerce(spec, answer, labels.get(key, key))
+            value = shapes.coerce(
+                form.number_specs.get(key, {"type": kind}), answer, labels.get(key, key)
+            )
         before = form.site_values.get(key)
         if value == before or (value in ("", None) and before in ("", None)):
             continue

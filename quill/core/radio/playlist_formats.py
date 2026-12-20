@@ -81,6 +81,8 @@ def split_url(url: str) -> ParseResult | None:
     """
     try:
         parts = urlparse(url)
+        if parts.scheme in ("http", "https") and not parts.hostname:
+            return None
         _port = parts.port  # an out-of-range port raises only when asked
     except ValueError:
         return None

@@ -16,8 +16,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
 
-from quill.core.paths import app_data_dir
-from quill.core.radio.wxindex_http import Fetcher, WxIndexError, http_json, refuse_in_safe_mode
+from quill.core.paths import machine_local_dir
+from quill.core.radio.wxindex_http import (
+    Fetcher,
+    WxIndexCacheError,
+    WxIndexError,
+    http_json,
+    refuse_in_safe_mode,
+)
 from quill.core.radio.wxindex_models import (
     WxState,
     WxStation,
@@ -26,8 +32,12 @@ from quill.core.radio.wxindex_models import (
     parse_stations,
 )
 from quill.core.radio.wxindex_snapshot import load_snapshot
+from quill.core.storage import write_json_atomic
 
 _DEFAULT_MAX_AGE_SECONDS = 7 * 24 * 3600  # 7 days
+#: A cache file past this is not one this module wrote (the whole directory is
+#: a few hundred kilobytes); it is ignored rather than read into memory.
+_MAX_CACHE_BYTES = 32 * 1024 * 1024
 
 
 def _iso_newer(candidate: str, baseline: str) -> bool:
@@ -63,9 +73,8 @@ class RefreshResult:
 
 
 def _cache_dir() -> Path:
-    path = app_data_dir() / "radio" / "wxindex-cache"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+    # Regenerable per-machine data: never synced with a custom data folder.
+    return machine_local_dir() / "radio" / "wxindex-cache"
 
 
 def _cache_path(name: str) -> Path:
@@ -73,25 +82,40 @@ def _cache_path(name: str) -> Path:
 
 
 def _read_cache(name: str) -> tuple[object, float] | None:
-    """Return ``(data, age_seconds)`` for a cache file, or None if missing/corrupt."""
-    path = _cache_path(name)
+    """Return ``(data, age_seconds)`` for a cache file, or None if missing/corrupt.
+
+    Unreadable, oversized, undecodable and malformed files all count as no
+    cache: the caller then fetches, or falls back to the bundled snapshot.
+    """
     try:
-        text = path.read_text(encoding="utf-8")
-        age_seconds = time.time() - path.stat().st_mtime
-    except OSError:
-        return None
-    try:
-        data: object = json.loads(text)
-    except ValueError:
+        path = _cache_path(name)
+        stat = path.stat()
+        if stat.st_size > _MAX_CACHE_BYTES:
+            return None
+        with path.open("rb") as handle:
+            raw = handle.read(_MAX_CACHE_BYTES + 1)
+        age_seconds = time.time() - stat.st_mtime
+        data: object = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError):  # UnicodeDecodeError and JSONDecodeError are ValueErrors
         return None
     return data, age_seconds
 
 
 def _write_cache(name: str, data: object) -> None:
-    path = _cache_path(name)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data), encoding="utf-8")
-    tmp.replace(path)
+    """Atomically replace one cache file; a failure leaves the old file intact.
+
+    Raises :class:`WxIndexCacheError` (not the fetch error) so a caller can say
+    "downloaded but not saved" rather than "could not reach".
+    """
+    try:
+        path = _cache_path(name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(path, data, sort_keys=False)
+    except (OSError, TypeError, ValueError) as error:
+        raise WxIndexCacheError(
+            "The NOAA Weather Radio directory was downloaded but could not be saved "
+            f"on this computer: {error}"
+        ) from error
 
 
 def _live_or_cache(
@@ -108,11 +132,16 @@ def _live_or_cache(
     try:
         refuse_in_safe_mode(safe_mode)
         fresh = http_json(path, fetcher=fetcher)
+        if not isinstance(fresh, list):
+            raise WxIndexError("The NOAA Weather Radio directory returned an unexpected reply.")
     except WxIndexError:
         if cached is not None:
             return cached[0]  # stale cache beats a live failure
         raise
-    _write_cache(cache_name, fresh)
+    try:
+        _write_cache(cache_name, fresh)
+    except WxIndexCacheError:
+        pass  # the fresh answer is still good; it is simply fetched again next time
     return fresh
 
 
@@ -249,12 +278,18 @@ def refresh_directory(
     refuse_in_safe_mode(safe_mode)
     states_data = http_json("/v1/states", fetcher=fetcher)
     stations_data = http_json("/v1/stations/all-known", fetcher=fetcher)
-    _write_cache("states.json", states_data)
+    # An empty or non-list reply is a bad fetch, never a directory: refuse it
+    # before anything is written, so the prior valid cache stays in place.
+    if not (isinstance(states_data, list) and states_data):
+        raise WxIndexError("The NOAA Weather Radio directory returned no states.")
+    if not (isinstance(stations_data, list) and stations_data):
+        raise WxIndexError("The NOAA Weather Radio directory returned no stations.")
     generated_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     doc = {"generated_at": generated_at, "states": states_data, "stations": stations_data}
     _write_cache("directory.json", doc)
-    state_count = len(states_data) if isinstance(states_data, list) else 0
-    station_count = len(stations_data) if isinstance(stations_data, list) else 0
+    _write_cache("states.json", states_data)
+    state_count = len(states_data)
+    station_count = len(stations_data)
     return RefreshResult(
         station_count=station_count,
         state_count=state_count,

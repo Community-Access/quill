@@ -420,23 +420,18 @@ class TextTransaction:
         if problem is not None:
             return self._restore_or_return(clipboard_transaction, problem)
 
-        erased = self._send_backspaces(backspace_count)
-        if not erased.complete:
-            return self._result(
-                OperationStatus.FAILED,
-                ExternalTextReason.PARTIAL_INJECTION,
-                "Only part of the keyboard input was delivered.",
-                target=session.target,
-                capability=capability,
-                fallback="clipboard",
-            )
-        if self._expired():
-            return self._timeout_result(
-                session.target,
-                capability,
-                affected,
-                fallback="clipboard",
-            )
+        # Commit the payload to the clipboard *before* erasing anything. If the
+        # clipboard cannot be written (busy, changed under us, target moved),
+        # the typed abbreviation is still on screen and the person's clipboard
+        # is restored -- erasing first would lose their text for nothing.
+        written = clipboard_transaction.write_text(payload)
+        problem = self._clipboard_problem(
+            written,
+            target=session.target,
+            capability=capability,
+        )
+        if problem is not None:
+            return self._restore_or_return(clipboard_transaction, problem)
 
         problem = self._revalidate(
             session,
@@ -447,14 +442,29 @@ class TextTransaction:
         if problem is not None:
             return self._restore_or_return(clipboard_transaction, problem)
 
-        written = clipboard_transaction.write_text(payload)
-        problem = self._clipboard_problem(
-            written,
-            target=session.target,
-            capability=capability,
-        )
-        if problem is not None:
-            return self._restore_or_return(clipboard_transaction, problem)
+        erased = self._send_backspaces(backspace_count)
+        if not erased.complete:
+            return self._restore_or_return(
+                clipboard_transaction,
+                self._result(
+                    OperationStatus.FAILED,
+                    ExternalTextReason.PARTIAL_INJECTION,
+                    "Only part of the keyboard input was delivered.",
+                    target=session.target,
+                    capability=capability,
+                    fallback="clipboard",
+                ),
+            )
+        if self._expired():
+            return self._restore_or_return(
+                clipboard_transaction,
+                self._timeout_result(
+                    session.target,
+                    capability,
+                    affected,
+                    fallback="clipboard",
+                ),
+            )
 
         problem = self._revalidate(
             session,

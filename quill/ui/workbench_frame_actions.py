@@ -16,6 +16,37 @@ from quill.ui.dialog_contract import show_modal_dialog
 __all__ = ["WorkbenchActionsMixin"]
 
 
+def issue_verdict(frame, command_id):
+    """The browser's read-only guard applies even when there is no menu snapshot."""
+    if getattr(getattr(frame, "provider", None), "__dict__", {}).get("issue_browser"):
+        from quill.core.github.context_menu import Confirm, Verdict
+        from quill.ui.github_workbench_issue_tree import row_refusal
+
+        if reason := row_refusal(frame, command_id):
+            return Verdict(True, False, reason, Confirm.NONE, "")
+    if getattr(frame, "issue_context", None):
+        from quill.ui.github_workbench_context import decision
+
+        return decision(frame, command_id)
+    return None
+
+
+def intercept_issue(frame, command_id):
+    if getattr(getattr(frame, "provider", None), "__dict__", {}).get("issue_browser"):
+        from quill.ui.github_workbench_issue_tree import handle_row, row_refusal
+
+        if reason := row_refusal(frame, command_id):
+            frame._say(reason)
+            return True
+        if handle_row(frame, command_id):
+            return True
+    if getattr(frame, "issue_context", None):
+        from quill.ui.github_workbench_context import intercept
+
+        return intercept(frame, command_id)
+    return False
+
+
 def lettered(label: str, used: set[str]) -> str:
     """*label* with the first access letter not in *used* (which it joins); "&" escaped."""
     plain = label.replace("&", "&&")
@@ -153,6 +184,11 @@ class WorkbenchActionsMixin:
         if row is None:
             self.show_node_menu()
             return
+        if getattr(self, "issue_context", None):
+            from quill.ui.github_workbench_context import popup
+
+            if popup(self):
+                return
         self._popup(self.list, *self.row_actions(row))
 
     def show_node_menu(self) -> None:

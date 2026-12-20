@@ -504,6 +504,11 @@ def _build_feedback() -> dict:
             "Maximum dictation time reached. Recording stopped and is being transcribed.",
             "",
         ),
+        FeedbackEvent.PAUSE_EXPIRED: (
+            "transcription_stopped",
+            "Dictation was paused too long. Recording stopped and is being transcribed.",
+            "",
+        ),
         FeedbackEvent.FOCUS_LOST: (
             "transcription_stopped",
             "Dictation stopped because QUILL lost focus.",

@@ -203,6 +203,26 @@ def assign_reviewer(
     return kept
 
 
+def drop_finished_reviews(base: Path | None, finished: Sequence[Review]) -> list[Review]:
+    """Remove *finished* from the review file as it is now; the rest, kept.
+
+    The Watches round reads the file when it starts and answers minutes later.
+    Writing back its own copy dropped any reviewer assigned meanwhile (#4698
+    row 36); this reads the file again and removes only the finished
+    assignments -- and not one given again since, which has a newer time.
+    """
+    done = {(r.site, r.item_id): r.assigned for r in finished}
+    current = load_reviews(base)
+    kept = [
+        r
+        for r in current
+        if (r.site, r.item_id) not in done or r.assigned > done[(r.site, r.item_id)]
+    ]
+    if len(kept) != len(current):
+        save_reviews(kept, base)
+    return kept
+
+
 def queue_status(api: WordPressApi, review: Review) -> str:
     """The item's status now ("" when the site would not say)."""
     try:

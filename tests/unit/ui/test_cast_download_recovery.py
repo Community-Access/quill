@@ -66,6 +66,9 @@ def test_auto_processing_never_truncates_or_revives_a_download(
                 source.write_bytes(b"new download")
             elif outcome == "removed":
                 source.unlink()
+        if any("silencedetect" in str(arg) for arg in args):
+            # Trim scans for silence first (#3386); it needs the duration.
+            return SimpleNamespace(returncode=0, stdout="", stderr="  Duration: 00:00:10.00,")
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(safe_subprocess, "run_subprocess_safely", encode)

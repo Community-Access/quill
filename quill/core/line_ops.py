@@ -396,18 +396,18 @@ def _lines(text: str) -> list[str]:
 def _line_index(text: str, cursor: int) -> int:
     if cursor <= 0:
         return 0
-    return text[:cursor].count("\n")
+    return text.count("\n", 0, cursor)
 
 
 def _line_start(text: str, index: int) -> int:
     if index <= 0:
         return 0
     position = 0
-    current = 0
-    while current < index and position < len(text):
-        if text[position] == "\n":
-            current += 1
-        position += 1
+    for _ in range(index):
+        newline = text.find("\n", position)
+        if newline < 0:
+            return len(text)
+        position = newline + 1
     return position
 
 

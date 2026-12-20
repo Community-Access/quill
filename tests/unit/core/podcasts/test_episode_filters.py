@@ -532,6 +532,31 @@ def test_apply_to_existing_clears_the_queue_and_keeps_what_is_playing(library_an
     ]
 
 
+def test_apply_to_existing_builds_the_queued_guid_set_once(library_and_show) -> None:
+    """#4713 Row 1: each queued GUID is hashed once, not once per episode."""
+    hashes = 0
+
+    class CountingGuid(str):
+        __slots__ = ()
+
+        def __hash__(self) -> int:
+            nonlocal hashes
+            hashes += 1
+            return str.__hash__(self)
+
+    library, show = library_and_show
+    show.episodes.extend(_episode(f"Extra {n}") for n in range(40))
+    for episode in show.episodes:
+        library.queue.append(QueueItem(show_id=show.id, episode_guid=CountingGuid(episode.guid)))
+    queued = len(library.queue)
+    config = _config(_wildcard("*Date*"), scopes={SCOPE_QUEUE})
+    outcome = maintenance.apply_to_existing(library, show, config)
+    assert outcome.considered == len(show.episodes)
+    assert outcome.queue_removed == 2
+    assert len(library.queue) == queued - 2
+    assert hashes == queued  # main hashed them len(episodes) * queued times
+
+
 def test_apply_to_existing_never_changes_played_state_or_downloads(library_and_show) -> None:
     library, show = library_and_show
     episode = show.episodes[1]

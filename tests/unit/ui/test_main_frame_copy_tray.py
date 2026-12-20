@@ -50,3 +50,14 @@ def test_tray_slot_accelerators_cover_all_twelve_slots() -> None:
         "11",
         "12",
     ]
+
+
+def test_search_dialog_cancel_has_no_access_key() -> None:
+    """#4690 row 24: Cancel keeps Escape, and claims no mnemonic (Paste/Search own theirs)."""
+    import inspect
+
+    from quill.ui import main_frame_copy_tray as module
+
+    source = inspect.getsource(module._TraySearchDialog.__init__)
+    assert 'wx.ID_CANCEL, "Cancel")' in source
+    assert "&Cancel" not in source

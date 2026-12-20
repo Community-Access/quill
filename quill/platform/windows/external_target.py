@@ -62,6 +62,12 @@ _EDITABLE_NATIVE_CLASSES = frozenset({
     "cascadia_hosting_window_class",
 })
 
+_WRITE_CAPABILITIES = frozenset({
+    TextCapability.INSERT_TEXT,
+    TextCapability.EXPAND_TRIGGER,
+    TextCapability.REPLACE_SELECTION,
+})
+
 _KNOWN_UIA_EDIT_TYPES = frozenset({
     _UIA_EDIT_CONTROL_TYPE,
     _UIA_DOCUMENT_CONTROL_TYPE,
@@ -259,7 +265,21 @@ def _capability_facts(
             TextCapability.READ_CONTEXT,
             TextCapability.PLAIN_TEXT,
         })
-        if not element.value_is_read_only:
+        # TextPattern is how a reader *reads* text; a read-only web page, a PDF
+        # and a help viewer all expose it. It is not evidence the control can
+        # be written, and ``value_is_read_only`` only means something when a
+        # ValuePattern answered it. Replacing a selection needs positive
+        # evidence of a writable control: a known native edit class or a
+        # focusable, enabled UIA Edit control. (A writable ValuePattern has
+        # already granted it above.)
+        if not element.value_is_read_only and (
+            native_editable
+            or (
+                element.control_type == _UIA_EDIT_CONTROL_TYPE
+                and element.is_keyboard_focusable
+                and element.is_enabled
+            )
+        ):
             capabilities.add(TextCapability.REPLACE_SELECTION)
 
     if element.has_selection_pattern:
@@ -279,6 +299,13 @@ def _capability_facts(
             TextCapability.EXPAND_TRIGGER,
             TextCapability.PLAIN_TEXT,
         })
+
+    if element.value_is_read_only:
+        # A control that says it is read-only is refused every write, even
+        # when its native class (a read-only Edit) would otherwise have
+        # earned one; the transaction lets a READ_ONLY target do only what
+        # it still supports, so the capability itself must go.
+        capabilities -= _WRITE_CAPABILITIES
 
     return capabilities, list(dict.fromkeys(evidence)), patterns
 

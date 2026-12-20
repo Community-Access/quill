@@ -11,9 +11,18 @@ in. Two routes:
   layout lacks goes as a Unicode keystroke (:func:`_layout_key`).
 - **Clipboard paste (opt-in).** Some rich editors and terminals drop or reorder
   fast synthetic keystrokes. For those, the expansion is put on the clipboard,
-  pasted with Ctrl+V, and the previous clipboard contents are restored. This is
-  a fallback precisely *because* borrowing the clipboard is rude; it is never
-  the default and it always restores.
+  pasted with Ctrl+V (:func:`send_paste_checked`), and the previous clipboard
+  contents are restored. This is a fallback precisely *because* borrowing the
+  clipboard is rude; it is never the default and it always restores. The
+  clipboard itself is owned by
+  :mod:`quill.platform.windows.text_transaction`, which captures and restores
+  it -- this module only presses the keys.
+
+Every entry point here is *checked*: it reports how many events Windows
+accepted, so a caller can stop rather than type over a half-erased word. The
+unchecked fire-and-forget variants were removed (#4711 B03) because
+nothing reached them and a caller that did could not tell a partial delivery
+from a complete one.
 
 Windows-only, wx-free.
 """
@@ -55,12 +64,6 @@ _VK_SHIFT = 0x10
 _VK_CAPITAL = 0x14
 _MAPVK_VK_TO_VSC = 0
 _MAPVK_VK_TO_CHAR = 2
-
-#: A pause between batches of synthetic keys. Zero is tempting and wrong: some
-#: targets (Electron apps especially) silently drop keys delivered faster than
-#: their input loop drains them.
-_BATCH_PAUSE_S = 0.005
-
 
 #: Stamped into ``dwExtraInfo`` on every key this module synthesises, so the
 #: expansion hook can recognise its own output and ignore it. Without this an
@@ -347,19 +350,6 @@ def inject_expansion_checked(text: str, *, backspace_count: int) -> InjectionRes
     )
 
 
-def send_text(text: str) -> None:
-    """Type *text* as Unicode keystrokes.
-
-    Characters outside the Basic Multilingual Plane (emoji, some CJK extensions)
-    are sent as their two surrogate code units, both key-downs before either
-    key-up (:func:`unicode_key_sequence`), which is what Windows expects.
-
-    Returns nothing: :func:`send_text_checked` is the one that reports what
-    landed, and is what a replacement should use.
-    """
-    _send(_text_inputs(text))
-
-
 def utf16_code_units(text: str) -> list[int]:
     """*text* as 16-bit units -- what SendInput's ``wScan`` field carries.
 
@@ -368,13 +358,6 @@ def utf16_code_units(text: str) -> list[int]:
     """
     encoded = text.encode("utf-16-le")
     return [int.from_bytes(encoded[i : i + 2], "little") for i in range(0, len(encoded), 2)]
-
-
-def send_backspaces(count: int) -> None:
-    """Press Backspace *count* times."""
-    if count <= 0:
-        return
-    _send(_backspace_inputs(count))
 
 
 def _caret_left_inputs(steps: int) -> list[_INPUT]:
@@ -394,15 +377,8 @@ def _paste_inputs() -> list[_INPUT]:
     ]
 
 
-def move_caret_left(steps: int) -> None:
-    """Press Left Arrow *steps* times, to land the caret inside an expansion."""
-    if steps <= 0:
-        return
-    _send(_caret_left_inputs(steps))
-
-
 def move_caret_left_checked(steps: int) -> InjectionResult:
-    """As :func:`move_caret_left`, reporting how many presses landed.
+    """Press Left Arrow *steps* times, reporting how many presses landed.
 
     A caret that only travelled half way is not a cosmetic failure: the next
     thing typed goes into the middle of the expansion rather than where the
@@ -419,71 +395,3 @@ def send_paste_checked() -> InjectionResult:
     held, so the person's next keystroke is a shortcut they did not ask for.
     """
     return _send(_paste_inputs())
-
-
-def inject_expansion(
-    text: str,
-    *,
-    backspace_count: int,
-    caret_from_end: int = 0,
-    trailing_space: bool = False,
-    trigger_char: str = "",
-) -> None:
-    """Replace the just-typed abbreviation with *text* in the focused window.
-
-    *trigger_char* is the character that fired the expansion. The hook swallows
-    it -- letting it through would race these backspaces -- so it is typed back
-    here, after the expansion, exactly where the user pressed it.
-
-    *caret_from_end* is how far back the caret should end up *within the
-    expansion*; everything typed after it is accounted for automatically, so a
-    ``${cursor}`` marker lands where the entry asked for it.
-    """
-    send_backspaces(backspace_count)
-    time.sleep(_BATCH_PAUSE_S)
-    tail = text + trigger_char + (" " if trailing_space else "")
-    send_text(tail)
-    if caret_from_end > 0:
-        time.sleep(_BATCH_PAUSE_S)
-        move_caret_left(caret_from_end + len(trigger_char) + (1 if trailing_space else 0))
-
-
-def paste_text(text: str, *, restore_delay_s: float = 0.2) -> bool:
-    """Put *text* on the clipboard, press Ctrl+V, then restore the clipboard.
-
-    Returns False when the clipboard could not be reached, so the caller can
-    fall back to :func:`send_text` rather than silently doing nothing.
-    """
-    try:
-        import win32clipboard  # noqa: PLC0415  (optional, Windows-only)
-    except ImportError:
-        return False
-
-    previous: str | None = None
-    try:
-        win32clipboard.OpenClipboard()
-        try:
-            if win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_UNICODETEXT):
-                previous = str(win32clipboard.GetClipboardData(win32clipboard.CF_UNICODETEXT))
-            win32clipboard.EmptyClipboard()
-            win32clipboard.SetClipboardData(win32clipboard.CF_UNICODETEXT, text)
-        finally:
-            win32clipboard.CloseClipboard()
-    except Exception:  # noqa: BLE001
-        return False
-
-    _send(_paste_inputs())
-
-    # The target needs a moment to read the clipboard before we put it back.
-    time.sleep(restore_delay_s)
-    if previous is not None:
-        try:
-            win32clipboard.OpenClipboard()
-            try:
-                win32clipboard.EmptyClipboard()
-                win32clipboard.SetClipboardData(win32clipboard.CF_UNICODETEXT, previous)
-            finally:
-                win32clipboard.CloseClipboard()
-        except Exception:  # noqa: BLE001
-            logger.warning("Could not restore the previous clipboard contents")
-    return True

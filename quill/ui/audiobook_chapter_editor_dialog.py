@@ -239,13 +239,31 @@ class ChapterEditorDialog:
             if dlg.ShowModal() != wx.ID_OK:  # GATE-42-OK: native file picker
                 return
             path = dlg.GetPath()
+        self._import_titles_from(Path(path))
+
+    def _import_titles_from(self, path: Path) -> None:
+        """Apply the titles in *path*, or say why not and leave the list as it was.
+
+        The bytes go through the family's one decoder (#3599): a byte-order
+        mark, then UTF-8, then Windows-1252, so a list saved by an older editor
+        imports instead of failing, and the person hears which encoding was
+        used. A file that does not read as text is refused before anything changes.
+        """
         from quill.core.speech.chapter_io import titles_from_text
+        from quill.core.text_decoding import decode_bytes, encoding_display_name
 
         try:
-            titles = titles_from_text(Path(path).read_text(encoding="utf-8-sig"))
+            decoded = decode_bytes(path.read_bytes())
         except OSError as exc:
             self._error(f"Could not read that file: {exc}")
             return
+        if "\x00" in decoded.text:
+            self._error(
+                f"{path.name} could not be read as text, so no titles were imported "
+                "and the chapter list is unchanged. Save it as UTF-8 text and import it again."
+            )
+            return
+        titles = titles_from_text(decoded.text)
         if not titles:
             self._error("No chapter titles were found in that file.")
             return
@@ -254,7 +272,10 @@ class ChapterEditorDialog:
             chapter.title = title
             renamed += 1
         self._refresh_chapter_list()
-        self._announce(f"Imported {renamed} title(s) from {Path(path).name}")
+        read_as = (
+            f" (read as {encoding_display_name(decoded.encoding)})" if decoded.fallback else ""
+        )
+        self._announce(f"Imported {renamed} title(s) from {path.name}{read_as}")
 
     def _on_export_titles(self) -> None:
         wx = self._wx

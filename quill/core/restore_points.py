@@ -81,6 +81,9 @@ def _parse_saved_at(text: str) -> datetime | None:
         moment = datetime.fromisoformat(text)
         if moment.tzinfo is None:
             moment = moment.replace(tzinfo=UTC)
+        # Keep local-time conversion within range across time zones and platforms.
+        if moment.year in (datetime.min.year, datetime.max.year):
+            return None
         moment.astimezone()
     except (ValueError, OSError, OverflowError):
         return None

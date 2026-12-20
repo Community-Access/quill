@@ -188,28 +188,6 @@ def refresh(
     return summary
 
 
-def write_through(store: CatalogStore, source_id: str, rows: list[StationRow]) -> None:
-    """Upsert a slice a live Class-A fetch already returned. Best effort.
-
-    Class A only, by contract - Class B rows must never enter the store
-    (iHeart's and TuneIn's terms bar persisting their listings, and keeping
-    the rule absolute is what makes it auditable). Failures are swallowed:
-    freshness-for-free must never cost the browse that triggered it.
-    """
-    if not rows:
-        return
-    try:
-        writer = store.begin_generation()
-        try:
-            writer.upsert_stations(source_id, rows, now=time.time())
-            writer.commit()
-        except Exception:
-            writer.abandon()
-            raise
-    except Exception:  # noqa: BLE001
-        logger.debug("Catalog write-through skipped.", exc_info=True)
-
-
 def _station_count(writer: object, source_id: str) -> int:
     con = writer.connection  # type: ignore[attr-defined]
     row = con.execute(

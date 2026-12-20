@@ -22,6 +22,7 @@ from quill.core.live_settings import change_and_save
 from quill.ui.dialog_contract import (
     apply_modal_ids,
     ok_cancel_platform_order,
+    show_message_box,
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
@@ -34,6 +35,7 @@ class VisionPromptManagerDialog:
     """Manage built-in and custom image description prompt styles."""
 
     def __init__(self, parent: object, settings: Settings) -> None:
+        self._closing = False
         self._settings = settings
         self._disabled: set[str] = set(settings.vision_disabled_builtin_styles)
         self._custom: list[dict] = list(settings.vision_custom_prompts)
@@ -105,7 +107,7 @@ class VisionPromptManagerDialog:
 
         btn_sizer.AddStretchSpacer()
 
-        close_btn = wx.Button(panel, id=wx.ID_CLOSE, label="&Close")
+        close_btn = wx.Button(panel, id=wx.ID_CLOSE, label="Close")
         close_btn.SetName("Close")
         close_btn.Bind(wx.EVT_BUTTON, self._on_close)
         btn_sizer.Add(close_btn, 0)
@@ -119,6 +121,7 @@ class VisionPromptManagerDialog:
 
         apply_modal_ids(self.dialog, affirmative_id=wx.ID_CLOSE, escape_id=wx.ID_CLOSE)
 
+        self.dialog.Bind(wx.EVT_CLOSE, self._on_close)
         self.dialog.Bind(
             wx.EVT_CHAR_HOOK,
             lambda e: self._on_close(None) if e.GetKeyCode() == wx.WXK_ESCAPE else e.Skip(),
@@ -311,6 +314,8 @@ class VisionPromptManagerDialog:
         copy this dialog was handed is often a fresh load the window never sees,
         and the window's next save would put the old prompts back.
         """
+        if self._closing:
+            return
         surviving_custom_ids = {e.get("id", "") for e in self._custom}
 
         def change(settings: Settings) -> None:
@@ -328,6 +333,7 @@ class VisionPromptManagerDialog:
 
         change(self._settings)
         change_and_save(change)
+        self._closing = True
         self.dialog.EndModal(wx.ID_CLOSE)
 
     # ------------------------------------------------------------------
@@ -381,9 +387,9 @@ class VisionPromptManagerDialog:
 
         # Buttons
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        ok_btn = wx.Button(panel, id=wx.ID_OK, label="&OK")
+        ok_btn = wx.Button(panel, id=wx.ID_OK, label="OK")
         ok_btn.SetDefault()
-        cancel_btn = wx.Button(panel, id=wx.ID_CANCEL, label="&Cancel")
+        cancel_btn = wx.Button(panel, id=wx.ID_CANCEL, label="Cancel")
         # #53: native button order -- Cancel-left/OK-right on macOS.
         first_btn, second_btn = ok_cancel_platform_order(ok_btn, cancel_btn)
         btn_sizer.Add(first_btn, 0, wx.RIGHT, 6)
@@ -397,16 +403,24 @@ class VisionPromptManagerDialog:
 
         apply_modal_ids(dlg, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
 
-        if show_modal_dialog(dlg, title) != wx.ID_OK:
+        def validate(event: object) -> None:
+            for control, field in ((title_ctrl, "style title"), (prompt_ctrl, "prompt text")):
+                if not control.GetValue().strip():
+                    show_message_box(
+                        f"Enter the {field} before saving.", title, wx.OK | wx.ICON_WARNING, dlg
+                    )
+                    control.SetFocus()
+                    return
+            event.Skip()
+
+        dlg.Bind(wx.EVT_BUTTON, validate, id=wx.ID_OK)
+        try:
+            if show_modal_dialog(dlg, title) != wx.ID_OK:
+                return None
+            new_title = title_ctrl.GetValue().strip()
+            new_prompt = prompt_ctrl.GetValue().strip()
+        finally:
             dlg.Destroy()
-            return None
-
-        new_title = title_ctrl.GetValue().strip()
-        new_prompt = prompt_ctrl.GetValue().strip()
-        dlg.Destroy()
-
-        if not new_title or not new_prompt:
-            return None
 
         # Generate a stable ID from the title
         new_id = re.sub(r"[^a-z0-9]+", "-", new_title.lower()).strip("-")

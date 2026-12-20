@@ -146,7 +146,7 @@ def show_guided_speech_setup(
 
     buttons = wx.BoxSizer(wx.HORIZONTAL)
     install_btn = wx.Button(dialog, wx.ID_OK, label="&Install")
-    cancel_btn = wx.Button(dialog, wx.ID_CANCEL, label="&Cancel")
+    cancel_btn = wx.Button(dialog, wx.ID_CANCEL, label="Cancel")
     install_btn.SetDefault()
 
     def _selection() -> tuple[str, str] | None:

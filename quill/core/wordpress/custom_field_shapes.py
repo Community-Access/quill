@@ -252,7 +252,7 @@ def coerce(spec: Mapping[str, Any], value: Any, label: str = "") -> Any:
         if isinstance(value, bool):
             value = int(value)
         if isinstance(value, (int, float)):
-            if kind == "integer" and not float(value).is_integer():
+            if kind == "integer" and isinstance(value, float) and not value.is_integer():
                 raise FieldValueError(label or "This field", "Enter a whole number.")
             value = int(value) if kind == "integer" else value
         else:
@@ -264,7 +264,7 @@ def coerce(spec: Mapping[str, Any], value: Any, label: str = "") -> Any:
             except ValueError as exc:
                 word = "whole number" if kind == "integer" else "number"
                 raise FieldValueError(label or "This field", f"Enter {a_or_an(word)}.") from exc
-        if kind == "number" and not math.isfinite(float(value)):
+        if kind == "number" and isinstance(value, float) and not math.isfinite(value):
             raise FieldValueError(label or "This field", "Enter a finite number.")
         minimum, maximum = spec.get("minimum"), spec.get("maximum")
         exclusive_min = spec.get("exclusiveMinimum")

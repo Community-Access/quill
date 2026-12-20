@@ -30,6 +30,7 @@ QUILL's own code. wx-free, network-free, strict-typed.
 
 from __future__ import annotations
 
+import math
 import re
 import urllib.parse
 from collections.abc import Iterable
@@ -54,6 +55,9 @@ __all__ = [
 
 MAX_TRACKS = 500
 MAX_PAGE_BYTES = 1024 * 1024
+#: The largest size a folder index may claim for one file (1 TiB); a cell saying
+#: more is not a size this listing can be trusted with, so the row shows none.
+MAX_FILE_BYTES = 1024**4
 #: File ending -> the format name Find Streams shows and filters by.
 AUDIO_FORMATS: dict[str, str] = {
     ".mp3": "MP3",
@@ -247,7 +251,12 @@ def _size_of(text: str) -> int:
         # A bare number that is a year or a time fragment is not a size.
         if not unit and number < 1000:
             continue
-        return int(number * factor)
+        # A run of hundreds of digits parses to a huge float (or inf), and
+        # int() of an infinite product raises OverflowError: refuse it.
+        value = number * factor
+        if not math.isfinite(value) or value > MAX_FILE_BYTES:
+            return 0
+        return int(value)
     return 0
 
 

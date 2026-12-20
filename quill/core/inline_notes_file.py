@@ -55,7 +55,11 @@ IN_FILE_KINDS = frozenset({"markdown", "html"})
 
 _PREFIX = "<!-- quill-note: "
 _SUFFIX = " -->"
-_COMMENT_RE = re.compile(r"<!--[ \t]*quill-note:[ \t]?(.*?)[ \t]*-->", re.DOTALL)
+# The body may not contain ``--``: an escaped note never does (see
+# :func:`escape_note_text`), so the first ``--`` must be the closing ``-->``.
+# Without that, an unclosed note ran on to the next comment's ``-->`` and
+# swallowed every line in between -- and "clear" would have deleted them.
+_COMMENT_RE = re.compile(r"<!--[ \t]*quill-note:[ \t]?((?:(?!--).)*?)[ \t]*-->", re.DOTALL)
 _FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 _ITEM_RE = re.compile(r"^(\s*)(?:[-*+]|\d{1,9}[.)])[ \t]+")
 _HEADING_RE = re.compile(r"^\s{0,3}#{1,6}(?:\s|$)")
@@ -287,8 +291,11 @@ def _indent_for(line: str) -> str:
 def removal_span(text: str, note: FileNote) -> tuple[int, int]:
     """The ``[start, end)`` to delete so *note* goes and its line with it."""
     start, end = note.start, note.end
-    if end == len(text) and start > 0 and text[start - 1] == "\n":
-        start -= 1  # the last line: take the newline before it instead
+    if end == len(text) and start > 0 and text[start - 1] == "\n" and text[end - 1] != "\n":
+        # The last line, with no newline of its own: take the one before it
+        # instead. When the note's span already ends in the file's final
+        # newline, taking the one before as well would lose that newline.
+        start -= 1
     return (start, end)
 
 

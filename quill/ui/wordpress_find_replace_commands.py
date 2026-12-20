@@ -87,12 +87,16 @@ class WordPressFindReplaceCommands(WordPressSiteCheckCommands):
 
         def scan(opts: sf.FindOptions) -> None:
             nonlocal hidden
+            # A match skipped before a rescan stays skipped (#4698 row 31).
+            skipped = {(e[0].kind, e[0].item_id, e[1].start) for e in entries if not e[2]}
             entries.clear()
             hidden = 0
             for page in pages:
                 found, more = sf.find_matches(page.content, opts)
                 hidden += more
-                entries.extend([page, m, True] for m in found)
+                entries.extend(
+                    [page, m, (page.kind, page.item_id, m.start) not in skipped] for m in found
+                )
 
         scan(options)
         if not entries and not hidden:

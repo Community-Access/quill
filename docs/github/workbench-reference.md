@@ -815,6 +815,9 @@ Everything below is generated from the tables the window is built from. The GitH
 | Show > Issues | (submenu letter) | Show issues here. |
 | Show > Pull Requests | (submenu letter) | Show pull requests here. |
 | Show > Both | (submenu letter) | Show both here. |
+| Show > As Tree | (submenu letter) | Browse issues by parent and sub-issue. |
+| Show > As List | (submenu letter) | Show the original issue columns. |
+| Show > Open Sub-issues Only | (submenu letter) | Hide closed children while keeping true progress counts. |
 | Open or Closed > Open | (submenu letter) | Show open items. |
 | Open or Closed > Closed | (submenu letter) | Show closed items. |
 | Open or Closed > All | (submenu letter) | Show all items. |
@@ -1057,6 +1060,7 @@ Keys the window answers that are not menu rows:
 - **wiki**: Open on GitHub, Edit Wiki Pages..., New Wiki Page..., Publish Wiki Changes..., Clone Wiki..., Copy Link; Properties...
 - **sponsorship**: Show Details, Cancel Sponsorship..., Open on GitHub, Sponsorship Preferences...; Properties...
 - **sponsor_tier**: Show Details, Sponsor at This Tier..., Open on GitHub, Publish Tier, Retire Tier...; Properties...
+- **tree_issue**: Open, Expand, Comment..., Add Sub-issue..., Close or Reopen..., Cut; More: Paste as Sub-issue, Move Up, Move Down, Indent, Outdent, Remove from Parent, Create Sub-issue..., Set Plan Root, Expand All Below, Collapse All Below, Copy Outline, Reorder Sub-issues..., Labels..., Assignees..., Milestone..., Projects..., Edit Title..., React..., Lock or Unlock Conversation..., Pin or Unpin Issue, Check or Uncheck a Task..., Convert Tasks to Sub-issues..., Set Issue Type..., Relationships..., Issue Fields..., Copy Reference, Copy Link, Open on GitHub, View Timeline..., Read as Document..., Summarize Discussion, Start in Local Worktree..., Assign to Copilot..., Create Branch for This Issue..., Unlink Branch..., Not a Duplicate..., Add to or Remove from Favorites, Link a Pull Request That Closes It..., Unlink a Pull Request..., Subscribe or Unsubscribe..., React to a Comment..., Related..., Start Pull Request for This Issue..., Draft Task Breakdown with AI..., Draft Release Notes with AI..., Transfer Issue..., Delete Issue...; Properties...
 
 ### Workbench Options
 

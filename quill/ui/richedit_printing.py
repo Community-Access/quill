@@ -77,14 +77,12 @@ if sys.platform == "win32":  # pragma: no cover - Windows + a real HWND only
         class _GetTextLengthEx(ctypes.Structure):
             _fields_ = [("flags", wintypes.DWORD), ("codepage", wintypes.UINT)]
 
-        _SendMessageW = ctypes.windll.user32.SendMessageW
-        _SendMessageW.argtypes = (
-            wintypes.HWND,
-            wintypes.UINT,
-            wintypes.WPARAM,
-            ctypes.c_void_p,
-        )
-        _SendMessageW.restype = ctypes.c_ssize_t
+        # A private prototype: windll.user32.SendMessageW is one object shared
+        # by every module, so setting its argtypes here changed (or was changed
+        # by) every other caller, depending on import order (#4698 row 3).
+        _SendMessageW = ctypes.WINFUNCTYPE(
+            ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p
+        )(("SendMessageW", ctypes.windll.user32))
         _AVAILABLE = True
     except Exception:  # noqa: BLE001 - any setup failure disables formatted print
         _AVAILABLE = False

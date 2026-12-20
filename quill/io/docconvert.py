@@ -57,7 +57,7 @@ from quill.io.office_text import (
     OfficeReadError,
     read_office_text_preferring_own,
 )
-from quill.io.pdf_raster import PdfRasterError, PdfRenderCancelled, drawn_pages, pdf_page_count
+from quill.io.pdf_raster import PdfRasterError, PdfRenderCancelled, drawn_pages, pdf_page_hint
 from quill.io.tesseract_ocr import (
     DEFAULT_LANGUAGE,
     INSTALL_OCR_MENU_PATH,
@@ -216,7 +216,7 @@ def text_layer_looks_empty(text: str, page_count: int) -> bool:
 
 
 def _default_pdf_page_count(path: Path) -> int:
-    return pdf_page_count(path)
+    return pdf_page_hint(path)
 
 
 def convert_born_digital(
@@ -301,8 +301,6 @@ def convert_pdf_text_layer(
     result = (resolved.pdf_text or _default_pdf_text)(path)
     engine = str(getattr(result, "engine", ""))
     page_count = int(getattr(result, "page_count", 0) or 0)
-    if not page_count:
-        page_count = (resolved.pdf_page_count or _default_pdf_page_count)(path)
     if engine == "unavailable":
         raise DocConvertError(
             "QUILL has no PDF text reader available, so it could not read "
@@ -320,6 +318,8 @@ def convert_pdf_text_layer(
             "damaged file. Try downloading it again or exporting it again from the "
             "program that made it."
         )
+    if not page_count:  # only after the checks above: a locked PDF hears its sentence (#2853)
+        page_count = (resolved.pdf_page_count or _default_pdf_page_count)(path)
     if engine == "empty":
         return ConversionOutcome(
             text="",
@@ -423,12 +423,12 @@ def _ocr_pdf_pages(
         work_dir = Path(raw_dir)
         if on_progress is not None:
             on_progress(0.05, "Preparing PDF pages for on-device OCR...")
-        if deps.pdf_page_images is None:  # lazily: one PNG at a time, cancel between (#3638)
-            images, total = drawn_pages(path, work_dir, cancel_requested=cancel_requested)
-        else:
-            listed = deps.pdf_page_images(path, work_dir)
-            images, total = iter(listed), len(listed)
         try:
+            if deps.pdf_page_images is None:  # lazily: one PNG at a time, cancel between (#3638)
+                images, total = drawn_pages(path, work_dir, cancel_requested=cancel_requested)
+            else:
+                listed = deps.pdf_page_images(path, work_dir)
+                images, total = iter(listed), len(listed)
             for number, image in enumerate(images, start=1):
                 if cancel_requested is not None and cancel_requested():
                     raise DocConvertCancelled("Conversion cancelled. No result was imported.")

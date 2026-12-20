@@ -150,6 +150,7 @@ class HygieneMixin:
             on_apply_fix=self._hygiene_apply_fix,
             on_go_to=self._hygiene_goto,
             on_rescan=lambda: self._run_hygiene(scope),
+            announce=announce,
         )
         self._hygiene_dialog.show()
 

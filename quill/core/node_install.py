@@ -22,6 +22,7 @@ fallback for users who never needed Node before installing a Node Quillin.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -37,10 +38,11 @@ from quill.core.paths import app_data_dir
 
 ProgressCallback = Callable[[float, str], None]
 
-#: LTS major stream. Bump this constant (and update the rebaseline comment below)
-#: when moving to a new Node.js LTS stream — e.g. 20 → 22 when Node 20 reaches
-#: end-of-life. The download always fetches the latest patch in this stream.
-NODE_LTS_MAJOR = 20
+#: LTS major stream. Bump this constant when moving to a new Node.js LTS stream.
+#: The download always fetches the latest patch in this stream, verified against
+#: that stream's SHASUMS256.txt. Node 20 reached end of life on 2026-04-30; 24 is
+#: the Active LTS line (supported to 2028-04-30) (#4704 Row 12).
+NODE_LTS_MAJOR = 24
 
 _SHASUMS_URL = f"https://nodejs.org/dist/latest-v{NODE_LTS_MAJOR}.x/SHASUMS256.txt"
 _DOWNLOAD_TIMEOUT_S = 1800.0
@@ -179,7 +181,13 @@ def _resolve_zip_url_from_shasums(shasums_text: str) -> tuple[str, str]:
     base = _SHASUMS_URL.rsplit("/", 1)[0]
     for line in shasums_text.splitlines():
         parts = line.split()
-        if len(parts) == 2 and parts[1].endswith("-win-x64.zip"):
+        if (
+            len(parts) == 2
+            and parts[1].endswith("-win-x64.zip")
+            # Only the stream we chose: an index that points elsewhere is refused.
+            and parts[1].startswith(f"node-v{NODE_LTS_MAJOR}.")
+            and re.fullmatch(r"[0-9a-f]{64}", parts[0].lower())
+        ):
             return f"{base}/{parts[1]}", parts[0]
     raise NodeInstallError(
         f"Could not find a win-x64 zip in the Node.js v{NODE_LTS_MAJOR} release index. "
@@ -199,8 +207,17 @@ def _extract_node_from_zip(zip_path: Path, dest_dir: Path) -> Path:
                 base = member.rsplit("/", 1)[-1].lower()
                 if base == "node.exe":
                     out_path = dest_dir / "node.exe"
-                    with zf.open(member) as src, out_path.open("wb") as dst:
-                        shutil.copyfileobj(src, dst)
+                    # Extract beside the target, then swap it in whole: a crash
+                    # or a full disk part way through leaves the previous,
+                    # working node.exe in place rather than a truncated one
+                    # that is_file() accepts and nothing retries (#4704 Row 12/13).
+                    partial = dest_dir / "node.exe.tmp"
+                    try:
+                        with zf.open(member) as src, partial.open("wb") as dst:
+                            shutil.copyfileobj(src, dst)
+                        os.replace(partial, out_path)
+                    finally:
+                        partial.unlink(missing_ok=True)
                     return out_path
     except zipfile.BadZipFile as exc:
         raise NodeInstallError("The downloaded Node.js archive was not a valid zip.") from exc

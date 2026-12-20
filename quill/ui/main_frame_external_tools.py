@@ -105,7 +105,7 @@ class ExternalToolsDialogMixin:
         wx = self._wx
         definitions = list(TOOL_DEFINITIONS)
         statuses: dict[str, ExternalToolStatus] = {}
-        probe = {"open": True, "failed": False}
+        probe = {"open": True, "failed": False, "wizard": False}
         dialog = wx.Dialog(self.frame, title=TITLE, size=dip_size(self.frame, 860, 620))
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(
@@ -175,8 +175,11 @@ class ExternalToolsDialogMixin:
             definition = selected()
             if definition is None or definition.tool_id != "pandoc":
                 return
+            # Close this window first and open the wizard once it is gone: a
+            # modal started from inside this button handler would nest inside
+            # a dialog that is already closing.
+            probe["wizard"] = True
             dialog.EndModal(wx.ID_OK)
-            self.open_pandoc_wizard()  # type: ignore[attr-defined]
 
         def probed(_operation_id: str, result: list[ExternalToolStatus]) -> None:
             if not probe["open"]:
@@ -219,3 +222,12 @@ class ExternalToolsDialogMixin:
         finally:
             probe["open"] = False
             dialog.Destroy()
+        if probe.get("wizard"):
+            try:
+                self.open_pandoc_wizard()  # type: ignore[attr-defined]
+            finally:
+                # Whether the wizard finished or was cancelled, put the cursor
+                # back in the document rather than leaving focus unplaced.
+                editor = getattr(self, "editor", None)
+                if editor is not None:
+                    editor.SetFocus()

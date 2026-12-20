@@ -278,7 +278,7 @@ class GitHubItemsMixin:
         try:
             origins = self._gh_state().origins
             if path:
-                origin = origins.get(path)
+                origin = origins.get(str(path))
                 if origin is not None and origin.provider == "github":
                     return origin.repository
         except Exception:  # noqa: BLE001 - _gh_state must never crash the command

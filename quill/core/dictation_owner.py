@@ -126,6 +126,62 @@ def _folder(folder: Path | None) -> Path:
     return folder if folder is not None else _default_folder()
 
 
+#: How often, and how far apart, ``claim`` asks again when the lock is busy.
+#: A probe that cannot peek holds the lock for an instant (#2849); a real
+#: holder holds it for a whole session, so this short wait refuses it the same.
+_CLAIM_ATTEMPTS = 5
+_CLAIM_RETRY_S = 0.01
+
+
+def _pad_lock_byte(handle: IO[str]) -> None:
+    """Give an empty lock file its byte 0, so a probe can peek at the lock
+    instead of taking it (:func:`_peek_lock_byte`). Harmless when it fails:
+    the byte is somebody else's to lock, and they padded it already."""
+    try:
+        handle.seek(0, os.SEEK_END)
+        if handle.tell() == 0:
+            handle.write("0")
+            handle.flush()
+        handle.seek(0)
+    except OSError:
+        pass
+
+
+def _peek_lock_byte(path: Path) -> bool | None:
+    """Whether *path*'s lock is held, found out without taking it.
+
+    ``True`` held, ``False`` free, ``None`` when it cannot be told this way:
+    off Windows (an advisory lock cannot be seen without taking it), or a file
+    that is missing or empty (no byte 0 to read)."""
+    if os.name != "nt":
+        return None
+    try:
+        fd = os.open(str(path), os.O_RDONLY | _O_BINARY)
+    except OSError:
+        return None
+    try:
+        first = os.read(fd, 1)
+    except PermissionError:
+        return True  # ERROR_LOCK_VIOLATION: a holder has byte 0
+    except OSError as error:
+        return True if getattr(error, "winerror", 0) == 33 else None
+    finally:
+        os.close(fd)
+    return False if first else None
+
+
+def _acquire_with_retry(handle: IO[str]) -> bool:
+    """Take the lock, asking again briefly while somebody only peeks at it."""
+    import time
+
+    for attempt in range(_CLAIM_ATTEMPTS):
+        if _acquire_os_lock(handle):
+            return True
+        if attempt + 1 < _CLAIM_ATTEMPTS:
+            time.sleep(_CLAIM_RETRY_S)
+    return False
+
+
 class _AppLock:
     """An operating-system file lock held by one app at a time, with a note of
     which app holds it. The kernel lets go of it when its holder exits."""
@@ -157,7 +213,8 @@ class _AppLock:
             handle = os.fdopen(fd, "r+", encoding="utf-8")
         except OSError:
             return False
-        if not _acquire_os_lock(handle):
+        _pad_lock_byte(handle)
+        if not _acquire_with_retry(handle):
             handle.close()
             return False
         self._handle = handle
@@ -205,14 +262,22 @@ class _AppLock:
     def is_free(self) -> bool:
         """Whether nobody holds the lock, found out without taking it for real.
 
-        Tries the operating-system lock and lets go at once, writing no note:
-        a probe that wrote one named the prober as the holder, and a genuine
-        ``claim`` made in that window was refused with a phantom holder (#2447).
+        Writes no note: a probe that wrote one named the prober as the holder,
+        and a genuine ``claim`` made in that window was refused with a phantom
+        holder (#2447). On Windows it does not take the lock either (#2849):
+        the lock is a mandatory lock on byte 0, so reading that byte through a
+        second handle fails exactly while somebody holds it. Only where that
+        cannot be told (POSIX, or a lock file nobody has padded yet) does it
+        try the lock and let go at once -- and ``claim`` retries briefly, so a
+        probe holding it for that instant never refuses a legitimate claim.
         """
         if self._handle is not None:
             return False
+        folder = _folder(self._folder)
+        seen = _peek_lock_byte(folder / self._lock_name)
+        if seen is not None:
+            return not seen
         try:
-            folder = _folder(self._folder)
             folder.mkdir(parents=True, exist_ok=True)
             fd = os.open(str(folder / self._lock_name), os.O_RDWR | os.O_CREAT, 0o600)
             handle = os.fdopen(fd, "r+", encoding="utf-8")
@@ -427,6 +492,37 @@ def send_request(
     return True
 
 
+def _taker_alive(pid: int) -> bool:
+    """Whether the process that renamed a ``.taking`` file away still runs.
+    Off Windows every pid is assumed alive, so nothing is swept there."""
+    from quill.platform.windows.capture_health import alive
+
+    return alive(pid)
+
+
+def _sweep_stale_takings(folder: Path) -> None:
+    """Remove ``.taking`` files left by a taker that crashed between renaming
+    the queue away and deleting it (#2849). Their requests are long stale:
+    replaying a "toggle" from a crash would start or stop dictation nobody
+    asked for now. A file whose taker still runs -- or this process's own --
+    is its taker's to finish, and is left alone."""
+    try:
+        candidates = list(folder.glob(f"{_REQUESTS_NAME}.*.*.taking"))
+    except OSError:
+        return
+    for candidate in candidates:
+        pid_text = candidate.name[len(_REQUESTS_NAME) + 1 :].split(".", 1)[0]
+        if not pid_text.isdigit():
+            continue
+        pid = int(pid_text)
+        if pid == os.getpid() or _taker_alive(pid):
+            continue
+        try:
+            candidate.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 def take_requests(*, folder: Path | None = None) -> list[Request]:
     """Every waiting request that is well formed, oldest first; the file is emptied."""
     path = _folder(folder) / _REQUESTS_NAME
@@ -434,6 +530,7 @@ def take_requests(*, folder: Path | None = None) -> list[Request]:
     # then unlinking dropped a request appended between the two. A sender that
     # arrives after the rename starts a fresh file for the next call.
     mine = path.with_name(f"{_REQUESTS_NAME}.{os.getpid()}.{uuid.uuid4().hex}.taking")
+    _sweep_stale_takings(path.parent)
     if not path.exists():
         return []
     try:

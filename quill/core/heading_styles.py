@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from quill.core.section_tree import (
     HTML_HEADING_PATTERN,
-    MD_HEADING_PATTERN,
+    parse_heading_blocks,
 )
 
 _ALLOWED_TEXT_ALIGN = {"left", "right", "center", "justify"}
@@ -53,24 +53,20 @@ def _apply_markdown_heading_style(
     style: HeadingStyle,
     levels: set[int],
 ) -> tuple[str, int]:
-    changed = 0
     style_text = "; ".join(style.declarations())
-
-    def replace(match: re.Match[str]) -> str:
-        nonlocal changed
-        marker = match.group("marker")
-        level = len(marker)
+    parts: list[str] = []
+    cursor = 0
+    changed = 0
+    for block in parse_heading_blocks(text, "markdown"):
+        level = block.level
         if level not in levels:
-            return match.group(0)
-        body = (match.group("title") or "").strip()
+            continue
+        parts.append(text[cursor : block.start])
+        parts.append(f'<h{level} style="{style_text}">{block.title}</h{level}>')
+        cursor = block.start + len(text[block.start : block.end].rstrip("\r\n"))
         changed += 1
-        return f'<h{level} style="{style_text}">{body}</h{level}>'
-
-    # Use the shared pattern from quill.core.markdown_sections (#359): the
-    # old local regex required a space + body, so a heading like ``#NoSpace``
-    # was silently skipped. The canonical pattern matches an optional title.
-    updated = MD_HEADING_PATTERN.sub(replace, text)
-    return updated, changed
+    parts.append(text[cursor:])
+    return "".join(parts), changed
 
 
 def _apply_html_heading_style(

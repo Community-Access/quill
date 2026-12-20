@@ -103,3 +103,12 @@ def test_malformed_hex_escape_in_a_table_row_is_dropped() -> None:
 def test_truncated_hex_escape_at_end_of_a_cell_is_dropped() -> None:
     rtf = r"{\rtf1 \pard | a | b\'4 |\par \pard | c | d |\par}"
     assert "\\trowd" in pipe_rows_to_rtf_tables(rtf)
+
+
+def test_open_consumes_all_digits_of_an_unsupported_size(tmp_path):
+    from quill.io.rtf import read_rtf_document
+
+    path = tmp_path / "size.rtf"
+    path.write_text(r"{\rtf1 before \fs123456789012 after}", encoding="ascii")
+    text = read_rtf_document(path).text
+    assert "before" in text and "after" in text and "12" not in text

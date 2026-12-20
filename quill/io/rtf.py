@@ -308,7 +308,7 @@ def markdown_to_rtf(markdown: str) -> str:
 # --------------------------------------------------------------------------- #
 # RTF -> Markdown
 # --------------------------------------------------------------------------- #
-_PARAM_RE = re.compile(r"-?[0-9]{1,10}")  # bounded: int() refuses a 5000-digit string
+_PARAM_RE = re.compile(r"-?[0-9]+")
 
 
 def _strip_rtf_inline(fragment: str) -> str:
@@ -334,7 +334,9 @@ def _tokenize(rtf: str) -> list[tuple[str, object, object]]:
                 # ASCII digits only; a bare "-" is no parameter (#4697 row 71).
                 number = _PARAM_RE.match(rtf, end)
                 if number:
-                    param, end = int(number.group()), number.end()
+                    end = number.end()
+                    if end - number.start() <= 10:
+                        param = int(number.group())
                 if end < length and rtf[end] == " ":
                     end += 1
                 tokens.append(("word", word, param))

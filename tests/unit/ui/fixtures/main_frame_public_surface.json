@@ -98,6 +98,7 @@
   "console_announce",
   "console_available_profiles",
   "console_command_exists",
+  "console_document_state",
   "console_document_stats",
   "console_feature_enabled",
   "console_get_document_name",

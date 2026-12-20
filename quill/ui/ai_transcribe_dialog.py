@@ -19,11 +19,16 @@ class AIProgressDialog:
         on_cancel: Callable[[], None] | None = None,
         status_fn: Callable[[str], None] | None = None,
         announce_fn: Callable[[str], None] | None = None,
+        stay_open_until_done: bool = False,
     ) -> None:
         import wx
 
         self._wx = wx
         self._on_cancel = on_cancel
+        # Opt-in (#2379): the close box and Alt+F4 then behave exactly like Cancel
+        # and Escape -- ask the work to stop and keep the window, so its controls
+        # live until the work itself calls close() or switch_to_ok().
+        self._stay_open_until_done = stay_open_until_done and on_cancel is not None
         # When provided, a "Minimize to status bar" button lets the user dismiss
         # the dialog while the download keeps running, with progress mirrored to
         # the status bar.
@@ -92,6 +97,16 @@ class AIProgressDialog:
         without this the caller's on_ok (e.g. reopening the Download Optional
         Components hub) was silently skipped.
         """
+        if (
+            self._stay_open_until_done
+            and not self._finished
+            and getattr(event, "CanVeto", lambda: False)()
+        ):
+            # One lifecycle with Cancel and Escape: ask the work to stop and keep
+            # the window; the work closes it once it has really stopped (#2379).
+            event.Veto()  # type: ignore[attr-defined]
+            self._request_cancel()
+            return
         on_ok = self._completion_on_ok
         self._completion_on_ok = None
         if not self._finished:

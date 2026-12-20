@@ -22,6 +22,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 from quill.core.error_codes import CodedError
 
@@ -35,6 +36,7 @@ __all__ = [
     "iter_pdf_pages",
     "page_scale",
     "pdf_page_count",
+    "pdf_page_hint",
     "render_pdf_pages",
 ]
 
@@ -95,17 +97,50 @@ def page_scale(width_pt: float, height_pt: float, *, max_pixels: int | None = No
     return scale
 
 
+#: PDFium's load error for a missing or wrong password (``FPDF_ERR_PASSWORD``).
+_PDFIUM_PASSWORD_ERROR = 4
+
+
+def _open_pdf(pdfium: Any, path: Path) -> Any:
+    """Open *path* with pdfium, or raise :class:`PdfRasterError` saying why.
+
+    A password-protected or damaged PDF used to escape as a raw ``PdfiumError``
+    ("Failed to load document (PDFium: Incorrect password error)") instead of
+    the sentence Import / Convert says for every other unreadable PDF (#2853).
+    """
+    try:
+        return pdfium.PdfDocument(str(path))
+    except pdfium.PdfiumError as exc:
+        if getattr(exc, "err_code", None) == _PDFIUM_PASSWORD_ERROR:
+            raise PdfRasterError(
+                f"{path.name} is password-protected. Open it with File > Open instead, "
+                "which asks for the password and never stores it."
+            ) from exc
+        raise PdfRasterError(
+            f"{path.name} could not be read; it looks damaged. Try downloading it again "
+            "or exporting it again from the program that made it."
+        ) from exc
+
+
 def pdf_page_count(path: Path) -> int:
     """How many pages *path* has, or ``0`` when ``pypdfium2`` is not installed."""
     try:
         import pypdfium2 as pdfium  # type: ignore[import-untyped,import-not-found]
     except ImportError:
         return 0
-    document = pdfium.PdfDocument(str(path))
+    document = _open_pdf(pdfium, path)
     try:
         return len(document)
     finally:
         document.close()
+
+
+def pdf_page_hint(path: Path) -> int:
+    """:func:`pdf_page_count` as a hint: ``0`` for a PDF pdfium cannot open."""
+    try:
+        return pdf_page_count(path)
+    except PdfRasterError:
+        return 0
 
 
 def iter_pdf_pages(
@@ -129,7 +164,7 @@ def iter_pdf_pages(
         raise PdfRasterError(
             "Reading PDF pages requires the pypdfium2 package, which is not installed."
         ) from exc
-    document = pdfium.PdfDocument(str(path))
+    document = _open_pdf(pdfium, path)
     try:
         count = len(document)
         if count > max_pages:

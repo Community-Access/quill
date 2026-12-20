@@ -66,7 +66,7 @@ from quill.core.github.items_provider import (
     GitHubRepoForkInfo,
 )
 from quill.core.github.references import GitHubReference
-from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, dialog_alive, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.github_items_dialog_ai import GitHubItemsAiMixin
 from quill.ui.github_items_dialog_branches import GitHubBranchActionsMixin
@@ -1067,6 +1067,8 @@ class GitHubItemsDialog(
         ).start()
 
     def _on_batch_done(self, requested: int, errors: list[str]) -> None:
+        if not dialog_alive(self.dialog):  # finished after the window closed (#4704 Row 29)
+            return
         done = requested - len(errors)
         message = f"Batch change applied to {done} of {requested} item(s)."
         if errors:
@@ -1347,6 +1349,9 @@ class GitHubItemsDialog(
         self._more_btn.Enable(not loading)
 
     def _set_status(self, message: str, *, announce: bool = True) -> None:
+        # A worker's late answer must never touch a closed window's controls (#4704 Row 29).
+        if not dialog_alive(self.dialog):
+            return
         self._status.SetLabel(message)
         parent = self._status.GetParent()
         if parent is not None:

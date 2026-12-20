@@ -47,6 +47,8 @@ def _status(candidate: PageStreamCandidate) -> str:
         return "Live stream"
     if candidate.check == "file":
         return "Audio file, not a live stream"
+    if candidate.check == "subscriber only":
+        return f"Subscriber only: {candidate.check_note or 'it needs a paid subscription'}"
     note = candidate.check_note or "no answer"
     return f"Not checked: {note}"
 

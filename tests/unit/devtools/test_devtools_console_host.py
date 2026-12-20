@@ -25,8 +25,9 @@ from quill.ui.main_frame_devtools import DevToolsMixin
 
 
 class _FakeDocument:
-    def __init__(self, path: Path | None) -> None:
+    def __init__(self, path: Path | None, modified: bool = False) -> None:
         self.path = path
+        self.modified = modified
 
 
 class _FakeEditor:
@@ -78,3 +79,22 @@ def test_console_replace_selection_does_not_raise() -> None:
     frame.console_replace_selection("world")
 
     assert frame.editor.GetValue() == "world"
+
+
+def test_console_document_state_is_the_real_path_and_modified_flag() -> None:
+    # #4708 row 10: what q.active_document() reports in the Developer Console.
+    from quill.core.scripting import QuillScriptAPI
+
+    frame = _FakeFrame(path=Path("/tmp/notes.md"))
+    frame.document.modified = True
+    frame.console_document_stats = lambda: {"lines": 1, "chars": 0}
+
+    assert frame.console_document_state() == (str(Path("/tmp/notes.md")), True)
+    snap = QuillScriptAPI(frame).active_document()
+    assert (snap.name, snap.path, snap.modified) == ("notes.md", str(Path("/tmp/notes.md")), True)
+
+
+def test_console_document_state_for_an_unsaved_untouched_document() -> None:
+    frame = _FakeFrame(path=None)
+
+    assert frame.console_document_state() == ("", False)

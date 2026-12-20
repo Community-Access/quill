@@ -197,7 +197,7 @@ def _clamp_float(raw: object, fallback: float, minimum: float, maximum: float) -
     """
     try:
         value = float(raw) if isinstance(raw, (int, float, str)) else fallback
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         value = fallback
     if not math.isfinite(value):
         value = fallback

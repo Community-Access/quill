@@ -75,6 +75,7 @@ class ActionRow:
     help: str = ""
     default: bool = False
     scope: ActionScope = ActionScope.ITEM
+    group: str = ""
 
 
 def split_for_menu[T](rows: Sequence[T], limit: int = MENU_TOP_LIMIT) -> tuple[list[T], list[T]]:
@@ -89,6 +90,9 @@ def split_for_menu[T](rows: Sequence[T], limit: int = MENU_TOP_LIMIT) -> tuple[l
     if len(rows) <= limit:
         return list(rows), []
     return list(rows[: limit - 1]), list(rows[limit - 1 :])
+
+
+SYNTHETIC_KINDS = frozenset({"tree_load_more", "tree_placeholder"})
 
 
 class ActionTable:
@@ -106,9 +110,11 @@ class ActionTable:
         rows: Mapping[str, Sequence[ActionRow]],
         *,
         properties_command: str = PROPERTIES_COMMAND,
+        grouped: bool = True,
     ) -> None:
         self._rows = {kind: tuple(entries) for kind, entries in rows.items()}
         self.properties_command = properties_command
+        self.grouped = grouped
         for kind, entries in self._rows.items():
             self._check(kind, entries)
 
@@ -118,7 +124,7 @@ class ActionTable:
         defaults = [row for row in entries if row.default]
         if len(defaults) != 1 or not entries[0].default:
             raise WorkbenchSpecError(f"Row type {kind!r} must start with its one default action.")
-        if entries[-1].command_id != self.properties_command:
+        if kind not in SYNTHETIC_KINDS and entries[-1].command_id != self.properties_command:
             raise WorkbenchSpecError(f"Row type {kind!r} must end with Properties.")
         seen: set[str] = set()
         for row in entries:
@@ -151,7 +157,18 @@ class ActionTable:
         is always one arrow press up from the bottom of the menu.
         """
         entries = list(self._rows[kind])
+        if kind in SYNTHETIC_KINDS:
+            return split_for_menu(entries, limit)
         properties = entries.pop()
+        if any(row.group for row in entries) and self.grouped:
+            # A named submenu consumes one top-level slot, however many items it has.
+            groups: dict[str, list[ActionRow]] = {}
+            for row in entries:
+                groups.setdefault(row.group or row.command_id, []).append(row)
+            first, rest = split_for_menu(list(groups.values()), limit - 1)
+            return [*(row for group in first for row in group), properties], [
+                row for group in rest for row in group
+            ]
         top, more = split_for_menu(entries, limit - 1)
         return [*top, properties], more
 

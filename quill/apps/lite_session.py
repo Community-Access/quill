@@ -104,6 +104,7 @@ class LiteSessionMixin:
             self.shell,
             entries,
             mode=str(getattr(self.settings, "session_restore_ask", ASK_WHEN_IT_MATTERS)),
+            announce=self.voice.speak,
         )
         # Saved unconditionally: Forget and Clear change the list even when
         # nothing is opened, and this is the only write.

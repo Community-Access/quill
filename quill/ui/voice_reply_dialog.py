@@ -102,7 +102,7 @@ class VoiceReplyDialog:
             "Announcement &length (characters, 0 for the whole reply):",
             lambda: wx.SpinCtrl(dlg, min=0, max=2000),
         )
-        self._provider = _add("AI voice &provider:", lambda: wx.Choice(dlg, choices=[]))
+        self._provider = _add("AI voice p&rovider:", lambda: wx.Choice(dlg, choices=[]))
         self._model = _add("&Model:", lambda: wx.Choice(dlg, choices=[]))
         self._voice = _add("V&oice:", lambda: wx.Choice(dlg, choices=[]))
         self._speed = _add(

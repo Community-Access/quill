@@ -33,6 +33,7 @@ wx-free, strict-typed. No network in this module beyond
 
 from __future__ import annotations
 
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -164,7 +165,7 @@ def parse_entry(entry: dict[str, object], kind: str) -> YouTubeResult | None:
         live = str(entry.get("live_status") or "") == "is_live" or bool(entry.get("is_live"))
         duration = entry.get("duration")
         millis = (
-            int(as_float(duration, 0.0) * 1000)
+            int(as_float(duration, 0.0, 0.0, sys.float_info.max / 1000) * 1000)
             if isinstance(duration, (int, float)) and not isinstance(duration, bool)
             else 0
         )

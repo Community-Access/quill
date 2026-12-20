@@ -272,3 +272,28 @@ def test_handler_lines_common_splits_on_cursor_line() -> None:
     ctx = _FakeCtx(text="apple\nbanana\ncherry\nbanana\ndate\napple", cursor_line=4)
     api.handlers["lines_common"](ctx)
     assert ctx.buffers == [("apple\nbanana", "2 line(s) common to both blocks")]
+
+
+def test_docstring_and_manifest_agree_on_capabilities() -> None:
+    """Row 48 (#4714): the module says what it asks for, and asks only for what it uses.
+
+    The docstring promised "no clipboard access" while the manifest declared
+    ``clipboard.read`` -- which Paste Clipboard HTML as Markdown does use.
+    """
+    import ast
+
+    from quill.core.quillins.model import CONSENT_GATED_CAPABILITIES
+
+    root = bundled_extensions_root() / "text-tools"
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    source = (root / "extension.py").read_text(encoding="utf-8")
+    docstring = ast.get_docstring(ast.parse(source)) or ""
+    capabilities = set(manifest["capabilities"])
+    for capability in capabilities:
+        assert f"``{capability}``" in docstring, capability
+    assert "no clipboard access" not in docstring.lower()
+    # clipboard.read is requested because a command reads the clipboard, and
+    # nothing writes it, so clipboard.write must not be requested.
+    assert "clipboard.read" in capabilities and "ctx.get_clipboard()" in source
+    assert "clipboard.write" not in capabilities and "set_clipboard" not in source
+    assert not capabilities & CONSENT_GATED_CAPABILITIES  # "no consent prompt" stays true
