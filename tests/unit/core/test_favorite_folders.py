@@ -182,3 +182,52 @@ def test_filter_favorite_files_no_match_returns_empty(tmp_path: Path) -> None:
     files = list_files_in_favorites(vault)
 
     assert filter_favorite_files(files, "zzz") == []
+
+
+def test_recursive_listing_stops_walking_at_the_cap(tmp_path: Path, monkeypatch) -> None:
+    """Row 17 (#4714): the cap bounds the walk, not just the result.
+
+    ``sorted(root.rglob("*"))`` read and sorted the whole tree before the cap
+    applied, so a huge favorite still froze Quick Open. The walk must stop as
+    soon as the cap is reached, and the kept files still come back sorted.
+    """
+    import quill.core.favorite_folders as ff_module
+
+    monkeypatch.setattr(ff_module, "_RECURSIVE_SCAN_CAP", 3)
+    folder = tmp_path / "Huge"
+    folder.mkdir()
+    for name in ("e.txt", "d.txt", "c.txt", "b.txt", "a.txt"):
+        (folder / name).write_text("x")
+    walked: list[Path] = []
+    real_rglob = Path.rglob
+
+    def counting_rglob(self: Path, pattern: str):
+        for entry in real_rglob(self, pattern):
+            walked.append(entry)
+            yield entry
+        raise AssertionError("the walk ran to the end of a tree larger than the cap")
+
+    monkeypatch.setattr(Path, "rglob", counting_rglob)
+    files = list_files_in_favorites(FavoriteFolders(folders=[str(folder)]), recursive=True)
+
+    assert len(files) == 3
+    assert len(walked) == 3
+    names = [f.path.name for f in files]
+    assert names == sorted(names)
+
+
+def test_recursive_listing_keeps_files_found_before_a_walk_error(
+    tmp_path: Path, monkeypatch
+) -> None:
+    folder = tmp_path / "Flaky"
+    folder.mkdir()
+    (folder / "kept.txt").write_text("x")
+    real_rglob = Path.rglob
+
+    def failing_rglob(self: Path, pattern: str):
+        yield from real_rglob(self, pattern)
+        raise PermissionError("drive went away")
+
+    monkeypatch.setattr(Path, "rglob", failing_rglob)
+    files = list_files_in_favorites(FavoriteFolders(folders=[str(folder)]), recursive=True)
+    assert [f.path.name for f in files] == ["kept.txt"]

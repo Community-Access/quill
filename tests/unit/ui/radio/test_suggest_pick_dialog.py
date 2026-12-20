@@ -204,3 +204,20 @@ def test_an_untouched_kind_sends_nothing_and_says_so(no_network: None) -> None:
     assert host.spoken == [suggest_pick_dialog.KIND_MISSING]
     assert dialog._kind.focused
     assert dialog.ended == []
+
+
+def test_an_address_with_a_line_break_is_refused_before_any_mail_is_written(
+    monkeypatch: pytest.MonkeyPatch, no_network: None
+) -> None:
+    """Row 26 (#4714): a control character in the address never reaches the email."""
+    launched: list[str] = []
+    monkeypatch.setattr(support_dialog, "_launch", lambda url: launched.append(url) or True)
+    monkeypatch.setattr(suggest_pick_dialog, "known_urls", lambda _catalogue: set())
+
+    host = _Host()
+    dialog = _dialog(host, url="https://stream.example.org/a\nb")
+    dialog._submit()
+
+    assert launched == []
+    assert "line break or hidden character" in host.spoken[0]
+    assert dialog.ended == []
