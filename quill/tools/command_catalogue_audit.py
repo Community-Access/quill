@@ -129,7 +129,7 @@ def _id_words(command_id: str) -> set[str]:
 #: Reading every UI module to find two ids took over a minute on a busy disk.
 REGISTERED_ELSEWHERE: dict[str, str] = {
     "file.save_all": "quill/ui/main_frame_commands.py",
-    "edit.select_all": "quill/ui/main_frame_menu_editor.py",
+    "edit.select_all": "quill/mcp_server/hosts.py",
     "format.insert_bullet_list": "quill/ui/main_frame_commands.py",
     "format.insert_numbered_list": "quill/ui/main_frame_commands.py",
     "file.restore_backup": "quill/ui/main_frame_commands.py",
