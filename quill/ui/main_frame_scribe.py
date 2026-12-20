@@ -48,10 +48,13 @@ from quill.core.scribe import queue as q
 from quill.ui.main_frame_scribe_stream import ScribeStreamMixin
 from quill.ui.scribe_entry import SENDABLE, ScribeEntryPoints, player_target
 from quill.ui.scribe_entry import send_to_player as _send_to_player
+from quill.ui.scribe_open_pending import OpenPending
 
 #: What :meth:`ScribeMixin._scribe_open_as_import` returns when the converted
 #: tab was still open and was brought forward rather than made again.
 ALREADY_OPEN = "already open"
+#: ... when the same file is still being read for an earlier request.
+STILL_OPENING = "still opening"
 
 #: (command id, title, handler, place). Places: tools (the submenu), file,
 #: import, export, braille, window.
@@ -161,17 +164,24 @@ class QuillScribeHost:
         choice = str(getattr(self._mf.settings, "ai_connection", "") or "").lower()
         return choice in {"off", "none"}
 
-    def scribe_open_result(self, job: q.Job, format_id: str, path: Path) -> str:
-        """Section 9: open the output in the tool where it is used."""
+    def scribe_open_result(self, job: q.Job, format_id: str, path: Path) -> str | OpenPending:
+        """Section 9: open the output in the tool where it is used. A result that
+        is read first returns an :class:`OpenPending` (said when it finishes)."""
         from quill.core.scribe.results import OPENED_NAME, default_action, opened_phrase
 
         action = default_action(format_id)
         # The accessible HTML is read as a document (headings, lists, tables,
         # links), converted as Import does, never shown as its markup.
         if format_id == "html" or (job.open_as == "import" and format_id in {"docx", "epub"}):
-            if self._mf._scribe_open_as_import(job, path) == ALREADY_OPEN:
+            opening = self._mf._scribe_open_as_import(job, path)
+            name = OPENED_NAME.get(format_id, "The result")
+            if opening == ALREADY_OPEN:
                 # The reader says the tab's name as it is selected: not repeated here.
-                return f"{OPENED_NAME.get(format_id, 'The result')} is already open"
+                return f"{name} is already open"
+            if opening == STILL_OPENING:
+                return f"{name} is still opening"
+            if isinstance(opening, OpenPending):  # read off the UI thread; said when done
+                return opening.then(lambda _opened: opened_phrase(format_id, "a new tab"))
             return opened_phrase(format_id, "a new tab")
         if action in {"editor", "braille"}:
             self._mf.open_file(path)
@@ -266,12 +276,22 @@ class QuillScribeHost:
         def run() -> None:
             import wx
 
+            def then_command(_phrase: str = "", problem: str = "") -> None:
+                if problem:
+                    self.scribe_announce(problem)  # nothing opened: the command waits
+                elif command:
+                    wx.CallAfter(getattr(self._mf, command))
+
             if path.suffix.lower() in {".html", ".htm"} and job is not None:
-                self._mf._scribe_open_as_import(job, path)
+                opening = self._mf._scribe_open_as_import(job, path)
+                if isinstance(opening, OpenPending):  # the command runs on the new tab
+                    opening.when_done(then_command)
+                    return
+                if opening == STILL_OPENING:
+                    return  # the first request runs the command when its tab opens
             else:
                 self._mf.open_file(path)
-            if command:
-                wx.CallAfter(getattr(self._mf, command))
+            then_command()
 
         return run
 
@@ -288,17 +308,18 @@ class ScribeMixin(ScribeStreamMixin, ScribeEntryPoints):
             self._scribe_host = host
         return controller_for(host)
 
-    def _scribe_open_as_import(self, job: q.Job, path: Path) -> str:
+    def _scribe_open_as_import(self, job: q.Job, path: Path) -> str | OpenPending:
         """Import / Convert's Scribe tier: a new unsaved tab "<stem> (Scribe)".
 
         The same file converted again while its tab is still open goes to that
         tab instead of making a second copy: returns :data:`ALREADY_OPEN`, and
-        the caller says so once. ``"opened"``, or ``""`` when it could not be read.
+        the caller says so once. Otherwise the file is read on the Scribe
+        controller's task pool, never the UI thread (#4706 row 24), and an
+        :class:`OpenPending` is returned; it finishes with ``"opened"`` once the
+        new tab exists, or with ``""`` and the one sentence saying why it could
+        not be read (no tab is made, and no open tab is touched). A second
+        request for a file still being read returns :data:`STILL_OPENING`.
         """
-        from quill.core.document import Document
-        from quill.core.import_convert import opened_sentence, scribe_name
-        from quill.io.docconvert import TIER_SCRIBE, convert_document
-
         shown: dict[str, Any] = self.__dict__.setdefault("_scribe_readable", {})
         earlier = shown.get(str(path))
         tabs = list(getattr(self, "_document_tabs", []))
@@ -307,19 +328,40 @@ class ScribeMixin(ScribeStreamMixin, ScribeEntryPoints):
                 self._select_tab(index)  # type: ignore[attr-defined]
                 return ALREADY_OPEN
         shown.pop(str(path), None)
-        try:
-            outcome = convert_document(path)
-        except Exception as error:  # noqa: BLE001 - said, never raised into the queue
-            self._announce(f"{PRODUCT_NAME} made {path.name}, but QUILL could not read it: {error}")  # type: ignore[attr-defined]
-            return ""
-        outcome.tier = TIER_SCRIBE
-        document = Document(text=outcome.text, path=None, modified=True)
-        index = self._create_document_tab(document, select=True)  # type: ignore[attr-defined]
-        shown[str(path)] = document
-        stem = Path(job.file_name).stem or path.stem
-        self._set_tab_page_text(index, scribe_name(stem))  # type: ignore[attr-defined]
-        self._set_status(opened_sentence(job.file_name or path.name, outcome))  # type: ignore[attr-defined]
-        return "opened"
+        reading: set[str] = self.__dict__.setdefault("_scribe_reading", set())
+        if str(path) in reading:
+            return STILL_OPENING
+        reading.add(str(path))
+        pending = OpenPending()
+
+        def read() -> Any:
+            from quill.io.docconvert import convert_document
+
+            return convert_document(path)
+
+        def parsed(outcome: Any) -> None:
+            reading.discard(str(path))
+            from quill.core.document import Document
+            from quill.core.import_convert import opened_sentence, scribe_name
+            from quill.io.docconvert import TIER_SCRIBE
+
+            outcome.tier = TIER_SCRIBE
+            document = Document(text=outcome.text, path=None, modified=True)
+            index = self._create_document_tab(document, select=True)  # type: ignore[attr-defined]
+            shown[str(path)] = document
+            stem = Path(job.file_name).stem or path.stem
+            self._set_tab_page_text(index, scribe_name(stem))  # type: ignore[attr-defined]
+            self._set_status(opened_sentence(job.file_name or path.name, outcome))  # type: ignore[attr-defined]
+            pending.finish("opened")
+
+        def failed(error: BaseException) -> None:
+            reading.discard(str(path))
+            pending.finish(
+                "", f"{PRODUCT_NAME} made {path.name}, but QUILL could not read it: {error}"
+            )
+
+        self._scribe()._background(read, parsed, failed)
+        return pending
 
     # ------------------------------------------------------------- the menus
 

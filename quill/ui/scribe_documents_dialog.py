@@ -348,15 +348,23 @@ class ScribeDocumentsDialog(wx.Dialog):
             app=self._controller.app_name,
             outputs=outputs,
         )
-        said = self._controller.open_job_result(job, speak=False, browser=True)
-        if not said:
-            from quill.core.scribe.sentences import friendly_folder
+        controller = self._controller
 
-            where = friendly_folder(str(ordered[0][1].parent)) if ordered else "its folder"
-            app = self._controller.app_name
-            said = f"{doc.display_title} is saved in {where}. None of its files opens in {app}"
+        def report(said: str, problem: str) -> None:
+            """Said when the result is open: a result read first opens off the UI
+            thread (#4706 row 24), after this dialog has closed."""
+            if not said and problem:
+                said = problem.rstrip(".")
+            if not said:
+                from quill.core.scribe.sentences import friendly_folder
+
+                where = friendly_folder(str(ordered[0][1].parent)) if ordered else "its folder"
+                app = controller.app_name
+                said = f"{doc.display_title} is saved in {where}. None of its files opens in {app}"
+            wx.CallLater(300, controller.host.scribe_announce, f"{said}.")
+
+        controller.open_job_result(job, speak=False, browser=True, then=report)
         self.EndModal(wx.ID_OK)
-        wx.CallLater(300, self._controller.host.scribe_announce, f"{said}.")
 
 
 def _select_all(dialog: Any) -> None:
