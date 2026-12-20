@@ -830,11 +830,6 @@ class PowerToolsMenuMixin:
         for command_id, label, handler in self._power_tools_command_table():
             self.commands.register(command_id, label, handler, self._binding_for(command_id))
 
-    def _power_tools_handlers(self) -> dict[str, Callable[[], None]]:
-        return {
-            command_id: handler for command_id, _label, handler in self._power_tools_command_table()
-        }
-
     def _power_tools_menu_item(self, menu: object, command_id: str, label: str) -> None:
         """Append one power-tool command to ``menu`` and bind its handler.
 
@@ -845,7 +840,7 @@ class PowerToolsMenuMixin:
         wx = self._wx
         item_id = wx.NewIdRef()
         menu.Append(item_id, self._menu_label(label, command_id))
-        handler = self._power_tools_handlers()[command_id]
+        handler = self._resolve_power_tools_handler(command_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), id=item_id)
 
     def _append_power_tools_group(self, menu: object, group: str) -> None:
