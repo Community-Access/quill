@@ -25,7 +25,13 @@ _ASTRAL = re.compile("[\U00010000-\U0010ffff]")
 
 def utf16_length(text: str) -> int:
     """How many UTF-16 code units *text* is: two for each astral character."""
-    return len(text) + sum(1 for char in text if ord(char) > 0xFFFF)
+    if text.isascii():
+        return len(text)
+    # Bound temporary storage even for a caret at the end of a large file.
+    return sum(
+        len(text[start : start + 65536].encode("utf-16-le", "surrogatepass")) // 2
+        for start in range(0, len(text), 65536)
+    )
 
 
 def native_length(text: str, *, platform: str | None = None) -> int:

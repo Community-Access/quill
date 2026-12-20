@@ -42,7 +42,9 @@ _DESTINATION_LABELS: dict[str, str] = {
 
 # Field instructions that fetch remote content; flagged for consent, not auto-run.
 _REMOTE_FIELD_RE = re.compile(r"INCLUDEPICTURE|INCLUDETEXT|DDEAUTO", re.IGNORECASE)
-_BIN_RE = re.compile(r"\\bin\d+", re.IGNORECASE)
+# ``\\bin`` with its optional (possibly negative) parameter; the lookahead keeps
+# ``\\binfoo`` from matching.
+_BIN_WORD_RE = re.compile(r"\\bin(-?\d*)(?![A-Za-z])")
 
 
 @dataclass(slots=True)
@@ -55,18 +57,28 @@ class RtfSafetyReport:
     warnings: list[str] = field(default_factory=list)
 
 
+# RTF ignores CR and LF everywhere; a space or tab at the head of a group is
+# treated alike so ``{<CR/LF>\\object`` and ``{ \\object`` cannot slip past.
+_GROUP_WHITESPACE = " \t\r\n"
+
+
+def _skip_whitespace(rtf: str, index: int) -> int:
+    length = len(rtf)
+    while index < length and rtf[index] in _GROUP_WHITESPACE:
+        index += 1
+    return index
+
+
 def _group_start_destination(rtf: str, brace_index: int) -> str | None:
     """Return the destination control word a group opens with, if dangerous.
 
     Handles the optional ``\\*`` ignorable-destination marker, e.g.
-    ``{\\*\\objdata ...}``.
+    ``{\\*\\objdata ...}``, and whitespace (including CR/LF) before either.
     """
-    index = brace_index + 1
     length = len(rtf)
-    if index < length and rtf[index] == "\\" and index + 1 < length and rtf[index + 1] == "*":
-        index += 2
-        while index < length and rtf[index] in " \r\n":
-            index += 1
+    index = _skip_whitespace(rtf, brace_index + 1)
+    if index + 1 < length and rtf[index] == "\\" and rtf[index + 1] == "*":
+        index = _skip_whitespace(rtf, index + 2)
     if index >= length or rtf[index] != "\\":
         return None
     index += 1
@@ -77,18 +89,47 @@ def _group_start_destination(rtf: str, brace_index: int) -> str | None:
     return word if word in _DANGEROUS_DESTINATIONS else None
 
 
-def _strip_dangerous_groups(rtf: str) -> tuple[str, list[str]]:
+def _bin_extent(rtf: str, index: int) -> tuple[int, int] | None:
+    """Return ``(end, payload_length)`` when a ``\\binN`` control word starts here.
+
+    ``end`` is the index just past the control word, its optional space
+    delimiter and its ``N`` payload characters, so a caller can drop the payload
+    as a unit rather than letting it surface as document text.
+    """
+    match = _BIN_WORD_RE.match(rtf, index)
+    if match is None:
+        return None
+    digits = match.group(1)
+    count = max(int(digits), 0) if digits not in ("", "-") else 0
+    end = match.end()
+    if end < len(rtf) and rtf[end] == " ":
+        end += 1
+    return min(end + count, len(rtf)), count
+
+
+def _strip_dangerous_groups(rtf: str) -> tuple[str, list[str], bool]:
     out: list[str] = []
     blocked: list[str] = []
+    removed_binary = False
     index = 0
     length = len(rtf)
     while index < length:
         char = rtf[index]
-        if char == "\\" and rtf.startswith(("\\{", "\\}", "\\\\"), index):
-            # Escaped brace/backslash: copy both characters verbatim.
-            out.append(rtf[index : index + 2])
-            index += 2
-            continue
+        if char == "\\":
+            if rtf.startswith(("\\{", "\\}", "\\\\"), index):
+                # Escaped brace/backslash: copy both characters verbatim.
+                out.append(rtf[index : index + 2])
+                index += 2
+                continue
+            extent = _bin_extent(rtf, index)
+            if extent is not None:
+                # Drop the control word and its payload; an empty group keeps
+                # a preceding control word delimited from the text after it.
+                end, count = extent
+                removed_binary = removed_binary or count > 0
+                out.append("{}")
+                index = end
+                continue
         if char == "{":
             destination = _group_start_destination(rtf, index)
             if destination is not None:
@@ -99,19 +140,28 @@ def _strip_dangerous_groups(rtf: str) -> tuple[str, list[str]]:
                 continue
         out.append(char)
         index += 1
-    return "".join(out), blocked
+    return "".join(out), blocked, removed_binary
 
 
 def _skip_group(rtf: str, brace_index: int) -> int:
-    """Return the index just past the group opened at ``brace_index``."""
+    """Return the index just past the group opened at ``brace_index``.
+
+    A ``\\binN`` payload inside the group is skipped as a unit, so braces in
+    the binary data cannot end the group early or keep it open.
+    """
     depth = 0
     index = brace_index
     length = len(rtf)
     while index < length:
         char = rtf[index]
-        if char == "\\" and index + 1 < length and rtf[index + 1] in "{}\\":
-            index += 2
-            continue
+        if char == "\\":
+            if index + 1 < length and rtf[index + 1] in "{}\\":
+                index += 2
+                continue
+            extent = _bin_extent(rtf, index)
+            if extent is not None:
+                index = extent[0]
+                continue
         if char == "{":
             depth += 1
         elif char == "}":
@@ -125,17 +175,16 @@ def _skip_group(rtf: str, brace_index: int) -> int:
 def scan_rtf_safety(rtf: str) -> RtfSafetyReport:
     """Scan and sanitize an RTF document string.
 
-    Embedded objects and binary payloads are stripped; remote-fetching fields are
+    Embedded objects and binary payloads (with their bytes) are stripped; remote-fetching fields are
     flagged as warnings (the caller decides whether to honor them, per QUILL's
     no-silent-network rule). ``safe`` is ``True`` only when nothing had to be
     blocked.
     """
-    sanitized, blocked = _strip_dangerous_groups(rtf)
+    sanitized, blocked, removed_binary = _strip_dangerous_groups(rtf)
     warnings: list[str] = []
-    if _BIN_RE.search(sanitized):
-        # Any residual binary data outside an object group is removed defensively.
-        sanitized = _BIN_RE.sub(r"\\bin0", sanitized)
-        warnings.append("binary data")
+    if removed_binary:
+        # Binary payloads are removed, not flagged: report them with what was blocked.
+        blocked.append("binary data")
     if _REMOTE_FIELD_RE.search(sanitized):
         warnings.append("remote content references")
     return RtfSafetyReport(

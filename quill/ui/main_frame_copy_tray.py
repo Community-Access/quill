@@ -19,6 +19,7 @@ from collections.abc import Callable
 import wx
 
 from quill.core.copy_tray import CopyTray
+from quill.core.menu_text import escape_mnemonic
 from quill.core.multi_press import MultiPressDispatcher
 from quill.ui.dpi import dip_size
 from quill.ui.sound_manager import post_sound
@@ -66,7 +67,7 @@ class _TraySearchDialog:
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._btn_paste = wx.Button(self.dialog, wx.ID_OK, "&Paste")
-        btn_cancel = wx.Button(self.dialog, wx.ID_CANCEL, "&Cancel")
+        btn_cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         btn_row.AddStretchSpacer(1)
         btn_row.Add(self._btn_paste, 0, wx.RIGHT, 4)
         btn_row.Add(btn_cancel, 0)
@@ -318,10 +319,9 @@ class CopyTrayMixin:
             if slot.is_empty():
                 label = f"{accel} (empty)"
             else:
-                label_part = f" ({slot.label})" if slot.label else ""
+                label_part = f" ({escape_mnemonic(slot.label)})" if slot.label else ""
                 pinned_part = " [pinned]" if slot.pinned else ""
-                preview = slot.preview(40)
-                label = f"{accel}{label_part}{pinned_part} — {preview}"
+                label = f"{accel}{label_part}{pinned_part} — {escape_mnemonic(slot.preview(40))}"
             item.SetItemLabel(label)
 
     # -- management commands --

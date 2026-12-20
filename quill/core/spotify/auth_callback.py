@@ -39,6 +39,9 @@ from quill.core.error_codes import CodedError
 #: up -- long enough for the user to sign in and approve in their browser.
 CALLBACK_TIMEOUT_SECONDS = 600.0
 
+#: How often :meth:`CallbackServer.wait` checks a ``cancelled`` callable.
+_CANCEL_POLL_SECONDS = 0.25
+
 #: The plain-text page the browser shows after a successful redirect.
 _SUCCESS_BODY = "QUILL is connected to Spotify. You can close this tab and return to QUILL."
 
@@ -84,22 +87,30 @@ class CallbackServer:
         timeout: float = CALLBACK_TIMEOUT_SECONDS,
         *,
         on_ready: Callable[[], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
     ) -> str:
         """Block until the redirect arrives; return its authorization code.
 
         ``on_ready`` (if given) fires once the server is about to start serving
-        -- the caller's cue to open the browser. Raises
-        :class:`SpotifyCallbackError` on a bad redirect or on timeout.
+        -- the caller's cue to open the browser. ``cancelled`` (if given) is
+        polled a few times a second; once it answers true the socket is
+        released and the wait ends -- how a closed sign-in window stops
+        listening (#4703 Row 19). Raises :class:`SpotifyCallbackError` on a
+        bad redirect, on timeout, or on cancel.
         """
         try:
             if on_ready is not None:
                 on_ready()
             deadline = time.monotonic() + timeout
             while self._result.empty():
+                if cancelled is not None and cancelled():
+                    raise SpotifyCallbackError("The Spotify sign-in was cancelled.")
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     break
-                self._server.timeout = remaining
+                self._server.timeout = (
+                    remaining if cancelled is None else min(remaining, _CANCEL_POLL_SECONDS)
+                )
                 self._server.handle_request()
         finally:
             self.close()

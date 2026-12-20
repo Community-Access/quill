@@ -46,7 +46,7 @@ class WordAnswerFrame(wx.Frame):
         answer: str,
         choices: Sequence[WordChoice],
         action: str,
-        on_use: Callable[[str], None] | None,
+        on_use: Callable[[str], bool | None] | None,
         announce: Callable[[str], None],
         on_ask_again: Callable[[], None] | None = None,
     ) -> None:
@@ -158,7 +158,11 @@ class WordAnswerFrame(wx.Frame):
                 "replaced from here. Copy Choice puts it on the clipboard instead."
             )
             return
-        self._on_use(chosen)
+        if self._on_use(chosen) is False:
+            # Refused (the Read-Only Guard has already said why): nothing was
+            # written, so there is nothing to undo, and the answer stays open
+            # for Copy Choice (#4705 row 11).
+            return
         self._announce(f"{chosen}. Press Control Z to undo.")
         self.Close()
 

@@ -167,7 +167,7 @@ class ScribeClient:
         method: str,
         path: str,
         *,
-        body: bytes | None = None,
+        body: bytes | _forms.MultipartBody | None = None,
         content_type: str = "",
         headers: Mapping[str, str] | None = None,
         token: str | None = None,
@@ -175,6 +175,8 @@ class ScribeClient:
     ) -> Response:
         url = path if path.startswith("http") else f"{self.base_url}{path}"
         require_secure(url)
+        if isinstance(body, _forms.MultipartBody):  # streamed; sent whole again on a retry
+            headers = body.prepare(headers)
         request = urllib.request.Request(url, data=body, method=method)
         request.add_header("User-Agent", USER_AGENT)
         request.add_header("Accept", "application/json")

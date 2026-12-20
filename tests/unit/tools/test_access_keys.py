@@ -74,4 +74,23 @@ def test_screenshot_inspector_export_and_edit_have_distinct_mnemonics() -> None:
         encoding="utf-8"
     )
     assert '("&Export description"' in source
-    assert '("Edit a cop&y..."' in source
+    assert '("E&dit a copy..."' in source
+
+
+def test_screenshot_inspector_mnemonics_are_unique_across_the_window() -> None:
+    # The buttons are built from a label tuple the GATE-14 scan cannot see, so
+    # this checks every literal mnemonic in the one window by hand. Edit a copy
+    # once moved from E to Y and landed on Prompt style and Revise this copy
+    # (#4712 row 20).
+    import re
+
+    source = (check_access_keys._REPO_ROOT / "quill/ui/studio_capture_chat.py").read_text(
+        encoding="utf-8"
+    )
+    letters = [
+        m.group(1).upper()
+        for m in re.finditer(r'"[^"&]*&([A-Za-z])[^"]*"', source)
+        if "&Close" not in m.group(0)
+    ]
+    duplicates = sorted({letter for letter in letters if letters.count(letter) > 1})
+    assert duplicates == []

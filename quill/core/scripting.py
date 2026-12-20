@@ -40,6 +40,7 @@ class ConsoleHost(Protocol):
     def console_announce(self, text: str) -> None: ...
     def console_get_last_announcements(self) -> list[str]: ...
     def console_document_stats(self) -> dict[str, int]: ...
+    def console_document_state(self) -> tuple[str, bool]: ...
     # Subsystem surfaces for the q.* facades (settings, profile, bookmarks,
     # quillins, macros, spell). All implemented defensively in the UI layer so a
     # console call never crashes the editor.
@@ -430,7 +431,19 @@ class QuillScriptAPI:
     # -- Commands --
 
     def run_command(self, command_id: str, **kwargs: object) -> None:
-        """Run a registered command by ID."""
+        """Run a registered command by ID.
+
+        Commands run as they do from the menu, with no arguments. Keyword
+        arguments used to be accepted and silently dropped, so a script that
+        passed one believed it had been honoured; now the call is refused and
+        the command does not run (#3090, #4708 row 10).
+        """
+        if kwargs:
+            names = ", ".join(sorted(kwargs))
+            raise TypeError(
+                f"run_command takes no arguments for the command; got {names}. "
+                f"{command_id!r} was not run."
+            )
         if not self._host.console_command_exists(command_id):
             suggestions = self.commands.search(command_id.split(".")[-1])
             hint = ""
@@ -470,12 +483,14 @@ class QuillScriptAPI:
     # -- State inspection --
 
     def active_document(self) -> DocumentSnapshot:
+        """The active document as it is now: its file, and unsaved changes."""
         name = self._host.console_get_document_name()
         stats = self._host.console_document_stats()
+        path, modified = self._host.console_document_state()
         return DocumentSnapshot(
             name=name or "",
-            path="",
-            modified=False,
+            path=path,
+            modified=modified,
             line_count=stats.get("lines", 0),
             char_count=stats.get("chars", 0),
         )

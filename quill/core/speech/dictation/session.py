@@ -14,6 +14,7 @@ context needed to resolve insertion, never the surrounding document body.
 
 from __future__ import annotations
 
+import re
 import time
 import uuid
 from dataclasses import dataclass, field, replace
@@ -24,6 +25,17 @@ from quill.core.speech.dictation.states import DictationMode, DictationState
 def new_session_id() -> str:
     """A short, filesystem-safe, collision-resistant session id."""
     return uuid.uuid4().hex
+
+
+#: What a session id may be: it names the recovery files, so it must be one
+#: plain file-name stem -- no separator, no "..", nothing that leaves the
+#: recovery folder (B13). Every id QUILL makes (:func:`new_session_id`) fits.
+_SAFE_SESSION_ID = re.compile(r"[0-9A-Za-z_-]{1,64}")
+
+
+def is_safe_session_id(value: object) -> bool:
+    """Whether *value* can name recovery files without leaving their folder."""
+    return isinstance(value, str) and _SAFE_SESSION_ID.fullmatch(value) is not None
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,7 +142,13 @@ class DictationSession:
         except KeyError:
             state = DictationState.IDLE
         return cls(
-            session_id=str(data.get("session_id", new_session_id())),
+            # A sidecar is a file anybody can edit: an id that is not a plain
+            # stem is never used to build a path (B13).
+            session_id=(
+                str(data["session_id"])
+                if is_safe_session_id(data.get("session_id"))
+                else new_session_id()
+            ),
             mode=mode,
             state=state,
             context=InsertionContext.from_dict(data.get("context")),

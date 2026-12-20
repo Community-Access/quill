@@ -277,6 +277,27 @@ def describe_selection(
     return f"{sentence}, lines {first} to {last}"
 
 
+def _matching_edge(before: str, after: str, limit: int, *, suffix: bool) -> int:
+    """Compare bounded slices, halving the first unequal block down to one character."""
+    matched = 0
+    size = 65536
+    while matched < limit and size:
+        size = min(size, limit - matched)
+        outer = matched + size
+        if suffix:
+            same = (
+                before[len(before) - outer : len(before) - matched]
+                == after[len(after) - outer : len(after) - matched]
+            )
+        else:
+            same = before[matched:outer] == after[matched:outer]
+        if same:
+            matched = outer
+        else:
+            size //= 2
+    return matched
+
+
 def changed_span(before: str, after: str) -> tuple[int, int, str]:
     """The narrowest ``(start, end, replacement)`` turning *before* into *after*.
 
@@ -302,11 +323,6 @@ def changed_span(before: str, after: str) -> tuple[int, int, str]:
     if before == after:
         return (0, 0, "")
     limit = min(len(before), len(after))
-    start = 0
-    while start < limit and before[start] == after[start]:
-        start += 1
-    # The suffix must not run back past the prefix in either string.
-    tail = 0
-    while tail < (limit - start) and before[len(before) - 1 - tail] == after[len(after) - 1 - tail]:
-        tail += 1
+    start = _matching_edge(before, after, limit, suffix=False)
+    tail = _matching_edge(before, after, limit - start, suffix=True)
     return (start, len(before) - tail, after[start : len(after) - tail])

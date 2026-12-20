@@ -93,6 +93,7 @@ class SessionRestoreMixin:
             self.frame,
             entries,
             mode=str(getattr(self.settings, "session_restore_ask", ASK_WHEN_IT_MATTERS)),
+            announce=self._announce,
         )
         # Saved unconditionally: Forget and Clear change the list even when
         # nothing is opened, and this is the only write.

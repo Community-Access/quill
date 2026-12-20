@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from quill.core.ai.custom_instructions import split_instruction
+from quill.core.ai.provider_errors import is_key_failure
 from quill.core.assistant_ai import generate_assistant_response
 from quill.core.error_codes import CodedError
 
@@ -94,7 +95,7 @@ def get_synonyms(
     )
 
     if error:
-        if "401" in error or "auth" in error.lower() or "key" in error.lower():
+        if is_key_failure(error):
             raise ThesaurusAuthError(error)
         raise ThesaurusError(error)
 

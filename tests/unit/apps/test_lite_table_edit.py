@@ -146,3 +146,14 @@ def test_shift_arrows_still_select(lite_window) -> None:
 
     win = lite_window(TABLE, cursor=_at(TABLE, "Ann"))
     assert win._table_arrow(_Arrow(wx.WXK_DOWN, shift=True)) is False
+
+
+def test_an_edit_keeps_a_windows_path_and_undoes_in_one_step(lite_window) -> None:
+    """#3103: Insert Row Below rewrote C:\temp as C:\\temp in an untouched cell.
+    The edit keeps it, and one Undo puts the table back as it was."""
+    text = "| Path | Note |\n| --- | --- |\n| C:\\temp | \\d+ |\n"
+    win = lite_window(text, cursor=_at(text, "C:"))
+    win.cmd_table_insert_row_below()
+    assert win.control.GetValue() == text + "|  |  |\n"
+    win.control.Undo()
+    assert win.control.GetValue() == text

@@ -120,7 +120,8 @@ class MenuEditorMixin:
                 outer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
             ok_button = dialog.FindWindow(wx.ID_OK)
             if ok_button is not None:
-                ok_button.SetLabel("&Save")
+                # No access key: S belongs to Show/Hide here; Save answers Enter (#4690/27).
+                ok_button.SetLabel("Save")
             apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
             dialog.SetSizer(outer)
             dialog.CentreOnParent()

@@ -26,6 +26,10 @@ _UI_ROOT = Path(str(ui_package.__file__)).parent
 _GUARDED = [
     ("ai_document_qa_dialog.py", "_on_answer_done"),
     ("ai_document_qa_dialog.py", "_on_answer_error"),
+    ("ai_document_qa_dialog.py", "_on_file_loaded"),
+    ("ai_document_qa_dialog.py", "_on_file_failed"),
+    ("action_builder_dialog.py", "_reference_read"),
+    ("action_builder_dialog.py", "_reference_failed"),
     ("ai_thesaurus_dialog.py", "_on_results"),
     ("ai_thesaurus_dialog.py", "_on_error"),
     ("ai_translation_dialog.py", "_on_done"),

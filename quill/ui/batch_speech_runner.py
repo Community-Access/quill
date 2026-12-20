@@ -1093,6 +1093,7 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                                 spec,
                                 ChapterAssembleOptions(output_format="wav"),
                                 temp_root / "credits",
+                                pronunciation_dictionaries=dictionaries,
                             )
                             audio = [opening, *audio, closing]
                         except Exception as exc:  # noqa: BLE001 - credits never sink a book

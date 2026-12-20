@@ -257,11 +257,6 @@ def resolve_expansion(expansion: str, clipboard_text: str = "") -> tuple[str, in
     cursor_offset is relative to the start of resolved_text.
     """
     text = expansion
-    # An empty clipboard deliberately leaves ``${clipboard}`` in place rather
-    # than silently inserting nothing: the visible token tells the user why the
-    # expansion looks wrong, and re-copying and expanding again fixes it.
-    if clipboard_text:
-        text = text.replace("${clipboard}", clipboard_text)
     now = datetime.datetime.now()
     text = text.replace("${datetime}", now.strftime("%B %d, %Y %I:%M %p"))
     text = text.replace("${date}", datetime.date.today().strftime("%B %d, %Y"))
@@ -270,12 +265,14 @@ def resolve_expansion(expansion: str, clipboard_text: str = "") -> tuple[str, in
     text = text.replace("${month}", now.strftime("%B"))
     text = text.replace("${year}", now.strftime("%Y"))
     text = text.replace("${username}", os.environ.get("USERNAME", os.environ.get("USER", "")))
-    has_cursor = "${cursor}" in text
-    cursor_offset = len(text)
-    if has_cursor:
-        cursor_offset = text.index("${cursor}")
-        text = text.replace("${cursor}", "")
-    return text, cursor_offset, has_cursor
+    # Resolve the template before inserting opaque clipboard data. The first
+    # explicit cursor wins, and an empty clipboard leaves its placeholder visible.
+    before, marker, after = text.partition("${cursor}")
+    after = after.replace("${cursor}", "")
+    if clipboard_text:
+        before = before.replace("${clipboard}", clipboard_text)
+        after = after.replace("${clipboard}", clipboard_text)
+    return before + after, len(before), bool(marker)
 
 
 def try_expand(

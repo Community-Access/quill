@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -561,16 +562,22 @@ def test_quill_goes_to_the_converted_tab_instead_of_a_second_copy(tmp_path: Path
         def _announce(self, text: str) -> None:
             self.said.append(text)
 
+        def _scribe(self) -> Any:  # the read runs at once here (#4706 row 24)
+            return SimpleNamespace(_background=lambda work, done, _failed: done(work()))
+
     frame = Frame()
     host = QuillScribeHost(frame)
     job = q.Job(file_name="Garden.pdf")
-    assert host.scribe_open_result(job, "html", html) == "The accessible HTML is open in a new tab"
+    heard: list[tuple[str, str]] = []
+    host.scribe_open_result(job, "html", html).when_done(lambda *a: heard.append(a))
+    assert heard == [("The accessible HTML is open in a new tab", "")]
     assert host.scribe_open_result(job, "html", html) == ("The accessible HTML is already open")
     assert len(frame._document_tabs) == 1 and frame.selected == [0]
     assert frame._scribe_open_as_import(job, html) == ALREADY_OPEN
     frame._document_tabs.clear()  # the tab was closed
-    assert frame._scribe_open_as_import(job, html) == "opened"
-    assert len(frame._document_tabs) == 1
+    opened: list[str] = []
+    frame._scribe_open_as_import(job, html).when_done(lambda phrase, _p: opened.append(phrase))
+    assert opened == ["opened"] and len(frame._document_tabs) == 1
 
 
 def test_the_ebook_step_opens_the_default_reader_and_says_when_there_is_none(

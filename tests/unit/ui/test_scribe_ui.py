@@ -394,6 +394,91 @@ def test_rows_update_in_place_and_keep_focus(controller: Any) -> None:
         window.Destroy()
 
 
+def _count_queue_reads(controller: Any, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Every read of the queue file, by the thread that made it."""
+    import threading
+
+    reads: list[str] = []
+    real = controller.queue._read
+
+    def read() -> dict[str, Any]:
+        reads.append(threading.current_thread().name)
+        return real()
+
+    monkeypatch.setattr(controller.queue, "_read", read)
+    return reads
+
+
+def test_the_periodic_refresh_reads_the_queue_off_the_ui_thread_once_at_a_time(
+    controller: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4709 row 6: the two-second tick used to read the queue file on the UI
+    thread. It now reads on the task pool, never two reads at once, and a read
+    begun before a newer one on the UI thread cannot put older rows back."""
+    import threading
+
+    from quill.ui.scribe_conversions_window import ScribeConversionsWindow
+
+    a, b = controller.queue.add([_job(), _job(file_name="b.pdf")])
+    window = ScribeConversionsWindow(None, controller)
+    submitted: list[tuple[Any, Any, Any]] = []
+
+    def background(work: Any, done: Any, failed: Any = None) -> None:
+        submitted.append((work, done, failed))
+
+    monkeypatch.setattr(controller, "_background", background)
+    reads = _count_queue_reads(controller, monkeypatch)
+    try:
+        window.tree.SelectItem(window._items[f"job:{b.id}"])
+        controller.queue.update(a.id, state=q.CONVERTING, stage="convert", format="docx")
+        reads.clear()
+        window._timer.Notify()  # what the two-second timer does
+        window._timer.Notify()
+        assert reads == [] and len(submitted) == 1  # nothing on the UI thread, one read
+        work, done, _failed = submitted[0]
+        result: list[Any] = []
+        worker = threading.Thread(target=lambda: result.append(work()), name="pool")
+        worker.start()
+        worker.join()
+        assert reads == ["pool"]
+        done(result[0])
+        assert window.tree.GetItemText(window._items[f"job:{a.id}"]).endswith("Converting: Word")
+        assert window._key_of(window.tree.GetSelection()) == f"job:{b.id}"  # selection kept
+        # The next tick may read again; a UI-thread refresh in between wins.
+        window._tick()
+        stale = controller.queue.snapshot()
+        controller.queue.remove(a.id)
+        window.refresh()
+        submitted[-1][1](stale)
+        assert f"job:{a.id}" not in window._items
+        # A failed read does not wedge the refresh.
+        window._tick()
+        submitted[-1][2](OSError("busy"))
+        window._tick()
+        assert len(submitted) == 4
+    finally:
+        window.Destroy()
+
+
+def test_moving_between_rows_does_not_read_the_queue_file(
+    controller: Any, isolated: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.ui.scribe_conversions_window import ScribeConversionsWindow
+
+    made, jobs = _named_set(controller, isolated, q.DONE, q.FAILED)
+    window = ScribeConversionsWindow(None, controller)
+    reads = _count_queue_reads(controller, monkeypatch)
+    try:
+        window.tree.SelectItem(window._items[f"job:{jobs[1].id}"])
+        assert "d1.pdf" in window.details.GetValue()
+        window.tree.SelectItem(window._items[f"set:{made.id}"])
+        assert "Folder:" in window.details.GetValue()
+        assert window.buttons["retry"]._quill_can_act is True  # one member failed
+        assert reads == []
+    finally:
+        window.Destroy()
+
+
 # ------------------------------------------------------ QUILL's entry points
 
 

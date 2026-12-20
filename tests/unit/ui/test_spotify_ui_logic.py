@@ -90,6 +90,39 @@ def test_perform_sign_in_exchanges_and_persists(monkeypatch: pytest.MonkeyPatch)
     assert saved_client == ["my-client-id"]
 
 
+def test_perform_sign_in_cancelled_passes_the_cancel_on_and_saves_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#4703 Row 19: a code that arrives after Close is never exchanged or saved."""
+    seen: dict[str, object] = {}
+    exchanged: list[str] = []
+    saved: list[object] = []
+
+    class _CancelAwareServer(_FakeServer):
+        def wait(self, _timeout: float, *, on_ready=None, cancelled=None) -> str:
+            seen["cancelled"] = cancelled
+            return "auth-code-xyz"  # the redirect raced the Close
+
+    monkeypatch.setattr(consent, "save_spotify_consent_complete", lambda: None)
+    monkeypatch.setattr(auth, "exchange_code", lambda code, *a, **k: exchanged.append(code))
+    monkeypatch.setattr(token_store, "save_tokens", saved.append)
+    monkeypatch.setattr(token_store, "save_client_id", saved.append)
+
+    def stop() -> bool:
+        return True
+
+    with pytest.raises(auth.SpotifyAuthError, match="cancelled"):
+        perform_sign_in(
+            "my-client-id",
+            open_browser=lambda _url: True,
+            server_factory=_CancelAwareServer,
+            cancelled=stop,
+        )
+    assert seen["cancelled"] is stop
+    assert exchanged == []
+    assert saved == []
+
+
 def test_perform_sign_in_requires_client_id() -> None:
     with pytest.raises(auth.SpotifyAuthError):
         perform_sign_in("   ", server_factory=_FakeServer)

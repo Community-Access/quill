@@ -38,6 +38,9 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     "core/podcasts/library_transaction.py::save": "content",
     "core/podcasts/library_transaction.py::write": "content",
     "core/podcasts/clips.py::save": "content",
+    # The NOAA Weather Radio directory (machine-local wxindex-cache): refetched
+    # when stale and backed by the bundled snapshot, so losing it costs a fetch.
+    "core/radio/wxindex.py::_write_cache": "cache",
 }
 
 __all__ = ["RADIO_LISTENER_ENTRIES"]

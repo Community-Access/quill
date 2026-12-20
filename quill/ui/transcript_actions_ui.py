@@ -97,7 +97,9 @@ def offer_transcript_actions(controller: Any, transcript: str, file_name: str) -
     except Exception:  # noqa: BLE001 - hardening is best-effort on a native dialog
         pass
     try:
-        if dlg.ShowModal() != wx.ID_OK:
+        # The standard modal lifecycle (Row 52): focus, region tracking and the
+        # modal stack, never a bare ShowModal().
+        if controller._show_modal_dialog(dlg, "Transcript Actions") != wx.ID_OK:
             return False
         index = dlg.GetSelection()
     finally:
@@ -151,17 +153,30 @@ def _run_action(
 
     from quill.ui.ai_transcribe_dialog import AIProgressDialog
 
+    # Cancel, Escape and the close box all stop waiting (Row 52). The provider
+    # call itself cannot be interrupted, so its late answer is discarded rather
+    # than opened in a buffer the person already said they did not want.
+    cancelled = threading.Event()
+
+    def _cancel() -> None:
+        if cancelled.is_set():
+            return
+        cancelled.set()
+        progress.close()
+        controller._set_status(f"Cancelled {action.name}.")
+
     progress = AIProgressDialog(
         controller.frame,
         action.name,
         f"Creating {action.name} from {file_name}...",
+        on_cancel=_cancel,
     )
     progress.show()
     controller._announce(f"Creating {action.name}...")
 
     def worker() -> None:
         text, error = generate_action_text(action, transcript, backend)
-        wx.CallAfter(_finish, controller, action, file_name, text, error, progress)
+        wx.CallAfter(_finish, controller, action, file_name, text, error, progress, cancelled)
 
     threading.Thread(  # GATE-40-OK: transcript-action generation worker.
         target=worker, daemon=True
@@ -175,7 +190,10 @@ def _finish(
     text: str | None,
     error: str | None,
     progress: Any,
+    cancelled: threading.Event | None = None,
 ) -> None:
+    if cancelled is not None and cancelled.is_set():
+        return  # the person cancelled: the late result is dropped, said already
     progress.close()
     if error is not None or not (text and text.strip()):
         controller._set_status(

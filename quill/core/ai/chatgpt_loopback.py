@@ -43,7 +43,11 @@ class LoopbackListener:
                 if parsed.path != CALLBACK_PATH:
                     self.send_error(404)
                     return
-                captured.update({k: v[0] for k, v in parse_qs(parsed.query).items()})
+                fields = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+                if not (fields.get("code") or fields.get("error")):
+                    self.send_error(400)
+                    return
+                captured.update(fields)
                 body = (
                     b"QUILL received the ChatGPT sign-in result. You can close this "
                     b"tab and go back to the app."
