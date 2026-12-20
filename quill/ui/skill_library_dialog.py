@@ -21,10 +21,12 @@ from quill.core.skill_pack import (
     parse_skill,
     validate_skill,
 )
+from quill.core.skill_store import SkillConflictError, SkillStore
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
     apply_modal_ids,
     show_message_box,
+    show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
@@ -36,10 +38,13 @@ if TYPE_CHECKING:
 
 def open_skill_library(controller: object) -> None:
     """Open the Skill Library for the host MainFrame (keeps main_frame thin)."""
+    from quill.ui.ai_library_dialog import skill_store_for
+
     dlg = SkillLibraryDialog(
         controller.frame,  # type: ignore[attr-defined]
         controller._get_skill_files(),  # type: ignore[attr-defined]
         controller.settings,  # type: ignore[attr-defined]
+        store=skill_store_for(controller),
         selection=str(controller.editor.GetStringSelection()),  # type: ignore[attr-defined]
         document=str(controller.editor.GetValue()),  # type: ignore[attr-defined]
         title_text=controller._current_document_title(),  # type: ignore[attr-defined]
@@ -60,6 +65,7 @@ class SkillLibraryDialog:
         skill_files: list[Path],
         settings: Settings,
         *,
+        store: SkillStore,
         selection: str = "",
         document: str = "",
         title_text: str = "",
@@ -68,6 +74,7 @@ class SkillLibraryDialog:
         announce_cb: Callable[[str], None] | None = None,
     ) -> None:
         self._settings = settings
+        self._store = store
         self._skill_files = list(skill_files)
         self._packs: dict[str, SkillPack] = {}
         self._context: dict[str, str] = {
@@ -155,6 +162,15 @@ class SkillLibraryDialog:
                 self._list.Append(pack.name)
             except Exception:
                 pass
+        try:
+            installed = self._store.all()
+        except OSError:
+            self._set_status("Could not load installed skills. Check the skills folder.")
+            installed = []
+        for saved in installed:
+            if saved.enabled and saved.name not in self._packs:
+                self._packs[saved.name] = parse_skill(saved.source)
+                self._list.Append(saved.name)
         if self._list.GetCount():
             self._list.SetSelection(0)
             self._on_select(None)
@@ -346,53 +362,39 @@ class SkillLibraryDialog:
             wildcard="Skill Quill Pack (*.sqp)|*.sqp",
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
         )
-        if dlg.ShowModal() != wx.ID_OK:
-            return
-        path = Path(dlg.GetPath())
+        try:
+            if show_modal_dialog(dlg, "Import Skill Quill Pack") != wx.ID_OK:
+                return
+            path = Path(dlg.GetPath())
+        finally:
+            dlg.Destroy()
         try:
             source = path.read_text(encoding="utf-8")
             pack = parse_skill(source)
-            errors = validate_skill(pack)
-        except SkillValidationError as exc:
-            show_message_box(
-                "Parse errors:\n\n" + "\n".join(exc.errors),
-                "Invalid skill",
-                wx.OK | wx.ICON_ERROR,
-                self.dialog,
-                announce=self._announce,
-            )
+            if validate_skill(pack):
+                self._set_status("Could not import this skill. Check its steps and parameters.")
+                return
+            if any(name.casefold() == pack.name.casefold() for name in self._packs):
+                self._set_status("Could not import a duplicate name. Choose another skill.")
+                return
+            saved = self._store.add_source(source)
+        except SkillConflictError:
+            self._set_status("Could not replace an installed skill. Review it in AI Library.")
             return
-        except Exception as exc:
-            show_message_box(
-                str(exc),
-                "Import failed",
-                wx.OK | wx.ICON_ERROR,
-                self.dialog,
-                announce=self._announce,
-            )
+        except (SkillValidationError, UnicodeError):
+            self._set_status("Could not read this skill. Choose a valid UTF-8 skill pack.")
             return
-        if errors:
-            show_message_box(
-                "Validation errors:\n\n" + "\n".join(errors),
-                "Invalid skill",
-                wx.OK | wx.ICON_ERROR,
-                self.dialog,
-                announce=self._announce,
-            )
+        except OSError:
+            self._set_status("Could not import this skill. Check file and folder permissions.")
             return
-        self._skill_files.append(path)
+        if not saved.enabled:
+            self._set_status("This skill is disabled. Enable it in AI Library to use it.")
+            return
         self._packs[pack.name] = pack
-        if self._list.FindString(pack.name) == wx.NOT_FOUND:
-            self._list.Append(pack.name)
+        self._list.Append(pack.name)
         self._list.SetStringSelection(pack.name)
         self._on_select(None)
-        show_message_box(
-            f"Imported: {pack.name}",
-            "Skill imported",
-            wx.OK | wx.ICON_INFORMATION,
-            self.dialog,
-            announce=self._announce,
-        )
+        self._set_status(f"Imported {pack.name}.")
 
     # ------------------------------------------------------------------
     # Lifecycle
