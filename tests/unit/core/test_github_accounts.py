@@ -128,3 +128,22 @@ def test_invalid_registry_entries_are_ignored(store: FakeBackend) -> None:
     )
 
     assert accounts.list_github_accounts() == []
+
+
+def test_enterprise_logins_with_underscore_and_dot_are_saved_and_listed(
+    store: FakeBackend,
+) -> None:
+    saved = accounts.save_github_account("octo_cat.sh", "emu-token", host="ghe.example.com")
+
+    assert saved.login == "octo_cat.sh"
+    assert [item.login for item in accounts.list_github_accounts()] == ["octo_cat.sh"]
+
+
+def test_an_unsupported_login_is_declined_by_name_and_nothing_is_stored(
+    store: FakeBackend,
+) -> None:
+    for bad in ("bad name", "-leading", "a/b", "x" * 65):
+        with pytest.raises(accounts.GitHubAccountError, match="cannot use the account name"):
+            accounts.save_github_account(bad, "token")
+
+    assert not store.values
