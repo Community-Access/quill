@@ -7,6 +7,12 @@ from pathlib import Path
 from quill.core.document import Document
 from quill.core.paths import app_data_dir
 
+#: How many save backups of one document are kept. The newest are the ones a
+#: recovery wants; an unbounded history is a disk-space bug that grows on every
+#: save (QUILL Lite keeps 20 in quill.core.lite.backups; the full editor, which
+#: is saved to far more, keeps more).
+KEEP_PER_DOCUMENT = 50
+
 
 def backup_document(document: Document) -> Path:
     backup_root = app_data_dir() / "backups" / _document_key(document)
@@ -29,7 +35,21 @@ def backup_document(document: Document) -> Path:
     from quill.core.storage import write_text_atomic
 
     write_text_atomic(backup_path, document.text, encoding="utf-8", newline="")
+    _prune(backup_root, KEEP_PER_DOCUMENT)
     return backup_path
+
+
+def _prune(backup_root: Path, keep: int) -> None:
+    """Delete all but the newest *keep* backups; never raises (best-effort)."""
+    try:
+        ordered = sorted(backup_root.glob("*.bak"), key=_backup_sort_key, reverse=True)
+    except OSError:
+        return
+    for stale in ordered[keep:]:
+        try:
+            stale.unlink()
+        except OSError:
+            continue
 
 
 def read_backup_text(backup_path: Path, fallback_encoding: str = "utf-8") -> str:
