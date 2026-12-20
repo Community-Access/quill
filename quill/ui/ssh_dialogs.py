@@ -455,6 +455,7 @@ class RemoteBrowserDialog:
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
         self.dialog.SetSizer(root)
 
+        self.dialog.Bind(wx.EVT_BUTTON, self._on_activate, id=wx.ID_OK)
         apply_listbox_activation(self.listbox, self._on_activate)
         self._populate()
 
@@ -463,19 +464,30 @@ class RemoteBrowserDialog:
         return f"{base}/{name}" if base else f"/{name}"
 
     def _populate(self) -> None:
+        from quill.ui.folder_request import request_folder
+
+        cwd = self._cwd
+        self._rows = []
+        self.listbox.Set([])
+        self.path_label.SetLabel(f"Loading {cwd}...")
+        request_folder(
+            self, self.dialog, lambda: self._list_dir(cwd), self._loaded, lambda: self._loaded(None)
+        )
+
+    def _loaded(self, entries) -> None:
         self.path_label.SetLabel(self._cwd)
-        self._announce(self._cwd)
         labels: list[str] = []
         self._rows = []
         if self._cwd not in ("", "/"):
             labels.append(".. (parent directory)")
             self._rows.append(("", True))
-        try:
-            entries = self._list_dir(self._cwd)
-        except Exception as error:  # noqa: BLE001 - surface listing errors in the list
-            labels.append(f"[error] {error}")
-            self._rows.append(("", False))
+        if entries is None:
+            message = "Could not read the folder. Choose another folder or reconnect and try again."
+            self.path_label.SetLabel(message)
+            self._announce(message)
             entries = []
+        else:
+            self._announce(f"{self._cwd}, {len(entries)} entries.")
         for entry in entries:
             prefix = "[dir] " if entry.is_dir else "      "
             labels.append(f"{prefix}{entry.name}")
@@ -515,4 +527,5 @@ class RemoteBrowserDialog:
                         self.selected_path = path
             return self.selected_path
         finally:
+            self._request = None
             self.dialog.Destroy()
