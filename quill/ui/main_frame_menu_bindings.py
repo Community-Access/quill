@@ -154,11 +154,12 @@ class MenuBindingsMixin:
             id=self._id_save_plain_text,
         )
         # #262: Pandoc Import / Export menu bindings.
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda _e: self.import_convert_document(),
-            id=self._id_import_convert,
-        )
+        for convert_id in (self._id_import_convert, self._id_import_convert_tools):
+            self.frame.Bind(
+                wx.EVT_MENU,
+                lambda _e: self.import_convert_document(),
+                id=convert_id,
+            )
         self.frame.Bind(
             wx.EVT_MENU,
             lambda _e: self.install_local_ocr_engine(),
@@ -1681,21 +1682,33 @@ class MenuBindingsMixin:
             lambda _e: self.manage_bw_download_queue(),
             id=self._id_bw_download_queue,
         )
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda _e: self.toggle_watch_folder_monitoring(),
-            id=self._id_watch_folder_toggle,
-        )
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda _e: self.open_watch_folder_settings(),
-            id=self._id_watch_folder_settings,
-        )
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda _e: self.show_watch_folder_status(),
-            id=self._id_watch_folder_status,
-        )
+        for toggle_id in (
+            self._id_watch_folder_toggle,
+            self._id_watch_folder_toggle_whisperer,
+        ):
+            self.frame.Bind(
+                wx.EVT_MENU,
+                lambda _e: self.toggle_watch_folder_monitoring(),
+                id=toggle_id,
+            )
+        for settings_id in (
+            self._id_watch_folder_settings,
+            self._id_watch_folder_settings_whisperer,
+        ):
+            self.frame.Bind(
+                wx.EVT_MENU,
+                lambda _e: self.open_watch_folder_settings(),
+                id=settings_id,
+            )
+        for status_id in (
+            self._id_watch_folder_status,
+            self._id_watch_folder_status_whisperer,
+        ):
+            self.frame.Bind(
+                wx.EVT_MENU,
+                lambda _e: self.show_watch_folder_status(),
+                id=status_id,
+            )
         self.frame.Bind(
             wx.EVT_MENU,
             lambda _e: self.show_document_intake_report(),

@@ -209,7 +209,9 @@ class AiActionsMixin:
             target = active_target(self._ai_engine_registry())
             label = target.display_name if target is not None else "None"
         except Exception:  # noqa: BLE001 - status bar must never crash
-            label = ""
+            # A transient failure is not an answer: show nothing now, and ask
+            # again at the next refresh instead of caching blank until a switch.
+            return ""
         self._ai_engine_label_cache = label
         return label
 

@@ -15,6 +15,7 @@ import sys
 from quill.core.app_launcher import is_app_released, is_dev_build
 from quill.core.i18n import _
 from quill.ui import app_sounds
+from quill.ui.menu_lifetime import rebuilt_menu_bar, retaining_new_ids
 from quill.ui.menu_routes import apply_menu_routes
 
 
@@ -86,6 +87,22 @@ class MenuBuilderMixin:
         return search_menu
 
     def _build_menu(self) -> None:
+        """Build the bar. A rebuild retires the previous bar's bindings and IDs (R3).
+
+        Every ID the build allocates is reserved for as long as the bar that
+        uses it, the old bar's handlers are unbound once the new one is in
+        place, and a build that fails leaves the previous bar and handlers
+        working instead of a half-built one.
+        """
+        self.__dict__.setdefault("_menu_id_refs", [])
+        self._build_menu_bar_generation()
+
+    @rebuilt_menu_bar
+    def _build_menu_bar_generation(self) -> None:
+        with retaining_new_ids(self, self._wx):
+            self._build_menu_body()
+
+    def _build_menu_body(self) -> None:
         getattr(self, "_ensure_profile_feature_runtime", lambda: None)()
         wx = self._wx
         menu_bar = wx.MenuBar()
@@ -147,6 +164,9 @@ class MenuBuilderMixin:
         # -> consent-gated cloud OCR) and its OCR and Document Conversion
         # submenu (review, service settings, temp cleanup).
         self._id_import_convert = wx.NewIdRef()
+        # R15: the same command also sits in Tools > Conversion. A wx ID names
+        # one row, so the second row gets its own and binds the same handler.
+        self._id_import_convert_tools = wx.NewIdRef()
         self._id_install_local_ocr = wx.NewIdRef()
         self._id_ocr_services = wx.NewIdRef()
         self._id_review_last_ocr = wx.NewIdRef()
@@ -1653,6 +1673,11 @@ class MenuBuilderMixin:
         self._id_watch_folder_toggle = wx.NewIdRef()
         self._id_watch_folder_settings = wx.NewIdRef()
         self._id_watch_folder_status = wx.NewIdRef()
+        # R15: Watch Folder is listed under Tools and again under the Whisperer
+        # menu; each listing owns its IDs so one row's state never moves the other.
+        self._id_watch_folder_toggle_whisperer = wx.NewIdRef()
+        self._id_watch_folder_settings_whisperer = wx.NewIdRef()
+        self._id_watch_folder_status_whisperer = wx.NewIdRef()
         self._id_document_intake_report = wx.NewIdRef()
         self._id_review_extraction_quality = wx.NewIdRef()
         self._id_report_bad_extraction = wx.NewIdRef()
@@ -2130,7 +2155,7 @@ class MenuBuilderMixin:
         # management, so it reads as a first-class QUILL tool.
         conversion_menu = wx.Menu()
         conversion_menu.Append(
-            self._id_import_convert,
+            self._id_import_convert_tools,
             self._menu_label(_("&Import / Convert Document..."), "file.import_convert"),
         )
         conversion_menu.Append(
@@ -2729,15 +2754,15 @@ class MenuBuilderMixin:
         # submenu is now just Watch Folder.
         bw_dictation_menu = wx.Menu()
         bw_dictation_menu.Append(
-            self._id_watch_folder_toggle,
+            self._id_watch_folder_toggle_whisperer,
             _("Watch Folder &Monitoring (in Settings)..."),
         )
         bw_dictation_menu.Append(
-            self._id_watch_folder_settings,
+            self._id_watch_folder_settings_whisperer,
             self._menu_label(_("Watch Folder &Profiles..."), "tools.watch_folder_settings"),
         )
         bw_dictation_menu.Append(
-            self._id_watch_folder_status,
+            self._id_watch_folder_status_whisperer,
             self._menu_label(_("Watch Folder &Queue..."), "tools.watch_folder_status"),
         )
         whisperer_menu.AppendSubMenu(bw_dictation_menu, _("&Watch Folder"))
