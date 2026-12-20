@@ -104,6 +104,7 @@ class _Asked(list):  # type: ignore[type-arg]
     def __init__(self) -> None:
         super().__init__()
         self.modes: list[str] = []
+        self.announcers: list = []
 
 
 def _answer(monkeypatch, answer: SessionRestoreAnswer) -> _Asked:
@@ -120,8 +121,10 @@ def _answer(monkeypatch, answer: SessionRestoreAnswer) -> _Asked:
         entries: tuple[SessionEntry, ...],
         *,
         mode: str = ASK_WHEN_IT_MATTERS,
+        announce=None,
     ) -> SessionRestoreAnswer:
         asked.append(entries)
+        asked.announcers.append(announce)
         asked.modes.append(mode)
         return answer
 
@@ -156,6 +159,8 @@ def test_three_files_are_asked_about(monkeypatch, three: list[str]) -> None:
     assert len(asked) == 1
     assert len(asked[0]) == 3
     assert app.opened == [Path(three[0])], "only what was chosen"
+    # The same window speaks through QUILL Lite's mirrored voice (#4712 row 19).
+    assert asked.announcers == [app.voice.speak]
 
 
 def test_a_missing_file_is_asked_about_even_on_its_own(monkeypatch, tmp_path: Path) -> None:
