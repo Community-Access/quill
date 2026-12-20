@@ -900,9 +900,12 @@ class PodcastManagerDialog(
         self._play_selected()
 
     def _play_selected(self) -> None:
-        show = self._current_show
         episode = self._selected_episode()
-        if show is None or episode is None:
+        if episode is None:
+            return
+        # A cross-show view has no current show: each row plays from its own.
+        show = self._show_for_selected_episode(self._episodes.GetFirstSelected())
+        if show is None:
             return
         self._play_episode(show, episode, resume_ms=episode.position_ms)
 
