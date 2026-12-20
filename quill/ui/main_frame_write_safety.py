@@ -238,7 +238,7 @@ class WriteSafetyMixin:
         )
         return True
 
-    def _note_autosave_failure(self, error: OSError) -> None:
+    def _note_autosave_failure(self, error: Exception) -> None:
         """Say once that autosave has stopped working (#1386).
 
         Two failures in a row is enough to rule out a transient blip; after
@@ -250,12 +250,16 @@ class WriteSafetyMixin:
         if self._autosave_failures < 2 or getattr(self, "_autosave_failure_announced", False):
             return
         self._autosave_failure_announced = True
-        if error.errno == errno.ENOSPC:
+        code = getattr(error, "errno", None)
+        if code == errno.ENOSPC:
             detail = "the disk is full"
-        elif error.errno in (errno.EACCES, errno.EPERM):
+        elif code in (errno.EACCES, errno.EPERM):
             detail = "QUILL cannot write to its data folder"
-        else:
+        elif isinstance(error, OSError):
             detail = error.strerror or str(error)
+        else:
+            # An unexpected worker error (not a disk error) still stops the snapshot.
+            detail = f"{type(error).__name__}: {error}" if str(error) else type(error).__name__
         self._announce(f"Autosave paused -- {detail}. Your work is not being snapshotted.")
 
     def _maybe_autosave(self) -> None:
@@ -321,13 +325,13 @@ class WriteSafetyMixin:
         self, snapshot: Document, rich_payload: bytes | None, caret: int | None
     ) -> None:
         """The autosave writes themselves. Runs on a worker thread; no wx here."""
-        failure: OSError | None = None
+        failure: Exception | None = None
         try:
             autosave_document(snapshot, self.session_id)
-        except OSError as error:  # autosave must never break editing
+        except Exception as error:  # noqa: BLE001 - autosave must never break editing
+            # Any failure counts, not only OSError: a snapshot that silently did
+            # not happen must not reset the failure count on the next good tick.
             failure = error
-        except Exception:  # noqa: BLE001 - autosave must never break editing
-            pass
         # Rich tabs also snapshot the RTF bytes: TOM formatting never changes
         # the plain text, so a text-only snapshot would lose formatting in a
         # crash. Best-effort by the same contract as the text snapshot.
@@ -336,8 +340,8 @@ class WriteSafetyMixin:
                 from quill.core.autosave import autosave_rich_document
 
                 autosave_rich_document(snapshot, self.session_id, rich_payload)
-            except Exception:  # noqa: BLE001 - autosave must never break editing
-                pass
+            except Exception as error:  # noqa: BLE001 - autosave must never break editing
+                failure = failure or error
         # §8.4 "Resume from where I left off": persist cursor position alongside
         # every autosave so the next session can restore it.
         if caret is not None:
