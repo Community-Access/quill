@@ -51,6 +51,8 @@ class _Stream:
     finished_path: str = ""
     timer: Any = None
     streamed_text: str = ""
+    #: A finished file is being read off the UI thread (fill or replace).
+    reading: bool = False
 
 
 def tab_name(stem: str, state: str) -> str:
@@ -169,13 +171,36 @@ class ScribeStreamMixin:
                 self._refresh_title()  # type: ignore[attr-defined]
 
     def _scribe_stream_fill_finished(self, stream: _Stream) -> None:
-        text = _read_text(Path(stream.finished_path))
-        if text:
-            append_quietly(stream.tab.editor, text)
-            stream.streamed_text = text
-            stream.tab.document.set_text(text)
+        """Read the finished file on a worker, then fill *stream*'s own tab."""
+        if stream.reading:
+            return
+        stream.reading = True
+        path = Path(stream.finished_path)
+
+        def done(text: Any) -> None:
+            stream.reading = False
+            # Only the tab this job opened, still open, still empty of text.
+            if not self._scribe_stream_owns(stream) or stream.got_text or not text:
+                return
+            append_quietly(stream.tab.editor, str(text))
+            stream.streamed_text = str(text)
+            stream.tab.document.set_text(str(text))
             stream.tab.document.modified = False
             stream.got_text = True
+
+        def failed(_error: BaseException) -> None:
+            stream.reading = False  # the tab keeps what it has
+
+        self._scribe()._background(lambda: _read_text(path), done, failed)  # type: ignore[attr-defined]
+
+    def _scribe_stream_owns(self, stream: _Stream) -> bool:
+        """*stream* is still the live entry for its job, and its tab still reads that job."""
+        if self._scribe_stream_table().get(stream.job_id) is not stream:
+            return False
+        if not self._scribe_stream_alive(stream):
+            return False
+        metadata = getattr(stream.tab.document, "source_metadata", {})
+        return str(metadata.get("scribe_job", "") or "") == stream.job_id
 
     # -- the host's part of the result sentence ------------------------------
 
@@ -203,12 +228,46 @@ class ScribeStreamMixin:
             )
             return
         if not stream.finished_path:
-            job = self._scribe().queue.get(job_id)  # type: ignore[attr-defined]
+            try:
+                job = self._scribe().queue.get(job_id)  # type: ignore[attr-defined]
+            except (OSError, TimeoutError):
+                self._announce(  # type: ignore[attr-defined]
+                    "QUILL could not read the list of conversions just now, so the tab "
+                    "is unchanged. Try Replace with Finished Document again in a moment."
+                )
+                return
             stream.finished_path = _finished_output(job) if job is not None else ""
-        text = _read_text(Path(stream.finished_path)) if stream.finished_path else ""
-        if not text:
+        if not stream.finished_path:
             self._announce("The finished document is not ready yet.")  # type: ignore[attr-defined]
             return
+        if stream.reading:
+            self._announce("The finished document is still being read.")  # type: ignore[attr-defined]
+            return
+        stream.reading = True
+        path = Path(stream.finished_path)
+
+        def done(text: Any) -> None:
+            stream.reading = False
+            if not self._scribe_stream_owns(stream):
+                return  # its tab closed or was replaced meanwhile: nothing to change
+            if not text:
+                self._announce(  # type: ignore[attr-defined]
+                    "The finished document could not be read, so the tab is unchanged."
+                )
+                return
+            self._scribe_stream_swap(stream, str(text))
+
+        def failed(_error: BaseException) -> None:
+            stream.reading = False
+            self._announce(  # type: ignore[attr-defined]
+                "The finished document could not be read, so the tab is unchanged."
+            )
+
+        self._scribe()._background(lambda: _read_text(path), done, failed)  # type: ignore[attr-defined]
+
+    def _scribe_stream_swap(self, stream: _Stream, text: str) -> None:
+        """Put the finished *text* into *stream*'s own tab, keeping the reading place."""
+        job_id = stream.job_id
         editor = stream.tab.editor
         caret = editor.GetInsertionPoint()
         anchor = block_at(editor.GetValue(), caret)
