@@ -34,6 +34,7 @@ from quill.ui.dialog_contract import (
     set_accessible_name,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.export_failure import report_export_failure
 from quill.ui.keymap_migration_notice import migration_message
 from quill.ui.main_frame_keymap_import import KeymapImportMixin
 
@@ -69,7 +70,11 @@ class KeymapIoMixin(KeymapImportMixin):
             if self._show_modal_dialog(dialog, "Export keymap") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
-        export_keymap(target, self.keymap)
+        try:
+            export_keymap(target, self.keymap)
+        except OSError as exc:
+            report_export_failure(self, target, exc, "Export keymap")
+            return
         self._set_status(f"Exported keymap to {target.name}")
 
     def open_share_export_dialog(self) -> None:
@@ -369,7 +374,11 @@ class KeymapIoMixin(KeymapImportMixin):
             target = Path(file_dlg.GetPath())
         if target.suffix.lower() != KQP_EXTENSION:
             target = target.with_suffix(KQP_EXTENSION)
-        export_keyboard_pack(target, self.keymap, name=name, description=description)
+        try:
+            export_keyboard_pack(target, self.keymap, name=name, description=description)
+        except OSError as exc:
+            report_export_failure(self, target, exc, "Export keyboard pack")
+            return
         self._set_status(f"Exported keyboard pack to {target.name}")
 
     def import_keyboard_pack_file(self) -> None:
