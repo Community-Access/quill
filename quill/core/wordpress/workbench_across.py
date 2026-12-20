@@ -38,6 +38,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import islice
 from typing import Any
 
 from quill.core.counted import plural
@@ -139,13 +140,26 @@ def _all(
     pages: int,
     unread: list[str] | None = None,
 ) -> list[Any]:
-    """Every page of *route*; a refusal is kept in *unread*, never passed off as empty."""
+    """Up to *pages* pages of *route*; a refusal or a cap is kept in *unread*, never passed off.
+
+    A site with more rows than the cap reads is said so, as a deliberate limit,
+    so nothing is counted as unused or missing from part of a list. The read asks
+    one row past the cap to know there is more, and keeps only the cap.
+    """
+    cap = pages * 100
     try:
-        return list(api.iter_collection(route, params, per_page=100, max_pages=pages))
+        rows = list(
+            islice(api.iter_collection(route, params, per_page=100, max_pages=pages + 1), cap + 1)
+        )
     except WordPressApiError as exc:
         if unread is not None:
             unread.append(f"{route}: {exc.plain or exc}")
         return []
+    if len(rows) > cap:
+        if unread is not None:
+            unread.append(f"{route}: only the first {cap} rows were read, a limit QUILL sets")
+        return rows[:cap]
+    return rows
 
 
 def unread_note(site: str, unread: Sequence[str]) -> str:
