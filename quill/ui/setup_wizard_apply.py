@@ -40,3 +40,18 @@ def failure_sentence(failed: list[str], definitions: Mapping[str, Any]) -> str:
         f"Setup could not change these features: {names}. Choose Finish to try again, "
         "or Cancel to keep QUILL as it is; Customize Features can change them later."
     )
+
+
+def commit_settings(draft: Any, live: Any) -> None:
+    """Copy only the wizard fields, retaining unrelated settings changed while open."""
+    for field in (
+        "keyboard_pack",
+        "sound_enabled",
+        "sound_pack_path",
+        "indent_tone_scale",
+        "setup_wizard_intent",
+        "setup_wizard_wants_ai",
+        "setup_wizard_wants_braille",
+        "setup_wizard_wants_automation",
+    ):
+        setattr(live, field, getattr(draft, field))
