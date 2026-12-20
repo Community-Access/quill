@@ -143,6 +143,7 @@ class _AbbreviationEditDialog:
         from quill.ui.dialog_contract import apply_modal_ids
 
         apply_modal_ids(self.dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
+        self.dialog.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
 
         if abbreviation is not None:
             self._abbr_ctrl.SetValue(abbreviation.abbreviation)
@@ -160,6 +161,29 @@ class _AbbreviationEditDialog:
 
     def show(self) -> int:
         return self.dialog.ShowModal()
+
+    def missing_field(self) -> str:
+        """The first required field left empty, as a sentence; "" when both are filled."""
+        if not self.trigger_text:
+            return "Type the abbreviation: the short word that expands."
+        if not self.expansion_text.strip():
+            return "Type the expansion: the text the abbreviation becomes."
+        return ""
+
+    def _on_ok(self, event: wx.CommandEvent) -> None:
+        """OK with a required field empty keeps the dialog open (#3494).
+
+        It used to close, and the caller then quietly skipped the save, so the
+        whole draft was lost without a word. Now the empty field is named and
+        focused, and everything typed stays where it was.
+        """
+        problem = self.missing_field()
+        if not problem:
+            event.Skip()  # the default handler ends the dialog with ID_OK
+            return
+        show_message_box(problem, self.dialog.GetTitle(), wx.OK | wx.ICON_WARNING, self.dialog)
+        target = self._abbr_ctrl if not self.trigger_text else self._exp_ctrl
+        target.SetFocus()
 
     def close(self) -> None:
         self.dialog.Destroy()
