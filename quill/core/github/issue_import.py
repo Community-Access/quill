@@ -23,10 +23,13 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from quill.core.error_codes import CodedError
 from quill.core.workbench.spreadsheet import header_name
 
 __all__ = [
     "IMPORT_FIELDS",
+    "MAX_IMPORT_ROWS",
+    "IssueImportError",
     "IssueImportRow",
     "import_mapping",
     "import_plan",
@@ -57,7 +60,15 @@ SYNONYMS: dict[str, str] = {
 }
 #: GitHub's own limit on an issue title.
 TITLE_LIMIT = 256
+#: The most rows one import sends; rows past it are listed as skipped, not dropped.
+MAX_IMPORT_ROWS = 500
 _MARKER = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?")
+
+
+class IssueImportError(CodedError, ValueError):
+    """An imported row names something GitHub could not match."""
+
+    code = "QUILL-GITHUB-ISSUE-IMPORT-UNRESOLVED"
 
 
 @dataclass(frozen=True)
@@ -132,7 +143,9 @@ def import_plan(
             if header_name(key) in mapping
         }
         title = fields.get("title", "")
-        if not title:
+        if len(plan) >= MAX_IMPORT_ROWS:
+            problem = f"an import is limited to {MAX_IMPORT_ROWS} rows; import this one separately."
+        elif not title:
             problem = "it has no title."
         elif len(title) > TITLE_LIMIT:
             problem = f"its title is longer than GitHub's {TITLE_LIMIT} characters."
@@ -144,9 +157,14 @@ def import_plan(
     return plan
 
 
-def split_names(text: str) -> list[str]:
-    """Labels or assignees written with commas or semicolons, without @ signs."""
-    return [part.strip().lstrip("@") for part in re.split(r"[,;]", text) if part.strip()]
+def split_names(text: str, *, strip_at: bool = True) -> list[str]:
+    """Labels or assignees written with commas or semicolons.
+
+    Assignee logins lose a leading ``@``; a label's name is kept as written,
+    because ``@`` is a valid first character of a label.
+    """
+    parts = (part.strip() for part in re.split(r"[,;]", text))
+    return [part.lstrip("@") if strip_at else part for part in parts if part]
 
 
 def issue_payload(
@@ -158,14 +176,18 @@ def issue_payload(
     if fields.get("body"):
         payload["body"] = fields["body"]
     if fields.get("labels"):
-        payload["labels"] = split_names(fields["labels"])
+        payload["labels"] = split_names(fields["labels"], strip_at=False)
     if fields.get("assignees"):
         payload["assignees"] = split_names(fields["assignees"])
-    if fields.get("milestone") and milestone_numbers:
-        numbers = {title.casefold(): number for title, number in milestone_numbers.items()}
+    if fields.get("milestone"):
+        numbers = {title.casefold(): number for title, number in (milestone_numbers or {}).items()}
         number = numbers.get(fields["milestone"].casefold())
-        if number is not None:
-            payload["milestone"] = number
+        if number is None:
+            raise IssueImportError(
+                f"This repository has no milestone called {fields['milestone']}, "
+                "so the issue was not made."
+            )
+        payload["milestone"] = number
     if fields.get("type"):
         payload["type"] = fields["type"]
     return payload
