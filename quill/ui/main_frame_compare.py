@@ -19,6 +19,7 @@ from quill.core.diff_marks import render_texts
 from quill.core.document import Document
 from quill.core.github.review_preferences import load_line_marks
 from quill.io.text import read_text_document
+from quill.ui.main_frame_compare_options import CompareOptionsMixin
 
 
 @dataclass(slots=True)
@@ -29,6 +30,9 @@ class _CompareLineBlock:
     text: list[str]
     # For a block with no lines: the line its gap sits before, for the caret.
     gap_line: int | None = None
+    # Position of the source in the compared set: names can repeat (two tabs
+    # called Untitled, two notes.txt), the position cannot.
+    source_index: int = -1
 
 
 @dataclass(slots=True)
@@ -44,9 +48,11 @@ class _CompareSession:
     groups: list[_CompareDifferenceGroup]
     current_index: int = 0
     synchronized_navigation: bool = True
+    # The open-tab index each source came from (None: not an open tab).
+    tab_indexes: list[int | None] | None = None
 
 
-class CompareMixin:
+class CompareMixin(CompareOptionsMixin):
     def compare_start_with_file(self, path: object = None) -> None:
         wx = self._wx
         right_path: Path | None = path if isinstance(path, Path) else None
@@ -89,11 +95,11 @@ class CompareMixin:
         here. Take Changes in the window opens the shared review of the same
         two texts (FUX-12), and only what was checked there is applied.
         """
-        from quill.core.compare_service import CompareOptions, CompareService
+        from quill.core.compare_service import CompareService
         from quill.ui.compare_dialog import TAKE_CHANGES, CompareDialog
 
         svc = CompareService()
-        opts = getattr(self, "_compare_options", CompareOptions())
+        opts = self._compare_effective_options()
         groups = svc.compare(
             left_text,
             right_text,
@@ -118,6 +124,9 @@ class CompareMixin:
         dlg = CompareDialog(self.frame, svc, announce=self._announce, can_take=can_take(self))
         result = self._show_modal_dialog(dlg, "Compare")
         ignore = dlg.ignores_trailing_whitespace
+        # One effective configuration: what the window left behind is what
+        # Compare Options shows and the session compare uses next.
+        self._compare_options = svc.options
         dlg.Destroy()
         self._compare_service = None
         if result == TAKE_CHANGES:
@@ -170,22 +179,6 @@ class CompareMixin:
         self._announce(g.summary_verbose)
         self._set_status(g.summary_short)
 
-    def compare_toggle_ignore_whitespace(self) -> None:
-        from quill.core.compare_service import CompareOptions
-
-        opts = getattr(self, "_compare_options", CompareOptions())
-        if opts.ignore_all_whitespace:
-            self._compare_options = CompareOptions(ignore_all_whitespace=False)
-            msg = "Whitespace comparison: exact"
-        elif opts.ignore_trailing_whitespace:
-            self._compare_options = CompareOptions(ignore_all_whitespace=True)
-            msg = "Whitespace comparison: ignore all"
-        else:
-            self._compare_options = CompareOptions(ignore_trailing_whitespace=True)
-            msg = "Whitespace comparison: ignore trailing"
-        self._announce(msg)
-        self._set_status(msg)
-
     def compare_generate_report(self) -> None:
         svc = getattr(self, "_compare_service", None)
         if svc is None:
@@ -225,7 +218,9 @@ class CompareMixin:
             (self.document.name, self.editor.GetValue()),
             (target.name, other_document.text),
         ]
-        if not self._start_compare_session(source_documents):
+        if not self._start_compare_session(
+            source_documents, tab_indexes=[getattr(self, "_active_tab_index", None), None]
+        ):
             self._set_status(f"No differences from {target.name}")
             return
         current_name = self.document.name
@@ -251,7 +246,9 @@ class CompareMixin:
         source_documents = [
             (tab.document.name, tab.editor.GetValue()) for tab in self._document_tabs
         ]
-        if not self._start_compare_session(source_documents):
+        if not self._start_compare_session(
+            source_documents, tab_indexes=list(range(len(source_documents)))
+        ):
             self._set_status("No differences across open documents")
             return
         self._set_status(
@@ -328,31 +325,6 @@ class CompareMixin:
         state = "on" if session.synchronized_navigation else "off"
         self._set_status(f"Synchronized compare navigation {state}")
 
-    def open_compare_options(self) -> None:
-        wx = self._wx
-        trailing = (
-            self._show_message_box(
-                "Ignore trailing spaces while comparing?",
-                "Compare Options",
-                wx.ICON_QUESTION | wx.YES_NO | wx.NO_DEFAULT,
-            )
-            == wx.YES
-        )
-        endings = (
-            self._show_message_box(
-                "Ignore line-ending differences (CRLF vs LF)?",
-                "Compare Options",
-                wx.ICON_QUESTION | wx.YES_NO | wx.NO_DEFAULT,
-            )
-            == wx.YES
-        )
-        self._compare_ignore_trailing_spaces = trailing
-        self._compare_ignore_line_endings = endings
-        session = self._compare_session
-        if session is not None:
-            self._start_compare_session(session.source_documents)
-        self._set_status("Updated compare options")
-
     def create_compare_summary_document(self) -> None:
         session = self._compare_session
         if session is None or not session.groups:
@@ -388,12 +360,18 @@ class CompareMixin:
             return
         self._set_status("Copied all differences")
 
-    def _start_compare_session(self, source_documents: list[tuple[str, str]]) -> bool:
+    def _start_compare_session(
+        self,
+        source_documents: list[tuple[str, str]],
+        tab_indexes: list[int | None] | None = None,
+    ) -> bool:
         groups = self._build_compare_groups(source_documents)
         if not groups:
             self._compare_session = None
             return False
-        self._compare_session = _CompareSession(source_documents=source_documents, groups=groups)
+        self._compare_session = _CompareSession(
+            source_documents=source_documents, groups=groups, tab_indexes=tab_indexes
+        )
         from quill.ui import sound_manager
 
         sound_manager.post_sound("compare_enter_mode")
@@ -435,23 +413,21 @@ class CompareMixin:
         group_index: int,
     ) -> _CompareDifferenceGroup:
         blocks: list[_CompareLineBlock] = []
-        for (doc_name, _text), lines, (start, end) in zip(
-            source_documents, split_lines, ranges, strict=True
+        for position, ((doc_name, _text), lines, (start, end)) in enumerate(
+            zip(source_documents, split_lines, ranges, strict=True)
         ):
             if start == end:  # no lines here: added elsewhere, or removed from this one
-                blocks.append(_CompareLineBlock(doc_name, None, None, [], gap_line=start + 1))
+                blocks.append(
+                    _CompareLineBlock(
+                        doc_name, None, None, [], gap_line=start + 1, source_index=position
+                    )
+                )
                 continue
-            blocks.append(_CompareLineBlock(doc_name, start + 1, end, lines[start:end]))
+            blocks.append(
+                _CompareLineBlock(doc_name, start + 1, end, lines[start:end], source_index=position)
+            )
         kind = self._classify_difference_kind(blocks)
         return _CompareDifferenceGroup(index=group_index, kind=kind, blocks=blocks)
-
-    def _normalize_compare_line(self, line: str) -> str:
-        normalized = line
-        if self._compare_ignore_line_endings:
-            normalized = normalized.rstrip("\r\n")
-        if self._compare_ignore_trailing_spaces:
-            normalized = normalized.rstrip()
-        return normalized
 
     def _classify_difference_kind(self, blocks: list[_CompareLineBlock]) -> str:
         if len(blocks) != 2:
@@ -480,9 +456,20 @@ class CompareMixin:
 
     def _focus_active_document_on_difference(self, group: _CompareDifferenceGroup) -> None:
         active_name = self.document.name
+        session = self._compare_session
+        active_source: int | None = None
+        tab_indexes = session.tab_indexes if session is not None else None
+        active_tab = getattr(self, "_active_tab_index", None)
+        if tab_indexes and active_tab in tab_indexes:
+            active_source = tab_indexes.index(active_tab)
         for block in group.blocks:
             line = block.start_line if block.start_line is not None else block.gap_line
-            if block.document_name != active_name or line is None:
+            if line is None:
+                continue
+            if active_source is not None:
+                if block.source_index != active_source:
+                    continue
+            elif block.document_name != active_name:
                 continue
             self._move_caret_to_line(line)
             return
@@ -536,13 +523,13 @@ class CompareMixin:
                 "Options: "
                 + (
                     "ignored trailing spaces"
-                    if self._compare_ignore_trailing_spaces
+                    if self._compare_summary_ignores_trailing()
                     else "kept trailing spaces"
                 )
                 + ", "
                 + (
                     "ignored line endings"
-                    if self._compare_ignore_line_endings
+                    if self._compare_effective_options().ignore_line_endings
                     else "kept line endings"
                 )
             ),
