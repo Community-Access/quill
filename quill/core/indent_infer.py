@@ -8,8 +8,7 @@ navigating by line. UI-framework agnostic so it can be unit-tested without
 
 from __future__ import annotations
 
-from functools import reduce
-from math import gcd
+from collections import Counter
 
 __all__ = [
     "describe_indent_change",
@@ -25,24 +24,30 @@ def infer_indent_unit(text: str) -> str | None:
     """Return the inferred indent unit (``"\\t"`` or N spaces), or ``None``.
 
     If any indented line uses tabs and none use spaces, the unit is a tab.
-    Otherwise the unit is the greatest common divisor of the space-indent widths.
+    Otherwise the unit is the most common step *into* an indent -- how far a
+    line is indented past the line before it (Row 21). A tie goes to an even
+    step, then the smaller one. A greatest common divisor of every width let
+    one odd line, such as the `` * `` of a block comment or a continuation
+    aligned under a bracket, turn a four-space file into "1 space".
     """
     tab_lines = 0
-    space_widths: list[int] = []
+    steps: Counter[int] = Counter()
+    previous = 0
     for line in text.splitlines():
         if not line.strip():
             continue
         lead = line[: len(line) - len(line.lstrip())]
-        if not lead:
-            continue
         if "\t" in lead:
             tab_lines += 1
-        elif lead.count(" ") == len(lead):
-            space_widths.append(len(lead))
-    if space_widths:
-        unit = reduce(gcd, space_widths)
-        if unit > 0:
-            return " " * unit
+            continue
+        if lead.count(" ") != len(lead):
+            continue  # other whitespace: not a space indent
+        if len(lead) > previous:
+            steps[len(lead) - previous] += 1
+        previous = len(lead)
+    if steps:
+        unit = min(steps, key=lambda step: (-steps[step], step % 2, step))
+        return " " * unit
     if tab_lines:
         return "\t"
     return None
