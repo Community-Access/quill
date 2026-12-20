@@ -707,9 +707,9 @@ class GitHubItemsDialog(
         self._show_detail(idx)
         if not self._quick_filter_has_focus():
             self._record_navigation_location()
-        if self._list_mode == "full" and 0 <= idx < len(self._rows):
-            cells = row_cells(self._rows[idx], self._current_columns(), full=True)
-            self._announce(", ".join(c for c in cells if c))
+        # Full mode shows every column as "name: value" text in the row itself,
+        # and the screen reader speaks a selected row on its own (GATE-13), so
+        # nothing is announced here: it was the same row, spoken twice.
 
     def _show_detail(self, idx: int) -> None:
         self._comments = []
