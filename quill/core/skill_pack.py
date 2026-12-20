@@ -45,6 +45,21 @@ class SkillValidationError(CodedError):
         super().__init__("; ".join(errors))
 
 
+class SkillRunLimitError(CodedError):
+    """A condition kept sending the run back; ``results`` holds the steps that ran."""
+
+    code = "QUILL-SKILL-RUN-LIMIT"
+
+    def __init__(self, name: str, step: SkillStep, results: list[StepResult]) -> None:
+        self.step_index, self.results = step.index, results
+        super().__init__(
+            f"The skill '{name}' stopped: a condition kept sending the run back to "
+            f"step {step.index} ({step.heading}), which had already run "
+            f"{MAX_RUNS_PER_STEP} times. Nothing more was sent to the AI. Change the "
+            "condition so it can reach a later step, then run the skill again."
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class SkillParameter:
     name: str
@@ -335,6 +350,8 @@ def parse_skill(source: str) -> SkillPack:
 
     Raises :class:`SkillValidationError` on structural problems.
     """
+    # CRLF or CR source must keep its fenced blocks, matched on LF (#4711 B15).
+    source = source.replace("\r\n", "\n").replace("\r", "\n")
     meta, body = _parse_frontmatter(source)
     errors: list[str] = []
 
@@ -485,6 +502,9 @@ def validate_skill(pack: SkillPack) -> list[str]:
 
 _MAX_SKILL_DEPTH = 2
 
+#: Runs one step may make; a condition that jumps back past this stops the run.
+MAX_RUNS_PER_STEP = 10
+
 
 def _interpolate(template: str, ctx: dict[str, str]) -> str:
     """Replace ``{variable}`` references in ``template`` using ``ctx``."""
@@ -533,7 +553,8 @@ def run_skill(
     it receives the final prompt string and must return the response text.
 
     Raises ``RecursionError`` when nested skill depth exceeds
-    :data:`_MAX_SKILL_DEPTH`.
+    :data:`_MAX_SKILL_DEPTH`, and :class:`SkillRunLimitError` when a condition
+    would run one step more than :data:`MAX_RUNS_PER_STEP` times.
     """
     if depth > _MAX_SKILL_DEPTH:
         raise RecursionError(f"Skill nesting depth {depth} exceeds maximum ({_MAX_SKILL_DEPTH})")
@@ -544,9 +565,13 @@ def run_skill(
     # Build a mutable context that gets step outputs added as we run
     ctx = dict(context)
 
+    runs: dict[int, int] = {}
     current_step_index = 1
     while current_step_index <= len(pack.steps):
         step = pack.steps[current_step_index - 1]
+        runs[step.index] = runs.get(step.index, 0) + 1
+        if runs[step.index] > MAX_RUNS_PER_STEP:
+            raise SkillRunLimitError(pack.name, step, results)
 
         # Determine the prompt to send
         if step.use_prompt:
