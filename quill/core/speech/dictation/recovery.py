@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.paths import app_data_dir
-from quill.core.speech.dictation.session import DictationSession
+from quill.core.speech.dictation.session import DictationSession, is_safe_session_id
 from quill.core.storage import read_json, write_json_atomic
 
 
@@ -39,6 +39,10 @@ class RecoveredSession:
     metadata_path: Path
 
 
+#: The error a record carries when its sidecar named another session's files
+#: (B13): it is listed by its own file name and only its own files are used.
+INCONSISTENT_RECORD = "inconsistent recovery record"
+
 #: Where the review window is, by the menu's own labels (FUX-05).
 HISTORY_MENU_PATH = "Tools, Speech, Locked Dictation, Dictation History and Review"
 
@@ -49,6 +53,8 @@ def state_words(session: DictationSession) -> str:
     The window listed ``done / deferred``; nobody should have to know what
     the repository calls a state to decide what to do with their own speech.
     """
+    if getattr(session, "error", None) == INCONSISTENT_RECORD:
+        return "Record did not match its files; only its own are used"
     transcribed = session.transcription_state
     if transcribed in ("pending", "running"):
         return "Not transcribed yet"
@@ -132,13 +138,44 @@ class DictationRecoveryRepository:
     # -- paths ------------------------------------------------------------- #
 
     def audio_path(self, session_id: str) -> Path:
-        return self._root / f"{session_id}.wav"
+        return self._own(session_id, ".wav")
 
     def metadata_path(self, session_id: str) -> Path:
-        return self._root / f"{session_id}.json"
+        return self._own(session_id, ".json")
 
     def transcript_path(self, session_id: str) -> Path:
-        return self._root / f"{session_id}.txt"
+        return self._own(session_id, ".txt")
+
+    def _own(self, session_id: str, suffix: str) -> Path:
+        """A recovery file of *session_id*, always directly in the recovery
+        folder. Raises ``ValueError`` for an id that could name anything else
+        (a separator, "..", a drive), so no record reaches outside it (B13)."""
+        if not is_safe_session_id(session_id):
+            raise ValueError(f"not a dictation session id: {session_id!r}")
+        return self._root / f"{session_id}{suffix}"
+
+    def _read_own(self, meta: Path) -> dict[str, object] | None:
+        """A sidecar's data, bound to the files it is named for (B13).
+
+        The file name is what identifies a record: a ``session_id`` inside it
+        that names a different session would list, insert or delete *that*
+        session's recording. Such a record is kept under its own name and
+        marked :data:`INCONSISTENT_RECORD`, so the review window says so and
+        the other session is left exactly as it was. Stored paths that are not
+        this record's own files are dropped.
+        """
+        data = read_json(meta, default=None)
+        if not isinstance(data, dict) or not is_safe_session_id(meta.stem):
+            return None
+        own = dict(data)
+        if own.get("session_id") != meta.stem:
+            own["session_id"] = meta.stem
+            own["error"] = INCONSISTENT_RECORD
+        for key, suffix in (("audio_path", ".wav"), ("transcript_path", ".txt")):
+            stored = own.get(key)
+            if stored is not None and stored != str(self._own(meta.stem, suffix)):
+                own[key] = None
+        return own
 
     # -- writes ------------------------------------------------------------ #
 
@@ -197,7 +234,7 @@ class DictationRecoveryRepository:
             return []
         items: list[RecoveredSession] = []
         for meta in sorted(self._root.glob("*.json")):
-            data = read_json(meta, default=None)
+            data = self._read_own(meta)
             if data is None:
                 continue
             session = DictationSession.from_dict(data)
@@ -219,7 +256,11 @@ class DictationRecoveryRepository:
     # -- cleanup ----------------------------------------------------------- #
 
     def delete(self, session_id: str) -> None:
-        """Remove all recovery files for one session (PRD §22.3, §23 delete)."""
+        """Remove all recovery files for one session (PRD §22.3, §23 delete).
+
+        An id that is not a plain session id deletes nothing (B13)."""
+        if not is_safe_session_id(session_id):
+            return
         for path in (
             self.audio_path(session_id),
             self.metadata_path(session_id),
@@ -246,7 +287,7 @@ class DictationRecoveryRepository:
         clock = now if now is not None else time.time()
         removed = 0
         for meta in list(self._root.glob("*.json")):
-            data = read_json(meta, default=None)
+            data = self._read_own(meta)
             if data is None:
                 continue
             session = DictationSession.from_dict(data)
