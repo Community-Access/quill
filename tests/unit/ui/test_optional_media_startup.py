@@ -194,7 +194,7 @@ def test_customize_features_toggle_uses_the_profile_runtime_path() -> None:
     body = source[start : start + 8_000]
     assert "affected = self._set_profile_feature_enabled(feature_id, enabled)" in body
     menu_source = Path("quill/ui/main_frame_menu.py").read_text(encoding="utf-8")
-    build = menu_source.index("def _build_menu")
+    build = menu_source.index("def _build_menu_body")
     assert "_ensure_profile_feature_runtime" in menu_source[build : build + 160]
 
 
