@@ -145,10 +145,9 @@ class WordToolsMixin:
     # ------------------------------------------------------------------ #
 
     def _word_context(self) -> tuple[str, int, tuple[int, int]]:
-        """Text, caret and selection as string indices, not UTF-16 units (#4712 row 6)."""
         control = self._ai_control()  # type: ignore[attr-defined]
         text = str(control.GetValue())
-        caret = int(control.GetInsertionPoint())
+        caret = int(control.GetInsertionPoint())  # UTF-16 units: returned as indices (#4712 row 6)
         start, end = control.GetSelection()
         return text, text_index(text, caret), (text_index(text, start), text_index(text, end))
 
@@ -179,14 +178,12 @@ class WordToolsMixin:
         if refuse_if_guarded(self):
             return False
         control = self._ai_control()  # type: ignore[attr-defined]
-        text = str(control.GetValue())
-        start = native_offset(text, span.start)
-        replace_as_one_undo(control, start, native_offset(text, span.end), replacement)
+        start, end = (native_offset(str(control.GetValue()), i) for i in (span.start, span.end))
+        replace_as_one_undo(control, start, end, replacement)
         control.SetInsertionPoint(start + native_length(replacement))
         return True
 
     def _insert_at_caret(self, text: str) -> bool:
-        """Put *text* at the cursor (over a selection); False when refused."""
         _text, caret, (start, end) = self._word_context()
         if end <= start:
             start = end = caret
@@ -487,11 +484,8 @@ class WordToolsMixin:
 
         Returns whether anything was added, so the caller can place a separator.
         """
-        caret = text_index(text, caret)  # the callers pass the control's own units
-        if selection is not None and selection[0] == selection[1]:
-            selection = None
-        if selection is not None:
-            selection = (text_index(text, selection[0]), text_index(text, selection[1]))
+        caret, *ends = (text_index(text, p) for p in (caret, *(selection or ())))  # native in
+        selection = (ends[0], ends[1]) if ends and ends[0] != ends[1] else None
         span = word_lookup.find_word(text, caret, selection)
         if span is None:
             return False
@@ -562,12 +556,10 @@ class WordToolsMixin:
             menu.Bind(wx.EVT_MENU, lambda _e, w=span: self._look_up_word(w.word, w), look)
             if ai:
                 sub.AppendSeparator()
-        if not ai:
-            pass
-        elif not self._ai_direct():  # type: ignore[attr-defined]
+        if ai and not self._ai_direct():  # type: ignore[attr-defined]
             setup = sub.Append(wx.ID_ANY, "&Set Up the Dictionary (your own key or ChatGPT)...")
             menu.Bind(wx.EVT_MENU, lambda _e: self._dictionary_ready(), setup)
-        else:
+        elif ai:
             handlers = {
                 "define": self.cmd_word_define,
                 "synonyms": self.cmd_word_synonyms,
@@ -582,7 +574,6 @@ class WordToolsMixin:
                 "rhymes": self.cmd_word_rhymes,
             }
             for tool in word_tools.TOOLS:
-                # The handler's name is what the keys bind ("right_word" differs, #4712 row 22).
                 item = sub.Append(
                     wx.ID_ANY, self._word_row_label(tool.label, handlers[tool.id].__name__)
                 )
