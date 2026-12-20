@@ -101,3 +101,19 @@ def test_a_loose_file_has_no_marked_project_and_is_never_indexed(tmp_path: Path)
     assert project_root_for(loose) == loose.parent.resolve(), "a server still gets a folder"
     (tmp_path / "desk" / "pyproject.toml").write_text("", encoding="utf-8")
     assert marked_project_root(loose) == loose.parent.resolve()
+
+
+def test_solution_file_marks_the_nearest_project(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").touch()
+    project = tmp_path / "app"
+    source = project / "src" / "app.cs"
+    source.parent.mkdir(parents=True)
+    (project / "Archive.sln").mkdir()
+    assert project_root_for(source) == tmp_path.resolve()
+    (project / "Workspace.SLN").touch()
+    assert project_root_for(source) == project.resolve()
+
+
+def test_import_names_cannot_span_blank_lines() -> None:
+    source = "import\n\nordinary words\n\timport os\n\nfrom package import x\n"
+    assert imported_modules(source) == {"os", "package"}
