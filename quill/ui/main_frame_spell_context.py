@@ -214,7 +214,7 @@ class SpellContextMenuMixin:
 
         for label, scope_index in (
             (f'Add "{_escape(word)}" to My &Dictionary', 0),
-            ("Add to This &Document Only", 1),
+            ("Add to This D&ocument Only", 1),
             ("Add to This P&roject", 2),
         ):
             scope_id = wx.NewIdRef()
