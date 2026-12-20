@@ -19,6 +19,7 @@ from collections.abc import Callable
 import wx
 
 from quill.core.copy_tray import CopyTray
+from quill.core.menu_text import escape_mnemonic
 from quill.core.multi_press import MultiPressDispatcher
 from quill.ui.dpi import dip_size
 from quill.ui.sound_manager import post_sound
@@ -318,10 +319,9 @@ class CopyTrayMixin:
             if slot.is_empty():
                 label = f"{accel} (empty)"
             else:
-                label_part = f" ({slot.label})" if slot.label else ""
+                label_part = f" ({escape_mnemonic(slot.label)})" if slot.label else ""
                 pinned_part = " [pinned]" if slot.pinned else ""
-                preview = slot.preview(40)
-                label = f"{accel}{label_part}{pinned_part} — {preview}"
+                label = f"{accel}{label_part}{pinned_part} — {escape_mnemonic(slot.preview(40))}"
             item.SetItemLabel(label)
 
     # -- management commands --
