@@ -44,6 +44,11 @@ from quill.core.speech.audio_tags_core import (
     AudioTagError,
     Chapter,
 )
+from quill.core.speech.audio_tags_mp3 import (
+    keep_years_v23,
+    preferred_id3_version,
+    read_mp3_tags,
+)
 
 __all__ = [
     "NUDGE_STEPS_MS",
@@ -120,10 +125,15 @@ def write_mp3_chapters(
     whole tag block is saved as; left unset it follows whatever the file's
     existing tags need, so writing chapters can never strand a sort field or a
     full date that was already there (see
-    :func:`quill.core.speech.audio_tags.preferred_id3_version`).
+    :func:`quill.core.speech.audio_tags.preferred_id3_version`). That is
+    QUILL's rule, not the shared module's, so a bare year stays at v2.3 (#3281).
     """
     try:
+        if v2_version is None:
+            v2_version = preferred_id3_version(read_mp3_tags(Path(path)))
         _core.write_mp3_chapters(Path(path), chapters, toc_title=toc_title, v2_version=v2_version)
+        if v2_version == 3:
+            keep_years_v23(Path(path))
     except AudioTagError as exc:
         from quill.core.speech.audio_tags import TagWriteError
 
