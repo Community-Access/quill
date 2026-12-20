@@ -381,18 +381,18 @@ class PreferencesMixin:
             self._relaunch_quill()
 
     def _relaunch_quill(self) -> None:
-        """Spawn a new QUILL process with the same arguments, then close this one."""
+        """Close this window, and only if the close is not vetoed, start a new QUILL."""
         import subprocess
         import sys
 
         from quill.core.relaunch import build_relaunch_command
 
+        if not self.frame.Close():
+            return self._set_status("Restart cancelled. QUILL is still running.")
         try:
             subprocess.Popen(build_relaunch_command(sys.executable, sys.argv))
-        except OSError as error:
-            self._set_status(f"Could not restart automatically: {error}. Please restart QUILL.")
-            return
-        self.frame.Close()
+        except OSError:  # window already closed: nothing left to report to
+            pass
 
     def _surface_data_migration_notice(self) -> None:
         """Announce the one-time data move/import result from a prior launch.
