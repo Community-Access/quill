@@ -32,6 +32,11 @@ def begin(host: Any, *, forced: bool = False) -> bool:
         host._cast_closing = True
         report = ShutdownReport("cast", "QUILL Cast")
         host._cast_close_report = report
+        # Read before the player shuts down: closing is what stops a paused or
+        # playing episode, and its place should reach the other computers.
+        from quill.ui.sync_places_command import playback_in_progress
+
+        host._close_sync_wanted = playback_in_progress(host)
         steps: list[tuple[str, str, Any]] = []
         from quill.ui.podcasts.clip_host import stop_preview
         from quill.ui.podcasts.episode_cursor_ui import flush_cursor
@@ -190,6 +195,9 @@ def poll(host: Any) -> None:
             getattr(host, "_podcast_save_task", None),
         ]
         if all(task is None or task.future.done() for task in tasks):
+            if _close_sync_pending(host):
+                host._cast_close_later = host._wx.CallLater(CLOSE_POLL_MS, poll, host)
+                return
             failed = bool(host._cast_close_report.must_record_failures)
             for task in tasks:
                 if task is not None:
@@ -210,3 +218,18 @@ def poll(host: Any) -> None:
             host.frame.Close()
             return
     host._cast_close_later = host._wx.CallLater(CLOSE_POLL_MS, poll, host)
+
+
+def _close_sync_pending(host: Any) -> bool:
+    """The closing Listening Places sync, after the final writes and before the frame closes.
+
+    Polled on the event loop like every other close step, so the window never
+    blocks; bounded by the shared deadline; a failure here only ends the wait.
+    """
+    try:
+        from quill.ui.sync_places_command import close_sync_pending
+
+        return close_sync_pending(host)
+    except Exception:  # noqa: BLE001 - closing must never fail on a sync
+        logger.warning("The closing Listening Places sync failed", exc_info=True)
+        return False
