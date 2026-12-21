@@ -6089,7 +6089,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 111 audited sites (111 helped).</p>
+<p>Control coverage: 118 audited sites (118 helped).</p>
 <h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6238,7 +6238,8 @@ the bottom says in plain words what will be sent. OK keeps the work for
 this submission; nothing is sent from here.</p>
 <p><strong>Process with Auphonic.</strong> Send the queue’s sound files
 to your own Auphonic account to be post-produced online, then save the
-results here. Choose separate productions or one multitrack production,
+results here. A video is sent whole, picture and sound, as a separate
+production. Choose separate productions or one multitrack production,
 check your account to load your presets, and pick the processing and the
 output format. Nothing is uploaded until you confirm on the next
 page.</p>
@@ -6278,9 +6279,9 @@ you, with a button to hear the success and the failure sound. OK saves;
 Cancel leaves things as they were.</p>
 <p><strong>Send to Auphonic?.</strong> The last look before anything
 leaves this computer: every file to be uploaded and every file left out,
-the preset and processing, and where the results will be saved. Upload
-and Process sends them using your Auphonic credits; Cancel sends
-nothing.</p>
+each video’s size and the credit it uses, the preset and processing, and
+where the results will be saved. Upload and Process sends them using
+your Auphonic credits; Cancel sends nothing.</p>
 <p><strong>Show and Hide Key.</strong> Choose one key that shows and
 hides Quill Converter from any program. Type it, for example with Ctrl,
 Alt and Shift held, or leave the box empty for no key. A key another
@@ -6299,10 +6300,13 @@ and numbers, sorting, and the cover art. Control+Tab moves between
 pages. OK writes the tags into the file; the sound itself is not
 touched.</p>
 <p><strong>Tags, Cover and Chapter Marks.</strong> What your Auphonic
-productions carry besides their sound: an artist and an album that
-replace the files’ own tags, a JPEG or PNG cover image uploaded with
-each production, and, for one production, its chapter marks typed one a
-line. OK keeps them for this submission; nothing is sent from here.</p>
+productions carry besides their sound: programme information (an author,
+a series or album, a short and a long description, an episode number and
+a website), a JPEG or PNG cover image uploaded with each production,
+and, for one production, its chapter marks typed one a line. The
+programme information is kept for this submission only, never in a
+preset. OK keeps them for this submission; nothing is sent from
+here.</p>
 <p><strong>Track Settings.</strong> How the selected tracks are mixed:
 role, gain, compression, leveler, denoising, pan, speech or music and
 start offset. With several tracks selected the first one’s values are
@@ -6565,6 +6569,10 @@ account name and its credits, or what went wrong. Read-only.</li>
 every production uses, or your account’s default. Check Account and Load
 Presets fills the list; the preset you used last time is offered until
 then.</li>
+<li><code>self._only_mine</code>: When checked, the Preset list leaves
+out the presets Auphonic supplies and shows only the ones you saved. A
+preset you have already chosen stays in the list. It is remembered for
+next time.</li>
 <li><code>self._processing</code>: Keep whatever the preset does, use
 Quick cleanup instead (Auphonic’s filtering, leveling and loudness
 normalization at its usual settings), or use Custom processing: your own
@@ -6576,10 +6584,13 @@ out steady background noise. It can also change quiet background sounds
 you wanted to keep, so it is off unless you turn it on.</li>
 <li><code>self._format</code>: The format the results come back in:
 whatever the preset says, or one format for every production. A
-multitrack production saves only the final mix.</li>
-<li><code>self._tags_btn</code>: Opens a window for an artist and album
-to tag every production with, a cover image to upload with it, and, for
-one production, its chapter marks. Nothing is sent from there.</li>
+multitrack production saves only the final mix. With a video in the
+queue the list also offers the video back with its processed sound; any
+other format returns sound only.</li>
+<li><code>self._tags_btn</code>: Opens a window for the programme
+information every production is sent with (author, series, descriptions,
+episode number, website), a cover image to upload with it, and, for one
+production, its chapter marks. Nothing is sent from there.</li>
 <li><code>self._more_btn</code>: Opens a window for Custom processing’s
 loudness target, peak limit and noise reduction, a second output format,
 and captions with a transcript. Nothing is sent from there.</li>
@@ -6629,11 +6640,15 @@ results go, before anything is uploaded.</li>
 id="auphonictagsdialog-quilluiconverter_auphonic_options_dialogpy">AuphonicTagsDialog
 (<code>quill/ui/converter_auphonic_options_dialog.py</code>)</h4>
 <ul>
-<li><code>self._artist</code>: The artist or author every production is
-tagged with. Leave it empty to keep each file’s own artist tag.</li>
-<li><code>self._album</code>: The album, show or book name every
+<li><code>self._artist</code>: The author or artist every production is
+tagged with. Leave it empty to keep each file’s own artist tag. Kept for
+this production only.</li>
+<li><code>self._album</code>: The series, show, album or book name every
 production is tagged with. Leave it empty to keep each file’s own album
-tag.</li>
+tag. Kept for this production only.</li>
+<li><code>self._website</code>: The web address for this episode or
+show, starting with http:// or https://. Leave it empty to send
+none.</li>
 <li><code>self._cover</code>: The picture uploaded with each production
 as its cover art, or No cover image. Read-only; use Choose Cover Image
 to pick one.</li>
@@ -6750,6 +6765,12 @@ from the start. Available once it has come back from Auphonic.</li>
 <li><code>self._stop_btn</code>: While the audition is running, gives up
 on it (a production already started at Auphonic keeps going there and
 still uses credit). Once it is ready, stops the sound.</li>
+<li><code>self._pause_btn</code>: Pauses the audition where it is. Play
+carries on from the same place.</li>
+<li><code>self._back_btn</code>: Moves the audition ten seconds earlier,
+or to its start. The new place is spoken.</li>
+<li><code>self._forward_btn</code>: Moves the audition ten seconds
+later, or to its end. The new place is spoken.</li>
 <li><code>back</code>: Closes the audition and returns to the settings.
 The temporary sound is deleted. It does not send the full
 production.</li>

@@ -1642,6 +1642,8 @@ class SpeechDownloadsMixin:
         wx = self._wx
         if bool(getattr(self, "_safe_mode", False)):
             self._announce("Downloading components is disabled in Safe Mode.")
+            if on_done is not None:
+                on_done(False)
             return
         target = app_data_dir() / "kokoro-models"
         # "Fully ready" means BOTH the model pack and the importable kokoro_onnx
@@ -1664,6 +1666,8 @@ class SpeechDownloadsMixin:
             wx.ICON_QUESTION | wx.YES_NO,
         )
         if proceed != wx.YES:
+            if on_done is not None:
+                on_done(False)
             return
 
         cancel = threading.Event()
@@ -1679,10 +1683,10 @@ class SpeechDownloadsMixin:
                 )
             except Exception:  # noqa: BLE001 - the transfer owns the single failure notice
                 return False
-            return True
+            return not cancel.is_set()
 
         def _finished(result: object) -> None:
-            ok = bool(result)
+            ok = bool(result) and not cancel.is_set()
             if cancel.is_set():
                 self._announce("Kokoro download stopped.")
             elif not ok:
@@ -1716,6 +1720,9 @@ class SpeechDownloadsMixin:
         from quill.ui.ai_transcribe_dialog import AIProgressDialog
 
         wx = self._wx
+        if bool(getattr(self, "_safe_mode", False)):
+            self._announce("Downloading components is disabled in Safe Mode.")
+            return
         if not kokoro_onnx_install_supported():
             self._show_message_box(
                 "This build cannot install Kokoro ONNX automatically. Install it "

@@ -32,6 +32,8 @@ Two design points keep this honest and testable:
 from __future__ import annotations
 
 import importlib.util
+import os
+import sys
 import uuid
 from collections.abc import Callable, Sequence
 
@@ -46,8 +48,16 @@ from quill.core.ai.harness import (
 )
 from quill.core.ai.permissions import PermissionBroker
 from quill.core.ai.tool_gateway import Emit, SafeEditorToolGateway
+from quill.stability.safe_mode import should_enable_safe_mode
 
 __all__ = ["Invoke", "modules_missing", "SdkHarness"]
+
+SAFE_MODE_REFUSAL = "Safe Mode is on, so AI agents are off."
+
+
+def pack_loading_disabled() -> bool:
+    return should_enable_safe_mode(sys.argv, os.environ)
+
 
 # The SDK transport: given the agent and built context, return proposed text.
 Invoke = Callable[[AgentSpec, AIContext], str]
@@ -192,6 +202,8 @@ class SdkHarness:
         return self.pack_name
 
     def is_available(self) -> tuple[bool, str | None]:
+        if pack_loading_disabled():
+            return False, SAFE_MODE_REFUSAL
         if self._invoke_override is not None:
             return True, None
         missing = modules_missing(self.sdk_modules)
@@ -223,6 +235,8 @@ class SdkHarness:
         broker: PermissionBroker,
         emit: Emit,
     ) -> HarnessSession:
+        if pack_loading_disabled():
+            return _UnavailableSession(SAFE_MODE_REFUSAL, emit)
         invoke = self._invoke_override
         if invoke is None:
             available, reason = self.is_available()

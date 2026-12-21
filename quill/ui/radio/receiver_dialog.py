@@ -6,6 +6,12 @@ from typing import Any
 
 import wx
 
+from quill.core.paths import app_data_dir
+from quill.core.radio.receiver_directory_store import (
+    load_receiver_directory,
+    retain_known_receivers,
+    save_receiver_directory,
+)
 from quill.core.radio.receivers import (
     ReceiverAccess,
     ReceiverCache,
@@ -62,7 +68,7 @@ class RadioReceiverDialog(wx.Dialog):
         super().__init__(parent, title="Radio Receivers")
         self._task_manager = surface_tasks(task_manager, lambda: self)
         self._announce = announce
-        self._cache = ReceiverCache()
+        self._cache = load_receiver_directory(app_data_dir())
         self._rows: tuple[RemoteReceiver, ...] = ()
         self._selected: RemoteReceiver | None = None
         self._tuning_preview: Any = None
@@ -200,6 +206,7 @@ class RadioReceiverDialog(wx.Dialog):
         self._type.Bind(wx.EVT_COMBOBOX, lambda _event: self._apply_filters())
         self._access.Bind(wx.EVT_COMBOBOX, lambda _event: self._apply_filters())
         self._results.Bind(wx.EVT_LISTBOX, lambda _event: self._show_selected())
+        self._apply_filters()
 
     def refresh(self) -> None:
         self._announce("Refreshing public receiver directories...")
@@ -233,13 +240,26 @@ class RadioReceiverDialog(wx.Dialog):
             return
         cache, _receivers = result
         if isinstance(cache, ReceiverCache):
-            self._cache = cache
+            self._cache = retain_known_receivers(self._cache, cache)
             self._apply_filters()
+            saved = self._save_directory() if cache.receivers else True
             failed = ", ".join(cache.failed_sources) if cache.failed_sources else ""
-            parts = [f"{len(cache.receivers)} receiver(s) found.", cache_age_text(cache)]
+            parts = [
+                f"{len(self._cache.receivers)} known receiver(s).",
+                cache_age_text(self._cache),
+            ]
+            if not saved:
+                parts.append("The directory could not be saved for next time.")
             if failed:
                 parts.append(f"Provider failed: {failed}.")
             self._announce(" ".join(parts))
+
+    def _save_directory(self) -> bool:
+        try:
+            save_receiver_directory(app_data_dir(), self._cache)
+        except OSError:
+            return False
+        return True
 
     def _received_error(self, error: BaseException) -> None:
         self._refresh.Enable()
@@ -298,7 +318,6 @@ class RadioReceiverDialog(wx.Dialog):
         notes = receiver.operator_notes or "No operator notes are available."
         website = receiver.website or "No website address is available."
         session = receiver.session_limit or "Session limits are unknown."
-        from quill.core.paths import app_data_dir
         from quill.core.radio.receiver_presets import load_presets
 
         names = [
@@ -368,7 +387,10 @@ class RadioReceiverDialog(wx.Dialog):
             failed_sources=self._cache.failed_sources,
         )
         self._apply_filters()
-        self._announce(f"Added manual receiver {name}. Tuning permission is unknown.")
+        message = f"Added manual receiver {name}. Tuning permission is unknown."
+        if not self._save_directory():
+            message += " The directory could not be saved for next time."
+        self._announce(message)
 
     def _save_frequency_preset(self) -> None:
         receiver = self._selected
@@ -396,7 +418,6 @@ class RadioReceiverDialog(wx.Dialog):
         if not name:
             self._announce("A preset name is required.")
             return
-        from quill.core.paths import app_data_dir
         from quill.core.radio.receiver_presets import (
             StoredReceiverPreset,
             save_preset,

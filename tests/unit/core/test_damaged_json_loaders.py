@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -16,13 +17,14 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from quill.core import audio_enhance, autosave, braille_pack, bw_speech, diagnostics
+from quill.core import audio_enhance, autosave, braille_pack, bw_speech, diagnostics, file_lock
 from quill.core import dictation_owner as owner
 from quill.core.braille_worker import main as braille_worker_main
 from quill.core.companion_install import resolve_companion_asset
 from quill.core.demo_recording import DemoRecordingError
 from quill.core.demo_recording_session import SESSION_FILE, SessionRecord, plan_from_dict
 from quill.core.document import Document
+from quill.core.file_lock import serialized_write
 
 # -- dictation request queue --------------------------------------------------
 
@@ -252,6 +254,45 @@ def test_concurrent_event_records_are_all_kept(events_path: Path) -> None:
     for thread in threads:
         thread.join()
     assert len(diagnostics.load_diagnostic_events(limit=100)) == 40
+
+
+def test_a_busy_events_file_is_waited_for_beyond_the_default_lock_wait(
+    events_path: Path,
+) -> None:
+    held = threading.Event()
+
+    def hold() -> None:
+        with serialized_write(events_path):
+            held.set()
+            time.sleep(file_lock.DEFAULT_LOCK_TIMEOUT_S + 0.4)
+
+    holder = threading.Thread(target=hold)
+    holder.start()
+    assert held.wait(5)
+    try:
+        diagnostics.record_diagnostic_event("command", "waited")
+    finally:
+        holder.join()
+    assert [e.name for e in diagnostics.load_diagnostic_events()] == ["waited"]
+
+
+def test_a_momentary_read_refusal_does_not_lose_the_event(
+    events_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    events_path.parent.mkdir(parents=True)
+    events_path.write_text('[{"timestamp": "t", "kind": "k", "name": "old"}]', encoding="utf-8")
+    real_read_text = Path.read_text
+    refusals = [2]
+
+    def flaky(self: Path, *args: object, **kwargs: object) -> str:
+        if self == events_path and refusals[0]:
+            refusals[0] -= 1
+            raise PermissionError(13, "in use by another program")
+        return real_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", flaky)
+    diagnostics.record_diagnostic_event("command", "new")
+    assert [e.name for e in diagnostics.load_diagnostic_events()] == ["old", "new"]
 
 
 def test_the_support_url_carries_no_name_or_email_and_fits() -> None:

@@ -1297,7 +1297,9 @@ playing through Windows Media work as before.
 (Ctrl+Alt+Shift+F7) opens public FM-DX and KiwiSDR listings from attributed
 directories. Search by place or name, filter by type and access, read source
 and operator notes, refresh without losing filters, and open the receiver
-website without starting playback or occupying a session.
+website without starting playback or occupying a session. Radio remembers
+public HTTPS receiver listings between sessions without saving credentials or
+carrying forward tuning approval.
 
 **Tune where the operator allows it.** FM-DX listeners can preview and apply a
 frequency, recheck guest controls before tuning, hear confirmation and RDS or
