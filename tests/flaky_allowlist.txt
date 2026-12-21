@@ -1,0 +1,14 @@
+# Tests CI may retry ONCE (pytest-rerunfailures, applied by tests/conftest.py).
+#
+# One entry per line:  <path::test_name>  # <why it is a timing race>
+# A node id also covers that test's parametrized variants. This is NOT a place
+# for real bugs: fix those at the source. A listed test that fails twice still
+# fails. Every retry shows as RERUN in the CI log, so a race stays visible.
+# The list may only shrink (tests/unit/test_flaky_allowlist.py caps it at 15).
+#
+# Entry evidence: main CI run 50763082149 (unit shard) failed here at
+# tests/recording_models.py wait_for_models, which polls a background model scan
+# for 15 s of wall clock; on a loaded hosted runner the scan did not report in
+# time. The test passes alone and in every other run. The wait is a real-thread
+# wall-clock deadline, so it cannot be made deterministic without faking the scan.
+tests/unit/ui/test_transcribe_find_speakers.py::test_the_remembered_choice_reaches_the_job  # background model scan missed wait_for_models' 15 s wall-clock deadline on a loaded CI runner (main run 50763082149)

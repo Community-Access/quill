@@ -1,18 +1,21 @@
 """The stream password stays out of reports and messages (family #3848, review #2724).
 
-FFmpeg still takes the Icecast password as an argument (see
-``live_stream._keep_out_of_reports``), so these tests cover what the app does
-control: the value is registered for redaction, and no sentence the app
-builds quotes the command. Nothing is spawned and nothing leaves the machine.
+The password is no longer an FFmpeg argument (#4715 E1-8: Studio's own source
+client logs in), so these tests cover what is left: the value is registered for
+redaction, and no sentence the app builds quotes it. Nothing is spawned and
+nothing leaves the machine.
 """
 
 from __future__ import annotations
 
-import subprocess
-
 import pytest
 
-from quill.core.streaming import StreamDestination, StreamSettings, credential_name
+from quill.core.streaming import (
+    StreamDestination,
+    StreamingError,
+    StreamSettings,
+    credential_name,
+)
 from quill.core.streaming_targets import target_for
 from quill.platform.windows import live_stream
 from quill.stability import redaction
@@ -76,50 +79,41 @@ def test_a_backup_servers_connection_test_never_echoes_its_password(
 ) -> None:
     secret = "backup-pass-4410-qq"
 
-    def _run(command, **_kw):
-        # An FFmpeg that quotes its own output URL back in the failure line.
-        return subprocess.CompletedProcess(
-            command, 1, "", f"icecast://source:{secret}@b.example:8000/b: I/O error"
-        )
+    def _login(settings, password):
+        # A server (or a library) that quotes the credentials back in its failure.
+        raise StreamingError(f"The Icecast server answered: {password} was wrong")
 
-    monkeypatch.setattr(live_stream.subprocess, "run", _run)
+    monkeypatch.setattr(live_stream, "source_login", _login)
     said = live_stream.test_connection(_settings(), secret, "ffmpeg")
-    assert said.startswith("The server did not accept the test")
+    assert "answered" in said
     assert secret not in said
 
 
-def test_a_connection_test_registers_the_password_before_anything_runs(
+def test_a_connection_test_registers_the_password_before_anything_is_sent(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def _run(command, **_kw):
-        # Already registered by the time the encoder would start.
-        assert PASSWORD not in redaction.redact_known_secrets(" ".join(command))
-        return subprocess.CompletedProcess(command, 0, "", "")
+    def _login(settings, password):
+        # Already registered by the time the login would be sent.
+        assert password not in redaction.redact_known_secrets(f"login {password}")
 
-    monkeypatch.setattr(live_stream.subprocess, "run", _run)
+        class _Socket:
+            def close(self) -> None:
+                return None
+
+        return _Socket()
+
+    monkeypatch.setattr(live_stream, "source_login", _login)
     assert live_stream.test_connection(_settings(), PASSWORD, "ffmpeg") == ""
 
 
-def test_a_timed_out_connection_test_does_not_quote_the_command(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    def _run(command, **_kw):
-        raise subprocess.TimeoutExpired(command, 30)
-
-    monkeypatch.setattr(live_stream.subprocess, "run", _run)
-    said = live_stream.test_connection(_settings(), PASSWORD, "ffmpeg")
-    assert said.startswith("The test could not run")
-    assert PASSWORD not in said
-    assert "-password" not in said
-
-
-def test_a_connection_test_that_cannot_start_still_says_why(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    def _run(command, **_kw):
-        raise FileNotFoundError(2, "The system cannot find the file specified")
-
-    monkeypatch.setattr(live_stream.subprocess, "run", _run)
-    said = live_stream.test_connection(_settings(), PASSWORD, "ffmpeg")
-    assert "cannot find the file" in said
-    assert PASSWORD not in said
+def test_a_connection_test_never_starts_an_encoder(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[object] = []
+    monkeypatch.setattr(live_stream.subprocess, "run", lambda *a, **k: started.append(a))
+    monkeypatch.setattr(live_stream.subprocess, "Popen", lambda *a, **k: started.append(a))
+    monkeypatch.setattr(
+        live_stream,
+        "source_login",
+        lambda *_a: type("S", (), {"close": lambda self: None})(),
+    )
+    live_stream.test_connection(_settings(), PASSWORD, "ffmpeg")
+    assert started == []  # the password is never near a process command line

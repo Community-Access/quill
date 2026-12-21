@@ -440,7 +440,7 @@ class ExpansionHook:
         if self._on_unreachable is None or not hwnd or hwnd in self._reported_windows:
             return
         try:
-            from quill.platform.windows.text_target import unreachable_because_elevated
+            from quill.platform.windows.elevation import unreachable_because_elevated
 
             if not unreachable_because_elevated(hwnd):
                 return

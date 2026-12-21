@@ -98,7 +98,7 @@ class QuillConverterFrame(
         from quill.ui.window_menu import WindowManager
 
         self._windows = WindowManager(wx)
-        self._settings = converter_settings.load()
+        self._settings, self._settings_saver = converter_settings.load_with_saver()
         converter_first_task.announce_recovery(self)  # a damaged settings file, kept
         self._queue_store = converter_queue.ConverterQueueStore(
             converter_settings.settings_path().parent
@@ -387,7 +387,7 @@ class QuillConverterFrame(
         else:
             self._settings.audio_preset = self._chosen_preset_id()
 
-    def _remember(self) -> None:
+    def _remember(self, *, background: bool = False) -> None:
         self._settings.fmt = self._chosen_format()
         self._remember_preset(is_video_format(self._settings.fmt))
         self._settings.effect = self._chosen_effect_id()
@@ -397,10 +397,10 @@ class QuillConverterFrame(
             from quill.apps import converter_advanced
 
             converter_advanced.remember(self)
-        converter_settings.save(self._settings)
+        self._settings_saver.save(background=background)
 
     def _on_choice_changed(self, event: Any) -> None:
-        self._remember()
+        self._remember(background=True)
         event.Skip()
 
     # -- queue -----------------------------------------------------------------

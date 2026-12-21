@@ -52,6 +52,8 @@ _TITLE_SOURCE_FILES = (
     "quill/apps/converter_menu.py",  # Inspect Compared Frames in Studio (#4154)
     "quill/apps/podcasts_menu_transcript.py",  # Cast transcript display and naming
     "quill/apps/podcasts_file_commands.py",  # Cast's Copy Files and Start from the Beginning
+    "quill/apps/radio_receiver_menu.py",  # Radio Receivers, Pinned Listening and Mark Live Moment
+    "quill/apps/radio_menu_bar.py",  # Radio's Station menu, including Victor export
 )
 
 _APP_DISPLAY = {

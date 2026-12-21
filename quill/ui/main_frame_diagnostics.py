@@ -8,6 +8,8 @@ One lifetime -- a bundle made, reviewed and handed over -- moved whole out of
 
 from __future__ import annotations
 
+from copy import deepcopy
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -41,23 +43,48 @@ class DiagnosticsMixin:
                 return
             target = Path(dialog.GetPath())
 
+        # Freeze the reviewed in-memory inputs before handing the archive
+        # writer to the background task. The worker must not read UI state
+        # or capture a different tab's document after recovery resumes.
         detection = detect_screen_reader()
-        bundle_path = write_diagnostics_bundle(
-            target,
-            settings=self.settings,
-            keymap=self.keymap,
-            notifications=self._notifications,
-            current_document=self.document,
-            include_file_paths=include_paths,
-            extra_environment={
-                "screen_reader": detection.name,
-                "wx_version": self._wx.version(),
-                **self._announcement_engine.diagnostics_environment(),
-                "bw_rollout": self._bw_diagnostics_snapshot(),
-            },
+        environment = {
+            "screen_reader": detection.name,
+            "wx_version": self._wx.version(),
+            **self._announcement_engine.diagnostics_environment(),
+            "bw_rollout": self._bw_diagnostics_snapshot(),
+        }
+        settings = deepcopy(self.settings)
+        keymap = dict(self.keymap)
+        notifications = deepcopy(self._notifications[-50:])
+        document = self.document
+        snapshot = (
+            replace(document, text="", source_metadata=deepcopy(document.source_metadata))
+            if document is not None
+            else None
         )
-        self._record_notification(f"Saved diagnostics to {bundle_path.name}", "diagnostics")
-        self._set_status(f"Saved diagnostics bundle to {bundle_path.name}")
+
+        def write(_progress) -> Path:
+            return write_diagnostics_bundle(
+                target,
+                settings=settings,
+                keymap=keymap,
+                notifications=notifications,
+                current_document=snapshot,
+                include_file_paths=include_paths,
+                extra_environment=environment,
+            )
+
+        def saved(bundle_path: Path) -> None:
+            self._record_notification(f"Saved diagnostics to {bundle_path.name}", "diagnostics")
+            self._set_status(f"Saved diagnostics bundle to {bundle_path.name}")
+
+        self._run_background_task(
+            "Saving diagnostics bundle",
+            write,
+            saved,
+            notification_category="diagnostics",
+            protect_on_close=True,
+        )
 
     def report_bug(self) -> None:
         """Help > Get Help from Support... -- QUILL's door to a human.
