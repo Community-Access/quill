@@ -843,6 +843,9 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+R | Record Station... | `radio.record_station` |
 | Ctrl+Alt+S | Find Streams from a Website... | `radio.find_streams` |
 | Ctrl+Alt+Shift+0 | Internet Radio: Search YouTube with Filters... | `radio.youtube_search_filters` |
+| Ctrl+Alt+Shift+1 | Scan Presets | `radio.receiver_scan` |
+| Ctrl+Alt+Shift+2 | Stop Scan | `radio.receiver_scan_stop` |
+| Ctrl+Alt+Shift+3 | Find This Station Elsewhere... | `radio.receiver_find_elsewhere` |
 | Ctrl+Alt+Shift+7 | Internet Radio: YouTube Live Chat... | `radio.youtube_live_chat` |
 | Ctrl+Alt+Shift+8 | Internet Radio: YouTube Video Details... | `radio.youtube_video` |
 | Ctrl+Alt+Shift+9 | Internet Radio: Skip Sponsor Segments in YouTube Videos... | `radio.youtube_sponsorblock` |

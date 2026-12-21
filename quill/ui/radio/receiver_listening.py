@@ -1,6 +1,6 @@
-"""Listening to and tuning a remote receiver (FM-DX, KiwiSDR) from inside Quill Radio.
+"""Listening to and tuning a remote receiver (FM-DX, KiwiSDR, OpenWebRX) from inside Quill Radio.
 
-Phases 1 and 2 of #5028.  One :class:`ReceiverListening` per Radio window, reached
+Phases 1 to 3 of #5028.  One :class:`ReceiverListening` per Radio window, reached
 through :func:`session_for`.  It owns the *session*: which receiver, the dial,
 the loopback audio relay, and the generation counter that drops a stale answer.
 The audio itself plays through the ordinary ``RadioPlayerController`` as a
@@ -111,11 +111,22 @@ class ReceiverListening:
         self._generation = 0
         self._preset_index = -1
         self._pending_label = ""
+        #: Receivers this window has seen (the directory, manual entries, what was
+        #: listened to), by identity, for Find This Station Elsewhere; in memory only.
+        self.known: dict[str, RemoteReceiver] = {}
+        #: Set by the scanner while a scan runs; any manual tune calls it first.
+        self.scan_cancel: Callable[[], None] | None = None
 
     # -- plumbing -----------------------------------------------------------
 
     def _say(self, message: str) -> None:
         self._host._announce(message)
+
+    def note_receivers(self, receivers: Any) -> None:
+        """Remember receivers the listener has seen, so Find Elsewhere can consider them."""
+        for receiver in receivers:
+            if receiver.identity:
+                self.known[receiver.identity] = receiver
 
     def _dir(self) -> Any:
         return self._data_dir if self._data_dir is not None else app_data_dir()
@@ -189,6 +200,13 @@ class ReceiverListening:
                 "available yet. Open the receiver website to listen."
             )
             return False
+        if not getattr(adapter, "playable", True):
+            # Said before the consent question: no connection will be made at all.
+            self._say(
+                getattr(adapter, "unplayable_reason", "") or "This receiver cannot be played."
+            )
+            return False
+        self.note_receivers((receiver,))
         if not is_consent_remembered(self._dir(), receiver.identity):
             go, remember = self._ask_consent(parent or self._host.frame, receiver)
             if not go:
@@ -319,6 +337,8 @@ class ReceiverListening:
         return f"{value.normalize():f}"
 
     def _ready(self) -> bool:
+        if self.scan_cancel is not None:
+            self.scan_cancel()  # a hand on the dial ends a scan
         if not self.listening or self.receiver is None or self.dial is None:
             self._say(_NOT_LISTENING)
             return False
@@ -366,7 +386,13 @@ class ReceiverListening:
         if not self.khz_dial:
             self._say("This receiver has a single mode.")
             return
-        self._rebuild(self.dial.frequency_mhz, next_mode(self.mode, direction))
+        offered = {key.lower() for key in (self._adapter.modes if self._adapter else ())}
+        mode = next_mode(self.mode, direction)
+        for _ in range(len(offered) + 8):
+            if not offered or mode in offered or (mode == "nbfm" and "nfm" in offered):
+                break
+            mode = next_mode(mode, direction)
+        self._rebuild(self.dial.frequency_mhz, mode)
         self._pending_label = ""
         self._settle_then_commit()
 
@@ -394,6 +420,11 @@ class ReceiverListening:
         if self.dial is not None and self.khz_dial:
             self._rebuild(self.dial.frequency_mhz, self.mode)
         self._say(f"AM steps are {self.am_step_khz} kilohertz.")
+
+    def adopt(self, mhz: Decimal, mode: str) -> None:
+        """Seat the dial on a frequency a scan stopped at (the receiver is already there)."""
+        if self.dial is not None:
+            self._rebuild(mhz, mode or self.mode)
 
     def _settle_then_commit(self) -> None:
         if self._settle is not None:

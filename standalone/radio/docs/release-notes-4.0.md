@@ -1325,6 +1325,17 @@ narrow FM): the arrow keys step by the mode's own grid (9 or 10 kHz for AM,
 shortwave broadcast and amateur bands, and **Next Mode** and **Previous Mode**
 cycle the mode, all under **Station > Receiver Dial**.
 
+**OpenWebRX, scan, and find a station on other receivers.** Listen now plays
+OpenWebRX receivers inside Radio, as a guest, after the same Connect to
+Receiver question. **Scan Presets** (Ctrl+Alt+Shift+1) steps through the presets
+you saved for the receiver you are listening to and stops on the first strong
+signal; **Stop Scan** is Ctrl+Alt+Shift+2. **Find This Station Elsewhere**
+(Ctrl+Alt+Shift+3) takes a station name or a frequency and tells you, one
+sentence each, which receivers you have already allowed hear it best. It looks
+at one receiver at a time, never connects to stay, and is off in Safe Mode.
+Add Manual Receiver now asks which kind of receiver it is. WebSDR receivers
+still open their website, and Radio now says why before asking anything.
+
 **Victor and Internet Radio playlists.** Export for Victor Reader Stream
 (Ctrl+Alt+Shift+F10) reviews selected favorites, duplicates and exclusions,
 writes XSPF to a chosen folder or SD card, and keeps the result in Activity.

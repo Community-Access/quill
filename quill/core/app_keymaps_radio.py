@@ -83,6 +83,14 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.receiver_band_next": "Ctrl+Alt+Shift+Insert",
     "radio.receiver_band_previous": "Ctrl+Alt+Shift+Delete",
     "radio.receiver_am_step": "Ctrl+Alt+Shift+Down",
+    # Scan and Find Elsewhere (#5028 phase 3). Every Ctrl+Alt+Shift letter and
+    # F-key on this bar is spent, so these take the digit row's free end: 1, 2
+    # and 3 (7 to 0 are YouTube's). The editors' paste-tray chords on those digits
+    # are editor chords and never loaded on this bar (rule 7). Once-a-session
+    # commands, so *a* key, not a short one (rule 9).
+    "radio.receiver_scan": "Ctrl+Alt+Shift+1",
+    "radio.receiver_scan_stop": "Ctrl+Alt+Shift+2",
+    "radio.receiver_find_elsewhere": "Ctrl+Alt+Shift+3",
     # Saving whatever is playing. It lived only on a button until
     # 2026-08-21, so it had no key and no menu home at all. Beside
     # Ctrl+Shift+M so the favorites pair is one thing to remember;

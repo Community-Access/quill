@@ -1036,8 +1036,9 @@ change after permission confirmation.</li>
 and filter as a named receiver preset.</li>
 <li><code>self._refresh</code>: Refresh public receiver
 directories.</li>
-<li><code>self._manual</code>: Add a public HTTPS receiver address
-manually.</li>
+<li><code>self._manual</code>: Add a public HTTPS receiver address by
+hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX or WebSDR
+receiver, then give its address and a name.</li>
 <li><code>self._website</code>: Open the highlighted receiver website in
 the default browser.</li>
 <li><code>close_button</code>: Close the receiver browser. Playback is
@@ -1047,9 +1048,9 @@ not changed.</li>
 id="listencontrols-quilluiradioreceiver_listen_controlspy">ListenControls
 (<code>quill/ui/radio/receiver_listen_controls.py</code>)</h4>
 <ul>
-<li><code>self.listen</code>: Play the highlighted FM-DX or KiwiSDR
-receiver inside Radio. You are asked before the first connection. Then
-Up and Down in the Frequency box tune it.</li>
+<li><code>self.listen</code>: Play the highlighted FM-DX, KiwiSDR or
+OpenWebRX receiver inside Radio. You are asked before the first
+connection. Then Up and Down in the Frequency box tune it.</li>
 <li><code>self.stop</code>: Stop listening to the receiver and release
 its connection.</li>
 </ul>
