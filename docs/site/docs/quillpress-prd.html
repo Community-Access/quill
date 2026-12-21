@@ -258,6 +258,15 @@ app:</p>
 <li>Accessible status bar</li>
 <li>Optional hosted AI</li>
 </ul>
+<p>Bug-fix requirements:</p>
+<ul>
+<li>Asynchronous Paste Image and Picture Maker uploads must complete
+against the document that initiated them. They must not insert or change
+featured-image metadata in a different active document.</li>
+<li>Bulk role undo must preserve the exact prior role set per
+successfully changed entry and must not overwrite a role changed after
+the original action.</li>
+</ul>
 <p>The standalone app reuses <code>quill/core/wordpress</code>,
 <code>quill/ui/wordpress_*</code>, <code>quill/core/forms</code> and
 <code>quill/ui/forms_*</code>.</p>

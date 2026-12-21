@@ -10,12 +10,9 @@ Two questions system-wide expansion has to answer before it replaces anything:
   no keystrokes from an elevated one, so expansion in an administrator window
   silently does nothing. Better to say so once than to look broken.
 
-Both answers are *advisory*. When they cannot be determined -- UI Automation
-unavailable, a control that reports nothing useful -- the answer is "probably
-yes", because refusing to expand wherever we are unsure would make the feature
-unreliable in exactly the places people use it most. The rule that must never
-fail open is the credential deny-list, and that one lives in
-:mod:`quill.core.expansion.targets`.
+The editable hint is advisory. The external text transaction still applies
+the credential deny-list in :mod:`quill.core.expansion.targets` and the separate
+Windows privilege probe before writing.
 
 Windows-only, wx-free.
 """
@@ -29,11 +26,6 @@ import logging
 logger = logging.getLogger(__name__)
 
 _user32 = ctypes.windll.user32
-_kernel32 = ctypes.windll.kernel32
-
-_TOKEN_QUERY = 0x0008
-_TOKEN_ELEVATION = 20  # TokenElevation
-_PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
 #: UI Automation control types that take typed text.
 _EDITABLE_CONTROL_TYPES: frozenset[int] = frozenset({
@@ -184,80 +176,6 @@ def is_editable_target() -> bool:
         return True
     verdict = uia_focus_is_editable()
     return True if verdict is None else verdict
-
-
-def is_elevated_window(hwnd: int) -> bool:
-    """Whether *hwnd* belongs to an elevated process.
-
-    Used only to explain why expansion is not working there. False whenever the
-    answer cannot be read -- an unreadable process is much more likely to be an
-    ordinary permissions quirk than a genuine administrator window, and telling
-    someone their app is elevated when it is not would send them chasing the
-    wrong problem.
-    """
-    if not hwnd:
-        return False
-    try:
-        pid = ctypes.wintypes.DWORD()
-        _user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-        if not pid.value:
-            return False
-        handle = _kernel32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid.value))
-        if not handle:
-            # Access denied on the process handle itself is the usual symptom
-            # of an elevated target for a normal-privilege caller.
-            return ctypes.get_last_error() == 5
-        try:
-            token = ctypes.wintypes.HANDLE()
-            if not _kernel32.OpenProcessToken(handle, _TOKEN_QUERY, ctypes.byref(token)):
-                return False
-            try:
-                elevation = ctypes.wintypes.DWORD()
-                size = ctypes.wintypes.DWORD()
-                ok = ctypes.windll.advapi32.GetTokenInformation(
-                    token,
-                    _TOKEN_ELEVATION,
-                    ctypes.byref(elevation),
-                    ctypes.sizeof(elevation),
-                    ctypes.byref(size),
-                )
-                return bool(ok and elevation.value)
-            finally:
-                _kernel32.CloseHandle(token)
-        finally:
-            _kernel32.CloseHandle(handle)
-    except Exception:  # noqa: BLE001
-        return False
-
-
-def self_is_elevated() -> bool:
-    """Whether *this* process is elevated."""
-    try:
-        token = ctypes.wintypes.HANDLE()
-        if not _kernel32.OpenProcessToken(
-            _kernel32.GetCurrentProcess(), _TOKEN_QUERY, ctypes.byref(token)
-        ):
-            return False
-        try:
-            elevation = ctypes.wintypes.DWORD()
-            size = ctypes.wintypes.DWORD()
-            ok = ctypes.windll.advapi32.GetTokenInformation(
-                token,
-                _TOKEN_ELEVATION,
-                ctypes.byref(elevation),
-                ctypes.sizeof(elevation),
-                ctypes.byref(size),
-            )
-            return bool(ok and elevation.value)
-        finally:
-            _kernel32.CloseHandle(token)
-    except Exception:  # noqa: BLE001
-        return False
-
-
-def unreachable_because_elevated(hwnd: int) -> bool:
-    """True when *hwnd* is elevated and we are not -- so its keys never reach us."""
-    return is_elevated_window(hwnd) and not self_is_elevated()
 
 
 #: A window property an application sets on its own top-level window to say

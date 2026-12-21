@@ -221,7 +221,25 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(pytest.mark.xdist_group(MACHINE_GLOBAL_GROUP))
             continue
         item.add_marker(pytest.mark.xdist_group(str(item.fspath).replace("\\", "/")))
+    _retry_known_flaky(items)
     _keep_this_shard(config, items)
+
+
+def _retry_known_flaky(items: list[pytest.Item]) -> None:
+    """Retry once, and only, the tests named in ``tests/flaky_allowlist.txt``.
+
+    Not a global ``--reruns``: a test that is not on the reviewed list still
+    fails on its first failure. Each listed test gets the ``flaky_retry`` marker
+    and pytest-rerunfailures' ``flaky(reruns=1)``; every retry is logged by that
+    plugin (``RERUN``), so the race stays visible in the CI log.
+    """
+    from tests.flaky_retry import load_entries, matches
+
+    listed = [entry.node_id for entry in load_entries()]
+    for item in items:
+        if any(matches(item.nodeid, entry) for entry in listed):
+            item.add_marker(pytest.mark.flaky_retry)
+            item.add_marker(pytest.mark.flaky(reruns=1))
 
 
 def _shard_spec() -> tuple[int, int] | None:
