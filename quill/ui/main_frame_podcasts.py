@@ -70,6 +70,9 @@ class PodcastsMixin(
             and getattr(self, "_podcast_controller", None) is None
         ):
             return
+        from quill.ui.sync_places_command import playback_in_progress, sync_at_close_blocking
+
+        was_playing = playback_in_progress(self)
         monitor = getattr(self, "_podcast_check_monitor", None)
         controller = getattr(self, "_podcast_controller", None)
         for target in (monitor, controller):
@@ -81,6 +84,10 @@ class PodcastsMixin(
                     pass
         self._shutdown_podcast_transfers()
         self._podcast_runtime_initialized = False
+        try:  # the checkpoint above has written the place; a failure never blocks the close
+            sync_at_close_blocking(self, was_playing=was_playing)
+        except Exception:  # noqa: BLE001
+            pass
 
     # -- controller callbacks (fire on the UI thread already, per PlayerPanel's
     # / audio engine's own contract of UI-thread callbacks) -----------------

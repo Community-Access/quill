@@ -19,6 +19,8 @@ Two things live here rather than in the dialog:
 from __future__ import annotations
 
 import logging
+import os
+import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import CancelledError
@@ -405,3 +407,132 @@ def sync_when_playback_stops(host: Any, state: Any) -> bool:
     if started:
         host._places_stop_sync_at = clock
     return started
+
+
+# -- the same sync, once, as the app closes ---------------------------------------- #
+
+#: How long closing may wait for the one closing sync. Closing is never held
+#: longer than this for a shared folder that has gone to sleep.
+CLOSE_SYNC_WAIT_S = 3.0
+
+
+def playback_in_progress(host: Any) -> bool:
+    """Whether an episode is loading, playing or paused: closing is what stops it.
+
+    Read *before* the player shuts down. An episode that already stopped has had
+    its own stop sync, so a stopped player asks for nothing here.
+    """
+    from quill.ui.podcasts.player_controller import PodcastPlayerState
+
+    try:
+        now = host._podcast_controller.state.state
+    except Exception:  # noqa: BLE001 - a close must never fail on a probe
+        return False
+    return now in (
+        PodcastPlayerState.PLAYING,
+        PodcastPlayerState.PAUSED,
+        PodcastPlayerState.LOADING,
+    )
+
+
+@dataclass
+class _CloseSync:
+    """One closing sync running on its own thread, with a deadline."""
+
+    done: threading.Event
+    deadline: float
+    abandoned: threading.Event
+
+
+def start_close_sync(host: Any, *, wait_s: float = CLOSE_SYNC_WAIT_S) -> _CloseSync | None:
+    """Start the closing sync, or None when the settings say not to.
+
+    The same gates as :func:`sync_in_background` (the "when playback stops"
+    setting, a ready folder, a phrase when encrypted) plus Safe Mode. It runs on
+    a thread of its own because closing has already shut the task manager down,
+    and it never speaks: the close has its own words, and a sync that moved
+    nothing must not add to them. Any failure is logged and costs the close
+    nothing.
+    """
+    try:
+        if getattr(host, "_safe_mode", False) is True or os.environ.get("QUILL_SAFE_MODE") == "1":
+            return None
+        if getattr(host, "_automatic_sync_running", False):
+            return None  # One at a time: a second would read what the first is writing.
+        config = load_config(host)
+        if not config.sync_on_stop:
+            return None
+        if not config.is_ready and not config.interchange_ready:
+            return None
+        phrase = load_phrase()
+        if config.encrypted and not phrase:
+            return None
+        handle = _CloseSync(threading.Event(), time.monotonic() + wait_s, threading.Event())
+
+        def work() -> None:
+            try:
+                _sync_once(config, phrase)
+            except Exception as error:  # noqa: BLE001 - never raised at a closing window
+                # The type only: a message can carry the shared folder's path.
+                _LOG.warning("sync-places-close could not finish (%s)", type(error).__name__)
+            finally:
+                handle.done.set()
+
+        # GATE-40-OK: the task manager is already shut down at close, and a pool's
+        # non-daemon worker would hold the process open on a folder that has hung.
+        threading.Thread(  # GATE-40-OK: see above
+            target=work, name="sync-places-close", daemon=True
+        ).start()
+        return handle
+    except Exception:  # noqa: BLE001 - closing must never fail on a sync
+        _LOG.warning("sync-places-close could not start", exc_info=True)
+        return None
+
+
+def close_sync_pending(host: Any) -> bool:
+    """For a close that polls on the event loop: True while it should keep waiting.
+
+    The first call starts the sync (only when :func:`playback_in_progress` said
+    so before the player stopped, recorded in ``host._close_sync_wanted``); each
+    later call asks whether it has finished or its deadline has passed. Past the
+    deadline the sync is abandoned, not waited on: it is a daemon thread, and
+    every write it makes is atomic.
+    """
+    if getattr(host, "_close_sync_wanted", False) is not True:
+        return False
+    handle = getattr(host, "_close_sync", None)
+    if handle is None:
+        if getattr(host, "_close_sync_started", False):
+            return False
+        host._close_sync_started = True
+        handle = start_close_sync(host)
+        host._close_sync = handle
+    if handle is None:
+        return False
+    if handle.done.is_set():
+        return False
+    if time.monotonic() >= handle.deadline:
+        handle.abandoned.set()
+        _LOG.warning("sync-places-close was abandoned at its deadline")
+        return False
+    return True
+
+
+def sync_at_close_blocking(
+    host: Any, *, was_playing: bool, wait_s: float = CLOSE_SYNC_WAIT_S
+) -> bool:
+    """For a close that is already a plain sequence (QUILL's): wait, bounded.
+
+    The wait is ``Event.wait(timeout)``, so it ends at ``wait_s`` however the
+    shared folder behaves. True when the sync finished inside the wait.
+    """
+    if not was_playing:
+        return False
+    handle = start_close_sync(host, wait_s=wait_s)
+    if handle is None:
+        return False
+    finished = handle.done.wait(wait_s)
+    if not finished:
+        handle.abandoned.set()
+        _LOG.warning("sync-places-close was abandoned at its deadline")
+    return finished
