@@ -30,7 +30,7 @@ from quill.core.streaming import (
 )
 from quill.core.streaming_targets import ARCHIVE_FORMATS, SPLIT_CHOICES
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 from quill.ui.go_live_extras import GoLiveExtrasMixin
 from quill.ui.spin_value import spin_value
 from quill.ui.sync_guard import SyncGuard
@@ -208,7 +208,7 @@ class GoLiveDialog(GoLiveExtrasMixin, wx.Dialog):
             "it out. Your screen reader starts left out and asks first."
         )
         for column, (title, width) in enumerate((("Sound", 300), ("State", 140), ("Level", 80))):
-            self.list.InsertColumn(column, title, width=width)
+            self.list.InsertColumn(column, title, width=dip(self.list, width))
         self.list.Bind(wx.EVT_KEY_DOWN, self._list_key)
         self.list.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda _e: self._show_level())
         outer.Add(self.list, 0, wx.EXPAND | wx.ALL, 10)
@@ -284,7 +284,8 @@ class GoLiveDialog(GoLiveExtrasMixin, wx.Dialog):
             cancel.SetHelpText("Close without broadcasting.")
         self.SetSizer(layout)
         available = wx.GetClientDisplayRect()
-        self.SetSize((min(760, available.width), min(820, available.height)))
+        desired = dip_size(self, 760, 820)
+        self.SetSize((min(desired.width, available.width), min(desired.height, available.height)))
         for control in panel.GetChildren():
             for event in (wx.EVT_TEXT, wx.EVT_CHOICE, wx.EVT_CHECKBOX, wx.EVT_SPINCTRL):
                 control.Bind(event, self._stale)

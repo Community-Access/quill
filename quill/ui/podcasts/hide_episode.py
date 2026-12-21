@@ -60,6 +60,10 @@ def _refill(host: Any) -> None:
         if callable(counts):
             counts()
         return
+    refresh = getattr(host, "_refresh_episode_list", None)
+    if callable(refresh):
+        refresh()  # a cross-show view has no current podcast to refill
+        return
     host._fill_episodes(getattr(host, "_current_show", None))
 
 

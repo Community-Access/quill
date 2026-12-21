@@ -617,6 +617,26 @@ that server’s GitHub has them. When it does not, QUILL says “This
 server’s GitHub does not have” that part, with the server’s name and
 version, and sends nothing more for it. Enterprise accounts, and
 administering the server itself, are not part of the Workbench.</p>
+<h2 id="what-the-workbench-does-not-do">What the Workbench does not
+do</h2>
+<p>These are limits of what GitHub offers or of what is built, so you
+are not left looking for a command that is not there:</p>
+<ul>
+<li><strong>Pronouns on your own profile.</strong> GitHub gives programs
+no way to read or set them. Set them on github.com.</li>
+<li><strong>Wiki pages.</strong> GitHub has no wiki API, so the
+Workbench works on a git copy of the wiki, which needs Git. A brand-new
+wiki exists only after its first page is saved on GitHub’s site. See
+Chapter 7.</li>
+<li><strong>Merge queues.</strong> Repository &gt; Merge Queue shows the
+default branch’s queue, not other branches’ queues.</li>
+<li><strong>Git LFS import, OpenID Connect claim settings, and moving a
+whole account or organization.</strong> These are one-off jobs done on
+GitHub’s site.</li>
+<li><strong>Features of a plan you do not have.</strong> A command that
+needs an organization or a Copilot plan is greyed, and What Can I Do
+Here? (<code>Shift+F1</code>) says why.</li>
+</ul>
 <h2 id="outside-github">Outside GitHub</h2>
 <p>Two commands read something other than GitHub, and both say so
 first:</p>
