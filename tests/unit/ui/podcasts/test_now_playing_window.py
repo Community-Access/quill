@@ -328,7 +328,22 @@ def test_your_note_is_saved_on_blur_and_read_back(host, monkeypatch) -> None:
     assert window._note.GetValue() == "Second half is the good half."
 
 
-def test_episode_change_saves_the_current_draft_before_loading_the_next_note(host) -> None:
+@pytest.fixture
+def deliveries(monkeypatch, host):
+    """Wait for the ordered worker's result, delivered to the UI thread, without sleeping."""
+    from queue import Queue
+
+    ready = Queue()
+    monkeypatch.setattr("quill.stability.task_manager.call_ui_safely", ready.put)
+    yield lambda: ready.get(timeout=5)()
+    pool = getattr(host, "_podcast_record_tasks", None)
+    if pool is not None:
+        pool.shutdown()
+
+
+def test_episode_change_saves_the_current_draft_before_loading_the_next_note(
+    host, deliveries
+) -> None:
     from quill.core.podcasts import episode_notes as notes
 
     window = _open(host)
@@ -352,6 +367,9 @@ def test_episode_change_saves_the_current_draft_before_loading_the_next_note(hos
     )
 
     window.refresh()
+    assert window._note_key == ("show", "ep")  # held until the write lands
+    deliveries()
+    window.refresh()
 
     kept = notes.episode_level_note(notes.load_episode_notes(), "show", "ep")
     assert kept is not None and kept.text == "Keep this draft."
@@ -360,7 +378,9 @@ def test_episode_change_saves_the_current_draft_before_loading_the_next_note(hos
     assert window._episode.GetLabel() == "Friday's episode"
 
 
-def test_failed_save_keeps_the_current_draft_and_episode_during_refresh(host, monkeypatch) -> None:
+def test_failed_save_keeps_the_current_draft_and_episode_during_refresh(
+    host, monkeypatch, deliveries
+) -> None:
     from quill.core.podcasts import episode_notes as notes
 
     window = _open(host)
@@ -375,6 +395,7 @@ def test_failed_save_keeps_the_current_draft_and_episode_during_refresh(host, mo
     )
 
     window.refresh()
+    deliveries()  # the failure arrives from the worker
 
     assert window._loaded_key == ("show", "ep")
     assert window._note_key == ("show", "ep")

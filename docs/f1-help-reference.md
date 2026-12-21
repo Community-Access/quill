@@ -4188,6 +4188,8 @@ Control coverage: 414 audited sites (414 helped).
 
 **Help > Workbench Keys.** Every key in this window, by family.
 
+**Help > Make a Key Card....** Save a print card and a braille-ready file of every key here, to a folder you choose.
+
 **Help > Key Describer.** Press keys to hear what each does here, without doing it. Escape stops.
 
 **Help > Say Last Result Again.** Say the last result again.
@@ -5552,6 +5554,9 @@ Control coverage: 414 audited sites (414 helped).
 #### GitHubWorkbenchEvidenceMixin (`quill/ui/github_workbench_evidence.py`)
 
 - `box`: Choose an existing file to check with GitHub CLI without uploading it.
+#### GitHubWorkbenchKeyCardMixin (`quill/ui/github_workbench_key_card.py`)
+
+- `box`: Choose where to save the print card. The braille-ready text file is saved beside it, with the same name.
 #### WorkbenchListDialog (`quill/ui/github_workbench_list_dialog.py`)
 
 - `self.details`: The selected row in full.

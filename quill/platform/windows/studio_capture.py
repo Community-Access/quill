@@ -217,7 +217,7 @@ def list_capture_targets(*, include_all_windows: bool = False) -> list[CaptureTa
         ]
 
 
-def resolve_target(requested: CaptureTarget) -> CaptureTarget:
+def resolve_target(requested: CaptureTarget, cancellation_token=None) -> CaptureTarget:
     import win32gui
 
     displays = display_targets()
@@ -225,7 +225,7 @@ def resolve_target(requested: CaptureTarget) -> CaptureTarget:
     if requested.kind == "element":
         from quill.platform.windows.screenshot_uia import resolve_control
 
-        return resolve_control(requested)
+        return resolve_control(requested, cancellation_token)
     if requested.kind == "desktop":
         # Never silently include a newly attached display after user review.
         if requested.bounds != desktop.bounds or requested.device != desktop.device:
@@ -270,13 +270,26 @@ def resolve_target(requested: CaptureTarget) -> CaptureTarget:
     raise ScreenCaptureError("Unsupported capture target. No image was captured.")
 
 
-def capture_target(folder: Path, requested: CaptureTarget) -> CaptureEvidence:
+def capture_target(
+    folder: Path,
+    requested: CaptureTarget,
+    cancellation_token=None,
+    *,
+    recheck_after_grab: bool = True,
+) -> CaptureEvidence:
+    """Capture *requested*.
+
+    ``cancellation_token`` stops the control-tree walk of an element target
+    (#3449). ``recheck_after_grab=False`` skips the second walk that confirms an
+    element did not move during one shot; a scrolling capture, which takes up to
+    thirty shots, still confirms the window's process and size after each one.
+    """
     from PIL import ImageGrab
 
     from quill.platform.windows.screenshot_window import render_window
 
     with physical_pixels():
-        target = resolve_target(requested)
+        target = resolve_target(requested, cancellation_token)
         started = datetime.now(UTC).isoformat()
         try:
             if target.kind in {"window", "element"} or (
@@ -294,7 +307,8 @@ def capture_target(folder: Path, requested: CaptureTarget) -> CaptureEvidence:
                         for value, offset in zip(target.bounds, (left, top, left, top), strict=True)
                     )
                     image = image.crop(crop)
-                    resolve_target(requested)
+                    if recheck_after_grab:
+                        resolve_target(requested, cancellation_token)
                 # Reject a handle reassigned to another process during capture.
                 if window_target(target.window_handle).process_id != target.process_id:
                     raise ScreenCaptureError("Window changed during capture. Capture again.")
