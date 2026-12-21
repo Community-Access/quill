@@ -139,6 +139,24 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "Stations and Settings instead."
                 ),
             ),
+            Step(
+                title="Review a Victor Internet Radio playlist",
+                command="radio.export_victor",
+                body=(
+                    "Choose Export for Victor Reader Stream on the Station menu. Review the "
+                    "selected favorites and exclusions, continue, and save an .xspf file to "
+                    "a folder or SD card. Duplicate addresses are written once. You can import "
+                    "the file back into a Favorites folder with Ctrl+I."
+                ),
+                hear=(
+                    "The number exported and where the file was saved. Activity (Shift+F9) "
+                    "keeps the result."
+                ),
+                note=(
+                    "Web addresses are not tested for playback; a receiver or website address "
+                    "might not be a stream. Device compatibility has not yet been verified."
+                ),
+            ),
         ),
         closing=(
             "With these four, you can bring almost any station into Quill Radio, "

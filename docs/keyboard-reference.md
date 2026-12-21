@@ -820,6 +820,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+N | Whats new | `radio.whats_new` |
 | Alt+Shift+O | Internet Radio: Play Random Station | `radio.play_random` |
 | Alt+Shift+P | Internet Radio: Go to Playing Station | `radio.go_to_playing_station` |
+| Alt+Shift+PageDown | Big Step Down | `radio.receiver_tune_big_down` |
+| Alt+Shift+PageUp | Big Step Up | `radio.receiver_tune_big_up` |
 | Alt+Shift+R | Internet Radio: Play Random Favorite | `radio.play_random_favorite` |
 | Alt+Shift+Right | Next song | `radio.next_song` |
 | Alt+Shift+T | Station timeshift | `radio.station_timeshift` |
@@ -841,24 +843,36 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+R | Record Station... | `radio.record_station` |
 | Ctrl+Alt+S | Find Streams from a Website... | `radio.find_streams` |
 | Ctrl+Alt+Shift+0 | Internet Radio: Search YouTube with Filters... | `radio.youtube_search_filters` |
+| Ctrl+Alt+Shift+1 | Tune to Frequency... | `radio.receiver_tune_to` |
+| Ctrl+Alt+Shift+2 | Previous Preset | `radio.receiver_preset_previous` |
+| Ctrl+Alt+Shift+3 | Next Preset | `radio.receiver_preset_next` |
 | Ctrl+Alt+Shift+7 | Internet Radio: YouTube Live Chat... | `radio.youtube_live_chat` |
 | Ctrl+Alt+Shift+8 | Internet Radio: YouTube Video Details... | `radio.youtube_video` |
 | Ctrl+Alt+Shift+9 | Internet Radio: Skip Sponsor Segments in YouTube Videos... | `radio.youtube_sponsorblock` |
 | Ctrl+Alt+Shift+A | Undo History... | `app.undo_history` |
 | Ctrl+Alt+Shift+D | Internet Radio: Download Preferences... | `radio.download_preferences` |
+| Ctrl+Alt+Shift+Delete | Previous Band | `radio.receiver_band_previous` |
+| Ctrl+Alt+Shift+Down | AM Step, 9 or 10 kHz | `radio.receiver_am_step` |
+| Ctrl+Alt+Shift+End | Highest Frequency | `radio.receiver_band_high` |
 | Ctrl+Alt+Shift+F | Upcoming... | `radio.upcoming` |
-| Ctrl+Alt+Shift+F10 | Export victor | `radio.export_victor` |
+| Ctrl+Alt+Shift+F10 | Export for Victor Reader Stream... | `radio.export_victor` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
-| Ctrl+Alt+Shift+F7 | Receivers | `radio.receivers` |
-| Ctrl+Alt+Shift+F8 | Pinned playback | `radio.pinned_playback` |
-| Ctrl+Alt+Shift+F9 | Mark live moment | `radio.mark_live_moment` |
+| Ctrl+Alt+Shift+F7 | Radio Receivers... | `radio.receivers` |
+| Ctrl+Alt+Shift+F8 | Pinned Listening... | `radio.pinned_playback` |
+| Ctrl+Alt+Shift+F9 | Mark Live Moment | `radio.mark_live_moment` |
 | Ctrl+Alt+Shift+G | Internet Radio: Update Station Catalog | `radio.update_catalog` |
+| Ctrl+Alt+Shift+Home | Lowest Frequency | `radio.receiver_band_low` |
 | Ctrl+Alt+Shift+I | Recording Settings... | `radio.recording_settings` |
+| Ctrl+Alt+Shift+Insert | Next Band | `radio.receiver_band_next` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
+| Ctrl+Alt+Shift+Left | Tune Down | `radio.receiver_tune_down` |
 | Ctrl+Alt+Shift+N | Import My Setup... | `app.import_setup` |
 | Ctrl+Alt+Shift+O | Internet Radio: Choose Browse Sources... | `radio.browse_sources` |
 | Ctrl+Alt+Shift+P | Recent Problems... | `app.recent_problems` |
+| Ctrl+Alt+Shift+PageDown | Previous Mode | `radio.receiver_mode_previous` |
+| Ctrl+Alt+Shift+PageUp | Next Mode | `radio.receiver_mode_next` |
+| Ctrl+Alt+Shift+Right | Tune Up | `radio.receiver_tune_up` |
 | Ctrl+Alt+Shift+S | Internet Radio: Station Catalog Status... | `radio.catalog_status` |
 | Ctrl+Alt+Shift+Up | Transport.set speed | `radio.transport.set_speed` |
 | Ctrl+Alt+Shift+V | Internet Radio: Forget Every Station's Own Volume... | `radio.forget_station_volumes` |
@@ -877,7 +891,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F5 | Describe the Video | `radio.describe_video` |
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+F9 | Start Watching for Changes | `radio.ai_watch_start` |
-| Ctrl+G | Go to | `radio.go_to` |
+| Ctrl+G | Go To... | `radio.go_to` |
 | Ctrl+K | Identify This Song | `radio.identify_song` |
 | Ctrl+L | Play Last Station | `radio.play_last` |
 | Ctrl+M | Radio: Mute/Unmute | `radio.mute_toggle` |
@@ -895,7 +909,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+B | Volume Boost | `radio.volume_boost` |
 | Ctrl+Shift+C | Transport.chapter list | `radio.transport.chapter_list` |
 | Ctrl+Shift+Down | Transport.speed down | `radio.transport.speed_down` |
-| Ctrl+Shift+F | Toggle playing favorite | `radio.toggle_playing_favorite` |
+| Ctrl+Shift+F | Add Playing Station to Favorites | `radio.toggle_playing_favorite` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+F9 | Stop Watching for Changes | `radio.ai_watch_stop` |
 | Ctrl+Shift+G | Transport.go to player | `radio.transport.go_to_player` |
@@ -1199,6 +1213,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+A | Ask How... | `github.workbench.ask_how` |
 | Alt+Shift+B | Compare With Previous | `github.workbench.compare_previous` |
 | Alt+Shift+F1 | Workbench Keys | `github.workbench.keys` |
+| Alt+Shift+F2 | Make a Key Card... | `github.workbench.make_key_card` |
 | Alt+Shift+Home | My GitHub | `github.workbench.go_my_github` |
 | Alt+Shift+T | Take the Tour | `github.workbench.tour` |
 | Alt+Up | Parent Node | `github.workbench.go_parent` |

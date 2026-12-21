@@ -17,7 +17,9 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from quill.core.radio.receiver_dial import band_from_static_data
 from quill.core.radio.receivers import (
+    ReceiverBand,
     ReceiverCache,
     ReceiverLiveState,
     RemoteReceiver,
@@ -155,3 +157,22 @@ def fm_dx_tune(address: str, mhz: Decimal) -> ReceiverLiveState:
             return state
         time.sleep(0.35)
     raise RuntimeError("The receiver did not confirm the tuned frequency.")
+
+
+def fm_dx_static_data(address: str) -> ReceiverBand | None:
+    """Read the server's own tuning limits from ``/static_data``, if it states them.
+
+    Called once, after the listener has consented to connect.  A missing,
+    unreadable or implausible answer is not an error: the caller falls back to
+    the standard FM band.
+    """
+    clean = address.rstrip("/")
+    try:
+        with httpx.Client(timeout=TIMEOUT_SECONDS, follow_redirects=False) as client:
+            response = client.get(f"{clean}/static_data")
+            response.raise_for_status()
+            if len(response.content) > MAX_BYTES:
+                return None
+            return band_from_static_data(response.json())
+    except (httpx.HTTPError, ValueError, OSError):
+        return None

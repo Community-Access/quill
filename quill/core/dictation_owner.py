@@ -481,7 +481,9 @@ def send_request(
         where.mkdir(parents=True, exist_ok=True)
         # Under the queue's lock, so the owner never renames the file away while
         # this line is half written, and in one write of the whole line (#2643).
-        with guarded_write(path, timeout_s=_QUEUE_LOCK_TIMEOUT_S):
+        # require_lock: a busy lock must be a refusal the sender can see, never an
+        # unlocked append that the owner's rename can swallow while we report True.
+        with guarded_write(path, timeout_s=_QUEUE_LOCK_TIMEOUT_S, require_lock=True):
             fd = os.open(str(path), os.O_WRONLY | os.O_APPEND | os.O_CREAT | _O_BINARY, 0o600)
             try:
                 os.write(fd, line)
@@ -535,7 +537,8 @@ def take_requests(*, folder: Path | None = None) -> list[Request]:
         return []
     try:
         # The senders' lock: a line being appended is never cut in half (#2643).
-        with guarded_write(path, timeout_s=_QUEUE_LOCK_TIMEOUT_S):
+        # Without it, leave the queue alone and try again on the next poll.
+        with guarded_write(path, timeout_s=_QUEUE_LOCK_TIMEOUT_S, require_lock=True):
             os.replace(path, mine)
     except OSError:
         return []
