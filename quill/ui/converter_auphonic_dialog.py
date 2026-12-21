@@ -317,7 +317,7 @@ class AuphonicDialog(wx.Dialog):
         """More Auphonic Options; OK keeps them for this submission."""
         from quill.ui.converter_auphonic_options_dialog import edit_more
 
-        self._extras = edit_more(self, self._extras, self._show_modal)
+        self._extras = edit_more(self, self.choices(), self._show_modal)
 
     def edit_tracks(self) -> None:
         """Multitrack Tracks: order, names, per-track settings and the final mix."""

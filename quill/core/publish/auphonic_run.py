@@ -46,6 +46,12 @@ from quill.core.publish.auphonic_plan import (
     tracks_choose_settings,
     uploads_for,
 )
+from quill.core.publish.auphonic_sync import parse_sync
+from quill.core.publish.auphonic_track_zip import (
+    AuphonicTrackZipError,
+    is_tracks_zip,
+    unpack_tracks,
+)
 
 SAVED = "saved"
 FAILED = "failed"
@@ -464,12 +470,20 @@ class Runner:
         notes = _save_shownotes(folder, name, status)
         if notes is not None:
             files = [*files, notes]
+        files, unpacked = _unpack_track_zips(files)
         self._forget(record)
         noun = "file" if len(files) == 1 else "files"
+        timing = ""
+        if record.mode == MULTITRACK:
+            timing = parse_sync(
+                getattr(status, "statistics", {}), getattr(status, "warnings", [])
+            ).words()
         return Outcome(
             name,
             SAVED,
-            f"{name}: {len(files)} {noun} saved in {folder}.{left}",
+            f"{name}: {len(files)} {noun} saved in {folder}.{left}"
+            + (f" {unpacked}" if unpacked else "")
+            + (f" {timing}" if timing else ""),
             files=list(files),
             left_out=left_out,
         )
@@ -521,6 +535,30 @@ def _save_shownotes(folder: Path, name: str, status: Any) -> Path | None:
     except (OSError, ValueError):
         return None  # the sound files are what matter; the report still lists them
     return target
+
+
+def _unpack_track_zips(files: list[Path]) -> tuple[list[Path], str]:
+    """Unpack any tracks zip among *files*; ``(files, sentence)``.
+
+    A zip that cannot be unpacked safely is kept as downloaded and the sentence
+    says why; the result is still saved, so this never fails the production.
+    """
+    out: list[Path] = []
+    notes: list[str] = []
+    for path in files:
+        if not is_tracks_zip(path):
+            out.append(path)
+            continue
+        try:
+            folder, tracks = unpack_tracks(path)
+        except AuphonicTrackZipError as error:
+            out.append(path)
+            notes.append(f"{said(error)} The zip is saved as it came, so you can open it yourself.")
+            continue
+        out.extend(tracks)
+        count = len(tracks)
+        notes.append(f"{count} processed track{'s' if count != 1 else ''} unpacked into {folder}.")
+    return out, " ".join(notes)
 
 
 def options_safe(name: str) -> str:

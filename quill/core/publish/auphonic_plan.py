@@ -24,6 +24,7 @@ from pathlib import Path
 from quill.core.publish import auphonic_options as options
 from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_options import CustomProcessing
+from quill.core.publish.auphonic_sync import speaker_line
 from quill.core.publish.auphonic_tracks import (
     AuphonicTrackSettingsError,
     MultitrackPlan,
@@ -90,6 +91,9 @@ class AuphonicChoices:
     #: one's name and settings. ``None`` is the default, one track per queued file.
     tracks: MultitrackPlan | None = None
     track_files: tuple[Path, ...] = ()
+    #: A multitrack production's processed tracks as one zip ("flac.zip" or
+    #: "wav.zip"), unpacked beside the final mix; "" asks for none (#2200 PR 4).
+    tracks_zip: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -228,6 +232,7 @@ def problem(choices: AuphonicChoices, eligible: list[Path]) -> str:
         chapters_edited=choices.chapters is not None,
         productions=1 if choices.mode == MULTITRACK else len(eligible),
         shownotes=choices.shownotes,
+        tracks=choices.tracks_zip if choices.mode == MULTITRACK else "",
     )
 
 
@@ -348,6 +353,7 @@ def production_body(
         choices.second_format,
         choices.transcript,
         chapters=choices.shownotes and choices.transcript,
+        tracks=choices.tracks_zip if tracks is not None else "",
     )
     if files:
         body["output_files"] = files
@@ -395,6 +401,9 @@ def describe_processing(choices: AuphonicChoices) -> str:
         if choices.second_format:
             label += " and " + OUTPUT_FORMATS.get(choices.second_format, choices.second_format)
         output = f"saved as {label} instead of the preset's outputs"
+        if choices.tracks_zip and choices.mode == MULTITRACK:
+            kind = options.TRACK_FILES_LABELS.get(choices.tracks_zip, choices.tracks_zip)
+            output += f", and every processed track as a separate {kind} file"
         if choices.transcript:
             language = options.language_label(choices.language)
             output += f", with captions and a transcript in {language}"
@@ -416,8 +425,13 @@ def confirmation_text(
     *,
     account: str = "",
     track_plan: MultitrackPlan | None = None,
+    warnings: Iterable[str] = (),
 ) -> str:
-    """Everything that will happen, before anything is uploaded."""
+    """Everything that will happen, before anything is uploaded.
+
+    *warnings* are sentences about things that may not work as hoped (a track
+    too short for Sync Tracks); they come first, so they are the first thing read.
+    """
     preset = choices.preset_label or "your account's default preset"
     count = len(eligible)
     lines = [
@@ -427,6 +441,9 @@ def confirmation_text(
         + " Auphonic's own terms decide how long it keeps them.",
         "",
     ]
+    heads_up = [text for text in warnings if text]
+    if heads_up:
+        lines += ["Before you send:", *[f"  {text}" for text in heads_up], ""]
     if choices.mode == MULTITRACK:
         lines.append(
             f"One multitrack production called {choices.title.strip()}, "
@@ -439,6 +456,11 @@ def confirmation_text(
             lines += [f"  Track {n}: {name}" for n, name in enumerate(names, 1)]
         folder = result_folder(dest, choices.title.strip())
         where = f"The final mix is saved in {folder}."
+        if choices.tracks_zip:
+            where += " The processed tracks are unpacked into a new folder beside it."
+        speakers = speaker_line(choices.tracks.ids if choices.tracks else track_ids(eligible))
+        if choices.transcript and speakers:
+            lines.append(speakers)
     else:
         noun = "production" if count == 1 else "productions"
         lines.append(f"{count} separate {noun}, one for each file, sent one at a time:")
