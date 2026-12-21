@@ -31,6 +31,7 @@ from typing import BinaryIO
 from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net_read import read_capped
+from quill.core.publish.auphonic_sync import production_notices
 from quill.core.safe_redirect import keep_credentials_here
 
 API_BASE = "https://auphonic.com/api"
@@ -46,6 +47,12 @@ class AuphonicError(CodedError):
     """An Auphonic call failed; the message is speakable."""
 
     code = "QUILL-PUBLISH-AUPHONIC-FAILED"
+
+
+class AuphonicCreditError(AuphonicError):
+    """Auphonic refused because the account is out of credits (unverified status, see _request)."""
+
+    code = "QUILL-PUBLISH-AUPHONIC-CREDITS"
 
 
 class AuphonicCancelled(AuphonicError):
@@ -140,6 +147,9 @@ class ProductionStatus:
     #: Generated show notes and chapters, when asked for (speech recognition).
     shownotes: dict[str, object] = field(default_factory=dict)
     chapters: list[dict[str, object]] = field(default_factory=list)
+    #: Kept as sent; auphonic_sync.parse_sync reads multitrack timing (UNVERIFIED).
+    statistics: dict[str, object] = field(default_factory=dict)
+    warnings: list[object] = field(default_factory=list)
 
     @property
     def done(self) -> bool:
@@ -215,7 +225,14 @@ def _request(
             detail = str(body.get("error_message", "")) if isinstance(body, dict) else ""
         except Exception:  # noqa: BLE001
             pass
-        raise AuphonicError(detail or f"Auphonic said {error.code}: {error.reason}") from error
+        message = detail or f"Auphonic said {error.code}: {error.reason}"
+        # UNVERIFIED: Auphonic's public pages read on 2026-12-21 do not name the
+        # status for "not enough credits". 402 (Payment Required) or an error
+        # message that says "credit" is treated as one; anything else is an
+        # ordinary failure, so a wrong guess only costs the queue-stop wording.
+        if error.code == 402 or "credit" in detail.lower():
+            raise AuphonicCreditError(message) from error
+        raise AuphonicError(message) from error
     except (urllib.error.URLError, TimeoutError, ssl.SSLError) as error:
         raise AuphonicError(f"Could not reach Auphonic: {error}") from error
 
@@ -356,6 +373,7 @@ def production_status(token: str, production_uuid: str) -> ProductionStatus:
     outputs = production.get("output_files")
     notes = production.get("shownotes")
     marks = production.get("chapters")
+    stats = production.get("statistics")
     return ProductionStatus(
         uuid=production_uuid,
         status=int(production.get("status", -1) or -1),
@@ -365,6 +383,8 @@ def production_status(token: str, production_uuid: str) -> ProductionStatus:
         else [],
         shownotes=notes if isinstance(notes, dict) else {},
         chapters=[c for c in marks if isinstance(c, dict)] if isinstance(marks, list) else [],
+        statistics=stats if isinstance(stats, dict) else {},
+        warnings=production_notices(production),
     )
 
 
@@ -457,7 +477,12 @@ _AUDIO_RESULT_ENDINGS = frozenset({"mp3", "ogg", "oga", "opus", "m4a", "aac", "f
 #: Captions and a transcript (post-MVP): plain-text results kept beside the
 #: sound, by format and ending; speech data, statistics and images are not.
 _TEXT_RESULT_FORMATS = frozenset({"subtitle", "transcript", "chaps"})
+
+
 _TEXT_RESULT_ENDINGS = frozenset({"srt", "vtt", "webvtt", "txt", "html", "chapters.txt"})
+#: The zip of processed tracks (UNVERIFIED names); see auphonic_track_zip.
+TRACKS_FORMAT = "tracks"
+_TRACKS_ENDINGS = frozenset({"flac.zip", "wav.zip", "zip"})
 #: The host every result is downloaded from.
 _RESULT_HOST = "auphonic.com"
 
@@ -536,7 +561,8 @@ def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:
             ending = name.rsplit(".", 1)[-1].lower() if "." in name else ""
         audio = fmt in _AUDIO_RESULT_FORMATS if fmt else ending in _AUDIO_RESULT_ENDINGS
         text = fmt in _TEXT_RESULT_FORMATS and ending in _TEXT_RESULT_ENDINGS
-        if (audio or text) and is_result_url(str(output.get("download_url", ""))):
+        tracks = fmt == TRACKS_FORMAT and ending in _TRACKS_ENDINGS
+        if (audio or text or tracks) and is_result_url(str(output.get("download_url", ""))):
             kept.append(output)
     left_out = len(status.output_files) - len(kept)
     return (
@@ -547,6 +573,8 @@ def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:
             kept,
             shownotes=status.shownotes,
             chapters=status.chapters,
+            statistics=status.statistics,
+            warnings=status.warnings,
         ),
         left_out,
     )

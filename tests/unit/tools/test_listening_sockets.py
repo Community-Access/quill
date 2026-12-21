@@ -29,6 +29,7 @@ _LISTENERS: dict[str, str] = {
     "core/radio/youtube_oauth.py": "loopback: OAuth redirect listener",
     "core/scribe/auth.py": "loopback: sign-in redirect, 127.0.0.1 literal",
     "core/spotify/auth_callback.py": "loopback: OAuth redirect listener",
+    "io/fmdx_audio.py": "loopback: remote-receiver audio relay to the player, 127.0.0.1 literal",
     "core/spotify/diagnostics.py": "loopback: a port probe, 127.0.0.1 literal, closed at once",
     "core/wordpress/signin_loopback.py": "loopback: LOOPBACK_HOST",
     "core/wordpress/workbench_practice_process.py": "loopback: LOOPBACK_HOST port probe",

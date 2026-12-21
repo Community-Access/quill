@@ -103,6 +103,23 @@ def account_details(token: str) -> AccountDetails:
     return parse_account(auphonic._json(f"{API_BASE}/user.json", token))
 
 
+def credit_balance(token: str) -> float | None:
+    """Credits left in hours, or ``None`` when Auphonic does not say.
+
+    Unlike ``auphonic.account_info`` (which shows ``0`` for a missing field), an
+    absent or unreadable balance is *unknown*: the credit gate must never
+    treat "not supplied" as "none left".
+    """
+    user = auphonic._json(f"{API_BASE}/user.json", token).get("data")
+    value = user.get("credits") if isinstance(user, dict) else None
+    if value is None or isinstance(value, bool) or value == "":
+        return None
+    try:
+        return float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+
+
 def parse_productions(data: dict[str, object]) -> list[RemoteProduction]:
     """``productions.json``'s list as :class:`RemoteProduction` rows (pure)."""
     rows = data.get("data")

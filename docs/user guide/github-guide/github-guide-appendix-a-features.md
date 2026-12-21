@@ -120,6 +120,23 @@ does not have" that part, with the server's name and version, and sends
 nothing more for it. Enterprise accounts, and administering the server
 itself, are not part of the Workbench.
 
+## What the Workbench does not do
+
+These are limits of what GitHub offers or of what is built, so you are not left
+looking for a command that is not there:
+
+- **Pronouns on your own profile.** GitHub gives programs no way to read or
+  set them. Set them on github.com.
+- **Wiki pages.** GitHub has no wiki API, so the Workbench works on a git copy
+  of the wiki, which needs Git. A brand-new wiki exists only after its first
+  page is saved on GitHub's site. See Chapter 7.
+- **Merge queues.** Repository > Merge Queue shows the default branch's queue,
+  not other branches' queues.
+- **Git LFS import, OpenID Connect claim settings, and moving a whole account
+  or organization.** These are one-off jobs done on GitHub's site.
+- **Features of a plan you do not have.** A command that needs an organization
+  or a Copilot plan is greyed, and What Can I Do Here? (`Shift+F1`) says why.
+
 ## Outside GitHub
 
 Two commands read something other than GitHub, and both say so first:

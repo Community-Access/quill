@@ -90,6 +90,10 @@ class ReceiverLiveState:
     station_name: str = ""
     signal_dbm: Decimal | None = None
     mono: bool | None = None
+    #: Receive mode key (``"usb"``) and the unit the signal figure is in, for
+    #: receivers that report them (KiwiSDR does; FM-DX does not).
+    mode: str = ""
+    signal_unit: str = ""
 
 
 def public_https_address(value: object) -> str:
@@ -157,8 +161,12 @@ def filter_receivers(
     return tuple(found)
 
 
-def parse_frequency(value: str) -> Decimal | None:
-    """Parse MHz, kHz, or a decimal MHz frequency without changing precision silently."""
+def parse_frequency(value: str, *, default_khz: bool = False) -> Decimal | None:
+    """Parse MHz, kHz, or a decimal MHz frequency without changing precision silently.
+
+    A bare number is MHz, or kHz when *default_khz* is set (shortwave dials are
+    read in kHz: ``7200`` means 7.2 MHz there).
+    """
     text = " ".join(str(value or "").strip().lower().replace(",", "").split())
     if not text:
         return None
@@ -176,6 +184,8 @@ def parse_frequency(value: str) -> Decimal | None:
         multiplier = Decimal("0.000001")
     else:
         text = text.strip()
+        if default_khz:
+            multiplier = Decimal("0.001")
     try:
         mhz = Decimal(text) * multiplier
     except (InvalidOperation, ValueError):
@@ -326,7 +336,7 @@ def parse_kiwi_payload(payload: object) -> tuple[RemoteReceiver, ...]:
                 band=ReceiverBand(
                     minimum,
                     maximum,
-                    ("AM", "LSB", "USB", "CW", "NFM"),
+                    ("AM", "AMN", "SAM", "LSB", "USB", "CW", "CWN", "NFM", "NBFM"),
                 ),
             )
         )

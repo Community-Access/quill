@@ -18,6 +18,11 @@ from __future__ import annotations
 import html
 from collections.abc import Callable
 
+from quill.core.retention_limits import (
+    MAX_EMBED_DEPTH,
+    MAX_EMBED_EXPANSIONS,
+    MAX_EMBED_OUTPUT_CHARS,
+)
 from quill.core.vault.links import WikiLink, parse_links
 from quill.core.vault.resolve import Resolver, resolve_link
 from quill.core.vault.vault import Vault
@@ -122,6 +127,16 @@ def resolve_embed_content(
     return text.strip()
 
 
+class _EmbedBudget:
+    """What one expansion run has spent: embeds inlined and characters produced."""
+
+    __slots__ = ("chars", "expansions")
+
+    def __init__(self) -> None:
+        self.expansions = 0
+        self.chars = 0
+
+
 def expand_embeds(
     text: str,
     vault: Vault,
@@ -129,6 +144,8 @@ def expand_embeds(
     current_path: str,
     *,
     _seen: frozenset[str] = frozenset(),
+    _budget: _EmbedBudget | None = None,
+    _depth: int = 0,
 ) -> str:
     """Replace `![[...]]` embeds with the target's content, recursively (cycle-safe).
 
@@ -136,7 +153,14 @@ def expand_embeds(
     of recursing forever. Non-embed `[[...]]` links are left untouched (they are resolved
     separately by :func:`render_links_html`). Feeds preview, compile/export, and
     "speak embed at cursor".
+
+    Bounded (#4713 Row 30): nesting stops at ``MAX_EMBED_DEPTH`` notes, a run inlines at
+    most ``MAX_EMBED_EXPANSIONS`` embeds and ``MAX_EMBED_OUTPUT_CHARS`` characters. Past a
+    limit the embed is left as a visible ``[embed not expanded: ...]`` line saying which
+    limit, never silently dropped and never unbounded work (a cycle-free diamond of notes
+    that each embed the next twice would otherwise double at every level).
     """
+    budget = _budget if _budget is not None else _EmbedBudget()
     pieces: list[str] = []
     cursor = 0
     for link in parse_links(text):
@@ -148,11 +172,34 @@ def expand_embeds(
             pieces.append(f"[missing embed: {link.target}]")
         elif target.path in _seen or target.path == current_path:
             pieces.append(f"[circular embed: {link.target}]")
+        elif _depth >= MAX_EMBED_DEPTH:
+            pieces.append(
+                f"[embed not expanded: {link.target} is nested more than "
+                f"{MAX_EMBED_DEPTH} notes deep]"
+            )
+        elif budget.expansions >= MAX_EMBED_EXPANSIONS:
+            pieces.append(
+                f"[embed not expanded: {link.target}; a note may expand at most "
+                f"{MAX_EMBED_EXPANSIONS} embeds]"
+            )
+        elif budget.chars >= MAX_EMBED_OUTPUT_CHARS:
+            pieces.append(
+                f"[embed not expanded: {link.target}; the expanded note reached its "
+                f"{MAX_EMBED_OUTPUT_CHARS:,} character limit]"
+            )
         else:
+            budget.expansions += 1
             title = vault.notes[target.path].title if target.path in vault.notes else link.target
             content = resolve_embed_content(vault, target.path, link.heading, link.block)
+            budget.chars += len(content)
             inner = expand_embeds(
-                content, vault, resolver, target.path, _seen=_seen | {current_path, target.path}
+                content,
+                vault,
+                resolver,
+                target.path,
+                _seen=_seen | {current_path, target.path},
+                _budget=budget,
+                _depth=_depth + 1,
             )
             pieces.append(f"<!-- embedded from {title} -->\n{inner}\n<!-- end embed -->")
         cursor = link.end

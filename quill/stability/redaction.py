@@ -139,7 +139,9 @@ _JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9
 
 # URL userinfo (https://user:password@host/...) — private podcast feeds embed
 # credentials this way for playback engines that only take a URL string.
-_URL_USERINFO_RE = re.compile(r"(\bhttps?://)[^/\s@]+@")
+# icecast://source:password@host/mount is how FFmpeg names a stream server (#4715
+# E1-8), so a stream URL's login is cut like a web address's.
+_URL_USERINFO_RE = re.compile(r"(\b(?:https?|icecast|icy|shout|rtmps?|rtsp|ftps?)://)[^/\s@]+@")
 
 # Browser sign-in cookies (Quill Radio's "Use my YouTube sign-in"): Quill
 # never writes one anywhere, and these make sure a yt-dlp debug line or a
