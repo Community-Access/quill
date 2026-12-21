@@ -1,6 +1,6 @@
-"""Listening to and tuning a remote FM-DX receiver from inside Quill Radio.
+"""Listening to and tuning a remote receiver (FM-DX, KiwiSDR) from inside Quill Radio.
 
-Phase 1 of #5028.  One :class:`ReceiverListening` per Radio window, reached
+Phases 1 and 2 of #5028.  One :class:`ReceiverListening` per Radio window, reached
 through :func:`session_for`.  It owns the *session*: which receiver, the dial,
 the loopback audio relay, and the generation counter that drops a stale answer.
 The audio itself plays through the ordinary ``RadioPlayerController`` as a
@@ -17,6 +17,9 @@ Rules this keeps (see the issue's "Is it allowed?"):
 * A held arrow key moves the dial and sends one command once it settles.
 * Everything off the UI thread runs on the task manager; results come back
   through ``wx.CallAfter`` and are dropped when a newer request exists.
+* The protocol is an adapter's business (``quill.io.receiver_adapters``): the
+  session asks it to prepare (probe, open, report a refusal as a plain reason)
+  and to tune, and keeps the dial, the mode and the announcements itself.
 * What is spoken goes through ``host._announce`` (spoken and brailled), and
   only what the screen reader does not already say.
 """
@@ -24,14 +27,31 @@ Rules this keeps (see the issue's "Is it allowed?"):
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from decimal import Decimal
 from typing import Any
 
 import wx
 
 from quill.core.paths import app_data_dir
+from quill.core.radio.hf_dial import (
+    AM_STEPS_KHZ,
+    DEFAULT_AM_STEP_KHZ,
+    bands_for,
+    dial_for,
+    format_khz,
+    mode_profile,
+    next_mode,
+    parse_tune_text,
+    step_band,
+)
 from quill.core.radio.models import RadioStation
+from quill.core.radio.receiver_adapter import (
+    PreparedReceiver,
+    ReceiverAdapter,
+    ReceiverRefused,
+    TuneRequest,
+)
 from quill.core.radio.receiver_dial import (
     SETTLE_MS,
     FrequencyDial,
@@ -46,7 +66,6 @@ from quill.core.radio.receivers import (
     ReceiverAccess,
     ReceiverBand,
     ReceiverLiveState,
-    ReceiverType,
     RemoteReceiver,
     parse_frequency,
     preview_tuning,
@@ -56,15 +75,6 @@ __all__ = ["ReceiverListening", "session_for"]
 
 _NOT_LISTENING = "Listen to a receiver first. Choose one in Radio Receivers."
 _NO_GUEST_TUNING = "Guests cannot tune this receiver, so it only plays."
-
-
-@dataclass(frozen=True, slots=True)
-class _Prepared:
-    access: ReceiverAccess
-    state: ReceiverLiveState | None
-    band: ReceiverBand | None
-    url: str
-    relay: Any
 
 
 def session_for(host: Any) -> ReceiverListening:
@@ -91,7 +101,11 @@ class ReceiverListening:
         self._data_dir = data_dir
         self.receiver: RemoteReceiver | None = None
         self.dial: FrequencyDial | None = None
-        self._relay: Any = None
+        self._adapter: ReceiverAdapter | None = None
+        self._prepared: PreparedReceiver | None = None
+        #: Receive mode key on a shortwave receiver (``"usb"``); empty on FM-DX.
+        self.mode = ""
+        self.am_step_khz = DEFAULT_AM_STEP_KHZ
         self._url = ""
         self._settle: Any = None
         self._generation = 0
@@ -125,9 +139,8 @@ class ReceiverListening:
                 ok(result)
                 return
             # Superseded while it ran: release anything it opened.
-            leftover = getattr(result, "relay", None)
-            if leftover is not None:
-                leftover.stop()
+            if isinstance(result, PreparedReceiver):
+                result.release()
 
         def _ok(_operation: str, result: Any) -> None:
             wx.CallAfter(_arrived, result)
@@ -167,7 +180,10 @@ class ReceiverListening:
         if not can_listen:
             self._say(reason)
             return False
-        if receiver.receiver_type is not ReceiverType.FM_DX:
+        from quill.io.receiver_adapters import adapter_for
+
+        adapter = adapter_for(receiver.receiver_type)
+        if adapter is None:
             self._say(
                 f"Playing {receiver.receiver_type.value} receivers inside Radio is not "
                 "available yet. Open the receiver website to listen."
@@ -185,39 +201,16 @@ class ReceiverListening:
         self._say(f"Connecting to {receiver.name}...")
         self._submit(
             "radio-receiver-listen",
-            lambda **_kw: self._prepare(receiver),
-            lambda prepared: self._begin(receiver, prepared),
+            # Off the UI thread: the adapter probes, opens and may refuse.
+            lambda **_kw: adapter.prepare(receiver),
+            lambda prepared: self._begin(receiver, adapter, prepared),
             self._listen_failed,
         )
         return True
 
-    def _prepare(self, receiver: RemoteReceiver) -> _Prepared:
-        """Off the UI thread: probe access, read live state and band, open the relay."""
-        from quill.io.fmdx_audio import FmDxAudioRelay
-        from quill.io.radio_receivers import (
-            fm_dx_guest_access,
-            fm_dx_live_state,
-            fm_dx_static_data,
-        )
-
-        probed = fm_dx_guest_access(receiver.address)
-        state: ReceiverLiveState | None
-        try:
-            state = fm_dx_live_state(receiver.address)
-        except (OSError, ValueError, RuntimeError):
-            state = None
-        band = fm_dx_static_data(receiver.address)
-        relay = FmDxAudioRelay()
-        url = relay.start(receiver.address)
-        # A fresh probe can grant tuning only to a receiver not already marked
-        # listen-only by its operator notes; it never upgrades such a mark.
-        if probed == "allowed" and receiver.access is not ReceiverAccess.LISTEN_ONLY:
-            access = ReceiverAccess.ALLOWED
-        else:
-            access = ReceiverAccess.LISTEN_ONLY
-        return _Prepared(access, state, band, url, relay)
-
-    def _begin(self, receiver: RemoteReceiver, prepared: _Prepared) -> None:
+    def _begin(
+        self, receiver: RemoteReceiver, adapter: ReceiverAdapter, prepared: PreparedReceiver
+    ) -> None:
         resolved = replace(
             receiver,
             access=prepared.access,
@@ -225,14 +218,18 @@ class ReceiverListening:
         )
         self.receiver = resolved
         self._url = prepared.url
-        self._relay = prepared.relay
+        self._adapter = adapter
+        self._prepared = prepared
+        self.mode = prepared.mode
         band = resolved.band
         start = (
             prepared.state.frequency_mhz
             if prepared.state is not None and prepared.state.frequency_mhz is not None
             else None
         )
-        if band is not None:
+        if adapter.khz_dial and band is not None and start is not None:
+            self.dial = dial_for(start, band, self.mode, am_step_khz=self.am_step_khz)
+        elif band is not None:
             self.dial = FrequencyDial(
                 start if start is not None else band.minimum_mhz,
                 band.minimum_mhz,
@@ -248,7 +245,7 @@ class ReceiverListening:
             station_uuid=f"receiver:{receiver.identity}",
             homepage=receiver.website,
             source="Remote receiver",
-            tags=("remote receiver", "FM-DX"),
+            tags=("remote receiver", adapter.tag),
         )
         controller = getattr(self._host, "_radio_controller", None)
         if controller is None:
@@ -265,6 +262,10 @@ class ReceiverListening:
     def _listen_failed(self, error: BaseException) -> None:
         self._teardown()
         text = str(error).strip() or "The receiver could not be reached."
+        if isinstance(error, ReceiverRefused):
+            # A refusal is already a whole sentence with its own next step.
+            self._say(f"Could not listen: {text}")
+            return
         self._say(f"Could not listen: {text} Choose another receiver, or try again later.")
 
     def stop(self) -> None:
@@ -287,9 +288,11 @@ class ReceiverListening:
             except (RuntimeError, AttributeError):
                 pass
             self._settle = None
-        relay, self._relay = self._relay, None
-        if relay is not None:
-            relay.stop()
+        prepared, self._prepared = self._prepared, None
+        if prepared is not None:
+            prepared.release()
+        self._adapter = None
+        self.mode = ""
         self.receiver = None
         self.dial = None
         self._url = ""
@@ -300,6 +303,21 @@ class ReceiverListening:
 
     # -- tuning -------------------------------------------------------------
 
+    @property
+    def khz_dial(self) -> bool:
+        """True on a shortwave receiver, whose dial is read and typed in kHz."""
+        return bool(self._adapter is not None and self._adapter.khz_dial)
+
+    def _fmt(self, mhz: Decimal) -> str:
+        return format_khz(mhz) if self.khz_dial else format_frequency(mhz)
+
+    def dial_text(self) -> str:
+        """The dial as the Frequency box holds it: kHz on shortwave, MHz on FM."""
+        if self.dial is None:
+            return ""
+        value = self.dial.frequency_mhz * 1000 if self.khz_dial else self.dial.frequency_mhz
+        return f"{value.normalize():f}"
+
     def _ready(self) -> bool:
         if not self.listening or self.receiver is None or self.dial is None:
             self._say(_NOT_LISTENING)
@@ -309,14 +327,26 @@ class ReceiverListening:
             return False
         return True
 
+    def _rebuild(self, mhz: Decimal, mode: str) -> None:
+        """Re-seat the dial on *mhz* with *mode*'s step grid, inside the same band."""
+        if self.dial is None:
+            return
+        profile = mode_profile(mode)
+        if self.khz_dial and profile is not None:
+            band = ReceiverBand(self.dial.minimum_mhz, self.dial.maximum_mhz)
+            self.mode = profile.key
+            self.dial = dial_for(mhz, band, self.mode, am_step_khz=self.am_step_khz)
+        else:
+            self.dial = replace(self.dial, frequency_mhz=mhz)
+
     def step(self, direction: int, *, big: bool = False) -> None:
         """Move the dial; the tune is sent once the key has been left alone."""
         if not self._ready() or self.dial is None:
             return
-        moved, at_edge = self.dial.moved(direction, big=big)
+        moved, _at_edge = self.dial.moved(direction, big=big)
         if moved == self.dial:
             edge = "top" if direction > 0 else "bottom"
-            self._say(f"{edge.capitalize()} of the band, {format_frequency(moved.frequency_mhz)}.")
+            self._say(f"{edge.capitalize()} of the band, {self._fmt(moved.frequency_mhz)}.")
             return
         self.dial = moved
         self._pending_label = ""
@@ -329,6 +359,42 @@ class ReceiverListening:
         self._pending_label = ""
         self._settle_then_commit()
 
+    def mode_step(self, direction: int) -> None:
+        """Next or previous receive mode (AM, USB, LSB, CW ...); one tune once settled."""
+        if not self._ready() or self.dial is None:
+            return
+        if not self.khz_dial:
+            self._say("This receiver has a single mode.")
+            return
+        self._rebuild(self.dial.frequency_mhz, next_mode(self.mode, direction))
+        self._pending_label = ""
+        self._settle_then_commit()
+
+    def band_step(self, direction: int) -> None:
+        """Jump to the next or previous broadcast or amateur band the receiver covers."""
+        if not self._ready() or self.receiver is None or self.dial is None:
+            return
+        if not self.khz_dial:
+            self._say("Band jumps are for shortwave receivers.")
+            return
+        bands = bands_for(ReceiverBand(self.dial.minimum_mhz, self.dial.maximum_mhz))
+        band = step_band(self.dial.frequency_mhz, direction, bands)
+        if band is None:
+            edge = "last" if direction > 0 else "first"
+            self._say(f"That is the {edge} band this receiver covers.")
+            return
+        self._rebuild(band.low_khz / 1000, band.mode)
+        self._pending_label = band.name.capitalize()
+        self._settle_then_commit()
+
+    def toggle_am_step(self) -> None:
+        """Switch broadcast AM between the 9 kHz and 10 kHz grids (regional)."""
+        index = AM_STEPS_KHZ.index(self.am_step_khz) if self.am_step_khz in AM_STEPS_KHZ else 0
+        self.am_step_khz = AM_STEPS_KHZ[(index + 1) % len(AM_STEPS_KHZ)]
+        if self.dial is not None and self.khz_dial:
+            self._rebuild(self.dial.frequency_mhz, self.mode)
+        self._say(f"AM steps are {self.am_step_khz} kilohertz.")
+
     def _settle_then_commit(self) -> None:
         if self._settle is not None:
             try:
@@ -337,11 +403,13 @@ class ReceiverListening:
                 pass
         self._settle = self._schedule(SETTLE_MS, self._commit)
 
-    def tune_to(self, mhz: Decimal) -> bool:
+    def tune_to(self, mhz: Decimal, mode: str | None = None) -> bool:
         """A deliberate frequency (typed and confirmed): refused or sent at once."""
         if not self._ready() or self.receiver is None or self.dial is None:
             return False
-        preview = preview_tuning(self.receiver, mhz)
+        profile = mode_profile(mode) if mode else None
+        wanted = profile.key if profile is not None else self.mode
+        preview = preview_tuning(self.receiver, mhz, mode=(wanted or "FM").upper())
         if not preview.can_apply:
             self._say(preview.reason)
             return False
@@ -349,7 +417,7 @@ class ReceiverListening:
         if refusal:
             self._say(refusal)
             return False
-        self.dial = replace(self.dial, frequency_mhz=mhz)
+        self._rebuild(mhz, wanted)
         self._pending_label = ""
         self._commit()
         return True
@@ -360,11 +428,14 @@ class ReceiverListening:
             return
         from quill.ui.dialog_contract import show_modal_dialog
 
+        if self.khz_dial:
+            question = (
+                "Frequency in kHz, then a mode if you like, for example 7200 LSB or 9.7 MHz AM:"
+            )
+        else:
+            question = "Frequency in MHz, for example 98.5 or 98500 kHz:"
         dialog = wx.TextEntryDialog(
-            self._host.frame,
-            "Frequency in MHz, for example 98.5 or 98500 kHz:",
-            "Tune to Frequency",
-            value=f"{self.dial.frequency_mhz.normalize():f}",
+            self._host.frame, question, "Tune to Frequency", value=self.dial_text()
         )
         try:
             if show_modal_dialog(dialog, "Tune to Frequency") != wx.ID_OK:
@@ -372,11 +443,14 @@ class ReceiverListening:
             text = dialog.GetValue()
         finally:
             dialog.Destroy()
-        mhz = parse_frequency(text)
+        if self.khz_dial:
+            mhz, mode = parse_tune_text(text, khz_dial=True)
+        else:
+            mhz, mode = parse_frequency(text), None
         if mhz is None:
             self._say("Enter a valid frequency, such as 88.1 MHz or 7100 kHz.")
             return
-        self.tune_to(mhz)
+        self.tune_to(mhz, mode)
 
     def preset_step(self, direction: int) -> None:
         """Recall the next or previous saved preset for this receiver."""
@@ -397,22 +471,27 @@ class ReceiverListening:
         if refusal:
             self._say(f"Preset {chosen.name}: {refusal}")
             return
-        self.dial = replace(self.dial, frequency_mhz=chosen.frequency_mhz)
+        self._rebuild(chosen.frequency_mhz, chosen.mode if self.khz_dial else "")
         self._pending_label = f"Preset {chosen.name}"
         self._settle_then_commit()
 
     def _commit(self) -> None:
         self._settle = None
-        if self.receiver is None or self.dial is None or not self.listening:
+        adapter, prepared = self._adapter, self._prepared
+        if (
+            self.receiver is None
+            or self.dial is None
+            or adapter is None
+            or prepared is None
+            or not self.listening
+        ):
             return
-        address = self.receiver.address
-        target = self.dial.frequency_mhz
+        receiver = self.receiver
+        request = TuneRequest(self.dial.frequency_mhz, self.mode)
         label = self._pending_label
 
         def _work(**_kw: object) -> ReceiverLiveState:
-            from quill.io.radio_receivers import fm_dx_tune
-
-            return fm_dx_tune(address, target)
+            return adapter.tune(receiver, prepared, request)
 
         def _ok(state: ReceiverLiveState) -> None:
             sentence = tuned_sentence(state)

@@ -582,5 +582,17 @@ RADIO_EGRESS: dict[str, str] = {
 #   set, a resume the user accepted) and same ffmpeg as the recording itself;
 #   never for HLS or YouTube, and never when the recording is not of an
 #   http(s) stream. Also used, with no network at all, on the recorded files.
+# ---------------------------------------------------------------------------
+# KiwiSDR audio and tuning (#5028 phase 2) -- a WebSocket, invisible to this scanner
+# ---------------------------------------------------------------------------
+# quill/io/kiwisdr_audio.py::KiwiConnection.open
+#   One guest WebSocket to <receiver>/<timestamp>/SND, opened by Listen only after
+#   the Connect to Receiver dialog (default Don't Connect) or a remembered Connect.
+#   Sends only the protocol's own commands: a password-less guest login, the audio
+#   rate, SET mod/freq, SET keepalive and an Origin; no account, cookie, file or
+#   credential. Receives untrusted SND frames (PCM or IMA ADPCM, 64 KB bound) that
+#   become WAV for the loopback relay; MSG refusals are spoken as plain sentences,
+#   all else is dropped. Closed when the stream ends; six opens a minute at most.
+#   Refused in Safe Mode.
 
 __all__ = ["RADIO_EGRESS"]

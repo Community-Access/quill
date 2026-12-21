@@ -55,8 +55,8 @@ PURPOSES: dict[str, str] = {
     "Radio Receivers": (
         "Browse remote radio receivers by place, country, call sign or name, "
         "and see how each can be reached. Nothing plays until you ask: Listen "
-        "plays an FM-DX receiver inside Radio after you confirm the connection, "
-        "and Up and Down in the Frequency box then tune it. Preview reviews a "
+        "plays an FM-DX or KiwiSDR receiver inside Radio after you confirm the "
+        "connection, and Up and Down in the Frequency box then tune it. Preview reviews a "
         "tuning change without touching the audio, Apply makes it, and Save "
         "Preset keeps a frequency, mode and filter for that receiver."
     ),

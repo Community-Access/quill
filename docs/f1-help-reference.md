@@ -144,7 +144,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
 
-**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver.
+**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX or KiwiSDR receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver.
 
 **Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
@@ -365,7 +365,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 - `self._access`: Filter results by unknown, listen-only, allowed or denied tuning access.
 - `self._results`: Highlighted receiver name, location, type and tuning access.
 - `self._details`: Operator notes, source, website, access, session limits and saved presets.
-- `self._frequency`: Enter a frequency in MHz or kHz, then preview and apply it.
+- `self._frequency`: Enter a frequency, then preview and apply it. A shortwave receiver reads a bare number as kilohertz, an FM receiver as megahertz; add kHz or MHz to say.
 - `self._mode`: Choose a receive mode advertised by the selected receiver.
 - `self._preview_tune`: Review the frequency without changing current audio.
 - `self._apply_tune`: Apply a previously previewed tuning change after permission confirmation.
@@ -376,7 +376,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 - `close_button`: Close the receiver browser. Playback is not changed.
 #### ListenControls (`quill/ui/radio/receiver_listen_controls.py`)
 
-- `self.listen`: Play the highlighted receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
+- `self.listen`: Play the highlighted FM-DX or KiwiSDR receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
 - `self.stop`: Stop listening to the receiver and release its connection.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 

@@ -520,11 +520,11 @@ this window is open; F11 fills the screen and Escape leaves full
 screen.</p>
 <p><strong>Radio Receivers.</strong> Browse remote radio receivers by
 place, country, call sign or name, and see how each can be reached.
-Nothing plays until you ask: Listen plays an FM-DX receiver inside Radio
-after you confirm the connection, and Up and Down in the Frequency box
-then tune it. Preview reviews a tuning change without touching the
-audio, Apply makes it, and Save Preset keeps a frequency, mode and
-filter for that receiver.</p>
+Nothing plays until you ask: Listen plays an FM-DX or KiwiSDR receiver
+inside Radio after you confirm the connection, and Up and Down in the
+Frequency box then tune it. Preview reviews a tuning change without
+touching the audio, Apply makes it, and Save Preset keeps a frequency,
+mode and filter for that receiver.</p>
 <p><strong>Radio Recordings.</strong> Everything you have recorded,
 live: the capture being written right now with its size growing, every
 finished file newest first, and upcoming scheduled recordings. Enter
@@ -1023,8 +1023,9 @@ allowed or denied tuning access.</li>
 type and tuning access.</li>
 <li><code>self._details</code>: Operator notes, source, website, access,
 session limits and saved presets.</li>
-<li><code>self._frequency</code>: Enter a frequency in MHz or kHz, then
-preview and apply it.</li>
+<li><code>self._frequency</code>: Enter a frequency, then preview and
+apply it. A shortwave receiver reads a bare number as kilohertz, an FM
+receiver as megahertz; add kHz or MHz to say.</li>
 <li><code>self._mode</code>: Choose a receive mode advertised by the
 selected receiver.</li>
 <li><code>self._preview_tune</code>: Review the frequency without
@@ -1046,9 +1047,9 @@ not changed.</li>
 id="listencontrols-quilluiradioreceiver_listen_controlspy">ListenControls
 (<code>quill/ui/radio/receiver_listen_controls.py</code>)</h4>
 <ul>
-<li><code>self.listen</code>: Play the highlighted receiver inside
-Radio. You are asked before the first connection. Then Up and Down in
-the Frequency box tune it.</li>
+<li><code>self.listen</code>: Play the highlighted FM-DX or KiwiSDR
+receiver inside Radio. You are asked before the first connection. Then
+Up and Down in the Frequency box tune it.</li>
 <li><code>self.stop</code>: Stop listening to the receiver and release
 its connection.</li>
 </ul>

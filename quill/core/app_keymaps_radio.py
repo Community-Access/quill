@@ -72,6 +72,17 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.receiver_tune_to": "Ctrl+Alt+Shift+F12",
     "radio.receiver_preset_next": "Ctrl+Alt+Shift+R",
     "radio.receiver_preset_previous": "Ctrl+Alt+Shift+Q",
+    # Shortwave (#5028 phase 2): mode and band for a KiwiSDR. Shift+PageUp and
+    # PageDown with Ctrl+Alt are the mode ring, beside Ctrl+Alt+PageUp and Down
+    # (the big dial step), because both move the dial by a larger unit; the band
+    # jumps are Insert (next) and Delete (previous) and AM step is Down, the keys
+    # left free on this bar once every letter was taken. Band and AM step are
+    # once-a-session choices (rule 9: *a* key, not a short one).
+    "radio.receiver_mode_next": "Ctrl+Alt+Shift+PageUp",
+    "radio.receiver_mode_previous": "Ctrl+Alt+Shift+PageDown",
+    "radio.receiver_band_next": "Ctrl+Alt+Shift+Insert",
+    "radio.receiver_band_previous": "Ctrl+Alt+Shift+Delete",
+    "radio.receiver_am_step": "Ctrl+Alt+Shift+Down",
     # Saving whatever is playing. It lived only on a button until
     # 2026-08-21, so it had no key and no menu home at all. Beside
     # Ctrl+Shift+M so the favorites pair is one thing to remember;

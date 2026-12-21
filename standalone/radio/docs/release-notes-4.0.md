@@ -1315,6 +1315,16 @@ with one spoken result after you stop pressing. **Station > Receiver Dial**
 does the same with the window closed. Receivers that do not let guests tune
 still play.
 
+**Listen to a KiwiSDR shortwave receiver inside Radio.** Listen now plays
+KiwiSDR receivers too, as a guest with no account or password, after the same
+Connect to Receiver question (default Don't Connect). If every listener slot is
+taken, or the receiver wants a password, Radio says why in one sentence and
+nothing plays. Tune in kilohertz with a mode (AM, AM narrow, USB, LSB, CW and
+narrow FM): the arrow keys step by the mode's own grid (9 or 10 kHz for AM,
+1 kHz for single sideband), **Next Band** and **Previous Band** jump between the
+shortwave broadcast and amateur bands, and **Next Mode** and **Previous Mode**
+cycle the mode, all under **Station > Receiver Dial**.
+
 **Victor and Internet Radio playlists.** Export for Victor Reader Stream
 (Ctrl+Alt+Shift+F10) reviews selected favorites, duplicates and exclusions,
 writes XSPF to a chosen folder or SD card, and keeps the result in Activity.

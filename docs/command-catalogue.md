@@ -480,12 +480,17 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Forget Station Volumes: the Volume menu.
 - Import Setup: the File menu.
 - Mark Live Moment: the Station menu.
+- Next Receiver Band: the Station menu, Receiver Dial.
+- Next Receiver Mode: the Station menu, Receiver Dial.
 - Next Receiver Preset: the Station menu, Receiver Dial.
 - Pinned Listening: the Station menu.
+- Previous Receiver Band: the Station menu, Receiver Dial.
+- Previous Receiver Mode: the Station menu, Receiver Dial.
 - Previous Receiver Preset: the Station menu, Receiver Dial.
 - Radio Receivers: the Station menu.
 - Say or Type a Command: the Help menu, Alt+F11.
 - Suggest a Station: the AI menu.
+- Switch the Receiver AM Step Between 9 and 10 kHz: the Station menu, Receiver Dial.
 - Tune Receiver Down: the Station menu, Receiver Dial.
 - Tune Receiver Down by a Big Step: the Station menu, Receiver Dial.
 - Tune Receiver to a Frequency: the Station menu, Receiver Dial.
