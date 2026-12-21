@@ -61,6 +61,7 @@ LAUNCHER_EDITION_APPS = frozenset({
     "inkwell",
     "player",
     "transcribe",
+    "quillville",
 })
 
 #: Markers written by editions that no longer ship, and what replaces each.

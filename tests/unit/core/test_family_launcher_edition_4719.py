@@ -9,7 +9,7 @@ from quill.core import install_edition, self_update, updates
 from quill.core.release_catalog import product
 from quill.core.runtime_apps import RUNTIME_APPS
 
-_APP_KEYS = ("quilllite", "converter", "player", "studio", "inkwell", "transcribe")
+_APP_KEYS = ("quilllite", "converter", "player", "studio", "inkwell", "transcribe", "quillville")
 
 
 def _asset(name):
