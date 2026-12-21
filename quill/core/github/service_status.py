@@ -124,7 +124,7 @@ def consented() -> bool:
     """Whether the person has agreed to the status page being read."""
     path = app_data_dir() / _CONSENT_FILE
     data = read_json(path, default={}) if path.exists() else {}
-    return bool(data.get("accepted", False)) if isinstance(data, dict) else False
+    return isinstance(data, dict) and data.get("accepted") is True  # not "false" (#4697)
 
 
 def record_consent() -> None:

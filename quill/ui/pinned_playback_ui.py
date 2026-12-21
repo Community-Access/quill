@@ -34,7 +34,7 @@ class PinnedPlaybackDialog(wx.Dialog):
         row.Add(close)
         root.Add(row, 0, wx.EXPAND | wx.ALL, 8)
         panel.SetSizer(root)
-        bind_close_button(self, close)
+        bind_close_button(self, close, modeless=False)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
         self.SetSizerAndFit(outer)

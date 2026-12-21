@@ -322,6 +322,9 @@ class DocumentMarksMixin:
         try:
             self.bookmarks = BookmarkSet.from_records(store.numbered_for(key))
             self.bookmarks.clamped_to(length)
+            # The file can have changed since these were written: find each mark's
+            # text again on first read rather than trusting the stored offset.
+            self._bookmarks_need_reanchor = True
             last, anchor = store.last_position(key), store.last_anchor(key)
         except Exception:  # noqa: BLE001 - a bad row costs the memory, not the file
             return
@@ -356,7 +359,9 @@ class DocumentMarksMixin:
         if key is None:
             return
         try:
-            self.app.document_memory.set_numbered(key, self.bookmarks.to_records())
+            # Re-found in the text as it is now, so an edit made since the last read
+            # is not written down as the old offsets (#3216).
+            self.app.document_memory.set_numbered(key, self.reanchored_bookmarks().to_records())
         except Exception:  # noqa: BLE001 - a bookmark must never fail an edit
             pass
 
@@ -373,7 +378,7 @@ class DocumentMarksMixin:
             return
         store = self.app.document_memory
         try:
-            store.set_numbered(key, self.bookmarks.to_records())
+            store.set_numbered(key, self.reanchored_bookmarks().to_records())
             self._write_caret(key)
         except Exception:  # noqa: BLE001 - never let the store fail a close
             pass

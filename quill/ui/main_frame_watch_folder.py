@@ -517,6 +517,11 @@ class WatchFolderRuntimeMixin:
         target = path.with_suffix(suffix)
         if target == path:
             target = path.with_name(f"{path.stem}.converted{suffix}")
+        # Never replace a file that is already there (a sibling of the same
+        # name is somebody's work): take the next free "name (2).ext" instead.
+        from quill.core.safe_paths import unique_path
+
+        target = unique_path(target.parent, target.name)
         target.write_text(result.text, encoding="utf-8")
         return target
 

@@ -368,10 +368,11 @@ class TemplateBuilderDialog:
         wx = self._wx
         assert self.draft is not None
         text = dump_draft(self.draft)
+        prompt = "The form's YAML. OK reads it back into the builder."
         while True:
             with wx.TextEntryDialog(
                 self.dialog,
-                "The form's YAML. OK reads it back into the builder.",
+                prompt,
                 "Edit Source",
                 text,
                 style=wx.OK | wx.CANCEL | wx.TE_MULTILINE,
@@ -383,8 +384,9 @@ class TemplateBuilderDialog:
             problem = self.apply_source(text)
             if not problem:
                 return
-            # Keep what was typed: reopen it with the reason, never discard it.
-            self._announce(f"{problem} Your text is kept; fix it or cancel.")
+            # Keep what was typed: reopen it with the reason in the editor's own
+            # message, which is read when the editor opens and can be read again.
+            prompt = f"{problem} Your text is kept; fix it or cancel."
 
     def preview_form(self) -> Any:
         from quill.core.github.issue_forms import parse_issue_form

@@ -195,3 +195,17 @@ def test_nothing_changed_sends_nothing(bench, monkeypatch) -> None:
     _answers(monkeypatch, ["Gold", "10", "5", "1", "0"], [2, 0])
     bench.provider.do_edit_membership_level(_LEVELS, row)
     assert bench.api.writes == [] and bench.said[-1] == "Nothing about Gold would change."
+
+
+@pytest.mark.parametrize("typed", ["\u00b2", "1.5", "-1", "abc"])
+def test_a_level_count_that_is_not_whole_is_said_not_guessed(bench, monkeypatch, typed) -> None:
+    for field in ("every", "expires"):
+        texts = ["Silver", "5", "2", typed if field == "every" else "1", "0"]
+        if field == "expires":
+            texts[4] = typed
+        _answers(monkeypatch, texts, [2, 0])
+        before = len(bench.api.writes)
+        bench.provider.do_new_membership_level(_LEVELS, None)
+        assert len(bench.api.writes) == before, field
+        assert "whole number" in bench.said[-1] or "or more" in bench.said[-1], field
+        assert bench.said[-1].endswith("Nothing was changed."), field

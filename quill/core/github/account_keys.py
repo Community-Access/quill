@@ -28,6 +28,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from quill.core.error_codes import CodedError
+from quill.core.github.every_page import Paging, read_every_page
 from quill.core.github.explore_models import ExploreRow
 from quill.core.github.rest_transport import GitHubRestError
 from quill.core.github.workbench_api import GitHubApi
@@ -131,10 +132,16 @@ def _gpg_row(raw: Mapping[str, Any]) -> ExploreRow:
 
 
 def _refused(exc: GitHubRestError, doing: str, kind: str) -> AccountKeyError:
-    if exc.status in (401, 403, 404):
+    if exc.status in (401, 403):
         return AccountKeyError(
             f"GitHub refused to {doing}: it needs the {KINDS[kind][2]} permission. Sign in "
             "with GitHub again, from Manage GitHub Accounts, to grant it."
+        )
+    if exc.status == 404:
+        return AccountKeyError(
+            f"GitHub could not find what is needed to {doing}: the {KINDS[kind][0]} is not "
+            "there, or this account or GitHub host does not offer it. This is not a missing "
+            "permission."
         )
     if exc.status == 422:
         return AccountKeyError(
@@ -148,14 +155,17 @@ def fetch_keys(api: GitHubApi, warnings: list[str] | None = None) -> list[Explor
     """Every key of yours, SSH, GPG and signing; a kind refused is a warning, not a failure."""
     rows: list[ExploreRow] = []
     for kind, (words, path, _scope) in KINDS.items():
+        paging = Paging()
         try:
-            data = api.rest("GET", path, query={"per_page": "100"}).data
+            data = read_every_page(api, path, {"per_page": "100"}, paging)
         except GitHubRestError as exc:
             if warnings is None:
                 raise _refused(exc, f"list your {words}s", kind) from exc
             warnings.append(str(_refused(exc, f"list your {words}s", kind).args[0]))
             continue
-        for raw in data or ():
+        if paging.partial and warnings is not None:
+            warnings.append(f"Incomplete list of your {words}s. {paging.partial}")
+        for raw in data:
             if isinstance(raw, Mapping):
                 rows.append(_gpg_row(raw) if kind == "gpg" else _ssh_row(kind, raw))
     return rows

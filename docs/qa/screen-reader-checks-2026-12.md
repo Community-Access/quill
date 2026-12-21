@@ -5,6 +5,56 @@ synthetic local recording. Record the app, build, reader version, display
 scale and result. Keep the boxes clear until you have tried each step.
 Do not include recording text, credentials or real announcements in logs.
 
+## Cast Arrange, phase 3 (#4685)
+
+- [ ] In Cast, use Alt+Shift+G on a podcast and on an episode. Open Favorites
+  and reorder the two. Verify each move speaks and brailles once. Check F1
+  and Shift+F10. On the episode press Alt+Shift+M, cancel at each prompt,
+  then create For the car. Check focus after Cancel and Enter.
+- [ ] Open the collection from Favorites. Confirm Enter on an episode
+  uses the right podcast. Backspace returns. Press Alt+Shift+L on the
+  collection. Pin its shortcut, move it first and check Alt+1 and Tab.
+  Hide it, check Alt+1 again and restore it. Test Ctrl+1 still works.
+- [ ] Add shortcuts to a folder, podcast, playlist, filter and current
+  Find query. Rename one, restart and check its position. Remove a member
+  from For the car. The episode and its playback position should survive.
+
+## Cast Arrange, phase 2 (#4684)
+
+- [ ] In a test library, pin two places with Alt+Shift+End. Verify one
+  outcome in speech and braille, then read each row. It says pinned
+  once. Move the second up. Ctrl+Z restores it. Rename and hide a place
+  in turn. Check the next row gets focus after hiding and Undo Arrange
+  returns focus to the restored row.
+- [ ] Repeat with a folder, two podcasts in it, an expanded episode,
+  a playlist, one Personal Audio item and one Continue Listening item.
+  Change the sort, restart and check pins. Verify a podcast in two
+  folders is pinned only where you put it. Try a drop across groups.
+  Check the refusal changes nothing and Escape cancels the pickup.
+- [ ] Use Shift+F10, View > Arrange and F1. Verify focus after Unpin,
+  Cancel and Undo, and ordinary Ctrl+Z in an edit field. Under Storage
+  verify the old protection setting reads Keep downloads.
+
+## Cast Arrange, phase 1 (#4683)
+
+Use three local podcasts and two folders in a disposable library. Repeat with
+each reader. Record the exact build, reader and braille display separately.
+
+- [ ] In Places, press Shift+F10. Open Arrange, then Move to Position.
+  Hear the title and focused choice once. Check F1, Tab to the selected
+  current number and read its range. Escape keeps the row and order.
+- [ ] Pick Top, Bottom and a number in turn. Check one spoken and brailled
+  outcome per move, retained focus and the neighbour on the next arrow.
+  Repeat the current number. Check Alt+Up, Alt+Down and both Alt+Shift aliases.
+- [ ] Start in descending Podcasts order. Try Alt+Home, Alt+End and
+  Alt+Shift+Home on a folder and a podcast. Verify the remaining siblings
+  keep their order. Reopen Cast and check the saved order.
+- [ ] Pick up with Ctrl+X. Cancel with Escape, then try Ctrl+V after and
+  Ctrl+Shift+V before a row in another folder. Verify no deletion and one
+  destination report. Try a folder inside itself and check it stays put.
+- [ ] Verify View > Arrange, ordinary typing and clipboard editing in Find.
+  With no pickup, Ctrl+Shift+V still opens Move to Folder on a podcast.
+
 ## Progress and the status bar
 
 Repeat in QUILL, QUILL Lite, QUILL Transcribe, QUILL Cast and Quill Radio.

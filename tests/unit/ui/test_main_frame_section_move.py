@@ -21,6 +21,7 @@ class _Editor:
         self._caret = caret
         self.set_value_calls: list[str] = []
         self.set_caret_calls: list[int] = []
+        self.write_text_calls: list[str] = []
         self.selection: tuple[int, int] | None = None
 
     def GetValue(self) -> str:
@@ -43,6 +44,12 @@ class _Editor:
     def SetSelection(self, start: int, end: int) -> None:
         self.selection = (start, end)
 
+    def WriteText(self, text: str) -> None:
+        # Writing over a selection is the one-undo-step edit; SetValue is not.
+        start, end = self.selection or (self._caret, self._caret)
+        self._text = self._text[:start] + text + self._text[end:]
+        self.write_text_calls.append(text)
+
 
 class _Document:
     def __init__(self, path: str | None) -> None:
@@ -61,6 +68,7 @@ def _make_frame(text: str, caret: int, path: str | None) -> tuple[MainFrame, _Ed
     editor = _Editor(text, caret)
     frame.editor = editor  # type: ignore[assignment]
     frame.document = _Document(path)  # type: ignore[assignment]
+    frame._schedule_browse_prewarm = lambda: None  # type: ignore[method-assign]
     return frame, editor
 
 
@@ -350,3 +358,13 @@ def test_quill_move_section_to_needs_more_than_one_section() -> None:
 
     assert editor.set_value_calls == []
     assert "only one section" in frame._status_message
+
+
+def test_move_section_is_one_undoable_edit_not_a_set_value() -> None:
+    """SetValue discards the native Undo history; the move must not use it."""
+    text = "# A\nA body\n## B\nB body\n## C\nC body\n"
+    frame, editor = _make_frame(text, text.index("## B"), "test.md")
+    frame.move_section_down()
+    assert editor.set_value_calls == []
+    assert editor.write_text_calls, "the move never wrote through the control"
+    assert editor._text.index("## B") > editor._text.index("## C")

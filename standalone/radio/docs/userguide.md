@@ -998,7 +998,7 @@ rather than something to learn.
   M3U8, PLS, XSPF or ASX file.
 - **Export Favorites to Playlist...** (Ctrl+Shift+X): write your favorites to
   an M3U file.
-- **Export for Victor Reader Stream...** (Ctrl+Alt+Shift+F11): review and
+- **Export for Victor Reader Stream...** (Ctrl+Alt+Shift+F10): review and
   save selected favorites as an XSPF Internet Radio playlist.
 - **Back Up Stations and Settings...** (Ctrl+Shift+U) and **Restore from
   Backup...** (Ctrl+Alt+Shift+W): see "Backing up and restoring" in Chapter 7.
@@ -3697,7 +3697,7 @@ An empty or unavailable slot is announced and never opens unrelated content.
 #### Export for Victor Reader Stream
 
 Choose **Station > Export for Victor Reader Stream...**, or press
-**Ctrl+Alt+Shift+F11**. The review lists favorites in display order; available
+**Ctrl+Alt+Shift+F10**. The review lists favorites in display order; available
 addresses are selected initially. Choose the entries you want and continue,
 then choose a folder or SD card and a distinct `.xspf` filename. Duplicate
 addresses are written once. Browse places, ooTunes-only entries, recordings,

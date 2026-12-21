@@ -58,8 +58,10 @@ _PER_PAGE = 50
 _PAGES = 6
 
 
-def collect(api: Any, what: str, params: Mapping[str, object]) -> list[dict[str, Any]]:
-    """Every *what* (``events``, ``venues``, ``organizers``) the route returns, page by page."""
+def collect_capped(
+    api: Any, what: str, params: Mapping[str, object]
+) -> tuple[list[dict[str, Any]], bool]:
+    """Up to ``_PAGES`` pages of *what*, and whether the route has more than were read."""
     found: list[dict[str, Any]] = []
     for page in range(1, _PAGES + 1):
         answer = api.get(f"{NAMESPACE}/{what}", page=page, per_page=_PER_PAGE, **dict(params))
@@ -67,8 +69,28 @@ def collect(api: Any, what: str, params: Mapping[str, object]) -> list[dict[str,
         found += [i for i in items if isinstance(i, dict)]
         pages = int(answer.get("total_pages", 1) or 1) if isinstance(answer, Mapping) else 1
         if page >= pages or not items:
-            break
-    return found
+            return found, False
+    return found, True
+
+
+def collect(api: Any, what: str, params: Mapping[str, object]) -> list[dict[str, Any]]:
+    """Every *what* (``events``, ``venues``, ``organizers``) the route returns, page by page."""
+    return collect_capped(api, what, params)[0]
+
+
+def capped_row(site: str, shown: int, what: str) -> WbRow:
+    """A row saying a list stopped at what QUILL reads, so it is not mistaken for the whole."""
+    note = (
+        f"Showing the first {shown} {what}. {site} has more, which QUILL does not read; "
+        "narrow the search or the dates to see the rest."
+    )
+    return WbRow(
+        "unread",
+        site,
+        f"capped:{site}:{what}",
+        {"title": note, "when": "", "venue": "", "status": ""},
+        note,
+    )
 
 
 def your_time(utc_stamp: str, *, local: tzinfo | None = None) -> str:
@@ -364,8 +386,13 @@ def load_events(ctx: Any, what: str, query: Mapping[str, object]) -> list[WbRow]
         params["ends_before"] = "now"
     else:
         params["start_date"] = "now"
-    rows = [event_row(raw, ctx.name) for raw in collect(ctx.api, "events", params)]
-    return list(reversed(rows)) if what == "past" else rows
+    if what == "past":
+        params["order"] = "DESC"  # newest first from the site, so a cap keeps the recent ones
+    raws, capped = collect_capped(ctx.api, "events", params)
+    rows = [event_row(raw, ctx.name) for raw in raws]
+    if capped:
+        rows.insert(0, capped_row(ctx.name, len(rows), "events"))
+    return rows
 
 
 def between_params(first: str, last: str) -> dict[str, str]:

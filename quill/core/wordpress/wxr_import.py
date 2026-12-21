@@ -348,8 +348,9 @@ def _body(
         ident = plan.term_ids.get((taxonomy, slug))
         if term_base and ident:
             body.setdefault(term_base, []).append(ident)
-    thumb_text = item.meta.get("_thumbnail_id", "")
-    thumb = int(thumb_text) if thumb_text.isdigit() else 0
+    thumb_text = str(item.meta.get("_thumbnail_id", "") or "").strip()
+    # ASCII digits only: "²" passes isdigit() and then int() raises (#4697).
+    thumb = int(thumb_text) if re.fullmatch(r"[0-9]{1,18}", thumb_text) else 0
     if thumb in moved:
         body["featured_media"] = moved[thumb][1]
     return {k: v for k, v in body.items() if v not in (None, "")}
