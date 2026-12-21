@@ -217,7 +217,29 @@ def _planned_with_keys(app_key: str | None = None) -> list[tuple[str, Path, Path
 #: back to the contents (``../userguide.html``) is the one thing rewritten: on
 #: the site, ``/docs/userguide.html`` is QUILL's guide, not this app's. QUILL
 #: Lite's GitHub Guide has its own folder, as QUILL's does (2026-11-09).
-GUIDE_FOLDERS: dict[str, tuple[str, ...]] = {"quilllite": ("guide", "github-guide")}
+#: QUILL Tasks' three guide chapters joined on 2026-12-21: its user guide links
+#: ``guide/tasks-guide-*.html``, which the site did not publish, so syncing the
+#: guide (rather than leaving the old copy) would have broken three site links.
+GUIDE_FOLDERS: dict[str, tuple[str, ...]] = {
+    "quilllite": ("guide", "github-guide"),
+    "quilltasks": ("guide",),
+}
+
+#: app key -> links to files that live in the repository but not on the site,
+#: rewritten to where a reader can open them. A guide that points a reader at
+#: the developer setup notes is right in the repo and a dead link on the site.
+_REPO_BLOB = "https://github.com/Community-Access/quill/blob/main/standalone"
+REPO_LINKS: dict[str, dict[bytes, str]] = {
+    "quilltasks": {
+        b'href="../README.md"': f"{_REPO_BLOB}/quilltasks/README.md",
+        b'href="../../private-sync/README.md"': f"{_REPO_BLOB}/quilltasks/private-sync/README.md",
+    }
+}
+
+
+def _app_of(source: Path) -> str:
+    """The app key a render lives under (``standalone/<key>/docs/...``)."""
+    return source.relative_to(_REPO_ROOT / "standalone").parts[0]
 
 
 def guide_pages(app_key: str | None = None) -> list[tuple[Path, Path]]:
@@ -236,11 +258,16 @@ def guide_pages(app_key: str | None = None) -> list[tuple[Path, Path]]:
 def site_copy(page: Path, source: Path) -> bytes:
     """What the site serves for *source*: a chapter's contents link renamed."""
     data = source.read_bytes()
-    folder = page.parent.name
-    for key, guide_folders in GUIDE_FOLDERS.items():
-        if folder in guide_folders and page.parent.parent == _SITE_DOCS:
-            renamed = f'href="../{key}-userguide.html'.encode()
-            data = data.replace(b'href="../userguide.html', renamed)
+    key = _app_of(source)
+    if page.parent.name in GUIDE_FOLDERS.get(key, ()) and page.parent.parent == _SITE_DOCS:
+        renamed = f'href="../{key}-userguide.html'.encode()
+        data = data.replace(b'href="../userguide.html', renamed)
+    return _repo_links(key, data)
+
+
+def _repo_links(app_key: str, data: bytes) -> bytes:
+    for old, url in REPO_LINKS.get(app_key, {}).items():
+        data = data.replace(old, f'href="{url}"'.encode())
     return data
 
 
@@ -262,7 +289,7 @@ def synced_copy(app_key: str, source: Path) -> bytes:
                 old = b"href=" + quote + render.encode() + tail
                 new = b"href=" + quote + f"{app_key}-{suffix}.html".encode() + tail
                 data = data.replace(old, new)
-    return data
+    return _repo_links(app_key, data)
 
 
 def _out_of_date(page: Path) -> str:

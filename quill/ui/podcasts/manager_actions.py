@@ -114,7 +114,7 @@ class ManagerActionsMixin:
             if queued
             else "Nothing to download: all of those are already downloaded or in progress"
         )
-        self._fill_episodes(self._current_show)
+        self._refresh_episode_list()
 
     def _on_bulk_mark_played(self) -> None:
         from quill.core.podcasts import retention
@@ -339,7 +339,7 @@ class ManagerActionsMixin:
             undo_last_ui.restore(held)
             self._on_library_changed()
             self.refresh_tree()
-            self._fill_episodes(self._current_show)
+            self._refresh_episode_list()
 
         undo_last_ui.remember(
             "Mark All as Played",
@@ -352,7 +352,7 @@ class ManagerActionsMixin:
         )
         self._on_library_changed()
         self.refresh_tree()
-        self._fill_episodes(show if show is self._current_show else self._current_show)
+        self._refresh_episode_list()
         self._announce(
             undo_last_ui.offer(f"Marked {len(unplayed)} episode(s) of {show.title} as played")
         )
@@ -405,7 +405,7 @@ class ManagerActionsMixin:
         """Episode Filters saved (its window stays open): redraw what it changed."""
         self._on_library_changed()
         self.refresh_tree()
-        self._fill_episodes(self._current_show)
+        self._refresh_episode_list()
 
     def _on_filter_like_this(self, show: PodcastShow, episode: PodcastEpisode) -> None:
         """Filter Episodes Like This: Episode Filters, opened on a drafted rule."""
@@ -440,7 +440,7 @@ class ManagerActionsMixin:
         if not set_exempt(self._library, show, episode, wanted):
             return
         self._on_library_changed()
-        self._fill_episodes(self._current_show)
+        self._refresh_episode_list()
         self._announce(
             f"{episode.title} is exempt from {show.title}'s Episode Filter, "
             "everywhere the filter applies."

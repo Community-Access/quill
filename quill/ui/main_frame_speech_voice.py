@@ -48,6 +48,7 @@ class VoiceInteractionMixin:
             provider,
             "Dictate (Offline)",
             lambda selected, _models: self._begin_offline_dictation(selected),
+            pending_attr="_dictation_start_pending",
         )
 
     def _begin_offline_dictation(self, _provider: object) -> None:
@@ -153,6 +154,7 @@ class VoiceInteractionMixin:
             provider,
             "Voice Commands",
             lambda selected, _models: self._begin_voice_command(selected),
+            pending_attr="_voice_start_pending",
         )
 
     def _begin_voice_command(self, _provider: object) -> None:

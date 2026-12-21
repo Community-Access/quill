@@ -765,6 +765,7 @@ def test_a_locked_settings_file_is_reported_with_a_retry_and_never_claimed(
     monkeypatch.setattr(storage, "write_json_atomic", locked)
     converter._effect.SetSelection(converter._effect_ids.index("night"))
     converter._on_choice_changed(type("E", (), {"Skip": lambda self: None})())
+    converter._settings_saver.flush()
     failed = [o for o in outcomes if not o.ok]
     assert failed, "the failure reached nobody"
     assert "Converter" in failed[-1].what and failed[-1].retry is not None
@@ -1364,3 +1365,48 @@ def test_the_queue_row_menu_on_an_empty_queue_says_how_to_fill_it(
     converter_menu.show_queue_menu(converter, wx)
     assert shown == []
     assert converter.said[-1] == "The queue is empty. Add Files or paste files to fill it."
+
+
+def test_leaving_the_destination_field_saves_off_the_ui_thread(
+    converter, tmp_path: Path, monkeypatch
+) -> None:
+    """EVT_KILL_FOCUS must not wait on the disk, and must not lose the value (#2438)."""
+    import json
+    import threading
+
+    from quill.core import converter_settings
+
+    real_save = converter_settings.save
+    threads: list[threading.Thread] = []
+
+    def recording_save(settings, data_dir=None):
+        threads.append(threading.current_thread())
+        return real_save(settings, data_dir)
+
+    monkeypatch.setattr(converter_settings, "save", recording_save)
+
+    class FocusEvent:
+        skipped = False
+
+        def Skip(self) -> None:
+            self.skipped = True
+
+    converter._dest.SetValue(str(tmp_path / "elsewhere"))
+    event = FocusEvent()
+    converter._on_choice_changed(event)  # the handler EVT_KILL_FOCUS is bound to
+    assert event.skipped  # focus still moves on
+    converter._settings_saver.flush()  # what the window's shutdown does
+    assert threads and all(t is not threading.main_thread() for t in threads)
+    on_disk = json.loads((tmp_path / "converter.json").read_text(encoding="utf-8"))
+    assert on_disk["dest_dir"] == str(tmp_path / "elsewhere")
+
+
+def test_rapid_focus_changes_keep_the_newest_choice(converter, tmp_path: Path) -> None:
+    import json
+
+    for name in ("a", "b", "c"):
+        converter._dest.SetValue(str(tmp_path / name))
+        converter._on_choice_changed(type("E", (), {"Skip": lambda self: None})())
+    converter._settings_saver.flush()
+    on_disk = json.loads((tmp_path / "converter.json").read_text(encoding="utf-8"))
+    assert on_disk["dest_dir"] == str(tmp_path / "c")

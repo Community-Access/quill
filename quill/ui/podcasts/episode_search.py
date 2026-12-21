@@ -36,7 +36,7 @@ class EpisodeSearchMixin:
 
     def _on_episode_search_typed(self, _event: object) -> None:
         """Narrow the list as the query is typed, silently."""
-        self._fill_episodes(self._current_show)
+        self._refresh_episode_list()
 
     def _on_episode_search_submit(self, _event: object) -> None:
         """Enter: say how many matched, out of how many were searched (5.3)."""
