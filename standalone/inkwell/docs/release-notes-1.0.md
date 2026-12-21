@@ -263,9 +263,9 @@ recorded or kept.
   there. Inkwell tells you the first time. To use it there, start Inkwell as
   administrator too.
 - **Some programs drop fast typing.** If text arrives scrambled or cut short
-  in one program, turn on **Options > Insert by pasting**. Inkwell then pastes
-  the text and puts your clipboard back afterwards. The user guide explains
-  how to do this for one program only.
+  in one program, turn on **Options > Offer to copy for pasting**. Inkwell offers
+  Copy Replacement or Cancel without changing the text you typed. The user
+  guide explains how to do this for one program only.
 - **Plain text only.** An expansion is typed as plain text. Formatted text is
   not supported yet.
 - **One list for every program.** You cannot yet make an abbreviation that

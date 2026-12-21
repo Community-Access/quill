@@ -57,9 +57,11 @@ def ask_held_text(
         if offer.can_insert:
             insert = wx.Button(dialog, insert_id, "&Insert")
             buttons.Add(insert, 0, wx.RIGHT, dip(dialog, 8))
-        copy = wx.Button(dialog, copy_id, "&Copy")
+        copy_label = "&Copy Replacement" if offer.copy_replacement else "&Copy"
+        copy = wx.Button(dialog, copy_id, copy_label)
         buttons.Add(copy, 0, wx.RIGHT, dip(dialog, 8))
-        buttons.Add(wx.Button(dialog, wx.ID_CANCEL, "Cancel"))
+        cancel = wx.Button(dialog, wx.ID_CANCEL, "Cancel")
+        buttons.Add(cancel)
         sizer.Add(buttons, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, dip(dialog, 12))
         dialog.SetSizerAndFit(sizer)
 
@@ -69,7 +71,7 @@ def ask_held_text(
         if insert is not None:
             insert.Bind(wx.EVT_BUTTON, finish(int(insert_id)))
         copy.Bind(wx.EVT_BUTTON, finish(int(copy_id)))
-        first = insert if insert is not None else copy
+        first = cancel if offer.copy_replacement else (insert if insert is not None else copy)
         first.SetDefault()
         first.SetFocus()
         apply_modal_ids(dialog, cancel_id=wx.ID_CANCEL)
