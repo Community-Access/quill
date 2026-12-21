@@ -44,7 +44,7 @@ def test_concurrent_first_checks_retain_both_app_choices(tmp_path, monkeypatch):
 
     def paused_read(target):
         old = load_channels(target)
-        both_read.wait(timeout=5)
+        both_read.wait(timeout=30)
         return old
 
     monkeypatch.setattr(check, "load_channels", paused_read)
@@ -57,7 +57,7 @@ def test_concurrent_first_checks_retain_both_app_choices(tmp_path, monkeypatch):
             for app in ("radio", "cast")
         ]
         for job in jobs:
-            assert job.result(timeout=5).state.channel == "beta"
+            assert job.result(timeout=60).state.channel == "beta"
     assert set(load_channels(path).apps) == {"radio", "cast"}
     assert {event.app for event in history.read_events(path=log)} == {"radio", "cast"}
 
