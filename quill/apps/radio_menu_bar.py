@@ -546,6 +546,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
             quick_id,
             import_id,
             export_id,
+            victor_id,
             backup_id,
             restore_id,
             output_device_id,

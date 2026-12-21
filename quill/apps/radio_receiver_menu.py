@@ -46,3 +46,4 @@ def append_receiver_item(station_menu: Any, host: Any) -> None:
         lambda _event: mark_live_moment(host),
         id=moment_id,
     )
+    host._keep_menu_ids(receiver_id, pinned_id, moment_id)
