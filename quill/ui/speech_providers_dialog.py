@@ -184,6 +184,7 @@ class SpeechProvidersDialog(wx.Dialog):
         # Bound after, so it runs first: unsaved changes are asked about before
         # bind_close_button's handler closes the window (event.Skip lets it).
         close.Bind(wx.EVT_BUTTON, self._on_close)
+        self.Bind(wx.EVT_CLOSE, self._on_window_close)
         if self._providers:
             self.providers.SetSelection(0)
             self._show(0)
@@ -493,4 +494,16 @@ class SpeechProvidersDialog(wx.Dialog):
 
     def _on_close(self, event: Any) -> None:
         if self._settle_unsaved():
+            event.Skip()
+
+    def _on_window_close(self, event: wx.CloseEvent) -> None:
+        if not event.CanVeto():
+            event.Skip()
+        elif not self._settle_unsaved():
+            event.Veto()
+        elif self.IsModal():
+            # The native close (including Alt+F4) is not the Close button.
+            # End the modal here instead of dispatching a second close prompt.
+            self.EndModal(wx.ID_CANCEL)
+        else:
             event.Skip()

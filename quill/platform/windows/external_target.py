@@ -25,12 +25,11 @@ from quill.core.external_text import (
     TargetState,
     TextCapability,
 )
+from quill.platform.windows.elevation import Elevation, self_is_elevated, window_elevation
 from quill.platform.windows.foreground import ForegroundWindow, foreground_window_info
 from quill.platform.windows.text_target import (
     focused_class_name,
     focused_window_handle,
-    is_elevated_window,
-    self_is_elevated,
 )
 
 __all__ = [
@@ -318,6 +317,7 @@ def snapshot_from_foreground(
     focused_control_handle: int = 0,
     target_elevated: bool = False,
     own_process_elevated: bool = False,
+    elevation_unavailable: bool = False,
     captured_at: float = 0.0,
 ) -> TargetSnapshot:
     """Build a target snapshot from bounded foreground and UIA facts."""
@@ -329,7 +329,7 @@ def snapshot_from_foreground(
     control_id = _control_identity(element, control_class, focused_control_handle)
     target_id = _target_identity(foreground, element, control_id)
     process_id = foreground.process_id or (element.process_id if element is not None else 0)
-    privilege_match = not target_elevated or own_process_elevated
+    privilege_match = None if elevation_unavailable else not target_elevated or own_process_elevated
     capabilities, evidence, patterns = _capability_facts(element, control_class)
     read_only: bool | None = None
     if element is not None and element.value_is_read_only:
@@ -387,6 +387,11 @@ def snapshot_from_foreground(
             )
         )
 
+    if elevation_unavailable:
+        return TargetSnapshot(
+            **(base | {"state": TargetState.UNKNOWN, "capabilities": frozenset()})
+        )
+
     if target_elevated and not own_process_elevated:
         return TargetSnapshot(
             **(base | {"state": TargetState.ELEVATED, "capabilities": frozenset()})
@@ -440,13 +445,19 @@ def probe_focused_target(
         foreground.title,
         foreground.window_class,
     )
-    target_elevated = is_elevated_window(foreground.hwnd)
+    if denied:
+        return snapshot_from_foreground(foreground, captured_at=captured_at)
+
+    elevation = window_elevation(foreground.hwnd)
+    target_elevated = elevation is Elevation.ELEVATED
     own_process_elevated = self_is_elevated() if target_elevated else False
-    if denied or (target_elevated and not own_process_elevated):
+    elevation_unavailable = elevation is Elevation.UNAVAILABLE
+    if elevation_unavailable or (target_elevated and not own_process_elevated):
         return snapshot_from_foreground(
             foreground,
             target_elevated=target_elevated,
             own_process_elevated=own_process_elevated,
+            elevation_unavailable=elevation_unavailable,
             captured_at=captured_at,
         )
 
