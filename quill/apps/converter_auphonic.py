@@ -38,6 +38,7 @@ import wx
 from quill.apps.converter_auphonic_history import ConverterAuphonicHistoryMixin
 from quill.core.audio.convert import CancelToken
 from quill.core.publish.auphonic_plan import (
+    FIELDS,
     AuphonicChoices,
     PendingProduction,
     Skipped,
@@ -218,7 +219,10 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
 
     def _remember_auphonic(self, choices: AuphonicChoices) -> None:
         s = self._settings
-        s.auphonic_mode, s.auphonic_processing = choices.mode, choices.processing
+        # The field-by-field choices are for this submission only (like the tracks),
+        # so what is remembered for next time is the plain preset.
+        kept = "preset" if choices.processing == FIELDS else choices.processing
+        s.auphonic_mode, s.auphonic_processing = choices.mode, kept
         s.auphonic_preset, s.auphonic_preset_name = choices.preset_uuid, choices.preset_label
         s.auphonic_denoise, s.auphonic_format = choices.denoise, choices.output_format
         self._remember()

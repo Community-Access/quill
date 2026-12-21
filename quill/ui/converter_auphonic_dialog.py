@@ -10,8 +10,10 @@ cleanup and its noise switch (or Custom processing), and one output format.
 Two buttons open the post-MVP options (PRD section 14) in their own windows,
 :mod:`quill.ui.converter_auphonic_options_dialog`: Tags, Cover and Chapter
 Marks, and More Options. A third, Multitrack Tracks, opens the multitrack
-editor (:mod:`quill.ui.converter_auphonic_tracks_dialog`). Nothing is
-contacted when any of them opens.
+editor (:mod:`quill.ui.converter_auphonic_tracks_dialog`), and a fourth,
+Presets and Audition, opens the field-by-field preset window
+(:mod:`quill.ui.converter_auphonic_presets_dialog`) from which an audition is
+started. Nothing is contacted when any of them opens.
 
 **Send to Auphonic?** is the one confirmation for the whole submission: a
 read-only text naming the service, every file sent and skipped, the mode, the
@@ -38,6 +40,7 @@ import wx
 from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_plan import (
     CUSTOM,
+    FIELDS,
     MULTITRACK,
     QUICK_CLEANUP,
     SEPARATE,
@@ -207,16 +210,20 @@ class AuphonicDialog(wx.Dialog):
                 "Use the preset's settings",
                 "Quick cleanup: filter the sound, even out the levels, standard loudness",
                 "Custom processing, set in More Options",
+                "The preset, with some settings changed one by one in Presets and Audition",
             ],
             majorDimension=1,
             style=wx.RA_SPECIFY_COLS,
         )
-        self._processing.SetSelection({QUICK_CLEANUP: 1, CUSTOM: 2}.get(initial.processing, 0))
+        self._processing.SetSelection(
+            {QUICK_CLEANUP: 1, CUSTOM: 2, FIELDS: 3}.get(initial.processing, 0)
+        )
         self._processing.SetHelpText(
             "Keep whatever the preset does, use Quick cleanup instead (Auphonic's "
             "filtering, leveling and loudness normalization at its usual settings), or "
             "use Custom processing: your own loudness target, peak limit and noise "
-            "reduction, chosen with the More Options button."
+            "reduction, chosen with the More Options button; or keep the preset and "
+            "change only the settings you pick, one by one, in Presets and Audition."
         )
         root.Add(self._processing, 0, wx.EXPAND | wx.ALL, 8)
         self._denoise = wx.CheckBox(self, label="Reduce background &noise")
@@ -264,7 +271,14 @@ class AuphonicDialog(wx.Dialog):
         )
         extra_row.Add(self._tags_btn, 0, wx.RIGHT, 6)
         extra_row.Add(self._more_btn, 0, wx.RIGHT, 6)
-        extra_row.Add(self._tracks_btn, 0)
+        self._presets_btn = wx.Button(self, label="Presets and Au&dition...")
+        self._presets_btn.SetHelpText(
+            "Opens a window to change the preset's settings one by one, apply a saved "
+            "multitrack preset, save your choices as a preset, or audition the first three "
+            "minutes. Nothing is sent when it opens; each button there says what it does."
+        )
+        extra_row.Add(self._tracks_btn, 0, wx.RIGHT, 6)
+        extra_row.Add(self._presets_btn, 0)
         root.Add(extra_row, 0, wx.ALL, 8)
 
         buttons = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
@@ -288,6 +302,7 @@ class AuphonicDialog(wx.Dialog):
         self._tags_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_tags())
         self._more_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_more())
         self._tracks_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_tracks())
+        self._presets_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_presets())
         self.Bind(wx.EVT_BUTTON, self._on_review, id=wx.ID_OK)
         self._mode.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
         self._processing.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
@@ -336,6 +351,12 @@ class AuphonicDialog(wx.Dialog):
         if shown:
             self._list.SetSelection(0)
 
+    def edit_presets(self) -> None:
+        """Presets and Audition: fields one by one, multitrack presets, Save as Preset."""
+        from quill.ui.converter_auphonic_presets_dialog import run_presets
+
+        run_presets(self)
+
     def _fill_presets(self, presets: list[Any], wanted: str, wanted_label: str = "") -> None:
         labels = [_DEFAULT_PRESET]
         self._preset_ids = [""]
@@ -362,7 +383,9 @@ class AuphonicDialog(wx.Dialog):
     def choices(self) -> AuphonicChoices:
         index = max(0, self._preset.GetSelection())
         uuid = self._preset_ids[index] if index < len(self._preset_ids) else ""
-        processing = (USE_PRESET, QUICK_CLEANUP, CUSTOM)[max(0, self._processing.GetSelection())]
+        processing = (USE_PRESET, QUICK_CLEANUP, CUSTOM, FIELDS)[
+            max(0, self._processing.GetSelection())
+        ]
         return replace(
             self._extras,
             mode=MULTITRACK if self._mode.GetSelection() == 1 else SEPARATE,

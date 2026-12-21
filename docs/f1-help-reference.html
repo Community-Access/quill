@@ -6057,7 +6057,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 91 audited sites (91 helped).</p>
+<p>Control coverage: 107 audited sites (107 helped).</p>
 <h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6074,11 +6074,28 @@ more.</p>
 <p><strong>Ask for Human Review.</strong> Tell Scribe’s people what is
 wrong with the document. Human review is Scribe’s paid remediation;
 Scribe tells you the cost.</p>
+<p><strong>Audition with Auphonic?.</strong> The consent for an
+audition, which is a separate production that uses Auphonic credit: the
+first three minutes of each track are cut on this computer, uploaded and
+processed with your settings. Upload Samples and Audition starts it;
+Cancel sends nothing.</p>
 <p><strong>Auphonic Account.</strong> Whether an Auphonic token is
 stored on this computer, and on Check Account, who the account is, the
 credits left and the plan. Sign In stores a token only after Auphonic
 accepts it; Sign Out removes it, for the Audio Studio too. Nothing is
 uploaded from here.</p>
+<p><strong>Auphonic Audition.</strong> Watch an audition prepare,
+upload, process and download, then press Play to hear the result and
+Stop to stop it. Return to Settings closes this and deletes the
+temporary sound; it does not send the full production.</p>
+<p><strong>Auphonic Presets and Fields.</strong> Change your Auphonic
+preset’s settings one at a time instead of replacing them all: for each
+field, use the preset’s value, set your own, or turn it off, and every
+other field stays the preset’s. Read Preset Settings shows what the
+preset says, Apply Multitrack Preset matches saved track names to your
+tracks, Save as Preset writes your choices to your account after asking,
+and Audition hears the first three minutes. Opening this sends
+nothing.</p>
 <p><strong>Auphonic Production History.</strong> Every production Quill
 Converter sent to Auphonic, newest first, kept on this computer: its
 status, its files and where its results went. Refresh from Auphonic
@@ -6202,10 +6219,18 @@ a file already in the output folder is numbered around, never
 overwritten.</p>
 <p><strong>Rename.</strong> The document’s new title in your Scribe
 account.</p>
+<p><strong>Save Preset to Auphonic?.</strong> The last look before a
+preset is written to your Auphonic account: its name, what it will hold
+and what it never holds. Save to Account writes it; Cancel saves
+nothing. Quill never deletes a preset.</p>
 <p><strong>Save a Beacon Place.</strong> Where in the document the Quill
 Beacon place should point: the start, or one of its headings. The place
 remembers the Scribe document, so Beacon can download it again if the
 file is gone.</p>
+<p><strong>Save as Auphonic Preset.</strong> Name the preset and choose
+a new one or an update of the preset you read. Continue shows exactly
+what would be stored and asks before anything is written to your
+Auphonic account; Cancel saves nothing.</p>
 <p><strong>Scribe Status.</strong> Who is signed in to Scribe for
 Documents, the pages left, and every conversion on this computer, in one
 text field to arrow through or pan in braille. The first line is the
@@ -6512,7 +6537,8 @@ then.</li>
 Quick cleanup instead (Auphonic’s filtering, leveling and loudness
 normalization at its usual settings), or use Custom processing: your own
 loudness target, peak limit and noise reduction, chosen with the More
-Options button.</li>
+Options button; or keep the preset and change only the settings you
+pick, one by one, in Presets and Audition.</li>
 <li><code>self._denoise</code>: Quick cleanup only. Lets Auphonic take
 out steady background noise. It can also change quiet background sounds
 you wanted to keep, so it is off unless you turn it on.</li>
@@ -6530,6 +6556,10 @@ list: put the tracks in order, rename or remove them, add files, and set
 each track’s role, gain, compression, leveler, denoising and pan, and
 the final mix’s loudness. A plain-words summary says what will be sent.
 Nothing is sent from there.</li>
+<li><code>self._presets_btn</code>: Opens a window to change the
+preset’s settings one by one, apply a saved multitrack preset, save your
+choices as a preset, or audition the first three minutes. Nothing is
+sent when it opens; each button there says what it does.</li>
 </ul>
 <h4
 id="auphonicconfirmdialog-quilluiconverter_auphonic_dialogpy">AuphonicConfirmDialog
@@ -6639,6 +6669,65 @@ track in order with its settings, the final mix, and anything that stops
 it from being sent yet. Read-only; it changes as you edit.</li>
 <li><code>ask</code>: Type the track’s new name. The file itself keeps
 its name.</li>
+</ul>
+<h4
+id="auphonicpresetsdialog-quilluiconverter_auphonic_presets_dialogpy">AuphonicPresetsDialog
+(<code>quill/ui/converter_auphonic_presets_dialog.py</code>)</h4>
+<ul>
+<li><code>self._preset</code>: The preset chosen in Process with
+Auphonic. Everything below is laid over it. Read-only here; change it
+back in Process with Auphonic.</li>
+<li><code>self._read_btn</code>: Asks Auphonic what the chosen preset
+saves, so each field below can say what your choice replaces. One
+request; nothing is uploaded or changed.</li>
+<li><code>self._list</code>: Every setting you can take over from the
+preset, and whose value it is now. A field left as the preset’s sends
+nothing, so Auphonic applies the preset’s own value. Choose one, then
+set how it is decided below.</li>
+<li><code>self._source</code>: Whose value the selected field uses: the
+preset’s own (nothing is sent), one you set yourself, or off where the
+field can be turned off.</li>
+<li><code>self._value</code>: The value for the selected field when you
+set it yourself, from the choices Auphonic offers for it.</li>
+<li><code>self._apply_btn</code>: Multitrack only, after Read Preset
+Settings. Matches the preset’s saved track names to your tracks, shows
+which match and which do not, and applies the saved settings only if you
+say yes.</li>
+<li><code>self._save_btn</code>: Saves these choices as a preset in your
+Auphonic account, as a new preset or an update. Asks first, and says
+exactly what is stored. Quill never deletes a preset.</li>
+<li><code>self._audition_btn</code>: Hears the first three minutes with
+these settings as a separate production that uses Auphonic credit. Asks
+first, with its own confirmation.</li>
+<li><code>self._pick</code>: Separate productions only: which file the
+audition uses. A multitrack audition uses every track.</li>
+</ul>
+<h4
+id="auphonicauditiondialog-quilluiconverter_auphonic_audition_dialogpy">AuphonicAuditionDialog
+(<code>quill/ui/converter_auphonic_audition_dialog.py</code>)</h4>
+<ul>
+<li><code>self._status</code>: Where the audition is: preparing the
+samples, uploading, processing, downloading, then ready to play, or what
+went wrong. Read-only.</li>
+<li><code>self._play_btn</code>: Plays the audition’s processed sound
+from the start. Available once it has come back from Auphonic.</li>
+<li><code>self._stop_btn</code>: While the audition is running, gives up
+on it (a production already started at Auphonic keeps going there and
+still uses credit). Once it is ready, stops the sound.</li>
+<li><code>back</code>: Closes the audition and returns to the settings.
+The temporary sound is deleted. It does not send the full
+production.</li>
+</ul>
+<h4
+id="savepresetdialog-quilluiconverter_auphonic_consent_dialogpy">SavePresetDialog
+(<code>quill/ui/converter_auphonic_consent_dialog.py</code>)</h4>
+<ul>
+<li><code>self._name</code>: The name the new preset will have in your
+Auphonic account. An update keeps the preset’s own name.</li>
+<li><code>self._kind</code>: A new preset adds one to your account. An
+update, offered only after the preset chosen in Process with Auphonic
+has been read, replaces the settings it holds now; for a multitrack
+preset only the final mix and output change and its tracks stay.</li>
 </ul>
 <h4
 id="auphonichistorydialog-quilluiconverter_auphonic_history_dialogpy">AuphonicHistoryDialog

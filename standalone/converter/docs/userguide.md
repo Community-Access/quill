@@ -1216,13 +1216,16 @@ The **Process with Auphonic** window then asks for everything at once:
   background noise**, which is off unless you turn it on because it can also
   take out quiet background sounds you wanted to keep. **Custom processing**
   uses values you choose yourself in **More Options** (see "More options"
-  below).
+  below). **The preset, with some settings changed one by one** keeps the
+  preset and replaces only the settings you pick in **Presets and Audition**
+  (see below).
 - **Output format.** **Use the preset's outputs**, or one format for every
   production: MP3, AAC (M4A), Opus, FLAC or WAV. A multitrack production saves
   only the final mix.
 - **Tags, Cover and Chapter Marks...** (Alt+M), **More Options...**
-  (Alt+O) and **Multitrack Tracks...** (Alt+L, multitrack only). Three buttons
-  that open smaller windows for the extras described below. Nothing is sent
+  (Alt+O), **Multitrack Tracks...** (Alt+L, multitrack only) and **Presets
+  and Audition...** (Alt+D). Four buttons that open smaller windows for the
+  extras described below. Nothing is sent
   from any of them; what you choose there is used for this submission and is
   listed in the confirmation.
 
@@ -1309,6 +1312,56 @@ was the reference and did not move, which it could not line up, and, if you
 did not ask for Sync Tracks, whether Auphonic suggests it. Auphonic's timing
 report has not yet been checked against a real production, so this wording may
 change; if Auphonic says nothing about timing, neither does Quill.
+
+### Presets and Audition
+
+**Presets and Audition...** (Alt+D) changes a preset one setting at a time and
+lets you hear the first three minutes before you send the whole thing. Opening
+it sends nothing.
+
+**Fields.** The list names every setting you can take over from the preset:
+even out the levels, loudness target, peak limit, voice filtering, and noise,
+reverb and breath reduction. Each line says whose value it is. For the field you
+are on, **This field** chooses **Use the preset's value** (the usual choice:
+Quill sends nothing for it, so Auphonic applies the preset's own), **Set it
+myself**, or, where the field can be turned off, **Turn it off**; **Value** picks
+your value from the field's own list. Every field you leave alone stays exactly
+as the preset has it. This is different from **Custom processing**, which
+replaces all of the preset's processing at once. **Read Preset Settings** asks
+Auphonic what the preset says, in one request that changes nothing, so a line can
+read "replacing the preset's -16 LUFS" instead of not knowing. **Use These
+Settings** sets Processing to the preset with your changes.
+
+**Multitrack presets.** A multitrack preset remembers each track by name, never
+by file, with its settings and the final mix. After **Read Preset Settings**,
+**Apply Multitrack Preset...** matches the saved names to your tracks and shows
+the match before changing anything: which tracks have saved settings, which have
+none (a renamed track is the usual reason), and which saved names no track
+carries. Only Yes applies it, and a track with no match keeps what it has. A
+track's start offset and the Sync Tracks choice are not part of a preset, since
+they describe these recordings.
+
+**Save as Preset...** writes your choices to your Auphonic account as a new
+preset, or updates the one you read. It asks first, in a window that defaults to
+Cancel and says exactly what is stored: settings only, never audio, tags, cover
+art or chapter marks. Updating a multitrack preset changes only its final mix and
+output; its saved tracks stay as they are. Saving uses no credit. Quill never
+deletes a preset or a production from your account; to remove one, use
+auphonic.com.
+
+**Audition...** is a separate production, and it is billed. Quill cuts the first
+three minutes of the file (or of every track, for a multitrack production) on
+this computer, all of them before anything is uploaded; if one cannot be
+prepared, nothing is sent. Its own confirmation, which defaults to Cancel, names
+the credit it uses, which is at least three minutes. The samples are processed
+with your settings, with no transcript or extras, and come back as a WAV. The
+**Auphonic Audition** window shows where it is and says so about every fifteen
+seconds, then **Play** and **Stop** play the result. A multitrack audition
+reports the same timing sentences as the full production. **Return to
+Settings** deletes the temporary sound and does not send the full production:
+that is the ordinary **Review**, with its own confirmation, and it uses credit
+again. Auphonic's preset and audition requests have not yet been checked against
+a real account, so this wording may change.
 
 ### The confirmation
 
@@ -1583,7 +1636,9 @@ Auphonic reports and never estimates what a production will cost.
 
 Nothing is sent to Auphonic by opening Quill Converter, adding files, opening
 the Process with Auphonic window or choosing a preset, nor by opening
-Production History or the Auphonic Account window. The account check, Sign
+Production History, the Auphonic Account window or Presets and Audition.
+Read Preset Settings reads one preset, and Save as Preset and Audition ask
+their own questions first. The account check, Sign
 In and Refresh from Auphonic send only your token and read your account; a
 cover image goes up with the files, after the same confirmation. Production
 History is kept on this computer and holds titles, file names, folders and
