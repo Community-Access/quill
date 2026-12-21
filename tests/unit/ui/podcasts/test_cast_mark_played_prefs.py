@@ -28,6 +28,7 @@ def _manager(tmp_path, monkeypatch):
     host._current_show = show
     host._on_library_changed = Mock()
     host._fill_episodes = Mock()
+    host._refresh_episode_list = Mock()
     host.refresh_tree = Mock()
     host._announce = Mock()
     return host, manager_menus.show_actions(host, show)["mark_all_played"]

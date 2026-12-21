@@ -46,8 +46,13 @@ class _Review(GitHubPullReviewViewedMixin):
     def _api(self) -> Any:
         return self.api
 
-    def _in_background(self, work: Any, done: Any) -> None:
-        done(work())
+    def _in_background(self, work: Any, done: Any, failed: Any = None) -> None:
+        try:
+            result = work()
+        except Exception as exc:  # noqa: BLE001 - the real helper does the same
+            (failed or self._viewed_failed)(str(exc))
+            return
+        done(result)
 
     def _announce(self, text: str) -> None:
         self.said.append(text)
@@ -123,6 +128,33 @@ def test_a_file_comment_goes_through_the_composer_as_a_file_subject(monkeypatch)
         )
     ]
     assert review.said == ["Comment posted on a.py."]
+
+
+def test_a_failed_file_comment_is_named_and_its_text_kept(monkeypatch) -> None:
+    seen: list[str] = []
+
+    def compose(*_a: Any, text: str = "", **_k: Any) -> str:
+        seen.append(text)
+        return "Looks right"
+
+    monkeypatch.setattr("quill.ui.github_comment_composer.compose_comment", compose)
+    review = _Review()
+    original = review.api.rest
+
+    def refuse(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError("GitHub is busy.")
+
+    review.api.rest = refuse  # type: ignore[method-assign]
+    review._comment_on_file()
+    assert review.said[-1] == (
+        "The comment on a.py was not posted: GitHub is busy. Your text is kept."
+    )
+    assert not any(s.startswith("Viewed files") for s in review.said)
+    review.api.rest = original  # type: ignore[method-assign]
+    review._comment_on_file()  # the retry starts from the kept text, and a post clears it
+    assert seen == ["", "Looks right"]
+    assert review.said[-1] == "Comment posted on a.py."
+    assert "a.py" not in review._unposted_file_comments
 
 
 @pytest.mark.parametrize("answer", ["", None])

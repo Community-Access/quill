@@ -641,7 +641,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "Enable persistent undo",
         "editing",
         "bool",
-        "Keep undo history across sessions.",
+        "Keep a deeper undo history for each open document: the last 200 steps, in memory only. "
+        "It is never saved to disk and is cleared when the document is closed.",
         keywords=("undo", "history", "persistent"),
     ),
     SettingSpec(

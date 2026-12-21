@@ -371,7 +371,11 @@ def load_instructions() -> dict[str, InstructionSet]:
     """Return all instruction sets, merging saved overrides over defaults."""
     from quill.core.storage import read_json
 
-    saved: dict[str, Any] = read_json(_instructions_path(), default={})
+    raw: Any = read_json(_instructions_path(), default={})
+    # A hand-edited or damaged file may hold a list, a string or a number
+    # rather than an object (#4697): treat it as "no overrides" so every task
+    # falls back to its default instead of raising AttributeError on .get().
+    saved: dict[str, Any] = raw if isinstance(raw, dict) else {}
     result: dict[str, InstructionSet] = {}
     for task_id, base in _DEFAULT_MAP.items():
         user_data = saved.get(task_id, {})

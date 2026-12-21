@@ -3764,7 +3764,7 @@ Switch between inserting text and overwriting existing text as you type, and ann
 
 ### Toggle Persistent Undo
 
-Turn on or off keeping undo history for a document between sessions.
+Turn on or off the deeper undo history for each open document: the last 200 steps, kept in memory only and never saved to disk.
 
 ### Toggle Soft Wrap
 

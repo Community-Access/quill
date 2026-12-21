@@ -60,6 +60,10 @@ def _refill(host: Any) -> None:
         if callable(counts):
             counts()
         return
+    refresh = getattr(host, "_refresh_episode_list", None)
+    if callable(refresh):
+        refresh()  # a cross-show view has no current podcast to refill
+        return
     host._fill_episodes(getattr(host, "_current_show", None))
 
 
@@ -112,6 +116,8 @@ def _remember_undo(
     """Ctrl+Z: the episodes back in their lists, and in the queue where they were."""
     from quill.ui import undo_last_ui
 
+    scope = getattr(host, "_arrange_scope", "")
+
     def _undo() -> None:
         library = _library(host)
         queue = getattr(library, "queue", None)
@@ -125,7 +131,12 @@ def _remember_undo(
                     min(slot, len(queue)),
                     QueueItem(show_id=show.id, episode_guid=episode.guid, added_at=now_iso()),
                 )
+        if scope and scope == getattr(host, "_arrange_scope", ""):
+            show, episode, _ = hidden[0]
+            host._arrange_keep = ("episode", f"{show.id}\x00{episode.guid}")
         _refill(host)
+        if scope:
+            return  # The shared Undo command reports the outcome and its caveat.
         count = len(hidden)
         host._announce(
             f"{hidden[0][1].title} is back in the list."
@@ -133,13 +144,18 @@ def _remember_undo(
             else f"{count} episodes are back in their lists."
         )
 
-    return undo_last_ui.remember(
+    remembered = undo_last_ui.remember(
         "Hide Episode",
         subject,
         "the episode in its list and the Play Queue",
         _undo,
         caveat="A cancelled download is not restarted.",
     )
+    if scope and remembered:
+        active = undo_last_ui.slot()
+        if active:
+            host._arrange_hide = (scope, active.peek())
+    return remembered
 
 
 def _sentence(subject: str, count: int, queued: int, cancelled: int, where: str) -> str:

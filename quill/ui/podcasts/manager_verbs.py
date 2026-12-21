@@ -72,10 +72,18 @@ class ManagerVerbsMixin:
             self._announce(said)
 
     def _on_rename_episode(self, episode: PodcastEpisode) -> None:
+        from quill.ui.podcasts.arrange_undo import rename_start, renamed
+
+        selected = self._list_selected_data() if getattr(self, "_arrange_scope", "") else None
+        start = rename_start(self, "list", ":".join(selected), episode.title) if selected else None
         said = self._rename_keeping_feed_name(episode, "Rename Episode")
         if said:
-            self._on_library_changed()
-            self._fill_episodes(self._current_show)
+            if start:
+                renamed(self, start)
+                self._save_podcast_library(refresh_now=True)
+            else:
+                self._on_library_changed()
+                self._refresh_episode_list()
             self._announce(said)
 
     def _rename_keeping_feed_name(self, item: Any, title: str) -> str:
@@ -103,7 +111,8 @@ class ManagerVerbsMixin:
     def _on_chapters_click(self, _event: object) -> None:
         from quill.ui.podcasts import transcript_actions
 
-        transcript_actions.open_chapters(self, self._current_show, self._verb_selected_episode())
+        episode = self._verb_selected_episode()
+        transcript_actions.open_chapters(self, self._show_of_episode(episode), episode)
 
     def _on_analyze_chapters(self, show: PodcastShow, episode: PodcastEpisode) -> None:
         """Analyse Chapters, from the episode context menu.
@@ -164,11 +173,11 @@ class ManagerVerbsMixin:
         if episode.played:
             from quill.core.podcasts import retention
 
-            show = self._current_show or next(
+            show = self._show_of_episode(episode) or next(
                 (
                     candidate
                     for candidate in self._library.shows
-                    if any(item.guid == episode.guid for item in candidate.episodes)
+                    if any(item is episode for item in candidate.episodes)
                 ),
                 None,
             )
@@ -464,7 +473,11 @@ class ManagerVerbsMixin:
         name = self._prompt_playlist_name("Rename Playlist", initial=playlist.name)
         if name is None:
             return
+        from quill.ui.podcasts.arrange_undo import rename_start, renamed
+
+        start = rename_start(self, "list", "playlist:" + playlist.id, playlist.name)
         self._library.rename_playlist(playlist.id, name)
+        renamed(self, start)
         self._on_library_changed()
         self.refresh_tree()
         self._announce(f"Renamed playlist to {name}")

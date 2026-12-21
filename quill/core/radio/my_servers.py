@@ -306,10 +306,10 @@ def parse_icecast(json_text: str, root: str) -> list[RadioStation]:
     return stations
 
 
-_SHOUTCAST_V2_RE = re.compile(
-    r"<SERVERTITLE>(?P<title>[^<]*)</SERVERTITLE>.*?<SONGTITLE>(?P<song>[^<]*)</SONGTITLE>",
-    re.IGNORECASE | re.DOTALL,
-)
+#: Two small patterns, not one with ``.*?`` between them: that rescanned to the end
+#: of the reply from every title tag, quadratic on a reply of repeated tags (#4713).
+_SERVERTITLE_RE = re.compile(r"<SERVERTITLE>([^<]*)</SERVERTITLE>", re.IGNORECASE)
+_SONGTITLE_RE = re.compile(r"<SONGTITLE>([^<]*)</SONGTITLE>", re.IGNORECASE)
 
 
 def parse_shoutcast(text: str, root: str) -> list[RadioStation]:
@@ -319,10 +319,11 @@ def parse_shoutcast(text: str, root: str) -> list[RadioStation]:
     ``/7.html`` is a single comma-separated line whose last field is the current
     song -- crude, and it is what a great many old boxes still answer with.
     """
-    match = _SHOUTCAST_V2_RE.search(text)
-    if match:
-        title = match.group("title").strip() or urllib.parse.urlsplit(root).netloc
-        song = match.group("song").strip()
+    server = _SERVERTITLE_RE.search(text)
+    song_match = _SONGTITLE_RE.search(text, server.end()) if server else None
+    if server and song_match:
+        title = server.group(1).strip() or urllib.parse.urlsplit(root).netloc
+        song = song_match.group(1).strip()
         return [
             RadioStation(
                 name=title,
@@ -332,9 +333,10 @@ def parse_shoutcast(text: str, root: str) -> list[RadioStation]:
                 source="My Servers",
             )
         ]
-    stripped = re.sub(r"<[^>]+>", "", text).strip()
-    if stripped.count(",") >= 6:
-        song = stripped.rsplit(",", 1)[-1].strip()
+    stripped = re.sub(r"<[^<>]+>", "", text).strip()
+    fields = next((f for f in (ln.split(",") for ln in stripped.splitlines()) if len(f) >= 7), None)
+    if fields is not None:
+        song = ",".join(fields[6:]).strip()
         return [
             RadioStation(
                 name=urllib.parse.urlsplit(root).netloc or root,

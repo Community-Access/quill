@@ -208,11 +208,18 @@ class IssueRelationsDialog:
             result: Any
             try:
                 said = work()
-                result = (said, self._api.relations(self._repo, self._number))
             except GitHubItemsError as exc:
                 result = exc
             except Exception as exc:  # noqa: BLE001 - say any failure
                 result = GitHubItemsError(f"That did not work: {exc}")
+            else:
+                # The write is done. A failed read-back below must not be told
+                # as "did not work": the change is on GitHub.
+                try:
+                    result = (said, self._api.relations(self._repo, self._number))
+                except Exception as exc:  # noqa: BLE001 - say it, with the write kept true
+                    reason = str(exc.args[0]) if exc.args else str(exc)
+                    result = (f"{said} The list could not be refreshed: {reason}", None)
             self._wx.CallAfter(self._done, result)
 
         threading.Thread(target=worker, daemon=True).start()  # GATE-40-OK: GitHub write.
@@ -228,8 +235,9 @@ class IssueRelationsDialog:
             self._say(str(result.args[0]) if result.args else str(result))
             return
         said, relations = result
-        self._relations = relations
-        self._fill()
+        if relations is not None:
+            self._relations = relations
+            self._fill()
         self._say(said)
 
     # -- commands --------------------------------------------------------------------

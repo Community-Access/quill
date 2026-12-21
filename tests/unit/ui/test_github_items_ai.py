@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from types import SimpleNamespace
-
 from quill.ui.github_items_dialog_ai import GitHubItemsAiMixin
 
 
@@ -24,10 +22,23 @@ def test_summary_presents_its_github_source_and_truncation_status() -> None:
             pass
 
     announcements: list[str] = []
-    dialog = SimpleNamespace(_details=_Details(), _announce=announcements.append)
 
-    GitHubItemsAiMixin._on_summary_ready(
-        dialog,
+    class _Dialog(GitHubItemsAiMixin):
+        class dialog:  # noqa: N801 - a live window stand-in
+            @staticmethod
+            def IsBeingDeleted() -> bool:
+                return False
+
+        _repo = "owner/repo"
+        _comment_target = ("owner/repo", 42)
+
+        def __init__(self) -> None:
+            self._details = _Details()
+            self._announce = announcements.append
+
+    dialog = _Dialog()
+
+    dialog._on_summary_ready(
         42,
         "The issue is waiting on a test fix.",
         "https://github.com/owner/repo/issues/42",

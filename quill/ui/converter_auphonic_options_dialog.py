@@ -37,13 +37,14 @@ from quill.core.publish.auphonic_options import (
     PEAK_LIMITS,
     REVERB_AMOUNTS,
     REVERB_METHODS,
+    TRACK_FILES,
     TRANSCRIPT_LANGUAGES,
     CustomProcessing,
     cover_problem,
     format_chapters,
     parse_chapters,
 )
-from quill.core.publish.auphonic_plan import AuphonicChoices
+from quill.core.publish.auphonic_plan import MULTITRACK, AuphonicChoices
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
@@ -247,6 +248,8 @@ class AuphonicMoreDialog(wx.Dialog):
         transcript: bool,
         language: str,
         shownotes: bool = False,
+        tracks_zip: str = "",
+        multitrack: bool = False,
     ) -> None:
         super().__init__(
             parent,
@@ -341,6 +344,18 @@ class AuphonicMoreDialog(wx.Dialog):
             "Process with Auphonic, such as FLAC to keep and MP3 to share. It needs an "
             "output format chosen there too.",
         )
+        self._tracks = self._choice(
+            root,
+            "Save each trac&k as:",
+            "Save each track as",
+            TRACK_FILES,
+            tracks_zip if multitrack else "",
+            "A multitrack production only: besides the final mix, Auphonic returns every "
+            "track as it was processed, as FLAC or WAV, and QUILL unpacks them into a new "
+            "folder beside the mix. Nothing is replaced. It needs an output format chosen "
+            "in Process with Auphonic. Dimmed when this submission is not multitrack.",
+        )
+        self._tracks.Enable(multitrack)
         self._transcript = wx.CheckBox(self, label="Make captions and a &transcript")
         self._transcript.SetValue(transcript)
         self._transcript.SetHelpText(
@@ -445,12 +460,18 @@ class AuphonicMoreDialog(wx.Dialog):
             transcript and bool(self._shownotes.GetValue()),
         )
 
+    def track_files(self) -> str:
+        """The processed-tracks zip asked for (``""`` for none, or when not multitrack)."""
+        return self._value(self._tracks) if self._tracks.IsEnabled() else ""
 
-def _values_on_ok(dialog: Any, title: str, show_modal: Any) -> Any:
-    """*dialog*'s values when it closes with OK, else ``None``; never left alive."""
+
+def _values_on_ok(dialog: Any, title: str, show_modal: Any, read: Any = None) -> Any:
+    """*dialog*'s values (or ``read(dialog)``) when it closes with OK, else ``None``."""
     try:
         shown = show_modal(dialog, title) if show_modal is not None else wx.ID_CANCEL
-        return dialog.values() if shown == wx.ID_OK else None  # dialog_button_contract: exempt
+        if shown != wx.ID_OK:  # dialog_button_contract: exempt
+            return None
+        return read(dialog) if read is not None else dialog.values()
     finally:
         dialog.Destroy()
 
@@ -485,7 +506,10 @@ def edit_tags(
 
 
 def edit_more(parent: Any, extras: AuphonicChoices, show_modal: Any) -> AuphonicChoices:
-    """Show More Auphonic Options over *parent*; *extras* updated on OK."""
+    """Show More Auphonic Options over *parent*; *extras* updated on OK.
+
+    Track files are offered only when *extras* is a multitrack production.
+    """
     dialog = AuphonicMoreDialog(
         parent,
         custom=extras.custom,
@@ -493,11 +517,13 @@ def edit_more(parent: Any, extras: AuphonicChoices, show_modal: Any) -> Auphonic
         transcript=extras.transcript,
         language=extras.language,
         shownotes=extras.shownotes,
+        tracks_zip=extras.tracks_zip,
+        multitrack=extras.mode == MULTITRACK,
     )
-    values = _values_on_ok(dialog, MORE_TITLE, show_modal)
+    values = _values_on_ok(dialog, MORE_TITLE, show_modal, lambda d: (*d.values(), d.track_files()))
     if values is None:
         return extras
-    custom, second, transcript, language, shownotes = values
+    custom, second, transcript, language, shownotes, tracks_zip = values
     return replace(
         extras,
         custom=custom,
@@ -505,6 +531,7 @@ def edit_more(parent: Any, extras: AuphonicChoices, show_modal: Any) -> Auphonic
         transcript=transcript,
         language=language,
         shownotes=shownotes,
+        tracks_zip=tracks_zip,
     )
 
 

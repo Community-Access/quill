@@ -107,6 +107,17 @@ TRANSCRIPT_OUTPUTS: tuple[dict[str, str], ...] = (
     {"format": "subtitle", "ending": "srt"},
     {"format": "transcript", "ending": "txt"},
 )
+#: A multitrack production's processed tracks, as one zip (UNVERIFIED: the
+#: ``tracks`` format and its ``flac.zip`` / ``wav.zip`` endings are from
+#: Auphonic's multitrack page, 2026-12-21, not from a live production). ``""``
+#: asks for none; the zip is unpacked beside the final mix after it downloads.
+TRACKS_FORMAT = "tracks"
+TRACK_FILES: tuple[tuple[str, str], ...] = (
+    ("", "No separate track files"),
+    ("flac.zip", "FLAC, one file for each processed track"),
+    ("wav.zip", "WAV, one file for each processed track"),
+)
+TRACK_FILES_LABELS: dict[str, str] = {"flac.zip": "FLAC", "wav.zip": "WAV"}
 #: Cover images Auphonic takes, and the largest Quill Converter will send.
 COVER_EXTENSIONS: frozenset[str] = frozenset({".jpg", ".jpeg", ".png"})
 COVER_MAX_BYTES = 10 * 1024 * 1024
@@ -282,10 +293,11 @@ CHAPTERS_OUTPUT: dict[str, str] = {"format": "chaps", "ending": "chapters.txt"}
 
 
 def outputs(
-    primary: str, second: str, transcript: bool, chapters: bool = False
+    primary: str, second: str, transcript: bool, chapters: bool = False, tracks: str = ""
 ) -> list[dict[str, str]]:
     """The ``output_files`` list: the chosen format, the second one, the
-    transcript's files, and a chapters file when chapters are generated."""
+    transcript's files, a chapters file when chapters are generated, and the
+    zip of processed tracks when one is asked for."""
     files: list[dict[str, str]] = []
     for name in (primary, second):
         if name and {"format": name} not in files:
@@ -294,6 +306,8 @@ def outputs(
         files += [dict(item) for item in TRANSCRIPT_OUTPUTS]
     if chapters:
         files.append(dict(CHAPTERS_OUTPUT))
+    if tracks:
+        files.append({"format": TRACKS_FORMAT, "ending": tracks})
     return files
 
 
@@ -356,6 +370,8 @@ def extras_problem(
     chapters_edited: bool,
     productions: int,
     shownotes: bool = False,
+    tracks: str = "",
+    multitrack: bool = True,
 ) -> str:
     """Why the extra choices cannot be sent, in words; ``""`` when they can."""
     if shownotes and not transcript:
@@ -368,10 +384,14 @@ def extras_problem(
             "Auphonic generates chapters only when none are given. Clear the edited "
             "chapter marks, or turn off generated chapters and show notes."
         )
-    if (second_format or transcript) and not output_format:
+    if tracks and tracks not in {key for key, _l in TRACK_FILES}:
+        return "Choose the track files format from the list."
+    if tracks and not multitrack:
+        return "Separate track files belong to a multitrack production; this one is not."
+    if (second_format or transcript or tracks) and not output_format:
         return (
-            "A second format or a transcript needs an output format chosen too, because "
-            "asking for extra files replaces the preset's own outputs."
+            "A second format, a transcript or separate track files need an output format "
+            "chosen too, because asking for extra files replaces the preset's own outputs."
         )
     if second_format and second_format not in OUTPUT_FORMATS:
         return "Choose the second format from the list."

@@ -266,7 +266,7 @@ separately in <a href="CONTROL_REFERENCE.md">CONTROL_REFERENCE.md</a>,
 generated from <code>topics.json</code> by
 <code>quill/tools/build_docs.py</code>.</p>
 <h2 id="quill-radio">Quill Radio</h2>
-<p>Control coverage: 346 audited sites (234 helped, 112 named-help).</p>
+<p>Control coverage: 360 audited sites (248 helped, 112 named-help).</p>
 <h3 id="every-window-and-what-it-is-for">Every window, and what it is
 for</h3>
 <p><strong>ACB Media Podcasts.</strong> Everything ACB Media publishes,
@@ -513,6 +513,11 @@ which key you pressed – and moves you on by itself.</p>
 has one. The audio and every transport key keep working whether or not
 this window is open; F11 fills the screen and Escape leaves full
 screen.</p>
+<p><strong>Radio Receivers.</strong> Browse remote radio receivers by
+place, country, call sign or name, and see how each can be reached.
+Nothing plays until you ask: Preview reviews a tuning change without
+touching the audio, Apply makes it after you confirm, and Save Preset
+keeps a frequency, mode and filter for that receiver.</p>
 <p><strong>Radio Recordings.</strong> Everything you have recorded,
 live: the capture being written right now with its size growing, every
 finished file newest first, and upcoming scheduled recordings. Enter
@@ -982,6 +987,39 @@ now to your favorites – or removes it, when it is already there. The
 label says which.</li>
 <li><code>close_btn</code>: Closes the player and puts focus back where
 you came from. Playback is not touched.</li>
+</ul>
+<h4
+id="radioreceiverdialog-quilluiradioreceiver_dialogpy">RadioReceiverDialog
+(<code>quill/ui/radio/receiver_dialog.py</code>)</h4>
+<ul>
+<li><code>self._search</code>: Search public receivers by place, city,
+country, call sign or name.</li>
+<li><code>self._type</code>: Filter receiver results by directory
+type.</li>
+<li><code>self._access</code>: Filter results by unknown, listen-only,
+allowed or denied tuning access.</li>
+<li><code>self._results</code>: Highlighted receiver name, location,
+type and tuning access.</li>
+<li><code>self._details</code>: Operator notes, source, website, access,
+session limits and saved presets.</li>
+<li><code>self._frequency</code>: Enter a frequency in MHz or kHz, then
+preview and apply it.</li>
+<li><code>self._mode</code>: Choose a receive mode advertised by the
+selected receiver.</li>
+<li><code>self._preview_tune</code>: Review the frequency without
+changing current audio.</li>
+<li><code>self._apply_tune</code>: Apply a previously previewed tuning
+change after permission confirmation.</li>
+<li><code>self._save_preset</code>: Save the previewed frequency, mode
+and filter as a named receiver preset.</li>
+<li><code>self._refresh</code>: Refresh public receiver
+directories.</li>
+<li><code>self._manual</code>: Add a public HTTPS receiver address
+manually.</li>
+<li><code>self._website</code>: Open the highlighted receiver website in
+the default browser.</li>
+<li><code>close_button</code>: Close the receiver browser. Playback is
+not changed.</li>
 </ul>
 <h4
 id="recordstationdialog-quilluiradiorecord_station_dialogpy">RecordStationDialog
@@ -1527,7 +1565,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 384 audited sites (295 helped, 89 named-help).</p>
+<p>Control coverage: 388 audited sites (299 helped, 89 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1541,6 +1579,9 @@ feed, not hidden by Cast.</p>
 directories by name, or paste a feed address you already have. What you
 add lands in your library, and its episodes appear the first time the
 feed is read.</p>
+<p><strong>Add to Collection.</strong> Put a podcast or episode in an
+existing collection or create one in Favorites. The original stays in
+your library.</p>
 <p><strong>Add to Lineup.</strong> Choose the lineup to add to, or New
 Lineup to make one. Items you add stay until you remove them, whatever
 the rules say.</p>
@@ -1667,6 +1708,8 @@ folder answers for the rest.</p>
 a newer version. When Stable can read everything you have saved, you can
 go back now. When it can’t, you can wait for Stable to catch up, or go
 back to the copy saved when you joined. Close changes nothing.</p>
+<p><strong>Go to Place by Number.</strong> Open one of your first nine
+visible places in its current order.</p>
 <p><strong>Go to a Lineup.</strong> Choose a lineup by name to open it
 in the Lineups window: quicker than arrowing when you have many.</p>
 <p><strong>Going straight back isn’t safe yet.</strong> How to come back
@@ -1710,6 +1753,8 @@ wrote from the transcript. Suggestions from AI help, for you to decide.
 Each row starts accepted; Space switches it between Accept and Skip, and
 Accept All and Skip All change every row. Apply Selected does only the
 accepted rows; Cancel or Escape changes nothing.</p>
+<p><strong>New Collection.</strong> Give this hand-picked list a name.
+Find the collection in Favorites.</p>
 <p><strong>New Lineup.</strong> Type a name for the new lineup. Names
 are unique, ignoring capitals.</p>
 <p><strong>New from an Example.</strong> Ready-made lineups, each
@@ -1835,6 +1880,10 @@ what it brings in, how long its items stay, and what it finds now.
 Anything any rule finds is in the lineup. Below them, where new items
 go, a play-through budget, and whether live items are skipped when the
 lineup plays through.</p>
+<p><strong>Save Filter in Places.</strong> Name a shortcut to the
+current episode filter. Open it again to get an updated list.</p>
+<p><strong>Save Find in Places.</strong> Name a shortcut to these Find
+results. It looks for fresh matches each time you open it.</p>
 <p><strong>Save Lineup.</strong> A name for the Play Queue’s current
 order, so Apply Lineup can put it back later. Saving never changes the
 queue itself.</p>
@@ -2123,6 +2172,19 @@ accept just a few.</li>
 nothing else.</li>
 <li><code>cancel</code>: Closes this window. Nothing changes.</li>
 </ul>
+<h4 id="module-level-quilluipodcastsarrange_positionpy">(module level)
+(<code>quill/ui/podcasts/arrange_position.py</code>)</h4>
+<ul>
+<li><code>choice</code>: Choose Top, Bottom or Position number. Tab to
+enter the number, or press Enter to move. Escape leaves the order
+unchanged.</li>
+<li><code>number</code>: The current position is selected. Type the new
+position and press Enter.</li>
+<li><code>ok</code>: Moves this row to the chosen position in the same
+list.</li>
+<li><code>cancel</code>: Returns to the selected row without changing
+its position.</li>
+</ul>
 <h4
 id="chapterlistwindow-quilluipodcastschapter_list_windowpy">ChapterListWindow
 (<code>quill/ui/podcasts/chapter_list_window.py</code>)</h4>
@@ -2226,8 +2288,9 @@ id="downloadsdialog-quilluipodcastsdownloads_dialogpy">DownloadsDialog
 <ul>
 <li><code>self._list</code>: Every downloaded episode, grouped by
 podcast. Arrow through for sizes; Remove This Podcast’s Downloads
-deletes the files for the podcast you are on. Queued, part-played,
-pinned, and active downloads are kept.</li>
+deletes the files for the podcast you are on. Queued, part-played and
+active downloads are kept, as are podcasts with Keep downloads
+selected.</li>
 </ul>
 <h4
 id="episodeextraswindow-quilluipodcastsepisode_extras_dialogpy">EpisodeExtrasWindow
@@ -2296,7 +2359,15 @@ id="castepisodelistmixin-quilluipodcastsepisode_listpy">CastEpisodeListMixin
 you chose, one per row, read column by column. Enter plays an episode or
 opens a podcast; Space adds an episode to the queue; Delete removes it
 from this place; Shift+F10 offers everything else. Tab and Shift+Tab
-move between Places and this content.</li>
+move between Places and this content. On one episode in a podcast,
+Personal Audio item, Continue Listening item or playlist, use Arrange.
+Alt+Shift+End pins or unpins. Alt+Up and Alt+Down move within the group,
+Alt+Home and Alt+End go to either end and Alt+Shift+Home chooses a
+number. Ctrl+X picks up. Ctrl+V drops after, Ctrl+Shift+V before. Escape
+cancels. Ctrl+Z undoes. Alt+Shift+G adds or removes a favorite episode
+or podcast. Alt+Shift+M adds it to a collection. In Favorites, press
+Enter on a collection to open it. Backspace returns. Alt+Shift+L adds a
+collection, podcast or playlist to Places.</li>
 </ul>
 <h4
 id="feedcheckwindow-quilluipodcastsfeed_check_dialogpy">FeedCheckWindow
@@ -2420,15 +2491,22 @@ check a title. Ctrl+T says it from anywhere.</li>
 title or one of your notes. The content pane becomes the matches, each
 row saying what it is and where it lives; Down Arrow moves into them,
 Enter goes to one, and Escape brings the place back. Ctrl+F comes here
-from anywhere.</li>
+from anywhere. Alt+Shift+L saves these Find words in Places.</li>
 <li><code>self._shows_tree</code>: Your podcasts and folders. Arrow
 through them; Enter on a podcast plays its next episode; expand a
 podcast to reach its episodes. Left Arrow collapses an expanded folder
 or podcast; it does not leave the tree. Tab and Shift+Tab move between
-Places and this tree. Shift+F10 offers the row’s actions. Needs Review,
-at the top while anything waits there, lists podcasts whose feeds
-stopped working; Enter on it, or on a podcast under it, opens Review
-Feed Repairs.</li>
+Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves
+a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home
+chooses a position. Ctrl+X picks up a row without removing it. On a
+sibling or a row in another folder, Ctrl+V drops after it and
+Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End
+pins or unpins a podcast, folder or episode. Pinned rows move within
+their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or
+folder to Places. Alt+Shift+G adds or removes a favorite episode or
+podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top
+while anything waits there, lists podcasts whose feeds stopped working;
+Enter on it, or on a podcast under it, opens Review Feed Repairs.</li>
 <li><code>self._play_pause_btn</code>: Starts the selected podcast or
 episode when stopped, pauses current playback, or resumes it from the
 saved position when paused. The label names what it would play, pause or
@@ -2589,6 +2667,12 @@ unreachable feeds. The source file is preserved.</li>
 <li><code>close_btn</code>: Hide this report and return to the window
 that opened it.</li>
 </ul>
+<h4 id="module-level-quilluipodcastsplace_shortcutspy">(module level)
+(<code>quill/ui/podcasts/place_shortcuts.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Use the arrow keys, then press Enter. Escape
+goes back without making a change.</li>
+</ul>
 <h4 id="placeschooser-quilluipodcastsplaces_chooserpy">PlacesChooser
 (<code>quill/ui/podcasts/places_chooser.py</code>)</h4>
 <ul>
@@ -2610,9 +2694,15 @@ count: the Inbox, New Episodes, Continue Listening, Favorites, Personal
 Audio, the Play Queue, Downloads, Notifications and your Podcasts. Enter
 or Right Arrow updates the content beside this list without moving
 focus. Tab moves to that content; Shift+Tab returns here. Delete hides a
-row; F2 renames it; Alt+Shift+Up and Down move it; the Applications key
-offers what the whole place can do. View &gt; Places restores anything
-hidden.</li>
+row. F2 renames it. Alt+Up and Alt+Down move it, as do Alt+Shift+Up and
+Alt+Shift+Down. Shift+F10 offers Arrange. Alt+Home moves to the top,
+Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up a
+place. Ctrl+V drops it after another place, Ctrl+Shift+V before. Escape
+cancels the pickup. Alt+Shift+End pins or unpins a place. Pinned places
+move within their group. Ctrl+Z undoes a move, pin, hide or rename. View
+&gt; Places restores anything hidden. Alt+1 through Alt+9 jump to the
+first nine shown places in your order. Alt+Shift+L saves an episode
+filter here.</li>
 </ul>
 <h4
 id="playqueuedialog-quilluipodcastsplay_queue_dialogpy">PlayQueueDialog
@@ -5967,7 +6057,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 79 audited sites (79 helped).</p>
+<p>Control coverage: 108 audited sites (108 helped).</p>
 <h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5984,11 +6074,28 @@ more.</p>
 <p><strong>Ask for Human Review.</strong> Tell Scribe’s people what is
 wrong with the document. Human review is Scribe’s paid remediation;
 Scribe tells you the cost.</p>
+<p><strong>Audition with Auphonic?.</strong> The consent for an
+audition, which is a separate production that uses Auphonic credit: the
+first three minutes of each track are cut on this computer, uploaded and
+processed with your settings. Upload Samples and Audition starts it;
+Cancel sends nothing.</p>
 <p><strong>Auphonic Account.</strong> Whether an Auphonic token is
 stored on this computer, and on Check Account, who the account is, the
 credits left and the plan. Sign In stores a token only after Auphonic
 accepts it; Sign Out removes it, for the Audio Studio too. Nothing is
 uploaded from here.</p>
+<p><strong>Auphonic Audition.</strong> Watch an audition prepare,
+upload, process and download, then press Play to hear the result and
+Stop to stop it. Return to Settings closes this and deletes the
+temporary sound; it does not send the full production.</p>
+<p><strong>Auphonic Presets and Fields.</strong> Change your Auphonic
+preset’s settings one at a time instead of replacing them all: for each
+field, use the preset’s value, set your own, or turn it off, and every
+other field stays the preset’s. Read Preset Settings shows what the
+preset says, Apply Multitrack Preset matches saved track names to your
+tracks, Save as Preset writes your choices to your account after asking,
+and Audition hears the first three minutes. Opening this sends
+nothing.</p>
 <p><strong>Auphonic Production History.</strong> Every production Quill
 Converter sent to Auphonic, newest first, kept on this computer: its
 status, its files and where its results went. Refresh from Auphonic
@@ -6073,6 +6180,10 @@ later fetches only what is new.</p>
 highlighted, in plain words: its length and size, its tags, each video,
 audio and subtitle track, whether it has cover art, and its chapters. It
 is read-only, and Copy All puts it on the clipboard.</p>
+<p><strong>Final Mix Settings.</strong> What belongs to the whole
+multitrack mix: loudness normalization, how loudness is measured, the
+target, the peak limit, dual mono and whether the tracks already start
+together. Nothing is sent from here.</p>
 <p><strong>Find a Setting or Command.</strong> Every menu command in
 this app, searchable by name. Type part of a name; Down moves into the
 matches; Enter does the highlighted one, exactly as choosing it from its
@@ -6084,8 +6195,15 @@ is a reference; nothing here changes a key.</p>
 <p><strong>More Auphonic Options.</strong> Custom processing’s own
 values – loudness target, peak limit, leveling, filtering and noise
 reduction – used when Processing is set to Custom, plus a second output
-format and captions with a transcript. OK keeps them for this
+format, captions with a transcript and, for a multitrack production,
+every processed track as separate files. OK keeps them for this
 submission; nothing is sent from here.</p>
+<p><strong>Multitrack Tracks.</strong> The tracks of one Auphonic
+multitrack production, in the order they are sent. Move them up and
+down, rename or remove them, add files, and open Track Settings for the
+selected tracks or Final Mix Settings for the whole mix. The summary at
+the bottom says in plain words what will be sent. OK keeps the work for
+this submission; nothing is sent from here.</p>
 <p><strong>Process with Auphonic.</strong> Send the queue’s sound files
 to your own Auphonic account to be post-produced online, then save the
 results here. Choose separate productions or one multitrack production,
@@ -6101,10 +6219,18 @@ a file already in the output folder is numbered around, never
 overwritten.</p>
 <p><strong>Rename.</strong> The document’s new title in your Scribe
 account.</p>
+<p><strong>Save Preset to Auphonic?.</strong> The last look before a
+preset is written to your Auphonic account: its name, what it will hold
+and what it never holds. Save to Account writes it; Cancel saves
+nothing. Quill never deletes a preset.</p>
 <p><strong>Save a Beacon Place.</strong> Where in the document the Quill
 Beacon place should point: the start, or one of its headings. The place
 remembers the Scribe document, so Beacon can download it again if the
 file is gone.</p>
+<p><strong>Save as Auphonic Preset.</strong> Name the preset and choose
+a new one or an update of the preset you read. Continue shows exactly
+what would be stored and asks before anything is written to your
+Auphonic account; Cancel saves nothing.</p>
 <p><strong>Scribe Status.</strong> Who is signed in to Scribe for
 Documents, the pages left, and every conversion on this computer, in one
 text field to arrow through or pan in braille. The first line is the
@@ -6145,6 +6271,11 @@ productions carry besides their sound: an artist and an album that
 replace the files’ own tags, a JPEG or PNG cover image uploaded with
 each production, and, for one production, its chapter marks typed one a
 line. OK keeps them for this submission; nothing is sent from here.</p>
+<p><strong>Track Settings.</strong> How the selected tracks are mixed:
+role, gain, compression, leveler, denoising, pan, speech or music and
+start offset. With several tracks selected the first one’s values are
+shown, and only the settings you change are applied to all of them.
+Nothing is sent from here.</p>
 <p><strong>Turn On Scribe for Documents.</strong> Scribe for Documents
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
@@ -6406,7 +6537,8 @@ then.</li>
 Quick cleanup instead (Auphonic’s filtering, leveling and loudness
 normalization at its usual settings), or use Custom processing: your own
 loudness target, peak limit and noise reduction, chosen with the More
-Options button.</li>
+Options button; or keep the preset and change only the settings you
+pick, one by one, in Presets and Audition.</li>
 <li><code>self._denoise</code>: Quick cleanup only. Lets Auphonic take
 out steady background noise. It can also change quiet background sounds
 you wanted to keep, so it is off unless you turn it on.</li>
@@ -6419,6 +6551,15 @@ one production, its chapter marks. Nothing is sent from there.</li>
 <li><code>self._more_btn</code>: Opens a window for Custom processing’s
 loudness target, peak limit and noise reduction, a second output format,
 and captions with a transcript. Nothing is sent from there.</li>
+<li><code>self._tracks_btn</code>: Multitrack only. Opens the track
+list: put the tracks in order, rename or remove them, add files, and set
+each track’s role, gain, compression, leveler, denoising and pan, and
+the final mix’s loudness. A plain-words summary says what will be sent.
+Nothing is sent from there.</li>
+<li><code>self._presets_btn</code>: Opens a window to change the
+preset’s settings one by one, apply a saved multitrack preset, save your
+choices as a preset, or audition the first three minutes. Nothing is
+sent when it opens; each button there says what it does.</li>
 </ul>
 <h4
 id="auphonicconfirmdialog-quilluiconverter_auphonic_dialogpy">AuphonicConfirmDialog
@@ -6494,6 +6635,103 @@ beside it, and show notes: a subtitle, a brief and a long summary, and
 tags, saved as a text file beside the sound. It needs Make captions and
 a transcript on, and a paying Auphonic account: a free account may
 refuse the production.</li>
+</ul>
+<h4
+id="auphonictracksdialog-quilluiconverter_auphonic_tracks_dialogpy">AuphonicTracksDialog
+(<code>quill/ui/converter_auphonic_tracks_dialog.py</code>)</h4>
+<ul>
+<li><code>self._list</code>: The tracks of the mix, in the order they
+are sent, each with its name and what it will get. Select one or
+several: Control+Arrow and Control+Space select more than one. Alt+Up
+and Alt+Down move the selected tracks, and Delete takes them out of the
+mix. Your files are never changed.</li>
+<li><code>self._up</code>: Moves the selected tracks one place earlier
+in the mix. Alt+Up does the same from the list.</li>
+<li><code>self._down</code>: Moves the selected tracks one place later
+in the mix. Alt+Down does the same from the list.</li>
+<li><code>self._rename</code>: Gives the selected track another name.
+The name labels the track at Auphonic and in the summary; the file keeps
+its own name.</li>
+<li><code>self._remove</code>: Takes the selected tracks out of the mix.
+The files stay where they are and in the queue; Add Files puts one
+back.</li>
+<li><code>self._add</code>: Chooses more sound files to add as the last
+tracks of the mix. Nothing is sent from here.</li>
+<li><code>self._settings</code>: Opens the settings of the selected
+tracks: role in the mix, gain, compression, leveler, denoising, pan,
+speech or music and start offset. With several tracks selected, only
+what you change is applied to all.</li>
+<li><code>self._mix</code>: Opens the settings of the whole mix:
+loudness target and measurement, peak limit, dual mono and whether the
+tracks already start together.</li>
+<li><code>self._local</code>: Mixes these tracks on this computer with
+ffmpeg, with the settings shown here. No Auphonic account, no upload and
+no credit, and it works offline. It is not Auphonic’s result: the same
+settings sound different.</li>
+<li><code>self._summary</code>: In plain words, what will be sent: every
+track in order with its settings, the final mix, and anything that stops
+it from being sent yet. Read-only; it changes as you edit.</li>
+<li><code>ask</code>: Type the track’s new name. The file itself keeps
+its name.</li>
+</ul>
+<h4
+id="auphonicpresetsdialog-quilluiconverter_auphonic_presets_dialogpy">AuphonicPresetsDialog
+(<code>quill/ui/converter_auphonic_presets_dialog.py</code>)</h4>
+<ul>
+<li><code>self._preset</code>: The preset chosen in Process with
+Auphonic. Everything below is laid over it. Read-only here; change it
+back in Process with Auphonic.</li>
+<li><code>self._read_btn</code>: Asks Auphonic what the chosen preset
+saves, so each field below can say what your choice replaces. One
+request; nothing is uploaded or changed.</li>
+<li><code>self._list</code>: Every setting you can take over from the
+preset, and whose value it is now. A field left as the preset’s sends
+nothing, so Auphonic applies the preset’s own value. Choose one, then
+set how it is decided below.</li>
+<li><code>self._source</code>: Whose value the selected field uses: the
+preset’s own (nothing is sent), one you set yourself, or off where the
+field can be turned off.</li>
+<li><code>self._value</code>: The value for the selected field when you
+set it yourself, from the choices Auphonic offers for it.</li>
+<li><code>self._apply_btn</code>: Multitrack only, after Read Preset
+Settings. Matches the preset’s saved track names to your tracks, shows
+which match and which do not, and applies the saved settings only if you
+say yes.</li>
+<li><code>self._save_btn</code>: Saves these choices as a preset in your
+Auphonic account, as a new preset or an update. Asks first, and says
+exactly what is stored. Quill never deletes a preset.</li>
+<li><code>self._audition_btn</code>: Hears the first three minutes with
+these settings as a separate production that uses Auphonic credit. Asks
+first, with its own confirmation.</li>
+<li><code>self._pick</code>: Separate productions only: which file the
+audition uses. A multitrack audition uses every track.</li>
+</ul>
+<h4
+id="auphonicauditiondialog-quilluiconverter_auphonic_audition_dialogpy">AuphonicAuditionDialog
+(<code>quill/ui/converter_auphonic_audition_dialog.py</code>)</h4>
+<ul>
+<li><code>self._status</code>: Where the audition is: preparing the
+samples, uploading, processing, downloading, then ready to play, or what
+went wrong. Read-only.</li>
+<li><code>self._play_btn</code>: Plays the audition’s processed sound
+from the start. Available once it has come back from Auphonic.</li>
+<li><code>self._stop_btn</code>: While the audition is running, gives up
+on it (a production already started at Auphonic keeps going there and
+still uses credit). Once it is ready, stops the sound.</li>
+<li><code>back</code>: Closes the audition and returns to the settings.
+The temporary sound is deleted. It does not send the full
+production.</li>
+</ul>
+<h4
+id="savepresetdialog-quilluiconverter_auphonic_consent_dialogpy">SavePresetDialog
+(<code>quill/ui/converter_auphonic_consent_dialog.py</code>)</h4>
+<ul>
+<li><code>self._name</code>: The name the new preset will have in your
+Auphonic account. An update keeps the preset’s own name.</li>
+<li><code>self._kind</code>: A new preset adds one to your account. An
+update, offered only after the preset chosen in Process with Auphonic
+has been read, replaces the settings it holds now; for a multitrack
+preset only the final mix and output change and its tracks stay.</li>
 </ul>
 <h4
 id="auphonichistorydialog-quilluiconverter_auphonic_history_dialogpy">AuphonicHistoryDialog
@@ -8763,6 +9001,8 @@ href="http://www.githubstatus.com">www.githubstatus.com</a>, only when
 you ask.</p>
 <p><strong>Help &gt; Workbench Keys.</strong> Every key in this window,
 by family.</p>
+<p><strong>Help &gt; Make a Key Card….</strong> Save a print card and a
+braille-ready file of every key here, to a folder you choose.</p>
 <p><strong>Help &gt; Key Describer.</strong> Press keys to hear what
 each does here, without doing it. Escape stops.</p>
 <p><strong>Help &gt; Say Last Result Again.</strong> Say the last result
@@ -10651,6 +10891,13 @@ id="githubworkbenchevidencemixin-quilluigithub_workbench_evidencepy">GitHubWorkb
 <ul>
 <li><code>box</code>: Choose an existing file to check with GitHub CLI
 without uploading it.</li>
+</ul>
+<h4
+id="githubworkbenchkeycardmixin-quilluigithub_workbench_key_cardpy">GitHubWorkbenchKeyCardMixin
+(<code>quill/ui/github_workbench_key_card.py</code>)</h4>
+<ul>
+<li><code>box</code>: Choose where to save the print card. The
+braille-ready text file is saved beside it, with the same name.</li>
 </ul>
 <h4
 id="workbenchlistdialog-quilluigithub_workbench_list_dialogpy">WorkbenchListDialog
@@ -12639,8 +12886,6 @@ at once: steps allowed for this task, and in a project, running commands
 without asking. Every step that changes something asks first again.</li>
 <li><code>close</code>: Closes this window, stopping a task that is
 still running.</li>
-<li><code>text</code>: Type your answer. Cancel tells Copilot you chose
-not to answer.</li>
 </ul>
 <h4 id="module-level-quilluipaste_filepy">(module level)
 (<code>quill/ui/paste_file.py</code>)</h4>
