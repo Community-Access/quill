@@ -219,13 +219,20 @@ def _thin(points: list[RestorePoint], now: datetime) -> set[str]:
     return keep
 
 
-def prune_restore_points(path: Path, *, max_total_mb: int = 200) -> int:
+def prune_restore_points(
+    path: Path, *, max_total_mb: int = 200, max_versions: int | None = None
+) -> int:
     """Apply the retention policy to ``path``'s history; return versions removed.
 
     Age thinning first (see :func:`_thin`), then a size cap: while the
     document's blob store exceeds ``max_total_mb``, the oldest survivors are
     removed — but the newest :data:`_KEEP_MIN` are never touched, so a size cap
     can bound disk usage yet never erase recent history.
+
+    ``max_versions`` is a count cap applied last (Vault notes pass
+    ``MAX_VAULT_NOTE_VERSIONS``): only the newest that many survive, oldest
+    dropped first. The newest entry is the note's current content, so it is
+    never dropped.
     """
     doc_dir = _doc_dir(path)
     points = list_restore_points(path)
@@ -240,14 +247,19 @@ def prune_restore_points(path: Path, *, max_total_mb: int = 200) -> int:
         oldest = survivors.pop()  # newest-first list: pop() is the oldest
         total -= oldest.size_bytes
 
+    if max_versions is not None:
+        survivors = survivors[: max(max_versions, 1)]
     kept_hashes = {p.content_hash for p in survivors}
+    kept_keys = {(p.content_hash, p.saved_at) for p in survivors}
     removed = len(points) - len(survivors)
     if removed == 0:
         return 0
 
     index = _load_index(doc_dir)
     index["entries"] = [
-        raw for raw in _entries(index) if str(raw.get("content_hash", "")) in kept_hashes
+        raw
+        for raw in _entries(index)
+        if (str(raw.get("content_hash", "")), str(raw.get("saved_at", ""))) in kept_keys
     ]
     write_json_atomic(doc_dir / "index.json", index)
     blob_dir = doc_dir / "blobs"

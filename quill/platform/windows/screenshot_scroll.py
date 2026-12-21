@@ -77,7 +77,7 @@ def capture_scrolling(folder, source, limit, token):
                 if abs(actual - percent) > 1:
                     raise ValueError("The application did not reach the requested scroll position.")
                 target = item.target(source)
-                evidence = capture_target(folder, target)
+                evidence = capture_target(folder, target, token, recheck_after_grab=False)
                 evidence = replace(
                     evidence, metadata={**evidence.metadata, "scroll_percent": actual}
                 )
