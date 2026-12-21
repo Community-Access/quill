@@ -79,7 +79,10 @@ def snapshot(element, window: CaptureTarget) -> ScreenshotControl | None:
         return None
 
 
-def controls_for_window(window: CaptureTarget, cancellation_token=None) -> list[ScreenshotControl]:
+def controls_for_window(
+    window: CaptureTarget, cancellation_token=None, stop_at: tuple[int, ...] | None = None
+) -> list[ScreenshotControl]:
+    """Controls of *window*; with ``stop_at`` (a runtime id), stop once it is found."""
     from quill.platform.windows.studio_capture import physical_pixels, window_target
 
     if window.kind != "window":
@@ -106,6 +109,8 @@ def controls_for_window(window: CaptureTarget, cancellation_token=None) -> list[
             item = snapshot(element, window)
             if item is not None:
                 result.append(item)
+                if stop_at is not None and item.runtime_id == stop_at:
+                    return result
             # Do not enumerate password descendants either.
             try:
                 if element.CurrentIsPassword:
@@ -127,13 +132,13 @@ def controls_for_window(window: CaptureTarget, cancellation_token=None) -> list[
         return result
 
 
-def resolve_control(requested: CaptureTarget) -> CaptureTarget:
+def resolve_control(requested: CaptureTarget, cancellation_token=None) -> CaptureTarget:
     from quill.platform.windows.studio_capture import window_target
 
     current = window_target(requested.window_handle)
     if current.process_id != requested.process_id or current.bounds != requested.reference_bounds:
         raise ScreenCaptureError("The control's window changed. Select the control again.")
-    for control in controls_for_window(current):
+    for control in controls_for_window(current, cancellation_token, requested.element_id):
         if control.runtime_id == requested.element_id:
             if control.bounds != requested.bounds or control.label != requested.label:
                 raise ScreenCaptureError("Selected control moved or changed. Select it again.")

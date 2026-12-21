@@ -308,14 +308,25 @@ def _wait_for_redirect(
     parsed = urllib.parse.urlparse(redirect_uri)
     host = parsed.hostname or "127.0.0.1"
     port = parsed.port or 0
+    callback_path = parsed.path or "/"
     captured: dict[str, str] = {}
 
     class _Handler(http.server.BaseHTTPRequestHandler):
+        timeout = 5.0  # an idle connection must not hold the wait (#4711 B10)
+
         def do_GET(self) -> None:  # noqa: N802 - http.server API
-            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-            captured["code"] = (query.get("code") or [""])[0]
+            request = urllib.parse.urlparse(self.path)
+            query = urllib.parse.parse_qs(request.query)
+            code = (query.get("code") or [""])[0]
+            error = (query.get("error") or [""])[0]
+            if request.path != callback_path or not (code or error):
+                # Not the authorization reply (it carries a code or an error):
+                # keep waiting for the real one (#4711 B10).
+                self.send_error(404)
+                return
+            captured["code"] = code
             captured["state"] = (query.get("state") or [""])[0]
-            captured["error"] = (query.get("error") or [""])[0]
+            captured["error"] = error
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.end_headers()
@@ -326,12 +337,23 @@ def _wait_for_redirect(
         def log_message(self, *args: object) -> None:  # silence default stderr logging
             pass
 
-    server = http.server.HTTPServer((host, port), _Handler)
+    try:
+        server = http.server.HTTPServer((host, port), _Handler)
+    except OSError as error:
+        raise YouTubeOAuthError(
+            f"QUILL could not listen for the YouTube sign-in on port {port} "
+            f"(another program may be using it): {error}"
+        ) from error
     try:
         if on_ready is not None:
             on_ready()
-        server.timeout = timeout
-        server.handle_request()
+        deadline = time.monotonic() + timeout
+        while not captured:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            server.timeout = remaining
+            server.handle_request()
     finally:
         server.server_close()
     if not captured:
