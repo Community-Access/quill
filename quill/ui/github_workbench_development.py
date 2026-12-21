@@ -106,6 +106,11 @@ from quill.ui.github_workbench_issue_admin import (
     ISSUE_ADMIN_VERBS,
     GitHubWorkbenchIssueAdminMixin,
 )
+from quill.ui.github_workbench_key_card import (
+    KEY_CARD_REASONS,
+    KEY_CARD_VERBS,
+    GitHubWorkbenchKeyCardMixin,
+)
 from quill.ui.github_workbench_merge import (
     MERGE_REASONS,
     MERGE_VERBS,
@@ -247,6 +252,7 @@ DEVELOPMENT_VERBS: dict[str, frozenset[str]] = {
     **SERVICE_STATUS_VERBS,
     **ASK_HOW_VERBS,
     **TOUR_VERBS,
+    **KEY_CARD_VERBS,
     **TIER2_VERBS,
     **PACKAGE_VERBS,
     **STAR_LIST_VERBS,
@@ -293,6 +299,7 @@ DEVELOPMENT_REASONS: dict[str, str] = {
     **SERVICE_STATUS_REASONS,
     **ASK_HOW_REASONS,
     **TOUR_REASONS,
+    **KEY_CARD_REASONS,
     **TIER2_REASONS,
     **PACKAGE_REASONS,
     **STAR_LIST_REASONS,
@@ -337,6 +344,7 @@ class GitHubWorkbenchDevelopmentMixin(
     GitHubWorkbenchServiceStatusMixin,
     GitHubWorkbenchAskHowMixin,
     GitHubWorkbenchTourMixin,
+    GitHubWorkbenchKeyCardMixin,
     GitHubWorkbenchTier2Mixin,
     GitHubWorkbenchPackagesMixin,
     GitHubWorkbenchStarListsMixin,

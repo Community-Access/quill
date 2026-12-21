@@ -139,9 +139,7 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
         row.Add(search_btn, 0, wx.RIGHT, 4)
         row.Add(queue_btn, 0)
         parent_sizer.Add(row, 0, wx.EXPAND | wx.BOTTOM, 6)
-        self._episode_filter_choice.Bind(
-            wx.EVT_CHOICE, lambda _e: self._fill_episodes(self._current_show)
-        )
+        self._episode_filter_choice.Bind(wx.EVT_CHOICE, lambda _e: self._refresh_episode_list())
         self._show_filter_choice.Bind(wx.EVT_CHOICE, lambda _e: self.refresh_tree())
         self._boost_choice.Bind(wx.EVT_CHOICE, self._on_boost_choice)
         search_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_search_everywhere())

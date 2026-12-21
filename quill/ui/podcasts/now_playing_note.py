@@ -37,7 +37,11 @@ class NowPlayingNoteMixin:
         elif self._note_key == key:
             if not full or self._note.GetValue().strip() != self._note_original:
                 return True  # Reopening this window must not overwrite a draft.
-        elif not self._save_note():
+        elif self._note_key is not None and self._note.GetValue().strip() != self._note_original:
+            # The episode changed under an unsaved draft with no focus move. Save it to
+            # the episode it was written for, on the bookkeeping worker (never a
+            # blocking write here), and switch once that lands. Focus stays put.
+            self._submit_note(self._note_key, self._note.GetValue().strip(), None)
             return False
 
         self._note_key = key
@@ -58,9 +62,6 @@ class NowPlayingNoteMixin:
 
     def _on_note_blur(self, event: Any) -> None:
         event.Skip()
-        from quill.core.podcasts.episode_notes import set_episode_level_note
-        from quill.ui.podcasts import record_tasks
-
         key = self._note_key
         if key is None:
             return
@@ -74,6 +75,13 @@ class NowPlayingNoteMixin:
             return
         if previous is not None and text == previous[1]:
             return
+        self._submit_note(key, text, previous)
+
+    def _submit_note(
+        self, key: tuple[str, str], text: str, previous: tuple[object, str] | None
+    ) -> None:
+        from quill.core.podcasts.episode_notes import set_episode_level_note
+        from quill.ui.podcasts import record_tasks
 
         # The ordered bookkeeping worker also drains on Cast shutdown.
         # Submit a revert even when it matches the last *completed* save.

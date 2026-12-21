@@ -19,6 +19,41 @@ video to sound and video to video, on your own computer. The app was first
 built in July 2026 as an audio converter; that build was never published, and
 everything it had is part of 1.0.0, along with everything below.
 
+### Added in the latest testing build (2026-12-21)
+
+- **Multitrack Tracks for Auphonic (beta).** In Process with Auphonic, a
+  multitrack production now has a **Multitrack Tracks...** button (Alt+L): put
+  the tracks in order (Alt+Up and Alt+Down), rename, remove or add them, set
+  each track's role in the mix, gain, compression, leveler strength,
+  denoising, pan, speech or music and start offset, and set the final mix's
+  loudness and timing. Selecting several tracks changes only the settings you
+  touch. A plain-words summary says what will be sent before anything is.
+  The **Send to Auphonic?** window now defaults to Cancel.
+- **Track timing and track files for Auphonic multitrack (beta).** When you ask
+  Auphonic to line the tracks up, a track under about 70 seconds is named in
+  the confirmation, because Auphonic needs about a minute of shared sound.
+  After the production, the report says which tracks Auphonic shifted and by
+  how much and which it could not line up, and whether it suggests Sync Tracks.
+  **More Options** has **Save each track as** (Alt+K): every processed track as
+  FLAC or WAV, unpacked safely into a new folder beside the final mix. Auphonic's
+  timing report and track zip have not yet been checked against a real
+  production.
+- **Mix Locally for multitrack.** **Mix Locally...** (Alt+L) in Multitrack Tracks
+  mixes the tracks on your own computer with FFmpeg and the same settings you set
+  for Auphonic: roles, gain, ducking, compression, leveler, denoising, pan,
+  offsets and a two-pass loudness target. No account, no upload, no credit, and
+  it works offline. It is not Auphonic's result, and the window says what it
+  leaves out. It can also save each processed track on its own.
+- **Presets and Audition for Auphonic (beta).** **Presets and Audition...**
+  (Alt+D) in Process with Auphonic changes a preset one setting at a time
+  (use the preset's value, set your own, or turn it off) instead of replacing
+  all of its processing, reads what a preset says, applies a saved multitrack
+  preset by track name after showing which tracks match, and saves your choices
+  as a new or updated preset after a consent screen. **Audition...** hears the
+  first three minutes of every track as a separate, billed production with its
+  own consent. Quill never deletes a preset or production from your account.
+  None of this has been checked against a real account.
+
 ### Added in the last testing builds (2026-12-14 and 2026-12-15)
 
 - **Auphonic is now a beta you switch on.** File > Preferences (Ctrl+,) has a

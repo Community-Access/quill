@@ -83,7 +83,7 @@ class StudioMixerDialog(wx.Dialog):
             ("Now", 80),
             ("Sound card", 220),
         )):
-            self.programs.InsertColumn(column, title, width=width)
+            self.programs.InsertColumn(column, title, width=dip(self.programs, width))
         self.programs.Bind(wx.EVT_KEY_DOWN, self._program_key)
         self.programs.Bind(wx.EVT_LIST_ITEM_SELECTED, self._program_selected)
         self.programs.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self._toggle_mute())

@@ -39,7 +39,7 @@ from quill.core.demo_tracks import TRACK_CHOICES
 from quill.core.mic_processing import MicProcessing
 from quill.core.studio_capture import CaptureTarget
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.studio_demo_actions import DemoActionsMixin
@@ -526,8 +526,8 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         if cancel is not None:
             cancel.SetHelpText("Close without recording.")
         self.SetSizer(layout)
-        available = wx.GetClientDisplayRect()
-        self.SetSize((min(820, available.width), min(820, available.height)))
+        area = wx.GetClientDisplayRect()
+        self.SetSize((min(dip(self, 820), area.width), min(dip(self, 820), area.height)))
         self._build_sources()
         self._camera_toggled(None)
         self.target.SetFocus()

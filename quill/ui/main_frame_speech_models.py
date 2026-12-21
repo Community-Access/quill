@@ -42,10 +42,37 @@ class SpeechModelsMixin:
         provider: object,
         title: str,
         on_ready: Callable[[object, list], None],
+        *,
+        pending_attr: str | None = None,
     ) -> None:
-        """Enumerate installed models off-thread, then continue on the UI thread."""
+        """Enumerate installed models off-thread, then continue on the UI thread.
+
+        ``pending_attr`` names a flag on the frame that stands for "a start is
+        already on its way" (#4706 row 11). The check is asynchronous, so a
+        second press of Dictate or Voice Command before it returned used to
+        queue a second check and then open a second microphone recorder, the
+        first of which nothing could ever stop. While the flag is set a repeat
+        press is refused with a spoken reason; it clears on every outcome,
+        including a failed check.
+        """
+        if pending_attr is not None:
+            if getattr(self, pending_attr, False):
+                self._announce(f"{title} is already starting.")
+                return
+            setattr(self, pending_attr, True)
+
+        def release() -> None:
+            if pending_attr is not None:
+                setattr(self, pending_attr, False)
 
         def work(_progress: Callable[[str, int, int], None]) -> tuple[object, list]:
+            try:
+                return enumerate_models()
+            except BaseException:
+                self._wx.CallAfter(release)  # the failure path never reaches ready()
+                raise
+
+        def enumerate_models() -> tuple[object, list]:
             installed = list(provider.list_installed_models())  # type: ignore[attr-defined]
             if not installed:
                 from quill.core.speech.service import DEFAULT_PROVIDER_ID
@@ -59,6 +86,7 @@ class SpeechModelsMixin:
             return provider, installed
 
         def ready(result: object) -> None:
+            release()
             selected_provider, installed = result  # type: ignore[misc]
             if installed:
                 on_ready(selected_provider, installed)
