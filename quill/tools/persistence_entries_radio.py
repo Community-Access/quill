@@ -55,6 +55,10 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     # identities. Default is to ask, so an unreadable file means "ask again".
     "core/radio/receiver_dial.py::remember_consent": "content",
     "core/radio/receiver_dial.py::forget_consent": "content",
+    # Saved receiver directory: the receivers the listener saved, "version": 1
+    # stamped, public origins only (no secrets), written atomically; an
+    # unreadable file reads as an empty directory.
+    "core/radio/receiver_directory_store.py::save_receiver_directory": "content",
 }
 
 __all__ = ["RADIO_LISTENER_ENTRIES"]
