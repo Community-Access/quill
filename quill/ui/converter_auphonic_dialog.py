@@ -9,7 +9,9 @@ check that loads the presets and never uploads anything, the preset, Quick
 cleanup and its noise switch (or Custom processing), and one output format.
 Two buttons open the post-MVP options (PRD section 14) in their own windows,
 :mod:`quill.ui.converter_auphonic_options_dialog`: Tags, Cover and Chapter
-Marks, and More Options. Nothing is contacted when any of them opens.
+Marks, and More Options. A third, Multitrack Tracks, opens the multitrack
+editor (:mod:`quill.ui.converter_auphonic_tracks_dialog`). Nothing is
+contacted when any of them opens.
 
 **Send to Auphonic?** is the one confirmation for the whole submission: a
 read-only text naming the service, every file sent and skipped, the mode, the
@@ -106,7 +108,8 @@ class AuphonicDialog(wx.Dialog):
         self._list.SetHelpText(
             "The sound files that will be sent, in the order they are in the queue. "
             "In a multitrack production each one is a track, in this order; to "
-            "change it, close this window and use Alt+Up and Alt+Down in the queue."
+            "change the order, rename or remove tracks, or add files, use Multitrack "
+            "Tracks."
             + (
                 f" {skipped} queued item(s) cannot be sent; the confirmation says why."
                 if skipped
@@ -252,8 +255,16 @@ class AuphonicDialog(wx.Dialog):
             "noise reduction, a second output format, and captions with a transcript. "
             "Nothing is sent from there."
         )
+        self._tracks_btn = wx.Button(self, label="Mu&ltitrack Tracks...")
+        self._tracks_btn.SetHelpText(
+            "Multitrack only. Opens the track list: put the tracks in order, rename or "
+            "remove them, add files, and set each track's role, gain, compression, "
+            "leveler, denoising and pan, and the final mix's loudness. A plain-words "
+            "summary says what will be sent. Nothing is sent from there."
+        )
         extra_row.Add(self._tags_btn, 0, wx.RIGHT, 6)
-        extra_row.Add(self._more_btn, 0)
+        extra_row.Add(self._more_btn, 0, wx.RIGHT, 6)
+        extra_row.Add(self._tracks_btn, 0)
         root.Add(extra_row, 0, wx.ALL, 8)
 
         buttons = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
@@ -276,6 +287,7 @@ class AuphonicDialog(wx.Dialog):
         self._check_btn.Bind(wx.EVT_BUTTON, lambda _e: self.check_account())
         self._tags_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_tags())
         self._more_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_more())
+        self._tracks_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_tracks())
         self.Bind(wx.EVT_BUTTON, self._on_review, id=wx.ID_OK)
         self._mode.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
         self._processing.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
@@ -287,6 +299,7 @@ class AuphonicDialog(wx.Dialog):
     def _sync(self) -> None:
         self._title.Enable(self._mode.GetSelection() == 1)
         self._denoise.Enable(self._processing.GetSelection() == 1)
+        self._tracks_btn.Enable(self._mode.GetSelection() == 1)
 
     # -- the option windows (post-MVP; converter_auphonic_options_dialog) -----------
 
@@ -304,7 +317,24 @@ class AuphonicDialog(wx.Dialog):
         """More Auphonic Options; OK keeps them for this submission."""
         from quill.ui.converter_auphonic_options_dialog import edit_more
 
-        self._extras = edit_more(self, self._extras, self._show_modal)
+        self._extras = edit_more(self, self.choices(), self._show_modal)
+
+    def edit_tracks(self) -> None:
+        """Multitrack Tracks: order, names, per-track settings and the final mix."""
+        from quill.ui.converter_auphonic_tracks_dialog import edit_tracks
+
+        self._extras = edit_tracks(
+            self,
+            self._files,
+            self._extras,
+            self._show_modal,
+            self._refuse,
+            self._announce,
+        )
+        shown = self._extras.track_files or tuple(self._files)
+        self._list.Set([path.name for path in shown])
+        if shown:
+            self._list.SetSelection(0)
 
     def _fill_presets(self, presets: list[Any], wanted: str, wanted_label: str = "") -> None:
         labels = [_DEFAULT_PRESET]
@@ -475,6 +505,11 @@ class AuphonicConfirmDialog(wx.Dialog):
             if button is not None:
                 button.SetHelpText(help_text)
         self.SetSizerAndFit(root)
+        # Consent is never the default: Enter on this window cancels, and the
+        # upload takes a deliberate choice of Upload and Process (#2200).
+        cancel = self.FindWindow(wx.ID_CANCEL)
+        if cancel is not None:
+            cancel.SetDefault()
         self._body.SetFocus()
 
 
