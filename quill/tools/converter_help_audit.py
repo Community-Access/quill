@@ -54,12 +54,20 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/reviewed_picture_revision.py",
     "quill/ui/converter_auphonic_dialog.py",  # Process with Auphonic (2026-10-15)
     "quill/ui/converter_auphonic_options_dialog.py",  # its option windows (2026-10-17)
+    "quill/ui/converter_auphonic_tracks_dialog.py",  # the multitrack editor (2026-12-21)
+    "quill/ui/converter_auphonic_presets_dialog.py",  # presets and fields (2026-12-21)
+    "quill/ui/converter_auphonic_audition_dialog.py",  # audition (2026-12-21)
+    "quill/ui/converter_auphonic_consent_dialog.py",  # consent and name windows (2026-12-21)
     "quill/ui/converter_auphonic_history_dialog.py",  # History and Account (2026-10-17)
 )
 
 #: Surface constructions whose titles the scan cannot resolve, with the
 #: reason they are fine. Keyed ``<module>::<qualname>``.
 TITLE_EXEMPT: dict[str, str] = {
+    "quill/ui/converter_auphonic_consent_dialog.py::ConsentDialog.__init__": (
+        "One read-only consent window; its two callers pass literals the catalogue "
+        "answers: 'Save Preset to Auphonic?' and 'Audition with Auphonic?'."
+    ),
     "quill/ui/converter_dialogs.py::ConverterTextDialog.__init__": (
         "One read-only report window; show_text's three callers pass literals "
         "the catalogue answers: 'File Properties', 'Conversion Report' and "

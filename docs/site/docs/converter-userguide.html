@@ -1516,8 +1516,9 @@ so and stops.</p>
 everything at once:</p>
 <ul>
 <li><strong>Files to send, in queue order.</strong> The files that will
-go. To change the order, close the window and use Alt+Up and Alt+Down in
-the queue.</li>
+go. To change the order, rename or remove tracks, or add files, use
+<strong>Multitrack Tracks…</strong> (Alt+L) for a multitrack production;
+for separate productions, use Alt+Up and Alt+Down in the queue.</li>
 <li><strong>How to send them.</strong> <strong>Separate
 productions</strong> processes each file on its own, one after another,
 all with the same preset. <strong>One multitrack production</strong>
@@ -1547,20 +1548,169 @@ normalization instead, at Auphonic’s usual settings, and enables
 <strong>Reduce background noise</strong>, which is off unless you turn
 it on because it can also take out quiet background sounds you wanted to
 keep. <strong>Custom processing</strong> uses values you choose yourself
-in <strong>More Options</strong> (see “More options” below).</li>
+in <strong>More Options</strong> (see “More options” below). <strong>The
+preset, with some settings changed one by one</strong> keeps the preset
+and replaces only the settings you pick in <strong>Presets and
+Audition</strong> (see below).</li>
 <li><strong>Output format.</strong> <strong>Use the preset’s
 outputs</strong>, or one format for every production: MP3, AAC (M4A),
 Opus, FLAC or WAV. A multitrack production saves only the final
 mix.</li>
-<li><strong>Tags, Cover and Chapter Marks…</strong> (Alt+M) and
-<strong>More Options…</strong> (Alt+O). Two buttons that open smaller
-windows for the extras described below. Nothing is sent from either of
-them; what you choose there is used for this submission and is listed in
-the confirmation.</li>
+<li><strong>Tags, Cover and Chapter Marks…</strong> (Alt+M),
+<strong>More Options…</strong> (Alt+O), <strong>Multitrack
+Tracks…</strong> (Alt+L, multitrack only) and <strong>Presets and
+Audition…</strong> (Alt+D). Four buttons that open smaller windows for
+the extras described below. Nothing is sent from any of them; what you
+choose there is used for this submission and is listed in the
+confirmation.</li>
 </ul>
 <p>Press <strong>Review</strong>. If something is missing – no token,
 too few files for a multitrack production, no title – you are told what,
 and the window stays open.</p>
+<h3 id="multitrack-tracks">Multitrack Tracks</h3>
+<p>Choose <strong>One multitrack production</strong>, then
+<strong>Multitrack Tracks…</strong> (Alt+L) to set up the mix. Nothing
+is sent from this window; <strong>OK</strong> keeps your work for this
+submission and <strong>Cancel</strong> throws it away.</p>
+<p>The <strong>Tracks, in mix order</strong> list (Alt+T) shows one line
+per track: its number, its name and what it will get, such as
+<code>2. Music: ducking background role, gain -6 decibels</code>. It is
+a plain list, so you can arrow through it and select more than one track
+with Control+Arrow and Control+Space.</p>
+<ul>
+<li><strong>Move Up</strong> (Alt+U) and <strong>Move Down</strong>
+(Alt+D), or <strong>Alt+Up</strong> and <strong>Alt+Down</strong> from
+the list. They move every selected track, and the track keeps its
+settings. Quill says where it went, such as “Music moved to position 2
+of 4.”</li>
+<li><strong>Rename…</strong> (Alt+R). The track’s name, which is what
+Auphonic and the summary call it. The file keeps its own name. A name
+that is empty or taken is refused with the reason.</li>
+<li><strong>Remove</strong> (Alt+V), or the Delete key. Takes the
+selected tracks out of the mix. Your files are not touched and stay in
+the queue.</li>
+<li><strong>Add Files…</strong> (Alt+A). Adds sound files as the last
+tracks. A file that cannot be sent is listed with the reason.</li>
+<li><strong>Track Settings…</strong> (Alt+S). Opens the settings of the
+selected tracks: <strong>Role in the mix</strong> (Automatic,
+Foreground, Background, Ducking background, Unchanged), <strong>Track
+gain</strong>, <strong>Background gain</strong> and <strong>Ducking fade
+time</strong> (for background and ducking tracks only),
+<strong>Compression</strong>, <strong>Leveler strength</strong>,
+<strong>Denoising</strong>, <strong>Speech or music</strong>,
+<strong>Pan</strong> and <strong>Start offset in seconds</strong>. Every
+choice begins with <strong>Not chosen</strong>, which sends nothing and
+leaves the preset or Auphonic to decide. When more than one track is
+selected, the window shows the values of the first one selected, and
+<strong>only the settings you change are applied to all of the selected
+tracks</strong>. A setting you leave alone keeps each track’s own value,
+so editing three tracks at once never flattens two of them to the first
+one’s.</li>
+<li><strong>Final Mix Settings…</strong> (Alt+M). What belongs to the
+whole mix: <strong>Even out the levels</strong>, <strong>Normalize
+loudness</strong>, <strong>Loudness measurement</strong> (program,
+dialogue or RMS), <strong>Loudness target</strong>, <strong>Peak
+limit</strong>, <strong>Dual mono</strong> and <strong>Track
+timing</strong>. Choose “The tracks already start together” when they
+were recorded together; ask Auphonic to line them up only when they have
+to be, which needs about a minute of sound the tracks share. Quill never
+assumes: the summary says which you chose, or that you chose
+nothing.</li>
+<li><strong>Summary of the mix</strong> (Alt+X). A read-only text, in
+plain words, of what will be sent: every track in order with the file it
+comes from, its name and its settings, then the final mix, and then
+anything that stops the mix from being sent yet. It changes as you edit,
+so you can read it before you press OK. <strong>OK</strong> stays open
+and tells you why while the mix cannot be sent, such as fewer than two
+tracks, or a ducking fade on a track that is not a ducking track.
+Nothing is dropped silently.</li>
+</ul>
+<p>Per-track settings cannot be combined with <strong>Quick
+cleanup</strong> or <strong>Custom processing</strong>, because one
+would replace the other: Review tells you so. Renaming and reordering
+alone can be combined with either. The confirmation lists every track in
+order with its settings, so what you approve is what is sent.</p>
+<h4 id="timing-track-files-and-the-report-afterward">Timing, track files
+and the report afterward</h4>
+<p>If you chose <strong>Ask Auphonic to line the tracks up (Sync
+Tracks)</strong>, Quill measures the tracks before it asks you to
+confirm. Auphonic needs about a minute of sound the tracks share, and
+its own limit is about 70 seconds, so a shorter track is named in the
+confirmation, under <strong>Before you send</strong>, with its length.
+It is a warning, not a refusal: you can still send, or go back and
+choose that the tracks already start together.</p>
+<p>In <strong>More Options</strong>, <strong>Save each track as</strong>
+(Alt+K, multitrack only) asks Auphonic for every track as it was
+processed, as FLAC or WAV, besides the final mix. It needs an output
+format chosen. Quill downloads the zip the way it downloads everything
+else, never replacing a file, then unpacks it into a new folder beside
+the mix, named after it with “tracks” added, and removes the zip once
+every track is out. If the zip is not safe to unpack (a name that would
+land outside the folder, too many files, or an impossible size), nothing
+is unpacked, the zip is kept as it came, and the report says why. When
+captions and a transcript are on, the confirmation also names the tracks
+as the speakers the transcript will have, so name each track after the
+person on it.</p>
+<p>When a multitrack production finishes, the report says in plain words
+what Auphonic did about timing: which tracks it shifted and by how much,
+which one was the reference and did not move, which it could not line
+up, and, if you did not ask for Sync Tracks, whether Auphonic suggests
+it. Auphonic’s timing report has not yet been checked against a real
+production, so this wording may change; if Auphonic says nothing about
+timing, neither does Quill.</p>
+<h3 id="presets-and-audition">Presets and Audition</h3>
+<p><strong>Presets and Audition…</strong> (Alt+D) changes a preset one
+setting at a time and lets you hear the first three minutes before you
+send the whole thing. Opening it sends nothing.</p>
+<p><strong>Fields.</strong> The list names every setting you can take
+over from the preset: even out the levels, loudness target, peak limit,
+voice filtering, and noise, reverb and breath reduction. Each line says
+whose value it is. For the field you are on, <strong>This field</strong>
+chooses <strong>Use the preset’s value</strong> (the usual choice: Quill
+sends nothing for it, so Auphonic applies the preset’s own), <strong>Set
+it myself</strong>, or, where the field can be turned off, <strong>Turn
+it off</strong>; <strong>Value</strong> picks your value from the
+field’s own list. Every field you leave alone stays exactly as the
+preset has it. This is different from <strong>Custom
+processing</strong>, which replaces all of the preset’s processing at
+once. <strong>Read Preset Settings</strong> asks Auphonic what the
+preset says, in one request that changes nothing, so a line can read
+“replacing the preset’s -16 LUFS” instead of not knowing. <strong>Use
+These Settings</strong> sets Processing to the preset with your
+changes.</p>
+<p><strong>Multitrack presets.</strong> A multitrack preset remembers
+each track by name, never by file, with its settings and the final mix.
+After <strong>Read Preset Settings</strong>, <strong>Apply Multitrack
+Preset…</strong> matches the saved names to your tracks and shows the
+match before changing anything: which tracks have saved settings, which
+have none (a renamed track is the usual reason), and which saved names
+no track carries. Only Yes applies it, and a track with no match keeps
+what it has. A track’s start offset and the Sync Tracks choice are not
+part of a preset, since they describe these recordings.</p>
+<p><strong>Save as Preset…</strong> writes your choices to your Auphonic
+account as a new preset, or updates the one you read. It asks first, in
+a window that defaults to Cancel and says exactly what is stored:
+settings only, never audio, tags, cover art or chapter marks. Updating a
+multitrack preset changes only its final mix and output; its saved
+tracks stay as they are. Saving uses no credit. Quill never deletes a
+preset or a production from your account; to remove one, use
+auphonic.com.</p>
+<p><strong>Audition…</strong> is a separate production, and it is
+billed. Quill cuts the first three minutes of the file (or of every
+track, for a multitrack production) on this computer, all of them before
+anything is uploaded; if one cannot be prepared, nothing is sent. Its
+own confirmation, which defaults to Cancel, names the credit it uses,
+which is at least three minutes. The samples are processed with your
+settings, with no transcript or extras, and come back as a WAV. The
+<strong>Auphonic Audition</strong> window shows where it is and says so
+about every fifteen seconds, then <strong>Play</strong> and
+<strong>Stop</strong> play the result. A multitrack audition reports the
+same timing sentences as the full production. <strong>Return to
+Settings</strong> deletes the temporary sound and does not send the full
+production: that is the ordinary <strong>Review</strong>, with its own
+confirmation, and it uses credit again. Auphonic’s preset and audition
+requests have not yet been checked against a real account, so this
+wording may change.</p>
 <h3 id="the-confirmation">The confirmation</h3>
 <p>The <strong>Send to Auphonic?</strong> window shows, in one read-only
 text you can arrow through: first, that Auphonic is a work in progress
@@ -1571,7 +1721,8 @@ multitrack production, with its title and track order; the preset; the
 processing, the noise choice and the format, saying plainly when they
 replace the preset’s own; and where the results will be saved.
 <strong>Upload and Process</strong> sends them. <strong>Cancel</strong>
-(Escape) sends nothing at all.</p>
+(Escape) sends nothing at all, and it is the button Enter presses:
+sending takes a deliberate choice.</p>
 <p>Each separate production carries its file’s title, artist and album,
 and its chapter marks, to Auphonic. A multitrack production carries only
 its title: tags and chapters from different tracks are never mixed
@@ -1846,16 +1997,18 @@ reports and never estimates what a production will cost.</p>
 <h3 id="privacy">Privacy</h3>
 <p>Nothing is sent to Auphonic by opening Quill Converter, adding files,
 opening the Process with Auphonic window or choosing a preset, nor by
-opening Production History or the Auphonic Account window. The account
-check, Sign In and Refresh from Auphonic send only your token and read
-your account; a cover image goes up with the files, after the same
-confirmation. Production History is kept on this computer and holds
-titles, file names, folders and statuses, never your token or your
-recordings. Files are uploaded only after the confirmation, over a
-secure connection, and are then handled under Auphonic’s own terms –
-Quill Converter cannot promise when Auphonic deletes them. Your token,
-and the contents of your files, are never written to Quill Converter’s
-settings, logs or reports.</p>
+opening Production History, the Auphonic Account window or Presets and
+Audition. Read Preset Settings reads one preset, and Save as Preset and
+Audition ask their own questions first. The account check, Sign In and
+Refresh from Auphonic send only your token and read your account; a
+cover image goes up with the files, after the same confirmation.
+Production History is kept on this computer and holds titles, file
+names, folders and statuses, never your token or your recordings. Files
+are uploaded only after the confirmation, over a secure connection, and
+are then handled under Auphonic’s own terms – Quill Converter cannot
+promise when Auphonic deletes them. Your token, and the contents of your
+files, are never written to Quill Converter’s settings, logs or
+reports.</p>
 <h3 id="what-you-learned-and-where-to-go-next-6">What you learned, and
 where to go next</h3>
 <p>Process with Auphonic (Ctrl+Shift+A) sends the queue’s sound files to

@@ -27,8 +27,14 @@ class ManagerDownloadsMixin:
 
     def _on_download(self, _event: object) -> None:
         episode = self._verb_selected_episode()
+        if episode is None:
+            return
         show = self._row_show(self._episodes.GetFirstSelected())
-        if show is None or episode is None:
+        if show is None:
+            self._announce(f"Could not download {episode.title}: its podcast was not found")
+            return
+        if not episode.audio_url:
+            self._announce(f"Could not download {episode.title}: it has no audio file")
             return
         from quill.ui.podcasts.show_actions import enqueue_episode_download
 
@@ -38,13 +44,17 @@ class ManagerDownloadsMixin:
             self._announce(f"{episode.title} is already in the download queue")
             self._refresh_selected_episode_row()
             return
-        enqueue_episode_download(
-            self._download_queue,
-            self._download_root,
-            show,
-            episode,
-            item_id=item_id,
-        )
+        try:
+            enqueue_episode_download(
+                self._download_queue,
+                self._download_root,
+                show,
+                episode,
+                item_id=item_id,
+            )
+        except Exception:  # noqa: BLE001 - say it plainly, never silently
+            self._announce(f"Could not start downloading {episode.title}")
+            return
         self._announce(f"Downloading {episode.title}")
         self._refresh_selected_episode_row()
 
