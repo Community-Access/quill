@@ -102,11 +102,8 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
     rows.append(("", None))
     rows.append(("Re&name This Place...\tF2", lambda: host._on_place_rename(place_id)))
     rows.append(("&Hide This Place\tDelete", lambda: host._on_place_hide(place_id)))
-    rows.append(("Move &Up\tAlt+Shift+Up", lambda: host._move_place(place_id, -1)))
-    rows.append(("Move &Down\tAlt+Shift+Down", lambda: host._move_place(place_id, 1)))
     rows.append(("&Places...", host.open_places_chooser))
-    # Several rows share a letter on some places (Move &Up and Choose Col&umns,
-    # &Places and &Pause); the first keeps its key, a later one finds a free one.
+    # If two rows request a letter, the later row takes a free one.
     labels = unique_access_keys([label for label, _run in rows])
     return [(label, run) for label, (_old, run) in zip(labels, rows, strict=True)]
 
@@ -126,7 +123,12 @@ def _open_columns(host: Any) -> None:
 def place_menu(host: Any, place_id: str) -> None:
     wx = host._wx
     menu = wx.Menu()
+    from quill.ui.podcasts.arrange import append_menu
+    from quill.ui.podcasts.context_rows import unique_menu_keys
+
     _append(host, menu, place_menu_rows(host, place_id))
+    append_menu(host, menu, "places")
+    unique_menu_keys(menu)
     places = host._places.box
     try:
         places.PopupMenu(menu)
@@ -177,6 +179,10 @@ def episode_row_menu(host: Any) -> None:
     if selected_count > 1:
         host._append_bulk_episode_items(menu, selected_count)
         _append_bulk_cast_items(host, menu, selected_count)
+    if selected_count == 1:
+        from quill.ui.podcasts.arrange import append_menu
+
+        append_menu(host, menu, "list")
     _append_selection_items(host, menu, selected_count)
     # The transport pair and the download-state items act on the player and
     # the transfer, not on the episode, so they stay pinned above the
@@ -269,6 +275,18 @@ def playlist_row_menu(host: Any, playlist_id: str) -> None:
     wx = host._wx
     menu = wx.Menu()
     _append(host, menu, rows)
+    from quill.ui.podcasts.arrange import append_menu
+
+    append_menu(host, menu, "list")
+    _popup(host, menu)
+
+
+def collection_row_menu(host: Any, selected: tuple[str, str]) -> None:
+    from quill.ui.podcasts.arrange import append_menu
+
+    menu = host._wx.Menu()
+    _append(host, menu, [("&Open Collection\tEnter", lambda: host._activate_content_row(selected))])
+    append_menu(host, menu, "list")
     _popup(host, menu)
 
 
@@ -305,6 +323,9 @@ def podcast_row_menu(host: Any) -> None:
     # folder and Remove All Downloads: the same rows as the tree's podcast menu.
     context_rows.append_rows(host, menu, context_rows.show_rows(host, show))
     menu.AppendSeparator()
+    from quill.ui.podcasts.arrange import append_menu
+
+    append_menu(host, menu, "list")
     build_menu(host, menu, ordered_actions(host, "show", show_actions(host, show)), chords=_KEYS)
     context_rows.unique_menu_keys(menu)
     _popup(host, menu)

@@ -10,7 +10,11 @@ from quill.core.error_codes import CodedError
 
 _OWNER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")
 _REPOSITORY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
-_LINE_FRAGMENT = re.compile(r"^L(?P<first>[1-9][0-9]*)(?:-L(?P<last>[1-9][0-9]*))?$")
+# GitHub's code view also writes a column after the line (#L10C5, #L10C5-L12C8);
+# the column is accepted and not kept, since a reference names lines (#4697).
+_LINE_FRAGMENT = re.compile(
+    r"^L(?P<first>[1-9][0-9]*)(?:C[0-9]+)?(?:-L(?P<last>[1-9][0-9]*)(?:C[0-9]+)?)?$"
+)
 _SENSITIVE_QUERY_KEYS = frozenset({
     "access_token",
     "auth",

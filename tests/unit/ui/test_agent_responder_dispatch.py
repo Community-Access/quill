@@ -110,3 +110,16 @@ def test_pack_responder_failure_falls_back_to_native(monkeypatch: pytest.MonkeyP
     responder, name = _select_responder(_Backend(True), controller)
     assert name == "Native (QUILL)"
     assert any("could not start" in m for m in controller.messages)
+
+
+def test_safe_mode_refuses_pack_keeps_settings_and_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core.ai.quick_switch import preferred_harness_id, save_preferred_harness_id
+
+    save_preferred_harness_id("copilot")
+    monkeypatch.setenv("QUILL_SAFE_MODE", "1")
+    controller = _Controller()
+    responder, info = _select_responder(_Backend(True), controller)
+    assert responder is None
+    assert "Safe Mode is on" in info and "settings are unchanged" in info
+    assert controller.messages == []  # no fall-back question, nothing sent elsewhere
+    assert preferred_harness_id() == "copilot"  # the saved choice is retained

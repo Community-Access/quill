@@ -144,7 +144,12 @@ class GitHubWorkbenchToolsMixin(
         from quill.ui.github_filter_builder_dialog import FilterBuilderDialog
 
         frame = self.frame
-        dialog = FilterBuilderDialog(frame.frame, values=values, initial=frame.filter.GetValue())
+        dialog = FilterBuilderDialog(
+            frame.frame,
+            values=values,
+            initial=frame.filter.GetValue(),
+            announce_cb=self._say,
+        )
         if not dialog.show():
             return
         frame.filter.ChangeValue(dialog.query)

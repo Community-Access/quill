@@ -148,6 +148,17 @@ class RestConsole:
         self._on_route(None)
         provider.background("reading the site's index", self._read_index, self._index_read)
 
+    _shut = False  # set by show() when the person closes the console
+
+    def _closed(self) -> bool:
+        """True once the console is closed or on its way out (a late answer must not touch it)."""
+        if self._shut:
+            return True
+        try:
+            return not self.dialog or bool(self.dialog.IsBeingDeleted())
+        except RuntimeError:
+            return True
+
     def _use_index(self, routes: dict[str, Any]) -> None:
         self.patterns = routes
         self.routes = templates(routes)
@@ -160,7 +171,7 @@ class RestConsole:
         return dict(routes) if isinstance(routes, dict) else {}
 
     def _index_read(self, routes: dict[str, Any]) -> None:
-        if routes and self.dialog:
+        if routes and not self._closed():
             self._use_index(routes)
             self._on_route(None)
 
@@ -248,11 +259,15 @@ class RestConsole:
             return api.request(method, route, json_body=given).payload
 
         def done(answer: Any) -> None:
-            self.show_answer(answer)
             if method not in ("GET", "OPTIONS"):
+                # The write already happened, so its Change History entry is kept
+                # even when the console was closed while it ran.
                 self.provider.history.record(
                     Change(route, f"{method} {route} on {self.site} from the REST Console.")
                 )
+            if self._closed():
+                return  # closed while the request ran: no control is left to fill
+            self.show_answer(answer)
             self.provider.say(f"{method} {route}: answered.")
 
         self.provider.background(f"{method} {route}", work, done)
@@ -307,6 +322,8 @@ class RestConsole:
         def done(lines: list[str]) -> None:
             from quill.ui import wordpress_dialogs as dlg
 
+            if self._closed():
+                return  # the console was closed while the route was asked
             dlg.show_report(
                 self.dialog,
                 self.provider.show_modal,
@@ -346,4 +363,5 @@ class RestConsole:
         try:
             return int(show_modal_dialog(self.dialog, self.dialog.GetTitle()))
         finally:
+            self._shut = True  # Destroy() is deferred: answers arriving now must still no-op
             self.dialog.Destroy()

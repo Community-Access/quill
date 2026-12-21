@@ -197,6 +197,10 @@ def test_cast_pause_download_says_why_it_is_dimmed(monkeypatch) -> None:
         def Bind(self, *_a: Any) -> None:  # noqa: N802 - wx's name
             pass
 
+        def AppendSubMenu(self, menu: Any, label: str) -> _Item:  # noqa: N802
+            assert menu is not self
+            return self.Append(-1, label)
+
         def AppendSeparator(self) -> None:  # noqa: N802 - wx's name
             pass
 
@@ -209,6 +213,7 @@ def test_cast_pause_download_says_why_it_is_dimmed(monkeypatch) -> None:
     monkeypatch.setattr(context_menus, "_popup", lambda *_a: None)
     monkeypatch.setattr(manager_menus, "build_menu", lambda *_a, **_k: None)
     context_menus.episode_row_menu(host)
+    assert sum(item.label == "Arran&ge" for item in items) == 1
     pause = next(item for item in items if item.label.startswith("Pause"))
     assert not pause.enabled
     assert pause.help == "Pause Download: nothing is downloading for this episode."

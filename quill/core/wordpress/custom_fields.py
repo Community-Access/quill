@@ -237,7 +237,8 @@ def changes(form: CustomFields, answers: Mapping[str, Any]) -> dict[str, Any]:
     """The fields whose answer differs from the site's value, typed for the site.
 
     Raises :class:`FieldValueError` naming the field when a number field holds
-    something that is not a number.
+    something that is not a number, nan or infinity, or a number outside the
+    schema's ``minimum``/``maximum`` (#4697); its ``reason`` says which.
     """
     out: dict[str, Any] = {}
     labels = {f.key: f.label.replace("&", "").rstrip(":") for f in form.fields}

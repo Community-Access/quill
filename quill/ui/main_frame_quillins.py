@@ -28,6 +28,7 @@ editor effects on the UI thread per the host services contract.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -338,7 +339,12 @@ class QuillinsMenuMixin:
         )
 
     # -- execution -----------------------------------------------------------
-    def run_quillin_command(self, command_id: str, context: dict[str, Any] | None = None) -> None:
+    def run_quillin_command(
+        self,
+        command_id: str,
+        context: dict[str, Any] | None = None,
+        on_failure: Callable[[], None] | None = None,
+    ) -> None:
         """Run a contributed command: snippet inline, handler out-of-process.
 
         Bundled (Tier C) commands run whenever they are registered; third-party
@@ -350,18 +356,26 @@ class QuillinsMenuMixin:
         entry = self._quillin_index.get(command_id)
         if entry is None:
             self._announce("Quillin command is unavailable.")
+            if on_failure is not None:
+                on_failure()
             return
         if command_id not in self._bundled_command_ids and not self._quillins_enabled():
             self._announce("Third-party Quillins are disabled in this build.")
+            if on_failure is not None:
+                on_failure()
             return
         manifest, directory = entry
         command = next((c for c in manifest.contributes.commands if c.id == command_id), None)
         if command is None:
+            if on_failure is not None:
+                on_failure()
             return
         if command.is_snippet and command.snippet is not None:
             self._run_quillin_snippet(command.snippet, manifest)
             return
-        work = lambda: self._run_quillin_handler(manifest, directory, command_id, context)  # noqa: E731
+        work = lambda: self._run_quillin_handler(  # noqa: E731
+            manifest, directory, command_id, context, on_failure
+        )
         run_command_async(self, command_id, command.title, work)  # off the UI thread (#3274)
 
     # -- smart triggers (=name(args)) ---------------------------------------
@@ -387,16 +401,28 @@ class QuillinsMenuMixin:
             return False
         definition = resolution.definition
         editor = self._frame_editor()
+        # The typed text is only given up once the command has been started; if
+        # it then fails, it is put back so a failed trigger costs nothing.
+        typed_text = str(line)
         editor.Replace(int(line_start), int(line_end), "")
         editor.SetInsertionPoint(int(line_start))
         self.run_quillin_command(
-            definition.command_id, {"trigger": definition.name, "args": resolution.args}
+            definition.command_id,
+            {"trigger": definition.name, "args": resolution.args},
+            on_failure=lambda: self._restore_smart_trigger_text(int(line_start), typed_text),
         )
         self.fire_quillin_event(
             "smart_trigger.entered",
             {"trigger": definition.name, "args": list(resolution.args)},
         )
         return True
+
+    def _restore_smart_trigger_text(self, position: int, text: str) -> None:
+        """Put back the ``=name(args)`` text a failed smart trigger removed."""
+        editor = self._frame_editor()
+        position = max(0, min(position, int(editor.GetLastPosition())))
+        editor.Replace(position, position, text)
+        editor.SetInsertionPoint(position + len(text))
 
     def _smart_trigger_enabled(self, definition: SmartTriggerDef) -> bool:
         """Return True when *definition* may fire: gated on the command being
@@ -455,6 +481,7 @@ class QuillinsMenuMixin:
         directory: Path,
         command_id: str,
         context: dict[str, Any] | None = None,
+        on_failure: Callable[[], None] | None = None,
     ) -> None:
         if not hasattr(self, "_quillin_storage_data"):
             self._quillin_storage_data: dict[str, dict[str, str]] = {}
@@ -466,6 +493,8 @@ class QuillinsMenuMixin:
             host.invoke(command_id, context or {})
         except Exception as error:  # surface, never crash the editor
             announce_on_ui(self, f"Quillin error: {user_facing_message(error)}")
+            if on_failure is not None:
+                self._wx.CallAfter(on_failure)
         finally:
             host.close()
 

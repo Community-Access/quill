@@ -209,6 +209,8 @@ def test_diff_discloses_content_it_cannot_display(monkeypatch, why):
         _files=NS(GetSelection=lambda: 0),
         _diff=DIFF,
         _load_token=1,
+        _cancel_pending_fetch=lambda: None,
+        _closed=False,
         _explain_btn=NS(Enable=lambda x: None),
         _fill_patch_lines=lambda f: None,
         _initial_line=0,

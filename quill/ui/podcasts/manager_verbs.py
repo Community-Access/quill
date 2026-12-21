@@ -72,10 +72,18 @@ class ManagerVerbsMixin:
             self._announce(said)
 
     def _on_rename_episode(self, episode: PodcastEpisode) -> None:
+        from quill.ui.podcasts.arrange_undo import rename_start, renamed
+
+        selected = self._list_selected_data() if getattr(self, "_arrange_scope", "") else None
+        start = rename_start(self, "list", ":".join(selected), episode.title) if selected else None
         said = self._rename_keeping_feed_name(episode, "Rename Episode")
         if said:
-            self._on_library_changed()
-            self._fill_episodes(self._current_show)
+            if start:
+                renamed(self, start)
+                self._save_podcast_library(refresh_now=True)
+            else:
+                self._on_library_changed()
+                self._fill_episodes(self._current_show)
             self._announce(said)
 
     def _rename_keeping_feed_name(self, item: Any, title: str) -> str:
@@ -464,7 +472,11 @@ class ManagerVerbsMixin:
         name = self._prompt_playlist_name("Rename Playlist", initial=playlist.name)
         if name is None:
             return
+        from quill.ui.podcasts.arrange_undo import rename_start, renamed
+
+        start = rename_start(self, "list", "playlist:" + playlist.id, playlist.name)
         self._library.rename_playlist(playlist.id, name)
+        renamed(self, start)
         self._on_library_changed()
         self.refresh_tree()
         self._announce(f"Renamed playlist to {name}")

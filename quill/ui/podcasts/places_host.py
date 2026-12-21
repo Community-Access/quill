@@ -20,8 +20,10 @@ import logging
 from collections.abc import Generator
 from typing import Any
 
+from quill.core.podcasts import arrangements
 from quill.core.podcasts import places as places_model
 from quill.core.sound_events import SoundEvent
+from quill.ui.podcasts import favorite_lists
 from quill.ui.podcasts.outcome_feedback import say_outcome
 from quill.ui.podcasts.place_content import CastPlaceContentMixin
 
@@ -41,29 +43,34 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
     # -- the layout ---------------------------------------------------------- #
 
     def _places_layout(self) -> places_model.PlacesLayout:
-        return places_model.decode(self._podcast_library.settings.places_layout)  # type: ignore[attr-defined]
+        return places_model.layout_for(self._podcast_library)  # type: ignore[attr-defined]
 
     def _save_places_layout(self, layout: places_model.PlacesLayout) -> None:
         self._podcast_library.settings.places_layout = places_model.encode(layout)  # type: ignore[attr-defined]
         self._save_podcast_library()  # type: ignore[attr-defined]
 
     def _visible_places(self) -> list[places_model.Place]:
-        return places_model.visible(self._places_layout(), enabled=self._cast_area_enabled)  # type: ignore[attr-defined]
+        rows = places_model.visible(
+            self._places_layout(), enabled=self._cast_area_enabled, library=self._podcast_library
+        )  # type: ignore[attr-defined]
+        return arrangements.project(self._podcast_library, "places", rows, lambda row: row.id)  # type: ignore[attr-defined]
+
+    def _count_for_place(self, place_id: str) -> int | None:
+        counter = getattr(self, "_cast_place_count", None)
+        if callable(counter):
+            return counter(place_id)
+        return places_model.count(
+            self._podcast_library,
+            place_id,
+            unread_notices=self._unread_notice_count() if place_id == "notifications" else 0,
+        )
 
     def _place_label(self, place_id: str) -> str:
         library = self._podcast_library  # type: ignore[attr-defined]
         label = places_model.label(library, place_id)
-        counter = getattr(self, "_cast_place_count", None)
-        count = (
-            counter(place_id)
-            if callable(counter)
-            else places_model.count(
-                library,
-                place_id,
-                unread_notices=self._unread_notice_count() if place_id == "notifications" else 0,
-            )
-        )
-        return f"{label} ({count})" if count else label
+        count = self._count_for_place(place_id)
+        text = f"{label} ({count})" if count else label
+        return arrangements.state(library, "places").label(place_id, text)
 
     def _unread_notice_count(self) -> int:
         try:
@@ -106,12 +113,12 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
 
     def show_place(self, place_id: str, *, focus: bool = True, keep: Any = None) -> bool:
         """Land on *place_id*: fill the pane, name it, focus it, say if it is empty."""
-        if places_model.place(place_id) is None:
+        if places_model.place(place_id, self._podcast_library) is None:
             return False
         pane = getattr(self, "_content", None)
         if pane is None:
             return False
-        changed = place_id != self._current_place
+        changed = favorite_lists.leaving_search(self, place_id) or place_id != self._current_place
         if not changed and keep is None:
             if focus:
                 pane.focus()
@@ -141,7 +148,13 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         """Refill whatever is showing, the cursor back on the row it was on."""
         if not self._current_place:
             return
-        key = self._selected_tree_data() if keep else None  # type: ignore[attr-defined]
+        if getattr(self, "_library_find_active", lambda: False)():
+            self._refresh_library_find()
+            self._refresh_place_counts()
+            return
+        key = self.__dict__.pop("_arrange_keep", None)
+        if key is None and keep:
+            key = self._selected_tree_data()  # type: ignore[attr-defined]
         episodes = getattr(self, "_episodes", None)
         self._list_previous_index = episodes.GetFirstSelected() if keep and episodes else -1
         from quill.ui.list_stay_still import NO_ANCHOR, capture_report
@@ -178,16 +191,7 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         if getattr(self, "_cast_launch_quiet", False):
             return  # said after the window is up (launch_first_task, FUX-09)
         library = self._podcast_library  # type: ignore[attr-defined]
-        counter = getattr(self, "_cast_place_count", None)
-        count = (
-            counter(place_id)
-            if callable(counter)
-            else places_model.count(
-                library,
-                place_id,
-                unread_notices=self._unread_notice_count() if place_id == "notifications" else 0,
-            )
-        )
+        count = self._count_for_place(place_id)
         if count is None or count:
             self._place_announced_empty = ""
             return
@@ -246,6 +250,8 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         self._refresh_notes_pane()  # type: ignore[attr-defined]
 
     def _back_from_show_in_place(self) -> bool:
+        if favorite_lists.go_back(self):
+            return True
         folder_id = getattr(self, "_place_opened_inbox_folder", "")
         if folder_id:
             self._place_opened_inbox_folder = ""
@@ -275,22 +281,9 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         self.show_place(place_id, focus=False)
 
     def _on_place_hide(self, place_id: str) -> None:
-        layout = places_model.hide(self._places_layout(), place_id)
-        shown = [
-            entry.id for entry in places_model.visible(layout, enabled=self._cast_area_enabled)
-        ]  # type: ignore[attr-defined]
-        if not shown:
-            self._announce("That is the last place; it stays.")  # type: ignore[attr-defined]
-            return
-        name = places_model.label(self._podcast_library, place_id)  # type: ignore[attr-defined]
-        self._save_places_layout(layout)
-        next_id = shown[0]
-        self._rebuild_places(keep=next_id)
-        self.show_place(next_id, focus=False)
-        self._announce(f"{name} hidden. View > Places shows it again; Ctrl+Z puts it back.")  # type: ignore[attr-defined]
-        undo = getattr(self, "_remember_undo", None)
-        if callable(undo):
-            undo(f"hiding {name}", lambda: self._on_place_show(place_id))
+        from quill.ui.podcasts.arrange_undo import hide_place
+
+        hide_place(self, place_id)
 
     def _on_place_show(self, place_id: str) -> None:
         self._save_places_layout(places_model.show(self._places_layout(), place_id))
@@ -305,26 +298,26 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         name = name_prompt(self.frame, "Rename Place", current, announce=self._announce)  # type: ignore[attr-defined]
         if name is None:
             return
-        entry = places_model.place(place_id)
+        from quill.ui.podcasts.arrange_undo import rename_start, renamed
+
+        start = rename_start(self, "places", place_id, current)
+        entry = places_model.place(place_id, library)
         shipped = entry.label if entry is not None else place_id
         if name == shipped:
             library.settings.view_names.pop(place_id, None)
         else:
             library.settings.view_names[place_id] = name
         self._save_podcast_library()  # type: ignore[attr-defined]
+        renamed(self, start)
         self._rebuild_places(keep=place_id)
+        self._places.focus()
         self._announce(f"Renamed to {name}.")  # type: ignore[attr-defined]
 
     def _move_place(self, place_id: str, delta: int) -> None:
-        layout = self._places_layout()
-        moved = places_model.move(layout, place_id, delta)
-        if moved == layout:
-            self._announce("It is already at the end.")  # type: ignore[attr-defined]
-            return
-        self._save_places_layout(moved)
-        self._rebuild_places(keep=place_id)
-        name = places_model.label(self._podcast_library, place_id)  # type: ignore[attr-defined]
-        self._announce(places_model.move_sentence(moved, place_id, name))  # type: ignore[attr-defined]
+        from quill.ui.podcasts.arrange import run
+
+        if self._places.selected == place_id:
+            run(self, "up" if delta < 0 else "down", "places")
 
     def _on_place_menu(self, place_id: str) -> None:
         from quill.ui.podcasts.context_menus import place_menu
@@ -408,6 +401,8 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
             show = self._podcast_library.find_show(value)  # type: ignore[attr-defined]
             if show is not None:
                 self._open_show_in_place(show)
+        elif kind == "collection":
+            self.show_place(value)
         elif kind == "notice":
             self._open_notice(value)
         elif kind == "playlist":
@@ -449,6 +444,8 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
             return
         if self._place_opened_show_id or place_id == "podcasts":
             self._on_library_remove()  # type: ignore[attr-defined]
+            return
+        if favorite_lists.remove_member(self, selected):
             return
         if kind == "show" and place_id == "favorites":
             show = library.find_show(value)
