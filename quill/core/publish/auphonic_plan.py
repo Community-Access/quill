@@ -23,6 +23,7 @@ from pathlib import Path
 
 from quill.core.publish import auphonic_options as options
 from quill.core.publish.auphonic import OUTPUT_FORMATS
+from quill.core.publish.auphonic_fields import FieldPlan
 from quill.core.publish.auphonic_options import CustomProcessing
 from quill.core.publish.auphonic_sync import speaker_line
 from quill.core.publish.auphonic_tracks import (
@@ -57,6 +58,8 @@ MULTITRACK = "multitrack"
 USE_PRESET = "preset"
 QUICK_CLEANUP = "cleanup"
 CUSTOM = "custom"
+#: The preset with some fields taken over one by one (#2200 PR 5, auphonic_fields).
+FIELDS = "fields"
 #: Upload field names a multitrack track id may never take.
 _RESERVED_FIELDS = frozenset({"input_file", options.COVER_FIELD})
 
@@ -94,6 +97,8 @@ class AuphonicChoices:
     #: A multitrack production's processed tracks as one zip ("flac.zip" or
     #: "wav.zip"), unpacked beside the final mix; "" asks for none (#2200 PR 4).
     tracks_zip: str = ""
+    #: The fields set one by one over the preset; used when ``processing`` is ``FIELDS``.
+    fields: FieldPlan = FieldPlan()
 
 
 @dataclass(frozen=True, slots=True)
@@ -223,6 +228,8 @@ def problem(choices: AuphonicChoices, eligible: list[Path]) -> str:
         return "Choose an output format from the list."
     if choices.processing == CUSTOM and choices.custom.problem():
         return choices.custom.problem()
+    if choices.processing == FIELDS and choices.fields.problems():
+        return choices.fields.problems()[0]
     return options.extras_problem(
         output_format=choices.output_format,
         second_format=choices.second_format,
@@ -320,6 +327,8 @@ def production_body(
     per_track: dict[str, object] = {}
     if choices.processing == CUSTOM:
         master, per_track = choices.custom.algorithms(multitrack=tracks is not None)
+    elif choices.processing == FIELDS:
+        master, per_track = choices.fields.algorithms(multitrack=tracks is not None)
     cleanup = choices.processing == QUICK_CLEANUP
     if tracks is None:
         if cleanup:
@@ -394,6 +403,8 @@ def describe_processing(choices: AuphonicChoices) -> str:
         )
     elif choices.processing == CUSTOM:
         processing = choices.custom.describe()
+    elif choices.processing == FIELDS:
+        processing = choices.fields.summary()
     else:
         processing = "the preset's own processing, unchanged"
     if choices.output_format:

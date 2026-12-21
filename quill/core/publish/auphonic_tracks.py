@@ -128,6 +128,16 @@ FIELD_STATUS: dict[str, str] = {
     # Sent as an output file, not an algorithm (#2200 PR 4).
     "output_files[format=tracks]": "UNVERIFIED: multitrack page only, via a summarising reader",
     "output_files[ending=flac.zip|wav.zip]": "UNVERIFIED: multitrack page only; no live zip seen",
+    # Presets and audition (#2200 PR 5); see also PRESET_FIELD_STATUS and FIELD_NAMES_STATUS.
+    "POST presets.json (create a preset)": "UNVERIFIED: no live account; body shape is a guess",
+    "GET preset/{uuid}.json (read a preset)": "UNVERIFIED: shape of the answer not seen live",
+    "POST preset/{uuid}.json (update a preset)": "UNVERIFIED: Auphonic may want PATCH instead",
+    "output_files[format=wav] (an audition's one result)": (
+        "UNVERIFIED: wav is a documented format; an audition's use of it is untried"
+    ),
+    "a field absent from a production body means use the preset's": (
+        "UNVERIFIED: read from the API pages, never seen on a live account"
+    ),
 }
 #: Fields only ever READ from a finished production (#2200 PR 4). Every name here
 #: is UNVERIFIED: read from the multitrack page through a summarising reader on
