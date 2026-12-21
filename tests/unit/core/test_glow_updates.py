@@ -353,3 +353,33 @@ def test_pip_runner_has_a_timeout_and_reports_start_failure(
     monkeypatch.setattr(ss, "run_subprocess_safely", fake_missing)
     with pytest.raises(RuntimeError, match="could not be started"):
         gu._default_runner(["pip"])
+
+
+def test_cancel_during_glow_wheel_download_never_invokes_installer(tmp_path, monkeypatch):
+    from threading import Event
+    from unittest.mock import Mock
+
+    cancelled = Event()
+    manifest = gu.parse_glow_manifest(json.dumps(_manifest_dict()))
+
+    def download(_url, _target, *, timeout, progress):
+        progress(0, 100)
+        cancelled.set()
+        progress(30, 100)
+
+    runner = Mock()
+    monkeypatch.setattr(gu, "download_release_asset", download)
+    result = gu.apply_glow_update(manifest, tmp_path, runner=runner, should_cancel=cancelled.is_set)
+    assert result.cancelled and not result.applied and not result.rolled_back
+    runner.assert_not_called()
+
+
+def test_refused_install_boundary_never_invokes_glow_installer(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    manifest = gu.parse_glow_manifest(json.dumps(_manifest_dict()))
+    monkeypatch.setattr(gu, "download_glow_wheels", lambda *_a, **_kw: [])
+    runner = Mock()
+    result = gu.apply_glow_update(manifest, tmp_path, runner=runner, begin_install=lambda: False)
+    assert result.cancelled and not result.applied and not result.rolled_back
+    runner.assert_not_called()
