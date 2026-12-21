@@ -1550,32 +1550,56 @@ class SpeechDownloadsMixin:
             percent = int(max(0.0, min(1.0, fraction)) * 100)
             progress.set_progress(percent, f"{message} {percent}%")
 
+        def _failed(exc: BaseException | None = None) -> None:
+            progress.close()
+            if cancel.is_set():
+                self._set_status("eSpeak-NG download cancelled.")
+            elif exc is not None:
+                self._set_status(f"eSpeak-NG download failed: {user_facing_message(exc)}")
+            if on_done is not None:
+                on_done(False)
+
+        def _installed(exe: str) -> None:
+            if cancel.is_set():
+                _failed()
+                return
+            # Apply only this field to the live settings on their owning UI thread.
+            # The worker never writes a snapshot that can race another change.
+            settings = self.settings
+            previous = settings.read_aloud_espeak_executable
+            if previous != configured:
+                progress.close()
+                self._set_status("eSpeak-NG downloaded. Your newer executable choice was kept.")
+                if on_done is not None:
+                    on_done(False)
+                return
+            settings.read_aloud_espeak_executable = exe
+            try:
+                save_settings(settings)
+            except Exception as exc:  # noqa: BLE001 - preserve the previous preference on error
+                settings.read_aloud_espeak_executable = previous
+                progress.close()
+                self._set_status(
+                    f"eSpeak-NG downloaded, but its path could not be saved: "
+                    f"{user_facing_message(exc)}"
+                )
+                if on_done is not None:
+                    on_done(False)
+                return
+
+            self._set_status("eSpeak-NG ready.")
+            progress.switch_to_ok(
+                "eSpeak-NG is ready. Click OK to open Manage Voices and choose an accent.",
+                on_ok=(lambda: on_done(True)) if on_done else self.choose_read_aloud_configuration,
+            )
+
         def _run() -> None:
             try:
                 exe = install_espeak(_on_progress)
-                # Save so settings-configured path also finds it immediately.
-                self.settings.read_aloud_espeak_executable = str(exe)
-                save_settings(self.settings)
             except Exception as exc:  # noqa: BLE001
-                wx.CallAfter(progress.close)
-                if cancel.is_set():
-                    wx.CallAfter(self._set_status, "eSpeak-NG download cancelled.")
-                    wx.CallAfter(self._announce, "eSpeak-NG download cancelled.")
-                else:
-                    wx.CallAfter(
-                        self._set_status, f"eSpeak-NG download failed: {user_facing_message(exc)}"
-                    )
-                    wx.CallAfter(
-                        self._announce, f"eSpeak-NG download failed. {user_facing_message(exc)}"
-                    )
-                return
-            done = "eSpeak-NG is ready. Click OK to open Manage Voices and choose an accent."
-            wx.CallAfter(self._set_status, "eSpeak-NG ready.")
-            wx.CallAfter(self._announce, "eSpeak-NG ready.")
-            progress.switch_to_ok(
-                done,
-                on_ok=(lambda: on_done(True)) if on_done else self.choose_read_aloud_configuration,
-            )
+                wx.CallAfter(_failed, exc)
+            else:
+                wx.CallAfter(_installed, str(exe))
 
         threading.Thread(  # GATE-40-OK: eSpeak-NG download worker.
             target=_run, daemon=True
