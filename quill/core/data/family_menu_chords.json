@@ -1,8 +1,6 @@
 {
  "schema": 1,
  "rows": [
-  ["QUILL", "ui/main_frame.py Next Misspelling", "Ctrl+F7"],
-  ["QUILL", "ui/main_frame.py Previous Misspelling", "Ctrl+Shift+F7"],
   ["QUILL", "ui/main_frame_menu.py Copy", "Ctrl+C"],
   ["QUILL", "ui/main_frame_menu.py Cut", "Ctrl+X"],
   ["QUILL", "ui/main_frame_menu.py Paste", "Ctrl+V"],

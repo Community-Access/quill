@@ -24,7 +24,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 346 audited sites (234 helped, 112 named-help).
+Control coverage: 360 audited sites (248 helped, 112 named-help).
 
 ### Every window, and what it is for
 
@@ -141,6 +141,8 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 **Quill Radio Tutorials.** Guided lessons, one step at a time, that can run the step for you and notice when you have done it. The contents list is grouped by track and remembers where you stopped; typing 'here' in the filter box narrows it to the tutorials about the window you came from. Follow me watches what the app is doing -- never which key you pressed -- and moves you on by itself.
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
+
+**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Preview reviews a tuning change without touching the audio, Apply makes it after you confirm, and Save Preset keeps a frequency, mode and filter for that receiver.
 
 **Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
@@ -348,6 +350,22 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 - `self._fav_btn`: Saves the station that is playing right now to your favorites -- or removes it, when it is already there. The label says which.
 - `close_btn`: Closes the player and puts focus back where you came from. Playback is not touched.
+#### RadioReceiverDialog (`quill/ui/radio/receiver_dialog.py`)
+
+- `self._search`: Search public receivers by place, city, country, call sign or name.
+- `self._type`: Filter receiver results by directory type.
+- `self._access`: Filter results by unknown, listen-only, allowed or denied tuning access.
+- `self._results`: Highlighted receiver name, location, type and tuning access.
+- `self._details`: Operator notes, source, website, access, session limits and saved presets.
+- `self._frequency`: Enter a frequency in MHz or kHz, then preview and apply it.
+- `self._mode`: Choose a receive mode advertised by the selected receiver.
+- `self._preview_tune`: Review the frequency without changing current audio.
+- `self._apply_tune`: Apply a previously previewed tuning change after permission confirmation.
+- `self._save_preset`: Save the previewed frequency, mode and filter as a named receiver preset.
+- `self._refresh`: Refresh public receiver directories.
+- `self._manual`: Add a public HTTPS receiver address manually.
+- `self._website`: Open the highlighted receiver website in the default browser.
+- `close_button`: Close the receiver browser. Playback is not changed.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 
 - `start_btn`: Begins capturing now, in the background. The Recordings window and the status bar both show the progress.
