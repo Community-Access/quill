@@ -183,4 +183,7 @@ def test_the_manager_fill_uses_the_cursor(data_dir) -> None:
     source = inspect.getsource(manager_dialog.PodcastManagerDialog._fill_episodes)
     assert "remembered_row(self, show, self._current_episodes)" in source
     selected = inspect.getsource(manager_dialog.PodcastManagerDialog._on_episode_selected)
-    assert "remember_episode(self, self._current_show, episode)" in selected
+    # The row's own show, not the dialog's current show: a cross-show view
+    # (search, recent) lists episodes from several feeds, and the position must
+    # be remembered under the feed the episode belongs to.
+    assert "remember_episode(self, self._row_show(" in selected
