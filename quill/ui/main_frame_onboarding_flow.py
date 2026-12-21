@@ -16,7 +16,6 @@ from quill.core.onboarding import (
     mark_trust_consent_complete,
     trust_consent_change_log,
 )
-from quill.core.paths import app_data_dir
 from quill.core.settings import save_settings
 
 
@@ -119,9 +118,9 @@ class OnboardingFlowMixin:
         self.run_startup_wizard()
 
     def _maybe_run_first_run_onboarding(self) -> None:
-        from quill.core.paths import new_install_marker_path
+        from quill.core.paths import app_data_dir, new_install_marker_path
         from quill.core.settings import save_settings as _save_settings
-        from quill.core.storage import read_json, write_json_atomic
+        from quill.core.storage import StoreUnreadableError, read_json_strict, write_json_atomic
 
         # Consume the new-install marker dropped by the installer.  The marker
         # is written to {app} on every install (including upgrades) so that
@@ -146,31 +145,44 @@ class OnboardingFlowMixin:
         # mtime. A marker at a different path is a genuinely new install
         # (portable bundle moved, custom install location, etc.) and resets
         # the wizard as before.
-        marker = new_install_marker_path()
-        if marker is not None and marker.exists():
+        try:
+            marker = new_install_marker_path()
+            if marker is not None:
+                try:
+                    marker_mtime = marker.stat().st_mtime
+                except FileNotFoundError:
+                    marker = None
+        except OSError:
+            self._report_startup_task_failure("new-install marker read")
+            marker = None
+        if marker is not None:
             try:
                 marker_resolved = str(marker.resolve())
             except OSError:
-                # The marker is visible to .exists() but not resolvable —
-                # treat the current path as the identity so we still record
-                # a sentinel and don't reopen the wizard on every launch.
+                # The marker was readable, so its current path can still be
+                # used as the identity even if resolving it fails.
                 marker_resolved = str(marker)
-            marker_mtime = marker.stat().st_mtime
-            consumed_marker_path = app_data_dir() / "new-install-marker-consumed.json"
-            consumed = read_json(consumed_marker_path, {})
-            already_consumed = consumed.get("path") == marker_resolved
-            if not already_consumed:
-                if getattr(self.settings, "setup_wizard_completed", False):
-                    self.settings.setup_wizard_completed = False
-                    _save_settings(self.settings)
-                write_json_atomic(
-                    consumed_marker_path,
-                    {"path": marker_resolved, "mtime": marker_mtime},
-                )
             try:
-                marker.unlink()
-            except OSError:
-                pass
+                consumed_marker_path = app_data_dir() / "new-install-marker-consumed.json"
+                consumed = read_json_strict(consumed_marker_path, {}, expected_type=dict)
+            except (OSError, StoreUnreadableError):
+                # Unknown history is not the same as a new install. Keep both
+                # files untouched, retain the wizard preference, and continue.
+                self._report_startup_task_failure("new-install marker history")
+            else:
+                already_consumed = consumed.get("path") == marker_resolved
+                if not already_consumed:
+                    if getattr(self.settings, "setup_wizard_completed", False):
+                        self.settings.setup_wizard_completed = False
+                        _save_settings(self.settings)
+                    write_json_atomic(
+                        consumed_marker_path,
+                        {"path": marker_resolved, "mtime": marker_mtime},
+                    )
+                try:
+                    marker.unlink()
+                except OSError:
+                    pass
 
         def _focus_editor() -> None:
             editor = getattr(self, "editor", None)
