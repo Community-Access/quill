@@ -1190,7 +1190,9 @@ fine. If nothing can be sent, it says so and stops.
 The **Process with Auphonic** window then asks for everything at once:
 
 - **Files to send, in queue order.** The files that will go. To change the
-  order, close the window and use Alt+Up and Alt+Down in the queue.
+  order, rename or remove tracks, or add files, use **Multitrack Tracks...**
+  (Alt+L) for a multitrack production; for separate productions, use
+  Alt+Up and Alt+Down in the queue.
 - **How to send them.** **Separate productions** processes each file on its
   own, one after another, all with the same preset. **One multitrack
   production** mixes the files as tracks of one recording -- each person's
@@ -1218,14 +1220,95 @@ The **Process with Auphonic** window then asks for everything at once:
 - **Output format.** **Use the preset's outputs**, or one format for every
   production: MP3, AAC (M4A), Opus, FLAC or WAV. A multitrack production saves
   only the final mix.
-- **Tags, Cover and Chapter Marks...** (Alt+M) and **More Options...**
-  (Alt+O). Two buttons that open smaller windows for the extras described
-  below. Nothing is sent from either of them; what you choose there is used
-  for this submission and is listed in the confirmation.
+- **Tags, Cover and Chapter Marks...** (Alt+M), **More Options...**
+  (Alt+O) and **Multitrack Tracks...** (Alt+L, multitrack only). Three buttons
+  that open smaller windows for the extras described below. Nothing is sent
+  from any of them; what you choose there is used for this submission and is
+  listed in the confirmation.
 
 Press **Review**. If something is missing -- no token, too few files
 for a multitrack production, no title -- you are told what, and the window
 stays open.
+
+### Multitrack Tracks
+
+Choose **One multitrack production**, then **Multitrack Tracks...** (Alt+L) to
+set up the mix. Nothing is sent from this window; **OK** keeps your work for
+this submission and **Cancel** throws it away.
+
+The **Tracks, in mix order** list (Alt+T) shows one line per track: its number,
+its name and what it will get, such as `2. Music: ducking background role,
+gain -6 decibels`. It is a plain list, so you can arrow through it and select
+more than one track with Control+Arrow and Control+Space.
+
+- **Move Up** (Alt+U) and **Move Down** (Alt+D), or **Alt+Up** and
+  **Alt+Down** from the list. They move every selected track, and the track
+  keeps its settings. Quill says where it went, such as "Music moved to
+  position 2 of 4."
+- **Rename...** (Alt+R). The track's name, which is what Auphonic and the
+  summary call it. The file keeps its own name. A name that is empty or taken
+  is refused with the reason.
+- **Remove** (Alt+V), or the Delete key. Takes the selected tracks out of the
+  mix. Your files are not touched and stay in the queue.
+- **Add Files...** (Alt+A). Adds sound files as the last tracks. A file that
+  cannot be sent is listed with the reason.
+- **Track Settings...** (Alt+S). Opens the settings of the selected tracks:
+  **Role in the mix** (Automatic, Foreground, Background, Ducking background,
+  Unchanged), **Track gain**, **Background gain** and **Ducking fade time**
+  (for background and ducking tracks only), **Compression**, **Leveler
+  strength**, **Denoising**, **Speech or music**, **Pan** and **Start offset in
+  seconds**. Every choice begins with **Not chosen**, which sends nothing and
+  leaves the preset or Auphonic to decide. When more than one track is
+  selected, the window shows the values of the first one selected, and
+  **only the settings you change are applied to all of the selected tracks**.
+  A setting you leave alone keeps each track's own value, so editing three
+  tracks at once never flattens two of them to the first one's.
+- **Final Mix Settings...** (Alt+M). What belongs to the whole mix: **Even out
+  the levels**, **Normalize loudness**, **Loudness measurement** (program,
+  dialogue or RMS), **Loudness target**, **Peak limit**, **Dual mono** and
+  **Track timing**. Choose "The tracks already start together" when they were
+  recorded together; ask Auphonic to line them up only when they have to be,
+  which needs about a minute of sound the tracks share. Quill never assumes:
+  the summary says which you chose, or that you chose nothing.
+- **Summary of the mix** (Alt+X). A read-only text, in plain words, of what
+  will be sent: every track in order with the file it comes from, its name
+  and its settings, then the final mix, and then anything that stops the mix
+  from being sent yet. It changes as you edit, so you can read it before you
+  press OK. **OK** stays open and tells you why while the mix cannot be sent,
+  such as fewer than two tracks, or a ducking fade on a track that is not a
+  ducking track. Nothing is dropped silently.
+
+Per-track settings cannot be combined with **Quick cleanup** or **Custom
+processing**, because one would replace the other: Review tells you so. Renaming
+and reordering alone can be combined with either. The confirmation lists every
+track in order with its settings, so what you approve is what is sent.
+
+#### Timing, track files and the report afterward
+
+If you chose **Ask Auphonic to line the tracks up (Sync Tracks)**, Quill
+measures the tracks before it asks you to confirm. Auphonic needs about a
+minute of sound the tracks share, and its own limit is about 70 seconds, so a
+shorter track is named in the confirmation, under **Before you send**, with its
+length. It is a warning, not a refusal: you can still send, or go back and
+choose that the tracks already start together.
+
+In **More Options**, **Save each track as** (Alt+K, multitrack only) asks
+Auphonic for every track as it was processed, as FLAC or WAV, besides the final
+mix. It needs an output format chosen. Quill downloads the zip the way it
+downloads everything else, never replacing a file, then unpacks it into a new
+folder beside the mix, named after it with "tracks" added, and removes the zip
+once every track is out. If the zip is not safe to unpack (a name that would
+land outside the folder, too many files, or an impossible size), nothing is
+unpacked, the zip is kept as it came, and the report says why. When captions
+and a transcript are on, the confirmation also names the tracks as the speakers
+the transcript will have, so name each track after the person on it.
+
+When a multitrack production finishes, the report says in plain words what
+Auphonic did about timing: which tracks it shifted and by how much, which one
+was the reference and did not move, which it could not line up, and, if you
+did not ask for Sync Tracks, whether Auphonic suggests it. Auphonic's timing
+report has not yet been checked against a real production, so this wording may
+change; if Auphonic says nothing about timing, neither does Quill.
 
 ### The confirmation
 
@@ -1236,7 +1319,8 @@ these are separate productions or one multitrack production, with its title
 and track order; the preset; the processing, the noise choice and the format,
 saying plainly when they replace the preset's own; and where the results will
 be saved. **Upload and Process** sends them. **Cancel** (Escape) sends
-nothing at all.
+nothing at all, and it is the button Enter presses: sending takes a deliberate
+choice.
 
 Each separate production carries its file's title, artist and album, and its
 chapter marks, to Auphonic. A multitrack production carries only its title:

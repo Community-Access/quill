@@ -59,7 +59,7 @@ def test_named_window_uses_window_backend_not_desktop(tmp_path, monkeypatch):
 
     target = CaptureTarget("window", "Window: Editor", (0, 0, 20, 30), 123, 50)
     monkeypatch.setattr(capture, "physical_pixels", nullcontext)
-    monkeypatch.setattr(capture, "resolve_target", lambda requested: target)
+    monkeypatch.setattr(capture, "resolve_target", lambda requested, *args: target)
     monkeypatch.setattr(capture, "window_target", lambda handle: target)
     seen = []
 
@@ -80,7 +80,7 @@ def test_closed_window_fails_without_grabbing(tmp_path, monkeypatch):
 
     monkeypatch.setattr(capture, "physical_pixels", nullcontext)
 
-    def missing(requested):
+    def missing(requested, *args):
         raise ScreenCaptureError("The selected window is closed")
 
     monkeypatch.setattr(capture, "resolve_target", missing)

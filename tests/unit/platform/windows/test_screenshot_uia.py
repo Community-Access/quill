@@ -51,7 +51,7 @@ def test_control_changes_are_rejected(window, monkeypatch):
     control = uia.snapshot(element(), window)
     monkeypatch.setattr(studio_capture, "window_target", lambda handle: window)
     monkeypatch.setattr(
-        uia, "controls_for_window", lambda source: [replace(control, name="Delete")]
+        uia, "controls_for_window", lambda source, *args: [replace(control, name="Delete")]
     )
     with pytest.raises(Exception, match="moved or changed"):
         uia.resolve_control(control.target(window))

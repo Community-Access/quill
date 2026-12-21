@@ -44,17 +44,23 @@ def test_a_favicon_request_does_not_end_the_wait() -> None:
     port = _free_port()
     base = f"http://127.0.0.1:{port}"
     seen: list[int] = []
+    browser_done = threading.Event()
 
     def browser() -> None:
         seen.append(_get(f"{base}/favicon.ico"))
         seen.append(_get(f"{base}/callback"))  # a reload with no code
         seen.append(_get(f"{base}/callback?code=abc&state=s1"))
+        browser_done.set()
 
     code = youtube_oauth._wait_for_redirect(
         "s1", f"{base}/callback", timeout=10, on_ready=_in_background(browser)
     )
 
     assert code == "abc"
+    # The wait returns as soon as the server has the code; the "browser" thread
+    # appends that last status only after its reply arrives, so wait for it
+    # rather than race it (this failed on a loaded CI runner).
+    assert browser_done.wait(10)
     assert seen == [404, 404, 200]
 
 

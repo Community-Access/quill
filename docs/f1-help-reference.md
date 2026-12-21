@@ -2469,7 +2469,7 @@ Control coverage: 119 audited sites (119 helped).
 
 ## Quill Converter
 
-Control coverage: 79 audited sites (79 helped).
+Control coverage: 91 audited sites (91 helped).
 
 ### Every window, and what it is for
 
@@ -2513,11 +2513,15 @@ Control coverage: 79 audited sites (79 helped).
 
 **File Properties.** What is inside the file you highlighted, in plain words: its length and size, its tags, each video, audio and subtitle track, whether it has cover art, and its chapters. It is read-only, and Copy All puts it on the clipboard.
 
+**Final Mix Settings.** What belongs to the whole multitrack mix: loudness normalization, how loudness is measured, the target, the peak limit, dual mono and whether the tracks already start together. Nothing is sent from here.
+
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
 **Keyboard Shortcuts.** Every key in Quill Converter, grouped by menu, in one read-only list you can arrow through or copy. It is a reference; nothing here changes a key.
 
-**More Auphonic Options.** Custom processing's own values -- loudness target, peak limit, leveling, filtering and noise reduction -- used when Processing is set to Custom, plus a second output format and captions with a transcript. OK keeps them for this submission; nothing is sent from here.
+**More Auphonic Options.** Custom processing's own values -- loudness target, peak limit, leveling, filtering and noise reduction -- used when Processing is set to Custom, plus a second output format, captions with a transcript and, for a multitrack production, every processed track as separate files. OK keeps them for this submission; nothing is sent from here.
+
+**Multitrack Tracks.** The tracks of one Auphonic multitrack production, in the order they are sent. Move them up and down, rename or remove them, add files, and open Track Settings for the selected tracks or Final Mix Settings for the whole mix. The summary at the bottom says in plain words what will be sent. OK keeps the work for this submission; nothing is sent from here.
 
 **Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing and the output format. Nothing is uploaded until you confirm on the next page.
 
@@ -2542,6 +2546,8 @@ Control coverage: 79 audited sites (79 helped).
 **Tag Editor.** Every tag of one MP3, M4A, M4B or MP4 file, over five pages -- title, artist and album, the people, the dates and numbers, sorting, and the cover art. Control+Tab moves between pages. OK writes the tags into the file; the sound itself is not touched.
 
 **Tags, Cover and Chapter Marks.** What your Auphonic productions carry besides their sound: an artist and an album that replace the files' own tags, a JPEG or PNG cover image uploaded with each production, and, for one production, its chapter marks typed one a line. OK keeps them for this submission; nothing is sent from here.
+
+**Track Settings.** How the selected tracks are mixed: role, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected the first one's values are shown, and only the settings you change are applied to all of them. Nothing is sent from here.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
@@ -2644,6 +2650,7 @@ Control coverage: 79 audited sites (79 helped).
 - `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix.
 - `self._tags_btn`: Opens a window for an artist and album to tag every production with, a cover image to upload with it, and, for one production, its chapter marks. Nothing is sent from there.
 - `self._more_btn`: Opens a window for Custom processing's loudness target, peak limit and noise reduction, a second output format, and captions with a transcript. Nothing is sent from there.
+- `self._tracks_btn`: Multitrack only. Opens the track list: put the tracks in order, rename or remove them, add files, and set each track's role, gain, compression, leveler, denoising and pan, and the final mix's loudness. A plain-words summary says what will be sent. Nothing is sent from there.
 #### AuphonicConfirmDialog (`quill/ui/converter_auphonic_dialog.py`)
 
 - `self._body`: Everything this submission does, read-only: the service, every file sent and every file left out, the preset and processing, and where the results are saved. Nothing has been uploaded yet.
@@ -2670,6 +2677,18 @@ Control coverage: 79 audited sites (79 helped).
 - `self._filtering`: Auphonic's filtering: takes out rumble and other sound below the voice, and evens out the tone. Usually on.
 - `self._transcript`: Auphonic's speech recognition writes what is said: captions (an SRT file) and a plain-text transcript, saved beside the sound. It uses more of your Auphonic credits, and it needs an output format chosen.
 - `self._shownotes`: Auphonic listens to the recording and writes chapter marks, which go into the saved file and a chapters file beside it, and show notes: a subtitle, a brief and a long summary, and tags, saved as a text file beside the sound. It needs Make captions and a transcript on, and a paying Auphonic account: a free account may refuse the production.
+#### AuphonicTracksDialog (`quill/ui/converter_auphonic_tracks_dialog.py`)
+
+- `self._list`: The tracks of the mix, in the order they are sent, each with its name and what it will get. Select one or several: Control+Arrow and Control+Space select more than one. Alt+Up and Alt+Down move the selected tracks, and Delete takes them out of the mix. Your files are never changed.
+- `self._up`: Moves the selected tracks one place earlier in the mix. Alt+Up does the same from the list.
+- `self._down`: Moves the selected tracks one place later in the mix. Alt+Down does the same from the list.
+- `self._rename`: Gives the selected track another name. The name labels the track at Auphonic and in the summary; the file keeps its own name.
+- `self._remove`: Takes the selected tracks out of the mix. The files stay where they are and in the queue; Add Files puts one back.
+- `self._add`: Chooses more sound files to add as the last tracks of the mix. Nothing is sent from here.
+- `self._settings`: Opens the settings of the selected tracks: role in the mix, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected, only what you change is applied to all.
+- `self._mix`: Opens the settings of the whole mix: loudness target and measurement, peak limit, dual mono and whether the tracks already start together.
+- `self._summary`: In plain words, what will be sent: every track in order with its settings, the final mix, and anything that stops it from being sent yet. Read-only; it changes as you edit.
+- `ask`: Type the track's new name. The file itself keeps its name.
 #### AuphonicHistoryDialog (`quill/ui/converter_auphonic_history_dialog.py`)
 
 - `self._list`: Every production Quill Converter sent to Auphonic, newest first: its title, its last known status and when it was sent. The list is kept on this computer; nothing contacted Auphonic to show it.
