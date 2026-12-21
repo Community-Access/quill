@@ -233,14 +233,18 @@ class StudioCaptureMixin(
             self._capture_pending = False
             self._announce(f"Capture did not complete: {error}")  # a failure is heard
 
-        self._capture_task = self._task_manager.submit(
-            "Capture screen",
-            work,
-            on_success=ready,
-            on_failure=failed,
-            on_progress=lambda task, message: self._announce(str(message)),
-            ui_lifetime=self._capture_lifetime,
-        )
+        try:
+            self._capture_task = self._task_manager.submit(
+                "Capture screen",
+                work,
+                on_success=ready,
+                on_failure=failed,
+                on_progress=lambda task, message: self._announce(str(message)),
+                ui_lifetime=self._capture_lifetime,
+            )
+        except BaseException:
+            self._capture_pending = False  # a start that never ran must not block the next
+            raise
 
     def capture_active_window(self):
         try:

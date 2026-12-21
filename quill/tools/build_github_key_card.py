@@ -136,6 +136,22 @@ def render_braille() -> str:
     return "\x0c\n".join("\n".join(page) + "\n" for page in pages if page)
 
 
+def write_cards(html_path: Path) -> tuple[Path, Path]:
+    """Write the print card to *html_path* and the braille-ready text beside it.
+
+    Help > Make a Key Card... calls this with the file the person chose. The
+    braille file takes the same name with ``-braille-ready.txt``. Both are made
+    from the one key table the window is built from, exactly as the committed
+    cards are, so a card made in the window teaches the keys the window has.
+    """
+    html_path = Path(html_path)
+    braille_path = html_path.with_name(f"{html_path.stem}-braille-ready.txt")
+    html_path.parent.mkdir(parents=True, exist_ok=True)
+    html_path.write_text(render_html(), encoding="utf-8", newline="\n")
+    braille_path.write_text(render_braille(), encoding="ascii", newline="\n")
+    return html_path, braille_path
+
+
 def outputs() -> dict[Path, str]:
     return {HTML_PATH: render_html(), BRAILLE_PATH: render_braille()}
 

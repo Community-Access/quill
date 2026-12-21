@@ -58,11 +58,15 @@ chapters and an appendix, and the record of each change is `CHANGELOG.md`.
   and retry; the organization-only features in a test organization; the
   Copilot cloud agent commands on a Copilot plan; and the timed
   find-the-answer sessions with people (GH-R-119, section 12).
-- **Rows still planned** (section 14 and 22.1): wiki pages listed inside the
-  Workbench without cloning; Git LFS; OpenID Connect claims; account and
-  organization migrations; other branches' merge queues; hiding whitespace
-  in the review window itself; the AI image description and the
-  table-header check in the comment composer.
+- **Rows still planned** (section 14 and 22.1): the AI image description and
+  the table-header check in the comment composer; other branches' merge
+  queues (only the default branch's queue is built). The coverage gate's
+  planned ceiling is 0, so GH-R-088 and GH-R-154 are met. Five items this list
+  used to carry are settled, as section 22.13 says: wiki pages are built
+  (through a managed git copy, GX12), hiding whitespace is built (in the diff
+  window, `Alt+W`), and Git LFS import, OpenID Connect claim settings and
+  account and organization migrations are out of scope (one-off jobs done on
+  GitHub's site).
 - **Smaller defects found while writing the guide,** in the documentation
   pass's report: read notifications never shown although Workbench Options
   has the choice, Snooze recorded but not hidden, the Inbox's failed-checks
@@ -1060,7 +1064,7 @@ tree, so adding it later does not reshape anything.
 | Close reason: completed, not planned, or duplicate of #n | **Built 2026-11-17.** Close or Reopen... asks the reason; a duplicate names its original through GraphQL `closeIssue`; the sheet's State shows it. Not a Duplicate... (2026-11-18, `unmarkIssueAsDuplicate`, `quill/core/github/issue_links.py`) takes the mark back | Item > Close Issue... asks the reason; the details pane shows it |
 | Linked pull requests and branches for an issue ("Development"), and "create a branch for this issue" | **Built 2026-11-17.** Linked branches on the issue sheet's Relationships page; Create Branch for This Issue... (`createLinkedBranch`). Unlink Branch... (2026-11-18, `deleteLinkedBranch`, `quill/core/github/issue_links.py`) lists the linked branches and unlinks one after asking; the branch stays | Issue details; Item > Linked Pull Requests; Item > Create Branch for Issue... (next to Start in Local Worktree) |
 | Saved replies | **Inserting built 2026-11-17** (the comment composer's Insert Saved Reply); managing them stays on GitHub | Item > Insert Saved Reply in every comment box; Tools > Workbench Options > Saved Replies |
-| Wiki | **Partly built 2026-11-18.** Repository > Wiki (explore view `wiki`, row type `wiki`) reads `has_wiki` and says whether the wiki is on, Enter opening it on GitHub; Clone Wiki... (`Ctrl+Alt+W`, verb `clone_wiki`) runs the existing clone with `owner/name.wiki` filled in, which the clone already parses to `https://github.com/owner/name.wiki.git` with the token in the child's environment (`quill/core/github/wiki.py`). GitHub has no API for wiki pages, so listing and editing pages inside the Workbench stays planned, as "Wiki: pages listed and edited in the Workbench" | Repository > Wiki (pages as a list, read in details, edit in the editor) |
+| Wiki | **Partly built 2026-11-18.** Repository > Wiki (explore view `wiki`, row type `wiki`) reads `has_wiki` and says whether the wiki is on, Enter opening it on GitHub; Clone Wiki... (`Ctrl+Alt+W`, verb `clone_wiki`) runs the existing clone with `owner/name.wiki` filled in, which the clone already parses to `https://github.com/owner/name.wiki.git` with the token in the child's environment (`quill/core/github/wiki.py`). GitHub has no API for wiki pages, so the pages are a managed git copy (Edit Wiki Pages..., New Wiki Page... and Publish Wiki Changes..., `quill/core/github/wiki_pages.py`, GX12); see 22.13 for the limits | Repository > Wiki (pages as a list, read in details, edit in the editor) |
 | Repository invitations: accept or decline | **Built 2026-11-18.** Needs My Attention > Invitations lists them (who invited you, the access, expired or not); Accept Invitation... (Enter) and Decline Invitation... ask first (`quill/core/github/repo_invitations.py`) | Needs My Attention > Invitations |
 | Edit description, website and features (issues, wiki, discussions, projects on or off) | Rename, visibility, default branch and topics only | Repository > Settings > General |
 | Rulesets: read them | **Built 2026-11-19, and editable:** Settings > Rulesets for a repository and Rulesets for an organization list each ruleset in a sentence; Alt+Enter opens its sheet, with every rule and setting GitHub sent, a Bypass page and, for an organization, the repositories it covers; Delete wants its name typed | Repository > Settings > Rulesets (read-only list; editing stays on github.com) |
@@ -1423,10 +1427,11 @@ also a context-menu row and a menu row, and each answers in one sentence
 - **Topics:** Enter on a topic opens its repositories as a search. GitHub
   has no API for following a topic, so the coverage table says so.
 - **Your own profile:** name, bio, company, location, website, social
-  accounts, pronouns, hireable, profile README (edited in the editor), status
+  accounts, hireable, profile README (edited in the editor), status
   text, emoji and busy flag with an expiry, pinned repositories and gists in
   order, contribution settings that the API offers; email addresses (add,
-  remove, make public, primary is read-only through the API).
+  remove, make public, primary is read-only through the API). GitHub's REST API
+  has no pronouns field, so pronouns are set on github.com (22.13).
 
 Batch works here too: select twelve repositories in a search and Star them,
 or set their Watch level, in one step, with a result per row.
@@ -2508,6 +2513,31 @@ visible row would make JAWS repeat the row.
 - **Artifact attestations and immutable releases:** read who built an
   artifact and from what, on the Release and Run sheets.
 - **Who Owns This File?** in the editor, from CODEOWNERS.
+
+### 22.13 Support limits, stated once
+
+GH-R-088 and GH-R-154 ask for the features of 22.1 and 22.12 "each as the
+coverage gate schedules it". The gate (`api_coverage.json`) holds a planned
+ceiling of 0: every operation is covered, needs no API, or is out of scope with
+a written reason. What the Workbench does not do, and why:
+
+- **Pronouns on your own profile.** GitHub's REST API has no pronouns field, so
+  the Workbench cannot read or set them. Set them on github.com. (16.7 lists
+  the profile fields it can edit.)
+- **Wiki pages.** GitHub has no API for them (GX12). The Workbench copies the
+  wiki's git repository to QUILL's own folder, lists and edits the pages as
+  Markdown in the editor, and publishes with git, never forced. It needs Git,
+  and a brand-new wiki exists only once its first page is saved on GitHub's
+  site.
+- **Hiding whitespace** is in the diff window (`Alt+W`), where the patch lines
+  are, not in the review window itself. `Ctrl+Shift+H` is not bound.
+- **Merge queues.** Repository > Merge Queue shows the default branch's queue.
+  Other branches' queues and Jump to front are not built.
+- **Git LFS import, OpenID Connect claim settings, and account and
+  organization migrations** are out of scope: one-off jobs set up on GitHub's
+  site, each with its reason in the coverage table.
+- **Organization-only and Copilot-plan features** run only where the account
+  has them; the Workbench says why a command is greyed rather than hiding it.
 
 ## Part C: the keyboard
 

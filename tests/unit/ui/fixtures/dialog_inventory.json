@@ -544,6 +544,7 @@
   "quill/ui/github_workbench_export_list.py::export_list::wx.FileDialog": "native",
   "quill/ui/github_workbench_form_file.py::_pick_file::wx.FileDialog": "native",
   "quill/ui/github_workbench_import.py::GitHubWorkbenchImportMixin._do_import_issues::wx.FileDialog": "native",
+  "quill/ui/github_workbench_key_card.py::GitHubWorkbenchKeyCardMixin._key_card_target::wx.FileDialog": "native",
   "quill/ui/github_workbench_list_dialog.py::WorkbenchListDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/github_workbench_options.py::WorkbenchOptionsDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/github_workbench_properties.py::GitHubWorkbenchPropertiesMixin._choose_conflicts::wx.MessageDialog": "native",
