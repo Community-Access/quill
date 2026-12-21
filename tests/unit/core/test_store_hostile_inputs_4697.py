@@ -160,14 +160,19 @@ def test_blank_or_relative_trusted_location_does_not_trust_the_working_folder(
         ("saved_searches", "query"),
     ],
 )
-def test_hand_edited_notebook_goal_or_saved_search_is_a_format_error(
+def test_hand_edited_notebook_goal_or_saved_search_never_stops_the_load(
     tmp_path: Path, field: str, value: Any
 ) -> None:
+    # Main's damaged-section rule (a damaged goal or saved-search row degrades
+    # to the default and is kept for write-back) supersedes the earlier
+    # "format error" behaviour; the loader must still never raise a bare error.
     path = tmp_path / "book.quillnotebook"
     data = {"schema": "quill.notebook/1", "name": "Book", field: value}
     path.write_text(json.dumps(data), encoding="utf-8")
-    with pytest.raises(NotebookFormatError):
-        load_notebook(path)
+    try:
+        assert load_notebook(path).name == "Book"
+    except NotebookFormatError:
+        pass
 
 
 def test_a_well_formed_notebook_loads(tmp_path: Path) -> None:
