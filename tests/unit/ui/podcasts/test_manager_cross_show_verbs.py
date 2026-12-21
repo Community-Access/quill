@@ -76,3 +76,66 @@ def test_download_queues_the_selected_rows_own_show(tmp_path, monkeypatch):
     assert enqueue.call_args.args[3] is two
     assert enqueue.call_args.kwargs["item_id"] == "b:same"
     manager._announce.assert_called_once_with("Downloading Two")
+
+
+def test_download_failure_is_spoken_plainly(tmp_path, monkeypatch):
+    manager, _a, _b, _one, two = _cross_show_manager()
+    manager._download_queue = SimpleNamespace(get=lambda _item_id: None)
+    manager._download_root = tmp_path
+
+    def boom(*_args, **_kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("quill.ui.podcasts.show_actions.enqueue_episode_download", boom)
+
+    manager._on_download(None)
+
+    manager._announce.assert_called_once_with("Could not start downloading Two")
+
+
+def test_download_of_a_row_with_no_owner_or_no_audio_is_spoken(tmp_path):
+    manager, _a, _b, _one, two = _cross_show_manager()
+    manager._download_queue = SimpleNamespace(get=lambda _item_id: None)
+    manager._download_root = tmp_path
+    manager._pair_shows = [None, None]
+    manager._on_download(None)
+    manager._announce.assert_called_once_with("Could not download Two: its podcast was not found")
+
+    manager, _a, _b, _one, two = _cross_show_manager()
+    two.audio_url = ""
+    manager._on_download(None)
+    manager._announce.assert_called_once_with("Could not download Two: it has no audio file")
+
+
+def test_mark_played_applies_retention_to_the_rows_own_show(monkeypatch):
+    manager, _a, b, _one, two = _cross_show_manager()
+    manager._library = SimpleNamespace(shows=[_a, b])
+    manager._on_library_changed = Mock()
+    seen = []
+    monkeypatch.setattr(
+        "quill.core.podcasts.retention.on_episode_played",
+        lambda _lib, show, episode: seen.append((show, episode)),
+    )
+    monkeypatch.setattr("quill.ui.podcasts.outcome_feedback.say_outcome", Mock())
+    manager._on_toggle_played(two)
+    assert seen == [(b, two)]
+
+
+def test_chapters_open_for_the_rows_own_show(monkeypatch):
+    manager, _a, b, _one, two = _cross_show_manager()
+    manager._verb_selected_episode = lambda: two
+    opened = Mock()
+    monkeypatch.setattr("quill.ui.podcasts.transcript_actions.open_chapters", opened)
+    manager._on_chapters_click(None)
+    opened.assert_called_once_with(manager, b, two)
+
+
+def test_redraw_after_a_cross_show_rename_keeps_the_cross_show_list(monkeypatch):
+    manager, _a, _b, _one, two = _cross_show_manager()
+    manager._on_library_changed = Mock()
+    manager._rename_keeping_feed_name = lambda *_a: "Renamed"
+    manager._refresh_episode_list = Mock()
+    manager._fill_episodes = Mock()
+    manager._on_rename_episode(two)
+    manager._refresh_episode_list.assert_called_once_with()
+    manager._fill_episodes.assert_not_called()

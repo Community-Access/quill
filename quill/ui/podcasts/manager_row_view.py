@@ -182,6 +182,17 @@ class ManagerRowViewMixin:
             return pair_shows[row]
         return getattr(self, "_current_show", None)
 
+    def _show_of_episode(self, episode: PodcastEpisode | None) -> PodcastShow | None:
+        """The show that owns *episode*, from the row it is on.
+
+        In a pinned view, Inbox folder or playlist there is no current show, and
+        two shows can reuse one guid, so the row (found by identity) decides.
+        """
+        for row, candidate in enumerate(self._current_episodes):
+            if candidate is episode:
+                return self._row_show(row)
+        return getattr(self, "_current_show", None)
+
     def _cross_show_row_values(self, episode: PodcastEpisode, show: PodcastShow) -> dict[str, str]:
         """A cross-show row's cells: the title carries the show's name."""
         values = self._episode_row_values(episode, show)
@@ -215,4 +226,4 @@ class ManagerRowViewMixin:
         to remove.
         """
         self._build_episode_columns()
-        self._fill_episodes(self._current_show)
+        self._refresh_episode_list()
