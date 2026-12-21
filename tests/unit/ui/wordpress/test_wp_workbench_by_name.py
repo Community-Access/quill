@@ -94,6 +94,7 @@ def test_rename_a_field_value_everywhere_previews_sends_and_undoes(bench, monkey
     monkeypatch.setattr(dlg, "ask_text", lambda *a, **k: "Studio")
     bench.provider.do_rename_value(None, _value("fields", "venue: Main Hall"))
     assert seen[0]["lines"] == [f"{SITE}: Hello: venue changes from Main Hall to Studio"]
+    assert seen[0]["destructive"] is None  # undoable: the running command's tier decides
     assert bench.api.writes[-1] == ("POST", "wp/v2/posts/1", {"meta": {"venue": "Studio"}})
     assert bench.provider.history.undo() == "Put 1 back as they were."
     assert bench.api.writes[-1] == ("POST", "wp/v2/posts/1", {"meta": {"venue": "Main Hall"}})
@@ -135,6 +136,9 @@ def test_merge_a_term_moves_every_item_then_deletes_it_and_is_final(bench, monke
     monkeypatch.setattr(dlg, "ask_choice", lambda *a, **k: 0)
     bench.provider.do_merge_value(None, _value("terms", "category:5"))
     assert "cannot be undone" in seen[0]["summary"]
+    # The button is "Merge Into", which is not in IRREVERSIBLE: the preview must
+    # still start on Cancel because the term delete cannot be taken back.
+    assert seen[0]["destructive"] is True
     assert [w[1] for w in bench.api.writes] == [
         "wp/v2/posts/1",
         "wp/v2/posts/2",

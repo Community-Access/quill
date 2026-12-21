@@ -185,7 +185,11 @@ class GitHubDiscussionDialog:
         if token != self._token or not dialog_alive(self.dialog):
             return
         if thread is None:
-            self._say(f"Could not load the discussion: {error}")
+            if then:
+                # The write went through; only the reload after it failed.
+                self._say(f"{then} The discussion could not be refreshed: {error}")
+            else:
+                self._say(f"Could not load the discussion: {error}")
             return
         keep = self._list.GetSelection()
         self._thread = thread

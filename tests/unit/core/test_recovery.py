@@ -527,3 +527,29 @@ def _load_state() -> dict:
     from quill.core.recovery import _load_state as _ls  # noqa: PLC0415
 
     return _ls()
+
+
+def test_dismissing_an_offer_keeps_no_unread_dismissal_count(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """#3001: the per-session dismissal count had no reader, so it is not kept."""
+    monkeypatch.setenv("QUILL_DATA_DIR", str(tmp_path))
+    previous = str(uuid4())
+    session_root = tmp_path / "autosave" / previous
+    session_root.mkdir(parents=True)
+    snap = session_root / "doc.snap"
+    snap.write_text("recovered text", encoding="utf-8")
+    state_file = tmp_path / "recovery_state.json"
+    state_file.write_text(
+        json.dumps({
+            "last_session_id": previous,
+            "clean_exit": False,
+            "recovery_dismissal_counts": {previous: 2},
+        }),
+        encoding="utf-8",
+    )
+    mark_recovery_offer_dismissed(RecoveryOffer(session_id=previous, snapshot=snap))
+    assert begin_session(str(uuid4())) == []
+    saved = json.loads(state_file.read_text(encoding="utf-8"))
+    assert "recovery_dismissal_counts" not in saved
+    assert saved["last_recovery_offer"]["outcome"] == "dismissed"

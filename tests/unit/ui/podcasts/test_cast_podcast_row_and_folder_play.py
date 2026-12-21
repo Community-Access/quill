@@ -23,6 +23,10 @@ class _Menu:
         self.labels.append(label)
         return SimpleNamespace(Enable=lambda _on: None, SetHelp=lambda _t: None)
 
+    def AppendSubMenu(self, menu, label):  # noqa: N802
+        assert menu is not self and menu.labels
+        return self.Append(-1, label)
+
     def AppendSeparator(self) -> None:  # noqa: N802
         self.labels.append("")
 
@@ -52,7 +56,7 @@ def test_a_podcast_row_offers_refresh_feed_once_and_no_check_now() -> None:
     library, show = _library()
     menu = _Menu()
     host = SimpleNamespace(
-        _wx=SimpleNamespace(Menu=lambda: menu, ID_ANY=-1, EVT_MENU=object()),
+        _wx=SimpleNamespace(Menu=iter((menu, _Menu())).__next__, ID_ANY=-1, EVT_MENU=object()),
         _selected_show=lambda: show,
         _content=SimpleNamespace(control=SimpleNamespace(PopupMenu=lambda _m: None)),
         _library=library,
@@ -60,6 +64,7 @@ def test_a_podcast_row_offers_refresh_feed_once_and_no_check_now() -> None:
         _quick_actions=QuickActionOrders(),
     )
     context_menus.podcast_row_menu(host)
+    assert menu.labels.count("Arran&ge") == 1
     assert "Chec&k Now" not in menu.labels
     refresh = [label for label in menu.labels if label.startswith("&Refresh Feed")]
     assert len(refresh) == 1, menu.labels

@@ -461,13 +461,15 @@ class ScreenshotEditorDialog(wx.Dialog):
         )
 
     def _preview(self, event):
-        from quill.ui.studio_capture_preview import show_screenshot_preview
+        from quill.ui.studio_capture_preview import scaled_preview_image, show_screenshot_preview
 
         scale = (0.25, 0.5, 1, 2, 4)[self.zoom.GetSelection()]
+        # Render and resize on the worker: a 4x zoom of a large capture is
+        # seconds of pixel work that must not freeze the editor.
         self._run(
             "Render preview",
-            lambda **kw: self.project.render(),
-            lambda image: show_screenshot_preview(self.host, self, image, scale),
+            lambda **kw: scaled_preview_image(self.project.render(), scale),
+            lambda image: show_screenshot_preview(self.host, self, image),
         )
 
     def _inspect(self, event):

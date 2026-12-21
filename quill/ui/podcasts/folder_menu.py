@@ -21,7 +21,7 @@ __all__ = ["append_folder_items", "folder_items"]
 
 
 def folder_items(
-    dialog: Any, folder_id: str, *, settings: bool = True
+    dialog: Any, folder_id: str, *, settings: bool = True, moves: bool = True
 ) -> list[tuple[str, Callable[[], None]]]:
     """The label and handler for each folder action, in menu order.
 
@@ -35,9 +35,12 @@ def folder_items(
     items: list[tuple[str, Callable[[], None]]] = [
         ("&Play All Unplayed", lambda: folder_commands.play_folder(dialog, folder_id)),
         ("Add All to &Queue", lambda: folder_commands.add_folder_to_queue(dialog, folder_id)),
-        ("Move &Up", lambda: folder_commands.reorder(dialog, folder_id, -1)),
-        ("Move &Down", lambda: folder_commands.reorder(dialog, folder_id, 1)),
     ]
+    if moves:  # Cast groups these in its Arrange submenu. The Manager keeps its rows.
+        items.extend([
+            ("Move &Up", lambda: folder_commands.reorder(dialog, folder_id, -1)),
+            ("Move &Down", lambda: folder_commands.reorder(dialog, folder_id, 1)),
+        ])
     if settings:
         items.append((
             "Folder &Settings...",

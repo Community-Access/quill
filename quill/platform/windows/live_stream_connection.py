@@ -200,6 +200,9 @@ class StreamConnection:
             if accepted - self._air_from < ACCEPTED_SECONDS:
                 return
             self.on_air = True
+            # Proved on air again: the retry allowance starts over, so a long show
+            # that drops now and then is not ended by its lifetime's drops added up.
+            self.reconnects = 0
             self._moved_at, self._last_accepted = time.monotonic(), accepted
             sentence = BACK_ON_AIR if self._ever_on_air else ON_AIR
             self._ever_on_air = True

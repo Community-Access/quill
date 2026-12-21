@@ -159,7 +159,7 @@ class GitHubWorkbenchDraftsMixin:
         what = _TASK_WORDS.get(str(request.task), "draft")
         body = draft_header(what) + text + "\n"
         omitted = " Some evidence was left out; the draft says so." if request.omitted else ""
-        path = _draft_path(name, str(request.task))
+        path = _unused_path(_draft_path(name, str(request.task)))
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body, encoding="utf-8")
@@ -172,6 +172,19 @@ class GitHubWorkbenchDraftsMixin:
             self._open_document(path)
         else:
             self._show_text(f"Draft {what}", body)
+
+
+def _unused_path(path: Path) -> Path:
+    """*path*, or the first free "name-2", "name-3"... beside it.
+
+    An earlier draft may have been edited since it was written, and the new one
+    must not replace it: each draft keeps its own file.
+    """
+    candidate, number = path, 2
+    while candidate.exists():
+        candidate = path.with_name(f"{path.stem}-{number}{path.suffix}")
+        number += 1
+    return candidate
 
 
 def _draft_path(name: str, task: str) -> Path:

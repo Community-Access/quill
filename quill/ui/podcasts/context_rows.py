@@ -377,7 +377,7 @@ def unique_menu_keys(menu: Any) -> None:
     rows = getattr(menu, "GetMenuItems", None)
     if not callable(rows):  # a stand-in menu with nothing to re-letter
         return
-    items = [item for item in rows() if not item.IsSeparator() and item.GetSubMenu() is None]
+    items = [item for item in rows() if not item.IsSeparator()]
     labels = [item.GetItemLabel() for item in items]
     for item, old, new in zip(items, labels, unique_access_keys(labels), strict=True):
         if new != old:
@@ -409,6 +409,11 @@ def popup_tree_menu(host: Any, entries: list[tuple[str, Any]]) -> None:
     menu = wx.Menu()
     try:
         append_rows(host, menu, entries)
+        selected = host._selected_tree_data()
+        if selected and selected[0] in ("show", "folder", "episode"):
+            from quill.ui.podcasts.arrange import append_menu
+
+            append_menu(host, menu, "tree")
         unique_menu_keys(menu)
         host._shows_tree.PopupMenu(menu)
     finally:

@@ -11,11 +11,15 @@ a name, and none of them needs a QUILL release to become searchable.
 
 Three rules:
 
-* **HTTPS, or explicitly not.** A catalogue on a home network is often plain
-  HTTP, and refusing those outright would rule out exactly the personal-library
-  case this feature exists for. So ``http://`` is accepted and the record
-  **remembers that it is not encrypted**, which the UI says on the row. A quiet
-  downgrade would be worse than either.
+* **HTTPS by default; plain HTTP only as a recorded opt-in** (#4699 D111). A
+  catalogue on a home network is often plain HTTP, and refusing those outright
+  would rule out exactly the personal-library case this feature exists for. So
+  ``http://`` is accepted only when the caller passes ``allow_http=True`` (the
+  UI asks the person to confirm), only for a host that is the user's own
+  machine or on a private network, and never with a user name or password in
+  the address. The record **remembers the opt-in** (``allow_http``) and that it
+  is not encrypted, which the UI says on the row. A public host over plain
+  HTTP is refused, and a stored one that does not meet this is not searched.
 * **Nothing is fetched by adding one.** Adding a catalogue writes a name and an
   address. It is searched when a search runs, like every other source.
 * **A catalogue can be turned off without being forgotten.** ``enabled`` exists
@@ -30,8 +34,10 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
+import ipaddress
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from quill.core.storage import write_json_atomic
 
@@ -54,6 +60,8 @@ class Catalog:
     name: str
     url: str
     enabled: bool = True
+    #: The person agreed to an unencrypted (``http://``) address for this one.
+    allow_http: bool = False
 
     @property
     def is_encrypted(self) -> bool:
@@ -65,11 +73,28 @@ class Catalog:
         if not self.enabled:
             return f"{self.name} (switched off)"
         if not self.is_encrypted:
+            if not self.is_permitted:
+                return (
+                    f"{self.name} -- not searched: plain http is only allowed on your own network"
+                )
             return f"{self.name} -- not an encrypted connection"
         return self.name
 
+    @property
+    def is_permitted(self) -> bool:
+        """Whether a search may visit this address under the HTTPS policy."""
+        return self.is_encrypted or (self.allow_http and address_problem(self.url, True) == "")
+
     def to_dict(self) -> dict[str, object]:
-        return {"id": self.id, "name": self.name, "url": self.url, "enabled": self.enabled}
+        data: dict[str, object] = {
+            "id": self.id,
+            "name": self.name,
+            "url": self.url,
+            "enabled": self.enabled,
+        }
+        if self.allow_http:
+            data["allow_http"] = True
+        return data
 
     @classmethod
     def from_dict(cls, data: object) -> Catalog | None:
@@ -84,6 +109,10 @@ class Catalog:
             name=str(data.get("name", "")).strip() or catalog_id,
             url=url,
             enabled=bool(data.get("enabled", True)),
+            # A record saved before the opt-in existed was added knowing the row
+            # said "not an encrypted connection"; keep it working. address_problem
+            # still refuses a public host or embedded credentials at search time.
+            allow_http=bool(data.get("allow_http", url.lower().startswith("http://"))),
         )
 
 
@@ -96,6 +125,48 @@ def is_supported_url(url: str) -> bool:
     """
     text = str(url or "").strip().lower()
     return text.startswith(("https://", "http://")) and len(text) > len("https://")
+
+
+def _is_private_host(host: str) -> bool:
+    """Whether *host* is this machine or on a private network, by its spelling.
+
+    No DNS lookup happens (nothing is fetched by adding a catalogue): a literal
+    address must be loopback, private or link-local, and a name must be
+    ``localhost``, a ``.local``/``.lan``/``.home.arpa`` name, or a single label
+    such as ``calibre-box`` (a LAN machine name).
+    """
+    name = host.strip("[]").lower().rstrip(".")
+    if not name:
+        return False
+    try:
+        address = ipaddress.ip_address(name)
+    except ValueError:
+        return (
+            name == "localhost"
+            or name.endswith((".localhost", ".local", ".lan", ".home.arpa", ".internal"))
+            or "." not in name
+        )
+    return address.is_loopback or address.is_private or address.is_link_local
+
+
+def address_problem(url: str, allow_http: bool) -> str:
+    """Why *url* may not be used under the HTTPS policy, or ``""`` when it may."""
+    text = str(url or "").strip()
+    if not is_supported_url(text):
+        return "That is not an address QUILL can use. An OPDS catalog address starts with https://."
+    parts = urlsplit(text)
+    if parts.scheme.lower() == "https":
+        return ""
+    if not allow_http:
+        return "Plain http:// catalogs are off unless you allow one. Use https:// if you can."
+    if parts.username is not None or parts.password is not None:
+        return "A user name or password is never sent over plain http. Remove it from the address."
+    if not _is_private_host(parts.hostname or ""):
+        return (
+            "Plain http:// is only allowed for a catalog on your own computer or home network. "
+            "This address is on the internet, so it needs https://."
+        )
+    return ""
 
 
 def catalogs_path(data_dir: Path | str) -> Path:
@@ -138,10 +209,16 @@ def save(data_dir: Path | str, catalogs: list[Catalog]) -> None:
     write_json_atomic(catalogs_path(data_dir), [c.to_dict() for c in catalogs])
 
 
-def add(catalogs: list[Catalog], *, name: str, url: str) -> Catalog | None:
-    """Add one, or ``None`` when the address is unusable or already here."""
+def add(
+    catalogs: list[Catalog], *, name: str, url: str, allow_http: bool = False
+) -> Catalog | None:
+    """Add one, or ``None`` when the address is unusable, refused or already here.
+
+    An ``http://`` address needs ``allow_http=True`` and a host on the person's
+    own network; see :func:`address_problem` for the wording of a refusal.
+    """
     address = str(url or "").strip()
-    if not is_supported_url(address):
+    if address_problem(address, allow_http):
         return None
     if any(existing.url.rstrip("/") == address.rstrip("/") for existing in catalogs):
         return None
@@ -149,6 +226,7 @@ def add(catalogs: list[Catalog], *, name: str, url: str) -> Catalog | None:
         id=_slug(name or address),
         name=str(name or "").strip() or address,
         url=address,
+        allow_http=allow_http and address.lower().startswith("http://"),
     )
     catalogs.append(catalog)
     return catalog
@@ -174,7 +252,11 @@ def remove(catalogs: list[Catalog], catalog_id: str) -> bool:
 
 def enabled_urls(catalogs: list[Catalog]) -> dict[str, str]:
     """``{id: url}`` for every catalogue a search should actually visit."""
-    return {catalog.id: catalog.url for catalog in catalogs if catalog.enabled and catalog.url}
+    return {
+        catalog.id: catalog.url
+        for catalog in catalogs
+        if catalog.enabled and catalog.url and catalog.is_permitted
+    }
 
 
 def _builtin_name(catalog_id: str) -> str:

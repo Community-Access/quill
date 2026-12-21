@@ -56,6 +56,7 @@ class DemoSourcesMixin:
         return self.targets[index] if 0 <= index < len(self.targets) else None
 
     def _build_sources(self) -> None:
+        self._bind_plan_controls()
         previous = {s.source_id: s for s in self.sources}
         target = self._current_target()
         sources: list[SoundSource] = []

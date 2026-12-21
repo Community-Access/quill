@@ -114,3 +114,25 @@ def test_estimate_page_starts_matches_per_page_helper_offsets() -> None:
     assert positions == [
         estimate_page_start_for_number(text, number, 300) for number in range(1, 4)
     ]
+
+
+def test_line_numbers_at_matches_counting_from_the_start_and_is_one_pass() -> None:
+    import random
+    import time
+
+    from quill.core.navigation import line_numbers_at
+
+    rng = random.Random(7)
+    text = "".join(rng.choice("ab\n") for _ in range(400))
+    offsets = [rng.randint(-5, len(text) + 5) for _ in range(120)]  # unsorted, out of range
+    expected = [text.count("\n", 0, max(0, min(o, len(text)))) + 1 for o in offsets]
+    assert line_numbers_at(text, offsets) == expected
+    assert line_numbers_at(text, sorted(offsets)) == sorted(expected)
+    assert line_numbers_at("", [0, 3]) == [1, 1]
+
+    big = "heading\n" * 200_000
+    starts = list(range(0, len(big), 8))
+    started = time.perf_counter()
+    lines = line_numbers_at(big, starts)
+    assert time.perf_counter() - started < 2.0
+    assert lines[:3] == [1, 2, 3] and lines[-1] == 200_000
