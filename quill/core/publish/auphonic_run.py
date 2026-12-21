@@ -46,6 +46,7 @@ from quill.core.publish.auphonic_plan import (
     tracks_choose_settings,
     uploads_for,
 )
+from quill.core.publish.auphonic_report import report_words
 from quill.core.publish.auphonic_sync import parse_sync
 from quill.core.publish.auphonic_track_zip import (
     AuphonicTrackZipError,
@@ -77,6 +78,7 @@ class Outcome:
     #: Auphonic refused for want of credits: the rest of the queue would be
     #: refused too, so the run stops sending instead of uploading into it.
     out_of_credit: bool = False
+    report: list[str] = field(default_factory=list)  # the production report, kept in history
 
 
 @dataclass(slots=True)
@@ -160,6 +162,9 @@ class Runner:
     read_balance: Callable[[str], float | None] = _default_balance
     #: Length of a file in seconds (``None`` = unknown); ffprobe when omitted.
     measure: Callable[[Path], float | None] | None = None
+    #: Reads a finished or failed production's report: ``fn(token, uuid) -> ProductionReport``.
+    #: ``None`` (the default) asks for none; the app sets it, tests that script no report leave it.
+    report_fetch: Callable[[str, str], Any] | None = None
     #: Where a person fetches a result later, said when one is left behind.
     waiting_door: str = _WAITING_DOOR
     _last: tuple[str, int] = ("", -1)
@@ -273,10 +278,17 @@ class Runner:
 
     def _record(self, result: RunResult, outcome: Outcome, index: int, total: int) -> None:
         result.outcomes.append(outcome)
+        if self.report_fetch is not None and outcome.uuid and outcome.state in (SAVED, FAILED):
+            outcome.report = report_words(self.report_fetch, self.token, outcome.uuid)
         if self.history is not None and outcome.uuid:
             try:
                 record_outcome(
-                    self.history, outcome.uuid, outcome.state, outcome.message, outcome.files
+                    self.history,
+                    outcome.uuid,
+                    outcome.state,
+                    outcome.message,
+                    outcome.files,
+                    outcome.report,
                 )
             except OSError:
                 pass  # the history line keeps its last state

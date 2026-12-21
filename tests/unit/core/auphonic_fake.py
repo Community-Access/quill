@@ -142,6 +142,11 @@ class FakeAuphonic:
     tracks_zip: bytes | None = None
     #: A preset's saved settings by uuid (what ``GET /preset/{uuid}.json`` answers).
     preset_details: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: The account's own productions for ``GET /productions.json?limit=&offset=``
+    #: (newest first), as ``(uuid, title, status)``; paged like the real list.
+    account_productions: list[tuple[str, str, int]] = field(default_factory=list)
+    #: Extra fields merged into a finished production's details (length, used_credits ...).
+    detail_extra: dict[str, Any] = field(default_factory=dict)
     #: Preset uuids a DELETE removed. Quill must never put anything here.
     deleted: list[str] = field(default_factory=list)
     _count: int = 0
@@ -210,6 +215,22 @@ class FakeAuphonic:
         match = re.fullmatch(r"/production/(\w+)/multi_input_files/([^/]+)\.json", path)
         if match:
             return self._track(match.group(1), match.group(2), req)
+        if path.split("?")[0] == "/productions.json" and req.method == "GET":
+            query = dict(re.findall(r"[?&](\w+)=(\d+)", req.url))
+            start, count = int(query.get("offset", 0)), int(query.get("limit", 50))
+            page = self.account_productions[start : start + count]
+            return {
+                "data": [
+                    {
+                        "uuid": u,
+                        "metadata": {"title": t},
+                        "status": st,
+                        "status_string": "Done" if st == DONE else "Error",
+                        "creation_time": "2026-01-01T10:00:00",
+                    }
+                    for u, t, st in page
+                ]
+            }
         if path == "/productions.json" and req.method == "POST":
             self._count += 1
             uuid = f"Fake{self._count}"
@@ -246,6 +267,8 @@ class FakeAuphonic:
                 data["statistics"] = self.statistics
             if done and self.warnings is not None:
                 data["warnings"] = self.warnings
+            if done:
+                data.update(self.detail_extra)
             return {"data": data}
         return {}
 

@@ -30,7 +30,7 @@ from quill.core.publish.auphonic_plan import SEPARATE, PendingProduction, result
 
 HISTORY_FILE = "auphonic_history.json"
 HISTORY_SCHEMA = 1
-MAX_ENTRIES = 200
+MAX_ENTRIES = 1000
 
 #: States an entry can be in. The first four match the run's outcomes.
 SAVED = "saved"
@@ -68,6 +68,8 @@ class HistoryEntry:
     files: list[str] = field(default_factory=list)
     source: str = "here"
     updated: str = field(default_factory=_now)
+    #: The production report in plain lines (auphonic_report), kept so it is there later.
+    report: list[str] = field(default_factory=list)
 
     def describe(self) -> str:
         """One list row: title, state, when."""
@@ -97,6 +99,9 @@ class HistoryEntry:
         if self.out_dir:
             lines.append(f"Results folder: {self.out_dir}")
         lines += [f"Saved: {name}" for name in self.files]
+        if self.report:
+            lines.append("Production report:")
+            lines += [f"  {line}" for line in self.report]
         if self.message:
             lines.append(f"Last outcome: {self.message}")
         lines.append(f"Auphonic production id: {self.uuid}")
@@ -155,6 +160,7 @@ def load_history(path: Path) -> list[HistoryEntry]:
                 files=_strings(row.get("files")),
                 source=text["source"] or "here",
                 updated=text["updated"],
+                report=_strings(row.get("report")),
             )
         )
     return entries
@@ -185,11 +191,17 @@ def record_sent(path: Path, record: PendingProduction) -> None:
 
 
 def record_outcome(
-    path: Path, uuid: str, state: str, message: str, files: list[Path] | None = None
+    path: Path,
+    uuid: str,
+    state: str,
+    message: str,
+    files: list[Path] | None = None,
+    report: list[str] | None = None,
 ) -> None:
     """What became of a production: its state, the words, and any files saved.
 
     Files saved by an earlier download are kept; a download again adds its own.
+    A *report* (plain lines) replaces the one kept before; none leaves it alone.
     """
     entries = load_history(path)
     for entry in entries:
@@ -197,9 +209,21 @@ def record_outcome(
             entry.state = state
             entry.message = message
             entry.updated = _now()
+            if report:
+                entry.report = list(report)
             for name in (str(p) for p in files or []):
                 if name not in entry.files:
                     entry.files.append(name)
+            save_history(path, entries)
+            return
+
+
+def save_report(path: Path, uuid: str, report: list[str]) -> None:
+    """Keep a production's report lines with its entry (never creates an entry)."""
+    entries = load_history(path)
+    for entry in entries:
+        if entry.uuid == uuid:
+            entry.report = list(report)
             save_history(path, entries)
             return
 
