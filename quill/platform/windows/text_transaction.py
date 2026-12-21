@@ -51,6 +51,8 @@ __all__ = [
 ]
 
 _DEFAULT_TIMEOUT_S = 1.0
+#: The longest we wait for a target to take a paste before restoring the clipboard.
+_DEFAULT_PASTE_SETTLE_S = 0.5
 
 
 class TargetProbe(Protocol):
@@ -100,6 +102,10 @@ class TextTransaction:
         move_caret: Callable[[int], InjectionResult] = move_caret_left_checked,
         clock: Callable[[], float] = time.monotonic,
         timeout_s: float = _DEFAULT_TIMEOUT_S,
+        paste_consumed: Callable[[], bool] | None = None,
+        paste_settle_s: float = _DEFAULT_PASTE_SETTLE_S,
+        cancelled: Callable[[], bool] | None = None,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._target_probe = target_probe
         self._selection_capture = selection_capture
@@ -111,6 +117,10 @@ class TextTransaction:
         self._clock = clock
         self._timeout_s = max(0.0, float(timeout_s))
         self._started_at = 0.0
+        self._paste_consumed = paste_consumed
+        self._paste_settle_s = max(0.0, float(paste_settle_s))
+        self._cancelled = cancelled
+        self._sleep = sleep
 
     def capture_session(
         self,
@@ -485,6 +495,12 @@ class TextTransaction:
                 caret_move = self._move_caret(caret_from_end + len(trailing_text))
             except Exception:  # noqa: BLE001
                 caret_move = InjectionResult(1, 0)
+        # Ctrl+V is only a request: the target reads the clipboard when it gets to
+        # the message. Restoring now would hand it the person's old clipboard, so
+        # wait until the paste has landed (or a bounded settle time has passed).
+        was_cancelled = injection.complete and clipboard_transaction.wait_for_paste(
+            self._paste_consumed, self._cancelled, self._paste_settle_s, self._sleep
+        )
         restored = clipboard_transaction.restore()
         restore_problem = self._clipboard_problem(
             restored,
@@ -507,6 +523,15 @@ class TextTransaction:
                 OperationStatus.FAILED,
                 ExternalTextReason.PARTIAL_INJECTION,
                 "Only part of the caret movement was delivered.",
+                target=session.target,
+                capability=capability,
+                fallback="clipboard",
+            )
+        if was_cancelled:
+            return self._result(
+                OperationStatus.CANCELLED,
+                ExternalTextReason.CANCELLED,
+                "The operation was cancelled. Your clipboard was put back.",
                 target=session.target,
                 capability=capability,
                 fallback="clipboard",
