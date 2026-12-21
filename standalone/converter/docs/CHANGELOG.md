@@ -38,6 +38,12 @@ everything it had is part of 1.0.0, along with everything below.
   FLAC or WAV, unpacked safely into a new folder beside the final mix. Auphonic's
   timing report and track zip have not yet been checked against a real
   production.
+- **Mix Locally for multitrack.** **Mix Locally...** (Alt+L) in Multitrack Tracks
+  mixes the tracks on your own computer with FFmpeg and the same settings you set
+  for Auphonic: roles, gain, ducking, compression, leveler, denoising, pan,
+  offsets and a two-pass loudness target. No account, no upload, no credit, and
+  it works offline. It is not Auphonic's result, and the window says what it
+  leaves out. It can also save each processed track on its own.
 - **Presets and Audition for Auphonic (beta).** **Presets and Audition...**
   (Alt+D) in Process with Auphonic changes a preset one setting at a time
   (use the preset's value, set your own, or turn it off) instead of replacing
