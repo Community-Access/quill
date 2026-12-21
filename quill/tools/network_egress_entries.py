@@ -75,15 +75,18 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "sent. Pauses between videos on long runs. Refused in Safe Mode "
         "(_refuse_in_safe_mode)."
     ),
-    "platform/windows/live_stream_connection.py::shoutcast_login": (
-        "Go live to a SHOUTcast server, in QUILL Studio and QUILL Capture (Studio "
-        "roadmap S2; Capture's Broadcast menu since 2026-12-10). One TCP connection "
-        "per SHOUTcast server the person typed into the Go Live window (its address "
-        "and port plus one), sending that server's stream password and the show's "
-        "name, then the encoded stream mix they chose. Started only by Go live after "
-        "its spoken check, or by Test the connection; never scheduled or silent. "
-        "Reconnects only while that show is live. FFmpeg makes the equivalent "
-        "Icecast connection itself. Broadcasting is not gated by Safe Mode, which "
+    "platform/windows/live_stream_connection.py::_dial": (
+        "Go live to an Icecast or SHOUTcast server, in QUILL Studio and QUILL Capture "
+        "(Studio roadmap S2; Capture's Broadcast menu since 2026-12-10). One TCP "
+        "connection (TLS when the person chose it) per server the person typed into "
+        "the Go Live window: for SHOUTcast its address and port plus one, sending that "
+        "server's stream password and the show's name; for Icecast its address and "
+        "port, an HTTP PUT whose Authorization header carries the stream password "
+        "(#4715 E1-8: Studio's own client logs in, so the password is on no FFmpeg "
+        "command line). Then the encoded stream mix they chose. Started only by Go "
+        "live after its spoken check, or by Test the connection (login only); never "
+        "scheduled or silent. Reconnects only while that show is live. Broadcasting "
+        "is not gated by Safe Mode, which "
         "covers AI, watch folders and Quillins: a live show is the person's own "
         "explicit action to their own server."
     ),

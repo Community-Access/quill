@@ -71,9 +71,9 @@ class EncoderProgress:
     def accepted_seconds(self, *, counted_bytes: bool) -> float:
         """Seconds of audio the server has taken.
 
-        For Icecast FFmpeg writes to the server itself, so what it has encoded
-        and written is what the connection took. For SHOUTcast FFmpeg writes to
-        Studio, so only the share Studio has sent counts.
+        FFmpeg writes to Studio's own source client (Icecast and SHOUTcast
+        alike, so no password is ever on its command line), and only the share
+        Studio has sent to the server counts.
         """
         if not counted_bytes:
             return self.out_seconds
