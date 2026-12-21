@@ -340,12 +340,15 @@ repositories, project fields, failure and retry; the organization-only
 features in a test organization; the Copilot cloud agent commands on a
 Copilot plan; and the timed find-the-answer sessions with people
 (GH-R-119, section 12).</li>
-<li><strong>Rows still planned</strong> (section 14 and 22.1): wiki
-pages listed inside the Workbench without cloning; Git LFS; OpenID
-Connect claims; account and organization migrations; other branches’
-merge queues; hiding whitespace in the review window itself; the AI
-image description and the table-header check in the comment
-composer.</li>
+<li><strong>Rows still planned</strong> (section 14 and 22.1): the AI
+image description and the table-header check in the comment composer;
+other branches’ merge queues (only the default branch’s queue is built).
+The coverage gate’s planned ceiling is 0, so GH-R-088 and GH-R-154 are
+met. Five items this list used to carry are settled, as section 22.13
+says: wiki pages are built (through a managed git copy, GX12), hiding
+whitespace is built (in the diff window, <code>Alt+W</code>), and Git
+LFS import, OpenID Connect claim settings and account and organization
+migrations are out of scope (one-off jobs done on GitHub’s site).</li>
 <li><strong>Smaller defects found while writing the guide,</strong> in
 the documentation pass’s report: read notifications never shown although
 Workbench Options has the choice, Snooze recorded but not hidden, the
@@ -1811,9 +1814,10 @@ on GitHub; Clone Wiki… (<code>Ctrl+Alt+W</code>, verb
 <code>owner/name.wiki</code> filled in, which the clone already parses
 to <code>https://github.com/owner/name.wiki.git</code> with the token in
 the child’s environment (<code>quill/core/github/wiki.py</code>). GitHub
-has no API for wiki pages, so listing and editing pages inside the
-Workbench stays planned, as “Wiki: pages listed and edited in the
-Workbench”</td>
+has no API for wiki pages, so the pages are a managed git copy (Edit
+Wiki Pages…, New Wiki Page… and Publish Wiki Changes…,
+<code>quill/core/github/wiki_pages.py</code>, GX12); see 22.13 for the
+limits</td>
 <td>Repository &gt; Wiki (pages as a list, read in details, edit in the
 editor)</td>
 </tr>
@@ -2411,11 +2415,12 @@ context menu.</li>
 a search. GitHub has no API for following a topic, so the coverage table
 says so.</li>
 <li><strong>Your own profile:</strong> name, bio, company, location,
-website, social accounts, pronouns, hireable, profile README (edited in
-the editor), status text, emoji and busy flag with an expiry, pinned
+website, social accounts, hireable, profile README (edited in the
+editor), status text, emoji and busy flag with an expiry, pinned
 repositories and gists in order, contribution settings that the API
 offers; email addresses (add, remove, make public, primary is read-only
-through the API).</li>
+through the API). GitHub’s REST API has no pronouns field, so pronouns
+are set on github.com (22.13).</li>
 </ul>
 <p>Batch works here too: select twelve repositories in a search and Star
 them, or set their Watch level, in one step, with a result per row.</p>
@@ -3829,6 +3834,35 @@ Releases).</li>
 who built an artifact and from what, on the Release and Run sheets.</li>
 <li><strong>Who Owns This File?</strong> in the editor, from
 CODEOWNERS.</li>
+</ul>
+<h3 id="2213-support-limits-stated-once">22.13 Support limits, stated
+once</h3>
+<p>GH-R-088 and GH-R-154 ask for the features of 22.1 and 22.12 “each as
+the coverage gate schedules it”. The gate
+(<code>api_coverage.json</code>) holds a planned ceiling of 0: every
+operation is covered, needs no API, or is out of scope with a written
+reason. What the Workbench does not do, and why:</p>
+<ul>
+<li><strong>Pronouns on your own profile.</strong> GitHub’s REST API has
+no pronouns field, so the Workbench cannot read or set them. Set them on
+github.com. (16.7 lists the profile fields it can edit.)</li>
+<li><strong>Wiki pages.</strong> GitHub has no API for them (GX12). The
+Workbench copies the wiki’s git repository to QUILL’s own folder, lists
+and edits the pages as Markdown in the editor, and publishes with git,
+never forced. It needs Git, and a brand-new wiki exists only once its
+first page is saved on GitHub’s site.</li>
+<li><strong>Hiding whitespace</strong> is in the diff window
+(<code>Alt+W</code>), where the patch lines are, not in the review
+window itself. <code>Ctrl+Shift+H</code> is not bound.</li>
+<li><strong>Merge queues.</strong> Repository &gt; Merge Queue shows the
+default branch’s queue. Other branches’ queues and Jump to front are not
+built.</li>
+<li><strong>Git LFS import, OpenID Connect claim settings, and account
+and organization migrations</strong> are out of scope: one-off jobs set
+up on GitHub’s site, each with its reason in the coverage table.</li>
+<li><strong>Organization-only and Copilot-plan features</strong> run
+only where the account has them; the Workbench says why a command is
+greyed rather than hiding it.</li>
 </ul>
 <h2 id="part-c-the-keyboard">Part C: the keyboard</h2>
 <p>Section 8 listed the first keys. This part is the whole map. Every

@@ -2,6 +2,16 @@
 
 ## 1.0.0
 
+### GitHub Workbench: documented limits (2026-12-21)
+
+- The GitHub Workbench guide (Appendix A) and its requirements document now
+  say plainly what the Workbench does not do: profile pronouns (GitHub gives
+  programs no way to set them), wiki pages beyond a git copy, merge queues for
+  branches other than the default, and Git LFS import, OpenID Connect claims
+  and whole-account migrations. Hiding whitespace is in the diff window, and
+  wiki pages are edited through a git copy; the requirements document no
+  longer lists either as planned.
+
 ### Agent tasks: plain failures, paused limits and Ask First (2026-12-18)
 
 - When a document or project task stops early, it says which part failed --
