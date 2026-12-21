@@ -125,9 +125,12 @@ def test_an_episode_row_offers_play_and_download() -> None:
 
 
 def test_a_show_row_offers_custom_order_moves() -> None:
+    from quill.ui.podcasts.arrange import COMMANDS
+
     labels = _labels(_Host(_library(), ("show", "s1")))
-    assert any(label.startswith("Move Up in &Custom Order") for label in labels)
-    assert any(label.startswith("Move Do&wn in Custom Order") for label in labels)
+    assert all("Custom Order" not in label for label in labels)
+    assert ("up", "Move &Up", "Alt+Up") in COMMANDS
+    assert ("down", "Move &Down", "Alt+Down") in COMMANDS
 
 
 def test_a_feed_backed_show_row_puts_refresh_feed_first() -> None:
@@ -165,10 +168,12 @@ def test_refresh_feed_is_first_in_the_real_popup_menu() -> None:
         popup_labels.extend(item.GetItemLabelText() for item in menu.GetMenuItems())
 
     host._shows_tree = SimpleNamespace(PopupMenu=capture_menu)
+    host._library_find_active = lambda: False
 
     host._on_library_context_menu(None)
 
     assert popup_labels[0] == "Refresh Feed"
+    assert popup_labels.count("Arrange") == 1
 
 
 class _TreeNode:
@@ -288,13 +293,12 @@ def test_a_folder_row_offers_the_folder_verbs_the_guide_teaches() -> None:
     library = _library()
     folder = library.add_folder("News")
     labels = _labels(_Host(library, ("folder", folder.id)))
-    assert labels[:5] == [
+    assert labels[:3] == [
         "&Play All Unplayed",
         "Add All to &Queue",
-        "Move &Up",
-        "Move &Down",
         "&Export This Folder as OPML...",
     ]
+    assert "Move &Up" not in labels and "Move &Down" not in labels  # grouped under Arrange
     assert "Folder &Settings..." not in labels, "QUILL's Manager only"
     # GATE-14 inside one popup: every access key is claimed once.
     keys = [label.split("&", 1)[1][0].lower() for label in labels if "&" in label]
@@ -313,9 +317,27 @@ def test_the_folder_verbs_act_on_the_folder() -> None:
     assert [item.episode_guid for item in library.queue] == ["e1"]
     assert host.said[-1] == "Added 1 episode to the queue."
 
-    entries["Move &Down"]()
+    from quill.core.podcasts.library_view import library_nodes
+    from quill.ui.podcasts.arrange import run
+    from quill.ui.podcasts.library_tree_updates import _shape
+
+    def refresh(**kwargs):
+        assert kwargs == {"keep_key": ("folder", news.id), "refresh_now": True}
+        host._on_library_changed()
+        host._cast_tree_shape = _shape(library_nodes(library, library.shows))
+
+    host._library_find_active = host._content_is_list = lambda: False
+    host._shows_tree = SimpleNamespace(
+        GetSelection=lambda: news.id,
+        GetItemParent=lambda _row: SimpleNamespace(IsOk=lambda: False),
+        SetFocus=lambda: None,
+    )
+    host._cast_tree_shape = _shape(library_nodes(library, library.shows))
+    host._refresh_sort_mode_menu = lambda: None
+    host._save_podcast_library = refresh
+    run(host, "down", "tree")
     assert host.said[-1] == "News, 2 of 2."
-    entries["Move &Up"]()
+    run(host, "up", "tree")
     assert host.said[-1] == "News, 1 of 2."
     assert host.changed == 3
 

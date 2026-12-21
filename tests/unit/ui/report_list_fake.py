@@ -41,6 +41,20 @@ class FakeReportList:
         self.ensure_visible: list[int] = []
         self.delete_all = 0
         self.took_focus = False
+        self.frozen = 0
+        self.freezes: list[int] = []  # how many rows existed at each Freeze
+        self.thaws = 0
+        self.unfrozen_writes = 0  # inserts, deletes and cell writes made while painting
+
+    # -- painting ----------------------------------------------------------------
+
+    def Freeze(self) -> None:  # noqa: N802
+        self.frozen += 1
+        self.freezes.append(len(self.rows))
+
+    def Thaw(self) -> None:  # noqa: N802
+        self.frozen -= 1
+        self.thaws += 1
 
     # -- reading ---------------------------------------------------------------
 
@@ -97,6 +111,7 @@ class FakeReportList:
 
     def InsertItem(self, row: int, text: str) -> int:  # noqa: N802
         self.inserts.append((row, text))
+        self.unfrozen_writes += 0 if self.frozen else 1
         self.rows.insert(
             row, {"cells": [text], "selected": False, "focused": False, "item": next(_ids)}
         )
@@ -104,6 +119,7 @@ class FakeReportList:
 
     def SetItem(self, row: int, col: int, value: str) -> None:  # noqa: N802
         self.set_calls.append((row, col, value))
+        self.unfrozen_writes += 0 if self.frozen else 1
         cells = self.rows[row]["cells"]
         while len(cells) <= col:
             cells.append("")
@@ -111,6 +127,7 @@ class FakeReportList:
 
     def DeleteItem(self, row: int) -> None:  # noqa: N802
         self.deletes.append(row)
+        self.unfrozen_writes += 0 if self.frozen else 1
         del self.rows[row]
 
     def DeleteAllItems(self) -> None:  # noqa: N802

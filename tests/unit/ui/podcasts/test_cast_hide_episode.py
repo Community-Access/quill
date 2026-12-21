@@ -162,6 +162,27 @@ def test_show_hidden_with_nothing_hidden_says_so_and_saves_nothing(host: _Host) 
     assert host.changed == 0
 
 
+def test_undo_arrange_reuses_hide_undo_once_in_the_owning_list(host, monkeypatch):
+    from quill.core.undo_last import UndoHistory
+    from quill.ui import undo_last_ui
+    from quill.ui.podcasts import arrange
+
+    monkeypatch.setattr(undo_last_ui, "_slot", UndoHistory())
+    host._arrange_scope = "episodes:s1"
+    host.undo_last_action = lambda: undo_last_ui.UndoLastMixin.undo_last_action(host)
+    episode = host._current_show.episodes[1]
+    hide_episode.hide(host, host._current_show, episode)
+    assert episode.hidden and len(host.said) == 1
+    host._arrange_scope = "personal_audio"
+    arrange.run(host, "undo", "list")
+    assert episode.hidden and "No arrangement" in host.said[-1]
+    host._arrange_scope = "episodes:s1"
+    arrange.run(host, "undo", "list")
+    assert not episode.hidden and len(host.said) == 3
+    assert host._arrange_keep == ("episode", "s1\x00Taken Down")
+    assert undo_last_ui.slot().peek() is None
+
+
 # -- the menus --------------------------------------------------------------------
 
 

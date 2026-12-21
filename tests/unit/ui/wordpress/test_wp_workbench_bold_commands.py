@@ -282,3 +282,24 @@ def test_a_gravity_form_copies_to_another_site_without_entries(bench, answers, m
     bench.provider.do_copy_to_site(None, row)
     made = [w for w in bench.api.writes if w[1] == "gf/v2/forms"]
     assert made and made[0][2] == {"title": "Sign Up", "fields": []}
+
+
+def test_a_late_console_answer_after_closing_touches_nothing(bench, monkeypatch) -> None:
+    from quill.ui import dialog_contract
+    from quill.ui.wordpress_rest_console import RestConsole
+
+    bench.provider.discover(SITE)
+    console = RestConsole(bench.provider, SITE, bench.provider.ctx(SITE))
+    held: list[Any] = []
+    bench.provider.background = lambda _name, _work, done: held.append(done)  # type: ignore[method-assign]
+    console.route.ChangeValue("wp/v2/posts")
+    console.method.SetSelection(0)  # GET
+    console.send()
+    console.what_it_returns()
+    assert len(held) == 2
+    spoken = len(bench.said)
+    monkeypatch.setattr(dialog_contract, "show_modal_dialog", lambda *_a, **_k: 0)
+    console.show()  # the person closes the console while both requests are still running
+    held[0]({"id": 1})  # the answer arrives late: no dead tree is touched
+    held[1](["title: string"])  # and neither does the schema report
+    assert len(bench.said) == spoken

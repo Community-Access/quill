@@ -37,6 +37,11 @@ if TYPE_CHECKING:
     from quill.core.github.items_provider import GitHubItemsProvider
 
 
+def _words(exc: BaseException) -> str:
+    """The error's sentence, without the support code a screen reader would read out."""
+    return str(exc.args[0]) if exc.args else str(exc)
+
+
 class GitHubExploreDialog(
     GitHubExploreCommunityMixin,
     GitHubExploreContextMenuMixin,
@@ -301,7 +306,7 @@ class GitHubExploreDialog(
                         **include_read,
                     )
             except GitHubExploreError as exc:
-                wx.CallAfter(self._loaded, token, None, str(exc), None, view, selected_key)
+                wx.CallAfter(self._loaded, token, None, _words(exc), None, view, selected_key)
                 return
             wx.CallAfter(self._loaded, token, result, "", queue_state, view, selected_key)
 
@@ -496,20 +501,32 @@ class GitHubExploreDialog(
             try:
                 action()
             except GitHubExploreError as exc:
-                wx.CallAfter(self._write_done, token, f"Action failed: {exc}", False)
+                wx.CallAfter(self._write_done, token, f"Action failed: {_words(exc)}", False)
                 return
             except Exception as exc:  # noqa: BLE001 - report unexpected provider failures
-                wx.CallAfter(self._write_done, token, f"Action failed unexpectedly: {exc}", False)
+                wx.CallAfter(
+                    self._write_done,
+                    token,
+                    "The action did not work. Try again in a moment.",
+                    False,
+                    f"{type(exc).__name__}: {exc}",
+                )
                 return
             wx.CallAfter(self._write_done, token, success, True)
 
         threading.Thread(target=worker, daemon=True).start()  # GATE-40-OK: GitHub write.
 
-    def _write_done(self, token: int, message: str, reload_view: bool) -> None:
+    def _write_done(
+        self, token: int, message: str, reload_view: bool, support_detail: str = ""
+    ) -> None:
         if token != self._write_token or not dialog_alive(self.dialog):
             return
         self._write_in_flight = False
-        self._status.SetLabel(message)
+        # The support detail is for the status line, to read or copy on request:
+        # the spoken sentence stays plain.
+        self._status.SetLabel(
+            f"{message} Support detail: {support_detail}" if support_detail else message
+        )
         self._announce(message)
         if reload_view:
             self._load(None)

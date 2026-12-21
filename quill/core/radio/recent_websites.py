@@ -44,7 +44,10 @@ def storable(address: str) -> bool:
     text = address.strip()
     if not text or len(text) > _MAX_CHARS or any(ch.isspace() for ch in text):
         return False
-    parts = urllib.parse.urlsplit(text)
+    try:
+        parts = urllib.parse.urlsplit(text)
+    except ValueError:  # "http://[bad" -- one bad history entry, not the list (#3613)
+        return False
     if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
         return False
     if parts.query or parts.fragment or "@" in parts.netloc or "?" in text or "#" in text:

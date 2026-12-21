@@ -260,7 +260,7 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "keeping",
         "keep_episode",
         "Keep This Episode and Refresh Episode Audio",
-        "Pinning one episode out of retention's reach, and re-fetching its audio.",
+        "Keeping one episode safe from automatic cleanup and fetching its audio again.",
     ),
     _area(
         "keeping",

@@ -33,6 +33,8 @@ contract exactly. wx-free, unit-tested with a fake subprocess runner.
 
 from __future__ import annotations
 
+import re
+import subprocess
 from dataclasses import dataclass
 
 from quill.core.vault.sync import Runner, SyncResult, SyncStep, run_vault_sync
@@ -41,6 +43,7 @@ __all__ = [
     "GitRepoStatus",
     "check_repo_status",
     "init_repo_with_remote",
+    "remote_url_problem",
     "sync_folder_via_git",
 ]
 
@@ -59,8 +62,43 @@ class GitRepoStatus:
         return self.is_git_repo and self.has_remote
 
 
+#: ``https://host/...`` or ``ssh://host/...`` (issue #4697 row 7).
+_URL_REMOTE = re.compile(r"(?i)^(?:https|ssh)://(?:[\w.~%-]+@)?[A-Za-z0-9][\w.-]*(?::\d+)?/\S+$")
+#: The scp-like form git accepts: ``git@github.com:you/repo.git``.
+_SCP_REMOTE = re.compile(r"^[\w.-]+@[A-Za-z0-9][\w.-]*:(?![/-])\S+$")
+
+
+def remote_url_problem(remote_url: str) -> str:
+    """Return why *remote_url* is refused as a remote, or ``""`` when it is fine.
+
+    Only the three forms a hosted repository gives out are accepted: an
+    ``https://`` URL, an ``ssh://`` URL, and the scp-like ``git@host:path``.
+    Anything else -- a leading ``-`` that git would read as an option such as
+    ``--upload-pack``, a local path, ``ext::`` or ``file://`` transports,
+    whitespace or control characters -- is refused before git runs.
+    """
+    url = remote_url.strip()
+    if not url:
+        return "Enter the repository URL."
+    if url.startswith("-") or any(ord(ch) < 32 or ch.isspace() for ch in url):
+        return f"'{url[:80]}' is not a repository URL QUILL can use."
+    if _URL_REMOTE.match(url) or (_SCP_REMOTE.match(url) and "::" not in url):
+        return ""
+    return (
+        f"'{url[:80]}' is not a repository URL QUILL can use. Use an https:// or ssh:// "
+        "address, or the git@host:owner/repo.git form."
+    )
+
+
 def _run(root: str, runner: Runner, *args: str, timeout_seconds: float = 30.0) -> SyncStep:
-    result = runner(["git", "-C", root, *args], timeout_seconds=timeout_seconds)
+    try:
+        result = runner(["git", "-C", root, *args], timeout_seconds=timeout_seconds)
+    except subprocess.TimeoutExpired:
+        return SyncStep(
+            ("git", *args), 1, f"git did not finish within {timeout_seconds:g} seconds."
+        )
+    except (OSError, ValueError) as exc:
+        return SyncStep(("git", *args), 1, f"Could not run git: {exc}")
     code = int(getattr(result, "returncode", 1))
     out = (getattr(result, "stdout", "") or "") + (getattr(result, "stderr", "") or "")
     return SyncStep(command=("git", *args), returncode=code, output=out)
@@ -108,6 +146,10 @@ def init_repo_with_remote(
     told the caller a remote exists, so reaching here with one present would
     mean stale UI state, not something to silently override).
     """
+    problem = remote_url_problem(remote_url)
+    if problem:
+        return SyncResult(False, problem, ())
+    remote_url = remote_url.strip()
     status = check_repo_status(root, runner=runner, timeout_seconds=timeout_seconds)
     steps: list[SyncStep] = []
 
@@ -121,7 +163,14 @@ def init_repo_with_remote(
 
     if not status.has_remote:
         remote_step = _run(
-            root, runner, "remote", "add", "origin", remote_url, timeout_seconds=timeout_seconds
+            root,
+            runner,
+            "remote",
+            "add",
+            "--",
+            "origin",
+            remote_url,
+            timeout_seconds=timeout_seconds,
         )
         steps.append(remote_step)
         if remote_step.returncode != 0:
@@ -154,14 +203,19 @@ def sync_folder_via_git(
         return SyncResult(False, "This folder has no remote repository configured yet.", ())
     branch = status.current_branch or "main"
 
-    result = run_vault_sync(
-        root,
-        runner=runner,
-        commit_message=commit_message,
-        remote=remote,
-        branch=branch,
-        timeout_seconds=timeout_seconds,
-    )
+    try:
+        result = run_vault_sync(
+            root,
+            runner=runner,
+            commit_message=commit_message,
+            remote=remote,
+            branch=branch,
+            timeout_seconds=timeout_seconds,
+        )
+    except subprocess.TimeoutExpired:
+        return SyncResult(False, f"git did not finish within {timeout_seconds:g} seconds.", ())
+    except (OSError, ValueError) as exc:
+        return SyncResult(False, f"Could not run git: {exc}", ())
     if result.ok and result.message == "Vault synced.":
         return SyncResult(True, "Folder synced.", result.conflicts, result.steps)
     if not result.ok and result.conflicts:

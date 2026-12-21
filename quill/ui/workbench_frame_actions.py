@@ -74,16 +74,24 @@ class WorkbenchActionsMixin:
     def say_selection(self) -> None:
         self._say(f"{len(self.selected_indices())} of {len(self.rows)} selected")
 
-    def copy_text(self, text: str) -> None:
+    def copy_text(self, text: str, *, say_done: bool = True) -> bool:
+        """Copy *text*; True when it reached the clipboard.
+
+        A failure is always spoken. A caller that says its own, more specific
+        sentence after a good copy passes ``say_done=False`` so the person hears
+        one outcome, not "Copied." and then the sentence.
+        """
         wx = self._wx
         if not text or not wx.TheClipboard.Open():
             self._say("Could not copy.")
-            return
+            return False
         try:
             wx.TheClipboard.SetData(wx.TextDataObject(text))
         finally:
             wx.TheClipboard.Close()
-        self._say("Copied.")
+        if say_done:
+            self._say("Copied.")
+        return True
 
     def copy_link(self) -> None:
         if self.current is not None:

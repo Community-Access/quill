@@ -174,6 +174,23 @@ def test_cancelling_the_preview_sends_nothing(bench, monkeypatch, tmp_path: Path
     assert not [c for c in bench.provider.api.calls if c[0] == "POST"]
 
 
+def test_issues_from_lines_refuses_a_parent_that_is_not_a_number(bench, monkeypatch) -> None:
+    answers = iter([None, "twelve"])
+
+    def ask_text(_self, _title, _prompt, *, multiline=False, value=""):
+        given = next(answers)
+        return value if given is None else given
+
+    monkeypatch.setattr(
+        "quill.ui.github_workbench_actions.GitHubWorkbenchActionsMixin._ask_text", ask_text
+    )
+    shown = _preview(monkeypatch, True)
+    bench.run(LINES)
+    assert shown == []  # never reached the preview
+    assert not [c for c in bench.provider.api.calls if c[0] == "POST"]
+    assert any(s.startswith("twelve is not an issue number") for s in bench.said)
+
+
 def test_issues_from_lines_makes_sub_issues(bench, monkeypatch) -> None:
     answers = iter([None, "#12"])
 

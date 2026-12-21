@@ -158,10 +158,19 @@ class GitHubWorkbenchImportMixin:
         titles = titles_from_lines(text)
         if not titles:
             return
-        parent_text = self._ask_text(
-            title, "Make them sub-issues of issue number (leave empty for none):"
-        )
-        parent = int(parent_text.lstrip("#")) if parent_text.lstrip("#").isdigit() else 0
+        parent_text = (
+            self._ask_text(title, "Make them sub-issues of issue number (leave empty for none):")
+            or ""
+        ).strip()
+        if parent_text and not parent_text.lstrip("#").isdigit():
+            # Never fall back to "no parent" silently: the issues would be made
+            # without the link the person asked for.
+            self._say(
+                f"{parent_text} is not an issue number, so nothing was made. "
+                "Type a number such as 12 or #12, or leave it empty for no parent."
+            )
+            return
+        parent = int(parent_text.lstrip("#")) if parent_text else 0
         summary = f"{len(titles)} issues will be made in {repository}" + (
             f", each a sub-issue of #{parent}." if parent else "."
         )

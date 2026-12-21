@@ -45,7 +45,6 @@ from quill.core.action_feedback import resolve
 from quill.core.windows_dictation.anywhere import EXTERNAL_COMMANDS, external_refusal
 from quill.core.windows_dictation.history import DictatedPhrase, PhraseHistory
 from quill.core.windows_dictation.parser import ParsedPhrase, Piece
-from quill.core.windows_dictation.ports import char_index, position_length
 from quill.core.windows_dictation.targets import (
     Target,
     find_target,
@@ -56,11 +55,16 @@ from quill.core.windows_dictation.targets import (
     unit_bounds,
 )
 from quill.core.windows_dictation.vocabulary import Command
+from quill.core.windows_dictation.voice_window import (
+    VOICE_WINDOW_CAP_CHARS,
+    VOICE_WINDOW_CHARS,
+    VoiceWindowMixin,
+)
 
 if TYPE_CHECKING:
     from quill.core.windows_dictation.preferences import DictationPreferences
 
-__all__ = ["VoiceCommandsMixin"]
+__all__ = ["VOICE_WINDOW_CAP_CHARS", "VOICE_WINDOW_CHARS", "VoiceCommandsMixin"]
 
 _CAPS = {
     Command.CAPS_ON: ("words", "Caps on."),
@@ -109,7 +113,7 @@ def _short(text: str) -> str:
     return said if len(said) <= _SAID_CHARS else said[:_SAID_CHARS].rsplit(" ", 1)[0] + "..."
 
 
-class VoiceCommandsMixin:
+class VoiceCommandsMixin(VoiceWindowMixin):
     """Modes, words as targets, units, the library, the language and context."""
 
     _document: Any
@@ -285,25 +289,6 @@ class VoiceCommandsMixin:
             self._spell_once = False
             self.spelling = False
 
-    def _text_and_caret(self) -> tuple[str, int]:
-        """The document's text and the caret as an index into it (#3557): the
-        document's positions may count an emoji as two (UTF-16 on Windows)."""
-        document = self._document
-        text = document.text_between(0, document.last_position())
-        return text, char_index(document, text, document.selection()[0])
-
-    def _at(self, text: str, index: int) -> int:
-        """The document position of character *index* in *text*."""
-        return position_length(self._document, text[:index])
-
-    def _select_chars(self, text: str, start: int, end: int) -> None:
-        """Select characters *start* to *end* of *text*, in the document's positions."""
-        self._document.select(self._at(text, start), self._at(text, end))
-
-    def _selection_chars(self, text: str) -> tuple[int, int]:
-        start, end = self._document.selection()
-        return char_index(self._document, text, start), char_index(self._document, text, end)
-
     def _write_instead(self, parsed: ParsedPhrase, preferences: DictationPreferences) -> None:
         """Nothing to act on: write what was said, so nothing is lost."""
         if parsed.pieces:
@@ -313,8 +298,16 @@ class VoiceCommandsMixin:
             self._say("Not found.")
 
     def _to_words(self, parsed: ParsedPhrase, preferences: DictationPreferences) -> None:
-        text, caret = self._text_and_caret()
+        radius = VOICE_WINDOW_CHARS
+        text, caret = self._text_and_caret(radius)
         target = find_target(text, caret, parsed.argument)
+        while target is None:
+            wider = self._widen(radius)
+            if wider is None:
+                break
+            radius = wider
+            text, caret = self._text_and_caret(radius)
+            target = find_target(text, caret, parsed.argument)
         if target is None:
             self._write_instead(parsed, preferences)
             return
@@ -327,11 +320,19 @@ class VoiceCommandsMixin:
             # "select again" with nothing selected by voice before it.
             self._write_instead(parsed, preferences)
             return
-        text, caret = self._text_and_caret()
+        radius = VOICE_WINDOW_CHARS
+        text, caret = self._text_and_caret(radius)
         step = 1 if parsed.command is Command.SELECT_NEXT else -1
         # Searched again in the text as it is now: an edit since the last
         # search moves every later match, so stored offsets would be stale.
         moved = self._target.stepped(text, self._selection_chars(text), step)
+        while moved is None:
+            wider = self._widen(radius)
+            if wider is None:
+                break
+            radius = wider
+            text, caret = self._text_and_caret(radius)
+            moved = self._target.stepped(text, self._selection_chars(text), step)
         if moved is None:
             self._say("No more." if step > 0 else "None before that.")
             return
@@ -359,14 +360,18 @@ class VoiceCommandsMixin:
         else:
             self._select_chars(text, target.start, target.end)
             said = f"Selected: {matched}"
-        line = line_number(text, target.start)
-        if abs(line - line_number(text, caret)) >= _FAR_LINES:
-            said += f", line {line}"
+        if abs(line_number(text, target.start) - line_number(text, caret)) >= _FAR_LINES:
+            said += f", line {self._line_at(text, target.start)}"
         self._say(said + ".")
 
     def _select_unit(self, unit: str) -> None:
-        text, caret = self._text_and_caret()
+        radius = VOICE_WINDOW_CHARS
+        text, caret = self._text_and_caret(radius)
         start, end = unit_bounds(text, caret, unit)
+        while self._cut(start, end, text) and (wider := self._widen(radius)) is not None:
+            radius = wider
+            text, caret = self._text_and_caret(radius)
+            start, end = unit_bounds(text, caret, unit)
         if not text[start:end].strip():
             self._say(f"There is no {unit} here.")
             return
@@ -374,8 +379,13 @@ class VoiceCommandsMixin:
         self._say(f"Selected the {unit}: {_short(text[start:end])}")
 
     def _paragraph_edge(self, at_start: bool) -> None:
-        text, caret = self._text_and_caret()
+        radius = VOICE_WINDOW_CHARS
+        text, caret = self._text_and_caret(radius)
         start, end = paragraph_bounds(text, caret)
+        while self._cut(start, end, text) and (wider := self._widen(radius)) is not None:
+            radius = wider
+            text, caret = self._text_and_caret(radius)
+            start, end = paragraph_bounds(text, caret)
         place = start if at_start else end
         self._select_chars(text, place, place)
         self._say("Start of paragraph." if at_start else "End of paragraph.")
@@ -384,16 +394,22 @@ class VoiceCommandsMixin:
         """ "read last sentence", "read last paragraph", "read selection" (D-18)."""
         from quill.core.windows_dictation.readback import spoken_marks
 
-        text, caret = self._text_and_caret()
+        radius = VOICE_WINDOW_CHARS
         if unit == "selection":
-            start, end = self._selection_chars(text)
-            if start == end:
+            # The selection is what was asked for, so all of it is read.
+            first, last = self._document.selection()
+            if first == last:
                 self._say("Nothing is selected.")
                 return
+            text = self._document.text_between(first, last)
+            start, end = 0, len(text)
         else:
-            # The last of it before the cursor: back over spaces and line breaks.
-            place = len(text[:caret].rstrip())
-            start, end = unit_bounds(text, max(0, place - 1), unit)
+            text, caret = self._text_and_caret(radius)
+            start, end = self._last_unit(text, caret, unit)
+            while self._cut(start, end, text) and (wider := self._widen(radius)) is not None:
+                radius = wider
+                text, caret = self._text_and_caret(radius)
+                start, end = self._last_unit(text, caret, unit)
         words = text[min(start, end) : max(start, end)].strip()
         if not words:
             self._say(f"There is no {unit} here.")
@@ -401,6 +417,12 @@ class VoiceCommandsMixin:
         if preferences.readback_marks:
             words = spoken_marks(words, preferences.speech_language)
         self._say(words)
+
+    @staticmethod
+    def _last_unit(text: str, caret: int, unit: str) -> tuple[int, int]:
+        # The last of it before the cursor: back over spaces and line breaks.
+        place = len(text[:caret].rstrip())
+        return unit_bounds(text, max(0, place - 1), unit)
 
     def note_inserted(self, text: str) -> None:
         """*text* went in by another route (Insert in Review Dictation): it is what

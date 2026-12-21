@@ -163,13 +163,21 @@ def _spoken_seconds(text: str, default_unit: int) -> int | None:
     current = 0
     pending = False
     seen = False
+    article = False
     for token in re.sub(r"[^a-z0-9\s-]", " ", text.lower()).replace("-", " ").split():
         if token in _UNIT_SECONDS:
             if pending:
                 total += current * _UNIT_SECONDS[token]
                 current = 0
                 pending = False
-        elif token in _TENS:
+            elif article:
+                # "a minute", "an hour" (#4697): the article is the number one.
+                total += _UNIT_SECONDS[token]
+                seen = True
+            article = False
+            continue
+        article = token in {"a", "an"} and not pending
+        if token in _TENS:
             current += _TENS[token]
             pending = seen = True
         elif token in _ONES:
@@ -250,8 +258,10 @@ def parse_voice_command(text: str) -> VoiceIntent | None:
     if "rewind" in t:
         seconds = _spoken_seconds(t.split("rewind", 1)[1], 1) or _DEFAULT_SKIP_SECONDS
         return VoiceIntent("skip", -seconds * 1000)
-    if "fast forward" in t or "forward" in t:
-        return VoiceIntent("skip", _DEFAULT_SKIP_SECONDS * 1000)
+    if "forward" in t:
+        # "fast forward 45 seconds" (#4697): the amount after the word counts.
+        seconds = _spoken_seconds(t.split("forward", 1)[1], 1) or _DEFAULT_SKIP_SECONDS
+        return VoiceIntent("skip", seconds * 1000)
 
     goto = re.search(r"\b(go to|jump to|seek to|go|jump)\b\s+(.+)", t)
     if goto:

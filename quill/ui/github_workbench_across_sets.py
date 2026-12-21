@@ -249,6 +249,7 @@ class GitHubWorkbenchAcrossSetsMixin:
             repositories=candidates,
             checked=checked,
             note=note,
+            announce=self._say,
         )
 
     def pick_repositories(self, name: str) -> None:

@@ -15,6 +15,7 @@ so a time across a daylight-saving change still lands on the hour typed.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta, timezone, tzinfo
@@ -81,7 +82,13 @@ def zone_for(key: str) -> tzinfo | None:
 
 
 def offset_key(gmt_offset: float) -> str:
-    """``-5`` -> ``UTC-05:00``; ``5.5`` -> ``UTC+05:30``."""
+    """``-5`` -> ``UTC-05:00``; ``5.5`` -> ``UTC+05:30``.
+
+    Raises ValueError for an offset that is no time zone: nan, infinity, or a
+    day or more from UTC (#4697), which ``round`` and ``timezone`` cannot take.
+    """
+    if not math.isfinite(gmt_offset) or round(abs(gmt_offset) * 60) >= 24 * 60:
+        raise ValueError(f"{gmt_offset!r} hours is not a time zone offset")
     sign = "-" if gmt_offset < 0 else "+"
     minutes = round(abs(gmt_offset) * 60)
     return f"UTC{sign}{minutes // 60:02d}:{minutes % 60:02d}"
