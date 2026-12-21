@@ -34,6 +34,7 @@ class PreparedView:
     offsets: list[int] = field(default_factory=list)
     lead_rows: list[tuple[str, str, str]] = field(default_factory=list)
     show_ids: list[str] = field(default_factory=list)
+    references: tuple[str, ...] | None = None
     notices: list[Any] = field(default_factory=list)
 
 
@@ -73,7 +74,8 @@ def prepare_view(
     limit: int = 1000,
 ) -> PreparedView:
     from quill.core.notifications import load_notifications, newest_first, unread_count
-    from quill.core.podcasts import library_view
+    from quill.core.podcasts import library_view, saved_places
+    from quill.core.podcasts.arrangements import pairs_for_place
     from quill.core.podcasts.episode_filter_maintenance import visible
     from quill.core.podcasts.filtering import filter_episodes
     from quill.core.podcasts.finish_window import window_for
@@ -81,8 +83,8 @@ def prepare_view(
     from quill.core.podcasts.playlists import resolve_playlist
     from quill.core.podcasts.queue import resolve
     from quill.core.podcasts.show_policy import visible_episodes
-    from quill.core.podcasts.sorting import sort_episodes, sort_pairs, unheard_count
-    from quill.core.podcasts.virtual_views import favorite_shows, iter_virtual_view_pairs
+    from quill.core.podcasts.sorting import sort_episodes, unheard_count
+    from quill.core.podcasts.virtual_views import iter_virtual_view_pairs
 
     notices = load_notifications(path=notifications_path)
     result = PreparedView(
@@ -92,6 +94,10 @@ def prepare_view(
         },
         unheard={show.id: unheard_count(show) for show in library.shows},
     )
+    target = saved_places.get(library, place_id)
+    for item in saved_places.targets(library):
+        if item.visible or place_id == item.key:
+            result.counts[item.key] = saved_places.count(library, item.key)
     if show_id:
         show = library.find_show(show_id)
         if show is not None:
@@ -116,9 +122,15 @@ def prepare_view(
     if playlist_id:
         playlist = next((p for p in library.playlists if p.id == playlist_id), None)
         pairs = list(resolve_playlist(library, playlist)) if playlist is not None else []
-    elif place_id == "favorites":
-        result.show_ids = [show.id for show in favorite_shows(library)]
+    elif place_id == "favorites" or (target and target.kind in ("folder", "collection")):
+        result.references = saved_places.references(library, place_id)
+        result.show_ids = [key[5:] for key in result.references if key.startswith("show:")]
+        if limit != 0:
+            _record_pairs(result, saved_places.referenced_episodes(library, result.references))
         return result
+    elif target and target.kind == "filter":
+        pairs = saved_places.filtered_pairs(library, target)
+        episode_filter = "all"
     elif place_id == "playlists":
         result.playlist_counts = {
             playlist.id: len(resolve_playlist(library, playlist)) for playlist in library.playlists
@@ -161,10 +173,10 @@ def prepare_view(
                 return result
     _record_pairs(
         result,
-        sort_pairs(
+        pairs_for_place(
             library,
+            place_id if not playlist_id else "",
             _filtered_pairs(pairs, episode_filter, library),
-            view_mode=library.settings.episode_list_view_mode,
             limit=limit,
         ),
     )
@@ -513,14 +525,10 @@ class CastViewPreparationMixin:
                     rows = self._episode_pair_row_chunks(  # type: ignore[attr-defined]
                         pairs, prepared=True
                     )
-            elif place_id == "favorites" and not show_id:
-                self._fill_podcast_rows(  # type: ignore[attr-defined]
-                    [
-                        show
-                        for sid in result.show_ids
-                        if (show := library.find_show(sid)) is not None
-                    ]
-                )
+            elif result.references is not None:
+                from quill.ui.podcasts import favorite_lists
+
+                favorite_lists.fill(self, place_id, refs=result.references, pairs=pairs)
             elif place_id == "playlists" and not playlist_id:
                 self._fill_playlist_rows()  # type: ignore[attr-defined]
             elif place_id == "notifications":

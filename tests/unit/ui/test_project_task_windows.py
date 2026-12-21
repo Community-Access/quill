@@ -186,3 +186,46 @@ def test_bypass_is_named_each_turn_and_ask_first_turns_it_off(
     finally:
         window._running = False
         window.Destroy()
+
+
+def test_a_question_answered_by_stop_never_opens_afterwards(
+    wx_session_app: Any, wx_call_after: Any
+) -> None:
+    """Stop answers every waiting question "no"; a queued ask must not reopen one."""
+    from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow, _Waiting
+
+    hooks = ProjectTaskHooks(
+        announce=lambda _m: None,
+        connection="copilot",
+        make_runner=lambda _a, _u: None,
+        make_host=lambda _b, _n: None,
+        project="proj",
+    )
+    window = ProjectTaskWindow(None, hooks)
+    opened: list[str] = []
+    queue: list[tuple[Any, tuple[Any, ...]]] = []
+    wx_call_after(lambda fn, *args: queue.append((fn, args)))
+    try:
+        waiting = _Waiting(lambda: opened.append("asked") or "yes", "no")
+        window._present_next.append(waiting)
+
+        class _Activate:
+            def Skip(self) -> None:
+                pass
+
+            def GetActive(self) -> bool:
+                return True
+
+        window._on_activate(_Activate())  # posts _ask_now, as coming back to the window does
+        assert len(queue) == 1
+        waiting.answer(waiting.default)  # Stop answers it first
+        for fn, args in queue:
+            fn(*args)
+        assert opened == []
+        assert waiting.future.result() == "no"
+        # A question still waiting is asked as before.
+        live = _Waiting(lambda: opened.append("asked") or "yes", "no")
+        window._ask_now(live)
+        assert opened == ["asked"] and live.future.result() == "yes"
+    finally:
+        window.Destroy()

@@ -107,10 +107,26 @@ class WorkbenchListCommands:
         from quill.core.wordpress.workbench_listing import column_title
 
         rows = [frame.provider.cells(r, columns) for r in frame.rows]
-        count = export_rows(path, [column_title(c) for c in columns], rows)
+        titles = [column_title(c) for c in columns]
         every = [column_title(c) for c in (getattr(node, "columns", ()) or ())]
-        left_out = export_left_out([column_title(c) for c in columns], every)
-        self.say(f"Exported {plural(count, 'row')} to {path.name}. {left_out}")
+        left_out = export_left_out(titles, every)
+
+        def write() -> int:
+            try:
+                return export_rows(path, titles, rows)
+            except OSError as error:
+                # Said as a failure, never as "Exported": a file another program
+                # holds open (Excel) or a full or read-only folder writes nothing.
+                raise OSError(
+                    f"{path.name} could not be saved ({error.strerror or error}). Nothing was "
+                    "exported. Close it in the other program, or choose another name or folder."
+                ) from error
+
+        self.background(
+            "exporting the list",
+            write,
+            lambda count: self.say(f"Exported {plural(count, 'row')} to {path.name}. {left_out}"),
+        )
 
     def _kind_here(self, ref: Any) -> str:
         return "page" if ref is not None and ref.key.startswith("pages") else "post"

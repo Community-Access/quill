@@ -105,15 +105,26 @@ class FenceResult:
 _Line = tuple[int, str]
 _Stops = tuple[frozenset[str], ...]
 
+#: How deep quotes, lists and fences may nest before the rest is kept as text.
+#: Far past anything a person writes, and far short of Python's recursion
+#: limit, so ``'>' * 5000`` is text with a problem, not a RecursionError (#4697).
+_MAX_DEPTH = 32
+_NESTING = frozenset({"fence", "quote", "list"})
+
 
 class _Reader:
     def __init__(
-        self, lines: Sequence[_Line], islands: Mapping[str, str], problems: list[FenceProblem]
+        self,
+        lines: Sequence[_Line],
+        islands: Mapping[str, str],
+        problems: list[FenceProblem],
+        depth: int = 0,
     ) -> None:
         self.lines = list(lines)
         self.i = 0
         self.islands = islands
         self.problems = problems
+        self.depth = depth
 
     # -- helpers -----------------------------------------------------------
     def _line(self) -> _Line | None:
@@ -131,6 +142,13 @@ class _Reader:
 
     # -- sequences -----------------------------------------------------------
     def read(self, stops: _Stops = (), in_buttons: bool = False) -> list[Block]:
+        self.depth += 1
+        try:
+            return self._read(stops, in_buttons)
+        finally:
+            self.depth -= 1
+
+    def _read(self, stops: _Stops, in_buttons: bool) -> list[Block]:
         out: list[Block] = []
         while (current := self._line()) is not None:
             number, text = current
@@ -144,6 +162,12 @@ class _Reader:
                     return out
                 if any(key in stop for stop in stops):
                     return out
+            if kind in _NESTING and self.depth > _MAX_DEPTH:
+                self._problem(number, "This is nested too deeply, so it is kept as text.")
+                self.i += 1
+                out.append(self._literal(text))
+                continue
+            if kind == "fence":
                 out.extend(self._fence(number, text, stops, in_buttons))
             elif kind == "code":
                 out.append(self._code(number, text))
@@ -197,7 +221,7 @@ class _Reader:
             sub.pop()
         if sub and sub[-1][1].startswith("-- "):
             cite = _inline_to_html(sub.pop()[1][3:])
-        children = _Reader(sub, self.islands, self.problems).read()
+        children = _Reader(sub, self.islands, self.problems, self.depth).read()
         return _quote_block(children, cite)
 
     def _list(self) -> Block:
@@ -216,7 +240,7 @@ class _Reader:
                 lead = len(more[1]) - len(more[1].lstrip(" "))
                 sub.append((more[0], more[1][min(lead, offset) :]))
                 self.i += 1
-            nested = _Reader(sub, self.islands, self.problems).read() if sub else []
+            nested = _Reader(sub, self.islands, self.problems, self.depth).read() if sub else []
             if any(block.name != "core/list" for block in nested) or len(nested) > 1:
                 self._problem(sub[0][0], "Only one nested list can be indented under a list item.")
             items.append(_list_item(_inline_to_html(m.group(4)), nested))

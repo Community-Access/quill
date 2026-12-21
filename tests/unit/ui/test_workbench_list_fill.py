@@ -85,3 +85,36 @@ def test_a_row_that_names_its_site_is_that_sites_item() -> None:
     one = SimpleNamespace(site="Shop", key="7")
     two = SimpleNamespace(site="Blog", key="7")
     assert row_identity(one) != row_identity(two)
+
+
+def test_a_refill_paints_once_and_a_failing_write_still_thaws() -> None:
+    import pytest
+
+    a, b, c = _Row("u/a", "A"), _Row("u/b", "B"), _Row("u/c", "C")
+    frame = _frame([a, b, c])
+    control = frame.list
+    control.unfrozen_writes = 0
+    control.freezes.clear()
+    thaws = control.thaws
+    _fill(frame, [_Row("u/new", "New"), a, b, c], landing=0)
+    assert control.freezes == [3] and control.thaws == thaws + 1
+    assert control.unfrozen_writes == 0 and control.frozen == 0
+
+    def boom(*_args: object) -> int:
+        raise RuntimeError("write failed")
+
+    control.InsertItem = boom  # type: ignore[method-assign]
+    with pytest.raises(RuntimeError):
+        _fill(frame, [_Row("u/other", "Other"), a, b, c], landing=0)
+    assert control.frozen == 0, "painting is released even when a row write fails"
+
+
+def test_a_large_refill_resolves_each_row_once() -> None:
+    rows = [_Row(f"u/{n}", str(n)) for n in range(400)]
+    frame = _frame(rows)
+    frame.list.Select(0, on=False)
+    frame.list.Select(399)
+    frame.list.Focus(399)
+    _fill(frame, [_Row("u/new", "New"), *rows], landing=399)
+    assert frame.list.selected_rows() == [400]
+    assert frame.list.text(0) == "New" and frame.list.text(400) == "399"

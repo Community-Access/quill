@@ -122,12 +122,9 @@ def mark_watch_folder_onboarding_complete() -> None:
 
 
 def load_trust_consent_complete() -> bool:
-    raw = read_json(trust_consent_state_path(), default={})
-    if not isinstance(raw, dict):
-        return False
-    accepted = bool(raw.get("accepted", False))
-    version = int(raw.get("version", 0))
-    return accepted and version == _TRUST_CONSENT_VERSION
+    # One reader for both entry points: a hand-edited version ("x", null) no
+    # longer raises, and only a literal true counts as consent (#4697).
+    return load_trust_consent_status().accepted
 
 
 def current_trust_consent_version() -> int:
@@ -172,7 +169,7 @@ def load_trust_consent_status() -> TrustConsentStatus:
     raw = read_json(trust_consent_state_path(), default={})
     if not isinstance(raw, dict):
         return TrustConsentStatus(accepted=False, loaded_version=0)
-    accepted = bool(raw.get("accepted", False))
+    accepted = raw.get("accepted") is True  # "false" or 1 is not consent (#4697)
     try:
         version = int(raw.get("version", 0))
     except (TypeError, ValueError):

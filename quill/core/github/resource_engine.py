@@ -29,7 +29,9 @@ from typing import Any
 from urllib.parse import quote
 
 from quill.core.error_codes import CodedError
+from quill.core.github.every_page import Paging, next_page, read_every_page
 from quill.core.github.explore_models import ExploreRow
+from quill.core.github.hosts import DOTCOM
 from quill.core.github.rest_transport import GitHubRestError
 from quill.core.github.workbench_api import GitHubApi
 
@@ -178,6 +180,44 @@ def _refused(exc: GitHubRestError, doing: str) -> ResourceError:
     return ResourceError(f"Could not {doing}: {exc}")
 
 
+#: The most pages read from a list GitHub wraps in an object (100 rows each).
+_WRAPPED_PAGE_CAP = 50
+
+
+def _read_wrapped(
+    api: GitHubApi, path: str, query: Mapping[str, str], key: str, paging: Paging
+) -> list[Any]:
+    """Every row of a list GitHub wraps as ``{key: [...]}``, following its page links."""
+    host = getattr(api, "host", None)
+    host = host if isinstance(host, str) and host else DOTCOM
+    rows: list[Any] = []
+    where, asked = path, dict(query)
+    for _ in range(_WRAPPED_PAGE_CAP):
+        response = api.rest("GET", where, query=asked)
+        data = response.data
+        part = data.get(key) if isinstance(data, Mapping) else None
+        part = part if isinstance(part, list) else []
+        rows.extend(part)
+        paging.pages += 1
+        paging.rows += len(part)
+        link = response.header("Link") if callable(getattr(response, "header", None)) else ""
+        if not link or 'rel="next"' not in link:
+            return rows
+        following = next_page(link, host)
+        if following is None or not part:
+            paging.partial = (
+                "GitHub pointed the next page somewhere QUILL does not send your "
+                "account, so this is only part of the list."
+            )
+            return rows
+        where, asked = following
+    paging.partial = (
+        f"The list is longer than {_WRAPPED_PAGE_CAP} pages, so QUILL stopped there and "
+        "this is only part of it."
+    )
+    return rows
+
+
 def fetch(
     api: GitHubApi, spec: ResourceSpec, target: str, warnings: list[str] | None = None
 ) -> list[ExploreRow]:
@@ -186,13 +226,17 @@ def fetch(
             return spec.reader(api, target, warnings if warnings is not None else [])
         except GitHubRestError as exc:
             raise _refused(exc, f"read the {spec.label}") from exc
+    paging = Paging()
+    query = {"per_page": "100", **dict(spec.query)}
     try:
-        data = api.rest(
-            "GET", spec.path(target), query={"per_page": "100", **dict(spec.query)}
-        ).data
+        if spec.items_key:
+            items = _read_wrapped(api, spec.path(target), query, spec.items_key, paging)
+        else:
+            items = read_every_page(api, spec.path(target), query, paging)
     except GitHubRestError as exc:
         raise _refused(exc, f"list the {spec.noun}s") from exc
-    items = data.get(spec.items_key) if spec.items_key and isinstance(data, Mapping) else data
+    if paging.partial and warnings is not None:
+        warnings.append(f"Incomplete list of {spec.noun}s. {paging.partial}")
     page = spec.page.replace("{target}", target)
     rows = []
     for raw in items or ():

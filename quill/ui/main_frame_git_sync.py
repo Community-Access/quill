@@ -132,8 +132,13 @@ class GitSyncMixin:
             self._set_status("Folder sync cancelled — no repository URL given")
             return
 
-        from quill.core.git_sync import init_repo_with_remote
+        from quill.core.git_sync import init_repo_with_remote, remote_url_problem
         from quill.stability.safe_subprocess import run_subprocess_safely
+
+        problem = remote_url_problem(remote_url)
+        if problem:  # refused before git runs (#4697); _set_status speaks it
+            self._set_status(problem)
+            return
 
         def work(_progress: object) -> object:
             return init_repo_with_remote(folder, remote_url, runner=run_subprocess_safely)

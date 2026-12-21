@@ -222,7 +222,15 @@ class AIGrammarCheckDialog:
         if idx < 0 and not everything:
             return
         if everything:
-            targets = set(range(len(self._issues)))
+            # "Accept All Remaining": only what is still unreviewed in the list
+            # being shown. A suggestion the person already skipped stays skipped
+            # (#3524), and rows hidden by the category filter are not touched.
+            displayed = getattr(self, "_displayed_indices", None)
+            pool = range(len(self._issues)) if displayed is None else displayed
+            targets = {i for i in pool if i not in self._accepted and i not in self._skipped}
+            if not targets:
+                self._announce("No remaining suggestions to accept.")
+                return
         elif category:
             key = self._issues[idx].category
             targets = {i for i, issue in enumerate(self._issues) if issue.category == key}

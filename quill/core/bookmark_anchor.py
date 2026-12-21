@@ -117,31 +117,36 @@ def locate_anchor(text: str, anchor: BookmarkAnchor) -> tuple[int, bool]:
     #    `after` snippet (what the caret sits on); its start is the caret.
     #    Choose the occurrence whose position is nearest the old offset, so a
     #    repeated snippet re-anchors to the right one after edits above.
-    candidates: list[int] = []
     if anchor.after.strip():
-        candidates.extend(_all_indices(text, anchor.after))
-    if candidates:
-        return min(candidates, key=lambda pos: abs(pos - anchor.offset)), True
+        found = _nearest_index(text, anchor.after, anchor.offset)
+        if found != -1:
+            return found, True
 
     # 3) The caret sat at end-of-text (no `after`); anchor to the end of the
     #    `before` snippet instead.
     if anchor.before.strip():
-        ends = [pos + len(anchor.before) for pos in _all_indices(text, anchor.before)]
-        if ends:
-            return min(ends, key=lambda pos: abs(pos - anchor.offset)), True
+        found = _nearest_index(text, anchor.before, anchor.offset - len(anchor.before))
+        if found != -1:
+            return found + len(anchor.before), True
 
     # 4) Nothing matched -- the bookmarked text is gone. Clamp.
     return clamped, False
 
 
-def _all_indices(haystack: str, needle: str) -> list[int]:
+def _nearest_index(haystack: str, needle: str, target: int) -> int:
+    """Start of the occurrence of *needle* nearest *target* (earlier on a tie), or -1.
+
+    Two bounded searches -- the first match at or after *target* and the last
+    one before it -- instead of listing every overlapping occurrence, which in
+    a long run of one repeated character is one entry per character (#2929).
+    """
     if not needle:
-        return []
-    out: list[int] = []
-    start = 0
-    while True:
-        found = haystack.find(needle, start)
-        if found == -1:
-            return out
-        out.append(found)
-        start = found + 1
+        return -1
+    pivot = max(0, min(target, len(haystack)))
+    after = haystack.find(needle, pivot)
+    before = haystack.rfind(needle, 0, pivot + len(needle) - 1) if pivot > 0 else -1
+    if before == -1:
+        return after
+    if after == -1:
+        return before
+    return before if abs(before - target) <= abs(after - target) else after

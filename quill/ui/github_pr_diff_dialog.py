@@ -16,7 +16,7 @@ Read-only; same conventions as the parent GitHub Items dialog
 from __future__ import annotations
 
 import threading
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from quill.core.github.diff_explanation import (
     GitHubDiffExplanationRequest,
@@ -36,6 +36,12 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from quill.core.github.items_provider import GitHubItemsProvider
+
+
+#: Arrowing down the file list fires a selection per file. The two blocking fetches
+#: start only once the person has paused on one, so a run of arrow keys makes one
+#: request pair, not one per file passed (#3746).
+_FETCH_DEBOUNCE_MS = 300
 
 
 class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
@@ -68,6 +74,8 @@ class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
         self._ai_acquire = ai_acquire
         self._on_pending_changed = on_pending_changed
         self._load_token = 0  # invalidates stale content workers on reselect
+        self._fetch_timer: Any = None  # the pending (debounced) fetch, if any
+        self._closed = False
         self._current_file = None
         self._last_diff_text = ""
         self._ai_in_flight = False
@@ -169,11 +177,19 @@ class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
         try:
             show_modal_dialog(self.dialog, "PR Diff", announce=self._announce)
         finally:
+            self._closed = True
+            self._load_token += 1  # a fetch already out can no longer touch the dialog
+            self._cancel_pending_fetch()
             self.dialog.Destroy()
 
     # ------------------------------------------------------------------
 
-    def _on_select(self, _event: object) -> None:
+    def _cancel_pending_fetch(self) -> None:
+        timer, self._fetch_timer = self._fetch_timer, None
+        if timer is not None:
+            timer.Stop()
+
+    def _on_select(self, event: object) -> None:
         index = self._files.GetSelection()
         if index < 0 or index >= len(self._diff.files):
             return
@@ -245,9 +261,19 @@ class GitHubPullDiffDialog(GitHubPullDiffCommentsMixin):
                 text = f"Could not compare {pull_file.filename}: {exc}"
             wx.CallAfter(self._on_diff_ready, token, text)
 
-        threading.Thread(  # GATE-40-OK: per-file content fetch + compare.
-            target=worker, daemon=True
-        ).start()
+        def start() -> None:
+            self._fetch_timer = None
+            if token != self._load_token or self._closed:
+                return  # the person moved on, or closed the dialog, while it waited
+            threading.Thread(  # GATE-40-OK: per-file content fetch + compare.
+                target=worker, daemon=True
+            ).start()
+
+        self._cancel_pending_fetch()
+        if event is None:  # the first file, opened with the dialog: no one is arrowing yet
+            start()
+        else:
+            self._fetch_timer = self._wx.CallLater(_FETCH_DEBOUNCE_MS, start)
 
     def _on_diff_ready(self, token: int, text: str) -> None:
         if token != self._load_token:

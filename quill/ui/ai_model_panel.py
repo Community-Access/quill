@@ -76,6 +76,9 @@ class AIModelDialog:
         self.tier_status = None
         self._tier_order = (TIER_FAST, TIER_STRONG)
         self._tier_model_ids = ["auto", *MODELS.keys()]
+        #: What is saved now; tier choices stay staged until Save (#4708 row 33).
+        self._saved_tier = ""
+        self._saved_tier_models: dict[str, str] = {}
 
         if self._fm:
             # macOS: Quill uses Apple Foundation Models — no GGUF model to pick.
@@ -186,8 +189,8 @@ class AIModelDialog:
         intro = wx.StaticText(
             self.dialog,
             label="Pick how Quill balances speed against quality. The Fast tier "
-            "answers quickly; the Strong tier is more capable. You can switch "
-            "tiers at any time and Quill announces the change.",
+            "answers quickly; the Strong tier is more capable. Your tier choices "
+            "take effect when you choose Save; Close discards them.",
         )
         intro.Wrap(520)
         root.Add(intro, 0, wx.LEFT | wx.RIGHT, 12)
@@ -205,6 +208,7 @@ class AIModelDialog:
         self.tier_choice.SetSelection(
             self._tier_order.index(active) if active in self._tier_order else 0
         )
+        self._saved_tier = active
         self.tier_choice.Bind(wx.EVT_CHOICE, self._on_tier_change)
         root.Add(self.tier_choice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
 
@@ -228,23 +232,57 @@ class AIModelDialog:
             )
             picker.Bind(wx.EVT_CHOICE, self._on_tier_model_change)
             self.tier_model_choices[tier_id] = picker
+            self._saved_tier_models[tier_id] = tier.model_id
             root.Add(picker, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
 
         self.tier_status = wx.StaticText(self.dialog, label="")
         root.Add(self.tier_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
 
+    def _staged_tier_changes(self) -> bool:
+        """True when a tier or a tier's model differs from what is saved."""
+        if self.tier_choice is None:
+            return False
+        staged_tier = self._tier_order[self.tier_choice.GetSelection()]
+        if staged_tier != self._saved_tier:
+            return True
+        return any(
+            self._tier_model_ids[picker.GetSelection()] != self._saved_tier_models.get(tier_id)
+            for tier_id, picker in self.tier_model_choices.items()
+        )
+
     def _on_tier_change(self, _event: object) -> None:
-        message = switch_active_tier(self._tier_order[self.tier_choice.GetSelection()])
-        if self.tier_status is not None:
-            self.tier_status.SetLabel(message)
-        self._announce(message)
+        """Stage the choice: nothing is saved or switched until Save."""
+        self._stage_note()
 
     def _on_tier_model_change(self, _event: object) -> None:
+        self._stage_note()
+
+    def _stage_note(self) -> None:
+        if self.tier_status is None:
+            return
+        if self._staged_tier_changes():
+            message = (
+                "Not saved yet. Choose Save to apply your tier changes, or Close to discard them."
+            )
+        else:
+            message = ""
+        self.tier_status.SetLabel(message)
+        if message:
+            self._announce(message)
+
+    def _commit_tiers(self) -> str:
+        """Save the staged tier choices and return what to say ("" if none changed)."""
+        if self.tier_choice is None or not self._staged_tier_changes():
+            return ""
         for tier_id, picker in self.tier_model_choices.items():
-            model_id = self._tier_model_ids[picker.GetSelection()]
-            assign_model_to_tier(tier_id, model_id)
-        if self.tier_choice is not None:
-            self._on_tier_change(None)
+            assign_model_to_tier(tier_id, self._tier_model_ids[picker.GetSelection()])
+        message = switch_active_tier(self._tier_order[self.tier_choice.GetSelection()])
+        self._saved_tier = self._tier_order[self.tier_choice.GetSelection()]
+        self._saved_tier_models = {
+            tier_id: self._tier_model_ids[picker.GetSelection()]
+            for tier_id, picker in self.tier_model_choices.items()
+        }
+        return message
 
     def _selected_id(self) -> str:
         return self._ids[self.choice.GetSelection()]
@@ -289,11 +327,15 @@ class AIModelDialog:
         self.dialog.CentreOnParent()
         apply_modal_ids(self.dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         try:
-            if (
-                show_modal_dialog(self.dialog, "AI Model & Connection") == wx.ID_OK
-                and self.choice is not None
-            ):
-                save_model_choice(self._selected_id())
-                self._announce("Saved AI model choice")
+            if show_modal_dialog(self.dialog, "AI Model & Connection") == wx.ID_OK:
+                saved: list[str] = []
+                if self.choice is not None:
+                    save_model_choice(self._selected_id())
+                    saved.append("Saved AI model choice")
+                tier_message = self._commit_tiers()
+                if tier_message:
+                    saved.append(tier_message)
+                if saved:
+                    self._announce(". ".join(saved))
         finally:
             self.dialog.Destroy()

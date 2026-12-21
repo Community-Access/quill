@@ -64,6 +64,8 @@ def parse_percent(text: str, *, allow_negative: bool) -> Decimal:
         value = Decimal(words)
     except InvalidOperation:
         raise ShopValueError(f"{text.strip() or 'Nothing'} is not a percentage.") from None
+    if not value.is_finite():  # "NaN" cannot even be compared (#4697)
+        raise ShopValueError(f"{text.strip()} is not a percentage.")
     low = Decimal(-90) if allow_negative else Decimal("0.01")
     if not low <= value <= Decimal(500 if allow_negative else 99):
         raise ShopValueError(
@@ -79,7 +81,8 @@ def _price(text: str) -> Decimal | None:
         value = Decimal(str(text).strip())
     except InvalidOperation:
         return None
-    return value if value > 0 else None
+    # A site's "NaN" or "Infinity" is no price: compared or rounded, it would raise.
+    return value if value.is_finite() and value > 0 else None
 
 
 def _money(value: Decimal) -> str:

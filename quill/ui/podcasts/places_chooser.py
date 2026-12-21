@@ -23,6 +23,8 @@ TITLE = "Places"
 class PlacesChooser:
     """The dialog; ``show()`` returns the layout to save, or None."""
 
+    _library: Any = None
+
     def __init__(
         self,
         parent: Any,
@@ -31,6 +33,7 @@ class PlacesChooser:
         label_for: Any,
         enabled: Any,
         announce: Any,
+        library: Any = None,
     ) -> None:
         import wx
 
@@ -39,6 +42,7 @@ class PlacesChooser:
 
         self._wx = wx
         self._layout = layout
+        self._library = library
         self._label_for = label_for
         self._enabled = enabled
         self._announce = announce or (lambda _m: None)
@@ -105,7 +109,9 @@ class PlacesChooser:
         self._fill(keep=0)
 
     def _rows(self) -> list[places_model.Place]:
-        return places_model.visible(self._layout, enabled=self._enabled, include_hidden=True)
+        return places_model.visible(
+            self._layout, enabled=self._enabled, include_hidden=True, library=self._library
+        )
 
     def _fill(self, *, keep: int) -> None:
         rows = self._rows()
@@ -127,8 +133,12 @@ class PlacesChooser:
         entry = self._selected()
         index = self._list.GetSelection()
         if key == "reset":
-            self._layout = places_model.reset()
-            self._names = {place.id: "" for place in places_model.PLACES}
+            self._layout = (
+                places_model.layout_for(self._library, reset_order=True)
+                if self._library is not None
+                else places_model.reset()
+            )
+            self._names = {key: "" for key in self._layout.order}
             self._fill(keep=0)
             self._announce("Shipped order and names restored.")
             return
@@ -137,7 +147,8 @@ class PlacesChooser:
         name = self._names.get(entry.id) or self._label_for(entry.id)
         if key in ("up", "down"):
             delta = -1 if key == "up" else 1
-            order = list(self._layout.order)
+            from quill.core.arrange import arrange, replace_visible
+
             # Move within the full order (hidden rows included), since the
             # chooser lists them all.
             visible_ids = [place.id for place in self._rows()]
@@ -146,10 +157,9 @@ class PlacesChooser:
             if not (0 <= target < len(visible_ids)):
                 self._announce("It is already at the end.")
                 return
-            other = visible_ids[target]
-            a, b = order.index(entry.id), order.index(other)
-            order[a], order[b] = order[b], order[a]
-            self._layout = places_model.PlacesLayout(tuple(order), self._layout.hidden)
+            move = arrange(visible_ids, entry.id, target + 1)
+            order = replace_visible(self._layout.order, move.order)
+            self._layout = places_model.PlacesLayout(order, self._layout.hidden)
             self._fill(keep=target)
             self._announce(f"{name} moved to {target + 1} of {len(visible_ids)}.")
             return
@@ -194,6 +204,7 @@ def open_places_chooser(host: Any) -> None:
     chooser = PlacesChooser(
         host.frame,
         layout=host._places_layout(),
+        library=library,
         label_for=lambda place_id: places_model.label(library, place_id),
         enabled=host._cast_area_enabled,
         announce=host._announce,

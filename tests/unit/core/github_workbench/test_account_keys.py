@@ -116,3 +116,33 @@ def test_the_node_reaches_its_loader(monkeypatch: Any) -> None:
     provider = SimpleNamespace(token="t", is_authenticated=True)
     rows = fetch_extra_view(provider, "my_keys", repo="", query="", limit=5, warnings=[])
     assert rows == ["keys"]
+
+
+class _PagedKeys:
+    """Two pages of SSH keys, the second named by a Link header."""
+
+    host = "github.com"
+
+    def rest(self, method: str, path: str, *, body: Any = None, query: Any = None) -> Any:
+        page = int((query or {}).get("page", "1"))
+        if path != "/user/keys":
+            return RestResponse(200, {}, [])
+        rows = [{"id": page * 10 + n, "title": f"Key {page}-{n}", "key": PUB} for n in range(2)]
+        headers = {}
+        if page == 1:
+            headers["link"] = '<https://api.github.com/user/keys?per_page=100&page=2>; rel="next"'
+        return RestResponse(200, headers, rows)
+
+
+def test_keys_past_the_first_page_are_listed() -> None:
+    labels = [row.label for row in ak.fetch_keys(_PagedKeys())]  # type: ignore[arg-type]
+    assert len(labels) == 4
+    assert any("Key 2-1" in label for label in labels)
+
+
+def test_a_missing_key_list_is_not_reported_as_a_missing_permission() -> None:
+    warnings: list[str] = []
+    ak.fetch_keys(FakeApi({"GET /user/ssh_signing_keys": 404}), warnings)  # type: ignore[arg-type]
+    assert len(warnings) == 1
+    assert "not a missing permission" in warnings[0].replace("This is not", "not")
+    assert "needs the admin:ssh_signing_key permission" not in warnings[0]
