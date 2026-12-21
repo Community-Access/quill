@@ -14,7 +14,7 @@ import sys
 
 from quill.core.app_launcher import is_app_released, is_dev_build
 from quill.core.i18n import _
-from quill.ui import app_sounds
+from quill.ui import app_sounds, menu_lifetime
 from quill.ui.menu_routes import apply_menu_routes
 
 
@@ -86,6 +86,9 @@ class MenuBuilderMixin:
         return search_menu
 
     def _build_menu(self) -> None:
+        menu_lifetime.build_editor_menu(self, self._build_menu_body)  # retires the old bar (R3)
+
+    def _build_menu_body(self) -> None:
         getattr(self, "_ensure_profile_feature_runtime", lambda: None)()
         wx = self._wx
         menu_bar = wx.MenuBar()
@@ -146,7 +149,7 @@ class MenuBuilderMixin:
         # Free-first Import / Convert Document tool (MarkItDown -> local OCR
         # -> consent-gated cloud OCR) and its OCR and Document Conversion
         # submenu (review, service settings, temp cleanup).
-        self._id_import_convert = wx.NewIdRef()
+        menu_lifetime.allocate_ids(self, wx, menu_lifetime.EDITOR_TWICE_LISTED_IDS)  # R15
         self._id_install_local_ocr = wx.NewIdRef()
         self._id_ocr_services = wx.NewIdRef()
         self._id_review_last_ocr = wx.NewIdRef()
@@ -1650,9 +1653,6 @@ class MenuBuilderMixin:
         self._id_bw_readiness_check = wx.NewIdRef()
         self._id_bw_capability_matrix = wx.NewIdRef()
         self._id_bw_download_queue = wx.NewIdRef()
-        self._id_watch_folder_toggle = wx.NewIdRef()
-        self._id_watch_folder_settings = wx.NewIdRef()
-        self._id_watch_folder_status = wx.NewIdRef()
         self._id_document_intake_report = wx.NewIdRef()
         self._id_review_extraction_quality = wx.NewIdRef()
         self._id_report_bad_extraction = wx.NewIdRef()
@@ -2130,7 +2130,7 @@ class MenuBuilderMixin:
         # management, so it reads as a first-class QUILL tool.
         conversion_menu = wx.Menu()
         conversion_menu.Append(
-            self._id_import_convert,
+            self._id_import_convert_tools,
             self._menu_label(_("&Import / Convert Document..."), "file.import_convert"),
         )
         conversion_menu.Append(
@@ -2729,15 +2729,15 @@ class MenuBuilderMixin:
         # submenu is now just Watch Folder.
         bw_dictation_menu = wx.Menu()
         bw_dictation_menu.Append(
-            self._id_watch_folder_toggle,
+            self._id_watch_folder_toggle_whisperer,
             _("Watch Folder &Monitoring (in Settings)..."),
         )
         bw_dictation_menu.Append(
-            self._id_watch_folder_settings,
+            self._id_watch_folder_settings_whisperer,
             self._menu_label(_("Watch Folder &Profiles..."), "tools.watch_folder_settings"),
         )
         bw_dictation_menu.Append(
-            self._id_watch_folder_status,
+            self._id_watch_folder_status_whisperer,
             self._menu_label(_("Watch Folder &Queue..."), "tools.watch_folder_status"),
         )
         whisperer_menu.AppendSubMenu(bw_dictation_menu, _("&Watch Folder"))

@@ -34,11 +34,14 @@ Two objects live here:
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from quill.ui.hosted_ai_commands import HostedAiMixin
 from quill.ui.main_frame_describe import DescribeRowsMixin
 from quill.ui.main_frame_project_rows import ProjectRowsMixin
+
+_log = logging.getLogger(__name__)
 
 __all__ = ["HostedAiCommandsMixin", "QuillAiHost"]
 
@@ -147,7 +150,16 @@ class QuillAiHost:
         try:
             self._frame._build_menu()
         except Exception:  # noqa: BLE001 - a menu rebuild is never worth a crash
-            pass
+            # The bar replacement keeps the previous menus when a build fails, so
+            # the rows are simply not changed yet. Say so rather than leave the
+            # person believing the switch took effect.
+            _log.exception("Hosted AI menu rebuild failed; keeping the previous menus")
+            try:
+                self._frame._announce(
+                    "The AI menu could not be updated. The previous menus are still available."
+                )
+            except Exception:  # noqa: BLE001 - reporting must not raise either
+                _log.debug("Could not announce the failed AI menu rebuild", exc_info=True)
 
 
 class HostedAiCommandsMixin(DescribeRowsMixin, ProjectRowsMixin, HostedAiMixin):

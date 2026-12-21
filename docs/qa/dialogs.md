@@ -448,8 +448,28 @@ trigger.
   short-circuit per `quill/stability/safe_mode.py`. Cross-reference: the
   pre-release review's N-10 / H-SAFE-1 fixes.
 
+## Z. QUILL Radio receivers
+
+- [ ] Radio Receivers: Station > Radio Receivers (`Ctrl+Alt+Shift+F7`)
+  - Refresh preserves filters and focused row; provider failures retain cached
+    or partial data and report cache age
+  - Unknown access stays distinct from listen-only and denied access
+  - Open Receiver Website uses the default browser and starts no playback
+  - Manual public receiver entry accepts HTTPS addresses only
+  - FM-DX Preview changes no audio; Apply rechecks guest access and waits for
+    confirmation
+  - Save Receiver Preset keeps a stable named frequency, mode and filter
+- [ ] Pinned Listening: Station > Pinned Listening
+  (`Ctrl+Alt+Shift+F8`) — add/remove named slots, confirm targets, and refuse
+  unavailable or empty slots
+- [ ] Mark Live Moment: Station > Mark Live Moment
+  (`Ctrl+Alt+Shift+F9`) — start and end a named moment, then review or hand off
+  the exact start/end section
+
 ## Z. QUILL Radio station websites
 
+- [ ] Export for Victor Reader Stream review and save dialogs: Station >
+  Export for Victor Reader Stream... (`Ctrl+Alt+Shift+F11`)
 - [ ] Add Station Website confirmation: main Website button when the playing
   station (or selected favorite) has no valid website
 - [ ] Edit Station Website (native text-entry dialog): Browse/Search Stations

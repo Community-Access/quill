@@ -86,6 +86,9 @@ _MEANINGS: dict[str, str] = {
 
 _FILE_NAME = "channels.json"
 _SCHEMA_VERSION = 1
+# Short on purpose: a check never waits long on the file. Tests that race two
+# writers on a loaded CI worker raise it so the race is about content, not timing.
+_LOCK_TIMEOUT_S = 0.25
 
 
 def channel_label(channel: str) -> str:
@@ -275,7 +278,9 @@ def load_channels(path: Path | None = None) -> ChannelsFile:
         except ValueError:
             # Another app might have repaired the file since our first read.
             # Check again under the writer lock before setting any bytes aside.
-            with guarded_write(target, require_lock=True, timeout_s=0.25, stale_after_s=60):
+            with guarded_write(
+                target, require_lock=True, timeout_s=_LOCK_TIMEOUT_S, stale_after_s=60
+            ):
                 try:
                     return ChannelsFile.from_json(_read_document(target))
                 except ValueError:

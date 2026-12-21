@@ -3695,11 +3695,13 @@ Decision: <strong>iHeart is Class B permanently, by policy, not by
 gap</strong> - live-drill browsing with the existing short-lived
 <code>directory_cache</code>, same posture 3.0.0 already ships. It is
 never seeded, never persisted into the catalog database, and - a rule
-this reading forced - <strong>Layer 4 write-through applies to Class A
-sources only</strong>, so an iHeart row fetched live is never upserted
-into the catalog either. A transient session cache for the listener’s
-own browsing is a materially different act from redistributing listings
-in a shipped database, and the design now keeps that line bright.</li>
+this reading forced - <strong>only Class A sources ever enter the
+catalog</strong>, so an iHeart row fetched live is never upserted into
+it either. (The catalog is filled only by the seed and by the refresh
+engine below, which fetches Class A sources alone.) A transient session
+cache for the listener’s own browsing is a materially different act from
+redistributing listings in a shipped database, and the design now keeps
+that line bright.</li>
 </ul>
 <h4
 id="apple-podcasts-itunes---why-it-is-not-measured-for-seeding">Apple
@@ -4705,12 +4707,16 @@ refresh is a trickle, not a burst.</li>
 Catalog…” - refresh all due sources now, announce the summary, offer the
 review dialog. Also per-source refresh from the (Phase 3) catalog status
 view.</li>
-<li><strong>Layer 4 - opportunistic write-through, Class A sources
-only.</strong> When a live fetch of a Class-A source happens anyway (a
-stream re-resolve, federated search), the slice it returns upserts into
-the catalog. Freshness for free, zero extra requests. Class B results
-are <strong>never</strong> written through - for TuneIn and iHeart that
-is a terms obligation (their listings may not be entered into a
+<li><strong>No opportunistic write-through (retired 2026-12-19,
+#3402).</strong> An earlier draft had a fourth layer: a live Class-A
+fetch made anyway (a stream re-resolve, federated search) would upsert
+its slice into the catalog. It was built as a helper but never wired to
+any caller, and it has been removed rather than wired. Catalog freshness
+comes from the scheduled refresh (the startup and periodic refreshes,
+Layers 1 and 2; every 24 hours by default) and the manual “Update
+Station Catalog…” command (Layer 3); a live fetch never writes to the
+catalog. Class B results never enter it either - for TuneIn and iHeart
+that is a terms obligation (their listings may not be entered into a
 persistent database), and for the rest it keeps the rule simple enough
 to audit: the catalog contains Class A rows, only.</li>
 </ul>
@@ -4750,7 +4756,8 @@ genres/tags    -&gt; SELECT from the normalized tag column
 popular        -&gt; votes-ordered snapshot when offline; live when online
                   (rankings are the one thing that should stay live-first)</code></pre>
 <p>Fallback ladder per branch: catalog (if enabled and present) -&gt;
-live fetch (which also write-throughs) -&gt;
+live fetch (read-only: it never writes to the catalog, which the
+scheduled and manual refreshes keep current) -&gt;
 <code>directory_cache</code> stale tier -&gt; the existing honest
 empty-state messages. <code>last_error_was_network</code> semantics
 unchanged.</p>
@@ -5043,9 +5050,10 @@ branch browses instantly; suite green; installer size within budget.</p>
 <h4 id="phase-2---it-stays-fresh-and-says-so-2-prs">Phase 2 - it stays
 fresh, and says so (2 PRs)</h4>
 <ol start="4" type="1">
-<li>Refresh engine: startup toggle, interval, staggering, tombstones,
-write-through; the two new Preferences checkboxes; minute-tick
-wiring.</li>
+<li>Refresh engine: startup toggle, interval, staggering, tombstones;
+the two new Preferences checkboxes; minute-tick wiring. (Write-through
+was planned here and retired in 2026-12, #3402: freshness comes from the
+24-hour scheduled refresh and “Update Station Catalog…”.)</li>
 <li>“Update Station Catalog…” command, summary model, spoken summary,
 review dialog; inventories regenerated.</li>
 </ol>
@@ -5251,7 +5259,8 @@ after sixty dead days).</li>
 Section 23’s “enter into a database… distribute” bars seeding or
 persisting iHeart listings; iHeart set to Class B permanently, and Layer
 4 write-through narrowed to Class A sources only so the catalog database
-provably contains nothing terms-encumbered.</li>
+provably contains nothing terms-encumbered. (Layer 4 was later retired
+outright, 2026-12-19, #3402: it never had a caller.)</li>
 <li>2026-08-15 (later, from the prototype): swap design changed to
 generation files plus a pointer after <code>os.replace</code> over an
 open database failed on Windows; seed budget halved to 10 MB on a
@@ -7003,6 +7012,50 @@ matches the reminder’s own note.</li>
 <li>Song-boundary recording (xradio2 4.8) and pitch shift / station
 crossfade (4.11 and 4.12, which xradio2 defers and places in Player or
 Studio first).</li>
+</ul>
+<h3 id="268-public-receiver-discovery-and-native-fm-dx-tuning">26.8
+Public receiver discovery and native FM-DX tuning</h3>
+<ul>
+<li><strong>Radio Receivers</strong> (Ctrl+Alt+Shift+F7) discovers
+attributed FM-DX and AetherSDR KiwiSDR listings. Search and type/access
+filters do not rebuild the dialog or occupy a receiver. Failed providers
+and cached-data age are explicit. Manual public HTTPS entries are
+supported.</li>
+<li>A selected FM-DX receiver exposes separate Preview and Apply
+actions. Unknown tuning permission is never changed. Apply rechecks the
+operator’s guest controls, sends one frequency command, waits for
+confirmation, and reports RDS and signal data when available.
+Stop/release behavior and operator time/session limits are not
+bypassed.</li>
+<li>Named presets retain frequency, mode and filter for a stable
+receiver identity through backup and restore. Range and mode controls
+come from the receiver where available; unsupported presets are not
+silently retuned.</li>
+<li>KiwiSDR and OpenWebRX use the receiver-advertised range and native
+policy fields where their directory/session reports them. Browser
+handoff remains available when native playback or tuning is
+unavailable.</li>
+</ul>
+<h3 id="269-cross-app-listening-portability">26.9 Cross-app listening
+portability</h3>
+<ul>
+<li>Audition search results keep filters and the
+focused/playing/multiselected rows distinct, reject late older-search
+responses and provide Go to Playing Item and retryable pagination.</li>
+<li>Listening queues expose explicit scope, review downloading/copying
+choices, preserve order and public episode identities, reject expiring
+links, and support cancellable transfer to folders, removable media or
+XSPF.</li>
+<li>Pinned listening slots are opt-in, named, stable and routed through
+one global-hotkey owner across running QUILL apps.</li>
+<li>Audio-device transitions distinguish output, monitor and recording
+input, preserve private monitoring, and honor fallback/wait/pause
+choices.</li>
+<li>Live moments retain precise source, start/end, gaps and segment
+identity, and hand off retryably to Studio or a local file.</li>
+<li>Listening notes retain source identity and replay position, export
+with real headings and descriptive links, and remain local until
+explicit export/share.</li>
 </ul>
 <h2
 id="26a-dictate-here-through-quill-transcribe-unreleased-2026-10-16">26a.

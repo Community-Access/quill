@@ -337,3 +337,46 @@ def test_the_autosave_tick_writes_the_cursor_only_when_it_moved(
 
     assert writes == [200]
     assert DocumentMemory.load(store.path).last_position(store.key_for(doc)) == 200
+
+
+def test_bookmarks_are_written_where_the_text_is_now_not_where_it_was(
+    store: DocumentMemory, tmp_path: Path
+) -> None:
+    """An edit before a bookmark moves it; saving the old offset would send the
+    next session to the wrong line (#3216)."""
+    from types import SimpleNamespace
+
+    from quill.core.numbered_bookmarks import capture_anchor
+
+    doc = tmp_path / "moved.txt"
+    text = "alpha\nbravo\ncharlie\n"
+    win = _Window(store, doc, text)
+    win.bookmarks.set(1, 6, "bravo", anchor=capture_anchor(text, 6))
+    edited = "NEW LINE\n" + text
+    win.doc_text = SimpleNamespace(text=edited)
+    win._bookmarks_need_reanchor = True
+
+    win.persist_bookmarks()
+
+    assert store.numbered_for(store.key_for(doc))[0]["position"] == 6 + len("NEW LINE\n")
+
+
+def test_a_restored_bookmark_finds_its_text_in_a_file_that_changed_meanwhile(
+    store: DocumentMemory, tmp_path: Path
+) -> None:
+    from types import SimpleNamespace
+
+    from quill.core.numbered_bookmarks import capture_anchor
+
+    doc = tmp_path / "changed.txt"
+    text = "alpha\nbravo\ncharlie\n"
+    first = _Window(store, doc, text)
+    first.bookmarks.set(1, 6, "bravo", anchor=capture_anchor(text, 6))
+    first.remember_document_memory()
+
+    changed = "intro line\n" + text
+    reopened = _Window(DocumentMemory.load(store.path), doc, changed)
+    reopened.doc_text = SimpleNamespace(text=changed)
+    reopened.restore_document_memory()
+
+    assert reopened.reanchored_bookmarks().get(1).position == 6 + len("intro line\n")

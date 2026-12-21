@@ -85,3 +85,28 @@ def test_timeout_raises() -> None:
     server = CallbackServer("STATE", port=0)
     with pytest.raises(SpotifyCallbackError):
         server.wait(timeout=0.3)  # nothing ever arrives
+
+
+def test_a_cancelled_wait_stops_listening_promptly() -> None:
+    """#4703 Row 19: closing the sign-in window ends the wait and frees the port."""
+    server = CallbackServer("STATE", port=0)
+    port = server.port
+    stop = threading.Event()
+    out: dict[str, object] = {}
+
+    def run() -> None:
+        try:
+            out["code"] = server.wait(timeout=30, cancelled=stop.is_set)
+        except Exception as error:  # noqa: BLE001 - captured for the assertion
+            out["error"] = error
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    stop.set()
+    thread.join(5)  # far less than the 30 s it would otherwise wait
+    assert not thread.is_alive()
+    assert isinstance(out.get("error"), SpotifyCallbackError)
+    assert "cancelled" in str(out["error"])
+    with socket.socket() as probe:  # the listener is gone: nothing accepts
+        probe.settimeout(1)
+        assert probe.connect_ex(("127.0.0.1", port)) != 0

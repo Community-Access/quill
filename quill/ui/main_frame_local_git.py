@@ -75,15 +75,20 @@ class LocalGitMixin:
             return False
         return True
 
-    def _local_git_confirm(self, message: str, title: str) -> bool:
+    def _local_git_confirm(self, message: str, title: str, *, allow_cancel: bool = False):
+        """Yes/No answer as a bool; with ``allow_cancel`` Escape/Cancel gives None."""
         wx = self._wx
-        dialog = wx.MessageDialog(
-            self.frame, message, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_INFORMATION
-        )
+        style = wx.YES_NO | wx.NO_DEFAULT | wx.ICON_INFORMATION
+        if allow_cancel:
+            style |= wx.CANCEL
+        dialog = wx.MessageDialog(self.frame, message, title, style)
         try:
-            return self._show_modal_dialog(dialog, title) == wx.ID_YES
+            answer = self._show_modal_dialog(dialog, title)
         finally:
             dialog.Destroy()
+        if allow_cancel and answer not in (wx.ID_YES, wx.ID_NO):
+            return None
+        return answer == wx.ID_YES
 
     def _local_git_runner(self):
         from quill.stability.safe_subprocess import run_subprocess_safely
@@ -325,14 +330,17 @@ class LocalGitMixin:
         if status.done:
             self._set_status(f"Bisect complete: {status.message}")
             return
-        if self._local_git_confirm(
+        verdict = self._local_git_confirm(
             "QUILL checked out the next commit to test. Is this version good or bad?\n\n"
-            "Yes = bad, No = good.",
+            "Yes = bad, No = good, Cancel = decide later (the bisect stays open).",
             "Bisect",
-        ):
-            self._local_git_bisect_mark(root, "bad")
-        else:
-            self._local_git_bisect_mark(root, "good")
+            allow_cancel=True,
+        )
+        if verdict is None:
+            # Escape/close is not a verdict: do not advance the session.
+            self._set_status("Bisect paused: no commit was marked")
+            return
+        self._local_git_bisect_mark(root, "bad" if verdict else "good")
 
     def _local_git_bisect_mark(self, root: str, verdict: str) -> None:
         from quill.core.local_git import bisect_mark

@@ -25,7 +25,9 @@ def show_speech_player(controller: Any, voice: Any, text: str, *, title: str = "
 
     stop_event = threading.Event()
     pause_event = threading.Event()
-    state: dict[str, Any] = {"thread": None}
+    # "replay" is a Play pressed while the previous audio was still winding
+    # down (Stop is coarse): it starts when that worker has really finished.
+    state: dict[str, Any] = {"thread": None, "replay": False, "closed": False}
 
     dialog = wx.Dialog(controller.frame, title=title, style=wx.DEFAULT_DIALOG_STYLE)
     outer = wx.BoxSizer(wx.VERTICAL)
@@ -59,10 +61,11 @@ def show_speech_player(controller: Any, voice: Any, text: str, *, title: str = "
         except Exception:  # noqa: BLE001
             pass
 
-    def start_playback() -> None:
+    def start_playback() -> bool:
+        """Start from the beginning; False when the previous audio has not ended."""
         thread = state.get("thread")
         if thread is not None and thread.is_alive():
-            return
+            return False
         stop_event.clear()
         pause_event.clear()
         pause_btn.SetLabel("&Pause")
@@ -72,6 +75,11 @@ def show_speech_player(controller: Any, voice: Any, text: str, *, title: str = "
                 voice.play(text, stop_event=stop_event, pause_event=pause_event)
             except Exception:  # noqa: BLE001 - playback errors must not crash the UI
                 pass
+            finally:
+                try:
+                    wx.CallAfter(on_worker_finished)
+                except Exception:  # noqa: BLE001 - the app may be shutting down
+                    pass
 
         new_thread = threading.Thread(  # GATE-40-OK: per-dialog preview synth; the
             # state dict serializes against the prior worker.
@@ -80,6 +88,15 @@ def show_speech_player(controller: Any, voice: Any, text: str, *, title: str = "
         )
         state["thread"] = new_thread
         new_thread.start()
+        return True
+
+    def on_worker_finished() -> None:
+        """Run a Play that had to wait for the previous audio to stop."""
+        if state["closed"] or not state["replay"]:
+            return
+        if start_playback():
+            state["replay"] = False
+            announce("Playing")
 
     def on_pause(_event: object) -> None:
         if pause_event.is_set():
@@ -92,13 +109,26 @@ def show_speech_player(controller: Any, voice: Any, text: str, *, title: str = "
             announce("Paused")
 
     def on_stop(_event: object) -> None:
+        state["replay"] = False
         stop_event.set()
         pause_event.clear()
+        pause_btn.SetLabel("&Pause")
         announce("Stopped")
 
     def on_play(_event: object) -> None:
-        start_playback()
-        announce("Playing")
+        if start_playback():
+            state["replay"] = False
+            announce("Playing")
+            return
+        # The previous audio is still running or still winding down after Stop
+        # (it stops at the next chunk). Play means "from the start", so stop
+        # it and start again the moment it has ended -- never claim "Playing"
+        # for a request that was not carried out (#4705 row 24).
+        state["replay"] = True
+        stop_event.set()
+        pause_event.clear()
+        pause_btn.SetLabel("&Pause")
+        announce("Restarting from the beginning")
 
     def on_save(_event: object) -> None:
         with wx.FileDialog(
@@ -136,6 +166,7 @@ def show_speech_player(controller: Any, voice: Any, text: str, *, title: str = "
     try:
         controller._show_modal_dialog(dialog, title)
     finally:
+        state["closed"] = True
         stop_event.set()
         pause_event.clear()
         dialog.Destroy()

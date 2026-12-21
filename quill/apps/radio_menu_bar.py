@@ -12,6 +12,7 @@ import wx
 
 from quill.apps import radio_audio_menu, radio_go_to, radio_playback_extras, radio_timeshift_menu
 from quill.apps.radio_command_key import append_command_key_rows
+from quill.apps.radio_receiver_menu import append_receiver_item
 from quill.ui.menu_lifetime import rebuilt_menu_bar
 from quill.ui.radio.radio_ai_host import RadioAiMixin
 
@@ -35,9 +36,6 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         menu_bar = wx.MenuBar()
 
         station_menu = wx.Menu()
-        # Browse and Search are distinct: Browse Stations opens the unified
-        # source tree (a delightful, search-free "wander the sources" view);
-        # Search Stations opens the field-based dialog focused on the box.
         browse_id, search_id, add_id, find_id = (
             wx.NewIdRef(),
             wx.NewIdRef(),
@@ -46,7 +44,8 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         )
         station_menu.Append(browse_id, self._menu_label("&Browse Stations...", "radio.browse"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_browse_stations(), id=browse_id)
-        local_id = wx.NewIdRef()  # no access letter: D is Download Preferences' (GATE-14)
+        receiver_ids = append_receiver_item(station_menu, self)
+        local_id = wx.NewIdRef()
         station_menu.Append(local_id, self._menu_label("Local Media...", "radio.local_media"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_local_media(), id=local_id)
         rrs_update_id = wx.NewIdRef()
@@ -153,11 +152,20 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.import_stations_from_playlist(), id=import_id)
         # #1249: export favorites to an M3U playlist. Thin wiring lives in
         # playlist_export_ui (radio.py is at budget).
-        from quill.ui.radio.playlist_export_ui import export_favorites_to_playlist
+        from quill.ui.radio.playlist_export_ui import (
+            export_favorites_to_playlist,
+            export_victor_playlist,
+        )
 
         export_id = wx.NewIdRef()
         station_menu.Append(export_id, "E&xport Favorites to Playlist...\tCtrl+Shift+X")
         self.frame.Bind(wx.EVT_MENU, lambda _e: export_favorites_to_playlist(self), id=export_id)
+        victor_id = wx.NewIdRef()
+        station_menu.Append(
+            victor_id,
+            self._menu_label("Export for &Victor Reader Stream...", "radio.export_victor"),
+        )
+        self.frame.Bind(wx.EVT_MENU, lambda _e: export_victor_playlist(self), id=victor_id)
         # #1193: move your stations/settings/recordings to a new device or recover
         # after a reinstall. Thin wiring lives in backup_ui (radio.py is at budget).
         from quill.ui.radio.backup_ui import back_up_radio_data, restore_radio_data
@@ -532,6 +540,8 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
 
         # Keep IDs until this bar and its frame bindings have been retired.
         self._keep_menu_ids(
+            *receiver_ids,
+            victor_id,
             local_id,
             yt_playlist_id,
             self._fav_toggle_menu_id,

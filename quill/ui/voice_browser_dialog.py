@@ -346,7 +346,7 @@ class VoiceBrowserDialog:
         # after the voice list in tab order (without moving it visually) (#700).
         self._preview_btn.MoveAfterInTabOrder(self._voice_lb)
 
-        self._refresh_voices(self._current_engine)
+        self._refresh_voices(self._current_engine_id())
 
     # ------------------------------------------------------------------
     # Engine / voice refresh
@@ -378,15 +378,9 @@ class VoiceBrowserDialog:
         return accent_id
 
     def _refresh_voices(self, eng: str) -> None:
-        self._all_voices = self._voices_for_engine(eng)
-        self._filter_ctrl.Clear()
-        self._apply_filter("")
-        cur_vid = self._current_voice_id_for(eng)
-        idx = next((i for i, v in enumerate(self._displayed_voices) if v.id == cur_vid), 0)
-        if self._displayed_voices:
-            self._voice_lb.SetSelection(idx)
-        self._on_voice_selected()
-        self._update_settings_panel(eng)
+        from quill.ui.voice_browser_load import load_voices
+
+        load_voices(self, eng)
 
     def _apply_filter(self, query: str) -> None:
         q = query.strip().lower()
@@ -659,7 +653,8 @@ class VoiceBrowserDialog:
         """Make the selected engine+voice the Read Aloud default without
         closing the dialog -- the same result OK produces, just explicit and
         reachable mid-session (#847 Set as Default)."""
-        self._dispatch_action(self.collect_result())
+        if getattr(self, "_voice_request", None) is None:
+            self._dispatch_action(self.collect_result())
 
     def _show_voice_context_menu(self) -> None:
         """Right-click on a voice row: the same actions as the buttons below,
@@ -699,8 +694,10 @@ class VoiceBrowserDialog:
     # Public
     # ------------------------------------------------------------------
 
-    def collect_result(self) -> VoiceBrowserResult:
-        """Return the current selection as a 'select' result (for embed mode)."""
+    def collect_result(self) -> VoiceBrowserResult | None:
+        """Never save an empty voice while an engine is loading."""
+        if getattr(self, "_voice_request", None) is not None:
+            return None
         eng = self._current_engine_id()
         idx = self._voice_lb.GetSelection()
         voice_id = ""
@@ -722,18 +719,7 @@ class VoiceBrowserDialog:
         result_code = show_modal_dialog(self.dialog, "Manage Voices & Reading Aloud")
         self.end_preview(give_back=True)  # before collecting: the saved values stand
         if result_code == self._wx.ID_OK and self._result is None:
-            # User clicked OK without using a special action button.
-            eng = self._current_engine_id()
-            idx = self._voice_lb.GetSelection()
-            voice_id = ""
-            if 0 <= idx < len(self._displayed_voices):
-                base_id = self._displayed_voices[idx].id
-                voice_id = self._espeak_combined_voice_id(base_id) if eng == "espeak" else base_id
-            self._result = VoiceBrowserResult(
-                action="select",
-                engine=eng,
-                voice_id=voice_id,
-                **self._collect_settings(eng),
-            )
+            self._result = self.collect_result()
+        self._voice_request = None
         self.dialog.Destroy()  # type: ignore[union-attr]
         return self._result

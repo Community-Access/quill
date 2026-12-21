@@ -172,3 +172,24 @@ def test_movers_never_raise_on_empty() -> None:
     assert move_word(view.cells, 0, -1) == 0
     assert move_line(view.cells, 0, +1) == 0
     assert announce_cell([], view.cells, 0) == ""
+
+
+def _text_cells(markup: str) -> list[tuple[str | None, int]]:
+    return [(c.char, c.markup_offset) for c in _view(markup).cells if not c.is_code]
+
+
+def test_cells_map_past_markup_hidden_inside_one_text_run() -> None:
+    """#2994: markup that changes no attribute stays inside one TEXT run, so
+    ``markup_start + i`` put every later character inside that markup."""
+    assert _text_cells("**a****b**c") == [("a", 2), ("b", 7), ("c", 10)]
+    markup = "[a](u)[b](u)x"
+    assert _text_cells(markup) == [("a", 1), ("b", 7), ("x", 12)]
+    for char, offset in _text_cells(markup):
+        assert markup[offset] == char
+
+
+def test_editor_offset_round_trips_to_the_same_cell_across_hidden_markup() -> None:
+    cells = _view("**a****b**c").cells
+    for index, cell in enumerate(cells):
+        if not cell.is_code:
+            assert cell_for_markup_offset(cells, cell.markup_offset) == index

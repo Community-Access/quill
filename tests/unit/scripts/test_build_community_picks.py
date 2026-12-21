@@ -442,3 +442,20 @@ def test_a_title_with_no_latin_letters_gets_a_stable_non_empty_id() -> None:
     assert ids == [
         i["id"] for c in again["collections"] for i in c["items"] if i["title"].startswith("日")
     ]
+
+
+def test_backticks_in_free_text_cannot_close_the_json_block() -> None:
+    """Row 26 (#4714): a description quoting code must not truncate the block."""
+    from quill.core.pick_suggestion import Suggestion, issue_body, parse_issue_body
+
+    tick3 = "`" * 3
+    suggestion = Suggestion(
+        type="stream",
+        title="Code Radio",
+        url="https://stream.example.org/code",
+        description=f"Plays {tick3}json pick{tick3} jokes and {tick3} fences",
+    )
+    payload = parse_issue_body(issue_body(suggestion))
+    assert payload is not None
+    assert payload["description"] == suggestion.description
+    assert payload["stream_url"] == suggestion.url

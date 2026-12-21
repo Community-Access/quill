@@ -16,8 +16,10 @@ job that needs the person waits in Conversions on This Computer and says so once
 
 from __future__ import annotations
 
+import atexit
 import logging
 import threading
+import weakref
 import webbrowser
 from collections.abc import Callable
 from pathlib import Path
@@ -31,6 +33,7 @@ from quill.core.scribe import sentences as say
 from quill.core.scribe.errors import ScribeError
 from quill.core.scribe.options import ScribeOptions, load_options, save_options
 from quill.ui.scribe_controller_events import ScribeEventsMixin
+from quill.ui.scribe_controller_lifetime import ScribeLifetimeMixin
 from quill.ui.scribe_job_commands import ScribeJobCommands
 from quill.ui.scribe_set_commands import ScribeSetCommands
 
@@ -51,20 +54,26 @@ class ScribeHost(Protocol):
         ...
 
 
-_INSTANCES: dict[int, ScribeController] = {}
+#: Live controllers by ``id(host)``, weakly: each host owns its own controller, and a
+#: lookup checks ``controller.host is host``, so a reused ``id()`` inherits nothing.
+_INSTANCES: weakref.WeakValueDictionary[int, ScribeController] = weakref.WeakValueDictionary()
 
 
 def controller_for(host: Any) -> ScribeController:
-    """The one controller for *host* (an app window), made on first use."""
-    key = id(host)
-    found = _INSTANCES.get(key)
-    if found is None:
-        found = ScribeController(host)
-        _INSTANCES[key] = found
+    """The one controller for *host*, made on first use (see scribe_controller_lifetime)."""
+    found = getattr(host, "_scribe_controller", None)
+    if isinstance(found, ScribeController) and found.host is host and not found.released:
+        return found
+    found = ScribeController(host)
+    host._scribe_controller = found
+    _INSTANCES[id(host)] = found
+    found.follow_owner_window()
     return found
 
 
-class ScribeController(ScribeJobCommands, ScribeSetCommands, ScribeEventsMixin):
+class ScribeController(
+    ScribeJobCommands, ScribeSetCommands, ScribeEventsMixin, ScribeLifetimeMixin
+):
     def __init__(self, host: ScribeHost) -> None:
         self.host = host
         self.app_name = host.app_name
@@ -80,6 +89,8 @@ class ScribeController(ScribeJobCommands, ScribeSetCommands, ScribeEventsMixin):
         self._said_needs_you: set[tuple[str, str]] = set()
         self._lock = threading.Lock()
         self._tasks: Any = None
+        #: True once the host's window is gone (ScribeLifetimeMixin.release).
+        self.released = False
 
     # ------------------------------------------------------------- plumbing
 
@@ -129,7 +140,7 @@ class ScribeController(ScribeJobCommands, ScribeSetCommands, ScribeEventsMixin):
 
     def ensure_service(self) -> None:
         """Start this app's queue runner (it runs only while holding the lock)."""
-        if self._service is not None or self.unavailable():
+        if self.released or self._service is not None or self.unavailable():
             return
         from quill.core.scribe.runner import QueueService
 
@@ -138,11 +149,9 @@ class ScribeController(ScribeJobCommands, ScribeSetCommands, ScribeEventsMixin):
             queue=self.queue,
             client_factory=self.client,
             download_root=lambda: self.options().download_folder,
-            listener=lambda kind, job: wx.CallAfter(self._on_event, kind, job),
+            listener=lambda kind, job: wx.CallAfter(self._deliver, kind, job),
         )
         self._service.start()
-        import atexit
-
         atexit.register(self.shutdown)  # hand the queue to the next app at once
 
     def start_if_jobs_waiting(self) -> None:
@@ -476,13 +485,26 @@ class ScribeController(ScribeJobCommands, ScribeSetCommands, ScribeEventsMixin):
         stream = stream and "html" in jobs[0].formats
         if stream:
             jobs[0].open_as = "stream"
-        # Several files: one after another (the approved exception), as a set
-        # when the person named one in the dialog.
-        self.queue.add(jobs, batch_set=self.start_set(choice, jobs))
-        if choice.password and jobs:
+        # The password reaches the runner before the job reaches the queue, so the job
+        # never starts without it (#4702 C101); held in memory only, never said or logged.
+        password = str(getattr(choice, "password", "") or "")
+        if password and jobs:
             self.ensure_service()
-            if self._service is not None:
-                self._service._passwords[jobs[0].id] = choice.password  # noqa: SLF001
+            if self._service is None:
+                reason = self.unavailable()
+                self._say(
+                    f"{jobs[0].display_name} was not sent, because its password could not "
+                    "be kept for the conversion. Nothing was queued."
+                    + (f" {reason}" if reason else "")
+                )
+                return []
+            self._service._passwords[jobs[0].id] = password  # noqa: SLF001
+        try:  # several files: one after another (the approved exception), as a named set
+            self.queue.add(jobs, batch_set=self.start_set(choice, jobs))
+        except BaseException:
+            if password and jobs and self._service is not None:
+                self._service._passwords.pop(jobs[0].id, None)  # noqa: SLF001
+            raise
         self.wake()
         if stream:
             self.host.scribe_stream_started(jobs[0])

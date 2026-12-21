@@ -113,6 +113,37 @@ def test_the_filter_builder_writes_github_syntax_into_the_filter_box(bench, monk
     assert bench.said[-1] == "Saved the search label:bug,ui no:milestone."
 
 
+def test_the_filter_builder_says_added_removed_and_refused() -> None:
+    import wx
+
+    from quill.ui.github_filter_builder_dialog import FilterBuilderDialog
+    from tests.wx_session import shared_wx_app
+
+    shared_wx_app()
+    frame = wx.Frame(None)
+    said: list[str] = []
+    dialog = FilterBuilderDialog(frame, values={}, announce_cb=said.append)
+    try:
+        dialog.add()
+        assert said[-1] == "Choose or type a value first. No condition was added."
+        dialog.attribute.SetStringSelection("Label")
+        dialog._attribute_changed()
+        dialog.operator.SetStringSelection("is")
+        dialog.value.SetValue("bug")
+        dialog.add()
+        assert said[-1].startswith("Added: ")
+        assert said[-1].endswith("1 condition.")
+        dialog.conditions.SetSelection(0)
+        dialog.remove()
+        assert said[-1].startswith("Removed: ")
+        assert said[-1].endswith("0 conditions left.")
+        dialog.remove()
+        assert said[-1] == "Select a condition to remove first."
+    finally:
+        dialog.dialog.Destroy()
+        frame.Destroy()
+
+
 def _list_script(monkeypatch, steps) -> list[Any]:
     from quill.ui.github_workbench_list_dialog import WorkbenchListDialog
 

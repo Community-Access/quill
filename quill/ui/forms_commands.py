@@ -33,6 +33,31 @@ from quill.ui.forms_payments_commands import FormsPaymentsCommands
 from quill.ui.forms_publish_commands import FormsPublishCommands
 from quill.ui.forms_templates import TEMPLATES
 
+#: Said when Page Break is asked for with no question above the caret (#3702).
+PAGE_BREAK_NEEDS_A_QUESTION = (
+    "Put the cursor after a question to start a new page there. Nothing was changed."
+)
+
+
+def _choices_from_lines(lines: list[str]) -> list[dict[str, str]]:
+    """One choice per line, each with its own value (#3705).
+
+    A value is the line's slug, as the reader would give it; two lines that
+    slug alike ("A b" and "a-b"), or a fallback ``choice-N`` that a typed line
+    already took, get ``-2``, ``-3``... the way :func:`forms_doc.new_id` keeps
+    item ids apart. Labels are kept exactly as typed.
+    """
+    taken: set[str] = set()
+    choices = []
+    for n, line in enumerate(lines, 1):
+        base = M.slug(line) or f"choice-{n}"
+        value, k = base, 2
+        while value in taken:
+            value, k = f"{base}-{k}", k + 1
+        taken.add(value)
+        choices.append({"value": value, "label": line})
+    return choices
+
 
 def not_a_form(command: str) -> str:
     return (
@@ -206,6 +231,9 @@ class FormsCommands(
         after = self._item_at_caret(doc)
         if kind == ft.PAGE_BREAK:
             said = self._page_break(model, after, label)
+            if said is None:
+                self.host.announce(PAGE_BREAK_NEEDS_A_QUESTION)
+                return
             self.apply(doc, said)
             return
         item: dict[str, Any] = {
@@ -224,8 +252,7 @@ class FormsCommands(
             lines = [ln.strip() for ln in str(answers.get("choices") or "").splitlines()]
             lines = [ln for ln in lines if ln]
             if lines:
-                item["choices"] = [{"value": M.slug(ln) or f"choice-{n}", "label": ln}
-                                   for n, ln in enumerate(lines, 1)]  # fmt: skip
+                item["choices"] = _choices_from_lines(lines)
             elif answers.get("library"):
                 item["choice_library"] = str(answers["library"])
             elif kind in M.CHOICE_TYPES:
@@ -255,9 +282,16 @@ class FormsCommands(
             return
         where.siblings.insert(where.index + 1, item)
 
-    def _page_break(self, model: fd.Model, after: str | None, title: str) -> str:
+    def _page_break(self, model: fd.Model, after: str | None, title: str) -> str | None:
+        """Start a new page after the question at the caret; None when there is none.
+
+        With nothing above the caret the cut would be at 0, moving the whole page
+        into page two and leaving page one empty (#3702), so that is refused.
+        """
         pages = model.setdefault("pages", [{"id": "page_1", "items": []}])
         where = fd.place_of(model, after) if after else None
+        if where is None:
+            return None
         page_index = where.page if where else 0
         items = pages[page_index].setdefault("items", [])
         top = where

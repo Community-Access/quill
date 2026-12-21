@@ -298,3 +298,40 @@ def test_heading_context_at_handles_large_document_quickly() -> None:
     # a loaded shared CI runner) and orders of magnitude below what the old
     # O(N*H) implementation costs.  This is a smoke test, not a benchmark.
     assert elapsed < 8.0, f"heading_context_at took {elapsed:.3f}s"
+
+
+def test_reorder_keeps_backslash_titles_literal() -> None:
+    """#3057: a title is literal text, never a regex replacement template."""
+    text = "# Reading C:\\Users files\nA\n\n# Escaping \\n and \\1 \\g<x>\nB\n"
+    blocks = parse_heading_blocks(text, "markdown")
+    reordered = [blocks[1], blocks[0]]
+    result = apply_heading_organizer_edits(text, "markdown", reordered)
+    assert result == "# Escaping \\n and \\1 \\g<x>\nB\n\n# Reading C:\\Users files\nA\n"
+
+
+def test_rename_with_backslash_is_literal() -> None:
+    text = "# Old\nBody\n"
+    blocks = parse_heading_blocks(text, "markdown")
+    renamed = [replace(blocks[0], title="Path C:\\Users\\new")]
+    result = apply_heading_organizer_edits(text, "markdown", renamed)
+    assert result == "# Path C:\\Users\\new\nBody\n"
+
+
+def test_unchanged_heading_keeps_its_authored_form() -> None:
+    text = "#   Closed heading ##\nA\n## Child\nB\n"
+    blocks = parse_heading_blocks(text, "markdown")
+    promoted = [blocks[0], replace(blocks[1], level=3)]
+    result = apply_heading_organizer_edits(text, "markdown", promoted)
+    assert result == "#   Closed heading ##\nA\n### Child\nB\n"
+
+
+def test_html_rename_escapes_markup_and_keeps_untouched_inner_markup() -> None:
+    text = '<h1 id="a">One <em>x</em></h1><p>A</p>\n<h2>Two</h2><p>B</p>\n'
+    blocks = parse_heading_blocks(text, "html")
+    edited = [blocks[0], replace(blocks[1], title="Fish & <Chips> \\1")]
+    result = apply_heading_organizer_edits(text, "html", edited)
+    assert '<h1 id="a">One <em>x</em></h1>' in result
+    assert "<h2>Fish &amp; &lt;Chips&gt; \\1</h2>" in result
+    renamed_again = [blocks[0], replace(blocks[1], title="Fish &amp; Chips")]
+    again = apply_heading_organizer_edits(text, "html", renamed_again)
+    assert "<h2>Fish &amp; Chips</h2>" in again

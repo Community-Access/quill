@@ -280,6 +280,23 @@ def test_explore_style_rows_map_to_their_row_types(bench) -> None:
     assert bench.provider.row_type(node, row) == "saved_search"
 
 
+def test_forget_where_i_was_confirms_what_it_will_do(wx_session_app, quill_data_dir) -> None:
+    from quill.core.github.workbench_prefs import WorkbenchPrefs
+    from quill.ui.github_workbench_options import WorkbenchOptionsDialog
+
+    said: list[str] = []
+    dialog = WorkbenchOptionsDialog(None, WorkbenchPrefs(), said.append)
+    try:
+        assert dialog.forget_place is False
+        dialog.forget_where_i_was()
+        assert dialog.forget_place is True
+        expected = "Where I was will be forgotten when you press OK. Nothing on GitHub changes."
+        assert said == [expected]
+        assert dialog.privacy_status.GetLabel() == expected
+    finally:
+        dialog.dialog.Destroy()
+
+
 def test_the_options_dialog_saves_to_the_workbench_file(wx_session_app, quill_data_dir) -> None:
     from quill.core.github.workbench_prefs import WorkbenchPrefs, load_prefs
     from quill.ui.app_context_help import ensure_help_provider

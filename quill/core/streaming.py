@@ -17,6 +17,8 @@ tested here; the platform layer opens the sockets.
 from __future__ import annotations
 
 import base64
+import dataclasses
+import math
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
@@ -383,9 +385,9 @@ def shoutcast_handshake(settings: StreamSettings, password: str) -> tuple[bytes,
     login = password if settings.stream_id == 1 else f"{password}:#{settings.stream_id}"
     content_type = "audio/mpeg" if effective.format == "mp3" else "audio/aacp"
     headers = [
-        f"icy-name:{settings.title or settings.name}",
-        f"icy-genre:{settings.genre}",
-        f"icy-url:{settings.website}",
+        f"icy-name:{_one_line(settings.title or settings.name)}",
+        f"icy-genre:{_one_line(settings.genre)}",
+        f"icy-url:{_one_line(settings.website)}",
         f"icy-pub:{1 if settings.public else 0}",
         f"icy-br:{effective.bitrate}",
         f"content-type:{content_type}",
@@ -424,17 +426,79 @@ def settings_to_dict(settings: StreamSettings) -> dict[str, Any]:
 
 
 def settings_from_dict(data: dict[str, Any]) -> StreamSettings:
-    known = {k: v for k, v in data.items() if k in StreamSettings.__annotations__}
+    """Saved settings back, a wrong-typed field read as its default (#4697).
+
+    The file is hand-editable, so ``"port": "8000"``, ``"public": "yes"`` or a
+    format nobody offers must cost that one field, never the load or a crash
+    later in ``FORMATS[...]``. A source or destination row that cannot be read
+    is skipped; the rest are kept.
+    """
+    # Every StreamSettings field has a default, so this is never None.
+    known = _typed_fields(StreamSettings, data) or {}
     known["sources"] = tuple(
-        StreamSource(**{k: v for k, v in row.items() if k in StreamSource.__annotations__})
-        for row in data.get("sources", [])
-        if isinstance(row, dict)
+        StreamSource(**fields_)
+        for row in _rows(data.get("sources"))
+        if (fields_ := _typed_fields(StreamSource, row)) is not None
     )
     known["destinations"] = tuple(
-        StreamDestination(**{
-            k: v for k, v in row.items() if k in StreamDestination.__annotations__
-        })
-        for row in data.get("destinations", [])
-        if isinstance(row, dict)
+        StreamDestination(**fields_)
+        for row in _rows(data.get("destinations"))
+        if (fields_ := _typed_fields(StreamDestination, row)) is not None
     )
     return StreamSettings(**known)
+
+
+#: Fields whose value must be one of a fixed set, beyond being a string.
+_CHOICES: dict[str, frozenset[str]] = {
+    "kind": frozenset(("icecast", "shoutcast")),
+    "format": frozenset(FORMATS),
+    "archive_format": frozenset(("same", "flac", "wav", "mp3")),
+}
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]+")
+
+
+def _one_line(value: str) -> str:
+    """*value* with CR, LF and other control characters made spaces (#4697).
+
+    The show's name, genre and website go into SHOUTcast header lines, so a
+    line break in one would end the header there and start another the
+    presenter never wrote.
+    """
+    return _CONTROL.sub(" ", value).strip()
+
+
+def _rows(value: object) -> list[dict[str, Any]]:
+    """The dict rows of a saved list (``asdict`` keeps a tuple a tuple)."""
+    if not isinstance(value, (list, tuple)):
+        return []
+    return [row for row in value if isinstance(row, dict)]
+
+
+def _fits(default: object, value: object) -> bool:
+    if isinstance(default, bool) or isinstance(value, bool):
+        return isinstance(default, bool) and isinstance(value, bool)
+    if isinstance(default, float):
+        return isinstance(value, (int, float)) and math.isfinite(value)
+    return type(value) is type(default)
+
+
+def _typed_fields(cls: type, row: dict[str, Any]) -> dict[str, Any] | None:
+    """The scalar fields of *row* that fit *cls*; None when a required one is bad."""
+    kept: dict[str, Any] = {}
+    for spec in dataclasses.fields(cls):
+        if spec.default_factory is not dataclasses.MISSING:
+            continue  # the nested rows, read by the caller
+        required = spec.default is dataclasses.MISSING
+        if spec.name not in row:
+            if required:
+                return None
+            continue
+        value = row[spec.name]
+        fits = isinstance(value, str) if required else _fits(spec.default, value)
+        if fits and spec.name in _CHOICES:
+            fits = value in _CHOICES[spec.name]
+        if fits:
+            kept[spec.name] = value
+        elif required:
+            return None
+    return kept

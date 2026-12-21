@@ -108,7 +108,7 @@ def build_flow_view(tokens: list[CodeToken]) -> FlowView:
                         kind=TokenKind.TEXT,
                         is_code=False,
                         char=char,
-                        markup_offset=token.markup_start + i,
+                        markup_offset=token.char_markup_offset(i),
                         visible_offset=token.visible_start + i,
                         flow_start=pos,
                         flow_end=pos + 1,

@@ -34,7 +34,7 @@ from quill.core.storage import read_json, write_json_atomic
 
 _FILENAME = "github-accounts.json"
 _SCHEMA_VERSION = 1
-_LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+_LOGIN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _ACCOUNT_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 #: How an account was added. ``unknown`` is every account saved before 2026-11-08;
@@ -282,7 +282,11 @@ def save_github_account(
     normalized_host = _validated_host(host)
     normalized_login = login.strip()
     if not _LOGIN_RE.fullmatch(normalized_login):
-        raise GitHubAccountError("GitHub returned an invalid account name.")
+        raise GitHubAccountError(
+            f"QUILL cannot use the account name {normalized_login[:64]!r}. "
+            "Names may use letters, digits, hyphens, underscores and dots, "
+            "start with a letter or digit, and be at most 64 characters."
+        )
     token_value = token.strip()
     if not token_value:
         raise GitHubAccountError("Enter a GitHub token.")

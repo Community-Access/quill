@@ -500,7 +500,7 @@ class GitHubWorkbenchActionsMixin(
     def _do_options(self, _ref: Any, _row: object) -> None:
         from quill.ui.github_workbench_options import show_workbench_options
 
-        show_workbench_options(self.frame.frame)
+        show_workbench_options(self.frame.frame, self._say)
 
     def _do_list_speech(self, _ref: Any, _row: object) -> None:
         from quill.ui.list_speech_dialog import show_list_speech_editor

@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.inline_notes_list import NoteRow
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 
 __all__ = ["NotesListHost", "show_inline_notes_list"]
 
@@ -71,7 +71,7 @@ def show_inline_notes_list(
         ("On", 260),
         ("Kind", 100),
     )):
-        listing.InsertColumn(index, heading, width=width)
+        listing.InsertColumn(index, heading, width=dip(listing, width))
     sizer.Add(listing, 1, wx.EXPAND | wx.ALL, 10)
 
     buttons = wx.BoxSizer(wx.HORIZONTAL)

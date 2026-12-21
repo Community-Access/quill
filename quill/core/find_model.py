@@ -389,10 +389,19 @@ def all_matches(
     if compiled.pattern is None:
         return (), False
     matches: list[FindMatch] = []
+    line = 1
+    previous = line_start = 0
     for found in _iter_raw(compiled.pattern, text):
         if len(matches) >= max_matches:
             return tuple(matches), True
-        matches.append(_to_match(text, found.start(), found.end()))
+        start, end = found.span()
+        # Match starts are monotonic, including zero-width matches.
+        breaks = text.count("\n", previous, start)
+        if breaks:
+            line += breaks
+            line_start = text.rfind("\n", previous, start) + 1
+        previous = start
+        matches.append(FindMatch(start, end, text[start:end], line, start - line_start + 1))
     return tuple(matches), False
 
 
@@ -411,35 +420,35 @@ def context_sentence(text: str, match: FindMatch, *, max_chars: int = 120) -> st
     size centered on the match, with a leading/trailing ellipsis where text
     was cut.
     """
-    sent_start = 0
-    for i in range(match.start - 1, -1, -1):
-        if text[i] in _SENTENCE_BOUNDARIES or text[i] == "\n":
-            sent_start = i + 1
-            break
-    sent_end = len(text)
-    for j in range(match.end, len(text)):
-        if text[j] in _SENTENCE_BOUNDARIES:
-            sent_end = j + 1
-            break
-        if text[j] == "\n":
-            sent_end = j
-            break
-    sentence = _collapse(text[sent_start:sent_end])
-    if not sentence:
-        # The surrounding "sentence" was whitespace only -- searching for a
-        # space or a tab on an otherwise blank line. Returning "" would make
-        # the caller announce nothing at all, and a silent success is an
-        # accessibility failure (the acceptance book's own rubric): the
-        # listener cannot tell a found match from a failed search. Fall back
-        # to the position, which is always speakable.
-        return f"line {match.line}, column {match.column}"
-    if len(sentence) <= max_chars:
-        return sentence
+    # Never collapse an entire paragraph or a very large match just to speak a
+    # short excerpt. An unseen boundary means we need the centered window.
+    max_chars = max(1, max_chars)
+    if match.end - match.start <= max_chars:
+        left = max(0, match.start - max_chars)
+        right = min(len(text), match.end + max_chars)
+        boundaries = _SENTENCE_BOUNDARIES + "\n"
+        start = max(text.rfind(ch, left, match.start) for ch in boundaries) + 1
+        end = min(
+            (
+                pos + int(ch != "\n")
+                for ch in boundaries
+                if (pos := text.find(ch, match.end, right)) >= 0
+            ),
+            default=len(text),
+        )
+        if start >= left and end <= right:
+            sentence = _collapse(text[start:end])
+            if not sentence:
+                return f"line {match.line}, column {match.column}"
+            if len(sentence) <= max_chars:
+                return sentence
     center = (match.start + match.end) // 2
     window_start = max(0, center - max_chars // 2)
     window_end = min(len(text), window_start + max_chars)
     window_start = max(0, window_end - max_chars)
     window = _collapse(text[window_start:window_end])
+    if not window:
+        return f"line {match.line}, column {match.column}"
     prefix = "..." if window_start > 0 else ""
     suffix = "..." if window_end < len(text) else ""
     return f"{prefix}{window}{suffix}"

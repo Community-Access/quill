@@ -373,6 +373,10 @@ class ProjectTaskWindow(AgentWindow):
             self._hooks.announce(words.WAITING_ELSEWHERE)
 
     def _ask_now(self, waiting: _Waiting) -> None:
+        if waiting.future.done():
+            # Stop (or closing the window) already answered this question with
+            # "no" while its CallAfter was still queued: it must not open now.
+            return
         value = waiting.default
         try:
             value = waiting.ask()

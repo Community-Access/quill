@@ -394,6 +394,91 @@ def test_rows_update_in_place_and_keep_focus(controller: Any) -> None:
         window.Destroy()
 
 
+def _count_queue_reads(controller: Any, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Every read of the queue file, by the thread that made it."""
+    import threading
+
+    reads: list[str] = []
+    real = controller.queue._read
+
+    def read() -> dict[str, Any]:
+        reads.append(threading.current_thread().name)
+        return real()
+
+    monkeypatch.setattr(controller.queue, "_read", read)
+    return reads
+
+
+def test_the_periodic_refresh_reads_the_queue_off_the_ui_thread_once_at_a_time(
+    controller: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4709 row 6: the two-second tick used to read the queue file on the UI
+    thread. It now reads on the task pool, never two reads at once, and a read
+    begun before a newer one on the UI thread cannot put older rows back."""
+    import threading
+
+    from quill.ui.scribe_conversions_window import ScribeConversionsWindow
+
+    a, b = controller.queue.add([_job(), _job(file_name="b.pdf")])
+    window = ScribeConversionsWindow(None, controller)
+    submitted: list[tuple[Any, Any, Any]] = []
+
+    def background(work: Any, done: Any, failed: Any = None) -> None:
+        submitted.append((work, done, failed))
+
+    monkeypatch.setattr(controller, "_background", background)
+    reads = _count_queue_reads(controller, monkeypatch)
+    try:
+        window.tree.SelectItem(window._items[f"job:{b.id}"])
+        controller.queue.update(a.id, state=q.CONVERTING, stage="convert", format="docx")
+        reads.clear()
+        window._timer.Notify()  # what the two-second timer does
+        window._timer.Notify()
+        assert reads == [] and len(submitted) == 1  # nothing on the UI thread, one read
+        work, done, _failed = submitted[0]
+        result: list[Any] = []
+        worker = threading.Thread(target=lambda: result.append(work()), name="pool")
+        worker.start()
+        worker.join()
+        assert reads == ["pool"]
+        done(result[0])
+        assert window.tree.GetItemText(window._items[f"job:{a.id}"]).endswith("Converting: Word")
+        assert window._key_of(window.tree.GetSelection()) == f"job:{b.id}"  # selection kept
+        # The next tick may read again; a UI-thread refresh in between wins.
+        window._tick()
+        stale = controller.queue.snapshot()
+        controller.queue.remove(a.id)
+        window.refresh()
+        submitted[-1][1](stale)
+        assert f"job:{a.id}" not in window._items
+        # A failed read does not wedge the refresh.
+        window._tick()
+        submitted[-1][2](OSError("busy"))
+        window._tick()
+        assert len(submitted) == 4
+    finally:
+        window.Destroy()
+
+
+def test_moving_between_rows_does_not_read_the_queue_file(
+    controller: Any, isolated: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.ui.scribe_conversions_window import ScribeConversionsWindow
+
+    made, jobs = _named_set(controller, isolated, q.DONE, q.FAILED)
+    window = ScribeConversionsWindow(None, controller)
+    reads = _count_queue_reads(controller, monkeypatch)
+    try:
+        window.tree.SelectItem(window._items[f"job:{jobs[1].id}"])
+        assert "d1.pdf" in window.details.GetValue()
+        window.tree.SelectItem(window._items[f"set:{made.id}"])
+        assert "Folder:" in window.details.GetValue()
+        assert window.buttons["retry"]._quill_can_act is True  # one member failed
+        assert reads == []
+    finally:
+        window.Destroy()
+
+
 # ------------------------------------------------------ QUILL's entry points
 
 
@@ -419,12 +504,38 @@ def frame(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     made = Mixed(_source(isolated, "Report.docx"))
 
     class Recorder:
+        #: What convert_files answers: [] is Cancel in the Convert dialog.
+        queued: list = []
+
         def check_available(self) -> bool:
             return True
 
         def convert_files(self, paths: list, **kw: Any) -> list:
             made.calls.append(("convert_files", [p.name for p in paths], kw))
-            return []
+            made.sent = list(paths)
+            return list(self.queued)
+
+        def _background(self, work: Any, done: Any, failed: Any = None) -> None:
+            """The task pool: *work* on another thread, *done* back here."""
+            import threading
+
+            result: list[Any] = []
+            errors: list[BaseException] = []
+
+            def run() -> None:
+                try:
+                    result.append(work())
+                except Exception as error:  # noqa: BLE001
+                    errors.append(error)
+
+            worker = threading.Thread(target=run, name="scribe-pool")
+            worker.start()
+            worker.join()
+            made.calls.append(("_background",))
+            if errors:
+                failed(errors[0])
+            else:
+                done(result[0])
 
         def __getattr__(self, name: str) -> Any:
             return lambda *a, **k: made.calls.append((name, a, k))
@@ -468,7 +579,56 @@ def test_a_markdown_document_goes_as_text_when_pandoc_is_missing(
     frame.document.path = isolated / "notes.md"
     frame.document.path.write_text("# Hi")
     frame.scribe_convert_this()
-    assert frame.calls[0][1] == ["notes.txt"]
+    assert frame.calls[1][1] == ["notes.txt"]
+
+
+def test_exporting_a_markdown_document_runs_pandoc_off_the_ui_thread_and_leaves_no_copy(
+    frame: Any, isolated: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4709 row 7: Pandoc ran on the UI thread, and the copy it made stayed in
+    the temporary folder for good. It now runs on the task pool, and the copy
+    goes at once on Cancel (the runner removes it after the upload otherwise)."""
+    import threading
+
+    import quill.core.external_tools as tools
+    import quill.io.pandoc as pandoc
+
+    temp = isolated / "temp"
+    temp.mkdir()
+    monkeypatch.setattr("tempfile.tempdir", str(temp))
+    monkeypatch.setattr(
+        tools, "get_external_tool_status", lambda _n: type("S", (), {"installed": True})()
+    )
+    ran_on: list[str] = []
+
+    def fake_pandoc(source: Path, target: Path, **_kw: Any) -> None:
+        ran_on.append(threading.current_thread().name)
+        target.write_bytes(b"PK fake docx")
+
+    monkeypatch.setattr(pandoc, "convert_file_with_pandoc", fake_pandoc)
+    frame.document.path = isolated / "notes.md"
+    frame.document.path.write_text("# Hi")
+    frame.scribe_export()
+    assert ran_on == ["scribe-pool"]
+    assert frame.calls[0] == ("_background",)
+    assert frame.calls[1] == (
+        "convert_files",
+        ["notes.docx"],
+        {"app_formats": ["pdf"], "open_as": "", "title": "notes"},
+    )
+    assert not frame.sent[0].exists() and list(temp.iterdir()) == []  # cancelled: gone
+
+    # Queued, the copy stays for the upload; removing the job removes it.
+    type(frame._scribe()).queued = [q.Job()]
+    frame.scribe_export()
+    assert frame.sent[0].exists()
+    from quill.ui.scribe_job_commands import ScribeJobCommands
+
+    owner = type("C", (ScribeJobCommands,), {})()
+    owner.queue = q.FamilyQueue(isolated / "q")
+    (job,) = owner.queue.add([q.Job(source_path=str(frame.sent[0]))])
+    owner.remove(job.id)
+    assert list(temp.iterdir()) == [] and frame.document.path.exists()
 
 
 def test_the_commands_go_to_the_shared_controller(frame: Any) -> None:

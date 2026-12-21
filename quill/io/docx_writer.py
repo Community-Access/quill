@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from quill.core.highlights import docx_highlight_member
-from quill.io.docx_math import omml_fragment_for_latex, split_math_segments
+from quill.io.docx_math import convert_equations, omml_fragment_for_latex, split_math_segments
 from quill.io.docx_properties import (
     DocxProperties,
     apply_properties,
@@ -151,6 +151,17 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
     }
 
     out = docx.Document()
+    keys = list(
+        dict.fromkeys(
+            (part.content, part.display)
+            for para in document.paragraphs
+            for span in para.spans
+            if "$$" in span.text or "\\(" in span.text
+            for part in split_math_segments(span.text)
+            if part.is_math
+        )
+    )
+    batch = convert_equations(keys) if len(keys) > 1 else None
 
     def add_paragraph(paragraph: RichParagraph) -> None:
         para = out.add_paragraph()
@@ -177,7 +188,11 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
             span_runs = []
             for segment in split_math_segments(span.text):
                 if segment.is_math:
-                    fragment = omml_fragment_for_latex(segment.content, display=segment.display)
+                    fragment = (
+                        batch.get((segment.content, segment.display))
+                        if batch is not None
+                        else omml_fragment_for_latex(segment.content, display=segment.display)
+                    )
                     if fragment is not None:
                         from docx.oxml import parse_xml
 

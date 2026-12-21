@@ -163,6 +163,39 @@ def _run(
     stem: str,
     cleanup_source: bool,
 ) -> None:
+    """Confirm, then export; a temp source is removed on every path (#4705 row 9).
+
+    The background work removes it once the export finishes. Any way out before
+    that -- a declined destination or cost prompt, no targets, an error -- would
+    leave the unsaved document's text sitting in %TEMP%, so it is removed here.
+    """
+    submitted = False
+    try:
+        submitted = _confirm_and_submit(
+            frame,
+            request,
+            read_source=read_source,
+            out_dir=out_dir,
+            stem=stem,
+            cleanup_source=cleanup_source,
+        )
+    finally:
+        if cleanup_source and not submitted:
+            import shutil
+
+            shutil.rmtree(read_source.parent, ignore_errors=True)
+
+
+def _confirm_and_submit(
+    frame: Any,
+    request: TranslatedSpeechRequest,
+    *,
+    read_source: Path,
+    out_dir: Path,
+    stem: str,
+    cleanup_source: bool,
+) -> bool:
+    """Ask what must be asked, then hand the export to a worker. True once handed over."""
     from quill.core.speech.chapter_assemble import ChapterAssembleOptions
     from quill.core.speech.voice_blacklist import load_blacklist, save_blacklist
     from quill.ui.batch_speech_runner import (
@@ -188,11 +221,11 @@ def _run(
 
     if not confirm_translation_destination(frame, req):  # C220-C222 (#4695)
         frame._set_status("Translated speech export cancelled")
-        return
+        return False
     for_language = _build_translator(req)
     if for_language is None:
         frame._set_status("No translation targets selected")
-        return
+        return False
 
     # Cost surfacing (roadmap §7): the document character count is known exactly here,
     # so the combined translation + TTS estimate is precise. Confirm before metered work.
@@ -209,7 +242,7 @@ def _run(
         char_count=char_count,
     ):
         frame._set_status("Translated speech export cancelled")
-        return
+        return False
 
     def opts(_sound_path: Path | None = None) -> ChapterAssembleOptions:
         from quill.core.speech.document_speech import DEFAULT_CHUNK_CHARS
@@ -266,3 +299,4 @@ def _run(
         notify_on_error=True,
         notification_category="speech",
     )
+    return True

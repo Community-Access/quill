@@ -16,11 +16,13 @@ editor is seen to use. Preview Blocks shows what the site makes of the result.
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from quill.core.wordpress import custom_field_shapes as shapes
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.block_catalog import Field, assign_access_keys
 from quill.core.wordpress.blocks import Block
@@ -32,6 +34,7 @@ from quill.core.wordpress.contrast import (
     nearest_colour_name,
     rating,
 )
+from quill.core.wordpress.custom_fields import FieldValueError
 
 __all__ = [
     "Preset",
@@ -383,18 +386,55 @@ def _restyle(block: Block, old: Mapping[str, Any]) -> None:
     block.inner_html = block.inner_html.replace(markup, new_markup, 1)
 
 
+#: Answers WordPress writes into the markup itself: as a class name, or as an
+#: inline style (column width, spacer height). A quote, angle bracket or style
+#: separator in one would break out of the attribute it is written into (#4697).
+_MARKUP_KEYS = {"align", "textAlign", "textColor", "backgroundColor", "fontSize", "width", "height"}
+_UNSAFE_MARKUP = re.compile(r"[\"'<>;{}\\&]|/\*")
+
+
+def _acceptable(key: str, value: Any) -> bool:
+    """False for an answer that cannot be stored safely: nan, infinity, or unsafe markup."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return False
+    if isinstance(value, str) and key in _MARKUP_KEYS and _UNSAFE_MARKUP.search(value):
+        return False
+    return True
+
+
 def apply_settings(block: Block, answers: Mapping[str, Any]) -> None:
-    """Put the form's answers into the block's attributes, and its classes to match."""
+    """Put the form's answers into the block's attributes, and its classes to match.
+
+    An answer that cannot be stored -- a number that is not one, nan or infinity,
+    or a class or style value carrying a quote, angle bracket or style separator --
+    keeps the block's previous value.
+    """
     old = dict(block.attrs)
     attrs = dict(block.attrs)
     for key, value in answers.items():
         before = old.get(key)
-        if isinstance(before, (int, float)) and not isinstance(before, bool):
-            if isinstance(value, str):
-                try:
-                    value = int(value) if isinstance(before, int) else float(value)
-                except ValueError:
-                    value = before
+        if (block.name, key) in (
+            ("core/spacer", "height"),
+            ("core/column", "width"),
+        ) and value not in (None, ""):
+            if not isinstance(value, str) or not re.fullmatch(
+                r"0|(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                r"(?:px|em|rem|%|vh|vw|pt|cm|mm|in|ch|vmin|vmax)",
+                value.strip(),
+                re.I,
+            ):
+                continue
+            value = value.strip()
+        elif isinstance(before, (int, float)) and not isinstance(before, bool):
+            kind = "integer" if isinstance(before, int) else "number"
+            try:
+                value = shapes.coerce({"type": kind}, value, key)
+            except FieldValueError:
+                continue
+            if value is None:
+                continue
+        if not _acceptable(key, value):
+            value = before
         if value is None or value == "":
             attrs.pop(key, None)
         else:

@@ -95,6 +95,22 @@ def read_saved_text(original_path: str) -> str | None:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
+def _safe_to_compare(original_path: str) -> bool:
+    """Whether the saved file can be read without risking a network stall.
+
+    Startup recovery compares every snapshot with its saved file on the launch
+    path. A file on a share, a mapped or removable drive can block for the SMB
+    timeout when it is offline, once per document (#2996), so it is not
+    probed: the snapshot is still offered, just without the comparison.
+    """
+    from quill.core.recent import safe_to_probe
+
+    try:
+        return safe_to_probe(original_path)
+    except (OSError, ValueError):
+        return False
+
+
 def _modified_at(path: Path) -> float | None:
     try:
         return path.stat().st_mtime
@@ -110,6 +126,8 @@ def compare_with_saved(text: str, original_path: str, copied_at: float | None) -
     """
     if not original_path:
         return ""
+    if not _safe_to_compare(original_path):
+        return ""  # an offline share would stall the launch; say nothing untrue
     saved_path = Path(original_path)
     saved_at = _modified_at(saved_path)
     if saved_at is None:
@@ -147,6 +165,8 @@ def worth_offering(snapshot: Path, original_path: str | None) -> bool | None:
         return None
     if not original_path:
         return True
+    if not _safe_to_compare(original_path):
+        return None  # cannot say without waiting on a network path (#2996)
     if not Path(original_path).exists():
         return True
     saved = read_saved_text(original_path)

@@ -34,6 +34,7 @@ from quill.ui.dialog_contract import (
     set_accessible_name,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.export_failure import report_export_failure
 from quill.ui.keymap_migration_notice import migration_message
 from quill.ui.main_frame_keymap_import import KeymapImportMixin
 
@@ -69,7 +70,11 @@ class KeymapIoMixin(KeymapImportMixin):
             if self._show_modal_dialog(dialog, "Export keymap") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
-        export_keymap(target, self.keymap)
+        try:
+            export_keymap(target, self.keymap)
+        except OSError as exc:
+            report_export_failure(self, target, exc, "Export keymap")
+            return
         self._set_status(f"Exported keymap to {target.name}")
 
     def open_share_export_dialog(self) -> None:
@@ -155,15 +160,19 @@ class KeymapIoMixin(KeymapImportMixin):
         kind_choice.Bind(wx.EVT_RADIOBOX, sync_private)
         sync_private()
 
-        if self._show_modal_dialog(dialog, "Export and Back Up") != wx.ID_OK:
-            self._set_status("Export cancelled")
-            return
-        profile_mode = kind_choice.GetSelection() == 0
+        try:
+            if self._show_modal_dialog(dialog, "Export and Back Up") != wx.ID_OK:
+                self._set_status("Export cancelled")
+                return
+            profile_mode = kind_choice.GetSelection() == 0
+            selected_ids = [
+                offers[index].id for index in range(len(offers)) if chooser.IsChecked(index)
+            ]
+            name = name_field.GetValue().strip() or "My QUILL setup"
+        finally:
+            # _show_modal_dialog ends the dialog but never destroys it.
+            dialog.Destroy()
         kind = KIND_PROFILE if profile_mode else KIND_BACKUP
-        selected_ids = [
-            offers[index].id for index in range(len(offers)) if chooser.IsChecked(index)
-        ]
-        name = name_field.GetValue().strip() or "My QUILL setup"
         if not selected_ids:
             self._set_status("Select at least one section to export")
             return
@@ -293,12 +302,15 @@ class KeymapIoMixin(KeymapImportMixin):
             root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         dialog.SetSizerAndFit(root)
-        if self._show_modal_dialog(dialog, "Import and Restore") != wx.ID_OK:
-            self._set_status("Import cancelled")
-            return
-        selected_ids = [
-            sections[index][0] for index in range(len(sections)) if chooser.IsChecked(index)
-        ]
+        try:
+            if self._show_modal_dialog(dialog, "Import and Restore") != wx.ID_OK:
+                self._set_status("Import cancelled")
+                return
+            selected_ids = [
+                sections[index][0] for index in range(len(sections)) if chooser.IsChecked(index)
+            ]
+        finally:
+            dialog.Destroy()
         if not selected_ids:
             self._set_status("Select at least one section to import")
             return
@@ -351,10 +363,13 @@ class KeymapIoMixin(KeymapImportMixin):
         apply_modal_ids(dlg, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         dlg.SetSizer(root)
 
-        if self._show_modal_dialog(dlg, "Export Keyboard Pack") != wx.ID_OK:
-            return
-        name = name_ctrl.GetValue().strip() or pack_name
-        description = desc_ctrl.GetValue().strip()
+        try:
+            if self._show_modal_dialog(dlg, "Export Keyboard Pack") != wx.ID_OK:
+                return
+            name = name_ctrl.GetValue().strip() or pack_name
+            description = desc_ctrl.GetValue().strip()
+        finally:
+            dlg.Destroy()
 
         default_file = name.replace(" ", "-").lower() + KQP_EXTENSION
         with wx.FileDialog(
@@ -369,7 +384,11 @@ class KeymapIoMixin(KeymapImportMixin):
             target = Path(file_dlg.GetPath())
         if target.suffix.lower() != KQP_EXTENSION:
             target = target.with_suffix(KQP_EXTENSION)
-        export_keyboard_pack(target, self.keymap, name=name, description=description)
+        try:
+            export_keyboard_pack(target, self.keymap, name=name, description=description)
+        except OSError as exc:
+            report_export_failure(self, target, exc, "Export keyboard pack")
+            return
         self._set_status(f"Exported keyboard pack to {target.name}")
 
     def import_keyboard_pack_file(self) -> None:

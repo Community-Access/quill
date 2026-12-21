@@ -17,6 +17,7 @@ import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.speech.chapters import Chapter
@@ -91,9 +92,9 @@ def _read_mp3(path: Path) -> BookFile:
         return ""
 
     comment = ""
-    comms = id3.getall("COMM")
-    if comms and comms[0].text:
-        comment = str(comms[0].text[0])
+    comm = _book_comment(id3)
+    if comm is not None and comm.text:
+        comment = str(comm.text[0])
     tags = AudioMetadata(
         title=text("TIT2"),
         artist=text("TPE1"),
@@ -166,6 +167,20 @@ def _read_mp4(path: Path) -> BookFile:
     return BookFile(path=path, tags=tags, chapters=chapters, total_ms=total_ms)
 
 
+def _book_comment(id3: Any) -> Any:
+    """The one COMM frame the book's Comment field shows and replaces.
+
+    The comment with no description, in whatever language. A described COMM
+    frame -- iTunes' gapless ``iTunSMPB`` and ``iTunNORM``, a named note --
+    is not the user's comment: it is neither shown nor replaced, and saving
+    keeps it (#3305, #2877).
+    """
+    for frame in id3.getall("COMM"):
+        if not frame.desc:
+            return frame
+    return None
+
+
 def save_mp3_book(book: BookFile) -> None:
     """Write the book's tags + chapters back onto its MP3 **in place**.
 
@@ -193,7 +208,9 @@ def save_mp3_book(book: BookFile) -> None:
     except ID3NoHeaderError:
         id3 = ID3()
     values = {
-        "TIT2": (TIT2, book.tags.title or book.tags.album),
+        # An empty title stays empty (#3305): filling it from the album wrote
+        # text the person had just removed.
+        "TIT2": (TIT2, book.tags.title),
         "TPE1": (TPE1, book.tags.artist),
         "TALB": (TALB, book.tags.album),
         "TPE2": (TPE2, book.tags.album_artist),
@@ -205,8 +222,13 @@ def save_mp3_book(book: BookFile) -> None:
             id3.setall(key, [frame_cls(encoding=3, text=[value])])
         else:
             id3.delall(key)
+    # Only the comment the field shows changes; clearing the field removes it.
+    old = _book_comment(id3)
+    if old is not None:
+        del id3[old.HashKey]
     if book.tags.comment.strip():
-        id3.setall("COMM", [COMM(encoding=3, lang="eng", desc="", text=[book.tags.comment])])
+        lang, desc = (old.lang, old.desc) if old is not None else ("eng", "")
+        id3.add(COMM(encoding=3, lang=lang, desc=desc, text=[book.tags.comment]))
     id3.save(str(book.path), v2_version=3)
     # Chapters go through the shared CHAP/CTOC writer (idempotent, preserves tags).
     write_mp3_chapters(book.path, book.chapters)

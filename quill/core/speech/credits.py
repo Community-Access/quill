@@ -39,8 +39,14 @@ def synthesize_credit_files(
     spec: Any,
     options: Any,
     work_dir: Path,
+    *,
+    pronunciation_dictionaries: list[Any] | None = None,
 ) -> tuple[Path, Path]:
     """Synthesize the two credit chapters as WAVs under *work_dir*.
+
+    *pronunciation_dictionaries* is the run's resolved active set, the same one
+    the body chapters are spoken with, so a title, author or narrator name is
+    pronounced in the credits the way it is in the book (#3326).
 
     Returns ``(opening_wav, closing_wav)``. Raises the pipeline's own errors on
     failure — the caller treats credits as best-effort and logs a note.
@@ -57,7 +63,12 @@ def synthesize_credit_files(
         source.write_text(text + "\n", encoding="utf-8")
         out_wav = work_dir / f"{stem}.wav"
         synthesize_document_to_chaptered_file(
-            source, out_wav, spec, options, work_dir=work_dir / f"w_{stem}"
+            source,
+            out_wav,
+            spec,
+            options,
+            work_dir=work_dir / f"w_{stem}",
+            pronunciation_dictionaries=pronunciation_dictionaries,
         )
         outputs.append(out_wav)
     return outputs[0], outputs[1]

@@ -508,6 +508,19 @@ class PodcastManagerDialog(
         return unheard_count_for_folder(self._library, folder_id)
 
     def refresh_tree(self) -> None:
+        # Frozen, with the same node reselected and focus kept (manager_tree_state).
+        from quill.ui.podcasts.manager_tree_state import rebuilding_tree
+
+        with rebuilding_tree(self):
+            self._rebuild_tree()
+        if not self._library.shows:
+            say_status(
+                self._status,
+                "No podcasts yet. Press Add Podcast to find one, add by feed URL, or import OPML.",
+                self._announce,
+            )
+
+    def _rebuild_tree(self) -> None:
         self._tree.DeleteAllItems()
         self._tree_item_show.clear()
         self._tree_item_folder.clear()
@@ -565,12 +578,6 @@ class PodcastManagerDialog(
 
         add_folder_children(root, None)
         self._tree.ExpandAll()
-        if not self._library.shows:
-            say_status(
-                self._status,
-                "No podcasts yet. Press Add Podcast to find one, add by feed URL, or import OPML.",
-                self._announce,
-            )
 
     def _selected_show_id(self) -> str | None:
         item = self._tree.GetSelection()
@@ -587,6 +594,8 @@ class PodcastManagerDialog(
         return self._tree_item_folder.get(key)
 
     def _on_tree_selection(self, _event: object) -> None:
+        if getattr(self, "_tree_rebuilding", False):
+            return  # the rebuild's own events; rebuilding_tree settles the list
         if self._maybe_fill_virtual_selection():
             self._sync_episode_sort_choice()
             return
@@ -891,9 +900,12 @@ class PodcastManagerDialog(
         self._play_selected()
 
     def _play_selected(self) -> None:
-        show = self._current_show
         episode = self._selected_episode()
-        if show is None or episode is None:
+        if episode is None:
+            return
+        # A cross-show view has no current show: each row plays from its own.
+        show = self._show_for_selected_episode(self._episodes.GetFirstSelected())
+        if show is None:
             return
         self._play_episode(show, episode, resume_ms=episode.position_ms)
 

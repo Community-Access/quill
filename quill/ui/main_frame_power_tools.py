@@ -58,6 +58,7 @@ from quill.ui.main_frame_clipboard_collector import ClipboardCollectorMixin
 from quill.ui.main_frame_line_break import LineBreakMixin
 from quill.ui.main_frame_read_only import ReadOnlyGuardMixin
 from quill.ui.main_frame_special_character import SpecialCharacterMixin
+from quill.ui.rename_target import resolve_rename_target
 
 
 class PowerToolsActionsMixin(
@@ -776,9 +777,9 @@ class PowerToolsActionsMixin(
         new_name = new_name.strip()
         if not new_name or new_name == current.name:
             return
-        target = current.with_name(new_name)
-        if target.exists():
-            self._set_status(f"A file named {new_name} already exists")
+        target, refusal = resolve_rename_target(current, new_name)
+        if target is None:
+            self._set_status(refusal)
             return
         try:
             current.rename(target)
@@ -1024,8 +1025,10 @@ class PowerToolsActionsMixin(
         """Apply the line-break-preservation transform (#257 nl2br)."""
         from quill.core.markdown_extensions import apply_nl2br
 
+        # The breaks are written in the user's chosen spelling (#3058).
+        style = getattr(self.settings, "markdown_hard_break_style", "backslash")
         self._power_tools_transform_selection_or_document(
-            apply_nl2br, "Preserved single line breaks"
+            lambda text: apply_nl2br(text, style), "Preserved single line breaks"
         )
 
     def read_markdown_status(self) -> None:

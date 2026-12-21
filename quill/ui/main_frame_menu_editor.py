@@ -11,6 +11,8 @@ for the menu-build customization pass. Extracted verbatim from
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from quill.core.menu_customization import TOP_MENU_DEFS as _TOP_MENU_DEFS
 from quill.core.menu_customization import (
     MenuCustomization,
@@ -44,7 +46,6 @@ class MenuEditorMixin:
 
         # Discover menu items from the currently built menu bar
         menu_items_by_menu: dict[str, list[tuple[str, str]]] = {}
-        context_menu_items: list[tuple[str, str]] = []
 
         try:
             menu_bar = self.frame.GetMenuBar()
@@ -61,9 +62,6 @@ class MenuEditorMixin:
                         items = self._discover_menu_items(menu)
                         if items:
                             menu_items_by_menu[menu_key] = items
-
-                # Discover context menu items (we'll build a temporary one)
-                context_menu_items = self._discover_context_menu_items()
         except Exception:
             # If discovery fails, continue with empty item lists
             pass
@@ -72,9 +70,12 @@ class MenuEditorMixin:
         all_item_keys = set()
         for items in menu_items_by_menu.values():
             all_item_keys.update(key for key, _ in items)
-        all_item_keys.update(key for key, _ in context_menu_items)
 
         working.reconcile(set(default_keys), all_item_keys)
+
+        # Reset lives on the first tab but resets every tab's working copy, so
+        # each later tab registers a callback to redraw itself afterwards.
+        reset_listeners: list[Callable[[], None]] = []
 
         with wx.Dialog(
             self.frame, title="Customize Menus", size=dip_size(self.frame, 720, 560)
@@ -84,7 +85,7 @@ class MenuEditorMixin:
                 wx.StaticText(
                     dialog,
                     label=(
-                        "Customize menus, menu items, and the context menu. "
+                        "Customize top-level menus and menu items. "
                         "Changes apply when you choose Save."
                     ),
                 ),
@@ -99,19 +100,26 @@ class MenuEditorMixin:
             # Tab 1: Top-level menus
             top_panel = wx.Panel(notebook)
             self._build_top_menu_editor_tab(
-                top_panel, wx, working, default_keys, default_labels, dialog
+                top_panel, wx, working, default_keys, default_labels, dialog, reset_listeners
             )
             notebook.AddPage(top_panel, "Top-Level Menus")
 
             # Tab 2: Menu items
             items_panel = wx.Panel(notebook)
             self._build_menu_items_editor_tab(
-                items_panel, wx, working, default_keys, default_labels, menu_items_by_menu, dialog
+                items_panel,
+                wx,
+                working,
+                default_keys,
+                default_labels,
+                menu_items_by_menu,
+                dialog,
+                reset_listeners,
             )
             notebook.AddPage(items_panel, "Menu Items")
 
-            # The context-menu tab is not offered: its rows are a fixed
-            # placeholder list that no context menu reads (#2693).
+            # The context-menu tab is not offered: no context menu reads a
+            # customization, so listing one would pretend to apply (#2693).
 
             outer.Add(notebook, 1, wx.EXPAND | wx.ALL, 8)
 
@@ -120,7 +128,8 @@ class MenuEditorMixin:
                 outer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
             ok_button = dialog.FindWindow(wx.ID_OK)
             if ok_button is not None:
-                ok_button.SetLabel("&Save")
+                # No access key: S belongs to Show/Hide here; Save answers Enter (#4690/27).
+                ok_button.SetLabel("Save")
             apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
             dialog.SetSizer(outer)
             dialog.CentreOnParent()
@@ -171,24 +180,6 @@ class MenuEditorMixin:
         id_to_command = {int(v): k for k, v in self._command_to_menu_id_map().items()}
         return id_to_command.get(int(item_id))
 
-    def _discover_context_menu_items(self) -> list[tuple[str, str]]:
-        """Discover context menu items by building a temporary context menu."""
-        items: list[tuple[str, str]] = []
-        # Return a hardcoded list of common context menu items for now
-        # In a real implementation, we'd build the actual context menu
-        # and discover items from it
-        items = [
-            ("edit.undo", "Undo"),
-            ("edit.redo", "Redo"),
-            ("edit.cut", "Cut"),
-            ("edit.copy", "Copy"),
-            ("edit.copy_with_source", "Copy With Source"),
-            ("edit.paste", "Paste"),
-            ("edit.select_all", "Select All"),
-            ("edit.select_line", "Select Line"),
-        ]
-        return items
-
     def _build_top_menu_editor_tab(
         self,
         panel: object,
@@ -197,6 +188,7 @@ class MenuEditorMixin:
         default_keys: list[str],
         default_labels: dict[str, str],
         dialog: object,
+        reset_listeners: list[Callable[[], None]] | None = None,
     ) -> None:
         """Build the top-level menus editor tab."""
         outer = wx.BoxSizer(wx.VERTICAL)
@@ -298,6 +290,9 @@ class MenuEditorMixin:
         def _on_reset(_event: object) -> None:
             working.reset()
             _refresh()
+            for refresh_other_tab in reset_listeners or ():
+                refresh_other_tab()
+            self._set_status("Menus reset to factory defaults. Choose Save to apply.")
 
         up_btn.Bind(wx.EVT_BUTTON, _on_up)
         down_btn.Bind(wx.EVT_BUTTON, _on_down)
@@ -317,6 +312,7 @@ class MenuEditorMixin:
         default_labels: dict[str, str],
         menu_items_by_menu: dict[str, list[tuple[str, str]]],
         dialog: object,
+        reset_listeners: list[Callable[[], None]] | None = None,
     ) -> None:
         """Build the menu items editor tab."""
 
@@ -494,6 +490,9 @@ class MenuEditorMixin:
         down_btn.Bind(wx.EVT_BUTTON, _on_down)
         rename_btn.Bind(wx.EVT_BUTTON, _on_rename)
         hide_btn.Bind(wx.EVT_BUTTON, _on_hide)
+
+        if reset_listeners is not None:
+            reset_listeners.append(lambda: (_refresh_menu_list(), _refresh_item_list()))
 
         panel.SetSizer(outer)
         _refresh_menu_list()

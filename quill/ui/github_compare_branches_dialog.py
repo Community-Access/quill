@@ -25,7 +25,7 @@ from quill.core.github import compare_words
 from quill.core.github.items_provider import GitHubBranchComparison, GitHubItemsError
 from quill.ui.change_walk_keys import bind_change_walk
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 from quill.ui.github_items_view import pull_diff_file_label, render_pull_file_diff
 from quill.ui.spoken_name import set_spoken_name
 
@@ -81,6 +81,9 @@ class GitHubCompareBranchesDialog:
             "GitHub gives at most 250; the tab says when there are more."
         )
         self._commits_list.SetName(f"Commits {comparison.head} has that {comparison.base} does not")
+        set_spoken_name(
+            self._commits_list, f"Commits {comparison.head} has that {comparison.base} does not"
+        )
         self._fill_commit_page(
             notebook,
             ahead_page,
@@ -171,7 +174,7 @@ class GitHubCompareBranchesDialog:
         """Fill one page of commits, newest first: SHA, author, date, first line."""
         wx = self._wx
         for i, col in enumerate(("SHA", "Author", "Date", "Message")):
-            listing.InsertColumn(i, col, width=170 if col == "Message" else 110)
+            listing.InsertColumn(i, col, width=dip(listing, 170 if col == "Message" else 110))
         for commit in commits:
             idx = listing.InsertItem(listing.GetItemCount(), commit.short_sha)
             listing.SetItem(idx, 1, commit.author)

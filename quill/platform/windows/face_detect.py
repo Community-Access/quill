@@ -166,10 +166,15 @@ class FaceDetector:
             statics = self._runtime.factory(
                 "Windows.Media.FaceAnalysis.FaceDetector", _IID_FACE_STATICS
             )
-        except OSError as error:
+        except (OSError, ValueError) as error:
             raise FaceDetectionError(
                 f"Windows face detection is not available on this computer: {error}"
             ) from error
+        if not statics:
+            # #3409: a Windows without the component answers with an error code
+            # and no factory, not an exception; calling through that NULL used to
+            # raise ValueError and end the watcher thread without a word.
+            raise FaceDetectionError("Windows face detection is not available on this computer.")
         try:
             supported = ctypes.c_bool(False)
             _method(statics, 9, POINTER(ctypes.c_bool))(byref(supported))
@@ -181,13 +186,16 @@ class FaceDetector:
                 self._detector = _wait(operation)
             finally:
                 _release(operation)
-        except OSError as error:
+        except (OSError, ValueError) as error:
             raise FaceDetectionError(f"Could not start the face detector: {error}") from error
         finally:
             _release(statics)
         self._bitmaps = self._runtime.factory(
             "Windows.Graphics.Imaging.SoftwareBitmap", _IID_BITMAP_FACTORY
         )
+        if not self._bitmaps:
+            self.close()
+            raise FaceDetectionError("Windows image support for face detection is not available.")
 
     def close(self) -> None:
         _release(getattr(self, "_detector", None))

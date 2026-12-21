@@ -29,6 +29,21 @@ CAST_FILE_COMMANDS: tuple[tuple[str, str, str], ...] = (
         "Copy Files to a Drive or Folder...",
         "podcast_copy_files_to_folder",
     ),
+    (
+        "podcasts.export_listening_queue",
+        "Export Listening Queue...",
+        "podcast_export_listening_queue",
+    ),
+    (
+        "podcasts.export_listening_notes",
+        "Export Listening Notes...",
+        "podcast_export_listening_notes",
+    ),
+    (
+        "podcasts.pinned_playback",
+        "Pinned Listening...",
+        "podcast_open_pinned_playback",
+    ),
     ("podcasts.hide_episode", "Hide Episode", "podcast_hide_episode"),
     ("podcasts.show_hidden_episodes", "Show Hidden Episodes...", "podcast_show_hidden_episodes"),
     ("podcasts.start_over", "Start from the Beginning", "podcast_start_over"),
@@ -40,6 +55,9 @@ _EDIT_ROWS: tuple[tuple[str, str], ...] = (
     ("Copy &Files", "podcasts.copy_files"),
     ("Copy &All Files", "podcasts.copy_all_files"),
     ("Copy Files to a D&rive or Folder...", "podcasts.copy_files_to_folder"),
+    ("Export Listening &Queue...", "podcasts.export_listening_queue"),
+    ("Export Listening &Notes...", "podcasts.export_listening_notes"),
+    ("Pinned &Listening...", "podcasts.pinned_playback"),
 )
 
 
@@ -90,6 +108,53 @@ class CastFileCommandsMixin:
         from quill.ui.podcasts.copy_files import copy_files_to_folder
 
         return copy_files_to_folder(self)
+
+    def podcast_export_listening_queue(self) -> bool:
+        """Export the current Cast queue as an ordered XSPF playlist."""
+        from quill.ui.podcasts.copy_files import export_listening_queue
+
+        return export_listening_queue(self)
+
+    def podcast_export_listening_notes(self) -> bool:
+        """Export timestamped Cast listening notes as Markdown or accessible HTML."""
+        from datetime import UTC, datetime
+
+        from quill.core.listening_notes import ListeningNote
+        from quill.core.podcasts.episode_notes import load_episode_notes
+        from quill.ui.podcasts.listening_notes_export import export_listening_notes
+
+        notes: list[ListeningNote] = []
+        for note in load_episode_notes():
+            show = self._podcast_library.find_show(note.show_id)
+            episode = show.find_episode(note.episode_guid) if show is not None else None
+            if episode is None:
+                continue
+            notes.append(
+                ListeningNote(
+                    identity=f"{note.show_id}:{note.episode_guid}:{note.note_id}",
+                    source_title=show.title,
+                    source_kind="podcast",
+                    position_ms=note.position_ms,
+                    text=note.text or "Bookmark",
+                    created_at=(
+                        datetime.fromisoformat(note.created_at)
+                        if note.created_at
+                        else datetime.now(UTC)
+                    ),
+                    replay_url=episode.audio_url,
+                    recording_path=episode.downloaded_path,
+                )
+            )
+        if not notes:
+            self._announce("No podcast listening notes to export.")
+            return False
+        return export_listening_notes(self, notes)
+
+    def podcast_open_pinned_playback(self) -> None:
+        """Open the named pinned listening-slot manager."""
+        from quill.ui.pinned_playback_ui import open_pinned_playback
+
+        open_pinned_playback(self.frame, announce=self._announce)
 
     def podcast_hide_episode(self) -> None:
         """Hide Episode on the selected episode row (or rows)."""

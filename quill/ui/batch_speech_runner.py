@@ -33,6 +33,14 @@ class _BookStepDone(Exception):
     """Internal: the book step already finished on another path (library mode)."""
 
 
+class _RunStopped(Exception):
+    """Internal: Cancel arrived mid-document, so the document in flight stops (#2379)."""
+
+
+class _ChapterReviewFailed(Exception):
+    """Internal: the chapter-review dialog failed -- a failure, never a cancel (#3602)."""
+
+
 _ENGINE_OPTIONS = [
     ("Windows (SAPI 5)", "sapi5"),
     ("DECtalk", "dectalk"),
@@ -590,16 +598,17 @@ def _make_temp_root(req: BatchSpeechRequest) -> Path:
 
 
 def _prompt_chapter_plan_sync(
-    frame: Any, audio_files: list[Path]
+    frame: Any, audio_files: list[Path], cancel_event: threading.Event | None = None
 ) -> list[tuple[str, list[str]]] | None | object:
     """Show the chapter editor on the UI thread and block until the user closes it.
 
-    Returns the edited ``(title, [paths])`` plan, or ``None`` when the user cancels.
-    Runs from the background task, so it marshals the modal to the UI thread via
-    ``CallAfter`` and waits on an event for the result. A sentinel is unnecessary:
-    the dialog always yields a plan or None, both meaningful to the caller.
+    Returns the edited ``(title, [paths])`` plan, or ``None`` when the user cancels
+    (or the run is cancelled while waiting). Runs from the background task, so it
+    marshals the modal to the UI thread via ``CallAfter`` and waits on an event for
+    the result. A dialog that fails to open or show raises
+    :class:`_ChapterReviewFailed` instead, so the run reports a failure rather than
+    a deliberate cancel (#3602).
     """
-    import threading
 
     from quill.core.speech.audiobook import title_from_filename
     from quill.ui.audiobook_chapter_editor_dialog import ChapterEditorDialog
@@ -623,8 +632,19 @@ def _prompt_chapter_plan_sync(
         finally:
             done.set()
 
-    frame._wx.CallAfter(_show)
-    done.wait()
+    try:
+        frame._wx.CallAfter(_show)
+    except Exception as exc:  # noqa: BLE001 - no UI thread to show it on
+        holder["error"] = exc
+        done.set()
+    # Wait in slices so a cancelled run is never left waiting on a dialog that
+    # may never answer (#3602).
+    while not done.wait(0.25):
+        if cancel_event is not None and cancel_event.is_set():
+            return None
+    error = holder.get("error")
+    if error is not None:
+        raise _ChapterReviewFailed(f"the chapter review could not open: {error}") from error
     return holder.get("plan")
 
 
@@ -753,23 +773,31 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
         f"per-document format={effective_format}, book={book_mode}, dry_run={req.dry_run}"
     )
 
-    # Cooperative cancellation: Cancel/Escape sets this rather than tearing anything
-    # down immediately. The loop below only checks it between documents, so whatever
-    # file is currently synthesizing always finishes -- no partial/corrupt output.
+    # Cooperative cancellation: Cancel, Escape and the close box all set this rather
+    # than tearing anything down (#2379). The loop checks it between documents and
+    # at every audio chunk inside one, so a long document stops at its next chunk;
+    # a stopped document is synthesized into a scratch folder and never copied to
+    # its output, so nothing partial or corrupt is left behind.
     cancel_event = threading.Event()
 
     def _on_cancel_clicked() -> None:
         cancel_event.set()
-        progress_dialog.update_message("Cancelling after the current file finishes...")
+        progress_dialog.update_message("Cancelling...")
+
+    def _stop_if_cancelled(*_progress: object) -> None:
+        if cancel_event.is_set():
+            raise _RunStopped
 
     # A focused, non-modal progress dialog (screen reader announces it on open) that
     # can be minimized to the status bar; percentage = words processed / total words.
+    # It stays open until the work closes it, so no update lands on a dead window.
     progress_dialog = AIProgressDialog(
         frame.frame,
         "Batch Export to Speech Audio",
         "Preparing...",
         on_cancel=_on_cancel_clicked,
         status_fn=frame._set_status,
+        stay_open_until_done=True,
     )
     # Defer the show so it runs *after* the modal config dialog has finished tearing
     # down — otherwise the closing modal reclaims focus right after our SetFocus and
@@ -896,10 +924,15 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                             combine_headings=req.combine_headings,
                             voice_rotation=list(req.round_robin_voices),
                             voice_blacklist=voice_blacklist,
+                            on_progress=_stop_if_cancelled,
                         )
                         done += 1
                         total_chapters += len(written)
                         advance(words, f"[{i}/{total}] {src.stem}: {len(written)} article file(s)")
+                    except _RunStopped:
+                        cancelled = True
+                        log.log(f"Cancelled during {src.name}; after {i - 1}/{total} file(s).")
+                        break
                     except DocumentSpeechError as exc:
                         errors += 1
                         advance(words, f"[{i}/{total}] Skipped {src.name}: {exc}")
@@ -941,6 +974,7 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                     _words: int = words,
                 ) -> None:
                     """Move the bar within a single document as each audio chunk lands."""
+                    _stop_if_cancelled()  # Cancel stops at the next chunk (#2379)
                     frac = parts_done / parts_total if parts_total else 1.0
                     pct = (
                         int((processed_words + frac * _words) / total_words * 100)
@@ -983,7 +1017,7 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                     chapter_count = len(result.chapters)
                     total_chapters += chapter_count
                     advance(words, f"[{i}/{total}] {final.name}: {chapter_count} chapter(s)")
-                    if for_language is not None:
+                    if for_language is not None and not cancel_event.is_set():
                         total_chapters += _export_translations(
                             frame,
                             req,
@@ -996,6 +1030,10 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                             voice_blacklist,
                             temp_root,
                         )
+                except _RunStopped:
+                    cancelled = True
+                    log.log(f"Cancelled during {src.name}; after {i - 1}/{total} file(s).")
+                    break
                 except DocumentSpeechError as exc:
                     errors += 1
                     advance(words, f"[{i}/{total}] Skipped {src.name}: {exc}")
@@ -1055,6 +1093,7 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                                 spec,
                                 ChapterAssembleOptions(output_format="wav"),
                                 temp_root / "credits",
+                                pronunciation_dictionaries=dictionaries,
                             )
                             audio = [opening, *audio, closing]
                         except Exception as exc:  # noqa: BLE001 - credits never sink a book
@@ -1066,7 +1105,9 @@ def _run(frame: Any, req: BatchSpeechRequest) -> None:
                     if audio and (req.book_review_chapters or not files):
                         progress_dialog.set_progress(-1, "Review chapters before building...")
                         log.log("Opening the chapter editor for review...")
-                        plan = _prompt_chapter_plan_sync(frame, audio)  # type: ignore[assignment]
+                        # A dialog failure raises and is reported below as a failure,
+                        # never as this deliberate cancel (#3602).
+                        plan = _prompt_chapter_plan_sync(frame, audio, cancel_event)  # type: ignore[assignment]
                         if plan is None:
                             book_summary = "audiobook cancelled at chapter review"
                             log.log(book_summary)

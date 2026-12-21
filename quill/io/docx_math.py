@@ -2,7 +2,7 @@
 
 The native writer (:mod:`quill.io.docx_writer`) has no math model of its own;
 this module finds \\(...\\) / $$...$$ spans in plain paragraph text and turns
-each into a real <m:oMath> fragment by round-tripping the single equation
+each into a real <m:oMath> fragment by batching equations
 through QUILL's existing Pandoc bridge (Pandoc already produces correct OMML
 from LaTeX math). When Pandoc is unavailable or a specific equation fails to
 convert, the caller keeps the literal delimited text instead of hard-failing
@@ -69,26 +69,42 @@ def omml_fragment_for_latex(latex: str, *, display: bool) -> str | None:
     Memoized: a document repeating the same formula (or Pandoc being simply
     unavailable) should not spawn a Pandoc subprocess per occurrence.
     """
+    return convert_equations([(latex, display)]).get((latex, display))
+
+
+def convert_equations(keys: list[tuple[str, bool]]) -> dict[tuple[str, bool], str]:
+    """One conversion in source order. Refuse to guess at missing fragments."""
+    if not keys:
+        return {}
+    wrapped = "\n\n".join(f"$${tex}$$" if block else f"${tex}$" for tex, block in keys)
     try:
         with tempfile.TemporaryDirectory() as tmpdir:
-            tmp = Path(tmpdir)
-            source = tmp / "eq.md"
-            target = tmp / "eq.docx"
-            wrapped = f"$${latex}$$" if display else f"${latex}$"
+            source = Path(tmpdir) / "eq.md"
+            target = source.with_suffix(".docx")
             source.write_text(wrapped, encoding="utf-8")
-            convert_file_with_pandoc(source, target, from_format="gfm", to_format="docx")
+            convert_file_with_pandoc(
+                source, target, from_format="gfm", to_format="docx", timeout_seconds=10.0
+            )
             with zipfile.ZipFile(target) as archive:
-                xml = archive.read("word/document.xml").decode("utf-8")
-    except (PandocUnavailableError, PandocConversionError, OSError, KeyError):
-        return None
+                xml = archive.read("word/document.xml")
+    except (PandocUnavailableError, PandocConversionError, OSError, KeyError, zipfile.BadZipFile):
+        return {}
 
     try:
-        from quill.core.safe_xml import fromstring  # defusedxml when present (X-08)
+        from quill.core.safe_xml import fromstring
 
         root = fromstring(xml)
-    except Exception:  # noqa: BLE001 - malformed pandoc output degrades to plain text
-        return None
-    tag = f"{_MATH_OMML_NS}oMathPara" if display else f"{_MATH_OMML_NS}oMath"
-    for element in root.iter(tag):
-        return ET.tostring(element, encoding="unicode")
-    return None
+    except Exception:  # noqa: BLE001 - preserve literal formulas on conversion failure
+        return {}
+
+    inline, block_tag = _MATH_OMML_NS + "oMath", _MATH_OMML_NS + "oMathPara"
+    nested = {item for block in root.iter(block_tag) for item in block.iter(inline)}
+    fragments = [e for e in root.iter() if e.tag in (inline, block_tag) and e not in nested]
+    if len(fragments) != len(keys):
+        return {}
+    result = {}
+    for key, element in zip(keys, fragments, strict=True):
+        if (element.tag == block_tag) != key[1]:
+            return {}
+        result[key] = ET.tostring(element, encoding="unicode")
+    return result

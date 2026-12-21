@@ -247,3 +247,16 @@ def test_html_to_markdown_handler_no_extractable_content_announces() -> None:
     api.handlers["html_to_markdown"](ctx)
     assert ctx.inserted == []
     assert ctx.announced
+
+
+def test_quote_lines_stay_quoted_after_breaks_and_paragraphs():
+    ops = _load_html_ops()
+    result = ops.html_to_markdown(
+        "<blockquote><p>One<br>Two</p><p>Three</p></blockquote><p>Outside</p>"
+    )
+    assert result.splitlines() == ["> One", "> Two", ">", "> Three", "", "Outside"]
+
+
+def test_stray_pre_end_does_not_add_a_fence():
+    ops = _load_html_ops()
+    assert ops.html_to_markdown("</pre>Plain</pre>") == "Plain\n"

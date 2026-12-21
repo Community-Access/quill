@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import ast
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
@@ -29,8 +31,6 @@ _ROOT = Path(__file__).resolve().parents[3]
 @pytest.fixture(scope="module")
 def frame(tmp_path_factory):
     app = shared_wx_app()
-    from unittest.mock import patch
-
     from quill.ui.dialog_contract import set_transition_announcement_policy
     from quill.ui.main_frame import MainFrame
 
@@ -155,3 +155,145 @@ def test_the_adapter_has_no_view_logic_of_its_own() -> None:
 def test_the_menu_title_literal_is_the_tables() -> None:
     source = (_ROOT / "quill" / "ui" / "main_frame_github_menu.py").read_text(encoding="utf-8")
     assert f'menu_bar.Append(menu, _("{table.GITHUB_MENU_TITLE}"))' in source
+
+
+# ---------------------------------------------------------------------------
+# Menu rebuild lifetime (tracker #4716: R3, R4, R10, R11, R14, R15). Kept here
+# because this module already owns the one real MainFrame the machine_global
+# worker is allowed to build (tests/unit/test_parallel_grouping.py caps the
+# number of serialized files).
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def editor(frame):
+    return frame
+
+
+def _fire(editor, item_id) -> None:
+    event = wx.CommandEvent(wx.EVT_MENU.typeId, int(item_id))
+    editor.frame.ProcessEvent(event)
+
+
+def _row_ids(menu, found: dict[str, list[int]] | None = None) -> dict[str, list[int]]:
+    found = {} if found is None else found
+    for item in menu.GetMenuItems():
+        sub = item.GetSubMenu()
+        if sub is not None:
+            _row_ids(sub, found)
+        elif not item.IsSeparator():
+            found.setdefault(item.GetItemLabelText().split("\t")[0], []).append(item.GetId())
+    return found
+
+
+def _all_rows(editor) -> dict[str, list[int]]:
+    bar = editor.frame.GetMenuBar()
+    rows: dict[str, list[int]] = {}
+    for index in range(bar.GetMenuCount()):
+        _row_ids(bar.GetMenu(index), rows)
+    return rows
+
+
+def test_a_rebuild_retains_its_ids_and_each_row_fires_once(editor) -> None:
+    calls: list[str] = []
+    editor.command_key_calls = calls
+    with patch.object(editor, "open_command_key", lambda: calls.append("key")):
+        editor._build_menu()
+        editor._build_menu()
+        editor._build_menu()
+        live = {int(ref) for ref in editor._bar_menu_ids}
+        assert int(editor._id_command_key) in live
+        _fire(editor, editor._id_command_key)
+    assert calls == ["key"]
+
+
+def test_numbered_bookmark_rows_are_retained_for_the_current_bar_only(editor) -> None:
+    editor._build_menu()
+    editor._build_menu()
+    second = {int(ref) for ref in editor._bar_menu_ids}
+    rows = _all_rows(editor)
+    bookmark_ids = rows["Set Bookmark 1"]
+    assert bookmark_ids and all(i in second for i in bookmark_ids)
+    # Only the current bar's references are held, each once.
+    assert len(editor._bar_menu_ids) == len(second)
+
+
+def test_a_bookmark_row_runs_its_handler_once_after_rebuilds(editor) -> None:
+    seen: list[int] = []
+    with patch.object(editor, "_set_numbered_bookmark", lambda n: seen.append(n)):
+        editor._build_menu()
+        editor._build_menu()
+        item_id = _all_rows(editor)["Set Bookmark 3"][0]
+        _fire(editor, item_id)
+    assert seen == [3]
+
+
+def test_import_convert_and_watch_folder_rows_do_not_share_ids(editor) -> None:
+    editor._build_menu()
+    assert int(editor._id_import_convert) != int(editor._id_import_convert_tools)
+    for name in ("toggle", "settings", "status"):
+        assert int(getattr(editor, f"_id_watch_folder_{name}")) != int(
+            getattr(editor, f"_id_watch_folder_{name}_whisperer")
+        )
+    bar = editor.frame.GetMenuBar()
+    seen: dict[int, int] = {}
+    stack = [bar.GetMenu(i) for i in range(bar.GetMenuCount())]
+    while stack:
+        menu = stack.pop()
+        for item in menu.GetMenuItems():
+            if item.GetSubMenu() is not None:
+                stack.append(item.GetSubMenu())
+            elif not item.IsSeparator() and item.GetId() > 0:
+                seen[item.GetId()] = seen.get(item.GetId(), 0) + 1
+    shared = [
+        i
+        for i in (editor._id_import_convert, editor._id_import_convert_tools)
+        if seen.get(int(i), 0) > 1
+    ]
+    assert not shared
+
+
+def test_both_import_convert_rows_run_the_command(editor) -> None:
+    calls: list[str] = []
+    with patch.object(editor, "import_convert_document", lambda: calls.append("c")):
+        editor._build_menu()
+        _fire(editor, editor._id_import_convert)
+        _fire(editor, editor._id_import_convert_tools)
+    assert calls == ["c", "c"]
+
+
+def test_a_failed_build_keeps_the_previous_bar(editor) -> None:
+    editor._build_menu()
+    before = editor.frame.GetMenuBar()
+    with patch.object(editor, "_build_menu_body", side_effect=RuntimeError("boom")):
+        with pytest.raises(RuntimeError):
+            editor._build_menu()
+    assert editor.frame.GetMenuBar() is before
+    calls: list[str] = []
+    with patch.object(editor, "open_command_key", lambda: calls.append("key")):
+        _fire(editor, editor._id_command_key)
+    assert calls == ["key"]
+
+
+def test_the_engine_label_is_not_cached_after_a_transient_failure(editor) -> None:
+    editor._invalidate_ai_engine_caches()
+    good = SimpleNamespace(display_name="Hosted")
+    with patch("quill.core.ai.quick_switch.active_target", side_effect=RuntimeError("busy")):
+        assert editor.ai_engine_status_text() == ""
+    assert editor._ai_engine_label_cache is None
+    with patch("quill.core.ai.quick_switch.active_target", return_value=good):
+        assert editor.ai_engine_status_text() == "Hosted"
+    editor._invalidate_ai_engine_caches()
+
+
+def test_a_failed_ai_menu_rebuild_is_reported_not_swallowed(editor) -> None:
+    from quill.ui.main_frame_hosted_ai import QuillAiHost
+
+    said: list[str] = []
+    host = QuillAiHost(editor)
+    with (
+        patch.object(editor, "_build_menu", side_effect=RuntimeError("boom")),
+        patch.object(editor, "_announce", lambda text, **_k: said.append(text)),
+    ):
+        host.rebuild_all_menus()
+    assert said and "could not be updated" in said[0]

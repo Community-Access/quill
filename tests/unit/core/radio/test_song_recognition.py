@@ -193,3 +193,65 @@ def test_the_precheck_names_the_key_before_fpcalc() -> None:
     assert song_recognition.precheck(key="", fpcalc=None) == acoustid.NO_KEY_SENTENCE
     assert song_recognition.precheck(key="K", fpcalc=None) == chromaprint.MISSING_SENTENCE
     assert song_recognition.precheck(key="K", fpcalc="fpcalc") == ""
+
+
+class _FakeResponse:
+    def __init__(self, body: bytes, encoding: str = "") -> None:
+        self._body = body
+        self.headers = {"Content-Encoding": encoding} if encoding else {}
+
+    def read(self, limit: int = -1) -> bytes:
+        return self._body if limit < 0 else self._body[:limit]
+
+    def __enter__(self) -> _FakeResponse:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        return None
+
+
+def _answer_with(monkeypatch: pytest.MonkeyPatch, body: bytes, encoding: str = "") -> None:
+    monkeypatch.setattr(
+        acoustid.urllib.request, "urlopen", lambda *_a, **_k: _FakeResponse(body, encoding)
+    )
+
+
+def test_a_gzipped_answer_is_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    import gzip
+
+    _answer_with(monkeypatch, gzip.compress(json.dumps(_ANSWER).encode()), "gzip")
+    matches = acoustid.lookup("KEY", "AQAD", 58)
+    assert matches[0].title == "Blue Monday"
+
+
+def test_a_gzip_bomb_is_refused_without_unpacking_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    """#4714 row 5: the unpacked answer is capped, not just the bytes on the wire."""
+    import gzip
+
+    bomb = gzip.compress(b" " * (acoustid._MAX_BYTES * 20))
+    assert len(bomb) < acoustid._MAX_BYTES
+    _answer_with(monkeypatch, bomb, "gzip")
+    with pytest.raises(acoustid.AcoustIdError, match="far larger"):
+        acoustid.lookup("KEY", "AQAD", 58)
+
+
+def test_a_truncated_gzip_answer_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
+    import gzip
+
+    packed = gzip.compress(json.dumps(_ANSWER).encode())
+    _answer_with(monkeypatch, packed[: len(packed) // 2], "gzip")
+    with pytest.raises(acoustid.AcoustIdError, match="cut off"):
+        acoustid.lookup("KEY", "AQAD", 58)
+
+
+def test_a_truncated_plain_answer_cannot_be_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    text = json.dumps(_ANSWER).encode()
+    _answer_with(monkeypatch, text[: len(text) // 2])
+    with pytest.raises(acoustid.AcoustIdError, match="could not be read"):
+        acoustid.lookup("KEY", "AQAD", 58)
+
+
+def test_an_oversize_plain_answer_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    _answer_with(monkeypatch, b" " * (acoustid._MAX_BYTES + 10))
+    with pytest.raises(acoustid.AcoustIdError, match="far larger"):
+        acoustid.lookup("KEY", "AQAD", 58)

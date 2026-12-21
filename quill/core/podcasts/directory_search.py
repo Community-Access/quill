@@ -21,9 +21,12 @@ their own reviewed egress sites.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 
 from quill.core.podcasts.itunes_search import PodcastSearchResult
+
+_log = logging.getLogger(__name__)
 
 __all__ = ["SOURCE_LABELS", "SOURCES", "DirectorySearch", "search"]
 
@@ -107,7 +110,7 @@ def search(
             found.results.extend(rows)
             found.counts["itunes"] = len(rows)
         except Exception as error:  # noqa: BLE001 - one directory failing is not the search failing
-            found.problems.append(f"iTunes did not answer: {error}")
+            found.problems.append(_did_not_answer("iTunes", error))
 
     if wanted in ("podcast_index", "both"):
         try:
@@ -117,6 +120,23 @@ def search(
             found.counts["podcast_index"] = len(rows)
             found.results = podcast_index.merge_results(found.results, rows)
         except Exception as error:  # noqa: BLE001
-            found.problems.append(f"Podcast Index did not answer: {error}")
+            found.problems.append(_did_not_answer("Podcast Index", error))
 
     return found
+
+
+def _did_not_answer(directory: str, error: Exception) -> str:
+    """A plain sentence for the status line; the raw error goes to the log (#4697).
+
+    The exception text is an error code, a socket errno or a server's own words: useful
+    in a diagnostic bundle, noise when spoken. The one authored sentence worth
+    passing on is Podcast Index's "no credential", because the listener can act
+    on it.
+    """
+    _log.warning("%s search failed: %s", directory, error)
+    from quill.core.podcasts.podcast_index import NO_KEY_SENTENCE
+
+    said = error.args[0] if error.args and isinstance(error.args[0], str) else ""
+    if said.startswith(NO_KEY_SENTENCE):  # the raiser's words, without the code
+        return said
+    return f"{directory} did not answer. Try again in a moment."

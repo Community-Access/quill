@@ -87,6 +87,34 @@ class AssembleError(CodedError):
     code = "QUILL-SPEECH-CHAPTER-ASSEMBLE"
 
 
+class AssembleFormatError(AssembleError):
+    """The sections cannot share one file: their sample rate, channels or width differ.
+
+    Raised as soon as the first mismatched section is synthesized, not after the
+    whole book (#3303). A feasibility failure, distinct from capacity.
+    """
+
+    code = "QUILL-SPEECH-CHAPTER-FORMAT"
+
+
+class AssembleCapacityError(AssembleError):
+    """The book is longer than one WAV file can hold (a 4 GB data size).
+
+    A capacity failure, distinct from a format mismatch (#2381): the sections
+    agree, there is just too much of them for the intermediate WAV.
+    """
+
+    code = "QUILL-SPEECH-CHAPTER-CAPACITY"
+
+
+#: ``wave`` writes 32-bit RIFF sizes; the data chunk must leave room for the header.
+_WAV_MAX_DATA_BYTES = 0xFFFFFFFF - 36
+
+#: Frames copied per read when streaming a section into the joined file, so the
+#: whole book is never held in memory (#2381).
+_STREAM_CHUNK_BYTES = 4 * 1024 * 1024
+
+
 def _wav_duration_ms(path: Path) -> int:
     with wave.open(str(path), "rb") as w:
         return w.getnframes() * 1000 // w.getframerate()
@@ -100,22 +128,52 @@ def _read_frames(path: Path, fmt: PcmFormat) -> bytes:
             channels=w.getnchannels(),
             sampwidth=w.getsampwidth(),
         )
-        if got != fmt:
-            raise AssembleError(
-                f"Audio format mismatch in {path.name}: {got} != section format {fmt}. "
-                "All sections in one chaptered file must share a sample rate / channels / "
-                "width (use a single engine and voice per document)."
-            )
+        _require_format(path, got, fmt)
         return w.readframes(w.getnframes())
 
 
-def _write_wav(path: Path, fmt: PcmFormat, frames: bytes) -> None:
+def _require_format(path: Path, got: PcmFormat, fmt: PcmFormat) -> None:
+    if got != fmt:
+        raise AssembleFormatError(
+            f"Audio format mismatch in {path.name}: {got} != section format {fmt}. "
+            "All sections in one chaptered file must share a sample rate / channels / "
+            "width (use a single engine and voice per document)."
+        )
+
+
+def _require_capacity(data_bytes: int) -> None:
+    if data_bytes > _WAV_MAX_DATA_BYTES:
+        raise AssembleCapacityError(
+            "This document is too long for one chaptered audio file: the audio "
+            f"would be {data_bytes / 1024**3:.1f} GB, over the 4 GB a WAV file can "
+            "hold. Split the document, or choose one file per article."
+        )
+
+
+def _copy_frames(writer: wave.Wave_write, path: Path, fmt: PcmFormat) -> None:
+    """Stream *path*'s frames into *writer* a few MB at a time (#2381)."""
+    with wave.open(str(path), "rb") as reader:
+        got = PcmFormat(
+            sample_rate=reader.getframerate(),
+            channels=reader.getnchannels(),
+            sampwidth=reader.getsampwidth(),
+        )
+        _require_format(path, got, fmt)
+        per_read = max(1, _STREAM_CHUNK_BYTES // (fmt.sampwidth * fmt.channels))
+        while True:
+            chunk = reader.readframes(per_read)
+            if not chunk:
+                break
+            writer.writeframesraw(chunk)
+
+
+def _open_writer(path: Path, fmt: PcmFormat) -> wave.Wave_write:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(fmt.channels)
-        w.setsampwidth(fmt.sampwidth)
-        w.setframerate(fmt.sample_rate)
-        w.writeframes(frames)
+    writer = wave.open(str(path), "wb")
+    writer.setnchannels(fmt.channels)
+    writer.setsampwidth(fmt.sampwidth)
+    writer.setframerate(fmt.sample_rate)
+    return writer
 
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
@@ -201,15 +259,17 @@ def _synthesize_section(
 
     fmt = PcmFormat.from_wav(part_wavs[0])
     gap = silence_frames(fmt, sentence_gap_ms)
-    frames = bytearray()
     last = len(part_wavs) - 1
-    for j, pw in enumerate(part_wavs):
-        frames += _read_frames(pw, fmt)
-        if j < last and sentence_gap_ms > 0:
-            frames += gap
-    if tail_padding_ms > 0:
-        frames += silence_frames(fmt, tail_padding_ms)
-    _write_wav(out_wav, fmt, bytes(frames))
+    writer = _open_writer(out_wav, fmt)
+    try:
+        for j, pw in enumerate(part_wavs):
+            _copy_frames(writer, pw, fmt)
+            if j < last and sentence_gap_ms > 0:
+                writer.writeframesraw(gap)
+        if tail_padding_ms > 0:
+            writer.writeframesraw(silence_frames(fmt, tail_padding_ms))
+    finally:
+        writer.close()
 
 
 def _resolve_titles(
@@ -293,6 +353,8 @@ def assemble_chaptered_audio(
 
     section_wavs: list[Path] = []
     section_durations: list[int] = []
+    fmt: PcmFormat | None = None
+    data_bytes = 0
     for i, (title, spoken) in enumerate(resolved):
         wav = work_dir / f"section_{i:04d}.wav"
         section_synth = rotation[i % len(rotation)] if rotation else synthesize
@@ -321,11 +383,18 @@ def assemble_chaptered_audio(
         )
         if not wav.is_file():
             raise AssembleError(f"Synthesizer did not produce audio for section {i}.")
+        # 2. Canonical PCM format = the first section's; silence/earcon match it.
+        #    Each later section is checked the moment it exists, so a voice at
+        #    another sample rate stops the run here, not after the book (#3303).
+        got = PcmFormat.from_wav(wav)
+        if fmt is None:
+            fmt = got
+        _require_format(wav, got, fmt)
+        data_bytes += wav.stat().st_size
+        _require_capacity(data_bytes)
         section_wavs.append(wav)
         section_durations.append(_wav_duration_ms(wav))
-
-    # 2. Canonical PCM format = the first section's; silence/earcon match it.
-    fmt = PcmFormat.from_wav(section_wavs[0])
+    assert fmt is not None  # sections is non-empty, so the loop set it
 
     # 3. The earcon (optional). Its length folds into the gap so both the clean
     #    and with-tones variants share identical chapter timing (§4.8.5).
@@ -375,7 +444,7 @@ def assemble_chaptered_audio(
 
     # 6. Clean variant: sections + pure silence (same length as the boundary).
     clean_wav = work_dir / "assembled_clean.wav"
-    _write_wav(clean_wav, fmt, _join(section_wavs, clean_boundary, fmt))
+    _join_to(clean_wav, section_wavs, clean_boundary, fmt)
     # Loudness normalization (two-pass loudnorm) before encoding, so chapter timing
     # (loudnorm preserves duration) and the markers added in _finalize both survive.
     if options.normalize_loudness:
@@ -395,7 +464,7 @@ def assemble_chaptered_audio(
     # 7. With-tones variant: the same audio with the earcon spliced into each gap.
     if options.sound_enabled and earcon_frames:
         tones_wav = work_dir / "assembled_tones.wav"
-        _write_wav(tones_wav, fmt, _join(section_wavs, boundary, fmt))
+        _join_to(tones_wav, section_wavs, boundary, fmt)
         if options.normalize_loudness:
             from quill.core.speech.loudness import normalize_wav_loudness
 
@@ -412,15 +481,28 @@ def assemble_chaptered_audio(
     return result
 
 
-def _join(section_wavs: list[Path], boundary: bytes, fmt: PcmFormat) -> bytes:
-    """Concatenate section frames, inserting *boundary* between (not after last)."""
-    out = bytearray()
+def _join_to(out_wav: Path, section_wavs: list[Path], boundary: bytes, fmt: PcmFormat) -> None:
+    """Stream the sections into *out_wav*, *boundary* between (not after last).
+
+    One section chunk is in memory at a time, never the book (#2381). The size
+    is checked first so an over-long book fails with the capacity error rather
+    than a corrupt 32-bit WAV header.
+    """
+    bytes_per_frame = fmt.sampwidth * fmt.channels
+    total = 0
+    for wav in section_wavs:
+        with wave.open(str(wav), "rb") as reader:
+            total += reader.getnframes() * bytes_per_frame
+    _require_capacity(total + len(boundary) * max(0, len(section_wavs) - 1))
     last = len(section_wavs) - 1
-    for i, wav in enumerate(section_wavs):
-        out += _read_frames(wav, fmt)
-        if i < last:
-            out += boundary
-    return bytes(out)
+    writer = _open_writer(out_wav, fmt)
+    try:
+        for i, wav in enumerate(section_wavs):
+            _copy_frames(writer, wav, fmt)
+            if i < last and boundary:
+                writer.writeframesraw(boundary)
+    finally:
+        writer.close()
 
 
 def _finalize(

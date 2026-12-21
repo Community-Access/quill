@@ -26,6 +26,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from quill.core.counted import a_or_an, plural
+from quill.core.wordpress import custom_field_shapes as shapes
 from quill.core.wordpress.abilities import Ability
 from quill.core.wordpress.api import WordPressApi
 from quill.core.wordpress.workbench_coverage import classify, namespace_of, status_words
@@ -335,20 +336,12 @@ def ability_values(ability: Ability) -> dict[str, Any]:
     return values
 
 
-def _typed(value: Any, spec: Mapping[str, Any]) -> Any:
-    kind = spec.get("type")
-    kinds = kind if isinstance(kind, list) else [kind]
-    if isinstance(value, str):
-        text = value.strip()
-        if "integer" in kinds and text.lstrip("-").isdigit():
-            return int(text)
-        if "number" in kinds:
-            try:
-                return float(text)
-            except ValueError:
-                return text
-        if "boolean" in kinds:
-            return text.lower() in ("1", "true", "yes", "on")
+def _typed(value: Any, spec: Mapping[str, Any], label: str) -> Any:
+    kind = shapes.json_type(spec)
+    if kind in ("integer", "number"):
+        return shapes.coerce(spec, value, label)
+    if isinstance(value, str) and kind == "boolean":
+        return value.strip().lower() in ("1", "true", "yes", "on")
     if isinstance(value, tuple):
         return list(value)
     return value
@@ -363,7 +356,7 @@ def ability_input(ability: Ability, pending: Mapping[str, Any]) -> dict[str, Any
         if key == "about" or value in (None, ""):
             continue
         spec = specs.get(key)
-        given[key] = _typed(value, spec if isinstance(spec, dict) else {})
+        given[key] = _typed(value, spec if isinstance(spec, dict) else {}, key)
     return given
 
 

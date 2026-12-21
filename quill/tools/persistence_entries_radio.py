@@ -38,6 +38,18 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     "core/podcasts/library_transaction.py::save": "content",
     "core/podcasts/library_transaction.py::write": "content",
     "core/podcasts/clips.py::save": "content",
+    # The NOAA Weather Radio directory (machine-local wxindex-cache): refetched
+    # when stale and backed by the bundled snapshot, so losing it costs a fetch.
+    "core/radio/wxindex.py::_write_cache": "cache",
+    # Radio 4.0 listener-made lists. Live moments (<data>/live_moments.json) are
+    # the start and end the listener marked in a stream; pinned playback is the
+    # named slots (and optional global keys) they pinned; receiver presets are
+    # the named frequencies they saved per remote receiver. All three are their
+    # own marks, written atomically as flat lists with no defaults to migrate,
+    # and an unreadable file is simply "none".
+    "core/live_moment.py::save_live_moment": "content",
+    "core/pinned_playback.py::save_pinned_slots": "content",
+    "core/radio/receiver_presets.py::save_preset": "content",
 }
 
 __all__ = ["RADIO_LISTENER_ENTRIES"]

@@ -14,6 +14,7 @@ from types import SimpleNamespace
 import pytest
 
 from quill.apps.radio import RadioAppFrame
+from quill.core import activity
 from quill.core.radio.favorites import RadioFavoritesStore
 from quill.core.radio.models import RadioStation
 from quill.ui.radio import import_stations_dialog
@@ -90,7 +91,11 @@ def test_xspf_import_adds_every_playable_track_and_says_how_many(
     assert len(store.favorites) == 5
     assert {f.folder for f in store.favorites} == {"Reading Services"}
     assert saves == [1]
-    assert spoken == ['Imported 5 stations into the "Reading Services" folder.']
+    assert "2 stations need a replacement stream" in spoken[0]
+    assert spoken[-1] == 'Imported 5 stations into the "Reading Services" folder.'
+    result = activity.LOG.recent()[0]
+    assert "Radio Eye" in result.details
+    assert "WJCT" in result.details
 
 
 def test_xspf_import_skips_duplicates_the_same_way_as_other_formats(
@@ -104,4 +109,32 @@ def test_xspf_import_skips_duplicates_the_same_way_as_other_formats(
     frame.import_stations_from_playlist()
 
     assert len(store.favorites) == 5  # the one already there, plus four new
-    assert spoken == ["Imported 4 stations into your favorites."]
+    assert "2 stations need a replacement stream" in spoken[0]
+    assert spoken[-1] == "Imported 4 stations into your favorites."
+
+
+def test_ootunes_only_playlist_keeps_names_for_review(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = RadioFavoritesStore()
+    frame, spoken, saves = _frame(tmp_path, store)
+    source = tmp_path / "Radio Reading Services.xspf.txt"
+    source.write_text(
+        "<playlist><trackList><track><location>ootunes</location>"
+        "<title>Radio Eye</title></track></trackList></playlist>",
+        encoding="utf-8",
+    )
+    messages = []
+    frame._show_message_box = lambda *args: messages.append(args[0])
+    monkeypatch.setattr(
+        import_stations_dialog,
+        "prompt_import_target",
+        lambda *_a, **_k: pytest.fail("No playable stations should open the folder prompt"),
+    )
+
+    frame.import_stations_from_playlist()
+
+    assert "1 station needs a replacement stream" in spoken[0]
+    assert "Radio Eye" in activity.LOG.recent()[0].details
+    assert "No stations with a direct stream address" in messages[0]
+    assert not store.favorites and not saves

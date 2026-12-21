@@ -8,6 +8,7 @@ When enabled, the assistant writes in that style. Stored locally.
 from __future__ import annotations
 
 import threading
+from dataclasses import replace
 
 from quill.core.ai.style import add_sample, build_guide, load_style, save_style
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
@@ -15,6 +16,9 @@ from quill.ui.dpi import dip_size
 
 
 class TrainStyleDialog:
+    _closed = False
+    _build: object | None = None
+
     def __init__(self, parent: object, assistant: object, *, get_document, announce=None) -> None:
         import wx
 
@@ -67,7 +71,8 @@ class TrainStyleDialog:
         self.clear_button = wx.Button(self.dialog, label="Clear Style")
         footer.Add(self.clear_button, 0, wx.RIGHT, 8)
         footer.AddStretchSpacer()
-        footer.Add(wx.Button(self.dialog, wx.ID_OK, label="Save"), 0, wx.RIGHT, 8)
+        self.save_button = wx.Button(self.dialog, wx.ID_OK, label="Save")
+        footer.Add(self.save_button, 0, wx.RIGHT, 8)
         footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel"), 0)
         outer.Add(footer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 14)
         self.dialog.SetSizer(outer)
@@ -89,6 +94,8 @@ class TrainStyleDialog:
         ).start()
 
     def _on_ai_availability_checked(self, available: bool, reason: str | None) -> None:
+        if self._closed:
+            return
         if not available:
             self.build_button.Enable(False)
             self._announce(f"AI unavailable: {reason}")
@@ -135,34 +142,58 @@ class TrainStyleDialog:
         self._start_build()
 
     def _start_build(self) -> None:
-        available, _reason = self._assistant.is_available()
-        if not available or not self._profile.samples:
+        if self._closed or self._build is not None or not self._profile.samples:
             return
+        token = self._build = object()
+        profile = replace(self._profile, samples=list(self._profile.samples))
+        assistant = self._assistant
+        self.save_button.Enable(False)
+        self.add_button.Enable(False)
+        self.learn_doc_button.Enable(False)
         self.build_button.Enable(False)
         self.guide.SetValue("Analyzing your samples…")
         self._announce("Analyzing your writing")
 
         def worker() -> None:
+            if self._build is not token:
+                return
             try:
-                guide = build_guide(self._assistant, self._profile)
-            except Exception as exc:  # noqa: BLE001
-                guide = f"Error: {exc}"
-            self._wx.CallAfter(self._deliver_guide, guide)
+                available, _ = assistant.is_available()
+                guide = (
+                    build_guide(assistant, profile) if available and self._build is token else ""
+                )
+            except Exception:  # noqa: BLE001 - keep the previous guide on provider failure
+                guide = ""
+            if self._build is token:
+                self._wx.CallAfter(self._deliver_guide, guide, token)
 
         threading.Thread(  # GATE-40-OK: style-guide build worker.
             target=worker, daemon=True
         ).start()
 
-    def _deliver_guide(self, guide: str) -> None:
-        self.guide.SetValue(guide)
+    def _deliver_guide(self, guide: str, token: object) -> None:
+        if self._closed or self._build is not token:
+            return
+        self._build = None
+        self.save_button.Enable(True)
+        self.add_button.Enable(True)
+        self.learn_doc_button.Enable(True)
         self.build_button.Enable(True)
         if guide and not guide.startswith("Error:"):
+            self._profile.guide = guide
+            self.guide.SetValue(guide)
             self.enabled.SetValue(True)  # so the style is actually used
             self._announce("Style guide ready and enabled")
         else:
-            self._announce("Could not build style guide")
+            self.guide.SetValue(self._profile.guide)
+            self._announce("Could not build the style guide, check your AI settings and try again.")
 
     def _on_clear(self, _event: object) -> None:
+        self._build = None
+        self.save_button.Enable(True)
+        self.add_button.Enable(True)
+        self.learn_doc_button.Enable(True)
+        self.build_button.Enable(True)
         self._profile.samples = []
         self._profile.guide = ""
         self._profile.enabled = False
@@ -182,4 +213,6 @@ class TrainStyleDialog:
                 save_style(self._profile)
                 self._announce("Saved writing style")
         finally:
+            self._closed = True
+            self._build = None
             self.dialog.Destroy()

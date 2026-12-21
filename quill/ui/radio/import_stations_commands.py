@@ -41,13 +41,35 @@ def import_stations_from_playlist(self: Any) -> None:
             self._announce("No new StreamSift favorites to import.")
         return
     try:
-        stations = pi.read_playlist_file(source)
+        report = pi.read_playlist_with_report(source)
     except (OSError, pi.PlaylistFormatError) as exc:
         self._announce(f"Could not read the playlist ({exc}).")
         return
+    stations = report.stations
+    if report.ootunes_names:
+        from quill.core import activity
+
+        count = len(report.ootunes_names)
+        summary = (
+            f"{count} {'station needs' if count == 1 else 'stations need'} "
+            "a replacement stream: Victor's ooTunes directory has no direct address. "
+            "Open Activity with Shift+F9 to review their names, then search for each station."
+        )
+        activity.LOG.record(
+            activity.ActionResult(
+                action="Review playlist",
+                object_name="",
+                outcome=activity.PARTIAL,
+                summary=summary,
+                details="\n".join(report.ootunes_names),
+            )
+        )
+        self._announce(summary)
     if not stations:
         self._show_message_box(
-            "No radio stations were found in that playlist.",
+            "No stations with a direct stream address were found in that playlist."
+            if report.ootunes_names
+            else "No radio stations were found in that playlist.",
             "Import Stations",
             wx.OK | wx.ICON_INFORMATION,
         )

@@ -236,9 +236,15 @@ class LocalStore:
         if copy is None:
             return None
         try:
-            copy.text = Path(path).read_bytes().decode("utf-8")
+            # utf-8-sig: a file saved by another editor with a byte-order mark
+            # must not send that mark to the site as the post's first character.
+            copy.text = Path(path).read_bytes().decode("utf-8-sig")
         except OSError:
             pass
+        except UnicodeDecodeError:
+            # Not UTF-8 (saved elsewhere in another encoding): keep the text QUILL
+            # last saved rather than raise or guess at the encoding (#4697).
+            logger.warning("WordPress document %s is not UTF-8; using the saved copy", path)
         return copy
 
     def upload_target_changed(self, captured: Path | None, current: Path | None) -> bool:

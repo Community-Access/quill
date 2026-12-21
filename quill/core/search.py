@@ -104,8 +104,17 @@ def _pattern(query: str, options: SearchOptions) -> str:
     else:
         base = re.escape(query)
     if options.whole_word:
-        return rf"\b{base}\b"
+        # Grouped, so the boundaries hold every alternative of a regex such as
+        # "cat|dog", not only the first and the last (#4714 row 30). Leading
+        # global flags like "(?i)" stay in front: inside the group they are an
+        # error.
+        flags = _LEADING_GLOBAL_FLAGS.match(base)
+        head = flags.group(0) if flags else ""
+        return rf"{head}\b(?:{base[len(head) :]})\b"
     return base
+
+
+_LEADING_GLOBAL_FLAGS = re.compile(r"(?:\(\?[aiLmsux]+\))*")
 
 
 def _wildcard_to_regex(query: str) -> str:

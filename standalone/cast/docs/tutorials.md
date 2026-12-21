@@ -110,9 +110,9 @@ Everything in Cast happens in one window, and the Places list is its map. You wi
    - Keys: Ctrl+Home
    - You should hear: The place Cast opens on, and its first row.
 
-5. **Put the places in your order.** On the Places list, move a place up or down and Cast says where it went. Delete hides a place you never use; its key still works and Ctrl+Z brings it back. F2 gives a place your own name -- call the Inbox Morning pile if you like.
-   - Keys: Alt+Shift+Up, Alt+Shift+Down, Delete, F2
-   - You should hear: Where it went, such as Continue Listening moved to first.
+5. **Put the places in your order.** In Places, use Alt+Up or Alt+Down. The older Alt+Shift keys still work. Try Ctrl+X on Downloads, arrow to Inbox and press Ctrl+V to drop after it. Escape cancels a pickup. Delete hides a place. Its key still works and Ctrl+Z brings it back. F2 gives a place your own name -- call the Inbox Morning pile if you like.
+   - Keys: Alt+Up, Alt+Down, Alt+Shift+Up, Alt+Shift+Down, Ctrl+X, Ctrl+V, Escape, Delete, F2
+   - You should hear: The name and new position of the place you moved.
 
 6. **Arrange them all at once.** View, Places opens a window where you can move, hide, show and rename every place, and Reset to Default puts it all back. This is also where you show Recently Expired, which starts hidden.
    - Keys: Ctrl+Shift+G
@@ -413,7 +413,7 @@ Download an episode, keep one you are streaming, and pause what is downloading. 
 6. **Keep the disk in check.** In Preferences, under Data, you can have downloads deleted after a number of days, and set a limit on how much space they use. Neither ever removes an episode in your queue or one you are partway through.
    - Keys: Ctrl+,
    - You should hear: The Data section of Preferences.
-   - Worth knowing: Never delete this podcast's downloads, in Settings for This Podcast, protects one podcast from every cleanup.
+   - Worth knowing: Keep downloads, in Settings for This Podcast, protects one podcast from every cleanup.
 
 7. **Tidy up now.** Free Up Space applies those rules now and tells you how much space came back. Run Housekeeping Now does the whole tidy-up at once, the queue, the Inbox and your downloads, and tells you what it did in one sentence.
    - Keys: Ctrl+Alt+F, Ctrl+Alt+H
@@ -918,7 +918,7 @@ Tidy titles that all start the same way, fix a name your speech engine gets wron
 6. **Give a podcast labels.** A podcast lives in one folder, but it can have as many labels as you like, under Curation. Labels are your own words for it, such as Walking or Kids. A smart playlist can then gather episodes by label.
    - You should hear: Your settings saved, with the label.
 
-7. **Protect one podcast's downloads.** Never delete this podcast's downloads, under Storage, keeps a podcast you treasure safe from every automatic cleanup. The rest of your downloads are tidied as usual.
+7. **Protect one podcast's downloads.** Keep downloads, under Storage, keeps a podcast you treasure safe from every automatic cleanup. The rest of your downloads are tidied as usual.
    - You should hear: Your settings saved for that podcast.
 
 None of these deletes an episode or marks anything played. Each one changes how a single podcast behaves, and nothing else, so try them freely.
@@ -933,7 +933,7 @@ Tidy a library that has grown, choose what a row says and what Enter does, and m
 
 Put your podcasts in folders and in your own order, listen from a whole folder at once, and hide what you have caught up on. You will also keep favorites close, and let a podcast go when you are done.
 
-*8 steps, about 6 minutes.*
+*10 steps, about 6 minutes.*
 
 1. **Make a folder.** Once you follow more than a handful, folders help: News, Comedy, Long Drives, whatever suits you. New Folder, on the Podcasts menu, asks for a name. Folders live in the Podcasts place.
    - Keys: Ctrl+Shift+F
@@ -947,23 +947,31 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Shift+F10, Enter
    - You should hear: The podcast in its new folder.
 
-4. **Put them in your own order.** In the Podcasts place, Alt+Up and Alt+Down move a podcast or a folder. The first time you do it, Cast switches Sort Podcasts to Custom Order for you, starting from the order you already had, so nothing jumps around.
-   - Keys: Alt+Up, Alt+Down
+4. **Put them in your own order.** In Podcasts, press Shift+F10 and open Arrange. Use Move to Position to choose the top, bottom or a number among the rows at this level. Press Tab to type a number and Enter to confirm. Your first move starts Custom Order from what you see. To move to another folder, pick up a podcast with Ctrl+X, find a row in that folder and press Ctrl+Shift+V to drop before it. Escape cancels.
+   - Keys: Alt+Up, Alt+Down, Alt+Home, Alt+End, Alt+Shift+Home, Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape
    - You should hear: Where it moved.
 
-5. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.
+5. **Keep a row at the top.** Choose a podcast, folder, episode, playlist, place or Personal Audio recording. In Arrange, choose Pin to Top. Use Alt+Up or Alt+Down to move it among other pinned rows. Press Alt+Shift+End again to unpin it. Ctrl+Z undoes an arrangement in this list. To protect files from automatic cleanup, use Keep downloads under Storage in Settings for This Podcast.
+   - Keys: Alt+Shift+End, Ctrl+Z
+   - You should hear: The word pinned in the row, including after a change of sort.
+
+6. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.
    - Keys: Shift+F10
    - You should hear: The first episode playing, and how many were queued.
 
-6. **Hide what you have caught up on.** Hide Caught-Up Podcasts, on the View menu, hides the podcasts with nothing unplayed, so only the ones with something new for you are left. Press it again to show them all.
+7. **Hide what you have caught up on.** Hide Caught-Up Podcasts, on the View menu, hides the podcasts with nothing unplayed, so only the ones with something new for you are left. Press it again to show them all.
    - Keys: Ctrl+Shift+H
    - You should hear: Caught-up podcasts hidden, and how many.
 
-7. **Keep your favorites close.** Add to Favorites, in the main window, works on the podcast that is playing. Favorites is a place: Enter on one opens its episodes right there, and Delete takes it out of Favorites while you still follow it.
-   - Keys: Alt+F, Ctrl+Shift+V
-   - You should hear: Favorites, then the podcasts in it.
+8. **Keep your favorites close.** Select one episode. Press Alt+Shift+G to add it to Favorites. Press Alt+Shift+M, choose New Collection and type For the car. Press Enter. Open Favorites with Alt+Shift+V. Press Enter on For the car to check the episode, then Backspace to go back.
+   - Keys: Alt+Shift+G, Alt+Shift+M, Alt+Shift+V, Enter, Backspace
+   - You should hear: Your episode in the collection.
 
-8. **Let a podcast go.** Unfollow, in the main window, or Delete on a podcast in the Podcasts place. Cast asks first, and asks separately about any downloads. Changed your mind? Ctrl+Z brings it back with its episodes and your place in them.
+9. **Give a favorite collection a number.** On For the car, press Alt+Shift+L to add it to Places. Select that shortcut in Places. Pin it with Alt+Shift+End, then press Alt+Home. From another place press Alt+1 and Tab. The first nine visible places have keys in your order.
+   - Keys: Alt+Shift+L, Alt+Shift+End, Alt+Home, Alt+1, Tab
+   - You should hear: For the car, followed by the first item when you press Tab.
+
+10. **Let a podcast go.** Unfollow, in the main window, or Delete on a podcast in the Podcasts place. Cast asks first, and asks separately about any downloads. Changed your mind? Ctrl+Z brings it back with its episodes and your place in them.
    - Keys: Alt+U, Ctrl+Z
    - You should hear: A question that starts on No; after Ctrl+Z, the podcast back.
 

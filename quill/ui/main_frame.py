@@ -200,10 +200,12 @@ from quill.core.snippets import (
     extract_placeholders,
     find_snippet_by_trigger,
     load_snippet_library,
+    merge_imported_snippets,
     merge_starter_pack,
     render_snippet,
     save_snippet_library,
     search_snippets,
+    snippet_import_conflicts,
     starter_pack_names,
 )
 from quill.core.sound_events import SoundEvent
@@ -381,7 +383,7 @@ from quill.ui.main_frame_magical import MagicalTierMixin
 from quill.ui.main_frame_mastodon_social import MastodonSocialMixin
 from quill.ui.main_frame_media_player import MediaPlayerMixin
 from quill.ui.main_frame_media_sleep_timer import MediaSleepTimerMixin
-from quill.ui.main_frame_menu import MenuBuilderMixin
+from quill.ui.main_frame_menu import MenuBuilderMixin, _tray_slot_accel
 from quill.ui.main_frame_menu_bindings import MenuBindingsMixin
 from quill.ui.main_frame_menu_editor import (
     _TOP_MENU_DEFS,
@@ -2371,6 +2373,12 @@ class MainFrame(
         self._ipc_timer = timer
 
     def _on_ipc_timer(self, _event: object) -> None:
+        # A Send to / second-launch request must not open a file, start OCR or
+        # start reading under a dialog the listener is answering. Leave the
+        # queue untouched (drain_open_requests is what consumes it) so the
+        # request is dispatched on the first poll after the dialog closes.
+        if len(modal_stack.stack_of(self)):
+            return
         requests = drain_open_requests()
         if not requests:
             return
@@ -2508,8 +2516,17 @@ class MainFrame(
             and self._run_chord_through_registry("Ctrl+K")
         ):
             return
-        if event.ControlDown() and event.ShiftDown() and event.GetKeyCode() in (ord("O"), ord("o")):
-            self.open_outline_navigator()
+        # Ctrl+Shift+O is not special here: Outline is a command like any other,
+        # so its chord comes from the keymap (and a keyboard pack, and the user's
+        # own binding) and is dispatched through the registry and its gates --
+        # the same route as Ctrl+K above. Whatever is bound to the chord now runs.
+        if (
+            event.ControlDown()
+            and event.ShiftDown()
+            and not event.AltDown()
+            and event.GetKeyCode() in (ord("O"), ord("o"))
+            and self._run_chord_through_registry("Ctrl+Shift+O")
+        ):
             return
         f8_key = getattr(wx, "WXK_F8", None)
         if (
@@ -3045,13 +3062,11 @@ class MainFrame(
             menu.Append(spell_id, self._menu_label("Spell Check...", "tools.spell_check_dialog"))
             menu.Append(
                 next_spell_id,
-                self._menu_label("Next Misspelling\tCtrl+F7", "tools.next_misspelling"),
+                self._menu_label("Next Misspelling", "tools.next_misspelling"),
             )
             menu.Append(
                 prev_spell_id,
-                self._menu_label(
-                    "Previous Misspelling\tCtrl+Shift+F7", "tools.previous_misspelling"
-                ),
+                self._menu_label("Previous Misspelling", "tools.previous_misspelling"),
             )
             menu.Bind(wx.EVT_MENU, lambda _e: self.open_spell_check_dialog(), id=spell_id)
             menu.Bind(wx.EVT_MENU, lambda _e: self.next_misspelling(), id=next_spell_id)
@@ -5576,8 +5591,8 @@ class MainFrame(
 
     def _refresh_help_status_tabs(self) -> None:
         dlg = getattr(self, "_help_status_dialog", None)
-        if dlg is not None and dlg.is_alive():
-            dlg.refresh(self._build_help_status_data())
+        if dlg is not None and dlg.is_visible():
+            dlg.update_live(self._build_help_status_data(), self._announce)
         else:
             self._set_status_page_live_updates(False)
 
@@ -5587,8 +5602,9 @@ class MainFrame(
         self._refresh_help_status_tabs()
 
     def _on_status_page_timer(self, _event: object) -> None:
-        self._refresh_help_status_tabs()
-        self._maybe_announce_status_page_refresh(self._status_page_refresh_signature())
+        self._maybe_refresh_live_status_tabs()
+        if self._status_page_live_updates:
+            self._maybe_announce_status_page_refresh(self._status_page_refresh_signature())
 
     def _open_generated_tab(self, title: str, text: str) -> int:
         index = self._create_document_tab(
@@ -6637,7 +6653,7 @@ class MainFrame(
         menu = wx.Menu()
         show_id = wx.NewIdRef()
         exit_id = wx.NewIdRef()
-        menu.Append(show_id, "Show Quill")
+        menu.Append(show_id, "Show &Quill")
         menu.Bind(wx.EVT_MENU, lambda _e: self._restore_from_tray(), id=show_id)
         if self._feature_enabled("core.abbreviations"):
             menu.AppendSeparator()
@@ -6647,8 +6663,12 @@ class MainFrame(
             for n, slot in tray.all_slots():
                 if not slot.is_empty():
                     has_any = True
-                    label_part = f" ({slot.label})" if slot.label else ""
-                    item_label = f"&{n}.{label_part} {slot.preview(50)}"
+                    # The slot number is the only mnemonic: what the user typed
+                    # (a label, copied text) is shown literally.
+                    label_part = f" ({escape_mnemonic(slot.label)})" if slot.label else ""
+                    item_label = (
+                        f"{_tray_slot_accel(n)}.{label_part} {escape_mnemonic(slot.preview(50))}"
+                    )
                     slot_id = wx.NewIdRef()
                     ct_sub.Append(slot_id, item_label)
                     menu.Bind(
@@ -6669,8 +6689,8 @@ class MainFrame(
             sticky_id = wx.NewIdRef()
             new_sticky_id = wx.NewIdRef()
             menu.AppendSeparator()
-            menu.Append(sticky_id, "Sticky Notes...")
-            menu.Append(new_sticky_id, "New Sticky Note...")
+            menu.Append(sticky_id, "&Sticky Notes...")
+            menu.Append(new_sticky_id, "&New Sticky Note...")
             menu.Bind(wx.EVT_MENU, lambda _e: self.manage_sticky_notes(), id=sticky_id)
             menu.Bind(wx.EVT_MENU, lambda _e: self.create_sticky_note(), id=new_sticky_id)
         if self._feature_enabled("core.radio"):
@@ -6680,7 +6700,7 @@ class MainFrame(
             menu.AppendSeparator()
             self._build_podcast_tray_menu(menu)
         menu.AppendSeparator()
-        menu.Append(exit_id, "Exit Quill")
+        menu.Append(exit_id, "E&xit Quill")
         menu.Bind(wx.EVT_MENU, lambda _e: self._exit_from_tray(), id=exit_id)
         self._tray_icon.PopupMenu(menu)
         menu.Destroy()
@@ -8971,9 +8991,22 @@ class MainFrame(
 
         build_tree()
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
-        if self._show_modal_dialog(dialog, "YAML Structure Editor") != wx.ID_OK:
-            return None
-        return working_text
+        try:
+            while True:
+                if self._show_modal_dialog(dialog, "YAML Structure Editor") == wx.ID_OK:
+                    return working_text
+                if (
+                    working_text == self.editor.GetValue()
+                    or self._show_message_box(
+                        "Close without applying? Your structure edits will be discarded.",
+                        "YAML Structure Editor",
+                        wx.ICON_QUESTION | wx.YES_NO | wx.NO_DEFAULT,
+                    )
+                    == wx.YES
+                ):
+                    return None
+        finally:
+            dialog.Destroy()
 
     def _build_outline_navigator_nodes(
         self,
@@ -9449,29 +9482,18 @@ class MainFrame(
 
         self._ensure_status_page_timer()
         dlg = getattr(self, "_help_status_dialog", None)
-        if dlg is not None and dlg.is_alive():
-            dlg.refresh(self._build_help_status_data())
-            dlg.show()
-        else:
-            self._help_status_dialog = HelpStatusDialog(
-                self.frame, self._wx, self._build_help_status_data()
-            )
-            self._help_status_dialog.set_refresh_callback(
-                lambda: self._help_status_dialog.refresh(self._build_help_status_data())
-            )
-            self._help_status_dialog.show()
+        if dlg is None or not dlg.is_alive():
+            dlg = HelpStatusDialog(self.frame, self._wx, self._build_help_status_data())
+            self._help_status_dialog = dlg
+            dlg.set_refresh_callback(self._refresh_help_status_tabs)
+            dlg.set_hide_callback(lambda: self._set_status_page_live_updates(False))
+        dlg.show()
         self._set_status_page_live_updates(True)
+        self._refresh_help_status_tabs()
         self._set_status("Opened application status page")
 
     def _build_help_status_data(self) -> dict:
         """Collect runtime status into a structured dict for HelpStatusDialog."""
-        from quill.core.bw_providers import get_provider as bw_get_provider
-        from quill.core.bw_providers import provider_readiness as bw_provider_readiness
-        from quill.core.bw_providers import recommended_provider_id as bw_recommended_provider_id
-        from quill.core.bw_speech import downloaded_model_ids as bw_downloaded_model_ids
-        from quill.core.bw_speech import faster_whisper_status
-        from quill.core.bw_speech import list_models as bw_list_models
-
         settings = self.settings
         notification_count = len(getattr(self, "_notifications", []))
         active_tasks = int(getattr(self, "_background_task_count", 0))
@@ -9484,40 +9506,14 @@ class MainFrame(
             ("Overview", "Notifications queued", str(notification_count)),
         ]
 
+        whisper_settings = None
         if self.features.is_enabled("core.bw_whisperer"):
-            bw_mode = str(getattr(settings, "bw_provider_mode", "local_first"))
-            bw_local_first = bw_mode == "local_first"
-            bw_provider_id = str(getattr(settings, "bw_provider_id", "local_whisper"))
-            bw_provider = bw_get_provider(bw_provider_id, include_cloud=True)
-            bw_recommended_provider = bw_recommended_provider_id(local_first=bw_local_first)
-            bw_recommended_provider_spec = bw_get_provider(
-                bw_recommended_provider, include_cloud=True
+            whisper_settings = (
+                str(getattr(settings, "bw_provider_mode", "local_first")),
+                str(getattr(settings, "bw_provider_id", "local_whisper")),
+                str(getattr(settings, "bw_speech_selection_mode", "recommended")),
+                str(getattr(settings, "bw_speech_model_id", "whisper-base")),
             )
-            bw_ready = bw_provider_readiness(bw_provider_id, local_first=bw_local_first)
-            bw_models = bw_list_models()
-            bw_downloaded = bw_downloaded_model_ids()
-            bw_engine_ok, bw_engine_status = faster_whisper_status()
-            for name, value in [
-                ("Provider mode", "Local-first" if bw_local_first else "Cloud-first"),
-                ("Configured provider", bw_provider.name if bw_provider else bw_provider_id),
-                (
-                    "Recommended provider",
-                    bw_recommended_provider_spec.name
-                    if bw_recommended_provider_spec
-                    else bw_recommended_provider,
-                ),
-                ("Provider readiness", "Ready" if bw_ready.ready else "Needs setup"),
-                ("Model mode", str(getattr(settings, "bw_speech_selection_mode", "recommended"))),
-                (
-                    "Configured speech model",
-                    str(getattr(settings, "bw_speech_model_id", "whisper-base")),
-                ),
-                ("Whisper models downloaded", f"{len(bw_downloaded)} of {len(bw_models)}"),
-                ("faster-whisper engine", "Ready" if bw_engine_ok else "Not installed"),
-                ("Engine detail", bw_engine_status),
-                ("Last refresh", datetime.now(UTC).isoformat()),
-            ]:
-                status_rows.append(("QUILL Whisperer", name, str(value)))
 
         for name, value in [
             ("Engine", settings.read_aloud_engine),
@@ -9573,6 +9569,7 @@ class MainFrame(
             "Open Tools > Support > Show Notifications for detailed alerts and outcomes.",
         ]
         return {
+            "whisper_settings": whisper_settings,
             "status_rows": status_rows,
             "task_rows": task_rows,
             "feature_rows": feature_rows,
@@ -9782,9 +9779,12 @@ class MainFrame(
             if chosen is None:
                 preview.SetValue("")
                 return
-            quillin_name, _qid, entry = chosen
+            _quillin_name, _qid, entry = chosen
+            # Text only. The list already says the selected row (name and
+            # Quillin), so announcing it again doubled every arrow press, and
+            # the call before ShowModal spoke before the dialog existed
+            # (GATE-13). The preview is one Tab away.
             preview.SetValue(entry.body)
-            self._announce(f"{entry.name} from {quillin_name}")
 
         chooser.Bind(wx.EVT_LISTBOX, lambda _e: refresh_preview())
         insert_button.SetDefault()
@@ -10677,7 +10677,7 @@ class MainFrame(
         import threading
 
         from quill.core.ai import cloud_tts
-        from quill.core.ai.tts import TTSError
+        from quill.core.ai.tts import TTSCancelledError
 
         provider, model, voice, speed, api_key, key_hint = self._resolve_ai_tts_config()
         if not api_key:
@@ -10715,8 +10715,11 @@ class MainFrame(
                 )
                 if not stop_event.is_set():
                     _wx.CallAfter(self._set_status, "AI reading complete.")
-            except TTSError as exc:
-                _wx.CallAfter(self._set_status, f"AI reading failed: {exc}")
+            except TTSCancelledError:
+                pass  # Stop (or a newer reading) already reported its own state
+            except Exception as exc:  # noqa: BLE001 - never leave "AI reading..." standing
+                if not stop_event.is_set():
+                    _wx.CallAfter(self._set_status, f"AI reading failed: {exc}")
 
         threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
 
@@ -10724,7 +10727,6 @@ class MainFrame(
         import wx
 
         from quill.core.ai import cloud_tts
-        from quill.core.ai.tts import TTSError
 
         provider, model, voice, speed, api_key, key_hint = self._resolve_ai_tts_config()
         if not api_key:
@@ -10781,7 +10783,7 @@ class MainFrame(
                     on_progress=None,
                 )
                 _wx.CallAfter(self._set_status, f"Audio exported: {written}")
-            except TTSError as exc:
+            except Exception as exc:  # noqa: BLE001 - every failure ends the export visibly
                 _wx.CallAfter(self._set_status, f"Audio export failed: {exc}")
 
         threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
@@ -12286,7 +12288,10 @@ class MainFrame(
     def insert_snippet(self) -> None:
         snippet = self._prompt_for_snippet()
         if snippet is None:
-            self._set_status("No snippets available. Open Manage Snippets to add one.")
+            if self._snippet_library.snippets:
+                self._set_status("Insert snippet cancelled")
+            else:
+                self._set_status("No snippets available. Open Manage Snippets to add one.")
             return
         try:
             rendered = self._render_snippet_with_prompts(snippet)
@@ -12336,7 +12341,10 @@ class MainFrame(
             def _make_text(value: str, accessible_name: str, multiline: bool) -> wx.TextCtrl:
                 style = wx.TE_MULTILINE if multiline else 0
                 ctrl = wx.TextCtrl(
-                    dialog, value=value, style=style, size=(-1, 90) if multiline else (-1, -1)
+                    dialog,
+                    value=value,
+                    style=style,
+                    size=dip_size(dialog, -1, 90) if multiline else wx.DefaultSize,
                 )
                 ctrl.SetName(accessible_name)
                 set_spoken_name(ctrl, accessible_name)
@@ -12502,15 +12510,33 @@ class MainFrame(
             if not incoming.snippets:
                 self._set_status("No snippets found in selected file")
                 return
-            by_id = {snippet.id: snippet for snippet in self._snippet_library.snippets}
-            for snippet in incoming.snippets:
-                by_id[snippet.id] = snippet
-            self._snippet_library = SnippetLibrary(
-                version=self._snippet_library.version,
-                snippets=sorted(by_id.values(), key=lambda item: item.name.lower()),
+            conflicts = snippet_import_conflicts(self._snippet_library, incoming)
+            replace_existing = False
+            if conflicts:
+                # Same-id snippets used to overwrite silently (#4690 row 17).
+                prompt = wx.MessageDialog(
+                    self.frame,
+                    f"{len(conflicts)} imported snippet(s) have the same ID as snippets "
+                    "you already have but different content.\n\n"
+                    "Yes replaces yours with the imported versions.\n"
+                    "No keeps yours and imports only the new snippets.\n"
+                    "Cancel imports nothing.",
+                    "Import snippet library",
+                    style=wx.YES_NO | wx.CANCEL | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                )
+                with prompt:
+                    answer = self._show_modal_dialog(prompt, "Import snippet library conflicts")
+                if answer == wx.ID_CANCEL:
+                    self._set_status("Snippet import cancelled")
+                    return
+                replace_existing = answer == wx.ID_YES
+            self._snippet_library = merge_imported_snippets(
+                self._snippet_library, incoming, replace_existing=replace_existing
             )
             self._save_snippets()
-            self._set_status(f"Imported {len(incoming.snippets)} snippet(s).")
+            kept = len(conflicts) if conflicts and not replace_existing else 0
+            note = f" ({kept} existing kept)" if kept else ""
+            self._set_status(f"Imported {len(incoming.snippets) - kept} snippet(s){note}.")
             return
         if action == 4:
             with wx.FileDialog(
@@ -12876,7 +12902,7 @@ class MainFrame(
         root.Add(scroll, 1, wx.ALL | wx.EXPAND, 8)
         root.Add(detail_caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         root.Add(detail, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
-        root.SetItemMinSize(detail, (-1, 90))
+        root.SetItemMinSize(detail, dip_size(dialog, -1, 90))
         buttons = dialog.CreateButtonSizer(wx.OK)
         if buttons is not None:
             ok_button = dialog.FindWindowById(wx.ID_OK)

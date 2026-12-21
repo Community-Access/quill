@@ -129,3 +129,28 @@ def test_an_iso_date_is_not_read_as_a_resolution_number() -> None:
 
     assert normalize_for_tts("Due 2025-12-31 today") == "Due 2025-12-31 today"
     assert "2025 dash 2" in normalize_for_tts("Resolution 2025-02 passed")
+
+
+def test_equals_rule_line_is_dropped_not_spoken() -> None:
+    """#4708 row 21 (#2867): a ===== rule is a separator, an = in text is not."""
+    out = _n("Title\n=====\nx = 1")
+    assert "equals equals" not in out
+    assert out.split("\n")[-1] == "x equals 1"
+    assert "Title" in out
+
+
+def test_url_leaves_trailing_sentence_punctuation_outside_the_address() -> None:
+    """#4708 row 22 (#2871): the full stop ends the sentence, not the URL."""
+    out = _n("Visit https://example.com/a. Then go.")
+    assert "slash a dot" not in out
+    assert out.count("example dot com slash a") == 2
+    assert out.endswith("slash a. Then go.")
+    question = _n("Is it www.example.org?")
+    assert "question mark" not in question
+    assert question.endswith("example dot org?")
+    assert _n("go https://example.com/x.", address_mode="announce") == "go link."
+
+
+def test_url_punctuation_inside_the_address_is_still_spoken() -> None:
+    out = _n("see https://example.com/a.html?q=1 now")
+    assert "a dot html question mark q equals 1" in out
