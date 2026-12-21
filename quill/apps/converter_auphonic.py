@@ -328,6 +328,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
                 self._note_progress, text, int(fraction * 1000), 1000
             ),
             on_outcome=on_outcome,
+            on_warning=lambda text: wx.CallAfter(self._announce, text, force=True),
             is_cancelled=cancel.is_cancelled,
             check_credits=True,  # #2180: no upload Auphonic would refuse for credits
             history=history_path(),  # Production History (Ctrl+Alt+H) records each one

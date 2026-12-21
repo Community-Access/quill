@@ -1,4 +1,5 @@
 {
+  "_rebaseline_2026-12-21_auphonic_safety": "quill/core/publish/auphonic_run.py 610 -> 636: the finished-folder check before any upload and the once-per-run record-save warning (#2200 N2 and row 51); the checks themselves live in the new core/publish/auphonic_safety.py. One-time acknowledgment, not license for further growth.",
   "_rebaseline_2026-12-21_auphonic_report": "quill/core/publish/auphonic_run.py 598 -> 610: the report_fetch hook, Outcome.report and the one call in _record that reads and records a finished or failed production's report (#2183); the parsing and fetching live in core/publish/auphonic_report.py. One-time acknowledgment, not license for further growth.",
   "_rebaseline_2026-12-21_auphonic_egress_text": "quill/tools/network_egress_entries.py 864 -> 874: the reviewed Auphonic egress entry names the production report, Load Older and Download File button presses (#2183, #2185); the entry is the audit's record of every user action, so it grows with them. One-time acknowledgment, not license for further growth.",
   "_rebaseline_2026-12-21_auphonic_local_mixdown": "quill/ui/converter_auphonic_tracks_dialog.py 619 -> 639: the Mix Locally button, its F1 sentence and its handler (one call into the new converter_local_mix_dialog.run_local_mix) in Multitrack Tracks (#2200 PR 6). Everything else is in new modules. One-time acknowledgment, not license for further growth.",
@@ -973,7 +974,7 @@
     "quill/ui/weather/weather_center_dialog.py": 655,
     "quill/ui/weather/settings_dialog.py": 609,
     "quill/ui/studio_demo_dialog.py": 602,
-    "quill/core/publish/auphonic_run.py": 610,
+    "quill/core/publish/auphonic_run.py": 636,
     "quill/ui/converter_auphonic_dialog.py": 658,
     "quill/ui/converter_auphonic_tracks_dialog.py": 639,
     "_rebaseline_2026-08-27_tv_areas_grammar": "browse_sources.py 825 -> 830 (+5): the tvarea node kind (Nationwide / one state, cities rolled up) -- one grammar line, one import block, one dispatch line. The handler is in browse_directories.py with the rest of TV.",

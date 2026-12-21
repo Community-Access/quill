@@ -1598,6 +1598,13 @@ Quill Converter never sends a production again by itself, because that could
 make a second, paid copy. If Auphonic did not confirm that a production
 started, you are told to check your Auphonic account before sending it again.
 
+Before anything is uploaded, Quill Converter checks that the finished-files
+folder exists (or can be made) and can be written to. If not, it tells you in
+one sentence and sends nothing, so no credit is spent. If a started production's
+waiting or history record cannot be saved, you are told once; the production
+still continues, but it will not be listed in Work Waiting or History if the app
+closes.
+
 **Convert > Auphonic Work Waiting...** (Ctrl+Alt+A) lists the productions
 waiting to be fetched -- the list is kept on this computer and opening it
 contacts nobody. **Resume All** waits for every one in the list, not only the highlighted

@@ -21,6 +21,12 @@ everything it had is part of 1.0.0, along with everything below.
 
 ### Added in the latest testing build (2026-12-21)
 
+- **Auphonic checks the finished-files folder before sending anything.** If the
+  folder cannot be created or written to, Process with Auphonic says so in one
+  sentence and sends nothing, so no credit is spent on a result that could not
+  be saved. If a production's waiting or history record cannot be saved, you
+  are told once that the production continues but will not be listed in Work
+  Waiting or History if the app closes.
 - **Production reports and a longer history for Auphonic (beta).** Production
   History now keeps a plain-words report for each production that ended (how it
   ended, warnings, loudness measured before and after, processing time used),
