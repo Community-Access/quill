@@ -37,7 +37,6 @@ from typing import Any
 
 import wx
 
-from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_plan import (
     CUSTOM,
     FIELDS,
@@ -49,6 +48,7 @@ from quill.core.publish.auphonic_plan import (
     PendingProduction,
 )
 from quill.core.publish.auphonic_preset_filter import only_mine
+from quill.core.publish.auphonic_video import format_rows, list_names
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.converter_auphonic_status import account_status
@@ -60,9 +60,6 @@ CONFIRM_TITLE = "Send to Auphonic?"
 WAITING_TITLE = "Auphonic Work Waiting"
 
 _DEFAULT_PRESET = "Your account's default preset"
-_FORMATS: tuple[tuple[str, str], ...] = (("", "Use the preset's outputs"),) + tuple(
-    OUTPUT_FORMATS.items()
-)
 
 
 class AuphonicDialog(wx.Dialog):
@@ -106,11 +103,12 @@ class AuphonicDialog(wx.Dialog):
 
         root.Add(wx.StaticText(self, label="Files to &send, in queue order:"), 0, wx.ALL, 8)
         self._list = wx.ListBox(
-            self, choices=[path.name for path in files], size=dip_size(self, -1, 110)
+            self, choices=list_names(initial.videos, files), size=dip_size(self, -1, 110)
         )
         set_accessible_name(self._list, "Files to send")
         self._list.SetHelpText(
-            "The sound files that will be sent, in the order they are in the queue. "
+            "The files that will be sent, in the order they are in the queue. A video "
+            "says so, and is uploaded whole, picture and sound. "
             "In a multitrack production each one is a track, in this order; to "
             "change the order, rename or remove tracks, or add files, use Multitrack "
             "Tracks."
@@ -245,8 +243,9 @@ class AuphonicDialog(wx.Dialog):
         root.Add(self._denoise, 0, wx.LEFT | wx.RIGHT, 8)
 
         root.Add(wx.StaticText(self, label="Output &format:"), 0, wx.LEFT | wx.TOP, 8)
-        self._format = wx.Choice(self, choices=[label for _key, label in _FORMATS])
-        keys = [key for key, _label in _FORMATS]
+        self._formats = format_rows(initial.videos)
+        self._format = wx.Choice(self, choices=[label for _key, label in self._formats])
+        keys = [key for key, _label in self._formats]
         self._format.SetSelection(
             keys.index(initial.output_format) if initial.output_format in keys else 0
         )
@@ -254,7 +253,8 @@ class AuphonicDialog(wx.Dialog):
         self._format.SetHelpText(
             "The format the results come back in: whatever the preset says, or one "
             "format for every production. A multitrack production saves only the "
-            "final mix."
+            "final mix. With a video in the queue the list also offers the video "
+            "back with its processed sound; any other format returns sound only."
         )
         root.Add(self._format, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
@@ -418,7 +418,7 @@ class AuphonicDialog(wx.Dialog):
             preset_label=self._preset.GetString(index) if uuid else "",
             processing=processing,
             denoise=processing == QUICK_CLEANUP and self._denoise.GetValue(),
-            output_format=_FORMATS[max(0, self._format.GetSelection())][0],
+            output_format=self._formats[max(0, self._format.GetSelection())][0],
             title=self._title.GetValue().strip(),
             only_mine=self._only_mine.GetValue(),
         )

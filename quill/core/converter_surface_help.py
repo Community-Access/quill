@@ -72,14 +72,16 @@ PURPOSES: dict[str, str] = {
     ),
     "Process with Auphonic": (
         "Send the queue's sound files to your own Auphonic account to be "
-        "post-produced online, then save the results here. Choose separate "
+        "post-produced online, then save the results here. A video is sent "
+        "whole, picture and sound, as a separate production. Choose separate "
         "productions or one multitrack production, check your account to load "
         "your presets, and pick the processing and the output format. Nothing "
         "is uploaded until you confirm on the next page."
     ),
     "Send to Auphonic?": (
         "The last look before anything leaves this computer: every file to be "
-        "uploaded and every file left out, the preset and processing, and where "
+        "uploaded and every file left out, each video's size and the credit it "
+        "uses, the preset and processing, and where "
         "the results will be saved. Upload and Process sends them using your "
         "Auphonic credits; Cancel sends nothing."
     ),

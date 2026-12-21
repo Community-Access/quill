@@ -23,7 +23,9 @@ def test_sync_changes_device_state_without_saving_form(monkeypatch, tmp_path):
         interchange=True,
         local_only=["sub:kept"],
     )
-    report = NS(new_device_id="fresh", newly_local=["sub:added"], summary=lambda: "Updated")
+    report = NS(
+        new_device_id="fresh", newly_local=["sub:added"], problems=[], summary=lambda: "Updated"
+    )
     monkeypatch.setattr(places_interchange, "sync_interchange", lambda **kw: report)
     assert command.sync_once(draft, "") == "Updated"
     actual = pc.load(tmp_path)
@@ -120,7 +122,7 @@ def test_sync_does_not_replace_unreadable_settings(monkeypatch, tmp_path):
     path = pc.config_path(tmp_path)
     path.write_text("incomplete", encoding="utf-8")
     draft = pc.PlacesConfig(remote_dir="draft", device_id="old", encrypted=False, interchange=True)
-    report = NS(new_device_id="fresh", newly_local=[], summary=lambda: "Updated")
+    report = NS(new_device_id="fresh", newly_local=[], problems=[], summary=lambda: "Updated")
     monkeypatch.setattr(places_interchange, "sync_interchange", lambda **kw: report)
     assert "could not be saved" in command.sync_once(draft, "")
     assert path.read_text(encoding="utf-8") == "incomplete"

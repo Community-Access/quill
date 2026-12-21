@@ -213,7 +213,9 @@ def test_refresh_merges_the_account_list_off_the_ui_thread(env, monkeypatch, tmp
     )
     got: list[tuple[Any, str]] = []
     converter_auphonic_history.start_history_refresh(
-        env["history"], tmp_path / "dest", lambda entries, words: got.append((entries, words))
+        env["history"],
+        tmp_path / "dest",
+        lambda entries, words, _got=0: got.append((entries, words)),
     )
     entries, words = got[0]
     assert words == "Auphonic listed 2 recent productions: 1 brought up to date, 1 added."
@@ -225,7 +227,7 @@ def test_refresh_without_a_token_asks_nobody(env, monkeypatch, tmp_path) -> None
     monkeypatch.setattr(converter_auphonic, "load_token", lambda: "")
     got: list[tuple[Any, str]] = []
     converter_auphonic_history.start_history_refresh(
-        env["history"], tmp_path, lambda entries, words: got.append((entries, words))
+        env["history"], tmp_path, lambda entries, words, _got=0: got.append((entries, words))
     )
     assert got[0][0] is None and "Sign in with Convert > Auphonic Account" in got[0][1]
 
@@ -354,7 +356,9 @@ def test_an_older_refresh_never_overwrites_a_newer_one(env, monkeypatch, tmp_pat
     got: list[tuple[Any, str]] = []
     for _ in range(2):
         converter_auphonic_history.start_history_refresh(
-            env["history"], tmp_path / "dest", lambda entries, words: got.append((entries, words))
+            env["history"],
+            tmp_path / "dest",
+            lambda entries, words, _got=0: got.append((entries, words)),
         )
     queued[1]()  # the newer answer arrives first
     queued[0]()  # then the older one, which is dropped

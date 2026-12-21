@@ -19,7 +19,12 @@ Two things live here rather than in the dialog:
 from __future__ import annotations
 
 import logging
+import os
+import threading
+import time
 from collections.abc import Callable
+from concurrent.futures import CancelledError
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -69,8 +74,19 @@ def load_phrase() -> str:
     return str(getattr(stored, "secret", "") or "") if stored is not None else ""
 
 
+@dataclass(frozen=True)
+class _SyncOutcome:
+    summary: str
+    problem: bool = False
+
+
 def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
-    """One sync, start to finish, as a sentence. Never raises.
+    """One requested sync, phrased for the caller's status line."""
+    return _sync_once(config, phrase).summary
+
+
+def _sync_once(config: places_config.PlacesConfig, phrase: str) -> _SyncOutcome:
+    """One sync with separate signals for normal completion and recovery needed.
 
     The vault is opened (or created) first, so a mistyped phrase is caught
     before anything is read or written and the answer is "that phrase does not
@@ -79,24 +95,25 @@ def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
     from quill.core.sync import vault_file
 
     if not config.remote_dir:
-        return "Choose a folder both machines can see first."
+        return _SyncOutcome("Choose a folder both machines can see first.", problem=True)
 
     said: list[str] = []
+    problem = False
     if config.encrypted:
         try:
             vault = vault_file.load_or_create(config.remote_dir, phrase).key
         except vault_file.VaultError as error:
-            return str(error)
+            return _SyncOutcome(str(error), problem=True)
         except OSError as error:
-            return f"That folder could not be used: {error}"
-        said.append(
-            places.sync_places(
-                data_dir=app_data_dir(),
-                remote_dir=config.remote_dir,
-                vault=vault,
-                device=config.device or places_config.default_device_name(),
-            ).summary()
+            return _SyncOutcome(f"That folder could not be used: {error}", problem=True)
+        report = places.sync_places(
+            data_dir=app_data_dir(),
+            remote_dir=config.remote_dir,
+            vault=vault,
+            device=config.device or places_config.default_device_name(),
         )
+        said.append(report.summary())
+        problem = bool(report.problems)
     if config.interchange and config.device_id:
         # The plain half runs after the encrypted one, over the same folder in
         # its own subfolder, so a machine with both on writes what it knows
@@ -123,10 +140,12 @@ def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
                 places_config.save(app_data_dir(), changes)
             except (OSError, ValueError, TypeError):
                 said.append("Check your data folder because device changes could not be saved.")
+                problem = True
         said.append(report.summary())
+        problem = problem or bool(report.problems)
     if not said:
-        return "Nothing is switched on to sync."
-    return " ".join(said)
+        return _SyncOutcome("Nothing is switched on to sync.")
+    return _SyncOutcome(" ".join(said), problem=problem)
 
 
 def open_sync_places(host: Any) -> None:
@@ -267,20 +286,7 @@ def sync_in_background(host: Any) -> bool:
     phrase = load_phrase()
     if config.encrypted and not phrase:
         return False
-    task_manager = getattr(host, "_task_manager", None)
-    announce = getattr(host, "_announce", None)
-
-    def _work(**_kwargs: object) -> str:
-        return sync_once(config, phrase)
-
-    def _done(_op: str, said: str) -> None:
-        if callable(announce) and said and "already up to date" not in said:
-            announce(said)
-
-    if task_manager is None:
-        return False
-    task_manager.submit("sync-places", _work, on_success=_done, on_failure=lambda _op, _e: None)
-    return True
+    return _submit_automatic_sync(host, config, phrase, "sync-places")
 
 
 def sync_at_launch(host: Any) -> bool:
@@ -312,22 +318,221 @@ def sync_at_launch(host: Any) -> bool:
     phrase = load_phrase()
     if config.encrypted and not phrase:
         return False
+    return _submit_automatic_sync(host, config, phrase, "sync-places-launch")
+
+
+def _submit_automatic_sync(
+    host: Any, config: places_config.PlacesConfig, phrase: str, task_name: str
+) -> bool:
     task_manager = getattr(host, "_task_manager", None)
     if task_manager is None:
         return False
+    if getattr(host, "_automatic_sync_running", False):
+        return False  # Never two at once: the second would read what the first is writing.
     announce = getattr(host, "_announce", None)
 
-    def _work(**_kwargs: object) -> str:
-        return sync_once(config, phrase)
+    def work(**_kwargs: object) -> _SyncOutcome:
+        return _sync_once(config, phrase)
 
-    def _done(_op: str, said: str) -> None:
-        # A launch that found nothing says nothing: an announcement every time
-        # the app opens is the one that teaches people to ignore it, and it
-        # would land on top of the screen reader reading the new window.
-        if callable(announce) and said and "already up to date" not in said:
-            announce(said)
+    def completed(_operation: str, result: _SyncOutcome) -> None:
+        host._automatic_sync_running = False
+        if result.problem:
+            # Repeated attempts stay diagnosable without speaking the same
+            # warning every time playback stops. Log the task name, not paths
+            # or any provider-supplied details.
+            _LOG.warning("%s needs attention after an automatic sync", task_name)
+            if getattr(host, "_last_automatic_sync_problem", "") == result.summary:
+                return
+            host._last_automatic_sync_problem = result.summary
+        else:
+            host._last_automatic_sync_problem = ""
+            if "already up to date" in result.summary:
+                return
+        if callable(announce) and result.summary:
+            announce(result.summary)
 
-    task_manager.submit(
-        "sync-places-launch", _work, on_success=_done, on_failure=lambda _op, _e: None
-    )
+    def failed(operation: str, error: BaseException) -> None:
+        if isinstance(error, CancelledError):
+            host._automatic_sync_running = False
+            return
+        # The task manager recorded the exception and operation ID. Give the
+        # listener a recovery route without speaking private exception text.
+        completed(
+            operation,
+            _SyncOutcome(
+                "Listening Places could not sync. Check the shared folder and try Sync Now.",
+                problem=True,
+            ),
+        )
+
+    host._automatic_sync_running = True
+    try:
+        task_manager.submit(task_name, work, on_success=completed, on_failure=failed)
+    except Exception:
+        host._automatic_sync_running = False
+        _LOG.warning("%s could not be queued", task_name, exc_info=True)
+        return False
     return True
+
+
+# At most one playback-stop sync a minute: a listener who stops and starts an
+# episode repeatedly must not hit a shared folder (often a cloud folder) each time.
+STOP_SYNC_MIN_INTERVAL_S = 60.0
+
+
+def sync_when_playback_stops(host: Any, state: Any) -> bool:
+    """The "sync when playback stops" setting, driven by the player's state changes.
+
+    Called from the podcast controller's state callback on the UI thread. It
+    acts only on the transition from something playing, loading or paused into
+    STOPPED (an episode ended, or the listener stopped it), never on a repeated
+    STOPPED, and never on an error. Whether the setting is on is
+    :func:`sync_in_background`'s question; the work runs on the task manager and
+    failures are logged and spoken once through the host's announcement service.
+    """
+    from quill.ui.podcasts.player_controller import PodcastPlayerState
+
+    now = getattr(state, "state", None)
+    previous = getattr(host, "_places_player_state_seen", None)
+    host._places_player_state_seen = now
+    if now is not PodcastPlayerState.STOPPED or previous in (None, PodcastPlayerState.STOPPED):
+        return False
+    if previous is PodcastPlayerState.ERROR:
+        return False
+    clock = time.monotonic()
+    last = getattr(host, "_places_stop_sync_at", None)
+    if last is not None and clock - last < STOP_SYNC_MIN_INTERVAL_S:
+        return False
+    started = sync_in_background(host)
+    if started:
+        host._places_stop_sync_at = clock
+    return started
+
+
+# -- the same sync, once, as the app closes ---------------------------------------- #
+
+#: How long closing may wait for the one closing sync. Closing is never held
+#: longer than this for a shared folder that has gone to sleep.
+CLOSE_SYNC_WAIT_S = 3.0
+
+
+def playback_in_progress(host: Any) -> bool:
+    """Whether an episode is loading, playing or paused: closing is what stops it.
+
+    Read *before* the player shuts down. An episode that already stopped has had
+    its own stop sync, so a stopped player asks for nothing here.
+    """
+    from quill.ui.podcasts.player_controller import PodcastPlayerState
+
+    try:
+        now = host._podcast_controller.state.state
+    except Exception:  # noqa: BLE001 - a close must never fail on a probe
+        return False
+    return now in (
+        PodcastPlayerState.PLAYING,
+        PodcastPlayerState.PAUSED,
+        PodcastPlayerState.LOADING,
+    )
+
+
+@dataclass
+class _CloseSync:
+    """One closing sync running on its own thread, with a deadline."""
+
+    done: threading.Event
+    deadline: float
+    abandoned: threading.Event
+
+
+def start_close_sync(host: Any, *, wait_s: float = CLOSE_SYNC_WAIT_S) -> _CloseSync | None:
+    """Start the closing sync, or None when the settings say not to.
+
+    The same gates as :func:`sync_in_background` (the "when playback stops"
+    setting, a ready folder, a phrase when encrypted) plus Safe Mode. It runs on
+    a thread of its own because closing has already shut the task manager down,
+    and it never speaks: the close has its own words, and a sync that moved
+    nothing must not add to them. Any failure is logged and costs the close
+    nothing.
+    """
+    try:
+        if getattr(host, "_safe_mode", False) is True or os.environ.get("QUILL_SAFE_MODE") == "1":
+            return None
+        if getattr(host, "_automatic_sync_running", False):
+            return None  # One at a time: a second would read what the first is writing.
+        config = load_config(host)
+        if not config.sync_on_stop:
+            return None
+        if not config.is_ready and not config.interchange_ready:
+            return None
+        phrase = load_phrase()
+        if config.encrypted and not phrase:
+            return None
+        handle = _CloseSync(threading.Event(), time.monotonic() + wait_s, threading.Event())
+
+        def work() -> None:
+            try:
+                _sync_once(config, phrase)
+            except Exception as error:  # noqa: BLE001 - never raised at a closing window
+                # The type only: a message can carry the shared folder's path.
+                _LOG.warning("sync-places-close could not finish (%s)", type(error).__name__)
+            finally:
+                handle.done.set()
+
+        # GATE-40-OK: the task manager is already shut down at close, and a pool's
+        # non-daemon worker would hold the process open on a folder that has hung.
+        threading.Thread(  # GATE-40-OK: see above
+            target=work, name="sync-places-close", daemon=True
+        ).start()
+        return handle
+    except Exception:  # noqa: BLE001 - closing must never fail on a sync
+        _LOG.warning("sync-places-close could not start", exc_info=True)
+        return None
+
+
+def close_sync_pending(host: Any) -> bool:
+    """For a close that polls on the event loop: True while it should keep waiting.
+
+    The first call starts the sync (only when :func:`playback_in_progress` said
+    so before the player stopped, recorded in ``host._close_sync_wanted``); each
+    later call asks whether it has finished or its deadline has passed. Past the
+    deadline the sync is abandoned, not waited on: it is a daemon thread, and
+    every write it makes is atomic.
+    """
+    if getattr(host, "_close_sync_wanted", False) is not True:
+        return False
+    handle = getattr(host, "_close_sync", None)
+    if handle is None:
+        if getattr(host, "_close_sync_started", False):
+            return False
+        host._close_sync_started = True
+        handle = start_close_sync(host)
+        host._close_sync = handle
+    if handle is None:
+        return False
+    if handle.done.is_set():
+        return False
+    if time.monotonic() >= handle.deadline:
+        handle.abandoned.set()
+        _LOG.warning("sync-places-close was abandoned at its deadline")
+        return False
+    return True
+
+
+def sync_at_close_blocking(
+    host: Any, *, was_playing: bool, wait_s: float = CLOSE_SYNC_WAIT_S
+) -> bool:
+    """For a close that is already a plain sequence (QUILL's): wait, bounded.
+
+    The wait is ``Event.wait(timeout)``, so it ends at ``wait_s`` however the
+    shared folder behaves. True when the sync finished inside the wait.
+    """
+    if not was_playing:
+        return False
+    handle = start_close_sync(host, wait_s=wait_s)
+    if handle is None:
+        return False
+    finished = handle.done.wait(wait_s)
+    if not finished:
+        handle.abandoned.set()
+        _LOG.warning("sync-places-close was abandoned at its deadline")
+    return finished

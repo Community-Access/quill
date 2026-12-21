@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import wx
 
+from quill.stability.task_manager import CancelledError
+
 
 class StudioPictureVideoMixin:
     def make_picture_video(self, sound: str = "", picture: str = "") -> None:
@@ -56,7 +58,10 @@ class StudioPictureVideoMixin:
 
         def failed(_task, error):
             self._picture_video_busy = False
-            self._announce(f"The video could not be made: {error}")
+            if isinstance(error, CancelledError):
+                self._announce("Making the video was cancelled.")
+            else:
+                self._announce(f"The video could not be made: {error}")
 
         self._task_manager.submit(
             "Make a video",
