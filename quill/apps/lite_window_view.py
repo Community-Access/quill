@@ -26,6 +26,7 @@ from quill.apps.lite_preferences import edit_preferences
 from quill.apps.lite_spell_language import offer_dictionary_download
 from quill.core.lite import APP_NAME
 from quill.core.metrics import DEFAULT_REPEAT_WINDOW_MS, RepeatPress, statistics_report
+from quill.core.navigation import line_numbers_at
 from quill.ui.richedit_editing import RICH
 
 __all__ = ["DocumentViewCommandsMixin"]
@@ -397,9 +398,10 @@ class DocumentViewCommandsMixin:
         headings: list[tuple[str, int]] = []
         if self.editor.mode == RICH:
             text = self.control.GetValue()
+            found = list(self.editor.all_headings())
+            lines = line_numbers_at(text, [offset for offset, _level, _title in found])
             headings = [
-                (heading, text.count("\n", 0, min(offset, len(text))) + 1)
-                for offset, _level, heading in self.editor.all_headings()
+                (title, line) for (_offset, _level, title), line in zip(found, lines, strict=True)
             ]
         dialog = GoToAnythingDialog(
             self,

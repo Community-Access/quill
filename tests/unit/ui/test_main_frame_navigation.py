@@ -938,7 +938,14 @@ def test_ctrl_shift_o_opens_outline_navigator_from_editor() -> None:
     def fake_open_outline_navigator() -> None:
         called["outline"] = True
 
-    frame.open_outline_navigator = fake_open_outline_navigator  # type: ignore[method-assign]
+    # Ctrl+Shift+O is dispatched through the registry (#4716 R7), so the
+    # outline command must be registered with the chord, as the real app does.
+    from quill.core.commands import CommandRegistry
+
+    frame.commands = CommandRegistry()
+    frame.commands.register(
+        "navigate.outline", "Outline", fake_open_outline_navigator, "Ctrl+Shift+O"
+    )
     event = _KeyEvent(ord("O"))
     event._control = True
     event._shift = True

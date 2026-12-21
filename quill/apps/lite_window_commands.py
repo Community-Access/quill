@@ -325,14 +325,9 @@ class DocumentCommandsMixin(
         The Del key already does this inside the control; the menu item is how
         somebody finds out that it does.
         """
-        from quill.core.sound_events import SoundEvent
+        from quill.apps.lite_delete import delete_selection_or_next
 
-        start, end = self.control.GetSelection()
-        if end <= start and start >= self.control.GetLastPosition():
-            self._announce("Nothing to delete")  # #3205: no cue for a no-op
-            return
-        self.control.Remove(start, end if end > start else start + 1)
-        self._action(SoundEvent.TEXT_DELETED, "Deleted")
+        delete_selection_or_next(self)
 
     def cmd_select_all(self) -> None:
         """Select the lot. Announced by the reader -- unless there is nothing to select.

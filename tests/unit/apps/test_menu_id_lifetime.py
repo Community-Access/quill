@@ -421,7 +421,13 @@ def test_radio_recent_favorites_and_tray(pool):
 
 def test_cast_tray_and_library_tree(pool):
     host = cast(pool)
-    host._shows_tree = NS(PopupMenu=pool.popup)
+    # Include the selected podcast's Arrange submenu in every lifetime check.
+    host._shows_tree = NS(
+        PopupMenu=pool.popup,
+        GetSelection=lambda: NS(IsOk=lambda: True),
+        GetItemData=lambda _item: ("show", "s1"),
+    )
+    host._library_find_active = lambda: False
     host._library_context_entries = lambda: [("&Play", nop), ("", nop), ("&Download", nop)]
 
     def update():

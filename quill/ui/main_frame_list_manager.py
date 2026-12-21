@@ -15,6 +15,10 @@ from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip, dip_size, fit_to_work_area
 from quill.ui.spoken_name import set_spoken_name
 
+# The bullet an ordered task item carries, so "1. [ ] x" survives a round trip
+# as a numbered task instead of becoming a bulleted one.
+_ORDERED_TASK_MARKER = "1."
+
 
 @dataclass(slots=True)
 class _ListManagerItem:
@@ -146,6 +150,10 @@ class ListManagerMixin:
         task = match.group("task")
         body = match.group("body") or ""
         if task is not None:
+            if match.group("number") is not None:
+                # An ordered task ("1. [ ] x") stays ordered: the sentinel bullet
+                # makes the renderer number it rather than turn it into "- [ ]".
+                return indent, "task", _ORDERED_TASK_MARKER, "x" in task.lower(), body
             return indent, "task", bullet, "x" in task.lower(), body
         if match.group("number") is not None:
             return indent, "ordered", ".", False, body
@@ -166,6 +174,9 @@ class ListManagerMixin:
             if item.kind == "ordered":
                 ordered_counters[level] = ordered_counters.get(level, 0) + 1
                 marker = f"{ordered_counters[level]}. "
+            elif item.kind == "task" and item.bullet == _ORDERED_TASK_MARKER:
+                ordered_counters[level] = ordered_counters.get(level, 0) + 1
+                marker = f"{ordered_counters[level]}. [{'x' if item.checked else ' '}] "
             elif item.kind == "task":
                 marker = f"{item.bullet} [{'x' if item.checked else ' '}] "
                 ordered_counters[level] = 0

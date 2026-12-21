@@ -24,7 +24,7 @@ YAML is parsed with ``yaml.safe_load`` only, and nothing in a form runs. No
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -83,8 +83,72 @@ class IssueForm:
     problems: tuple[str, ...] = field(default_factory=tuple)
 
 
+class _Raw(str):
+    """Punctuation written by :func:`_bounded`, not a value to repr."""
+
+    __slots__ = ()
+
+
+def _items(value: Mapping[Any, Any] | Sequence[Any]) -> Iterator[object]:
+    """A container's parts in ``str()``'s order, its children not yet expanded."""
+    if isinstance(value, Mapping):
+        yield _Raw("{")
+        for number, (key, inner) in enumerate(value.items()):
+            if number:
+                yield _Raw(", ")
+            yield key
+            yield _Raw(": ")
+            yield inner
+        yield _Raw("}")
+        return
+    yield _Raw("[")
+    for number, inner in enumerate(value):
+        if number:
+            yield _Raw(", ")
+        yield inner
+    yield _Raw("]")
+
+
+def _bounded(value: Mapping[Any, Any] | Sequence[Any], limit: int) -> str:
+    """``str(value)[:limit]`` for a container, stopping once *limit* is written.
+
+    YAML aliases share one object many times over, so a few hundred bytes of
+    "billion laughs" load cheaply and only explode when ``str()`` walks every
+    reference (#4697). This walks with its own stack and stops at *limit*.
+    """
+    out: list[str] = []
+    size = 0
+    stack: list[Iterator[object]] = [_items(value)]
+    while stack and size < limit:
+        item = next(stack[-1], _END)
+        if item is _END:
+            stack.pop()
+            continue
+        if isinstance(item, _Raw):
+            piece = str(item)
+        elif isinstance(item, Mapping) or (
+            isinstance(item, Sequence) and not isinstance(item, (str, bytes))
+        ):
+            stack.append(_items(item))
+            continue
+        else:
+            piece = repr(item[:limit] if isinstance(item, str) else item)
+        out.append(piece)
+        size += len(piece)
+    return "".join(out)[:limit]
+
+
+_END = object()
+
+
 def _text(value: object, limit: int = 2000) -> str:
-    return "" if value is None else str(value)[:limit]
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value[:limit]
+    if isinstance(value, Mapping) or (isinstance(value, Sequence) and not isinstance(value, bytes)):
+        return _bounded(value, limit)
+    return str(value)[:limit]
 
 
 def _strings(value: object) -> tuple[str, ...]:
@@ -157,6 +221,8 @@ def parse_issue_form(text: str, filename: str = "") -> IssueForm:
         data = yaml.safe_load(text)
     except yaml.YAMLError as exc:
         return IssueForm(fallback, unsupported=f"The form is not valid YAML: {exc}")
+    except RecursionError:
+        return IssueForm(fallback, unsupported="The form is nested too deeply to read.")
     if not isinstance(data, Mapping):
         return IssueForm(fallback, unsupported="The form has no fields QUILL can read.")
     body = data.get("body")

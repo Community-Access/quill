@@ -544,30 +544,6 @@ class GitHubPullReviewDialog(
             f"Review requested from {', '.join(reviewers)}.",
         )
 
-    def _reply_to_thread(self, _event: object) -> None:
-        kind, index = self._node_kind()
-        if kind != "thread" or not 0 <= index < len(self._threads):
-            self._announce("Select a review thread first.")
-            return
-        if not self._reply_btn.IsEnabled():
-            self._announce("Sign in and select an open pull request to reply.")
-            return
-        from quill.ui.github_comment_composer import compose_with_provider
-
-        root = self._threads[index].root
-        who = str(getattr(root, "author", "") or "")
-        body = compose_with_provider(
-            self.dialog, self._review_provider(), title="Reply to Review Thread",
-            repository=self._repo, say=self._announce, people=[who] if who else [],
-        )  # fmt: skip
-        if not body:
-            return
-        comment_id = root.id
-        self._run_action(
-            lambda: self._client.reply_to_thread(self._repo, self._number, comment_id, body),
-            "Reply posted to the review thread.",
-        )
-
     def _on_review_key(self, event: object) -> None:
         if event.ControlDown() and event.GetKeyCode() in (ord("R"), ord("r")):
             if getattr(event, "ShiftDown", lambda: False)():

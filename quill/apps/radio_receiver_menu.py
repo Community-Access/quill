@@ -7,7 +7,8 @@ from typing import Any
 import wx
 
 
-def append_receiver_item(station_menu: Any, host: Any) -> None:
+def append_receiver_item(station_menu: Any, host: Any) -> tuple[Any, Any, Any]:
+    """Add the three rows and return their ids so the caller can keep them."""
     from quill.ui.pinned_playback_ui import open_pinned_playback
     from quill.ui.radio.live_moment_commands import mark_live_moment
     from quill.ui.radio.receiver_dialog import open_radio_receiver_dialog
@@ -46,3 +47,4 @@ def append_receiver_item(station_menu: Any, host: Any) -> None:
         lambda _event: mark_live_moment(host),
         id=moment_id,
     )
+    return receiver_id, pinned_id, moment_id

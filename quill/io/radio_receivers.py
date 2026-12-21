@@ -6,6 +6,7 @@ audio, occupy a receiver slot, or infer tuning permission.
 
 from __future__ import annotations
 
+import importlib
 import json
 import time
 from dataclasses import replace
@@ -27,8 +28,10 @@ from quill.core.radio.receivers import (
 
 websocket_connect: Any
 try:
-    from websockets.sync.client import connect as websocket_connect
-except ImportError:  # pragma: no cover - an optional transport dependency
+    # Resolved by name: the package is optional and ships no stub in CI's
+    # type-check environment, so a static import cannot be typed there.
+    websocket_connect = importlib.import_module("websockets.sync.client").connect
+except (ImportError, AttributeError):  # pragma: no cover - an optional transport dependency
     websocket_connect = None
 
 FMDX_URL = "https://servers.fmdx.org/api/"

@@ -882,3 +882,31 @@ def test_a_demonstration_result_stays_reachable_after_its_window(parent, monkeyp
     host._show_demo_result(verification)
     kept = activity.LOG.recent()[0]
     assert kept.summary == "Saved demo.mp4. Verified." and kept.has(activity.OPEN_FOLDER.id)
+
+
+def test_countdown_and_sound_track_changes_make_the_check_stale(parent, tmp_path):
+    """The countdown and the separate-source WAVs are in the plan the Check approved."""
+    import wx
+
+    dialog, calls = _dialog(parent, tmp_path)
+    try:
+
+        def checked() -> None:
+            dialog._check(None)
+            _plan, done = calls["check"][-1]
+            done("No problems found.", True)
+            assert dialog.checked_plan is not None and dialog.start_button.IsEnabled()
+
+        checked()
+        dialog.countdown.SetValue(dialog.countdown.GetValue() + 1)
+        dialog.countdown.ProcessEvent(
+            wx.SpinEvent(wx.EVT_SPINCTRL.typeId, dialog.countdown.GetId())
+        )
+        assert dialog.checked_plan is None and not dialog.start_button.IsEnabled()
+
+        checked()
+        dialog.stems.SetSelection((dialog.stems.GetSelection() + 1) % dialog.stems.GetCount())
+        dialog.stems.ProcessEvent(wx.CommandEvent(wx.EVT_CHOICE.typeId, dialog.stems.GetId()))
+        assert dialog.checked_plan is None and not dialog.start_button.IsEnabled()
+    finally:
+        dialog.Destroy()

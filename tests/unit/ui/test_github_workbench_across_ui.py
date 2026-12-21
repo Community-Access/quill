@@ -370,6 +370,27 @@ def test_the_checklist_checks_adds_once_and_returns_the_checked(wx_session_app) 
         dialog.Destroy()
 
 
+def test_the_checklist_says_what_add_did(wx_session_app) -> None:
+    from quill.ui.github_repository_checklist import RepositoryChecklistDialog
+
+    said: list[str] = []
+    dialog = RepositoryChecklistDialog(
+        None, title="Repositories", repositories=["o/one"], checked=[], announce=said.append
+    )
+    try:
+        dialog.add_box.ChangeValue("o/new")
+        dialog.add()
+        assert said[-1] == "o/new added and checked."
+        dialog.add_box.ChangeValue("O/ONE")
+        dialog.add()
+        assert said[-1] == "o/one was already listed. It is checked."
+        dialog.add_box.ChangeValue("not a repo")
+        dialog.add()
+        assert said[-1] == "That is not a repository. Type owner/name or a GitHub link."
+    finally:
+        dialog.Destroy()
+
+
 def test_an_empty_checklist_drops_its_placeholder_when_a_row_is_added(wx_session_app) -> None:
     from quill.ui.github_repository_checklist import RepositoryChecklistDialog
 
