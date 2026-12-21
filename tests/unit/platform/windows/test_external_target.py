@@ -148,7 +148,6 @@ def test_live_probe_does_not_query_uia_for_denied_target(monkeypatch: pytest.Mon
         external_target, "foreground_window_info", lambda: _foreground(title="Sign in")
     )
     monkeypatch.setattr(external_target, "is_denied_target", lambda *_args: True)
-    monkeypatch.setattr(external_target, "is_elevated_window", lambda _hwnd: False)
     monkeypatch.setattr(external_target, "capture_uia_focus", lambda: pytest.fail("UIA queried"))
 
     snapshot = probe_focused_target(clock=lambda: 8.0)
@@ -257,3 +256,38 @@ def test_read_only_native_edit_is_refused_by_the_text_transaction() -> None:
     assert result.status is OperationStatus.UNSUPPORTED
     assert result.reason is ExternalTextReason.READ_ONLY
     assert not typed
+
+
+def test_unreadable_privilege_is_unknown_without_edit_capability(monkeypatch) -> None:
+    from quill.platform.windows import elevation, external_target
+
+    monkeypatch.setattr(external_target, "foreground_window_info", _foreground)
+    monkeypatch.setattr(
+        external_target, "window_elevation", lambda _hwnd: elevation.Elevation.UNAVAILABLE
+    )
+    monkeypatch.setattr(external_target, "capture_uia_focus", lambda: pytest.fail("UIA queried"))
+
+    snapshot = probe_focused_target()
+    assert snapshot.state is TargetState.UNKNOWN
+    assert snapshot.privilege_match is None
+    assert not snapshot.supports(TextCapability.INSERT_TEXT)
+
+
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [("unavailable", "could not verify access"), ("elevated", "running as administrator")],
+)
+def test_dictation_describes_access_failure_without_calling_it_elevation(
+    monkeypatch, status, expected
+) -> None:
+    from quill.platform.windows import elevation, external_target, foreground, text_target
+    from quill.ui.windows_dictation_external import foreground_problem
+
+    monkeypatch.setattr(foreground, "foreground_window_info", lambda: _foreground(process_id=1))
+    monkeypatch.setattr(text_target, "window_handles_own_expansion", lambda _hwnd: False)
+    monkeypatch.setattr(elevation, "window_elevation", lambda _hwnd: elevation.Elevation(status))
+    monkeypatch.setattr(elevation, "self_is_elevated", lambda: False)
+    monkeypatch.setattr(external_target, "capture_uia_focus", lambda: pytest.fail("UIA queried"))
+
+    feedback = foreground_problem(app="QUILL Transcribe", key="shortcut")
+    assert expected in feedback
