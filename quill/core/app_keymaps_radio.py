@@ -322,9 +322,11 @@ RADIO_KEYMAPS: dict[str, str] = {
     # Quillins (developer builds: future.youtube_oauth and future.quillins_menu
     # are unreleased). The menu gate walks the bar in a developer build too, and
     # every enabled item needs a route (rule 8). Rare commands, so rule 9: a key,
-    # not a short one -- the Insert key, the only key that every other
-    # default key table leaves free (checked against every_default_chord).
-    "radio.connect_youtube_account": "Ctrl+Alt+Insert",
-    "radio.disconnect_youtube_account": "Ctrl+Alt+Shift+Insert",
-    "tools.quillins_manager": "Alt+Shift+Insert",
+    # not a short one. Not Insert: it is NVDA's and JAWS's own modifier in every
+    # combination (reserved_keys.py), so a chord ending in it never fires. These
+    # three punctuation keys are the ones every other default table leaves free
+    # (checked against every_default_chord).
+    "radio.connect_youtube_account": "Ctrl+Alt+;",
+    "radio.disconnect_youtube_account": "Ctrl+Alt+'",
+    "tools.quillins_manager": "Ctrl+Alt+]",
 }

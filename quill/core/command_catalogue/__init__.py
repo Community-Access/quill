@@ -20,6 +20,7 @@ from functools import cache
 
 from quill.core.command_catalogue.editor import EDITOR_ROWS
 from quill.core.command_catalogue.radio import RADIO_ROWS
+from quill.core.command_catalogue.radio_menu import RADIO_MENU_ROWS
 from quill.core.command_catalogue.spec import Arg, ArgKind, CommandSpec, Kind, Risk
 from quill.core.command_catalogue.workbench import WORKBENCH_ROWS
 
@@ -49,7 +50,7 @@ LITE_PREFIX = "lite."
 
 def all_rows() -> tuple[CommandSpec, ...]:
     """Every row, in table order."""
-    return EDITOR_ROWS + RADIO_ROWS + WORKBENCH_ROWS
+    return EDITOR_ROWS + RADIO_ROWS + RADIO_MENU_ROWS + WORKBENCH_ROWS
 
 
 @cache
