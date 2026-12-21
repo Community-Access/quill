@@ -188,6 +188,7 @@ class AuphonicPresetsDialog(wx.Dialog):
             row.Add(button, 0, wx.RIGHT, 6)
         root.Add(row, 0, wx.ALL, 8)
 
+        pick_label = wx.StaticText(self, label="Audition fi&le:")
         self._pick = wx.Choice(self, choices=[path.name for path in files])
         if files:
             self._pick.SetSelection(0)
@@ -197,7 +198,7 @@ class AuphonicPresetsDialog(wx.Dialog):
             "audition uses every track."
         )
         pick_row = wx.BoxSizer(wx.HORIZONTAL)
-        pick_row.Add(wx.StaticText(self, label="Audition fi&le:"), 0, wx.ALIGN_CENTER_VERTICAL)
+        pick_row.Add(pick_label, 0, wx.ALIGN_CENTER_VERTICAL)
         pick_row.Add(self._pick, 1, wx.LEFT, 6)
         root.Add(pick_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
