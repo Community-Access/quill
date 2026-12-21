@@ -553,6 +553,7 @@ class SpeechDownloadsMixin:
         from quill.ui.ai_transcribe_dialog import AIProgressDialog
 
         wx = self._wx
+        chosen_before = (self.settings.speech_provider, self.settings.speech_default_model_id)
         cancel = threading.Event()
         progress = AIProgressDialog(
             self.frame,
@@ -587,15 +588,6 @@ class SpeechDownloadsMixin:
                 transferring = True
                 provider_transfer(self, provider, model_id, _p, cancel)
                 transferring = False
-                # The engine + model just set up is what the user wants to
-                # dictate/transcribe with -- make it the default so Dictate
-                # (Offline)/Transcribe/Captions use it without a separate
-                # "Set as Default" step.
-                from quill.core.settings import save_settings
-
-                self.settings.speech_provider = engine_id
-                self.settings.speech_default_model_id = model_id
-                save_settings(self.settings)
             except Exception as exc:  # noqa: BLE001 - surface a clean message
                 wx.CallAfter(progress.close)
                 if cancel.is_set():
@@ -614,6 +606,33 @@ class SpeechDownloadsMixin:
                 return
 
             def _done() -> None:
+                # The engine + model just set up is what the user wants to
+                # dictate/transcribe with -- make it the default so Dictate
+                # (Offline)/Transcribe/Captions use it without a separate
+                # "Set as Default" step. Applied here on the UI thread (the
+                # settings' owner), never from the worker, and only when the
+                # user has not chosen something else while it downloaded.
+                from quill.core.settings import save_settings
+
+                settings = self.settings
+                if (settings.speech_provider, settings.speech_default_model_id) != chosen_before:
+                    progress.close()
+                    self._set_status(
+                        "Offline speech downloaded. Your newer speech choice was kept."
+                    )
+                    return
+                settings.speech_provider = engine_id
+                settings.speech_default_model_id = model_id
+                try:
+                    save_settings(settings)
+                except Exception as exc:  # noqa: BLE001 - keep the previous preference on error
+                    settings.speech_provider, settings.speech_default_model_id = chosen_before
+                    progress.close()
+                    self._set_status(
+                        f"Offline speech downloaded, but the default could not be saved: "
+                        f"{user_facing_message(exc)}"
+                    )
+                    return
                 progress.switch_to_ok(
                     f"Offline speech is ready — the {model_id} model is installed.",
                     on_ok=lambda: self.open_optional_components(preselect=engine_id),
