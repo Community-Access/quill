@@ -1182,14 +1182,16 @@ QUILL uses -- enter it in either place and both find it.
 
 Queue the sound files, then choose **Convert > Process with Auphonic (Work in Progress)...**
 (Ctrl+Shift+A). Quill Converter first checks the queue on this computer: a
-video file, a sound file holding a video picture, a folder, an empty file, or
-any format other than MP3, WAV, FLAC, Ogg, Opus, M4A, M4B, AAC or AIFF is left
+folder, an empty file, a file larger than 8 GB, or
+any sound format other than MP3, WAV, FLAC, Ogg, Opus, M4A, M4B, AAC or AIFF is left
 out, and you are told why. A cover image is
-fine. If nothing can be sent, it says so and stops.
+fine. A video file is sent too, whole; **Sending a video** below says what
+that means. If nothing can be sent, it says so and stops.
 
 The **Process with Auphonic** window then asks for everything at once:
 
-- **Files to send, in queue order.** The files that will go. To change the
+- **Files to send, in queue order.** The files that will go; a video's row
+  ends with "(video)". To change the
   order, rename or remove tracks, or add files, use **Multitrack Tracks...**
   (Alt+L) for a multitrack production; for separate productions, use
   Alt+Up and Alt+Down in the queue.
@@ -1221,7 +1223,8 @@ The **Process with Auphonic** window then asks for everything at once:
   (see below).
 - **Output format.** **Use the preset's outputs**, or one format for every
   production: MP3, AAC (M4A), Opus, FLAC or WAV. A multitrack production saves
-  only the final mix.
+  only the final mix. When a video is in the queue the list has one more row,
+  **Video, with the processed sound**.
 - **Tags, Cover and Chapter Marks...** (Alt+M), **More Options...**
   (Alt+O), **Multitrack Tracks...** (Alt+L, multitrack only) and **Presets
   and Audition...** (Alt+D). Four buttons that open smaller windows for the
@@ -1423,7 +1426,8 @@ a real account, so this wording may change.
 
 The **Send to Auphonic?** window shows, in one read-only text you can arrow
 through: first, that Auphonic is a work in progress in this version; then that the files go to Auphonic using your account and credits; every
-file that will be sent and every one that will not, with the reason; whether
+file that will be sent and every one that will not, with the reason; for a
+video, that the whole video is uploaded, its size and the credit it uses; whether
 these are separate productions or one multitrack production, with its title
 and track order; the preset; the processing, the noise choice and the format,
 saying plainly when they replace the preset's own; and where the results will
@@ -1436,6 +1440,56 @@ chapter marks, to Auphonic. A multitrack production carries only its title:
 tags and chapters from different tracks are never mixed together. Anything
 you typed in **Tags, Cover and Chapter Marks** replaces those, and the
 confirmation says so in its own lines.
+
+### Sending a video
+
+Auphonic can take a video, process its sound and hand the video back. Quill
+Converter sends a video file as it is, the **whole file, picture and sound**,
+as a separate production: one video, or several in a batch, mixed with sound
+files if you like. Nothing is taken out of the video on this computer first.
+A video is a file with a moving picture in it; a cover image is not one.
+
+Two things are different from a sound file, and the **Send to Auphonic?**
+window says both before anything is uploaded:
+
+- **The picture leaves this computer.** The window says that the whole video
+  is uploaded, names each video with its size and at least how much Auphonic
+  credit it uses (its length, and never less than three minutes), and says that
+  Auphonic's own terms decide how long it keeps the video. Cancel is the
+  button Enter presses.
+- **The upload is large.** A video goes up a piece at a time, so its size does
+  not matter to this computer's memory, and the progress is spoken as it is for
+  any file. Press Ctrl+Enter to stop: a production stopped during its upload
+  is never started and uses no credit. A file larger than 8 GB is not sent at
+  all. That limit is Quill Converter's own, to stop a file queued by mistake;
+  Auphonic may have a different one.
+
+What comes back depends on **Output format**:
+
+- **Video, with the processed sound** returns the video with its new sound.
+  Every file in the batch must be a video for this choice.
+- **MP3, AAC (M4A), Opus, FLAC or WAV** returns sound only. The picture is
+  uploaded but not returned.
+- **Use the preset's outputs** returns whatever the preset asks for: a video
+  only if the preset makes one.
+
+The result is saved like any other, in a folder named after the file inside
+the output folder, and never over a file that is already there: a second
+"film.mp4" becomes "film (2).mp4". Your original video is not changed.
+
+These video formats are sent: MP4, M4V, MOV, MKV, WebM and AVI. Any other
+video is left out with the reason; convert it to MP4 first, which Quill
+Converter does on this computer. A video cannot be a track of a multitrack
+production, which takes sound files only, and **Review** says so.
+
+A video production waits, resumes and is remembered like a sound one.
+**Auphonic Work Waiting** and **Production History** both say which
+productions were videos, and fetching one later saves its video too.
+
+Sending video has not yet been checked against a real Auphonic account. In
+particular, the name Quill Converter uses to ask for a video back, the video
+formats Auphonic accepts and any size limit of Auphonic's own are unconfirmed,
+so this may change.
 
 ### Tags, cover art and chapter marks
 
@@ -1721,7 +1775,8 @@ their own questions first. The account check, Sign
 In and Refresh from Auphonic send only your token and read your account; a
 cover image goes up with the files, after the same confirmation. Production
 History is kept on this computer and holds titles, file names, folders and
-statuses, never your token or your recordings. Files are uploaded only
+statuses, never your token or your recordings. A video is uploaded whole,
+its picture included, and only after the confirmation has said so. Files are uploaded only
 after the confirmation, over a secure connection, and are then handled under Auphonic's own terms -- Quill Converter
 cannot promise when Auphonic deletes them. Your token, and the contents of your
 files, are never written to Quill Converter's settings, logs or reports.

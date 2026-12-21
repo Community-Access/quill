@@ -22,6 +22,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from quill.core.publish import auphonic_options as options
+from quill.core.publish import auphonic_video as video
 from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_fields import FieldPlan
 from quill.core.publish.auphonic_options import CustomProcessing
@@ -50,6 +51,9 @@ ACCEPTED_EXTENSIONS: frozenset[str] = frozenset({
 })
 #: Auphonic mixes a multitrack production from at least two tracks.
 MIN_TRACKS = 2
+
+#: Every output format's words, the video output's among them.
+_OUTPUT_LABELS: dict[str, str] = {**OUTPUT_FORMATS, video.VIDEO_FORMAT: video.VIDEO_FORMAT_LABEL}
 
 SEPARATE = "separate"
 MULTITRACK = "multitrack"
@@ -99,6 +103,10 @@ class AuphonicChoices:
     tracks_zip: str = ""
     #: The fields set one by one over the preset; used when ``processing`` is ``FIELDS``.
     fields: FieldPlan = FieldPlan()
+    #: The queued files that are videos, with their sizes and lengths. A video is
+    #: uploaded whole, picture and sound (auphonic_video); not a choice, a fact
+    #: about the queue that the confirmation and the run both need.
+    videos: tuple[video.VideoInput, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +125,8 @@ class SourceDetails:
     artist: str = ""
     album: str = ""
     chapters: tuple[tuple[float, str], ...] = ()
+    #: Set when the file is a video (it has a picture): its size and length.
+    video_input: video.VideoInput | None = None
 
 
 @dataclass(slots=True)
@@ -134,10 +144,15 @@ class PendingProduction:
     preset_label: str
     out_dir: str
     started: str = field(default_factory=lambda: time.strftime("%Y-%m-%d %H:%M"))
+    #: ``audio`` or ``video``: what was uploaded, so a resumed video production
+    #: still saves its video result.
+    kind: str = video.AUDIO
 
     def describe(self) -> str:
         count = len(self.inputs)
         what = "multitrack production" if self.mode == MULTITRACK else "production"
+        if self.kind == video.VIDEO:
+            what = f"video {what}"
         files = f"{count} file" if count == 1 else f"{count} files"
         return f"{self.title}: {what} of {files}, sent {self.started}, saves to {self.out_dir}"
 
@@ -146,13 +161,19 @@ class PendingProduction:
 
 
 def check_inputs(
-    paths: Iterable[Path], *, has_video: Callable[[Path], bool] | None = None
+    paths: Iterable[Path],
+    *,
+    has_video: Callable[[Path], bool] | None = None,
+    videos: bool = False,
 ) -> tuple[list[Path], list[Skipped]]:
     """Split *paths* into the files that may be sent and the ones that may not.
 
     Order is kept (it is the multitrack track order) and a repeated file is
-    sent once. *has_video* answers whether a file carries a moving picture --
-    a cover image is not one -- and is skipped when it cannot be asked.
+    sent once. With *videos*, a video file Auphonic takes is eligible too (it is
+    uploaded whole, auphonic_video); without it -- a multitrack track -- every
+    video is refused, and *has_video* answers whether a sound file carries a
+    moving picture (a cover image is not one; skipped when it cannot be asked).
+    A file over the upload limit is refused either way.
     """
     from quill.core.audio.formats import VIDEO_EXTENSIONS
 
@@ -168,17 +189,21 @@ def check_inputs(
             reason = "it is a folder; add the sound files themselves"
         elif not path.is_file():
             reason = "the file is no longer there"
-        elif suffix in VIDEO_EXTENSIONS:
-            reason = "it is a video file, and this sends sound only"
-        elif suffix not in ACCEPTED_EXTENSIONS:
+        elif suffix in VIDEO_EXTENSIONS and not videos:
+            reason = "it is a video file, and only sound files can be tracks"
+        elif suffix in VIDEO_EXTENSIONS and suffix not in video.VIDEO_INPUT_EXTENSIONS:
+            reason = f"this does not send {suffix} video; convert it to MP4 first"
+        elif suffix not in ACCEPTED_EXTENSIONS and suffix not in VIDEO_EXTENSIONS:
             kind = f"{suffix} files" if suffix else "files without an extension"
             reason = f"this does not send {kind}; convert it to WAV or FLAC first"
         elif _size(path) == 0:
             reason = "the file is empty"
+        elif video.too_large(_size(path)):
+            reason = video.too_large(_size(path))
         elif not _readable(path):
             reason = "the file could not be read"
-        elif has_video is not None and has_video(path):
-            reason = "it holds a video picture, and this sends sound only"
+        elif not videos and has_video is not None and has_video(path):
+            reason = "it holds a video picture, and only sound files can be tracks"
         else:
             eligible.append(path)
             continue
@@ -206,6 +231,10 @@ def problem(choices: AuphonicChoices, eligible: list[Path]) -> str:
     """Why these choices cannot be sent, in words; ``""`` when they can."""
     if not eligible:
         return "None of the queued files can be sent to Auphonic."
+    multitrack = choices.mode == MULTITRACK
+    files = list(choices.track_files) or eligible if multitrack else eligible
+    if clash := video.problem(multitrack, choices.output_format, choices.videos, files):
+        return clash
     if choices.mode == MULTITRACK:
         sendable = list(choices.track_files) or eligible
         if len(sendable) < MIN_TRACKS:
@@ -224,7 +253,7 @@ def problem(choices: AuphonicChoices, eligible: list[Path]) -> str:
                     "processing. Set Processing to use the preset's settings, or clear the "
                     "track settings in Multitrack Tracks."
                 )
-    if choices.output_format and choices.output_format not in OUTPUT_FORMATS:
+    if choices.output_format and choices.output_format not in _OUTPUT_LABELS:
         return "Choose an output format from the list."
     if choices.processing == CUSTOM and choices.custom.problem():
         return choices.custom.problem()
@@ -408,9 +437,9 @@ def describe_processing(choices: AuphonicChoices) -> str:
     else:
         processing = "the preset's own processing, unchanged"
     if choices.output_format:
-        label = OUTPUT_FORMATS.get(choices.output_format, choices.output_format)
+        label = _OUTPUT_LABELS.get(choices.output_format, choices.output_format)
         if choices.second_format:
-            label += " and " + OUTPUT_FORMATS.get(choices.second_format, choices.second_format)
+            label += " and " + _OUTPUT_LABELS.get(choices.second_format, choices.second_format)
         output = f"saved as {label} instead of the preset's outputs"
         if choices.tracks_zip and choices.mode == MULTITRACK:
             kind = options.TRACK_FILES_LABELS.get(choices.tracks_zip, choices.tracks_zip)
@@ -452,6 +481,7 @@ def confirmation_text(
         + " Auphonic's own terms decide how long it keeps them.",
         "",
     ]
+    lines += video.consent_lines(choices.videos, eligible, choices.output_format)
     heads_up = [text for text in warnings if text]
     if heads_up:
         lines += ["Before you send:", *[f"  {text}" for text in heads_up], ""]
@@ -539,6 +569,7 @@ def load_pending(path: Path) -> list[PendingProduction]:
                 preset_label=str(row.get("preset_label", "")),
                 out_dir=str(row.get("out_dir", "")),
                 started=str(row.get("started", "")),
+                kind=video.VIDEO if row.get("kind") == video.VIDEO else video.AUDIO,
             )
         )
     return records

@@ -198,7 +198,7 @@ def test_an_empty_queue_or_a_running_job_is_refused(env) -> None:
     host._busy = False
     host._entries = []
     host.process_with_auphonic()
-    assert "Add the sound files" in host.boxes[-1]
+    assert "Add the sound or video files" in host.boxes[-1]
 
 
 def test_cancelling_the_choices_sends_nothing(env, monkeypatch) -> None:
@@ -279,12 +279,14 @@ def test_one_multitrack_production_saves_into_its_title(env, monkeypatch) -> Non
 def test_no_eligible_file_explains_every_reason(env, monkeypatch) -> None:
     host = env["host"]
     skipped = [
-        Skipped(path, "it is a video file, and this sends sound only") for path in env["files"]
+        Skipped(path, "this does not send .wmv video; convert it to MP4 first")
+        for path in env["files"]
     ]
     monkeypatch.setattr(converter_auphonic, "inspect_files", lambda _p: ([], skipped, {}))
     host.process_with_auphonic()
     assert (
-        "None of the queued files" in host.boxes[-1] and "host.wav: it is a video" in host.boxes[-1]
+        "None of the queued files" in host.boxes[-1]
+        and "host.wav: this does not send .wmv video" in host.boxes[-1]
     )
 
 
@@ -342,9 +344,10 @@ def test_launch_mentions_waiting_work_without_the_network(env, monkeypatch) -> N
     assert env["client"].calls == []
 
 
-def test_inspect_files_reads_tags_and_refuses_moving_pictures(tmp_path, monkeypatch) -> None:
+def test_inspect_files_reads_tags_and_knows_a_moving_picture(tmp_path, monkeypatch) -> None:
     from quill.core.audio import media_probe
     from quill.core.audio.media_probe import Chapter, MediaInfo, StreamInfo
+    from quill.core.publish.auphonic_video import VideoInput
 
     talk, clip = tmp_path / "talk.m4a", tmp_path / "clip.m4a"
     for path in (talk, clip):
@@ -352,7 +355,9 @@ def test_inspect_files_reads_tags_and_refuses_moving_pictures(tmp_path, monkeypa
 
     def probe(path: Path, **_k: Any) -> MediaInfo:
         if path == clip:
-            return MediaInfo(path=path, streams=(StreamInfo(kind="video", codec="h264"),))
+            return MediaInfo(
+                path=path, duration_s=600.0, streams=(StreamInfo(kind="video", codec="h264"),)
+            )
         return MediaInfo(
             path=path,
             tags={"title": "Talk", "artist": "Jeff"},
@@ -362,7 +367,11 @@ def test_inspect_files_reads_tags_and_refuses_moving_pictures(tmp_path, monkeypa
 
     monkeypatch.setattr(media_probe, "probe", probe)
     eligible, skipped, details = converter_auphonic.inspect_files([talk, clip])
-    assert eligible == [talk] and [s.path for s in skipped] == [clip]
+    # A sound ending with a picture inside is a video, and is sent as one (it was
+    # refused, "this sends sound only", until 2026-12-21).
+    assert eligible == [talk, clip] and skipped == []
+    assert details[talk].video_input is None  # a cover image is not a picture
+    assert details[clip].video_input == VideoInput(clip, 4, 600.0)
     assert details[talk].title == "Talk" and details[talk].artist == "Jeff"
     assert details[talk].chapters == ((0.0, "One"),)
 

@@ -28,6 +28,7 @@ from types import ModuleType
 from typing import Any
 
 from quill.core.error_codes import CodedError
+from quill.core.publish import auphonic_video as video
 from quill.core.publish.auphonic import AuphonicCancelled, AuphonicCreditError, AuphonicError
 from quill.core.publish.auphonic_credit import check_credit, seconds_for
 from quill.core.publish.auphonic_history import record_outcome, record_sent
@@ -324,6 +325,8 @@ class Runner:
         folder: Path,
         place: tuple[int, int],
     ) -> Outcome:
+        if refused := video.size_refusal(path for _field, path in uploads):  # it may have grown
+            return Outcome(name, NOT_SENT, f"{refused} Nothing was uploaded.")
         unstarted = (
             "The production was never started, so it used no credits; your Auphonic "
             f"account may list it, unstarted, as {title}."
@@ -372,6 +375,7 @@ class Runner:
             inputs=[path.name for path in sounds],
             preset_label=choices.preset_label or "your account's default preset",
             out_dir=str(folder),
+            kind=video.kind_of(choices.videos, sounds[0]),
         )
         try:
             self.client.start_created(self.token, production)
@@ -462,12 +466,12 @@ class Runner:
     def _download(
         self, record: PendingProduction, status: Any, place: tuple[int, int], name: str
     ) -> Outcome:
-        kept, left_out = self.client.audio_results(status)
+        kept, left_out, what = video.results(self.client, status, record.kind)
         left = _left_out(left_out)
         if not kept.output_files:
             self._forget(record)
             return Outcome(
-                name, FAILED, f"Auphonic finished {name} but returned no sound file to save.{left}"
+                name, FAILED, f"Auphonic finished {name} but returned no {what} file to save.{left}"
             )
         folder = Path(record.out_dir)
         base = _UPLOAD_SHARE + _PROCESS_SHARE

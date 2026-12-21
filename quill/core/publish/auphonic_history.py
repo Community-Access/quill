@@ -70,10 +70,14 @@ class HistoryEntry:
     updated: str = field(default_factory=_now)
     #: The production report in plain lines (auphonic_report), kept so it is there later.
     report: list[str] = field(default_factory=list)
+    #: ``audio`` or ``video``: what was uploaded (auphonic_video).
+    kind: str = "audio"
 
     def describe(self) -> str:
-        """One list row: title, state, when."""
+        """One list row: title, kind when it is a video, state, when."""
         state = STATE_WORDS.get(self.state, self.state)
+        if self.kind == "video":
+            state = f"video, {state}"
         if self.status_string and self.state in {PROCESSING, WAITING}:
             state += f" ({self.status_string})"
         files = (
@@ -84,6 +88,8 @@ class HistoryEntry:
     def details(self) -> str:
         """Everything known about the entry, one fact a line, for the details box."""
         what = "Multitrack production" if self.mode == "multitrack" else "Production"
+        if self.kind == "video":
+            what = "Video production"
         lines = [
             f"{what}: {self.title}",
             f"Status: {STATE_WORDS.get(self.state, self.state)}"
@@ -117,6 +123,7 @@ class HistoryEntry:
             preset_label=self.preset_label,
             out_dir=self.out_dir,
             started=self.sent,
+            kind=self.kind,
         )
 
 
@@ -161,6 +168,7 @@ def load_history(path: Path) -> list[HistoryEntry]:
                 source=text["source"] or "here",
                 updated=text["updated"],
                 report=_strings(row.get("report")),
+                kind="video" if row.get("kind") == "video" else "audio",
             )
         )
     return entries
@@ -186,6 +194,7 @@ def record_sent(path: Path, record: PendingProduction) -> None:
         preset_label=record.preset_label,
         out_dir=record.out_dir,
         sent=record.started,
+        kind=record.kind,
     )
     save_history(path, [entry, *(e for e in load_history(path) if e.uuid != record.uuid)])
 
