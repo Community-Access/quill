@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>tutorials</title>
+  <title>Quill Radio Tutorials</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -180,16 +180,76 @@
       vertical-align: middle;
     }
   </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
 <h1 id="quill-radio-tutorials">Quill Radio Tutorials</h1>
 <p>Welcome. There are 50 short lessons here, about 292 minutes in all,
 and you can take them in any order. Each one is a few small steps, and
 each step tells you what to press and what you should hear.</p>
 <p>This page is the lessons written out, so you can read them anywhere.
 If you would rather be walked through, open <strong>Help &gt;
-Tutorials...</strong> in Quill Radio. It does a step for you when you
-ask, and moves on by itself once it hears you have done one.</p>
+Tutorials…</strong> in Quill Radio. It does a step for you when you ask,
+and moves on by itself once it hears you have done one.</p>
 <p>The keys here are the ones Quill Radio comes with. If you have
 changed a key, the lessons inside the app use your key; this page cannot
 know about the change.</p>
@@ -228,7 +288,7 @@ Radio feel like yours.
 <li>Ten stations, no list at all (4 minutes)</li>
 <li>Decide what a row says, and what its menu offers first (6
 minutes)</li>
-<li>Correct a station's website (4 minutes)</li>
+<li>Correct a station’s website (4 minutes)</li>
 <li>Make the keys yours (6 minutes)</li>
 <li>The settings actually worth changing (8 minutes)</li>
 <li>Quillins: extensions in a radio (4 minutes)</li>
@@ -323,7 +383,7 @@ Stations, Trending Now, Recently Added or Changed, By Country, and so
 on.</li>
 <li>Worth knowing: There are more than thirty sources, which is a lot to
 arrow past. Once you know the ones you like, you can hide the rest with
-Hide This Source on a branch's own menu. The lesson called Wander the
+Hide This Source on a branch’s own menu. The lesson called Wander the
 browse tree shows you how.</li>
 </ul></li>
 <li><p><strong>Open Popular Stations.</strong> Stop on Popular Stations
@@ -341,7 +401,7 @@ row in this list: a station, a podcast episode, a chapter of a book or a
 television channel. Arrow to it, press Enter.</p>
 <ul>
 <li>Keys: Down arrow, Enter</li>
-<li>You should hear: Playing, and the station's name, over a short
+<li>You should hear: Playing, and the station’s name, over a short
 connecting sound. Then the station itself.</li>
 </ul></li>
 <li><p><strong>Set the volume without leaving the tree.</strong> Press
@@ -362,7 +422,7 @@ once more starts it again. Quill Radio tells you which one happened each
 time, so you always know where you are.</p>
 <ul>
 <li>Keys: Enter</li>
-<li>You should hear: Radio stopped. Then Playing, and the station's
+<li>You should hear: Radio stopped. Then Playing, and the station’s
 name.</li>
 <li>Worth knowing: Ctrl+Period is Stop in every window except the main
 one. In the main window, Ctrl+P is Play and Stop on the Playback
@@ -396,7 +456,7 @@ command always saves whatever is playing right now. It is on the Station
 menu as Add Playing Station to Favorites.</p>
 <ul>
 <li>Keys: Ctrl+Shift+F</li>
-<li>You should hear: Added, the station's name, to favorites.</li>
+<li>You should hear: Added, the station’s name, to favorites.</li>
 <li>Worth knowing: The same command takes it out again, and the menu
 item changes its name to say so. That way you can never end up with two
 copies of the same station.</li>
@@ -406,14 +466,14 @@ in the main window and arrow down. There is your station. This list is
 what the main window is for: the stations you love, ready to play.</p>
 <ul>
 <li>Keys: Down arrow</li>
-<li>You should hear: The station's name, in the favorites list.</li>
+<li>You should hear: The station’s name, in the favorites list.</li>
 </ul></li>
 <li><p><strong>Play it from the list.</strong> Press Enter on it. From
 now on, this is how you get to that station: open Quill Radio, arrow to
 it, press Enter. No searching, no menus.</p>
 <ul>
 <li>Keys: Enter</li>
-<li>You should hear: Playing, and the station's name.</li>
+<li>You should hear: Playing, and the station’s name.</li>
 </ul></li>
 <li><p><strong>Give it a name you would actually say.</strong> Press F2
 on the row and type the name you use for the station. Names in the
@@ -445,7 +505,7 @@ when you stopped something by mistake, or when you come back to the
 computer after lunch.</p>
 <ul>
 <li>Keys: Ctrl+L</li>
-<li>You should hear: Playing, and the station's name.</li>
+<li>You should hear: Playing, and the station’s name.</li>
 </ul></li>
 </ol>
 <p>Now you have a favorite, with a name you chose, and it can even start
@@ -505,7 +565,7 @@ Silence, Volume Down, Volume Up, Mute, and last of all Add to
 Favorites.</p>
 <ul>
 <li>Keys: Tab</li>
-<li>You should hear: Each control's name and state, one per press.</li>
+<li>You should hear: Each control’s name and state, one per press.</li>
 </ul></li>
 <li><p><strong>Ask where you are.</strong> Press Where Am I. On a
 recording or a podcast episode, you hear how far in you are, how long it
@@ -645,17 +705,17 @@ Manager.</p>
 <li>You should hear: Whatever Quill Radio last told you, in full. Or No
 announcement to repeat yet.</li>
 </ul></li>
-<li><p><strong>Ask what is playing.</strong> What's Playing opens a
+<li><p><strong>Ask what is playing.</strong> What’s Playing opens a
 small Now Playing window. It tells you the station, and the song when
 the station sends one, in a box you can arrow through and copy. Press
 Escape to close it. It is the quickest way to find out what is on when
 you come back to the computer.</p>
 <ul>
 <li>Keys: Ctrl+T</li>
-<li>You should hear: Now Playing, the station's name, then the song if
+<li>You should hear: Now Playing, the station’s name, then the song if
 there is one.</li>
 <li>Worth knowing: If you would rather just hear one sentence with no
-window, type what's playing in the command palette.</li>
+window, type what’s playing in the command palette.</li>
 </ul></li>
 <li><p><strong>Read the list of what has failed.</strong> Recent
 Problems lists what has gone wrong lately: podcasts that could not be
@@ -672,7 +732,7 @@ messages, but never passwords, and nothing in it leaves your computer
 unless you send it.</li>
 </ul></li>
 <li><p><strong>Find out why a menu item is dimmed.</strong> A dimmed
-item on a row's menu is not a dead end. Each one comes with a reason,
+item on a row’s menu is not a dead end. Each one comes with a reason,
 such as Remove All Downloads: nothing is downloaded for this show. You
 see it in the status bar, and screen readers that read menu help will
 say it. Player keys explain themselves too. Where Am I on live radio
@@ -754,7 +814,7 @@ which does not mean anything is wrong.</li>
 Details pane is on, each row you arrow to fills a box with its source,
 stream, format and country. Press Tab from the list to read it, arrow
 through it, and copy from it. If you would rather not Tab past it, turn
-it off with Show Station Details on the main window's View menu. Every
+it off with Show Station Details on the main window’s View menu. Every
 station list follows your choice.</p>
 <ul>
 <li>Keys: Tab</li>
@@ -764,7 +824,7 @@ window.</li>
 </ul></li>
 <li><p><strong>Search inside the folder you are standing in.</strong>
 Find in this folder searches only the rows inside the folder you are on.
-It looks at each row's description as well as its name. On a podcast,
+It looks at each row’s description as well as its name. On a podcast,
 that means it searches the episodes and their show notes. Clear the box
 to see the whole folder again.</p>
 <ul>
@@ -772,7 +832,7 @@ to see the whole folder again.</p>
 <li>You should hear: Find in this folder. Then, when you press Enter,
 how many rows matched.</li>
 </ul></li>
-<li><p><strong>Open a row's own menu.</strong> Press Shift+F10, or the
+<li><p><strong>Open a row’s own menu.</strong> Press Shift+F10, or the
 Applications key, on any row. You get everything else you can do with
 it: Play/Stop, add or remove the favorite, copy the stream link, open
 the website, Report Bad Station, Refresh, and Set a Reminder. Whenever
@@ -784,7 +844,7 @@ you wonder what else you can do, try this menu.</p>
 the order of this menu. The lesson called Decide what a row says, and
 what its menu offers first shows you how.</li>
 </ul></li>
-<li><p><strong>Set a source's own options.</strong> A few sources have a
+<li><p><strong>Set a source’s own options.</strong> A few sources have a
 question of their own. Press Shift+F10 on the source and choose Source
 Options if you see it. Radio Paradise asks which sound quality you want.
 SHOUTcast asks whether to show every station or only ones people are
@@ -802,9 +862,9 @@ source leaves the list completely and is never contacted, so the list is
 shorter and quicker to get around.</p>
 <ul>
 <li>Keys: Shift+F10</li>
-<li>You should hear: The source's name, hidden, and how to bring it
+<li>You should hear: The source’s name, hidden, and how to bring it
 back.</li>
-<li>Worth knowing: Choose Browse Sources, on the main window's Station
+<li>Worth knowing: Choose Browse Sources, on the main window’s Station
 menu, does the same thing as one checklist of every source
 (Ctrl+Alt+Shift+O).</li>
 </ul></li>
@@ -863,7 +923,7 @@ minutes. If you search for the same thing again, you get the full answer
 at once while a fresh search runs in the background.</li>
 </ul></li>
 <li><p><strong>Keep one, then close the results.</strong> Add anything
-you like to your favorites from the row's own menu. Then press Delete on
+you like to your favorites from the row’s own menu. Then press Delete on
 the Search Results branch to close it. It does not ask you to confirm,
 because nothing is lost. Run the same search again and the answer comes
 straight back.</p>
@@ -882,7 +942,7 @@ web address.</p>
 <h3 id="find-a-station-by-its-web-address">Find a station by its web
 address</h3>
 <p>Some stations are not in any directory. Here you will type the
-station's own web address into a search box and let Quill Radio find the
+station’s own web address into a search box and let Quill Radio find the
 stream on its page. It is the answer to: I know this station exists, so
 why can I not find it?</p>
 <p><em>4 steps, about 4 minutes.</em></p>
@@ -897,39 +957,39 @@ instead.</p>
 twenty ways.</li>
 </ul></li>
 <li><p><strong>Type the address instead of the name.</strong> In any
-search box, type the station's home page the way you would in a web
+search box, type the station’s home page the way you would in a web
 browser, such as oj991.com, and press Enter. Quill Radio sees that it is
-a web address, opens that one page, finds the stream the station's own
+a web address, opens that one page, finds the stream the station’s own
 player uses, and gives it to you as a row. You do not need to type
 https://.</p>
 <ul>
 <li>Keys: Ctrl+B</li>
 <li>You should hear: One stream found on the website, and a row with the
-station's name rather than a web address.</li>
+station’s name rather than a web address.</li>
 <li>Worth knowing: This works in all three places you can search: the
 Find box in Browse Stations, Search All Sources, and the Search Stations
 window. It does not matter where you are when you type it.</li>
 </ul></li>
 <li><p><strong>Play it, and keep it.</strong> What you get is an
 ordinary station row. Press Enter to play it, and add it to your
-favorites from the row's own menu. Same keys, same menu, just like a
+favorites from the row’s own menu. Same keys, same menu, just like a
 station you found by browsing.</p>
 <ul>
 <li>Keys: Enter, Shift+F10</li>
-<li>You should hear: Playing, and the station's name. Then Added, the
+<li>You should hear: Playing, and the station’s name. Then Added, the
 name, to Favorites.</li>
 </ul></li>
 <li><p><strong>Know what it is not.</strong> This reads one web page. It
 is not a web search, and typing a name still searches the directories as
 usual. If the page has no stream, you hear that nothing was found rather
-than a guess. It cannot run the page's scripts, but it does recognise
+than a guess. It cannot run the page’s scripts, but it does recognise
 the common station players by name, such as Triton, StreamTheWorld,
 SecureNet, iHeart and TuneIn.</p>
 <ul>
 <li>You should hear: Nothing found on that website, when the page really
 has no stream.</li>
 <li>Worth knowing: If the home page finds nothing, try the page behind
-the station's Listen Live link. That is usually where the player
+the station’s Listen Live link. That is usually where the player
 is.</li>
 </ul></li>
 </ol>
@@ -974,7 +1034,7 @@ one again moves it to the top instead of adding a copy, and an empty
 search is never kept.</li>
 </ul></li>
 <li><p><strong>Choose which directories are asked.</strong> You decide
-which directories are searched, with Search Sources on the main window's
+which directories are searched, with Search Sources on the main window’s
 Station menu. A directory you turn off is never contacted at all.
 Turning off the ones you do not care about makes every search quicker
 and the results less cluttered.</p>
@@ -985,7 +1045,7 @@ not checked.</li>
 </ul></li>
 <li><p><strong>Decide what a result row says.</strong> Each result row
 is read out column by column, so the columns decide what you hear.
-Choose Columns, on the main window's View menu, lets you change their
+Choose Columns, on the main window’s View menu, lets you change their
 order, hide the ones you do not want read, and turn on extras such as
 language, genres, popularity and bitrate. The next search window you
 open uses your new layout.</p>
@@ -993,16 +1053,16 @@ open uses your new layout.</p>
 <li>Keys: Ctrl+Alt+Shift+C</li>
 <li>You should hear: Two lists, shown and hidden, and a line that tells
 you how a row will sound.</li>
-<li>Worth knowing: The station's name always stays, so every row can be
+<li>Worth knowing: The station’s name always stays, so every row can be
 told apart. If you try to hide it, Quill Radio tells you why it has to
 stay.</li>
 </ul></li>
 <li><p><strong>Keep the good ones.</strong> Press Enter on a row to have
-a listen, and add the ones you like to your favorites from the row's own
+a listen, and add the ones you like to your favorites from the row’s own
 menu. Try before you keep: that is what this window is for.</p>
 <ul>
 <li>Keys: Enter, Shift+F10</li>
-<li>You should hear: Playing, and the station's name. Then Added, the
+<li>You should hear: Playing, and the station’s name. Then Added, the
 name, to Favorites.</li>
 </ul></li>
 </ol>
@@ -1013,7 +1073,7 @@ no directory lists.</p>
 lists.</p>
 <h3 id="go-straight-to-a-broadcaster-or-a-public-station">Go straight to
 a broadcaster, or a public station</h3>
-<p>Open a broadcaster's own channels in Networks, play one straight from
+<p>Open a broadcaster’s own channels in Networks, play one straight from
 its own stream, and find a public station anywhere in the world in the
 open IPRD directory.</p>
 <p><em>7 steps, about 6 minutes.</em></p>
@@ -1038,24 +1098,24 @@ broadcasters.</li>
 </ul></li>
 <li><p><strong>Hear how many channels a folder holds.</strong> Open a
 group and arrow through it. Broadcasters such as the BBC, WFMU or
-Global's Heart say how many channels they hold before you open them, and
+Global’s Heart say how many channels they hold before you open them, and
 open at once, because that list comes with Quill Radio rather than from
 the internet.</p>
 <ul>
 <li>Keys: Right arrow, Down arrow</li>
-<li>You should hear: A broadcaster's name, and how many channels it
+<li>You should hear: A broadcaster’s name, and how many channels it
 holds.</li>
 <li>Worth knowing: A broadcaster without a count searches the station
 directory for its name instead, so it takes a moment to fill.</li>
 </ul></li>
 <li><p><strong>Play a channel from its own stream.</strong> Open a
 broadcaster and press Enter on a channel. It goes straight to the
-broadcaster's own stream, with no directory in between, and every one
+broadcaster’s own stream, with no directory in between, and every one
 was checked to play before it was added. Favorite it, record it or
 schedule it like any station.</p>
 <ul>
 <li>Keys: Right arrow, Enter</li>
-<li>You should hear: The channel's name, then the station playing.</li>
+<li>You should hear: The channel’s name, then the station playing.</li>
 <li>Worth knowing: Seasonal channels are left out, so a network never
 goes quiet in January.</li>
 </ul></li>
@@ -1092,7 +1152,7 @@ them off if you would rather not see them in results.</li>
 </ul></li>
 </ol>
 <p>Networks is the short way to a broadcaster you already know, and IPRD
-is the long way round the world's public radio. The list of networks and
+is the long way round the world’s public radio. The list of networks and
 their streams comes from BlindRadio by serrebidev.</p>
 <p>Next: Add a station nobody lists.</p>
 <h3 id="add-a-station-nobody-lists">Add a station nobody lists</h3>
@@ -1101,7 +1161,7 @@ stream address, scan its website, add the whole server it lives on, or
 open a playlist file someone sent you. Before you start, try typing its
 web address into a search box. That is quicker, and it has its own
 lesson.</p>
-<p><em>6 steps, about 8 minutes.</em></p>
+<p><em>7 steps, about 8 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Paste a stream address.</strong> Add Custom Station asks
 for a name you choose and a stream address. There is a Test button so
@@ -1117,7 +1177,7 @@ link is kept as the page address, so a recording you schedule today
 still works next week.</li>
 </ul></li>
 <li><p><strong>Understand why the website is not the station.</strong> A
-station's home page is not the same as its audio, so saving the home
+station’s home page is not the same as its audio, so saving the home
 page as a stream will not play. The good news is that you do not have to
 hunt for the audio yourself. Type the web address into any search box
 and Quill Radio reads the page and finds it for you. Now and then a page
@@ -1129,7 +1189,7 @@ hunting.</li>
 its own, Find a station by its web address. The rest of this lesson is
 for when that does not find it.</li>
 </ul></li>
-<li><p><strong>Scan a station's page for its stream.</strong> Find
+<li><p><strong>Scan a station’s page for its stream.</strong> Find
 Streams from a Website reads the page you give it and lists the streams
 it found. Press Test on one to hear it, so you can tell which is right.
 It follows a Listen Live link one step, and it recognises Triton,
@@ -1139,7 +1199,7 @@ StreamTheWorld, SecureNet, iHeart and TuneIn players by name.</p>
 <li>You should hear: Find Streams from a Website, and the Website
 address box. After Scan, the streams it found, or a plain sentence
 saying the page had none.</li>
-<li>Worth knowing: It cannot run a web page's scripts. If a page finds
+<li>Worth knowing: It cannot run a web page’s scripts. If a page finds
 nothing, look for a Listen Live link, or search the directories. They
 often have the stream already.</li>
 </ul></li>
@@ -1180,11 +1240,24 @@ the stations back, so it is also a simple way to take your list to
 another computer.</p>
 <ul>
 <li>Keys: Ctrl+Shift+X</li>
-<li>You should hear: How many stations were saved, the file's name and
+<li>You should hear: How many stations were saved, the file’s name and
 how many streams were skipped, if any.</li>
 <li>Worth knowing: An M3U file has no folders, so your folders do not
 come along. To keep everything, folders included, use Back Up Stations
 and Settings instead.</li>
+</ul></li>
+<li><p><strong>Review a Victor Internet Radio playlist.</strong> Choose
+Export for Victor Reader Stream on the Station menu. Review the selected
+favorites and exclusions, continue, and save an .xspf file to a folder
+or SD card. Duplicate addresses are written once. You can import the
+file back into a Favorites folder with Ctrl+I.</p>
+<ul>
+<li>Keys: Ctrl+Alt+Shift+F10</li>
+<li>You should hear: The number exported and where the file was saved.
+Activity (Shift+F9) keeps the result.</li>
+<li>Worth knowing: Web addresses are not tested for playback; a receiver
+or website address might not be a stream. Device compatibility has not
+yet been verified.</li>
 </ul></li>
 </ol>
 <p>With these four, you can bring almost any station into Quill Radio,
@@ -1277,18 +1350,18 @@ try. If it still fails, you hear why.</p>
 connecting, or playing. Spoken: Reconnecting to the station, Attempt 2
 of 3. Or Could not play, and why.</li>
 </ul></li>
-<li><p><strong>Let it repair the address.</strong> Sometimes a station's
+<li><p><strong>Let it repair the address.</strong> Sometimes a station’s
 address in a directory has stopped working. Quill Radio does not just
 give up. It tries a few things in turn: it looks the player up again,
 gets a fresh address from the directory, and, if the setting is on,
-looks on the station's own website for its Listen Live player. If it
+looks on the station’s own website for its Listen Live player. If it
 finds one clear stream, it plays it and remembers it for that
 favorite.</p>
 <ul>
 <li>You should hear: Either the station starting after a pause, or how
 many streams were found for you to choose from.</li>
 <li>Worth knowing: The website step is the setting Recover failed
-streams from the station's website, in Preferences. It is on unless you
+streams from the station’s website, in Preferences. It is on unless you
 turn it off, and off in Safe Mode. It only tries once per station each
 time you run Quill Radio.</li>
 </ul></li>
@@ -1311,11 +1384,11 @@ and usually solves it.</p>
 <li>Keys: Ctrl+M, Ctrl+Up</li>
 <li>You should hear: Muted, or the volume level. Then the new volume as
 you change it.</li>
-<li>Worth knowing: Ctrl+M and Ctrl+Up are the main window's keys.
+<li>Worth knowing: Ctrl+M and Ctrl+Up are the main window’s keys.
 Ctrl+Shift+O also mutes, there and in every other window.</li>
 </ul></li>
 <li><p><strong>Review a station report before sending.</strong> In
-Browse or Search, open the station's menu and choose Report Bad Station.
+Browse or Search, open the station’s menu and choose Report Bad Station.
 In Get Help from Support, review Subject and What happened. Older
 versions can include a private feed link. Remove any private details
 before choosing Send.</p>
@@ -1372,7 +1445,7 @@ you.</p>
 Created folder and its name.</li>
 </ul></li>
 <li><p><strong>File a station into it.</strong> Move to Folder, on a
-station's own menu or as a button, puts the station in a folder. If you
+station’s own menu or as a button, puts the station in a folder. If you
 rename a folder later, the folders inside it come along. If you delete a
 folder, its stations move up to the top level. Deleting a folder never
 deletes your stations.</p>
@@ -1382,15 +1455,15 @@ deletes your stations.</p>
 into.</li>
 </ul></li>
 <li><p><strong>Move one station a long way.</strong> Move Up and Move
-Down are for small moves. In the main window's favorites list, the same
+Down are for small moves. In the main window’s favorites list, the same
 moves are Alt+Shift+Up and Alt+Shift+Down. For a big move, choose Mark
 for Move on the station, arrow to where you want it, and choose Move
-Above or Move Below from that row's menu. The station joins that row's
+Above or Move Below from that row’s menu. The station joins that row’s
 folder.</p>
 <ul>
 <li>Keys: Alt+U, Alt+D, Shift+F10</li>
 <li>You should hear: Moved up, now below the station it passed. Or,
-after Mark for Move, Marked, then Moved above and the other station's
+after Mark for Move, Marked, then Moved above and the other station’s
 name.</li>
 <li>Worth knowing: If the list is sorted A to Z, your first move
 switches it to your own order and says Switched to manual order. Your
@@ -1401,20 +1474,20 @@ alphabetically.</li>
 on the View menu, sets the order for every folder: Ascending,
 Descending, or Unsorted, which shows the order you arranged yourself.
 The same choice is Favorites sort order in Preferences. Any one folder
-can have its own order too, with Sort This Folder on that folder's menu
-in the main window's list.</p>
+can have its own order too, with Sort This Folder on that folder’s menu
+in the main window’s list.</p>
 <ul>
 <li>Keys: Alt+V</li>
 <li>You should hear: The View menu. On its Sort Favorites submenu, the
 three choices with the current one checked.</li>
 </ul></li>
-<li><p><strong>Play a folder as a set.</strong> A folder's own menu has
+<li><p><strong>Play a folder as a set.</strong> A folder’s own menu has
 Play All in Folder and Shuffle Folder. Live radio never ends, so playing
 a folder means you can hop to the next station in that folder with one
 key whenever you like. Next Station in Folder and Previous Station in
 Folder are in the command palette.</p>
 <ul>
-<li>You should hear: The next station's name, and where it is in the
+<li>You should hear: The next station’s name, and where it is in the
 folder. 2 of 6, say.</li>
 <li>Worth knowing: Shuffle picks one order and sticks to it, so Previous
 takes you back the same way. When you reach the first or last station,
@@ -1447,13 +1520,13 @@ favorites, in the order the list shows them. No menu and no arrowing.
 This is why it is worth putting your favorites in order.</p>
 <ul>
 <li>Keys: Alt+1</li>
-<li>You should hear: Playing favorite 1, and the station's name. Or,
+<li>You should hear: Playing favorite 1, and the station’s name. Or,
 with no favorites yet, No favorite in slot 1.</li>
 </ul></li>
 <li><p><strong>Move a station into a slot.</strong> Each key simply
 plays whatever is at that spot in the list. So to put a station on Play
 Favorite 3, move it to third place, with Move Up in the manager or
-Alt+Shift+Up in the main window's list. If the list is sorted A to Z,
+Alt+Shift+Up in the main window’s list. If the list is sorted A to Z,
 your first move switches you to your own order.</p>
 <ul>
 <li>Keys: Alt+Shift+Up</li>
@@ -1485,7 +1558,7 @@ view you use most and still have everything to hand. Choose it with Main
 Window Shows on the View menu. Each view has its own key.</p>
 <ul>
 <li>Keys: Ctrl+Shift+1, Ctrl+Shift+2</li>
-<li>You should hear: Main window now shows, the view's name, and one
+<li>You should hear: Main window now shows, the view’s name, and one
 sentence about what it is for.</li>
 <li>Worth knowing: The change happens straight away, with no restart.
 Each view remembers where you were, so if you leave Browse and come
@@ -1508,7 +1581,7 @@ will not need to open a list at all. Enjoy that.</p>
 <h3 id="decide-what-a-row-says-and-what-its-menu-offers-first">Decide
 what a row says, and what its menu offers first</h3>
 <p>Two windows that change how Quill Radio sounds to you: which details
-a list reads out, and which actions come first on a row's menu.</p>
+a list reads out, and which actions come first on a row’s menu.</p>
 <p><em>7 steps, about 6 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Open Choose Columns on a list you use.</strong> Choose
@@ -1528,7 +1601,7 @@ with your choices. In the Shown list, Alt+Up and Alt+Down move a column.
 Listen to that line again before you press OK.</p>
 <ul>
 <li>Keys: Alt+Up, Alt+Down, Alt+A</li>
-<li>You should hear: The column's name and where it is read now. Second,
+<li>You should hear: The column’s name and where it is read now. Second,
 say.</li>
 </ul></li>
 <li><p><strong>Take a column out rather than moving it down.</strong>
@@ -1539,8 +1612,8 @@ was.</p>
 <ul>
 <li>You should hear: The column moving between the two lists, and the
 sample row without it.</li>
-<li>Worth knowing: One column in each list always stays: the station's
-name, or the recording's name. That way every row can be told
+<li>Worth knowing: One column in each list always stays: the station’s
+name, or the recording’s name. That way every row can be told
 apart.</li>
 </ul></li>
 <li><p><strong>Turn on a column that starts switched off.</strong> Find
@@ -1586,10 +1659,10 @@ place read with its number.</li>
 <p>Both windows are worth ten minutes, just once. A list that reads only
 the four things you care about feels very different from one that reads
 nine.</p>
-<p>Next: Correct a station's website; Make the keys yours.</p>
-<h3 id="correct-a-stations-website">Correct a station's website</h3>
-<p>Add or correct a station's website for this Radio profile, then
-restore the directory's address whenever you want.</p>
+<p>Next: Correct a station’s website; Make the keys yours.</p>
+<h3 id="correct-a-stations-website">Correct a station’s website</h3>
+<p>Add or correct a station’s website for this Radio profile, then
+restore the directory’s address whenever you want.</p>
 <p><em>2 steps, about 4 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Edit the address on a station.</strong> On a station row
@@ -1602,16 +1675,16 @@ directory or contact the site to check it.</p>
 <li>You should hear: Edit Website, the address field, and the saved
 correction.</li>
 </ul></li>
-<li><p><strong>Restore the directory's address.</strong> Choose Edit
+<li><p><strong>Restore the directory’s address.</strong> Choose Edit
 Website again and clear the address. Quill Radio removes your local
-correction and goes back to the station's directory address.</p>
+correction and goes back to the station’s directory address.</p>
 <ul>
 <li>Keys: Shift+F10</li>
 <li>You should hear: The address correction is cleared.</li>
 </ul></li>
 </ol>
 <p>A corrected station website belongs to your Radio profile alone. You
-can open it from the row's menu or the Website button.</p>
+can open it from the row’s menu or the Website button.</p>
 <p>Next: Make the keys yours.</p>
 <h3 id="make-the-keys-yours">Make the keys yours</h3>
 <p>Change any key to one you prefer, give the player keys that work even
@@ -1621,7 +1694,7 @@ everywhere.</p>
 <ol type="1">
 <li><p><strong>Find the key you want to change.</strong> Keyboard
 Shortcuts, on the Help menu, opens the Keymap Editor. It lists every
-command and its key, and you can search it. Type part of a command's
+command and its key, and you can search it. Type part of a command’s
 name, or type or press a key to find out what it does.</p>
 <ul>
 <li>Keys: Ctrl+Alt+K</li>
@@ -1644,7 +1717,7 @@ key you change here changes there too.</li>
 Shortcuts Sheet always shows the keys you really have, so after a change
 it shows your new key. It also lists keys that are not on any menu, such
 as F6 for the status bar, the Winamp letters in the Recordings list, and
-Shift+F10 for a row's actions, each with the window it works in.</p>
+Shift+F10 for a row’s actions, each with the window it works in.</p>
 <ul>
 <li>Keys: Ctrl+Alt+Shift+K</li>
 <li>You should hear: A filter box, then how many shortcuts are
@@ -1726,7 +1799,7 @@ Audio Health will tell you if the engine is missing.</li>
 </ul></li>
 <li><p><strong>Send the radio to a different speaker.</strong> Radio
 output device, in Preferences, and Output Device on the Audio menu, send
-the radio to a second sound card or a USB headset. Quill Radio's own
+the radio to a second sound card or a USB headset. Quill Radio’s own
 sounds go with it, so you hear the playing sound there, and your screen
 reader stays where it is. So you can have the radio in the speakers and
 your screen reader in your headphones. App sounds play on, in
@@ -1843,15 +1916,15 @@ whatever you are listening to, so you need something playing first. Play
 any station you like and leave it on.</p>
 <ul>
 <li>Keys: Ctrl+L</li>
-<li>You should hear: The station's name as it starts playing.</li>
+<li>You should hear: The station’s name as it starts playing.</li>
 </ul></li>
 <li><p><strong>Start the recording.</strong> Record Now starts recording
-the station that is on, and says so with the station's name. You will
+the station that is on, and says so with the station’s name. You will
 also find the Record item in the status bar now says Stop Recording with
 a time, and the now playing line mentions it too.</p>
 <ul>
 <li>Keys: Ctrl+R</li>
-<li>You should hear: Recording started, and the station's name, over the
+<li>You should hear: Recording started, and the station’s name, over the
 start-recording sound.</li>
 </ul></li>
 <li><p><strong>Read what the Record cell is counting.</strong> Press F6
@@ -1884,11 +1957,11 @@ which folder they are in.</p>
 land on.</li>
 </ul></li>
 <li><p><strong>Play it back.</strong> Press Enter on the row. It plays
-in Quill Radio's own player, so all the player keys you already know
+in Quill Radio’s own player, so all the player keys you already know
 work on it, volume included.</p>
 <ul>
 <li>Keys: Enter</li>
-<li>You should hear: Playing recording, the recording's name, then the
+<li>You should hear: Playing recording, the recording’s name, then the
 recording itself.</li>
 </ul></li>
 <li><p><strong>Throw it away.</strong> Press Delete and confirm. You
@@ -1954,12 +2027,12 @@ way.</p>
 <li><p><strong>Enter the time the way you think of it.</strong> In the
 Time box, 7:30 PM and 19:30 both work, so type it whichever way feels
 natural. Then check Time zone. Leave it on (local time) for a show at a
-time on your own clock. If the show's time is given in another time
+time on your own clock. If the show’s time is given in another time
 zone, choose that zone instead.</p>
 <ul>
 <li>You should hear: Time (7:30 PM or 19:30), edit. Then Time zone,
 reading (local time).</li>
-<li>Worth knowing: The list shows each booking's time with its time
+<li>Worth knowing: The list shows each booking’s time with its time
 zone, so you can tell two similar bookings apart easily.</li>
 </ul></li>
 <li><p><strong>Choose how often, and how long.</strong> Repeats offers
@@ -1983,7 +2056,7 @@ Changes, and the status line names the booking you are changing. So you
 always know you are editing, not adding. New cancels the edit.</p>
 <ul>
 <li>Keys: Alt+E</li>
-<li>You should hear: Station name, holding the booking's name, ready for
+<li>You should hear: Station name, holding the booking’s name, ready for
 you to edit.</li>
 </ul></li>
 <li><p><strong>Make a similar one.</strong> Duplicate, next to Edit,
@@ -2003,7 +2076,7 @@ Remove deletes a booking and names it first. The Delete key in the list
 does the same.</p>
 <ul>
 <li>Keys: Alt+L</li>
-<li>You should hear: The station's name, and disabled. Or enabled.</li>
+<li>You should hear: The station’s name, and disabled. Or enabled.</li>
 </ul></li>
 <li><p><strong>Know what a schedule needs from you.</strong> Quill Radio
 needs to be running for a booked recording to happen. Running in the
@@ -2080,7 +2153,7 @@ while the show is still on, rather than being lost.</p>
 recordings, reading 0.</li>
 </ul></li>
 <li><p><strong>Keep exactly what was broadcast.</strong> In Recording
-Settings, the Format called Raw stream saves the station's sound exactly
+Settings, the Format called Raw stream saves the station’s sound exactly
 as it arrives, with nothing changed. Choose it when you want the
 cleanest possible copy to edit or convert yourself later.</p>
 <ul>
@@ -2154,8 +2227,8 @@ recording by any part of its name.</p>
 <ul>
 <li>Keys: T, J, Ctrl+J</li>
 <li>You should hear: The time, or the recording you jumped to.</li>
-<li>Worth knowing: Ctrl+T is still What's Playing here, as it is
-everywhere in Quill Radio. That is why Winamp's time key is plain T
+<li>Worth knowing: Ctrl+T is still What’s Playing here, as it is
+everywhere in Quill Radio. That is why Winamp’s time key is plain T
 instead.</li>
 </ul></li>
 <li><p><strong>Shuffle, repeat, and stop after this one.</strong> R
@@ -2247,7 +2320,7 @@ were several. Resume starts it again, and Skip leaves it as it is.</p>
 <ul>
 <li>You should hear: A window naming the station, when it was due to
 record until, and the minutes left.</li>
-<li>Worth knowing: There is a Don't ask me again box that remembers your
+<li>Worth knowing: There is a Don’t ask me again box that remembers your
 answer: always resume, or never ask. Leave it unchecked if you would
 rather decide each time.</li>
 </ul></li>
@@ -2283,8 +2356,8 @@ Quill Radio does with podcasts and what QUILL Cast does.</p>
 <p><em>9 steps, about 8 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Open a podcast directory.</strong> Two branches in Browse
-Stations list podcasts. Podcasts (Apple) has each country's top shows
-and all of Apple's categories. Podcast Index is the open podcast
+Stations list podcasts. Podcasts (Apple) has each country’s top shows
+and all of Apple’s categories. Podcast Index is the open podcast
 directory. Neither one needs an account or a sign-in.</p>
 <ul>
 <li>Keys: Ctrl+B</li>
@@ -2299,12 +2372,12 @@ subscribe to listen, so try an episode and see if you like it.</p>
 <li>You should hear: The episodes, newest first.</li>
 </ul></li>
 <li><p><strong>Subscribe.</strong> Subscribe to This Podcast, on the
-show's own menu, adds it to your podcasts. QUILL Cast shares the same
+show’s own menu, adds it to your podcasts. QUILL Cast shares the same
 list, so the show will be there next time you open Cast too. On a show
 you already follow, the same item says Unsubscribe.</p>
 <ul>
 <li>Keys: Shift+F10</li>
-<li>You should hear: Subscribing, then Subscribed to, and the show's
+<li>You should hear: Subscribing, then Subscribed to, and the show’s
 name.</li>
 </ul></li>
 <li><p><strong>Find what you follow.</strong> The Podcasts branch starts
@@ -2339,10 +2412,10 @@ Transcript opens it to read, without playing anything. It is a quick way
 to find out whether an hour-long episode is about what you hoped.</p>
 <ul>
 <li>Keys: Shift+F10</li>
-<li>You should hear: The transcript window, with the episode's title at
+<li>You should hear: The transcript window, with the episode’s title at
 the top.</li>
 </ul></li>
-<li><p><strong>Do the housekeeping.</strong> A show's menu has Move to
+<li><p><strong>Do the housekeeping.</strong> A show’s menu has Move to
 Folder, Mark All as Played, Download All Episodes and Remove All
 Downloads. If there is nothing to do, the item is dimmed and says why,
 for example: nothing to mark, all 63 episodes are already played.</p>
@@ -2385,7 +2458,7 @@ Internet Archive has Old Time Radio, the Live Music Archive, radio
 programmes and more.</p>
 <ul>
 <li>Keys: Ctrl+B</li>
-<li>You should hear: The branch's own shelves.</li>
+<li>You should hear: The branch’s own shelves.</li>
 <li>Worth knowing: LibriVox has no By Title, because LibriVox itself
 does not offer a way to search by title. Try By Author or By Genre
 instead.</li>
@@ -2409,7 +2482,7 @@ finish something, the next play starts from the beginning too.</p>
 say.</li>
 </ul></li>
 <li><p><strong>Save a whole book at once.</strong> Download All Files on
-a book's folder says how many files there are, for example Download All
+a book’s folder says how many files there are, for example Download All
 40 Files. It saves every chapter into one folder, in order, while you
 carry on listening. If a download is interrupted, it carries on where it
 left off. One bad chapter only costs that chapter, and if you stop,
@@ -2452,7 +2525,7 @@ does not say.</p>
 <li><p><strong>Find music that is genuinely free.</strong> Audius has
 what is popular now, overall and in 27 genres, and leaves out tracks you
 would have to pay for. ccMixter has Creative Commons music by tag, with
-each track's licence on its row. When you save a Creative Commons track,
+each track’s licence on its row. When you save a Creative Commons track,
 its licence is saved next to it in a text file.</p>
 <ul>
 <li>You should hear: The track, with its licence read as part of the
@@ -2484,7 +2557,7 @@ saves its live broadcast.</p>
 YouTube. A moment later, That video is, and its own name.</li>
 <li>Worth knowing: If the link is already on your clipboard, the box is
 filled in for you. The row is saved straight away, so even if the
-video's details cannot be read, it is still saved and still plays.</li>
+video’s details cannot be read, it is still saved and still plays.</li>
 </ul></li>
 <li><p><strong>Answer the one-time question.</strong> The first time you
 add or play anything from YouTube, Quill Radio asks you once whether it
@@ -2496,7 +2569,7 @@ yes.</p>
 allows.</li>
 </ul></li>
 <li><p><strong>Add a playlist as a list.</strong> Add from YouTube
-Playlist lists the videos in the order the playlist's owner chose, so a
+Playlist lists the videos in the order the playlist’s owner chose, so a
 series stays in order. Each row reads like a sentence: position, title,
 length, and who published it. Choose Add Selected or Add All.</p>
 <ul>
@@ -2510,7 +2583,7 @@ Uploads, plus any playlists it has. A channel with thousands of videos
 shows them a page at a time, with More to load the next page.</p>
 <ul>
 <li>You should hear: Checking that channel, then Added, and the
-channel's name.</li>
+channel’s name.</li>
 </ul></li>
 <li><p><strong>Bring across the channels you already follow.</strong>
 Import YouTube Subscriptions reads the subscriptions file you download
@@ -2525,7 +2598,7 @@ subscribe to later only appear if you export and import again. Channels
 you already follow are skipped, so you never get two copies.</li>
 </ul></li>
 <li><p><strong>Read a video instead of watching it.</strong> View
-Transcript, on any YouTube row, gets the video's captions and opens them
+Transcript, on any YouTube row, gets the video’s captions and opens them
 to read, without playing anything. If the captions were made
 automatically, the heading says so, so you know the spelling may be a
 bit off. For the video that is playing, Transcript on the Playback menu
@@ -2547,7 +2620,7 @@ now version, and the number.</li>
 </ul></li>
 <li><p><strong>Hear the honest limits.</strong> YouTube Premium benefits
 do not carry over into Quill Radio. Your YouTube watch history cannot be
-updated by any app other than YouTube's own. And YouTube rows cannot be
+updated by any app other than YouTube’s own. And YouTube rows cannot be
 downloaded, on purpose. You can record one, though, just like recording
 a station.</p>
 <ul>
@@ -2575,7 +2648,7 @@ Enter.</p>
 </ul></li>
 <li><p><strong>Open your own country.</strong> Where a country has local
 channels, it opens into Nationwide plus its states. Each state lists its
-own channels and its cities' channels, with the city named on the row. A
+own channels and its cities’ channels, with the city named on the row. A
 country without local channels is just one list, so you never open empty
 folders.</p>
 <ul>
@@ -2639,7 +2712,7 @@ suits you.</li>
 </ul></li>
 <li><p><strong>Keep the channel list current.</strong> The channel list
 updates itself once a week. It is the biggest list in Quill Radio, about
-28 MB. To get today's list right now, use Update the channel list now,
+28 MB. To get today’s list right now, use Update the channel list now,
 at the top of the branch. It tells you what it is doing as it works.</p>
 <ul>
 <li>You should hear: Progress while it downloads, then how many channels
@@ -2700,7 +2773,7 @@ why.</p>
 <ul>
 <li>Keys: Shift+F10</li>
 <li>You should hear: The action confirmed, naming the programme.</li>
-<li>Worth knowing: Play tunes in to the programme's channel, or stops it
+<li>Worth knowing: Play tunes in to the programme’s channel, or stops it
 if you are already listening to that channel. Live radio plays one thing
 at a time, so Quill Radio tells you whether the programme is on now or
 when it starts.</li>
@@ -2725,7 +2798,7 @@ sentence.</li>
 </ul></li>
 <li><p><strong>Re-read the schedule.</strong> There are three ways to
 fetch the latest schedule. Use the Refresh button, or Refresh the
-Schedule on the list's context menu, which is there even when nothing is
+Schedule on the list’s context menu, which is there even when nothing is
 selected. Or use Refresh the Schedule from anywhere in Quill Radio,
 whether the schedule window is open or not.</p>
 <ul>
@@ -2766,7 +2839,7 @@ KHB36 162.550 MHz Manassas. Press Enter to play the best internet stream
 of it that is available.</p>
 <ul>
 <li>Keys: Right arrow, Enter</li>
-<li>You should hear: The transmitter's call sign, frequency and place,
+<li>You should hear: The transmitter’s call sign, frequency and place,
 then the sound.</li>
 </ul></li>
 <li><p><strong>Search for it instead.</strong> You can search weather
@@ -2783,7 +2856,7 @@ local news station. When the weather turns bad, you want it one key
 away, not buried in a list.</p>
 <ul>
 <li>Keys: Ctrl+Shift+F</li>
-<li>You should hear: Added, and the transmitter's name.</li>
+<li>You should hear: Added, and the transmitter’s name.</li>
 </ul></li>
 <li><p><strong>Know where the rest of weather went.</strong> Forecasts,
 alerts and watching for alerts in the background now live in Quill
@@ -2820,7 +2893,7 @@ just the folder itself), in the order you would read the names, so track
 picks up new files you copy there later.</p>
 <ul>
 <li>Keys: Ctrl+Alt+O</li>
-<li>You should hear: Made a playlist called, then the folder's
+<li>You should hear: Made a playlist called, then the folder’s
 name.</li>
 <li>Worth knowing: Add Media Files (Ctrl+O) is the same, for files you
 pick one by one.</li>
@@ -2860,7 +2933,7 @@ is playing, in every Quill Radio window. Where Am I adds where you are
 in the playlist.</p>
 <ul>
 <li>Keys: Ctrl+Shift+., Ctrl+Shift+,</li>
-<li>You should hear: The next item's title, and its place in the
+<li>You should hear: The next item’s title, and its place in the
 playlist.</li>
 </ul></li>
 <li><p><strong>Find it in Browse Stations too.</strong> Local Media is
@@ -2886,12 +2959,12 @@ button.</p>
 <ul>
 <li>Keys: Ctrl+U</li>
 <li>You should hear: Lineups, then New Lineup button.</li>
-<li>Worth knowing: It is also on every window's Station menu and in the
+<li>Worth knowing: It is also on every window’s Station menu and in the
 Go To list.</li>
 </ul></li>
 <li><p><strong>Start from an example.</strong> Start from an Example
 offers ready-made lineups, each showing a different way rules keep
-things. Choose Morning: your Morning stations, always, then today's
+things. Choose Morning: your Morning stations, always, then today’s
 unplayed news, each episode gone once you have heard it.</p>
 <ul>
 <li>Keys: Ctrl+Alt+N</li>
@@ -2916,7 +2989,7 @@ change its Keep choice: while it matches, until finished, for some days,
 or always.</p>
 <ul>
 <li>Keys: Ctrl+Alt+R</li>
-<li>You should hear: Rules for Morning, then the first rule's
+<li>You should hear: Rules for Morning, then the first rule’s
 sentence.</li>
 <li>Worth knowing: Try It in Edit Rule shows what a rule finds without
 saving anything.</li>
@@ -2947,7 +3020,7 @@ ends by itself, so the first one tells you how to move on; anything that
 cannot play is named and skipped.</p>
 <ul>
 <li>Keys: Ctrl+Alt+P, Ctrl+Right</li>
-<li>You should hear: Playing, and the first item's name.</li>
+<li>You should hear: Playing, and the first item’s name.</li>
 <li>Worth knowing: From any window, the Next Chapter key moves to the
 next item too, even on a live station. Enter on a lineup in the Lineups
 list plays it.</li>
@@ -2983,7 +3056,7 @@ save.</p>
 <li>Keys: Ctrl+B</li>
 <li>You should hear: Browse Stations, then the row you arrow to.</li>
 </ul></li>
-<li><p><strong>Download it from the row's menu.</strong> Press Shift+F10
+<li><p><strong>Download it from the row’s menu.</strong> Press Shift+F10
 on the row and choose Download. It joins the download queue, and you can
 carry on listening to something else while it downloads. A podcast
 episode goes into a folder named after its show.</p>
@@ -2995,11 +3068,11 @@ can carry on listening.</li>
 all. If it is already saved, it offers Remove Download instead.</li>
 </ul></li>
 <li><p><strong>Hear it land.</strong> When a single download finishes,
-Quill Radio tells you the file's name and the folder it went into. For a
+Quill Radio tells you the file’s name and the folder it went into. For a
 whole book, you hear how far along it is instead, rather than forty
 separate messages.</p>
 <ul>
-<li>You should hear: Saved, the file's name, and the folder it went
+<li>You should hear: Saved, the file’s name, and the folder it went
 to.</li>
 </ul></li>
 <li><p><strong>Open the Downloads window.</strong> The Downloads window
@@ -3018,7 +3091,7 @@ and keeps what has arrived so far. Remove From List takes a row off the
 list but leaves the file alone. Clear Finished tidies up the list.</p>
 <ul>
 <li>Keys: Tab</li>
-<li>You should hear: Showing, the file's name, in, and its folder. Or
+<li>You should hear: Showing, the file’s name, in, and its folder. Or
 Cleared, and a count.</li>
 </ul></li>
 <li><p><strong>Decide once where downloads go.</strong> Download
@@ -3063,7 +3136,7 @@ pops up unexpectedly on your screen.</p>
 <li>You should hear: Playing, and the name, and no window opening.</li>
 </ul></li>
 <li><p><strong>Ask what the video carries.</strong> Video Information,
-on the Video menu, tells you the picture's size, frame rate and format.
+on the Video menu, tells you the picture’s size, frame rate and format.
 Last of all, so you remember them, it tells you whether the video has
 captions and whether it has described audio.</p>
 <ul>
@@ -3155,13 +3228,13 @@ list can only ever offer, never take away.</p>
 <ul>
 <li>You should hear: Nothing. This is just a promise worth knowing.</li>
 </ul></li>
-<li><p><strong>Add ACB's whole podcast lineup the same way.</strong> ACB
+<li><p><strong>Add ACB’s whole podcast lineup the same way.</strong> ACB
 Media Podcasts works the same way. It shows everything ACB publishes,
 with the ones you already have marked, so you can add the rest without
 any doubles.</p>
 <ul>
 <li>Keys: Ctrl+Alt+I</li>
-<li>You should hear: Reading ACB's podcast directory, then ACB Media
+<li>You should hear: Reading ACB’s podcast directory, then ACB Media
 Podcasts and its Available list.</li>
 </ul></li>
 <li><p><strong>Suggest something for the list.</strong> Suggest a
@@ -3197,18 +3270,18 @@ rest is worth it.</li>
 <li>Worth knowing: This is only about where the sound plays, not whether
 you can listen. On a free account, a good plan is to let Quill Radio do
 the searching, which is the fiddly part with a screen reader, and play
-what you find in Spotify's own app.</li>
+what you find in Spotify’s own app.</li>
 </ul></li>
 <li><p><strong>Create your own app identity.</strong> Quill Radio does
 not come with a Spotify sign-in of its own, so you make your own, and
-your details never pass through anyone else. Go to Spotify's developer
+your details never pass through anyone else. Go to Spotify’s developer
 dashboard, sign in with your normal Spotify account, and choose Create
 app. It is free, and a free account is fine.</p>
 <ul>
 <li>You should hear: Nothing from Quill Radio. This step happens in your
 web browser.</li>
 </ul></li>
-<li><p><strong>Fill in the app's details exactly.</strong> The name and
+<li><p><strong>Fill in the app’s details exactly.</strong> The name and
 description are just for you. The Redirect URI must be exactly <a
 href="http://127.0.0.1:43217/callback">http://127.0.0.1:43217/callback</a>,
 letter for letter, including the number after the colon. That is how
@@ -3218,21 +3291,21 @@ and Web Playback SDK.</p>
 <li>You should hear: Nothing. You are still in your web browser.</li>
 </ul></li>
 <li><p><strong>Copy the Client ID, and leave the secret alone.</strong>
-Open your new app's settings and copy the Client ID. You will also see a
+Open your new app’s settings and copy the Client ID. You will also see a
 Client secret. You do not need it, so do not paste it anywhere. Quill
 Radio only needs the Client ID to sign you in.</p>
 <ul>
 <li>You should hear: Nothing yet.</li>
 </ul></li>
 <li><p><strong>Connect.</strong> Connect to Spotify asks for your Client
-ID and starts the sign-in. Your web browser opens Spotify's own page,
+ID and starts the sign-in. Your web browser opens Spotify’s own page,
 you approve, and Spotify sends you back to Quill Radio on your own
 computer.</p>
 <ul>
 <li>Keys: Ctrl+Alt+P</li>
 <li>You should hear: Which kind of account you signed in with, straight
 away.</li>
-<li>Worth knowing: Your sign-in is kept safely in Windows' own password
+<li>Worth knowing: Your sign-in is kept safely in Windows’ own password
 store, never in an ordinary file, together with your Client ID.
 Disconnecting clears them all together.</li>
 </ul></li>
@@ -3277,11 +3350,11 @@ ask out loud, open the details as text you can copy, look back through
 what has played, and find out more about the song.</p>
 <p><em>6 steps, about 5 minutes.</em></p>
 <ol type="1">
-<li><p><strong>Ask, and hear the answer.</strong> What's Playing tells
+<li><p><strong>Ask, and hear the answer.</strong> What’s Playing tells
 you the station and the song in one sentence, without opening anything.
 It gets the details from the station you are listening to, or if needed
-from the station's own now playing web page. It has no key of its own in
-Quill Radio, so type what's playing in the command palette.</p>
+from the station’s own now playing web page. It has no key of its own in
+Quill Radio, so type what’s playing in the command palette.</p>
 <ul>
 <li>You should hear: The station, and the song if the station sends
 one.</li>
@@ -3289,14 +3362,14 @@ one.</li>
 <li><p><strong>Open it as text you can review.</strong> Speech is gone
 as soon as it is spoken, and a song title is just the kind of thing you
 might want to spell out. The Now Playing window shows it in a box you
-can arrow through letter by letter, with a Copy button. What's Playing
+can arrow through letter by letter, with a Copy button. What’s Playing
 on the Playback menu opens this window.</p>
 <ul>
 <li>Keys: Ctrl+T</li>
 <li>You should hear: The now playing text, ready to read at your own
 pace.</li>
 </ul></li>
-<li><p><strong>Copy it straight to the clipboard.</strong> Copy What's
+<li><p><strong>Copy it straight to the clipboard.</strong> Copy What’s
 Playing skips the window when all you want is the text, for a search, a
 note, or a message to whoever told you about the station. It is in the
 command palette, and the Copy button in the Now Playing window does the
@@ -3329,7 +3402,7 @@ you are. This command always saves whatever is playing, so you do not
 need to find its row.</p>
 <ul>
 <li>Keys: Ctrl+Shift+F</li>
-<li>You should hear: Added, and the station's name.</li>
+<li>You should hear: Added, and the station’s name.</li>
 </ul></li>
 </ol>
 <p>Ask, read, copy, look back. Asking is one key, and the rest are there
@@ -3361,7 +3434,7 @@ together, so whoever gets it can find the moment too.</p>
 </ul></li>
 <li><p><strong>Go back to one.</strong> Press Enter on a bookmark to go
 to it. A recording, a video or a podcast episode jumps straight to that
-moment. A live station's bookmark tunes in to the station now, because
+moment. A live station’s bookmark tunes in to the station now, because
 live radio cannot go back to yesterday.</p>
 <ul>
 <li>Keys: Enter</li>
@@ -3528,7 +3601,7 @@ Where this list comes from. It names who published the list, so you know
 the times came from the station and not from Quill Radio guessing.</p>
 <ul>
 <li>Keys: Tab</li>
-<li>You should hear: Where this list comes from, and the publisher's
+<li>You should hear: Where this list comes from, and the publisher’s
 name.</li>
 </ul></li>
 <li><p><strong>Copy a song, or find out more.</strong> With a song
@@ -3582,7 +3655,7 @@ for a minute or more, and when you heard it. Nothing about the station
 or about you is sent, and nothing at all in Safe Mode.</p>
 <ul>
 <li>Keys: F1</li>
-<li>You should hear: The check box's help, ending with what is
+<li>You should hear: The check box’s help, ending with what is
 sent.</li>
 </ul></li>
 <li><p><strong>Find where the token goes.</strong> Tab on to
@@ -3610,7 +3683,7 @@ after Escape.</li>
 you hear ListenBrainz is on, but there is no user token yet.</li>
 </ul></li>
 </ol>
-<p>A song counts once you have heard a minute of it, and the station's
+<p>A song counts once you have heard a minute of it, and the station’s
 own name, adverts and titles with no artist are never sent. The idea
 comes from BlindRadio by serrebidev.</p>
 <p>Next: AcoustID or AudD: which one names the song.</p>
@@ -3655,7 +3728,7 @@ credential store.</p>
 <li>Keys: Escape</li>
 <li>You should hear: The window you came from.</li>
 <li>Worth knowing: AudD also needs no fpcalc program, which AcoustID
-does. The user guide's Choosing AudD instead of AcoustID has the
+does. The user guide’s Choosing AudD instead of AcoustID has the
 steps.</li>
 </ul></li>
 </ol>
@@ -3676,7 +3749,7 @@ or so, so the buffer holds a few of them. There is nothing to set.</p>
 <ul>
 <li>Keys: Ctrl+B</li>
 <li>You should hear: Browse Stations, then the station playing.</li>
-<li>Worth knowing: Announcements such as Live or the station's own name
+<li>Worth knowing: Announcements such as Live or the station’s own name
 mark nothing, so the song before keeps the time.</li>
 </ul></li>
 <li><p><strong>Go back to the start of this song.</strong> Previous
@@ -3685,7 +3758,7 @@ began. Press it again within a few seconds and you go to the song
 before. You are now listening behind live, from the buffer.</p>
 <ul>
 <li>Keys: Alt+Shift+Left</li>
-<li>You should hear: The song's title, then how far behind live you
+<li>You should hear: The song’s title, then how far behind live you
 are.</li>
 </ul></li>
 <li><p><strong>Ask which song you are in.</strong> Which Song Is This
@@ -3702,7 +3775,7 @@ start of the next one. After the newest song it goes back to live, so
 pressing it a few times is a safe way home.</p>
 <ul>
 <li>Keys: Alt+Shift+Right</li>
-<li>You should hear: The next song's title and how far behind live. Or
+<li>You should hear: The next song’s title and how far behind live. Or
 Back to live.</li>
 </ul></li>
 <li><p><strong>Save the song you are in.</strong> Save Songs from the
@@ -3711,7 +3784,7 @@ recordings folder. Save This Song saves the one you are in, exactly as
 the station sent it, named with the station, the time and the title.</p>
 <ul>
 <li>Keys: Ctrl+Alt+F8</li>
-<li>You should hear: Saved, the song's title, and the folder it went
+<li>You should hear: Saved, the song’s title, and the folder it went
 to.</li>
 <li>Worth knowing: A song still playing is saved as far as it has got.
 An earlier file is never overwritten.</li>
@@ -3736,7 +3809,7 @@ BlindRadio by serrebidev.</p>
 <h3 id="give-one-station-a-time-shift-length-of-its-own">Give one
 station a time-shift length of its own</h3>
 <p>Keep five hours of the station you love and none of the one you only
-check for the news, without changing anybody else's.</p>
+check for the news, without changing anybody else’s.</p>
 <p><em>4 steps, about 3 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Make it a favorite first.</strong> A station keeps its
@@ -3745,7 +3818,7 @@ not one already. If it is a favorite, skip this step, because the same
 command takes a favorite away again.</p>
 <ul>
 <li>Keys: Ctrl+Shift+F</li>
-<li>You should hear: Added, and the station's name.</li>
+<li>You should hear: Added, and the station’s name.</li>
 </ul></li>
 <li><p><strong>Open its time-shift length.</strong> Time-Shift Length
 for This Station, on the Playback menu, works on the station playing, or
@@ -3783,7 +3856,7 @@ for quiet ones, tone and loudness controls, pausing and rewinding live
 radio, and a playback speed that stays put.</p>
 <p><em>7 steps, about 7 minutes.</em></p>
 <ol type="1">
-<li><p><strong>Fix one station's volume once.</strong> Set the volume
+<li><p><strong>Fix one station’s volume once.</strong> Set the volume
 while a favorite is playing, and Quill Radio remembers it for that
 station. Next time it starts, the volume comes back just as you left it.
 Some stations are much louder than others, and this way you only fix
@@ -3792,8 +3865,8 @@ each one once.</p>
 <li>Keys: Ctrl+Up, Ctrl+Down</li>
 <li>You should hear: The new level, and the same level again next time
 that station starts.</li>
-<li>Worth knowing: A favorite's own volume always wins over the general
-volume. Forget Every Station's Own Volume, on the Audio menu, clears
+<li>Worth knowing: A favorite’s own volume always wins over the general
+volume. Forget Every Station’s Own Volume, on the Audio menu, clears
 them all if you want a fresh start. Use One Volume for All Stations,
 right beside it, turns the whole idea off.</li>
 </ul></li>
@@ -3905,7 +3978,7 @@ as text. Save as CSV saves every listening session for a spreadsheet,
 which is the one to use if you want to do your own sums.</p>
 <ul>
 <li>You should hear: Copied. Or Saved, the number of sessions, and the
-file's name.</li>
+file’s name.</li>
 </ul></li>
 <li><p><strong>Delete it if you would rather not keep it.</strong>
 Delete My History removes all of it. It asks first, with No as the
@@ -3935,7 +4008,7 @@ finished copying or choose another complete copy.</p>
 <ul>
 <li>Keys: Ctrl+Shift+U, Ctrl+Alt+Shift+W</li>
 <li>You should hear: Backing up Quill Radio, then Backup saved to, and
-the file's name.</li>
+the file’s name.</li>
 </ul></li>
 <li><p><strong>Move the whole setup to another machine.</strong> Export
 My Setup saves even more than a backup, in one file: your podcasts,
@@ -3977,7 +4050,7 @@ cancel. Back up your data before changing versions.</li>
 <li><p><strong>Keep it playing while you work.</strong> Send to Tray, on
 the Station menu, hides the window and keeps everything running.
 Ctrl+Alt+Shift+R shows or hides it from anywhere in Windows. The tray
-icon's menu has what is playing now, play and stop, mute, your favorites
+icon’s menu has what is playing now, play and stop, mute, your favorites
 and recently played stations in their folders, recording, scheduling and
 Browse Stations.</p>
 <ul>
@@ -4010,9 +4083,9 @@ addresses and error messages in it, but never passwords.</p>
 <li><p><strong>Know the one setting that turns everything off.</strong>
 Safe Mode starts Quill Radio with everything that uses the internet
 turned off: no directories, no catalog updates, no YouTube, no Spotify
-and no Quillins. To use it, add --safe-mode after the program's name
-when you start it. Try it when something is badly wrong and you want to
-know whether the internet is part of the problem.</p>
+and no Quillins. To use it, add –safe-mode after the program’s name when
+you start it. Try it when something is badly wrong and you want to know
+whether the internet is part of the problem.</p>
 <ul>
 <li>You should hear: Internet commands saying they are off in Safe Mode,
 rather than failing.</li>
@@ -4147,10 +4220,10 @@ you are on.</li>
 <li><p><strong>Open the guide and the release notes.</strong> The User
 Guide covers all of Quill Radio. The Release Notes tell you what changed
 in this version. Each opens in your web browser, where your screen
-reader's heading keys take you from section to section.</p>
+reader’s heading keys take you from section to section.</p>
 <ul>
 <li>Keys: Ctrl+F1, Shift+F1</li>
-<li>You should hear: Your browser, with the document's title.</li>
+<li>You should hear: Your browser, with the document’s title.</li>
 </ul></li>
 <li><p><strong>Keep the whole book of lessons.</strong> In the tutorials
 list, The whole book as a document opens every lesson as one page in
@@ -4167,5 +4240,6 @@ page title.</li>
 always right inside Quill Radio. And if something seems wrong, the
 lesson Getting unstuck, in the first track, is there for you.</p>
 <p>Next: Getting unstuck.</p>
+</main>
 </body>
 </html>

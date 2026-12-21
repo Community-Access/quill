@@ -1308,7 +1308,7 @@ permission and listen-only receivers remain non-tunable.
 Receivers and the receiver plays through the normal player, with pause,
 volume, recording, Pinned Listening and Mark Live Moment working as they do
 for a station. Radio asks before the first connection to any receiver
-(the answer defaults to No, and is remembered only if you tick the box), then
+(the answer defaults to No, and is remembered only if you check the box), then
 tunes from the keyboard: arrow keys step by the band's increment, Page Up and
 Page Down take a bigger step, and Ctrl+Home and Ctrl+End jump to the edges,
 with one spoken result after you stop pressing. **Station > Receiver Dial**

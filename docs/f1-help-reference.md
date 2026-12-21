@@ -68,7 +68,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 
 **Community Picks.** Stations and podcasts the community recommends, kept as a list on the web so it grows without waiting for an update. It works the same way as ACB Media Podcasts: choose from the left, arrange on the right, and Add These puts them in your Favorites and Subscriptions in that order. When the list cannot be fetched the window says so and shows the copy that came with the app, so it always opens. Anything you have already added says so, and an entry the curators retire simply stops being offered -- nothing you added is ever removed for you.
 
-**Connect to Receiver.** A question before Radio first connects to a remote receiver. It says who can see your internet address and what is sent. Connect starts listening; Don't Connect, the default, sends nothing. Tick Remember my choice to stop being asked for that one receiver.
+**Connect to Receiver.** A question before Radio first connects to a remote receiver. It says who can see your internet address and what is sent. Connect starts listening; Don't Connect, the default, sends nothing. Check Remember my choice to stop being asked for that one receiver.
 
 **Delete Lineup.** Deleting a lineup removes its rules and its order, never the stations, episodes or files in it. Undo brings it back.
 
@@ -355,7 +355,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 #### ReceiverConsentDialog (`quill/ui/radio/receiver_consent_dialog.py`)
 
 - `self._text`: What connecting to this public receiver shares, and who can see it. Read it, then choose Connect or Don't Connect.
-- `self._remember`: When ticked, Radio will not ask again before connecting to this one receiver. Other receivers still ask.
+- `self._remember`: When checked, Radio will not ask again before connecting to this one receiver. Other receivers still ask.
 - `connect`: Connect to this receiver and start listening.
 - `decline`: Do not connect. Nothing is sent to the receiver.
 #### RadioReceiverDialog (`quill/ui/radio/receiver_dialog.py`)

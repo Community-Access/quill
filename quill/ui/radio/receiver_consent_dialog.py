@@ -56,7 +56,7 @@ class ReceiverConsentDialog(wx.Dialog):
         self._remember = wx.CheckBox(panel, label="&Remember my choice for this receiver")
         self._remember.SetValue(False)
         self._remember.SetHelpText(
-            "When ticked, Radio will not ask again before connecting to this one receiver. "
+            "When checked, Radio will not ask again before connecting to this one receiver. "
             "Other receivers still ask."
         )
         outer.Add(self._remember, 0, wx.ALL, 6)

@@ -63,7 +63,7 @@ PURPOSES: dict[str, str] = {
     "Connect to Receiver": (
         "A question before Radio first connects to a remote receiver. It says "
         "who can see your internet address and what is sent. Connect starts "
-        "listening; Don't Connect, the default, sends nothing. Tick Remember my "
+        "listening; Don't Connect, the default, sends nothing. Check Remember my "
         "choice to stop being asked for that one receiver."
     ),
     "Quill Radio Tutorials": (

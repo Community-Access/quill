@@ -3680,7 +3680,7 @@ policy still apply.
 **Listen inside Radio (FM-DX).** Highlight an FM-DX receiver and press
 **Listen**. The first time you connect to a receiver, Radio asks. The answer
 defaults to **Don't Connect**, and nothing is sent until you choose **Connect**.
-Tick **Remember my choice for this receiver** to skip the question for that one
+Check **Remember my choice for this receiver** to skip the question for that one
 receiver; every other receiver still asks. The receiver's operator can see your
 internet address while you listen, and may limit listeners or session length.
 Radio never reconnects in a loop: after a drop it tries a small, announced
@@ -3702,9 +3702,10 @@ A receiver that does not let guests tune still plays, and Radio says so
 instead of sending a tune.
 
 With the window closed, use **Station > Receiver Dial**: **Tune Up**
-(Ctrl+Alt+Shift+Right), **Tune Down** (Ctrl+Alt+Shift+Left), **Big Step Up**
-and **Big Step Down** (Ctrl+Alt+Page Up and Page Down), **Lowest Frequency**
-and **Highest Frequency** (Ctrl+Alt+Shift+Home and End), **Tune to
+(Ctrl+Alt+Shift+Right), **Tune Down** (Ctrl+Alt+Shift+Left), **Big Step Up** (Ctrl+Alt+PageUp),
+**Big Step Down** (Ctrl+Alt+PageDown),
+**Lowest Frequency** (Ctrl+Alt+Shift+Home), **Highest Frequency**
+(Ctrl+Alt+Shift+End), **Tune to
 Frequency...** (Ctrl+Alt+Shift+F12), and **Next Preset** and **Previous
 Preset** (Ctrl+Alt+Shift+R and Q) for presets you saved for that receiver.
 Press **Stop Listening**, or Radio's own Stop, to end the session and release
