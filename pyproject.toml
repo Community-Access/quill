@@ -595,6 +595,9 @@ dev = [
   # The transcript HTML export tests parse the page they check
   # (tests/unit/core/transcription/test_transcription_render.py).
   "beautifulsoup4>=4.12",
+  # The FM-DX and receiver tests run a real local WebSocket server
+  # (tests/unit/io/fmdx_fixture.py); CI installs only .[dev,ui], not live-dictation.
+  "websockets>=15.0.1",
 ]
 
 [project.scripts]
