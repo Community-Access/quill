@@ -2519,7 +2519,7 @@ Control coverage: 91 audited sites (91 helped).
 
 **Keyboard Shortcuts.** Every key in Quill Converter, grouped by menu, in one read-only list you can arrow through or copy. It is a reference; nothing here changes a key.
 
-**More Auphonic Options.** Custom processing's own values -- loudness target, peak limit, leveling, filtering and noise reduction -- used when Processing is set to Custom, plus a second output format and captions with a transcript. OK keeps them for this submission; nothing is sent from here.
+**More Auphonic Options.** Custom processing's own values -- loudness target, peak limit, leveling, filtering and noise reduction -- used when Processing is set to Custom, plus a second output format, captions with a transcript and, for a multitrack production, every processed track as separate files. OK keeps them for this submission; nothing is sent from here.
 
 **Multitrack Tracks.** The tracks of one Auphonic multitrack production, in the order they are sent. Move them up and down, rename or remove them, add files, and open Track Settings for the selected tracks or Final Mix Settings for the whole mix. The summary at the bottom says in plain words what will be sent. OK keeps the work for this submission; nothing is sent from here.
 

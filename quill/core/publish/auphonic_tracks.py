@@ -125,6 +125,23 @@ FIELD_STATUS: dict[str, str] = {
     "loudnessmethod": "algorithms.json + multitrack page",
     "dualmono": "algorithms.json + multitrack page",
     "sync_tracks": "algorithms.json + multitrack page",
+    # Sent as an output file, not an algorithm (#2200 PR 4).
+    "output_files[format=tracks]": "UNVERIFIED: multitrack page only, via a summarising reader",
+    "output_files[ending=flac.zip|wav.zip]": "UNVERIFIED: multitrack page only; no live zip seen",
+}
+#: Fields only ever READ from a finished production (#2200 PR 4). Every name here
+#: is UNVERIFIED: read from the multitrack page through a summarising reader on
+#: 2026-12-21 and never from a live production, so the parser in
+#: :mod:`quill.core.publish.auphonic_sync` accepts several spellings and ignores
+#: what it does not know. The live multitrack run (#2200) must confirm each one.
+READ_FIELD_STATUS: dict[str, str] = {
+    "statistics": "UNVERIFIED: production detail; shape of the block not seen live",
+    "statistics.tracks[]": "UNVERIFIED: one entry per track; its id key is guessed (id/name)",
+    "statistics.tracks[].sync_tracks": "UNVERIFIED: reference, synced, not_synced, too_short",
+    "statistics.tracks[].offset": "UNVERIFIED: the shift in seconds; name and sign are guesses",
+    "sync_tracks_suggestion": "UNVERIFIED: a warning or statistics key; location is a guess",
+    "warnings": "UNVERIFIED: a list on the production, or the single warning_message string",
+    "multitrack tracks under about 70 seconds": "UNVERIFIED: 'too_short' limit, about 70 s",
 }
 
 _BACKGROUND_ROLES = frozenset({"background", "ducking"})

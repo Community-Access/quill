@@ -16,6 +16,13 @@ not document them); the tests assert behaviour, not the exact status.
 Field names follow the client's own parsing (``data``, ``uuid``, ``status``,
 ``status_string``, ``output_files``, ``credits``, ``preset_name``); extend
 this module, never a private copy, when a PR needs another endpoint.
+
+Multitrack timing (#2200 PR 4), all UNVERIFIED against a live production: a
+finished production's ``statistics`` and ``warnings`` are whatever the test put
+in :attr:`FakeAuphonic.statistics` / :attr:`FakeAuphonic.warnings` (see
+:func:`sync_statistics`), and a production asked for ``{"format": "tracks"}``
+returns a zip, :attr:`FakeAuphonic.tracks_zip` or one made from the track ids
+(:func:`make_zip`).
 """
 
 from __future__ import annotations
@@ -24,6 +31,7 @@ import io
 import json
 import re
 import urllib.error
+import zipfile
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -68,6 +76,31 @@ class _Reply:
         return None
 
 
+def make_zip(entries: dict[str, bytes]) -> bytes:
+    """A zip of *entries* (member name -> bytes), as the fake's tracks output."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_STORED) as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+def sync_statistics(
+    tracks: dict[str, tuple[str, float | None]], *, suggestion: bool = False
+) -> dict[str, Any]:
+    """Statistics with a per-track sync status: ``{id: (status, offset seconds)}``."""
+    rows: list[dict[str, Any]] = []
+    for track, (status, shift) in tracks.items():
+        row: dict[str, Any] = {"id": track, "sync_tracks": status}
+        if shift is not None:
+            row["offset"] = shift
+        rows.append(row)
+    stats: dict[str, Any] = {"tracks": rows}
+    if suggestion:
+        stats["sync_tracks_suggestion"] = True
+    return stats
+
+
 @dataclass(slots=True)
 class Production:
     uuid: str
@@ -90,6 +123,11 @@ class FakeAuphonic:
     failures: list[tuple[str, str, int, str]] = field(default_factory=list)
     #: Paths answered with text that is not JSON.
     malformed: set[str] = field(default_factory=set)
+    #: What a finished production reports as ``statistics`` and ``warnings``.
+    statistics: Any = None
+    warnings: Any = None
+    #: Bytes served for a tracks zip; ``None`` builds one from the track ids.
+    tracks_zip: bytes | None = None
     _count: int = 0
 
     # -- test controls -------------------------------------------------------------
@@ -127,6 +165,8 @@ class FakeAuphonic:
                     io.BytesIO(json.dumps({"error_message": message}).encode()),
                 )
         if seen.method == "GET" and seen.url.startswith("https://auphonic.com/download/"):
+            if seen.url.endswith(".zip"):
+                return _Reply(self._zip_for(seen.url.rsplit("/", 1)[-1].split(".")[0]))
             return _Reply(b"fake-audio-bytes")
         if any(re.search(pattern, path) for pattern in self.malformed):
             return _Reply(b"<html>not json</html>")
@@ -168,23 +208,48 @@ class FakeAuphonic:
             production = self.productions[match.group(1)]
             production.polls += 1
             done = production.polls > self.processing_polls
-            return {
-                "data": {
-                    "status": DONE if done else 4,
-                    "status_string": "Done" if done else "Audio Processing",
-                    "output_files": [
-                        {
-                            "format": "mp3",
-                            "ending": "mp3",
-                            "filename": f"{production.uuid}.mp3",
-                            "download_url": f"https://auphonic.com/download/{production.uuid}.mp3",
-                        }
-                    ]
-                    if done
-                    else [],
-                }
+            data: dict[str, Any] = {
+                "status": DONE if done else 4,
+                "status_string": "Done" if done else "Audio Processing",
+                "output_files": self._outputs(production) if done else [],
             }
+            if done and self.statistics is not None:
+                data["statistics"] = self.statistics
+            if done and self.warnings is not None:
+                data["warnings"] = self.warnings
+            return {"data": data}
         return {}
+
+    def _outputs(self, production: Production) -> list[dict[str, Any]]:
+        files: list[dict[str, Any]] = [
+            {
+                "format": "mp3",
+                "ending": "mp3",
+                "filename": f"{production.uuid}.mp3",
+                "download_url": f"https://auphonic.com/download/{production.uuid}.mp3",
+            }
+        ]
+        for wanted in production.body.get("output_files", []):
+            if isinstance(wanted, dict) and wanted.get("format") == "tracks":
+                ending = str(wanted.get("ending", "flac.zip"))
+                name = f"{production.uuid}.{ending}"
+                files.append({
+                    "format": "tracks",
+                    "ending": ending,
+                    "filename": name,
+                    "download_url": f"https://auphonic.com/download/{name}",
+                })
+        return files
+
+    def _zip_for(self, uuid: str) -> bytes:
+        if self.tracks_zip is not None:
+            return self.tracks_zip
+        production = self.productions.get(uuid)
+        ids = [
+            str(entry["id"])
+            for entry in (production.body.get("multi_input_files", []) if production else [])
+        ]
+        return make_zip({f"{track}.flac": b"fake-track-" + track.encode() for track in ids})
 
 
 @pytest.fixture()

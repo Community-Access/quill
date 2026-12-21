@@ -95,7 +95,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
 
     def _auphonic_inspected(self, inspected: Any) -> None:
         from quill.core.publish.auphonic_plan import problem
-        from quill.ui.converter_auphonic_dialog import ask_choices, confirm
+        from quill.ui.converter_auphonic_dialog import ask_choices
 
         eligible, skipped, details = inspected
         if not eligible:
@@ -126,12 +126,49 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             return
         choices, token, remember, account = answer
         self._remember_auphonic(choices)
-        from quill.core.publish.auphonic_plan import confirmation_text, tracks_choose_settings
-
-        dest = self._destination()
         multitrack = choices.mode == "multitrack"
         # The multitrack editor may have reordered, renamed, removed or added tracks.
         files = list(choices.track_files) if multitrack and choices.track_files else eligible
+        sync = choices.tracks.master.sync_tracks if multitrack and choices.tracks else None
+        ask = (choices, token, remember, account, eligible, skipped, details, files)
+        if not sync:
+            self._auphonic_confirm(*ask, [])
+            return
+        # Sync Tracks wants about a minute of shared sound in every track: measure
+        # the lengths off the UI thread, then say so in the confirmation (#2200).
+        from quill.core.publish.auphonic_credit import probe_seconds
+        from quill.core.publish.auphonic_sync import length_warning, measure_tracks
+
+        names = choices.tracks.ids if choices.tracks else []
+
+        def warn(lengths: Any) -> None:
+            self._auphonic_confirm(*ask, [length_warning(sync, names, lengths)])
+
+        self._run_background_task(
+            "Measuring the tracks",
+            lambda _progress: measure_tracks(files, probe_seconds),
+            warn,
+            exclusive=True,
+        )
+
+    def _auphonic_confirm(
+        self,
+        choices: AuphonicChoices,
+        token: str,
+        remember: bool,
+        account: str,
+        eligible: list[Path],
+        skipped: list[Skipped],
+        details: dict[Path, SourceDetails],
+        files: list[Path],
+        warnings: list[str],
+    ) -> None:
+        """The one confirmation, then the upload (the second half of Process with Auphonic)."""
+        from quill.core.publish.auphonic_plan import confirmation_text, tracks_choose_settings
+        from quill.ui.converter_auphonic_dialog import confirm
+
+        dest = self._destination()
+        multitrack = choices.mode == "multitrack"
         text = confirmation_text(
             choices,
             files,
@@ -141,6 +178,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             track_plan=choices.tracks
             if multitrack and tracks_choose_settings(choices.tracks)
             else None,
+            warnings=warnings,
         )
         if WORK_IN_PROGRESS:
             text = f"{WORK_IN_PROGRESS_NOTE}\n\n{text}"

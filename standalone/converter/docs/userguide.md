@@ -1283,6 +1283,33 @@ processing**, because one would replace the other: Review tells you so. Renaming
 and reordering alone can be combined with either. The confirmation lists every
 track in order with its settings, so what you approve is what is sent.
 
+#### Timing, track files and the report afterward
+
+If you chose **Ask Auphonic to line the tracks up (Sync Tracks)**, Quill
+measures the tracks before it asks you to confirm. Auphonic needs about a
+minute of sound the tracks share, and its own limit is about 70 seconds, so a
+shorter track is named in the confirmation, under **Before you send**, with its
+length. It is a warning, not a refusal: you can still send, or go back and
+choose that the tracks already start together.
+
+In **More Options**, **Save each track as** (Alt+K, multitrack only) asks
+Auphonic for every track as it was processed, as FLAC or WAV, besides the final
+mix. It needs an output format chosen. Quill downloads the zip the way it
+downloads everything else, never replacing a file, then unpacks it into a new
+folder beside the mix, named after it with "tracks" added, and removes the zip
+once every track is out. If the zip is not safe to unpack (a name that would
+land outside the folder, too many files, or an impossible size), nothing is
+unpacked, the zip is kept as it came, and the report says why. When captions
+and a transcript are on, the confirmation also names the tracks as the speakers
+the transcript will have, so name each track after the person on it.
+
+When a multitrack production finishes, the report says in plain words what
+Auphonic did about timing: which tracks it shifted and by how much, which one
+was the reference and did not move, which it could not line up, and, if you
+did not ask for Sync Tracks, whether Auphonic suggests it. Auphonic's timing
+report has not yet been checked against a real production, so this wording may
+change; if Auphonic says nothing about timing, neither does Quill.
+
 ### The confirmation
 
 The **Send to Auphonic?** window shows, in one read-only text you can arrow
