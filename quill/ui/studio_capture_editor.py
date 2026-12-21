@@ -247,7 +247,8 @@ class ScreenshotEditorDialog(wx.Dialog):
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Close")
         self.SetSizer(outer)
         area = wx.GetClientDisplayRect()
-        self.SetSize((min(850, area.width), min(780, area.height)))
+        desired = dip_size(self, 850, 780)
+        self.SetSize((min(desired.width, area.width), min(desired.height, area.height)))
         self.plan.SetFocus()
         # a11y: needs manual verification — all screen readers, focus order, scaling and braille.
 
