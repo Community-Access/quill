@@ -275,6 +275,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             ),
             on_outcome=on_outcome,
             is_cancelled=cancel.is_cancelled,
+            check_credits=True,  # #2180: no upload Auphonic would refuse for credits
             history=history_path(),  # Production History (Ctrl+Alt+H) records each one
         )
         if door:

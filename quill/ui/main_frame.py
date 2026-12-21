@@ -556,6 +556,9 @@ class _DocumentTab:
     # files; in-memory only for untitled documents). The active tab's dict is
     # aliased to MainFrame._bookmarks while it is the current tab.
     bookmarks: dict[str, int] = field(default_factory=dict)
+    # This tab's Undo history (history, index): in memory only, never written to
+    # disk, so switching tabs keeps each document's own steps (#4713 Row 30).
+    undo_stash: tuple[list[str], int] | None = None
     # Content anchors for those bookmarks (a slots dataclass has no __dict__, so an
     # undeclared attribute assignment raised AttributeError).
     bookmark_anchors: dict = field(default_factory=dict)
@@ -1059,8 +1062,6 @@ class MainFrame(
         self._persistent_undo_history: list[str] = [self.document.text]
         self._persistent_undo_index = 0
         self._suspend_persistent_undo = False
-        self._persistent_undo_dirty = False
-        self._last_persistent_undo_write_at: datetime | None = None
         self._spell_dictionary_cache: tuple[tuple[object, ...], set[str]] | None = None
         self._last_live_misspelling_feedback: tuple[str, int, int] | None = None
         self._last_live_misspelling_feedback_at: float = 0.0
