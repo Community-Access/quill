@@ -1516,8 +1516,9 @@ so and stops.</p>
 everything at once:</p>
 <ul>
 <li><strong>Files to send, in queue order.</strong> The files that will
-go. To change the order, close the window and use Alt+Up and Alt+Down in
-the queue.</li>
+go. To change the order, rename or remove tracks, or add files, use
+<strong>Multitrack Tracks…</strong> (Alt+L) for a multitrack production;
+for separate productions, use Alt+Up and Alt+Down in the queue.</li>
 <li><strong>How to send them.</strong> <strong>Separate
 productions</strong> processes each file on its own, one after another,
 all with the same preset. <strong>One multitrack production</strong>
@@ -1552,15 +1553,79 @@ in <strong>More Options</strong> (see “More options” below).</li>
 outputs</strong>, or one format for every production: MP3, AAC (M4A),
 Opus, FLAC or WAV. A multitrack production saves only the final
 mix.</li>
-<li><strong>Tags, Cover and Chapter Marks…</strong> (Alt+M) and
-<strong>More Options…</strong> (Alt+O). Two buttons that open smaller
-windows for the extras described below. Nothing is sent from either of
-them; what you choose there is used for this submission and is listed in
-the confirmation.</li>
+<li><strong>Tags, Cover and Chapter Marks…</strong> (Alt+M),
+<strong>More Options…</strong> (Alt+O) and <strong>Multitrack
+Tracks…</strong> (Alt+L, multitrack only). Three buttons that open
+smaller windows for the extras described below. Nothing is sent from any
+of them; what you choose there is used for this submission and is listed
+in the confirmation.</li>
 </ul>
 <p>Press <strong>Review</strong>. If something is missing – no token,
 too few files for a multitrack production, no title – you are told what,
 and the window stays open.</p>
+<h3 id="multitrack-tracks">Multitrack Tracks</h3>
+<p>Choose <strong>One multitrack production</strong>, then
+<strong>Multitrack Tracks…</strong> (Alt+L) to set up the mix. Nothing
+is sent from this window; <strong>OK</strong> keeps your work for this
+submission and <strong>Cancel</strong> throws it away.</p>
+<p>The <strong>Tracks, in mix order</strong> list (Alt+T) shows one line
+per track: its number, its name and what it will get, such as
+<code>2. Music: ducking background role, gain -6 decibels</code>. It is
+a plain list, so you can arrow through it and select more than one track
+with Control+Arrow and Control+Space.</p>
+<ul>
+<li><strong>Move Up</strong> (Alt+U) and <strong>Move Down</strong>
+(Alt+D), or <strong>Alt+Up</strong> and <strong>Alt+Down</strong> from
+the list. They move every selected track, and the track keeps its
+settings. Quill says where it went, such as “Music moved to position 2
+of 4.”</li>
+<li><strong>Rename…</strong> (Alt+R). The track’s name, which is what
+Auphonic and the summary call it. The file keeps its own name. A name
+that is empty or taken is refused with the reason.</li>
+<li><strong>Remove</strong> (Alt+V), or the Delete key. Takes the
+selected tracks out of the mix. Your files are not touched and stay in
+the queue.</li>
+<li><strong>Add Files…</strong> (Alt+A). Adds sound files as the last
+tracks. A file that cannot be sent is listed with the reason.</li>
+<li><strong>Track Settings…</strong> (Alt+S). Opens the settings of the
+selected tracks: <strong>Role in the mix</strong> (Automatic,
+Foreground, Background, Ducking background, Unchanged), <strong>Track
+gain</strong>, <strong>Background gain</strong> and <strong>Ducking fade
+time</strong> (for background and ducking tracks only),
+<strong>Compression</strong>, <strong>Leveler strength</strong>,
+<strong>Denoising</strong>, <strong>Speech or music</strong>,
+<strong>Pan</strong> and <strong>Start offset in seconds</strong>. Every
+choice begins with <strong>Not chosen</strong>, which sends nothing and
+leaves the preset or Auphonic to decide. When more than one track is
+selected, the window shows the values of the first one selected, and
+<strong>only the settings you change are applied to all of the selected
+tracks</strong>. A setting you leave alone keeps each track’s own value,
+so editing three tracks at once never flattens two of them to the first
+one’s.</li>
+<li><strong>Final Mix Settings…</strong> (Alt+M). What belongs to the
+whole mix: <strong>Even out the levels</strong>, <strong>Normalize
+loudness</strong>, <strong>Loudness measurement</strong> (program,
+dialogue or RMS), <strong>Loudness target</strong>, <strong>Peak
+limit</strong>, <strong>Dual mono</strong> and <strong>Track
+timing</strong>. Choose “The tracks already start together” when they
+were recorded together; ask Auphonic to line them up only when they have
+to be, which needs about a minute of sound the tracks share. Quill never
+assumes: the summary says which you chose, or that you chose
+nothing.</li>
+<li><strong>Summary of the mix</strong> (Alt+X). A read-only text, in
+plain words, of what will be sent: every track in order with the file it
+comes from, its name and its settings, then the final mix, and then
+anything that stops the mix from being sent yet. It changes as you edit,
+so you can read it before you press OK. <strong>OK</strong> stays open
+and tells you why while the mix cannot be sent, such as fewer than two
+tracks, or a ducking fade on a track that is not a ducking track.
+Nothing is dropped silently.</li>
+</ul>
+<p>Per-track settings cannot be combined with <strong>Quick
+cleanup</strong> or <strong>Custom processing</strong>, because one
+would replace the other: Review tells you so. Renaming and reordering
+alone can be combined with either. The confirmation lists every track in
+order with its settings, so what you approve is what is sent.</p>
 <h3 id="the-confirmation">The confirmation</h3>
 <p>The <strong>Send to Auphonic?</strong> window shows, in one read-only
 text you can arrow through: first, that Auphonic is a work in progress
@@ -1571,7 +1636,8 @@ multitrack production, with its title and track order; the preset; the
 processing, the noise choice and the format, saying plainly when they
 replace the preset’s own; and where the results will be saved.
 <strong>Upload and Process</strong> sends them. <strong>Cancel</strong>
-(Escape) sends nothing at all.</p>
+(Escape) sends nothing at all, and it is the button Enter presses:
+sending takes a deliberate choice.</p>
 <p>Each separate production carries its file’s title, artist and album,
 and its chapter marks, to Auphonic. A multitrack production carries only
 its title: tags and chapters from different tracks are never mixed

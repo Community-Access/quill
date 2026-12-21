@@ -43,6 +43,7 @@ from quill.core.publish.auphonic_plan import (
     remove_pending,
     result_folder,
     track_ids,
+    tracks_choose_settings,
     uploads_for,
 )
 
@@ -181,13 +182,18 @@ class Runner:
         result = RunResult()
         if choices.mode == MULTITRACK:
             title = choices.title.strip()
-            ids = track_ids(eligible)
-            outcome = self._credit_stop(title, eligible, multitrack=True) or self._submit(
+            # The multitrack editor's order, names and settings (#2200), else one
+            # track per queued file, named after it.
+            plan = choices.tracks
+            files = list(choices.track_files) or eligible
+            ids = plan.ids if plan is not None else track_ids(files)
+            chosen = plan if tracks_choose_settings(plan) else None
+            outcome = self._credit_stop(title, files, multitrack=True) or self._submit(
                 choices,
                 name=title,
                 title=title,
-                body=production_body(choices, title=title, tracks=ids),
-                uploads=uploads_for(choices, list(zip(ids, eligible, strict=True))),
+                body=production_body(choices, title=title, tracks=ids, track_plan=chosen),
+                uploads=uploads_for(choices, list(zip(ids, files, strict=True))),
                 folder=result_folder(dest, title),
                 place=(0, 1),
             )

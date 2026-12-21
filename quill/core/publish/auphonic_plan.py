@@ -24,7 +24,11 @@ from pathlib import Path
 from quill.core.publish import auphonic_options as options
 from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_options import CustomProcessing
-from quill.core.publish.auphonic_tracks import AuphonicTrackSettingsError, MultitrackPlan
+from quill.core.publish.auphonic_tracks import (
+    AuphonicTrackSettingsError,
+    MultitrackPlan,
+    TrackSettings,
+)
 
 #: The sound files Auphonic takes as input and QUILL can name with confidence.
 #: Everything else in the Converter's queue is skipped and named before the
@@ -82,6 +86,10 @@ class AuphonicChoices:
     language: str = "en"
     #: Generated chapters and show notes (paying Auphonic accounts only).
     shownotes: bool = False
+    #: The multitrack editor's work (#2200): the tracks' files in order, and each
+    #: one's name and settings. ``None`` is the default, one track per queued file.
+    tracks: MultitrackPlan | None = None
+    track_files: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,13 +198,23 @@ def problem(choices: AuphonicChoices, eligible: list[Path]) -> str:
     if not eligible:
         return "None of the queued files can be sent to Auphonic."
     if choices.mode == MULTITRACK:
-        if len(eligible) < MIN_TRACKS:
+        sendable = list(choices.track_files) or eligible
+        if len(sendable) < MIN_TRACKS:
             return (
                 f"A multitrack production needs at least {MIN_TRACKS} sound files, one per "
-                f"track, and only {len(eligible)} can be sent."
+                f"track, and only {len(sendable)} can be sent."
             )
         if not choices.title.strip():
             return "Give the multitrack production a title."
+        if choices.tracks is not None:
+            if choices.tracks.problems():
+                return choices.tracks.problems()[0]
+            if tracks_choose_settings(choices.tracks) and choices.processing != USE_PRESET:
+                return (
+                    "Per-track settings cannot be combined with Quick cleanup or Custom "
+                    "processing. Set Processing to use the preset's settings, or clear the "
+                    "track settings in Multitrack Tracks."
+                )
     if choices.output_format and choices.output_format not in OUTPUT_FORMATS:
         return "Choose an output format from the list."
     if choices.processing == CUSTOM and choices.custom.problem():
@@ -232,6 +250,14 @@ def track_ids(paths: list[Path]) -> list[str]:
             name, number = f"{base} ({number})", number + 1
         ids.append(name)
     return ids
+
+
+def tracks_choose_settings(plan: MultitrackPlan | None) -> bool:
+    """Whether *plan* chooses anything beyond the tracks' names and order."""
+    if plan is None:
+        return False
+    empty = TrackSettings()
+    return bool(plan.master.algorithms()) or any(t.settings != empty for t in plan.tracks)
 
 
 def _clock(seconds: float) -> str:
@@ -409,7 +435,8 @@ def confirmation_text(
         if track_plan is not None:
             lines += track_plan.describe()
         else:
-            lines += [f"  Track {n}: {name}" for n, name in enumerate(track_ids(eligible), 1)]
+            names = choices.tracks.ids if choices.tracks is not None else track_ids(eligible)
+            lines += [f"  Track {n}: {name}" for n, name in enumerate(names, 1)]
         folder = result_folder(dest, choices.title.strip())
         where = f"The final mix is saved in {folder}."
     else:
