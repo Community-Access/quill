@@ -7,11 +7,6 @@ contract is unchanged: these methods use the same ``self`` attributes they did.
 
 from __future__ import annotations
 
-try:
-    import winsound as _winsound  # type: ignore[import]
-except ImportError:  # pragma: no cover - non-Windows fallback
-    _winsound = None  # type: ignore[assignment]
-
 import os
 import sys
 from collections.abc import Callable
@@ -58,47 +53,6 @@ def _sapi5_voice_short_name(voice_id: str) -> str:
     return last.lower()
 
 
-def _wav_duration_seconds(path: Path, *, fallback: float = 12.0) -> float:
-    """Length of a PCM wav in seconds; a safe cap when it cannot be read so the
-    preview wait loop never blocks the worker indefinitely."""
-    try:
-        import wave
-
-        with wave.open(str(path), "rb") as handle:
-            frames = handle.getnframes()
-            rate = handle.getframerate()
-            if rate:
-                return frames / float(rate)
-    except Exception:  # noqa: BLE001 - an unreadable header degrades to the cap
-        pass
-    return fallback
-
-
-def _await_playback(
-    *,
-    duration: float,
-    still_current: Callable[[], bool],
-    purge: Callable[[], None],
-    sleep: Callable[[float], None],
-    now: Callable[[], float],
-    poll: float = 0.05,
-) -> bool:
-    """Wait out an asynchronously-playing preview clip, cutting it short the
-    moment it is superseded.
-
-    Returns True if playback was interrupted (Stop pressed / a newer preview
-    started): ``purge`` is called to cut the audio. Returns False when the clip
-    plays to its natural end. Pure (time and sleep are injected) so the
-    interruption logic is unit-tested without winsound or real threads."""
-    deadline = now() + duration
-    while now() < deadline:
-        if not still_current():
-            purge()
-            return True
-        sleep(poll)
-    return False
-
-
 class VoicePreviewMixin:
     """Read-aloud voice previews; mixed into ``MainFrame``."""
 
@@ -140,44 +94,14 @@ class VoicePreviewMixin:
                     return candidate
         return None
 
-    def _purge_preview_playback(self) -> None:
-        """Best-effort: stop whatever voice-preview audio is currently sounding.
-
-        Covers both playback backends `_play_preview_asset` uses. Never raises --
-        called opportunistically whenever a new preview supersedes an old one.
-        """
-        if _winsound is not None:
-            try:
-                _winsound.PlaySound(None, _winsound.SND_PURGE)
-            except Exception:  # noqa: BLE001
-                pass
-        try:
-            import ctypes as _ct
-
-            _ct.windll.winmm.mciSendStringW("stop quill_preview", None, 0, None)  # type: ignore[attr-defined]
-            _ct.windll.winmm.mciSendStringW("close quill_preview", None, 0, None)  # type: ignore[attr-defined]
-        except Exception:  # noqa: BLE001
-            pass
-
     def _stop_active_voice_preview(self) -> None:
-        """Stop/supersede whatever voice preview is currently active.
-
-        Bumps the generation counter first (so any in-flight callback from the
-        old generation becomes a no-op the instant it checks), then best-effort
-        stops the old preview's audio: SAPI5 goes through the ReadAloudController
-        it already owns; every other engine plays through `_play_preview_asset`,
-        stopped via `_purge_preview_playback`. Does NOT stop an old preview's
-        synthesis if it is still computing (e.g. a Piper/Kokoro call in
-        progress) -- that finishes in the background and its result is
-        discarded when the stale generation check fails.
-        """
+        """Supersede the previous request; each file player owns its cleanup."""
         self._preview_generation = getattr(self, "_preview_generation", 0) + 1
         self._cancel_preview_cue_timer()
         try:
             self._read_aloud.stop()
         except Exception:  # noqa: BLE001
             pass
-        self._purge_preview_playback()
 
     def _cancel_preview_cue_timer(self) -> None:
         """Stop and clear any pending "generating preview" cue timer.
@@ -207,52 +131,12 @@ class VoicePreviewMixin:
     def _play_preview_asset(
         self, sample_path: Path, still_current: Callable[[], bool] | None = None
     ) -> None:
-        """Play a preview clip so Stop can cut it mid-phrase.
+        """Play a preview clip; Stop invalidates the current request."""
+        if sys.platform == "win32":
+            from quill.ui.voice_preview_playback import play_mci_preview
 
-        Playback is asynchronous and this method returns only when the clip
-        finishes or ``still_current`` reports the preview was superseded -- at
-        which point it purges the audio. A blocking play (the old behavior)
-        could not be interrupted: Stop's SND_PURGE only cancels async sounds,
-        so speech ran to the end regardless of Stop."""
-        import time as _time
-
-        current = still_current if still_current is not None else (lambda: True)
-        suffix = sample_path.suffix.lower()
-        if suffix == ".wav" and _winsound is not None:
-            _winsound.PlaySound(str(sample_path), _winsound.SND_FILENAME | _winsound.SND_ASYNC)
-            _await_playback(
-                duration=_wav_duration_seconds(sample_path),
-                still_current=current,
-                purge=self._purge_preview_playback,
-                sleep=_time.sleep,
-                now=_time.monotonic,
-            )
+            play_mci_preview(sample_path, still_current or (lambda: True))
             return
-        # MP3 and other formats: use Windows MCI for in-process playback (async
-        # + polling so a superseding Stop takes effect immediately, not after
-        # the whole clip). This avoids opening an external media player.
-        try:
-            import ctypes as _ct
-
-            _winmm = _ct.windll.winmm  # type: ignore[attr-defined]
-            _alias = "quill_preview"
-            _path = str(sample_path).replace('"', "")
-            _winmm.mciSendStringW(f'open "{_path}" type mpegvideo alias {_alias}', None, 0, None)
-            try:
-                _winmm.mciSendStringW(f"play {_alias}", None, 0, None)
-                buf = _ct.create_unicode_buffer(64)
-                while True:
-                    if not current():
-                        break
-                    _winmm.mciSendStringW(f"status {_alias} mode", buf, 64, None)
-                    if buf.value != "playing":
-                        break
-                    _time.sleep(0.05)
-            finally:
-                _winmm.mciSendStringW(f"close {_alias}", None, 0, None)
-            return
-        except (AttributeError, OSError):
-            pass
         if sys.platform == "darwin":
             import subprocess as _subprocess
 
