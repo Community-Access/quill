@@ -141,6 +141,11 @@ def load_mapping(text: str, what: str) -> dict[str, Any]:
         raise ActionsYamlError(
             f"The {what} cannot be read{line}: {problem}. Edit its source to fix it."
         ) from exc
+    except RecursionError as exc:
+        # Brackets nested thousands deep exhaust the parser's stack (#4697).
+        raise ActionsYamlError(
+            f"The {what} is nested too deeply to read. Edit its source to fix it."
+        ) from exc
     if data is None:
         return {}
     if not isinstance(data, dict):

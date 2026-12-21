@@ -136,7 +136,9 @@ class SectionMoveMixin:
             self._announce(outcome.announce)
             return
         try:
-            self.editor.SetValue(outcome.text)
+            # One reversible edit that keeps the earlier Undo history; SetValue
+            # would wipe it. Also honours the Read-Only Guard.
+            self._replace_document_text(outcome.text)
             self.editor.SetInsertionPoint(outcome.caret)
             self.editor.SetFocus()
         except RuntimeError:
@@ -166,7 +168,8 @@ class SectionMoveMixin:
         )
         if result is MoveResult.OK:
             try:
-                self.editor.SetValue(new_text)
+                # One reversible edit that keeps the earlier Undo history.
+                self._replace_document_text(new_text)
                 self.editor.SetInsertionPoint(new_caret)
                 self.editor.SetFocus()
             except RuntimeError:

@@ -247,7 +247,6 @@ def _make_offer():
         session_id: str = "sess-1"
         snapshot: Path = Path("/tmp/snap.txt")
         cursor_position: int = 0
-        dismissal_count: int = 0
 
     return _Offer()
 

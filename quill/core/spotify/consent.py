@@ -21,7 +21,7 @@ def load_spotify_consent_complete() -> bool:
     """Return True if the user has already accepted the Spotify access notice."""
     path = _consent_path()
     data = read_json(path, default={}) if path.exists() else {}
-    return bool(data.get("accepted", False)) if isinstance(data, dict) else False
+    return isinstance(data, dict) and data.get("accepted") is True  # not "false" (#4697)
 
 
 def save_spotify_consent_complete() -> None:

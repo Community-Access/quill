@@ -373,6 +373,9 @@ class DocumentMenuMixin:
         from quill.core import recent_documents as rd
 
         for item in list(self._recent_menu.GetMenuItems()):
+            # The row's handler goes with the row: each refresh used to leave one
+            # per entry bound for the life of the window (#3231).
+            self.Unbind(wx.EVT_MENU, id=item.GetId())
             self._recent_menu.Delete(item)
         settings = self.app.settings
         pinned = list(getattr(settings, "pinned_recent_files", []))
@@ -401,6 +404,9 @@ class DocumentMenuMixin:
         menu is the one a person can follow; open-order would read 1, 3, 2.
         """
         for item_id in self._window_menu_items:
+            # Unbound first: the handler holds the frame it focuses, so a closed
+            # document's window stayed alive for as long as this one did.
+            self.Unbind(wx.EVT_MENU, id=item_id)
             self._window_menu.Delete(item_id)
         self._window_menu_items = []
         for frame in sorted(self.app.frames, key=lambda f: f.number):

@@ -72,7 +72,8 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "Type part of a podcast name, an episode title or one of your notes. "
             "The content pane becomes the matches, each row saying what it is and "
             "where it lives; Down Arrow moves into them, Enter goes to one, and "
-            "Escape brings the place back. Ctrl+F comes here from anywhere."
+            "Escape brings the place back. Ctrl+F comes here from anywhere. "
+            "Alt+Shift+L saves these Find words in Places."
         )
         self._find_box.Bind(wx.EVT_TEXT, self._on_find_text)
         self._find_box.Bind(wx.EVT_KEY_DOWN, self._on_find_key)
@@ -112,7 +113,15 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "plays its next episode; expand a podcast to reach its episodes. Left "
             "Arrow collapses an expanded folder or podcast; it does not leave the "
             "tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 "
-            "offers the row's actions. Needs Review, at the top while anything "
+            "offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End "
+            "moves to the top or bottom. Alt+Shift+Home chooses a position. "
+            "Ctrl+X picks up a row without removing it. On a sibling or a row in another "
+            "folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape "
+            "cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. "
+            "Pinned rows move within their group. Ctrl+Z undoes an arrangement. "
+            "Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a "
+            "favorite episode or podcast. Alt+Shift+M adds it to a collection. "
+            "Needs Review, at the top while anything "
             "waits there, lists podcasts whose feeds stopped working; Enter on it, "
             "or on a podcast under it, opens Review Feed Repairs."
         )
@@ -445,6 +454,10 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             episode_row_menu(self)
         elif kind == "show":
             podcast_row_menu(self)
+        elif kind == "collection":
+            from quill.ui.podcasts.context_menus import collection_row_menu
+
+            collection_row_menu(self, selected)
         elif kind == "notice":
             self._on_notice_context_menu(selected[1])
         elif kind == "playlist":
@@ -497,18 +510,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             and self._cast_focus_status_bar()
         ):
             return
-        if (
-            event.GetKeyCode() in (wx.WXK_UP, wx.WXK_DOWN)
-            and event.AltDown()
-            and event.ShiftDown()
-            and not event.ControlDown()  # Ctrl+Alt+Shift+Down is Mark as Played and Next
-            and wx.Window.FindFocus() is getattr(getattr(self, "_places", None), "box", None)
-        ):
-            # Alt+Shift+Up/Down moves a place (qc.md 4.3): Radio's chord, caught
-            # here because Windows routes Alt+arrow to the menu system first.
-            place_id = self._places.selected
-            if place_id:
-                self._move_place(place_id, -1 if event.GetKeyCode() == wx.WXK_UP else 1)
+        from quill.ui.podcasts.arrange import handle_key
+
+        if handle_key(self, event):
             return
         extension = getattr(self, "_cast_extension_key", None)
         if callable(extension) and extension(event):

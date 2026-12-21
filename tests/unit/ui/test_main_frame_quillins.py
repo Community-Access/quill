@@ -99,7 +99,7 @@ def test_manager_lets_a_bundled_row_be_disabled_with_third_party_locked() -> Non
 
 
 def test_run_command_runs_bundled_but_refuses_disabled_third_party() -> None:
-    run = _QUILLINS[_QUILLINS.index("def run_quillin_command") :][:900]
+    run = _QUILLINS[_QUILLINS.index("def run_quillin_command") :][:1300]
     # Bundled commands run regardless of the SEC-8 flag; third-party do not.
     assert "self._bundled_command_ids" in run
     assert "not self._quillins_enabled()" in run
@@ -107,7 +107,7 @@ def test_run_command_runs_bundled_but_refuses_disabled_third_party() -> None:
 
 
 def test_snippet_and_handler_paths_both_exist() -> None:
-    run = _QUILLINS[_QUILLINS.index("def run_quillin_command") :][:1200]
+    run = _QUILLINS[_QUILLINS.index("def run_quillin_command") :][:1700]
     assert "_run_quillin_snippet" in run
     assert "_run_quillin_handler" in run
     # Handler path goes through the out-of-process host, built by the one

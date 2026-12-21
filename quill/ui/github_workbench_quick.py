@@ -212,8 +212,10 @@ class GitHubWorkbenchQuickMixin:
 
     def _quick_done(self, quick: Quick, said: str) -> None:
         if quick.copies:
-            self.frame.copy_text(said)  # holds a token: never said, never shown
-            self._say(quick.copies)
+            # Holds a token: never said, never shown. One outcome is spoken, the
+            # command's own sentence, or "Could not copy." when the copy failed.
+            if self.frame.copy_text(said, say_done=False):
+                self._say(quick.copies)
         elif quick.report:
             from quill.ui.github_workbench_results import show_results
 

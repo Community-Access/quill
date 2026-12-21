@@ -62,12 +62,16 @@ class Wanted:
 
 
 _NUMBERS = re.compile(r"-?\d+(?:\.\d+)?")
+#: A size may be written with thousands separators, ``1,200 wide`` (#4697); a
+#: crop's four numbers are comma-separated, so it is read with ``_NUMBERS``.
+_SIZES = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|-?\d+(?:\.\d+)?")
 
 
 def parse_wanted(text: str) -> Wanted:
     """``1200 wide``, ``800 high``, ``50%``, ``turn 90`` or ``crop 10, 0, 80, 100``."""
     said = " ".join(str(text or "").lower().split())
-    numbers = [float(n) for n in _NUMBERS.findall(said)]
+    pattern = _NUMBERS if said.startswith(("crop", "cut")) else _SIZES
+    numbers = [float(n.replace(",", "")) for n in pattern.findall(said)]
     if said.startswith(("crop", "cut")):
         if len(numbers) != 4:
             raise ScaleError("A crop needs four numbers in percent: left, top, width, height.")
@@ -106,28 +110,67 @@ class Scaled:
     before: tuple[int, int]
     after: tuple[int, int]
     before_bytes: int
+    #: How many frames the picture has: more than one for an animation, all kept.
+    frames: int = 1
 
     def report(self) -> str:
         (w0, h0), (w1, h1) = self.before, self.after
+        kept = f" All {self.frames} frames of the animation are kept." if self.frames > 1 else ""
         return (
             f"Before: {w0} by {h0}, {human_size(self.before_bytes)}. "
-            f"After: {w1} by {h1}, {human_size(len(self.data))}."
+            f"After: {w1} by {h1}, {human_size(len(self.data))}.{kept}"
         )
 
 
 def change_picture(data: bytes, wanted: Wanted) -> Scaled:
-    """Do *wanted* to the picture in *data*, here, keeping its format."""
-    from PIL import Image, ImageOps
+    """Do *wanted* to the picture in *data*, here, keeping its format.
+
+    An animation (GIF, animated PNG or WebP) has *wanted* done to every frame,
+    with each frame's timing and the loop count kept: saving the first frame
+    alone would flatten it to a still without saying so (#4697).
+    """
+    from PIL import Image, ImageOps, ImageSequence
 
     try:
         with Image.open(io.BytesIO(data)) as opened:
             fmt = opened.format or "PNG"
             opened.load()
-            image = ImageOps.exif_transpose(opened) or opened.copy()
+            if getattr(opened, "is_animated", False) and getattr(opened, "n_frames", 1) > 1:
+                frames = [frame.copy() for frame in ImageSequence.Iterator(opened)]
+                info = dict(opened.info)
+            else:
+                frames = [ImageOps.exif_transpose(opened) or opened.copy()]
+                info = {}
     except Exception as exc:  # noqa: BLE001 - Pillow raises many kinds for one meaning
         raise ScaleError("This file is not a picture QUILL can read, so nothing changed.") from exc
-    before = image.size
-    width, height = before
+    before = frames[0].size
+    changed = [_change_frame(frame, wanted, fmt) for frame in frames]
+    out = io.BytesIO()
+    options: dict[str, Any] = {"optimize": True} if fmt in ("JPEG", "PNG") else {}
+    if fmt in ("JPEG", "WEBP"):
+        options["quality"] = 88
+    if len(changed) > 1:
+        options.update(
+            save_all=True,
+            append_images=changed[1:],
+            duration=[frame.info.get("duration", info.get("duration", 100)) for frame in frames],
+            loop=info.get("loop", 0),
+        )
+        options.pop("optimize", None)
+    try:
+        changed[0].save(out, format=fmt, **options)
+    except Exception as exc:  # noqa: BLE001 - Pillow raises many kinds for one meaning
+        raise ScaleError(
+            f"QUILL could not write the changed {fmt} picture, so nothing changed."
+        ) from exc
+    return Scaled(out.getvalue(), before, changed[0].size, len(data), len(changed))
+
+
+def _change_frame(image: Any, wanted: Wanted, fmt: str) -> Any:
+    """One frame (or the whole of a still picture) with *wanted* done to it."""
+    from PIL import Image
+
+    width, height = image.size
     if wanted.kind == "turn":
         image = image.rotate(-wanted.amount, expand=True)
     elif wanted.kind == "crop":
@@ -154,9 +197,4 @@ def change_picture(data: bytes, wanted: Wanted) -> Scaled:
         image = image.resize(size, Image.Resampling.LANCZOS)
     if fmt == "JPEG" and image.mode not in ("RGB", "L"):
         image = image.convert("RGB")
-    out = io.BytesIO()
-    options: dict[str, Any] = {"optimize": True} if fmt in ("JPEG", "PNG") else {}
-    if fmt in ("JPEG", "WEBP"):
-        options["quality"] = 88
-    image.save(out, format=fmt, **options)
-    return Scaled(out.getvalue(), before, image.size, len(data))
+    return image
