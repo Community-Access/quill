@@ -24,6 +24,7 @@ from pathlib import Path
 from quill.core.publish import auphonic_options as options
 from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_options import CustomProcessing
+from quill.core.publish.auphonic_tracks import AuphonicTrackSettingsError, MultitrackPlan
 
 #: The sound files Auphonic takes as input and QUILL can name with confidence.
 #: Everything else in the Converter's queue is skipped and named before the
@@ -246,8 +247,14 @@ def production_body(
     title: str,
     details: SourceDetails | None = None,
     tracks: list[str] | None = None,
+    track_plan: MultitrackPlan | None = None,
 ) -> dict[str, object]:
     """The JSON API body for one production.
+
+    With a *track_plan* (a multitrack production's per-track and final-mix
+    settings, :mod:`quill.core.publish.auphonic_tracks`) the plan supplies every
+    track's algorithms and the final mix's; it may not be combined with Quick
+    cleanup or Custom processing, since one of the two would be dropped.
 
     A separate production carries its source's title, artist, album and
     chapter marks (*details*); a multitrack production carries only its title,
@@ -269,6 +276,15 @@ def production_body(
     chapters = choices.chapters if choices.chapters is not None else source.chapters
     if chapters:
         body["chapters"] = [{"start": _clock(start), "title": name} for start, name in chapters]
+    if track_plan is not None:
+        if tracks is None or track_plan.ids != tracks:
+            raise AuphonicTrackSettingsError(
+                "The per-track settings are for different tracks than the ones being sent."
+            )
+        if choices.processing != USE_PRESET:
+            raise AuphonicTrackSettingsError(
+                "Per-track settings cannot be combined with Quick cleanup or Custom processing."
+            )
     master: dict[str, object] = {}
     per_track: dict[str, object] = {}
     if choices.processing == CUSTOM:
@@ -284,17 +300,21 @@ def production_body(
             }
     else:
         body["is_multitrack"] = True
-        entries: list[dict[str, object]] = []
-        for track in tracks:
-            entry: dict[str, object] = {"type": "multitrack", "id": track}
+        if track_plan is not None:
+            body["multi_input_files"] = track_plan.entries()
+            master = track_plan.master_algorithms()
+        else:
+            entries: list[dict[str, object]] = []
+            for track in tracks:
+                entry: dict[str, object] = {"type": "multitrack", "id": track}
+                if cleanup:
+                    entry["algorithms"] = {"filtering": True, "denoise": bool(choices.denoise)}
+                elif per_track:
+                    entry["algorithms"] = dict(per_track)
+                entries.append(entry)
+            body["multi_input_files"] = entries
             if cleanup:
-                entry["algorithms"] = {"filtering": True, "denoise": bool(choices.denoise)}
-            elif per_track:
-                entry["algorithms"] = dict(per_track)
-            entries.append(entry)
-        body["multi_input_files"] = entries
-        if cleanup:
-            body["algorithms"] = {"leveler": True, "normloudness": True}
+                body["algorithms"] = {"leveler": True, "normloudness": True}
     if master:
         body["algorithms"] = master
     files = options.outputs(
@@ -369,6 +389,7 @@ def confirmation_text(
     dest: Path,
     *,
     account: str = "",
+    track_plan: MultitrackPlan | None = None,
 ) -> str:
     """Everything that will happen, before anything is uploaded."""
     preset = choices.preset_label or "your account's default preset"
@@ -385,7 +406,10 @@ def confirmation_text(
             f"One multitrack production called {choices.title.strip()}, "
             f"with {count} tracks in this order:"
         )
-        lines += [f"  Track {n}: {name}" for n, name in enumerate(track_ids(eligible), 1)]
+        if track_plan is not None:
+            lines += track_plan.describe()
+        else:
+            lines += [f"  Track {n}: {name}" for n, name in enumerate(track_ids(eligible), 1)]
         folder = result_folder(dest, choices.title.strip())
         where = f"The final mix is saved in {folder}."
     else:

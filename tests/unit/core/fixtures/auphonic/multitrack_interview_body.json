@@ -1,0 +1,50 @@
+{
+  "metadata": {"title": "Interview"},
+  "is_multitrack": true,
+  "multi_input_files": [
+    {
+      "type": "multitrack",
+      "id": "Host",
+      "algorithms": {
+        "backforeground": "foreground",
+        "gain": -3,
+        "compressor": "medium",
+        "levelerstrength": 80,
+        "pan": "L25",
+        "filtering": true,
+        "filtermethod": "autoeq",
+        "denoise": true,
+        "denoisemethod": "dynamic",
+        "denoiseamount": 12,
+        "debreathamount": 6
+      }
+    },
+    {
+      "type": "multitrack",
+      "id": "Guest",
+      "algorithms": {"backforeground": "foreground", "pan": "R25", "denoise": false}
+    },
+    {
+      "type": "multitrack",
+      "id": "Music",
+      "offset": 5.0,
+      "keep_offset": true,
+      "algorithms": {
+        "backforeground": "ducking",
+        "backgroundgain": -12,
+        "ducking_fadetime": 1000,
+        "msclassifier": "music",
+        "loop_trim": true
+      }
+    },
+    {"type": "multitrack", "id": "Room tone"}
+  ],
+  "algorithms": {
+    "leveler": true,
+    "normloudness": true,
+    "loudnesstarget": -16,
+    "loudnessmethod": "program",
+    "maxpeak": -1.0,
+    "sync_tracks": true
+  }
+}
