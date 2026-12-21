@@ -90,11 +90,12 @@ PURPOSES: dict[str, str] = {
         "in your Auphonic account."
     ),
     "Tags, Cover and Chapter Marks": (
-        "What your Auphonic productions carry besides their sound: an artist and "
-        "an album that replace the files' own tags, a JPEG or PNG cover image "
-        "uploaded with each production, and, for one production, its chapter "
-        "marks typed one a line. OK keeps them for this submission; nothing is "
-        "sent from here."
+        "What your Auphonic productions carry besides their sound: programme "
+        "information (an author, a series or album, a short and a long description, "
+        "an episode number and a website), a JPEG or PNG cover image uploaded with "
+        "each production, and, for one production, its chapter marks typed one a "
+        "line. The programme information is kept for this submission only, never in "
+        "a preset. OK keeps them for this submission; nothing is sent from here."
     ),
     "More Auphonic Options": (
         "Custom processing's own values -- loudness target, peak limit, leveling, "

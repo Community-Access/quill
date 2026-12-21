@@ -1541,6 +1541,12 @@ the reason is shown and the preset list is left alone.</li>
 <li><strong>Preset.</strong> Your account’s default preset, or one of
 your saved presets. The one you used last time is offered even before
 you check the account.</li>
+<li><strong>Show only my presets</strong> (Alt+Y). Leaves the presets
+Auphonic supplies out of the list, so only the ones you saved are
+offered. A preset you have already chosen stays in the list even if
+Auphonic supplied it, and Quill says so. If Auphonic’s list does not say
+which presets are its own, nothing is hidden and Quill tells you. The
+choice is remembered for next time.</li>
 <li><strong>Processing.</strong> <strong>Use the preset’s
 settings</strong> leaves the preset alone. <strong>Quick
 cleanup</strong> uses Auphonic’s filtering, leveling and loudness
@@ -1724,20 +1730,21 @@ setting at a time and lets you hear the first three minutes before you
 send the whole thing. Opening it sends nothing.</p>
 <p><strong>Fields.</strong> The list names every setting you can take
 over from the preset: even out the levels, loudness target, peak limit,
-voice filtering, and noise, reverb and breath reduction. Each line says
-whose value it is. For the field you are on, <strong>This field</strong>
-chooses <strong>Use the preset’s value</strong> (the usual choice: Quill
-sends nothing for it, so Auphonic applies the preset’s own), <strong>Set
-it myself</strong>, or, where the field can be turned off, <strong>Turn
-it off</strong>; <strong>Value</strong> picks your value from the
-field’s own list. Every field you leave alone stays exactly as the
-preset has it. This is different from <strong>Custom
-processing</strong>, which replaces all of the preset’s processing at
-once. <strong>Read Preset Settings</strong> asks Auphonic what the
-preset says, in one request that changes nothing, so a line can read
-“replacing the preset’s -16 LUFS” instead of not knowing. <strong>Use
-These Settings</strong> sets Processing to the preset with your
-changes.</p>
+voice filtering, noise, reverb and breath reduction, leveler strength,
+how loudness is measured (program, dialogue or RMS) and hum reduction
+(automatic, 50 or 60 hertz). Each line says whose value it is. For the
+field you are on, <strong>This field</strong> chooses <strong>Use the
+preset’s value</strong> (the usual choice: Quill sends nothing for it,
+so Auphonic applies the preset’s own), <strong>Set it myself</strong>,
+or, where the field can be turned off, <strong>Turn it off</strong>;
+<strong>Value</strong> picks your value from the field’s own list. Every
+field you leave alone stays exactly as the preset has it. This is
+different from <strong>Custom processing</strong>, which replaces all of
+the preset’s processing at once. <strong>Read Preset Settings</strong>
+asks Auphonic what the preset says, in one request that changes nothing,
+so a line can read “replacing the preset’s -16 LUFS” instead of not
+knowing. <strong>Use These Settings</strong> sets Processing to the
+preset with your changes.</p>
 <p><strong>Multitrack presets.</strong> A multitrack preset remembers
 each track by name, never by file, with its settings and the final mix.
 After <strong>Read Preset Settings</strong>, <strong>Apply Multitrack
@@ -1763,14 +1770,19 @@ own confirmation, which defaults to Cancel, names the credit it uses,
 which is at least three minutes. The samples are processed with your
 settings, with no transcript or extras, and come back as a WAV. The
 <strong>Auphonic Audition</strong> window shows where it is and says so
-about every fifteen seconds, then <strong>Play</strong> and
-<strong>Stop</strong> play the result. A multitrack audition reports the
-same timing sentences as the full production. <strong>Return to
-Settings</strong> deletes the temporary sound and does not send the full
-production: that is the ordinary <strong>Review</strong>, with its own
-confirmation, and it uses credit again. Auphonic’s preset and audition
-requests have not yet been checked against a real account, so this
-wording may change.</p>
+about every fifteen seconds, then <strong>Play</strong>,
+<strong>Pause</strong> (Alt+U), <strong>Back 10 Seconds</strong>
+(Alt+B), <strong>Forward 10 Seconds</strong> (Alt+F) and
+<strong>Stop</strong> play the result: Pause holds the place and Play
+carries on from it, and Back and Forward say where you are, such as “At
+1:15 of 3:00”. If no audio engine can start on the computer, Play and
+Stop still work, Pause, Back and Forward are dimmed, and the window says
+so. A multitrack audition reports the same timing sentences as the full
+production. <strong>Return to Settings</strong> deletes the temporary
+sound and does not send the full production: that is the ordinary
+<strong>Review</strong>, with its own confirmation, and it uses credit
+again. Auphonic’s preset and audition requests have not yet been checked
+against a real account, so this wording may change.</p>
 <h3 id="the-confirmation">The confirmation</h3>
 <p>The <strong>Send to Auphonic?</strong> window shows, in one read-only
 text you can arrow through: first, that Auphonic is a work in progress
@@ -1788,18 +1800,30 @@ and its chapter marks, to Auphonic. A multitrack production carries only
 its title: tags and chapters from different tracks are never mixed
 together. Anything you typed in <strong>Tags, Cover and Chapter
 Marks</strong> replaces those, and the confirmation says so in its own
-lines.</p>
+lines. Programme information you typed there (see below) is listed
+too.</p>
 <h3 id="tags-cover-art-and-chapter-marks">Tags, cover art and chapter
 marks</h3>
 <p>The <strong>Tags, Cover and Chapter Marks</strong> window (Alt+M in
 Process with Auphonic) sets what your productions carry besides their
 sound:</p>
 <ul>
-<li><strong>Artist</strong> (Alt+A) and <strong>Album</strong> (Alt+L).
-Typed here, they replace each file’s own artist and album tags in every
-production. Leave a box empty to keep the files’ own. They work for a
-multitrack production too, because they are yours rather than something
-merged from the tracks.</li>
+<li><strong>Programme information.</strong> Six facts about the episode,
+sent to Auphonic with the production: <strong>Author or artist</strong>
+(Alt+A), <strong>Series or album</strong> (Alt+L), <strong>Short
+description</strong> (Alt+S), <strong>Long description</strong> (Alt+N),
+<strong>Episode number</strong> (Alt+E) and <strong>Website</strong>
+(Alt+W). The author and series replace each file’s own artist and album
+tags in every production. Leave a box empty to send nothing for it (the
+files’ own artist and album are kept). They work for a multitrack
+production too, because they are yours rather than something merged from
+the tracks. The short description is up to 255 characters, the long one
+up to 4000, the episode number a short number or label, and the website
+an address starting with http:// or https://; OK stays closed and says
+which one is wrong. Programme information belongs to this one
+production: it is never kept for next time and never saved in a preset.
+Each production’s Production History entry lists what it was sent
+with.</li>
 <li><strong>Cover image</strong>, with <strong>Choose Cover
 Image…</strong> (Alt+C) and <strong>Remove Cover</strong> (Alt+R). Pick
 a JPEG or PNG picture of up to 10 MB; it is uploaded with each
@@ -1822,9 +1846,9 @@ and a title”, and the window stays open.</p>
 <p><strong>Example.</strong> You are sending one interview,
 <code>interview.wav</code>, and want it tagged for your show with two
 chapters. Press Ctrl+Shift+A, then Alt+M. Type <code>Jeff Bishop</code>
-in Artist and <code>Access Hour</code> in Album, press Alt+C and choose
-<code>show-art.png</code>, then check Send these chapter marks and
-type:</p>
+in Author or artist and <code>Access Hour</code> in Series or album,
+press Alt+C and choose <code>show-art.png</code>, then check Send these
+chapter marks and type:</p>
 <pre><code>0:00:00 Welcome
 0:04:30 The interview</code></pre>
 <p>Press Enter for OK, then Review. The confirmation now includes “Tags

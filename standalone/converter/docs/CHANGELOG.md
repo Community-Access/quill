@@ -21,6 +21,17 @@ everything it had is part of 1.0.0, along with everything below.
 
 ### Added in the latest testing build (2026-12-21)
 
+- **Programme information for Auphonic (beta).** **Tags, Cover and Chapter
+  Marks** now holds the author, series or album, a short and a long description,
+  an episode number and a website, sent with the production and listed in the
+  confirmation and in Production History. They are for that production only,
+  never remembered or saved in a preset. **Show only my presets** (Alt+Y) leaves
+  Auphonic's own presets out of the list. In **Presets and Audition**, leveler
+  strength, loudness measurement (program, dialogue or RMS) and hum reduction
+  join the settings you can take over from a preset, and the audition player
+  gains **Pause**, **Back 10 Seconds** and **Forward 10 Seconds**. Auphonic's
+  names for the new fields have not yet been checked against a real account.
+
 - **Multitrack Tracks for Auphonic (beta).** In Process with Auphonic, a
   multitrack production now has a **Multitrack Tracks...** button (Alt+L): put
   the tracks in order (Alt+Up and Alt+Down), rename, remove or add them, set

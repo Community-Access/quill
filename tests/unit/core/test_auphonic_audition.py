@@ -388,3 +388,12 @@ def test_an_audition_the_service_refuses_is_a_failure_with_the_reason(
     )
     assert outcome.state == FAILED and "Bad preset." in outcome.message
     assert not os.path.exists(tmp_path / "out") or list((tmp_path / "out").rglob("*.wav")) == []
+
+
+def test_seek_target_never_leaves_the_audition() -> None:
+    from quill.core.publish.auphonic_audition import clock_words, seek_target
+
+    assert seek_target(4_000, 180_000, -10_000) == 0
+    assert seek_target(175_000, 180_000, 10_000) == 180_000
+    assert seek_target(30_000, 0, 10_000) == 40_000  # length not known yet: no clamp
+    assert clock_words(65_000) == "1:05" and clock_words(3_725_000) == "1:02:05"

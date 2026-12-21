@@ -40,6 +40,7 @@ from quill.core.publish.auphonic_plan import (
     SourceDetails,
     add_pending,
     production_body,
+    programme_lines,
     remove_pending,
     result_folder,
     track_ids,
@@ -344,6 +345,7 @@ class Runner:
             inputs=[path.name for path in sounds],
             preset_label=choices.preset_label or "your account's default preset",
             out_dir=str(folder),
+            programme=programme_lines(choices),
         )
         try:
             self.client.start_created(self.token, production)

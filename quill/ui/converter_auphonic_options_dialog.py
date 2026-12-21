@@ -45,6 +45,12 @@ from quill.core.publish.auphonic_options import (
     parse_chapters,
 )
 from quill.core.publish.auphonic_plan import MULTITRACK, AuphonicChoices
+from quill.core.publish.auphonic_programme import (
+    EPISODE_MAX,
+    LONG_DESCRIPTION_MAX,
+    SHORT_DESCRIPTION_MAX,
+    ProgrammeInfo,
+)
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
@@ -96,6 +102,7 @@ class AuphonicTagsDialog(wx.Dialog):
         pick_cover: Callable[[wx.Window], str],
         refuse: Callable[[str], None],
         announce: Callable[[str], None] | None = None,
+        programme: ProgrammeInfo | None = None,
     ) -> None:
         super().__init__(
             parent,
@@ -103,28 +110,68 @@ class AuphonicTagsDialog(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
             name="converter.auphonic_tags",
         )
+        programme = programme or ProgrammeInfo()
         self._pick_cover = pick_cover
         self._refuse = refuse
         self._announce = announce
         self._cover_path = cover
         root = wx.BoxSizer(wx.VERTICAL)
 
-        _label(self, root, "&Artist:")
+        _label(self, root, "&Author or artist:")
         self._artist = wx.TextCtrl(self, value=artist)
-        set_accessible_name(self._artist, "Artist")
+        set_accessible_name(self._artist, "Author or artist")
         self._artist.SetHelpText(
-            "The artist or author every production is tagged with. Leave it empty to "
-            "keep each file's own artist tag."
+            "The author or artist every production is tagged with. Leave it empty to "
+            "keep each file's own artist tag. Kept for this production only."
         )
         _place(root, self._artist)
-        _label(self, root, "A&lbum:")
+        _label(self, root, "Series or a&lbum:")
         self._album = wx.TextCtrl(self, value=album)
-        set_accessible_name(self._album, "Album")
+        set_accessible_name(self._album, "Series or album")
         self._album.SetHelpText(
-            "The album, show or book name every production is tagged with. Leave it "
-            "empty to keep each file's own album tag."
+            "The series, show, album or book name every production is tagged with. "
+            "Leave it empty to keep each file's own album tag. Kept for this "
+            "production only."
         )
         _place(root, self._album)
+        _label(self, root, "&Short description:")
+        self._short = wx.TextCtrl(self, value=programme.short_description)
+        set_accessible_name(self._short, "Short description")
+        self._short.SetHelpText(
+            "One or two sentences about this episode, up to "
+            f"{SHORT_DESCRIPTION_MAX} characters. Sent to Auphonic with the production "
+            "and never saved in a preset."
+        )
+        _place(root, self._short)
+        _label(self, root, "Lo&ng description:")
+        self._long = wx.TextCtrl(
+            self,
+            value=programme.long_description,
+            style=wx.TE_MULTILINE,
+            size=dip_size(self, 460, 80),
+        )
+        set_accessible_name(self._long, "Long description")
+        self._long.SetHelpText(
+            f"The full description or show notes, up to {LONG_DESCRIPTION_MAX} "
+            "characters. Sent to Auphonic with the production and never saved in a preset."
+        )
+        _place(root, self._long)
+        _label(self, root, "&Episode number:")
+        self._episode = wx.TextCtrl(self, value=programme.episode)
+        set_accessible_name(self._episode, "Episode number")
+        self._episode.SetHelpText(
+            f"The episode's number or label, up to {EPISODE_MAX} characters, such as 12. "
+            "Leave it empty to send none."
+        )
+        _place(root, self._episode)
+        _label(self, root, "&Website:")
+        self._website = wx.TextCtrl(self, value=programme.website)
+        set_accessible_name(self._website, "Website")
+        self._website.SetHelpText(
+            "The web address for this episode or show, starting with http:// or "
+            "https://. Leave it empty to send none."
+        )
+        _place(root, self._website)
 
         _label(self, root, "Co&ver image:")
         self._cover = wx.TextCtrl(self, value=cover or _NO_COVER, style=wx.TE_READONLY)
@@ -226,7 +273,21 @@ class AuphonicTagsDialog(wx.Dialog):
             chapters,
         )
 
+    def programme(self) -> ProgrammeInfo:
+        """The short and long description, episode number and website, as typed."""
+        return ProgrammeInfo(
+            self._short.GetValue(),
+            self._long.GetValue(),
+            self._episode.GetValue(),
+            self._website.GetValue(),
+        )
+
     def _on_ok(self, event: Any) -> None:
+        reason = self.programme().problem()
+        if reason:
+            self._refuse(reason)
+            self._short.SetFocus()
+            return
         if self._use_chapters.IsEnabled() and self._use_chapters.GetValue():
             _chapters, reason = parse_chapters(self._chapters.GetValue())
             if reason:
@@ -497,12 +558,24 @@ def edit_tags(
         pick_cover=pick_cover_file,
         refuse=refuse,
         announce=announce,
+        programme=extras.programme,
     )
-    values = _values_on_ok(dialog, TAGS_TITLE, show_modal)
+    values = _values_on_ok(dialog, TAGS_TITLE, show_modal, _read_tags)
     if values is None:
         return extras
-    artist, album, cover, chapters = values
-    return replace(extras, artist=artist, album=album, cover=cover, chapters=chapters)
+    (artist, album, cover, chapters), programme = values
+    return replace(
+        extras,
+        artist=artist,
+        album=album,
+        cover=cover,
+        chapters=chapters,
+        programme=programme,
+    )
+
+
+def _read_tags(dialog: Any) -> Any:
+    return dialog.values(), dialog.programme().cleaned()
 
 
 def edit_more(parent: Any, extras: AuphonicChoices, show_modal: Any) -> AuphonicChoices:

@@ -100,7 +100,7 @@ def _set(dialog: ui.AuphonicPresetsDialog, key: str, source: str, value_index: i
 def test_every_field_starts_as_the_presets_and_the_value_box_is_off(wx_app, tmp_path) -> None:
     dialog, _host = _hub(wx_app, tmp_path)
     try:
-        assert len(dialog._list.GetStrings()) == 8
+        assert len(dialog._list.GetStrings()) == 11
         assert all("the preset's own setting" in s for s in dialog._list.GetStrings())
         assert not dialog._value.IsEnabled()
         assert dialog.choices().processing == "preset" and dialog.choices().fields.is_default

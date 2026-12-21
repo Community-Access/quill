@@ -68,6 +68,8 @@ class HistoryEntry:
     files: list[str] = field(default_factory=list)
     source: str = "here"
     updated: str = field(default_factory=_now)
+    #: The programme information it was sent with, one plain line each (#2182).
+    programme: list[str] = field(default_factory=list)
 
     def describe(self) -> str:
         """One list row: title, state, when."""
@@ -94,6 +96,9 @@ class HistoryEntry:
             lines.append("Files sent: " + ", ".join(self.inputs))
         if self.preset_label:
             lines.append(f"Preset: {self.preset_label}")
+        if self.programme:
+            lines.append("Programme information sent:")
+            lines += [f"  {fact}" for fact in self.programme]
         if self.out_dir:
             lines.append(f"Results folder: {self.out_dir}")
         lines += [f"Saved: {name}" for name in self.files]
@@ -112,6 +117,7 @@ class HistoryEntry:
             preset_label=self.preset_label,
             out_dir=self.out_dir,
             started=self.sent,
+            programme=list(self.programme),
         )
 
 
@@ -155,6 +161,7 @@ def load_history(path: Path) -> list[HistoryEntry]:
                 files=_strings(row.get("files")),
                 source=text["source"] or "here",
                 updated=text["updated"],
+                programme=_strings(row.get("programme")),
             )
         )
     return entries
@@ -180,6 +187,7 @@ def record_sent(path: Path, record: PendingProduction) -> None:
         preset_label=record.preset_label,
         out_dir=record.out_dir,
         sent=record.started,
+        programme=list(record.programme),
     )
     save_history(path, [entry, *(e for e in load_history(path) if e.uuid != record.uuid)])
 
