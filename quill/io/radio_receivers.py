@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import json
 import time
+from contextlib import AbstractContextManager
 from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from importlib import import_module
+from typing import Protocol, cast
 from urllib.parse import urlsplit
 
 import httpx
@@ -25,11 +27,27 @@ from quill.core.radio.receivers import (
     parse_kiwi_payload,
 )
 
-websocket_connect: Any
-try:
-    from websockets.sync.client import connect as websocket_connect
-except ImportError:  # pragma: no cover - an optional transport dependency
-    websocket_connect = None
+
+class _TuneSocket(Protocol):
+    def send(self, message: str, /) -> None: ...
+
+
+class _WebSocketConnect(Protocol):
+    def __call__(
+        self, uri: str, /, *, additional_headers: dict[str, str], open_timeout: float
+    ) -> AbstractContextManager[_TuneSocket]: ...
+
+
+def _load_websocket_connect() -> _WebSocketConnect | None:
+    """Load the optional Radio transport at the typed dependency boundary."""
+    try:
+        client = import_module("websockets.sync.client")
+    except ImportError:
+        return None
+    return cast(_WebSocketConnect, client.connect)
+
+
+websocket_connect = _load_websocket_connect()
 
 FMDX_URL = "https://servers.fmdx.org/api/"
 KIWI_URL = "https://cdn.aethersdr.com/kiwi.json"
