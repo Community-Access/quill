@@ -38,10 +38,12 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import islice
 from typing import Any
 
 from quill.core.counted import plural
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.media_match import media_use_pattern
 from quill.core.wordpress.site import raw_text, rendered
 from quill.core.wordpress.workbench_no_rest import across_note
 from quill.core.wordpress.workbench_rows import WbRow
@@ -139,13 +141,26 @@ def _all(
     pages: int,
     unread: list[str] | None = None,
 ) -> list[Any]:
-    """Every page of *route*; a refusal is kept in *unread*, never passed off as empty."""
+    """Up to *pages* pages of *route*; a refusal or a cap is kept in *unread*, never passed off.
+
+    A site with more rows than the cap reads is said so, as a deliberate limit,
+    so nothing is counted as unused or missing from part of a list. The read asks
+    one row past the cap to know there is more, and keeps only the cap.
+    """
+    cap = pages * 100
     try:
-        return list(api.iter_collection(route, params, per_page=100, max_pages=pages))
+        rows = list(
+            islice(api.iter_collection(route, params, per_page=100, max_pages=pages + 1), cap + 1)
+        )
     except WordPressApiError as exc:
         if unread is not None:
             unread.append(f"{route}: {exc.plain or exc}")
         return []
+    if len(rows) > cap:
+        if unread is not None:
+            unread.append(f"{route}: only the first {cap} rows were read, a limit QUILL sets")
+        return rows[:cap]
+    return rows
 
 
 def unread_note(site: str, unread: Sequence[str]) -> str:
@@ -289,6 +304,18 @@ def kind_rows(scan: SiteScan, kind: str) -> list[WbRow]:
             rows.append(_row(site, kind, str(author), name, sum(counts.values()), said, []))
     else:
         found: dict[str, list[str]] = defaultdict(list)
+        # One pattern per file, built once -- an exact address or id, never a
+        # stem substring (logo is not logo-dark.png).
+        media_patterns = [
+            (
+                int(media.get("id", -1)),
+                str(media.get("source_url", "") or ""),
+                media_use_pattern(
+                    str(media.get("source_url", "") or ""), int(media.get("id", 0) or 0)
+                ),
+            )
+            for media in scan.media
+        ]
         for raw in scan.items:
             text, title = _content(raw), _title(raw)
             values: set[str] = set()
@@ -298,12 +325,9 @@ def kind_rows(scan: SiteScan, kind: str) -> list[WbRow]:
                     if value not in ("", None, [], {}) and not str(key).startswith("_"):
                         values.add(f"{key}: {value}")
             elif kind == "media_usage":
-                for media in scan.media:
-                    url = str(media.get("source_url", "") or "")
-                    stem = url.rsplit(".", 1)[0] if url else ""
-                    if (stem and stem in text) or int(raw.get("featured_media", 0) or 0) == int(
-                        media.get("id", -1)
-                    ):
+                featured = int(raw.get("featured_media", 0) or 0)
+                for media_id, url, pattern in media_patterns:
+                    if pattern.search(text) or featured == media_id:
                         values.add(url.rsplit("/", 1)[-1])
             elif kind == "patterns":
                 for ref in _REF.findall(text):

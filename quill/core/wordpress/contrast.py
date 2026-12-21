@@ -232,18 +232,26 @@ _HEX_RE = re.compile(r"#?([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
 _RGB_RE = re.compile(r"rgba?\(\s*([^)]*)\)", re.IGNORECASE)
 
 
+def _finite(text: str) -> float:
+    """``float(text)``, but nan and infinity (``1e999``) are a ValueError like any typo."""
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f"not a finite number: {text!r}")
+    return value
+
+
 def _channel(token: str) -> int:
     token = token.strip()
     if token.endswith("%"):
-        value = float(token[:-1]) * 255.0 / 100.0
+        value = _finite(token[:-1]) * 255.0 / 100.0
     else:
-        value = float(token)
+        value = _finite(token)
     return max(0, min(255, round(value)))
 
 
 def _alpha(token: str) -> float:
     token = token.strip()
-    value = float(token[:-1]) / 100.0 if token.endswith("%") else float(token)
+    value = _finite(token[:-1]) / 100.0 if token.endswith("%") else _finite(token)
     return max(0.0, min(1.0, value))
 
 
@@ -411,14 +419,23 @@ def palette_report(palette: list[tuple[str, str]], backgrounds: list[tuple[str, 
     "Accent (dark green) on Base (white), 7.2 to 1, passes".
 
     A colour paired with itself is left out: it is the background, not text on
-    it. Each argument is a list of ``(name, colour)``.
+    it. Each argument is a list of ``(name, colour)``. A colour that cannot be
+    read is left out, and the rest of the report is still made (#4697).
     """
     lines: list[str] = []
+    readable: list[tuple[str, Colour]] = []
+    for fg_name, fg in palette:
+        try:
+            readable.append((fg_name, parse_colour(fg)))
+        except ColourParseError:
+            continue
     for bg_name, bg in backgrounds:
-        background = parse_colour(bg)
+        try:
+            background = parse_colour(bg)
+        except ColourParseError:
+            continue
         bg_label = _label(bg_name, background.over(_WHITE))
-        for fg_name, fg in palette:
-            foreground = parse_colour(fg)
+        for fg_name, foreground in readable:
             if foreground == background:
                 continue
             ratio = contrast_ratio(foreground, background)

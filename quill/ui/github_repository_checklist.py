@@ -40,8 +40,10 @@ class RepositoryChecklistDialog(wx.Dialog):
         repositories: Sequence[str],
         checked: Sequence[str],
         note: str = "",
+        announce: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        self._announce = announce or (lambda _message: None)
         self.SetHelpText(
             "Choose the repositories in this Repository Set. Space checks or unchecks the "
             "repository you are on; Enter saves; Escape keeps the set as it was."
@@ -120,13 +122,16 @@ class RepositoryChecklistDialog(wx.Dialog):
         repo = normalize_repository(self.add_box.GetValue())
         if not repo:
             self.add_box.SelectAll()
+            self._announce("That is not a repository. Type owner/name or a GitHub link.")
             return ""
         listed = self._find(repo)
         if listed is None:
             self.group.add(repo, on=True)
             listed = repo
+            self._announce(f"{repo} added and checked.")
         else:
             self.group.set(listed, True)
+            self._announce(f"{listed} was already listed. It is checked.")
         self.scroller.FitInside()
         self.scroller.Layout()
         self._scroll_to(listed)
@@ -157,10 +162,16 @@ def choose_repositories(
     repositories: Sequence[str],
     checked: Sequence[str],
     note: str = "",
+    announce: Callable[[str], None] | None = None,
 ) -> list[str] | None:
     """The checked repositories, or None when the person cancels."""
     dialog = RepositoryChecklistDialog(
-        parent, title=title, repositories=repositories, checked=checked, note=note
+        parent,
+        title=title,
+        repositories=repositories,
+        checked=checked,
+        note=note,
+        announce=announce,
     )
     try:
         if show_modal(dialog, title) != wx.ID_OK:

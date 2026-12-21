@@ -153,12 +153,21 @@ class ExternalChangeWatcher:
         self._last = snapshot if snapshot is not None else FileSnapshot.of(self._path)
 
     def poll(self) -> str:
-        """Re-snapshot and return the change since the last reported state."""
-        current = FileSnapshot.of(self._path)
-        change = classify_change(self._last, current)
-        if change != CHANGE_NONE:
-            self._last = current
-        return change
+        """Return the change since the last reported state, hashing only if needed.
+
+        A stat on every tick and a read of the bytes only when the size or the
+        modification time moved (:func:`poll_disk`, the same look QUILL Lite
+        takes), so the editor's poll on the UI thread no longer hashes a large
+        file every second.
+        """
+        result = poll_disk(self._path, self._last)
+        if result.change == CHANGE_NONE:
+            if result.current is not None:
+                # Touched, not changed: adopt it so the next tick is a stat again.
+                self._last = result.current
+            return CHANGE_NONE
+        self._last = result.current if result.current is not None else FileSnapshot(exists=False)
+        return result.change
 
 
 #: The two answers a person can ask to have remembered for a file format.

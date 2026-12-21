@@ -25,7 +25,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from html import escape
 
+from quill.core.emmet_snippets import SNIPPETS as _SNIPPETS
 from quill.core.error_codes import CodedError
 from quill.core.tagging import VOID_HTML_TAGS
 
@@ -62,6 +64,12 @@ _DEFAULT_ATTRS_BY_TAG: dict[str, tuple[tuple[str, str | None], ...]] = {
 }
 
 _NUMBERING_RE = re.compile(r"\$+")
+
+#: Deepest nesting an abbreviation may ask for, counting both ``>`` children and
+#: ``(`` groups. Parsing, expansion and rendering all recurse once per level, so
+#: an unbounded ``a>a>a...`` (3,000 deep) was a RecursionError rather than a
+#: syntax refusal (#4697). Real markup is nowhere near this deep.
+MAX_NESTING = 100
 
 
 class EmmetSyntaxError(CodedError):
@@ -108,6 +116,7 @@ class _Parser:
         self.text = text
         self.pos = 0
         self.length = len(text)
+        self.depth = 0
 
     def _peek(self) -> str:
         return self.text[self.pos] if self.pos < self.length else ""
@@ -141,6 +150,15 @@ class _Parser:
             break
 
     def _parse_term(self, levels: list[tuple[list[EmmetNode], str | None]]) -> None:
+        self.depth += 1
+        if self.depth > MAX_NESTING:
+            raise EmmetSyntaxError(
+                f"This abbreviation nests more than {MAX_NESTING} levels deep; shorten it."
+            )
+        self._parse_term_at_depth(levels)
+        self.depth -= 1
+
+    def _parse_term_at_depth(self, levels: list[tuple[list[EmmetNode], str | None]]) -> None:
         current_list, parent_tag = levels[-1]
         if self._peek() == "(":
             self.pos += 1
@@ -378,7 +396,8 @@ def _render_attrs(node: EmmetNode) -> str:
         if value is None:
             parts.append(name)
         else:
-            parts.append(f'{name}="{value}"')
+            # Literal data: a"b<c must not close the attribute or open a tag.
+            parts.append(f'{name}="{escape(value, quote=True)}"')
     for name, default_value in _DEFAULT_ATTRS_BY_TAG.get(node.tag or "", ()):
         if name in seen_names:
             continue
@@ -410,77 +429,6 @@ def render_html(roots: list[EmmetNode], *, indent: str = "  ") -> str:
     for root in roots:
         lines.extend(_render_node(root, 0, indent))
     return "\n".join(lines)
-
-
-# ---------------------------------------------------------------------------
-# Canned accessibility / boilerplate snippets, checked before grammar parsing
-# ---------------------------------------------------------------------------
-
-_SNIPPETS: dict[str, str] = {
-    "!": (
-        "<!DOCTYPE html>\n"
-        '<html lang="en">\n'
-        "<head>\n"
-        '  <meta charset="UTF-8">\n'
-        '  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
-        "  <title></title>\n"
-        "</head>\n"
-        "<body>\n\n"
-        "</body>\n"
-        "</html>"
-    ),
-    "!a11y": (
-        "<!DOCTYPE html>\n"
-        '<html lang="en">\n'
-        "<head>\n"
-        '  <meta charset="UTF-8">\n'
-        '  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
-        "  <title></title>\n"
-        "</head>\n"
-        "<body>\n"
-        '  <a class="skip-link" href="#main-content">Skip to main content</a>\n'
-        "  <header>\n"
-        "  </header>\n"
-        '  <main id="main-content">\n'
-        "  </main>\n"
-        "  <footer>\n"
-        "  </footer>\n"
-        "</body>\n"
-        "</html>"
-    ),
-    "skiplink": (
-        '<a class="skip-link" href="#main-content">Skip to main content</a>\n'
-        '<main id="main-content">\n'
-        "</main>"
-    ),
-    "form:a11y": (
-        "<form>\n"
-        "  <fieldset>\n"
-        "    <legend></legend>\n"
-        '    <label for="field1"></label>\n'
-        '    <input type="text" id="field1" name="field1">\n'
-        "  </fieldset>\n"
-        '  <button type="submit">Submit</button>\n'
-        "</form>"
-    ),
-    "table:a11y": (
-        "<table>\n"
-        "  <caption></caption>\n"
-        "  <thead>\n"
-        "    <tr>\n"
-        '      <th scope="col"></th>\n'
-        '      <th scope="col"></th>\n'
-        "    </tr>\n"
-        "  </thead>\n"
-        "  <tbody>\n"
-        "    <tr>\n"
-        "      <td></td>\n"
-        "      <td></td>\n"
-        "    </tr>\n"
-        "  </tbody>\n"
-        "</table>"
-    ),
-}
 
 
 def expand_html_abbreviation(abbreviation: str, *, indent: str = "  ") -> str:

@@ -6,7 +6,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json_strict,
+    write_json_atomic,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -27,14 +32,28 @@ class MacroManager:
     recording_name: str | None = None
     playing_back: bool = False
     last_macro_name: str | None = None
+    #: True when the file could not be read and was left in place: save() is
+    #: then a no-op rather than writing this empty session over it.
+    read_only: bool = False
 
     @classmethod
     def load(cls, *, persistent: bool = True) -> MacroManager:
         if not persistent:
             return cls()
-        raw = read_json(macros_path(), default={})
-        if not isinstance(raw, dict):
-            return cls()
+        path = macros_path()
+        try:
+            raw = read_json_strict(path, {}, expected_type=dict)
+            if not isinstance(raw.get("macros", {}), dict):
+                raise StoreUnreadableError("macros.json has the wrong shape", damaged=True)
+        except StoreUnreadableError as exc:
+            # A hand-edited or damaged file (#4697): keep the user's bytes as
+            # macros.json.bad-<n> before starting empty, so the next save
+            # cannot replace them. A locked file is left alone, and so is
+            # this session's copy (read_only) for the same reason.
+            logger.warning("Macros not loaded: %s", exc)
+            if exc.damaged and quarantine_damaged(path) is not None:
+                return cls()
+            return cls(read_only=True)
         macros: dict[str, Macro] = {}
         for name, payload in raw.get("macros", {}).items():
             if not isinstance(name, str) or not isinstance(payload, dict):
@@ -62,6 +81,8 @@ class MacroManager:
         return cls(macros=macros, recording_name=recording_name, last_macro_name=last_macro_name)
 
     def save(self) -> None:
+        if self.read_only:
+            return
         write_json_atomic(
             macros_path(),
             {
