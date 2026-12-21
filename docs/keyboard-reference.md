@@ -828,8 +828,10 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+U | Internet Radio: Tune as I Move Through Stations | `radio.dial_tuning` |
 | Alt+Shift+W | Which song | `radio.which_song` |
 | Ctrl+. | Radio: Stop | `radio.stop` |
+| Ctrl+Alt+' | Disconnect youtube account | `radio.disconnect_youtube_account` |
 | Ctrl+Alt+0 | Community Picks... | `radio.community_picks` |
 | Ctrl+Alt+9 | Suggest a Station or Podcast... | `radio.suggest_pick` |
+| Ctrl+Alt+; | Connect youtube account | `radio.connect_youtube_account` |
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+B | Internet Radio: Lyrics... | `radio.lyrics` |
 | Ctrl+Alt+F1 | Internet Radio: Tutorials... | `radio.tutorials` |
@@ -883,6 +885,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+V | Use One Volume for All Stations | `radio.toggle_global_volume` |
 | Ctrl+Alt+X | Stop All Recordings | `radio.stop_all_recordings` |
 | Ctrl+Alt+Z | Wake-Up Timer... | `radio.wake_timer` |
+| Ctrl+Alt+] | Quillins manager | `tools.quillins_manager` |
 | Ctrl+B | Browse Stations... | `radio.browse` |
 | Ctrl+Down | Radio: Volume Down | `radio.volume_down` |
 | Ctrl+E | Internet Radio: Sound Enhancements... | `radio.sound_enhancements` |
