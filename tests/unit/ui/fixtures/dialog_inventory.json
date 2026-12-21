@@ -354,6 +354,8 @@
   "quill/ui/converter_auphonic_dialog.py::AuphonicWaitingDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/converter_auphonic_history_dialog.py::AuphonicAccountDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/converter_auphonic_history_dialog.py::AuphonicHistoryDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/ui/converter_auphonic_history_more.py::choose_one_file::wx.SingleChoiceDialog": "native",
+  "quill/ui/converter_auphonic_history_more.py::choose_save_target::wx.FileDialog": "native",
   "quill/ui/converter_auphonic_options_dialog.py::AuphonicMoreDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/converter_auphonic_options_dialog.py::AuphonicTagsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/converter_auphonic_options_dialog.py::pick_cover_file::wx.FileDialog": "native",

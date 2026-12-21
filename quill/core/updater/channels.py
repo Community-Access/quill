@@ -86,9 +86,11 @@ _MEANINGS: dict[str, str] = {
 
 _FILE_NAME = "channels.json"
 _SCHEMA_VERSION = 1
-# Short on purpose: a check never waits long on the file. Tests that race two
-# writers on a loaded CI worker raise it so the race is about content, not timing.
-_LOCK_TIMEOUT_S = 0.25
+# Only contention waits: an uncontended write takes the lock at once. Waiting
+# is bounded but generous, because giving up drops an app's channel choice
+# (a check swallows the failed save) and a loaded machine easily keeps a
+# sibling app's write in flight for longer than a quarter of a second.
+_LOCK_TIMEOUT_S = 3.0
 
 
 def channel_label(channel: str) -> str:
@@ -308,7 +310,7 @@ def _commit(data: ChannelsFile, path: Path | None) -> ChannelsFile:
 
     target = path or channels_path()
     # Never hold a lock across a snapshot, user confirmation or release check.
-    with guarded_write(target, require_lock=True, timeout_s=0.25, stale_after_s=60):
+    with guarded_write(target, require_lock=True, timeout_s=_LOCK_TIMEOUT_S, stale_after_s=60):
         try:
             raw = _read_document(target)
         except ValueError as error:

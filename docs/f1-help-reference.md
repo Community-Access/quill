@@ -2481,7 +2481,7 @@ Control coverage: 119 audited sites (119 helped).
 
 ## Quill Converter
 
-Control coverage: 108 audited sites (108 helped).
+Control coverage: 111 audited sites (111 helped).
 
 ### Every window, and what it is for
 
@@ -2541,7 +2541,7 @@ Control coverage: 108 audited sites (108 helped).
 
 **Multitrack Tracks.** The tracks of one Auphonic multitrack production, in the order they are sent. Move them up and down, rename or remove them, add files, and open Track Settings for the selected tracks or Final Mix Settings for the whole mix. The summary at the bottom says in plain words what will be sent. OK keeps the work for this submission; nothing is sent from here.
 
-**Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing and the output format. Nothing is uploaded until you confirm on the next page.
+**Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. A video is sent whole, picture and sound, as a separate production. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing and the output format. Nothing is uploaded until you confirm on the next page.
 
 **Quill Converter.** Convert audio and video between formats: sound to sound, video to sound, or video to video. Queue your files or folders, choose a format, a preset and any effects -- Preview lets you hear fifteen seconds of the result first -- and Convert. Everything runs on this computer, your originals are never touched, and a file already in the output folder is numbered around, never overwritten.
 
@@ -2557,7 +2557,7 @@ Control coverage: 108 audited sites (108 helped).
 
 **Scribe for Documents Options.** One set of Scribe for Documents choices for the whole QUILL family: who is signed in and the pages left, Sign In or Sign Out, your account in the browser, the default formats, the download folder, whether results open by themselves, and Progress and results: a sound, speech, both or neither for a conversion starting, each stage, finishing, and failing or needing you, with a button to hear the success and the failure sound. OK saves; Cancel leaves things as they were.
 
-**Send to Auphonic?.** The last look before anything leaves this computer: every file to be uploaded and every file left out, the preset and processing, and where the results will be saved. Upload and Process sends them using your Auphonic credits; Cancel sends nothing.
+**Send to Auphonic?.** The last look before anything leaves this computer: every file to be uploaded and every file left out, each video's size and the credit it uses, the preset and processing, and where the results will be saved. Upload and Process sends them using your Auphonic credits; Cancel sends nothing.
 
 **Show and Hide Key.** Choose one key that shows and hides Quill Converter from any program. Type it, for example with Ctrl, Alt and Shift held, or leave the box empty for no key. A key another QuillVille app already uses is refused, and you are told whose it is.
 
@@ -2669,7 +2669,7 @@ Control coverage: 108 audited sites (108 helped).
 - `self._preset`: Which of your saved Auphonic presets every production uses, or your account's default. Check Account and Load Presets fills the list; the preset you used last time is offered until then.
 - `self._processing`: Keep whatever the preset does, use Quick cleanup instead (Auphonic's filtering, leveling and loudness normalization at its usual settings), or use Custom processing: your own loudness target, peak limit and noise reduction, chosen with the More Options button; or keep the preset and change only the settings you pick, one by one, in Presets and Audition.
 - `self._denoise`: Quick cleanup only. Lets Auphonic take out steady background noise. It can also change quiet background sounds you wanted to keep, so it is off unless you turn it on.
-- `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix.
+- `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix. With a video in the queue the list also offers the video back with its processed sound; any other format returns sound only.
 - `self._tags_btn`: Opens a window for an artist and album to tag every production with, a cover image to upload with it, and, for one production, its chapter marks. Nothing is sent from there.
 - `self._more_btn`: Opens a window for Custom processing's loudness target, peak limit and noise reduction, a second output format, and captions with a transcript. Nothing is sent from there.
 - `self._tracks_btn`: Multitrack only. Opens the track list: put the tracks in order, rename or remove them, add files, and set each track's role, gain, compression, leveler, denoising and pan, and the final mix's loudness. A plain-words summary says what will be sent. Nothing is sent from there.
@@ -2742,6 +2742,8 @@ Control coverage: 108 audited sites (108 helped).
 - `download`: Fetches the highlighted production's results from Auphonic again, into its results folder. A file already there is never replaced; the new one gets a number. If it is still processing, this waits for it.
 - `self._folder_btn`: Opens the highlighted production's results folder in File Explorer.
 - `self._remove_btn`: Forgets the highlighted production on this computer. It stays in your Auphonic account and its saved files stay where they are.
+- `self._report_btn`: Shows what Auphonic said about the highlighted production in the Details box: how it ended, warnings, measured loudness and the processing time used. It is read from Auphonic once and kept here. Nothing is uploaded.
+- `self._file_btn`: Lists the files the highlighted production holds at Auphonic, asks which one to save and where, and saves it. A file with that name is never replaced; the new one gets a number.
 - `close`: Closes this window; the history is kept for next time.
 #### AuphonicAccountDialog (`quill/ui/converter_auphonic_history_dialog.py`)
 

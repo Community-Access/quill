@@ -338,15 +338,16 @@ def _pick_asset(assets: list, *, prefer_portable: bool | None = None) -> str:
         usable.append((name, str(url)))
     # The edition actually running wins over the extension rules below: the
     # portable zip and the installer are not interchangeable (see
-    # core/install_edition.py). Falls through when this release published no
-    # asset for that edition, rather than leaving the listener with nothing.
-    from quill.core.install_edition import detect, matches_asset
+    # core/install_edition.py). A confirmed portable edition never takes Setup.
+    from quill.core.install_edition import PORTABLE, detect, matches_asset
 
     edition = detect()
     if edition:
         for name, url in usable:
             if matches_asset(edition, name):
                 return url
+        if edition == PORTABLE:
+            return ""
     # Portable installs: prefer the portable bundle .zip over the installer.
     if prefer_portable:
         for name, url in usable:
@@ -456,13 +457,19 @@ def _app_asset_url(
         if not url.lower().startswith("https://") or not name.startswith(low):
             continue
         candidates.append((name, url))
-    from quill.core.install_edition import INSTALLER_FULL, PORTABLE, detect, matches_asset
+    from quill.core.install_edition import (
+        INSTALLER_FULL,
+        LAUNCHER_EDITION_APPS,
+        PORTABLE,
+        detect,
+        matches_asset,
+    )
     from quill.core.release_catalog import product
 
-    # These launchers update their portable folder in place. Existing callers
-    # with other installer flows keep their own missing-edition fallback.
+    # Launcher-aware apps must not offer Setup to a portable copy when its
+    # ZIP is absent. Other installer flows retain their established fallback.
     preserve_edition = any(
-        low == product(key).lookup_asset_prefix.lower() for key in ("radio", "cast", "weather")
+        low == product(key).lookup_asset_prefix.lower() for key in LAUNCHER_EDITION_APPS
     )
     if match_edition:
         edition = detect()
