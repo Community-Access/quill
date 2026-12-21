@@ -12,9 +12,9 @@ asked for, and an installed user handed the zip gets a second copy that
 updates nothing. Reported by a user on 2026-08-16 ("fix the installer upgrade
 so it doesn't show the wrong installer") and in #1100 before that.
 
-For Radio, Cast and Weather, use the folder containing the app's own launcher
-when available. Only fall back to the runtime root for older launches
-without that evidence. An explicit folder always takes precedence.
+Use the folder containing the supported app's own launcher when available.
+Only fall back to the runtime root for launches without that evidence.
+An explicit folder always takes precedence.
 
 Two kinds of evidence identify the edition in that folder.
 
@@ -49,6 +49,20 @@ EDITIONS = (PORTABLE, INSTALLER_FULL)
 
 #: Written into the app folder by each installer / staged into each zip.
 MARKER_NAME = "quill-edition.txt"
+
+#: Companion apps with tested launcher-based update edition handling.
+LAUNCHER_EDITION_APPS = frozenset({
+    "radio",
+    "cast",
+    "weather",
+    "quilllite",
+    "studio",
+    "converter",
+    "inkwell",
+    "player",
+    "transcribe",
+    "quillville",
+})
 
 #: Markers written by editions that no longer ship, and what replaces each.
 _RETIRED_MARKERS = {"installer-lite": INSTALLER_FULL, "companion": PORTABLE}
@@ -111,10 +125,11 @@ def detect(root: Path | None = None) -> str:
         # Use the same verified launcher that the update helper will replace.
         # A legacy portable launcher may have started a shared runtime with
         # its own installer marker in QUILL_APP_ROOT (#3964).
+        from quill.core.runtime_apps import app_for_module
         from quill.core.self_update import launcher_exe, main_module
 
-        modules = {"quill.apps.radio", "quill.apps.podcasts", "quill.apps.weather"}
-        launcher = launcher_exe() if main_module() in modules else None
+        app = app_for_module(main_module())
+        launcher = launcher_exe() if app and app.ref_id in LAUNCHER_EDITION_APPS else None
         root = launcher.parent if launcher is not None else app_root()
     if root is None:
         return ""
