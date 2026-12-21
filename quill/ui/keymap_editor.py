@@ -40,6 +40,7 @@ from quill.core.reserved_keys import reservation_for
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.hotkey_conflict import claim_sentence
+from quill.ui.key_record import chord_from_key_event
 
 #: Commands that take part in the QUILL Quick Nav single-key browse layer. They
 #: are appended to the editable command list even though they are not registry
@@ -492,46 +493,16 @@ class KeymapEditorMixin:
     # ----- record-keys capture ----------------------------------------------
 
     def _event_to_binding_string(self, event: object) -> str | None:
-        """A key-down as a binding string; None for a bare modifier or a held key's repeat."""
-        key_code = event.GetKeyCode()
-        if self._is_bare_modifier_key(key_code) or getattr(event, "IsAutoRepeat", bool)():
-            return None
-        parts: list[str] = []
-        if event.ControlDown():
-            parts.append("Ctrl")
-        if event.AltDown():
-            parts.append("Alt")
-        if event.ShiftDown():
-            parts.append("Shift")
-        token = self._key_code_to_token(key_code)
-        if token is None:
-            return None
-        parts.append(token)
-        return "+".join(parts)
+        """A key-down as a binding string; None for a bare modifier or a held key's repeat.
 
-    def _key_code_to_token(self, key_code: int) -> str | None:
-        wx = self._wx
-        named = {
-            getattr(wx, "WXK_RETURN", 13): "Enter",
-            getattr(wx, "WXK_TAB", 9): "Tab",
-            getattr(wx, "WXK_SPACE", 32): "Space",
-            getattr(wx, "WXK_ESCAPE", 27): "Escape",
-            getattr(wx, "WXK_DELETE", 127): "Delete",
-            getattr(wx, "WXK_BACK", 8): "Backspace",
-            getattr(wx, "WXK_HOME", 313): "Home",
-            getattr(wx, "WXK_END", 312): "End",
-            getattr(wx, "WXK_LEFT", 314): "Left",
-            getattr(wx, "WXK_RIGHT", 316): "Right",
-            getattr(wx, "WXK_UP", 315): "Up",
-            getattr(wx, "WXK_DOWN", 317): "Down",
-        }
-        for index in range(1, 13):
-            named[getattr(wx, f"WXK_F{index}", 339 + index)] = f"F{index}"
-        if key_code in named:
-            return named[key_code]
-        if 32 < key_code < 127:
-            return chr(key_code).upper()
-        return None
+        The spelling comes from the family's shared recorder
+        (:func:`quill.ui.key_record.chord_from_key_event`), so a punctuation key
+        is recorded by its OEM name exactly as Record Key elsewhere records it
+        (#4703 row 34); this editor used to keep its own key table with none.
+        """
+        if getattr(event, "IsAutoRepeat", bool)():
+            return None
+        return chord_from_key_event(self._wx, event)
 
     def _capture_keybinding(self, parent: object) -> str | None:
         """Open a tiny modal that records the next key chord and returns it."""
