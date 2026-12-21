@@ -231,6 +231,22 @@ def test_a_draft_is_grounded_opened_as_a_file_and_never_posted(
     assert window.opened == [tmp_path / "issue_decomposition.md"]
 
 
+def test_a_second_draft_does_not_replace_an_earlier_edited_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(drafts, "_draft_path", lambda name, task: tmp_path / f"{task}.md")
+    window = _Window()
+    window.ai_drafter = lambda: lambda prompt: "Fresh text."
+    first = tmp_path / "issue_decomposition.md"
+    first.write_text("my own careful edits", encoding="utf-8")
+    window._do_ai_task_breakdown(REF, ISSUE)
+    assert first.read_text(encoding="utf-8") == "my own careful edits"
+    second = tmp_path / "issue_decomposition-2.md"
+    assert "Fresh text." in second.read_text(encoding="utf-8")
+    assert window.opened == [second]
+    assert "issue_decomposition-2.md" in window.said[-1]
+
+
 def test_release_notes_use_only_the_selected_rows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

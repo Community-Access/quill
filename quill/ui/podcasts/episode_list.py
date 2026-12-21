@@ -22,6 +22,7 @@ from __future__ import annotations
 from collections.abc import Generator
 from typing import Any
 
+from quill.core.podcasts import arrangements
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 
 __all__ = ["CastEpisodeListMixin", "PODCAST_COLUMNS", "NOTICE_COLUMNS"]
@@ -186,7 +187,14 @@ class CastEpisodeListMixin:
             "column by column. Enter plays an episode or opens a podcast; Space "
             "adds an episode to the queue; Delete removes it from this place; "
             "Shift+F10 offers everything else. Tab and Shift+Tab move between "
-            "Places and this content."
+            "Places and this content. On one episode in a podcast, Personal Audio item, "
+            "Continue Listening item or playlist, use Arrange. Alt+Shift+End pins or "
+            "unpins. Alt+Up and Alt+Down move within the group, Alt+Home and Alt+End "
+            "go to either end and Alt+Shift+Home chooses a number. Ctrl+X picks up. "
+            "Ctrl+V drops after, Ctrl+Shift+V before. Escape cancels. Ctrl+Z undoes. "
+            "Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it "
+            "to a collection. In Favorites, press Enter on a collection to open it. "
+            "Backspace returns. Alt+Shift+L adds a collection, podcast or playlist to Places."
         )
         from quill.ui.podcasts import selection_help
 
@@ -216,16 +224,9 @@ class CastEpisodeListMixin:
                     else {"title": episode.title}
                 )
             elif self._list_kind == "podcasts":
-                from quill.core.podcasts.sorting import unheard_count
+                from quill.ui.podcasts.favorite_lists import cells
 
-                show = self._list_items[row]
-                folder = self._library.find_folder(show.folder_id) if show.folder_id else None
-                values = {
-                    "title": show.title,
-                    "unheard": str(unheard_count(show)),
-                    "last_new": max((ep.published for ep in show.episodes), default="")[:16],
-                    "folder": folder.name if folder is not None else "",
-                }
+                values = cells(self, row)
             elif self._list_kind == "playlists":
                 playlist = self._list_items[row]
                 counts = getattr(self, "_cast_playlist_counts", {})
@@ -253,10 +254,18 @@ class CastEpisodeListMixin:
                     "when": _ago(str(getattr(notice, "timestamp", "") or "")),
                     "state": "New" if not getattr(notice, "read", True) else "",
                 }
+            if ":".join(self._list_rows[row]) in getattr(self, "_list_pins", ()):
+                first = self._list_columns[0].id
+                values = {**values, first: f"{values.get(first, '')}, pinned"}
             self._list_cell_cache[row] = values
         return str(values.get(self._list_columns[column].id, ""))
 
-    def _show_list_rows(self) -> None:
+    def _set_arrange_scope(self, scope: str) -> None:
+        self._arrange_scope = scope
+        self._list_pins = set(arrangements.state(self._library, scope).pinned) if scope else set()
+
+    def _show_list_rows(self, scope: str = "") -> None:
+        self._set_arrange_scope(scope)
         self._list_cell_cache = {}
         self._episodes.set_rows(len(self._list_rows))
 
@@ -323,13 +332,21 @@ class CastEpisodeListMixin:
             if prepared_episodes is not None
             else sort_episodes(episodes, self._selected_episode_sort_mode())
         )
+        scope = arrangements.show_scope(show.id) if show else ""
+        if show:
+            self._current_episodes = arrangements.project(
+                self._library,
+                scope,
+                self._current_episodes,
+                lambda ep: arrangements.episode_key(show.id, ep.guid),
+            )
         self._pair_shows = []
         self._list_rows = (
             [("episode", f"{show.id}\x00{ep.guid}") for ep in self._current_episodes]
             if show
             else []
         )
-        self._show_list_rows()
+        self._show_list_rows(scope)
 
     def _visible_show_episodes(self, show: PodcastShow) -> list[PodcastEpisode]:
         """The podcast's own Episode Filter, the catalogue limit, then the View > Show filter."""
@@ -380,7 +397,6 @@ class CastEpisodeListMixin:
         episode and does nothing, because its ``_pair_shows`` entry is None.
         """
         from quill.core.podcasts.filtering import filter_episodes
-        from quill.core.podcasts.sorting import sort_pairs
 
         del view_label
         if self._list_kind != "episodes":
@@ -394,17 +410,16 @@ class CastEpisodeListMixin:
                 for show, ep in pairs
                 if filter_episodes([ep], mode, window_seconds=window_for(self._library, show))
             ]
+        scope = getattr(self, "_current_place", "")
+        if scope not in arrangements.PAIRS or getattr(self, "_place_opened_playlist_id", ""):
+            scope = ""
         if not prepared:
-            pairs = sort_pairs(
-                self._library,
-                pairs,
-                view_mode=self._library.settings.episode_list_view_mode,
-                limit=_MAX_ROWS,
-            )
+            pairs = arrangements.pairs_for_place(self._library, scope, pairs, limit=_MAX_ROWS)
         shown = pairs[:_MAX_ROWS]
         lead = list(lead_rows or [])
         yield  # the list keeps its rows until the new count lands (FUX-06)
         self._current_show = None
+        self._set_arrange_scope(scope)
         self._current_episodes = [
             PodcastEpisode(guid="", title=label, audio_url="") for _k, _v, label in lead
         ]
@@ -427,7 +442,7 @@ class CastEpisodeListMixin:
         self._pair_shows = []
         self._list_rows = [("show", show.id) for show in shows]
         self._list_items = shows
-        self._show_list_rows()
+        self._show_list_rows(getattr(self, "_current_place", "favorites"))
 
     def _fill_playlist_rows(self) -> None:
         """Playlists: one row each, smart or by hand, with its live count."""
@@ -436,9 +451,12 @@ class CastEpisodeListMixin:
         self._current_episodes = []
         self._pair_shows = []
         playlists = sorted(self._library.playlists, key=lambda p: p.name.casefold())
+        playlists = arrangements.project(
+            self._library, "playlists", playlists, lambda p: "playlist:" + p.id
+        )
         self._list_rows = [("playlist", p.id) for p in playlists]
         self._list_items = playlists
-        self._show_list_rows()
+        self._show_list_rows("playlists")
 
     def _fill_notice_rows(self, notices: list[Any]) -> None:
         """Notifications: one row per notice, newest first."""

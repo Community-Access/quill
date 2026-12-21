@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from quill.ui.keybinding_parse import KeybindingParseMixin
 from quill.ui.keymap_editor import KeymapEditorMixin
 from quill.ui.main_frame_quill_key import QuillKeyMixin
@@ -86,3 +88,83 @@ def test_function_and_named_keys() -> None:
 def test_plain_letter_uppercased() -> None:
     stub = _Stub()
     assert stub._event_to_binding_string(_Event(ord("a"))) == "A"
+
+
+# -- #4703 row 34: the shared recorder -------------------------------------------- #
+
+
+class _RawEvent(_Event):
+    """A key-down that also knows its virtual-key code and whether it repeats."""
+
+    def __init__(self, code: int, *, vk: int = 0, repeat: bool = False, **mods: bool) -> None:
+        super().__init__(code, **mods)
+        self._vk = vk
+        self._repeat = repeat
+
+    def GetRawKeyCode(self) -> int:
+        return self._vk
+
+    def IsAutoRepeat(self) -> bool:
+        return self._repeat
+
+
+@pytest.mark.parametrize(
+    ("vk", "char", "spelled"),
+    [
+        (0xBA, ";", ";"),
+        (0xBB, "=", "="),
+        (0xBC, ",", ","),
+        (0xBD, "-", "-"),
+        (0xBE, ".", "."),
+        (0xBF, "/", "/"),
+        (0xC0, "`", "`"),
+        (0xDB, "[", "["),
+        (0xDC, "\\", "\\"),
+        (0xDD, "]", "]"),
+        (0xDE, "'", "'"),
+    ],
+)
+def test_punctuation_chords_are_recorded_and_searchable(vk: int, char: str, spelled: str) -> None:
+    from quill.core.keymap_query import parse_binding
+
+    stub = _Stub()
+    got = stub._event_to_binding_string(_RawEvent(ord(char), vk=vk, ctrl=True, shift=True))
+    assert got == f"Ctrl+Shift+{spelled}"
+    assert parse_binding(got, quill_key_prefix="Ctrl+Shift+`") is not None
+
+
+def test_a_held_key_is_ignored_until_it_is_pressed_again() -> None:
+    stub = _Stub()
+    assert (
+        stub._event_to_binding_string(_RawEvent(ord("K"), vk=0x4B, ctrl=True, repeat=True)) is None
+    )
+    assert stub._event_to_binding_string(_RawEvent(ord("K"), vk=0x4B, ctrl=True)) == "Ctrl+K"
+
+
+def test_every_chord_the_old_table_could_record_keeps_its_spelling() -> None:
+    """The editor's own key table is gone; what it recorded is spelled as before.
+
+    Record Keys only writes into the Search box -- nothing it produces is saved
+    -- so there is no stored chord to migrate; this pins that no key that worked
+    changed its name when the shared recorder took over.
+    """
+    stub = _Stub()
+    old = {
+        _FAKE_WX.WXK_RETURN: "Enter",
+        _FAKE_WX.WXK_TAB: "Tab",
+        _FAKE_WX.WXK_SPACE: "Space",
+        _FAKE_WX.WXK_DELETE: "Delete",
+        _FAKE_WX.WXK_BACK: "Backspace",
+        _FAKE_WX.WXK_HOME: "Home",
+        _FAKE_WX.WXK_END: "End",
+        _FAKE_WX.WXK_LEFT: "Left",
+        _FAKE_WX.WXK_RIGHT: "Right",
+        _FAKE_WX.WXK_UP: "Up",
+        _FAKE_WX.WXK_DOWN: "Down",
+        **{339 + i: f"F{i}" for i in range(1, 13)},
+        **{ord(c): c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"},
+    }
+    for code, name in old.items():
+        assert stub._event_to_binding_string(_RawEvent(code, ctrl=True)) == f"Ctrl+{name}", name
+    # Lower-case letters arrive upper-cased, as before.
+    assert stub._event_to_binding_string(_RawEvent(ord("a"))) == "A"

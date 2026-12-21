@@ -175,16 +175,31 @@ def today(context: Mapping[str, Any]) -> str:
 
 
 def _pow10(power: int) -> float:
-    return float(10**power) if 0 <= power <= 22 else 10.0**power
+    """``10 ** power`` as C's ``pow()`` gives it: infinity past a double's range.
+
+    Python raises OverflowError instead (#4697: ``round(1.5, 400)``), so the
+    overflow is mapped back to what PHP's ``php_intpow10`` returns.
+    """
+    if 0 <= power <= 22:
+        return float(10**power)
+    try:
+        return 10.0**power
+    except OverflowError:
+        return math.inf
 
 
 def _half_up(value: float) -> float:
+    if not math.isfinite(value):
+        return value
     return math.floor(value + 0.5) if value >= 0.0 else math.ceil(value - 0.5)
 
 
 def _php_round(x: int | float, places: int) -> float:
     """PHP 8's ``round()``, pre-rounding included: round(0.49999999999999994) is 1."""
-    value = float(x)
+    try:
+        value = float(x)
+    except OverflowError:  # an integer past a double's range is PHP's INF
+        value = math.inf if x > 0 else -math.inf
     if not math.isfinite(value) or value == 0.0:
         return value
     precision_places = 14 - math.floor(math.log10(abs(value)))
@@ -200,6 +215,9 @@ def _php_round(x: int | float, places: int) -> float:
         if abs(tmp) >= 1e15:
             return value
     tmp = _half_up(tmp)
+    if not math.isfinite(tmp):
+        # A scale past a double's range: PHP gives the value back unrounded.
+        return value
     if abs(places) < 23:
         tmp = tmp / f1 if places > 0 else tmp * f1
     else:
@@ -326,7 +344,10 @@ def _call(name: str, args: list[E.Node], ctx: Mapping[str, Any]) -> Any:  # noqa
     if name == "abs":
         return normalize_number(abs(num(arg(0))))
     if name == "round":
-        places = int(num(arg(1))) if len(args) > 1 else 0
+        raw_places = num(arg(1)) if len(args) > 1 else 0
+        # PHP's (int) of INF or NAN is 0; Python's int() would raise.
+        finite = isinstance(raw_places, int) or math.isfinite(raw_places)
+        places = int(raw_places) if finite else 0
         return normalize_number(_php_round(num(arg(0)), places))
     if name in ("floor", "ceil"):
         f = math.floor if name == "floor" else math.ceil

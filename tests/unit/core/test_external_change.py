@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
+import pytest
+
+from quill.core import external_change
 from quill.core.external_change import (
     CHANGE_DELETED,
     CHANGE_MODIFIED,
@@ -17,7 +21,12 @@ from quill.core.external_change import (
 
 
 def _write(path: Path, text: str) -> None:
+    before = path.stat().st_mtime_ns if path.exists() else None
     path.write_text(text, encoding="utf-8")
+    if before is not None and path.stat().st_mtime_ns == before:
+        # The poll is stat-first, so two writes inside one clock tick must not look
+        # like no write at all.
+        os.utime(path, ns=(before + 10**9, before + 10**9))
 
 
 def test_snapshot_of_missing_file_does_not_exist(tmp_path: Path) -> None:
@@ -139,3 +148,54 @@ def test_decide_reload_no_change_is_quiet() -> None:
     decision = decide_reload(CHANGE_NONE, buffer_dirty=True)
     assert decision.action is ReloadAction.NONE
     assert decision.announcement == ""
+
+
+def test_watcher_poll_hashes_nothing_while_the_file_is_untouched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "doc.txt"
+    _write(target, "one")
+    watcher = ExternalChangeWatcher(target)
+    hashed: list[Path] = []
+    real = external_change._hash_file
+
+    def counting(path: Path, **kwargs: int) -> str | None:
+        hashed.append(path)
+        return real(path, **kwargs)
+
+    monkeypatch.setattr(external_change, "_hash_file", counting)
+    for _ in range(5):
+        assert watcher.poll() == CHANGE_NONE
+    assert hashed == []
+    _write(target, "two!")
+    assert watcher.poll() == CHANGE_MODIFIED
+    assert len(hashed) == 1
+
+
+def test_watcher_poll_adopts_a_touched_file_and_stops_hashing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "doc.txt"
+    _write(target, "same")
+    watcher = ExternalChangeWatcher(target)
+    stat = target.stat()
+    os.utime(target, ns=(stat.st_atime_ns, stat.st_mtime_ns + 10**9))
+    assert watcher.poll() == CHANGE_NONE  # same bytes: touched, not changed
+    hashed: list[Path] = []
+    real = external_change._hash_file
+    monkeypatch.setattr(
+        external_change, "_hash_file", lambda path, **kw: hashed.append(path) or real(path, **kw)
+    )
+    assert watcher.poll() == CHANGE_NONE
+    assert hashed == []
+
+
+def test_watcher_reports_a_file_that_reappears(tmp_path: Path) -> None:
+    target = tmp_path / "doc.txt"
+    _write(target, "one")
+    watcher = ExternalChangeWatcher(target)
+    target.unlink()
+    assert watcher.poll() == CHANGE_DELETED
+    assert watcher.poll() == CHANGE_NONE
+    _write(target, "back")
+    assert watcher.poll() == CHANGE_MODIFIED

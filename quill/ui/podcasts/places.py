@@ -182,7 +182,7 @@ class CastPlacesMixin:
         from quill.core.podcasts.virtual_views import iter_virtual_view_pairs
 
         view_id = self._podcast_library.settings.default_launch_view
-        if places_model.place(view_id) is None:
+        if places_model.place(view_id, self._podcast_library) is None:
             view_id = "podcasts"
             for candidate in ("inbox", "continue_listening"):
                 if (

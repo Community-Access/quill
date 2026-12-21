@@ -133,16 +133,31 @@ class LibraryCatalogsDialog:
         name = ask("What is this catalog called?", "Add Catalog")
         if not name:
             return False
-        url = ask("Address of the OPDS catalog (starts with https:// or http://):", "Add Catalog")
+        url = ask("Address of the OPDS catalog (starts with https://):", "Add Catalog")
         if not url:
             return False
-        if not catalogs_module.is_supported_url(url):
-            self._announce(
-                "That is not an address QUILL can use. An OPDS catalog address "
-                "starts with https:// or http://."
+        allow_http = False
+        if catalogs_module.is_supported_url(url) and url.strip().lower().startswith("http://"):
+            # Plain http is an explicit opt-in, for a catalog on this computer or
+            # home network only (#4699 D111).
+            problem = catalogs_module.address_problem(url, True)
+            if problem:
+                self._announce(problem)
+                return False
+            answer = ask(
+                "This address is not encrypted. Allow it only for a catalog on your own "
+                "computer or home network. Type YES to allow it.",
+                "Allow Unencrypted Catalog",
             )
+            if answer.strip().lower() not in ("yes", "y"):
+                self._announce("Not added. Plain http catalogs stay off unless you allow one.")
+                return False
+            allow_http = True
+        problem = catalogs_module.address_problem(url, allow_http)
+        if problem:
+            self._announce(problem)
             return False
-        added = catalogs_module.add(self._catalogs, name=name, url=url)
+        added = catalogs_module.add(self._catalogs, name=name, url=url, allow_http=allow_http)
         if added is None:
             self._announce("That catalog is already in the list.")
             return False
