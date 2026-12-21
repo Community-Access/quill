@@ -187,9 +187,80 @@ def test_the_open_recent_menu_puts_pins_first_and_numbers_them(
         def Bind(self, *_args, **_kwargs) -> None:  # noqa: N802 - wx API shape
             return None
 
+        def Unbind(self, *_args, **_kwargs) -> bool:  # noqa: N802 - wx API shape
+            return True
+
     menus = _Menus()
     menus.refresh_recent_menu()
     labels = [item.GetItemLabel() for item in menus._recent_menu.GetMenuItems()]
     assert labels[0].startswith("&1 two.txt") and labels[0].endswith("pinned\tAlt+Shift+1")
     assert labels[1].startswith("&2 one.txt") and labels[1].endswith("\tAlt+Shift+2")
     menus._recent_menu.Destroy()
+
+
+def test_each_refresh_of_open_recent_releases_the_handlers_of_the_rows_it_replaces(
+    tmp_path, wx_app
+) -> None:
+    import wx
+
+    from quill.apps.lite_window_menus import DocumentMenuMixin
+
+    one = tmp_path / "one.txt"
+    one.write_text("x", encoding="utf-8")
+    settings = Settings()
+    settings.recent_files = [str(one)]
+
+    class _Menus(DocumentMenuMixin):
+        def __init__(self) -> None:
+            self.app = FakeApp(tmp_path, settings)
+            self._recent_menu = wx.Menu()
+            self.bound: list[int] = []
+            self.unbound: list[int] = []
+
+        def Bind(self, _event, _handler, source=None, **_kwargs) -> None:  # noqa: N802
+            self.bound.append(source.GetId())
+
+        def Unbind(self, _event, id=wx.ID_ANY, **_kwargs) -> bool:  # noqa: N802, A002
+            self.unbound.append(id)
+            return True
+
+    menus = _Menus()
+    for _ in range(3):
+        menus.refresh_recent_menu()
+    # Three refreshes bound three rows; the first two were each released.
+    assert len(menus.bound) == 3
+    assert set(menus.unbound) >= set(menus.bound[:2])
+    menus._recent_menu.Destroy()
+
+
+def test_each_refresh_of_the_window_menu_releases_the_handlers_of_the_rows_it_replaces(
+    wx_app,
+) -> None:
+    from types import SimpleNamespace
+
+    import wx
+
+    from quill.apps.lite_window_menus import DocumentMenuMixin
+
+    class _Menus(DocumentMenuMixin):
+        def __init__(self) -> None:
+            frame = SimpleNamespace(number=1, document_name=lambda: "notes.txt")
+            self.app = SimpleNamespace(frames=[frame], focus_frame=lambda _f: None)
+            self._window_menu = wx.Menu()
+            self._window_menu_items: list[int] = []
+            self.bound: list[int] = []
+            self.unbound: list[int] = []
+
+        def Bind(self, _event, _handler, source=None, **_kwargs) -> None:  # noqa: N802
+            self.bound.append(source.GetId())
+
+        def Unbind(self, _event, id=wx.ID_ANY, **_kwargs) -> bool:  # noqa: N802, A002
+            self.unbound.append(id)
+            return True
+
+    menus = _Menus()
+    for _ in range(3):
+        menus.refresh_window_menu()
+    assert len(menus.bound) == 3
+    assert set(menus.unbound) == set(menus.bound[:2])
+    menus._window_menu.Destroy()

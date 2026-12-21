@@ -116,3 +116,21 @@ def test_file_menu_offers_restore_previous_version() -> None:
     # still carries its chord, rendered by _menu_label.
     assert "Restore Previous Version..." in _MENU_SOURCE
     assert "self.restore_previous_version()" in _MENU_SOURCE
+
+
+def test_restore_refuses_a_read_only_document_before_touching_anything(
+    tmp_path: Path,
+) -> None:
+    """Restore Previous Version must not change the model when the guard is on."""
+    from quill.core.read_only_guards import DocumentReadOnlyError
+
+    frame = MainFrame.__new__(MainFrame)
+    document = SimpleNamespace(text="keep me", set_text=lambda _t: pytest.fail("model was touched"))
+    frame.document = document
+    frame._document_is_read_only = lambda: True  # type: ignore[method-assign]
+    frame._show_message_box = lambda *a, **k: pytest.fail("asked a question")  # type: ignore[method-assign]
+    frame._wx = SimpleNamespace()
+    point = _point(datetime.now(UTC))
+    with pytest.raises(DocumentReadOnlyError):
+        frame._apply_restore_point(tmp_path / "a.md", point, "old text", "keep me")
+    assert document.text == "keep me"

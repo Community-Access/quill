@@ -916,6 +916,259 @@ def test_space_queues_and_the_queue_place_lists_it(cast_frame) -> None:
     assert len(frame._current_episodes) == 1
 
 
+def _arrange_key(frame, code, *, control=False, alt=False, shift=False):
+    event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
+    event.SetKeyCode(code)
+    event.SetControlDown(control)
+    event.SetAltDown(alt)
+    event.SetShiftDown(shift)
+    event.SetEventObject(wx.Window.FindFocus())
+    frame.frame.ProcessWindowEvent(event)
+
+
+def _arrange_rows(menu):
+    group = next(item for item in menu.GetMenuItems() if item.GetItemLabelText() == "Arrange")
+    return {
+        item.GetItemLabelText().split(" (")[0]: item for item in group.GetSubMenu().GetMenuItems()
+    }
+
+
+def test_arrange_frame_keys_and_both_row_menus_keep_the_native_selection(cast_frame, monkeypatch):
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("podcasts")
+    tree = frame._shows_tree
+    _run_cast_until(lambda: getattr(frame, "_cast_tree_chunks", None) is None)
+    tree.SelectItem(frame._cast_tree_items[("show", "s3")])
+    tree.SetFocus()
+    _run_cast_until(tree.HasFocus)
+    seen = []
+    spoken = []
+    monkeypatch.setattr(frame, "_announce", spoken.append)
+    monkeypatch.setattr(tree, "PopupMenu", lambda menu: seen.append(set(_arrange_rows(menu))))
+    frame._on_library_context_menu(None)
+    _arrange_key(frame, wx.WXK_HOME, alt=True)
+    _run_cast_until(lambda: frame._cast_tree_chunks is None)
+    assert tree.HasFocus() and tree.GetItemData(tree.GetSelection()) == ("show", "s3")
+    assert tree.GetItemData(tree.GetNextSibling(tree.GetSelection())) == ("show", "s1")
+    assert spoken == ["Show 3, 1 of 3."]
+    bar = frame.frame.GetMenuBar()
+    view = bar.GetMenu(bar.FindMenu("View"))
+    commands = _arrange_rows(view)
+    frame.frame.ProcessWindowEvent(
+        wx.CommandEvent(wx.EVT_MENU.typeId, commands["Move Down"].GetId())
+    )
+    _run_cast_until(lambda: frame._cast_tree_chunks is None)
+    assert tree.GetItemData(tree.GetSelection()) == ("show", "s3")
+    assert tree.GetItemData(tree.GetPrevSibling(tree.GetSelection())) == ("show", "s1")
+    assert spoken[-1] == "Show 3, 2 of 3."
+    frame.show_place("inbox", focus=False)
+    places = frame._places
+    places.focus()
+    _run_cast_until(places.box.HasFocus)
+    monkeypatch.setattr(places.box, "PopupMenu", lambda menu: seen.append(set(_arrange_rows(menu))))
+    frame._on_place_menu(places.selected)
+    assert seen == [set(commands), set(commands)]
+    assert {"Move to Position...", "Pick Up", "Drop Before", "Drop After"} <= set(commands)
+    _arrange_key(frame, wx.WXK_DOWN, alt=True, shift=True)
+    assert places.box.HasFocus() and places.selected == "inbox" and places.box.GetSelection() == 1
+    _arrange_key(frame, wx.WXK_UP, alt=True)
+    assert places.box.GetSelection() == 0 and places.selected == "inbox"
+
+
+def test_arrange_native_position_dialog_cancel_then_confirm(cast_frame, monkeypatch):
+    from quill.ui import dialog_contract
+
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("podcasts")
+    tree = frame._shows_tree
+    _run_cast_until(lambda: getattr(frame, "_cast_tree_chunks", None) is None)
+    tree.SelectItem(frame._cast_tree_items[("show", "s2")])
+    tree.SetFocus()
+    _run_cast_until(tree.HasFocus)
+    answers = iter([wx.ID_CANCEL, wx.ID_OK])
+    observed = []
+    original = dialog_contract.show_modal_dialog
+
+    def answer(dialog, title, **kwargs):
+        def finish():
+            try:
+                choice = next(c for c in dialog.GetChildren() if isinstance(c, wx.Choice))
+                number = next(c for c in dialog.GetChildren() if isinstance(c, wx.SpinCtrl))
+                observed.append((title, choice.GetSelection(), number.GetValue(), number.GetMax()))
+                # A listener can press Enter before the spin loses focus.
+                number.SetFocus()
+                number.SetValue("3")
+            finally:
+                dialog.EndModal(next(answers))
+
+        timer = wx.CallLater(50, finish)
+        try:
+            return original(dialog, title, **kwargs)
+        finally:
+            timer.Stop()
+
+    monkeypatch.setattr(dialog_contract, "show_modal_dialog", answer)
+    said = []
+    monkeypatch.setattr(frame, "_announce", said.append)
+    for position in (2, 3):
+        _arrange_key(frame, wx.WXK_HOME, alt=True, shift=True)
+        _run_cast_until(lambda: tree.HasFocus() and frame._cast_tree_chunks is None)
+        assert tree.GetItemData(tree.GetSelection()) == ("show", "s2")
+        assert observed[-1] == ("Move to Position", 2, 2, 3)
+        if position == 2:
+            assert not said and frame._podcast_library.settings.show_sort_mode == "title_az"
+        else:
+            assert said == ["Show 2, 3 of 3."]
+            assert not tree.GetNextSibling(tree.GetSelection()).IsOk()
+
+
+def test_arrange_pin_and_undo_on_expanded_episode_keep_native_tree_focus(cast_frame, monkeypatch):
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("podcasts")
+    tree = frame._shows_tree
+    _run_cast_until(lambda: getattr(frame, "_cast_tree_chunks", None) is None)
+    show = frame._cast_tree_items[("show", "s2")]
+    tree.Expand(show)
+    _run_cast_until(lambda: ("episode", "s2\x00s2e1") in frame._cast_tree_episode_items)
+    selected = ("episode", "s2\x00s2e1")
+    tree.SelectItem(frame._cast_tree_episode_items[selected])
+    tree.SetFocus()
+    _run_cast_until(tree.HasFocus)
+    said = []
+    monkeypatch.setattr(frame, "_announce", said.append)
+    _arrange_key(frame, wx.WXK_END, alt=True, shift=True)
+    _run_cast_until(lambda: frame._cast_tree_chunks is None)
+    first, _ = tree.GetFirstChild(show)
+    assert tree.GetItemData(first) == selected and tree.GetSelection() == first
+    assert tree.HasFocus() and tree.GetItemText(first).count("pinned") == 1
+    assert len(said) == 1 and "pinned" in said[0]
+    assert not frame._podcast_library.find_show("s2").find_episode("s2e1").played
+    _arrange_key(frame, ord("Z"), control=True)
+    _run_cast_until(lambda: frame._cast_tree_chunks is None)
+    assert tree.GetItemData(tree.GetSelection()) == selected
+    assert tree.HasFocus() and "pinned" not in tree.GetItemText(tree.GetSelection())
+    assert len(said) == 2 and said[-1].startswith("Undid pin")
+
+
+def test_arrange_pin_playlist_and_cancel_position_keep_native_list_focus(cast_frame, monkeypatch):
+    from quill.core.podcasts.models import Playlist
+    from quill.ui.podcasts import arrange
+
+    frame = cast_frame
+    for key in ("Alpha", "Bravo", "Charlie"):
+        frame._podcast_library.add_playlist(Playlist(id=key, name=key))
+    frame.frame.Show()
+    frame.show_place("playlists")
+    frame._select_list_row(2)
+    frame._episodes.SetFocus()
+    _run_cast_until(frame._episodes.HasFocus)
+    said = []
+    monkeypatch.setattr(frame, "_announce", said.append)
+    _arrange_key(frame, wx.WXK_END, alt=True, shift=True)
+    assert frame._episodes.HasFocus()
+    assert frame._list_selected_data() == ("playlist", "Charlie")
+    assert frame._episodes.GetFirstSelected() == 0
+    assert frame._list_cell_text(0, 0).count("pinned") == 1
+    assert len(said) == 1
+    monkeypatch.setattr(arrange, "choose_position", lambda *_a: None)
+    _arrange_key(frame, wx.WXK_HOME, alt=True, shift=True)
+    assert len(said) == 1 and frame._episodes.HasFocus()
+    _arrange_key(frame, ord("Z"), control=True)
+    assert frame._episodes.HasFocus() and frame._episodes.GetFirstSelected() == 2
+    assert len(said) == 2
+
+
+def test_arrange_native_favorite_episode_collection_and_place_number(cast_frame, monkeypatch):
+    from quill.core.podcasts import saved_places
+    from quill.ui import dialog_contract
+    from quill.ui.podcasts import place_shortcuts
+
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("new_episodes")
+    listing = frame._episodes
+    frame._select_list_row(0)
+    listing.SetFocus()
+    _run_cast_until(listing.HasFocus)
+    selected = frame._list_selected_data()
+    owner, episode = frame._selected_episode()
+    old_position = episode.position_ms
+    said = []
+    monkeypatch.setattr(frame, "_announce", said.append)
+    _arrange_key(frame, ord("G"), alt=True, shift=True)
+    assert frame._list_selected_data() == selected and listing.HasFocus()
+    assert len(said) == 1 and "added to Favorites" in said[0]
+    answers = iter([wx.ID_CANCEL, wx.ID_OK])
+
+    def answer(dialog, title, **kw):
+        assert title == "Add to Collection" and dialog.GetSelection() == 0
+        return next(answers)
+
+    monkeypatch.setattr(dialog_contract, "show_modal_dialog", answer)
+    _arrange_key(frame, ord("M"), alt=True, shift=True)
+    assert len(said) == 1 and not saved_places.targets(frame._podcast_library)
+    monkeypatch.setattr(place_shortcuts, "name_prompt", lambda *a, **kw: "For the car")
+    _arrange_key(frame, ord("M"), alt=True, shift=True)
+    assert len(said) == 2
+    collection = saved_places.targets(frame._podcast_library)[0]
+    frame.show_place("favorites")
+    frame._select_list_key(("collection", collection.key))
+    listing.SetFocus()
+    _run_cast_until(listing.HasFocus)
+    seen = []
+    monkeypatch.setattr(listing, "PopupMenu", lambda menu: seen.append(set(_arrange_rows(menu))))
+    frame._on_content_context_menu(None)
+    assert "Pin to Places" in seen[0]
+    _arrange_key(frame, ord("L"), alt=True, shift=True)
+    assert frame._list_selected_data() == ("collection", collection.key)
+    assert listing.HasFocus() and len(said) == 3
+    frame._activate_content_row(frame._list_selected_data())
+    assert frame._current_place == collection.key
+    assert frame._list_selected_data() == selected
+    assert frame._selected_episode() == (owner, episode)
+    assert frame._back_from_show_in_place()
+    assert frame._list_selected_data() == ("collection", collection.key)
+    frame.show_place(collection.key, focus=False)
+    frame._places.focus()
+    _run_cast_until(frame._places.box.HasFocus)
+    _arrange_key(frame, wx.WXK_HOME, alt=True)
+    assert frame._places.box.GetSelection() == 0
+    _arrange_key(frame, ord("2"), alt=True)
+    assert frame._current_place == "inbox"
+    _arrange_key(frame, ord("1"), alt=True)
+    assert frame._places.box.HasFocus() and frame._places.selected == collection.key
+    assert frame._selected_episode() == (owner, episode)
+    assert episode.position_ms == old_position
+
+
+def test_arrange_saved_search_reopens_find_and_number_key_supersedes_it(cast_frame, monkeypatch):
+    from quill.core.podcasts import saved_places
+    from quill.ui.podcasts import place_shortcuts
+
+    frame = cast_frame
+    frame.frame.Show()
+    frame.show_place("podcasts")
+    _run_cast_until(lambda: getattr(frame, "_cast_tree_chunks", None) is None)
+    frame._find_box.SetFocus()
+    _run_cast_until(frame._find_box.HasFocus)
+    frame._find_box.ChangeValue("Show 2")
+    frame._run_library_find()
+    monkeypatch.setattr(place_shortcuts, "name_prompt", lambda *args, **kw: "Evening")
+    _arrange_key(frame, ord("L"), alt=True, shift=True)
+    saved = saved_places.targets(frame._podcast_library)[0]
+    assert saved.kind == "search" and saved.ref == "Show 2"
+    _arrange_key(frame, ord("1"), alt=True)
+    assert not frame._library_find_active() and frame._current_place == "inbox"
+    frame.show_place(saved.key)
+    assert frame._library_find_query() == "Show 2"
+    _run_cast_until(lambda: frame._selected_tree_data() == ("show", "s2"))
+    _arrange_key(frame, ord("1"), alt=True)
+    assert not frame._library_find_active() and frame._content_is_list()
+
+
 def test_the_places_list_is_the_listeners(cast_frame) -> None:
     frame = cast_frame
     frame.show_place("inbox", focus=False)

@@ -69,6 +69,8 @@ def money(text: str, what: str) -> str:
         value = Decimal(words)
     except InvalidOperation:
         raise LevelValueError(f"The {what}, {text.strip()}, is not an amount.") from None
+    if not value.is_finite():  # "NaN" and "sNaN" cannot even be compared (#4697)
+        raise LevelValueError(f"The {what}, {text.strip()}, is not an amount.")
     if value < 0 or value > Decimal(1_000_000):
         raise LevelValueError(f"The {what} is from 0 to 1000000.")
     return str(value.quantize(Decimal("0.01")))

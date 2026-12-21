@@ -35,4 +35,4 @@ def test_tier_change_is_announced() -> None:
 
 def test_per_tier_model_assignment() -> None:
     assert "_on_tier_model_change" in SOURCE
-    assert "assign_model_to_tier(tier_id, model_id)" in SOURCE
+    assert "assign_model_to_tier(tier_id, self._tier_model_ids[picker.GetSelection()])" in SOURCE

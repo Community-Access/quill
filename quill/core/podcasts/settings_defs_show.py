@@ -309,7 +309,7 @@ SETTINGS: tuple[SettingDef, ...] = (
     ),
     define(
         "storage_pinned",
-        "Ne&ver delete this podcast's downloads",
+        "&Keep downloads",
         "Exempts this podcast from the storage cap, the age rule and "
         "delete-after-playing. It protects files from the automatic sweeps "
         "only -- Remove Downloaded Copy still works, and it is not a licence to "

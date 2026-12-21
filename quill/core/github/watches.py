@@ -39,6 +39,8 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
+from quill.core.error_codes import CodedError
+from quill.core.github.every_page import Paging, read_every_page
 from quill.core.github.workbench_api import GitHubApi
 from quill.core.paths import app_data_dir
 from quill.core.storage import read_json, write_json_atomic
@@ -282,6 +284,26 @@ def _rest_list(api: GitHubApi, path: str, query: Mapping[str, str]) -> list[dict
     return [row for row in data if isinstance(row, dict)] if isinstance(data, list) else []
 
 
+class WatchReadError(CodedError):
+    """A watch's list could not be read to its end, so nothing is said from part of it."""
+
+    code = "QUILL-GITHUB-WATCH-INCOMPLETE"
+
+
+def _rest_every(api: GitHubApi, path: str, query: Mapping[str, str]) -> list[dict[str, Any]]:
+    """Every row of a comment or review list, past the first 100.
+
+    A list that could not be followed to its end raises, so the watch records
+    "Could not check" and keeps what it had seen, instead of marking rows it
+    never read as seen or missing a new one past the first page.
+    """
+    paging = Paging()
+    data = read_every_page(api, path, query, paging)
+    if paging.partial:
+        raise WatchReadError(f"Could not read every row. {paging.partial}")
+    return [row for row in data if isinstance(row, dict)]
+
+
 def _login(row: Mapping[str, Any]) -> str:
     user = row.get("user")
     return str(user.get("login", "")) if isinstance(user, dict) else ""
@@ -314,7 +336,7 @@ def _found(api: GitHubApi, watch: Watch) -> list[tuple[str, str]]:
             if not r.get("draft")
         ]
     if watch.kind == "review":
-        rows = _rest_list(api, f"/repos/{repo}/pulls/{watch.number}/reviews", {"per_page": "100"})
+        rows = _rest_every(api, f"/repos/{repo}/pulls/{watch.number}/reviews", {"per_page": "100"})
         return [
             (
                 str(r.get("id", "")),
@@ -325,7 +347,7 @@ def _found(api: GitHubApi, watch: Watch) -> list[tuple[str, str]]:
             for r in rows
             if str(r.get("state", "")) != "PENDING"
         ]
-    rows = _rest_list(api, f"/repos/{repo}/issues/{watch.number}/comments", {"per_page": "100"})
+    rows = _rest_every(api, f"/repos/{repo}/issues/{watch.number}/comments", {"per_page": "100"})
     return [
         (str(r.get("id", "")), f"{_login(r) or 'Someone'} commented on #{watch.number} in {repo}.")
         for r in rows

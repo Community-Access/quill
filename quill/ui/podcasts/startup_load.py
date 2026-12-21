@@ -59,7 +59,7 @@ class CastStartupLoadMixin:
             from quill.core.podcasts import places
             from quill.core.podcasts.virtual_views import iter_virtual_view_pairs
 
-            if places.place(place_id) is None:
+            if places.place(place_id, library) is None:
                 place_id = "podcasts"
                 for candidate in ("inbox", "continue_listening"):
                     if next(iter_virtual_view_pairs(library, candidate), None) is not None:
@@ -115,7 +115,9 @@ class CastStartupLoadMixin:
                 )
             self._rebuild_places()  # type: ignore[attr-defined]
             shown = [entry.id for entry in self._visible_places()]  # type: ignore[attr-defined]
-            if place_id not in shown and shown:
+            if place_id in shown and place_id.startswith("personal-"):
+                self.show_place(place_id, focus=False)
+            elif place_id not in shown and shown:
                 place_id = shown[0]
                 self.show_place(place_id, focus=False)  # type: ignore[attr-defined]
             else:

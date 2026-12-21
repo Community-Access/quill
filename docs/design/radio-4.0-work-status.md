@@ -51,7 +51,7 @@ compatibility test.
 ### Exporting selected favorites
 
 Choose **Station > Export for Victor Reader Stream...**, or press
-Ctrl+Alt+Shift+F11. The review lists favorites in display order and initially
+Ctrl+Alt+Shift+F10. The review lists favorites in display order and initially
 selects rows with usable HTTP or HTTPS addresses. The listener can change
 the selection before saving a named XSPF file to a folder or SD card.
 Duplicate selected addresses are exported once. Browse places, ooTunes-only

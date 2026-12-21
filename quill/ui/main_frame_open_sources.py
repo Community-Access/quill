@@ -117,9 +117,15 @@ class OpenSourcesMixin:
                 docx_engine = self._docx_read_engine()  # type: ignore[attr-defined]
 
                 def _worker(_progress: object) -> tuple[object, object]:
-                    return read_open_document(
-                        selected_path, suffix, word_mode=word_mode, docx_engine=docx_engine
-                    )
+                    try:
+                        return read_open_document(
+                            selected_path, suffix, word_mode=word_mode, docx_engine=docx_engine
+                        )
+                    except BaseException:
+                        # A parse that fails here never reaches a tab, so nothing
+                        # else would ever remove this download.
+                        discard_download(selected_path)
+                        raise
 
                 self._run_background_task(  # type: ignore[attr-defined]
                     f"Opening {download.filename}",

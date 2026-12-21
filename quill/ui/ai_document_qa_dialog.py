@@ -84,6 +84,10 @@ class AIDocumentQADialog:
 
         self._context = ConversationContext(document_text=initial_document_text)
         self._document_title = document_title
+        #: What the editor handed over, kept so Use Current Document can
+        #: restore it after a Browse (#4708 row 32).
+        self._editor_text = initial_document_text
+        self._editor_title = document_title
 
         self.dialog = wx.Dialog(
             parent,
@@ -278,14 +282,33 @@ class AIDocumentQADialog:
         )
 
     def _on_use_editor(self, event: object) -> None:
-        # Caller must have passed document text at construction time.
-        # This button signals intent to re-confirm that source -- and drops a
-        # file still being read, which would otherwise replace it (#3516).
+        """Make the editor's own text the document again, and say so only if it is.
+
+        The text was attached when the dialog opened; after a Browse the context
+        holds the other file, so this puts the editor text back (clearing the
+        conversation about the other file, which does not apply to it). With no
+        editor text there is nothing to restore, and the dialog says that
+        instead of claiming the current document is in use.
+        """
+        # A file still being read would otherwise replace the source (#3516).
         self._loads.issue()
         self._loading = ""
-        self._status_label.SetLabel(
-            f"Using current document ({len(self._context.document_text):,} characters)."
-        )
+        if not self._editor_text.strip():
+            self._set_status_spoken(
+                "There is no current document text to use. "
+                f"Questions still go to {self._document_title}."
+            )
+            return
+        from quill.core.ai.document_qa import ConversationContext
+
+        if self._context.document_text != self._editor_text:
+            self._context = ConversationContext(document_text=self._editor_text)
+            self._history.DeleteAllItems()
+            self._answer_ctrl.SetValue("")
+        self._document_title = self._editor_title
+        self.dialog.SetTitle(f"Document Q&A - {self._editor_title}")
+        self._doc_path_ctrl.SetValue(self._editor_title)
+        self._set_status_spoken(f"Using current document ({len(self._editor_text):,} characters).")
 
     def _on_ask(self, event: object) -> None:
         if self._working:

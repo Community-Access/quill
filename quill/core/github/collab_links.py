@@ -235,9 +235,62 @@ def _empty_commit(api: GitHubApi, repository: str, branch: str, message: str) ->
 _URL = re.compile(
     r"https://github\.com/([A-Za-z0-9][\w.-]*)/([\w.-]+)/(issues|pull|discussions)/(\d+)"
 )
-_SHORT = re.compile(r"(?<![\w/#])(?:([A-Za-z0-9][\w.-]*/[\w.-]+))?#(\d+)\b")
-_FENCE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+# ``#12`` or ``owner/name#12``. Scanned from each ``#`` and looking back a bounded
+# distance for the repository, never with an optional prefix group at every
+# position: text written by others ("a.a.a.a..." or a long run of words) made the
+# one-regex form quadratic (#2962).
+_HASH_NUMBER = re.compile(r"#(\d+)\b")
+_REPO_BEFORE = re.compile(r"(?<![\w/#])([A-Za-z0-9][\w.-]*/[\w.-]+)\Z")
+_MAX_REPO_CHARS = 140  # owner (39) + "/" + repository (100)
 _KIND_WORDS = {"issues": "issue", "pull": "pull_request", "discussions": "discussion"}
+
+
+def _strip_code(text: str) -> str:
+    """*text* with fenced blocks and inline code spans replaced by a space.
+
+    One forward pass with ``str.find``: an unclosed fence or a long run of
+    backticks in someone else's comment cannot send a lazy match back over the
+    rest of the text once per opener.
+    """
+    out: list[str] = []
+    i, n = 0, len(text)
+    fence_possible = True
+    while i < n:
+        j = text.find("`", i)
+        if j < 0:
+            out.append(text[i:])
+            break
+        out.append(text[i:j])
+        if fence_possible and text.startswith("```", j):
+            end = text.find("```", j + 3)
+            if end >= 0:
+                out.append(" ")
+                i = end + 3
+                continue
+            fence_possible = False  # no closer after here, so none for a later opener
+        k = text.find("`", j + 1)
+        if k >= 0 and text.find("\n", j + 1, k) < 0:
+            out.append(" ")
+            i = k + 1
+        else:
+            out.append("`")
+            i = j + 1
+    return "".join(out)
+
+
+def _short_references(text: str) -> list[tuple[str, int]]:
+    """``(repository or "", number)`` for each ``#12`` / ``owner/name#12`` in *text*."""
+    found: list[tuple[str, int]] = []
+    for match in _HASH_NUMBER.finditer(text):
+        start = match.start()
+        window_start = max(0, start - _MAX_REPO_CHARS - 1)
+        window = text[window_start:start]
+        prefix = _REPO_BEFORE.search(window)
+        if prefix is not None and not (window_start > 0 and prefix.start() == 0):
+            found.append((prefix.group(1), int(match.group(1))))
+        elif start == 0 or not (text[start - 1].isalnum() or text[start - 1] in "_/#"):
+            found.append(("", int(match.group(1))))
+    return found
 
 
 def find_references(text: str, here: str) -> list[tuple[str, str, int]]:
@@ -247,12 +300,12 @@ def find_references(text: str, here: str) -> list[tuple[str, str, int]]:
     ``ref`` for ``#12`` or ``owner/name#12``, which may be either an issue or a
     pull request until GitHub says. Code spans and fences are skipped.
     """
-    plain = _FENCE.sub(" ", text or "")
+    plain = _strip_code(text or "")
     found: dict[tuple[str, int], tuple[str, str, int]] = {}
     for owner, name, kind, number in _URL.findall(plain):
         key = (f"{owner}/{name}".casefold(), int(number))
         found.setdefault(key, (_KIND_WORDS[kind], f"{owner}/{name}", int(number)))
-    for repo, number in _SHORT.findall(_URL.sub(" ", plain)):
+    for repo, number in _short_references(_URL.sub(" ", plain)):
         where = repo or here
         key = (where.casefold(), int(number))
         found.setdefault(key, ("ref", where, int(number)))

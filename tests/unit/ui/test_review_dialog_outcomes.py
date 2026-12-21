@@ -28,9 +28,7 @@ def test_grammar_actions_keep_filtered_row_and_say_changed_count(action):
     host._update_detail = Mock()
     host._announce = Mock()
     getattr(host, "_" + action)()
-    expected = (
-        {0, 1, 2} if action == "accept_all" else {0, 2} if action.endswith("category") else {2}
-    )
+    expected = {0, 2} if action == "accept_all" else {0, 2} if action.endswith("category") else {2}
     assert (host._accepted if action.startswith("accept") else host._skipped) == expected
     host._list.SetItemState.assert_called_once_with(1, 3, 3)
     host._update_detail.assert_called_once_with(1)
@@ -38,6 +36,38 @@ def test_grammar_actions_keep_filtered_row_and_say_changed_count(action):
     said = host._announce.call_args.args[0]
     assert str(len(expected)) in said
     assert ("Accepted" if action.startswith("accept") else "Skipped") in said
+
+
+def _grammar_host(skipped, accepted, displayed):
+    host = AIGrammarCheckDialog.__new__(AIGrammarCheckDialog)
+    host._wx = NS(LIST_STATE_SELECTED=1, LIST_STATE_FOCUSED=2)
+    host._issues = [NS(category="a", category_label="a") for _ in range(4)]
+    host._accepted = set(accepted)
+    host._skipped = set(skipped)
+    host._displayed_indices = list(displayed)
+    host._list = Mock()
+    host._list.GetFirstSelected.return_value = 0
+    host._repopulate_current_filter = Mock()
+    host._update_detail = Mock()
+    host._announce = Mock()
+    return host
+
+
+def test_accept_all_remaining_leaves_skipped_and_accepted_alone():
+    host = _grammar_host(skipped={1}, accepted={0}, displayed=[0, 1, 2, 3])
+    host._accept_all()
+    assert host._accepted == {0, 2, 3}
+    assert host._skipped == {1}
+    host._announce.assert_called_once_with("Accepted 2 suggestions.")
+
+
+def test_accept_all_remaining_with_nothing_left_changes_nothing_and_says_so():
+    host = _grammar_host(skipped={1, 2}, accepted={0, 3}, displayed=[0, 1, 2, 3])
+    host._accept_all()
+    assert host._accepted == {0, 3}
+    assert host._skipped == {1, 2}
+    host._announce.assert_called_once_with("No remaining suggestions to accept.")
+    host._repopulate_current_filter.assert_not_called()
 
 
 @pytest.mark.parametrize("wrap", [False, True])
