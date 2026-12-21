@@ -820,6 +820,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+N | Whats new | `radio.whats_new` |
 | Alt+Shift+O | Internet Radio: Play Random Station | `radio.play_random` |
 | Alt+Shift+P | Internet Radio: Go to Playing Station | `radio.go_to_playing_station` |
+| Alt+Shift+PageDown | Big Step Down | `radio.receiver_tune_big_down` |
+| Alt+Shift+PageUp | Big Step Up | `radio.receiver_tune_big_up` |
 | Alt+Shift+R | Internet Radio: Play Random Favorite | `radio.play_random_favorite` |
 | Alt+Shift+Right | Next song | `radio.next_song` |
 | Alt+Shift+T | Station timeshift | `radio.station_timeshift` |
@@ -838,14 +840,15 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+H | What Is On Now | `radio.on_now` |
 | Ctrl+Alt+I | ACB Media Podcasts... | `radio.acb_podcasts` |
 | Ctrl+Alt+N | Internet Radio: Add YouTube Link... | `radio.add_youtube_link` |
-| Ctrl+Alt+PageDown | Big Step Down | `radio.receiver_tune_big_down` |
-| Ctrl+Alt+PageUp | Big Step Up | `radio.receiver_tune_big_up` |
 | Ctrl+Alt+R | Record Station... | `radio.record_station` |
 | Ctrl+Alt+S | Find Streams from a Website... | `radio.find_streams` |
 | Ctrl+Alt+Shift+0 | Internet Radio: Search YouTube with Filters... | `radio.youtube_search_filters` |
-| Ctrl+Alt+Shift+1 | Scan Presets | `radio.receiver_scan` |
-| Ctrl+Alt+Shift+2 | Stop Scan | `radio.receiver_scan_stop` |
-| Ctrl+Alt+Shift+3 | Find This Station Elsewhere... | `radio.receiver_find_elsewhere` |
+| Ctrl+Alt+Shift+1 | Tune to Frequency... | `radio.receiver_tune_to` |
+| Ctrl+Alt+Shift+2 | Previous Preset | `radio.receiver_preset_previous` |
+| Ctrl+Alt+Shift+3 | Next Preset | `radio.receiver_preset_next` |
+| Ctrl+Alt+Shift+4 | Scan Presets | `radio.receiver_scan` |
+| Ctrl+Alt+Shift+5 | Stop Scan | `radio.receiver_scan_stop` |
+| Ctrl+Alt+Shift+6 | Find This Station Elsewhere... | `radio.receiver_find_elsewhere` |
 | Ctrl+Alt+Shift+7 | Internet Radio: YouTube Live Chat... | `radio.youtube_live_chat` |
 | Ctrl+Alt+Shift+8 | Internet Radio: YouTube Video Details... | `radio.youtube_video` |
 | Ctrl+Alt+Shift+9 | Internet Radio: Skip Sponsor Segments in YouTube Videos... | `radio.youtube_sponsorblock` |
@@ -856,7 +859,6 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+End | Highest Frequency | `radio.receiver_band_high` |
 | Ctrl+Alt+Shift+F | Upcoming... | `radio.upcoming` |
 | Ctrl+Alt+Shift+F10 | Export for Victor Reader Stream... | `radio.export_victor` |
-| Ctrl+Alt+Shift+F12 | Tune to Frequency... | `radio.receiver_tune_to` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+Shift+F7 | Radio Receivers... | `radio.receivers` |
@@ -873,8 +875,6 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+P | Recent Problems... | `app.recent_problems` |
 | Ctrl+Alt+Shift+PageDown | Previous Mode | `radio.receiver_mode_previous` |
 | Ctrl+Alt+Shift+PageUp | Next Mode | `radio.receiver_mode_next` |
-| Ctrl+Alt+Shift+Q | Previous Preset | `radio.receiver_preset_previous` |
-| Ctrl+Alt+Shift+R | Next Preset | `radio.receiver_preset_next` |
 | Ctrl+Alt+Shift+Right | Tune Up | `radio.receiver_tune_up` |
 | Ctrl+Alt+Shift+S | Internet Radio: Station Catalog Status... | `radio.catalog_status` |
 | Ctrl+Alt+Shift+Up | Transport.set speed | `radio.transport.set_speed` |

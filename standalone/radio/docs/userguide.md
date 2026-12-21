@@ -3702,12 +3702,12 @@ A receiver that does not let guests tune still plays, and Radio says so
 instead of sending a tune.
 
 With the window closed, use **Station > Receiver Dial**: **Tune Up**
-(Ctrl+Alt+Shift+Right), **Tune Down** (Ctrl+Alt+Shift+Left), **Big Step Up** (Ctrl+Alt+PageUp),
-**Big Step Down** (Ctrl+Alt+PageDown),
+(Ctrl+Alt+Shift+Right), **Tune Down** (Ctrl+Alt+Shift+Left), **Big Step Up** (Alt+Shift+PageUp),
+**Big Step Down** (Alt+Shift+PageDown),
 **Lowest Frequency** (Ctrl+Alt+Shift+Home), **Highest Frequency**
 (Ctrl+Alt+Shift+End), **Tune to
-Frequency...** (Ctrl+Alt+Shift+F12), and **Next Preset** and **Previous
-Preset** (Ctrl+Alt+Shift+R and Q) for presets you saved for that receiver.
+Frequency...** (Ctrl+Alt+Shift+1), and **Next Preset** (Ctrl+Alt+Shift+3) and
+**Previous Preset** (Ctrl+Alt+Shift+2) for presets you saved for that receiver.
 Press **Stop Listening**, or Radio's own Stop, to end the session and release
 the connection. FM-DX, KiwiSDR and OpenWebRX play inside Radio; WebSDR
 rows open the receiver's website, because WebSDR's audio protocol is not public.
@@ -3772,18 +3772,18 @@ any connection or question, and **Open Receiver Website** works as before.
 OpenWebRX or WebSDR) before the address and the name.
 
 **Scan Presets.** With a Kiwi or OpenWebRX receiver playing, **Station > Receiver
-Dial > Scan Presets** (Ctrl+Alt+Shift+1) steps through the presets you saved for
+Dial > Scan Presets** (Ctrl+Alt+Shift+4) steps through the presets you saved for
 that receiver, two seconds on each, and stops on the first one whose signal is
 strong (at or above minus 85 dBm on a Kiwi). It says, for example, "Scan stopped
 on BBC World Service, 5975 kHz AM, signal minus 70 dBm," and leaves the dial
 there. If none is strong it says so. It scans at most 32 presets, one pass, and
 uses the connection you already have: it opens no other connection and sends one
-tune every two seconds at most. **Stop Scan** (Ctrl+Alt+Shift+2), or any tuning
+tune every two seconds at most. **Stop Scan** (Ctrl+Alt+Shift+5), or any tuning
 key you press, ends it. It never scans an FM-DX receiver, because an FM-DX tuner
 is shared by everyone listening.
 
 **Find This Station Elsewhere.** **Station > Receiver Dial > Find This Station
-Elsewhere** (Ctrl+Alt+Shift+3) asks for a station name you saved as a preset, or a
+Elsewhere** (Ctrl+Alt+Shift+6) asks for a station name you saved as a preset, or a
 frequency in kilohertz with a mode such as 5975 AM. Radio then looks at other
 Kiwi and OpenWebRX receivers it has seen this session, but only those you
 answered **Connect** and ticked **Remember my choice** for. It looks at them one
