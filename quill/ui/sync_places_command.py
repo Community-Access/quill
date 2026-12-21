@@ -19,6 +19,7 @@ Two things live here rather than in the dialog:
 from __future__ import annotations
 
 import logging
+import time
 from collections.abc import Callable
 from concurrent.futures import CancelledError
 from dataclasses import dataclass
@@ -324,12 +325,15 @@ def _submit_automatic_sync(
     task_manager = getattr(host, "_task_manager", None)
     if task_manager is None:
         return False
+    if getattr(host, "_automatic_sync_running", False):
+        return False  # Never two at once: the second would read what the first is writing.
     announce = getattr(host, "_announce", None)
 
     def work(**_kwargs: object) -> _SyncOutcome:
         return _sync_once(config, phrase)
 
     def completed(_operation: str, result: _SyncOutcome) -> None:
+        host._automatic_sync_running = False
         if result.problem:
             # Repeated attempts stay diagnosable without speaking the same
             # warning every time playback stops. Log the task name, not paths
@@ -347,6 +351,7 @@ def _submit_automatic_sync(
 
     def failed(operation: str, error: BaseException) -> None:
         if isinstance(error, CancelledError):
+            host._automatic_sync_running = False
             return
         # The task manager recorded the exception and operation ID. Give the
         # listener a recovery route without speaking private exception text.
@@ -358,5 +363,45 @@ def _submit_automatic_sync(
             ),
         )
 
-    task_manager.submit(task_name, work, on_success=completed, on_failure=failed)
+    host._automatic_sync_running = True
+    try:
+        task_manager.submit(task_name, work, on_success=completed, on_failure=failed)
+    except Exception:
+        host._automatic_sync_running = False
+        _LOG.warning("%s could not be queued", task_name, exc_info=True)
+        return False
     return True
+
+
+# At most one playback-stop sync a minute: a listener who stops and starts an
+# episode repeatedly must not hit a shared folder (often a cloud folder) each time.
+STOP_SYNC_MIN_INTERVAL_S = 60.0
+
+
+def sync_when_playback_stops(host: Any, state: Any) -> bool:
+    """The "sync when playback stops" setting, driven by the player's state changes.
+
+    Called from the podcast controller's state callback on the UI thread. It
+    acts only on the transition from something playing, loading or paused into
+    STOPPED (an episode ended, or the listener stopped it), never on a repeated
+    STOPPED, and never on an error. Whether the setting is on is
+    :func:`sync_in_background`'s question; the work runs on the task manager and
+    failures are logged and spoken once through the host's announcement service.
+    """
+    from quill.ui.podcasts.player_controller import PodcastPlayerState
+
+    now = getattr(state, "state", None)
+    previous = getattr(host, "_places_player_state_seen", None)
+    host._places_player_state_seen = now
+    if now is not PodcastPlayerState.STOPPED or previous in (None, PodcastPlayerState.STOPPED):
+        return False
+    if previous is PodcastPlayerState.ERROR:
+        return False
+    clock = time.monotonic()
+    last = getattr(host, "_places_stop_sync_at", None)
+    if last is not None and clock - last < STOP_SYNC_MIN_INTERVAL_S:
+        return False
+    started = sync_in_background(host)
+    if started:
+        host._places_stop_sync_at = clock
+    return started

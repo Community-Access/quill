@@ -103,6 +103,9 @@ class PodcastsMixin(
 
             prefetch(self)
         self._maybe_surface_podcast_status_cell(bool(state.title))
+        from quill.ui.sync_places_command import sync_when_playback_stops
+
+        sync_when_playback_stops(self, state)
         self._podcast_track_history(state)
         self._podcast_manage_playback_cache(state)
         self._refresh_statusbar()
