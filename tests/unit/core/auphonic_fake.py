@@ -35,6 +35,15 @@ changes or removes one track of an unstarted production. A finished production
 returns one file for each audio format its body asked for (a WAV for an
 audition), or an MP3 when it asked for none. Every route and field is a guess at
 Auphonic's, UNVERIFIED against a live account.
+
+Video (#2200, 2026-12-21), all UNVERIFIED: an upload is read from the client a
+block at a time and only its first :data:`KEPT_BODY_BYTES` are kept, so a test
+can send a very large sparse file; :attr:`Request.size` is the whole body's
+length and :attr:`FakeAuphonic.largest_read` the largest block the client's
+body handed over in one read. A production asked for ``{"format": "video"}`` returns one
+video named after the upload's ending; with :attr:`FakeAuphonic.preset_video`
+a production whose upload was a video returns one even when its body asked for
+no outputs (a preset that makes video), beside the usual MP3.
 """
 
 from __future__ import annotations
@@ -52,6 +61,10 @@ import pytest
 from quill.core.publish import auphonic
 
 DONE = 3
+#: How much of a streamed request body is kept for the tests to read.
+KEPT_BODY_BYTES = 1024 * 1024
+_READ_BLOCK = 64 * 1024
+_VIDEO_ENDINGS = ("mp4", "m4v", "mov", "mkv", "webm", "avi")
 MINIMUM_HOURS = 180 / 3600
 
 
@@ -61,6 +74,8 @@ class Request:
     url: str
     body: bytes | None
     auth: str
+    #: The whole body's length (``body`` holds only its start when it is large).
+    size: int = 0
 
     @property
     def path(self) -> str:
@@ -118,6 +133,8 @@ class Production:
     uuid: str
     body: dict[str, Any]
     uploads: list[str] = field(default_factory=list)
+    #: The file name of every upload, in order (``uploads`` holds the form fields).
+    filenames: list[str] = field(default_factory=list)
     started: bool = False
     polls: int = 0
 
@@ -149,6 +166,11 @@ class FakeAuphonic:
     detail_extra: dict[str, Any] = field(default_factory=dict)
     #: Preset uuids a DELETE removed. Quill must never put anything here.
     deleted: list[str] = field(default_factory=list)
+    #: A production whose upload was a video returns a video although its body
+    #: asked for no outputs: a preset that makes one.
+    preset_video: bool = False
+    #: The largest block a streamed request body handed over in one read.
+    largest_read: int = 0
     _count: int = 0
 
     # -- test controls -------------------------------------------------------------
@@ -168,10 +190,26 @@ class FakeAuphonic:
 
     def _urlopen(self, request: Any, **_kwargs: Any) -> _Reply:
         data = request.data
+        size = len(data) if isinstance(data, bytes) else 0
         if data is not None and not isinstance(data, bytes):
-            data = b"".join(iter(lambda: data.read(4096), b""))
+            # Streamed like http.client would: block by block, never all at once,
+            # and only the start is kept (a video is far larger than memory wants).
+            kept = bytearray()
+            while True:
+                block = data.read(_READ_BLOCK)
+                self.largest_read = max(self.largest_read, len(block))
+                if not block:
+                    break
+                size += len(block)
+                if len(kept) < KEPT_BODY_BYTES:
+                    kept.extend(block[: KEPT_BODY_BYTES - len(kept)])
+            data = bytes(kept)
         seen = Request(
-            request.get_method(), request.full_url, data, request.get_header("Authorization", "")
+            request.get_method(),
+            request.full_url,
+            data,
+            request.get_header("Authorization", ""),
+            size,
         )
         self.requests.append(seen)
         path = seen.path
@@ -188,6 +226,8 @@ class FakeAuphonic:
         if seen.method == "GET" and seen.url.startswith("https://auphonic.com/download/"):
             if seen.url.endswith(".zip"):
                 return _Reply(self._zip_for(seen.url.rsplit("/", 1)[-1].split(".")[0]))
+            if seen.url.rsplit(".", 1)[-1] in _VIDEO_ENDINGS:
+                return _Reply(b"fake-video-bytes")
             return _Reply(b"fake-audio-bytes")
         if any(re.search(pattern, path) for pattern in self.malformed):
             return _Reply(b"<html>not json</html>")
@@ -240,8 +280,9 @@ class FakeAuphonic:
         if match:
             production = self.productions[match.group(1)]
             if match.group(2) == "upload":
-                names = re.findall(rb'name="([^"]+)"; filename=', req.body or b"")
-                production.uploads += [n.decode() for n in names]
+                names = re.findall(rb'name="([^"]+)"; filename="([^"]*)"', req.body or b"")
+                production.uploads += [n.decode() for n, _f in names]
+                production.filenames += [f.decode() for _n, f in names]
             else:
                 if self.credits is not None and self.credits < MINIMUM_HOURS:
                     raise urllib.error.HTTPError(
@@ -304,6 +345,21 @@ class FakeAuphonic:
             if isinstance(w, dict) and w.get("format") in {"wav", "flac", "opus", "aac", "mp3"}
         ]
         files: list[dict[str, Any]] = []
+        asked = [w.get("format") for w in production.body.get("output_files", []) if w]
+        sent = [
+            n.rsplit(".", 1)[-1].lower() for n in getattr(production, "filenames", []) if "." in n
+        ]
+        ending = next((e for e in sent if e in _VIDEO_ENDINGS), "")
+        if "video" in asked or (self.preset_video and ending and not asked):
+            ending = ending or "mp4"
+            files.append({
+                "format": "video",
+                "ending": ending,
+                "filename": f"{production.uuid}.{ending}",
+                "download_url": f"https://auphonic.com/download/{production.uuid}.{ending}",
+            })
+        if asked == ["video"]:
+            return files
         for fmt in wanted_audio or ["mp3"]:
             ending = "m4a" if fmt == "aac" else fmt
             files.append({

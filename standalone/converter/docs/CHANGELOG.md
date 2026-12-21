@@ -37,6 +37,16 @@ everything it had is part of 1.0.0, along with everything below.
   productions. Auphonic's report fields have not yet been checked against a real
   account.
 
+- **Video through Auphonic (beta).** Process with Auphonic now sends a video
+  file whole, picture and sound, as a separate production, instead of refusing
+  it. The **Send to Auphonic?** window says that the video itself is uploaded,
+  how large each one is and at least how much credit it uses, and that
+  Auphonic's terms decide how long it is kept; Cancel is still its default.
+  **Output format** gains **Video, with the processed sound** when a video is
+  queued. The upload is streamed and can be stopped, a file over 8 GB is
+  refused before anything is sent, and Work Waiting and Production History say
+  which productions were videos. A multitrack production still takes sound
+  files only. Video has not yet been checked against a real Auphonic account.
 - **Multitrack Tracks for Auphonic (beta).** In Process with Auphonic, a
   multitrack production now has a **Multitrack Tracks...** button (Alt+L): put
   the tracks in order (Alt+Up and Alt+Down), rename, remove or add them, set
