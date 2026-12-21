@@ -23,6 +23,7 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from quill.core import bookmark_anchors
@@ -149,6 +150,8 @@ def _near(marks: list[MediaBookmark], position_ms: int) -> MediaBookmark | None:
 def _position(value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return 0
+    if isinstance(value, float) and not math.isfinite(value):
+        return 0  # a player reporting nan/inf is "no position", not a crash (#2929)
     return max(0, int(value))
 
 

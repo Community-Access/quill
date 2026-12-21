@@ -226,7 +226,8 @@ def _format_structured_text(raw_text: str, suffix: str) -> tuple[str, dict[str, 
     source_kind, engine, formatter = entry
     try:
         text = formatter(raw_text)  # type: ignore[operator]
-    except (ValueError, SyntaxError, csv.Error, UnsafeXMLError) as exc:
+    except (ValueError, SyntaxError, RecursionError, csv.Error, UnsafeXMLError) as exc:
+        # RecursionError is JSON nested too deep to parse (#4697 row 76);
         # ValueError covers json.JSONDecodeError and tomllib.TOMLDecodeError;
         # SyntaxError covers ElementTree's ParseError; csv.Error covers delimited
         # parsing; UnsafeXMLError is an XML file declaring entities or a DTD, which
@@ -259,6 +260,8 @@ def _format_delimited(text: str, delimiter: str) -> str:
 
 def _format_notebook(text: str) -> str:
     payload = json.loads(text)
+    if not isinstance(payload, dict):  # a list is JSON, not a notebook (#4697 row 76)
+        raise ValueError(f"a notebook is a JSON object, not a {type(payload).__name__}")
     cells = payload.get("cells", [])
     if not isinstance(cells, list):
         return "# Notebook\n\n(no cells)\n"

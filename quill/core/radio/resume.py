@@ -158,14 +158,19 @@ def stream_identity(url: str) -> str:
     over http once and https the next time, with a fresh CDN token each time --
     resolves to one entry. Everything else in the query is kept, because for
     plenty of services it *is* the identity.
+
+    An address that cannot be parsed (``http://[abc``, a port past 65535) gives
+    ``""``, the same "nothing to key on" an empty one does, so no position is
+    read, saved or forgotten for it (#3613, #4697). Dropping only the bad port
+    would key ``host:99999999`` as plain ``host`` and resume the wrong stream.
     """
     cleaned = (url or "").strip()
     if not cleaned:
         return ""
     try:
         parsed = urllib.parse.urlsplit(cleaned)
-    except ValueError:  # "http://[bad/" -- still a stable key, just not normalised
-        return cleaned.lower()
+    except ValueError:  # "http://[bad/" -- not an address
+        return ""
     kept = [
         (key, value)
         for key, value in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
@@ -175,7 +180,7 @@ def stream_identity(url: str) -> str:
     try:
         port = parsed.port
     except ValueError:  # an out-of-range port such as :99999
-        port = None
+        return ""
     if port and port not in (80, 443):
         host = f"{host}:{port}"
     return urllib.parse.urlunsplit(("", host, parsed.path, urllib.parse.urlencode(kept), ""))

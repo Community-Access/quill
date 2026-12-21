@@ -327,23 +327,21 @@ class PodcastsAppFrame(
             return
         if data[0] != "placeholder":
             return  # already filled
-        from quill.core.podcasts.sorting import listed_episodes, sort_episodes
+        from quill.core.podcasts.arrangements import tree_episodes
         from quill.ui.podcasts.library_tree_updates import row_key
 
         show = self._podcast_library.find_show(data[1])
         tree.DeleteChildren(item)
         if show is None:
             return
-        listed = listed_episodes(show)  # Hide Episode
-        ordered = sort_episodes(listed, "newest_first", limit=self._EPISODES_PER_SHOW_NODE)
-        for episode in ordered:
-            ep_item = tree.AppendItem(item, episode.title)
-            key = ("episode", f"{show.id}\x00{episode.guid}")
+        rows, hidden = tree_episodes(self._podcast_library, show, self._EPISODES_PER_SHOW_NODE)
+        for identity, label in rows:
+            ep_item = tree.AppendItem(item, label)
+            key = ("episode", identity)
             tree.SetItemData(ep_item, key)
             self.__dict__.setdefault("_cast_tree_episode_items", {})[row_key(self, ep_item)] = (
                 ep_item
             )
-        hidden = len(listed) - self._EPISODES_PER_SHOW_NODE
         if hidden > 0:
             more = tree.AppendItem(
                 item, f"{hidden} older episode(s) -- open the Podcast Manager to see them"
@@ -454,9 +452,7 @@ class PodcastsAppFrame(
         if code == wx.WXK_F2:
             self._on_library_rename_key()
             return
-        if code in (wx.WXK_UP, wx.WXK_DOWN) and event.AltDown():
-            self._on_library_move_show(-1 if code == wx.WXK_UP else 1)
-            return
+        # Row moves are handled before native menu accelerators in the frame hook.
         if code == wx.WXK_LEFT and not self._library_find_active():
             tree = self._shows_tree
             item = tree.GetSelection()
@@ -667,7 +663,7 @@ class PodcastsAppFrame(
             return
         self._tree_reload_pending = False
         self._tree_reload_keep_key = None
-        if self._current_place == "podcasts":
+        if self._current_place == "podcasts" and not getattr(self, "_place_opened_show_id", ""):
             # This already rebuilds the visible tree. Reloading it separately
             # first did the same native work twice for every list action.
             self._reload_library_tree(keep_key=keep_key)

@@ -200,10 +200,12 @@ from quill.core.snippets import (
     extract_placeholders,
     find_snippet_by_trigger,
     load_snippet_library,
+    merge_imported_snippets,
     merge_starter_pack,
     render_snippet,
     save_snippet_library,
     search_snippets,
+    snippet_import_conflicts,
     starter_pack_names,
 )
 from quill.core.sound_events import SoundEvent
@@ -381,7 +383,7 @@ from quill.ui.main_frame_magical import MagicalTierMixin
 from quill.ui.main_frame_mastodon_social import MastodonSocialMixin
 from quill.ui.main_frame_media_player import MediaPlayerMixin
 from quill.ui.main_frame_media_sleep_timer import MediaSleepTimerMixin
-from quill.ui.main_frame_menu import MenuBuilderMixin
+from quill.ui.main_frame_menu import MenuBuilderMixin, _tray_slot_accel
 from quill.ui.main_frame_menu_bindings import MenuBindingsMixin
 from quill.ui.main_frame_menu_editor import (
     _TOP_MENU_DEFS,
@@ -2371,6 +2373,12 @@ class MainFrame(
         self._ipc_timer = timer
 
     def _on_ipc_timer(self, _event: object) -> None:
+        # A Send to / second-launch request must not open a file, start OCR or
+        # start reading under a dialog the listener is answering. Leave the
+        # queue untouched (drain_open_requests is what consumes it) so the
+        # request is dispatched on the first poll after the dialog closes.
+        if len(modal_stack.stack_of(self)):
+            return
         requests = drain_open_requests()
         if not requests:
             return
@@ -2508,8 +2516,17 @@ class MainFrame(
             and self._run_chord_through_registry("Ctrl+K")
         ):
             return
-        if event.ControlDown() and event.ShiftDown() and event.GetKeyCode() in (ord("O"), ord("o")):
-            self.open_outline_navigator()
+        # Ctrl+Shift+O is not special here: Outline is a command like any other,
+        # so its chord comes from the keymap (and a keyboard pack, and the user's
+        # own binding) and is dispatched through the registry and its gates --
+        # the same route as Ctrl+K above. Whatever is bound to the chord now runs.
+        if (
+            event.ControlDown()
+            and event.ShiftDown()
+            and not event.AltDown()
+            and event.GetKeyCode() in (ord("O"), ord("o"))
+            and self._run_chord_through_registry("Ctrl+Shift+O")
+        ):
             return
         f8_key = getattr(wx, "WXK_F8", None)
         if (
@@ -3045,13 +3062,11 @@ class MainFrame(
             menu.Append(spell_id, self._menu_label("Spell Check...", "tools.spell_check_dialog"))
             menu.Append(
                 next_spell_id,
-                self._menu_label("Next Misspelling\tCtrl+F7", "tools.next_misspelling"),
+                self._menu_label("Next Misspelling", "tools.next_misspelling"),
             )
             menu.Append(
                 prev_spell_id,
-                self._menu_label(
-                    "Previous Misspelling\tCtrl+Shift+F7", "tools.previous_misspelling"
-                ),
+                self._menu_label("Previous Misspelling", "tools.previous_misspelling"),
             )
             menu.Bind(wx.EVT_MENU, lambda _e: self.open_spell_check_dialog(), id=spell_id)
             menu.Bind(wx.EVT_MENU, lambda _e: self.next_misspelling(), id=next_spell_id)
@@ -6638,7 +6653,7 @@ class MainFrame(
         menu = wx.Menu()
         show_id = wx.NewIdRef()
         exit_id = wx.NewIdRef()
-        menu.Append(show_id, "Show Quill")
+        menu.Append(show_id, "Show &Quill")
         menu.Bind(wx.EVT_MENU, lambda _e: self._restore_from_tray(), id=show_id)
         if self._feature_enabled("core.abbreviations"):
             menu.AppendSeparator()
@@ -6648,8 +6663,12 @@ class MainFrame(
             for n, slot in tray.all_slots():
                 if not slot.is_empty():
                     has_any = True
-                    label_part = f" ({slot.label})" if slot.label else ""
-                    item_label = f"&{n}.{label_part} {slot.preview(50)}"
+                    # The slot number is the only mnemonic: what the user typed
+                    # (a label, copied text) is shown literally.
+                    label_part = f" ({escape_mnemonic(slot.label)})" if slot.label else ""
+                    item_label = (
+                        f"{_tray_slot_accel(n)}.{label_part} {escape_mnemonic(slot.preview(50))}"
+                    )
                     slot_id = wx.NewIdRef()
                     ct_sub.Append(slot_id, item_label)
                     menu.Bind(
@@ -6670,8 +6689,8 @@ class MainFrame(
             sticky_id = wx.NewIdRef()
             new_sticky_id = wx.NewIdRef()
             menu.AppendSeparator()
-            menu.Append(sticky_id, "Sticky Notes...")
-            menu.Append(new_sticky_id, "New Sticky Note...")
+            menu.Append(sticky_id, "&Sticky Notes...")
+            menu.Append(new_sticky_id, "&New Sticky Note...")
             menu.Bind(wx.EVT_MENU, lambda _e: self.manage_sticky_notes(), id=sticky_id)
             menu.Bind(wx.EVT_MENU, lambda _e: self.create_sticky_note(), id=new_sticky_id)
         if self._feature_enabled("core.radio"):
@@ -6681,7 +6700,7 @@ class MainFrame(
             menu.AppendSeparator()
             self._build_podcast_tray_menu(menu)
         menu.AppendSeparator()
-        menu.Append(exit_id, "Exit Quill")
+        menu.Append(exit_id, "E&xit Quill")
         menu.Bind(wx.EVT_MENU, lambda _e: self._exit_from_tray(), id=exit_id)
         self._tray_icon.PopupMenu(menu)
         menu.Destroy()
@@ -9760,9 +9779,12 @@ class MainFrame(
             if chosen is None:
                 preview.SetValue("")
                 return
-            quillin_name, _qid, entry = chosen
+            _quillin_name, _qid, entry = chosen
+            # Text only. The list already says the selected row (name and
+            # Quillin), so announcing it again doubled every arrow press, and
+            # the call before ShowModal spoke before the dialog existed
+            # (GATE-13). The preview is one Tab away.
             preview.SetValue(entry.body)
-            self._announce(f"{entry.name} from {quillin_name}")
 
         chooser.Bind(wx.EVT_LISTBOX, lambda _e: refresh_preview())
         insert_button.SetDefault()
@@ -12319,7 +12341,10 @@ class MainFrame(
             def _make_text(value: str, accessible_name: str, multiline: bool) -> wx.TextCtrl:
                 style = wx.TE_MULTILINE if multiline else 0
                 ctrl = wx.TextCtrl(
-                    dialog, value=value, style=style, size=(-1, 90) if multiline else (-1, -1)
+                    dialog,
+                    value=value,
+                    style=style,
+                    size=dip_size(dialog, -1, 90) if multiline else wx.DefaultSize,
                 )
                 ctrl.SetName(accessible_name)
                 set_spoken_name(ctrl, accessible_name)
@@ -12485,15 +12510,33 @@ class MainFrame(
             if not incoming.snippets:
                 self._set_status("No snippets found in selected file")
                 return
-            by_id = {snippet.id: snippet for snippet in self._snippet_library.snippets}
-            for snippet in incoming.snippets:
-                by_id[snippet.id] = snippet
-            self._snippet_library = SnippetLibrary(
-                version=self._snippet_library.version,
-                snippets=sorted(by_id.values(), key=lambda item: item.name.lower()),
+            conflicts = snippet_import_conflicts(self._snippet_library, incoming)
+            replace_existing = False
+            if conflicts:
+                # Same-id snippets used to overwrite silently (#4690 row 17).
+                prompt = wx.MessageDialog(
+                    self.frame,
+                    f"{len(conflicts)} imported snippet(s) have the same ID as snippets "
+                    "you already have but different content.\n\n"
+                    "Yes replaces yours with the imported versions.\n"
+                    "No keeps yours and imports only the new snippets.\n"
+                    "Cancel imports nothing.",
+                    "Import snippet library",
+                    style=wx.YES_NO | wx.CANCEL | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                )
+                with prompt:
+                    answer = self._show_modal_dialog(prompt, "Import snippet library conflicts")
+                if answer == wx.ID_CANCEL:
+                    self._set_status("Snippet import cancelled")
+                    return
+                replace_existing = answer == wx.ID_YES
+            self._snippet_library = merge_imported_snippets(
+                self._snippet_library, incoming, replace_existing=replace_existing
             )
             self._save_snippets()
-            self._set_status(f"Imported {len(incoming.snippets)} snippet(s).")
+            kept = len(conflicts) if conflicts and not replace_existing else 0
+            note = f" ({kept} existing kept)" if kept else ""
+            self._set_status(f"Imported {len(incoming.snippets) - kept} snippet(s){note}.")
             return
         if action == 4:
             with wx.FileDialog(
@@ -12859,7 +12902,7 @@ class MainFrame(
         root.Add(scroll, 1, wx.ALL | wx.EXPAND, 8)
         root.Add(detail_caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         root.Add(detail, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
-        root.SetItemMinSize(detail, (-1, 90))
+        root.SetItemMinSize(detail, dip_size(dialog, -1, 90))
         buttons = dialog.CreateButtonSizer(wx.OK)
         if buttons is not None:
             ok_button = dialog.FindWindowById(wx.ID_OK)

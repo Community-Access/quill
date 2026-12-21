@@ -184,6 +184,11 @@ def _list(value: Any) -> list[str]:
 
 def entry_summary(entry: Mapping[str, Any]) -> str:
     """ "pip in / and /docs, weekly on Monday at 09:00, up to 5 pull requests, labels x"."""
+    if not isinstance(entry, Mapping):
+        # A hand-written file can hold "- pip" or "- 5" under updates (#4697).
+        # The row stays (the list is indexed by position, and dropping it would
+        # lose it on save); it says what is wrong, as check_config does.
+        return "not a set of keys; edit the source to fix this entry"
     ecosystem = str(entry.get("package-ecosystem") or "no ecosystem")
     places = _list(entry.get("directories")) or _list(entry.get("directory"))
     parts = [f"{ecosystem} in {' and '.join(places) if places else 'no directory'}"]
@@ -209,7 +214,8 @@ def entry_summary(entry: Mapping[str, Any]) -> str:
     if labels:
         parts.append("labels " + ", ".join(labels))
     for key, word in (("groups", "group"), ("ignore", "ignore rule")):
-        count = len(entry.get(key) or ())
+        listed = entry.get(key)
+        count = len(listed) if isinstance(listed, (list, dict)) else 0
         if count:
             parts.append(f"{count} {word}{'s' if count != 1 else ''}")
     return ", ".join(parts)

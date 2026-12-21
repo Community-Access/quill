@@ -593,8 +593,8 @@ The list starts in the order most people find useful. You are not most people.
 If you live in the Play Queue and rarely open the Inbox, put the Play Queue at
 the top. Go to the Places list, arrow to a place, and then:
 
-- **Alt+Shift+Up** and **Alt+Shift+Down** move it, and Cast says where it
-  went: "Continue Listening moved to first."
+- **Alt+Up** and **Alt+Down** move it one place. **Alt+Shift+Up** and
+  **Alt+Shift+Down** still work. Cast gives the new position once.
 - **Delete** hides a place you never use. Its key still works, and Ctrl+Z
   brings it back straight away.
 - **F2** gives it your own name. Call the Inbox "Morning pile" if you like.
@@ -602,8 +602,8 @@ the top. Go to the Places list, arrow to a place, and then:
 - **The Applications key** (or Shift+F10) opens a menu of what the whole place
   can do, such as Clear Entire Queue in the Play Queue or Mark All as Played
   in the Inbox. The same menu has **Rename This Place...**, **Hide This
-  Place**, **Move Up** and **Move Down**, in case you forget the keys, and
-  **Places...** at the bottom for the whole list at once. On a list of
+  Place**, **Arrange** for moving one place and **Places...** for the
+  whole list at once. On a list of
   episodes, such as the Inbox or the Play Queue, it also has **Choose
   Columns...**, which Chapter 6, Making Cast yours, explains.
 
@@ -801,8 +801,8 @@ through the podcasts you follow. In the tree:
 - **F2** renames a folder.
 - **Alt+Up** and **Alt+Down** move a podcast or folder into your own order.
 - **Shift+F10** opens the menu for the row you are on. On a podcast it has
-  **Play Next Episode**, Add to Favorites, Move to Folder, **Move Up in Custom
-  Order** and **Move Down in Custom Order**, Download All Episodes, Remove
+  **Play Next Episode**, Add to Favorites, Move to Folder, **Arrange**,
+  Download All Episodes, Remove
   All Downloads, Remove All Episodes, Feed Credentials for a private feed,
   Unfollow and New Folder. On a folder it has **Rename Folder...**, Delete
   Folder, New Folder and Add Podcast. On an episode inside an open podcast it
@@ -3017,21 +3017,71 @@ folders inside it. Press Shift+F10 on one for:
   podcast in it and starts playing. One from each keeps the queue a sensible
   length.
 - **Add All to Queue**, for every unplayed episode in it.
-- **Move Up** and **Move Down**, which move the folder among its neighbours.
-  Cast tells you where it is now, such as "News, 2 of 5".
+- **Arrange** moves the folder among its neighbours. Cast tells you the
+  new position, such as "News, 2 of 5".
 - **Export This Folder as OPML...**, to share one folder and what is inside
   it with another computer or another person.
 
 If you would rather be walked through it, Help > Tutorials has a lesson called
 **Arrange a library that has grown**.
 
+#### Arrange a place, podcast or folder
+
+Start on the row in Places or in the Podcasts tree. Press **Shift+F10**
+and open **Arrange**, or use **View > Arrange**. Every move keeps the
+row selected. The next arrow takes you to its new neighbour. Cast saves
+your order with your library.
+
+- **Alt+Up** or **Alt+Down** moves one step. **Alt+Home** goes to the top
+  and **Alt+End** to the bottom.
+- For a long list, press **Alt+Shift+Home** for **Move to Position...**.
+  Choose **Top**, **Bottom** or **Position number**. For a number, press
+  Tab, replace the selected number and press Enter. Count visible rows
+  from one, within the same parent. Escape keeps your place and order.
+  Choosing the current number also leaves the order alone.
+- To find the destination by listening, press **Ctrl+X** on a row.
+  Nothing leaves the list or goes onto the clipboard. Arrow to another
+  row and press **Ctrl+V** to drop after it or **Ctrl+Shift+V** to drop
+  before it. **Escape** cancels a pickup. In the tree you can expand
+  another folder and drop beside a row inside it. To move a podcast into
+  an empty folder, use **Move to Folder...** without picking it up.
+
+For example, pick up Downloads, arrow to Inbox and press Ctrl+V.
+Cast tells you where Downloads landed. Hidden and disabled places do
+not count. In a text field the usual Cut and Paste keys still edit text.
+
+#### Pin to Top and undo an arrangement
+
+Choose a single place, folder, podcast in a folder, episode under a podcast,
+playlist, Personal Audio recording or Continue Listening item. Press
+**Alt+Shift+End** or press **Shift+F10**, open **Arrange** and choose **Pin to Top**. The row says
+**pinned**. It stays above the sorted rows when you change the sort. Use
+the same key or choose **Unpin** to put it back among the ordinary rows.
+
+Try pinning two podcasts. On the second, press **Alt+Up**. It becomes the
+first pinned podcast. The move keys, numbered positions and drops work
+within the pinned or ordinary group. To drop a pinned podcast in a
+different folder, unpin it first. A podcast shown in two folders can be
+pinned in just one. An episode under a podcast and its row in Continue
+Listening can also be pinned separately.
+
+With focus in that list, press **Ctrl+Z** or choose **Undo Arrange**.
+You can take back a move, pin, unpin, hide or rename during this session.
+After a removal, Ctrl+Z still brings back the removed item first. In an
+edit box it undoes typing. Pressing Escape in a dialog leaves the list
+as it was.
+
+Pinning changes where a row appears. To keep files during automatic
+cleanup, choose **Settings for This Podcast > Storage > Keep downloads**.
+You can still remove a downloaded copy yourself.
+
 #### Choosing the order of your podcasts
 
 View > **Sort Podcasts** offers **Ascending (A to Z)**, **Descending (Z to
 A)**, or **Custom Order**, and the menu always shows which one is in use.
-Custom Order is the one you build yourself. The first time you press Alt+Up
-or Alt+Down in the Podcasts place, Cast switches to Custom Order for you,
-starting from the order you were looking at, so nothing jumps around.
+The first move in the Podcasts tree starts Custom Order from the rows
+you see, even in descending order. Picking up a row alone leaves sorting
+unchanged. Only a drop in another branch changes the parent.
 
 #### Choosing how the library looks
 
@@ -3083,11 +3133,47 @@ never leaves any out.
 
 ### Keeping your favourites close
 
-Some podcasts you reach for every day. Select one and press **Add to
-Favorites** (Alt+F), or choose it on the podcast's menu, and it appears in
-the **Favorites** place (Alt+Shift+V). Enter on a favourite opens its
-episodes right there, and Backspace brings you back. Delete takes a podcast
-out of Favorites, and you still follow it.
+For the podcast that is playing, use **Add to Favorites** in the main
+window. To work with the **selected row**, choose a podcast or an episode
+and press **Alt+Shift+G**. Press it again to remove that favorite. These
+commands are also on the row's menu under **Arrange**.
+
+Open **Favorites** with **Alt+Shift+V**. Press Enter on a podcast to open
+its episodes, then Backspace to return. Enter on an episode plays it.
+Use the same move and pin keys as in Places to put favorites in your
+own order. Delete on a favorite takes it out of this list. You still
+follow the podcast, and your saved position and files stay in place.
+
+#### Make a collection for a trip
+
+1. Choose a podcast or an episode. Personal Audio recordings work too.
+   Press **Alt+Shift+M**. Choose **New Collection**, type **For the car**
+   and press Enter. Escape at either prompt leaves the list unchanged.
+2. On another item, press **Alt+Shift+M** and choose **For the car**.
+3. In Favorites, press Enter on the collection. Use the Arrange keys
+   to put the items in order. Delete removes a member from this collection
+   only. Backspace returns to Favorites.
+
+#### Put a shortcut in Places
+
+Press **Alt+Shift+L** on a folder, podcast, playlist or collection.
+A shortcut appears in Places. It always opens the current contents.
+Use F2 to rename the shortcut, Delete to hide it, or **View > Places**
+to show it again. Hiding it leaves the original alone.
+
+To save Find results, press **Ctrl+F**, type a name or phrase and press
+**Alt+Shift+L** in Find. Name the shortcut and press Enter. Cast
+looks for fresh matches in your library each time you open it. To save
+a filter, choose **Inbox**, **New Episodes**, **Continue Listening**,
+**Personal Audio** or **Downloads**. Choose a filter under **View > Show**.
+With focus on that place in Places, press **Alt+Shift+L** and name it.
+
+Move **For the car** to the first position with **Alt+Home**. If there
+are pinned places, pin it first with **Alt+Shift+End**. Press **Alt+1**
+to return there, then Tab to the content. **Alt+1** through **Alt+9**
+follow the first nine places you can see, in order. Hidden places do
+not use a number. **Ctrl+1** through **Ctrl+9** keep their usual
+Window and Quick Actions commands.
 
 ### Settings for one podcast
 
@@ -4793,7 +4879,7 @@ when everything else is holding its tongue.
 saying goodbye. Set a number of weeks, and if nothing new arrives in that
 time, Cast tells you once. It never unfollows anything.
 
-**Never delete this podcast's downloads** (Storage). Keeps one podcast's
+**Keep downloads** (Storage). Keeps one podcast's
 downloads safe from every automatic cleanup, while the others carry on being
 tidied as usual.
 
@@ -6969,7 +7055,11 @@ nothing; type "back up" in the Command Palette instead and press Enter.
 | --- | --- |
 | Go into a place | Enter or Right Arrow |
 | Come back out | Backspace, or Left Arrow on the first row |
-| Move a place up or down | Alt+Shift+Up, Alt+Shift+Down |
+| Move a place up or down | Alt+Up, Alt+Down or Alt+Shift+Up, Alt+Shift+Down |
+| Move to top, bottom or position | Alt+Home, Alt+End or Alt+Shift+Home |
+| Pick up, drop after, drop before, cancel | Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape |
+| Pin to Top or Unpin | Alt+Shift+End |
+| Undo Arrange in the focused list | Ctrl+Z |
 | Hide a place | Delete |
 | Rename a place | F2 |
 | What the whole place can do | Applications key |
@@ -6984,6 +7074,10 @@ nothing; type "back up" in the Command Palette instead and press Enter.
 | Remove a folder, moving its podcasts out | Delete |
 | Rename a folder | F2 |
 | Move a podcast or folder in your own order | Alt+Up, Alt+Down |
+| Move to top, bottom or position | Alt+Home, Alt+End or Alt+Shift+Home |
+| Pick up, drop after, drop before, cancel | Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape |
+| Pin to Top or Unpin | Alt+Shift+End |
+| Undo Arrange in the focused list | Ctrl+Z |
 | Bring back an unfollowed podcast | Ctrl+Z |
 
 In Favorites, Enter opens a podcast's episodes and Backspace goes back. In
