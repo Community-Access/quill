@@ -142,6 +142,50 @@ def test_remove_forgets_the_provider(wx_app, store, monkeypatch) -> None:
         dialog.Destroy()
 
 
+@pytest.mark.parametrize("route", ["button", "window"])
+@pytest.mark.parametrize("answer", [wx.YES, wx.NO, wx.CANCEL])
+def test_each_close_route_preserves_the_save_or_discard_choice(
+    wx_app, store, monkeypatch, route, answer
+) -> None:
+    from quill.core.windows_dictation.cloud.credentials import secret_target
+    from quill.ui import speech_providers_dialog as page
+
+    dialog = page.SpeechProvidersDialog(None, {})
+    try:
+        _choose(dialog, "deepgram")
+        dialog._controls["key"].SetValue(_KEY)
+        asked: list[str] = []
+        ended: list[int] = []
+
+        def ask(message, *_args, **_kwargs):
+            asked.append(message)
+            return answer
+
+        monkeypatch.setattr(page, "show_message_box", ask)
+        monkeypatch.setattr(dialog, "IsModal", lambda: True)
+        monkeypatch.setattr(dialog, "EndModal", ended.append)
+        if route == "button":
+            button = dialog.FindWindowById(wx.ID_CANCEL, dialog)
+            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+            event.SetEventObject(button)
+            button.GetEventHandler().ProcessEvent(event)
+        else:
+            event = wx.CloseEvent(wx.wxEVT_CLOSE_WINDOW, dialog.GetId())
+            event.SetEventObject(dialog)
+            event.SetCanVeto(True)
+            dialog.GetEventHandler().ProcessEvent(event)
+            assert event.GetVeto() == (answer == wx.CANCEL)
+
+        assert asked == ["Save your changes to Deepgram?"]
+        assert ended == ([] if answer == wx.CANCEL else [wx.ID_CANCEL])
+        assert store.secrets.get(secret_target("deepgram", "key")) == (
+            _KEY if answer == wx.YES else None
+        )
+        assert dialog._dirty == (answer == wx.CANCEL)
+    finally:
+        dialog.Destroy()
+
+
 class _Settings:
     pass
 
