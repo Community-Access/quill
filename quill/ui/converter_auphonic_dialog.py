@@ -47,6 +47,7 @@ from quill.core.publish.auphonic_plan import (
     AuphonicChoices,
     PendingProduction,
 )
+from quill.core.publish.auphonic_preset_filter import only_mine
 from quill.core.publish.auphonic_video import format_rows, list_names
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
@@ -198,8 +199,16 @@ class AuphonicDialog(wx.Dialog):
             "preset you used last time is offered until then."
         )
         self._preset_ids: list[str] = []
-        self._fill_presets([], initial.preset_uuid, initial.preset_label)
         root.Add(self._preset, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        self._only_mine = wx.CheckBox(self, label="Show onl&y my presets")
+        self._only_mine.SetValue(initial.only_mine)
+        self._only_mine.SetHelpText(
+            "When checked, the Preset list leaves out the presets Auphonic supplies and "
+            "shows only the ones you saved. A preset you have already chosen stays in "
+            "the list. It is remembered for next time."
+        )
+        root.Add(self._only_mine, 0, wx.ALL, 8)
+        self._fill_presets([], initial.preset_uuid, initial.preset_label)
 
         self._processing = GroupedRadioBox(
             self,
@@ -252,9 +261,10 @@ class AuphonicDialog(wx.Dialog):
         extra_row = wx.BoxSizer(wx.HORIZONTAL)
         self._tags_btn = wx.Button(self, label="Tags, Cover and Chapter &Marks...")
         self._tags_btn.SetHelpText(
-            "Opens a window for an artist and album to tag every production with, a "
-            "cover image to upload with it, and, for one production, its chapter "
-            "marks. Nothing is sent from there."
+            "Opens a window for the programme information every production is sent "
+            "with (author, series, descriptions, episode number, website), a cover "
+            "image to upload with it, and, for one production, its chapter marks. "
+            "Nothing is sent from there."
         )
         self._more_btn = wx.Button(self, label="M&ore Options...")
         self._more_btn.SetHelpText(
@@ -303,6 +313,7 @@ class AuphonicDialog(wx.Dialog):
         self._more_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_more())
         self._tracks_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_tracks())
         self._presets_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_presets())
+        self._only_mine.Bind(wx.EVT_CHECKBOX, lambda _e: self.refilter_presets())
         self.Bind(wx.EVT_BUTTON, self._on_review, id=wx.ID_OK)
         self._mode.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
         self._processing.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
@@ -357,9 +368,23 @@ class AuphonicDialog(wx.Dialog):
 
         run_presets(self)
 
+    def refilter_presets(self) -> None:
+        """Show or hide Auphonic's own presets in the list; the selection stays."""
+        selected = max(0, self._preset.GetSelection())
+        wanted = self._preset_ids[selected] if selected < len(self._preset_ids) else ""
+        label = self._preset.GetString(selected) if wanted else ""
+        self._fill_presets(self._presets, wanted, label)
+        shown = len(self._preset_ids) - 1
+        if self._presets or self._filter_note:
+            noun = "preset" if shown == 1 else "presets"
+            self._announce(f"{shown} {noun} listed. {self._filter_note}".strip())
+
     def _fill_presets(self, presets: list[Any], wanted: str, wanted_label: str = "") -> None:
         labels = [_DEFAULT_PRESET]
         self._preset_ids = [""]
+        self._filter_note = ""
+        if self._only_mine.GetValue():
+            presets, self._filter_note = only_mine(presets, wanted)
         for preset in presets:
             self._preset_ids.append(str(getattr(preset, "uuid", "")))
             labels.append(str(getattr(preset, "name", "") or getattr(preset, "uuid", "")))
@@ -395,6 +420,7 @@ class AuphonicDialog(wx.Dialog):
             denoise=processing == QUICK_CLEANUP and self._denoise.GetValue(),
             output_format=self._formats[max(0, self._format.GetSelection())][0],
             title=self._title.GetValue().strip(),
+            only_mine=self._only_mine.GetValue(),
         )
 
     def _on_review(self, event: Any) -> None:

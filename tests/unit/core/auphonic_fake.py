@@ -159,6 +159,9 @@ class FakeAuphonic:
     tracks_zip: bytes | None = None
     #: A preset's saved settings by uuid (what ``GET /preset/{uuid}.json`` answers).
     preset_details: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: Preset uuids ``GET /presets.json`` marks ``is_supplied`` (Auphonic's own).
+    #: UNVERIFIED: the real list's marker, if any, is not documented.
+    supplied_presets: set[str] = field(default_factory=set)
     #: The account's own productions for ``GET /productions.json?limit=&offset=``
     #: (newest first), as ``(uuid, title, status)``; paged like the real list.
     account_productions: list[tuple[str, str, int]] = field(default_factory=list)
@@ -248,7 +251,13 @@ class FakeAuphonic:
             self.preset_details[uuid] = dict(body)
             return {"data": {"uuid": uuid, "preset_name": body.get("preset_name", "")}}
         if path == "/presets.json":
-            return {"data": [{"uuid": u, "preset_name": n} for u, n in self.presets]}
+            return {
+                "data": [
+                    {"uuid": u, "preset_name": n}
+                    | ({"is_supplied": u in self.supplied_presets} if self.supplied_presets else {})
+                    for u, n in self.presets
+                ]
+            }
         match = re.fullmatch(r"/preset/(\w+)\.json", path)
         if match:
             return self._preset(match.group(1), req)

@@ -26,6 +26,7 @@ from quill.core.publish import auphonic_video as video
 from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_fields import FieldPlan
 from quill.core.publish.auphonic_options import CustomProcessing
+from quill.core.publish.auphonic_programme import ProgrammeInfo
 from quill.core.publish.auphonic_sync import speaker_line
 from quill.core.publish.auphonic_tracks import (
     AuphonicTrackSettingsError,
@@ -103,6 +104,13 @@ class AuphonicChoices:
     tracks_zip: str = ""
     #: The fields set one by one over the preset; used when ``processing`` is ``FIELDS``.
     fields: FieldPlan = FieldPlan()
+    #: Short and long description, episode number and website (#2182). With ``artist``
+    #: (the author) and ``album`` (the series) these are the programme information:
+    #: session-only, never stored in settings or a preset.
+    programme: ProgrammeInfo = ProgrammeInfo()
+    #: List only the presets the person saved (Accessible Auphonic's "show only my
+    #: presets"); remembered between runs in the Converter's settings.
+    only_mine: bool = False
     #: The queued files that are videos, with their sizes and lengths. A video is
     #: uploaded whole, picture and sound (auphonic_video); not a choice, a fact
     #: about the queue that the confirmation and the run both need.
@@ -144,6 +152,9 @@ class PendingProduction:
     preset_label: str
     out_dir: str
     started: str = field(default_factory=lambda: time.strftime("%Y-%m-%d %H:%M"))
+    #: The programme information it was sent with, in plain lines (#2182); the
+    #: history keeps it so a past production shows what it carried.
+    programme: list[str] = field(default_factory=list)
     #: ``audio`` or ``video``: what was uploaded, so a resumed video production
     #: still saves its video result.
     kind: str = video.AUDIO
@@ -259,6 +270,8 @@ def problem(choices: AuphonicChoices, eligible: list[Path]) -> str:
         return choices.custom.problem()
     if choices.processing == FIELDS and choices.fields.problems():
         return choices.fields.problems()[0]
+    if choices.programme.problem():
+        return choices.programme.problem()
     return options.extras_problem(
         output_format=choices.output_format,
         second_format=choices.second_format,
@@ -340,6 +353,7 @@ def production_body(
     ):
         if typed or found:
             metadata[key] = typed or found
+    metadata.update(choices.programme.metadata())
     chapters = choices.chapters if choices.chapters is not None else source.chapters
     if chapters:
         body["chapters"] = [{"start": _clock(start), "title": name} for start, name in chapters]
@@ -526,6 +540,9 @@ def describe_details(choices: AuphonicChoices) -> list[str]:
     ]
     if typed:
         lines.append("Tags you typed, replacing the files' own: " + ", ".join(typed) + ".")
+    extra = choices.programme.describe()
+    if extra:
+        lines.append("Programme information: " + "; ".join(extra) + ".")
     if choices.cover:
         lines.append(f"Cover image uploaded with each production: {Path(choices.cover).name}.")
     if choices.chapters is not None:
@@ -560,6 +577,7 @@ def load_pending(path: Path) -> list[PendingProduction]:
         if not isinstance(row, dict) or not isinstance(row.get("uuid"), str):
             continue
         inputs = row.get("inputs")
+        prog = row.get("programme")
         records.append(
             PendingProduction(
                 uuid=str(row["uuid"]),
@@ -569,6 +587,7 @@ def load_pending(path: Path) -> list[PendingProduction]:
                 preset_label=str(row.get("preset_label", "")),
                 out_dir=str(row.get("out_dir", "")),
                 started=str(row.get("started", "")),
+                programme=[str(x) for x in prog] if isinstance(prog, list) else [],
                 kind=video.VIDEO if row.get("kind") == video.VIDEO else video.AUDIO,
             )
         )
@@ -597,3 +616,13 @@ def remove_pending(path: Path, production_uuid: str) -> None:
     kept = [r for r in records if r.uuid != production_uuid]
     if len(kept) != len(records):
         save_pending(path, kept)
+
+
+def programme_lines(choices: AuphonicChoices) -> list[str]:
+    """Every programme fact typed for a production, one plain line each (for the history)."""
+    lines = [
+        f"{label}: {value.strip()}"
+        for label, value in (("Author", choices.artist), ("Series or album", choices.album))
+        if value.strip()
+    ]
+    return [*lines, *choices.programme.describe()]

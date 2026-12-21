@@ -31,6 +31,7 @@ from typing import BinaryIO
 from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net_read import read_capped
+from quill.core.publish.auphonic_preset_filter import supplied_flag
 from quill.core.publish.auphonic_sync import production_notices
 from quill.core.safe_redirect import keep_credentials_here
 
@@ -126,6 +127,8 @@ class Preset:
 
     uuid: str
     name: str
+    #: True for an Auphonic-supplied preset, False for the person's own, None unsaid.
+    supplied: bool | None = None
 
 
 @dataclass(slots=True)
@@ -268,7 +271,8 @@ def list_presets(token: str) -> list[Preset]:
     entries = data.get("data")
     for entry in entries if isinstance(entries, list) else []:
         if isinstance(entry, dict) and entry.get("uuid"):
-            presets.append(Preset(uuid=str(entry["uuid"]), name=str(entry.get("preset_name", ""))))
+            name = str(entry.get("preset_name", ""))
+            presets.append(Preset(str(entry["uuid"]), name, supplied_flag(entry)))
     return presets
 
 

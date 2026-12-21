@@ -227,6 +227,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             processing=s.auphonic_processing,
             denoise=s.auphonic_denoise,
             output_format=s.auphonic_format,
+            only_mine=s.auphonic_only_mine,
         )
 
     def _remember_auphonic(self, choices: AuphonicChoices) -> None:
@@ -237,6 +238,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
         s.auphonic_mode, s.auphonic_processing = choices.mode, kept
         s.auphonic_preset, s.auphonic_preset_name = choices.preset_uuid, choices.preset_label
         s.auphonic_denoise, s.auphonic_format = choices.denoise, choices.output_format
+        s.auphonic_only_mine = choices.only_mine
         self._remember()
 
     # -- Auphonic Work Waiting --------------------------------------------------------

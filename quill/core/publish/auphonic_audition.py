@@ -287,3 +287,25 @@ def run_audition(
             aud, samples[:1], out_dir, details=lambda _p: SourceDetails(title=title)
         )
         return result.outcomes[0]
+
+
+#: How far Back and Forward move the playhead in the audition player.
+SEEK_STEP_MS = 10_000
+
+
+def seek_target(position_ms: int, length_ms: int, delta_ms: int) -> int:
+    """Where the playhead goes after moving *delta_ms*, never before 0 or past the end.
+
+    An unknown length (``0``) does not clamp the end: a player that has not
+    reported one yet must not be pinned to the start.
+    """
+    target = max(0, position_ms + delta_ms)
+    return min(target, length_ms) if length_ms > 0 else target
+
+
+def clock_words(ms: int) -> str:
+    """A playhead position as ``m:ss`` (``1:05``), or ``h:mm:ss`` past an hour."""
+    seconds = max(0, int(ms) // 1000)
+    hours, rest = divmod(seconds, 3600)
+    minutes, secs = divmod(rest, 60)
+    return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"

@@ -169,6 +169,7 @@ def _dialog(wx_app, tmp_path: Path, *, clock: Callable[[], float] = lambda: 0.0,
         "play": played.append,
         "stop_playing": lambda: stopped.append(1),
         "clock": clock,
+        "engine_factory": lambda *_a, **_k: None,  # the winsound fallback unless a test says
     }
     args.update(kwargs)
     dialog = ui.AuphonicAuditionDialog(None, **args)
@@ -303,6 +304,174 @@ def test_a_play_failure_is_said_not_raised(wx_app, tmp_path) -> None:
         dialog.finished(Outcome("x", SAVED, "Saved.", files=[wav]))
         dialog.play()
         assert dialog.said[-1] == "Could not play the audition: no sound device"
+    finally:
+        dialog.Destroy()
+
+
+class _Engine:
+    """A stand-in for the shared audio engine: it records what the window asks of it."""
+
+    def __init__(self, length_ms: int = 180_000, loads: bool = True) -> None:
+        self.calls: list[tuple[str, Any]] = []
+        self.position = 0
+        self.length = length_ms
+        self.loads = loads
+        self.callbacks: dict[str, Any] = {}
+
+    def load(self, path: str) -> bool:
+        self.calls.append(("load", path))
+        return self.loads
+
+    def play(self) -> None:
+        self.calls.append(("play", None))
+
+    def pause(self) -> None:
+        self.calls.append(("pause", None))
+
+    def stop(self) -> None:
+        self.calls.append(("stop", None))
+        self.position = 0
+
+    def seek(self, ms: int, *, resume: bool | None = None) -> None:
+        self.calls.append(("seek", ms))
+        self.position = ms
+
+    def close(self) -> None:
+        self.calls.append(("close", None))
+
+    def position_ms(self) -> int:
+        return self.position
+
+    def length_ms(self) -> int:
+        return self.length
+
+
+def _ready(wx_app, tmp_path: Path, engine: _Engine | None):
+    def factory(_parent: Any, **callbacks: Any) -> _Engine | None:
+        if engine is not None:
+            engine.callbacks = callbacks
+        return engine
+
+    dialog = _dialog(wx_app, tmp_path, engine_factory=factory)
+    dialog.begin()
+    wav = dialog._out_dir / "talk.wav"
+    wav.write_bytes(b"RIFF")
+    dialog.finished(Outcome("talk (audition)", SAVED, "Saved.", files=[wav]))
+    return dialog, wav
+
+
+def test_pause_holds_the_place_and_play_carries_on(wx_app, tmp_path) -> None:
+    engine = _Engine()
+    dialog, wav = _ready(wx_app, tmp_path, engine)
+    try:
+        assert ("load", str(wav)) in engine.calls
+        assert dialog._pause_btn.IsEnabled() and dialog._back_btn.IsEnabled()
+        dialog.play()
+        engine.position = 65_000
+        dialog.pause()
+        assert dialog.said[-1] == "Paused at 1:05 of 3:00."
+        assert [c for c, _ in engine.calls if c in {"play", "pause"}] == ["play", "pause"]
+        dialog.play()  # resumes: no reload, no seek back to the start
+        assert [c for c, _ in engine.calls].count("load") == 1
+        assert engine.position == 65_000
+        dialog.stop()
+        assert dialog.said[-1] == "Stopped." and ("stop", None) in engine.calls
+    finally:
+        dialog.Destroy()
+    assert ("close", None) in engine.calls
+
+
+def test_back_and_forward_move_ten_seconds_and_stay_inside_the_audition(wx_app, tmp_path) -> None:
+    engine = _Engine(length_ms=180_000)
+    dialog, _wav = _ready(wx_app, tmp_path, engine)
+    try:
+        engine.position = 4_000
+        dialog.seek(-10_000)
+        assert engine.position == 0 and dialog.said[-1] == "At 0:00 of 3:00."
+        dialog.seek(10_000)
+        assert engine.position == 10_000 and dialog.said[-1] == "At 0:10 of 3:00."
+        engine.position = 175_000
+        dialog.seek(10_000)
+        assert engine.position == 180_000 and dialog.said[-1] == "At 3:00 of 3:00."
+    finally:
+        dialog.Destroy()
+
+
+def test_the_seek_buttons_are_wired_to_ten_seconds(wx_app, tmp_path) -> None:
+    engine = _Engine()
+    dialog, _wav = _ready(wx_app, tmp_path, engine)
+    try:
+        engine.position = 30_000
+        dialog._forward_btn.Command(wx.CommandEvent(wx.wxEVT_BUTTON, dialog._forward_btn.GetId()))
+        assert engine.position == 40_000
+        dialog._back_btn.Command(wx.CommandEvent(wx.wxEVT_BUTTON, dialog._back_btn.GetId()))
+        assert engine.position == 30_000
+    finally:
+        dialog.Destroy()
+
+
+def test_pause_does_nothing_until_it_is_playing(wx_app, tmp_path) -> None:
+    engine = _Engine()
+    dialog, _wav = _ready(wx_app, tmp_path, engine)
+    try:
+        dialog.pause()
+        assert ("pause", None) not in engine.calls
+    finally:
+        dialog.Destroy()
+
+
+def test_without_an_audio_engine_pause_and_seek_are_dimmed_and_the_status_says_so(
+    wx_app, tmp_path
+) -> None:
+    dialog, wav = _ready(wx_app, tmp_path, None)
+    try:
+        assert dialog._play_btn.IsEnabled()
+        assert not (
+            dialog._pause_btn.IsEnabled()
+            or dialog._back_btn.IsEnabled()
+            or dialog._forward_btn.IsEnabled()
+        )
+        assert "Pause and seek are not available" in dialog._status.GetValue()
+        dialog.play()
+        assert dialog.played == [wav]  # the old player still plays it
+    finally:
+        dialog.Destroy()
+
+
+def test_an_engine_that_cannot_load_the_file_falls_back(wx_app, tmp_path) -> None:
+    engine = _Engine(loads=False)
+    dialog, _wav = _ready(wx_app, tmp_path, engine)
+    try:
+        assert not dialog._pause_btn.IsEnabled()
+        assert ("close", None) in engine.calls
+    finally:
+        dialog.Destroy()
+
+
+def test_the_end_of_the_audition_is_said_once(wx_app, tmp_path) -> None:
+    engine = _Engine()
+    dialog, _wav = _ready(wx_app, tmp_path, engine)
+    try:
+        dialog.play()
+        engine.callbacks["on_finished"]()
+        assert dialog.said[-1] == "The audition has finished."
+    finally:
+        dialog.Destroy()
+
+
+def test_the_transport_buttons_have_help_and_distinct_access_keys(wx_app, tmp_path) -> None:
+    dialog = _dialog(wx_app, tmp_path)
+    try:
+        buttons = (
+            dialog._play_btn,
+            dialog._pause_btn,
+            dialog._back_btn,
+            dialog._forward_btn,
+            dialog._stop_btn,
+        )
+        keys = [b.GetLabel().split("&")[1][0].lower() for b in buttons]
+        assert len(set(keys)) == len(keys) and "s" not in keys  # S is the Status label's
+        assert all(b.GetHelpText() for b in buttons)
     finally:
         dialog.Destroy()
 

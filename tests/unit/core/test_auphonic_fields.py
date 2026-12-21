@@ -144,6 +144,9 @@ def test_the_words_say_whose_value_each_field_is_and_what_it_replaces() -> None:
         "Noise reduction method: the preset's own setting (the preset does not say).",
         "Reverb reduction: the preset's own setting (the preset does not say).",
         "Breath reduction: the preset's own setting (the preset does not say).",
+        "Leveler strength: the preset's own setting (the preset does not say).",
+        "Loudness measurement: the preset's own setting (the preset does not say).",
+        "Hum reduction: the preset's own setting (the preset does not say).",
     ]
 
 
@@ -227,3 +230,37 @@ def test_every_field_name_sent_is_listed_with_how_it_was_checked() -> None:
         sent.update(item.payload(item.values[0][0]))
         sent.update(item.off or {})
     assert sent <= set(fields.FIELD_NAMES_STATUS)
+
+
+def test_hum_leveler_strength_and_loudness_method_send_their_own_fields() -> None:
+    plan = _plan(
+        hum=FieldChoice(SET, 50),
+        leveler_strength=FieldChoice(SET, 80),
+        loudness_method=FieldChoice(SET, "dialog"),
+    )
+    production, per_track = plan.algorithms(multitrack=False)
+    assert production == {"dehum": 50, "levelerstrength": 80, "loudnessmethod": "dialog"}
+    assert per_track == {}
+    master, track = plan.algorithms(multitrack=True)
+    assert master == {"loudnessmethod": "dialog"}
+    assert track == {"dehum": 50, "levelerstrength": 80}
+    assert "loudnesstype" not in {**master, **track}
+
+
+def test_the_new_fields_read_the_presets_value_in_words() -> None:
+    preset = {"dehum": 60, "levelerstrength": 40, "loudnessmethod": "rms"}
+    lines = _plan(hum=FieldChoice(SET, 0)).describe(preset)
+    assert "Hum reduction: Automatic, set by you, replacing the preset's 60 hertz." in lines
+    assert "Leveler strength: the preset's own setting (40 percent)." in lines
+    assert "Loudness measurement: the preset's own setting (rms)." in lines
+
+
+def test_leveler_strength_with_the_leveler_off_is_refused() -> None:
+    plan = _plan(leveler=FieldChoice(OFF), leveler_strength=FieldChoice(SET, 50))
+    assert plan.problems() == ["Leveler strength needs the leveler on, not off."]
+
+
+def test_hum_has_no_off_to_send() -> None:
+    assert _plan(hum=FieldChoice(OFF)).problems() == [
+        "Hum reduction has no off; choose a value or use the preset's."
+    ]
