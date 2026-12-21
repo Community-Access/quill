@@ -126,10 +126,22 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             return
         choices, token, remember, account = answer
         self._remember_auphonic(choices)
-        from quill.core.publish.auphonic_plan import confirmation_text
+        from quill.core.publish.auphonic_plan import confirmation_text, tracks_choose_settings
 
         dest = self._destination()
-        text = confirmation_text(choices, eligible, skipped, dest, account=account)
+        multitrack = choices.mode == "multitrack"
+        # The multitrack editor may have reordered, renamed, removed or added tracks.
+        files = list(choices.track_files) if multitrack and choices.track_files else eligible
+        text = confirmation_text(
+            choices,
+            files,
+            skipped,
+            dest,
+            account=account,
+            track_plan=choices.tracks
+            if multitrack and tracks_choose_settings(choices.tracks)
+            else None,
+        )
         if WORK_IN_PROGRESS:
             text = f"{WORK_IN_PROGRESS_NOTE}\n\n{text}"
         if not confirm(self, text):
@@ -140,7 +152,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
                 "Your Auphonic token could not be stored on this computer, so it is "
                 "used for this run only."
             )
-        count = len(eligible)
+        count = len(files)
         label = (
             f"Sending {choices.title} to Auphonic as one multitrack production"
             if choices.mode == "multitrack"

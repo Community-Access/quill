@@ -102,6 +102,24 @@ PURPOSES: dict[str, str] = {
         "plus a second output format and captions with a transcript. OK keeps "
         "them for this submission; nothing is sent from here."
     ),
+    "Multitrack Tracks": (
+        "The tracks of one Auphonic multitrack production, in the order they are "
+        "sent. Move them up and down, rename or remove them, add files, and open "
+        "Track Settings for the selected tracks or Final Mix Settings for the whole "
+        "mix. The summary at the bottom says in plain words what will be sent. OK "
+        "keeps the work for this submission; nothing is sent from here."
+    ),
+    "Track Settings": (
+        "How the selected tracks are mixed: role, gain, compression, leveler, "
+        "denoising, pan, speech or music and start offset. With several tracks "
+        "selected the first one's values are shown, and only the settings you change "
+        "are applied to all of them. Nothing is sent from here."
+    ),
+    "Final Mix Settings": (
+        "What belongs to the whole multitrack mix: loudness normalization, how "
+        "loudness is measured, the target, the peak limit, dual mono and whether the "
+        "tracks already start together. Nothing is sent from here."
+    ),
     "Auphonic Production History": (
         "Every production Quill Converter sent to Auphonic, newest first, kept on "
         "this computer: its status, its files and where its results went. Refresh "
