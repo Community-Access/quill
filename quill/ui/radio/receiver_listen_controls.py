@@ -16,7 +16,17 @@ import wx
 
 from quill.core.radio.receivers import RemoteReceiver, preview_tuning
 
-__all__ = ["ListenControls"]
+__all__ = ["ListenControls", "mode_choices_for"]
+
+_FM_MODES = ("FM", "AM", "USB", "LSB", "CW", "NFM")
+
+
+def mode_choices_for(receiver: RemoteReceiver) -> tuple[str, ...]:
+    """The receive modes to offer for *receiver*, from its protocol's adapter."""
+    from quill.io.receiver_adapters import adapter_for
+
+    adapter = adapter_for(receiver.receiver_type)
+    return adapter.modes if adapter is not None and adapter.modes else _FM_MODES
 
 
 class ListenControls:
@@ -28,8 +38,8 @@ class ListenControls:
         self.listen = wx.Button(panel, label="&Listen")
         self.stop = wx.Button(panel, label="Sto&p Listening")
         self.listen.SetHelpText(
-            "Play the highlighted receiver inside Radio. You are asked before the first "
-            "connection. Then Up and Down in the Frequency box tune it."
+            "Play the highlighted FM-DX or KiwiSDR receiver inside Radio. You are asked "
+            "before the first connection. Then Up and Down in the Frequency box tune it."
         )
         self.stop.SetHelpText("Stop listening to the receiver and release its connection.")
         row.Add(self.listen, 0, wx.ALL, 3)
@@ -64,20 +74,23 @@ class ListenControls:
         """The receiver with the access this session found out, when listening."""
         return self._session.receiver if self.live_for(receiver) else receiver
 
-    def apply(self, mhz: Any) -> None:
-        self._session.tune_to(mhz)
+    def apply(self, mhz: Any, mode: str | None = None) -> None:
+        self._session.tune_to(mhz, mode)
         self._show_dial()
 
     def live_preview(self, receiver: RemoteReceiver) -> Any:
         """A preview of the live dial position, for Save Preset while listening."""
         if not self.live_for(receiver) or self._session.dial is None:
             return None
-        return preview_tuning(self._session.receiver, self._session.dial.frequency_mhz)
+        mode = self._session.mode.upper() if self._session.mode else "FM"
+        return preview_tuning(self._session.receiver, self._session.dial.frequency_mhz, mode=mode)
 
     def _show_dial(self) -> None:
         dial = self._session.dial
         if dial is not None:
-            self._frequency.ChangeValue(f"{dial.frequency_mhz.normalize():f}")
+            self._frequency.ChangeValue(self._session.dial_text())
+            if self._session.khz_dial and self._session.mode:
+                self._dialog._mode.SetValue(self._session.mode.upper())
             self._frequency.SetInsertionPointEnd()
 
     def _on_key(self, event: Any) -> None:

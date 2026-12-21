@@ -57,6 +57,9 @@ def _live_session(receiver):
     session.listening = True
     session.receiver = receiver
     session.dial = SimpleNamespace(frequency_mhz=__import__("decimal").Decimal("99.1"))
+    session.dial_text.return_value = "99.1"
+    session.khz_dial = False
+    session.mode = ""
     return session
 
 
@@ -146,5 +149,42 @@ def test_arrows_do_nothing_when_not_listening_to_the_highlighted_receiver(wx_ses
     dialog._listen._on_key(event)
     session.step.assert_not_called()
     assert event.skipped
+    dialog.Destroy()
+    frame.Destroy()
+
+
+def test_a_kiwi_receiver_offers_shortwave_modes_and_reads_bare_numbers_as_khz(wx_session_app):
+    from decimal import Decimal
+    from unittest.mock import Mock
+
+    kiwi = RemoteReceiver(
+        identity="https://k.example",
+        name="K",
+        location="",
+        country="",
+        receiver_type=ReceiverType.KIWI_SDR,
+        address="https://k.example",
+        website="https://k.example",
+        source="t",
+    )
+    session = _live_session(kiwi)
+    session.khz_dial = True
+    session.mode = "usb"
+    session.dial_text.return_value = "7200"
+    frame = wx.Frame(None)
+    dialog = RadioReceiverDialog(frame, Mock(), announce=Mock(), session=session)
+    dialog._rows = (kiwi,)
+    dialog._results.Set(["K"])
+    dialog._results.SetSelection(0)
+    dialog._show_selected()
+    assert list(dialog._mode.GetStrings()) == [
+        "AM", "AMN", "SAM", "USB", "LSB", "CW", "CWN", "NBFM"
+    ]  # fmt: skip
+    dialog._mode.SetValue("LSB")
+    dialog._frequency.SetValue("7200")
+    dialog._apply_frequency()
+    session.tune_to.assert_called_once_with(Decimal("7.2"), "LSB")
+    assert dialog._frequency.GetValue() == "7200"
+    assert dialog._mode.GetValue() == "USB"  # the dial's own mode is shown after a tune
     dialog.Destroy()
     frame.Destroy()

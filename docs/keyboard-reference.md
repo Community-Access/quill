@@ -851,6 +851,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+9 | Internet Radio: Skip Sponsor Segments in YouTube Videos... | `radio.youtube_sponsorblock` |
 | Ctrl+Alt+Shift+A | Undo History... | `app.undo_history` |
 | Ctrl+Alt+Shift+D | Internet Radio: Download Preferences... | `radio.download_preferences` |
+| Ctrl+Alt+Shift+Delete | Previous Band | `radio.receiver_band_previous` |
+| Ctrl+Alt+Shift+Down | AM Step, 9 or 10 kHz | `radio.receiver_am_step` |
 | Ctrl+Alt+Shift+End | Highest Frequency | `radio.receiver_band_high` |
 | Ctrl+Alt+Shift+F | Upcoming... | `radio.upcoming` |
 | Ctrl+Alt+Shift+F10 | Export for Victor Reader Stream... | `radio.export_victor` |
@@ -862,11 +864,14 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+G | Internet Radio: Update Station Catalog | `radio.update_catalog` |
 | Ctrl+Alt+Shift+Home | Lowest Frequency | `radio.receiver_band_low` |
 | Ctrl+Alt+Shift+I | Recording Settings... | `radio.recording_settings` |
+| Ctrl+Alt+Shift+Insert | Next Band | `radio.receiver_band_next` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
 | Ctrl+Alt+Shift+Left | Tune Down | `radio.receiver_tune_down` |
 | Ctrl+Alt+Shift+N | Import My Setup... | `app.import_setup` |
 | Ctrl+Alt+Shift+O | Internet Radio: Choose Browse Sources... | `radio.browse_sources` |
 | Ctrl+Alt+Shift+P | Recent Problems... | `app.recent_problems` |
+| Ctrl+Alt+Shift+PageDown | Previous Mode | `radio.receiver_mode_previous` |
+| Ctrl+Alt+Shift+PageUp | Next Mode | `radio.receiver_mode_next` |
 | Ctrl+Alt+Shift+Right | Tune Up | `radio.receiver_tune_up` |
 | Ctrl+Alt+Shift+S | Internet Radio: Station Catalog Status... | `radio.catalog_status` |
 | Ctrl+Alt+Shift+Up | Transport.set speed | `radio.transport.set_speed` |

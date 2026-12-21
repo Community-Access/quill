@@ -167,12 +167,21 @@ def tuned_sentence(state: ReceiverLiveState, *, receiver_name: str = "") -> str:
     """
     if state.frequency_mhz is None:
         return "The receiver did not report a frequency."
-    parts = [format_frequency(state.frequency_mhz)]
+    if state.mode:
+        # A shortwave receiver: kHz and the mode, which is half of what a tune is.
+        from quill.core.radio.hf_dial import format_khz, mode_profile
+
+        profile = mode_profile(state.mode)
+        parts = [format_khz(state.frequency_mhz), profile.label if profile else state.mode]
+    else:
+        parts = [format_frequency(state.frequency_mhz)]
     if state.station_name:
         parts.append(state.station_name)
     if state.signal_dbm is not None:
-        # The server's unit (dBf or dBuV) varies and is not reported, so none is claimed.
-        parts.append(f"signal strength {state.signal_dbm.normalize():f}")
+        # FM-DX's unit (dBf or dBuV) varies and is not reported, so none is
+        # claimed; a receiver that does state one (Kiwi: dBm) says it.
+        unit = f" {state.signal_unit}" if state.signal_unit else ""
+        parts.append(f"signal strength {state.signal_dbm.normalize():f}{unit}")
     sentence = ", ".join(parts)
     if receiver_name:
         return f"Listening to {receiver_name}. {sentence}."

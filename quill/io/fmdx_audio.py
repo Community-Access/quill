@@ -52,6 +52,8 @@ __all__ = [
     "WINDOW_SECONDS",
     "FmDxAudioError",
     "FmDxAudioRelay",
+    "ReceiverAudioError",
+    "ReceiverAudioRelay",
     "fm_dx_audio_chunks",
 ]
 
@@ -66,8 +68,24 @@ _READ_TIMEOUT = 20.0
 Opener = Callable[[threading.Event], Iterator[bytes]]
 
 
-class FmDxAudioError(CodedError):
-    """The receiver's audio stream could not be opened or ended badly."""
+class ReceiverAudioError(CodedError):
+    """A remote receiver's audio stream could not be opened or ended badly.
+
+    The relay catches this base, so every protocol's audio errors (FM-DX, Kiwi)
+    end a stream the same way: a 502 to the player and a plain reason in
+    :attr:`FmDxAudioRelay.last_problem`.
+    """
+
+    code = "QUILL-IO-RADIO-RECEIVER-AUDIO"
+
+    def __str__(self) -> str:
+        # The message is a sentence for a listener ("All slots are busy."), so it
+        # is spoken as written; the code stays on the class for support triage.
+        return Exception.__str__(self)
+
+
+class FmDxAudioError(ReceiverAudioError):
+    """The FM-DX receiver's audio stream could not be opened or ended badly."""
 
     code = "QUILL-IO-RADIO-FMDX-AUDIO"
 
@@ -161,8 +179,18 @@ class _RelayHTTPServer(http.server.ThreadingHTTPServer):
 class FmDxAudioRelay:
     """Serve one receiver's audio on a loopback URL for Radio's player."""
 
-    def __init__(self, opener: Opener | None = None, *, clock: Callable[[], float] | None = None):
+    def __init__(
+        self,
+        opener: Opener | None = None,
+        *,
+        clock: Callable[[], float] | None = None,
+        content_type: str = "audio/mpeg",
+        extension: str = "mp3",
+    ):
         self._opener = opener
+        #: What the player is told it is receiving; FM-DX is MP3, a Kiwi is WAV.
+        self._content_type = content_type
+        self._extension = extension
         self._clock = clock or time.monotonic
         self._token = secrets.token_urlsafe(16)
         self._server: _RelayHTTPServer | None = None
@@ -192,7 +220,7 @@ class FmDxAudioRelay:
                 pass
 
             def _allowed(self) -> bool:
-                if self.path != f"/{relay._token}/receiver.mp3":
+                if self.path != f"/{relay._token}/receiver.{relay._extension}":
                     self.send_error(404)
                     return False
                 return True
@@ -200,7 +228,7 @@ class FmDxAudioRelay:
             def do_HEAD(self) -> None:
                 if self._allowed():
                     self.send_response(200)
-                    self.send_header("Content-Type", "audio/mpeg")
+                    self.send_header("Content-Type", relay._content_type)
                     self.end_headers()
 
             def do_GET(self) -> None:
@@ -219,7 +247,7 @@ class FmDxAudioRelay:
                         self.send_error(502, relay.last_problem)
                         return
                     self.send_response(200)
-                    self.send_header("Content-Type", "audio/mpeg")
+                    self.send_header("Content-Type", relay._content_type)
                     self.send_header("Cache-Control", "no-cache")
                     self.end_headers()
                     self.wfile.write(first)
@@ -229,7 +257,7 @@ class FmDxAudioRelay:
                         self.wfile.write(chunk)
                 except (BrokenPipeError, ConnectionResetError, OSError):
                     pass
-                except (FmDxAudioError, httpx.HTTPError) as error:
+                except (ReceiverAudioError, httpx.HTTPError) as error:
                     relay.last_problem = str(error) or "The receiver audio ended."
                     try:
                         self.send_error(502, "Receiver audio unavailable")
@@ -248,7 +276,7 @@ class FmDxAudioRelay:
         )
         self._thread.start()
         port = self._server.server_address[1]
-        return f"http://127.0.0.1:{port}/{self._token}/receiver.mp3"
+        return f"http://127.0.0.1:{port}/{self._token}/receiver.{self._extension}"
 
     def _admit(self) -> bool:
         """Count an upstream open; False when the backstop says no."""
@@ -279,3 +307,8 @@ class FmDxAudioRelay:
         if thread is not None:
             thread.join(timeout=2.0)
         self._opens.clear()
+
+
+#: The relay is protocol-neutral (it serves whatever bytes its opener yields);
+#: FM-DX was only the first caller, so the alias is the name new code uses.
+ReceiverAudioRelay = FmDxAudioRelay

@@ -3709,8 +3709,44 @@ With the window closed, use **Station > Receiver Dial**: **Tune Up**
 Frequency...** (Ctrl+Alt+Shift+1), and **Next Preset** (Ctrl+Alt+Shift+3) and
 **Previous Preset** (Ctrl+Alt+Shift+2) for presets you saved for that receiver.
 Press **Stop Listening**, or Radio's own Stop, to end the session and release
-the connection. Only FM-DX plays inside Radio so far; KiwiSDR and OpenWebRX
+the connection. FM-DX and KiwiSDR play inside Radio; OpenWebRX and WebSDR
 rows still open the receiver's website.
+
+**Listen inside Radio (KiwiSDR).** A KiwiSDR is a shortwave receiver that covers
+roughly 10 kHz to 30 MHz. Highlight one and press **Listen**; the same
+**Connect to Receiver** question is asked first and defaults to **Don't
+Connect**. Radio joins as a guest, with no account and no password, and the
+audio plays through the ordinary player. Most Kiwis have only a few listener
+slots. If every slot is taken, or the receiver wants a password or is down,
+Radio says so in one sentence and nothing plays; choose another receiver. Press
+**Stop Listening** and the slot is released at once.
+
+A Kiwi is tuned in kilohertz and has a **mode**. In the **Frequency** box a bare
+number is kilohertz, so type 7200 for 7.2 MHz, or add MHz to say otherwise.
+Choose the mode in the **Mode** box: AM, AM narrow, synchronous AM, USB, LSB,
+CW, CW narrow or narrow FM. The Up and Down keys step by the mode's own grid:
+9 kHz for AM (or 10 kHz, see below), 1 kHz for USB and LSB, and 100 Hz for CW;
+Page Up and Page Down take ten times that for AM, 10 kHz for USB and LSB, and
+1 kHz for CW. A frequency that is off the grid steps to the next grid point, so
+you never skip over a station. Radio waits until you stop pressing, sends one
+tune, and says the result once, for example "7200 kHz, AM, signal strength -73
+dBm". The signal figure is the receiver's own S-meter, in dBm.
+
+With the window closed, **Station > Receiver Dial** has the same commands, plus
+**Next Mode** (Ctrl+Alt+Shift+PageUp) and **Previous Mode** (Ctrl+Alt+Shift+PageDown),
+**Next Band** (Ctrl+Alt+Shift+Insert) and **Previous Band** (Ctrl+Alt+Shift+Delete), and
+**AM Step, 9 or 10 kHz** (Ctrl+Alt+Shift+Down). Bands jump to the start of the
+next or previous shortwave broadcast band (49 metre, 41 metre, 31 metre and the
+rest) or amateur band (80, 40, 20 metres and the rest) that the receiver covers,
+in that band's usual mode: AM for broadcast; for amateur, LSB on 160, 80 and 40
+metres, CW on 30 metres and USB on the rest. **Tune to Frequency** takes a kilohertz value and, if you like, a mode
+after it, such as 7200 LSB. Broadcast AM uses a 9 kHz grid in most of the world
+and 10 kHz in the Americas; the AM Step command switches between them, and
+Radio starts with 9 kHz each time it opens. Saved presets remember their mode.
+
+Radio has been written against the public KiwiSDR protocol and a built-in
+test receiver. It has not yet been checked against a live KiwiSDR on every
+build, so an unusual receiver may behave differently; tell us which one.
 
 Named frequency presets can be saved for the highlighted receiver and are
 kept in the shared Radio data folder. KiwiSDR and OpenWebRX ranges and

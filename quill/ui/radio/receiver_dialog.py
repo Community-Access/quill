@@ -127,7 +127,10 @@ class RadioReceiverDialog(wx.Dialog):
             wx.StaticText(panel, label="Frequency"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6
         )
         self._frequency = wx.TextCtrl(panel)
-        self._frequency.SetHelpText("Enter a frequency in MHz or kHz, then preview and apply it.")
+        self._frequency.SetHelpText(
+            "Enter a frequency, then preview and apply it. A shortwave receiver reads a "
+            "bare number as kilohertz, an FM receiver as megahertz; add kHz or MHz to say."
+        )
         tuning.Add(self._frequency, 1, wx.EXPAND | wx.RIGHT, 12)
         tuning.Add(wx.StaticText(panel, label="Mode"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         self._mode = wx.ComboBox(
@@ -291,6 +294,7 @@ class RadioReceiverDialog(wx.Dialog):
             return
         receiver = self._rows[index]
         self._selected = receiver
+        self._set_mode_choices(receiver)
         notes = receiver.operator_notes or "No operator notes are available."
         website = receiver.website or "No website address is available."
         session = receiver.session_limit or "Session limits are unknown."
@@ -308,6 +312,15 @@ class RadioReceiverDialog(wx.Dialog):
             f"Access: {access_text(receiver.access)}\nSession: {session}\n"
             f"Presets: {preset_text}"
         )
+
+    def _set_mode_choices(self, receiver: RemoteReceiver) -> None:
+        """Offer the modes the selected receiver's protocol has (Kiwi: AM to narrow FM)."""
+        from quill.ui.radio.receiver_listen_controls import mode_choices_for
+
+        choices = mode_choices_for(receiver)
+        if tuple(self._mode.GetStrings()) != choices:
+            self._mode.Set(list(choices))
+            self._mode.SetValue(choices[0])
 
     def _add_manual(self) -> None:
         address = wx.TextEntryDialog(
@@ -406,7 +419,9 @@ class RadioReceiverDialog(wx.Dialog):
         if receiver is None:
             self._announce("Select a receiver first.")
             return
-        frequency = parse_frequency(self._frequency.GetValue())
+        frequency = parse_frequency(
+            self._frequency.GetValue(), default_khz=receiver.receiver_type is ReceiverType.KIWI_SDR
+        )
         if frequency is None:
             self._announce("Enter a valid frequency, such as 88.1 MHz or 7100 kHz.")
             return
@@ -431,17 +446,23 @@ class RadioReceiverDialog(wx.Dialog):
             return
         if self._listen is not None and self._listen.live_for(receiver):
             # Listening: the session tunes, announces once, and keeps the dial.
-            frequency = parse_frequency(self._frequency.GetValue())
+            frequency = parse_frequency(
+                self._frequency.GetValue(),
+                default_khz=receiver.receiver_type is ReceiverType.KIWI_SDR,
+            )
             if frequency is None:
                 self._announce("Enter a valid frequency, such as 88.1 MHz or 7100 kHz.")
                 return
-            self._listen.apply(frequency)
+            self._listen.apply(frequency, self._mode.GetValue())
             return
         if preview is None or preview.receiver.identity != receiver.identity:
             self._announce("Preview the frequency first.")
             return
         if not preview.can_apply:
             self._announce(preview.reason)
+            return
+        if receiver.receiver_type is ReceiverType.KIWI_SDR:
+            self._announce("Listen to this receiver first. A KiwiSDR is tuned while it plays.")
             return
         if receiver.receiver_type.value != "FM-DX":
             self._announce(

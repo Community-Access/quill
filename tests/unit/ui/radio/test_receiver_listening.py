@@ -182,8 +182,8 @@ def test_a_denied_receiver_neither_plays_nor_asks(rig):
 
 
 def test_other_receiver_types_say_so_instead_of_connecting(rig):
-    kiwi = replace(rig.receiver, receiver_type=ReceiverType.KIWI_SDR)
-    assert rig.session.listen(kiwi) is False
+    other = replace(rig.receiver, receiver_type=ReceiverType.OPENWEBRX)
+    assert rig.session.listen(other) is False
     assert "not available yet" in rig.said[-1]
     assert rig.fake.requests == []
 
