@@ -49,9 +49,14 @@ def test_concurrent_senders_and_the_owner_lose_no_request(tmp_path: Path) -> Non
             taken.extend(owner.take_requests(folder=tmp_path))
         taken.extend(owner.take_requests(folder=tmp_path))
 
+    accepted: list[bool] = []
+
     def send_loop() -> None:
         for _ in range(each):
-            assert owner.send_request("toggle", sender="radio", folder=tmp_path)
+            # A sender is told when the queue was too busy; what it was told
+            # "yes" to must never be lost. (Starved senders are legitimate on a
+            # loaded runner, a silently dropped acknowledged one is the bug.)
+            accepted.append(owner.send_request("toggle", sender="radio", folder=tmp_path))
 
     taker = threading.Thread(target=take_loop)
     taker.start()
@@ -62,7 +67,26 @@ def test_concurrent_senders_and_the_owner_lose_no_request(tmp_path: Path) -> Non
         worker.join()
     done.set()
     taker.join()
-    assert len(taken) == senders * each
+    assert len(accepted) == senders * each
+    assert len(taken) == sum(accepted)
+    assert any(accepted)
+
+
+def test_a_busy_queue_lock_refuses_the_send_and_leaves_the_queue_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner.send_request("toggle", sender="radio", folder=tmp_path)
+    real = owner.guarded_write
+
+    def busy(path: Path, **kwargs: object):  # noqa: ANN202
+        assert kwargs.get("require_lock") is True
+        raise TimeoutError("busy")
+
+    monkeypatch.setattr(owner, "guarded_write", busy)
+    assert owner.send_request("toggle", sender="radio", folder=tmp_path) is False
+    assert owner.take_requests(folder=tmp_path) == []
+    monkeypatch.setattr(owner, "guarded_write", real)
+    assert len(owner.take_requests(folder=tmp_path)) == 1
 
 
 def test_send_and_take_hold_the_queue_lock(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
