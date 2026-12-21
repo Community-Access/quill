@@ -28,7 +28,8 @@ from types import ModuleType
 from typing import Any
 
 from quill.core.error_codes import CodedError
-from quill.core.publish.auphonic import AuphonicCancelled, AuphonicError
+from quill.core.publish.auphonic import AuphonicCancelled, AuphonicCreditError, AuphonicError
+from quill.core.publish.auphonic_credit import check_credit, seconds_for
 from quill.core.publish.auphonic_history import record_outcome, record_sent
 from quill.core.publish.auphonic_options import COVER_FIELD
 from quill.core.publish.auphonic_plan import (
@@ -66,6 +67,9 @@ class Outcome:
     files: list[Path] = field(default_factory=list)
     left_out: int = 0
     uuid: str = ""  # the Auphonic production, once there is one (Production History)
+    #: Auphonic refused for want of credits: the rest of the queue would be
+    #: refused too, so the run stops sending instead of uploading into it.
+    out_of_credit: bool = False
 
 
 @dataclass(slots=True)
@@ -119,6 +123,12 @@ def _default_client() -> ModuleType:
     return auphonic
 
 
+def _default_balance(token: str) -> float | None:
+    from quill.core.publish.auphonic_account import credit_balance
+
+    return credit_balance(token)
+
+
 @dataclass(slots=True)
 class Runner:
     """Sends a batch, or resumes pending work. See the module docstring."""
@@ -136,6 +146,13 @@ class Runner:
     #: Production History's file; every started production and its outcome
     #: is recorded there when it is given (post-MVP, auphonic_history).
     history: Path | None = None
+    #: Ask Auphonic for the balance before each upload and stop short of an
+    #: upload it would refuse (#2180). Off for tests that script no account.
+    check_credits: bool = False
+    #: Credits left in hours (``None`` = not said); the account module's read when omitted.
+    read_balance: Callable[[str], float | None] = _default_balance
+    #: Length of a file in seconds (``None`` = unknown); ffprobe when omitted.
+    measure: Callable[[Path], float | None] | None = None
     #: Where a person fetches a result later, said when one is left behind.
     waiting_door: str = _WAITING_DOOR
     _last: tuple[str, int] = ("", -1)
@@ -165,7 +182,7 @@ class Runner:
         if choices.mode == MULTITRACK:
             title = choices.title.strip()
             ids = track_ids(eligible)
-            outcome = self._submit(
+            outcome = self._credit_stop(title, eligible, multitrack=True) or self._submit(
                 choices,
                 name=title,
                 title=title,
@@ -177,11 +194,20 @@ class Runner:
             self._record(result, outcome, 0, 1)
             return result
         total = len(eligible)
+        out_of_credit = False
         for index, path in enumerate(eligible):
             if self.is_cancelled():
                 outcome = Outcome(
                     path.name, NOT_SENT, f"{path.name} was not sent: you stopped first."
                 )
+            elif out_of_credit:
+                outcome = Outcome(
+                    path.name,
+                    NOT_SENT,
+                    f"{path.name} was not sent: Auphonic had no credits left for the file before.",
+                )
+            elif blocked := self._credit_stop(path.name, [path], multitrack=False):
+                outcome = blocked
             else:
                 found = details(path)
                 title = (found.title if found is not None else "") or path.stem
@@ -194,6 +220,7 @@ class Runner:
                     folder=result_folder(dest, path.stem),
                     place=(index, total),
                 )
+            out_of_credit = out_of_credit or outcome.out_of_credit
             self._record(result, outcome, index, total)
         return result
 
@@ -209,6 +236,28 @@ class Runner:
                 outcome = self._finish(record, (index, len(records)))
             self._record(result, outcome, index, len(records))
         return result
+
+    def _credit_stop(self, name: str, files: list[Path], *, multitrack: bool) -> Outcome | None:
+        """A NOT_SENT outcome when the balance cannot cover *files*, else ``None``.
+
+        An unreadable balance is unknown, not zero: it never blocks.
+        """
+        if not self.check_credits:
+            return None
+        try:
+            balance: float | None = self.read_balance(self.token)
+        except AuphonicError:
+            balance = None
+        measure = self.measure
+        estimate = (
+            seconds_for(files, multitrack=multitrack, measure=measure)
+            if measure is not None
+            else seconds_for(files, multitrack=multitrack)
+        )
+        verdict = check_credit(balance, estimate, name=name)
+        if verdict.enough:
+            return None
+        return Outcome(name, NOT_SENT, verdict.message, out_of_credit=True)
 
     def _record(self, result: RunResult, outcome: Outcome, index: int, total: int) -> None:
         result.outcomes.append(outcome)
@@ -242,6 +291,8 @@ class Runner:
         self._progress(f"Sending {name}{_of(place)} to Auphonic", place, 0.0)
         try:
             production = self.client.create_production(self.token, body)
+        except AuphonicCreditError as error:
+            return _no_credit(name, error, "Nothing was uploaded, so nothing was used.")
         except AuphonicError as error:
             return Outcome(
                 name, FAILED, f"Auphonic did not accept {name}: {said(error)} Nothing was uploaded."
@@ -265,6 +316,8 @@ class Runner:
                 )
             except AuphonicCancelled:
                 return Outcome(name, STOPPED, f"Stopped while uploading {path.name}. {unstarted}")
+            except AuphonicCreditError as error:
+                return _no_credit(name, error, unstarted)
             except (AuphonicError, OSError) as error:
                 return Outcome(
                     name, FAILED, f"Uploading {path.name} failed: {said(error)} {unstarted}"
@@ -282,6 +335,8 @@ class Runner:
         )
         try:
             self.client.start_created(self.token, production)
+        except AuphonicCreditError as error:
+            return _no_credit(name, error, unstarted)
         except AuphonicError as error:
             self._history_sent(record)  # Refresh from Auphonic can settle what happened
             return Outcome(
@@ -466,6 +521,17 @@ def options_safe(name: str) -> str:
     from quill.core.publish.auphonic_plan import folder_name
 
     return folder_name(name)
+
+
+def _no_credit(name: str, error: BaseException, tail: str) -> Outcome:
+    """The outcome when Auphonic refused for want of credits."""
+    return Outcome(
+        name,
+        FAILED,
+        f"Auphonic has no credits left for {name}: {said(error)} {tail} The rest of the "
+        "queue is not being sent.",
+        out_of_credit=True,
+    )
 
 
 def said(error: BaseException) -> str:
