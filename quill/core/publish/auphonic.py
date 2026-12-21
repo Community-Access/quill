@@ -31,6 +31,7 @@ from typing import BinaryIO
 from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net_read import read_capped
+from quill.core.publish.auphonic_sync import production_notices
 from quill.core.safe_redirect import keep_credentials_here
 
 API_BASE = "https://auphonic.com/api"
@@ -146,6 +147,9 @@ class ProductionStatus:
     #: Generated show notes and chapters, when asked for (speech recognition).
     shownotes: dict[str, object] = field(default_factory=dict)
     chapters: list[dict[str, object]] = field(default_factory=list)
+    #: Kept as sent; auphonic_sync.parse_sync reads multitrack timing (UNVERIFIED).
+    statistics: dict[str, object] = field(default_factory=dict)
+    warnings: list[object] = field(default_factory=list)
 
     @property
     def done(self) -> bool:
@@ -369,6 +373,7 @@ def production_status(token: str, production_uuid: str) -> ProductionStatus:
     outputs = production.get("output_files")
     notes = production.get("shownotes")
     marks = production.get("chapters")
+    stats = production.get("statistics")
     return ProductionStatus(
         uuid=production_uuid,
         status=int(production.get("status", -1) or -1),
@@ -378,6 +383,8 @@ def production_status(token: str, production_uuid: str) -> ProductionStatus:
         else [],
         shownotes=notes if isinstance(notes, dict) else {},
         chapters=[c for c in marks if isinstance(c, dict)] if isinstance(marks, list) else [],
+        statistics=stats if isinstance(stats, dict) else {},
+        warnings=production_notices(production),
     )
 
 
@@ -473,6 +480,9 @@ _TEXT_RESULT_FORMATS = frozenset({"subtitle", "transcript", "chaps"})
 
 
 _TEXT_RESULT_ENDINGS = frozenset({"srt", "vtt", "webvtt", "txt", "html", "chapters.txt"})
+#: The zip of processed tracks (UNVERIFIED names); see auphonic_track_zip.
+TRACKS_FORMAT = "tracks"
+_TRACKS_ENDINGS = frozenset({"flac.zip", "wav.zip", "zip"})
 #: The host every result is downloaded from.
 _RESULT_HOST = "auphonic.com"
 
@@ -551,7 +561,8 @@ def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:
             ending = name.rsplit(".", 1)[-1].lower() if "." in name else ""
         audio = fmt in _AUDIO_RESULT_FORMATS if fmt else ending in _AUDIO_RESULT_ENDINGS
         text = fmt in _TEXT_RESULT_FORMATS and ending in _TEXT_RESULT_ENDINGS
-        if (audio or text) and is_result_url(str(output.get("download_url", ""))):
+        tracks = fmt == TRACKS_FORMAT and ending in _TRACKS_ENDINGS
+        if (audio or text or tracks) and is_result_url(str(output.get("download_url", ""))):
             kept.append(output)
     left_out = len(status.output_files) - len(kept)
     return (
@@ -562,6 +573,8 @@ def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:
             kept,
             shownotes=status.shownotes,
             chapters=status.chapters,
+            statistics=status.statistics,
+            warnings=status.warnings,
         ),
         left_out,
     )

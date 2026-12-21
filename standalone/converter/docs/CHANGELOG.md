@@ -19,6 +19,26 @@ video to sound and video to video, on your own computer. The app was first
 built in July 2026 as an audio converter; that build was never published, and
 everything it had is part of 1.0.0, along with everything below.
 
+### Added in the latest testing build (2026-12-21)
+
+- **Multitrack Tracks for Auphonic (beta).** In Process with Auphonic, a
+  multitrack production now has a **Multitrack Tracks...** button (Alt+L): put
+  the tracks in order (Alt+Up and Alt+Down), rename, remove or add them, set
+  each track's role in the mix, gain, compression, leveler strength,
+  denoising, pan, speech or music and start offset, and set the final mix's
+  loudness and timing. Selecting several tracks changes only the settings you
+  touch. A plain-words summary says what will be sent before anything is.
+  The **Send to Auphonic?** window now defaults to Cancel.
+- **Track timing and track files for Auphonic multitrack (beta).** When you ask
+  Auphonic to line the tracks up, a track under about 70 seconds is named in
+  the confirmation, because Auphonic needs about a minute of shared sound.
+  After the production, the report says which tracks Auphonic shifted and by
+  how much and which it could not line up, and whether it suggests Sync Tracks.
+  **More Options** has **Save each track as** (Alt+K): every processed track as
+  FLAC or WAV, unpacked safely into a new folder beside the final mix. Auphonic's
+  timing report and track zip have not yet been checked against a real
+  production.
+
 ### Added in the last testing builds (2026-12-14 and 2026-12-15)
 
 - **Auphonic is now a beta you switch on.** File > Preferences (Ctrl+,) has a

@@ -111,6 +111,7 @@ def test_failed_save_keeps_original_draft_while_transport_advances(window, monke
             controller.position_ms.return_value = second * 1000
             controller.volume_percent = second
             window.refresh()
+        deliveries()  # the save ran off the UI thread; its failure arrives here
         locked.assert_called_once_with("one", "same", "first draft")
         window._host._announce.assert_called_once_with("Your note could not be saved.")
         assert window._slider.GetValue() == 10 and window._volume.GetValue() == 10
@@ -137,7 +138,9 @@ def test_full_refresh_cannot_replace_unsaved_text_in_same_episode(window):
     assert window._note.GetValue() == "not yet saved"
 
 
-def test_no_repeated_error_or_stale_progress_while_new_metadata_is_missing(window, monkeypatch):
+def test_no_repeated_error_or_stale_progress_while_new_metadata_is_missing(
+    window, monkeypatch, deliveries
+):
     window._note.SetValue("unfinished")
     controller = window._controller()
     controller.state = PodcastPlaybackState(PodcastPlayerState.PLAYING, "missing", "ep", "Next")
@@ -145,6 +148,7 @@ def test_no_repeated_error_or_stale_progress_while_new_metadata_is_missing(windo
     for second in (8, 9, 10):
         controller.position_ms.return_value = second * 1000
         window.refresh()
+    deliveries()
     assert window._slider.GetValue() == 10
     assert window._loaded_key == window._note_key == ("one", "same")
     assert window._episode.GetLabel() == "one"
@@ -305,3 +309,39 @@ def test_failed_queued_revert_can_retry_even_when_it_matches_the_old_text(
     deliveries()
     assert not episode_notes.load_episode_notes()
     assert window._note_caption.GetLabel() == "&Your note:"
+
+
+def test_episode_change_without_blur_saves_to_the_previous_episode_off_the_ui_thread(
+    window, monkeypatch, deliveries
+):
+    """#4692 (#2438): the draft is written to its own episode, never blocking the UI."""
+    from threading import get_ident
+
+    caller = get_ident()
+    seen = []
+    original = episode_notes.set_episode_level_note
+
+    def record(*args):
+        seen.append((get_ident() != caller, args))
+        return original(*args)
+
+    monkeypatch.setattr(episode_notes, "set_episode_level_note", record)
+    window._note.SetValue("typed, then the episode changed")
+    window._controller().state = PodcastPlaybackState(
+        PodcastPlayerState.PLAYING, "two", "same", "two"
+    )
+    window.refresh()
+    assert seen == [] or seen[0][0]  # never on the calling (UI) thread
+    deliveries()
+    window.refresh()
+    assert seen == [(True, ("one", "same", "typed, then the episode changed"))]
+    saved = episode_notes.load_episode_notes()
+    assert (
+        episode_notes.episode_level_note(saved, "one", "same").text
+        == "typed, then the episode changed"
+    )
+    assert episode_notes.episode_level_note(saved, "two", "same") is None
+    assert window._note_key == ("two", "same")
+    assert window._note.GetValue() == ""
+    window._note.SetFocus.assert_not_called()
+    window._host._announce.assert_called_once_with("Note saved.")
