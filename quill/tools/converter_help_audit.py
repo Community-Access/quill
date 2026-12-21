@@ -54,6 +54,7 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/reviewed_picture_revision.py",
     "quill/ui/converter_auphonic_dialog.py",  # Process with Auphonic (2026-10-15)
     "quill/ui/converter_auphonic_options_dialog.py",  # its option windows (2026-10-17)
+    "quill/ui/converter_auphonic_tracks_dialog.py",  # the multitrack editor (2026-12-21)
     "quill/ui/converter_auphonic_history_dialog.py",  # History and Account (2026-10-17)
 )
 
