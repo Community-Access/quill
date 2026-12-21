@@ -54,11 +54,15 @@ def append_receiver_item(station_menu: Any, host: Any) -> tuple[Any, ...]:
 
 
 def _append_dial_menu(station_menu: Any, host: Any) -> tuple[Any, ...]:
-    """Receiver Dial submenu (#5028): tune the FM-DX or KiwiSDR receiver Radio is playing."""
+    """Receiver Dial submenu (#5028): tune the receiver Radio is playing; scan; find."""
     from quill.ui.radio.receiver_listening import session_for
+    from quill.ui.radio.receiver_scan import scanner_for
 
     def session() -> Any:
         return session_for(host)
+
+    def scanner() -> Any:
+        return scanner_for(host)
 
     rows: tuple[tuple[str, str, Any], ...] = (
         ("Tune &Up", "radio.receiver_tune_up", lambda: session().step(1)),
@@ -75,6 +79,13 @@ def _append_dial_menu(station_menu: Any, host: Any) -> tuple[Any, ...]:
         ("Next &Band", "radio.receiver_band_next", lambda: session().band_step(1)),
         ("Pre&vious Band", "radio.receiver_band_previous", lambda: session().band_step(-1)),
         ("&AM Step, 9 or 10 kHz", "radio.receiver_am_step", lambda: session().toggle_am_step()),
+        ("&Scan Presets", "radio.receiver_scan", lambda: scanner().scan()),
+        ("Stop S&can", "radio.receiver_scan_stop", lambda: scanner().stop()),
+        (
+            "Find This Stat&ion Elsewhere...",
+            "radio.receiver_find_elsewhere",
+            lambda: scanner().find_prompt(),
+        ),
     )
     dial_menu = wx.Menu()
     ids: list[Any] = []

@@ -38,7 +38,7 @@ class ListenControls:
         self.listen = wx.Button(panel, label="&Listen")
         self.stop = wx.Button(panel, label="Sto&p Listening")
         self.listen.SetHelpText(
-            "Play the highlighted FM-DX or KiwiSDR receiver inside Radio. You are asked "
+            "Play the highlighted FM-DX, KiwiSDR or OpenWebRX receiver inside Radio. You are asked "
             "before the first connection. Then Up and Down in the Frequency box tune it."
         )
         self.stop.SetHelpText("Stop listening to the receiver and release its connection.")

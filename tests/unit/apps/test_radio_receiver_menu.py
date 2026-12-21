@@ -9,10 +9,11 @@ from quill.apps.radio_receiver_menu import _append_dial_menu
 from quill.core.app_keymaps_radio import RADIO_KEYMAPS
 
 
-def _host(frame, session):
+def _host(frame, session, scanner=None):
     return SimpleNamespace(
         frame=frame,
         _receiver_session=session,
+        _receiver_scanner=scanner,
         _menu_label=lambda title, command_id: f"{title}\t{RADIO_KEYMAPS[command_id]}",
     )
 
@@ -20,9 +21,10 @@ def _host(frame, session):
 def test_every_dial_row_advertises_a_key_and_drives_the_session(wx_session_app):
     frame = wx.Frame(None)
     session = Mock()
+    scanner = Mock()
     station_menu = wx.Menu()
-    ids = _append_dial_menu(station_menu, _host(frame, session))
-    assert len(ids) == 14
+    ids = _append_dial_menu(station_menu, _host(frame, session, scanner))
+    assert len(ids) == 17
     submenu = station_menu.FindItemByPosition(0).GetSubMenu()
     labels = [
         submenu.FindItemByPosition(i).GetItemLabel() for i in range(submenu.GetMenuItemCount())
@@ -46,4 +48,7 @@ def test_every_dial_row_advertises_a_key_and_drives_the_session(wx_session_app):
     session.band_step.assert_any_call(1)
     session.band_step.assert_any_call(-1)
     session.toggle_am_step.assert_called_once()
+    scanner.scan.assert_called_once()
+    scanner.stop.assert_called_once()
+    scanner.find_prompt.assert_called_once()
     frame.Destroy()

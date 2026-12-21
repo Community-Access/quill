@@ -3709,8 +3709,8 @@ With the window closed, use **Station > Receiver Dial**: **Tune Up**
 Frequency...** (Ctrl+Alt+Shift+1), and **Next Preset** (Ctrl+Alt+Shift+3) and
 **Previous Preset** (Ctrl+Alt+Shift+2) for presets you saved for that receiver.
 Press **Stop Listening**, or Radio's own Stop, to end the session and release
-the connection. FM-DX and KiwiSDR play inside Radio; OpenWebRX and WebSDR
-rows still open the receiver's website.
+the connection. FM-DX, KiwiSDR and OpenWebRX play inside Radio; WebSDR
+rows open the receiver's website, because WebSDR's audio protocol is not public.
 
 **Listen inside Radio (KiwiSDR).** A KiwiSDR is a shortwave receiver that covers
 roughly 10 kHz to 30 MHz. Highlight one and press **Listen**; the same
@@ -3747,6 +3747,53 @@ Radio starts with 9 kHz each time it opens. Saved presets remember their mode.
 Radio has been written against the public KiwiSDR protocol and a built-in
 test receiver. It has not yet been checked against a live KiwiSDR on every
 build, so an unusual receiver may behave differently; tell us which one.
+
+**Listen inside Radio (OpenWebRX).** An OpenWebRX receiver is played the way a
+Kiwi is: highlight it, press **Listen**, answer the same **Connect to Receiver**
+question (default **Don't Connect**), and Radio joins as a guest with no account
+and no password. An OpenWebRX receiver streams one slice of spectrum at a time
+(a band or two, not the whole shortwave range). Radio starts where the receiver
+itself starts, and the dial is limited to that slice. If you type a frequency
+outside it, Radio says what the slice is, for example "That frequency is outside
+what this receiver is streaming now, 7.1 to 7.3 megahertz," and sends nothing;
+Radio never switches the receiver's profile, because that would change what every
+other listener hears. The modes are AM, USB, LSB, CW and narrow FM, and the
+signal figure is in dB on the receiver's own scale, not dBm, so it is not
+comparable with a Kiwi's. A full receiver, a receiver with no radio attached, or
+one that sends compressed audio Radio cannot play each get one plain sentence and
+nothing plays. This was written against OpenWebRX's public source and a built-in
+test receiver, and has not been checked against a live one.
+
+**WebSDR.** Radio cannot play WebSDR receivers, because the WebSDR audio
+protocol is not published. Pressing **Listen** on one says so at once, before
+any connection or question, and **Open Receiver Website** works as before.
+
+**Add Manual Receiver** now asks which kind of receiver it is (FM-DX, KiwiSDR,
+OpenWebRX or WebSDR) before the address and the name.
+
+**Scan Presets.** With a Kiwi or OpenWebRX receiver playing, **Station > Receiver
+Dial > Scan Presets** (Ctrl+Alt+Shift+4) steps through the presets you saved for
+that receiver, two seconds on each, and stops on the first one whose signal is
+strong (at or above minus 85 dBm on a Kiwi). It says, for example, "Scan stopped
+on BBC World Service, 5975 kHz AM, signal minus 70 dBm," and leaves the dial
+there. If none is strong it says so. It scans at most 32 presets, one pass, and
+uses the connection you already have: it opens no other connection and sends one
+tune every two seconds at most. **Stop Scan** (Ctrl+Alt+Shift+5), or any tuning
+key you press, ends it. It never scans an FM-DX receiver, because an FM-DX tuner
+is shared by everyone listening.
+
+**Find This Station Elsewhere.** **Station > Receiver Dial > Find This Station
+Elsewhere** (Ctrl+Alt+Shift+6) asks for a station name you saved as a preset, or a
+frequency in kilohertz with a mode such as 5975 AM. Radio then looks at other
+Kiwi and OpenWebRX receivers it has seen this session, but only those you
+answered **Connect** and checked **Remember my choice** for. It looks at them one
+at a time, at most six, holding each for about two seconds to read its signal and
+then disconnecting, and does not look at the same receiver again for a minute.
+It then says the best few, one sentence each, for example "Hilltop: 5975 kHz AM,
+minus 62 dBm, 11 better than here," and "better than here" appears only when
+both readings are in the same unit. It never connects to any of them to stay: to
+listen, choose one in Radio Receivers. Stop Scan ends a search. All of this is
+off in Safe Mode.
 
 Named frequency presets can be saved for the highlighted receiver and are
 kept in the shared Radio data folder. KiwiSDR and OpenWebRX ranges and

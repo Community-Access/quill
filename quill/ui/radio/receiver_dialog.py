@@ -53,6 +53,15 @@ def open_radio_receiver_dialog(
         dialog.Destroy()
 
 
+#: The kinds of receiver a person can add by address (all four are in the directory types).
+MANUAL_RECEIVER_TYPES = (
+    ReceiverType.FM_DX,
+    ReceiverType.KIWI_SDR,
+    ReceiverType.OPENWEBRX,
+    ReceiverType.WEBSDR,
+)
+
+
 class RadioReceiverDialog(wx.Dialog):
     """Browse remote receivers, listen to an FM-DX one, and tune it."""
 
@@ -62,6 +71,7 @@ class RadioReceiverDialog(wx.Dialog):
         super().__init__(parent, title="Radio Receivers")
         self._task_manager = surface_tasks(task_manager, lambda: self)
         self._announce = announce
+        self._session = session
         self._cache = ReceiverCache()
         self._rows: tuple[RemoteReceiver, ...] = ()
         self._selected: RemoteReceiver | None = None
@@ -161,7 +171,10 @@ class RadioReceiverDialog(wx.Dialog):
         self._manual = wx.Button(panel, label="Add Manual Receiver")
         self._website = wx.Button(panel, label="Open Receiver Website")
         self._refresh.SetHelpText("Refresh public receiver directories.")
-        self._manual.SetHelpText("Add a public HTTPS receiver address manually.")
+        self._manual.SetHelpText(
+            "Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, "
+            "KiwiSDR, OpenWebRX or WebSDR receiver, then give its address and a name."
+        )
         self._website.SetHelpText("Open the highlighted receiver website in the default browser.")
         actions.Add(self._refresh, 0, wx.ALL, 3)
         actions.Add(self._manual, 0, wx.ALL, 3)
@@ -234,6 +247,8 @@ class RadioReceiverDialog(wx.Dialog):
         cache, _receivers = result
         if isinstance(cache, ReceiverCache):
             self._cache = cache
+            if self._session is not None:
+                self._session.note_receivers(cache.receivers)
             self._apply_filters()
             failed = ", ".join(cache.failed_sources) if cache.failed_sources else ""
             parts = [f"{len(cache.receivers)} receiver(s) found.", cache_age_text(cache)]
@@ -323,12 +338,23 @@ class RadioReceiverDialog(wx.Dialog):
             self._mode.SetValue(choices[0])
 
     def _add_manual(self) -> None:
+        kinds = [item.value for item in MANUAL_RECEIVER_TYPES]
+        chooser = wx.SingleChoiceDialog(
+            self, "Which kind of receiver is it?", "Add Manual Receiver", kinds
+        )
+        chooser.SetSelection(0)
+        try:
+            if show_modal_dialog(chooser, "Add Manual Receiver") != wx.ID_OK:
+                return
+            receiver_type = MANUAL_RECEIVER_TYPES[chooser.GetSelection()]
+        finally:
+            chooser.Destroy()
         address = wx.TextEntryDialog(
             self,
             "Enter the public HTTPS address of the receiver:",
             "Add Manual Receiver",
         )
-        if address.ShowModal() != wx.ID_OK:
+        if show_modal_dialog(address, "Add Manual Receiver") != wx.ID_OK:
             address.Destroy()
             return
         value = address.GetValue().strip()
@@ -340,7 +366,7 @@ class RadioReceiverDialog(wx.Dialog):
             self._announce("Enter a public HTTPS receiver address.")
             return
         name_dialog = wx.TextEntryDialog(self, "Enter the receiver name:", "Add Manual Receiver")
-        if name_dialog.ShowModal() != wx.ID_OK:
+        if show_modal_dialog(name_dialog, "Add Manual Receiver") != wx.ID_OK:
             name_dialog.Destroy()
             return
         name = name_dialog.GetValue().strip()
@@ -353,7 +379,7 @@ class RadioReceiverDialog(wx.Dialog):
             name=name,
             location="",
             country="",
-            receiver_type=ReceiverType.FM_DX,
+            receiver_type=receiver_type,
             address=clean,
             website=clean,
             source="Manual public receiver entry",
@@ -368,6 +394,8 @@ class RadioReceiverDialog(wx.Dialog):
             failed_sources=self._cache.failed_sources,
         )
         self._apply_filters()
+        if self._session is not None:
+            self._session.note_receivers((receiver,))
         self._announce(f"Added manual receiver {name}. Tuning permission is unknown.")
 
     def _save_frequency_preset(self) -> None:

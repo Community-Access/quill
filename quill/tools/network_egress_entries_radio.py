@@ -595,4 +595,26 @@ RADIO_EGRESS: dict[str, str] = {
 #   all else is dropped. Closed when the stream ends; six opens a minute at most.
 #   Refused in Safe Mode.
 
+# ---------------------------------------------------------------------------
+# OpenWebRX audio, scan and find-elsewhere (#5028 phase 3) -- WebSockets, invisible to this scanner
+# ---------------------------------------------------------------------------
+# quill/io/openwebrx_audio.py::OwrxConnection.open
+#   One guest WebSocket to <receiver>/ws/, opened by Listen only after the Connect
+#   to Receiver dialog (default Don't Connect) or a remembered Connect. Sends only
+#   the protocol's own messages: a hello line, connectionproperties (audio rate)
+#   and dspcontrol (mode, offset, passband, start) plus an Origin; no account,
+#   cookie, file or credential. Receives untrusted JSON (64 KB bound) and binary
+#   frames (256 KB bound); only audio frames are kept, a refusal (backoff,
+#   sdr_error) is spoken as a plain sentence, all else is dropped. Closed when
+#   the stream ends; the relay allows six opens a minute at most. Refused in
+#   Safe Mode. WebSDR has no connection at all: its adapter only says why.
+# quill/io/kiwisdr_audio.py::probe_signal
+#   Find This Station Elsewhere and nothing else: one short connection (Kiwi or
+#   OpenWebRX, as above) to a receiver the listener already ticked Remember for,
+#   held about two seconds to read the S-meter and then closed. Strictly one at
+#   a time, at most six receivers per run, a receiver not looked at again for 60
+#   seconds, cancellable, never an FM-DX receiver (its tuner is shared), never
+#   kept open, never started by itself. Refused in Safe Mode. Scanning a
+#   receiver's presets opens no connection of its own: it retunes the one already open.
+
 __all__ = ["RADIO_EGRESS"]
