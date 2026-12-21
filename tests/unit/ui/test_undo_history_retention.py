@@ -11,7 +11,7 @@ import pytest
 from quill.core.retention_limits import MAX_UNDO_STEPS
 from quill.ui.main_frame_undo import PersistentUndoMixin
 
-SECRET = "UNDO-SECRET-MARKER"
+MARKER = "UNDO-HISTORY-MARKER"
 
 
 class _Editor:
@@ -63,18 +63,18 @@ def test_two_hundred_undos_work_and_the_next_does_not(data_dir: Path, tmp_path: 
     host: Any = _Host(doc)
     host._load_persistent_undo_state(doc, "")
     for n in range(250):
-        host._record_persistent_undo_state(f"{SECRET} edit {n}")
+        host._record_persistent_undo_state(f"{MARKER} edit {n}")
     assert len(host._persistent_undo_history) == MAX_UNDO_STEPS + 1
 
     for _ in range(MAX_UNDO_STEPS):
         host._step_persistent_undo(-1)
     assert host.status[-1] == "Undo"
-    assert host.editor.value == f"{SECRET} edit 49"  # 250 edits, 200 steps back
+    assert host.editor.value == f"{MARKER} edit 49"  # 250 edits, 200 steps back
 
     host.status.clear()
     host._step_persistent_undo(-1)  # the 201st
     assert host.status == ["Nothing to undo"]
-    assert host.editor.value == f"{SECRET} edit 49"
+    assert host.editor.value == f"{MARKER} edit 49"
 
 
 def test_redo_still_walks_forward_after_undo(data_dir: Path, tmp_path: Path) -> None:
@@ -95,11 +95,11 @@ def test_no_undo_text_reaches_any_file(data_dir: Path, tmp_path: Path) -> None:
     host: Any = _Host(doc)
     host._load_persistent_undo_state(doc, "")
     for n in range(30):
-        host._record_persistent_undo_state(f"{SECRET} {n}")
+        host._record_persistent_undo_state(f"{MARKER} {n}")
     host.flush_persistent_undo()  # the save/close hook
     host._step_persistent_undo(-1)
     for path in _all_files(data_dir) + _all_files(tmp_path):
-        assert SECRET.encode() not in path.read_bytes(), path
+        assert MARKER.encode() not in path.read_bytes(), path
 
 
 def test_an_old_builds_history_file_is_removed_on_open(data_dir: Path, tmp_path: Path) -> None:
@@ -109,7 +109,7 @@ def test_an_old_builds_history_file_is_removed_on_open(data_dir: Path, tmp_path:
     doc.write_text("x", encoding="utf-8")
     legacy = _legacy_undo_path(doc)
     legacy.parent.mkdir(parents=True)
-    legacy.write_text(f'["{SECRET}"]', encoding="utf-8")
+    legacy.write_text(f'["{MARKER}"]', encoding="utf-8")
     host: Any = _Host(doc)
     host._load_persistent_undo_state(doc, "x")
     assert not legacy.exists()
