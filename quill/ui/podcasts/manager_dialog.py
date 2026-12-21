@@ -872,7 +872,7 @@ class PodcastManagerDialog(
             return
         from quill.ui.podcasts.episode_cursor_ui import remember_episode
 
-        remember_episode(self, self._current_show, episode)
+        remember_episode(self, self._row_show(self._episodes.GetFirstSelected()), episode)
         already_downloaded = bool(episode.downloaded_path)
         item = self._download_queue.get(self._download_item_id(episode))
         in_flight = item is not None and item.status in ("queued", "downloading", "paused")

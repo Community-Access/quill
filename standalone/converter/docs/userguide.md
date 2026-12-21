@@ -1216,13 +1216,16 @@ The **Process with Auphonic** window then asks for everything at once:
   background noise**, which is off unless you turn it on because it can also
   take out quiet background sounds you wanted to keep. **Custom processing**
   uses values you choose yourself in **More Options** (see "More options"
-  below).
+  below). **The preset, with some settings changed one by one** keeps the
+  preset and replaces only the settings you pick in **Presets and Audition**
+  (see below).
 - **Output format.** **Use the preset's outputs**, or one format for every
   production: MP3, AAC (M4A), Opus, FLAC or WAV. A multitrack production saves
   only the final mix.
 - **Tags, Cover and Chapter Marks...** (Alt+M), **More Options...**
-  (Alt+O) and **Multitrack Tracks...** (Alt+L, multitrack only). Three buttons
-  that open smaller windows for the extras described below. Nothing is sent
+  (Alt+O), **Multitrack Tracks...** (Alt+L, multitrack only) and **Presets
+  and Audition...** (Alt+D). Four buttons that open smaller windows for the
+  extras described below. Nothing is sent
   from any of them; what you choose there is used for this submission and is
   listed in the confirmation.
 
@@ -1309,6 +1312,112 @@ was the reference and did not move, which it could not line up, and, if you
 did not ask for Sync Tracks, whether Auphonic suggests it. Auphonic's timing
 report has not yet been checked against a real production, so this wording may
 change; if Auphonic says nothing about timing, neither does Quill.
+
+### Mix Locally (no account, no upload)
+
+**Mix Locally...** (Alt+L) in Multitrack Tracks mixes the same tracks and the
+same settings on your own computer with FFmpeg. It needs no Auphonic account,
+sends nothing anywhere, uses no credit and works with no network at all, so it
+is also the way to hear what a set of settings does before you spend credit on
+a real production.
+
+**It is not Auphonic's result.** Auphonic's levelers, noise reduction,
+speech-and-music detection and loudness processing are its own and are not
+available offline, so the same settings sound different here. The window says
+so first, in the text called **What this does on this computer** (Alt+W), which
+lists every track in order with its settings, the loudness steps, and what a
+local mix leaves out or does differently. Read it before you rely on the mix.
+
+What a local mix does with your settings:
+
+- **Gain, pan and start offset** are applied exactly. Pan places the sound by
+  lowering the far side.
+- **Compression** uses the same three strengths as Quill Cast. **Leveler
+  strength** evens the level more as the percentage rises. **Denoising** and
+  **hum removal** use FFmpeg's noise reduction and notch filters at the amount
+  and frequency you chose; hum needs 50 or 60 hertz, because automatic hum
+  detection is Auphonic's.
+- **Ducking background** lowers the track while a foreground track speaks. It
+  is done by a compressor that listens to the foreground tracks, so the drop is
+  roughly the size you chose, not exactly. A mix with a ducking track needs at
+  least one foreground track.
+- **Unchanged** tracks keep their sound; only their start offset is applied.
+- **Loudness target and peak limit** are reached in two passes: the mix is
+  measured, then adjusted to the target with the peaks kept under the ceiling.
+  If you turn normalization off, nothing is adjusted except a limiter that keeps
+  the peaks under the ceiling.
+- **Dual mono** makes both channels identical.
+- Left out, and named in the text: Voice AutoEQ and Studio Voice, breath
+  reduction, keeping only the speech, speech-or-music choices, loop and trim,
+  dialogue and RMS loudness, and Sync Tracks (a local mix puts the tracks
+  together as they are, with only the offsets you set).
+
+In the window, **Save the mix as** (Alt+A) chooses WAV, FLAC or MP3. **Also
+save each processed track as its own WAV** (Alt+T) writes every track after its
+own settings, still lined up, so you can finish the edit in another editor; a
+ducking track is saved without its ducking. **Mix Now** (Alt+M) starts the mix;
+**Progress** (Alt+G) says where it is, and Quill speaks it every fifteen
+seconds. **Stop** (Alt+S) ends it at once and saves nothing.
+
+The mix is saved beside the first track as `<name> - Local mix`, and a name that
+is taken gets `(2)`, `(3)` and so on: nothing is ever replaced and your own
+files are never changed. Safe Mode does not turn Mix Locally off, because it
+only works on files you chose, on this computer.
+
+If you recorded with QUILL Capture or QUILL Studio and kept separate tracks, the
+tracks already start together and are as long as the take, so no alignment is
+needed; the shared mixing code can take such a take or a folder of takes as its
+list of tracks.
+
+### Presets and Audition
+
+**Presets and Audition...** (Alt+D) changes a preset one setting at a time and
+lets you hear the first three minutes before you send the whole thing. Opening
+it sends nothing.
+
+**Fields.** The list names every setting you can take over from the preset:
+even out the levels, loudness target, peak limit, voice filtering, and noise,
+reverb and breath reduction. Each line says whose value it is. For the field you
+are on, **This field** chooses **Use the preset's value** (the usual choice:
+Quill sends nothing for it, so Auphonic applies the preset's own), **Set it
+myself**, or, where the field can be turned off, **Turn it off**; **Value** picks
+your value from the field's own list. Every field you leave alone stays exactly
+as the preset has it. This is different from **Custom processing**, which
+replaces all of the preset's processing at once. **Read Preset Settings** asks
+Auphonic what the preset says, in one request that changes nothing, so a line can
+read "replacing the preset's -16 LUFS" instead of not knowing. **Use These
+Settings** sets Processing to the preset with your changes.
+
+**Multitrack presets.** A multitrack preset remembers each track by name, never
+by file, with its settings and the final mix. After **Read Preset Settings**,
+**Apply Multitrack Preset...** matches the saved names to your tracks and shows
+the match before changing anything: which tracks have saved settings, which have
+none (a renamed track is the usual reason), and which saved names no track
+carries. Only Yes applies it, and a track with no match keeps what it has. A
+track's start offset and the Sync Tracks choice are not part of a preset, since
+they describe these recordings.
+
+**Save as Preset...** writes your choices to your Auphonic account as a new
+preset, or updates the one you read. It asks first, in a window that defaults to
+Cancel and says exactly what is stored: settings only, never audio, tags, cover
+art or chapter marks. Updating a multitrack preset changes only its final mix and
+output; its saved tracks stay as they are. Saving uses no credit. Quill never
+deletes a preset or a production from your account; to remove one, use
+auphonic.com.
+
+**Audition...** is a separate production, and it is billed. Quill cuts the first
+three minutes of the file (or of every track, for a multitrack production) on
+this computer, all of them before anything is uploaded; if one cannot be
+prepared, nothing is sent. Its own confirmation, which defaults to Cancel, names
+the credit it uses, which is at least three minutes. The samples are processed
+with your settings, with no transcript or extras, and come back as a WAV. The
+**Auphonic Audition** window shows where it is and says so about every fifteen
+seconds, then **Play** and **Stop** play the result. A multitrack audition
+reports the same timing sentences as the full production. **Return to
+Settings** deletes the temporary sound and does not send the full production:
+that is the ordinary **Review**, with its own confirmation, and it uses credit
+again. Auphonic's preset and audition requests have not yet been checked against
+a real account, so this wording may change.
 
 ### The confirmation
 
@@ -1583,7 +1692,9 @@ Auphonic reports and never estimates what a production will cost.
 
 Nothing is sent to Auphonic by opening Quill Converter, adding files, opening
 the Process with Auphonic window or choosing a preset, nor by opening
-Production History or the Auphonic Account window. The account check, Sign
+Production History, the Auphonic Account window or Presets and Audition.
+Read Preset Settings reads one preset, and Save as Preset and Audition ask
+their own questions first. The account check, Sign
 In and Refresh from Auphonic send only your token and read your account; a
 cover image goes up with the files, after the same confirmation. Production
 History is kept on this computer and holds titles, file names, folders and

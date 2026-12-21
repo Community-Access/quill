@@ -23,6 +23,18 @@ in :attr:`FakeAuphonic.statistics` / :attr:`FakeAuphonic.warnings` (see
 :func:`sync_statistics`), and a production asked for ``{"format": "tracks"}``
 returns a zip, :attr:`FakeAuphonic.tracks_zip` or one made from the track ids
 (:func:`make_zip`).
+
+Presets (#2200 PR 5): ``GET /presets.json`` lists them, ``POST /presets.json``
+creates one, ``GET /preset/{uuid}.json`` reads its saved settings from
+:attr:`FakeAuphonic.preset_details`, ``POST /preset/{uuid}.json`` replaces them
+(the update), and ``DELETE /preset/{uuid}.json`` removes one **and records it in
+:attr:`FakeAuphonic.deleted`**. Quill never deletes (Jeff, 2026-12-21), so the
+tests assert that list stays empty: the route exists so a regression that adds
+a delete is visible rather than a 404. ``/production/{uuid}/multi_input_files/{id}.json``
+changes or removes one track of an unstarted production. A finished production
+returns one file for each audio format its body asked for (a WAV for an
+audition), or an MP3 when it asked for none. Every route and field is a guess at
+Auphonic's, UNVERIFIED against a live account.
 """
 
 from __future__ import annotations
@@ -128,6 +140,10 @@ class FakeAuphonic:
     warnings: Any = None
     #: Bytes served for a tracks zip; ``None`` builds one from the track ids.
     tracks_zip: bytes | None = None
+    #: A preset's saved settings by uuid (what ``GET /preset/{uuid}.json`` answers).
+    preset_details: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: Preset uuids a DELETE removed. Quill must never put anything here.
+    deleted: list[str] = field(default_factory=list)
     _count: int = 0
 
     # -- test controls -------------------------------------------------------------
@@ -179,8 +195,21 @@ class FakeAuphonic:
             if self.credits is not None:
                 user["credits"] = self.credits
             return {"data": user}
+        if path == "/presets.json" and req.method == "POST":
+            body = req.json()
+            self._count += 1
+            uuid = f"FakePreset{self._count}"
+            self.presets.append((uuid, str(body.get("preset_name", ""))))
+            self.preset_details[uuid] = dict(body)
+            return {"data": {"uuid": uuid, "preset_name": body.get("preset_name", "")}}
         if path == "/presets.json":
             return {"data": [{"uuid": u, "preset_name": n} for u, n in self.presets]}
+        match = re.fullmatch(r"/preset/(\w+)\.json", path)
+        if match:
+            return self._preset(match.group(1), req)
+        match = re.fullmatch(r"/production/(\w+)/multi_input_files/([^/]+)\.json", path)
+        if match:
+            return self._track(match.group(1), match.group(2), req)
         if path == "/productions.json" and req.method == "POST":
             self._count += 1
             uuid = f"Fake{self._count}"
@@ -220,15 +249,46 @@ class FakeAuphonic:
             return {"data": data}
         return {}
 
+    def _preset(self, uuid: str, req: Request) -> dict[str, Any]:
+        if req.method == "DELETE":
+            self.deleted.append(uuid)
+            self.presets = [p for p in self.presets if p[0] != uuid]
+            self.preset_details.pop(uuid, None)
+            return {"data": {}}
+        if req.method == "POST":
+            body = req.json()
+            self.preset_details[uuid] = dict(body)
+            self.presets = [
+                (u, str(body.get("preset_name", n)) if u == uuid else n) for u, n in self.presets
+            ]
+            return {"data": {"uuid": uuid}}
+        name = next((n for u, n in self.presets if u == uuid), "")
+        detail = {"uuid": uuid, "preset_name": name, **self.preset_details.get(uuid, {})}
+        return {"data": detail}
+
+    def _track(self, uuid: str, track: str, req: Request) -> dict[str, Any]:
+        production = self.productions[uuid]
+        entries = [e for e in production.body.get("multi_input_files", []) if e.get("id") != track]
+        if req.method != "DELETE":
+            entries.append(req.json())
+        production.body["multi_input_files"] = entries
+        return {"data": {}}
+
     def _outputs(self, production: Production) -> list[dict[str, Any]]:
-        files: list[dict[str, Any]] = [
-            {
-                "format": "mp3",
-                "ending": "mp3",
-                "filename": f"{production.uuid}.mp3",
-                "download_url": f"https://auphonic.com/download/{production.uuid}.mp3",
-            }
+        wanted_audio = [
+            str(w["format"])
+            for w in production.body.get("output_files", [])
+            if isinstance(w, dict) and w.get("format") in {"wav", "flac", "opus", "aac", "mp3"}
         ]
+        files: list[dict[str, Any]] = []
+        for fmt in wanted_audio or ["mp3"]:
+            ending = "m4a" if fmt == "aac" else fmt
+            files.append({
+                "format": fmt,
+                "ending": ending,
+                "filename": f"{production.uuid}.{ending}",
+                "download_url": f"https://auphonic.com/download/{production.uuid}.{ending}",
+            })
         for wanted in production.body.get("output_files", []):
             if isinstance(wanted, dict) and wanted.get("format") == "tracks":
                 ending = str(wanted.get("ending", "flac.zip"))

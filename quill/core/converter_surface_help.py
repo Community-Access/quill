@@ -121,6 +121,35 @@ PURPOSES: dict[str, str] = {
         "loudness is measured, the target, the peak limit, dual mono and whether the "
         "tracks already start together. Nothing is sent from here."
     ),
+    "Auphonic Presets and Fields": (
+        "Change your Auphonic preset's settings one at a time instead of replacing "
+        "them all: for each field, use the preset's value, set your own, or turn it "
+        "off, and every other field stays the preset's. Read Preset Settings shows "
+        "what the preset says, Apply Multitrack Preset matches saved track names to "
+        "your tracks, Save as Preset writes your choices to your account after asking, "
+        "and Audition hears the first three minutes. Opening this sends nothing."
+    ),
+    "Save as Auphonic Preset": (
+        "Name the preset and choose a new one or an update of the preset you read. "
+        "Continue shows exactly what would be stored and asks before anything is "
+        "written to your Auphonic account; Cancel saves nothing."
+    ),
+    "Save Preset to Auphonic?": (
+        "The last look before a preset is written to your Auphonic account: its name, "
+        "what it will hold and what it never holds. Save to Account writes it; Cancel "
+        "saves nothing. Quill never deletes a preset."
+    ),
+    "Audition with Auphonic?": (
+        "The consent for an audition, which is a separate production that uses "
+        "Auphonic credit: the first three minutes of each track are cut on this "
+        "computer, uploaded and processed with your settings. Upload Samples and "
+        "Audition starts it; Cancel sends nothing."
+    ),
+    "Auphonic Audition": (
+        "Watch an audition prepare, upload, process and download, then press Play to "
+        "hear the result and Stop to stop it. Return to Settings closes this and "
+        "deletes the temporary sound; it does not send the full production."
+    ),
     "Auphonic Production History": (
         "Every production Quill Converter sent to Auphonic, newest first, kept on "
         "this computer: its status, its files and where its results went. Refresh "

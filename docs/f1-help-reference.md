@@ -2469,7 +2469,7 @@ Control coverage: 119 audited sites (119 helped).
 
 ## Quill Converter
 
-Control coverage: 91 audited sites (91 helped).
+Control coverage: 108 audited sites (108 helped).
 
 ### Every window, and what it is for
 
@@ -2479,7 +2479,13 @@ Control coverage: 91 audited sites (91 helped).
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
+**Audition with Auphonic?.** The consent for an audition, which is a separate production that uses Auphonic credit: the first three minutes of each track are cut on this computer, uploaded and processed with your settings. Upload Samples and Audition starts it; Cancel sends nothing.
+
 **Auphonic Account.** Whether an Auphonic token is stored on this computer, and on Check Account, who the account is, the credits left and the plan. Sign In stores a token only after Auphonic accepts it; Sign Out removes it, for the Audio Studio too. Nothing is uploaded from here.
+
+**Auphonic Audition.** Watch an audition prepare, upload, process and download, then press Play to hear the result and Stop to stop it. Return to Settings closes this and deletes the temporary sound; it does not send the full production.
+
+**Auphonic Presets and Fields.** Change your Auphonic preset's settings one at a time instead of replacing them all: for each field, use the preset's value, set your own, or turn it off, and every other field stays the preset's. Read Preset Settings shows what the preset says, Apply Multitrack Preset matches saved track names to your tracks, Save as Preset writes your choices to your account after asking, and Audition hears the first three minutes. Opening this sends nothing.
 
 **Auphonic Production History.** Every production Quill Converter sent to Auphonic, newest first, kept on this computer: its status, its files and where its results went. Refresh from Auphonic brings the statuses up to date, Download Again fetches the results once more without replacing a file, and Remove from List forgets one here only.
 
@@ -2529,7 +2535,11 @@ Control coverage: 91 audited sites (91 helped).
 
 **Rename.** The document's new title in your Scribe account.
 
+**Save Preset to Auphonic?.** The last look before a preset is written to your Auphonic account: its name, what it will hold and what it never holds. Save to Account writes it; Cancel saves nothing. Quill never deletes a preset.
+
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
+
+**Save as Auphonic Preset.** Name the preset and choose a new one or an update of the preset you read. Continue shows exactly what would be stored and asks before anything is written to your Auphonic account; Cancel saves nothing.
 
 **Scribe Status.** Who is signed in to Scribe for Documents, the pages left, and every conversion on this computer, in one text field to arrow through or pan in braille. The first line is the most important fact; Account, Usage, Now converting, Waiting and Recent follow. Refresh reads your account again. Escape closes it.
 
@@ -2645,12 +2655,13 @@ Control coverage: 91 audited sites (91 helped).
 - `self._check_btn`: Asks Auphonic who the token belongs to, how many credits are left, and which presets you have saved. Nothing is uploaded.
 - `self._status`: What the last account check found: the account name and its credits, or what went wrong. Read-only.
 - `self._preset`: Which of your saved Auphonic presets every production uses, or your account's default. Check Account and Load Presets fills the list; the preset you used last time is offered until then.
-- `self._processing`: Keep whatever the preset does, use Quick cleanup instead (Auphonic's filtering, leveling and loudness normalization at its usual settings), or use Custom processing: your own loudness target, peak limit and noise reduction, chosen with the More Options button.
+- `self._processing`: Keep whatever the preset does, use Quick cleanup instead (Auphonic's filtering, leveling and loudness normalization at its usual settings), or use Custom processing: your own loudness target, peak limit and noise reduction, chosen with the More Options button; or keep the preset and change only the settings you pick, one by one, in Presets and Audition.
 - `self._denoise`: Quick cleanup only. Lets Auphonic take out steady background noise. It can also change quiet background sounds you wanted to keep, so it is off unless you turn it on.
 - `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix.
 - `self._tags_btn`: Opens a window for an artist and album to tag every production with, a cover image to upload with it, and, for one production, its chapter marks. Nothing is sent from there.
 - `self._more_btn`: Opens a window for Custom processing's loudness target, peak limit and noise reduction, a second output format, and captions with a transcript. Nothing is sent from there.
 - `self._tracks_btn`: Multitrack only. Opens the track list: put the tracks in order, rename or remove them, add files, and set each track's role, gain, compression, leveler, denoising and pan, and the final mix's loudness. A plain-words summary says what will be sent. Nothing is sent from there.
+- `self._presets_btn`: Opens a window to change the preset's settings one by one, apply a saved multitrack preset, save your choices as a preset, or audition the first three minutes. Nothing is sent when it opens; each button there says what it does.
 #### AuphonicConfirmDialog (`quill/ui/converter_auphonic_dialog.py`)
 
 - `self._body`: Everything this submission does, read-only: the service, every file sent and every file left out, the preset and processing, and where the results are saved. Nothing has been uploaded yet.
@@ -2687,8 +2698,30 @@ Control coverage: 91 audited sites (91 helped).
 - `self._add`: Chooses more sound files to add as the last tracks of the mix. Nothing is sent from here.
 - `self._settings`: Opens the settings of the selected tracks: role in the mix, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected, only what you change is applied to all.
 - `self._mix`: Opens the settings of the whole mix: loudness target and measurement, peak limit, dual mono and whether the tracks already start together.
+- `self._local`: Mixes these tracks on this computer with ffmpeg, with the settings shown here. No Auphonic account, no upload and no credit, and it works offline. It is not Auphonic's result: the same settings sound different.
 - `self._summary`: In plain words, what will be sent: every track in order with its settings, the final mix, and anything that stops it from being sent yet. Read-only; it changes as you edit.
 - `ask`: Type the track's new name. The file itself keeps its name.
+#### AuphonicPresetsDialog (`quill/ui/converter_auphonic_presets_dialog.py`)
+
+- `self._preset`: The preset chosen in Process with Auphonic. Everything below is laid over it. Read-only here; change it back in Process with Auphonic.
+- `self._read_btn`: Asks Auphonic what the chosen preset saves, so each field below can say what your choice replaces. One request; nothing is uploaded or changed.
+- `self._list`: Every setting you can take over from the preset, and whose value it is now. A field left as the preset's sends nothing, so Auphonic applies the preset's own value. Choose one, then set how it is decided below.
+- `self._source`: Whose value the selected field uses: the preset's own (nothing is sent), one you set yourself, or off where the field can be turned off.
+- `self._value`: The value for the selected field when you set it yourself, from the choices Auphonic offers for it.
+- `self._apply_btn`: Multitrack only, after Read Preset Settings. Matches the preset's saved track names to your tracks, shows which match and which do not, and applies the saved settings only if you say yes.
+- `self._save_btn`: Saves these choices as a preset in your Auphonic account, as a new preset or an update. Asks first, and says exactly what is stored. Quill never deletes a preset.
+- `self._audition_btn`: Hears the first three minutes with these settings as a separate production that uses Auphonic credit. Asks first, with its own confirmation.
+- `self._pick`: Separate productions only: which file the audition uses. A multitrack audition uses every track.
+#### AuphonicAuditionDialog (`quill/ui/converter_auphonic_audition_dialog.py`)
+
+- `self._status`: Where the audition is: preparing the samples, uploading, processing, downloading, then ready to play, or what went wrong. Read-only.
+- `self._play_btn`: Plays the audition's processed sound from the start. Available once it has come back from Auphonic.
+- `self._stop_btn`: While the audition is running, gives up on it (a production already started at Auphonic keeps going there and still uses credit). Once it is ready, stops the sound.
+- `back`: Closes the audition and returns to the settings. The temporary sound is deleted. It does not send the full production.
+#### SavePresetDialog (`quill/ui/converter_auphonic_consent_dialog.py`)
+
+- `self._name`: The name the new preset will have in your Auphonic account. An update keeps the preset's own name.
+- `self._kind`: A new preset adds one to your account. An update, offered only after the preset chosen in Process with Auphonic has been read, replaces the settings it holds now; for a multitrack preset only the final mix and output change and its tracks stay.
 #### AuphonicHistoryDialog (`quill/ui/converter_auphonic_history_dialog.py`)
 
 - `self._list`: Every production Quill Converter sent to Auphonic, newest first: its title, its last known status and when it was sent. The list is kept on this computer; nothing contacted Auphonic to show it.

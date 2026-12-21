@@ -38,6 +38,21 @@ everything it had is part of 1.0.0, along with everything below.
   FLAC or WAV, unpacked safely into a new folder beside the final mix. Auphonic's
   timing report and track zip have not yet been checked against a real
   production.
+- **Mix Locally for multitrack.** **Mix Locally...** (Alt+L) in Multitrack Tracks
+  mixes the tracks on your own computer with FFmpeg and the same settings you set
+  for Auphonic: roles, gain, ducking, compression, leveler, denoising, pan,
+  offsets and a two-pass loudness target. No account, no upload, no credit, and
+  it works offline. It is not Auphonic's result, and the window says what it
+  leaves out. It can also save each processed track on its own.
+- **Presets and Audition for Auphonic (beta).** **Presets and Audition...**
+  (Alt+D) in Process with Auphonic changes a preset one setting at a time
+  (use the preset's value, set your own, or turn it off) instead of replacing
+  all of its processing, reads what a preset says, applies a saved multitrack
+  preset by track name after showing which tracks match, and saves your choices
+  as a new or updated preset after a consent screen. **Audition...** hears the
+  first three minutes of every track as a separate, billed production with its
+  own consent. Quill never deletes a preset or production from your account.
+  None of this has been checked against a real account.
 
 ### Added in the last testing builds (2026-12-14 and 2026-12-15)
 
