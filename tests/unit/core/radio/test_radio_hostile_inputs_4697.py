@@ -1,4 +1,4 @@
-"""Hostile numbers and addresses in Radio's loaders (#4697 rows 1, 31, 34).
+"""Hostile numbers and addresses in Radio's loaders (#4697 rows 1, 31, 34, 36).
 
 Each test names a value a hand-edited file, a synced row or a remote catalog
 can hold, and asserts that it costs its own field or row -- never the load.
@@ -23,6 +23,8 @@ from quill.core.radio.locus_sonus import parse_active_list
 from quill.core.radio.playlist_formats import parse_playlist, parse_pls, sniff
 from quill.core.radio.playlist_import import parse_m3u
 from quill.core.radio.radio_garden import station_id
+from quill.core.radio.recent_websites import from_json, storable
+from quill.core.radio.resume import ResumeStore, stream_identity
 
 HOSTILE = [math.inf, -math.inf, math.nan, 1e999]
 BAD_ADDRESSES = ["https:///missing-host", "http://[abc", "http://host.example:99999999/x"]
@@ -124,3 +126,25 @@ def test_sniffing_a_malformed_address_does_not_raise() -> None:
 
 def test_a_malformed_radio_garden_paste_is_not_a_station() -> None:
     assert station_id("http://[abc") == ""
+
+
+# --- Row 36: the three source URL helpers ---------------------------------------------
+
+
+@pytest.mark.parametrize("bad", [*BAD_ADDRESSES[1:], "http://h:abc/x"])  # [0] is playlist-only
+def test_the_source_url_helpers_give_their_invalid_address_outcome(bad: str) -> None:
+    from quill.core.radio.page_url import normalize_page_url
+
+    assert stream_identity(bad) == ""
+    assert normalize_page_url(bad) == ""
+    assert storable(bad) is False
+
+
+def test_an_out_of_range_port_does_not_take_another_streams_place(tmp_path) -> None:
+    store = ResumeStore(tmp_path)
+    store.remember("http://host.example/x.mp3", 90_000)
+    assert store.position_for("http://host.example:99999999/x.mp3") is None
+
+
+def test_one_malformed_history_entry_keeps_the_rest() -> None:
+    assert from_json(["http://[bad", "https://ok.example/"]) == ("https://ok.example/",)

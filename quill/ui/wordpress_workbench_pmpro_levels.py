@@ -21,6 +21,28 @@ from quill.ui import wordpress_workbench_dialogs as wdlg
 __all__ = ["WorkbenchPmproLevels"]
 
 
+class _NotWhole(ValueError):
+    """A typed count that is not a whole number in range."""
+
+
+def _whole(text: str, what: str, *, minimum: int, default: int) -> int:
+    """*text* as a whole number of at least *minimum*; blank keeps *default*.
+
+    ``str.isdigit`` accepts characters such as the superscript two, which
+    ``int`` then refuses, so the conversion itself decides.
+    """
+    typed = text.strip()
+    if not typed:
+        return default
+    try:
+        value = int(typed)
+    except ValueError:
+        raise _NotWhole(f"{what} must be a whole number, such as 1.") from None
+    if value < minimum:
+        raise _NotWhole(f"{what} must be {minimum} or more.")
+    return value
+
+
 class WorkbenchPmproLevels:
     """Mixed into the membership commands; the provider supplies ctx, background and say."""
 
@@ -86,7 +108,11 @@ class WorkbenchPmproLevels:
             )
             if period is None:
                 return None
-            cycle_number = int(every) if every.strip().isdigit() and int(every) > 0 else 1
+            try:
+                cycle_number = _whole(every, "Every how many", minimum=1, default=1)
+            except _NotWhole as exc:
+                self.say(f"{exc} Nothing was changed.")
+                return None
             cycle_period = lv.PERIODS[period]
         expires = self._level_text(
             title,
@@ -96,7 +122,11 @@ class WorkbenchPmproLevels:
         )
         if expires is None:
             return None
-        expiry_number = int(expires) if expires.strip().isdigit() else 0
+        try:
+            expiry_number = _whole(expires, "Expires after", minimum=0, default=0)
+        except _NotWhole as exc:
+            self.say(f"{exc} Nothing was changed.")
+            return None
         expiry_period = old.expiration_period
         if expiry_number:
             picked = self._level_choice(

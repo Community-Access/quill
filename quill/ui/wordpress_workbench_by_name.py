@@ -144,6 +144,9 @@ class WorkbenchByNameCommands:
             + (f" {note}" if note else ""),
             lines=lines,
             yes=title.removesuffix("..."),
+            # A change Change History cannot take back starts on Cancel, whatever
+            # the button is called ("Merge Into" is not in IRREVERSIBLE).
+            destructive=None if undoable else True,
         ):
             return
         site = row.site

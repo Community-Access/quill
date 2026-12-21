@@ -137,6 +137,11 @@ class GitHubWorkbenchSettingsListsMixin:
         if kind < 0:
             return
         events = self._choose_events()
+        while events == []:
+            # Events were asked for and none checked: say so and ask again, keeping
+            # the address and format already given rather than dropping the draft.
+            self._say("No events were chosen. Choose at least one, or cancel to stop.")
+            events = self._choose_events()
         if not events:
             return
         secret = self._secret(

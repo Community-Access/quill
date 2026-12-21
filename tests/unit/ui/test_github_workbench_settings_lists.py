@@ -74,6 +74,24 @@ def test_a_new_webhook_for_push_only_with_a_secret() -> None:
     assert all("s3cret" not in said for said in window.said)
 
 
+def test_no_events_chosen_is_said_and_asked_again_with_the_draft_kept() -> None:
+    window = _Window("webhooks", [0], ["https://ci.example.org/hook"], secret="")
+    answers = [[], ["issues"]]
+    window._choose_events = lambda: answers.pop(0)  # type: ignore[method-assign]
+    window._do_new_webhook(REF, None)
+    assert "No events were chosen" in window.said[0]
+    body = window.api.sent[-1][2]
+    assert body["events"] == ["issues"] and body["config"]["url"] == "https://ci.example.org/hook"
+
+
+def test_cancelling_the_events_after_a_refusal_sends_nothing() -> None:
+    window = _Window("webhooks", [0], ["https://ci.example.org/hook"], secret="")
+    answers: list[Any] = [[], None]
+    window._choose_events = lambda: answers.pop(0)  # type: ignore[method-assign]
+    window._do_new_webhook(REF, None)
+    assert window.api.sent == []
+
+
 def test_cancel_at_the_secret_sends_nothing() -> None:
     window = _Window("webhooks", [0, 1], ["https://ci.example.org/hook"], secret=None)
     window._do_new_webhook(REF, None)

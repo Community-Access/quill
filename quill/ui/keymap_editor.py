@@ -492,9 +492,9 @@ class KeymapEditorMixin:
     # ----- record-keys capture ----------------------------------------------
 
     def _event_to_binding_string(self, event: object) -> str | None:
-        """Convert a key-down event into a binding string, or None for a bare modifier."""
+        """A key-down as a binding string; None for a bare modifier or a held key's repeat."""
         key_code = event.GetKeyCode()
-        if self._is_bare_modifier_key(key_code):
+        if self._is_bare_modifier_key(key_code) or getattr(event, "IsAutoRepeat", bool)():
             return None
         parts: list[str] = []
         if event.ControlDown():

@@ -66,6 +66,8 @@ from quill.core.ai.harness import (
     HarnessResult,
     TurnUsage,
 )
+from quill.core.ai.harness.codex_errors import SIGNED_OUT as _SIGNED_OUT
+from quill.core.ai.harness.codex_errors import is_unauthorized
 from quill.core.error_codes import CodedError
 from quill.core.missing_parts import CODEX_MISSING
 from quill.stability.safe_mode import should_enable_safe_mode
@@ -92,10 +94,6 @@ SINGLE_REQUEST_SENTENCE = "Codex, on your ChatGPT plan. Single requests go to th
 LIMIT_SENTENCE = (
     "Your ChatGPT plan's usage limit is reached. It resets on its own; "
     "Manage usage in ChatGPT shows when."
-)
-#: Codex's own wording, not the plain ChatGPT plan's (codex.md 10A.5).
-_SIGNED_OUT = "Your Codex sign-in (ChatGPT plan) has ended. Nothing was sent. " + (
-    "Sign in again in Choose Your AI."
 )
 
 #: ``(folders, token, on_notification, on_request) -> CodexAppServer`` (not started).
@@ -167,7 +165,7 @@ def _outcome(turn: dict[str, Any]) -> tuple[str, str]:
     raw = json.dumps(error).lower() if error is not None else ""
     if "usagelimitexceeded" in raw or "usage_limit_exceeded" in raw:
         return "limit", LIMIT_SENTENCE
-    if "unauthorized" in raw or "401" in raw:
+    if is_unauthorized(error, raw):
         return "unauthorized", _SIGNED_OUT
     message = error.get("message") if isinstance(error, dict) else None
     return status or "failed", str(message or "The Codex engine reported an error.")

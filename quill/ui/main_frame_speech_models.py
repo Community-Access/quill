@@ -96,11 +96,13 @@ class SpeechModelsMixin:
     ) -> object | None:
         """Worker-thread body: transcribe ``wav_path`` with the default model.
 
-        Returns None when no model is installed (the recording is left for the
-        caller); otherwise ``finish`` applied to the provider's result, and the
-        recording is deleted whether or not transcription succeeded."""
+        Returns None when no model is installed, after deleting the recording
+        (nothing will ever read it); otherwise ``finish`` applied to the
+        provider's result, and the recording is deleted whether or not
+        transcription succeeded."""
         installed = provider.list_installed_models()  # type: ignore[attr-defined]
         if not installed:
+            discard_recording(wav_path)
             return None
         from quill.core.speech.provider import TranscriptionRequest
 

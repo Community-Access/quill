@@ -184,6 +184,9 @@ class RestorePointsMixin:
         self, path: object, point: RestorePoint, text: str, current: str
     ) -> None:
         wx = self._wx
+        # Refused before anything is asked or touched: the read-only guard must
+        # leave both the document model and the editor exactly as they were.
+        self._refuse_edit_if_read_only()
         confirmed = self._show_message_box(
             f"Replace the current text with the version from "
             f"{_speakable_when(point)}? Your current text is saved as a "

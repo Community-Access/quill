@@ -22,6 +22,28 @@ _FILENAME = "header_footer.json"
 
 key_for = DocumentMemory.key_for
 
+#: The largest start page the Header and Footer dialog offers (its spin box
+#: tops out here). A stored value past it is clamped rather than spelled out:
+#: Roman numerals grow one "M" per thousand, so an unbounded number was
+#: unbounded output on every printed page (#4697).
+MAX_START_PAGE = 9999
+
+
+def _start_page(value: object) -> int:
+    """A stored start page as 1..MAX_START_PAGE; 1 when unreadable.
+
+    An unreadable number costs only itself: the header and footer text beside
+    it is kept, where ``int(inf)`` used to raise OverflowError out of load and
+    ``int("abc")`` dropped the whole entry.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return 1
+    try:
+        number = int(value)
+    except (TypeError, ValueError, OverflowError):
+        return 1
+    return max(1, min(MAX_START_PAGE, number))
+
 
 @dataclass(slots=True)
 class HeaderFooterStore:
@@ -60,7 +82,7 @@ class HeaderFooterStore:
                             if entry.get("page_number_style") == PageNumberStyle.ROMAN
                             else PageNumberStyle.ARABIC
                         ),
-                        start_page_number=max(1, int(entry.get("start_page_number", 1))),
+                        start_page_number=_start_page(entry.get("start_page_number", 1)),
                     )
                 except (TypeError, ValueError):
                     continue

@@ -7,6 +7,7 @@ it changed, so the window can offer Undo.
 
 from __future__ import annotations
 
+import html
 import json
 import re
 from dataclasses import dataclass
@@ -391,6 +392,29 @@ def _failed_count(answers: list[dict[str, Any]], count: int) -> int:
     return failed_count(answers, count)
 
 
+def _same_term(terms: list[Term], term: Term, term_id: Any = None) -> Term | None:
+    """The term in *terms* that is *term* by another name's rules: the id WordPress
+    named, else the same slug, else the same name ignoring case and entities.
+
+    WordPress refuses a second term whose name differs only in case, so an exact
+    match alone missed it and ``next`` raised StopIteration (#4697).
+    """
+    if isinstance(term_id, int) and not isinstance(term_id, bool):
+        by_id = next((t for t in terms if t.id == term_id), None)
+        if by_id is not None:
+            return by_id
+    wanted = html.unescape(term.name).strip().casefold()
+    return next((t for t in terms if t.name == term.name), None) or next(
+        (
+            t
+            for t in terms
+            if (term.slug and t.slug == term.slug)
+            or html.unescape(t.name).strip().casefold() == wanted
+        ),
+        None,
+    )
+
+
 def convert_term(api: WordPressApi, term: Term) -> tuple[Term, int]:
     """Category to tag, or tag to category: same name, same posts, old one deleted.
 
@@ -398,16 +422,24 @@ def convert_term(api: WordPressApi, term: Term) -> tuple[Term, int]:
     the new term and how many posts moved.
     """
     target_tax = other_taxonomy(term.taxonomy)
-    existing = [t for t in list_terms(api, target_tax, search=term.name) if t.name == term.name]
-    if existing:
-        new = existing[0]
+    found = _same_term(list_terms(api, target_tax, search=term.name), term)
+    if found is not None:
+        new = found
     else:
         try:
             new = create_term(api, target_tax, term.name, description=term.description)
         except WordPressApiError as exc:
             if exc.wp_code != "term_exists":
                 raise
-            new = next(t for t in list_terms(api, target_tax) if t.name == term.name)
+            data = exc.body.get("data") if isinstance(exc.body, dict) else None
+            term_id = data.get("term_id") if isinstance(data, dict) else None
+            found = _same_term(list_terms(api, target_tax), term, term_id)
+            if found is None:
+                raise WordPressApiError(
+                    f"The site already has a {target_tax.replace('_', ' ')} like "
+                    f"{term.name}, but QUILL could not find it. Nothing was changed."
+                ) from exc
+            new = found
     old_field, new_field = _field(term.taxonomy), _field(target_tax)
     requests: list[dict[str, Any]] = []
     params: dict[str, object] = {
