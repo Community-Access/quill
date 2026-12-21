@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from concurrent.futures import CancelledError
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -69,8 +71,19 @@ def load_phrase() -> str:
     return str(getattr(stored, "secret", "") or "") if stored is not None else ""
 
 
+@dataclass(frozen=True)
+class _SyncOutcome:
+    summary: str
+    problem: bool = False
+
+
 def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
-    """One sync, start to finish, as a sentence. Never raises.
+    """One requested sync, phrased for the caller's status line."""
+    return _sync_once(config, phrase).summary
+
+
+def _sync_once(config: places_config.PlacesConfig, phrase: str) -> _SyncOutcome:
+    """One sync with separate signals for normal completion and recovery needed.
 
     The vault is opened (or created) first, so a mistyped phrase is caught
     before anything is read or written and the answer is "that phrase does not
@@ -79,24 +92,25 @@ def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
     from quill.core.sync import vault_file
 
     if not config.remote_dir:
-        return "Choose a folder both machines can see first."
+        return _SyncOutcome("Choose a folder both machines can see first.", problem=True)
 
     said: list[str] = []
+    problem = False
     if config.encrypted:
         try:
             vault = vault_file.load_or_create(config.remote_dir, phrase).key
         except vault_file.VaultError as error:
-            return str(error)
+            return _SyncOutcome(str(error), problem=True)
         except OSError as error:
-            return f"That folder could not be used: {error}"
-        said.append(
-            places.sync_places(
-                data_dir=app_data_dir(),
-                remote_dir=config.remote_dir,
-                vault=vault,
-                device=config.device or places_config.default_device_name(),
-            ).summary()
+            return _SyncOutcome(f"That folder could not be used: {error}", problem=True)
+        report = places.sync_places(
+            data_dir=app_data_dir(),
+            remote_dir=config.remote_dir,
+            vault=vault,
+            device=config.device or places_config.default_device_name(),
         )
+        said.append(report.summary())
+        problem = bool(report.problems)
     if config.interchange and config.device_id:
         # The plain half runs after the encrypted one, over the same folder in
         # its own subfolder, so a machine with both on writes what it knows
@@ -123,10 +137,12 @@ def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
                 places_config.save(app_data_dir(), changes)
             except (OSError, ValueError, TypeError):
                 said.append("Check your data folder because device changes could not be saved.")
+                problem = True
         said.append(report.summary())
+        problem = problem or bool(report.problems)
     if not said:
-        return "Nothing is switched on to sync."
-    return " ".join(said)
+        return _SyncOutcome("Nothing is switched on to sync.")
+    return _SyncOutcome(" ".join(said), problem=problem)
 
 
 def open_sync_places(host: Any) -> None:
@@ -267,20 +283,7 @@ def sync_in_background(host: Any) -> bool:
     phrase = load_phrase()
     if config.encrypted and not phrase:
         return False
-    task_manager = getattr(host, "_task_manager", None)
-    announce = getattr(host, "_announce", None)
-
-    def _work(**_kwargs: object) -> str:
-        return sync_once(config, phrase)
-
-    def _done(_op: str, said: str) -> None:
-        if callable(announce) and said and "already up to date" not in said:
-            announce(said)
-
-    if task_manager is None:
-        return False
-    task_manager.submit("sync-places", _work, on_success=_done, on_failure=lambda _op, _e: None)
-    return True
+    return _submit_automatic_sync(host, config, phrase, "sync-places")
 
 
 def sync_at_launch(host: Any) -> bool:
@@ -312,22 +315,48 @@ def sync_at_launch(host: Any) -> bool:
     phrase = load_phrase()
     if config.encrypted and not phrase:
         return False
+    return _submit_automatic_sync(host, config, phrase, "sync-places-launch")
+
+
+def _submit_automatic_sync(
+    host: Any, config: places_config.PlacesConfig, phrase: str, task_name: str
+) -> bool:
     task_manager = getattr(host, "_task_manager", None)
     if task_manager is None:
         return False
     announce = getattr(host, "_announce", None)
 
-    def _work(**_kwargs: object) -> str:
-        return sync_once(config, phrase)
+    def work(**_kwargs: object) -> _SyncOutcome:
+        return _sync_once(config, phrase)
 
-    def _done(_op: str, said: str) -> None:
-        # A launch that found nothing says nothing: an announcement every time
-        # the app opens is the one that teaches people to ignore it, and it
-        # would land on top of the screen reader reading the new window.
-        if callable(announce) and said and "already up to date" not in said:
-            announce(said)
+    def completed(_operation: str, result: _SyncOutcome) -> None:
+        if result.problem:
+            # Repeated attempts stay diagnosable without speaking the same
+            # warning every time playback stops. Log the task name, not paths
+            # or any provider-supplied details.
+            _LOG.warning("%s needs attention after an automatic sync", task_name)
+            if getattr(host, "_last_automatic_sync_problem", "") == result.summary:
+                return
+            host._last_automatic_sync_problem = result.summary
+        else:
+            host._last_automatic_sync_problem = ""
+            if "already up to date" in result.summary:
+                return
+        if callable(announce) and result.summary:
+            announce(result.summary)
 
-    task_manager.submit(
-        "sync-places-launch", _work, on_success=_done, on_failure=lambda _op, _e: None
-    )
+    def failed(operation: str, error: BaseException) -> None:
+        if isinstance(error, CancelledError):
+            return
+        # The task manager recorded the exception and operation ID. Give the
+        # listener a recovery route without speaking private exception text.
+        completed(
+            operation,
+            _SyncOutcome(
+                "Listening Places could not sync. Check the shared folder and try Sync Now.",
+                problem=True,
+            ),
+        )
+
+    task_manager.submit(task_name, work, on_success=completed, on_failure=failed)
     return True
