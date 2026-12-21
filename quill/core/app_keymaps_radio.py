@@ -58,22 +58,26 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.mark_live_moment": "Ctrl+Alt+Shift+F9",
     "radio.export_victor": "Ctrl+Alt+Shift+F10",
     # Receiver Dial (#5028, phase 1): tune the FM-DX receiver Radio is playing.
-    # Left and Right are down and up the dial; Ctrl+Alt+Page Up/Down is the big
-    # step. All are free on this bar and in the editors' table of defaults (Ctrl+Alt
-    # plus an arrow is the editors' table-cell movement, so the arrows carry Shift).
-    # Home and End take the band edges. Previous/Next Preset have no mnemonic that
-    # is free (rule 9: a once-in-a-while command gets *a* key): Q and R sit together.
+    # Left and Right are down and up the dial; Alt+Shift+Page Up/Down is the big
+    # step. Not Ctrl+Alt+Page Up/Down: the show/hide key pickers offer those two
+    # as their examples, and an app key must never be one a picker suggests. All
+    # are free on this bar and in the editors' table of defaults (Ctrl+Alt plus an
+    # arrow is the editors' table-cell movement, so the arrows carry Shift).
+    # Home and End take the band edges. Tune To and Previous/Next Preset take the
+    # digits 1, 2 and 3 (rule 9: a once-in-a-while command gets *a* key). Not F12,
+    # R or Q: those are Cast's, Radio's and QUILL's own show/hide keys, which
+    # test_no_app_key_is_a_family_show_hide_key keeps free of every app key.
     "radio.receiver_tune_up": "Ctrl+Alt+Shift+Right",
     "radio.receiver_tune_down": "Ctrl+Alt+Shift+Left",
-    "radio.receiver_tune_big_up": "Ctrl+Alt+PageUp",
-    "radio.receiver_tune_big_down": "Ctrl+Alt+PageDown",
+    "radio.receiver_tune_big_up": "Alt+Shift+PageUp",
+    "radio.receiver_tune_big_down": "Alt+Shift+PageDown",
     "radio.receiver_band_low": "Ctrl+Alt+Shift+Home",
     "radio.receiver_band_high": "Ctrl+Alt+Shift+End",
-    "radio.receiver_tune_to": "Ctrl+Alt+Shift+F12",
-    "radio.receiver_preset_next": "Ctrl+Alt+Shift+R",
-    "radio.receiver_preset_previous": "Ctrl+Alt+Shift+Q",
-    # Shortwave (#5028 phase 2): mode and band for a KiwiSDR. Shift+PageUp and
-    # PageDown with Ctrl+Alt are the mode ring, beside Ctrl+Alt+PageUp and Down
+    "radio.receiver_tune_to": "Ctrl+Alt+Shift+1",
+    "radio.receiver_preset_next": "Ctrl+Alt+Shift+3",
+    "radio.receiver_preset_previous": "Ctrl+Alt+Shift+2",
+    # Shortwave (#5028 phase 2): mode and band for a KiwiSDR. Ctrl+Alt+Shift+PageUp
+    # and PageDown are the mode ring, beside Alt+Shift+PageUp and Down
     # (the big dial step), because both move the dial by a larger unit; the band
     # jumps are Insert (next) and Delete (previous) and AM step is Down, the keys
     # left free on this bar once every letter was taken. Band and AM step are
