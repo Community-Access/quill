@@ -4109,7 +4109,7 @@
   {
     "id": "view.toggle_persistent_undo",
     "title": "Toggle Persistent Undo",
-    "body": "Turn on or off keeping undo history for a document between sessions.",
+    "body": "Turn on or off the deeper undo history for each open document: the last 200 steps, kept in memory only and never saved to disk.",
     "user_guide_section": "view-and-display"
   },
   {
