@@ -56,7 +56,8 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.receivers": "Ctrl+Alt+Shift+F7",
     "radio.pinned_playback": "Ctrl+Alt+Shift+F8",
     "radio.mark_live_moment": "Ctrl+Alt+Shift+F9",
-    "radio.export_victor": "Ctrl+Alt+Shift+F11",
+    # Ctrl+Alt+Shift+F11 belongs to the system-wide Describe the Active Window.
+    "radio.export_victor": "Ctrl+Alt+Shift+F10",
     # Saving whatever is playing. It lived only on a button until
     # 2026-08-21, so it had no key and no menu home at all. Beside
     # Ctrl+Shift+M so the favorites pair is one thing to remember;

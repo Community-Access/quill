@@ -1305,7 +1305,7 @@ signal details where available, and save named frequency presets. Unknown
 permission and listen-only receivers remain non-tunable.
 
 **Victor and Internet Radio playlists.** Export for Victor Reader Stream
-(Ctrl+Alt+Shift+F11) reviews selected favorites, duplicates and exclusions,
+(Ctrl+Alt+Shift+F10) reviews selected favorites, duplicates and exclusions,
 writes XSPF to a chosen folder or SD card, and keeps the result in Activity.
 
 **Cross-app listening work.** Radio, Cast and Player now share named pinned

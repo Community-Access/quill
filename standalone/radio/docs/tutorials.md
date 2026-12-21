@@ -457,7 +457,7 @@ Next: Add a station nobody lists.
 
 Four ways to add a station that is not in any directory: paste its stream address, scan its website, add the whole server it lives on, or open a playlist file someone sent you. Before you start, try typing its web address into a search box. That is quicker, and it has its own lesson.
 
-*6 steps, about 8 minutes.*
+*7 steps, about 8 minutes.*
 
 1. **Paste a stream address.** Add Custom Station asks for a name you choose and a stream address. There is a Test button so you can hear it before you save. Use this when someone has given you the actual audio address rather than a web page.
    - Keys: Ctrl+N
@@ -486,8 +486,8 @@ Four ways to add a station that is not in any directory: paste its stream addres
    - You should hear: How many stations were saved, the file's name and how many streams were skipped, if any.
    - Worth knowing: An M3U file has no folders, so your folders do not come along. To keep everything, folders included, use Back Up Stations and Settings instead.
 
-7. **Review a Victor Internet Radio playlist.** Choose Export for Victor Reader Stream on the Station menu. Review the selected favorites and exclusions, continue, and save an `.xspf` file to a folder or SD card. Duplicate addresses are written once. You can import the file back into a Favorites folder with Ctrl+I.
-   - Keys: Ctrl+Alt+Shift+F11
+7. **Review a Victor Internet Radio playlist.** Choose Export for Victor Reader Stream on the Station menu. Review the selected favorites and exclusions, continue, and save an .xspf file to a folder or SD card. Duplicate addresses are written once. You can import the file back into a Favorites folder with Ctrl+I.
+   - Keys: Ctrl+Alt+Shift+F10
    - You should hear: The number exported and where the file was saved. Activity (Shift+F9) keeps the result.
    - Worth knowing: Web addresses are not tested for playback; a receiver or website address might not be a stream. Device compatibility has not yet been verified.
 

@@ -475,9 +475,13 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 - ChatGPT Account: the AI menu, Accounts and Usage.
 - Download Preferences: the Stations menu.
+- Export for Victor Reader Stream: the Station menu.
 - Export Setup: the File menu.
 - Forget Station Volumes: the Volume menu.
 - Import Setup: the File menu.
+- Mark Live Moment: the Station menu.
+- Pinned Listening: the Station menu.
+- Radio Receivers: the Station menu.
 - Say or Type a Command: the Help menu, Alt+F11.
 - Suggest a Station: the AI menu.
 - Update the Station Catalogue: the Stations menu.

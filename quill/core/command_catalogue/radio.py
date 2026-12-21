@@ -442,6 +442,38 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
     ),
     # -- NEVER, named so a refusal can point at them ---------------------------
     CommandSpec(
+        "radio.receivers",
+        "Radio Receivers",
+        risk=_N,
+        group="Stations",
+        where="the Station menu",
+        apps=_R,
+    ),
+    CommandSpec(
+        "radio.pinned_playback",
+        "Pinned Listening",
+        risk=_N,
+        group="Stations",
+        where="the Station menu",
+        apps=_R,
+    ),
+    CommandSpec(
+        "radio.mark_live_moment",
+        "Mark Live Moment",
+        risk=_N,
+        group="Stations",
+        where="the Station menu",
+        apps=_R,
+    ),
+    CommandSpec(
+        "radio.export_victor",
+        "Export for Victor Reader Stream",
+        risk=_N,
+        group="Stations",
+        where="the Station menu",
+        apps=_R,
+    ),
+    CommandSpec(
         "app.command_key",
         "Say or Type a Command",
         risk=_N,
