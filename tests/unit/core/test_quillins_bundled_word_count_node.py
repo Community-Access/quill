@@ -266,6 +266,12 @@ def test_word_count_handles_whitespace_only_text() -> None:
 # ---------------------------------------------------------------------------
 
 
+# Node's cold start can take many seconds on a loaded, virus-scanned CI runner (a
+# 30 s wait failed once on main). A generous ceiling costs nothing when node is
+# quick, and the assertions below are unchanged.
+_REAL_NODE_TIMEOUT_S = 180.0
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
 def test_real_node_word_count_two_words() -> None:
     """Spawn the actual extension.js and verify the protocol round-trip."""
@@ -281,6 +287,7 @@ def test_real_node_word_count_two_words() -> None:
         {"selection": "hello world", "text": ""},
         services,
         master_enabled=True,
+        timeout=_REAL_NODE_TIMEOUT_S,
     )
 
     # If Node.js is available the result must be ok and announce fired.
@@ -302,6 +309,7 @@ def test_real_node_word_count_empty_is_zero() -> None:
         {"selection": "", "text": ""},
         services,
         master_enabled=True,
+        timeout=_REAL_NODE_TIMEOUT_S,
     )
 
     assert result.ok, f"node runner failed: {result.error}"
