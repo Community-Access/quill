@@ -478,8 +478,17 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Export Setup: the File menu.
 - Forget Station Volumes: the Volume menu.
 - Import Setup: the File menu.
+- Next Receiver Preset: the Station menu, Receiver Dial.
+- Previous Receiver Preset: the Station menu, Receiver Dial.
 - Say or Type a Command: the Help menu, Alt+F11.
 - Suggest a Station: the AI menu.
+- Tune Receiver Down: the Station menu, Receiver Dial.
+- Tune Receiver Down by a Big Step: the Station menu, Receiver Dial.
+- Tune Receiver to a Frequency: the Station menu, Receiver Dial.
+- Tune Receiver to the Highest Frequency: the Station menu, Receiver Dial.
+- Tune Receiver to the Lowest Frequency: the Station menu, Receiver Dial.
+- Tune Receiver Up: the Station menu, Receiver Dial.
+- Tune Receiver Up by a Big Step: the Station menu, Receiver Dial.
 - Update the Station Catalogue: the Stations menu.
 
 ## The GitHub Workbench

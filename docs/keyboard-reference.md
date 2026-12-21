@@ -838,6 +838,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+H | What Is On Now | `radio.on_now` |
 | Ctrl+Alt+I | ACB Media Podcasts... | `radio.acb_podcasts` |
 | Ctrl+Alt+N | Internet Radio: Add YouTube Link... | `radio.add_youtube_link` |
+| Ctrl+Alt+PageDown | Receiver tune big down | `radio.receiver_tune_big_down` |
+| Ctrl+Alt+PageUp | Receiver tune big up | `radio.receiver_tune_big_up` |
 | Ctrl+Alt+R | Record Station... | `radio.record_station` |
 | Ctrl+Alt+S | Find Streams from a Website... | `radio.find_streams` |
 | Ctrl+Alt+Shift+0 | Internet Radio: Search YouTube with Filters... | `radio.youtube_search_filters` |
@@ -846,19 +848,26 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+9 | Internet Radio: Skip Sponsor Segments in YouTube Videos... | `radio.youtube_sponsorblock` |
 | Ctrl+Alt+Shift+A | Undo History... | `app.undo_history` |
 | Ctrl+Alt+Shift+D | Internet Radio: Download Preferences... | `radio.download_preferences` |
+| Ctrl+Alt+Shift+End | Receiver band high | `radio.receiver_band_high` |
 | Ctrl+Alt+Shift+F | Upcoming... | `radio.upcoming` |
 | Ctrl+Alt+Shift+F10 | Export victor | `radio.export_victor` |
+| Ctrl+Alt+Shift+F12 | Receiver tune to | `radio.receiver_tune_to` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+Shift+F7 | Receivers | `radio.receivers` |
 | Ctrl+Alt+Shift+F8 | Pinned playback | `radio.pinned_playback` |
 | Ctrl+Alt+Shift+F9 | Mark live moment | `radio.mark_live_moment` |
 | Ctrl+Alt+Shift+G | Internet Radio: Update Station Catalog | `radio.update_catalog` |
+| Ctrl+Alt+Shift+Home | Receiver band low | `radio.receiver_band_low` |
 | Ctrl+Alt+Shift+I | Recording Settings... | `radio.recording_settings` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
+| Ctrl+Alt+Shift+Left | Receiver tune down | `radio.receiver_tune_down` |
 | Ctrl+Alt+Shift+N | Import My Setup... | `app.import_setup` |
 | Ctrl+Alt+Shift+O | Internet Radio: Choose Browse Sources... | `radio.browse_sources` |
 | Ctrl+Alt+Shift+P | Recent Problems... | `app.recent_problems` |
+| Ctrl+Alt+Shift+Q | Receiver preset previous | `radio.receiver_preset_previous` |
+| Ctrl+Alt+Shift+R | Receiver preset next | `radio.receiver_preset_next` |
+| Ctrl+Alt+Shift+Right | Receiver tune up | `radio.receiver_tune_up` |
 | Ctrl+Alt+Shift+S | Internet Radio: Station Catalog Status... | `radio.catalog_status` |
 | Ctrl+Alt+Shift+Up | Transport.set speed | `radio.transport.set_speed` |
 | Ctrl+Alt+Shift+V | Internet Radio: Forget Every Station's Own Volume... | `radio.forget_station_volumes` |

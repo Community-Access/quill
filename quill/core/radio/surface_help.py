@@ -54,10 +54,17 @@ PURPOSES: dict[str, str] = {
     ),
     "Radio Receivers": (
         "Browse remote radio receivers by place, country, call sign or name, "
-        "and see how each can be reached. Nothing plays until you ask: Preview "
-        "reviews a tuning change without touching the audio, Apply makes it "
-        "after you confirm, and Save Preset keeps a frequency, mode and filter "
-        "for that receiver."
+        "and see how each can be reached. Nothing plays until you ask: Listen "
+        "plays an FM-DX receiver inside Radio after you confirm the connection, "
+        "and Up and Down in the Frequency box then tune it. Preview reviews a "
+        "tuning change without touching the audio, Apply makes it, and Save "
+        "Preset keeps a frequency, mode and filter for that receiver."
+    ),
+    "Connect to Receiver": (
+        "A question before Radio first connects to a remote receiver. It says "
+        "who can see your internet address and what is sent. Connect starts "
+        "listening; Don't Connect, the default, sends nothing. Tick Remember my "
+        "choice to stop being asked for that one receiver."
     ),
     "Quill Radio Tutorials": (
         "Guided lessons, one step at a time, that can run the step for you and "

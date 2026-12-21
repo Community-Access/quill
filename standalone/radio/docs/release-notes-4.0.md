@@ -1304,6 +1304,17 @@ frequency, recheck guest controls before tuning, hear confirmation and RDS or
 signal details where available, and save named frequency presets. Unknown
 permission and listen-only receivers remain non-tunable.
 
+**Listen to an FM-DX receiver inside Radio.** Press **Listen** in Radio
+Receivers and the receiver plays through the normal player, with pause,
+volume, recording, Pinned Listening and Mark Live Moment working as they do
+for a station. Radio asks before the first connection to any receiver
+(the answer defaults to No, and is remembered only if you tick the box), then
+tunes from the keyboard: arrow keys step by the band's increment, Page Up and
+Page Down take a bigger step, and Ctrl+Home and Ctrl+End jump to the edges,
+with one spoken result after you stop pressing. **Station > Receiver Dial**
+does the same with the window closed. Receivers that do not let guests tune
+still play.
+
 **Victor and Internet Radio playlists.** Export for Victor Reader Stream
 (Ctrl+Alt+Shift+F10) reviews selected favorites, duplicates and exclusions,
 writes XSPF to a chosen folder or SD card, and keeps the result in Activity.

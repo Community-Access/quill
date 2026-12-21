@@ -38,9 +38,11 @@ def result_label(receiver: RemoteReceiver) -> str:
     )
 
 
-def open_radio_receiver_dialog(parent: Any, task_manager: Any, announce: Any) -> None:
+def open_radio_receiver_dialog(
+    parent: Any, task_manager: Any, announce: Any, session: Any = None
+) -> None:
     """Open the Radio Receiver browser through the shared modal contract."""
-    dialog = RadioReceiverDialog(parent, task_manager, announce=announce)
+    dialog = RadioReceiverDialog(parent, task_manager, announce=announce, session=session)
     try:
         show_modal_dialog(
             dialog,
@@ -52,9 +54,11 @@ def open_radio_receiver_dialog(parent: Any, task_manager: Any, announce: Any) ->
 
 
 class RadioReceiverDialog(wx.Dialog):
-    """Browse and inspect remote receivers without starting audio."""
+    """Browse remote receivers, listen to an FM-DX one, and tune it."""
 
-    def __init__(self, parent: Any, task_manager: Any, *, announce: Any) -> None:
+    def __init__(
+        self, parent: Any, task_manager: Any, *, announce: Any, session: Any = None
+    ) -> None:
         super().__init__(parent, title="Radio Receivers")
         self._task_manager = surface_tasks(task_manager, lambda: self)
         self._announce = announce
@@ -160,6 +164,12 @@ class RadioReceiverDialog(wx.Dialog):
         actions.Add(self._manual, 0, wx.ALL, 3)
         actions.Add(self._website, 0, wx.ALL, 3)
         outer.Add(actions, 0, wx.ALIGN_LEFT | wx.LEFT | wx.RIGHT, 3)
+        self._listen = None
+        if session is not None:
+            from quill.ui.radio.receiver_listen_controls import ListenControls
+
+            self._listen = ListenControls(self, panel, outer, session, announce)
+            self._listen.bind_dial_keys(self._frequency)
 
         close_button = wx.Button(panel, wx.ID_CANCEL, "Close")
         close_button.SetHelpText("Close the receiver browser. Playback is not changed.")
@@ -350,6 +360,8 @@ class RadioReceiverDialog(wx.Dialog):
     def _save_frequency_preset(self) -> None:
         receiver = self._selected
         preview = self._tuning_preview
+        if preview is None and receiver is not None and self._listen is not None:
+            preview = self._listen.live_preview(receiver)
         if receiver is None or preview is None:
             self._announce("Preview a receiver frequency before saving a preset.")
             return
@@ -398,6 +410,8 @@ class RadioReceiverDialog(wx.Dialog):
         if frequency is None:
             self._announce("Enter a valid frequency, such as 88.1 MHz or 7100 kHz.")
             return
+        if self._listen is not None:
+            receiver = self._listen.resolved(receiver)
         preview = preview_tuning(
             receiver,
             frequency,
@@ -414,6 +428,14 @@ class RadioReceiverDialog(wx.Dialog):
         preview = self._tuning_preview
         if receiver is None:
             self._announce("Select a receiver first.")
+            return
+        if self._listen is not None and self._listen.live_for(receiver):
+            # Listening: the session tunes, announces once, and keeps the dial.
+            frequency = parse_frequency(self._frequency.GetValue())
+            if frequency is None:
+                self._announce("Enter a valid frequency, such as 88.1 MHz or 7100 kHz.")
+                return
+            self._listen.apply(frequency)
             return
         if preview is None or preview.receiver.identity != receiver.identity:
             self._announce("Preview the frequency first.")

@@ -33,3 +33,118 @@ def test_receiver_dialog_has_no_preview_or_playback_action(wx_session_app, monke
     assert all("Play" not in label for label in labels)
     dialog.Destroy()
     frame.Destroy()
+
+
+class _KeyEvent:
+    def __init__(self, code: int, *, control: bool = False) -> None:
+        self._code, self._control, self.skipped = code, control, False
+
+    def GetKeyCode(self) -> int:  # noqa: N802 - wx's name
+        return self._code
+
+    def ControlDown(self) -> bool:  # noqa: N802
+        return self._control
+
+    def Skip(self) -> None:  # noqa: N802
+        self.skipped = True
+
+
+def _live_session(receiver):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    session = Mock()
+    session.listening = True
+    session.receiver = receiver
+    session.dial = SimpleNamespace(frequency_mhz=__import__("decimal").Decimal("99.1"))
+    return session
+
+
+def test_listen_and_stop_buttons_drive_the_session(wx_session_app):
+    from unittest.mock import Mock
+
+    receiver = RemoteReceiver(
+        identity="https://r.example",
+        name="R",
+        location="",
+        country="",
+        receiver_type=ReceiverType.FM_DX,
+        address="https://r.example",
+        website="https://r.example",
+        source="t",
+    )
+    session = Mock()
+    session.listening = False
+    frame = wx.Frame(None)
+    announce = Mock()
+    dialog = RadioReceiverDialog(frame, Mock(), announce=announce, session=session)
+    dialog._listen.listen.Command(wx.CommandEvent(wx.EVT_BUTTON.typeId))
+    announce.assert_called_with("Select a receiver first.")
+    dialog._selected = receiver
+    dialog._listen.listen.Command(wx.CommandEvent(wx.EVT_BUTTON.typeId))
+    session.listen.assert_called_once_with(receiver, parent=dialog)
+    dialog._listen.stop.Command(wx.CommandEvent(wx.EVT_BUTTON.typeId))
+    session.stop.assert_called_once()
+    assert dialog._listen.listen.GetLabel() == "&Listen"
+    dialog.Destroy()
+    frame.Destroy()
+
+
+def test_frequency_box_arrows_step_the_live_dial(wx_session_app):
+    from unittest.mock import Mock
+
+    receiver = RemoteReceiver(
+        identity="https://r.example",
+        name="R",
+        location="",
+        country="",
+        receiver_type=ReceiverType.FM_DX,
+        address="https://r.example",
+        website="https://r.example",
+        source="t",
+    )
+    session = _live_session(receiver)
+    frame = wx.Frame(None)
+    dialog = RadioReceiverDialog(frame, Mock(), announce=Mock(), session=session)
+    dialog._selected = receiver
+    controls = dialog._listen
+    controls._on_key(_KeyEvent(wx.WXK_UP))
+    session.step.assert_called_with(1)
+    controls._on_key(_KeyEvent(wx.WXK_DOWN))
+    session.step.assert_called_with(-1)
+    controls._on_key(_KeyEvent(wx.WXK_PAGEUP))
+    session.step.assert_called_with(1, big=True)
+    controls._on_key(_KeyEvent(wx.WXK_END, control=True))
+    session.edge.assert_called_with(high=True)
+    assert dialog._frequency.GetValue() == "99.1"
+    plain_home = _KeyEvent(wx.WXK_HOME)
+    controls._on_key(plain_home)  # Home alone still moves the caret in the text box
+    assert plain_home.skipped
+    dialog.Destroy()
+    frame.Destroy()
+
+
+def test_arrows_do_nothing_when_not_listening_to_the_highlighted_receiver(wx_session_app):
+    from unittest.mock import Mock
+
+    receiver = RemoteReceiver(
+        identity="https://r.example",
+        name="R",
+        location="",
+        country="",
+        receiver_type=ReceiverType.FM_DX,
+        address="https://r.example",
+        website="https://r.example",
+        source="t",
+    )
+    session = Mock()
+    session.listening = False
+    frame = wx.Frame(None)
+    dialog = RadioReceiverDialog(frame, Mock(), announce=Mock(), session=session)
+    dialog._selected = receiver
+    event = _KeyEvent(wx.WXK_UP)
+    dialog._listen._on_key(event)
+    session.step.assert_not_called()
+    assert event.skipped
+    dialog.Destroy()
+    frame.Destroy()

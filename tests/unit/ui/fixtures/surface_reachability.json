@@ -471,6 +471,7 @@
   "quill.ui.radio.output_device_ui": "reachable",
   "quill.ui.radio.player_panel": "reachable",
   "quill.ui.radio.playlist_export_ui": "reachable",
+  "quill.ui.radio.receiver_consent_dialog": "reachable",
   "quill.ui.radio.receiver_dialog": "reachable",
   "quill.ui.radio.record_station_dialog": "reachable",
   "quill.ui.radio.recording_settings_dialog": "reachable",

@@ -24,7 +24,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 360 audited sites (248 helped, 112 named-help).
+Control coverage: 365 audited sites (253 helped, 112 named-help).
 
 ### Every window, and what it is for
 
@@ -67,6 +67,8 @@ Control coverage: 360 audited sites (248 helped, 112 named-help).
 **Closing Quill Radio.** A recording is being written right now, and exiting would stop it. Exit finishes the file and quits; Minimize to Tray keeps recording with the window tucked away; Cancel returns to the app. The checkbox makes your answer permanent -- changeable later in Preferences.
 
 **Community Picks.** Stations and podcasts the community recommends, kept as a list on the web so it grows without waiting for an update. It works the same way as ACB Media Podcasts: choose from the left, arrange on the right, and Add These puts them in your Favorites and Subscriptions in that order. When the list cannot be fetched the window says so and shows the copy that came with the app, so it always opens. Anything you have already added says so, and an entry the curators retire simply stops being offered -- nothing you added is ever removed for you.
+
+**Connect to Receiver.** A question before Radio first connects to a remote receiver. It says who can see your internet address and what is sent. Connect starts listening; Don't Connect, the default, sends nothing. Tick Remember my choice to stop being asked for that one receiver.
 
 **Delete Lineup.** Deleting a lineup removes its rules and its order, never the stations, episodes or files in it. Undo brings it back.
 
@@ -142,7 +144,7 @@ Control coverage: 360 audited sites (248 helped, 112 named-help).
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
 
-**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Preview reviews a tuning change without touching the audio, Apply makes it after you confirm, and Save Preset keeps a frequency, mode and filter for that receiver.
+**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver.
 
 **Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
@@ -350,6 +352,12 @@ Control coverage: 360 audited sites (248 helped, 112 named-help).
 
 - `self._fav_btn`: Saves the station that is playing right now to your favorites -- or removes it, when it is already there. The label says which.
 - `close_btn`: Closes the player and puts focus back where you came from. Playback is not touched.
+#### ReceiverConsentDialog (`quill/ui/radio/receiver_consent_dialog.py`)
+
+- `self._text`: What connecting to this public receiver shares, and who can see it. Read it, then choose Connect or Don't Connect.
+- `self._remember`: When ticked, Radio will not ask again before connecting to this one receiver. Other receivers still ask.
+- `connect`: Connect to this receiver and start listening.
+- `decline`: Do not connect. Nothing is sent to the receiver.
 #### RadioReceiverDialog (`quill/ui/radio/receiver_dialog.py`)
 
 - `self._search`: Search public receivers by place, city, country, call sign or name.
@@ -366,6 +374,10 @@ Control coverage: 360 audited sites (248 helped, 112 named-help).
 - `self._manual`: Add a public HTTPS receiver address manually.
 - `self._website`: Open the highlighted receiver website in the default browser.
 - `close_button`: Close the receiver browser. Playback is not changed.
+#### ListenControls (`quill/ui/radio/receiver_listen_controls.py`)
+
+- `self.listen`: Play the highlighted receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
+- `self.stop`: Stop listening to the receiver and release its connection.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 
 - `start_btn`: Begins capturing now, in the background. The Recordings window and the status bar both show the progress.

@@ -1,0 +1,44 @@
+"""The Receiver Dial submenu: every row shows a key, and each row reaches the session."""
+
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import wx
+
+from quill.apps.radio_receiver_menu import _append_dial_menu
+from quill.core.app_keymaps_radio import RADIO_KEYMAPS
+
+
+def _host(frame, session):
+    return SimpleNamespace(
+        frame=frame,
+        _receiver_session=session,
+        _menu_label=lambda title, command_id: f"{title}\t{RADIO_KEYMAPS[command_id]}",
+    )
+
+
+def test_every_dial_row_advertises_a_key_and_drives_the_session(wx_session_app):
+    frame = wx.Frame(None)
+    session = Mock()
+    station_menu = wx.Menu()
+    ids = _append_dial_menu(station_menu, _host(frame, session))
+    assert len(ids) == 9
+    submenu = station_menu.FindItemByPosition(0).GetSubMenu()
+    labels = [
+        submenu.FindItemByPosition(i).GetItemLabel() for i in range(submenu.GetMenuItemCount())
+    ]
+    assert all("\t" in label for label in labels), labels
+    chords = [label.split("\t")[1] for label in labels]
+    assert len(set(chords)) == len(chords)  # no two rows claim one key
+    for item_id in ids:
+        frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item_id))
+    session.step.assert_any_call(1)
+    session.step.assert_any_call(-1)
+    session.step.assert_any_call(1, big=True)
+    session.step.assert_any_call(-1, big=True)
+    session.edge.assert_any_call(high=False)
+    session.edge.assert_any_call(high=True)
+    session.tune_to_prompt.assert_called_once()
+    session.preset_step.assert_any_call(1)
+    session.preset_step.assert_any_call(-1)
+    frame.Destroy()

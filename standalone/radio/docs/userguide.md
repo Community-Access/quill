@@ -3677,6 +3677,40 @@ Unknown permission and listen-only access cannot tune. FM-DX tuning changes
 may be heard by other listeners, and the operator's time limits and native
 policy still apply.
 
+**Listen inside Radio (FM-DX).** Highlight an FM-DX receiver and press
+**Listen**. The first time you connect to a receiver, Radio asks. The answer
+defaults to **Don't Connect**, and nothing is sent until you choose **Connect**.
+Tick **Remember my choice for this receiver** to skip the question for that one
+receiver; every other receiver still asks. The receiver's operator can see your
+internet address while you listen, and may limit listeners or session length.
+Radio never reconnects in a loop: after a drop it tries a small, announced
+number of times and then tells you, so you can pick another receiver. Safe Mode
+makes no receiver connection.
+
+The audio plays through Radio's ordinary player, so pause, volume, Stop,
+recording, Pinned Listening and Mark Live Moment work as they do for a
+station. Radio says the frequency, the station name when the receiver reports
+one, and signal strength.
+
+While the receiver is playing, click in the **Frequency** box and press **Up**
+or **Down** to step by 0.1 MHz, **Page Up** or **Page Down** to step by 1 MHz,
+or **Ctrl+Home** or **Ctrl+End** for the bottom or top of the band. The band
+limits come from the receiver when it states them, otherwise the FM broadcast
+band. Radio waits until you stop pressing the key, sends one tune, and says
+the result once. Type a frequency and press **Apply** to go straight to it.
+A receiver that does not let guests tune still plays, and Radio says so
+instead of sending a tune.
+
+With the window closed, use **Station > Receiver Dial**: **Tune Up**
+(Ctrl+Alt+Shift+Right), **Tune Down** (Ctrl+Alt+Shift+Left), **Big Step Up**
+and **Big Step Down** (Ctrl+Alt+Page Up and Page Down), **Lowest Frequency**
+and **Highest Frequency** (Ctrl+Alt+Shift+Home and End), **Tune to
+Frequency...** (Ctrl+Alt+Shift+F12), and **Next Preset** and **Previous
+Preset** (Ctrl+Alt+Shift+R and Q) for presets you saved for that receiver.
+Press **Stop Listening**, or Radio's own Stop, to end the session and release
+the connection. Only FM-DX plays inside Radio so far; KiwiSDR and OpenWebRX
+rows still open the receiver's website.
+
 Named frequency presets can be saved for the highlighted receiver and are
 kept in the shared Radio data folder. KiwiSDR and OpenWebRX ranges and
 presets are shown from advertised receiver capabilities where available;

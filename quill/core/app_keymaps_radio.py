@@ -57,6 +57,21 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.pinned_playback": "Ctrl+Alt+Shift+F8",
     "radio.mark_live_moment": "Ctrl+Alt+Shift+F9",
     "radio.export_victor": "Ctrl+Alt+Shift+F10",
+    # Receiver Dial (#5028, phase 1): tune the FM-DX receiver Radio is playing.
+    # Left and Right are down and up the dial; Ctrl+Alt+Page Up/Down is the big
+    # step. All are free on this bar and in the editors' table of defaults (Ctrl+Alt
+    # plus an arrow is the editors' table-cell movement, so the arrows carry Shift).
+    # Home and End take the band edges. Previous/Next Preset have no mnemonic that
+    # is free (rule 9: a once-in-a-while command gets *a* key): Q and R sit together.
+    "radio.receiver_tune_up": "Ctrl+Alt+Shift+Right",
+    "radio.receiver_tune_down": "Ctrl+Alt+Shift+Left",
+    "radio.receiver_tune_big_up": "Ctrl+Alt+PageUp",
+    "radio.receiver_tune_big_down": "Ctrl+Alt+PageDown",
+    "radio.receiver_band_low": "Ctrl+Alt+Shift+Home",
+    "radio.receiver_band_high": "Ctrl+Alt+Shift+End",
+    "radio.receiver_tune_to": "Ctrl+Alt+Shift+F12",
+    "radio.receiver_preset_next": "Ctrl+Alt+Shift+R",
+    "radio.receiver_preset_previous": "Ctrl+Alt+Shift+Q",
     # Saving whatever is playing. It lived only on a button until
     # 2026-08-21, so it had no key and no menu home at all. Beside
     # Ctrl+Shift+M so the favorites pair is one thing to remember;
