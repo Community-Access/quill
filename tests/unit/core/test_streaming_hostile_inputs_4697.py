@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import math
 
+import pytest
+
 from quill.core.streaming import (
+    StreamingError,
     StreamSettings,
     StreamSource,
     settings_from_dict,
     settings_to_dict,
     shoutcast_handshake,
+    validate,
 )
 
 
@@ -21,12 +25,16 @@ def test_a_line_break_in_the_show_details_cannot_add_a_shoutcast_header() -> Non
         genre="Talk\nX-Injected: yes",
         website="https://example.org/\r\n\r\nbody",
     )
+    with pytest.raises(StreamingError, match="web address"):
+        validate(settings)
     _login, headers = shoutcast_handshake(settings, "pw")
     lines = headers.decode("utf-8").split("\r\n")
     assert lines[:3] == [
         "icy-name:My show icy-pub:1",
         "icy-genre:Talk X-Injected: yes",
-        "icy-url:https://example.org/ body",
+        # A website with a break in it is refused by validate() (#4715 E1-8); a caller
+        # that skipped that check still sends it empty, never spliced into the header.
+        "icy-url:",
     ]
     assert sum(line.startswith("icy-pub:") for line in lines) == 1
     assert headers.endswith(b"\r\n\r\n") and headers.count(b"\r\n\r\n") == 1

@@ -21,6 +21,7 @@ from quill.platform.windows.live_stream_air import (
     EncoderProgress,
     StreamRefused,
 )
+from tests.live_stream_fakes import PipeOut, use_fake_login
 
 #: The live-dictation extra, not in every CI leg (the accessibility leg has no numpy).
 np = pytest.importorskip("numpy")
@@ -84,7 +85,7 @@ class _Sink:
 class _Proc:
     def __init__(self, stdin: _Sink | None = None) -> None:
         self.stdin = stdin or _Sink()
-        self.stdout = None
+        self.stdout = PipeOut()  # the encoded stream, relayed by Studio's own client
         self.stderr = _Lines()
         self.code: int | None = None
 
@@ -94,6 +95,7 @@ class _Proc:
     def exit(self, code: int = 1, *last_words: str) -> None:
         self.stderr.say(*last_words)
         self.code = code
+        self.stdout.end()
         self.stderr.end()
 
     def kill(self) -> None:
@@ -106,7 +108,7 @@ class _Proc:
         return self.code
 
 
-def _progress(proc: _Proc, seconds: float, size: int = 0) -> None:
+def _progress(proc: _Proc, seconds: float, size: int = 1000) -> None:
     proc.stderr.say(
         f"total_size={size}", f"out_time_us={int(seconds * 1_000_000)}", "progress=continue"
     )
@@ -131,6 +133,7 @@ class _Show:
             archive_path="show.flac" if archive else "",
         )
         monkeypatch.setattr(self.stream, "_popen", self._popen)
+        self.sockets = use_fake_login(monkeypatch, self.stream)
 
     def _popen(self, command, *, stdout, stderr=True):
         if command[-1] == "show.flac":
@@ -391,6 +394,9 @@ def test_a_shoutcast_password_refused_on_a_retry_stops_there(monkeypatch):
     class _Empty:
         def read(self, _n):
             return b""  # the connection ends at once
+
+        def end(self):
+            return None
 
     calls: list[int] = []
 

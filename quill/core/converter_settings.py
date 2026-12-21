@@ -205,3 +205,64 @@ def save(settings: ConverterSettings, data_dir: Path | None = None) -> bool:
     except OSError:
         return False
     return True
+
+
+class BackgroundSaver:
+    """Writes the remembered choices off the UI thread, coalescing requests.
+
+    A field that saves as focus leaves it must not make the next control wait
+    for the disk (a synced or network folder can take seconds), and must not
+    lose the value either: requests collapse into one pending write, one
+    worker performs it, and :meth:`flush` is what the window's shutdown calls
+    so the last choice is on disk before the process ends. The worker saves
+    the *live* settings object, as :func:`save` documents (the document is
+    built when the write runs), so a Retry still writes the choices as they
+    are by then. wx-free.
+    """
+
+    def __init__(self, settings: ConverterSettings, data_dir: Path | None = None) -> None:
+        import threading
+
+        self._settings = settings
+        self._data_dir = data_dir
+        self._lock = threading.Lock()
+        self._pending = False
+        self._worker: threading.Thread | None = None
+
+    def save(self, *, background: bool = False) -> None:
+        """Write the current choices: now, or soon and off the calling thread."""
+        import threading
+
+        if not background:
+            save(self._settings, self._data_dir)
+            return
+        with self._lock:
+            self._pending = True
+            if self._worker is not None and self._worker.is_alive():
+                return
+            self._worker = threading.Thread(
+                target=self._drain, daemon=True, name="converter-settings-save"
+            )
+            self._worker.start()
+
+    def _drain(self) -> None:
+        while True:
+            with self._lock:
+                if not self._pending:
+                    self._worker = None
+                    return
+                self._pending = False
+            save(self._settings, self._data_dir)
+
+    def flush(self, timeout: float = 5.0) -> None:
+        """Wait (bounded) for the queued write; never raises."""
+        with self._lock:
+            worker = self._worker
+        if worker is not None:
+            worker.join(timeout)
+
+
+def load_with_saver() -> tuple[ConverterSettings, BackgroundSaver]:
+    """The remembered choices and the saver that writes that same object."""
+    settings = load()
+    return settings, BackgroundSaver(settings)

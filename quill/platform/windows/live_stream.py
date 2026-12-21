@@ -53,13 +53,11 @@ from quill.core.streaming_targets import (
     title_log_line,
 )
 from quill.platform.windows.live_stream_air import (
-    REFUSED,
     SILENT_CONNECTION_SECONDS,
     STALLED_SECONDS,
     StreamRefused,
-    is_auth_refusal,
 )
-from quill.platform.windows.live_stream_connection import StreamConnection, shoutcast_login
+from quill.platform.windows.live_stream_connection import StreamConnection, source_login
 from quill.platform.windows.live_stream_mix import BLOCK, RATE, BlockWriter, StreamMixer
 from quill.platform.windows.live_stream_readers import ReaderGuard
 
@@ -185,7 +183,7 @@ class LiveStream:
 
     def _shoutcast_login(self) -> Any:
         main = self.connections[0]
-        return shoutcast_login(main.settings, main._password)
+        return source_login(main.settings, main._password)
 
     def copy_note(self, sentence: str, connection: StreamConnection | None = None) -> str:
         """What else keeps going when one server has a problem."""
@@ -532,12 +530,10 @@ class LiveStream:
 def _keep_out_of_reports(password: str) -> None:
     """Have every log line and diagnostic bundle scrub the stream *password*.
 
-    FFmpeg takes an Icecast password only as an argument: ``-/password file``
-    is refused ("Unrecognized option '/password'", FFmpeg 9.0.2, 2026-12), so
-    while a stream is live it is on the encoder's command line, where other
-    processes can read it. That part of review #2724 is still open. Until
-    then the command is never logged, and the value is registered so that
-    anything which does quote it has it removed.
+    The password is never an FFmpeg argument any more (#4715 E1-8): Studio's own
+    source client sends it in a request header on its own socket, so it is on no
+    process command line. This still registers it, so that anything which does
+    quote it (a server's reply, an exception, a pasted setting) has it removed.
     """
     from quill.stability.redaction import remember_secret
 
@@ -545,46 +541,18 @@ def _keep_out_of_reports(password: str) -> None:
 
 
 def test_connection(settings: StreamSettings, password: str, ffmpeg: str) -> str:
-    """A private two-second test: ``""`` when the server accepted it, else why not."""
-    _keep_out_of_reports(password)
-    if settings.kind == "shoutcast":
-        try:
-            shoutcast_login(settings, password).close()
-        except StreamingError as error:
-            return error.args[0] if error.args else str(error)
-        return ""
-    from quill.core.streaming import encode_args, icecast_output
+    """A private test login: ``""`` when the server accepted it, else why not.
 
-    command = [
-        ffmpeg,
-        "-hide_banner",
-        "-loglevel",
-        "warning",
-        "-f",
-        "lavfi",
-        "-t",
-        "2",
-        "-i",
-        "anullsrc=channel_layout=stereo:sample_rate=48000",
-        *encode_args(settings),
-        *icecast_output(settings, password),
-    ]
+    Only the login is tried, with Studio's own client, so FFmpeg is not started
+    and the password stays out of every command line (#4715 E1-8). *ffmpeg* is
+    kept for callers that pass it.
+    """
+    _keep_out_of_reports(password)
     try:
-        result = subprocess.run(
-            command, capture_output=True, text=True, timeout=30, creationflags=_NO_WINDOW
-        )
-    except subprocess.TimeoutExpired:
-        # Never str() this one: it quotes the whole command, password included.
-        return "The test could not run: the server did not answer within 30 seconds."
-    except OSError as error:
-        return _scrubbed(f"The test could not run: {error}")
-    if result.returncode == 0:
-        return ""
-    lines = (result.stderr or "").strip().splitlines()
-    detail = lines[-1] if lines else f"exit code {result.returncode}"
-    if is_auth_refusal([detail]):
-        return REFUSED
-    return _scrubbed(f"The server did not accept the test: {detail}")
+        source_login(settings, password).close()
+    except StreamingError as error:
+        return _scrubbed(error.args[0] if error.args else str(error))
+    return ""
 
 
 def _scrubbed(sentence: str) -> str:

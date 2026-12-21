@@ -58,6 +58,9 @@ def run_radio_shutdown(app: Any) -> None:
     for name, action in (
         ("dial_tuning", getattr(dial, "shutdown", None)),
         ("player", getattr(controller, "shutdown", None)),
+        # The receiver relay is a loopback server and an upstream connection to
+        # someone else's machine: it must not outlive the window (#5028).
+        ("receiver_relay", getattr(getattr(app, "_receiver_session", None), "shutdown", None)),
         ("recorder", getattr(getattr(app, "_radio_recorder", None), "shutdown", None)),
         ("scheduler", getattr(getattr(app, "_radio_scheduler", None), "shutdown", None)),
         # A wx.Timer still running when its frame goes is a timer that can fire

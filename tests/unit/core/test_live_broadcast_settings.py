@@ -81,19 +81,18 @@ def test_summary_says_where_what_and_how():
     assert "Morning show, listed publicly." in text and "Microphone (+0 dB)" in text
 
 
-def test_icecast_command_keeps_the_password_out_of_the_url():
-    command = stream_command("ffmpeg", _settings(secure=True, quality="music"), "s3cret")
-    assert command[-1] == "icecast://source@radio.example.org:8000/live"
-    assert _value(command, "-password") == "s3cret" and _value(command, "-tls") == "1"
+def test_icecast_command_encodes_to_standard_output_with_no_password():
+    command = stream_command("ffmpeg", _settings(secure=True, quality="music"))
+    assert command[-1] == "pipe:1"
+    assert "-password" not in command and not any("icecast://" in part for part in command)
     assert _value(command, "-b:a") == "192k"
     assert command[len(command) - 1 - command[::-1].index("-f") + 1] == "mp3"
-    assert "s3cret" not in command[-1]
 
 
 def test_loudness_and_archive_and_shoutcast_pipe():
     args = encode_args(_settings(loudness="talk"))
     assert args[1].startswith("loudnorm=I=-16.0")
-    command = stream_command("ffmpeg", _settings(kind="shoutcast"), "p", archive_path="C:/a.flac")
+    command = stream_command("ffmpeg", _settings(kind="shoutcast"), archive_path="C:/a.flac")
     assert "pipe:1" in command and command[-1] == "C:/a.flac"
 
 

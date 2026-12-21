@@ -365,6 +365,10 @@ class ConverterLifecycleMixin:
         for folder in getattr(self, "_download_folders", []):
             shutil.rmtree(folder, ignore_errors=True)
         self._download_folders = []
+        saver = getattr(self, "_settings_saver", None)
+        if saver is not None:
+            with contextlib.suppress(Exception):
+                saver.flush()  # the last field choice reaches the disk before exit
         self._remove_tray_icon()
 
     def _on_ipc_timer(self, _event: object) -> None:

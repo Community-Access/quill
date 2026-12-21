@@ -266,7 +266,7 @@ separately in <a href="CONTROL_REFERENCE.md">CONTROL_REFERENCE.md</a>,
 generated from <code>topics.json</code> by
 <code>quill/tools/build_docs.py</code>.</p>
 <h2 id="quill-radio">Quill Radio</h2>
-<p>Control coverage: 360 audited sites (248 helped, 112 named-help).</p>
+<p>Control coverage: 365 audited sites (253 helped, 112 named-help).</p>
 <h3 id="every-window-and-what-it-is-for">Every window, and what it is
 for</h3>
 <p><strong>ACB Media Podcasts.</strong> Everything ACB Media publishes,
@@ -363,6 +363,11 @@ window says so and shows the copy that came with the app, so it always
 opens. Anything you have already added says so, and an entry the
 curators retire simply stops being offered – nothing you added is ever
 removed for you.</p>
+<p><strong>Connect to Receiver.</strong> A question before Radio first
+connects to a remote receiver. It says who can see your internet address
+and what is sent. Connect starts listening; Don’t Connect, the default,
+sends nothing. Check Remember my choice to stop being asked for that one
+receiver.</p>
 <p><strong>Delete Lineup.</strong> Deleting a lineup removes its rules
 and its order, never the stations, episodes or files in it. Undo brings
 it back.</p>
@@ -515,9 +520,11 @@ this window is open; F11 fills the screen and Escape leaves full
 screen.</p>
 <p><strong>Radio Receivers.</strong> Browse remote radio receivers by
 place, country, call sign or name, and see how each can be reached.
-Nothing plays until you ask: Preview reviews a tuning change without
-touching the audio, Apply makes it after you confirm, and Save Preset
-keeps a frequency, mode and filter for that receiver.</p>
+Nothing plays until you ask: Listen plays an FM-DX or KiwiSDR receiver
+inside Radio after you confirm the connection, and Up and Down in the
+Frequency box then tune it. Preview reviews a tuning change without
+touching the audio, Apply makes it, and Save Preset keeps a frequency,
+mode and filter for that receiver.</p>
 <p><strong>Radio Recordings.</strong> Everything you have recorded,
 live: the capture being written right now with its size growing, every
 finished file newest first, and upcoming scheduled recordings. Enter
@@ -989,6 +996,20 @@ label says which.</li>
 you came from. Playback is not touched.</li>
 </ul>
 <h4
+id="receiverconsentdialog-quilluiradioreceiver_consent_dialogpy">ReceiverConsentDialog
+(<code>quill/ui/radio/receiver_consent_dialog.py</code>)</h4>
+<ul>
+<li><code>self._text</code>: What connecting to this public receiver
+shares, and who can see it. Read it, then choose Connect or Don’t
+Connect.</li>
+<li><code>self._remember</code>: When checked, Radio will not ask again
+before connecting to this one receiver. Other receivers still ask.</li>
+<li><code>connect</code>: Connect to this receiver and start
+listening.</li>
+<li><code>decline</code>: Do not connect. Nothing is sent to the
+receiver.</li>
+</ul>
+<h4
 id="radioreceiverdialog-quilluiradioreceiver_dialogpy">RadioReceiverDialog
 (<code>quill/ui/radio/receiver_dialog.py</code>)</h4>
 <ul>
@@ -1002,8 +1023,9 @@ allowed or denied tuning access.</li>
 type and tuning access.</li>
 <li><code>self._details</code>: Operator notes, source, website, access,
 session limits and saved presets.</li>
-<li><code>self._frequency</code>: Enter a frequency in MHz or kHz, then
-preview and apply it.</li>
+<li><code>self._frequency</code>: Enter a frequency, then preview and
+apply it. A shortwave receiver reads a bare number as kilohertz, an FM
+receiver as megahertz; add kHz or MHz to say.</li>
 <li><code>self._mode</code>: Choose a receive mode advertised by the
 selected receiver.</li>
 <li><code>self._preview_tune</code>: Review the frequency without
@@ -1020,6 +1042,16 @@ manually.</li>
 the default browser.</li>
 <li><code>close_button</code>: Close the receiver browser. Playback is
 not changed.</li>
+</ul>
+<h4
+id="listencontrols-quilluiradioreceiver_listen_controlspy">ListenControls
+(<code>quill/ui/radio/receiver_listen_controls.py</code>)</h4>
+<ul>
+<li><code>self.listen</code>: Play the highlighted FM-DX or KiwiSDR
+receiver inside Radio. You are asked before the first connection. Then
+Up and Down in the Frequency box tune it.</li>
+<li><code>self.stop</code>: Stop listening to the receiver and release
+its connection.</li>
 </ul>
 <h4
 id="recordstationdialog-quilluiradiorecord_station_dialogpy">RecordStationDialog
@@ -6057,7 +6089,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 108 audited sites (108 helped).</p>
+<p>Control coverage: 115 audited sites (115 helped).</p>
 <h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
