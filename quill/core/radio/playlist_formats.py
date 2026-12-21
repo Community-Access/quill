@@ -47,11 +47,16 @@ from quill.core.safe_xml import ParseError, UnsafeXMLError, fromstring
 _PLAYABLE_SCHEMES = ("http://", "https://")
 
 #: Any ``#EXT-X-`` tag marks an HLS manifest rather than a playlist of streams.
-_HLS_TAG_RE = re.compile(r"^\s*#EXT-X-", re.MULTILINE)
+_HLS_TAG_RE = re.compile(r"^[ \t]*#EXT-X-", re.MULTILINE)
 
 #: ``FileN=<url>`` in a PLS ``[playlist]`` section; ``TitleN=`` names it.
-_PLS_FILE_RE = re.compile(r"^\s*File(\d+)\s*=\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
-_PLS_TITLE_RE = re.compile(r"^\s*Title(\d+)\s*=\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+#:
+#: Every pattern here is anchored on horizontal space and takes the rest of the
+#: line with ``[^\r\n]*`` (stripped in code): ``^\s*`` and ``(.+?)\s*$`` both run
+#: across newlines or back up per character, so a page full of blank lines or
+#: trailing spaces cost time quadratic in its size (#4713).
+_PLS_FILE_RE = re.compile(r"^[ \t]*File(\d+)[ \t]*=([^\r\n]*)", re.IGNORECASE | re.MULTILINE)
+_PLS_TITLE_RE = re.compile(r"^[ \t]*Title(\d+)[ \t]*=([^\r\n]*)", re.IGNORECASE | re.MULTILINE)
 
 PlaylistKind = str  # "m3u" | "m3u8-hls" | "pls" | "xspf" | "asx" | "asf" | "b4s"
 #                   | "wpl" | "shortcut" | "stream" | "unknown"
@@ -142,11 +147,11 @@ def parse_pls(text: str) -> list[RadioStation]:
     titles are matched to files by *number* rather than by position. An entry
     with no matching ``Title`` falls back to its host, as in M3U import.
     """
-    titles = {decimal_key(index): value for index, value in _PLS_TITLE_RE.findall(text or "")}
+    titles = {decimal_key(i): value.strip() for i, value in _PLS_TITLE_RE.findall(text or "")}
     entries = []
     for index, url in _PLS_FILE_RE.findall(text or ""):
         key = decimal_key(index)
-        entries.append((key, titles.get(key, ""), url))
+        entries.append((key, titles.get(key, ""), url.strip()))
     entries.sort(key=lambda row: row[0])  # NumberOfEntries order, not file order
     return _stations([(name, url) for _index, name, url in entries])
 
@@ -223,7 +228,7 @@ def parse_asx(text: str) -> list[RadioStation]:
         pairs = [
             ("", url)
             for url in re.findall(
-                r"<\s*ref\b[^>]*\bhref\s*=\s*[\"']([^\"']+)[\"']", text or "", re.IGNORECASE
+                r"<\s*ref\b[^<>]*\bhref\s*=\s*[\"']([^\"']+)[\"']", text or "", re.IGNORECASE
             )
         ]
     return _stations(pairs)
@@ -284,9 +289,11 @@ def _parse_xml(text: str, *, strict: bool = True) -> Element | None:
 #: ``[Reference] Ref1=``, a Windows ``[InternetShortcut] URL=``, and a
 #: freedesktop ``[Desktop Entry] Link=``. All three are "here is an address",
 #: written by three different decades.
-_SHORTCUT_RE = re.compile(r"^\s*(?:Ref\d+|URL|Link)\s*=\s*(\S+)\s*$", re.IGNORECASE | re.MULTILINE)
+_SHORTCUT_RE = re.compile(
+    r"^[ \t]*(?:Ref\d+|URL|Link)[ \t]*=[ \t]*(\S+)[ \t]*\r?$", re.IGNORECASE | re.MULTILINE
+)
 #: Windows Media Player's WPL: ``<media src="http://..."/>``.
-_WPL_MEDIA_RE = re.compile(r'<media\b[^>]*\bsrc\s*=\s*"([^"]+)"', re.IGNORECASE)
+_WPL_MEDIA_RE = re.compile(r'<media\b[^<>]*\bsrc\s*=\s*"([^"]+)"', re.IGNORECASE)
 
 
 def parse_shortcut(text: str) -> list[RadioStation]:
