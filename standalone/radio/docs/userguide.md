@@ -3786,7 +3786,7 @@ is shared by everyone listening.
 Elsewhere** (Ctrl+Alt+Shift+6) asks for a station name you saved as a preset, or a
 frequency in kilohertz with a mode such as 5975 AM. Radio then looks at other
 Kiwi and OpenWebRX receivers it has seen this session, but only those you
-answered **Connect** and ticked **Remember my choice** for. It looks at them one
+answered **Connect** and checked **Remember my choice** for. It looks at them one
 at a time, at most six, holding each for about two seconds to read its signal and
 then disconnecting, and does not look at the same receiver again for a minute.
 It then says the best few, one sentence each, for example "Hilltop: 5975 kHz AM,
