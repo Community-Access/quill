@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from quill.core.github.access import ROLE_ABILITIES
+from quill.core.github.every_page import Paging, read_every_page
 from quill.core.github.permissions import REPO_ROLES, repo_role
 from quill.core.github.rest_transport import GitHubRestError
 from quill.core.github.workbench_api import GitHubApi
@@ -49,6 +50,7 @@ __all__ = [
     "branch_rules",
     "documented_need",
     "fetch",
+    "fetch_every",
     "person_role",
     "refusal_needs",
     "role_from_answer",
@@ -84,6 +86,8 @@ class Read:
     status: int | None = 200
     headers: Mapping[str, str] = field(default_factory=dict)
     message: str = ""
+    #: Empty when every page was read; else why a list is only part of GitHub's.
+    partial: str = ""
 
     @property
     def ok(self) -> bool:
@@ -113,6 +117,22 @@ def fetch(api: GitHubApi, path: str, query: Mapping[str, str] | None = None) -> 
     except Exception as exc:  # noqa: BLE001 - a network failure is "could not read"
         return Read(path, None, None, {}, str(exc))
     return Read(path, answer.data, answer.status, dict(answer.headers or {}))
+
+
+def fetch_every(api: GitHubApi, path: str, query: Mapping[str, str] | None = None) -> Read:
+    """Like :func:`fetch`, but follows every page; ``partial`` says if it could not.
+
+    A negative drawn from a list ("nobody has this role") is only true of the
+    whole list, so a caller checks ``partial`` before saying one.
+    """
+    paging = Paging()
+    try:
+        rows = read_every_page(api, path, dict(query or {}), paging)
+    except GitHubRestError as exc:
+        return Read(path, None, exc.status, dict(exc.headers or {}), str(exc))
+    except Exception as exc:  # noqa: BLE001 - a network failure is "could not read"
+        return Read(path, None, None, {}, str(exc))
+    return Read(path, rows, 200, {}, partial=paging.partial)
 
 
 def refusal_needs(headers: Mapping[str, str]) -> str:

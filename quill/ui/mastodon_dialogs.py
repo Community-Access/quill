@@ -393,7 +393,16 @@ class MastodonAccountsDialog:
             else "Spell-check before posting turned off for this account."
         )
 
-    def _refresh(self) -> None:
+    def _refresh(self, select: str | None = None) -> None:
+        """Rebuild the list, staying on the account the person was working with.
+
+        *select* names an account to land on (the one just added); otherwise the
+        selection stays where it was, or, when its account is gone, on the row
+        that took its place, never back at the top.
+        """
+        before = list(getattr(self, "_account_ids", []))
+        wanted = select or (self._selected_id() if before else None)
+        index = max(self._list.GetSelection(), 0)
         accounts = account_store.list_accounts()
         default_id = account_store.default_account_id()
         labels = []
@@ -403,7 +412,13 @@ class MastodonAccountsDialog:
         self._list.Set(labels)
         self._account_ids = [a.id for a in accounts]
         if labels:
-            self._list.SetSelection(0)
+            if wanted in self._account_ids:
+                index = self._account_ids.index(wanted)
+            elif before:
+                index = min(index, len(labels) - 1)
+            else:
+                index = 0
+            self._list.SetSelection(index)
         self._update_button_states()
 
     def _selected_id(self) -> str | None:
@@ -467,6 +482,7 @@ class MastodonAccountsDialog:
                 handle = client.verify_credentials(instance, token)
         except client.MastodonError:
             handle = ""
+        known = {a.id for a in account_store.list_accounts()}
         try:
             account_store.add_account(
                 nickname=nickname,
@@ -488,7 +504,8 @@ class MastodonAccountsDialog:
                 f"{user_facing_message(error)}"
             )
             return
-        self._refresh()
+        added = [a.id for a in account_store.list_accounts() if a.id not in known]
+        self._refresh(select=added[-1] if added else None)
         self._announce(f"Added {handle or nickname}.")
 
     def _on_remove(self) -> None:

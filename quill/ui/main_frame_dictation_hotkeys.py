@@ -211,6 +211,16 @@ class DictationHotkeysMixin(WindowsDictationCommandsMixin):
         if result is None:
             return
         s = self.settings
+        previous = {
+            name: getattr(s, name)
+            for name in (
+                "dictation_max_locked_seconds",
+                "dictation_stop_on_focus_loss",
+                "dictation_intelligent_spacing",
+                "dictation_remove_fillers",
+                "dictation_onboarding_shown",
+            )
+        }
         s.dictation_max_locked_seconds = result.max_locked_seconds
         s.dictation_stop_on_focus_loss = result.stop_on_focus_loss
         s.dictation_intelligent_spacing = result.intelligent_spacing
@@ -230,8 +240,11 @@ class DictationHotkeysMixin(WindowsDictationCommandsMixin):
                 self._set_status(f"Could not open the dictation profile: {exc}")
         try:
             save_settings(s)
-        except Exception:  # noqa: BLE001 - persistence is best-effort
-            pass
+        except Exception as exc:  # noqa: BLE001 - say so, and keep the known-good values
+            for name, value in previous.items():
+                setattr(s, name, value)
+            self._announce(f"Dictation settings could not be saved: {exc}")
+            return
         self._set_status("Dictation settings saved")
 
     def open_dictation_history(self) -> None:

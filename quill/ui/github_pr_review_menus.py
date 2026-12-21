@@ -448,6 +448,43 @@ class GitHubPullReviewMenusMixin:
             f"Review submitted on pull request #{self._number}.",
         )
 
+    def _reply_to_thread(self, _event: object) -> None:
+        kind, index = self._node_kind()
+        if kind != "thread" or not 0 <= index < len(self._threads):
+            self._announce("Select a review thread first.")
+            return
+        if not self._reply_btn.IsEnabled():
+            self._announce("Sign in and select an open pull request to reply.")
+            return
+        if self._loading:
+            # Typing a long reply and then losing it to a refresh is the worse way round.
+            self._announce("Please wait for the current review operation to finish, then reply.")
+            return
+        from quill.ui.github_comment_composer import compose_with_provider
+
+        root = self._threads[index].root
+        who = str(getattr(root, "author", "") or "")
+        kept = self.__dict__.get("_unsent_reply", "")
+        body = compose_with_provider(
+            self.dialog, self._review_provider(), title="Reply to Review Thread",
+            repository=self._repo, say=self._announce, people=[who] if who else [],
+            text=kept,
+        )  # fmt: skip
+        if not body:
+            return
+        if self._loading:
+            # A refresh or action began while the reply was being written. Keep the
+            # text: reopening Reply starts from it instead of from nothing.
+            self._unsent_reply = body
+            self._announce("A review operation is running. Your reply is kept; press Ctrl+R again.")
+            return
+        self._unsent_reply = ""
+        comment_id = root.id
+        self._run_action(
+            lambda: self._client.reply_to_thread(self._repo, self._number, comment_id, body),
+            "Reply posted to the review thread.",
+        )
+
     def _action_finished(self, success: str | None, error: str | None) -> None:
         if not dialog_alive(self.dialog):
             return

@@ -57,7 +57,10 @@ class CastViewMenuMixin:
     def _build_view_menu(self, menu_bar: wx.MenuBar) -> None:
         """Append &View. Called by ``_build_menu_bar`` after &Podcasts."""
         view_menu = wx.Menu()
+        from quill.ui.podcasts.arrange import append_menu
+
         self._append_places(view_menu)
+        append_menu(self, view_menu)
         view_menu.AppendSeparator()
         self._append_library_view_items(view_menu)
         view_menu.AppendSeparator()
@@ -260,7 +263,7 @@ class CastViewMenuMixin:
     def _append_sort_podcasts(self, view_menu: wx.Menu) -> None:
         """Sort Podcasts: how the library tree orders shows. Radio items so the
         current mode is always visible; "custom" is also entered implicitly by
-        Alt+Up/Alt+Down on a show (see _on_library_move_show)."""
+        Alt+Up/Alt+Down on a show (see podcasts.arrange)."""
         sort_menu = wx.Menu()
         self._sort_mode_menu_ids: dict[str, object] = {}
         for mode, label in (

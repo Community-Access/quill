@@ -356,6 +356,30 @@ def merge_starter_pack(library: SnippetLibrary, pack_name: str) -> SnippetLibrar
     return SnippetLibrary(version=library.version, snippets=merged)
 
 
+def snippet_import_conflicts(library: SnippetLibrary, incoming: SnippetLibrary) -> list[Snippet]:
+    """Incoming snippets whose id is already in ``library`` with different content."""
+    existing = {snippet.id: snippet for snippet in library.snippets}
+    return [
+        snippet
+        for snippet in incoming.snippets
+        if snippet.id in existing and existing[snippet.id] != snippet
+    ]
+
+
+def merge_imported_snippets(
+    library: SnippetLibrary, incoming: SnippetLibrary, *, replace_existing: bool
+) -> SnippetLibrary:
+    """Merge an imported library. Same-id snippets replace only when asked to."""
+    by_id = {snippet.id: snippet for snippet in library.snippets}
+    for snippet in incoming.snippets:
+        if replace_existing:
+            by_id[snippet.id] = snippet
+        else:
+            by_id.setdefault(snippet.id, snippet)
+    merged = sorted(by_id.values(), key=lambda item: item.name.lower())
+    return SnippetLibrary(version=library.version, snippets=merged)
+
+
 def search_snippets(snippets: list[Snippet], query: str) -> list[Snippet]:
     needle = query.strip().lower()
     filtered = [snippet for snippet in snippets if snippet.enabled]

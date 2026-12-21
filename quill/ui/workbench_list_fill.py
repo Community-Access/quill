@@ -27,6 +27,14 @@ def _write(control: Any, row: int, cells: Sequence[str], *, inserted: bool) -> N
             control.SetItem(row, column, text)
 
 
+def _frozen(control: Any) -> Any:
+    """Hold painting while rows are written, so a large refill is one repaint."""
+    freeze = getattr(control, "Freeze", None)
+    if callable(freeze):
+        freeze()
+    return getattr(control, "Thaw", None)
+
+
 def fill_rows(
     frame: Any, rows: list[object], cells: list[list[str]], landing: int, *, ours: bool
 ) -> str:
@@ -34,35 +42,41 @@ def fill_rows(
     control = frame.list
     old_ids = row_identities(frame.rows)
     new_ids = row_identities(rows)
+    new_index = {key: position for position, key in reversed(list(enumerate(new_ids)))}
     anchor = capture_report(control)
     reader = old_ids[anchor.index] if 0 <= anchor.index < len(old_ids) else None
     others = [old_ids[row] for row in selected_rows(control) if row < len(old_ids)]
     gone = ""
-    if reader is not None and reader not in new_ids:
+    if reader is not None and reader not in new_index:
         gone = control.GetItemText(anchor.index, 0)
-    if control.GetItemCount() == len(old_ids):
+    thaw = _frozen(control)
+    try:
+        if control.GetItemCount() == len(old_ids):
 
-        def _update(row: int, new: int) -> None:
-            if ours or new_ids[new] != reader:
-                _write(control, row, cells[new], inserted=False)
+            def _update(row: int, new: int) -> None:
+                if ours or new_ids[new] != reader:
+                    _write(control, row, cells[new], inserted=False)
 
-        change_rows(
-            old_ids,
-            new_ids,
-            delete=control.DeleteItem,
-            insert=lambda row, new: _write(control, row, cells[new], inserted=True),
-            update=_update,
-            pin=reader,
-        )
-    else:
-        control.DeleteAllItems()
-        for index, row_cells in enumerate(cells):
-            _write(control, index, row_cells, inserted=True)
+            change_rows(
+                old_ids,
+                new_ids,
+                delete=control.DeleteItem,
+                insert=lambda row, new: _write(control, row, cells[new], inserted=True),
+                update=_update,
+                pin=reader,
+            )
+        else:
+            control.DeleteAllItems()
+            for index, row_cells in enumerate(cells):
+                _write(control, index, row_cells, inserted=True)
+    finally:
+        if callable(thaw):
+            thaw()
     frame.rows, frame._shown_cells = rows, cells
     if landing < 0:
         return gone
     if reader is not None and not gone:
         landing = land(new_ids, reader, anchor.index).index
-    also = [new_ids.index(key) for key in others if key in new_ids]
+    also = [new_index[key] for key in others if key in new_index]
     restore_report(frame._wx, control, anchor, landing, also=also)
     return gone
