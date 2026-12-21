@@ -257,6 +257,10 @@ class ClipboardTransaction:
             return ClipboardOutcome(ClipboardStatus.FAILED)
         return ClipboardOutcome(ClipboardStatus.RESTORED, True)
 
+    def still_owns_payload(self) -> bool:
+        """Whether our borrowed payload still owns the clipboard."""
+        return self.has_written and self._written_state_matches()
+
     def restore(self) -> ClipboardOutcome:
         """Restore the original formats only if the transaction still owns it."""
         if self._before is None or self._written_sequence is None:

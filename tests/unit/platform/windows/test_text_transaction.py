@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+import pytest
+
 from quill.core.external_text import (
     ExternalTextReason,
     OperationStatus,
@@ -311,4 +313,96 @@ def test_clipboard_replacement_writes_before_erasing_then_pastes() -> None:
 
     assert result.status is OperationStatus.APPLIED
     assert events == ["write", "erase", "paste", "write"]
+    assert clipboard.items == (ClipboardItem(CF_UNICODETEXT, b"before\x00\x00"),)
+
+
+@pytest.mark.parametrize("use_clipboard", [False, True])
+def test_unencodable_replacement_leaves_typed_text_and_clipboard_untouched(
+    use_clipboard: bool,
+) -> None:
+    clipboard = FakeClipboard()
+    actions: list[str] = []
+    transaction = TextTransaction(
+        _target,
+        clipboard=clipboard,
+        send_backspaces=lambda _count: actions.append("erase") or InjectionResult(6, 6),
+        send_text=lambda _text: actions.append("type") or InjectionResult(2, 2),
+        send_paste=lambda: actions.append("paste") or InjectionResult(4, 4),
+    )
+    result = transaction.replace_typed_text(
+        "invalid \ud800", backspace_count=3, use_clipboard=use_clipboard
+    )
+    assert result.status is OperationStatus.FAILED
+    assert actions == []
+    assert clipboard.writes == []
+
+
+def test_clipboard_replacement_refuses_new_clipboard_before_erasing() -> None:
+    clipboard = FakeClipboard()
+    copied = (ClipboardItem(CF_UNICODETEXT, b"new user content"),)
+    actions: list[str] = []
+
+    def probe() -> TargetSnapshot:
+        if len(clipboard.writes) == 1:
+            clipboard.write(copied)
+        return _target()
+
+    transaction = TextTransaction(
+        probe,
+        clipboard=clipboard,
+        send_backspaces=lambda _count: actions.append("erase") or InjectionResult(6, 6),
+        send_paste=lambda: actions.append("paste") or InjectionResult(4, 4),
+    )
+
+    result = transaction.replace_typed_text("new", backspace_count=3, use_clipboard=True)
+
+    assert result.status is OperationStatus.STALE
+    assert result.reason is ExternalTextReason.CLIPBOARD_CHANGED
+    assert actions == []
+    assert clipboard.items == copied
+
+
+def test_clipboard_replacement_never_pastes_new_user_copy_after_erase() -> None:
+    clipboard = FakeClipboard()
+    copied = (ClipboardItem(CF_UNICODETEXT, b"new user content"),)
+    pasted: list[bool] = []
+
+    def backspaces(_count: int) -> InjectionResult:
+        clipboard.write(copied)
+        return InjectionResult(6, 6)
+
+    transaction = TextTransaction(
+        _target,
+        clipboard=clipboard,
+        send_backspaces=backspaces,
+        send_paste=lambda: pasted.append(True) or InjectionResult(4, 4),
+    )
+
+    result = transaction.replace_typed_text("new", backspace_count=3, use_clipboard=True)
+
+    assert result.status is OperationStatus.STALE
+    assert result.reason is ExternalTextReason.CLIPBOARD_CHANGED
+    assert not pasted
+    assert clipboard.items == copied
+
+
+def test_clipboard_replacement_restores_original_when_backspace_dispatch_raises() -> None:
+    clipboard = FakeClipboard()
+    pasted: list[bool] = []
+
+    def fail_to_dispatch(_count: int) -> InjectionResult:
+        raise OSError("fake keyboard transport failure")
+
+    transaction = TextTransaction(
+        _target,
+        clipboard=clipboard,
+        send_backspaces=fail_to_dispatch,
+        send_paste=lambda: pasted.append(True) or InjectionResult(4, 4),
+    )
+
+    result = transaction.replace_typed_text("new", backspace_count=3, use_clipboard=True)
+
+    assert result.status is OperationStatus.FAILED
+    assert result.reason is ExternalTextReason.PARTIAL_INJECTION
+    assert not pasted
     assert clipboard.items == (ClipboardItem(CF_UNICODETEXT, b"before\x00\x00"),)

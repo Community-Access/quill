@@ -354,6 +354,17 @@ class TextTransaction:
     ) -> OperationResult:
         payload = text + trailing_text
         affected = len(payload) if affected_characters is None else affected_characters
+        if backspace_count:
+            try:
+                payload.encode("utf-16-le")
+            except UnicodeEncodeError:
+                return self._result(
+                    OperationStatus.FAILED,
+                    ExternalTextReason.FAILED,
+                    "The replacement text could not be encoded for Windows.",
+                    target=session.target,
+                    capability=capability,
+                )
         if not use_clipboard:
             erased = self._send_backspaces(backspace_count)
             if not erased.complete:
@@ -442,7 +453,12 @@ class TextTransaction:
         if problem is not None:
             return self._restore_or_return(clipboard_transaction, problem)
 
-        erased = self._send_backspaces(backspace_count)
+        if not clipboard_transaction.still_owns_payload():
+            return self._clipboard_changed(session, capability)
+        try:
+            erased = self._send_backspaces(backspace_count)
+        except Exception:  # noqa: BLE001
+            erased = InjectionResult(1, 0)
         if not erased.complete:
             return self._restore_or_return(
                 clipboard_transaction,
@@ -475,6 +491,8 @@ class TextTransaction:
         if problem is not None:
             return self._restore_or_return(clipboard_transaction, problem)
 
+        if not clipboard_transaction.still_owns_payload():
+            return self._clipboard_changed(session, capability)
         try:
             injection = self._send_paste()
         except Exception:  # noqa: BLE001
@@ -649,6 +667,18 @@ class TextTransaction:
                 capability=capability,
             )
         return None
+
+    def _clipboard_changed(
+        self, session: TextSession, capability: TextCapability
+    ) -> OperationResult:
+        return self._result(
+            OperationStatus.STALE,
+            ExternalTextReason.CLIPBOARD_CHANGED,
+            "The clipboard changed during the text operation.",
+            target=session.target,
+            capability=capability,
+            fallback="clipboard",
+        )
 
     def _clipboard_problem(
         self,
