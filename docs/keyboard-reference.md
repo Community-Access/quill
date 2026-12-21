@@ -847,12 +847,12 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+A | Undo History... | `app.undo_history` |
 | Ctrl+Alt+Shift+D | Internet Radio: Download Preferences... | `radio.download_preferences` |
 | Ctrl+Alt+Shift+F | Upcoming... | `radio.upcoming` |
-| Ctrl+Alt+Shift+F10 | Export victor | `radio.export_victor` |
+| Ctrl+Alt+Shift+F10 | Export for Victor Reader Stream... | `radio.export_victor` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
-| Ctrl+Alt+Shift+F7 | Receivers | `radio.receivers` |
-| Ctrl+Alt+Shift+F8 | Pinned playback | `radio.pinned_playback` |
-| Ctrl+Alt+Shift+F9 | Mark live moment | `radio.mark_live_moment` |
+| Ctrl+Alt+Shift+F7 | Radio Receivers... | `radio.receivers` |
+| Ctrl+Alt+Shift+F8 | Pinned Listening... | `radio.pinned_playback` |
+| Ctrl+Alt+Shift+F9 | Mark Live Moment | `radio.mark_live_moment` |
 | Ctrl+Alt+Shift+G | Internet Radio: Update Station Catalog | `radio.update_catalog` |
 | Ctrl+Alt+Shift+I | Recording Settings... | `radio.recording_settings` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
@@ -877,7 +877,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F5 | Describe the Video | `radio.describe_video` |
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+F9 | Start Watching for Changes | `radio.ai_watch_start` |
-| Ctrl+G | Go to | `radio.go_to` |
+| Ctrl+G | Go To... | `radio.go_to` |
 | Ctrl+K | Identify This Song | `radio.identify_song` |
 | Ctrl+L | Play Last Station | `radio.play_last` |
 | Ctrl+M | Radio: Mute/Unmute | `radio.mute_toggle` |
@@ -895,7 +895,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+B | Volume Boost | `radio.volume_boost` |
 | Ctrl+Shift+C | Transport.chapter list | `radio.transport.chapter_list` |
 | Ctrl+Shift+Down | Transport.speed down | `radio.transport.speed_down` |
-| Ctrl+Shift+F | Toggle playing favorite | `radio.toggle_playing_favorite` |
+| Ctrl+Shift+F | Add Playing Station to Favorites | `radio.toggle_playing_favorite` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+F9 | Stop Watching for Changes | `radio.ai_watch_stop` |
 | Ctrl+Shift+G | Transport.go to player | `radio.transport.go_to_player` |
