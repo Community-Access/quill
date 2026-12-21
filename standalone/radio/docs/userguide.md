@@ -3702,12 +3702,12 @@ A receiver that does not let guests tune still plays, and Radio says so
 instead of sending a tune.
 
 With the window closed, use **Station > Receiver Dial**: **Tune Up**
-(Ctrl+Alt+Shift+Right), **Tune Down** (Ctrl+Alt+Shift+Left), **Big Step Up** (Ctrl+Alt+PageUp),
-**Big Step Down** (Ctrl+Alt+PageDown),
+(Ctrl+Alt+Shift+Right), **Tune Down** (Ctrl+Alt+Shift+Left), **Big Step Up** (Alt+Shift+PageUp),
+**Big Step Down** (Alt+Shift+PageDown),
 **Lowest Frequency** (Ctrl+Alt+Shift+Home), **Highest Frequency**
 (Ctrl+Alt+Shift+End), **Tune to
-Frequency...** (Ctrl+Alt+Shift+F12), and **Next Preset** and **Previous
-Preset** (Ctrl+Alt+Shift+R and Q) for presets you saved for that receiver.
+Frequency...** (Ctrl+Alt+Shift+1), and **Next Preset** (Ctrl+Alt+Shift+3) and
+**Previous Preset** (Ctrl+Alt+Shift+2) for presets you saved for that receiver.
 Press **Stop Listening**, or Radio's own Stop, to end the session and release
 the connection. Only FM-DX plays inside Radio so far; KiwiSDR and OpenWebRX
 rows still open the receiver's website.
