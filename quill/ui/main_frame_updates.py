@@ -457,98 +457,169 @@ class UpdatesMixin(QuietMomentMixin):
         install rolls back to the vendored wheels. The new engine loads on
         restart.
         """
-        from quill.core.glow_updates import check_for_glow_update
+        import tempfile
+
+        from quill.core.glow_updates import GlowUpdateResult, check_for_glow_update
+        from quill.ui.ai_transcribe_dialog import AIProgressDialog
+        from quill.ui.off_thread import run_off_thread
+        from quill.ui.surface_lifetime import window_is_going
 
         wx = self._wx
         if not self._ensure_glow_enabled():
             return
+        if getattr(self, "_glow_update_busy", False):
+            if not silent_no_update:
+                self._set_status("A GLOW update check or installation is already in progress.")
+            return
+        self._glow_update_busy = True
         self._set_status("Checking for GLOW engine updates...")
-        try:
-            check: GlowUpdateCheck = check_for_glow_update()
-        except (URLError, ValueError, OSError) as error:
+
+        def alive() -> bool:
+            return not window_is_going(self.frame)
+
+        def reset() -> None:
+            self._glow_update_busy = False
+
+        def check_failed(error: BaseException) -> None:
+            reset()
             if silent_no_update:
                 self._record_notification(f"GLOW update check failed: {error}", "update")
-                self._set_status("GLOW update check failed")
-                return
-            self._html_info(
-                "Check for GLOW Updates",
-                f"# GLOW update check failed\n\nCould not check for updates:\n\n`{error}`",
-            )
+            else:
+                self._html_info(
+                    "Check for GLOW Updates",
+                    f"# GLOW update check failed\n\nCould not check for updates:\n\n`{error}`",
+                )
             self._set_status("GLOW update check failed")
-            return
 
-        if not check.update_available:
-            if silent_no_update:
-                self._record_notification("GLOW engine is up to date", "update")
+        def checked(check: GlowUpdateCheck) -> None:
+            if not check.update_available:
+                reset()
+                if silent_no_update:
+                    self._record_notification("GLOW engine is up to date", "update")
+                    return
+                installed = check.installed_version or "not installed"
+                self._html_info(
+                    "Check for GLOW Updates",
+                    "# GLOW engine is up to date\n\n"
+                    f"**Installed:** {installed}  \n"
+                    f"**Latest:** {check.available_version}",
+                )
+                self._set_status("GLOW engine is up to date")
                 return
-            installed = check.installed_version or "not installed"
-            self._html_info(
+            if silent_no_update:
+                reset()
+                self._record_notification(
+                    f"GLOW engine {check.available_version} is available", "update"
+                )
+                self._set_status("GLOW update available")
+                return
+
+            manifest = check.manifest
+            wheel_list = "\n".join(f"- `{wheel.filename}`" for wheel in manifest.wheels)
+            notes = manifest.notes or "_(no release notes provided)_"
+            proceed = self._show_message_box(
+                (
+                    f"GLOW engine {manifest.version} is available "
+                    f"(installed: {check.installed_version or 'none'}).\n\n"
+                    f"{notes}\n\n"
+                    "This downloads and installs the engine, then QUILL must restart "
+                    "to apply it. Download and install now?"
+                ),
                 "Check for GLOW Updates",
-                "# GLOW engine is up to date\n\n"
-                f"**Installed:** {installed}  \n"
-                f"**Latest:** {check.available_version}",
+                wx.ICON_INFORMATION | wx.YES_NO,
             )
-            self._set_status("GLOW engine is up to date")
-            return
+            if proceed != wx.YES:
+                reset()
+                self._set_status("GLOW update deferred")
+                self._record_notification(f"GLOW update {manifest.version} deferred", "update")
+                return
 
-        if silent_no_update:
-            self._record_notification(
-                f"GLOW engine {check.available_version} is available", "update"
+            cancel = threading.Event()
+            phase = threading.Lock()
+            installing = False
+
+            def request_cancel() -> None:
+                with phase:
+                    if not installing:
+                        cancel.set()
+                        return
+                self._set_status("The GLOW installer is running and cannot be cancelled safely.")
+
+            progress = AIProgressDialog(
+                self.frame,
+                "Download GLOW Update",
+                "Downloading verified files. Cancel is available until installation starts.",
+                on_cancel=request_cancel,
+                stay_open_until_done=True,
             )
-            self._set_status("GLOW update available")
-            return
+            progress.show()
+            self._set_status(f"Downloading GLOW engine {manifest.version}...")
 
-        manifest = check.manifest
-        wheel_list = "\n".join(f"- `{w.filename}`" for w in manifest.wheels)
-        notes = manifest.notes or "_(no release notes provided)_"
-        proceed = self._show_message_box(
-            (
-                f"GLOW engine {manifest.version} is available "
-                f"(installed: {check.installed_version or 'none'}).\n\n"
-                f"{notes}\n\n"
-                "This downloads and installs the engine, then QUILL must restart "
-                "to apply it. Download and install now?"
-            ),
-            "Check for GLOW Updates",
-            wx.ICON_INFORMATION | wx.YES_NO,
+            def begin_install() -> bool:
+                nonlocal installing
+                with phase:
+                    if cancel.is_set():
+                        return False
+                    installing = True
+                progress.update_message("Installing GLOW. Wait for the installation to finish.")
+                return True
+
+            def apply() -> GlowUpdateResult:
+                from quill.core.glow_updates import apply_glow_update
+
+                with tempfile.TemporaryDirectory(prefix="quill-glow-update-") as staging:
+                    return apply_glow_update(
+                        manifest,
+                        staging,
+                        rollback_dir=self._vendored_glow_wheels_dir(),
+                        progress=lambda count, total: progress.set_progress(
+                            int(100 * count / total), f"Verified {count} of {total} files."
+                        ),
+                        should_cancel=cancel.is_set,
+                        begin_install=begin_install,
+                    )
+
+            def applied(result: GlowUpdateResult) -> None:
+                progress.close()
+                reset()
+                if result.cancelled:
+                    self._set_status("GLOW update cancelled. Nothing was installed.")
+                elif result.applied:
+                    self._html_info(
+                        "GLOW update complete",
+                        f"# GLOW engine updated to {manifest.version}\n\n"
+                        f"{wheel_list}\n\n"
+                        "**Restart QUILL** to load the new accessibility engine.",
+                    )
+                    self._set_status_quiet(
+                        f"GLOW engine updated to {manifest.version}; restart to apply"
+                    )
+                    self._announce(f"GLOW engine updated to {manifest.version}. Restart to apply.")
+                    self._record_notification(
+                        f"GLOW engine updated to {manifest.version}; restart to apply", "update"
+                    )
+                else:
+                    rollback = " The previous engine was restored." if result.rolled_back else ""
+                    self._html_info(
+                        "GLOW update failed",
+                        f"# GLOW update failed\n\n`{result.message}`{rollback}",
+                    )
+                    self._set_status_quiet("GLOW update failed")
+                    self._announce("GLOW update failed." + rollback)
+                    self._record_notification(f"GLOW update failed: {result.message}", "update")
+
+            def install_failed(error: BaseException) -> None:
+                applied(GlowUpdateResult(False, manifest.version, str(error)))
+
+            run_off_thread(apply, applied, name="glow-update", failed=install_failed, alive=alive)
+
+        run_off_thread(
+            check_for_glow_update,
+            checked,
+            name="glow-update-check",
+            failed=check_failed,
+            alive=alive,
         )
-        if proceed != wx.YES:
-            self._set_status("GLOW update deferred")
-            self._record_notification(f"GLOW update {manifest.version} deferred", "update")
-            return
-
-        import tempfile
-
-        from quill.core.glow_updates import apply_glow_update
-
-        staging = Path(tempfile.mkdtemp(prefix="quill-glow-update-"))
-        self._set_status(f"Downloading GLOW engine {manifest.version}...")
-        result = apply_glow_update(
-            manifest,
-            staging,
-            rollback_dir=self._vendored_glow_wheels_dir(),
-        )
-        if result.applied:
-            self._html_info(
-                "GLOW update complete",
-                f"# GLOW engine updated to {manifest.version}\n\n"
-                f"{wheel_list}\n\n"
-                "**Restart QUILL** to load the new accessibility engine.",
-            )
-            self._set_status_quiet(f"GLOW engine updated to {manifest.version}; restart to apply")
-            self._announce(f"GLOW engine updated to {manifest.version}. Restart to apply.")
-            self._record_notification(
-                f"GLOW engine updated to {manifest.version}; restart to apply", "update"
-            )
-        else:
-            rollback = " The previous engine was restored." if result.rolled_back else ""
-            self._html_info(
-                "GLOW update failed",
-                f"# GLOW update failed\n\n`{result.message}`{rollback}",
-            )
-            self._set_status_quiet("GLOW update failed")
-            self._announce("GLOW update failed." + rollback)
-            self._record_notification(f"GLOW update failed: {result.message}", "update")
 
     def _html_info(self, title: str, markdown_text: str) -> None:
         """Show a plain-text informational message with an OK button."""
