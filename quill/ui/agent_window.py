@@ -474,16 +474,16 @@ class AgentWindow(wx.Frame):
                 finally:
                     dialog.Destroy()
                 if choose_freeform:
-                    return self._present_text_answer(question, title)
+                    return self._present_text_answer(question, title, asker)
                 return answer
             if not allow_freeform:
                 raise ValueError(f"{asker} requested input without choices or freeform answers.")
-            return self._present_text_answer(question, title)
+            return self._present_text_answer(question, title, asker)
         finally:
             if self and not self.IsBeingDeleted():
                 focus_on(self, launcher)
 
-    def _present_text_answer(self, question: str, title: str) -> UserInputAnswer | None:
+    def _present_text_answer(self, question: str, title: str, asker: str) -> UserInputAnswer | None:
         dialog = wx.TextEntryDialog(self, question, title)
         try:
             apply_modal_ids(
@@ -495,7 +495,7 @@ class AgentWindow(wx.Frame):
             )
             text = dialog.GetTextCtrl()
             if text is not None:
-                text.SetHelpText("Type your answer. Cancel tells Copilot you chose not to answer.")
+                text.SetHelpText(f"Type your answer. Cancel tells {asker} you chose not to answer.")
                 text.SetFocus()
             ok_button = dialog.FindWindow(wx.ID_OK)
             if ok_button is not None:

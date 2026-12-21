@@ -397,6 +397,9 @@ def test_user_input_names_the_selected_connection(
 
     assert answer is not None and answer.answer == "My answer"
     assert shown == [f"{asker} needs your answer"] * 2
+    assert (
+        text.input.help_text == f"Type your answer. Cancel tells {asker} you chose not to answer."
+    )
 
 
 def test_user_input_closes_choice_prompt_before_opening_freeform(world, monkeypatch) -> None:
@@ -425,7 +428,7 @@ def test_user_input_closes_choice_prompt_before_opening_freeform(world, monkeypa
     assert (answer.answer, answer.was_freeform) == ("A clearer answer", True)
     assert text.destroyed
     assert text.input.focused
-    assert "Cancel tells Copilot" in text.input.help_text
+    assert "Cancel tells GitHub Copilot" in text.input.help_text
     assert text.ok.label == "Submit answer"
     assert text.ok.default
 
