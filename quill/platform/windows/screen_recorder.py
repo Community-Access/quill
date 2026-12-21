@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import ctypes
 import logging
-import shutil
 import threading
 import time
 import uuid
@@ -59,6 +58,7 @@ from quill.platform.windows.demo_media import (
     free_bytes,
 )
 from quill.platform.windows.screen_recorder_check import choose_backend
+from quill.platform.windows.screen_recorder_discard import discard_work
 from quill.platform.windows.screen_recorder_finish import finalize
 from quill.platform.windows.screen_recorder_health import PictureWatch
 from quill.platform.windows.screen_recorder_transport import RecorderTransport
@@ -72,6 +72,7 @@ _WDA_EXCLUDEFROMCAPTURE = 0x11
 _MONITOR_S = 1.0
 _LOW_SPACE_WARN_MINUTES = 2.0
 _DROP_WARN = 0.05
+_DISCARD_STATES = frozenset({"discarding", "discarded", "discard_failed"})
 
 
 # -- displays and the capture backend -----------------------------------------------
@@ -411,6 +412,9 @@ class DemoRecorder(RecorderTransport, PictureWatch):
         self._save()
 
     def _save(self) -> None:
+        # Late source and monitor callbacks must not recreate a discarded folder.
+        if self.state in _DISCARD_STATES:
+            return
         try:
             self.session.save(self.work)
         except OSError:
@@ -505,7 +509,7 @@ class DemoRecorder(RecorderTransport, PictureWatch):
         return True
 
     def _request_stop(self, reason: str) -> None:
-        if self.stop_reason:
+        if self._stop_monitor.is_set() or self.stop_reason:
             return
         self.stop_reason = reason
         self.mark(reason, failure=True)
@@ -553,19 +557,24 @@ class DemoRecorder(RecorderTransport, PictureWatch):
         )
 
     def discard(self) -> None:
+        """Stop each source before deleting the recording's working files."""
         self._stop_monitor.set()
         with self._lock:
-            for process in (self._screen, self._camera):
-                if process is not None:
-                    process.kill()
-                    process.stop(timeout=2)
-            for source in self.sources:
-                source.end_segment(time.time())
-                source.close()
-            if self._faces is not None:
-                self._faces.stop()
+            if self.state == "discarded":
+                return
+            if self.state in _DISCARD_STATES:
+                raise DemoRecordingError("This recording's discard did not finish.")
+            self.state = "discarding"
+        # Device and watcher shutdown can wait for a callback that takes _lock.
+        try:
+            discard_work(self.work, self._screen, self._camera, self.sources, self._faces)
+        except DemoRecordingError:
+            with self._lock:
+                self.state = "discard_failed"
+            raise
+        with self._lock:
+            self._screen = self._camera = self._faces = None
             self.state = "discarded"
-        shutil.rmtree(self.work, ignore_errors=True)
 
 
 def _hide(folder: Path) -> None:
