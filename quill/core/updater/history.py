@@ -31,6 +31,9 @@ __all__ = [
 ]
 
 MAX_EVENTS = 500
+# Bounded but generous: an uncontended append takes the lock at once, and giving
+# up silently drops the event when a sibling app's append is merely in flight.
+_LOCK_TIMEOUT_S = 3.0
 
 _FILE_NAME = "update-history.jsonl"
 
@@ -100,7 +103,7 @@ def record(
     target = path or history_path()
     try:
         line = json.dumps(asdict(event), ensure_ascii=False).encode("utf-8") + b"\n"
-        with guarded_write(target, require_lock=True, timeout_s=0.25, stale_after_s=60):
+        with guarded_write(target, require_lock=True, timeout_s=_LOCK_TIMEOUT_S, stale_after_s=60):
             with target.open("a+b") as handle:
                 # Separate the new event from any interrupted final record.
                 if handle.seek(0, 2):

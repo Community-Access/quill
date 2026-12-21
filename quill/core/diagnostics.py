@@ -7,6 +7,7 @@ import logging
 import platform
 import re
 import sys
+import time
 import zipfile
 from collections.abc import Mapping
 from contextlib import ExitStack
@@ -96,6 +97,25 @@ def _events_from(raw: object, limit: int) -> list[DiagnosticEvent]:
     return items[-limit:]
 
 
+# A best-effort event still must not vanish because a loaded machine kept
+# another writer waiting: wait far longer than the 2 s default, and retry a read
+# that a virus scanner or an in-flight replace refused for a moment.
+_EVENT_LOCK_TIMEOUT_S = 10.0
+_EVENT_READ_ATTEMPTS = 5
+_EVENT_READ_RETRY_S = 0.05
+
+
+def _read_events_raw(path: Path) -> object:
+    for attempt in range(_EVENT_READ_ATTEMPTS):
+        try:
+            return read_json_strict(path, [])
+        except StoreUnreadableError as exc:
+            if exc.damaged or attempt == _EVENT_READ_ATTEMPTS - 1:
+                raise
+            time.sleep(_EVENT_READ_RETRY_S)
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
 def record_diagnostic_event(kind: str, name: str, detail: str = "", limit: int = 50) -> None:
     """Append one event under the file's lock (#2643).
 
@@ -106,13 +126,13 @@ def record_diagnostic_event(kind: str, name: str, detail: str = "", limit: int =
     path = diagnostic_events_path()
     with ExitStack() as locks:
         try:
-            locks.enter_context(serialized_write(path))
+            locks.enter_context(serialized_write(path, timeout_s=_EVENT_LOCK_TIMEOUT_S))
         except OSError:
             # A best-effort event must never replace another writer's history.
             _log.warning("Diagnostic event not recorded because the log could not be locked.")
             return
         try:
-            raw = read_json_strict(path, [])
+            raw = _read_events_raw(path)
         except StoreUnreadableError as exc:
             if not exc.damaged or quarantine_damaged(path) is None:
                 _log.warning("Diagnostic event not recorded: %s", exc)

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from threading import Barrier
+from threading import Barrier, Event, Thread
 
 import pytest
 
@@ -59,6 +60,45 @@ def test_concurrent_first_checks_retain_both_app_choices(tmp_path, monkeypatch):
             assert job.result(timeout=5).state.channel == "beta"
     assert set(load_channels(path).apps) == {"radio", "cast"}
     assert {event.app for event in history.read_events(path=log)} == {"radio", "cast"}
+
+
+def test_a_busy_channel_file_is_waited_for_not_given_up_on(tmp_path):
+    """A writer queued behind another one must still land (it once gave up at 0.25 s)."""
+    path = tmp_path / "channels.json"
+    held = Event()
+
+    def hold() -> None:
+        with guarded_write(path, require_lock=True):
+            held.set()
+            time.sleep(0.6)
+
+    holder = Thread(target=hold)
+    holder.start()
+    assert held.wait(5)
+    try:
+        update_states({"cast": ChannelState(channel="beta")}, path)
+    finally:
+        holder.join()
+    assert load_channels(path).state("cast").channel == "beta"
+
+
+def test_a_busy_history_file_is_waited_for_not_given_up_on(tmp_path):
+    log = tmp_path / "history"
+    held = Event()
+
+    def hold() -> None:
+        with guarded_write(log, require_lock=True):
+            held.set()
+            time.sleep(0.6)
+
+    holder = Thread(target=hold)
+    holder.start()
+    assert held.wait(5)
+    try:
+        history.record("radio", "channel_changed", channel="beta", path=log)
+    finally:
+        holder.join()
+    assert [event.app for event in history.read_events(path=log)] == ["radio"]
 
 
 def test_cast_switch_keeps_radio_changes_made_during_confirmation(tmp_path):
