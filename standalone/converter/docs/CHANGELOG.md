@@ -21,6 +21,16 @@ everything it had is part of 1.0.0, along with everything below.
 
 ### Added in the latest testing build (2026-12-21)
 
+- **Production reports and a longer history for Auphonic (beta).** Production
+  History now keeps a plain-words report for each production that ended (how it
+  ended, warnings, loudness measured before and after, processing time used),
+  read once from Auphonic as it ends; **Production Report** (Alt+T) reads one on
+  request. **Load Older** (Alt+D) adds the next 100 older productions from your
+  account, **Download File...** (Alt+F) saves just one of a production's files
+  with Save As and never over another file, and the list now keeps up to 1000
+  productions. Auphonic's report fields have not yet been checked against a real
+  account.
+
 - **Multitrack Tracks for Auphonic (beta).** In Process with Auphonic, a
   multitrack production now has a **Multitrack Tracks...** button (Alt+L): put
   the tracks in order (Alt+Up and Alt+Down), rename, remove or add them, set

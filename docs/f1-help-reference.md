@@ -2481,7 +2481,7 @@ Control coverage: 119 audited sites (119 helped).
 
 ## Quill Converter
 
-Control coverage: 108 audited sites (108 helped).
+Control coverage: 111 audited sites (111 helped).
 
 ### Every window, and what it is for
 
@@ -2742,6 +2742,8 @@ Control coverage: 108 audited sites (108 helped).
 - `download`: Fetches the highlighted production's results from Auphonic again, into its results folder. A file already there is never replaced; the new one gets a number. If it is still processing, this waits for it.
 - `self._folder_btn`: Opens the highlighted production's results folder in File Explorer.
 - `self._remove_btn`: Forgets the highlighted production on this computer. It stays in your Auphonic account and its saved files stay where they are.
+- `self._report_btn`: Shows what Auphonic said about the highlighted production in the Details box: how it ended, warnings, measured loudness and the processing time used. It is read from Auphonic once and kept here. Nothing is uploaded.
+- `self._file_btn`: Lists the files the highlighted production holds at Auphonic, asks which one to save and where, and saves it. A file with that name is never replaced; the new one gets a number.
 - `close`: Closes this window; the history is kept for next time.
 #### AuphonicAccountDialog (`quill/ui/converter_auphonic_history_dialog.py`)
 

@@ -6089,7 +6089,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 108 audited sites (108 helped).</p>
+<p>Control coverage: 111 audited sites (111 helped).</p>
 <h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6790,6 +6790,14 @@ results folder in File Explorer.</li>
 <li><code>self._remove_btn</code>: Forgets the highlighted production on
 this computer. It stays in your Auphonic account and its saved files
 stay where they are.</li>
+<li><code>self._report_btn</code>: Shows what Auphonic said about the
+highlighted production in the Details box: how it ended, warnings,
+measured loudness and the processing time used. It is read from Auphonic
+once and kept here. Nothing is uploaded.</li>
+<li><code>self._file_btn</code>: Lists the files the highlighted
+production holds at Auphonic, asks which one to save and where, and
+saves it. A file with that name is never replaced; the new one gets a
+number.</li>
 <li><code>close</code>: Closes this window; the history is kept for next
 time.</li>
 </ul>

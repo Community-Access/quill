@@ -1610,7 +1610,7 @@ waiting, it says so once, without contacting Auphonic.
 **Convert > Auphonic Production History...** (Ctrl+Alt+H) lists every
 production Quill Converter has sent to Auphonic, newest first, whether it
 finished, failed or is still at Auphonic. The list is kept on this computer
-(up to 200 productions), and opening it contacts nobody.
+(up to 1000 productions), and opening it contacts nobody.
 
 - **Productions, newest first** (Alt+P). Each row says the title, its last
   known status -- results saved, processing at Auphonic, still at Auphonic
@@ -1620,13 +1620,29 @@ finished, failed or is still at Auphonic. The list is kept on this computer
   highlighted production: its status and what Auphonic last said, the files
   sent, the preset, its results folder, every file saved, the last outcome in
   words, and its Auphonic production id.
-- **Refresh from Auphonic** (Alt+R). Asks Auphonic for your account's 50 most
+- **Refresh from Auphonic** (Alt+R). Asks Auphonic for your account's 100 most
   recent productions and brings every status in the list up to date.
   Productions you made on Auphonic's website, or from another computer, are
   added below the rest; their results would be saved in a folder named after
   their title inside the Output folder. Nothing is uploaded and no credits are
   used. What it found is spoken, such as "Auphonic listed 12 recent
   productions: 3 brought up to date, 9 added."
+- **Load Older** (Alt+D). After a Refresh, asks Auphonic for the next 100 older
+  productions and adds them below the rest, so a long history can be read a
+  page at a time. It says how many were added, and dims when there are no
+  older ones.
+- **Production Report** (Alt+T). Puts what Auphonic said about the highlighted
+  production into Details, in plain words: how it ended (and the error if it
+  failed), each warning, the length, the loudness measured before and after,
+  and the processing time used. Quill reads it once when a production you sent
+  ends, and keeps it with the entry, so it is still there next week; this
+  button reads it for one that has none, and does not keep a report for a
+  production that is still processing. Anything Auphonic did not report is
+  left out rather than guessed.
+- **Download File...** (Alt+F). Lists the files the production holds at
+  Auphonic, asks which one you want and where to save it (Save As), then saves
+  just that file. It never replaces a file: if the name is taken, the new copy
+  is numbered, and Quill says so. Nothing is used from your credits.
 - **Download Again** (Enter in the list, or the Download Again button). Fetches the highlighted production's results
   from Auphonic once more, into its results folder, as an ordinary Converter
   job: the progress bar, Stop with Ctrl+Enter, and the outcome in the

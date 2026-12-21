@@ -331,6 +331,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             is_cancelled=cancel.is_cancelled,
             check_credits=True,  # #2180: no upload Auphonic would refuse for credits
             history=history_path(),  # Production History (Ctrl+Alt+H) records each one
+            report_fetch=_report_reader(),  # one read of Auphonic's report as each ends (#2183)
         )
         if door:
             runner.waiting_door = door
@@ -490,3 +491,17 @@ def save_token(token: str) -> bool:
         _log.warning("Could not store the Auphonic token in the credential manager")
         return False
     return True
+
+
+def _report_reader() -> Any:
+    """The report reader for a real run, or ``None`` when the client is a stand-in.
+
+    The reader asks Auphonic itself, so a run driven by a scripted client must
+    not get it: its report would be fetched over a real connection.
+    """
+    from types import ModuleType
+
+    from quill.core.publish import auphonic_run
+    from quill.core.publish.auphonic_report import fetch_report
+
+    return fetch_report if isinstance(auphonic_run._default_client(), ModuleType) else None
