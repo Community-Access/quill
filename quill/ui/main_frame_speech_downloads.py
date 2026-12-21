@@ -1677,6 +1677,9 @@ class SpeechDownloadsMixin:
         from quill.ui.ai_transcribe_dialog import AIProgressDialog
 
         wx = self._wx
+        if bool(getattr(self, "_safe_mode", False)):
+            self._announce("Downloading components is disabled in Safe Mode.")
+            return
         if not kokoro_onnx_install_supported():
             self._show_message_box(
                 "This build cannot install Kokoro ONNX automatically. Install it "

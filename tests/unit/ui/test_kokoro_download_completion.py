@@ -54,6 +54,17 @@ def test_safe_mode_stops_each_kokoro_entry_before_install(entry, monkeypatch, tm
     assert not (tmp_path / "kokoro-models").exists()
 
 
+def test_safe_mode_stops_kokoro_engine_package_install(monkeypatch, tmp_path):
+    host, _, _ = _setup("success", monkeypatch, tmp_path)
+    host._safe_mode = True
+    install = Mock()
+    monkeypatch.setattr(engine_install, "install_kokoro_onnx", install)
+    main_frame_speech_downloads.SpeechDownloadsMixin.download_kokoro_engine(host, skip_confirm=True)
+    host._announce.assert_called_once_with("Downloading components is disabled in Safe Mode.")
+    host._show_message_box.assert_not_called()
+    install.assert_not_called()
+
+
 def test_quill_kokoro_cancellation_between_worker_and_delivery(monkeypatch, tmp_path):
     calls, pending, cancel = [], [], []
     host, progress, _ = _setup("success", monkeypatch, tmp_path)
