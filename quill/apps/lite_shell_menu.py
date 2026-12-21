@@ -106,6 +106,12 @@ class ShellMenuMixin:
         from quill.core.lite.keymap import resolved_commands
 
         wanted = set(NO_DOCUMENT_COMMANDS)
+        # A rebuild replaces every item, so the bindings of the last build go
+        # with them: left bound, each rebuild would add a handler per row that
+        # nothing could ever reach, and hold the old items for the window's life.
+        for stale_id in getattr(self, "_placeholder_item_ids", ()):
+            self.Unbind(wx.EVT_MENU, id=stale_id)  # type: ignore[attr-defined]
+        item_ids: list[int] = []
         menu_bar = wx.MenuBar()
         menus: dict[str, wx.Menu] = {}
         order: list[str] = []
@@ -135,9 +141,11 @@ class ShellMenuMixin:
                 item = menu.AppendCheckItem(wx.ID_ANY, f"{label}\t{key}" if key else label)
             else:
                 item = menu.Append(wx.ID_ANY, f"{label}\t{key}" if key else label)
+            item_ids.append(item.GetId())
             self.Bind(wx.EVT_MENU, lambda _e, h=handler: self.run_shell_command(h), item)  # type: ignore[attr-defined]
         for path in order:
             menu_bar.Append(menus[path], path)
+        self._placeholder_item_ids = item_ids
         self.SetMenuBar(menu_bar)  # type: ignore[attr-defined]
 
     def open_from_dialog(self) -> None:

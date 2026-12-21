@@ -359,6 +359,46 @@ def test_the_builder_adds_moves_removes_and_checks(help_ready) -> None:
         window.dialog.Destroy()
 
 
+def test_a_source_error_is_shown_in_the_reopened_editor(help_ready, monkeypatch) -> None:
+    from quill.ui import github_template_builder_dialog as module
+
+    shown: list[tuple[str, str]] = []
+    replies = iter(["name: [broken", None])
+
+    class _Editor:
+        def __init__(self, _parent, message, _title, value, style=0) -> None:
+            shown.append((message, value))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_a) -> None:
+            return None
+
+        def SetName(self, _name) -> None:  # noqa: N802 - wx's name
+            pass
+
+        def GetValue(self) -> str:
+            return "name: [broken"
+
+    results = iter([wx.ID_OK, wx.ID_CANCEL])
+    monkeypatch.setattr(wx, "TextEntryDialog", _Editor)
+    monkeypatch.setattr(module, "show_modal_dialog", lambda *_a, **_k: next(results))
+    del replies
+    window = TemplateBuilderDialog(
+        None, text=FORM, kind="issue_form", path="x/bug.yml", repository=REPO
+    )
+    try:
+        window._on_source(None)
+    finally:
+        window.dialog.Destroy()
+    assert len(shown) == 2
+    assert not shown[0][0].startswith("The form is not valid YAML")
+    assert shown[1][0].startswith("The form is not valid YAML")
+    assert shown[1][0].endswith("Your text is kept; fix it or cancel.")
+    assert shown[1][1] == "name: [broken"
+
+
 def test_a_broken_form_opens_as_source_without_losing_it(help_ready) -> None:
     broken = "name: Bug\nbody: [unclosed\n"
     window = TemplateBuilderDialog(

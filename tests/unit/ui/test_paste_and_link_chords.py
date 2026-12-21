@@ -106,8 +106,9 @@ def test_every_ctrl_k_handler_goes_through_the_registry() -> None:
     from pathlib import Path
 
     source = Path("quill/ui/main_frame.py").read_text(encoding="utf-8")
-    # One helper, three call sites.
-    assert source.count("_run_chord_through_registry") == 4
+    # One helper, three Ctrl+K call sites, and the Ctrl+Shift+O (Outline) site
+    # that also follows the keymap since #4716 R7.
+    assert source.count("_run_chord_through_registry") == 5
 
 
 def test_the_registry_dispatch_finds_the_command_bound_to_a_chord() -> None:

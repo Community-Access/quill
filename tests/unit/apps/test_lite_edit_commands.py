@@ -306,3 +306,20 @@ def test_an_unreadable_mode_falls_back_to_the_default(lite_window) -> None:
     win.cmd_copy()
     assert SoundEvent.TEXT_COPIED in win.cues
     assert "Copied" not in win.app.voice.said
+
+
+def test_delete_takes_both_halves_of_a_surrogate_pair(lite_window) -> None:
+    pair = chr(0xD83D) + chr(0xDE00)  # one emoji, two positions in the control
+    win = lite_window(f"a{pair}b", cursor=1)
+    win.cmd_delete()
+    assert win.control.GetValue() == "ab"
+    assert SoundEvent.TEXT_DELETED in win.cues
+
+
+def test_delete_says_so_when_the_control_removed_nothing(lite_window) -> None:
+    win = lite_window("alpha", cursor=0)
+    win.control.Remove = lambda start, end: None  # a control that refuses
+    win.cmd_delete()
+    assert win.announcements[-1] == "Nothing was deleted"
+    assert SoundEvent.TEXT_DELETED not in win.cues
+    assert "Deleted" not in win.announcements

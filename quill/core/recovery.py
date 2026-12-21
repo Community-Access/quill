@@ -27,9 +27,6 @@ class RecoveryOffer:
     # Cursor position saved at the last autosave (0 = unknown / start of file).
     # Used by the "resume from where I left off" feature (§8.4).
     cursor_position: int = 0
-    # How many times the user has dismissed this recovery offer without restoring.
-    # The UI shows adaptive messaging when this reaches 3 (M-28 / §8.2).
-    dismissal_count: int = 0
     # #1045/#1046: the log excerpt that justified this offer, captured once
     # here (while it is guaranteed still within the scan window) rather than
     # re-scanned later when an "Email Support" click is finally made -- by
@@ -232,14 +229,16 @@ def latest_crash_report(crash_dir: Path, *, min_mtime: float | None = None) -> s
 def _prune_orphaned_session_state(state: dict[str, object]) -> None:
     """Drop per-session bookkeeping for sessions with no autosave dir left.
 
-    ``cursor_positions`` and ``recovery_dismissal_counts`` are keyed by session
-    id and were never pruned, so they grew without bound across the lifetime of
-    an install. A session whose ``autosave/<id>`` directory no longer exists can
-    never be recovered, so its entries are dead weight -- remove them so the two
-    maps stay bounded by the number of live autosave dirs.
+    ``cursor_positions`` is keyed by session id and was never pruned, so it grew
+    without bound across the lifetime of an install. A session whose
+    ``autosave/<id>`` directory no longer exists can never be recovered, so its
+    entries are dead weight -- remove them so the map stays bounded by the number
+    of live autosave dirs. ``recovery_dismissal_counts`` (a count nothing ever
+    read, #3001) is dropped from state files written by older builds.
     """
+    state.pop("recovery_dismissal_counts", None)
     autosave_root = app_data_dir() / "autosave"
-    for field_name in ("cursor_positions", "recovery_dismissal_counts"):
+    for field_name in ("cursor_positions",):
         raw = state.get(field_name)
         if not isinstance(raw, dict):
             continue
@@ -332,7 +331,6 @@ def _offers_for(
                 # The caret was saved for the window in front, which is most
                 # likely the newest document; the others open at the top.
                 cursor_position=_load_cursor_position(state, session_id) if not offers else 0,
-                dismissal_count=_load_dismissal_count(state, session_id),
                 error_evidence=find_error_evidence(logs),
                 original_path=source,
             )
@@ -382,7 +380,6 @@ def mark_clean_exit(session_id: str) -> None:
 
 def mark_recovery_offer_dismissed(offer: RecoveryOffer) -> None:
     _record_offer_outcome(offer, outcome="dismissed")
-    _increment_dismissal_count(offer.session_id)
 
 
 def mark_recovery_offer_recovered(offer: RecoveryOffer) -> None:
@@ -543,28 +540,3 @@ def _load_cursor_position(state: dict[str, object], session_id: str) -> int:
     if raw < 0 or raw > _MAX_CURSOR_POSITION:
         return 0
     return raw
-
-
-def _load_dismissal_count(state: dict[str, object], session_id: str) -> int:
-    counts = state.get("recovery_dismissal_counts")
-    if not isinstance(counts, dict):
-        return 0
-    raw = counts.get(session_id)
-    return int(raw) if isinstance(raw, int) else 0
-
-
-def _increment_dismissal_count(session_id: str) -> None:
-    fd = _acquire_file_lock()
-    try:
-        with _state_lock:
-            state = _load_state()
-            counts: dict[str, int] = {}
-            raw = state.get("recovery_dismissal_counts")
-            if isinstance(raw, dict):
-                counts = {k: v for k, v in raw.items() if isinstance(k, str) and isinstance(v, int)}
-            counts[session_id] = counts.get(session_id, 0) + 1
-            state["recovery_dismissal_counts"] = counts
-            _save_state(state)
-    finally:
-        if fd is not None:
-            _release_file_lock(fd)

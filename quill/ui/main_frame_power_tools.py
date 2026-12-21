@@ -58,6 +58,7 @@ from quill.ui.main_frame_clipboard_collector import ClipboardCollectorMixin
 from quill.ui.main_frame_line_break import LineBreakMixin
 from quill.ui.main_frame_read_only import ReadOnlyGuardMixin
 from quill.ui.main_frame_special_character import SpecialCharacterMixin
+from quill.ui.rename_target import resolve_rename_target
 
 
 class PowerToolsActionsMixin(
@@ -776,9 +777,9 @@ class PowerToolsActionsMixin(
         new_name = new_name.strip()
         if not new_name or new_name == current.name:
             return
-        target = current.with_name(new_name)
-        if target.exists():
-            self._set_status(f"A file named {new_name} already exists")
+        target, refusal = resolve_rename_target(current, new_name)
+        if target is None:
+            self._set_status(refusal)
             return
         try:
             current.rename(target)

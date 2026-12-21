@@ -45,7 +45,9 @@ KIND_UNICODE_BRAILLE = "unicode_braille"
 # anchor like "#12" or "#12a". A separator with dashes but no valid anchor is a
 # page-indicator problem (#7).
 _SEPARATOR_RE = re.compile(r"^-{3,}(?P<anchor>.*)$")
-_VALID_ANCHOR_RE = re.compile(r"^#\d+[a-z]?$")
+# At most nine digits: a longer run is malformed, not an int() past Python's
+# digit limit that aborts validation of the whole file (#2929).
+_VALID_ANCHOR_RE = re.compile(r"^#\d{1,9}[a-z]?$")
 # A right-margin page number on line 1: trailing "#12" / "#12a" / bare digits.
 _RIGHT_MARGIN_RE = re.compile(r"(?:#)?(?P<num>\d+)[a-z]?\s*$")
 

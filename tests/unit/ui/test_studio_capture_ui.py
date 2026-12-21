@@ -433,3 +433,36 @@ def test_a_failed_automatic_analysis_is_spoken_not_only_shown(chat, connected, m
     assert host.messages == [
         "Automatic screenshot analysis failed; the image remains saved: no network"
     ]
+
+
+def test_preview_resizes_on_the_worker(parent, capture):
+    from quill.ui.studio_capture_editor import ScreenshotEditorDialog
+
+    host = Host(parent)
+    dialog = ScreenshotEditorDialog(host, capture)
+    try:
+        dialog.zoom.SetSelection(4)  # 4x
+        dialog._preview(None)
+        _, work, _callbacks = host._task_manager.jobs[-1]
+        # The expensive resize happens inside the queued job, not in _preview.
+        scaled = work(cancellation_token=CancellationToken())
+        assert scaled.size == (80, 120)
+    finally:
+        dialog.stop()
+        dialog.Destroy()
+
+
+def test_oversize_preview_is_refused_before_a_window_exists(parent, monkeypatch):
+    from quill.ui import studio_capture_preview as preview
+
+    huge = Image.new("L", (5000, 5000))
+    with pytest.raises(ValueError, match="smaller preview zoom"):
+        preview.scaled_preview_image(huge, 1)
+    created = []
+    real_init = wx.Dialog.__init__
+    monkeypatch.setattr(
+        wx.Dialog, "__init__", lambda self, *a, **k: (created.append(1), real_init(self, *a, **k))
+    )
+    with pytest.raises(ValueError, match="smaller preview zoom"):
+        preview.ScreenshotPreviewDialog(parent, huge)
+    assert created == []

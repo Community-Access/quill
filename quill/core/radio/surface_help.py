@@ -52,6 +52,13 @@ PURPOSES: dict[str, str] = {
         "key away: Ctrl+B browses, Ctrl+G opens the Go To list of places, and "
         "F6 reaches the status bar's transport buttons."
     ),
+    "Radio Receivers": (
+        "Browse remote radio receivers by place, country, call sign or name, "
+        "and see how each can be reached. Nothing plays until you ask: Preview "
+        "reviews a tuning change without touching the audio, Apply makes it "
+        "after you confirm, and Save Preset keeps a frequency, mode and filter "
+        "for that receiver."
+    ),
     "Quill Radio Tutorials": (
         "Guided lessons, one step at a time, that can run the step for you and "
         "notice when you have done it. The contents list is grouped by track "

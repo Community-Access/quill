@@ -26,6 +26,7 @@ import contextlib
 import ftplib
 import io
 import os
+import re
 import socket
 import time
 from typing import IO
@@ -73,14 +74,28 @@ class _ListingParser:
         return entries
 
     @classmethod
+    def unrecognised(cls, payload: str) -> bool:
+        """True when ``payload`` has listing rows and this parser read none of them.
+
+        Such a listing must not be shown as an empty folder (#4697 row 67); a
+        listing of only ``total N``, ``.`` and ``..`` is genuinely empty.
+        """
+
+        rows = [raw for raw in payload.splitlines() if raw.strip() and not raw.startswith("total ")]
+        if any(raw.split()[-1] in cls._SKIP_NAMES for raw in rows):
+            return False
+        return bool(rows) and all(cls._parse_line(raw) is None for raw in rows)
+
+    @classmethod
     def _parse_line(cls, line: str) -> RemoteEntry | None:
         # Modern FTP servers emit a "total N" header line on directory lists.
         if line.startswith("total "):
             return None
-        # We only need name, dir flag, size, and a best-effort mtime. The
-        # ``ls -l``-style format is the standard; fall back to the
-        # MS-DOS-style "MM-DD-YY HH:MM[AP]M NAME" variant by checking the
-        # first token.
+        # The MS-DOS/IIS "MM-DD-YY HH:MM[AP]M <DIR>|SIZE NAME" form is tried
+        # first; otherwise the standard ``ls -l`` form.
+        dos = _parse_dos_line(line)
+        if dos is not None:
+            return None if dos.name in cls._SKIP_NAMES else dos
         parts = line.split(None, 8)
         if len(parts) < 9:
             return None
@@ -97,6 +112,42 @@ class _ListingParser:
             return None
         mtime = _parse_mlsd_time(parts[5], parts[6], parts[7])
         return RemoteEntry(name=name, is_dir=is_dir, size=size, modified=mtime)
+
+
+_DOS_LINE = re.compile(
+    r"^(\d{1,2})-(\d{1,2})-(\d{2}|\d{4})\s+(\d{1,2}):(\d{2})\s*([AaPp][Mm])?\s+(<DIR>|\d+)\s+(.+)$"
+)
+
+
+def _parse_dos_line(line: str) -> RemoteEntry | None:
+    """Parse an MS-DOS/IIS ``LIST`` line, e.g. ``12-31-19  10:15AM  <DIR>  docs``."""
+
+    match = _DOS_LINE.match(line.strip())
+    if match is None:
+        return None
+    month, day, year_text, hour_text, minute, meridiem, size_text, name = match.groups()
+    year = int(year_text)
+    if len(year_text) == 2:
+        year += 2000 if year < 70 else 1900
+    hour = int(hour_text) % 12 if meridiem else int(hour_text)
+    if meridiem and meridiem.upper() == "PM":
+        hour += 12
+    is_dir = size_text.upper() == "<DIR>"
+    size = 0 if is_dir else int(size_text)
+    mtime = _safe_mktime(year, int(month), int(day), hour, int(minute))
+    return RemoteEntry(name=name, is_dir=is_dir, size=size, modified=mtime)
+
+
+def _safe_mktime(year: int, month: int, day: int, hour: int, minute: int) -> float:
+    """``time.mktime`` that answers 0.0 (unknown) instead of raising.
+
+    Windows refuses dates before 1970 with ``OverflowError`` (#4697 row 67).
+    """
+
+    try:
+        return time.mktime((year, month, day, hour, minute, 0, 0, 0, -1))
+    except (OverflowError, ValueError, OSError):
+        return 0.0
 
 
 def _parse_mlsd_time(month: str, day: str, year_or_time: str) -> float:
@@ -129,12 +180,12 @@ def _parse_mlsd_time(month: str, day: str, year_or_time: str) -> float:
             minute = int(minute_str)
         except ValueError:
             return 0.0
-        return time.mktime((current_year, month_num, day_num, hour, minute, 0, 0, 0, -1))
+        return _safe_mktime(current_year, month_num, day_num, hour, minute)
     try:
         year = int(year_or_time)
     except ValueError:
         return 0.0
-    return time.mktime((year, month_num, day_num, 0, 0, 0, 0, 0, -1))
+    return _safe_mktime(year, month_num, day_num, 0, 0)
 
 
 class FtpTransport(RemoteTransport):
@@ -188,7 +239,16 @@ class FtpTransport(RemoteTransport):
             if message.startswith("550"):
                 raise RemoteNotFoundError(message) from exc
             raise RemoteTransportError(message or "FTP LIST failed") from exc
-        return _ListingParser.parse("\n".join(buf))
+        except (ftplib.Error, OSError, EOFError) as exc:
+            raise RemoteTransportError(f"The folder listing is unavailable: {exc}") from exc
+        payload = "\n".join(buf)
+        entries = _ListingParser.parse(payload)
+        if not entries and _ListingParser.unrecognised(payload):
+            # A listing nobody could read is not an empty folder (#4697 row 67).
+            raise RemoteTransportError(
+                "The server's folder listing is in a format QUILL cannot read."
+            )
+        return entries
 
     def download(
         self,

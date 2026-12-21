@@ -210,8 +210,14 @@ def test_merge_tolerates_junk_saved_at_and_position() -> None:
 
 
 @pytest.mark.parametrize("url", ["http://host:99999/x.mp3", "http://[bad/x.mp3"])
-def test_an_odd_address_still_saves_and_never_raises(store, url) -> None:
-    assert stream_identity(url)
+def test_an_invalid_address_keys_nothing_and_never_raises(store, url) -> None:
+    """No stream can play from these, so there is no place to keep (#4697 row 36).
+
+    Until #4697 the bad port was dropped and the address kept, which keyed
+    ``host:99999`` as plain ``host`` -- another stream's place.
+    """
+    assert stream_identity(url) == ""
     store.remember(url, 90_000)
-    point = store.position_for(url)
-    assert point is not None and point.position_ms == 90_000
+    store.forget(url)
+    assert store.position_for(url) is None
+    assert store.count() == 0

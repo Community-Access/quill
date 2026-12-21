@@ -18,6 +18,7 @@ from quill.core.radio.receivers import (
 )
 from quill.ui import dpi
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.surface_lifetime import surface_tasks
 
 
 def access_text(access: ReceiverAccess) -> str:
@@ -55,7 +56,7 @@ class RadioReceiverDialog(wx.Dialog):
 
     def __init__(self, parent: Any, task_manager: Any, *, announce: Any) -> None:
         super().__init__(parent, title="Radio Receivers")
-        self._task_manager = task_manager
+        self._task_manager = surface_tasks(task_manager, lambda: self)
         self._announce = announce
         self._cache = ReceiverCache()
         self._rows: tuple[RemoteReceiver, ...] = ()
@@ -161,6 +162,7 @@ class RadioReceiverDialog(wx.Dialog):
         outer.Add(actions, 0, wx.ALIGN_LEFT | wx.LEFT | wx.RIGHT, 3)
 
         close_button = wx.Button(panel, wx.ID_CANCEL, "Close")
+        close_button.SetHelpText("Close the receiver browser. Playback is not changed.")
         button_sizer = wx.StdDialogButtonSizer()
         button_sizer.AddButton(close_button)
         button_sizer.Realize()
@@ -221,10 +223,10 @@ class RadioReceiverDialog(wx.Dialog):
             self._cache = cache
             self._apply_filters()
             failed = ", ".join(cache.failed_sources) if cache.failed_sources else ""
-            suffix = f" Provider failed: {failed}." if failed else ""
-            self._announce(
-                f"{len(cache.receivers)} receiver(s) found. {cache_age_text(cache)}{suffix}"
-            )
+            parts = [f"{len(cache.receivers)} receiver(s) found.", cache_age_text(cache)]
+            if failed:
+                parts.append(f"Provider failed: {failed}.")
+            self._announce(" ".join(parts))
 
     def _received_error(self, error: BaseException) -> None:
         self._refresh.Enable()
