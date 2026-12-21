@@ -649,4 +649,28 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         where="the Station menu, Receiver Dial",
         apps=_R,
     ),
+    CommandSpec(
+        "radio.connect_youtube_account",
+        "Connect YouTube Account",
+        risk=_N,
+        group="Stations",
+        where="the Station menu",
+        apps=_R,
+    ),
+    CommandSpec(
+        "radio.disconnect_youtube_account",
+        "Disconnect YouTube Account",
+        risk=_N,
+        group="Stations",
+        where="the Station menu",
+        apps=_R,
+    ),
+    CommandSpec(
+        "tools.quillins_manager",
+        "Manage Quillins",
+        risk=_N,
+        group="Tools",
+        where="the Quillins menu",
+        apps=_R,
+    ),
 )

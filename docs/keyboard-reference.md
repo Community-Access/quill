@@ -816,6 +816,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Alt+Shift+H | Internet Radio: What the Station Played... | `radio.station_playlist` |
 | Alt+Shift+I | Station details | `radio.station_details` |
+| Alt+Shift+Insert | Quillins manager | `tools.quillins_manager` |
 | Alt+Shift+Left | Previous song | `radio.previous_song` |
 | Alt+Shift+N | Whats new | `radio.whats_new` |
 | Alt+Shift+O | Internet Radio: Play Random Station | `radio.play_random` |
@@ -839,6 +840,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+F8 | Save current song | `radio.save_current_song` |
 | Ctrl+Alt+H | What Is On Now | `radio.on_now` |
 | Ctrl+Alt+I | ACB Media Podcasts... | `radio.acb_podcasts` |
+| Ctrl+Alt+Insert | Connect youtube account | `radio.connect_youtube_account` |
 | Ctrl+Alt+N | Internet Radio: Add YouTube Link... | `radio.add_youtube_link` |
 | Ctrl+Alt+R | Record Station... | `radio.record_station` |
 | Ctrl+Alt+S | Find Streams from a Website... | `radio.find_streams` |
@@ -864,6 +866,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+G | Internet Radio: Update Station Catalog | `radio.update_catalog` |
 | Ctrl+Alt+Shift+Home | Lowest Frequency | `radio.receiver_band_low` |
 | Ctrl+Alt+Shift+I | Recording Settings... | `radio.recording_settings` |
+| Ctrl+Alt+Shift+Insert | Disconnect youtube account | `radio.disconnect_youtube_account` |
 | Ctrl+Alt+Shift+Insert | Next Band | `radio.receiver_band_next` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
 | Ctrl+Alt+Shift+Left | Tune Down | `radio.receiver_tune_down` |

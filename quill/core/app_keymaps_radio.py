@@ -318,4 +318,13 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.youtube_video": "Ctrl+Alt+Shift+8",
     "radio.youtube_sponsorblock": "Ctrl+Alt+Shift+9",
     "radio.youtube_search_filters": "Ctrl+Alt+Shift+0",
+    # Station: Connect and Disconnect YouTube Account, and Quillins: Manage
+    # Quillins (developer builds: future.youtube_oauth and future.quillins_menu
+    # are unreleased). The menu gate walks the bar in a developer build too, and
+    # every enabled item needs a route (rule 8). Rare commands, so rule 9: a key,
+    # not a short one -- the Insert key, the only key that every other
+    # default key table leaves free (checked against every_default_chord).
+    "radio.connect_youtube_account": "Ctrl+Alt+Insert",
+    "radio.disconnect_youtube_account": "Ctrl+Alt+Shift+Insert",
+    "tools.quillins_manager": "Alt+Shift+Insert",
 }

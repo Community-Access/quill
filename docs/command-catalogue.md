@@ -474,11 +474,14 @@ These are never done from a sentence, because they send, delete, sign in, change
 These are never done from a sentence, because they send, delete, sign in, change settings or leave the app. Each is still on its menu and its key.
 
 - ChatGPT Account: the AI menu, Accounts and Usage.
+- Connect YouTube Account: the Station menu.
+- Disconnect YouTube Account: the Station menu.
 - Download Preferences: the Stations menu.
 - Export for Victor Reader Stream: the Station menu.
 - Export Setup: the File menu.
 - Forget Station Volumes: the Volume menu.
 - Import Setup: the File menu.
+- Manage Quillins: the Quillins menu.
 - Mark Live Moment: the Station menu.
 - Next Receiver Band: the Station menu, Receiver Dial.
 - Next Receiver Mode: the Station menu, Receiver Dial.
