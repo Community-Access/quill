@@ -122,10 +122,16 @@ def test_a_failed_model_check_releases_the_pending_start(recorders, monkeypatch)
     def boom():
         raise OSError("disk")
 
-    monkeypatch.setattr(_Provider, "list_installed_models", lambda self: boom())
+    failing = monkeypatch.setattr
+    original = _Provider.list_installed_models
+    failing(_Provider, "list_installed_models", lambda self: boom())
     host.dictate_offline_toggle()
     host.finish_checks()
     assert recorders == []
-    monkeypatch.undo()
+    # Restore only this one patch. monkeypatch.undo() would also revert the
+    # ``recorders`` fixture's capture_available patch, and on a machine with no
+    # microphone package (CI) the next press then takes the "needs sounddevice"
+    # path and calls _show_message_box, which this stub does not have.
+    failing(_Provider, "list_installed_models", original)
     host.dictate_offline_toggle()  # not stuck "already starting"
     assert len(host.queued) == 1
