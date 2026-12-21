@@ -485,7 +485,6 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/speech/pronunciation.py::save_dictionary": "content",
     "core/speech/project_profile.py::save_profile": "content",
     "core/sticky_notes.py::save_sticky_notes": "content",
-    "core/undo_store.py::save_undo_history": "content",
     "core/spell_dictionaries.py::add_word_to_scope": "content",
     "core/speech/voice_blacklist.py::save_blacklist": "content",
     "core/verbosity/storage.py::save_custom": "content",
