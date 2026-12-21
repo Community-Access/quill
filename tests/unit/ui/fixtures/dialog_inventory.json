@@ -366,6 +366,7 @@
   "quill/ui/converter_dialogs.py::ConverterEffectsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/converter_dialogs.py::ConverterLinkDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/converter_dialogs.py::ConverterTextDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/ui/converter_local_mix_dialog.py::LocalMixDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/copy_tray_dialog.py::CopyTrayDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/crash_report_dialog.py::CrashReportDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/data_folder_dialog.py::_offer_restart::wx.MessageDialog": "native",

@@ -385,8 +385,15 @@ class AuphonicTracksDialog(wx.Dialog):
             "Opens the settings of the whole mix: loudness target and measurement, "
             "peak limit, dual mono and whether the tracks already start together."
         )
+        self._local = wx.Button(self, label="Mix &Locally...")
+        self._local.SetHelpText(
+            "Mixes these tracks on this computer with ffmpeg, with the settings shown "
+            "here. No Auphonic account, no upload and no credit, and it works offline. "
+            "It is not Auphonic's result: the same settings sound different."
+        )
         row.Add(self._settings, 0, wx.RIGHT, 6)
-        row.Add(self._mix, 0)
+        row.Add(self._mix, 0, wx.RIGHT, 6)
+        row.Add(self._local, 0)
         root.Add(row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         root.Add(wx.StaticText(self, label="Summary of the mi&x:"), 0, wx.LEFT, 8)
@@ -424,6 +431,7 @@ class AuphonicTracksDialog(wx.Dialog):
         self._add.Bind(wx.EVT_BUTTON, lambda _e: self.add_files())
         self._settings.Bind(wx.EVT_BUTTON, lambda _e: self.edit_settings())
         self._mix.Bind(wx.EVT_BUTTON, lambda _e: self.edit_mix())
+        self._local.Bind(wx.EVT_BUTTON, lambda _e: self.mix_locally())
         self._list.Bind(wx.EVT_KEY_DOWN, self._on_key)
         self._list.Bind(wx.EVT_LISTBOX, lambda _e: self._sync())
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
@@ -565,6 +573,18 @@ class AuphonicTracksDialog(wx.Dialog):
         self._editor.master = master
         self._reload(self.selection())
         self._announce("Final mix settings kept.")
+
+    def mix_locally(self) -> None:
+        """Mix Locally (#2200): the same tracks, mixed here with ffmpeg and no account."""
+        from quill.ui.converter_local_mix_dialog import run_local_mix
+
+        run_local_mix(
+            self,
+            self._editor,
+            show_modal=self._show_modal,
+            refuse=self._refuse,
+            announce=self._announce,
+        )
 
     def _run(self, dialog: wx.Dialog, title: str) -> int:
         if self._show_modal is None:

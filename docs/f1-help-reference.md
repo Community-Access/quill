@@ -2469,7 +2469,7 @@ Control coverage: 119 audited sites (119 helped).
 
 ## Quill Converter
 
-Control coverage: 107 audited sites (107 helped).
+Control coverage: 108 audited sites (108 helped).
 
 ### Every window, and what it is for
 
@@ -2698,6 +2698,7 @@ Control coverage: 107 audited sites (107 helped).
 - `self._add`: Chooses more sound files to add as the last tracks of the mix. Nothing is sent from here.
 - `self._settings`: Opens the settings of the selected tracks: role in the mix, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected, only what you change is applied to all.
 - `self._mix`: Opens the settings of the whole mix: loudness target and measurement, peak limit, dual mono and whether the tracks already start together.
+- `self._local`: Mixes these tracks on this computer with ffmpeg, with the settings shown here. No Auphonic account, no upload and no credit, and it works offline. It is not Auphonic's result: the same settings sound different.
 - `self._summary`: In plain words, what will be sent: every track in order with its settings, the final mix, and anything that stops it from being sent yet. Read-only; it changes as you edit.
 - `ask`: Type the track's new name. The file itself keeps its name.
 #### AuphonicPresetsDialog (`quill/ui/converter_auphonic_presets_dialog.py`)

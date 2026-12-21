@@ -1658,6 +1658,66 @@ up, and, if you did not ask for Sync Tracks, whether Auphonic suggests
 it. Auphonic’s timing report has not yet been checked against a real
 production, so this wording may change; if Auphonic says nothing about
 timing, neither does Quill.</p>
+<h3 id="mix-locally-no-account-no-upload">Mix Locally (no account, no
+upload)</h3>
+<p><strong>Mix Locally…</strong> (Alt+L) in Multitrack Tracks mixes the
+same tracks and the same settings on your own computer with FFmpeg. It
+needs no Auphonic account, sends nothing anywhere, uses no credit and
+works with no network at all, so it is also the way to hear what a set
+of settings does before you spend credit on a real production.</p>
+<p><strong>It is not Auphonic’s result.</strong> Auphonic’s levelers,
+noise reduction, speech-and-music detection and loudness processing are
+its own and are not available offline, so the same settings sound
+different here. The window says so first, in the text called
+<strong>What this does on this computer</strong> (Alt+W), which lists
+every track in order with its settings, the loudness steps, and what a
+local mix leaves out or does differently. Read it before you rely on the
+mix.</p>
+<p>What a local mix does with your settings:</p>
+<ul>
+<li><strong>Gain, pan and start offset</strong> are applied exactly. Pan
+places the sound by lowering the far side.</li>
+<li><strong>Compression</strong> uses the same three strengths as Quill
+Cast. <strong>Leveler strength</strong> evens the level more as the
+percentage rises. <strong>Denoising</strong> and <strong>hum
+removal</strong> use FFmpeg’s noise reduction and notch filters at the
+amount and frequency you chose; hum needs 50 or 60 hertz, because
+automatic hum detection is Auphonic’s.</li>
+<li><strong>Ducking background</strong> lowers the track while a
+foreground track speaks. It is done by a compressor that listens to the
+foreground tracks, so the drop is roughly the size you chose, not
+exactly. A mix with a ducking track needs at least one foreground
+track.</li>
+<li><strong>Unchanged</strong> tracks keep their sound; only their start
+offset is applied.</li>
+<li><strong>Loudness target and peak limit</strong> are reached in two
+passes: the mix is measured, then adjusted to the target with the peaks
+kept under the ceiling. If you turn normalization off, nothing is
+adjusted except a limiter that keeps the peaks under the ceiling.</li>
+<li><strong>Dual mono</strong> makes both channels identical.</li>
+<li>Left out, and named in the text: Voice AutoEQ and Studio Voice,
+breath reduction, keeping only the speech, speech-or-music choices, loop
+and trim, dialogue and RMS loudness, and Sync Tracks (a local mix puts
+the tracks together as they are, with only the offsets you set).</li>
+</ul>
+<p>In the window, <strong>Save the mix as</strong> (Alt+A) chooses WAV,
+FLAC or MP3. <strong>Also save each processed track as its own
+WAV</strong> (Alt+T) writes every track after its own settings, still
+lined up, so you can finish the edit in another editor; a ducking track
+is saved without its ducking. <strong>Mix Now</strong> (Alt+M) starts
+the mix; <strong>Progress</strong> (Alt+G) says where it is, and Quill
+speaks it every fifteen seconds. <strong>Stop</strong> (Alt+S) ends it
+at once and saves nothing.</p>
+<p>The mix is saved beside the first track as
+<code>&lt;name&gt; - Local mix</code>, and a name that is taken gets
+<code>(2)</code>, <code>(3)</code> and so on: nothing is ever replaced
+and your own files are never changed. Safe Mode does not turn Mix
+Locally off, because it only works on files you chose, on this
+computer.</p>
+<p>If you recorded with QUILL Capture or QUILL Studio and kept separate
+tracks, the tracks already start together and are as long as the take,
+so no alignment is needed; the shared mixing code can take such a take
+or a folder of takes as its list of tracks.</p>
 <h3 id="presets-and-audition">Presets and Audition</h3>
 <p><strong>Presets and Audition…</strong> (Alt+D) changes a preset one
 setting at a time and lets you hear the first three minutes before you
