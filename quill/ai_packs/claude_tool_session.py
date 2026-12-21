@@ -32,6 +32,8 @@ import threading
 import uuid
 from typing import Any
 
+from quill.ai_packs._base import SAFE_MODE_REFUSAL, pack_loading_disabled
+from quill.ai_packs.copilot_tool_session import RefusedToolSession
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.core.ai.harness import AgentSpec, AIContext, HarnessCapabilities, HarnessResult
 
@@ -265,7 +267,9 @@ class ClaudeToolHarness:
         *,
         keep_open: bool = False,
         on_usage: Any = None,
-    ) -> ClaudeToolSession:
+    ) -> ClaudeToolSession | RefusedToolSession:
+        if pack_loading_disabled():
+            return RefusedToolSession(SAFE_MODE_REFUSAL, emit)
         tools.set_emit(emit)
         return ClaudeToolSession(
             self._module(),
