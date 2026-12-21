@@ -158,7 +158,8 @@ class StreamCallDialog(wx.Dialog):
             cancel.SetHelpText("Close without changing what goes into the stream.")
         self.SetSizer(outer)
         available = wx.GetClientDisplayRect()
-        self.SetSize((min(640, available.width), min(780, available.height)))
+        desired = dip_size(self, 640, 780)
+        self.SetSize((min(desired.width, available.width), min(desired.height, available.height)))
         self._fill()
         self.list.SetFocus()
 

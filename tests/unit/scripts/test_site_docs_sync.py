@@ -230,3 +230,30 @@ def test_a_link_to_a_sibling_doc_becomes_its_site_page(
     assert 'href="demo-changelog.html"' in out
     assert 'href="https://example.org/userguide.html"' in out
     assert 'href="other.html"' in out
+
+
+def test_the_tasks_guide_publishes_the_chapters_it_links() -> None:
+    """The guide's contents page links three chapters; a copy without them is dead links."""
+    pages = {page.name: source for page, source in sync.guide_pages("quilltasks")}
+    linked = {
+        name
+        for name in (_REPO_ROOT / "standalone/quilltasks/docs/userguide.html")
+        .read_text(encoding="utf-8")
+        .split('"')
+        if name.startswith("guide/tasks-guide-")
+    }
+    assert linked, "the user guide no longer links chapters; drop this gate's premise"
+    assert {Path(name).name for name in linked} <= set(pages)
+
+
+def test_site_copies_point_repo_only_files_at_github_and_chapters_at_their_own_guide() -> None:
+    chapter = next(
+        (page, source) for page, source in sync.guide_pages("quilltasks") if "03-" in page.name
+    )
+    data = sync.site_copy(*chapter).decode("utf-8")
+    assert 'href="../quilltasks-userguide.html' in data  # not QUILL's /docs/userguide.html
+    assert "../../private-sync/README.md" not in data
+    assert "blob/main/standalone/quilltasks/private-sync/README.md" in data
+    guide = sync.synced_copy("quilltasks", sync._source("quilltasks", "userguide.html")).decode()
+    assert 'href="../README.md"' not in guide and "quilltasks/README.md" in guide
+    assert 'href="quilltasks-release-notes.html' in guide  # the page's own sibling, renamed

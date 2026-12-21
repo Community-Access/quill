@@ -2,19 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QuillPress user guide</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +33,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +51,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,14 +84,10 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
-      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -118,8 +107,8 @@
      overflow: visible;
     }
     hr {
+      background-color: #1a1a1a;
       border: none;
-      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +125,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -162,13 +151,10 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -179,6 +165,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -246,15 +233,104 @@
 <h2 id="connect">Connect</h2>
 <p>Choose File &gt; Connect a Site, enter the site information, and
 verify the connection.</p>
+<h3 id="browser-approval">Browser approval</h3>
+<p>With no connected sites, QuillPress offers Connect at startup. Type
+the public site address without wp-admin and press Enter. Review the
+site in your browser before approving. If automatic return is
+unavailable, paste the application password WordPress shows you. To
+replace one, press Ctrl+Shift+T, select the site and choose Replace
+Application Password. A failed check leaves the saved sign-in in
+place.</p>
+<h3 id="waiting-sends">Waiting sends</h3>
+<p>Press Ctrl+Shift+D to open a local draft. The waiting list names the
+draft, site, and intended action. The status bar shows the count. When
+the site returns, QuillPress reports the result. If the open document
+conflicts, compare the copies before sending. For another document, open
+that local draft first. If a send stops partway through a group,
+confirmed items leave the list. Check the site for the waiting item
+before sending again. QuillPress checks an uncertain send before
+retrying.</p>
+<h3 id="site-wide-find-and-replace">Site-wide Find and Replace</h3>
+<p>Press Ctrl+Shift+H. Enter the search and replacement, then review the
+match count. Move through each sentence and exclude unwanted changes.
+Check the site and scope before confirming. Ctrl+Alt+Shift+F opens Undo
+Site Fix. Review the saved changes before confirming an undo.</p>
+<h2 id="open-a-document-as-a-page">Open a document as a page</h2>
+<p>Save your current edits first. Press Ctrl+Alt+Shift+D or choose File
+&gt; Open Document as Page. Choose the site and a DOCX or RTF file. RTF
+conversion uses the existing Pandoc tool on this computer. If it is
+unavailable, save the file as DOCX first. Embed pictures as PNG or
+JPEG.</p>
+<p>Check the title, heading, list and image counts and site. Cancel
+sends nothing. Make Draft uploads the pictures and saves a new page
+draft. The original file stays on this computer. Review the blocks,
+links and tables. Alt Text Review opens for pictures. Save your changes
+to the draft. If a send is uncertain, check Pages and the Media Library
+before retrying.</p>
+<p>Before editing, Ctrl+Z offers to move that draft to the Trash.
+Confirm its title and site. Pictures remain in the Media Library. If
+someone changed the draft on the site, open it again to review it. After
+typing, Ctrl+Z undoes your text edits.</p>
 <h2 id="write">Write</h2>
 <p>Choose File &gt; New Post or New Page, write in the editor, and save
 locally.</p>
+<h3 id="find-and-open-a-page-or-post">Find and open a page or post</h3>
+<p>Press Ctrl+O and choose a site if asked. Select Type and Status.
+Enter words in Find and press Enter to search the site’s titles and
+content. Use Previous and Next to move through results. Each row gives
+the title, status and last change. Press Enter to open it. Choosing the
+current document keeps your unsaved text. Use Ctrl+Shift+O to open by
+web address.</p>
+<p>Delete asks before moving a selected item to Trash. Ctrl+Shift+Delete
+does the same for the current document. Check the title and site before
+confirming. Choose Trash under Status, select an item and press R to
+restore it as a draft. If the site refuses a move, check the site and
+refresh the list. QuillPress does not request permanent deletion.</p>
 <h2 id="publish">Publish</h2>
-<p>Choose Publish or Update. QuillPress asks for confirmation and
-reports the result.</p>
+<p>To review your current text, press Ctrl+Shift+K. Choose File &gt;
+Publish or Update. If QuillPress finds issues, choose Fix to review the
+first one, Publish Anyway to continue to confirmation, or Cancel to
+stop. Check the title and site before confirming. Escape cancels.
+Ctrl+Alt+Shift+K toggles automatic checks for this window.</p>
+<p>After a confirmed publication, Ctrl+Shift+Y copies the address and
+Ctrl+Shift+I opens it. A draft link requires a WordPress sign-in.
+Ctrl+Alt+Shift+Y toggles automatic link copying for this window.</p>
+<p>If the connection drops, QuillPress checks the site first. When the
+answer is uncertain, check the site before trying again. For a pending
+picture, review any possible Media Library match before choosing it.
+Choosing an existing picture leaves its caption and alternative text
+unchanged. Review the document and send again after saving your picture
+choice.</p>
+<h3 id="schedule">Schedule</h3>
+<p>Choose File &gt; Schedule Publish. In Date or phrase, type a date
+such as 2030-12-24 or type tomorrow 3pm, next Tuesday 9am, in 2 hours,
+or Dec 24 noon. A month and day use the current year. A time in the
+phrase takes priority over the Time field. Check the resolved date,
+time, and time zone before confirming. For a scheduled item, the same
+command offers Change the schedule and Publish now.</p>
+<h3 id="undo-publish">Undo Publish</h3>
+<p>In the same window and document, press Ctrl+Z after publishing. Check
+the site and title before confirming. A first publication returns to
+draft. For an update, Undo Publish restores the previous title and
+content on the site. Your editor retains your writing. If another editor
+changed the site copy, review it before continuing.</p>
+<p>Choose Edit &gt; Undo Publish Time (Ctrl+Alt+Shift+U) to change the
+five-minute window or turn it off. When no recent publish applies,
+Ctrl+Z undoes typing. These options reset when the window closes.</p>
 <h2 id="workbench">Workbench</h2>
 <p>Choose WordPress &gt; Open WordPress Workbench to manage sites,
 media, comments, forms and plugin-backed content.</p>
+<h3 id="image-uploads">Image uploads</h3>
+<p>Paste Image and Picture Maker uploads stay with the document that
+started them. If you move to another document while an upload completes,
+QuillPress does not insert the picture or change featured-image metadata
+there. Reopen the original document and insert the completed upload from
+the Media Library.</p>
+<h3 id="bulk-role-changes">Bulk role changes</h3>
+<p>After a bulk Change Role action, Undo restores each person’s exact
+prior role set, including multiple roles or no role. If a person’s role
+changed after the original action, QuillPress leaves that newer role
+unchanged and reports the entry rather than replacing it.</p>
 </main>
 </body>
 </html>

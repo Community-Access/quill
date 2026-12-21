@@ -220,7 +220,11 @@ def test_a_recorded_session_writes_each_phrase_once_and_never_types_a_command(
         clips, pace=4.0, gap=1.0, tail=1.5, pause=0.5, memory_every=0.2, settle=0.5
     )
     assert session.ui_errors == []
-    assert session.phrases_per_clip() == [1, 1, 1, 1, 1]  # nothing lost, nothing doubled
+    # Nothing lost, nothing doubled. Counted by what each phrase says, not by
+    # when it arrived: arrival time attributes a late phrase to the next clip
+    # when the worker lags the paced stream on a loaded runner (CI shard 3).
+    heard = [text.lower() for _at, text in session.phrases]
+    assert sorted(heard) == sorted(clip.reference for clip in clips)
     typed = " ".join(session.target.typed).lower()
     assert "paragraph" not in typed and "scratch" not in typed
     # "scratch that" took "second line" back; the paragraph break stayed.

@@ -17,6 +17,7 @@ from quill.core.streaming_targets import target_for
 from quill.platform.windows import live_stream_connection as connection_module
 from quill.platform.windows.live_stream import LiveStream
 from quill.platform.windows.live_stream_air import ON_AIR
+from tests.live_stream_fakes import PipeOut, use_fake_login
 
 np = pytest.importorskip("numpy")  # the mixer's extra
 pytestmark = pytest.mark.timeout(60)
@@ -64,7 +65,7 @@ class _Proc:
     def __init__(self, command) -> None:
         self.command = command
         self.stdin = _Sink()
-        self.stdout = None
+        self.stdout = PipeOut()  # the encoded stream, relayed by Studio's own client
         self.stderr = _Lines()
         self.code: int | None = None
 
@@ -74,6 +75,7 @@ class _Proc:
     def exit(self, code: int = 1, *last_words: str) -> None:
         self.stderr.say(*last_words)
         self.code = code
+        self.stdout.end()
         self.stderr.end()
 
     def kill(self) -> None:
@@ -87,7 +89,7 @@ class _Proc:
 
 
 def _on_air(proc: _Proc) -> None:
-    proc.stderr.say("total_size=0", "out_time_us=3000000", "progress=continue")
+    proc.stderr.say("total_size=1000", "out_time_us=3000000", "progress=continue")
 
 
 BACKUP = StreamDestination(label="Backup", host="b.example", mount="/b")
@@ -121,6 +123,7 @@ class _Show:
             },
         )
         monkeypatch.setattr(self.stream, "_popen", self._popen)
+        self.sockets = use_fake_login(monkeypatch, self.stream)
 
     def _popen(self, command, *, stdout, stderr=True):
         proc = _Proc(command)
@@ -140,12 +143,9 @@ def test_every_turned_on_server_gets_its_own_encoder_password_and_quality(monkey
     try:
         assert len(show.encoders) == 3
         urls = [" ".join(proc.command) for proc in show.encoders]
-        for url, password, where in (
-            (urls[0], "main-pw", "a.example:8000/a"),
-            (urls[1], "backup-pw", "b.example:8000/b"),
-            (urls[2], "phone-pw", "c.example:8000/c"),
-        ):
-            assert f"-password {password} " in url and url.endswith(f"source@{where}")
+        for url, password in zip(urls, ("main-pw", "backup-pw", "phone-pw"), strict=True):
+            # The password is on no encoder's command line: Studio's client sends it.
+            assert password not in url and "-password" not in url and "icecast://" not in url
         assert "64k" in urls[2] and "-ac 1" in urls[2]  # Phone's own Speech quality
     finally:
         show.stream.stop()

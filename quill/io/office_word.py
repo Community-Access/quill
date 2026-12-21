@@ -44,11 +44,16 @@ from quill.core.safe_archive import open_zip
 from quill.core.safe_xml import fromstring as safe_xml_fromstring
 from quill.io.office_repeats import repeat_count
 from quill.io.office_sheets import escape_cell, markdown_table
+from quill.io.office_text import OfficeReadError
 from quill.io.omml_text import is_math_element, omml_to_text
 
 __all__ = ["read_docx_xml", "read_odt_xml"]
 
 _MAX_LIST_LEVEL = 8  # OOXML list levels are zero-based.
+#: Deepest content-control or inline nesting read. Real documents stop at a few
+#: levels; each level is a Python call frame, so an unbounded walk ended in a
+#: RecursionError on a file nested thousands deep (#4697 R70).
+_MAX_NESTING = 100
 _W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 _WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
 _MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -183,7 +188,16 @@ def _ordered_lists(data: bytes) -> dict[tuple[str, int], bool]:
     return found
 
 
-def _body_blocks(container: Element, context: _WordContext) -> list[str]:
+def _too_deep() -> OfficeReadError:
+    return OfficeReadError(
+        "This Word document is nested too deeply for QUILL to read (content controls "
+        f"more than {_MAX_NESTING} levels deep). Flatten them in Word and try again."
+    )
+
+
+def _body_blocks(container: Element, context: _WordContext, depth: int = 0) -> list[str]:
+    if depth > _MAX_NESTING:
+        raise _too_deep()
     blocks: list[str] = []
     for child in container:
         if child.tag == _w("p"):
@@ -197,7 +211,7 @@ def _body_blocks(container: Element, context: _WordContext) -> list[str]:
         elif child.tag == _w("sdt"):
             content = child.find(_w("sdtContent"))
             if content is not None:
-                blocks.extend(_body_blocks(content, context))
+                blocks.extend(_body_blocks(content, context, depth + 1))
     return blocks
 
 
@@ -216,7 +230,9 @@ def _run_text(paragraph: Element) -> str:
     return "".join(parts)
 
 
-def _collect_runs(node: Element, parts: list[str]) -> None:
+def _collect_runs(node: Element, parts: list[str], depth: int = 0) -> None:
+    if depth > _MAX_NESTING:
+        raise _too_deep()
     for child in node:
         tag = child.tag
         if tag == f"{{{_MC}}}Fallback":
@@ -237,7 +253,7 @@ def _collect_runs(node: Element, parts: list[str]) -> None:
             description = (child.get("descr") or child.get("title") or "").strip()
             if description:
                 parts.append(f" [Image: {' '.join(description.split())}] ")
-        _collect_runs(child, parts)
+        _collect_runs(child, parts, depth + 1)
 
 
 def _paragraph(paragraph: Element, context: _WordContext) -> str:

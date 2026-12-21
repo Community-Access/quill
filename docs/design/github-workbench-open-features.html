@@ -958,10 +958,11 @@ row offers pronouns</td>
 <tr>
 <td>Y16-P</td>
 <td>Own-profile pronouns</td>
-<td>Obsolete</td>
-<td>GitHub’s REST API has no pronouns field; say so in PRD 16.7</td>
-<td>S (PRD)</td>
-<td>PRD</td>
+<td>Obsolete, documented</td>
+<td>GitHub’s REST API has no pronouns field; PRD 16.7 and 22.13 and
+guide Appendix A now say so (tracker #4719 row #2218)</td>
+<td>none</td>
+<td>none</td>
 <td>none</td>
 </tr>
 <tr>
@@ -971,8 +972,11 @@ row offers pronouns</td>
 <td>Key card HTML and braille-ready text and the guide books are made by
 <code>python -m quill.tools.build_github_key_card</code> and
 <code>build_github_guide_book</code>, drift-gated; the spoken tour
-exists. Missing: no in-app Help &gt; Keys &gt; Make a Key Card command;
-no Word or DAISY editions; no recorded audio</td>
+exists. Help &gt; Make a Key Card… (<code>Alt+Shift+F2</code>,
+<code>github_workbench_key_card.py</code>) writes both files; Word and
+DAISY editions are made from the card in QUILL (guide chapter 12).
+Missing: recorded audio, and a screen reader and braille display pass
+(<code>docs/qa/github-key-card-verification-2026-12.md</code>)</td>
 <td>M</td>
 <td><code>quill/tools/build_github_key_card.py</code>,
 <code>workbench_menu.py</code></td>
@@ -1005,11 +1009,11 @@ sessions are with people, not code</td>
 <td>R-088</td>
 <td>GH-R-088 and 154: PRD 22.1 and 22.12 “each as the coverage gate
 schedules it”</td>
-<td>Done, PRD text stale</td>
+<td>Done, PRD text corrected (#4719 row #2218)</td>
 <td>Met because <code>api_coverage.json</code> has a planned ceiling of
 0 (rows reclassified out of scope: OIDC, migrations, LFS import). Part A
-still lists Git LFS, OpenID Connect, migrations, other branches’ merge
-queues and hiding whitespace as planned; hiding whitespace exists
+listed Git LFS, OpenID Connect, migrations, other branches’ merge queues
+and hiding whitespace as planned; hiding whitespace exists
 (<code>commit_review.whitespace_only</code>,
 <code>test_commit_review.py</code>)</td>
 <td>S (PRD)</td>

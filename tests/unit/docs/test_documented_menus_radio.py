@@ -139,7 +139,7 @@ def test_the_gate_catches_a_path_that_is_not_there(radio_menus, tmp_path: Path) 
     fake.write_text(
         "Press **Ctrl+L** (**Station > Play Last Station**).\n"
         "Choose **Station > Frobnicate Everything...** to begin.\n"
-        "- **Polish the Antenna...** (Ctrl+Alt+Shift+F12): not a command.\n",
+        "- **Polish the Antenna...** (Ctrl+Alt+Shift+F11): not a command.\n",
         encoding="utf-8",
     )
     findings, _used = check_documents([fake], radio_menus[0], {})

@@ -50,6 +50,11 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     "core/live_moment.py::save_live_moment": "content",
     "core/pinned_playback.py::save_pinned_slots": "content",
     "core/radio/receiver_presets.py::save_preset": "content",
+    # Remote-receiver consent (<data>/radio_receiver_consent.json): the receivers
+    # the listener ticked "Remember my choice" for, as a flat sorted list of
+    # identities. Default is to ask, so an unreadable file means "ask again".
+    "core/radio/receiver_dial.py::remember_consent": "content",
+    "core/radio/receiver_dial.py::forget_consent": "content",
 }
 
 __all__ = ["RADIO_LISTENER_ENTRIES"]
