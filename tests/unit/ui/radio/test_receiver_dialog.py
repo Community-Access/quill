@@ -188,3 +188,42 @@ def test_a_kiwi_receiver_offers_shortwave_modes_and_reads_bare_numbers_as_khz(wx
     assert dialog._mode.GetValue() == "USB"  # the dial's own mode is shown after a tune
     dialog.Destroy()
     frame.Destroy()
+
+
+def test_receiver_refresh_survives_reopening_without_connecting(
+    wx_session_app, monkeypatch, tmp_path
+):
+    from quill.core.radio.receivers import ReceiverCache
+    from quill.ui.radio import receiver_dialog
+
+    monkeypatch.setattr(receiver_dialog, "app_data_dir", lambda: tmp_path)
+    listing = RemoteReceiver(
+        identity="https://receiver.example",
+        name="Saved listing",
+        location="",
+        country="",
+        receiver_type=ReceiverType.FM_DX,
+        address="https://receiver.example",
+        website="https://receiver.example",
+        source="test directory",
+        access=ReceiverAccess.ALLOWED,
+    )
+    session, tasks = Mock(), Mock()
+    session.listening = False
+    frame = wx.Frame(None)
+    dialog = RadioReceiverDialog(frame, tasks, announce=Mock(), session=session)
+    reopened = None
+    try:
+        fresh = ReceiverCache((listing,))
+        dialog._received_refresh((fresh, fresh.receivers))
+        reopened = RadioReceiverDialog(frame, tasks, announce=Mock(), session=session)
+        assert reopened._selected is not None
+        assert reopened._selected.name == "Saved listing"
+        assert reopened._selected.access == ReceiverAccess.UNKNOWN
+        tasks.submit.assert_not_called()
+        session.listen.assert_not_called()
+    finally:
+        if reopened is not None:
+            reopened.Destroy()
+        dialog.Destroy()
+        frame.Destroy()
