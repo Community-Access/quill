@@ -6304,7 +6304,6 @@ Control coverage: 306 audited sites (306 helped).
 - `self.resume_button`: Carries on a task that paused at your AI's usage limit, from where it stopped. Nothing is sent again until you press it.
 - `self.ask_first_button`: Turns off every broader approval at once: steps allowed for this task, and in a project, running commands without asking. Every step that changes something asks first again.
 - `close`: Closes this window, stopping a task that is still running.
-- `text`: Type your answer. Cancel tells Copilot you chose not to answer.
 #### (module level) (`quill/ui/paste_file.py`)
 
 - `listbox`: Each file's text puts in what the file says, read the way this editor opens it, with a blank line between files; files that are too large or are not text are left out and named. Each file's full path puts in one path per line. Enter pastes.

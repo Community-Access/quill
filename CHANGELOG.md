@@ -12,6 +12,15 @@
   wiki pages are edited through a git copy; the requirements document no
   longer lists either as planned.
 
+### Keymap Editor: Record Keys can record punctuation keys (2026-12-21)
+
+- **Record Keys** in the Keymap Editor now uses the same recorder as the other
+  Record Key windows, so punctuation keys such as semicolon, comma, period,
+  slash, brackets, backslash, backtick and quote can be recorded, along with
+  Insert, Pause, the number pad and F13 to F24. Keys that could be recorded
+  before are written exactly as they were. Record Keys only fills the Search
+  box, so none of your saved shortcuts change.
+
 ### Agent tasks: plain failures, paused limits and Ask First (2026-12-18)
 
 - When a document or project task stops early, it says which part failed --

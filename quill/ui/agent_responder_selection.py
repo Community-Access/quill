@@ -13,6 +13,15 @@ logger = logging.getLogger(__name__)
 FALL_BACK_CAPTION = "Use a Different AI?"
 
 
+def _safe_mode_on() -> bool:
+    import os
+    import sys
+
+    from quill.stability.safe_mode import should_enable_safe_mode
+
+    return should_enable_safe_mode(sys.argv, os.environ)
+
+
 def _native_receiver(backend: Any) -> tuple[str, str, bool]:
     """Native's provider as heard, who receives the text, and whether it stays here."""
     from quill.core.ai.own_key_providers import COMPANIES, PROVIDER_NAMES, is_local
@@ -86,6 +95,14 @@ def select_responder(backend: Any, controller: Any) -> tuple[Any, str]:
             (p for p in all_packs(agent_name=app_name, data_dir=data_dir) if p.id == preferred),
             None,
         )
+        if pack is not None and _safe_mode_on():
+            # Safe Mode refuses the optional pack. The saved engine choice and
+            # provider settings are left exactly as they are (#4711 B11): say so,
+            # and do not quietly hand the text to a different AI instead.
+            return None, (
+                f"Safe Mode is on, so {pack.display_name} is off. "
+                "Your AI settings are unchanged. Nothing was sent."
+            )
         if pack is not None:
             ok, reason = pack.is_available()
             if ok:
