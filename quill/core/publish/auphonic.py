@@ -48,6 +48,12 @@ class AuphonicError(CodedError):
     code = "QUILL-PUBLISH-AUPHONIC-FAILED"
 
 
+class AuphonicCreditError(AuphonicError):
+    """Auphonic refused because the account is out of credits (unverified status, see _request)."""
+
+    code = "QUILL-PUBLISH-AUPHONIC-CREDITS"
+
+
 class AuphonicCancelled(AuphonicError):
     """The user cancelled mid-transfer; nothing more was sent or fetched."""
 
@@ -215,7 +221,14 @@ def _request(
             detail = str(body.get("error_message", "")) if isinstance(body, dict) else ""
         except Exception:  # noqa: BLE001
             pass
-        raise AuphonicError(detail or f"Auphonic said {error.code}: {error.reason}") from error
+        message = detail or f"Auphonic said {error.code}: {error.reason}"
+        # UNVERIFIED: Auphonic's public pages read on 2026-12-21 do not name the
+        # status for "not enough credits". 402 (Payment Required) or an error
+        # message that says "credit" is treated as one; anything else is an
+        # ordinary failure, so a wrong guess only costs the queue-stop wording.
+        if error.code == 402 or "credit" in detail.lower():
+            raise AuphonicCreditError(message) from error
+        raise AuphonicError(message) from error
     except (urllib.error.URLError, TimeoutError, ssl.SSLError) as error:
         raise AuphonicError(f"Could not reach Auphonic: {error}") from error
 
@@ -457,6 +470,8 @@ _AUDIO_RESULT_ENDINGS = frozenset({"mp3", "ogg", "oga", "opus", "m4a", "aac", "f
 #: Captions and a transcript (post-MVP): plain-text results kept beside the
 #: sound, by format and ending; speech data, statistics and images are not.
 _TEXT_RESULT_FORMATS = frozenset({"subtitle", "transcript", "chaps"})
+
+
 _TEXT_RESULT_ENDINGS = frozenset({"srt", "vtt", "webvtt", "txt", "html", "chapters.txt"})
 #: The host every result is downloaded from.
 _RESULT_HOST = "auphonic.com"

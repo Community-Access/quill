@@ -1208,6 +1208,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+A | Ask How... | `github.workbench.ask_how` |
 | Alt+Shift+B | Compare With Previous | `github.workbench.compare_previous` |
 | Alt+Shift+F1 | Workbench Keys | `github.workbench.keys` |
+| Alt+Shift+F2 | Make a Key Card... | `github.workbench.make_key_card` |
 | Alt+Shift+Home | My GitHub | `github.workbench.go_my_github` |
 | Alt+Shift+T | Take the Tour | `github.workbench.tour` |
 | Alt+Up | Parent Node | `github.workbench.go_parent` |
