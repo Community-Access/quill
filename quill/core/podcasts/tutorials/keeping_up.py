@@ -429,7 +429,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 keys=("Ctrl+,",),
                 hear="The Data section of Preferences.",
                 note=(
-                    "Never delete this podcast's downloads, in Settings for This "
+                    "Keep downloads, in Settings for This "
                     "Podcast, protects one podcast from every cleanup."
                 ),
             ),

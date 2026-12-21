@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import format_datetime
 
+from quill.core.coerce import bounded_depth
 from quill.core.display_text import clean_display_text
 from quill.core.error_codes import CodedError
 from quill.core.podcasts.models import PodcastShow
@@ -256,7 +257,7 @@ def parse_opml_folders(text: str) -> list[list[str]]:
         return []
     body = root.find("body")
     found: list[list[str]] = []
-    if body is not None:
+    if body is not None and _depth_ok(body):
         _walk_folders(body, [], found)
     return found
 
@@ -271,7 +272,21 @@ def parse_opml(text: str) -> list[ImportedShow]:
     body = root.find("body")
     if body is None:
         return []
+    if not _depth_ok(body):
+        raise OpmlError(
+            f"That file could not be read as OPML: its folders are nested more than "
+            f"{MAX_OUTLINE_DEPTH} deep."
+        )
     return _walk_outline(body, [])
+
+
+#: Deeper than any real subscription list; a 3,000-deep file used to raise
+#: RecursionError out of the walk instead of the reader's own error (#4697).
+MAX_OUTLINE_DEPTH = 100
+
+
+def _depth_ok(body: ET.Element) -> bool:
+    return bounded_depth(body, lambda node: node.findall("outline"), limit=MAX_OUTLINE_DEPTH)
 
 
 @dataclass(frozen=True, slots=True)

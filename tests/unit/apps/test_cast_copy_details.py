@@ -84,6 +84,10 @@ class _Menu:
     def Bind(self, _event: Any, handler: Any, item: _Item) -> None:  # noqa: N802
         item.run = handler
 
+    def AppendSubMenu(self, menu: _Menu, label: str) -> _Item:  # noqa: N802
+        assert menu is not self and menu.items
+        return self.Append(-1, label)
+
     def AppendSeparator(self) -> None:  # noqa: N802 - wx's name
         pass
 
@@ -127,6 +131,7 @@ def test_a_failed_downloads_row_menu_copies_its_details_and_says_so_once(
     host = _host("failed", menus)
     _open_episode_menu(monkeypatch, host)
     rows = {item.label: item for item in menus[0].items}
+    assert "Arran&ge" in rows
     assert failure_details_copy.LABEL in rows
     entry = rows[failure_details_copy.LABEL]
     assert entry.help == failure_details_copy.HELP

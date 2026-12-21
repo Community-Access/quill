@@ -44,7 +44,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         )
         station_menu.Append(browse_id, self._menu_label("&Browse Stations...", "radio.browse"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_browse_stations(), id=browse_id)
-        append_receiver_item(station_menu, self)
+        receiver_ids = append_receiver_item(station_menu, self)
         local_id = wx.NewIdRef()
         station_menu.Append(local_id, self._menu_label("Local Media...", "radio.local_media"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_local_media(), id=local_id)
@@ -540,6 +540,8 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
 
         # Keep IDs until this bar and its frame bindings have been retired.
         self._keep_menu_ids(
+            *receiver_ids,
+            victor_id,
             local_id,
             yt_playlist_id,
             self._fav_toggle_menu_id,

@@ -170,6 +170,27 @@ def _value(text: str) -> str:
     return f'"{word}"' if " " in word else word
 
 
+def _days_ago(text: str, today: _dt.date | None) -> str:
+    """The date *text* days before *today*; anything not a count stays as typed.
+
+    "abc" or "-3" used to raise ValueError out of the dialog's preview (#4697).
+    Written as typed, the query shows the mistake and GitHub names it, rather
+    than the builder guessing a number. A count past the calendar is its start.
+    """
+    stripped = text.strip()
+    if not stripped:
+        stripped = "0"
+    if not (stripped.isascii() and stripped.isdigit()):
+        return _value(text)
+    start = today or _dt.date.today()
+    # Seven digits already pass the calendar's start; int() of thousands of
+    # digits would refuse the text outright.
+    days = int(stripped) if len(stripped) <= 7 else (start - _dt.date.min).days
+    if days >= (start - _dt.date.min).days:
+        return _dt.date.min.isoformat()
+    return (start - _dt.timedelta(days=days)).isoformat()
+
+
 def render_row(row: BuilderRow, *, today: _dt.date | None = None) -> str:
     """One condition as GitHub's syntax."""
     key, op, values = row.key, row.operator, [v for v in row.values if v]
@@ -194,9 +215,7 @@ def render_row(row: BuilderRow, *, today: _dt.date | None = None) -> str:
         second = values[1] if len(values) > 1 else first
         return f"{key}:{first}..{second}"
     if op == "in the last n days":
-        days = int(first or 0)
-        since = (today or _dt.date.today()) - _dt.timedelta(days=days)
-        return f"{key}:>={since.isoformat()}"
+        return f"{key}:>={_days_ago(first, today)}"
     if op == "contains":
         return (
             f"{_value(first)} in:{key}"

@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.media_match import stem_pattern as _stem_pattern
 from quill.core.wordpress.site import raw_text, rendered
 from quill.core.wordpress.workbench_by_name import Edit
 
@@ -210,17 +211,6 @@ def _kind(raw: Mapping[str, Any]) -> str:
 
 def _title(raw: Mapping[str, Any]) -> str:
     return raw_text(raw.get("title")) or rendered(raw.get("title")) or f"#{raw.get('id', '')}"
-
-
-def _stem_pattern(old_url: str) -> re.Pattern[str]:
-    """The old file's address, its sized copies (``-300x200``, ``-scaled``) and escaped form."""
-    base, _dot, ext = old_url.rpartition(".")
-    if not base:
-        return re.compile(re.escape(old_url))
-    tail = r"(?:-\d+x\d+|-scaled|-rotated)*\." + re.escape(ext)
-    plain = re.escape(base) + tail
-    escaped = re.escape(base.replace("/", "\\/")) + tail
-    return re.compile(f"(?:{plain}|{escaped})", re.IGNORECASE)
 
 
 def rewrite_uses(text: str, old_id: int, old_url: str, new_id: int, new_url: str) -> str:

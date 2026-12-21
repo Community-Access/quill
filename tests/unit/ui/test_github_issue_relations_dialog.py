@@ -96,6 +96,20 @@ def test_add_sub_issue_and_blocked_by(window) -> None:
     assert said[-1] == "#5 is now blocked by #2."
 
 
+def test_a_failed_read_back_after_a_good_write_does_not_say_it_failed(window) -> None:
+    dialog, api, answers, said = window
+
+    def broken(repo: str, number: int) -> Relations:
+        raise GitHubItemsError("GitHub is busy.")
+
+    api.relations = broken  # type: ignore[method-assign]
+    answers["text"] = "#2"
+    dialog.add_blocked_by()
+    assert api.calls == [("add_blocked", 2)]
+    assert said[-1] == "#5 is now blocked by #2. The list could not be refreshed: GitHub is busy."
+    assert "did not work" not in said[-1]
+
+
 def test_an_issue_cannot_link_to_itself(window) -> None:
     dialog, api, answers, said = window
     answers["text"] = "#5"

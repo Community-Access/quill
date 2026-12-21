@@ -44,6 +44,7 @@ CF_UNICODETEXT = 13
 _DEFAULT_MAX_BYTES = 1024 * 1024
 _DEFAULT_MAX_ATTEMPTS = 5
 _DEFAULT_RETRY_DELAY_S = 0.02
+_PASTE_POLL_S = 0.02
 
 _CF_TEXT = 1
 _CF_BITMAP = 2
@@ -275,6 +276,44 @@ class ClipboardTransaction:
             if attempt + 1 < self._max_attempts:
                 self._retry_sleep()
         return ClipboardOutcome(ClipboardStatus.FAILED)
+
+    def wait_for_paste(
+        self,
+        consumed: Callable[[], bool] | None,
+        cancelled: Callable[[], bool] | None,
+        settle_s: float,
+        sleep: Callable[[float], None],
+    ) -> bool:
+        """Wait, bounded, until the target has taken the paste; True if cancelled.
+
+        Ctrl+V is only a request: the target reads the clipboard when its message
+        loop reaches it, so restoring straight after sending hands it the person's
+        old clipboard instead. Ends early when ``consumed`` sees the target's text
+        change, when the clipboard no longer holds our payload (the person copied
+        something; :meth:`restore` then leaves it alone), or on cancellation. It
+        never returns before one of those or *settle_s* has passed.
+        """
+        deadline = self._clock() + max(0.0, settle_s)
+        while True:
+            if cancelled is not None and cancelled():
+                return True
+            if consumed is not None:
+                try:
+                    if consumed():
+                        return False
+                except Exception:  # noqa: BLE001 - a broken probe is "cannot tell"
+                    pass
+            if not self.payload_still_current() or self._clock() >= deadline:
+                return False
+            sleep(_PASTE_POLL_S)
+
+    def payload_still_current(self) -> bool:
+        """Whether the payload we wrote is still what the clipboard holds.
+
+        False once the person (or another program) copied something since: that
+        content is theirs and :meth:`restore` will leave it alone.
+        """
+        return self.has_written and self._written_state_matches()
 
     def _sequence_matches(self, snapshot: ClipboardSnapshot | None) -> bool:
         if snapshot is None:

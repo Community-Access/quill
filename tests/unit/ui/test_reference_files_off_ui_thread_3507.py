@@ -353,3 +353,40 @@ def test_a_file_finishing_after_the_dialog_closed_touches_nothing(
     qa._load_file(tmp_path / "report.pdf")
     qa.dialog.Destroy()
     worker.run()  # must not raise on a destroyed widget
+
+
+def test_use_current_document_restores_the_editor_text_after_a_browse(
+    qa: AIDocumentQADialog, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    worker = _install(monkeypatch, qa_mod)
+    _qa_reads(monkeypatch)
+    qa._load_file(tmp_path / "report.pdf")
+    worker.run()
+    assert qa._context.document_text == "Text of report.pdf."
+
+    qa._on_use_editor(None)
+
+    assert qa._context.document_text == "The editor document."
+    assert qa.dialog.GetTitle() == "Document Q&A - Editor"
+    assert qa.spoken[-1].startswith("Using current document (20 characters)")  # type: ignore[attr-defined]
+
+
+def test_use_current_document_does_not_claim_text_that_was_never_attached(
+    wx_session_app: Any, frame: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spoken: list[str] = []
+    monkeypatch.setattr(AIDocumentQADialog, "_announce_status", lambda _s, m: spoken.append(m))
+    dialog = AIDocumentQADialog(
+        frame,
+        "",
+        "Editor",
+        show_modal_dialog=lambda *_a, **_k: None,
+        connection=object(),
+        api_key="",
+    )
+    try:
+        dialog._on_use_editor(None)
+        assert spoken[-1].startswith("There is no current document text to use.")
+        assert "Using current document" not in spoken[-1]
+    finally:
+        dialog.dialog.Destroy()

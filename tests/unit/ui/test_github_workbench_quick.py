@@ -46,9 +46,13 @@ class _Frame:
         self.copied: list[str] = []
         self.reloads = 0
         self.frame = None
+        self.copy_works = True
+        self.copy_said_done: list[bool] = []
 
-    def copy_text(self, text: str) -> None:
+    def copy_text(self, text: str, *, say_done: bool = True) -> bool:
         self.copied.append(text)
+        self.copy_said_done.append(say_done)
+        return self.copy_works
 
     def reload(self) -> None:
         self.reloads += 1
@@ -122,6 +126,25 @@ def test_a_runner_token_goes_to_the_clipboard_and_is_never_said() -> None:
     host._do_org_runner_removal(None, row)
     assert "AAAA-SECRET" in host.frame.copied[0]
     assert not any("AAAA-SECRET" in s for s in host.said)
+
+
+def test_a_copy_command_speaks_one_outcome_not_two() -> None:
+    api = _Api({"POST /orgs/acme/actions/runners/remove-token": {"token": "AAAA-SECRET"}})
+    host = _Host(api, [], node="org_runners", instance="acme")
+    row = ExploreRow("box", "d", "u", "acme", "resource", "org_runners:7")
+    host._do_org_runner_removal(None, row)
+    # The frame's own "Copied." is switched off, so the command's sentence is the only one.
+    assert host.frame.copy_said_done == [False]
+    assert len(host.said) == 1 and "AAAA-SECRET" not in host.said[0]
+
+
+def test_a_failed_copy_does_not_also_claim_success() -> None:
+    api = _Api({"POST /orgs/acme/actions/runners/remove-token": {"token": "AAAA-SECRET"}})
+    host = _Host(api, [], node="org_runners", instance="acme")
+    host.frame.copy_works = False
+    row = ExploreRow("box", "d", "u", "acme", "resource", "org_runners:7")
+    host._do_org_runner_removal(None, row)
+    assert host.said == []  # the frame has already said "Could not copy."
 
 
 def test_a_pick_then_a_question_then_the_call() -> None:

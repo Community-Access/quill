@@ -15,6 +15,7 @@ announced on opening: the reader says the title and the first control
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from quill.core.github.workbench_help import CHOICE_WORDS, PREF_HELP, PREF_PAGES
@@ -30,10 +31,13 @@ _TITLE = "Workbench Options"
 class WorkbenchOptionsDialog:
     """The five pages; :meth:`values` is what OK would save."""
 
-    def __init__(self, parent: Any, prefs: WorkbenchPrefs) -> None:
+    def __init__(
+        self, parent: Any, prefs: WorkbenchPrefs, announce: Callable[[str], None] | None = None
+    ) -> None:
         import wx
 
         self._wx = wx
+        self._announce = announce or (lambda _message: None)
         self.prefs = prefs
         self.controls: dict[str, Any] = {}
         self.dialog = wx.Dialog(parent, title=_TITLE, style=wx.DEFAULT_DIALOG_STYLE)
@@ -127,12 +131,21 @@ class WorkbenchOptionsDialog:
             "Forget the Workbench's last place, open nodes and recent repositories on "
             "this computer, when you press OK. Nothing on GitHub changes."
         )
-        forget.Bind(wx.EVT_BUTTON, lambda _e: setattr(self, "forget_place", True))
+        forget.Bind(wx.EVT_BUTTON, lambda _e: self.forget_where_i_was())
         sizer.Add(forget, 0, wx.ALL, 6)
+        self.privacy_status = wx.StaticText(panel, label="")
+        sizer.Add(self.privacy_status, 0, wx.LEFT | wx.RIGHT, 6)
         clear = wx.Button(panel, label="Clear &Your Favorites")
         clear.SetHelpText("Empty Favorites on this computer when you press OK.")
         clear.Bind(wx.EVT_BUTTON, lambda _e: self.favorites.Clear())
         sizer.Add(clear, 0, wx.ALL, 6)
+
+    def forget_where_i_was(self) -> None:
+        """Mark the place to be forgotten at OK, and say so where it can be read and heard."""
+        self.forget_place = True
+        message = "Where I was will be forgotten when you press OK. Nothing on GitHub changes."
+        self.privacy_status.SetLabel(message)
+        self._announce(message)
 
     @staticmethod
     def _load_saved() -> Any:
@@ -197,6 +210,6 @@ def _forget_places() -> None:
     save_workbench_place(account_key_for_token(load_github_token()), WorkbenchPlace())
 
 
-def show_workbench_options(parent: Any) -> bool:
+def show_workbench_options(parent: Any, announce: Callable[[str], None] | None = None) -> bool:
     """Tools > Workbench Options...; True when the person pressed OK."""
-    return WorkbenchOptionsDialog(parent, load_prefs()).show()
+    return WorkbenchOptionsDialog(parent, load_prefs(), announce).show()

@@ -14,11 +14,50 @@ import csv
 import io
 from collections.abc import Iterable, Sequence
 from pathlib import Path
+from typing import Any
 
-__all__ = ["EXPORT_WILDCARD", "export_rows", "hidden_columns_sentence", "markdown_table"]
+__all__ = [
+    "EXPORT_WILDCARD",
+    "export_rows",
+    "hidden_columns_sentence",
+    "markdown_table",
+    "neutralise_formula",
+]
 
 #: The Save dialog's choices, Excel first (what most people open a list in).
 EXPORT_WILDCARD = "Excel workbook (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Markdown table (*.md)|*.md"
+
+
+_FORMULA_STARTS = ("=", "@", "\t", "\r")
+
+
+def _is_number(text: str) -> bool:
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
+
+
+def neutralise_formula(text: str) -> str:
+    """Text a spreadsheet will show as typed rather than run as a formula.
+
+    Site and repository text is not ours: a title of ``=HYPERLINK(...)`` must
+    reach Excel as words. A leading apostrophe is the convention every
+    spreadsheet reads as "this is text"; a plain number such as ``-5`` is left
+    alone because it cannot run anything.
+    """
+    if text.startswith(_FORMULA_STARTS) or (text[:1] in ("+", "-") and not _is_number(text)):
+        return "'" + text
+    return text
+
+
+def _append_text(sheet: Any, values: Sequence[str]) -> None:
+    """Append a row whose cells are all text, so ``=...`` is stored, not evaluated."""
+    sheet.append(list(values))
+    for cell in sheet[sheet.max_row]:
+        if isinstance(cell.value, str) and cell.value.startswith("="):
+            cell.data_type = "s"
 
 
 def export_rows(
@@ -36,16 +75,16 @@ def export_rows(
         book = Workbook()
         sheet = book.active
         sheet.title = "Workbench"
-        sheet.append(list(headings))
+        _append_text(sheet, list(headings))
         for row in data:
-            sheet.append(row)
+            _append_text(sheet, row)
         sheet.freeze_panes = "A2"
         book.save(str(path))
         return len(data)
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
-    writer.writerow(list(headings))
-    writer.writerows(data)
+    writer.writerow([neutralise_formula(str(h)) for h in headings])
+    writer.writerows([neutralise_formula(cell) for cell in row] for row in data)
     path.write_text(buffer.getvalue(), encoding="utf-8-sig", newline="")
     return len(data)
 
