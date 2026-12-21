@@ -26,7 +26,7 @@ class _Window(GitHubWorkbenchKeyCardMixin):
 def test_the_command_is_a_menu_row_with_a_key_and_a_verb() -> None:
     rows = {row.command_id: row for _spec, row in all_rows(WINDOW_MENU)}
     row = rows["github.workbench.make_key_card"]
-    assert row.key == "Alt+Shift+F2" and "Key &Card" in row.label
+    assert row.key == "Alt+Shift+F2" and "&Make a Key Card" in row.label
     assert WORKBENCH_KEYS["github.workbench.make_key_card"] == "Alt+Shift+F2"
     assert "make_key_card" in DEVELOPMENT_VERBS
 

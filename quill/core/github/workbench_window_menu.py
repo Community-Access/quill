@@ -538,7 +538,7 @@ _HELP = MenuSpec(
         ),
         _row(
             "make_key_card",
-            "Make a Key &Card...",
+            "&Make a Key Card...",
             "Alt+Shift+F2",
             "Save a print card and a braille-ready file of every key here, to a folder you choose.",
         ),
