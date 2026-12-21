@@ -35,6 +35,12 @@ def test_second_writer_reads_the_first_committed_change(path, monkeypatch, opera
         first_write(p, raw)
 
     monkeypatch.setattr(notes, "write_json_atomic", write)
+    # How long the second writer may queue behind the first is the product's
+    # choice (0.6 s), not this test's: the first save is held 0.08 s on purpose
+    # and then does one real atomic save, which a slow hosted Windows runner
+    # stretched past 0.6 s ("Another episode note is still saving", shard 4 on
+    # PR #5055, 2026-12-21). Same cure as test_two_local_writers_serialize_*.
+    monkeypatch.setattr(notes, "LOCAL_WAIT_SECONDS", 5.0)
     second_finished = Event()
 
     def second():

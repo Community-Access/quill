@@ -38,6 +38,7 @@ import wx
 from quill.apps.converter_auphonic_history import ConverterAuphonicHistoryMixin
 from quill.core.audio.convert import CancelToken
 from quill.core.publish.auphonic_plan import (
+    FIELDS,
     AuphonicChoices,
     PendingProduction,
     Skipped,
@@ -95,7 +96,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
 
     def _auphonic_inspected(self, inspected: Any) -> None:
         from quill.core.publish.auphonic_plan import problem
-        from quill.ui.converter_auphonic_dialog import ask_choices, confirm
+        from quill.ui.converter_auphonic_dialog import ask_choices
 
         eligible, skipped, details = inspected
         if not eligible:
@@ -126,10 +127,60 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             return
         choices, token, remember, account = answer
         self._remember_auphonic(choices)
-        from quill.core.publish.auphonic_plan import confirmation_text
+        multitrack = choices.mode == "multitrack"
+        # The multitrack editor may have reordered, renamed, removed or added tracks.
+        files = list(choices.track_files) if multitrack and choices.track_files else eligible
+        sync = choices.tracks.master.sync_tracks if multitrack and choices.tracks else None
+        ask = (choices, token, remember, account, eligible, skipped, details, files)
+        if not sync:
+            self._auphonic_confirm(*ask, [])
+            return
+        # Sync Tracks wants about a minute of shared sound in every track: measure
+        # the lengths off the UI thread, then say so in the confirmation (#2200).
+        from quill.core.publish.auphonic_credit import probe_seconds
+        from quill.core.publish.auphonic_sync import length_warning, measure_tracks
+
+        names = choices.tracks.ids if choices.tracks else []
+
+        def warn(lengths: Any) -> None:
+            self._auphonic_confirm(*ask, [length_warning(sync, names, lengths)])
+
+        self._run_background_task(
+            "Measuring the tracks",
+            lambda _progress: measure_tracks(files, probe_seconds),
+            warn,
+            exclusive=True,
+        )
+
+    def _auphonic_confirm(
+        self,
+        choices: AuphonicChoices,
+        token: str,
+        remember: bool,
+        account: str,
+        eligible: list[Path],
+        skipped: list[Skipped],
+        details: dict[Path, SourceDetails],
+        files: list[Path],
+        warnings: list[str],
+    ) -> None:
+        """The one confirmation, then the upload (the second half of Process with Auphonic)."""
+        from quill.core.publish.auphonic_plan import confirmation_text, tracks_choose_settings
+        from quill.ui.converter_auphonic_dialog import confirm
 
         dest = self._destination()
-        text = confirmation_text(choices, eligible, skipped, dest, account=account)
+        multitrack = choices.mode == "multitrack"
+        text = confirmation_text(
+            choices,
+            files,
+            skipped,
+            dest,
+            account=account,
+            track_plan=choices.tracks
+            if multitrack and tracks_choose_settings(choices.tracks)
+            else None,
+            warnings=warnings,
+        )
         if WORK_IN_PROGRESS:
             text = f"{WORK_IN_PROGRESS_NOTE}\n\n{text}"
         if not confirm(self, text):
@@ -140,7 +191,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
                 "Your Auphonic token could not be stored on this computer, so it is "
                 "used for this run only."
             )
-        count = len(eligible)
+        count = len(files)
         label = (
             f"Sending {choices.title} to Auphonic as one multitrack production"
             if choices.mode == "multitrack"
@@ -168,7 +219,10 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
 
     def _remember_auphonic(self, choices: AuphonicChoices) -> None:
         s = self._settings
-        s.auphonic_mode, s.auphonic_processing = choices.mode, choices.processing
+        # The field-by-field choices are for this submission only (like the tracks),
+        # so what is remembered for next time is the plain preset.
+        kept = "preset" if choices.processing == FIELDS else choices.processing
+        s.auphonic_mode, s.auphonic_processing = choices.mode, kept
         s.auphonic_preset, s.auphonic_preset_name = choices.preset_uuid, choices.preset_label
         s.auphonic_denoise, s.auphonic_format = choices.denoise, choices.output_format
         self._remember()
@@ -275,7 +329,9 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             ),
             on_outcome=on_outcome,
             is_cancelled=cancel.is_cancelled,
+            check_credits=True,  # #2180: no upload Auphonic would refuse for credits
             history=history_path(),  # Production History (Ctrl+Alt+H) records each one
+            report_fetch=_report_reader(),  # one read of Auphonic's report as each ends (#2183)
         )
         if door:
             runner.waiting_door = door
@@ -435,3 +491,17 @@ def save_token(token: str) -> bool:
         _log.warning("Could not store the Auphonic token in the credential manager")
         return False
     return True
+
+
+def _report_reader() -> Any:
+    """The report reader for a real run, or ``None`` when the client is a stand-in.
+
+    The reader asks Auphonic itself, so a run driven by a scripted client must
+    not get it: its report would be fetched over a real connection.
+    """
+    from types import ModuleType
+
+    from quill.core.publish import auphonic_run
+    from quill.core.publish.auphonic_report import fetch_report
+
+    return fetch_report if isinstance(auphonic_run._default_client(), ModuleType) else None

@@ -72,7 +72,7 @@ def test_stop_during_reconnect_disposes_late_resources(host, monkeypatch, delay,
         return sockets[-1]
 
     def launch(self, command, **kwargs):
-        if processes and delay in ("encoder", "icecast"):
+        if processes and delay == "encoder":
             stall()
         process = Mock(stderr=None, stdout=None)
         process.poll.return_value = None if processes else 1  # first connection drops
@@ -94,7 +94,9 @@ def test_stop_during_reconnect_disposes_late_resources(host, monkeypatch, delay,
         for watcher in watchers:
             watcher.join(3)
             assert not watcher.is_alive()
-    assert len(processes) == (2 if delay in ("encoder", "icecast") else 1)
+    # Icecast logs in on Studio's own socket now (#4715 E1-8), so its stalled retry is
+    # the login's, like SHOUTcast's, and the encoder is never started a second time.
+    assert len(processes) == (2 if delay == "encoder" else 1)
     for process in processes:
         process.kill.assert_called_once()
         process.wait.assert_called_once()

@@ -1134,12 +1134,26 @@ you choose a row. Only your question and the help's own words are sent: no
 repository, token or GitHub content. It is greyed without an AI connection,
 and off in Safe Mode.
 
-The keys are also on a **key card** you can print or emboss, made from the
-same key table as the window: `docs/github/key-card.html` to print, and
-`docs/github/key-card-braille-ready.txt`, laid out 40 cells by 25 lines a
-page, for QUILL's Braille Mode or a braille translator to make the BRF. The
-whole of this guide is also one book, `github-guide-book.epub`, beside these
-pages.
+**Help > Make a Key Card...** (`Alt+Shift+F2`) puts the keys on a **key card**
+you can print or emboss. It asks where to save, then writes two files there,
+made from the same key table as the window, so a card can never teach a key
+the window does not have: a web page to print or read (a heading for each
+menu, and a table of keys with column headers), and a braille-ready text file
+laid out 40 cells by 25 lines a page, with a form feed between pages, for
+QUILL's Braille Mode or a braille translator to make the BRF. It writes only
+to your computer and sends nothing. It says the folder and both file names
+when it is done. QUILL and QUILL Lite make the same card, and the committed
+copies are `docs/github/key-card.html` and `docs/github/key-card-braille-ready.txt`.
+The whole of this guide is also one book, `github-guide-book.epub`, beside
+these pages.
+
+To take the card further, open the web page in QUILL (File > Open) and use
+Save As for a Word document, or the DAISY export for a talking book that a
+hardware player can read with its own voice. Both are made by QUILL from the
+card itself, so they hold the same keys. There is no recorded audio edition
+of the card: nothing in QUILL records one, and a recording would go out of
+date the first time a key changed. To hear the keys instead, use Help >
+Key Describer (`Ctrl+Alt+K`), which says what each key does without doing it.
 
 The help keys work everywhere in the window:
 

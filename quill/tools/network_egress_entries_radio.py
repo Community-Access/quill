@@ -31,6 +31,29 @@ RADIO_EGRESS: dict[str, str] = {
         "is occupied and no tuning command is sent; HTTPS is required. Refused "
         "when the receiver is unknown or in Safe Mode."
     ),
+    "io/radio_receivers.py::fm_dx_static_data": (
+        "FM-DX band limits (#5028 phase 1): one GET of <receiver>/static_data, "
+        "made by Listen only after the listener answered Connect (or earlier ticked "
+        "Remember for that receiver) in the Connect to Receiver dialog, whose "
+        "default is Don't Connect. Reads the server's own tuning limits so the dial "
+        "never steps outside them; a bounded 2 MB read, no credentials, HTTPS "
+        "redirects not followed, an unreadable answer falls back to the standard FM "
+        "band. Refused in Safe Mode."
+    ),
+    "io/fmdx_audio.py::_http_audio": (
+        "FM-DX receiver audio (#5028 phase 1): the one place Radio listens to a "
+        "remote receiver. An HTTP GET of <receiver>/audio, or when the server has no "
+        "HTTP audio the same attempt's WebSocket to <receiver>/audio (and, for tuning, "
+        "the existing /text control WebSocket in io/radio_receivers.py::fm_dx_tune; "
+        "WebSocket sites are invisible to this scanner so they are recorded here). "
+        "Reached only through FmDxAudioRelay, which opens it when Radio's player "
+        "asks for the loopback URL, after the Connect to Receiver consent, and closes "
+        "it the moment the player stops reading (Stop releases the operator's slot). "
+        "Sends only the request and a browser-style Origin: no account, cookie, file "
+        "or credential. Receives an untrusted MP3 byte stream; text frames are "
+        "dropped. At most six opens a minute (never a reconnect loop). Refused in "
+        "Safe Mode."
+    ),
     "io/radio_receivers.py::_get_json": (
         "QUILL Radio receiver discovery (#4922): two explicit directory fetches "
         "for FM-DX (servers.fmdx.org/api/) and AetherSDR's public KiwiSDR "
@@ -559,5 +582,17 @@ RADIO_EGRESS: dict[str, str] = {
 #   set, a resume the user accepted) and same ffmpeg as the recording itself;
 #   never for HLS or YouTube, and never when the recording is not of an
 #   http(s) stream. Also used, with no network at all, on the recorded files.
+# ---------------------------------------------------------------------------
+# KiwiSDR audio and tuning (#5028 phase 2) -- a WebSocket, invisible to this scanner
+# ---------------------------------------------------------------------------
+# quill/io/kiwisdr_audio.py::KiwiConnection.open
+#   One guest WebSocket to <receiver>/<timestamp>/SND, opened by Listen only after
+#   the Connect to Receiver dialog (default Don't Connect) or a remembered Connect.
+#   Sends only the protocol's own commands: a password-less guest login, the audio
+#   rate, SET mod/freq, SET keepalive and an Origin; no account, cookie, file or
+#   credential. Receives untrusted SND frames (PCM or IMA ADPCM, 64 KB bound) that
+#   become WAV for the loopback relay; MSG refusals are spoken as plain sentences,
+#   all else is dropped. Closed when the stream ends; six opens a minute at most.
+#   Refused in Safe Mode.
 
 __all__ = ["RADIO_EGRESS"]

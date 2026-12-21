@@ -60,12 +60,14 @@ def test_save_hook_records_and_prunes(monkeypatch: pytest.MonkeyPatch, tmp_path:
     )
     monkeypatch.setattr(
         "quill.ui.main_frame_restore_points.prune_restore_points",
-        lambda path, *, max_total_mb: calls.append(f"prune:{max_total_mb}"),
+        lambda path, *, max_total_mb, max_versions=None: calls.append(
+            f"prune:{max_total_mb}:{max_versions}"
+        ),
     )
     frame = _frame(tmp_path)
     document = SimpleNamespace(path=tmp_path / "a.md", text="hello")
     frame._record_save_restore_point(document)
-    assert calls == ["record:save", "prune:200"]
+    assert calls == ["record:save", "prune:200:None"]
 
 
 def test_save_hook_respects_disabled_setting(

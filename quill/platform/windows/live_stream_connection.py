@@ -24,6 +24,7 @@ from typing import Any
 from quill.core.streaming import (
     StreamingError,
     StreamSettings,
+    icecast_request,
     metadata_request,
     shoutcast_handshake,
     shoutcast_source_port,
@@ -44,16 +45,83 @@ from quill.platform.windows.live_stream_mix import BLOCK, RATE, BlockWriter
 _BLOCK_SECONDS = BLOCK / RATE
 
 
+def _dial(settings: StreamSettings, port: int) -> socket.socket:
+    """Open the source connection to the person's own server (TLS when asked)."""
+    sock = socket.create_connection((settings.host, port), timeout=10)
+    if not settings.secure:
+        return sock
+    try:
+        from quill.core.net import verified_ssl_context
+
+        return verified_ssl_context().wrap_socket(sock, server_hostname=settings.host)
+    except OSError:
+        sock.close()
+        raise
+
+
+def _read_head(sock: socket.socket) -> bytes:
+    """The server's reply up to the blank line that ends its headers."""
+    head = b""
+    while b"\r\n\r\n" not in head and len(head) < 8192:
+        chunk = sock.recv(1024)
+        if not chunk:
+            break
+        head += chunk
+    return head
+
+
+def icecast_login(settings: StreamSettings, password: str) -> socket.socket:
+    """Log an Icecast source in with an HTTP ``PUT`` carrying Basic credentials.
+
+    The password travels only in this socket's request header: FFmpeg is never
+    given it, so it is on no command line (#4715 E1-8).
+    """
+    import base64
+
+    from quill.stability.redaction import remember_secret
+
+    # The header's encoded form must not reach a report either.
+    remember_secret(base64.b64encode(f"{settings.user}:{password}".encode()).decode("ascii"))
+    request = icecast_request(settings, password)
+    try:
+        sock = _dial(settings, settings.port)
+    except OSError as error:
+        raise StreamingError(f"The Icecast server could not be reached: {error}") from error
+    try:
+        sock.sendall(request)
+        reply = _read_head(sock).decode("latin-1", "replace")
+    except OSError as error:
+        sock.close()
+        raise StreamingError(f"The Icecast server could not be reached: {error}") from error
+    status_line = (reply.splitlines() or [""])[0].strip()
+    parts = status_line.split(None, 2)
+    code = parts[1] if len(parts) > 1 else ""
+    if code in ("100", "200"):
+        sock.settimeout(None)
+        return sock
+    sock.close()
+    if code == "401":
+        raise StreamRefused(REFUSED)
+    if code == "403":
+        raise StreamingError(
+            "The Icecast server refused the stream. The mount may already be in use, "
+            "or the server does not accept this format."
+        )
+    raise StreamingError(f"The Icecast server answered: {status_line or 'nothing'}")
+
+
+def source_login(settings: StreamSettings, password: str) -> socket.socket:
+    """Log in to the server kind the show uses."""
+    if settings.kind == "shoutcast":
+        return shoutcast_login(settings, password)
+    return icecast_login(settings, password)
+
+
 def shoutcast_login(settings: StreamSettings, password: str) -> socket.socket:
     """Log a SHOUTcast v1 source in on the listener port plus one."""
     login, headers = shoutcast_handshake(settings, password)
-    address = (settings.host, shoutcast_source_port(settings))
     try:
-        sock = socket.create_connection(address, timeout=10)
-        if settings.secure:
-            from quill.core.net import verified_ssl_context
-
-            sock = verified_ssl_context().wrap_socket(sock, server_hostname=settings.host)
+        sock = _dial(settings, shoutcast_source_port(settings))
         sock.sendall(login)
         reply = sock.recv(256).decode("utf-8", "replace")
         if not reply.startswith("OK"):
@@ -85,7 +153,7 @@ class StreamConnection:
         self._password = password
         #: Said before each sentence when the show has several servers.
         self.name = name
-        self._login = login or (lambda: shoutcast_login(self.settings, self._password))
+        self._login = login or (lambda: source_login(self.settings, self._password))
         self.reconnects = 0
         self.connected = False
         self.on_air = False
@@ -133,16 +201,17 @@ class StreamConnection:
         """Keep slow login and launch outside the lock. Stop owns only published resources."""
         if self._stop.is_set():
             return False
-        command = stream_command(self.owner.ffmpeg, self.settings, self._password)
+        command = stream_command(self.owner.ffmpeg, self.settings)
         # Progress as key=value lines on stderr: how much audio has gone out.
         command[1:1] = ["-nostats", "-progress", "pipe:2"]
-        shoutcast = self.settings.kind == "shoutcast"
-        sock = self._login() if shoutcast else None
+        # Our own client logs in; the encoder's output goes to it, and no password
+        # is ever in the encoder's command (#4715 E1-8).
+        sock = self._login()
         encoder = None
         try:
             if self._stop.is_set():
                 return False
-            encoder = self.owner._popen(command, stdout=shoutcast)
+            encoder = self.owner._popen(command, stdout=True)
             with self._air_lock:
                 if self._stop.is_set():
                     return False
@@ -192,11 +261,10 @@ class StreamConnection:
             pass
 
     def _check_on_air(self, progress: EncoderProgress) -> None:
-        shoutcast = self.settings.kind == "shoutcast"
         with self._air_lock:
             if progress is not self._progress or self.on_air or self._stop.is_set():
                 return
-            accepted = progress.accepted_seconds(counted_bytes=shoutcast)
+            accepted = progress.accepted_seconds(counted_bytes=True)
             if accepted - self._air_from < ACCEPTED_SECONDS:
                 return
             self.on_air = True
@@ -249,11 +317,7 @@ class StreamConnection:
         wait = owner._first_wait
         while not self._stop.wait(owner._tick):
             encoder = self._encoder
-            alive = (
-                encoder is not None
-                and encoder.poll() is None
-                and (self.settings.kind != "shoutcast" or self.connected)
-            )
+            alive = encoder is not None and encoder.poll() is None and self.connected
             if alive:
                 if self.on_air:
                     wait = owner._first_wait
@@ -302,10 +366,9 @@ class StreamConnection:
         after that the encoder's output stops advancing, and that is said once.
         Two more seconds taken puts the show back on air.
         """
-        shoutcast = self.settings.kind == "shoutcast"
         now = time.monotonic()
         with self._air_lock:
-            accepted = self._progress.accepted_seconds(counted_bytes=shoutcast)
+            accepted = self._progress.accepted_seconds(counted_bytes=True)
             if accepted > self._last_accepted:
                 self._moved_at, self._last_accepted = now, accepted
                 return

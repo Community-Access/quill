@@ -31,6 +31,7 @@ from quill.core.restore_points import (
     read_restore_point,
     record_restore_point,
 )
+from quill.core.retention_limits import MAX_VAULT_NOTE_VERSIONS, VERSION_TRIM_NOTICE
 from quill.core.version_history import speakable_when, version_label
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
@@ -53,6 +54,15 @@ def restore_point_label(point: RestorePoint) -> str:
     """
     origin = " (before a restore)" if point.source == "restore" else ""
     return version_label(point.saved_at_local, words=point.word_count, note=origin)
+
+
+def _is_vault_note(frame: Any, path: Any) -> bool:
+    """True when ``path`` lives inside the open Vault (its history is count-capped)."""
+    from quill.ui.main_frame_vault import relative_note_path
+
+    root_of = getattr(frame, "_vault_root_path", None)
+    root = root_of() if callable(root_of) else None
+    return relative_note_path(root, path) is not None
 
 
 class RestorePointsMixin:
@@ -83,7 +93,11 @@ class RestorePointsMixin:
                 return
             if record_restore_point(path, text, source="save") is not None:
                 cap = int(getattr(self.settings, "restore_points_max_mb", 200))
-                prune_restore_points(path, max_total_mb=cap)
+                prune_restore_points(
+                    path,
+                    max_total_mb=cap,
+                    max_versions=MAX_VAULT_NOTE_VERSIONS if _is_vault_note(self, path) else None,
+                )
         except Exception:  # noqa: BLE001 - a snapshot must never break a save
             _log.warning("restore point not recorded for %s", document, exc_info=True)
 
@@ -115,6 +129,11 @@ class RestorePointsMixin:
                 + ("" if len(candidates) == 1 else "s")
                 + f" of {self.document.name}. Restoring replaces the editor text; "
                 "your current text is kept as a restore point first."
+                + (
+                    f" {VERSION_TRIM_NOTICE}"
+                    if len(points) >= MAX_VAULT_NOTE_VERSIONS and _is_vault_note(self, path)
+                    else ""
+                )
             ),
         )
         root.Add(intro, 0, wx.ALL | wx.EXPAND, 8)
