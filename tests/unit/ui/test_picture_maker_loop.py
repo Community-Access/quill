@@ -277,6 +277,88 @@ def test_scan_says_how_to_get_ffmpeg_before_making_a_video(tmp_path, monkeypatch
     assert host.said == [spm.NO_FFMPEG]
 
 
+class _Done:
+    def __init__(self, task):
+        self._error = self._value = None
+        try:
+            self._value = task()
+        except Exception as error:  # noqa: BLE001 - the host reads it back
+            self._error = error
+
+    def exception(self):
+        return self._error
+
+    def result(self):
+        return self._value
+
+
+def _video_host(tmp_path, monkeypatch, make):
+    import quill.apps.scan_picture_maker as spm
+    from quill.core.speech import ffmpeg
+    from quill.platform.windows import picture_video_maker
+    from quill.ui import studio_picture_video
+
+    plan = SimpleNamespace(output=tmp_path / "card.mp4")
+
+    class FakeDialog:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def GetTitle(self):
+            return "Make a video"
+
+        def build_plan(self):
+            return plan
+
+        def Destroy(self):
+            pass
+
+    monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg.exe")
+    monkeypatch.setattr(studio_picture_video, "PictureVideoDialog", FakeDialog)
+    monkeypatch.setattr(spm, "show_modal_dialog", lambda dialog, title: wx.ID_OK)
+    monkeypatch.setattr(picture_video_maker, "make_picture_video", make)
+    host = ScanHost(tmp_path).host
+    host.ocr_cancel = None
+    host.finish = lambda message: (setattr(host, "busy", False), host.said.append(message))
+    host.worker = lambda task, callback: callback(_Done(task))
+    return host
+
+
+def test_scan_cancelling_a_picture_video_stops_it_and_says_so(tmp_path, monkeypatch):
+    seen = {}
+
+    def make(ffmpeg, plan, token):
+        seen["busy"] = host.busy
+        seen["cancel_offered"] = host.ocr_cancel is not None
+        host.ocr_cancel.set()  # What Escape does
+        token.raise_if_cancelled()
+        pytest.fail("the encoder was not stopped")
+
+    host = _video_host(tmp_path, monkeypatch, make)
+    host.make_picture_video(picture(tmp_path))
+    assert seen == {"busy": True, "cancel_offered": True}
+    assert host.said[-1] == "Making the video was cancelled."
+    assert host.ocr_cancel is None and host.busy is False
+
+
+def test_scan_picture_video_failure_and_success_stay_distinct(tmp_path, monkeypatch):
+    def broken(ffmpeg, plan, token):
+        raise RuntimeError("disk full")
+
+    host = _video_host(tmp_path, monkeypatch, broken)
+    host.make_picture_video(picture(tmp_path))
+    assert host.said[-1] == "The video could not be made: disk full"
+    assert host.ocr_cancel is None and host.busy is False
+
+    def fine(ffmpeg, plan, token):
+        assert not token.is_cancelled()
+        return SimpleNamespace(sentence="The video checks out.")
+
+    host = _video_host(tmp_path, monkeypatch, fine)
+    host.make_picture_video(picture(tmp_path))
+    assert host.said[-1] == "The video checks out. Saved as card.mp4."
+
+
 def test_save_as_writes_the_checked_description_into_the_copy(tmp_path):
     from quill.ui.picture_maker_keep import CHECK_MARK, described_words, save_with_words
 
