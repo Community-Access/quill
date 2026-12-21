@@ -74,8 +74,8 @@ def test_guided_install_does_engine_then_model_and_returns_to_hub() -> None:
     # returns to the hub, reselecting the engine row rather than resetting to the top
     assert "on_ok=lambda: self.open_optional_components(preselect=engine_id)" in src
     # the engine + model just installed become the default automatically
-    assert "self.settings.speech_provider = engine_id" in src
-    assert "self.settings.speech_default_model_id = model_id" in src
+    assert "settings.speech_provider = engine_id" in src
+    assert "settings.speech_default_model_id = model_id" in src
 
 
 def test_ensure_offline_engine_handles_pip_installed_engines() -> None:
