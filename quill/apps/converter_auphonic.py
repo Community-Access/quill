@@ -37,6 +37,7 @@ from typing import Any
 
 import wx
 
+from quill.apps import converter_auphonic_storage as storage
 from quill.apps.converter_auphonic_history import ConverterAuphonicHistoryMixin
 from quill.core.audio.convert import CancelToken
 from quill.core.publish.auphonic_plan import (
@@ -91,9 +92,10 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
                 "Add the sound or video files to send to the queue first.", _TITLE
             )
             return
+        limit = storage.upload_limit(self._settings)  # the person's own ceiling
         self._run_background_task(
             "Checking the files for Auphonic",
-            lambda _progress: inspect_files(paths),
+            lambda _progress: inspect_files(paths, limit=limit),
             self._auphonic_inspected,
             exclusive=True,
         )
@@ -181,6 +183,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
         from quill.ui.converter_auphonic_dialog import confirm
 
         dest = self._destination()
+        place = storage.place_for(self._settings)  # where the person wants results
         multitrack = choices.mode == "multitrack"
         text = confirmation_text(
             choices,
@@ -192,6 +195,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             if multitrack and tracks_choose_settings(choices.tracks)
             else None,
             warnings=warnings,
+            place=place,
         )
         if WORK_IN_PROGRESS:
             text = f"{WORK_IN_PROGRESS_NOTE}\n\n{text}"
@@ -213,7 +217,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             token,
             lambda runner: runner.send(choices, eligible, dest, details=details.get),
             label,
-            dest,
+            place.root(dest, files),
             skipped=skipped,
             heading=text,
         )
@@ -287,7 +291,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             token,
             lambda runner: runner.resume(chosen),
             f"Fetching {len(chosen)} {noun} from Auphonic",
-            Path(chosen[0].out_dir).parent,
+            storage.fetched_folder(self._settings, [record.out_dir for record in chosen]),
         )
 
     def _note_pending_auphonic(self) -> None:
@@ -351,6 +355,8 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             check_credits=True,  # #2180: no upload Auphonic would refuse for credits
             history=history_path(),  # Production History (Ctrl+Alt+H) records each one
             report_fetch=_report_reader(),  # one read of Auphonic's report as each ends (#2183)
+            upload_limit=storage.upload_limit(self._settings),
+            place=storage.place_for(self._settings),
         )
         if door:
             runner.waiting_door = door
@@ -426,20 +432,23 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
 # -- wx-free helpers (module level so tests can replace them) ----------------------------
 
 
-def inspect_files(paths: list[Path]) -> tuple[list[Path], list[Skipped], dict[Path, SourceDetails]]:
+def inspect_files(
+    paths: list[Path], *, limit: int | None = None
+) -> tuple[list[Path], list[Skipped], dict[Path, SourceDetails]]:
     """Which queued files may be sent, and what each passes through. No network.
 
     ffprobe answers whether a file holds a moving picture (a cover image does
     not count), how long it is, and reads its title, artist, album and
     chapters. A file with a picture is a video and is uploaded whole; its size
     and length go into the confirmation. Without ffprobe, the extension decides
-    and Auphonic reads the file's own tags.
+    and Auphonic reads the file's own tags. *limit* is the most one upload may
+    be, in bytes (the person's setting); ``None`` is Quill Converter's own 8 GB.
     """
     from quill.core.audio.media_probe import probe
     from quill.core.publish.auphonic_plan import check_inputs
     from quill.core.publish.auphonic_video import VIDEO_INPUT_EXTENSIONS, VideoInput
 
-    eligible, skipped = check_inputs(paths, videos=True)
+    eligible, skipped = check_inputs(paths, videos=True, limit=limit)
     details: dict[Path, SourceDetails] = {}
     for path in eligible:
         info = probe(path)

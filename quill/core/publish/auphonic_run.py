@@ -43,13 +43,13 @@ from quill.core.publish.auphonic_plan import (
     production_body,
     programme_lines,
     remove_pending,
-    result_folder,
     track_ids,
     tracks_choose_settings,
     uploads_for,
 )
 from quill.core.publish.auphonic_report import report_words
-from quill.core.publish.auphonic_safety import RecordWatch, folder_problem, refusal
+from quill.core.publish.auphonic_results import ResultsPlace, folder_name
+from quill.core.publish.auphonic_safety import RecordWatch, refusal
 from quill.core.publish.auphonic_sync import parse_sync
 from quill.core.publish.auphonic_track_zip import (
     AuphonicTrackZipError,
@@ -172,6 +172,10 @@ class Runner:
     waiting_door: str = _WAITING_DOOR
     #: Told once per run, in words, when a pending or history record cannot be saved.
     on_warning: Callable[[str], None] | None = None
+    #: The most one upload may be, in bytes; ``None`` is the video module's own ceiling.
+    upload_limit: int | None = None
+    #: Where results are saved (the person's choice); the Converter's own rule when omitted.
+    place: ResultsPlace = field(default_factory=ResultsPlace)
     _last: tuple[str, int] = ("", -1)
     _watch: RecordWatch = field(default_factory=RecordWatch)
 
@@ -199,21 +203,16 @@ class Runner:
         """Send *eligible* as *choices* says; results go under *dest*."""
         result = RunResult()
         self._watch.reset()
-        if (bad := folder_problem(dest)) and eligible:
-            # Before anything is uploaded: a bad folder found later costs credit.
-            if choices.mode == MULTITRACK:
-                names = [choices.title.strip()]
-            else:
-                names = [path.name for path in eligible]
-            for index, name in enumerate(names):
-                self._record(result, Outcome(name, NOT_SENT, refusal(bad)), index, len(names))
-            return result
         if choices.mode == MULTITRACK:
             title = choices.title.strip()
             # The multitrack editor's order, names and settings (#2200), else one
             # track per queued file, named after it.
             plan = choices.tracks
             files = list(choices.track_files) or eligible
+            # Before anything is uploaded: a bad folder found later costs credit.
+            if eligible and (bad := self.place.problems(dest, files[:1])):
+                self._record(result, Outcome(title, NOT_SENT, refusal(bad[files[0]])), 0, 1)
+                return result
             ids = plan.ids if plan is not None else track_ids(files)
             chosen = plan if tracks_choose_settings(plan) else None
             outcome = self._credit_stop(title, files, multitrack=True) or self._submit(
@@ -222,15 +221,18 @@ class Runner:
                 title=title,
                 body=production_body(choices, title=title, tracks=ids, track_plan=chosen),
                 uploads=uploads_for(choices, list(zip(ids, files, strict=True))),
-                folder=result_folder(dest, title),
+                folder=self.place.folder(dest, files[0] if files else None, title),
                 place=(0, 1),
             )
             self._record(result, outcome, 0, 1)
             return result
         total = len(eligible)
         out_of_credit = False
+        unsavable = self.place.problems(dest, eligible)  # every folder, before any upload
         for index, path in enumerate(eligible):
-            if self.is_cancelled():
+            if path in unsavable:
+                outcome = Outcome(path.name, NOT_SENT, refusal(unsavable[path]))
+            elif self.is_cancelled():
                 outcome = Outcome(
                     path.name, NOT_SENT, f"{path.name} was not sent: you stopped first."
                 )
@@ -251,7 +253,7 @@ class Runner:
                     title=title,
                     body=production_body(choices, title=title, details=found),
                     uploads=uploads_for(choices, [("input_file", path)]),
-                    folder=result_folder(dest, path.stem),
+                    folder=self.place.folder(dest, path, path.stem),
                     place=(index, total),
                 )
             out_of_credit = out_of_credit or outcome.out_of_credit
@@ -326,7 +328,8 @@ class Runner:
         folder: Path,
         place: tuple[int, int],
     ) -> Outcome:
-        if refused := video.size_refusal(path for _field, path in uploads):  # it may have grown
+        sent = [path for _field, path in uploads]
+        if refused := video.size_refusal(sent, limit=self.upload_limit):  # it may have grown
             return Outcome(name, NOT_SENT, f"{refused} Nothing was uploaded.")
         unstarted = (
             "The production was never started, so it used no credits; your Auphonic "
@@ -596,8 +599,6 @@ def _unpack_track_zips(files: list[Path]) -> tuple[list[Path], str]:
 
 
 def options_safe(name: str) -> str:
-    from quill.core.publish.auphonic_plan import folder_name
-
     return folder_name(name)
 
 

@@ -1182,7 +1182,8 @@ QUILL uses -- enter it in either place and both find it.
 
 Queue the sound files, then choose **Convert > Process with Auphonic (Work in Progress)...**
 (Ctrl+Shift+A). Quill Converter first checks the queue on this computer: a
-folder, an empty file, a file larger than 8 GB, or
+folder, an empty file, a file larger than the upload limit (8 GB unless you
+changed it; see **Where results are saved, and the upload limit** below), or
 any sound format other than MP3, WAV, FLAC, Ogg, Opus, M4A, M4B, AAC or AIFF is left
 out, and you are told why. A cover image is
 fine. A video file is sent too, whole; **Sending a video** below says what
@@ -1517,9 +1518,10 @@ window says both before anything is uploaded:
 - **The upload is large.** A video goes up a piece at a time, so its size does
   not matter to this computer's memory, and the progress is spoken as it is for
   any file. Press Ctrl+Enter to stop: a production stopped during its upload
-  is never started and uses no credit. A file larger than 8 GB is not sent at
-  all. That limit is Quill Converter's own, to stop a file queued by mistake;
-  Auphonic may have a different one.
+  is never started and uses no credit. A file larger than the upload limit
+  is not sent at all. That limit is 8 GB unless you change it in Preferences
+  (anything from 1 to 64 GB), and it is Quill Converter's own, to stop a file
+  queued by mistake; Auphonic may have a different one.
 
 What comes back depends on **Output format**:
 
@@ -1530,9 +1532,11 @@ What comes back depends on **Output format**:
 - **Use the preset's outputs** returns whatever the preset asks for: a video
   only if the preset makes one.
 
-The result is saved like any other, in a folder named after the file inside
-the output folder, and never over a file that is already there: a second
-"film.mp4" becomes "film (2).mp4". Your original video is not changed.
+The result is saved like any other: in a folder named after the file inside
+the output folder, or beside the original, or in the folder you chose (**Where
+results are saved, and the upload limit**, above). It is never saved over a
+file that is already there: a second "film.mp4" becomes "film (2).mp4". Your
+original video is not changed.
 
 These video formats are sent: MP4, M4V, MOV, MKV, WebM and AVI. Any other
 video is left out with the reason; convert it to MP4 first, which Quill
@@ -1688,7 +1692,9 @@ percent spoken. Separate productions go one at a time, and with more than one
 file each file's outcome is spoken as it finishes. If one fails, the rest still
 go.
 
-Results are saved under the **Output folder** (or the usual Converted folder
+Unless you chose otherwise (see **Where results are saved, and the upload
+limit** below), results are saved under the **Output folder** (or the usual
+Converted folder
 when it is empty): each separate production in a folder named after its file,
 and a multitrack production in a folder named after its title. Only sound
 files are downloaded; if Auphonic also made other files, such as a report or
@@ -1700,6 +1706,69 @@ The summary is spoken when it finishes. **Conversion Report** (Ctrl+R) lists
 every file's outcome, with the confirmation you agreed to, and **Open Output
 Folder** (Ctrl+Shift+F) opens where the results went. With **Open Output
 Folder When Done** checked, it opens by itself.
+
+### Where results are saved, and the upload limit
+
+Two things about Process with Auphonic are yours to decide. Both are in
+**File > Preferences...** (Ctrl+,), in the **Auphonic** box with the Auphonic
+(beta) switch, and both are remembered.
+
+**Auphonic results are saved** (Alt+R) is where what Auphonic sends back is
+put, sound and video alike. It has three choices:
+
+- **In a folder named after each file, inside the output folder.** The
+  Converter's own rule, and what it does until you change it: the **Output
+  folder** on the main window, or a folder called Converted beside the original
+  when that box is empty, with a folder inside it for each production.
+- **Beside each original file.** Each result goes straight into the folder its
+  original is in. A multitrack production's mix goes beside its first track. A
+  file that came from a web address has no folder of its own, so its results
+  follow the first rule.
+- **In a folder you choose.** Every result goes straight into one folder. Press
+  **Choose the Auphonic Results Folder...** (Alt+C) to pick it; that also
+  selects this choice, and the folder is remembered as soon as you pick it. If
+  you select this choice without ever having picked a folder, you are asked for
+  one when you press OK, and cancelling that leaves the choice as it was.
+
+Whichever you choose, **no file is ever replaced**. A result whose name is
+taken is numbered instead: beside an original called "film.mp4", the processed
+video is saved as "film (2).mp4" and the original is not touched.
+
+The folder you chose is the one Quill Converter checks **before anything is
+uploaded**. If it cannot be created or written to, the files it was for are not
+sent, you are told why, and no credit is used; with **Beside each original
+file**, only the files in the folder that cannot be written to are left out.
+The **Send to Auphonic?** window names the folder before you agree.
+
+Work fetched later is saved where it was going when you sent it. If you stop
+waiting and fetch a production from **Auphonic Work Waiting**, or download it
+again from **Production History**, it goes to the folder that was in force when
+it was sent, even if you have changed the choice since. A production that
+**Refresh from Auphonic** finds in your account, made somewhere else, goes to
+the folder you chose, or follows the first rule when your choice is Beside each
+original file, because it has no original here.
+
+**Auphonic upload limit, in gigabytes (1 to 64)** (Alt+U) is the largest file
+Process with Auphonic uploads. It is **8** unless you change it. Type a whole
+number from 1 to 64; a number outside that range is brought to the nearer end,
+and you are told what the limit became. Something that is not a number changes
+nothing, and you are told that too. A file over the limit is left out when the
+queue is checked, with its size and the limit, and it is checked once more just
+before it is sent, in case the file has grown. **This limit is Quill
+Converter's own guard**, so that a very large file queued by mistake is refused
+before the upload instead of hours into it. It is not a limit set by Auphonic,
+and raising it does not raise anything at Auphonic: your account's own limits
+and credits still apply.
+
+**Example.** You keep each podcast episode in its own folder and want the
+processed file next to the recording. Press Ctrl+, then Alt+R, choose **Beside
+each original file** and press Enter. You hear "Auphonic results are now saved
+beside each original file." Send `D:\Shows\Episode 12\interview.wav` with an
+MP3 output, and the result is saved in `D:\Shows\Episode 12`.
+
+**Limits.** These two settings are for Process with Auphonic only; ordinary
+conversions keep using the Output folder. The upload limit is in whole
+gigabytes, and cannot be set below 1 or above 64.
 
 ### Stopping, and work still at Auphonic
 
@@ -1751,7 +1820,8 @@ finished, failed or is still at Auphonic. The list is kept on this computer
   recent productions and brings every status in the list up to date.
   Productions you made on Auphonic's website, or from another computer, are
   added below the rest; their results would be saved in a folder named after
-  their title inside the Output folder. Nothing is uploaded and no credits are
+  their title inside the Output folder, or in the folder you chose for Auphonic
+  results in Preferences. Nothing is uploaded and no credits are
   used. What it found is spoken, such as "Auphonic listed 12 recent
   productions: 3 brought up to date, 9 added."
 - **Load Older** (Alt+D). After a Refresh, asks Auphonic for the next 100 older
@@ -2020,7 +2090,8 @@ Most of Quill Converter's options are on its menus and its main window, so
 menu at once. **File > Preferences...** (Ctrl+,) holds the few switches that
 are not on a menu of their own, with a **Find a setting** box at its top.
 One of them is **Auphonic (beta)**, off unless you check it, which shows or
-hides everything to do with Auphonic (Chapter 7).
+hides everything to do with Auphonic (Chapter 7). In the same box are where
+Auphonic results are saved and the largest file it uploads.
 
 1. Press **Ctrl+Shift+P**.
 2. Type part of what you are looking for, such as "tags". The list

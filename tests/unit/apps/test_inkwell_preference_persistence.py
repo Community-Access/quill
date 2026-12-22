@@ -53,7 +53,7 @@ def test_preference_effect_is_immediate_while_storage_is_blocked(frame, monkeypa
         returned.set()
         assert frame._settings.injection_mode == "paste"
         assert frame._status_message == (
-            "Expansions are pasted; the clipboard is restored afterwards."
+            "Expansions offer Copy Replacement or Cancel. Nothing is pasted automatically."
         )
         assert entered.wait(5)
         assert returned.is_set()

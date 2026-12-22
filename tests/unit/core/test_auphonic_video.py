@@ -76,7 +76,10 @@ def test_a_file_over_the_limit_is_refused_with_both_sizes(tmp_path: Path, monkey
     big, small = _file(tmp_path, "big.mp4", 3 * MIB), _file(tmp_path, "small.mp4", MIB)
     eligible, skipped = check_inputs([big, small], videos=True)
     assert eligible == [small]
-    assert skipped[0].reason == ("it is 3 MB, and Quill Converter sends at most 2 MB in one upload")
+    assert skipped[0].reason == (
+        "it is 3 MB, and Quill Converter sends at most 2 MB in one upload "
+        "(File, Preferences changes that limit)"
+    )
 
 
 def test_the_limit_is_quills_own_eight_gigabytes() -> None:

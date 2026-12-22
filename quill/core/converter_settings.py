@@ -67,6 +67,15 @@ class ConverterSettings:
     # new user; someone who had already used Auphonic starts with it on, decided
     # once by load() (auphonic_used_before). Turning it off deletes nothing.
     auphonic_beta: bool = False
+    # File > Preferences, Auphonic (quill/apps/converter_auphonic_storage.py; the
+    # rules are in quill/core/publish/auphonic_results.py). The most one upload
+    # may be, in whole gigabytes: Quill Converter's own guard, not a limit of
+    # Auphonic's, always 1 to 64. And where results are saved: "converter" (a
+    # folder named after the file inside the output folder), "beside" (beside the
+    # original file) or "custom" (auphonic_results_dir, a folder the person chose).
+    auphonic_upload_limit_gb: float = 8.0
+    auphonic_results: str = "converter"
+    auphonic_results_dir: str = ""
 
     def to_json(self) -> dict[str, Any]:
         data = asdict(self)
@@ -91,6 +100,12 @@ class ConverterSettings:
             elif isinstance(value, str):
                 setattr(out, item.name, value)
         out.custom_effects = _dsp_from_json(data.get("custom_effects"))
+        # Validated, not trusted: a limit outside 1 to 64 GB is clamped, and an
+        # unknown results choice is the Converter's own rule.
+        from quill.core.publish.auphonic_results import clamp_limit_gb, result_mode
+
+        out.auphonic_upload_limit_gb = clamp_limit_gb(out.auphonic_upload_limit_gb)
+        out.auphonic_results = result_mode(out.auphonic_results)
         return out
 
 

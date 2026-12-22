@@ -467,14 +467,17 @@
             "auphonic_format": "str",
             "auphonic_bitrate": "str",
             "auphonic_only_mine": "bool",
-            "auphonic_beta": "bool"
+            "auphonic_beta": "bool",
+            "auphonic_upload_limit_gb": "float",
+            "auphonic_results": "str",
+            "auphonic_results_dir": "str"
           }
         },
         "function:quill.core.converter_settings:save": "sha256:b3bac32b755d2a62",
         "constant:quill.core.converter_settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "2026-12-21: added auphonic_bitrate (str, default \"\", the format's default; a value the remembered format does not offer is read as \"\"); older builds ignore the unknown key (from_json keeps known fields only), so no bump."
+      "note": "2026-12-21: added auphonic_upload_limit_gb (float, default 8.0, clamped 1 to 64 on read), auphonic_results (str, default \"converter\"; an unknown value reads as the default) and auphonic_results_dir (str, default \"\"); also added auphonic_bitrate (str, default \"\", the format's default; a value the remembered format does not offer is read as \"\"); older builds ignore the unknown keys (from_json keeps known fields only), so no bump."
     },
     "inkwell.settings": {
       "current": 1,

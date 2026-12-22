@@ -26,6 +26,7 @@ from quill.core.publish import auphonic_video as video
 from quill.core.publish.auphonic_fields import FieldPlan
 from quill.core.publish.auphonic_options import CustomProcessing
 from quill.core.publish.auphonic_programme import ProgrammeInfo
+from quill.core.publish.auphonic_results import ResultsPlace
 from quill.core.publish.auphonic_sync import speaker_line
 from quill.core.publish.auphonic_tracks import (
     AuphonicTrackSettingsError,
@@ -176,6 +177,7 @@ def check_inputs(
     *,
     has_video: Callable[[Path], bool] | None = None,
     videos: bool = False,
+    limit: int | None = None,
 ) -> tuple[list[Path], list[Skipped]]:
     """Split *paths* into the files that may be sent and the ones that may not.
 
@@ -209,8 +211,8 @@ def check_inputs(
             reason = f"this does not send {kind}; convert it to WAV or FLAC first"
         elif _size(path) == 0:
             reason = "the file is empty"
-        elif video.too_large(_size(path)):
-            reason = video.too_large(_size(path))
+        elif video.too_large(_size(path), limit=limit):
+            reason = video.too_large(_size(path), limit=limit)
         elif not _readable(path):
             reason = "the file could not be read"
         elif not videos and has_video is not None and has_video(path):
@@ -423,18 +425,6 @@ def uploads_for(choices: AuphonicChoices, audio: list[tuple[str, Path]]) -> list
     return [*audio, (options.COVER_FIELD, Path(choices.cover))] if choices.cover else audio
 
 
-def folder_name(name: str) -> str:
-    """*name* as one safe folder name (never a path, never empty)."""
-    cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]', " ", name)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip(". ")
-    return cleaned[:120] or "Auphonic"
-
-
-def result_folder(dest: Path, name: str) -> Path:
-    """Where one production's results go: a folder named *name* inside *dest*."""
-    return dest / folder_name(name)
-
-
 # -- the confirmation -----------------------------------------------------------------
 
 
@@ -465,6 +455,7 @@ def confirmation_text(
     account: str = "",
     track_plan: MultitrackPlan | None = None,
     warnings: Iterable[str] = (),
+    place: ResultsPlace | None = None,
 ) -> str:
     """Everything that will happen, before anything is uploaded.
 
@@ -494,8 +485,7 @@ def confirmation_text(
         else:
             names = choices.tracks.ids if choices.tracks is not None else track_ids(eligible)
             lines += [f"  Track {n}: {name}" for n, name in enumerate(names, 1)]
-        folder = result_folder(dest, choices.title.strip())
-        where = f"The final mix is saved in {folder}."
+        where = (place or ResultsPlace()).words(dest, eligible, title=choices.title.strip())
         if choices.tracks_zip:
             where += " The processed tracks are unpacked into a new folder beside it."
         speakers = speaker_line(choices.tracks.ids if choices.tracks else track_ids(eligible))
@@ -505,7 +495,7 @@ def confirmation_text(
         noun = "production" if count == 1 else "productions"
         lines.append(f"{count} separate {noun}, one for each file, sent one at a time:")
         lines += [f"  {path.name}" for path in eligible]
-        where = f"Each file's results are saved in a folder named after it, inside {dest}."
+        where = (place or ResultsPlace()).words(dest, eligible)
     lines += ["", f"Preset: {preset}.", describe_processing(choices), *describe_details(choices)]
     lines.append(where)
     lines.append("Your original files are not changed, and no existing file is replaced.")
