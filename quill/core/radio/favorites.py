@@ -18,6 +18,7 @@ import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from quill.core.arrange_presentation import Presentation
 from quill.core.audio_enhance import clamp_eq_gain
 from quill.core.radio.models import RadioStation
 from quill.core.radio.natural_order import natural_key
@@ -167,6 +168,7 @@ class RadioFavoritesStore:
     #: store would wipe every favorite, so :func:`save_favorites` reads again
     #: first and keeps what is on disk.
     read_failed: bool = False
+    presentation: Presentation = field(default_factory=Presentation)
 
     def find(self, key: str) -> FavoriteStation | None:
         for favorite in self.favorites:
@@ -193,6 +195,8 @@ class RadioFavoritesStore:
     def remove(self, key: str) -> bool:
         before = len(self.favorites)
         self.favorites = [f for f in self.favorites if f.key != key]
+        if len(self.favorites) != before:
+            self.presentation = self.presentation.prune(f.key for f in self.favorites)
         return len(self.favorites) != before
 
     def clear(self) -> int:
@@ -206,6 +210,7 @@ class RadioFavoritesStore:
         """
         count = len(self.favorites)
         self.favorites = []
+        self.presentation = Presentation()
         return count
 
     def move(self, key: str, *, delta: int) -> bool:
@@ -430,6 +435,59 @@ class RadioFavoritesStore:
             result.extend(items)
         return result
 
+    def arrange_band(self, key: str, *, show_hidden: bool = False) -> tuple[str, ...]:
+        item = self.find(key)
+        if item is None:
+            return ()
+        keys = [f.key for f in self.favorites if f.folder == item.folder]
+        if len(set(keys)) != len(keys):
+            return ()
+        return self.presentation.rows.band(
+            self.presentation.project(keys, show_hidden=show_hidden), key
+        )
+
+    def move_arranged(self, key: str, position: int, *, show_hidden: bool = False) -> bool:
+        from dataclasses import replace
+
+        from quill.core.arrange import arrange
+
+        rows = self.arrange_band(key, show_hidden=show_hidden)
+        move = arrange(rows, key, position)
+        if move.changed:
+            if key in self.presentation.rows.pinned:
+                self.presentation = replace(
+                    self.presentation, rows=self.presentation.rows.save_band(move)
+                )
+            else:
+                # Only visible same-band slots move, retaining hidden and pinned entries.
+                by_key = {f.key: f for f in self.favorites if f.key in rows}
+                slots = [index for index, f in enumerate(self.favorites) if f.key in rows]
+                for index, station_id in zip(slots, move.order, strict=True):
+                    self.favorites[index] = by_key[station_id]
+        return move.changed
+
+    def arranged_favorites(
+        self,
+        sort: str = "manual",
+        folder_sorts: dict[str, str] | None = None,
+        *,
+        show_hidden: bool = False,
+    ) -> list[FavoriteStation]:
+        """Presentation only: pins stay within their folders and exports keep all stations."""
+        groups: dict[str, list[FavoriteStation]] = {}
+        for fav in self.favorites_in_display_order(sort, folder_sorts):
+            groups.setdefault(fav.folder, []).append(fav)
+        result: list[FavoriteStation] = []
+        for items in groups.values():
+            by_key = {f.key: f for f in items}
+            if len(by_key) != len(items):
+                result.extend(items)  # legacy duplicates cannot disappear
+                continue
+            result.extend(
+                by_key[key] for key in self.presentation.project(by_key, show_hidden=show_hidden)
+            )
+        return result
+
     def rename_folder(self, old: str, new: str) -> int:
         """Rename a folder everywhere it appears; returns entries touched.
 
@@ -509,6 +567,7 @@ def _parse_favorites(raw: object) -> RadioFavoritesStore:
     entries = raw.get("favorites") if isinstance(raw, dict) else None
     store = RadioFavoritesStore()
     if isinstance(raw, dict):
+        store.presentation = Presentation.read(raw.get("arrangement"))
         raw_folders = raw.get("folders")
         for path in raw_folders if isinstance(raw_folders, list) else []:
             if isinstance(path, str) and path.strip():
@@ -582,6 +641,7 @@ def _payload(store: RadioFavoritesStore) -> dict:
     """The JSON a favorites file holds for *store*."""
     return {
         "folders": list(store.folders),
+        "arrangement": store.presentation.write(),
         "favorites": [
             {
                 "station": favorite.station.to_dict(),

@@ -488,6 +488,12 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
                 wx.EVT_MENU, lambda _e, v=value: self._set_favorites_sort(v), id=item_id
             )
         view_menu.AppendSubMenu(sort_menu, "Sort &Favorites")
+        show_hidden_id = wx.NewIdRef()
+        view_menu.Append(show_hidden_id, "Show or Hide Hidden Stations")
+        self.frame.Bind(
+            wx.EVT_MENU, lambda _e: self._toggle_show_hidden_favorites(), id=show_hidden_id
+        )
+        self._keep_menu_ids(show_hidden_id)
         expand_id, collapse_id = wx.NewIdRef(), wx.NewIdRef()
         view_menu.Append(expand_id, "&Expand All Folders\tCtrl+Alt+E")
         view_menu.Append(collapse_id, "&Collapse All Folders\tCtrl+Alt+Shift+E")

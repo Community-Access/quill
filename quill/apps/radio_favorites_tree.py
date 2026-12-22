@@ -70,11 +70,21 @@ class RadioFavoritesTreeMixin:
         store, sort = self._radio_favorites, self._radio_history.favorites_sort
         folder_sorts = self._radio_history.folder_sort_orders
         marks = getattr(self, "_favorite_marks", None)
+        show_hidden = getattr(self, "_show_hidden_favorites", False)
+        favorites = store.arranged_favorites(sort, folder_sorts, show_hidden=show_hidden)
         shape = (
             list(store.folders_in_display_order(sort)),
             [
-                (f.key, f.folder, favorites_marks.label_for(marks, f.key, f.display_label))
-                for f in store.favorites_in_display_order(sort, folder_sorts)
+                (
+                    f.key,
+                    f.folder,
+                    favorites_marks.label_for(
+                        marks,
+                        f.key,
+                        store.presentation.label(f.key, f.display_label, show_hidden=show_hidden),
+                    ),
+                )
+                for f in favorites
             ],
         )
         selected = self._selected_tree_data()
@@ -108,10 +118,14 @@ class RadioFavoritesTreeMixin:
 
         for path in store.folders_in_display_order(sort):
             folder_item(path)
-        for favorite in store.favorites_in_display_order(sort, folder_sorts):
+        for favorite in favorites:
             # "(marked)" on a row marked for deleting (favorites_marks).
             label = favorites_marks.label_for(
-                getattr(self, "_favorite_marks", None), favorite.key, favorite.display_label
+                getattr(self, "_favorite_marks", None),
+                favorite.key,
+                store.presentation.label(
+                    favorite.key, favorite.display_label, show_hidden=show_hidden
+                ),
             )
             item = tree.AppendItem(folder_item(favorite.folder), label)
             tree.SetItemData(item, ("station", favorite.key))
@@ -239,6 +253,25 @@ class RadioFavoritesTreeMixin:
         if favorite is None:
             self._announce("Select a station to move it.")
             return
+        store = self._radio_favorites
+        if store.presentation.rows.pinned or store.presentation.hidden:
+            show_hidden = getattr(self, "_show_hidden_favorites", False)
+            rows = store.arrange_band(favorite.key, show_hidden=show_hidden)
+            if favorite.key not in rows:
+                self._announce("The folder changed. Choose the station again.")
+                return
+            position = rows.index(favorite.key) + 1 + delta
+            if not 1 <= position <= len(rows) or not store.move_arranged(
+                favorite.key, position, show_hidden=show_hidden
+            ):
+                self._announce("Already at the edge of its arrangement group.")
+                return
+            if favorite.key not in store.presentation.rows.pinned:
+                self._force_favorites_manual_order()
+            self._save_radio_favorites()
+            self._reload_favorites_tree(keep_key=favorite.key)
+            self._announce(f"{position} of {len(rows)} in its arrangement group.")
+            return
         folder_sort = self._radio_history.folder_sort_orders.get(
             favorite.folder, self._radio_history.favorites_sort
         )
@@ -272,26 +305,84 @@ class RadioFavoritesTreeMixin:
             self._announce("Select a station to move it.")
             return
         store = self._radio_favorites
-        rows = tuple(f.key for f in store.favorites if f.folder == favorite.folder)
+        show_hidden = getattr(self, "_show_hidden_favorites", False)
+        use_overlay = bool(store.presentation.rows.pinned or store.presentation.hidden)
+        rows = (
+            store.arrange_band(favorite.key, show_hidden=show_hidden)
+            if use_overlay
+            else tuple(f.key for f in store.favorites if f.folder == favorite.folder)
+        )
         if favorite.key not in rows or len(rows) != len(set(rows)):
             self._announce("The folder changed. Choose the station again.")
             return
         current = rows.index(favorite.key) + 1
-        position = choose_position(self.frame, f"{favorite.display_label} (manual order)", current, len(rows))
+        position = choose_position(
+            self.frame, f"{favorite.display_label} (manual order)", current, len(rows)
+        )
         if position is None:
             return
-        if self._radio_favorites is not store or rows != tuple(
-            f.key for f in store.favorites if f.folder == favorite.folder
-        ):
+        fresh = (
+            store.arrange_band(favorite.key, show_hidden=show_hidden)
+            if use_overlay
+            else tuple(f.key for f in store.favorites if f.folder == favorite.folder)
+        )
+        if self._radio_favorites is not store or rows != fresh:
             self._announce("The folder changed. Choose the station again.")
             return
-        if not store.move_to_position(favorite.key, position):
-            self._announce(f"{favorite.display_label} is already {current} of {len(rows)} in manual order.")
+        changed = (
+            store.move_arranged(favorite.key, position, show_hidden=show_hidden)
+            if use_overlay
+            else store.move_to_position(favorite.key, position)
+        )
+        if not changed:
+            self._announce(
+                f"{favorite.display_label} is already {current} of {len(rows)} in manual order."
+            )
             return
-        self._force_favorites_manual_order()
+        if favorite.key not in store.presentation.rows.pinned:
+            self._force_favorites_manual_order()
         self._save_radio_favorites()
         self._reload_favorites_tree(keep_key=favorite.key)
-        self._announce(f"{position} of {len(rows)} in manual order.")
+        self._announce(f"{position} of {len(rows)} in its arrangement group.")
+
+    def _toggle_favorite_pin(self) -> None:
+        favorite = self._selected_favorite()
+        if favorite is None:
+            self._announce("Select a station first.")
+            return
+        store = self._radio_favorites
+        if store.read_failed:
+            self._announce("Favorites must load before changing the arrangement.")
+            return
+        store.presentation = store.presentation.toggle_pin(favorite.key)
+        self._save_radio_favorites()
+        self._reload_favorites_tree(keep_key=favorite.key)
+        self._announce(
+            "Pinned to top." if favorite.key in store.presentation.rows.pinned else "Unpinned."
+        )
+
+    def _toggle_favorite_hidden(self) -> None:
+        favorite = self._selected_favorite()
+        if favorite is None:
+            self._announce("Select a station first.")
+            return
+        store = self._radio_favorites
+        if store.read_failed:
+            self._announce("Favorites must load before changing the arrangement.")
+            return
+        hidden = favorite.key not in store.presentation.hidden
+        store.presentation = store.presentation.set_hidden(favorite.key, hidden)
+        self._save_radio_favorites()
+        self._reload_favorites_tree(keep_key=favorite.key)
+        self._announce("Hidden from Favorites." if hidden else "Restored to Favorites.")
+
+    def _toggle_show_hidden_favorites(self) -> None:
+        self._show_hidden_favorites = not getattr(self, "_show_hidden_favorites", False)
+        self._reload_favorites_tree()
+        count = len(self._radio_favorites.presentation.hidden)
+        self._announce(
+            f"{count} hidden station(s) {'shown' if self._show_hidden_favorites else 'hidden'}."
+        )
 
     def _force_favorites_manual_order(self) -> None:
         """Switch favorites to manual sort WITHOUT rewriting the stored order.
@@ -320,6 +411,9 @@ class RadioFavoritesTreeMixin:
         entries: list[tuple[str, object]] = []
         if selected[0] == "station":
             favorite = self._selected_favorite()
+            if favorite is None:
+                menu.Destroy()
+                return
             playing = (
                 favorite is not None
                 and self._radio_controller.state.station is not None
@@ -337,6 +431,19 @@ class RadioFavoritesTreeMixin:
                 ("Move &Up\tAlt+Shift+Up", lambda: self._move_selected_favorite(-1)),
                 ("Move Dow&n\tAlt+Shift+Down", lambda: self._move_selected_favorite(1)),
                 ("Move to &Position...", self._move_favorite_to_position),
+                (
+                    "Unpin"
+                    if favorite.key in self._radio_favorites.presentation.rows.pinned
+                    else "Pin to Top",
+                    self._toggle_favorite_pin,
+                ),
+                (
+                    "Restore Hidden Station"
+                    if favorite.key in self._radio_favorites.presentation.hidden
+                    else "Hide from Favorites",
+                    self._toggle_favorite_hidden,
+                ),
+                ("Show or Hide Hidden Stations", self._toggle_show_hidden_favorites),
                 # "F&older"/"Fold&er": Move to Folder and New Folder both said
                 # &o, so one of the pair silently never answered its key.
                 ("Move to F&older...", self._on_tree_move_to_folder),
@@ -365,6 +472,7 @@ class RadioFavoritesTreeMixin:
                 ("&Delete Folder...", self._on_tree_remove),
                 ("New F&older...\tCtrl+Shift+E", self._on_new_folder),
                 ("Manage Fa&vorites...", self.open_manage_radio_favorites),
+                ("Show or Hide Hidden Stations", self._toggle_show_hidden_favorites),
             ]
         id_refs = []
         for label, handler in entries:
