@@ -1,184 +1,389 @@
 """Read public provider price tables for the scheduled check, without API keys.
 
-Inspired by the price check in Kelly Ford’s Image Description Toolkit.
+Inspired by the price check in Kelly Ford's Image Description Toolkit.
 
 The job only reads provider pages. Its JSON result is data for an isolated
-issue writer. A layout change or an ambiguous unit is an incomplete check.
+issue writer (``.github/workflows/model-prices.yml``).
+
+Every provider publishes its pricing page as Markdown, so that is what this
+reads -- the same tables a person sees, without the page script:
+
+* OpenAI and Claude: the page URL with ``.md`` appended (Markdown tables).
+* Gemini: the AI Studio pricing page with ``.md`` appended (one section per
+  model, each holding HTML tables; ``ai.google.dev`` redirects there).
+* ElevenLabs: the API pricing page asked for ``Accept: text/markdown`` (one
+  card per voice model, named for people rather than by model id).
+
+What counts, and what the workflow does with it:
+
+* A **difference** is real drift: a shipped rate that no longer matches the
+  published one, or a shipped model the provider no longer lists or marks
+  retired. Only differences open or update the issue.
+* A provider that **could not be read** is named with the reason (HTTP status,
+  a redirect, a missing section) and the others still compare. A shipped row
+  whose price cell is ambiguous is unchecked in the same way. None of that is
+  drift, so on its own it never writes an issue: it fails the run instead,
+  with a job summary saying what was not read.
+* **Notes** are worth a look but are not drift: models a provider lists that
+  QUILL does not ship, and the rough text tiers (approximate by design) that
+  differ from a published rate.
+
+Standard output carries the JSON only when there is something for the issue
+writer to do: differences to report, or a complete clean check that may close
+the issue. Nothing to do is an empty output, which the workflow skips.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
+from dataclasses import dataclass, field
 from html.parser import HTMLParser
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from quill.core.ai import cloud_tts, elevenlabs_tts, own_key_models, picture_cost
 
+# The pages a person reads, cited in the issue.
 SOURCES = {
-    "openai": "https://developers.openai.com/api/docs/pricing/",
+    "openai": "https://developers.openai.com/api/docs/pricing",
     "gemini": "https://ai.google.dev/gemini-api/docs/pricing",
     "claude": "https://platform.claude.com/docs/en/about-claude/pricing",
     "elevenlabs": "https://elevenlabs.io/pricing/api",
 }
+# The Markdown each of those pages is published as, which is what is read.
+READ_FROM = {
+    "openai": "https://developers.openai.com/api/docs/pricing.md",
+    "gemini": "https://aistudio.google.com/docs/pricing.md",
+    "claude": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+    "elevenlabs": "https://elevenlabs.io/pricing/api",
+}
 LIMIT = 8_000_000
+TIMEOUT = 25
+# A generic client name: no person, address or account goes in a request.
+USER_AGENT = "Mozilla/5.0 (compatible; quill-model-price-check/1.0)"
 MODEL = {
     "openai": r"(?:gpt-[0-9]|o[0-9])[a-z0-9.-]*",
     "gemini": r"gemini-[0-9][a-z0-9.-]*",
-    "claude": r"claude-(?:haiku|opus|sonnet)-[0-9][0-9-]*",
+    "claude": r"claude-[a-z]+-[0-9][0-9-]*",
     "elevenlabs": r"eleven_[a-z0-9_]+",
 }
+# ElevenLabs names its cards for people; these are the names each shipped model
+# goes by on the pricing page.
+ELEVENLABS_CARDS = {
+    "eleven_multilingual_v2": ("v2 multilingual", "multilingual v2"),
+    "eleven_flash_v2_5": ("flash / turbo", "flash v2.5", "flash"),
+}
+
+
+class Unreadable(Exception):
+    """The page was fetched but does not hold the table this reader expects."""
+
+
+@dataclass
+class Reading:
+    """What one provider's page says, before comparing it with the tables."""
+
+    prices: dict[str, tuple[float, ...]] = field(default_factory=dict)
+    unclear: dict[str, str] = field(default_factory=dict)
+    retired: set[str] = field(default_factory=set)
+    extra: list[str] = field(default_factory=list)  # listed under a non-id name
+
+    def add(self, name, price, why=""):
+        if name in self.retired:
+            return
+        if price is None:
+            self.unclear.setdefault(name, why or "its price cell could not be read")
+            return
+        known = self.prices.get(name)
+        if known is not None and known != price:
+            self.prices.pop(name)
+            self.unclear[name] = "listed twice with different prices"
+        elif name not in self.unclear:
+            self.prices[name] = price
+
+    def listed(self):
+        return set(self.prices) | set(self.unclear)
+
+
+# ---------------------------------------------------------------- fetching
 
 
 class SameSite(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if urlsplit(newurl).scheme != "https" or urlsplit(newurl).netloc != req.host:
-            raise ValueError("unexpected redirect")
+        target = urlsplit(newurl)
+        if target.scheme != "https" or target.netloc != req.host:
+            raise Unreadable(f"redirected to another site ({target.netloc}), not followed")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def fetch(url):
-    if url not in SOURCES.values():
+    if url not in READ_FROM.values():
         raise ValueError("unknown source")
-    with build_opener(SameSite).open(Request(url), timeout=25) as response:
+    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/markdown"})
+    with build_opener(SameSite).open(request, timeout=TIMEOUT) as response:
         data = response.read(LIMIT + 1)
-        if len(data) > LIMIT or response.status != 200:
-            raise ValueError("incomplete page")
+        if len(data) > LIMIT:
+            raise Unreadable("the page is larger than 8 MB")
+        kind = response.headers.get("Content-Type", "")
+        if "markdown" not in kind:
+            raise Unreadable(f"served {kind or 'no content type'}, not Markdown")
         return data.decode("utf-8")
 
 
-class Tables(HTMLParser):
-    """Keep rows attached to their table and closest heading, never page-wide prices."""
-
-    def __init__(self):
-        super().__init__()
-        self.tables = []
-        self.headings = {}
-        self.tag = ""
-        self.parts = []
-        self.rows = []
-        self.row = []
-        self.hidden = False
-
-    def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style"):
-            self.hidden = True
-        elif tag in ("h1", "h2", "h3", "h4", "td", "th", "caption", "p", "code") and not self.tag:
-            self.tag = tag
-            self.parts = []
-        elif tag == "table":
-            self.rows = []
-        elif tag == "tr":
-            self.row = []
-
-    def handle_data(self, data):
-        if self.tag and not self.hidden:
-            self.parts.append(data)
-
-    def handle_endtag(self, tag):
-        if tag in ("script", "style"):
-            self.hidden = False
-        if tag == self.tag:
-            value = " ".join("".join(self.parts).lower().split())
-            if tag in ("td", "th"):
-                self.row.append(value)
-            elif tag.startswith("h"):
-                self.headings = {k: v for k, v in self.headings.items() if k < tag}
-                self.headings[tag] = value
-            elif (
-                tag == "caption"
-                or re.search(r"per (?:1m|million) tokens", value)
-                or re.fullmatch(MODEL["gemini"], value)
-            ):
-                self.headings[tag] = value
-            self.tag = ""
-        elif tag == "tr" and self.row:
-            self.rows.append(self.row)
-        elif tag == "table" and self.rows:
-            self.tables.append((" ".join(self.headings.values()), self.rows))
-            for key in ("caption", "code", "p"):
-                self.headings.pop(key, None)
-            self.rows = []
+def reason(exc):
+    """One plain sentence fragment saying why a provider could not be read."""
+    if isinstance(exc, HTTPError):
+        return f"HTTP {exc.code} {exc.reason}".strip()
+    if isinstance(exc, TimeoutError):
+        return f"no answer within {TIMEOUT} seconds"
+    if isinstance(exc, URLError):
+        return f"network error ({exc.reason})"
+    if isinstance(exc, Unreadable):
+        return str(exc)
+    if isinstance(exc, UnicodeDecodeError):
+        return "the page is not UTF-8 text"
+    return f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
 
 
-def money(cell):
-    match = re.fullmatch(
-        r"\$([0-9]+(?:\.[0-9]+)?)(?:\s*(?:/\s*mtok|"
-        r"per (?:million|1m) tokens|\(text(?:, image)?\)))?",
-        cell,
-    )
+# ---------------------------------------------------------------- Markdown
+
+
+def clean(cell):
+    """Cell text without footnote marks, link targets or emphasis, lowercased."""
+    cell = re.sub(r"<sup>.*?</sup>", "", cell)
+    cell = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell)
+    cell = re.sub(r"<[^>]+>", " ", cell).replace("**", "").replace("`", "")
+    return " ".join(cell.lower().split())
+
+
+def sections(text, level):
+    """``(heading, body)`` for each heading of exactly *level* ``#`` marks."""
+    marker = re.compile(rf"^{'#' * level} (.+?)\s*$", re.MULTILINE)
+    found = list(marker.finditer(text))
+    for i, match in enumerate(found):
+        end = found[i + 1].start() if i + 1 < len(found) else len(text)
+        yield clean(re.sub(r"\{#[^}]*\}", "", match[1])), text[match.end() : end]
+
+
+def pipe_tables(text):
+    """Each Markdown pipe table in *text* as ``[header, *rows]`` of clean cells."""
+    tables, rows = [], []
+    for line in [*text.splitlines(), ""]:
+        line = line.strip()
+        if line.startswith("|") and line.endswith("|"):
+            cells = [clean(c) for c in re.split(r"(?<!\\)\|", line[1:-1])]
+            if not all(re.fullmatch(r":?-+:?", c) for c in cells):
+                rows.append(cells)
+        elif rows:
+            tables.append(rows)
+            rows = []
+    return tables
+
+
+def column(header, pattern):
+    hits = [i for i, h in enumerate(header) if re.fullmatch(pattern, h)]
+    return hits[0] if len(hits) == 1 else None
+
+
+def money(cell, unit=""):
+    """A single dollar amount, optionally followed by *unit*; else None."""
+    match = re.fullmatch(rf"\$([0-9]+(?:\.[0-9]+)?)\s*{unit}", cell)
     return float(match[1]) if match else None
 
 
-def rates(provider, page):
-    parser = Tables()
-    parser.feed(page)
-    parser.close()
-    found = {}
-    for heading, rows in parser.tables:
-        header, *body = rows
-        context = " ".join([heading, *header])
-        if re.search(r"\b(?:batch|priority|flex|long context|fine-tuning)\b", context):
+def without_note(name):
+    return re.sub(r"\s*\([^)]*\)", "", name).strip()
+
+
+def read_openai(page):
+    standard = [body for title, body in sections(page, 3) if title == "standard pricing data"]
+    if len(standard) != 1:
+        raise Unreadable(f"expected one 'Standard pricing data' section, found {len(standard)}")
+    unit_text = clean(page[: page.find(standard[0])][-3000:])
+    if "per 1m tokens" not in unit_text:
+        raise Unreadable("the standard prices no longer say they are per 1M tokens")
+    reading = Reading()
+    for header, *rows in pipe_tables(standard[0]):
+        if header[0] != "model":
             continue
-        if provider == "elevenlabs":
-            columns = [
-                i
-                for i, h in enumerate(header)
-                if re.fullmatch(r"(?:price|cost) per 1,?000 characters", h)
-            ]
-            if len(columns) != 1:
-                continue
-        else:
-            columns = []
-            for kind in ("input", "output"):
-                hits = [
-                    i
-                    for i, h in enumerate(header)
-                    if re.fullmatch(
-                        rf"(?:base )?{kind}(?: tokens?)?(?: price)?(?: per (?:1m|million) tokens)?",
-                        h,
-                    )
-                ]
-                if len(hits) == 1:
-                    columns.append(hits[0])
-            if provider == "gemini" and not columns:
-                paid = [i for i, h in enumerate(header) if h.startswith("paid tier")]
-                models = re.findall(MODEL[provider], heading)
-                if len(paid) != 1 or len(set(models)) != 1:
-                    continue
-                prices = [
-                    r
-                    for r in body
-                    if r[0] in ("input price", "output price") and len(r) == len(header)
-                ]
-                if len(prices) != 2 or len({r[0] for r in prices}) != 2:
-                    continue
-                body = [[models[0], *(r[paid[0]] for r in sorted(prices))]]
-                header = ["model", "input", "output"]
-                columns = [1, 2]
-            if len(columns) != 2:
-                continue
-        for row in body:
+        cols = [column(header, rf"(?:short context )?{kind}") for kind in ("input", "output")]
+        if None in cols:
+            continue
+        for row in rows:
             if len(row) != len(header):
                 continue
-            name = row[0]
-            if provider == "claude":
-                name = name.replace(" ", "-").replace(".", "-")
-            if not re.fullmatch(MODEL[provider], name):
+            name = without_note(row[0])
+            if re.fullmatch(MODEL["openai"], name):
+                cells = [money(row[i]) for i in cols]
+                reading.add(name, None if None in cells else tuple(cells))
+    if not reading.listed():
+        raise Unreadable("the standard section has no table with Model, Input and Output columns")
+    return reading
+
+
+def read_claude(page):
+    found = [body for title, body in sections(page, 2) if title == "model pricing"]
+    if len(found) != 1:
+        raise Unreadable(f"expected one 'Model pricing' section, found {len(found)}")
+    reading = Reading()
+    for header, *rows in pipe_tables(found[0]):
+        cols = [
+            column(header, r"(?:base )?input tokens"),
+            column(header, r"output tokens"),
+        ]
+        if header[0] != "model" or None in cols:
+            continue
+        for row in rows:
+            if len(row) != len(header):
                 continue
-            cells = [row[i] for i in columns]
-            if provider != "elevenlabs" and not (
-                re.search(r"(?:1m|million) tokens", context) or all("mtok" in x for x in cells)
-            ):
+            match = re.match(r"claude ([a-z]+) ([0-9]+(?:\.[0-9]+)?)\b", row[0])
+            if not match:
                 continue
-            found.setdefault(name, set()).add(tuple(money(c) for c in cells))
-    return {
-        name: next(iter(values))
-        for name, values in found.items()
-        if len(values) == 1 and None not in next(iter(values))
-    }
+            name = f"claude-{match[1]}-{match[2].replace('.', '-')}"
+            note = " ".join(re.findall(r"\(([^)]*)\)", row[0]))
+            if "retired" in note or "deprecated" in note:
+                reading.prices.pop(name, None)
+                reading.retired.add(name)
+            elif re.search(r"\bover [0-9,]+ tokens", note):
+                continue  # the long-prompt rate; the standard row says "up to"
+            else:
+                cells = [money(row[i], r"/\s*mtok") for i in cols]
+                reading.add(name, None if None in cells else tuple(cells))
+    if not reading.listed() and not reading.retired:
+        raise Unreadable("no table with Model, Base input tokens and Output tokens columns")
+    return reading
+
+
+class CellTable(HTMLParser):
+    """An HTML table's rows, each cell a list of its non-empty lines."""
+
+    def __init__(self):
+        super().__init__()
+        self.rows, self.cell = [], None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.rows.append([])
+        elif tag in ("td", "th"):
+            self.cell = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cell is not None and self.rows:
+            lines = "".join(self.cell).splitlines()
+            self.rows[-1].append([x for x in (clean(line) for line in lines) if x])
+            self.cell = None
+
+
+def gemini_cell(lines):
+    """The one standard rate in a Gemini paid-tier cell, or None if unclear.
+
+    A cell can hold several lines: a rate per modality (text is the one the
+    tables carry), a short- and a long-prompt rate (short is standard), and a
+    rate now and one starting on a later date (the later one is what the
+    tables plan for). Anything still ambiguous after that is None.
+    """
+    rates = []
+    for line in lines:
+        match = re.match(r"\$([0-9]+(?:\.[0-9]+)?)\b(.*)", line)
+        if match and "equivalent to" not in line and "storage" not in line:
+            rates.append((float(match[1]), match[2]))
+    if any("prompts" in rest for _, rest in rates):
+        rates = [r for r in rates if re.search(r"prompts (?:<=|up to)", r[1])]
+    if any("text" in rest for _, rest in rates):
+        rates = [r for r in rates if "text" in r[1]]
+    if any("starting" in rest for _, rest in rates):
+        rates = [r for r in rates if "starting" in r[1]][-1:]
+    values = {value for value, _ in rates}
+    return values.pop() if len(values) == 1 else None
+
+
+def read_gemini(page):
+    reading = Reading()
+    for _, body in sections(page, 2):
+        head = body.split("<table", 1)[0]
+        names = set(re.findall(rf"`({MODEL['gemini']})`", head))
+        if not names:
+            continue
+        # Each table with the line above it: "Standard", "Batch", "Flex" ...
+        tables = re.findall(r"(\S[^\n]*)\n\s*<table>(.*?)</table>", body, re.DOTALL)
+        standard = [html for label, html in tables if clean(label) == "standard"]
+        if not standard and len(tables) == 1:
+            standard = [tables[0][1]]
+        price, why = gemini_rates(standard)
+        for name in names:
+            reading.add(name, price, why)
+    if not reading.listed():
+        raise Unreadable("no model section names a gemini model id before its price table")
+    return reading
+
+
+def gemini_rates(tables):
+    if len(tables) != 1:
+        return None, f"expected one Standard price table, found {len(tables)}"
+    parser = CellTable()
+    parser.feed(tables[0])
+    first, *rows = parser.rows or [[]]
+    header = [" ".join(cell) for cell in first]
+    paid = column(header, r"paid tier.*")
+    if paid is None or "per 1m tokens" not in header[paid]:
+        return None, "the Standard table has no paid tier column priced per 1M tokens"
+    cells = {}
+    for row in rows:
+        label = " ".join(row[0]) if row else ""
+        for kind in ("input", "output"):
+            if label.startswith(f"{kind} price") and len(row) == len(header):
+                cells.setdefault(kind, []).append(row[paid])
+    if sorted(cells) != ["input", "output"] or any(len(v) != 1 for v in cells.values()):
+        return None, "the Standard table has no single input and output price row"
+    rates = (gemini_cell(cells["input"][0]), gemini_cell(cells["output"][0]))
+    if None in rates:
+        return None, "its input or output price cell is ambiguous"
+    return rates, ""
+
+
+def read_elevenlabs(page):
+    cards = {}
+    for title, body in sections(page, 3):
+        lines = [clean(line) for line in body.splitlines() if line.strip()]
+        if "text to speech" not in lines:
+            continue
+        rates = [
+            money(lines[i])
+            for i in range(len(lines) - 1)
+            if lines[i + 1] == "price per 1k characters"
+        ]
+        if rates:
+            cards[title] = rates[0] if len(rates) == 1 else None
+    if not cards:
+        raise Unreadable("no text to speech card with a price per 1K characters")
+    reading = Reading()
+    for name, aliases in ELEVENLABS_CARDS.items():
+        hits = [cards[a] for a in aliases if a in cards]
+        if hits:
+            price = hits[0]
+            reading.add(name, None if price is None else (price,))
+    names = {a for aliases in ELEVENLABS_CARDS.values() for a in aliases}
+    reading.extra = sorted(set(cards) - names)
+    return reading
+
+
+READERS = {
+    "openai": read_openai,
+    "gemini": read_gemini,
+    "claude": read_claude,
+    "elevenlabs": read_elevenlabs,
+}
+
+
+# ---------------------------------------------------------------- comparing
 
 
 def pair(price):
@@ -198,50 +403,106 @@ def shipped():
 
 
 def check(read):
-    changes = []
-    unchecked = []
+    changes, unchecked, notes = [], [], []
     checked = 0
+    read_ok = []
     for provider, expected in shipped().items():
         try:
-            live = rates(provider, read(SOURCES[provider]))
+            live = READERS[provider](read(READ_FROM[provider]))
         except Exception as exc:
-            unchecked.append(f"{provider} fetch or parse failed ({type(exc).__name__}).")
+            unchecked.append(f"{provider} could not be read: {reason(exc)}.")
             continue
-        if not live:
-            unchecked.append(f"{provider} has no readable standard price rows.")
-            continue
-        for name in sorted(expected.keys() - live.keys()):
+        known = expected.keys() & (live.listed() | live.retired)
+        if len(known) * 2 < len(expected):
             unchecked.append(
-                f"{provider} {name} missing or ambiguous. Check availability and units."
+                f"{provider} could not be read: only {len(known)} of the {len(expected)} "
+                "shipped models were found, so the page layout has probably changed."
             )
-        for name, price in sorted(live.items()):
-            if name not in expected:
-                changes.append(f"{provider} {name} appears on the provider list. Review coverage.")
-            else:
+            continue
+        read_ok.append(provider)
+        for name in sorted(expected):
+            if name in live.prices:
                 checked += 1
-                if expected[name] != price:
+                if expected[name] != live.prices[name]:
                     table = "picture" if name in picture_cost.PRICES.get(provider, {}) else "speech"
                     changes.append(
-                        f"{provider} {name} {table} rates {expected[name]} vs published {price}."
+                        f"{provider} {name} {table} rates {expected[name]} "
+                        f"vs published {live.prices[name]}."
                     )
+            elif name in live.unclear:
+                unchecked.append(f"{provider} {name} not compared: {live.unclear[name]}.")
+            elif name in live.retired:
+                changes.append(f"{provider} {name} is marked retired on the price page.")
+            else:
+                changes.append(
+                    f"{provider} {name} is no longer on the price page. "
+                    "Check whether it was renamed or retired."
+                )
+        extra = sorted(live.listed() - expected.keys()) + live.extra
+        if extra:
+            notes.append(f"{provider} lists models QUILL does not ship: {', '.join(extra)}.")
+        for name, price in sorted(live.prices.items()):
             if provider in ("openai", "gemini") and name in own_key_models.usable([name], provider):
                 tier = pair(own_key_models.estimate_for(name, provider))
                 if tier != price:
-                    changes.append(f"{provider} {name} rough tier {tier} vs published {price}.")
-    return {"checked": checked, "changes": changes, "unchecked": unchecked}
+                    notes.append(f"{provider} {name} rough tier {tier} vs published {price}.")
+    return {
+        "checked": checked,
+        "changes": changes,
+        "unchecked": unchecked,
+        "notes": notes,
+        "read": read_ok,
+    }
 
 
 def decision(report, exists):
-    if report["changes"] or report["unchecked"] or not report["checked"]:
+    """What the issue writer should do: create, update, close or none."""
+    if report["changes"]:
         return "update" if exists else "create"
-    return "close" if exists else "none"
+    if not report["unchecked"] and report["checked"]:
+        return "close" if exists else "none"
+    return "none"  # nothing new to say; an incomplete check never closes
 
 
-def main(read=fetch, out=sys.stdout):
+def summary(report):
+    """The run's own account, for the job summary and the log."""
+    lines = [
+        "## Weekly model and price check",
+        "",
+        f"Read {len(report['read'])} of {len(READ_FROM)} providers "
+        f"({', '.join(report['read']) or 'none'}); compared {report['checked']} shipped rows.",
+        "",
+    ]
+    for title, key in (
+        ("Could not read or compare", "unchecked"),
+        ("Differences", "changes"),
+        ("Notes (not drift)", "notes"),
+    ):
+        if report[key]:
+            lines += [f"### {title}", "", *(f"- {x}" for x in report[key]), ""]
+    if report["changes"]:
+        lines.append("Differences found, so the review issue is written.")
+    elif not report["read"]:
+        lines.append("No provider could be read, so nothing was compared and no issue is written.")
+    elif report["unchecked"]:
+        lines.append("No differences in what could be read. No issue is written; rerun later.")
+    else:
+        lines.append("Every shipped row matches its published rate.")
+    return "\n".join(lines) + "\n"
+
+
+def main(read=fetch, out=sys.stdout, log=sys.stderr):
     report = check(read)
     report["clean"] = decision(report, True) == "close"
     report["sources"] = SOURCES
-    print(json.dumps(report, ensure_ascii=True), file=out)
+    text = summary(report)
+    print(text, file=log)
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(text)
+    if report["changes"] or report["clean"]:
+        print(json.dumps(report, ensure_ascii=True), file=out)
     return int(bool(report["unchecked"]) or not report["checked"])
 
 
