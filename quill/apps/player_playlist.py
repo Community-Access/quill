@@ -522,12 +522,30 @@ class PlayerPlaylistMixin:
     # -- the Book Library (Alt+L): a LibriVox book is a Playlist of sections
 
     def _on_open_library(self, _event: Any = None) -> None:
+        import json
+
         import wx
 
         from quill.core.media import librivox
         from quill.ui.media.library_dialog import LibraryDialog
+        from quill.ui.media.output_device_apps import (
+            MEDIA_PLAYER_PREFS,
+            read_device_pref,
+            save_device_pref,
+        )
 
-        dialog = LibraryDialog(self.frame, search_fn=lambda q: librivox.search(q))
+        try:
+            raw = json.loads(read_device_pref(MEDIA_PLAYER_PREFS, "librivox_views") or "{}")
+        except (TypeError, ValueError):
+            raw = {}
+        dialog = LibraryDialog(
+            self.frame,
+            search_fn=lambda q: librivox.search(q),
+            views=ViewCollection.read(raw),
+            save_views=lambda views: save_device_pref(
+                MEDIA_PLAYER_PREFS, "librivox_views", json.dumps(views.write())
+            ),
+        )
         try:
             if self._show_modal_dialog(dialog, "Book Library") == wx.ID_OK:
                 book = dialog.selected_book()

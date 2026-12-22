@@ -6,7 +6,7 @@ removal from the store; a pin is an overlay and does not rewrite normal sorting.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 
 from quill.core.arrange import ListState
@@ -143,3 +143,11 @@ class ViewCollection:
     def restore(self, name: str) -> ViewCollection:
         view = next((v for k, v in self.saved if k == name), None)
         return replace(self, active=view) if view is not None else self
+
+
+def project_items[T](items: list[T], view: NamedView, key: Callable[[T], str]) -> list[T]:
+    """Project search results by provider-owned stable IDs. Never collapse duplicates."""
+    values = {key(item): item for item in items}
+    if "" in values or len(values) != len(items):
+        return items
+    return [values[k] for k in view.presentation.project(values, show_hidden=view.show_hidden)]

@@ -160,3 +160,21 @@ def test_radio_named_views_preserve_station_metadata_and_roundtrip(tmp_path):
         .active.label("b", fresh.find("b").display_label)
         .startswith("My station")
     )
+
+
+def test_library_results_project_distinct_provider_ids_without_losing_duplicates():
+    from dataclasses import replace
+
+    from quill.core.arrange_presentation import NamedView, project_items
+    from quill.core.media.librivox import LibriVoxBook
+
+    books = [LibriVoxBook("1", "Same"), LibriVoxBook("2", "Same"), LibriVoxBook("3", "Third")]
+    view = NamedView()
+    view = replace(view, presentation=view.presentation.toggle_pin("3").set_hidden("1", True))
+    assert [b.book_id for b in project_items(books, view, lambda b: b.book_id)] == ["3", "2"]
+    assert [
+        b.book_id
+        for b in project_items(books, replace(view, show_hidden=True), lambda b: b.book_id)
+    ] == ["3", "1", "2"]
+    duplicate = books + [books[0]]
+    assert project_items(duplicate, view, lambda b: b.book_id) == duplicate
