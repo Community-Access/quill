@@ -18,7 +18,6 @@ TLS, bounded timeouts) — see ``quill/tools/network_egress_audit.py``. wx-free,
 from __future__ import annotations
 
 import json
-import math
 import os
 import ssl
 import urllib.error
@@ -33,6 +32,9 @@ from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net_read import read_capped
 from quill.core.publish.auphonic_preset_filter import supplied_flag
+from quill.core.publish.auphonic_response import credit_number as credit_number
+from quill.core.publish.auphonic_response import is_result_url as is_result_url
+from quill.core.publish.auphonic_response import status_number as status_number
 from quill.core.publish.auphonic_sync import production_notices
 from quill.core.safe_redirect import keep_credentials_here
 
@@ -285,30 +287,6 @@ def list_presets(token: str) -> list[Preset]:
     return presets
 
 
-def credit_number(value: object) -> float | None:
-    """A reported nonnegative finite number, or unknown (not zero)."""
-    if value is None or isinstance(value, bool) or value == "":
-        return None
-    try:
-        number = float(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError, OverflowError):
-        return None
-    return number if math.isfinite(number) and number >= 0 else None
-
-
-def status_number(value: object) -> int:
-    """Preserve zero (draft); never coerce malformed numbers into Done."""
-    if isinstance(value, bool):
-        return -1
-    try:
-        number = int(value)  # type: ignore[call-overload]
-    except (TypeError, ValueError, OverflowError):
-        return -1
-    if isinstance(value, float) and value != number:
-        return -1
-    return number
-
-
 def account_info(token: str) -> AccountInfo:
     """The account's username and remaining credits (shown before submitting)."""
     data = _json(f"{API_BASE}/user.json", token)
@@ -521,8 +499,6 @@ _TEXT_RESULT_ENDINGS = frozenset({"srt", "vtt", "webvtt", "txt", "html", "chapte
 #: The zip of processed tracks (UNVERIFIED names); see auphonic_track_zip.
 TRACKS_FORMAT = "tracks"
 _TRACKS_ENDINGS = frozenset({"flac.zip", "wav.zip", "zip"})
-#: The host every result is downloaded from.
-_RESULT_HOST = "auphonic.com"
 
 
 def _check_uuid(production_uuid: str) -> str:
@@ -572,26 +548,6 @@ def upload_input(
 def start_created(token: str, production_uuid: str) -> None:
     """Start a production made by :func:`create_production` (credits are used now)."""
     _json(f"{API_BASE}/production/{_check_uuid(production_uuid)}/start.json", token, data=b"")
-
-
-def is_result_url(url: str) -> bool:
-    """True for an HTTPS address on Auphonic's own host -- the only place
-    Quill Converter downloads a result from."""
-    from urllib.parse import urlsplit
-
-    try:
-        parts = urlsplit(url)
-        host = (parts.hostname or "").lower()
-        port = parts.port
-    except ValueError:
-        return False
-    return (
-        parts.scheme == "https"
-        and parts.username is None
-        and parts.password is None
-        and port in (None, 443)
-        and (host == _RESULT_HOST or host.endswith("." + _RESULT_HOST))
-    )
 
 
 def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:

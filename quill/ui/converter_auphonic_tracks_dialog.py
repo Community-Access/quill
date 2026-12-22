@@ -36,70 +36,26 @@ from quill.core.publish import auphonic_tracks as tracks_mod
 from quill.core.publish.auphonic_plan import ACCEPTED_EXTENSIONS, check_inputs
 from quill.core.publish.auphonic_track_edit import (
     FIELDS,
-    NOT_CHOSEN,
     Field,
     TrackEditor,
     parse_offset,
 )
 from quill.core.publish.auphonic_tracks import MasterSettings
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.converter_auphonic_track_controls import (
+    _changed,
+    _choice,
+    _label,
+    _ok_cancel,
+    _place,
+    _value,
+)
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 
 TRACKS_TITLE = "Multitrack Tracks"
 SETTINGS_TITLE = "Track Settings"
 MIX_TITLE = "Final Mix Settings"
-
-
-def _label(parent: wx.Window, root: wx.BoxSizer, label: str) -> None:
-    """The label goes in first, so it comes before its control in tab order."""
-    root.Add(wx.StaticText(parent, label=label), 0, wx.LEFT | wx.TOP, 8)
-
-
-def _place(root: wx.BoxSizer, control: wx.Window) -> None:
-    root.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-
-
-def _choice(
-    parent: wx.Window,
-    root: wx.BoxSizer,
-    label: str,
-    name: str,
-    table: Sequence[tuple[object, str]],
-    value: object,
-    help_text: str,
-) -> wx.Choice:
-    """A labelled choice whose first entry is "not chosen"; ``.keys`` holds the values."""
-    _label(parent, root, label)
-    control = wx.Choice(parent, choices=[NOT_CHOSEN] + [words for _key, words in table])
-    keys: list[object] = [None] + [key for key, _words in table]
-    control.SetSelection(keys.index(value) if value in keys else 0)
-    control.keys = keys  # type: ignore[attr-defined]
-    control.start = control.GetSelection()  # type: ignore[attr-defined]
-    set_accessible_name(control, name)
-    control.SetHelpText(help_text)
-    _place(root, control)
-    return control
-
-
-def _value(control: wx.Choice) -> object:
-    keys = control.keys  # type: ignore[attr-defined]
-    return keys[max(0, control.GetSelection())]
-
-
-def _changed(control: wx.Choice) -> bool:
-    return bool(control.GetSelection() != control.start)  # type: ignore[attr-defined]
-
-
-def _ok_cancel(dialog: wx.Dialog, root: wx.BoxSizer, ok_help: str) -> None:
-    root.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL | wx.EXPAND, 8)
-    for button_id, text in (
-        (wx.ID_OK, ok_help),
-        (wx.ID_CANCEL, "Closes without changing anything."),
-    ):
-        button = dialog.FindWindow(button_id)
-        if button is not None:
-            button.SetHelpText(text)
 
 
 class AuphonicTrackSettingsDialog(wx.Dialog):
@@ -123,20 +79,34 @@ class AuphonicTrackSettingsDialog(wx.Dialog):
                 f"{count} tracks; the others keep each track's own value."
             )
         root.Add(wx.StaticText(self, label=intro), 0, wx.ALL, 8)
+        panel = wx.ScrolledWindow(self, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
+        panel.SetScrollRate(0, 12)
+        field_root = wx.BoxSizer(wx.VERTICAL)
         self._controls: dict[str, wx.Window] = {}
         for item in FIELDS:
             if item.choices is None:
-                self._controls[item.key] = self._offset_row(root, item, shown.get(item.key))
+                self._controls[item.key] = self._offset_row(
+                    panel, field_root, item, shown.get(item.key)
+                )
             else:
                 self._controls[item.key] = _choice(
-                    self,
-                    root,
+                    panel,
+                    field_root,
                     item.label,
                     item.name,
                     item.choices,
                     shown.get(item.key),
                     item.help,
                 )
+        panel.SetSizer(field_root)
+        panel.FitInside()
+        display = wx.GetClientDisplayRect()
+        preferred = dip_size(self, 550, 450)
+        panel.SetMinSize((
+            min(preferred.width, display.width - 40),
+            min(preferred.height, display.height // 2),
+        ))
+        root.Add(panel, 1, wx.EXPAND | wx.ALL, 8)
         _ok_cancel(
             self,
             root,
@@ -153,10 +123,12 @@ class AuphonicTrackSettingsDialog(wx.Dialog):
         first = self._controls[FIELDS[0].key]
         first.SetFocus()
 
-    def _offset_row(self, root: wx.BoxSizer, item: Field, value: object) -> wx.TextCtrl:
-        _label(self, root, item.label)
+    def _offset_row(
+        self, parent: wx.Window, root: wx.BoxSizer, item: Field, value: object
+    ) -> wx.TextCtrl:
+        _label(parent, root, item.label)
         text = "" if value is None else f"{float(value):g}"  # type: ignore[arg-type]
-        control = wx.TextCtrl(self, value=text)
+        control = wx.TextCtrl(parent, value=text)
         control.start = text  # type: ignore[attr-defined]
         set_accessible_name(control, item.name)
         control.SetHelpText(item.help)

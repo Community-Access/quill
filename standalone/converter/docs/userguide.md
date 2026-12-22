@@ -1301,8 +1301,14 @@ more than one track with Control+Arrow and Control+Space.
   **Role in the mix** (Automatic, Foreground, Background, Ducking background,
   Unchanged), **Track gain**, **Background gain** and **Ducking fade time**
   (for background and ducking tracks only), **Compression**, **Leveler
-  strength**, **Denoising**, **Speech or music**, **Pan** and **Start offset in
-  seconds**. Every choice begins with **Not chosen**, which sends nothing and
+  strength**, **Noise method**, **Voice filtering**, **Filtering method**,
+  **Noise reduction amount**, **Breath reduction**, **Hum frequency** and
+  **Hum reduction amount**, **Loop and trim**, **Keep start offset when syncing**,
+  **Speech or music**, **Pan** and **Start offset in seconds**. The advanced
+  choices are validated against the surrounding settings; for example, breath
+  reduction requires a compatible noise method. Studio Voice (beta) remains
+  available through Presets and Audition with its separate consent. Every choice
+  begins with **Not chosen**, which sends nothing and
   leaves the preset or Auphonic to decide. When more than one track is
   selected, the window shows the values of the first one selected, and
   **only the settings you change are applied to all of the selected tracks**.

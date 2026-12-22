@@ -19,6 +19,13 @@ video to sound and video to video, on your own computer. The app was first
 built in July 2026 as an audio converter; that build was never published, and
 everything it had is part of 1.0.0, along with everything below.
 
+### Added in the latest testing build (2026-12-22)
+
+- Advanced per-track Auphonic beta controls expose supported filtering, noise,
+  breath and hum settings, loop/trim and keep-offset. Multi-edit keeps untouched
+  settings. Account and production displays distinguish unreported credits and
+  status; short or untrusted result downloads are refused.
+
 ### Added in the latest testing build (2026-12-21)
 
 - **You choose where Auphonic (beta) results are saved, and how large an upload

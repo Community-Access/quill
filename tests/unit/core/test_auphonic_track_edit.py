@@ -152,10 +152,12 @@ def test_every_field_offers_only_values_the_data_model_accepts(tmp_path: Path) -
         for value, _words in item.choices:
             editor = _editor(tmp_path, "a.wav", "b.wav")
             editor.apply_changes([0], {"role": "ducking"})  # so background-only fields apply
+            if item.key in {"denoise_amount", "breath_amount", "hum_frequency", "hum_amount"}:
+                editor.apply_changes([0], {"denoise": "dynamic"})
             editor.apply_changes([0], {item.key: value})
             if item.key == "denoise":
                 continue  # a method without a name is checked below
-            assert editor.plans[0].settings.problems() == [], (item.key, value)
+            assert editor.plans[0].settings.problems(sync_tracks=True) == [], (item.key, value)
             assert item.read(editor.plans[0].settings) == value
 
 
@@ -331,3 +333,26 @@ def test_without_an_editor_the_old_multitrack_path_is_unchanged(
         {"type": "multitrack", "id": "a"},
         {"type": "multitrack", "id": "b"},
     ]
+
+
+def test_advanced_track_fields_are_independent_and_sent(tmp_path):
+    editor = _editor(tmp_path, "a.wav", "b.wav")
+    editor.apply_changes(
+        [0],
+        {
+            "denoise": "dynamic",
+            "breath_amount": 12,
+            "hum_frequency": 60,
+            "hum_amount": 9,
+            "denoise_amount": 6,
+        },
+    )
+    editor.apply_changes([1], {"filtering": True, "filter_method": "hipfilter", "loop_trim": True})
+    first, second = [p.settings.algorithms() for p in editor.plans]
+    assert first["debreathamount"] == 12 and first["dehum"] == 60
+    assert first["dehumamount"] == 9 and first["denoiseamount"] == 6
+    assert second["filtering"] is True and second["filtermethod"] == "hipfilter"
+    assert second["loop_trim"] is True and "dehum" not in second
+    editor.apply_changes([0, 1], {"gain": -3})
+    assert editor.plans[0].settings.breath_amount == 12
+    assert editor.plans[1].settings.filter_method == "hipfilter"

@@ -115,7 +115,8 @@ PURPOSES: dict[str, str] = {
     ),
     "Track Settings": (
         "How the selected tracks are mixed: role, gain, compression, leveler, "
-        "denoising, pan, speech or music and start offset. With several tracks "
+        "filtering, noise, breath, hum, loop and trim, pan, speech or music and "
+        "start offset, including whether to keep it when syncing. With several tracks "
         "selected the first one's values are shown, and only the settings you change "
         "are applied to all of them. Nothing is sent from here."
     ),
