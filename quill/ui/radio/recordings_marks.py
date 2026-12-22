@@ -157,10 +157,13 @@ def on_key(dialog: Any, event: Any) -> None:
     elif action == CLEAR:
         clear(dialog)
     else:
-        from quill.ui.radio import recordings_split
+        from quill.ui.radio import recordings_auphonic, recordings_split
 
         if recordings_split.is_split_key(dialog._wx, event):
             recordings_split.split_into_songs(dialog)
+            return
+        if recordings_auphonic.is_key(dialog, event):
+            recordings_auphonic.send(dialog)
             return
         event.Skip()
 

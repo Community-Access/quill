@@ -6,6 +6,8 @@ and spread into ``APP_KEYMAPS["cast"]`` there. wx-free.
 
 from __future__ import annotations
 
+from quill.core.auphonic_handoff import CAST_COMMAND, CHORD
+
 __all__ = ["CAST_FILE_KEYMAPS"]
 
 CAST_FILE_KEYMAPS: dict[str, str] = {
@@ -47,4 +49,7 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     "podcasts.time_turn": "Ctrl+Shift+3",
     "podcasts.time_paragraph": "Ctrl+Shift+4",
     "podcasts.time_interval": "Ctrl+Shift+5",
+    # Episode > Process with Auphonic in Quill Converter... (#2189): Q for
+    # Queue, the chord QUILL Studio and Quill Radio give the same command (rule 2).
+    CAST_COMMAND: CHORD,
 }

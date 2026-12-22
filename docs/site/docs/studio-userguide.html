@@ -1579,6 +1579,36 @@ plainly; a failing one gets a concrete recommendation per criterion
 (“make the recording 5.8 dB quieter”). The measurement runs in the
 background and needs ffmpeg; if ffmpeg is missing the app points you at
 <strong>Voices &gt; Get FFmpeg…</strong> first.</p>
+<h3 id="process-with-auphonic-in-quill-converter">Process with Auphonic
+in Quill Converter</h3>
+<p>Auphonic is an online service that levels and cleans up a recording.
+Quill Converter is the family app that sends files to it, from your own
+Auphonic account. <strong>Book Tools &gt; Process with Auphonic in Quill
+Converter…</strong> (<strong>Alt+Shift+Q</strong>) puts a finished
+recording or mix in Quill Converter’s queue for you.</p>
+<ol type="1">
+<li>Choose the command. Studio opens a file picker in the folder of the
+book highlighted in Your books.</li>
+<li>Choose the finished file. To send several, select them all.</li>
+<li>Quill Converter opens with the files in its queue. Studio says
+“Sent” and the file name, and that nothing has been uploaded.</li>
+<li>In Quill Converter, choose <strong>Convert &gt; Process with
+Auphonic</strong> (Ctrl+Shift+A).</li>
+</ol>
+<p>Studio never uploads anything from this command. Quill Converter asks
+you to confirm before every upload, and <strong>Cancel</strong> is the
+default answer. Several files keep their order in the queue. It is the
+track order if you choose one multitrack production.</p>
+<p>Studio sends nothing and tells you why in these cases:</p>
+<ul>
+<li><strong>Auphonic (beta)</strong> is off in Quill Converter. To turn
+it on, open Quill Converter and check <strong>Auphonic (beta)</strong>
+in <strong>File &gt; Preferences</strong>. Studio says this before the
+file picker opens.</li>
+<li>Studio is running in Safe Mode.</li>
+<li>Quill Converter is not installed.</li>
+<li>A file is gone, or Auphonic does not take that kind of file.</li>
+</ul>
 <h3 id="post-an-episode-to-wordpress">Post an Episode to WordPress</h3>
 <p>If you look after a WordPress website, <strong>WordPress &gt; Post an
 Episode to WordPress…</strong> (<strong>Ctrl+Shift+W</strong>) posts a

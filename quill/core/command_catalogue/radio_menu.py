@@ -1,8 +1,9 @@
 """Catalogue rows for Radio menu items that carry no other command row.
 
 Split from ``radio.py`` so that file, a flat table already at its size budget,
-does not grow (GATE-11). Each row is NEVER: connecting an account and opening
-the extension manager are not things a spoken request may do.
+does not grow (GATE-11). Each row is NEVER: connecting an account, opening the
+extension manager and handing a recording to another app are not things a
+spoken request may do.
 """
 
 from __future__ import annotations
@@ -37,6 +38,14 @@ RADIO_MENU_ROWS: tuple[CommandSpec, ...] = (
         risk=_N,
         group="Tools",
         where="the Quillins menu",
+        apps=_R,
+    ),
+    CommandSpec(
+        "radio.recording_to_auphonic",
+        "Process with Auphonic in Quill Converter",
+        risk=_N,
+        group="Recording",
+        where="the Recordings window",
         apps=_R,
     ),
 )

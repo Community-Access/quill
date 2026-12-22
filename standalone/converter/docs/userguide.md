@@ -1178,6 +1178,27 @@ The token is kept in **Windows Credential Manager**, never in Quill
 Converter's settings, and it is the same stored token the Audio Studio in
 QUILL uses -- enter it in either place and both find it.
 
+### Files sent from Studio, Radio and Cast
+
+Three family apps can put a finished file in this queue for you:
+
+- QUILL Studio: **Book Tools > Process with Auphonic in Quill Converter...**
+- Quill Radio: **Process with Auphonic in Quill Converter...** in the
+  Recordings window
+- QUILL Cast: **Episode > Process with Auphonic in Quill Converter...**
+
+The key is **Alt+Shift+Q** in all three. Quill Converter opens, or comes to
+the front if it is already running, with the files in the queue in the order
+they were sent.
+
+That is all the other app does. It uploads nothing and it does not start
+Process with Auphonic. You still choose **Convert > Process with Auphonic**
+here, and the confirmation still asks before every upload, with **Cancel**
+as the default answer.
+
+The other apps send nothing while **Auphonic (beta)** is off here, or while
+they are running in Safe Mode. They say so in one sentence.
+
 ### Process with Auphonic
 
 Queue the sound files, then choose **Convert > Process with Auphonic (Work in Progress)...**

@@ -8,6 +8,15 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+### Send a recording to Quill Converter for Auphonic (2026-12-21)
+
+- Added **Process with Auphonic in Quill Converter...** (Alt+Shift+Q) to the
+  Recordings menu and the recording context menu. It puts the selected
+  recording, or every marked one in list order, in Quill Converter's queue.
+  Quill Radio uploads nothing. Quill Converter asks before every upload.
+  Quill Radio sends nothing while **Auphonic (beta)** is off in Quill
+  Converter or in Safe Mode, and says how to turn it on.
+
 ### Public receivers and Victor round trips
 
 - Added **Station > Radio Receivers** (Ctrl+Alt+Shift+F7) for public FM-DX
