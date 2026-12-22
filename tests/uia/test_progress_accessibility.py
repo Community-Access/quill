@@ -15,19 +15,37 @@ from tests.uia.a11y_scan import (
 pytestmark = pytest.mark.uia
 
 
-def test_progress_keyboard_round_trip(quill_app) -> None:
+def _open_progress(app, attempts: int = 3):
+    """Ctrl+Shift+PageUp, retried: a freshly launched window can lose its first
+    accelerator to a foreground race (seen on CI runners, and the reason
+    ``_open_dialog_via_keys`` retries). The window must still open by key."""
     from pywinauto import Desktop
+
+    window = Desktop(backend="uia").window(
+        process=app.process.pid, title_re="Progress - .*", control_type="Window"
+    )
+    last: Exception | None = None
+    for _ in range(attempts):
+        gone = app.exit_status()
+        if gone:
+            raise AssertionError(f"{gone}, so Ctrl+Shift+PageUp has nothing to type into")
+        if not window.exists(timeout=0):
+            # Not opened by an earlier, slow attempt: press it (again).
+            app.main_window.set_focus()
+            app.main_window.type_keys("^+{PGUP}")
+        try:
+            window.wait("visible enabled ready", timeout=10)
+            return window
+        except Exception as exc:  # noqa: BLE001 - retry the keystroke
+            last = exc
+    raise AssertionError(f"Progress never opened via Ctrl+Shift+PageUp: {last}")
+
+
+def test_progress_keyboard_round_trip(quill_app) -> None:
     from pywinauto.timings import wait_until
 
     main = quill_app.main_window
-    main.set_focus()
-    main.type_keys("^+{PGUP}")
-    window = Desktop(backend="uia").window(
-        process=quill_app.process.pid,
-        title_re="Progress - .*",
-        control_type="Window",
-    )
-    window.wait("visible enabled ready", timeout=10)
+    window = _open_progress(quill_app)
     records = scan_window(window)
     assert records
     offenders = unnamed_focusable(records)
@@ -52,17 +70,11 @@ def test_progress_keyboard_round_trip(quill_app) -> None:
 @pytest.mark.parametrize("fixture", ["recording_app", "lite_recording_app"])
 def test_progress_settings_go_back_without_changing_accounts(request, fixture):
     """Open both nested dialogs by keyboard with no access to a real key store."""
-    from pywinauto import Desktop
     from pywinauto.timings import wait_until
 
     app = request.getfixturevalue(fixture)
     main = app.main_window
-    main.set_focus()
-    main.type_keys("^+{PGUP}")
-    window = Desktop(backend="uia").window(
-        process=app.process.pid, title_re="Progress - .*", control_type="Window"
-    )
-    window.wait("visible enabled ready", timeout=10)
+    window = _open_progress(app)
     settings = window.child_window(control_type="Button", title_re="^Settings.*")
     settings.wait("visible enabled", timeout=5)
     wait_focus(
