@@ -1,34 +1,28 @@
 """KiwiSDR audio, tuned and handed to Radio's ordinary player (#5028 phase 2).
 
-A KiwiSDR does not publish an audio URL.  Its audio is a WebSocket of its own
-(``/<timestamp>/SND``): the client authenticates, announces its audio rate,
-sets a mode, passband and frequency with ``SET`` text commands, keeps the
-session alive with ``SET keepalive``, and receives binary ``SND`` frames
-(a small header, then 16-bit PCM or IMA-ADPCM at 12 kHz) and ``MSG`` frames
-(``key=value`` status, including the refusals: too busy, bad password, down).
+A KiwiSDR's audio is a WebSocket of its own (``/<timestamp>/SND``): the client
+authenticates, announces its audio rate, tunes with ``SET`` text commands, keeps
+alive with ``SET keepalive``, and receives ``SND`` frames (a header, then 16-bit
+PCM or IMA-ADPCM at 12 kHz) and ``MSG`` frames (``key=value`` status, refusals).
 
-:class:`KiwiConnection` speaks that for one session, on a reader thread, and
-:class:`KiwiStream` owns the connection for Radio: it opens it once and
-reports a refusal as a plain sentence *before* anything plays, hands the same
-open connection to the first player request (one slot, not two), opens a new
-one if the player reconnects, and sends tune commands down the live socket.
-The audio goes to the player as a streaming WAV through the same loopback
-relay FM-DX uses (:class:`~quill.io.fmdx_audio.FmDxAudioRelay`).
+:class:`KiwiConnection` speaks that for one session on a reader thread.
+:class:`KiwiStream` owns it for Radio: it reports a refusal as a plain sentence
+*before* anything plays, hands the same connection to the first player request
+(one slot, not two), opens a new one if the player reconnects, and sends tune
+commands down the live socket.  Audio reaches the player as a streaming WAV
+through FM-DX's loopback relay (:class:`~quill.io.fmdx_audio.FmDxAudioRelay`).
 
 Protocol facts are taken from the public ``kiwiclient`` source
-(github.com/jks-prv/kiwiclient, ``kiwi/client.py``) and have **not** been
-exercised against a real KiwiSDR from this code; anything marked
-``unverified`` below is a recollection or inference, not a tested fact.
+(github.com/jks-prv/kiwiclient).  Login, tuning and 12 kHz PCM were confirmed
+on a real KiwiSDR (v1.902) on 2026-12-22 (#5028); ``unverified`` marks the rest.
 
 Rules this keeps (the same as FM-DX):
 
 * Nothing is opened until the listener has consented; nothing is sent but the
-  protocol's own commands -- a guest login (``p=#``, no password), the audio
-  rate, mode, passband and frequency.  No account, cookie, file or identity.
+  protocol's own commands: a guest login (``p=#``), the audio rate, mode,
+  passband and frequency.  No account, password, cookie, file or identity.
 * A receiver is untrusted: frame sizes are bounded, unknown messages are
   ignored, and a malformed frame ends nothing but itself.
-* A password-protected receiver is refused with a sentence; Radio never asks
-  for or stores one.
 """
 
 from __future__ import annotations
@@ -79,6 +73,8 @@ _MAX_FRAME = 64 * 1024
 _CONNECT_TIMEOUT = 15.0
 _SETUP_TIMEOUT = 20.0
 _KEEPALIVE_EVERY = 1.0
+#: Open socket, no audio this long: the session ends so Radio's one reconnect can run.
+_STALL_SECONDS = 10.0
 _QUEUE_FRAMES = 200
 
 
@@ -194,7 +190,8 @@ def refusal_sentence(items: dict[str, str]) -> str:
         slots = items["too_busy"]
         count = f"All {slots}" if slots.isdigit() else "All"
         return f"{count} listener slots on this receiver are busy. Try another receiver."
-    if "badp" in items:
+    # A real Kiwi sends ``badp=0`` to every guest it accepts (#5028).
+    if "badp" in items and items["badp"] != "0":
         code = items["badp"]
         if code == "1":
             return (
@@ -267,6 +264,7 @@ class KiwiConnection:
         self._setup_sent = False
         self._thread: threading.Thread | None = None
         self._last_keepalive = 0.0
+        self._last_audio = time.monotonic()
 
     # -- opening ----------------------------------------------------------
 
@@ -362,6 +360,7 @@ class KiwiConnection:
                 return
             with self._cond:
                 self.frames += 1
+                self._last_audio = time.monotonic()
                 self.signal_dbm = parsed.signal_dbm
                 self._cond.notify_all()
             if parsed.pcm:
@@ -424,6 +423,8 @@ class KiwiConnection:
                     self._send("SET keepalive")
                 except Exception:  # noqa: BLE001 - the next recv reports the close
                     self.closed.set()
+            if not self.problem and now - self._last_audio > _STALL_SECONDS:
+                self.problem = "The receiver stopped sending audio."
             if self.problem:
                 self.closed.set()
         with self._cond:

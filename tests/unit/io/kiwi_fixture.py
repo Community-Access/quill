@@ -67,8 +67,16 @@ class FakeKiwi:
         adpcm: bool = False,
         silent: bool = False,
         signal_dbm: float = -73.0,
+        live_order: bool = False,
+        drop_after: int = 0,
+        stall_after: int = 0,
     ) -> None:
         self.refuse = refuse  # "", "busy", "password", "down"
+        # The order a real Kiwi (v1.902) sent on 2026-12-22: sample_rate first,
+        # then ``badp=0`` (login accepted), then audio_rate.
+        self.live_order = live_order
+        self.drop_after = drop_after  # tear the TCP connection down after N frames
+        self.stall_after = stall_after  # stop sending audio after N frames, stay open
         self.adpcm = adpcm
         self.silent = silent
         self.signal_dbm = signal_dbm
@@ -124,9 +132,17 @@ class FakeKiwi:
         if self.refuse == "down":
             connection.send(b"MSG down=1")
             return
-        connection.send(b"MSG version_maj=1 version_min=700")
-        connection.send(b"MSG audio_rate=12000")
-        configured = False
+        if self.live_order:
+            connection.send(b"MSG sample_rate=11998.902088")
+            connection.send(b"MSG rx_chans=8 chan_no_pwd=0 max_camp=4")
+            connection.send(b"MSG badp=0")
+            connection.send(b"MSG version_maj=1 version_min=902")
+            connection.send(b"MSG audio_init=1 audio_rate=12000")
+            configured = True
+        else:
+            connection.send(b"MSG version_maj=1 version_min=700")
+            connection.send(b"MSG audio_rate=12000")
+            configured = False
         seq = 0
         while True:
             try:
@@ -143,7 +159,11 @@ class FakeKiwi:
                     fields = dict(part.split("=", 1) for part in text[4:].split() if "=" in part)
                     self.mode = fields.get("mod", "")
                     self.freq_khz = float(fields.get("freq", "0"))
-            if configured and self.mode and not self.silent:
+            if self.drop_after and seq >= self.drop_after:
+                connection.socket.close()  # no close frame: the line just goes dead
+                return
+            stalled = self.stall_after and seq >= self.stall_after
+            if configured and self.mode and not self.silent and not stalled:
                 connection.send(self._frame(seq))
                 seq += 1
                 time.sleep(0.005)

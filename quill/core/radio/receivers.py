@@ -328,7 +328,14 @@ def parse_kiwi_payload(payload: object) -> tuple[RemoteReceiver, ...]:
             maximum = Decimal(high_hz) / Decimal("1000000")
         except (TypeError, ValueError, InvalidOperation):
             continue
-        if minimum < Decimal("0.001") or maximum <= minimum:
+        # Most Kiwis list their range as "0 to 30 MHz" (685 of 814 in the live
+        # directory on 2026-12-22).  A dial cannot start at 0 Hz, so a lower edge
+        # under 1 kHz starts the dial at 1 kHz instead of dropping the receiver,
+        # which had left Radio's Kiwi list empty.
+        if low_hz < 0:
+            continue
+        minimum = max(minimum, Decimal("0.001"))
+        if maximum <= minimum:
             continue
         found.append(
             RemoteReceiver(
