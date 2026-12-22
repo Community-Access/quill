@@ -33,7 +33,7 @@ from typing import Any
 import wx
 
 from quill.core.publish import auphonic_tracks as tracks_mod
-from quill.core.publish.auphonic_plan import ACCEPTED_EXTENSIONS, check_inputs
+from quill.core.publish.auphonic_plan import check_inputs
 from quill.core.publish.auphonic_track_edit import (
     FIELDS,
     Field,
@@ -49,6 +49,7 @@ from quill.ui.converter_auphonic_track_controls import (
     _ok_cancel,
     _place,
     _value,
+    pick_track_files,
 )
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
@@ -262,20 +263,6 @@ class AuphonicMixDialog(wx.Dialog):
         )
 
 
-def pick_track_files(parent: wx.Window) -> list[Path]:
-    """Sound files chosen in the system's file picker, or ``[]``."""
-    patterns = ";".join(f"*{extension}" for extension in sorted(ACCEPTED_EXTENSIONS))
-    with wx.FileDialog(
-        parent,
-        "Add tracks",
-        wildcard=f"Sound files ({patterns})|{patterns}",
-        style=wx.FD_OPEN | wx.FD_MULTIPLE | wx.FD_FILE_MUST_EXIST,
-    ) as picker:
-        if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
-            return []
-        return [Path(path) for path in picker.GetPaths()]
-
-
 class AuphonicTracksDialog(wx.Dialog):
     """The track list and its commands. :meth:`editor` reads the result back."""
 
@@ -371,7 +358,12 @@ class AuphonicTracksDialog(wx.Dialog):
             "Hear the selected tracks only, with a short local approximation of gain and pan. "
             "No account or upload."
         )
-        row.Add(self._preview, 0)
+        row.Add(self._preview, 0, wx.RIGHT, 6)
+        self._split_channels = wx.Button(self, label="Split C&hannels...")
+        self._split_channels.SetHelpText(
+            "Split the selected multichannel source into new mono WAV files locally."
+        )
+        row.Add(self._split_channels, 0)
         root.Add(row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         root.Add(wx.StaticText(self, label="Summary of the mi&x:"), 0, wx.LEFT, 8)
@@ -411,6 +403,7 @@ class AuphonicTracksDialog(wx.Dialog):
         self._mix.Bind(wx.EVT_BUTTON, lambda _e: self.edit_mix())
         self._local.Bind(wx.EVT_BUTTON, lambda _e: self.mix_locally())
         self._preview.Bind(wx.EVT_BUTTON, lambda _e: self.preview_tracks())
+        self._split_channels.Bind(wx.EVT_BUTTON, lambda _e: self.split_selected_channels())
         self._list.Bind(wx.EVT_KEY_DOWN, self._on_key)
         self._list.Bind(wx.EVT_LISTBOX, lambda _e: self._sync())
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
@@ -576,6 +569,22 @@ class AuphonicTracksDialog(wx.Dialog):
             announce=self._announce,
             refuse=self._refuse,
         )
+
+    def split_selected_channels(self) -> None:
+        from quill.ui.converter_auphonic_channel_split import open_channel_split
+
+        files = open_channel_split(
+            self,
+            self._editor,
+            self.selection(),
+            show_modal=self._show_modal,
+            announce=self._announce,
+            refuse=self._refuse,
+        )
+        if files:
+            added = self._editor.add(files)
+            self._reload([len(self._editor) - 1])
+            self._announce(f"Added {len(added)} mono tracks. The original remains in the mix.")
 
     def _run(self, dialog: wx.Dialog, title: str) -> int:
         if self._show_modal is None:

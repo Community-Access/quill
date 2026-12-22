@@ -26,7 +26,8 @@ everything it had is part of 1.0.0, along with everything below.
   settings. Account and production displays distinguish unreported credits and
   status; short or untrusted result downloads are refused. The selected-track
   preview plays a short local sample, including approximate gain and pan,
-  without touching source files or using credits.
+  without touching source files or using credits. Split Channels extracts a
+  single multichannel stream into individual mono tracks in a separate folder.
 
 ### Added in the latest testing build (2026-12-21)
 

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from pathlib import Path
 
 import wx
 
+from quill.core.publish.auphonic_plan import ACCEPTED_EXTENSIONS
 from quill.core.publish.auphonic_track_edit import NOT_CHOSEN
 from quill.ui.accessible_names import set_accessible_name
 
@@ -64,3 +66,17 @@ def _ok_cancel(dialog: wx.Dialog, root: wx.BoxSizer, ok_help: str) -> None:
         button = dialog.FindWindow(button_id)
         if button is not None:
             button.SetHelpText(text)
+
+
+def pick_track_files(parent: wx.Window) -> list[Path]:
+    """Sound files chosen in the system's file picker, or ``[]``."""
+    patterns = ";".join(f"*{extension}" for extension in sorted(ACCEPTED_EXTENSIONS))
+    with wx.FileDialog(
+        parent,
+        "Add tracks",
+        wildcard=f"Sound files ({patterns})|{patterns}",
+        style=wx.FD_OPEN | wx.FD_MULTIPLE | wx.FD_FILE_MUST_EXIST,
+    ) as picker:
+        if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
+            return []
+        return [Path(path) for path in picker.GetPaths()]

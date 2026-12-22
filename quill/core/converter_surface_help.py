@@ -156,6 +156,11 @@ PURPOSES: dict[str, str] = {
         "computer, uploaded and processed with your settings. Upload Samples and "
         "Audition starts it; Cancel sends nothing."
     ),
+    "Split Selected Track Channels": (
+        "Split the selected single-stream multichannel audio into separate mono WAV files. "
+        "A new local folder keeps the source safe. Stop cancels incomplete work. Add Files "
+        "to Mix adds each channel to the track list without removing the original."
+    ),
     "Preview Selected Tracks": (
         "Hear up to fifteen seconds of the selected tracks only, with a local approximation "
         "of their gain and pan. Nothing is uploaded or saved. Play and Stop control the sample. "

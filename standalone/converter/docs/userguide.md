@@ -1314,6 +1314,12 @@ more than one track with Control+Arrow and Control+Space.
   **only the settings you change are applied to all of the selected tracks**.
   A setting you leave alone keeps each track's own value, so editing three
   tracks at once never flattens two of them to the first one's.
+- **Split Channels...** (Alt+H). Select one multichannel source track, then
+  choose Split Channels. The local splitter accepts a single audio stream
+  with 2 to 32 channels, writing separate mono WAVs in a new folder beside
+  the source. Stop discards unfinished files. **Add Files to Mix** adds the
+  completed files as new tracks in channel order; the original remains in
+  the mix until you remove it. Nothing is uploaded or overwritten.
 - **Preview Selected Tracks...** (Alt+P). Select one track to hear it alone,
   or several to hear together and mute the others. **Play** prepares up to
   fifteen seconds of local sound with the selected gain, pan and approximate

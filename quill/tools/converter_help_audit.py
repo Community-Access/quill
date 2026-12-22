@@ -55,6 +55,7 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/converter_auphonic_dialog.py",  # Process with Auphonic (2026-10-15)
     "quill/ui/converter_auphonic_output.py",  # its Output format and bitrate (2026-12-21)
     "quill/ui/converter_auphonic_options_dialog.py",  # its option windows (2026-10-17)
+    "quill/ui/converter_auphonic_channel_split.py",  # local channel extraction
     "quill/ui/converter_auphonic_local_preview.py",  # local selected-track audition
     "quill/ui/converter_auphonic_tracks_dialog.py",  # the multitrack editor (2026-12-21)
     "quill/ui/converter_auphonic_presets_dialog.py",  # presets and fields (2026-12-21)
