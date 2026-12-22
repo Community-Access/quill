@@ -61,6 +61,9 @@ class CastViewMenuMixin:
 
         self._append_places(view_menu)
         append_menu(self, view_menu)
+        from quill.ui.podcasts.my_command_menu import append_menu as append_my_commands
+
+        append_my_commands(self, view_menu)
         view_menu.AppendSeparator()
         self._append_library_view_items(view_menu)
         view_menu.AppendSeparator()

@@ -7,7 +7,14 @@ from copy import deepcopy
 from typing import Any
 
 from quill.core.arrange import ListState
-from quill.core.podcasts import archive_arrange, arrangements, launch_place, menu_mode, place_views
+from quill.core.podcasts import (
+    archive_arrange,
+    arrangements,
+    launch_place,
+    menu_mode,
+    my_commands,
+    place_views,
+)
 
 KEY = "cast_named_layouts"
 VERSION = 1
@@ -71,6 +78,11 @@ def sanitize(raw: object) -> dict[str, Any]:
             for scope, value in _mapping(raw.get("hidden_rows")).items()
         },
         "show_hidden": sorted(archive_arrange._keys(raw.get("show_hidden"))),
+        "my_commands": list(my_commands.normalize(raw.get("my_commands"))),
+        "context_commands": {
+            scope: list(my_commands.normalize(value))
+            for scope, value in _mapping(raw.get("context_commands")).items()
+        },
         "launch": launch_place.view_at(launch_place.index_for(str(raw.get("launch", "")))),
         "menus": menu_mode.normalize_mode(raw.get("menus")),
     }
@@ -85,6 +97,8 @@ def snapshot(library: Any, mode: str) -> dict[str, Any]:
         "views": library.extra_settings.get(place_views.KEY),
         "hidden_rows": library.extra_settings.get(archive_arrange.HIDDEN),
         "show_hidden": library.extra_settings.get(archive_arrange.SHOW_HIDDEN),
+        "my_commands": library.extra_settings.get(my_commands.KEY),
+        "context_commands": library.extra_settings.get(my_commands.PINS),
         "launch": library.settings.default_launch_view,
         "menus": mode,
     })
@@ -116,6 +130,8 @@ def apply(library: Any, data: object) -> str:
         (place_views.KEY, layout["views"]),
         (archive_arrange.HIDDEN, layout["hidden_rows"]),
         (archive_arrange.SHOW_HIDDEN, layout["show_hidden"]),
+        (my_commands.KEY, layout["my_commands"]),
+        (my_commands.PINS, layout["context_commands"]),
     ):
         if value:
             library.extra_settings[key] = value
@@ -147,6 +163,8 @@ def changes(library: Any, mode: str) -> list[tuple[str, str]]:
     for scope, value in sorted(data["hidden_rows"].items()):
         if value:
             result.append((f"hidden:{scope}", f"{scope}: {len(value)} hidden rows"))
+    if data["my_commands"] or data["context_commands"]:
+        result.append(("commands", "My Commands and context pins"))
     if data["launch"]:
         result.append(("launch", "Custom startup place"))
     if data["menus"] != "simple":
@@ -180,6 +198,9 @@ def reset(library: Any, mode: str, category: str) -> str:
                 library.extra_settings[setting] = values
             else:
                 library.extra_settings.pop(setting, None)
+    if category in ("all", "commands"):
+        library.extra_settings.pop(my_commands.KEY, None)
+        library.extra_settings.pop(my_commands.PINS, None)
     if category == "all":
         library.extra_settings.pop(archive_arrange.SHOW_HIDDEN, None)
     if category in ("all", "launch"):

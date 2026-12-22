@@ -42,6 +42,8 @@ COMMANDS = (
     ("hide_from_place", "Hide from This Place", "Arrange menu"),
     ("show_hidden", "Show or Hide Hidden Rows", "Arrange menu"),
     ("restore_hidden", "Restore Hidden Row...", "Arrange menu"),
+    ("pin_context_command", "Pin Context Command...", "Arrange menu"),
+    ("clear_context_commands", "Clear Context Command Pins", "Arrange menu"),
 )
 DROP = ("before", "after")
 
@@ -75,6 +77,9 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
     import wx
 
     # Row menus and their submenus must use the same menu factory.
+    from quill.ui.podcasts.my_command_menu import append_pins
+
+    append_pins(host, menu, area)
     submenu = getattr(host, "_wx", wx).Menu()
     for command, title, key in COMMANDS:
         if area and command.endswith("_layout"):
@@ -93,6 +98,8 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
             "hide_from_place",
             "show_hidden",
             "restore_hidden",
+            "pin_context_command",
+            "clear_context_commands",
         ) and (
             (area == "list" and not getattr(host, "_arrange_scope", ""))
             or (area == "tree" and host._library_find_active())
@@ -374,6 +381,13 @@ def run(host: Any, command: str, area: str = "") -> None:
             from quill.ui.podcasts.archive_commands import run_archive
 
             run_archive(host, command, area or shortcut_area(host))
+            return
+        if command in ("pin_context_command", "clear_context_commands"):
+            from quill.ui.podcasts.my_command_menu import pin_command
+
+            pin_command(
+                host, area or shortcut_area(host), clear=command == "clear_context_commands"
+            )
             return
         if command.endswith("_layout"):
             from quill.ui.podcasts.arrange_layout_dialog import run_layout

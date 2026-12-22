@@ -1,6 +1,12 @@
 """F1 purpose paragraphs for Cast's Arrange dialogs."""
 
 PURPOSES = {
+    "My Commands": "Choose which commands appear in your personal menu and arrange their order.",
+    "Add My Command": "Choose a command from the Command Palette to add to My Commands.",
+    "Pin Context Command": "Choose a Command Palette command for the top of this kind of row menu.",
+    "Archive Podcast": "Hide a podcast from Cast's ordinary places without deleting its contents.",
+    "Restore Archived Podcast": "Choose an archived podcast to return to Cast's ordinary places.",
+    "Restore Hidden Row": "Choose a hidden row to restore in this place.",
     "Place Row Speech": (
         "Choose and preview which episode fields are spoken independently of the visible columns."
     ),
