@@ -203,3 +203,33 @@ def test_station_directory_views_private_hashed_identity_and_independent_favorit
     save_favorites(tmp_path, store)
     assert load_favorites(tmp_path).station_views == store.station_views
     assert "secret" not in str(store.station_views.write())
+
+
+def test_radio_browse_leaf_bucket_projection_never_reorders_unloaded_mixed_folders():
+    from dataclasses import replace
+
+    from quill.core.arrange_presentation import NamedView
+    from quill.core.radio.arrange_station import (
+        arrangeable_station_children,
+        arranged_station_children,
+        station_view_key,
+    )
+    from quill.core.radio.browse_nodes import BrowseNode
+
+    a = RadioStation("One", "https://example.test/one")
+    b = RadioStation("Two", "https://example.test/two")
+    nodes = [BrowseNode("one", "One", station=a), BrowseNode("two", "Two", station=b)]
+    view = NamedView()
+    view = replace(
+        view,
+        presentation=view.presentation.toggle_pin(station_view_key(b)).set_hidden(
+            station_view_key(a), True
+        ),
+    )
+    assert arrangeable_station_children(nodes)
+    assert [node.node_id for node in arranged_station_children(nodes, view)] == ["two"]
+    assert arranged_station_children(nodes, replace(view, show_hidden=True))[1].node_id == "one"
+    mixed = [nodes[0], BrowseNode("folder", "Folder", is_folder=True), nodes[1]]
+    assert not arrangeable_station_children(mixed)
+    assert arranged_station_children(mixed, view) == mixed
+    assert len(nodes) == 2

@@ -79,7 +79,12 @@ def arrange_action(host, verb: str) -> None:
         if not 0 <= index < len(names):
             return
         views = views.restore(names[index])
-    if host._favorites is not store or store.station_views != before:
+    valid = getattr(host, "_arrange_valid", None)
+    if (
+        host._favorites is not store
+        or store.station_views != before
+        or (callable(valid) and not valid())
+    ):
         host._announce("The station arrangement changed. Try again.")
         return
     host._results_keep = host._selected_key()
