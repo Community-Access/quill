@@ -51,3 +51,30 @@ def test_player_arranged_view_keeps_playback_index_and_retains_hidden_items():
     assert [row[1] for row in rows] == ["first", "second", "third"]
     duplicate = [rows[0], rows[0], rows[2]]
     assert arrangement_indices(duplicate, state) == [0, 1, 2]
+
+
+def test_player_saved_playlist_arrangement_remembers_only_exact_local_playlist(tmp_path):
+    from quill.core.arrange_presentation import Presentation
+    from quill.core.media.player_playlist import (
+        arrangement_identity,
+        arrangement_indices,
+        restore_arrangement,
+        serialize_arrangement,
+        track_item,
+    )
+
+    path = tmp_path / "book.m3u8"
+    rows = [track_item(tmp_path / "one.mp3"), track_item(tmp_path / "two.mp3")]
+    scope, keys = arrangement_identity(path, rows)
+    state = Presentation().toggle_pin(str(id(rows[1]))).set_hidden(str(id(rows[0])), True)
+    raw = serialize_arrangement(state, rows, keys)
+    fresh = [track_item(tmp_path / "one.mp3"), track_item(tmp_path / "two.mp3")]
+    assert arrangement_identity(path, fresh) == (scope, keys)
+    assert arrangement_indices(fresh, restore_arrangement(raw, fresh, keys)) == [1]
+    assert arrangement_identity(path, list(reversed(fresh)))[0] != scope
+    assert arrangement_identity(path, [rows[0], rows[0]]) == ("", [])
+    assert arrangement_identity(path, [("Stream", ("load", "https://example.test/secret"))]) == (
+        "",
+        [],
+    )
+    assert str(tmp_path) not in str(raw)

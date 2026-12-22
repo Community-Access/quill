@@ -29,10 +29,13 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
+import hashlib
 import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from quill.core.arrange_presentation import Presentation
 
 __all__ = [
     "BOOK_MINUTES_CHOICES",
@@ -252,3 +255,36 @@ def arrangement_indices(
         return list(range(len(items)))
     index = {key: row for row, key in enumerate(keys)}
     return [index[key] for key in presentation.project(keys, show_hidden=show_hidden)]
+
+
+def arrangement_identity(path: Path, items: Sequence[Item]) -> tuple[str, list[str]]:
+    """Only persist local, unambiguous saved-playlist identities; never URLs or titles."""
+    identity: list[str] = []
+    for item in items:
+        kind, value = item[1]
+        if kind != "track" or not isinstance(value, tuple) or len(value) != 2:
+            return "", []
+        identity.append(hashlib.sha256(str(value).encode("utf-8")).hexdigest())
+    if not identity or len(set(identity)) != len(identity):
+        return "", []
+    scope = hashlib.sha256(
+        ("playlist:" + str(path.absolute()) + ":" + ",".join(identity)).encode("utf-8")
+    ).hexdigest()
+    return scope, identity
+
+
+def serialize_arrangement(state: Presentation, items: Sequence[Item], keys: Sequence[str]) -> dict:
+    mapping = {str(id(item)): key for item, key in zip(items, keys, strict=True)}
+    return {
+        field: [mapping[k] for k in values if k in mapping]
+        for field, values in state.write().items()
+    }
+
+
+def restore_arrangement(raw: object, items: Sequence[Item], keys: Sequence[str]) -> Presentation:
+    mapping = {key: str(id(item)) for item, key in zip(items, keys, strict=True)}
+    state = Presentation.read(raw)
+    return Presentation.read({
+        field: [mapping[k] for k in values if k in mapping]
+        for field, values in state.write().items()
+    })

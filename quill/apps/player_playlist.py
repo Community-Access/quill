@@ -28,6 +28,7 @@ from quill.core.arrange_presentation import Presentation
 from quill.core.media.player_playlist import (
     PlaylistUndo,
     add_items,
+    arrangement_identity,
     arrangement_indices,
     follow_order,
     item_path,
@@ -35,6 +36,8 @@ from quill.core.media.player_playlist import (
     place_words,
     randomised,
     remove_rows,
+    restore_arrangement,
+    serialize_arrangement,
     sort_items,
     track_item,
 )
@@ -136,6 +139,7 @@ class PlayerPlaylistMixin:
     def _replace_playlist(self, items: list, *, whole_book: bool, current: int = 0) -> None:
         """A new Playlist (Open File, Open Location, Open Playlist)."""
         self._playlist = list(items)
+        self._playlist_arrangement_path = None
         self._playlist_presentation = Presentation()
         self._show_hidden_playlist = False
         self._playlist_index = current if items else -1
@@ -303,6 +307,7 @@ class PlayerPlaylistMixin:
             hidden = key not in state.hidden
             self._playlist_presentation = state.set_hidden(key, hidden)
             said = "Hidden from view. Playback unchanged." if hidden else "Restored to view."
+        self._save_playlist_arrangement()
         self._refresh_playlist()
         self._select_playlist_rows(rows)
         self._announce(said)
@@ -502,11 +507,57 @@ class PlayerPlaylistMixin:
             self._announce(f"{path.name} has nothing this player can play.")
             return
         self._replace_playlist(read.items, whole_book=False, current=-1)
+        self._playlist_arrangement_path = path
+        self._load_playlist_arrangement()
         self._play_row(0)
         skipped = (
             f" Left out {read.skipped} that could not be found or played." if read.skipped else ""
         )
         self._announce(f"{len(read.items)} items from {path.stem}.{skipped}")
+
+    def _load_playlist_arrangement(self) -> None:
+        import json
+
+        from quill.ui.media.output_device_apps import MEDIA_PLAYER_PREFS, read_device_pref
+
+        scope, keys = arrangement_identity(self._playlist_arrangement_path, self._playlist)
+        self._playlist_arrangement_scope = scope
+        if not scope:
+            return
+        try:
+            raw = json.loads(read_device_pref(MEDIA_PLAYER_PREFS, "playlist_arrangements") or "{}")
+        except (ValueError, TypeError):
+            return
+        if isinstance(raw, dict):
+            self._playlist_presentation = restore_arrangement(raw.get(scope), self._playlist, keys)
+
+    def _save_playlist_arrangement(self) -> None:
+        import json
+
+        from quill.ui.media.output_device_apps import (
+            MEDIA_PLAYER_PREFS,
+            read_device_pref,
+            save_device_pref,
+        )
+
+        path = getattr(self, "_playlist_arrangement_path", None)
+        if path is None:
+            return
+        scope, keys = arrangement_identity(path, self._playlist)
+        if not scope or scope != getattr(self, "_playlist_arrangement_scope", ""):
+            return  # unsaved edits are session-only, not applied to the on-disk playlist
+        try:
+            raw = json.loads(read_device_pref(MEDIA_PLAYER_PREFS, "playlist_arrangements") or "{}")
+        except (ValueError, TypeError):
+            return  # preserve malformed settings instead of overwriting them
+        if not isinstance(raw, dict):
+            return
+        raw.pop(scope, None)
+        raw[scope] = serialize_arrangement(self._playlist_presentation, self._playlist, keys)
+        # Bound the settings size to the most recent arrangements.
+        save_device_pref(
+            MEDIA_PLAYER_PREFS, "playlist_arrangements", json.dumps(dict(list(raw.items())[-32:]))
+        )
 
     def _on_save_playlist(self, _event: Any = None) -> None:
         import wx
