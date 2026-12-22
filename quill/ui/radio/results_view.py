@@ -14,9 +14,11 @@ and both of those are presentation.
 
 from __future__ import annotations
 
+from quill.core.arrange_presentation import NamedView, ViewCollection, project_items
 from quill.core.list_follow import change_rows
 from quill.core.media.list_columns import ColumnDef
 from quill.core.radio import station_confidence
+from quill.core.radio.arrange_station import station_view_key
 from quill.core.radio.directory_search import station_source_labels
 from quill.core.radio.models import RadioStation
 from quill.ui.list_stay_still import NO_ANCHOR, capture_report, restore_report
@@ -41,6 +43,19 @@ def station_key(station: RadioStation) -> str:
 
 class ResultsViewMixin:
     """Row presentation for :class:`StationBrowserDialog`."""
+
+    def _station_arrangement_enabled(self) -> bool:
+        return getattr(getattr(self, "_app_host", None), "_app_sounds_id", "") == "radio" or bool(
+            getattr(self, "_modeless", False)
+        )
+
+    def _station_arrangement_view(self) -> NamedView:
+        store = getattr(self, "_favorites", None)
+        return (
+            getattr(store, "station_views", ViewCollection()).active
+            if self._station_arrangement_enabled() and store is not None
+            else NamedView()
+        )
 
     def _selected_key(self) -> str:
         """The identity of the row the reader is on, or "" for none."""
@@ -106,7 +121,9 @@ class ResultsViewMixin:
         # Blended non-Radio-Browser sources name themselves in the row so a
         # listener can tell where a station came from (iHeart, TuneIn, ...).
         source = self._source_label(station)
-        label = station.display_name
+        view = self._station_arrangement_view()
+        key = station_view_key(station)
+        label = dict(view.names).get(key, station.display_name)
         if source != "Radio Browser":
             label = f"{label} - via {source}"
         # A row found by a team it carries or a tag you gave it says so, since
@@ -118,6 +135,7 @@ class ResultsViewMixin:
         # with nothing to report are untouched -- see
         # quill.core.radio.station_confidence on why silence is the default.
         label = station_confidence.label_with_confidence(label, station)
+        label = view.presentation.label(key, label, show_hidden=view.show_hidden)
         bitrate = f"{station.bitrate_kbps}k" if station.bitrate_kbps else ""
         return {
             "name": label,
@@ -155,9 +173,16 @@ class ResultsViewMixin:
         keep = str(getattr(self, "_results_keep", "") or "")
         self._results_keep = ""
         stations = self._apply_source_facet(self._all_results)
+        view = self._station_arrangement_view()
+        matching = len(stations)
+        stations = project_items(stations, view, station_view_key)
         old_keys = [station_key(station) for station in self._current_results]
         keys = [station_key(station) for station in stations]
-        self._status.SetLabel(self._fill_status)
+        self._status.SetLabel(
+            "All matching stations hidden. Arrange can reveal them."
+            if matching and not stations and view.presentation.hidden
+            else self._fill_status
+        )
         if keep in keys and keep in old_keys:
             # Rows change one by one around the reader's, which stays the same
             # native item: still selected, still focused, nothing to re-read.

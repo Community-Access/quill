@@ -169,6 +169,7 @@ class RadioFavoritesStore:
     #: first and keeps what is on disk.
     read_failed: bool = False
     views: ViewCollection = field(default_factory=ViewCollection)
+    station_views: ViewCollection = field(default_factory=ViewCollection)
 
     @property
     def presentation(self) -> Presentation:
@@ -580,6 +581,7 @@ def _parse_favorites(raw: object) -> RadioFavoritesStore:
             if "arrangement_views" in raw
             else ViewCollection(NamedView(Presentation.read(raw.get("arrangement"))))
         )
+        store.station_views = ViewCollection.read(raw.get("station_views"))
         raw_folders = raw.get("folders")
         for path in raw_folders if isinstance(raw_folders, list) else []:
             if isinstance(path, str) and path.strip():
@@ -655,6 +657,7 @@ def _payload(store: RadioFavoritesStore) -> dict:
         "folders": list(store.folders),
         "arrangement": store.presentation.write(),
         "arrangement_views": store.views.write(),
+        "station_views": store.station_views.write(),
         "favorites": [
             {
                 "station": favorite.station.to_dict(),

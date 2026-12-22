@@ -398,6 +398,11 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         # row speaks. ResultsViewMixin owns the fill side.
         build_columns(self._results, self._result_columns())
         results_col.Add(self._results, 1, wx.EXPAND)
+        if self._station_arrangement_enabled():
+            arrange = wx.Button(self._surface, label="&Arrange Stations...")
+            arrange.SetHelpText("Pin, hide, name, or save views of the station results.")
+            arrange.Bind(wx.EVT_BUTTON, self._station_arrange_menu)
+            results_col.Add(arrange, 0, wx.TOP, 4)
         # TuneIn's directory is a real tree, so it browses in a TreeCtrl that
         # takes the results area's place while the TuneIn category is selected:
         # folders expand (lazily fetched), Enter opens a folder or plays a
@@ -1294,6 +1299,8 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
                 lambda url=station.homepage, s=from_spotify: self._open_url(url, spotify=s),
             ))
         entries.append(("Edit Station &Tags...", lambda s=station: self._edit_tags(s)))
+        if self._station_arrangement_enabled():
+            entries.append(("Arrange Stations...", lambda: self._station_arrange_menu(None)))
         entries.append(("Add to Li&neup...", lambda: lineups_commands.add_station(self, station)))
         if self._on_report_bad_station is not None:
             entries.append((
@@ -1310,6 +1317,34 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         self._context_menu_id_refs = id_refs  # pinned while the popup can fire
         self._results.PopupMenu(menu)
         menu.Destroy()
+
+    def _station_arrange_menu(self, event) -> None:
+        import wx
+
+        if not self._station_arrangement_enabled():
+            return
+        menu = wx.Menu()
+        for label, verb in (
+            ("Pin or Unpin in View", "pin"),
+            ("Hide or Restore Station", "hide"),
+            ("Show or Hide Hidden Stations", "show"),
+            ("Station Display Name...", "name"),
+            ("Save View...", "save"),
+            ("Switch View...", "switch"),
+            ("Reset View", "reset"),
+        ):
+            item = menu.Append(wx.ID_ANY, label)
+            menu.Bind(
+                wx.EVT_MENU, lambda _e, action=verb: self._station_arrange_action(action), item
+            )
+        target = event.GetEventObject() if event is not None else self._results
+        target.PopupMenu(menu)
+        menu.Destroy()
+
+    def _station_arrange_action(self, verb: str) -> None:
+        from quill.ui.radio.station_arrange_ui import arrange_action
+
+        arrange_action(self, verb)
 
     def _is_station_playing(self, station: RadioStation) -> bool:
         from quill.ui.radio.playback_state import ACTIVE_STATES

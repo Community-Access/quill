@@ -178,3 +178,28 @@ def test_library_results_project_distinct_provider_ids_without_losing_duplicates
     ] == ["3", "1", "2"]
     duplicate = books + [books[0]]
     assert project_items(duplicate, view, lambda b: b.book_id) == duplicate
+
+
+def test_station_directory_views_private_hashed_identity_and_independent_favorites(tmp_path):
+    from dataclasses import replace
+
+    from quill.core.arrange_presentation import project_items
+    from quill.core.radio.arrange_station import station_view_key
+    from quill.core.radio.favorites import load_favorites, save_favorites
+
+    store = RadioFavoritesStore()
+    stations = [
+        RadioStation("One", "https://user:secret@example.test/one"),
+        RadioStation("Two", "https://example.test/two"),
+    ]
+    view = store.station_views.active
+    key = station_view_key(stations[1])
+    view = replace(
+        view.rename(key, "My favorite news"), presentation=view.presentation.toggle_pin(key)
+    )
+    store.station_views = replace(store.station_views, active=view).save("News")
+    assert project_items(stations, view, station_view_key) == [stations[1], stations[0]]
+    assert store.views.active.presentation.write() == {}
+    save_favorites(tmp_path, store)
+    assert load_favorites(tmp_path).station_views == store.station_views
+    assert "secret" not in str(store.station_views.write())
