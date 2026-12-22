@@ -153,6 +153,10 @@ closing never loses the last few seconds.
 
 ---
 
+### Personalize Book Library results
+
+In the standalone Book Library window, Search for a title, then choose **Arrange** or use the Results context menu. Pin a book, hide or restore it, give it a personal display name, show hidden results, and save and switch named views. **Apply View Changes** remembers the arrangement for later searches. Cancel without applying leaves saved preferences unchanged. Book titles, authors, availability, and actual playback remain intact; results with ambiguous identities retain their directory order.
+
 ## 3a. The Playlist
 
 The Playlist is the list of what plays, in order. Opening a file makes a

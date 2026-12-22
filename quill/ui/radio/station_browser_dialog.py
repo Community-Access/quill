@@ -400,6 +400,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         results_col.Add(self._results, 1, wx.EXPAND)
         if self._station_arrangement_enabled():
             arrange = wx.Button(self._surface, label="&Arrange Stations...")
+            arrange.SetName("Arrange station results")
             arrange.SetHelpText("Pin, hide, name, or save views of the station results.")
             arrange.Bind(wx.EVT_BUTTON, self._station_arrange_menu)
             results_col.Add(arrange, 0, wx.TOP, 4)
@@ -480,6 +481,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
             close_btn = wx.Button(self._surface, wx.ID_CANCEL, "Close")
             bind_close_button(self._win, close_btn, modeless=False)
             close_btn.SetName("Close (playback continues)")
+            close_btn.SetHelpText("Close this window without stopping playback.")
             btn_row.Add(close_btn)
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)
 

@@ -85,6 +85,7 @@ class LibraryDialog(wx.Dialog):
         outer.Add(self._results, 1, wx.EXPAND | wx.ALL, 8)
         if self._views is not None:
             arrange = wx.Button(self, label="&Arrange...")
+            set_accessible_name(arrange, "Arrange book library results")
             arrange.SetHelpText(
                 "Pin, hide, name and save views of library results without changing the books."
             )

@@ -3100,8 +3100,7 @@ adds a named layout from that file without activating it. Neither transfers
 media, credentials or subscriptions, and the imported layout does not run
 commands.
 
-**What Have I Changed?...** lists the active customizations. Select one to
-reset, or choose Reset all active arrangement customizations. Confirm to
+**What Have I Changed?...** lists individual ordered and pinned rows, hidden rows, renamed places, saved layouts, and active customizations. Select a single row to reset just that change, a list or place to reset all its settings, or choose Reset all active arrangement customizations. Removing a saved layout is separately listed and confirmed. Confirm to
 reset it; Escape or No leaves the settings unchanged. Saved named layouts
 and your library contents stay intact.
 

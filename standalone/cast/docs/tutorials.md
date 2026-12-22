@@ -114,7 +114,8 @@ Everything in Cast happens in one window, and the Places list is its map. You wi
    - Keys: Alt+Up, Alt+Down, Alt+Shift+Up, Alt+Shift+Down, Ctrl+X, Ctrl+V, Escape, Delete, F2
    - You should hear: The name and new position of the place you moved.
 
-6. **Arrange them all at once.** View, Places opens a window where you can move, hide, show and rename every place, and Reset to Default puts it all back. This is also where you show Recently Expired, which starts hidden.
+6. **Reset just one change.** Open Arrange > What Have I Changed?, select a pin, hidden row or name, then confirm. The other changes stay put. A named saved layout can be removed separately.
+7. **Arrange them all at once.** View, Places opens a window where you can move, hide, show and rename every place, and Reset to Default puts it all back. This is also where you show Recently Expired, which starts hidden.
    - Keys: Ctrl+Shift+G
    - You should hear: The Places window, with your places in order.
 

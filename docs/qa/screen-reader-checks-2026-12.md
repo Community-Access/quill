@@ -326,3 +326,10 @@ afterwards. Repeat the reading keys on a recording result with sections.
 - [ ] Choose Allow for this task. The conversation records it and the status
   line says some steps are allowed. Press Ask First: hear "Asking first again"
   once, and the next such step asks. Check braille for each sentence.
+
+
+### Arrange family: additional native verification (not run)
+
+- Cast: reset one named pin/hidden row/place label without resetting other customizations; remove one named layout explicitly.
+- Radio: pin/hide/reveal from Favorites, Lineups, Search Stations and a loaded station-only Browse folder; verify focus follows the intended station, then reveal even when all stations hidden. Open mixed/unloaded source folder: native order stays intact.
+- Player: pin/hide/reveal, label and switch exact local saved playlist view; verify Enter plays its actual row. In Book Library, apply a named result view, reopen and search; verify Cancel without Apply keeps saved settings unchanged.

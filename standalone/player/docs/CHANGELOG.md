@@ -18,6 +18,7 @@ The Playlist offers Move to Position: top, bottom or a number. Cancel leaves it 
 
 - Pin and hide rows in the playlist view without changing playback or export order. Reveal hidden items from the Playlist menu.
 - Named presentation views and display names survive reopening exact local playlists or books with distinct tracks; streams and ambiguous duplicates remain session-only.
+- Standalone Book Library results support pin/hide/reveal, personal labels, named views and explicit Apply View Changes.
 
 ### QUILL Player 2.0: the Deck, the Playlist and the Winamp keys (2026-12-15)
 
