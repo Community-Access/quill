@@ -19,11 +19,13 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
+from threading import Event
 
 import wx
 
 from quill.apps.scan_send_ask import confirm_ai_send
 from quill.stability.safe_mode import should_enable_safe_mode
+from quill.stability.task_manager import CancellationToken, CancelledError
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 
 TITLE = "Picture Maker"
@@ -284,19 +286,26 @@ class ScanPictureMaker:
             dialog.Destroy()
         if plan.output.exists():
             plan = replace(plan, output=unique_path(plan.output))
-        self.say("Making the video. This can take a minute.")
+        # Escape (Cancel) sets this event, and the encoder is stopped with it.
+        stop = self.ocr_cancel = Event()
+        token = CancellationToken(event=stop)
+        self.busy = True
+        self.say("Making the video. This can take a minute. Escape cancels.")
 
         def work():
             from quill.platform.windows.picture_video_maker import make_picture_video
 
-            return make_picture_video(ffmpeg, plan)
+            return make_picture_video(ffmpeg, plan, token)
 
         def made(result):
-            if result.exception():
-                self.say(f"The video could not be made: {result.exception()}")
-                return
-            verification = result.result()
-            self.say(f"{verification.sentence} Saved as {plan.output.name}.")
+            self.ocr_cancel = None
+            error = result.exception()
+            if isinstance(error, CancelledError):
+                self.finish("Making the video was cancelled.")
+            elif error:
+                self.finish(f"The video could not be made: {error}")
+            else:
+                self.finish(f"{result.result().sentence} Saved as {plan.output.name}.")
 
         self.worker(work, made)
 
