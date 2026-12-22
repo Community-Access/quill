@@ -183,7 +183,7 @@ class ScanContext:
             "Unsaved work" if f.unsaved else "Ready",
         ]
         ai = ai_status_value(f)
-        f.status = native_status_text([*self.values, f"AI: {ai}" if ai else ""])
+        f.status = native_status_text([*self.values, f"AI: {ai or 'Status unavailable'}"])
         self.cells.refresh()
 
     def details(self):

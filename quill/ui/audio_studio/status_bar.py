@@ -24,12 +24,12 @@ readable place and a test can drive the text functions with a fake host.
 
 from __future__ import annotations
 
-from quill.ui.native_status_bar import ai_status_value
-
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+
+from quill.ui.native_status_bar import ai_status_value
 
 
 @dataclass(frozen=True)
