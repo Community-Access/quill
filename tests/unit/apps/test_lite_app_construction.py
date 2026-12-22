@@ -231,17 +231,65 @@ def test_shutdown_leaves_pending_inbox_request_on_disk(monkeypatch, tmp_path) ->
     assert len(list(tmp_path.glob("*.req"))) == 1
 
 
-def test_shutdown_during_inbox_processing_preserves_later_requests(monkeypatch) -> None:
+def test_shutdown_during_inbox_processing_requeues_the_rest_in_order(monkeypatch, tmp_path) -> None:
+    """#4714 row 8: the in-loop shutdown branch is reachable -- a request whose
+    handler runs a nested event loop in which the shell closes (or Windows ends
+    the session) calls the real stop_background_sources mid-batch. Everything
+    read but not yet acted on must reach the next instance verbatim and in
+    order: a scribe line stays a scribe line, and four lines are not shuffled
+    by four randomly named files."""
     from quill.apps.lite import QuillLiteApp
     from quill.core.lite import inbox
 
+    later = ["later.txt", "NEW:rich", r"SCRIBE:C:\in\scan.pdf", "NEW", "last.txt"]
+    assert inbox.post_request([tmp_path / "first.txt"], "plain", directory=tmp_path)
+    assert inbox._write_request(later, tmp_path, inbox._request_stem(2**62))
+    read_requests = inbox.read_requests
+    monkeypatch.setattr(inbox, "read_requests", lambda: read_requests(tmp_path))
+    requeue_lines = inbox.requeue_lines
+    monkeypatch.setattr(
+        inbox, "requeue_lines", lambda lines: requeue_lines(lines, directory=tmp_path)
+    )
+
+    acted: list[str] = []
     app = SimpleNamespace(shutting_down=False, settings=SimpleNamespace(default_mode="plain"))
-    app.new_window = lambda _mode: setattr(app, "shutting_down", True)
-    reposted = []
-    monkeypatch.setattr(inbox, "read_requests", lambda: ["NEW", "later.txt", "NEW:rich"])
-    monkeypatch.setattr(inbox, "post_request", lambda *args: reposted.append(args))
+    app.open_path = lambda path: acted.append(path.name)
+
+    def new_window(mode):
+        acted.append(f"new:{mode}")
+        QuillLiteApp.stop_background_sources(app)  # the shell closed during it
+
+    app.new_window = new_window
     QuillLiteApp._poll_inbox(app, None)
-    assert reposted == [([Path("later.txt")], None), ([], "rich")]
+
+    assert acted == ["first.txt", "new:plain"]
+    assert read_requests(tmp_path) == later
+
+
+def test_one_failing_inbox_request_does_not_drop_the_rest(monkeypatch) -> None:
+    from quill.apps.lite import QuillLiteApp
+    from quill.core.lite import inbox
+
+    opened: list[str] = []
+
+    def open_path(path):
+        if path.name == "broken.txt":
+            raise RuntimeError("could not open")
+        opened.append(path.name)
+
+    app = SimpleNamespace(shutting_down=False, open_path=open_path)
+    monkeypatch.setattr(inbox, "read_requests", lambda: ["broken.txt", "fine.txt"])
+    QuillLiteApp._poll_inbox(app, None)
+    assert opened == ["fine.txt"]
+
+
+def test_inbox_requests_are_read_oldest_first(tmp_path) -> None:
+    from quill.core.lite import inbox
+
+    names = [f"file{n}.txt" for n in range(12)]
+    for name in names:
+        assert inbox.post_request([tmp_path / name], None, directory=tmp_path)
+    assert [Path(line).name for line in inbox.read_requests(tmp_path)] == names
 
 
 @pytest.mark.parametrize("can_veto,consent", [(True, False), (True, True), (False, False)])

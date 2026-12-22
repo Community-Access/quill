@@ -28,6 +28,7 @@ about it.
 from __future__ import annotations
 
 import os
+import time
 import uuid
 from pathlib import Path
 
@@ -42,6 +43,7 @@ __all__ = [
     "clear_instance_marker",
     "post_request",
     "read_requests",
+    "requeue_lines",
     "running_instance_pid",
 ]
 
@@ -87,8 +89,33 @@ def post_request(
     lines = request_lines(paths, mode, scribe=scribe)
     if not lines:
         return False
+    return _write_request(lines, directory, _request_stem(time.time_ns()))
+
+
+def requeue_lines(lines: list[str], *, directory: Path | None = None) -> bool:
+    """Put request lines that were read but not acted on back at the head of the queue.
+
+    For a reader that has to stop part-way (the app began shutting down while it
+    worked through a batch): the lines go back verbatim, in their order, as one
+    request that sorts before anything posted since, so the next instance acts on
+    them first and exactly as asked. ``True`` when they were written.
+    """
+    if not lines:
+        return False
+    return _write_request(list(lines), directory, _request_stem(0))
+
+
+def _request_stem(stamp_ns: int) -> str:
+    """A request name that sorts by when it was posted, then uniquely.
+
+    ``read_requests`` takes files in name order and promises oldest first; a bare
+    ``uuid4`` name kept that promise only by chance.
+    """
+    return f"{stamp_ns:020d}-{uuid.uuid4().hex}"
+
+
+def _write_request(lines: list[str], directory: Path | None, stem: str) -> bool:
     root = directory if directory is not None else inbox_dir()
-    stem = uuid.uuid4().hex
     temp = root / f"{stem}.tmp"
     try:
         temp.write_text("\n".join(lines) + "\n", encoding="utf-8")
