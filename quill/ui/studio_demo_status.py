@@ -17,6 +17,7 @@ import wx
 from quill.stability.wx_dispatch import guard_timer_callback
 from quill.ui.dialog_contract import bind_close_button, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.studio_status_review import refresh_status_text
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
@@ -52,7 +53,8 @@ class RecordingStatusFrame(wx.Frame):
         set_accessible_name(self.text, "Status")
         self.text.SetHelpText(
             "Elapsed time, the sounds being recorded, whether the screen reader is in the "
-            "recording, dropped frames and disk space left. It updates every second."
+            "recording, dropped frames and disk space left. The text stays still while "
+            "you read it. To refresh it, move focus away."
         )
         layout.Add(self.text, 1, wx.EXPAND | wx.ALL, 10)
         row = wx.BoxSizer(wx.HORIZONTAL)
@@ -110,8 +112,7 @@ class RecordingStatusFrame(wx.Frame):
             text = self._status()
         except Exception as error:  # noqa: BLE001 - a status read must not break the window
             text = f"Status unavailable: {error}"
-        if text != self.text.GetValue():
-            self.text.ChangeValue(text)
+        refresh_status_text(self.text, text)
 
     def set_paused(self, paused: bool) -> None:
         self.pause_button.SetLabel("&Resume" if paused else "&Pause")
