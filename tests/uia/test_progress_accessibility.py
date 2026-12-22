@@ -96,7 +96,10 @@ def test_progress_settings_go_back_without_changing_accounts(request, fixture):
             text.wait("visible enabled", timeout=5)
         except Exception as exc:  # noqa: BLE001 - say what the help window holds
             held = "; ".join(summarize(scan_window(help_window)))
-            raise AssertionError(f"no 'Help text' in {owner_title(owner)} help: {held}") from exc
+            raise AssertionError(
+                f"'Help text' not visible and enabled in {owner_title(owner)} help "
+                f"({_state(text)}): {held}"
+            ) from exc
         wait_until(5, 0.1, text.has_keyboard_focus)
         help_window.type_keys("{ESC}", set_foreground=False)
         help_window.wait_not("visible", timeout=5)
@@ -147,3 +150,17 @@ def test_progress_settings_go_back_without_changing_accounts(request, fixture):
     window.type_keys("{ESC}", set_foreground=False)
     window.wait_not("visible", timeout=5)
     wait_until(5, 0.1, lambda: any(c.has_keyboard_focus() for c in main.descendants()))
+
+
+def _state(spec) -> str:
+    """Which of exists, visible and enabled a window specification fails."""
+    try:
+        if not spec.exists(timeout=0):
+            return "not found"
+        control = spec.wrapper_object()
+        return (
+            f"exists, visible={control.is_visible()}, enabled={control.is_enabled()}, "
+            f"rect={control.rectangle()}"
+        )
+    except Exception as exc:  # noqa: BLE001 - diagnostics only
+        return f"unknown: {exc}"
