@@ -1083,6 +1083,49 @@ that <code>upload.json</code> takes a video in <code>input_file</code>;
 the accepted video endings; the <code>video</code> output format name
 and how a finished production lists a video result; and any upload limit
 of Auphonic’s own.</p>
+<h3
+id="compression-voice-filtering-method-formats-and-bitrate-2026-12-21">Compression,
+voice filtering method, formats and bitrate (2026-12-21)</h3>
+<p>Rows 27, 32, 35, 36 and N5 of the Accessible Auphonic comparison
+(#2200).</p>
+<ul>
+<li><strong>Presets and Audition</strong> gains two fields a single file
+or a batch can take over from the preset, as a multitrack track already
+could: <strong>Compression method</strong> (<code>compressor</code>:
+auto, soft, medium, hard; “Turn it off” sends <code>off</code>) and
+<strong>Voice filtering method</strong> (<code>filtermethod</code>:
+hipfilter, autoeq, bwe, studiovoice; no off of its own). Left as the
+preset’s, nothing is sent. A multitrack production puts both on every
+track.</li>
+<li>Choosing <strong>Studio Voice (beta)</strong> opens <strong>Use
+Studio Voice (Beta)?</strong>, the shared consent window: read-only
+words in the focused box, default Cancel. It names beta status and that
+the production uses the account’s credit. It names <strong>no
+price</strong>, because none could be confirmed, and says so.</li>
+<li><strong>Output format</strong> offers seven rows: MP3; AAC in an M4A
+file; AAC in an MP4 file; Opus; FLAC; WAV, 16-bit; WAV, 24-bit.
+<strong>Output bitrate</strong> offers rates for MP3, AAC and Opus with
+“Use the format’s default” first, which sends no <code>bitrate</code>.
+The bitrate belongs to the first format only and is remembered with it
+(<code>auphonic_bitrate</code>); it is not saved in a preset.</li>
+<li>Code: <code>quill/core/publish/auphonic_outputs.py</code> (formats,
+bitrate, one <code>output_files</code> entry),
+<code>quill/core/publish/auphonic_fields.py</code> (the two fields and
+the Studio Voice words),
+<code>quill/ui/converter_auphonic_output.py</code> and
+<code>quill/ui/converter_auphonic_studio_voice.py</code>. No new egress
+site.</li>
+</ul>
+<p>Unverified against a live account, sent only when the person chose
+them, and to be added to the live check: <code>compressor</code> and
+<code>filtermethod</code> on a single production (both are read from
+Auphonic’s algorithm list and the multitrack page, per track); that
+<code>off</code> is the compressor’s off value; the
+<code>wav-24bit</code> format name; that
+<code>{"format": "aac", "ending": "mp4"}</code> returns AAC in an MP4
+file; that plain <code>wav</code> is 16-bit; the <code>bitrate</code>
+key, its text form (<code>"96"</code>) and every offered rate; and what
+Auphonic charges for Studio Voice.</p>
 </main>
 </body>
 </html>

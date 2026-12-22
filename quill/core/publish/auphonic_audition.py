@@ -63,6 +63,7 @@ _TRIM_TIMEOUT_SECONDS = 600.0
 #: Algorithm-free fields that are cleared for an audition (they add cost, not hearing).
 _CLEARED: dict[str, object] = {
     "second_format": "",
+    "bitrate": "",  # the audition's WAV has none
     "transcript": False,
     "shownotes": False,
     "tracks_zip": "",

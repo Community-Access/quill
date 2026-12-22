@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import UTC, datetime
 from pathlib import Path
-from time import time
+from time import monotonic, time
 from typing import Any
 from urllib.parse import urlencode, urljoin, urlsplit
 
+from quill.core.error_codes import CodedError
+from quill.core.net_read import ReplyTooLarge
 from quill.core.weather import (
     alert_sources,
     cap,
@@ -31,6 +33,21 @@ NWS = "National Weather Service"
 CANADA = "Environment and Climate Change Canada"
 EUROPE = "MeteoAlarm"
 PAGE_LIMIT = 6
+_NWS_ENDPOINT = "https://api.weather.gov/alerts/active"
+_NWS_SEVERITIES = ("Extreme", "Severe", "Moderate", "Minor", "Unknown")
+_NWS_REGION_TYPES = ("land", "marine")
+_NWS_REQUEST_LIMIT = 24
+_NWS_TIME_LIMIT = 45
+_NWS_ALERT_LIMIT = 2500
+# A Unicode character uses at most four bytes, plus per-alert overhead.
+_NWS_TEXT_LIMIT = 4 * 1024 * 1024
+_ALERT_TEXT_FIELDS = tuple(item.name for item in fields(WeatherAlert) if item.name != "references")
+
+
+class _AlertLimitReached(CodedError):
+    """Stop collecting results while retaining everything already checked."""
+
+    code = "QUILL-WEATHER-ALERTS-LIMIT"
 
 
 @dataclass(slots=True)
@@ -49,7 +66,11 @@ def _active(alert: WeatherAlert, now: datetime) -> bool:
 
 
 def _pages(
-    endpoint: str, query: dict[str, str], *, get: Callable[[str], Any]
+    endpoint: str,
+    query: dict[str, str],
+    *,
+    get: Callable[[str], Any],
+    consume: Callable[[list[dict[str, Any]]], None] | None = None,
 ) -> tuple[list[dict[str, Any]], str]:
     """Follow only pagination for the selected provider and alert collection."""
     home = urlsplit(endpoint)
@@ -60,6 +81,7 @@ def _pages(
     seen: set[str] = set()
     features: list[dict[str, Any]] = []
     problem = ""
+    checked_page = False
     for _ in range(PAGE_LIMIT):
         try:
             target = urlsplit(url)
@@ -75,6 +97,7 @@ def _pages(
                 data = get(url)
             if not isinstance(data, dict) or not isinstance(data.get("features"), list):
                 raise ValueError("Invalid alert response")
+            checked_page = True
             rows = data["features"]
             usable = [
                 row
@@ -83,7 +106,10 @@ def _pages(
             ]
             if len(usable) != len(rows):
                 problem = "Some alert records could not be read."
-            features.extend(usable)
+            if consume is None:
+                features.extend(usable)
+            else:
+                consume(usable)
             pagination = data.get("pagination")
             links = data.get("links")
             if isinstance(pagination, dict):
@@ -104,14 +130,89 @@ def _pages(
             if not isinstance(next_url, str):
                 raise ValueError("Invalid next alert page")
             url = urljoin(url, next_url)
-        except HTTP_ERRORS:
+        except HTTP_ERRORS as error:
+            if consume is not None and isinstance(error, ReplyTooLarge):
+                raise
             _log.debug("Alert browser could not retrieve a page", exc_info=True)
             return features, (
                 "Some alert pages could not be checked."
-                if features
+                if checked_page
                 else "The alert feed could not be checked."
             )
     return features, "The alert feed has more pages. Narrow the region to see more results."
+
+
+def _nws_region(area: str, checked: datetime, get: Callable[[str], Any]) -> AlertResults:
+    query = {"status": "actual"}
+    if area:
+        query["area"] = area
+    alerts: dict[str, WeatherAlert] = {}
+    problems: dict[str, None] = {}
+    text_size = 0
+    requests = 0
+    deadline = monotonic() + _NWS_TIME_LIMIT
+
+    def bounded_get(url: str) -> Any:
+        nonlocal requests
+        remaining = deadline - monotonic()
+        if requests >= _NWS_REQUEST_LIMIT or remaining <= 0:
+            raise _AlertLimitReached(
+                "The NWS alert check reached its request or time limit. Some alerts may be missing."
+            )
+        requests += 1
+        with request_timeout(min(8, remaining)):
+            return get(url)
+
+    def keep(rows: list[dict[str, Any]]) -> None:
+        nonlocal text_size
+        parsed = nws.alerts_from_json({"features": rows})
+        if len(parsed) < len(rows) or any(not alert.id for alert in parsed):
+            problems["Some alert records could not be read."] = None
+        for alert in parsed:
+            if not alert.id or alert.id in alerts or not _active(alert, checked):
+                continue
+            size = sum(len(getattr(alert, name)) for name in _ALERT_TEXT_FIELDS) + sum(
+                len(reference) for reference in alert.references
+            )
+            if len(alerts) >= _NWS_ALERT_LIMIT or text_size + size > _NWS_TEXT_LIMIT:
+                raise _AlertLimitReached(
+                    "The NWS alert display limit was reached. Some alerts may be missing."
+                )
+            alerts[alert.id] = alert
+            text_size += size
+
+    def oversized(filters: dict[str, str], group: str = "") -> bool:
+        try:
+            _, problem = _pages(_NWS_ENDPOINT, query | filters, get=bounded_get, consume=keep)
+        except ReplyTooLarge:
+            return True
+        if problem:
+            problems[f"{group}: {problem}" if group else problem] = None
+        return False
+
+    try:
+        if oversized({}):
+            for severity in _NWS_SEVERITIES:
+                filters = {"severity": severity}
+                if not oversized(filters, severity):
+                    continue
+                # The NWS API rejects combining an area with region_type.
+                if area:
+                    problems[f"{severity}: The alert response was too large to read."] = None
+                    continue
+                for region_type in _NWS_REGION_TYPES:
+                    group = f"{severity} {region_type}"
+                    if oversized(filters | {"region_type": region_type}, group):
+                        problems[f"{group}: The alert response was too large to read."] = None
+    except _AlertLimitReached as error:
+        problems[str(error)] = None
+    return AlertResults(
+        area or "all NWS areas",
+        NWS,
+        checked,
+        sorted(alerts.values(), key=lambda alert: alert.tier_rank),
+        " ".join(problems),
+    )
 
 
 def regional(kind: str, value: str, *, get: Callable[[str], Any] = http_json) -> AlertResults:
@@ -129,15 +230,7 @@ def regional(kind: str, value: str, *, get: Callable[[str], Any] = http_json) ->
     area = value.strip().upper()
     if area and (len(area) != 2 or not area.isascii() or not area.isalpha()):
         raise ValueError("Enter a two-letter U.S. state or territory code, such as AZ.")
-    query = {"status": "actual"}
-    if area:
-        query["area"] = area
-    rows, problem = _pages("https://api.weather.gov/alerts/active", query, get=get)
-    alerts = nws.alerts_from_json({"features": rows})
-    unique = {alert.id: alert for alert in alerts if alert.id and _active(alert, checked)}
-    if len(alerts) < len(rows):
-        problem = problem or "Some alert records could not be read."
-    return AlertResults(area or "all NWS areas", NWS, checked, list(unique.values()), problem)
+    return _nws_region(area, checked, get)
 
 
 def europe(
