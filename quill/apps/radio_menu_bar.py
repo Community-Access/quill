@@ -12,6 +12,7 @@ import wx
 
 from quill.apps import radio_audio_menu, radio_go_to, radio_playback_extras, radio_timeshift_menu
 from quill.apps.radio_command_key import append_command_key_rows
+from quill.apps.radio_favorites_view_menu import append_favorites_view
 from quill.apps.radio_receiver_menu import append_receiver_item
 from quill.ui.menu_lifetime import rebuilt_menu_bar
 from quill.ui.radio.radio_ai_host import RadioAiMixin
@@ -19,7 +20,6 @@ from quill.ui.radio.radio_ai_host import RadioAiMixin
 
 class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
     """Radio's menu bar; mixed into ``RadioAppFrame``."""
-
     @rebuilt_menu_bar
     def _build_menu_bar(self) -> None:
         # Module constants stay in radio.py (the app version is GATE-APPVER's).
@@ -34,7 +34,6 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         )
 
         menu_bar = wx.MenuBar()
-
         station_menu = wx.Menu()
         browse_id, search_id, add_id, find_id = (
             wx.NewIdRef(),
@@ -488,22 +487,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
                 wx.EVT_MENU, lambda _e, v=value: self._set_favorites_sort(v), id=item_id
             )
         view_menu.AppendSubMenu(sort_menu, "Sort &Favorites")
-        show_hidden_id = wx.NewIdRef()
-        view_menu.Append(show_hidden_id, "Show or Hide Hidden Stations")
-        self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self._toggle_show_hidden_favorites(), id=show_hidden_id
-        )
-        self._keep_menu_ids(show_hidden_id)
-        for label, handler in (
-            ("Station Display Name...", self._rename_favorite_in_view),
-            ("Save Favorites View...", self._save_favorites_view),
-            ("Switch Favorites View...", self._switch_favorites_view),
-            ("Reset Favorites View", self._reset_favorites_view),
-        ):
-            ref = wx.NewIdRef()
-            view_menu.Append(ref, label)
-            self.frame.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=ref)
-            self._keep_menu_ids(ref)
+        append_favorites_view(self, view_menu)
         expand_id, collapse_id = wx.NewIdRef(), wx.NewIdRef()
         view_menu.Append(expand_id, "&Expand All Folders\tCtrl+Alt+E")
         view_menu.Append(collapse_id, "&Collapse All Folders\tCtrl+Alt+Shift+E")

@@ -59,6 +59,7 @@ from quill.ui.radio.results_view import ALL_SOURCES as _ALL_SOURCES
 from quill.ui.radio.results_view import ResultsViewMixin
 from quill.ui.radio.search_fanout import run_search
 from quill.ui.radio.search_recents import RecentSearchesMixin
+from quill.ui.radio.station_browser_arrange import StationBrowserArrangeMixin
 from quill.ui.radio.volume_row import add_volume_slider
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.surface_lifetime import surface_tasks
@@ -178,7 +179,7 @@ def country_query(choice_label: str) -> str:
 looks_like_url = page_url_looks_like_url
 
 
-class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
+class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowserArrangeMixin):
     """Browse/search/play/favorite internet radio stations."""
 
     def __init__(
@@ -1319,34 +1320,6 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         self._context_menu_id_refs = id_refs  # pinned while the popup can fire
         self._results.PopupMenu(menu)
         menu.Destroy()
-
-    def _station_arrange_menu(self, event) -> None:
-        import wx
-
-        if not self._station_arrangement_enabled():
-            return
-        menu = wx.Menu()
-        for label, verb in (
-            ("Pin or Unpin in View", "pin"),
-            ("Hide or Restore Station", "hide"),
-            ("Show or Hide Hidden Stations", "show"),
-            ("Station Display Name...", "name"),
-            ("Save View...", "save"),
-            ("Switch View...", "switch"),
-            ("Reset View", "reset"),
-        ):
-            item = menu.Append(wx.ID_ANY, label)
-            menu.Bind(
-                wx.EVT_MENU, lambda _e, action=verb: self._station_arrange_action(action), item
-            )
-        target = event.GetEventObject() if event is not None else self._results
-        target.PopupMenu(menu)
-        menu.Destroy()
-
-    def _station_arrange_action(self, verb: str) -> None:
-        from quill.ui.radio.station_arrange_ui import arrange_action
-
-        arrange_action(self, verb)
 
     def _is_station_playing(self, station: RadioStation) -> bool:
         from quill.ui.radio.playback_state import ACTIVE_STATES
