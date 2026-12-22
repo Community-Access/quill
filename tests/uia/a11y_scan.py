@@ -18,6 +18,8 @@ from dataclasses import dataclass
 
 #: Control types that are structural noise for name auditing (panes, separators).
 _UNNAMED_OK = {"Pane", "Separator", "Group", "Custom", "TitleBar", "ScrollBar", "Thumb"}
+#: Rows whose ``Text`` children are cells (see ``_is_blank_cell``).
+_ROW_TYPES = {"ListItem", "DataItem"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,8 +67,24 @@ def unnamed_focusable(records: list[A11yRecord]) -> list[A11yRecord]:
     return [
         record
         for record in records
-        if record.focusable and not record.name and record.control_type not in _UNNAMED_OK
+        if record.focusable
+        and not record.name
+        and record.control_type not in _UNNAMED_OK
+        and not _is_blank_cell(record)
     ]
+
+
+def _is_blank_cell(record: A11yRecord) -> bool:
+    """A report-view row's empty column, not a control.
+
+    A native list in report view exposes each column of a row as a ``Text``
+    child of the ``ListItem``, named by what the cell holds and marked
+    focusable. A cell with nothing in it -- the Time Left of a waiting job, or
+    the seven other columns of Progress's "Nothing is running" row -- has no
+    name because it has no content. Tab never stops on it (Tab reaches the
+    list; arrows move by row), and the row it belongs to is still audited.
+    """
+    return record.control_type == "Text" and record.parent_type in _ROW_TYPES
 
 
 def summarize(records: list[A11yRecord]) -> list[str]:

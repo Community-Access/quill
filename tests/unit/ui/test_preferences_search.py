@@ -77,6 +77,31 @@ def test_non_settings_surfaces_are_unchanged():
     assert install_preferences_search(SimpleNamespace(GetTitle=lambda: "Open File")) is None
 
 
+def test_a_chooser_titled_settings_gets_no_search_field(application):
+    """Progress Settings picks which settings to open; its list keeps the focus.
+
+    The nightly UIA run found focus on "Find a setting" instead of the choices,
+    because the title ends in "Settings" (Progress, every host).
+    """
+    frame = wx.Frame(None)
+    try:
+        for chooser in (
+            wx.SingleChoiceDialog(frame, "Which?", "Progress Settings", ["App settings", "Cloud"]),
+            wx.MultiChoiceDialog(frame, "Which?", "Export Settings", ["One", "Two"]),
+        ):
+            before = len(chooser.GetChildren())
+            assert install_preferences_search(chooser) is None
+            assert len(chooser.GetChildren()) == before
+            chooser.Destroy()
+        # A real settings form with the same kind of title still gets one.
+        form = wx.Dialog(frame, title="Progress Settings")
+        form.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        assert install_preferences_search(form) is not None
+        form.Destroy()
+    finally:
+        frame.Destroy()
+
+
 @pytest.mark.machine_global
 def test_lite_preferences_search_is_available_without_committing_changes(monkeypatch, application):
     from quill.apps import lite_preferences
