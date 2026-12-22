@@ -1166,6 +1166,15 @@ wheels = [
 ]
 
 [[package]]
+name = "httpx-sse"
+version = "0.4.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0f/4c/751061ffa58615a32c31b2d82e8482be8dd4a89154f003147acee90f2be9/httpx_sse-0.4.3.tar.gz", hash = "sha256:9b1ed0127459a66014aec3c56bebd93da3c1bc8bb6618c8082039a44889a755d", size = 15943, upload-time = "2025-10-10T21:48:22.271Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/fd/6668e5aec43ab844de6fc74927e155a3b37bf40d7c3790e49fc0406b6578/httpx_sse-0.4.3-py3-none-any.whl", hash = "sha256:0ac1c9fe3c0afad2e0ebb25a934a59f4c7823b60792691f779fad2c5568830fc", size = 8960, upload-time = "2025-10-10T21:48:21.158Z" },
+]
+
+[[package]]
 name = "httpx2"
 version = "2.13.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1893,15 +1902,15 @@ wheels = [
 
 [[package]]
 name = "mcp"
-version = "2.3.0"
+version = "1.30.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
-    { name = "httpx2" },
+    { name = "httpx" },
+    { name = "httpx-sse" },
     { name = "jsonschema" },
-    { name = "mcp-types" },
-    { name = "opentelemetry-api" },
     { name = "pydantic" },
+    { name = "pydantic-settings" },
     { name = "pyjwt", extra = ["crypto"] },
     { name = "python-multipart" },
     { name = "pywin32", marker = "sys_platform == 'win32'" },
@@ -1911,22 +1920,9 @@ dependencies = [
     { name = "typing-inspection" },
     { name = "uvicorn", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz", hash = "sha256:8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8", size = 4171955, upload-time = "2026-10-02T22:06:56.091Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ba/93/0142dc84a666daf8ad51a34268f34c12fd6fda4f3810c4be2504eecc8212/mcp-1.30.0.tar.gz", hash = "sha256:445414625fce5c295faa505bb11bacece661ab6f4028d57c935db57820b7a3e4", size = 680511, upload-time = "2026-09-07T14:34:15.845Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/20/d7/4a2878f128df729db3ca04e71bfce26405cc2e0c9ebe19c592feeb4c61b9/mcp-2.3.0-py3-none-any.whl", hash = "sha256:dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377", size = 368664, upload-time = "2026-10-02T22:06:52.119Z" },
-]
-
-[[package]]
-name = "mcp-types"
-version = "2.3.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pydantic" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/9e/2d/7c251e34207f6c51000312fc8839111ac45cfe02023f90b44e7f1051dd8e/mcp_types-2.3.0.tar.gz", hash = "sha256:d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362", size = 65898, upload-time = "2026-10-02T22:06:57.863Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ce/48/32583066b155bb5d4507e7887dc88ee23118cc4de8e2a12870c49719e2a8/mcp_types-2.3.0-py3-none-any.whl", hash = "sha256:968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d", size = 69108, upload-time = "2026-10-02T22:06:54.099Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/f4/e58bc33317c92a0203664daaf00bf6f41166cc0149e5d6870a03f7cd004a/mcp-1.30.0-py3-none-any.whl", hash = "sha256:666edb5009503e1047c9d60346a756f94b261f05cc2625f23d41c728ffc484d0", size = 234581, upload-time = "2026-09-07T14:34:14.266Z" },
 ]
 
 [[package]]
@@ -2218,18 +2214,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/3d/f9/88d94a75de065ea32619465d2f77b29a0469500e99012523b91cc4141cd1/openpyxl-3.1.5.tar.gz", hash = "sha256:cf0e3cf56142039133628b5acffe8ef0c12bc902d2aadd3e0fe5878dc08d1050", size = 186464, upload-time = "2024-06-28T14:03:44.161Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl", hash = "sha256:5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2", size = 250910, upload-time = "2024-06-28T14:03:41.161Z" },
-]
-
-[[package]]
-name = "opentelemetry-api"
-version = "1.45.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/19/14/cf3a6b6448849656e1e5f4e2101f3988dc6789724050096aba1bc5ccf592/opentelemetry_api-1.45.2.tar.gz", hash = "sha256:d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4", size = 73277, upload-time = "2026-10-29T17:29:37.888Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl", hash = "sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34", size = 60335, upload-time = "2026-10-29T17:29:06.955Z" },
 ]
 
 [[package]]
@@ -2698,6 +2682,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/31/5c/e47e28281f20326ff6f3c31d626f0a83e615d2d94ba41bb0ad6ec237184a/pydantic_core-2.50.1-cp315-cp315t-win32.whl", hash = "sha256:3fde4fdc6487a58d944ca87cf5adc95d5f266e872c19599f5f4c0a8a1b1f9f9f", size = 2098535, upload-time = "2026-10-11T18:34:59.313Z" },
     { url = "https://files.pythonhosted.org/packages/03/ad/759e181e69c1b472c60b2049e5f61d5da1deefdd5ce1df4bb2ebcf771f25/pydantic_core-2.50.1-cp315-cp315t-win_amd64.whl", hash = "sha256:1c8632d4ac04e6f91128fca584b3a8a507d81604c24eeaaad00d4be42765c32b", size = 2148645, upload-time = "2026-10-11T18:35:01.571Z" },
     { url = "https://files.pythonhosted.org/packages/6d/56/8a702c27e5be9f47e5f19d8669227424290e4c024e7c370279cbaf244b4e/pydantic_core-2.50.1-cp315-cp315t-win_arm64.whl", hash = "sha256:c3ede305158e75510be50869b319550ab072008c13d64d4ab1e094fb286b6f44", size = 2175297, upload-time = "2026-10-11T18:35:04.079Z" },
+]
+
+[[package]]
+name = "pydantic-settings"
+version = "2.16.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+    { name = "typing-extensions" },
+    { name = "typing-inspection" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5b/4f/bc9ffaa137ad0f0b0391632531e089cb0a6cfc879d7ef3185cfc00af60ab/pydantic_settings-2.16.4.tar.gz", hash = "sha256:673acf91cd87e608bdebb9fe45796ba643714357299f9484642d5601b145b508", size = 318325, upload-time = "2026-12-03T10:49:00.357Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d3/35/b4540541f66c9bd9508e44e1147af2032a43bed1f279a696c22dfa4e0e4e/pydantic_settings-2.16.4-py3-none-any.whl", hash = "sha256:4847e7bee4579e8cc3c74beb22e462807270811e6aaadb4d07271a481e9daa75", size = 85055, upload-time = "2026-12-03T10:48:59.138Z" },
 ]
 
 [[package]]
@@ -5465,11 +5464,11 @@ wheels = [
 
 [[package]]
 name = "pypdf"
-version = "6.21.4"
+version = "7.2.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/1e/e1/ec8f4d155c997c45917153a5521e60d6ee6389d68abdcbc8e44e564caffc/pypdf-6.21.4.tar.gz", hash = "sha256:c8817e3f888d47a087872ded69812c1ef30cacb871d6e053e0c00bbaf0bc2163", size = 7109255, upload-time = "2026-10-28T17:00:54.81Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/89/7b/5dff016bef001c3556c5fdd7645ec80251b78bb496b049d2ab9ec497b087/pypdf-7.2.0.tar.gz", hash = "sha256:b2c637b6f0be3def1f762fd8be20118736bafdffc75badab80db003d7a9ed110", size = 7253070, upload-time = "2026-11-26T15:38:53.825Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3f/4b/77e8ad4ac42c9d93600f40541a50e9feb3a61d2bbee2d76f659346072051/pypdf-6.21.4-py3-none-any.whl", hash = "sha256:33e4fb41ca352810eb4e9838aa0d82d6888a5f8bf682f43e99cce5faa666255c", size = 410430, upload-time = "2026-10-28T17:00:53.146Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/b5/36b52010264f40f35fcd469f62586c0d88753c16682f2e156c42347f884b/pypdf-7.2.0-py3-none-any.whl", hash = "sha256:5edb9b033dd55cecead9303370e6854c1a3b979669bde1c46024cde0228405b1", size = 428449, upload-time = "2026-11-26T15:38:52.262Z" },
 ]
 
 [[package]]
@@ -5551,6 +5550,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/01/3b/6a40e1b9d925651e601e056a97f60d8a1daeddeac03d5609be60cb4362ce/pytest_randomly-5.0.0.tar.gz", hash = "sha256:e9c575a5873ef168ddbe340ed9e97ce9edb4492ccc821e4b2ac6bb1f0ed515d2", size = 8542, upload-time = "2026-09-01T22:34:20.441Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/10/b4/47e939285caad9a623d021512912ac08dc92a467ad075d179f43729d2934/pytest_randomly-5.0.0-py3-none-any.whl", hash = "sha256:8a0d4703115c0c25b38b6e129fc16b1947b9643ff26a41bc1d185d7e5a7689c1", size = 8920, upload-time = "2026-09-01T22:34:19.227Z" },
+]
+
+[[package]]
+name = "pytest-rerunfailures"
+version = "16.7"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+    { name = "pytest" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d1/b0/6b5337f9d59b26b0069ea3d5e863c31dc04b69e51bbfb1cf2ea6328fba87/pytest_rerunfailures-16.7.tar.gz", hash = "sha256:6956ddfb65ca1d07e7e3d99e2c5359d82300f4cb062e6049563bd2c106f72d5c", size = 59666, upload-time = "2026-09-17T07:08:48.871Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c1/d3/07ea35102cf2020ddaaac368d2a6f0bcc63d6523fb8918805bac3eb8b98f/pytest_rerunfailures-16.7-py3-none-any.whl", hash = "sha256:edf1886209c2b7dafe35b5bf1708d6ec40ccf6c6b357f0f02807efcec0204c99", size = 23952, upload-time = "2026-09-17T07:08:47.635Z" },
 ]
 
 [[package]]
@@ -5761,16 +5773,21 @@ audio-files = [
 ]
 dev = [
     { name = "babel" },
+    { name = "beautifulsoup4" },
     { name = "hypothesis" },
+    { name = "mcp" },
     { name = "mypy" },
     { name = "pynacl" },
+    { name = "pypdf" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "pytest-randomly" },
+    { name = "pytest-rerunfailures" },
     { name = "pytest-timeout" },
     { name = "pytest-xdist" },
     { name = "pywinauto", marker = "sys_platform == 'win32'" },
     { name = "ruff" },
+    { name = "websockets" },
 ]
 dictation = [
     { name = "speechrecognition" },
@@ -5843,6 +5860,16 @@ ocr = [
     { name = "winrt-windows-storage-streams", marker = "sys_platform == 'win32'" },
     { name = "zxing-cpp" },
 ]
+ocr-windows = [
+    { name = "winrt-runtime", marker = "sys_platform == 'win32'" },
+    { name = "winrt-windows-foundation", marker = "sys_platform == 'win32'" },
+    { name = "winrt-windows-foundation-collections", marker = "sys_platform == 'win32'" },
+    { name = "winrt-windows-globalization", marker = "sys_platform == 'win32'" },
+    { name = "winrt-windows-graphics-imaging", marker = "sys_platform == 'win32'" },
+    { name = "winrt-windows-media-ocr", marker = "sys_platform == 'win32'" },
+    { name = "winrt-windows-storage", marker = "sys_platform == 'win32'" },
+    { name = "winrt-windows-storage-streams", marker = "sys_platform == 'win32'" },
+]
 office-text = [
     { name = "openpyxl" },
     { name = "pdfplumber" },
@@ -5899,7 +5926,6 @@ runtime = [
     { name = "python-docx" },
     { name = "pywin32", marker = "sys_platform == 'win32'" },
     { name = "quill-glow-core", extra = ["glow"] },
-    { name = "quill-social" },
     { name = "rapidocr", marker = "sys_platform == 'win32'" },
     { name = "segno" },
     { name = "sherpa-onnx" },
@@ -5935,7 +5961,6 @@ social-app = [
     { name = "atproto" },
     { name = "mastodon-py" },
     { name = "python-dateutil" },
-    { name = "quill-social" },
 ]
 speech = [
     { name = "sounddevice" },
@@ -5993,6 +6018,7 @@ requires-dist = [
     { name = "babel", marker = "extra == 'dev'", specifier = ">=2.18.0" },
     { name = "babel", marker = "extra == 'kokoro'", specifier = ">=2.18.0" },
     { name = "babel", marker = "extra == 'runtime'", specifier = ">=2.18.0" },
+    { name = "beautifulsoup4", marker = "extra == 'dev'", specifier = ">=4.12" },
     { name = "certifi", marker = "extra == 'runtime'", specifier = ">=2026.10.19" },
     { name = "certifi", marker = "extra == 'ui'", specifier = ">=2026.10.19" },
     { name = "chat-downloader", marker = "extra == 'runtime'", specifier = "==0.2.8" },
@@ -6021,6 +6047,7 @@ requires-dist = [
     { name = "markitdown", extras = ["docx", "pdf", "pptx", "xls", "xlsx"], marker = "extra == 'runtime'", specifier = ">=0.1.8" },
     { name = "mastodon-py", marker = "extra == 'runtime'", specifier = ">=2.2.2" },
     { name = "mastodon-py", marker = "extra == 'social-app'", specifier = ">=2.2.2" },
+    { name = "mcp", marker = "extra == 'dev'", specifier = "==1.30.0" },
     { name = "microsoft-copilot-sdk", marker = "extra == 'ai-copilot'", specifier = "==2.0.1" },
     { name = "microsoft-copilot-sdk", marker = "extra == 'runtime'", specifier = "==2.0.1" },
     { name = "mutagen", marker = "extra == 'mp3'", specifier = ">=1.48.1" },
@@ -6069,12 +6096,14 @@ requires-dist = [
     { name = "pynacl", marker = "extra == 'ui'", specifier = ">=1.6.2" },
     { name = "pyobjc", marker = "sys_platform == 'darwin' and extra == 'macos'", specifier = ">=12.2.2" },
     { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin' and extra == 'mac'", specifier = ">=12.2.2" },
-    { name = "pypdf", marker = "extra == 'office-text'", specifier = ">=6.21.4" },
-    { name = "pypdf", marker = "extra == 'pdf-ocr'", specifier = ">=6.21.4" },
-    { name = "pypdf", marker = "extra == 'runtime'", specifier = ">=6.21.4" },
+    { name = "pypdf", marker = "extra == 'dev'", specifier = ">=7.2.0" },
+    { name = "pypdf", marker = "extra == 'office-text'", specifier = ">=7.2.0" },
+    { name = "pypdf", marker = "extra == 'pdf-ocr'", specifier = ">=7.2.0" },
+    { name = "pypdf", marker = "extra == 'runtime'", specifier = ">=7.2.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.1.1" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=7.1.0" },
     { name = "pytest-randomly", marker = "extra == 'dev'", specifier = ">=5.0.0" },
+    { name = "pytest-rerunfailures", marker = "extra == 'dev'", specifier = ">=16.1" },
     { name = "pytest-timeout", marker = "extra == 'dev'", specifier = ">=2.4.0" },
     { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3.8.0" },
     { name = "python-bidi", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "==0.6.7" },
@@ -6090,8 +6119,6 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "quill-glow-core", extras = ["glow"], marker = "extra == 'glow'", specifier = ">=0.1.1" },
     { name = "quill-glow-core", extras = ["glow"], marker = "extra == 'runtime'", specifier = ">=0.1.1" },
-    { name = "quill-social", marker = "extra == 'runtime'", specifier = ">=0.3.0" },
-    { name = "quill-social", marker = "extra == 'social-app'", specifier = ">=0.3.0" },
     { name = "rapidfuzz", marker = "extra == 'rapidfuzz'", specifier = ">=3.14.6" },
     { name = "rapidocr", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "==3.10.0" },
     { name = "rapidocr", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "==3.10.0" },
@@ -6120,22 +6147,28 @@ requires-dist = [
     { name = "tzdata", specifier = ">=2026.4" },
     { name = "vosk", marker = "extra == 'runtime'", specifier = ">=0.3.45" },
     { name = "vosk", marker = "extra == 'vosk'", specifier = ">=0.3.45" },
+    { name = "websockets", marker = "extra == 'dev'", specifier = ">=15.0.1" },
     { name = "websockets", marker = "extra == 'live-dictation'", specifier = ">=15.0.1" },
     { name = "websockets", marker = "extra == 'runtime'", specifier = ">=15.0.1" },
     { name = "winrt-runtime", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "~=4.0.3" },
+    { name = "winrt-runtime", marker = "sys_platform == 'win32' and extra == 'ocr-windows'", specifier = "~=4.0.3" },
     { name = "winrt-runtime", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4.0.3" },
     { name = "winrt-runtime", marker = "sys_platform == 'win32' and extra == 'windows-media'", specifier = "~=4.0.3" },
     { name = "winrt-windows-devices-enumeration", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-devices-enumeration", marker = "sys_platform == 'win32' and extra == 'windows-media'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-foundation", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "~=4!10.0.28000.2705" },
+    { name = "winrt-windows-foundation", marker = "sys_platform == 'win32' and extra == 'ocr-windows'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-foundation", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-foundation", marker = "sys_platform == 'win32' and extra == 'windows-media'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-foundation-collections", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "~=4!10.0.28000.2705" },
+    { name = "winrt-windows-foundation-collections", marker = "sys_platform == 'win32' and extra == 'ocr-windows'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-foundation-collections", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-foundation-collections", marker = "sys_platform == 'win32' and extra == 'windows-media'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-globalization", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "~=4!10.0.28000.2705" },
+    { name = "winrt-windows-globalization", marker = "sys_platform == 'win32' and extra == 'ocr-windows'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-globalization", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-graphics-imaging", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "~=4!10.0.28000.2705" },
+    { name = "winrt-windows-graphics-imaging", marker = "sys_platform == 'win32' and extra == 'ocr-windows'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-graphics-imaging", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-media", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-media", marker = "sys_platform == 'win32' and extra == 'windows-media'", specifier = "~=4!10.0.28000.2705" },
@@ -6144,12 +6177,15 @@ requires-dist = [
     { name = "winrt-windows-media-devices", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-media-devices", marker = "sys_platform == 'win32' and extra == 'windows-media'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-media-ocr", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "~=4!10.0.28000.2705" },
+    { name = "winrt-windows-media-ocr", marker = "sys_platform == 'win32' and extra == 'ocr-windows'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-media-ocr", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-media-playback", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-media-playback", marker = "sys_platform == 'win32' and extra == 'windows-media'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-storage", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "~=4!10.0.28000.2705" },
+    { name = "winrt-windows-storage", marker = "sys_platform == 'win32' and extra == 'ocr-windows'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-storage", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-storage-streams", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "~=4!10.0.28000.2705" },
+    { name = "winrt-windows-storage-streams", marker = "sys_platform == 'win32' and extra == 'ocr-windows'", specifier = "~=4!10.0.28000.2705" },
     { name = "winrt-windows-storage-streams", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "wx-accessible-webview", marker = "extra == 'runtime'", specifier = ">=0.2.0" },
     { name = "wx-accessible-webview", marker = "extra == 'ui'", specifier = ">=0.2.0" },
@@ -6162,7 +6198,7 @@ requires-dist = [
     { name = "zxing-cpp", marker = "extra == 'ocr'", specifier = "==3.2.1" },
     { name = "zxing-cpp", marker = "extra == 'runtime'", specifier = "==3.2.1" },
 ]
-provides-extras = ["ai", "ai-claude", "ai-copilot", "ai-openai", "audio", "audio-files", "dev", "dictation", "docx", "elevenlabs", "fasterwhisper", "github", "glow", "kokoro", "live-dictation", "mac", "macos", "math", "mp3", "native-build", "nemotron", "ocr", "office-text", "packaging", "pages", "pdf-ocr", "rapidfuzz", "runtime", "signing", "social-app", "speech", "spellcheck", "ssh", "tts-phonon", "ui", "vosk", "windows-media", "youtube"]
+provides-extras = ["ai", "ai-claude", "ai-copilot", "ai-openai", "audio", "audio-files", "dev", "dictation", "docx", "elevenlabs", "fasterwhisper", "github", "glow", "kokoro", "live-dictation", "mac", "macos", "math", "mp3", "native-build", "nemotron", "ocr", "ocr-windows", "office-text", "packaging", "pages", "pdf-ocr", "rapidfuzz", "runtime", "signing", "social-app", "speech", "spellcheck", "ssh", "tts-phonon", "ui", "vosk", "windows-media", "youtube"]
 
 [[package]]
 name = "quill-glow-core"
@@ -6175,17 +6211,6 @@ wheels = [
 [package.optional-dependencies]
 glow = [
     { name = "acb-large-print" },
-]
-
-[[package]]
-name = "quill-social"
-version = "0.3.0"
-source = { registry = "vendor/wheels" }
-dependencies = [
-    { name = "wxpython" },
-]
-wheels = [
-    { path = "quill_social-0.3.0-py3-none-any.whl" },
 ]
 
 [[package]]
