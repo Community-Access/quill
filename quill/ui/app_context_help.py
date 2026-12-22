@@ -153,7 +153,38 @@ def ensure_help_provider(wx: Any = None) -> None:
 
         wx = wx_module
     if wx.HelpProvider.Get() is None:
-        wx.HelpProvider.Set(wx.SimpleHelpProvider())
+        wx.HelpProvider.Set(_quiet_provider(wx))
+
+
+#: The provider object, kept alive here as well as by wx.
+_PROVIDER: Any = None
+
+
+def _quiet_provider(wx: Any) -> Any:
+    """A ``SimpleHelpProvider`` that stores help text and never pops it up.
+
+    wx answers its own help event (Windows sends one for F1) by showing the
+    focused control's -- or its window's -- help text in an HTML Help popup.
+    Every F1 here is already answered by the family help window
+    (:func:`show_help`), so the popup was a second answer on top of the first,
+    and it took the keyboard focus: the nightly UIA run found focus on a
+    popup holding Progress Settings' help text instead of in the help window.
+    ``ShowHelp`` reporting the event handled is what stops wx showing it.
+    """
+    global _PROVIDER
+
+    class _QuietHelpProvider(wx.SimpleHelpProvider):  # type: ignore[misc, name-defined]
+        def ShowHelp(self, window: Any) -> bool:  # noqa: N802 - wx's name
+            return True
+
+        def ShowHelpAtPoint(self, window: Any, point: Any, origin: Any) -> bool:  # noqa: N802
+            return True
+
+    try:
+        _PROVIDER = _QuietHelpProvider()
+    except Exception:  # noqa: BLE001 - a stand-in wx: the plain provider
+        _PROVIDER = wx.SimpleHelpProvider()
+    return _PROVIDER
 
 
 def purpose_for_title(title: str) -> str:
