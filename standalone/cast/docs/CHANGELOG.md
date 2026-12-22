@@ -15,6 +15,14 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Send an episode to Quill Converter for Auphonic (2026-12-21)
+
+**Episode > Process with Auphonic in Quill Converter...** (**Alt+Shift+Q**)
+puts the selected downloaded episodes in Quill Converter's queue, in list
+order. Cast uploads nothing. Quill Converter asks before every upload. Cast
+sends nothing while **Auphonic (beta)** is off in Quill Converter or in Safe
+Mode, and says how to turn it on.
+
 ### Favorites, collections and shortcuts in Places (2026-12-19)
 
 Press **Alt+Shift+G** on a podcast or episode to add or remove a favorite.

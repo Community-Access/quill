@@ -5705,6 +5705,35 @@ files stay where they are on your disk.
 Uninstalling QUILL Cast never deletes any of it. If you come back, your
 podcasts are waiting.
 
+#### Sending an episode to Quill Converter for Auphonic
+
+Auphonic is an online service that levels and cleans up a recording. Quill
+Converter is the family app that sends files to it, from your own Auphonic
+account. Cast can put a downloaded episode, or a recording you keep as an
+episode, in Quill Converter's queue for you.
+
+1. Download the episode and select it. To send several, select them all in
+   an episode list.
+2. Choose **Episode > Process with Auphonic in Quill Converter...**
+   (**Alt+Shift+Q**).
+3. Quill Converter opens with the file in its queue. Cast says "Sent" and
+   the file name, and that nothing has been uploaded.
+4. In Quill Converter, choose **Convert > Process with Auphonic** (Ctrl+Shift+A).
+
+Cast never uploads anything. Quill Converter asks you to confirm before
+every upload, and **Cancel** is the default answer. Several episodes arrive
+in the order of the list, and the queue keeps that order. It is the track
+order if you choose one multitrack production.
+
+Cast sends nothing and tells you why in these cases:
+
+- **Auphonic (beta)** is off in Quill Converter. To turn it on, open Quill
+  Converter and check **Auphonic (beta)** in **File > Preferences**.
+- Cast is running in Safe Mode.
+- Quill Converter is not installed.
+- An episode in the selection is not downloaded, its file is gone, or
+  Auphonic does not take that kind of file.
+
 #### Posting an episode to WordPress
 
 If you look after a WordPress website, Cast can post an episode there for
@@ -7166,6 +7195,7 @@ list, and arrows navigate its rows or tree.
 | Lineups | Ctrl+U |
 | Mark All as Played | Alt+Shift+E |
 | Start from the Beginning | Alt+Shift+B |
+| Process with Auphonic in Quill Converter | Alt+Shift+Q |
 | Copy Files | Alt+Shift+F |
 | Copy All Files | Alt+Shift+A |
 | Copy Files to a Drive or Folder | Alt+Shift+D |

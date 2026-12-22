@@ -138,7 +138,7 @@ def add_menu_row(dialog: Any, menu: Any) -> None:
 def show_context_menu(dialog: Any, _event: Any = None) -> None:
     """Shift+F10 or the Applications key on a recording: its actions, each
     with its key, then the marking rows."""
-    from quill.ui.radio import recordings_marks, recordings_transcribe
+    from quill.ui.radio import recordings_auphonic, recordings_marks, recordings_transcribe
 
     wx = dialog._wx
     entry = dialog._selected()
@@ -151,6 +151,7 @@ def show_context_menu(dialog: Any, _event: Any = None) -> None:
             ("&Play\tEnter", dialog._on_play),
             ("&Open in Folder", dialog._on_open_in_folder),
             (MENU_LABEL, lambda: split_into_songs(dialog)),
+            (recordings_auphonic.menu_label(dialog), lambda: recordings_auphonic.send(dialog)),
         ]
         if transcribe := recordings_transcribe.menu_action(dialog):
             entries.append(("&Transcribe Recording...", transcribe))
