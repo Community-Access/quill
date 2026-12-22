@@ -21,10 +21,11 @@ Split from :mod:`quill.apps.player` under GATE-11; the frame is ``self``.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from quill.core.arrange_presentation import Presentation
+from quill.core.arrange_presentation import NamedView, ViewCollection
 from quill.core.media.player_playlist import (
     PlaylistUndo,
     add_items,
@@ -35,9 +36,10 @@ from quill.core.media.player_playlist import (
     move_rows,
     place_words,
     randomised,
+    remap_views,
     remove_rows,
-    restore_arrangement,
-    serialize_arrangement,
+    restore_views,
+    serialize_views,
     sort_items,
     track_item,
 )
@@ -95,8 +97,7 @@ class PlayerPlaylistMixin:
         from quill.ui.media.playlist_view import PlaylistView
 
         self._playlist_undo = PlaylistUndo()
-        self._playlist_presentation = Presentation()
-        self._show_hidden_playlist = False
+        self._playlist_views = ViewCollection()
         self._playlist_visible = []
         self._lengths: dict[str, int] = {}
         self._played: set[str] = set()
@@ -140,8 +141,7 @@ class PlayerPlaylistMixin:
         """A new Playlist (Open File, Open Location, Open Playlist)."""
         self._playlist = list(items)
         self._playlist_arrangement_path = None
-        self._playlist_presentation = Presentation()
-        self._show_hidden_playlist = False
+        self._playlist_views = ViewCollection()
         self._playlist_index = current if items else -1
         self._whole_book = whole_book
         self._playlist_undo = PlaylistUndo()
@@ -155,8 +155,9 @@ class PlayerPlaylistMixin:
         queue = self._play_queue()
         queue.order = follow_order(old, items, queue.order)
         self._playlist = list(items)
-        self._playlist_presentation = getattr(self, "_playlist_presentation", Presentation()).prune(
-            str(id(item)) for item in items
+        self._playlist_views = remap_views(
+            getattr(self, "_playlist_views", ViewCollection()),
+            {str(id(item)): str(id(item)) for item in items},
         )
         self._playlist_index = current
         queue.follow(range(len(self._playlist)))
@@ -185,9 +186,9 @@ class PlayerPlaylistMixin:
             length = self._player.length_ms()
             if length > 0:
                 self._lengths[current_path] = length
-        presentation = getattr(self, "_playlist_presentation", Presentation())
+        arrangement = getattr(self, "_playlist_views", ViewCollection()).active
         self._playlist_visible = arrangement_indices(
-            self._playlist, presentation, show_hidden=getattr(self, "_show_hidden_playlist", False)
+            self._playlist, arrangement.presentation, show_hidden=arrangement.show_hidden
         )
         rows = []
         for row in self._playlist_visible:
@@ -195,11 +196,7 @@ class PlayerPlaylistMixin:
             path = item_path(item)
             length = self._lengths.get(path, 0)
             rows.append((
-                presentation.label(
-                    str(id(item)),
-                    item[0],
-                    show_hidden=getattr(self, "_show_hidden_playlist", False),
-                ),
+                arrangement.label(str(id(item)), item[0]),
                 format_duration(length) if length else "",
                 self._row_status(row, path),
             ))
@@ -297,16 +294,21 @@ class PlayerPlaylistMixin:
             )
             return
         key = keys[rows[0]]
-        state = self._playlist_presentation
+        view = self._playlist_views.active
+        state = view.presentation
         if pin:
-            self._playlist_presentation = state.toggle_pin(key)
-            said = (
-                "Pinned in view." if key in self._playlist_presentation.rows.pinned else "Unpinned."
-            )
+            state = state.toggle_pin(key)
+            said = "Pinned in view." if key in state.rows.pinned else "Unpinned."
         else:
             hidden = key not in state.hidden
-            self._playlist_presentation = state.set_hidden(key, hidden)
+            state = state.set_hidden(key, hidden)
             said = "Hidden from view. Playback unchanged." if hidden else "Restored to view."
+        self._playlist_views = replace(
+            self._playlist_views, active=replace(view, presentation=state)
+        )
+        self._apply_playlist_view(rows, said)
+
+    def _apply_playlist_view(self, rows: list[int], said: str) -> None:
         self._save_playlist_arrangement()
         self._refresh_playlist()
         self._select_playlist_rows(rows)
@@ -314,11 +316,82 @@ class PlayerPlaylistMixin:
 
     def _on_playlist_toggle_hidden(self, _event: Any = None) -> None:
         rows = self._selected_rows()
-        self._show_hidden_playlist = not self._show_hidden_playlist
-        self._refresh_playlist()
-        self._select_playlist_rows(rows)
-        self._announce(
-            "Showing hidden items." if self._show_hidden_playlist else "Hidden items not shown."
+        view = self._playlist_views.active
+        view = replace(view, show_hidden=not view.show_hidden)
+        self._playlist_views = replace(self._playlist_views, active=view)
+        self._apply_playlist_view(
+            rows, "Showing hidden items." if view.show_hidden else "Hidden items not shown."
+        )
+
+    def _on_playlist_display_name(self, _event: Any = None) -> None:
+        rows = self._selected_rows()
+        if len(rows) != 1:
+            self._announce("Select just one playlist item.")
+            return
+        item = self._playlist[rows[0]]
+        if sum(other is item for other in self._playlist) != 1:
+            self._announce("This row has an ambiguous identity.")
+            return
+        view = self._playlist_views.active
+        name = self._prompt_text(
+            "Item Display Name",
+            "Name in this view (blank restores original):",
+            dict(view.names).get(str(id(item)), item[0]),
+        )
+        if name is None:
+            return
+        if rows != self._selected_rows() or self._playlist[rows[0]] is not item:
+            self._announce("The playlist changed. Choose the item again.")
+            return
+        self._playlist_views = replace(
+            self._playlist_views, active=view.rename(str(id(item)), name)
+        )
+        self._apply_playlist_view(rows, "Display name updated. Playback unchanged.")
+
+    def _on_playlist_save_view(self, _event: Any = None) -> None:
+        import wx
+
+        before = tuple(id(item) for item in self._playlist)
+        name = self._prompt_text("Save View", "Name this playlist view:", "")
+        if not name:
+            return
+        if any(key.casefold() == name.casefold() for key, _ in self._playlist_views.saved):
+            with wx.MessageDialog(
+                self.frame,
+                "Replace that saved view?",
+                "Replace View",
+                style=wx.YES_NO | wx.NO_DEFAULT,
+            ) as dialog:
+                if self._show_modal_dialog(dialog, "Replace View") != wx.ID_YES:
+                    return
+        if before != tuple(id(item) for item in self._playlist):
+            self._announce("The playlist changed. Try again.")
+            return
+        self._playlist_views = self._playlist_views.save(name)
+        self._apply_playlist_view(self._selected_rows(), "View saved.")
+
+    def _on_playlist_switch_view(self, _event: Any = None) -> None:
+        import wx
+
+        before = self._playlist_views
+        names = [name for name, _ in before.saved]
+        if not names:
+            self._announce("No saved views yet.")
+            return
+        with wx.SingleChoiceDialog(self.frame, "Choose a view:", "Switch View", names) as dialog:
+            if self._show_modal_dialog(dialog, "Switch View") != wx.ID_OK:
+                return
+            index = dialog.GetSelection()
+        if before is not self._playlist_views or not 0 <= index < len(names):
+            self._announce("The playlist view changed. Try again.")
+            return
+        self._playlist_views = before.restore(names[index])
+        self._apply_playlist_view(self._selected_rows(), "View restored. Playback unchanged.")
+
+    def _on_playlist_reset_view(self, _event: Any = None) -> None:
+        self._playlist_views = replace(self._playlist_views, active=NamedView())
+        self._apply_playlist_view(
+            self._selected_rows(), "Default view restored. Saved views retained."
         )
 
     def _on_playlist_remove(self, _event: Any = None) -> None:
@@ -339,7 +412,7 @@ class PlayerPlaylistMixin:
         if not rows:
             self._announce("Nothing is selected in the playlist.")
             return
-        if getattr(self, "_playlist_presentation", Presentation()).write():
+        if getattr(self, "_playlist_views", ViewCollection()).active.presentation.write():
             self._announce("Clear pins and restore hidden items before changing playback order.")
             return
         moved = move_rows(self._playlist, rows, delta)
@@ -365,7 +438,7 @@ class PlayerPlaylistMixin:
         if len(rows) != 1:
             self._announce("Select just one playlist item.")
             return
-        if getattr(self, "_playlist_presentation", Presentation()).write():
+        if getattr(self, "_playlist_views", ViewCollection()).active.presentation.write():
             self._announce("Clear pins and restore hidden items before changing playback order.")
             return
         row = rows[0]
@@ -507,13 +580,18 @@ class PlayerPlaylistMixin:
             self._announce(f"{path.name} has nothing this player can play.")
             return
         self._replace_playlist(read.items, whole_book=False, current=-1)
-        self._playlist_arrangement_path = path
-        self._load_playlist_arrangement()
+        self._remember_playlist_source(path)
         self._play_row(0)
         skipped = (
             f" Left out {read.skipped} that could not be found or played." if read.skipped else ""
         )
         self._announce(f"{len(read.items)} items from {path.stem}.{skipped}")
+
+    def _remember_playlist_source(self, path: Path) -> None:
+        """Associate exact local playlist/book contents, not the current playing track."""
+        self._playlist_arrangement_path = path
+        self._load_playlist_arrangement()
+        self._refresh_playlist()
 
     def _load_playlist_arrangement(self) -> None:
         import json
@@ -529,7 +607,7 @@ class PlayerPlaylistMixin:
         except (ValueError, TypeError):
             return
         if isinstance(raw, dict):
-            self._playlist_presentation = restore_arrangement(raw.get(scope), self._playlist, keys)
+            self._playlist_views = restore_views(raw.get(scope), self._playlist, keys)
 
     def _save_playlist_arrangement(self) -> None:
         import json
@@ -553,7 +631,7 @@ class PlayerPlaylistMixin:
         if not isinstance(raw, dict):
             return
         raw.pop(scope, None)
-        raw[scope] = serialize_arrangement(self._playlist_presentation, self._playlist, keys)
+        raw[scope] = serialize_views(self._playlist_views, self._playlist, keys)
         # Bound the settings size to the most recent arrangements.
         save_device_pref(
             MEDIA_PLAYER_PREFS, "playlist_arrangements", json.dumps(dict(list(raw.items())[-32:]))
@@ -603,6 +681,7 @@ class PlayerPlaylistMixin:
             ("Move to &Position...", self._on_playlist_move_position),
             ("Pin or Unpin in &View", lambda: self._toggle_playlist_arrangement(True)),
             ("Hide or Restore in View", lambda: self._toggle_playlist_arrangement(False)),
+            ("Item Display Name...", self._on_playlist_display_name),
             ("&Remove from Playlist\tDelete", self._on_playlist_remove),
         )
         for label, handler in entries:

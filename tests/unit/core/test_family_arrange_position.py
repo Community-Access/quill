@@ -106,3 +106,32 @@ def test_lineup_named_views_do_not_change_rows_or_overwrite_concurrent_view():
     assert views.restore("Short").active == view
     unchanged, stale = ops.set_views(lineup.id, lineup.views, ViewCollection())(updated)
     assert stale.stale and unchanged == updated
+
+
+def test_player_named_views_roundtrip_labels_and_migrate_old_format(tmp_path):
+    from dataclasses import replace
+
+    from quill.core.arrange_presentation import NamedView, ViewCollection
+    from quill.core.media.player_playlist import (
+        arrangement_identity,
+        restore_views,
+        serialize_views,
+        track_item,
+    )
+
+    rows = [track_item(tmp_path / "one.mp3"), track_item(tmp_path / "two.mp3")]
+    _, keys = arrangement_identity(tmp_path / "book.m3u8", rows)
+    view = NamedView().rename(str(id(rows[1])), "The finale")
+    view = replace(
+        view, presentation=view.presentation.toggle_pin(str(id(rows[1]))), show_hidden=True
+    )
+    views = ViewCollection(view).save("Favorite listening")
+    raw = serialize_views(views, rows, keys)
+    fresh = [track_item(tmp_path / "one.mp3"), track_item(tmp_path / "two.mp3")]
+    restored = restore_views(raw, fresh, keys)
+    assert restored.active.label(str(id(fresh[1])), "Two").startswith("The finale")
+    assert restored.restore("Favorite listening").active.show_hidden
+    assert restored.active.presentation.rows.pinned == (str(id(fresh[1])),)
+    legacy = restore_views({"pinned": [keys[0]]}, fresh, keys)
+    assert legacy.active.presentation.rows.pinned == (str(id(fresh[0])),)
+    assert "one.mp3" not in str(raw)

@@ -35,7 +35,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from quill.core.arrange_presentation import Presentation
+from quill.core.arrange_presentation import NamedView, Presentation, ViewCollection
 
 __all__ = [
     "BOOK_MINUTES_CHOICES",
@@ -288,3 +288,36 @@ def restore_arrangement(raw: object, items: Sequence[Item], keys: Sequence[str])
         field: [mapping[k] for k in values if k in mapping]
         for field, values in state.write().items()
     })
+
+
+def remap_views(views: ViewCollection, mapping: dict[str, str]) -> ViewCollection:
+    """Translate runtime row identities to/from stable local track hashes."""
+
+    def remap(view: NamedView) -> NamedView:
+        raw = view.presentation.write()
+        mapped = {
+            field: [mapping[k] for k in values if k in mapping] for field, values in raw.items()
+        }
+        return NamedView(
+            Presentation.read(mapped),
+            tuple((mapping[k], name) for k, name in view.names if k in mapping),
+            view.show_hidden,
+        )
+
+    return ViewCollection(
+        remap(views.active), tuple((name, remap(view)) for name, view in views.saved)
+    )
+
+
+def serialize_views(views: ViewCollection, items: Sequence[Item], keys: Sequence[str]) -> dict:
+    return remap_views(
+        views, {str(id(item)): key for item, key in zip(items, keys, strict=True)}
+    ).write()
+
+
+def restore_views(raw: object, items: Sequence[Item], keys: Sequence[str]) -> ViewCollection:
+    if isinstance(raw, dict) and "active" not in raw and "saved" not in raw:
+        views = ViewCollection(NamedView(Presentation.read(raw)))  # previous format
+    else:
+        views = ViewCollection.read(raw)
+    return remap_views(views, {key: str(id(item)) for item, key in zip(items, keys, strict=True)})

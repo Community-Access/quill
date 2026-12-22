@@ -461,6 +461,7 @@ class QuillMediaPlayerFrame(
         self._set_playlist_from_nodes()
         if not self._playlist:  # a one-file DAISY book is a Playlist of one book
             self._replace_playlist([(ncx.stem, ("track", (str(audio_path), 0)))], whole_book=True)
+        self._remember_playlist_source(ncx)
         self._now_playing.SetValue(ncx.stem)
         refresh_player_card(self, title=ncx.stem)
         self._refresh_chapters()
@@ -528,6 +529,7 @@ class QuillMediaPlayerFrame(
         self._set_playlist_from_nodes()
         if not self._playlist:  # one file is a Playlist of one; a folder book adds more
             self._replace_playlist([track_item(path)], whole_book=False)
+        self._remember_playlist_source(path)
         self._now_playing.SetValue(path.stem)
         # Windows' own now-playing card; silent by design (GATE-13).
         refresh_player_card(self, title=path.stem)

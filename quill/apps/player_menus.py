@@ -197,6 +197,18 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         hidden_id = wx.NewIdRef()
         list_menu.Append(position_id, "Move to &Position...")
         list_menu.Append(hidden_id, "Show or Hide Hidden Items")
+        view_ids = []
+        for label, handler in (
+            ("Item Display Name...", self._on_playlist_display_name),
+            ("Save View...", self._on_playlist_save_view),
+            ("Switch View...", self._on_playlist_switch_view),
+            ("Reset View", self._on_playlist_reset_view),
+        ):
+            ref = wx.NewIdRef()
+            list_menu.Append(ref, label)
+            self.frame.Bind(wx.EVT_MENU, handler, id=ref)
+            view_ids.append(ref)
+        self._keep_menu_ids(*view_ids)
         sort_menu = wx.Menu()
         sort_ids = []
         for number, (key, label) in enumerate(
