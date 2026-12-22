@@ -241,3 +241,14 @@ class PlaylistUndo:
 
     def __len__(self) -> int:
         return len(self._changes)
+
+
+def arrangement_indices(
+    items: Sequence[Item], presentation, *, show_hidden: bool = False
+) -> list[int]:
+    """Return display-to-playback indices, retaining duplicate object occurrences."""
+    keys = [str(id(item)) for item in items]
+    if len(set(keys)) != len(keys):
+        return list(range(len(items)))
+    index = {key: row for row, key in enumerate(keys)}
+    return [index[key] for key in presentation.project(keys, show_hidden=show_hidden)]

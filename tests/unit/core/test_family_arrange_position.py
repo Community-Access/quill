@@ -38,3 +38,16 @@ def test_radio_pins_and_hiding_stay_local_to_display_and_persist(tmp_path):
         "a",
         "b",
     ]
+
+
+def test_player_arranged_view_keeps_playback_index_and_retains_hidden_items():
+    from quill.core.arrange_presentation import Presentation
+    from quill.core.media.player_playlist import arrangement_indices
+
+    rows = [("Same", "first"), ("Same", "second"), ("Third", "third")]
+    state = Presentation().toggle_pin(str(id(rows[2]))).set_hidden(str(id(rows[0])), True)
+    assert arrangement_indices(rows, state) == [2, 1]
+    assert arrangement_indices(rows, state, show_hidden=True) == [2, 0, 1]
+    assert [row[1] for row in rows] == ["first", "second", "third"]
+    duplicate = [rows[0], rows[0], rows[2]]
+    assert arrangement_indices(duplicate, state) == [0, 1, 2]

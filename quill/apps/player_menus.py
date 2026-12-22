@@ -194,7 +194,9 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         list_menu.Append(up_id, "Move &Up\tAlt+Up")
         list_menu.Append(down_id, "Move &Down\tAlt+Down")
         position_id = wx.NewIdRef()
+        hidden_id = wx.NewIdRef()
         list_menu.Append(position_id, "Move to &Position...")
+        list_menu.Append(hidden_id, "Show or Hide Hidden Items")
         sort_menu = wx.Menu()
         sort_ids = []
         for number, (key, label) in enumerate(
@@ -214,7 +216,16 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         list_menu.Append(undo_id, "U&ndo\tCtrl+Z")
         list_menu.Append(clear_id, "&Clear Playlist\tCtrl+Shift+Delete")
         menu_bar.Append(list_menu, "Pla&ylist")
-        self._keep_menu_ids(add_files_id, add_folder_id, remove_id, up_id, down_id, position_id, *sort_ids)
+        self._keep_menu_ids(
+            add_files_id,
+            add_folder_id,
+            remove_id,
+            up_id,
+            down_id,
+            position_id,
+            hidden_id,
+            *sort_ids,
+        )
         self._keep_menu_ids(shuffle_list_id, undo_id, clear_id)
 
         # -- Navigation -----------------------------------------------------
@@ -322,6 +333,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             (up_id, self._on_playlist_move_up),
             (down_id, self._on_playlist_move_down),
             (position_id, self._on_playlist_move_position),
+            (hidden_id, self._on_playlist_toggle_hidden),
             (shuffle_list_id, self._on_playlist_randomise),
             (undo_id, self._on_playlist_undo),
             (clear_id, self._on_playlist_clear),
