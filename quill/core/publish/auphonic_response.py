@@ -23,7 +23,7 @@ def status_number(value: object) -> int:
     if isinstance(value, bool):
         return -1
     try:
-        number = int(value)  # type: ignore[call-overload]
+        number: int = int(value)  # type: ignore[call-overload]
     except (TypeError, ValueError, OverflowError):
         return -1
     if isinstance(value, float) and value != number:

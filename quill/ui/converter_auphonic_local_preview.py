@@ -28,23 +28,26 @@ class _Cancellation:
 
 
 class LocalTrackPreview(wx.Dialog):
-    def __init__(self, parent, ffmpeg, paths, tracks, announce):
+    def __init__(self, parent, ffmpeg, paths, tracks, announce, *, submit=None):
         super().__init__(parent, title=TITLE, name="converter.auphonic_local_preview")
         self._ffmpeg, self._paths, self._tracks = ffmpeg, paths, tracks
         self._announce = announce
+        self._submit = submit
         self._folder = None
         self._cancel = None
         self._closed = False
         self._timer = None
         self._playing = False
         root = wx.BoxSizer(wx.VERTICAL)
+        # The label is built first: on wxMSW it is what names the text box.
+        root.Add(wx.StaticText(self, label="&Details:"), 0, wx.ALL, 8)
         self._details = wx.TextCtrl(
             self,
             value=EXPLANATION + "\n\nTracks: " + ", ".join(t.track_id for t in tracks),
             style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, 500, 160),
         )
-        set_accessible_name(self._details, "Selected track preview details")
+        set_accessible_name(self._details, "Details")
         self._details.SetHelpText("Read what this local sample can and cannot represent.")
         root.Add(self._details, 1, wx.EXPAND | wx.ALL, 8)
         self._play = wx.Button(self, label="&Play")
@@ -79,22 +82,29 @@ class LocalTrackPreview(wx.Dialog):
         self._stop.Enable()
         self._announce("Preparing the local preview.")
 
-        def work():
-            try:
-                notes = render_selection(
-                    self._ffmpeg, self._paths, self._tracks, output, cancel=cancel
-                )
-                error = ""
-            except Exception as exc:
-                notes, error = [], str(exc)
-            if cancel.is_cancelled():
-                shutil.rmtree(folder, ignore_errors=True)
-            wx.CallAfter(self._ready, cancel, output, notes, error)
+        submit = self._submit
+        if submit is None:
+            from quill.ui.off_thread import shared_task_manager
 
-        threading.Thread(target=work, daemon=True).start()
+            submit = shared_task_manager().submit
+        ffmpeg, paths, tracks = self._ffmpeg, self._paths, self._tracks
+
+        def work(**_task):
+            try:
+                return render_selection(ffmpeg, paths, tracks, output, cancel=cancel)
+            finally:
+                if cancel.is_cancelled():
+                    shutil.rmtree(folder, ignore_errors=True)
+
+        submit(
+            "converter-auphonic-local-preview",
+            work,
+            on_success=lambda _id, notes: self._ready(cancel, output, notes, ""),
+            on_failure=lambda _id, error: self._ready(cancel, output, [], str(error)),
+        )
 
     def _ready(self, cancel, output, notes, error):
-        if self._closed or cancel is not self._cancel:
+        if not self or self._closed or cancel is not self._cancel:
             shutil.rmtree(output.parent, ignore_errors=True)
             return
         if error or cancel.is_cancelled():
@@ -136,7 +146,7 @@ class LocalTrackPreview(wx.Dialog):
         self.EndModal(wx.ID_CANCEL)
 
 
-def open_preview(parent, editor, selected, *, show_modal, announce, refuse):
+def open_preview(parent, editor, selected, *, show_modal, announce, refuse, submit=None):
     if not selected:
         refuse("Choose one or more tracks to preview.")
         return
@@ -150,6 +160,7 @@ def open_preview(parent, editor, selected, *, show_modal, announce, refuse):
         tuple(editor.paths[i] for i in selected),
         tuple(editor.plans[i] for i in selected),
         announce,
+        submit=submit,
     )
     try:
         if show_modal is not None:

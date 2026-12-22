@@ -7,6 +7,7 @@ from unittest.mock import patch
 import wx
 
 from quill.apps.scan import ScanWindow
+from quill.apps.scan_context import CELLS
 from quill.io.scanning.document import ScanPage
 
 
@@ -70,7 +71,9 @@ class ContextCommands(unittest.TestCase):
             wx.Yield()
             cells = frame.context.cells
             self.assertTrue(cells.has_focus())
-            self.assertEqual(len(cells.visible_cells()), 6)
+            # The six workspace cells, then the family AI cell (2a87f76aa).
+            self.assertEqual(len(cells.visible_cells()), len(CELLS) + 1)
+            self.assertEqual(cells.visible_cells()[-1].key, "AI")
             for cell in cells.visible_cells():
                 rows = [label for label, _ in cells.menu_rows(cell)]
                 self.assertIn("Copy", rows)

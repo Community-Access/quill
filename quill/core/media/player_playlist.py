@@ -247,7 +247,7 @@ class PlaylistUndo:
 
 
 def arrangement_indices(
-    items: Sequence[Item], presentation, *, show_hidden: bool = False
+    items: Sequence[Item], presentation: Presentation, *, show_hidden: bool = False
 ) -> list[int]:
     """Return display-to-playback indices, retaining duplicate object occurrences."""
     keys = [str(id(item)) for item in items]
@@ -273,20 +273,25 @@ def arrangement_identity(path: Path, items: Sequence[Item]) -> tuple[str, list[s
     return scope, identity
 
 
-def serialize_arrangement(state: Presentation, items: Sequence[Item], keys: Sequence[str]) -> dict:
+def _mapped(values: object, mapping: dict[str, str]) -> list[str]:
+    """*values* (one written row-key list) translated through *mapping*; unknown keys drop."""
+    if not isinstance(values, list | tuple):
+        return []
+    return [mapping[k] for k in values if isinstance(k, str) and k in mapping]
+
+
+def serialize_arrangement(
+    state: Presentation, items: Sequence[Item], keys: Sequence[str]
+) -> dict[str, list[str]]:
     mapping = {str(id(item)): key for item, key in zip(items, keys, strict=True)}
-    return {
-        field: [mapping[k] for k in values if k in mapping]
-        for field, values in state.write().items()
-    }
+    return {field: _mapped(values, mapping) for field, values in state.write().items()}
 
 
 def restore_arrangement(raw: object, items: Sequence[Item], keys: Sequence[str]) -> Presentation:
     mapping = {key: str(id(item)) for item, key in zip(items, keys, strict=True)}
     state = Presentation.read(raw)
     return Presentation.read({
-        field: [mapping[k] for k in values if k in mapping]
-        for field, values in state.write().items()
+        field: _mapped(values, mapping) for field, values in state.write().items()
     })
 
 
@@ -295,9 +300,7 @@ def remap_views(views: ViewCollection, mapping: dict[str, str]) -> ViewCollectio
 
     def remap(view: NamedView) -> NamedView:
         raw = view.presentation.write()
-        mapped = {
-            field: [mapping[k] for k in values if k in mapping] for field, values in raw.items()
-        }
+        mapped = {field: _mapped(values, mapping) for field, values in raw.items()}
         return NamedView(
             Presentation.read(mapped),
             tuple((mapping[k], name) for k, name in view.names if k in mapping),

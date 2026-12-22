@@ -337,6 +337,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/lineups/store.py::update": "versioned",  # lineups.json, shared, locked
     "core/lineups/handoff.py::write_request": "cache",  # Cast-to-Radio play request
     "ui/lineups/commands.py::cmd_export_rules": "export",
+    "ui/podcasts/arrange_layout_dialog.py::run_layout": "export",  # Cast Export Layout
     # Notify Me About New Videos: which followed channels ring, and the ids of
     # uploads already seen (so nothing is announced twice). Losing it only means
     # the next check is a fresh baseline; the stamp is the last check's time.

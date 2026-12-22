@@ -25,13 +25,16 @@ class _Cancellation:
 
 
 class ChannelSplitDialog(wx.Dialog):
-    def __init__(self, parent, ffmpeg, source, announce):
+    def __init__(self, parent, ffmpeg, source, announce, *, submit=None):
         super().__init__(parent, title=TITLE, name="converter.auphonic_channel_split")
         self._ffmpeg, self._source, self._announce = ffmpeg, source, announce
+        self._submit = submit
         self._cancel = None
         self._closed = False
         self.files: tuple[Path, ...] = ()
         root = wx.BoxSizer(wx.VERTICAL)
+        # The label is built first: on wxMSW it is what names the text box.
+        root.Add(wx.StaticText(self, label="&Instructions and result:"), 0, wx.ALL, 8)
         self._status = wx.TextCtrl(
             self,
             style=wx.TE_MULTILINE | wx.TE_READONLY,
@@ -42,7 +45,7 @@ class ChannelSplitDialog(wx.Dialog):
             "Nothing goes to Auphonic. You can add the new files to the mix after splitting; "
             "the source stays in the mix until you remove it.",
         )
-        set_accessible_name(self._status, "Split channel instructions and result")
+        set_accessible_name(self._status, "Instructions and result")
         self._status.SetHelpText(
             "Explains the local file operation and reads its status. Read only."
         )
@@ -51,7 +54,7 @@ class ChannelSplitDialog(wx.Dialog):
         self._split.SetHelpText(
             "Split every channel of the chosen file and save new local mono WAVs."
         )
-        self._stop = wx.Button(self, label="&Stop")
+        self._stop = wx.Button(self, label="S&top")
         self._stop.SetHelpText("Stop splitting and remove unfinished output files.")
         self._stop.Disable()
         self._add = wx.Button(self, label="&Add Files to Mix")
@@ -82,28 +85,33 @@ class ChannelSplitDialog(wx.Dialog):
         self._stop.Enable()
         self._announce("Inspecting the selected track's channels.")
 
-        def work():
-            def progress(words):
-                wx.CallAfter(self.progress, cancel, words)
+        submit = self._submit
+        if submit is None:
+            from quill.ui.off_thread import shared_task_manager
 
-            try:
-                files = split_channels(
-                    self._ffmpeg, self._source, cancel=cancel, on_progress=progress
-                )
-                error = ""
-            except Exception as exc:
-                files, error = (), str(exc)
-            wx.CallAfter(self.ready, cancel, files, error)
+            submit = shared_task_manager().submit
+        ffmpeg, source = self._ffmpeg, self._source
 
-        threading.Thread(target=work, daemon=True).start()
+        def work(**task):
+            return split_channels(
+                ffmpeg, source, cancel=cancel, on_progress=task["progress_callback"]
+            )
+
+        submit(
+            "converter-auphonic-channel-split",
+            work,
+            on_success=lambda _id, files: self.ready(cancel, files, ""),
+            on_failure=lambda _id, error: self.ready(cancel, (), str(error)),
+            on_progress=lambda _id, words: self.progress(cancel, words),
+        )
 
     def progress(self, cancel, words):
-        if not self._closed and cancel is self._cancel:
+        if self and not self._closed and cancel is self._cancel:
             # Do not replace text under the keyboard focus; announce status once.
             self._announce(words)
 
     def ready(self, cancel, files, error):
-        if self._closed or cancel is not self._cancel:
+        if not self or self._closed or cancel is not self._cancel:
             return
         self._cancel = None
         self._stop.Disable()
@@ -133,7 +141,7 @@ class ChannelSplitDialog(wx.Dialog):
         self.EndModal(wx.ID_CANCEL)
 
 
-def open_channel_split(parent, editor, selected, *, show_modal, announce, refuse):
+def open_channel_split(parent, editor, selected, *, show_modal, announce, refuse, submit=None):
     if len(selected) != 1:
         refuse("Choose exactly one multichannel source track to split.")
         return []
@@ -141,7 +149,7 @@ def open_channel_split(parent, editor, selected, *, show_modal, announce, refuse
     if not ffmpeg:
         refuse("Splitting channels locally needs FFmpeg.")
         return []
-    dialog = ChannelSplitDialog(parent, ffmpeg, editor.paths[selected[0]], announce)
+    dialog = ChannelSplitDialog(parent, ffmpeg, editor.paths[selected[0]], announce, submit=submit)
     try:
         return list(dialog.files) if show_modal and show_modal(dialog, TITLE) == wx.ID_OK else []
     finally:

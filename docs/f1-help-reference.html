@@ -6843,6 +6843,34 @@ a transcript on, and a paying Auphonic account: a free account may
 refuse the production.</li>
 </ul>
 <h4
+id="channelsplitdialog-quilluiconverter_auphonic_channel_splitpy">ChannelSplitDialog
+(<code>quill/ui/converter_auphonic_channel_split.py</code>)</h4>
+<ul>
+<li><code>self._status</code>: Explains the local file operation and
+reads its status. Read only.</li>
+<li><code>self._split</code>: Split every channel of the chosen file and
+save new local mono WAVs.</li>
+<li><code>self._stop</code>: Stop splitting and remove unfinished output
+files.</li>
+<li><code>self._add</code>: Add the finished mono files as separate
+tracks. Keep the source untouched.</li>
+<li><code>self.FindWindow(wx.ID_CANCEL)</code>: Close without adding
+files. Finished WAVs stay saved.</li>
+</ul>
+<h4
+id="localtrackpreview-quilluiconverter_auphonic_local_previewpy">LocalTrackPreview
+(<code>quill/ui/converter_auphonic_local_preview.py</code>)</h4>
+<ul>
+<li><code>self._details</code>: Read what this local sample can and
+cannot represent.</li>
+<li><code>self._play</code>: Prepare and play up to fifteen seconds of
+the selected tracks only.</li>
+<li><code>self._stop</code>: Cancel the sample or stop sound. No media
+is saved.</li>
+<li><code>self.FindWindow(wx.ID_CANCEL)</code>: Stop the preview and
+return to the track selection.</li>
+</ul>
+<h4
 id="auphonictracksdialog-quilluiconverter_auphonic_tracks_dialogpy">AuphonicTracksDialog
 (<code>quill/ui/converter_auphonic_tracks_dialog.py</code>)</h4>
 <ul>

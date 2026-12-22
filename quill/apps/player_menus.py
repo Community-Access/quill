@@ -195,14 +195,16 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         list_menu.Append(down_id, "Move &Down\tAlt+Down")
         position_id = wx.NewIdRef()
         hidden_id = wx.NewIdRef()
-        list_menu.Append(position_id, "Move to &Position...")
-        list_menu.Append(hidden_id, "Show or Hide Hidden Items")
+        # Ctrl+J is Jump to Time here, so Move to Position takes the Shift+Alt form.
+        list_menu.Append(position_id, "Move to &Position...	Ctrl+Alt+Shift+J")
+        list_menu.Append(hidden_id, "Show or Hide &Hidden Items	Ctrl+Shift+H")
         view_ids = []
+        # The same view keys as the Lineups window (quill/ui/lineups/menus.py).
         for label, handler in (
-            ("Item Display Name...", self._on_playlist_display_name),
-            ("Save View...", self._on_playlist_save_view),
-            ("Switch View...", self._on_playlist_switch_view),
-            ("Reset View", self._on_playlist_reset_view),
+            ("&Item Display Name...	Ctrl+Shift+F2", self._on_playlist_display_name),
+            ("Sa&ve View...	Ctrl+Alt+Shift+S", self._on_playlist_save_view),
+            ("S&witch View...	Ctrl+Alt+Shift+V", self._on_playlist_switch_view),
+            ("R&eset View	Ctrl+Alt+Shift+N", self._on_playlist_reset_view),
         ):
             ref = wx.NewIdRef()
             list_menu.Append(ref, label)

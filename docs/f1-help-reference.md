@@ -2784,6 +2784,19 @@ Control coverage: 127 audited sites (127 helped).
 - `self._filtering`: Auphonic's filtering: takes out rumble and other sound below the voice, and evens out the tone. Usually on.
 - `self._transcript`: Auphonic's speech recognition writes what is said: captions (an SRT file) and a plain-text transcript, saved beside the sound. It uses more of your Auphonic credits, and it needs an output format chosen.
 - `self._shownotes`: Auphonic listens to the recording and writes chapter marks, which go into the saved file and a chapters file beside it, and show notes: a subtitle, a brief and a long summary, and tags, saved as a text file beside the sound. It needs Make captions and a transcript on, and a paying Auphonic account: a free account may refuse the production.
+#### ChannelSplitDialog (`quill/ui/converter_auphonic_channel_split.py`)
+
+- `self._status`: Explains the local file operation and reads its status. Read only.
+- `self._split`: Split every channel of the chosen file and save new local mono WAVs.
+- `self._stop`: Stop splitting and remove unfinished output files.
+- `self._add`: Add the finished mono files as separate tracks. Keep the source untouched.
+- `self.FindWindow(wx.ID_CANCEL)`: Close without adding files. Finished WAVs stay saved.
+#### LocalTrackPreview (`quill/ui/converter_auphonic_local_preview.py`)
+
+- `self._details`: Read what this local sample can and cannot represent.
+- `self._play`: Prepare and play up to fifteen seconds of the selected tracks only.
+- `self._stop`: Cancel the sample or stop sound. No media is saved.
+- `self.FindWindow(wx.ID_CANCEL)`: Stop the preview and return to the track selection.
 #### AuphonicTracksDialog (`quill/ui/converter_auphonic_tracks_dialog.py`)
 
 - `self._list`: The tracks of the mix, in the order they are sent, each with its name and what it will get. Select one or several: Control+Arrow and Control+Space select more than one. Alt+Up and Alt+Down move the selected tracks, and Delete takes them out of the mix. Your files are never changed.
