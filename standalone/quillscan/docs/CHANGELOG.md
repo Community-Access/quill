@@ -11,9 +11,10 @@
 - **Named scanner profiles.** Scan can create, edit, copy, rename, delete,
   restore and run named profiles. Profiles keep the scanner and source,
   resolution, colour, native or manual duplex, timeout, timed countdown, book
-  split and side order, language/model, task, denoise, table review, deferred
-  OCR, reading, blank-page and category choices. Manual duplex interleaves the
-  front pass with the reversed back pass only after the counts match.
+  split and side order, language/model, denoise, deferred OCR, reading,
+  skip-blank and category choices. (A recognition task, table review and other
+  blank-page choices are stored but not applied yet.) Manual duplex interleaves
+  the front pass with the reversed back pass only after the counts match.
 
 - **A practical session library.** Choose a library folder, save the current
   session into it, list or search documents recursively, rebuild the local
@@ -21,18 +22,25 @@
   text, notes, metadata, mail fields, tags and bookmarks. Sessions can be
   backed up, moved to reversible trash, restored or permanently removed after
   confirmation. Whole-library backups are verified before publication and
-  restore without overwriting existing files.
+  restore without overwriting existing files. Search reads the session files
+  directly, within set limits, so it works even without the index.
 
-- **Durable recognition work.** Waiting OCR jobs survive restart, recover
-  interrupted running jobs, avoid duplicates and keep a bounded retry/failure
-  history. The queue still uses Scan's own OCR and never changes a user-edited
-  result without a separate review.
+- **Durable background reading.** With **Read waiting pages in the background**
+  on, the pages waiting to be read are kept in a local queue. A page being read
+  when Scan closed is queued again on the next start, a page is never queued
+  twice, and a page that fails is tried at most three times. The queue uses
+  Scan's own OCR and never changes a user-edited result without a separate
+  review. There is no window yet for reviewing failed jobs; Batch > Read
+  selected pages retries a failed page.
 
-- **Fuller text and image export.** Corrected page text can be exported as TXT,
-  Markdown, semantic HTML, DOCX, EPUB or a Liblouis-translated BRF. Reviewed
-  table cells, header rows and merged cells are retained where the format
-  supports them. Selected working images can be exported as PNG or JPEG.
-  Page numbering, collision checks and replacement consent remain explicit.
+- **Fuller text and image export.** File > Save all text exports the corrected
+  text of the pages you select as TXT, Markdown, HTML, Word (DOCX), EPUB or
+  braille-ready BRF (translated with Liblouis). Page order and empty positions
+  are kept, and Markdown and HTML label each page's number. Scan does not guess
+  headings; table cells, header rows and merged cells you reviewed with Read >
+  Review table are kept where the format supports them. File > Export > Export
+  selected page images saves working images as PNG or JPEG. Scan asks before
+  replacing a file.
 
 - **More local input choices.** Batch > Add files accepts text/Markdown and
   QUILL Scan sessions in addition to pictures, PDFs and Kurzweil files.
@@ -50,7 +58,7 @@
 - **Mail review with source navigation.** Review mail fields extracts kind,
   sender, signer, recipient, document date, due date, amount, minimum payment
   and category locally. Each field carries OCR source text and confidence;
-  Show source in page text returns to the exact matched passage. Nothing is
+  Show source in page text selects the sender's matched passage. Nothing is
   submitted or sorted automatically.
 
 - **Optional AI review, with the source attached.** Compare OCR results can
@@ -61,9 +69,10 @@
   names what is sent and requires a separate Send choice. Sensitive card sides
   stay local; AI never silently changes OCR, tables, mail fields or sessions.
 
-- **Book, margin and duplex support.** A scanned spread can be split at the
-  middle or a detected gutter, ordered left/right and limited to the left or
-  right side. Undo retains the original. Page > Arrange > Estimate margins
+- **Book, margin and duplex support.** Page > Arrange > Split book spread
+  splits a spread at the middle, in the page order you choose. A Book scanner
+  profile can also split at a detected gutter and keep only the left or right
+  side. Undo retains the original. Page > Arrange > Estimate margins
   proposes a reversible content crop. A named manual-duplex feeder profile
   validates equal front/back counts before interleaving passes.
 
@@ -105,6 +114,7 @@
   allow Windows device access, select a device and check the photos to import.
   Originals remain on the device and local copies are retained. Optional
   short-lived monitoring only offers new photos; it never imports automatically.
+  This has been tested with simulated devices, not yet with real phones.
 
 - **Safer legacy phone-folder imports.** Scan waits for two stable observations,
   processes one picture at a time and records it only after import succeeds.
@@ -113,16 +123,6 @@
   pages. This is not a durable session-save acknowledgement; check and save your
   work, keep originals and follow the guide when recovering from a failure.
 
-- **Searchable session library.** Save `.qscan` files into a configured local
-  folder, list and search recursively through corrected text, notes, metadata,
-  tags, bookmarks and reviewed mail fields, rebuild/check the FTS index, and
-  open a checked result through the existing unsaved-work confirmation.
-  Selected and whole-library backup, reversible trash and verified restore are
-  included; direct bounded search remains available if indexing fails.
-- **Text exports.** Save all text now offers selected corrected pages as UTF-8
-  text, Markdown or self-contained HTML. Page order and empty positions are
-  retained; HTML and Markdown label source page numbers. They do not infer
-  document structure, table semantics or language. Review before sharing.
 
 - **Optional working-image correction.** **Page > Arrange > Correct page image** offers grayscale, inversion, contrast, median noise removal, slight deskew, content crop and global, local or manual black-and-white thresholding. Press Escape to request a cooperative stop while processing; an individual image operation may need to finish first. A stopped correction preserves the prior image, text and undo history. The original is retained; earlier text is kept and marked for review, and old OCR positions are cleared rather than incorrectly mapped. Undo can restore the preceding working image and recognition, including one snapshot after reopening a session. Automatic corrections are estimates, and corrected sessions need the updated session reader. See the user guide for limits and operation.
 - **Correction presets.** Optional light cleanup, uneven-lighting and
@@ -140,13 +140,13 @@
   **Read > Locate text on page picture** for an approximate spoken position in
   the original stored image. Ambiguous text, edits and unverifiable image
   identity are reported as unavailable. This does not highlight the picture
-  or use visual-only feedback. Use Locate picture region in text for the
-  reverse route when source geometry remains valid.
+  or use visual-only feedback. **Read > Find text in picture by region** goes
+  the other way while the page's positions are still valid.
 
-- **Timed flatbed sequences.** Choose **Scan > Timed flatbed sequence** to capture successive pages with a 2–300 second delay, a spoken countdown and Escape to stop. Each capture waits for the previous save and optional reading to finish. Captured pages are kept; errors, a skipped blank, another Scan menu command, scanner changes or the page limit stop the sequence. See the user guide for details and scanner-testing limits.
+- **Timed flatbed sequences.** Choose **Scan > Timed flatbed sequence** to capture successive pages with a 2–300 second delay, a spoken countdown and Escape to stop. Each capture waits for the previous save and optional reading to finish. Captured pages are kept; errors, a skipped blank, any other command, a scanning option change, an open dialog, a scanner change or the page limit stop the sequence. See the user guide for details and scanner-testing limits.
 
 - **More optional local reading models.** Read > Reading models and settings now offers the same PP-OCRv5 mobile detector and recognizers used by Dotted Page: English, Latin, Cyrillic, Greek, Arabic script and Devanagari. Each is a separate download of about 12 MB. The larger Dotted Page detector and recognizer are also offered as PP-OCRv5 Enhanced English, about 165 MB. Downloads require confirmation and are checksum-verified; reading runs offline through Scan's own RapidOCR processing, so results can differ from Dotted Page. Scan applies right-to-left text handling and orders positioned line fragments for the Arabic-script model. The user guide lists the languages and explains setup, comparison, removal and limitations.
-- **Your reading choice stays yours.** These additions do not change the default model or automatically select a new one. Automatic second reading is restricted to compatible English routes; use Compare reading models to choose alternatives yourself. Check all readings: early samples showed errors, particularly on very small print and some non-English text.
+- **Your reading choice stays yours.** These additions do not change the default model or automatically select a new one. Automatic second reading is restricted to compatible English routes; use Compare reading models to choose alternatives yourself. Check all readings: small print and non-English text may be misread.
 
 - **Start a new session without closing Scan (File > New session, Ctrl+N).** When one document is done, Ctrl+N clears the pages and their text so you can scan the next. If there is unsaved work, Scan first asks whether to save it: Save, Don't Save, or Cancel, which is the default and changes nothing. After Don't Save, File > Recover interrupted session can still bring the pages back until you close Scan. Pictures you added from your own folders are never touched, and your scanner and settings stay as they are.
 
@@ -156,12 +156,26 @@
   a paste and a folder take Kurzweil 1000 documents (`.kes`) as well as
   pictures and PDFs. Pages keep Kurzweil's order, image and recognized text;
   Read this page again can still use a QUILL reading model. A typed page has
-  a blank image and a note. QUILL independently reads the CFB/KESI/RTF format
-  with the BSD-licensed `olefile` parser.
-- **Export as PDF, including images only (File > Export as PDF).** A listener asked whether Scan exports to PDF. It did, but only a searchable PDF, which needs Tesseract. File > Export as PDF (Alt+F, then P) now asks which kind, and remembers your choice: a **Searchable PDF** (the page pictures with hidden text, as before) or an **Images-only PDF**: just the page pictures, one per page, exactly as scanned, with no text, for sending a signed form or a photo as it is. Each page is the size of its paper (a letter scanned at 300 dots per inch is a letter page; a phone photo is fitted to a letter page), greyscale stays greyscale and colour stays colour, text and forms are stored without loss, and a JPEG goes in without being compressed again. Scan says once when it is done, for example "Saved 12 pages as an images-only PDF, report.pdf." The PDF is titled with its file name, and your own picture files are only read. Without Tesseract the window opens on Images-only PDF and says why Searchable PDF cannot be made. Page > Card sides > Export pair as PDF asks the same question. This replaces File > Save as searchable PDF, and the question before it, whose warning (your corrections are not in a searchable PDF) is now in the window.
-- **"My scanner is listed twice" is answered in the list.** Reported by a listener on Scan 1.2.0: one Epson Perfection V600 was listed as "EPSON Perfection V600" and "EPSON Perfection V600#3". It is one scanner reached two ways, through Windows scanning (WIA) and through Epson's TWAIN driver, and the "#3" is a number Windows adds when it has set the same scanner up more than once. Scan labelled the two only when their names matched exactly, and the "#3" stopped that. Now, whenever the list has anything to tell apart, each row says how it reaches the scanner, the one to use says so, and Windows' number is left off a lone scanner's name: "EPSON Perfection V600 (Windows scanning, WIA, recommended)" and "EPSON Perfection V600 (TWAIN driver)". A row listed twice over is listed once; two scanners of the same model are still both listed. F1 on Flatbed scanner explains which to choose, Scanner details names the interface, and the user guide has a new section, "My scanner is listed twice".
+  a blank image and a note. QUILL reads the Kurzweil format with its own code,
+  using the BSD-licensed `olefile` parser for the container.
+- **Export as PDF, including images only (File > Export as PDF).** A listener asked whether Scan exports to PDF. It did, but only a searchable PDF, which needs Tesseract. File > Export as PDF (Alt+F, then P) now asks which kind, and remembers your choice: a **Searchable PDF** (the page pictures with hidden text, as before) or an **Images-only PDF**: just the page pictures, one per page, exactly as scanned, with no text, for sending a signed form or a photo as it is.
+
+  Each page is the size of its paper (a letter scanned at 300 dots per inch is a letter page; a phone photo is fitted to a letter page), greyscale stays greyscale and colour stays colour, text and forms are stored without loss, and a JPEG goes in without being compressed again.
+
+  Scan says once when it is done, for example "Saved 12 pages as an images-only PDF, report.pdf." The PDF is titled with its file name, and your own picture files are only read. Without Tesseract the window opens on Images-only PDF and says why Searchable PDF cannot be made.
+
+  Page > Card sides > Export pair as PDF asks the same question. This replaces File > Save as searchable PDF, and the question before it, whose warning (your corrections are not in a searchable PDF) is now in the window.
+- **"My scanner is listed twice" is answered in the list.** Reported by a listener on Scan 1.2.0: one Epson Perfection V600 was listed as "EPSON Perfection V600" and "EPSON Perfection V600#3". It is one scanner reached two ways, through Windows scanning (WIA) and through Epson's TWAIN driver, and the "#3" is a number Windows adds when it has set the same scanner up more than once. Scan labelled the two only when their names matched exactly, and the "#3" stopped that.
+
+  Now, whenever the list has anything to tell apart, each row says how it reaches the scanner, the one to use says so, and Windows' number is left off a lone scanner's name: "EPSON Perfection V600 (Windows scanning, WIA, recommended)" and "EPSON Perfection V600 (TWAIN driver)". A row listed twice over is listed once; two scanners of the same model are still both listed.
+
+  F1 on Flatbed scanner explains which to choose, Scanner details names the interface, and the user guide has a new section, "My scanner is listed twice".
 - **A PEARL shows up once, the way that works.** With Freedom Scientific's Document Camera Driver installed, the camera list showed both "PEARL Proxy", which gives pictures, and Freedom Scientific's own "PEARL" device, which only OpenBook and JAWS may open, so choosing it gave no picture. Scan now leaves the private device out when PEARL Proxy is listed. Without the driver, the PEARL row says what to install: "PEARL (install Freedom Scientific's Document Camera Driver, 64-bit, to use it)".
 - **Scan > Scanners > Also list TWAIN drivers.** On by default, as before. Turn it off to use Windows scanning only: the TWAIN rows leave the list at once and Scan never starts a TWAIN driver, or its helper, until you turn it back on and press F4.
+- **Tested with simulated devices.** Scanner profiles, manual duplex, timed
+  flatbed sequences and connected phone photos were tested with simulated
+  scanners and devices, not yet with physical scanners or phones. Please tell us
+  how they work with yours, with Help > Report an issue.
 
 ## 1.2.0
 
@@ -182,7 +196,13 @@ Updates from inside Scan, a way to reach support from the Help menu, and a scann
 
 A page called blank now says who judged it and why, files come in on one key, the status window copies text, fewer pages are lost to blank-page skipping, and a safer searchable PDF.
 
-- **Diagnose blank page (Read menu, Ctrl+Shift+B).** When Scan says a page looks blank, it now says which check judged it (Scan's own blank check, before your reading model ran) and points here. The report gives the facts: the picture's size, colour mode and resolution; each colour channel's darkest, brightest and average value; how much of it is darker than the blank limit (251 of 255) and how much is dark enough to be ink; where the page came from (the scanner, flatbed or feeder, and the 300 dots per inch greyscale picture Scan asked for, or the file's name); the reading model chosen and that it never ran; and your Scan and Windows versions. Then what to try, from those facts: for a completely white picture from a scanner, test the scanner's Windows driver in Windows Scan or Windows Fax and Scan, close the maker's scanning program, check the cable and driver, and meanwhile scan with the maker's software and use Add files. Buttons: Copy, Save report, Read it anyway (brings a skipped page back and reads it with the blank check ignored), Turn off Skip blank pages (so every page is read), and Save diagnostic files, which writes the report and its measurements to a folder you choose, with the page picture only if you check the box for it. Nothing is sent anywhere.
+- **Diagnose blank page (Read menu, Ctrl+Shift+B).** When Scan says a page looks blank, it now says which check judged it (Scan's own blank check, before your reading model ran) and points here.
+
+  The report gives the facts: the picture's size, colour mode and resolution; each colour channel's darkest, brightest and average value; how much of it is darker than the blank limit (251 of 255) and how much is dark enough to be ink; where the page came from (the scanner, flatbed or feeder, and the 300 dots per inch greyscale picture Scan asked for, or the file's name); the reading model chosen and that it never ran; and your Scan and Windows versions.
+
+  Then what to try, from those facts: for a completely white picture from a scanner, test the scanner's Windows driver in Windows Scan or Windows Fax and Scan, close the maker's scanning program, check the cable and driver, and meanwhile scan with the maker's software and use Add files.
+
+  Buttons: Copy, Save report, Read it anyway (brings a skipped page back and reads it with the blank check ignored), Turn off Skip blank pages (so every page is read), and Save diagnostic files, which writes the report and its measurements to a folder you choose, with the page picture only if you check the box for it. Nothing is sent anywhere.
 - **TWAIN scanners.** F4 asks the installed 64-bit TWAIN Data Source Manager
   for its sources in the background and lists them after the WIA scanners.
   WIA continues to work as before. A TWAIN source is never chosen for you;

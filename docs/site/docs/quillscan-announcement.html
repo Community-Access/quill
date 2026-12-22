@@ -309,7 +309,7 @@ colour, and numbered the page in the corner in very faint pencil.</p>
 page Scan calls blank should say why.”</p>
 </blockquote>
 <p>That is QUILL Scan 1.1.</p>
-<h2 id="wrens-letter-is-read">Wren’s letter is read</h2>
+<h3 id="wrens-letter-is-read">Wren’s letter is read</h3>
 <p>Scan 1.0 decided a page was blank from a small grey copy of it, and a
 small grey copy can lose a yellow highlight, a single faint line or a
 page number in the corner. Scan 1.1 checks the whole original page
@@ -325,8 +325,8 @@ skipping off. Off now really means off: every page is read by your
 reading model, even one that looks blank, and if the reading finds no
 text, Scan says so and why. (In 1.0, a page that looked blank was kept
 but still not read.)</p>
-<h2 id="the-scanner-that-only-saw-snow">The scanner that only saw
-snow</h2>
+<h3 id="the-scanner-that-only-saw-snow">The scanner that only saw
+snow</h3>
 <p>The next morning, the old workshop scanner in the mailroom started
 handing back nothing but white. Every page, blank. Scan said “Page 1
 looks blank”, and in 1.1 it says one thing more: which check judged it,
@@ -351,20 +351,21 @@ report</strong> keep the words, and <strong>Save diagnostic
 files</strong> writes the report and its measurements to a folder for
 whoever is helping you, with the page picture only if you check the box
 for it. Nothing is sent anywhere.</p>
-<h2 id="another-way-to-the-mailroom-scanner">Another way to the mailroom
-scanner</h2>
+<h3 id="another-way-to-the-mailroom-scanner">Another way to the mailroom
+scanner</h3>
 <p>The report had one more suggestion: some scanners also offer a TWAIN
 driver, and a scanner whose usual Windows driver sends white pages may
 do better through it. In 1.1, <strong>F4</strong> also asks the 64-bit
 TWAIN Data Source Manager on your computer which TWAIN sources it has,
 and lists them after your WIA scanners, marked “(TWAIN)” when a scanner
-appears both ways. A TWAIN source is never chosen for you; pick it with
-<strong>Alt+C</strong> and the arrows. It scans one greyscale page at
-300 DPI from the glass.</p>
+appears both ways. (Since 1.3.0 the two rows read “(TWAIN driver)” and
+“(Windows scanning, WIA, recommended)”.) A TWAIN source is never chosen
+for you; pick it with <strong>Alt+C</strong> and the arrows. It scans
+one greyscale page at 300 DPI from the glass.</p>
 <p>Only 64-bit sources work, and Scan installs no scanner drivers, so
 without them no TWAIN rows appear. Your WIA scanner works exactly as it
 did in 1.0.</p>
-<h2 id="smaller-gifts-in-the-sack">Smaller gifts in the sack</h2>
+<h3 id="smaller-gifts-in-the-sack">Smaller gifts in the sack</h3>
 <ul>
 <li><strong>Add files</strong> has a key. <strong>Ctrl+Shift+O</strong>,
 in the <strong>Batch</strong> menu, opens the file picker for pictures
@@ -398,7 +399,7 @@ from starting.</li>
 </ul>
 <p>Wren’s letter, by the way, asked for a yellow bicycle. The elves are
 on it.</p>
-<h2 id="get-quill-scan-11">Get QUILL Scan 1.1</h2>
+<h3 id="get-quill-scan-11">Get QUILL Scan 1.1</h3>
 <p>QUILL Scan 1.1 is for Windows 10 or later, 64-bit, as an installer or
 a portable ZIP, and both are signed. To update, run the 1.1 installer
 over your copy of 1.0; for the portable ZIP, extract it to a new folder
@@ -415,7 +416,8 @@ reference</a> keeps every key in one place.</p>
 <h2 id="the-10-announcement-the-twelve-days-of-quillmas">The 1.0
 announcement: the Twelve Days of QUILLMas</h2>
 <p><em>How QUILL Scan 1.0 came to the North Pole, told on 10 December
-2026. Everything in it still holds in 1.1.</em></p>
+2026. Some keys and commands have changed since; the keyboard reference
+has the current ones.</em></p>
 <p>Santa’s vision is not what it used to be. The cookies are still easy
 to find, and the sleigh is doing wonderfully, but the letters from boys
 and girls have become a little hard to read.</p>
@@ -503,10 +505,11 @@ saved one letter’s corrected words. <strong>Save original page
 image</strong> kept the picture as it was scanned, and <strong>Save
 working image copy</strong> kept it the way Santa had turned it.
 <strong>Save all text</strong> gathered every letter into one file.
-<strong>Save as searchable PDF</strong> made a book of them, once
-Tesseract was installed. <strong>Save all pages and text</strong> packed
-everything into one ZIP, with a manifest for the archive elf, and
-Ctrl+Shift+Q opened every letter’s words in QUILL.</p>
+<strong>Save as searchable PDF</strong>, now <strong>File &gt; Export as
+PDF</strong>, made a book of them, once Tesseract was installed.
+<strong>Save all pages and text</strong> packed everything into one ZIP,
+with a manifest for the archive elf, and Ctrl+Shift+Q opened every
+letter’s words in QUILL.</p>
 <p><strong>On the eighth day</strong>, the elves wanted to share a
 drawing of a turnip. <strong>Alternative text for page image</strong>
 let Santa describe it at four lengths, Concise, Short, Medium and Long,
@@ -567,12 +570,13 @@ AI</strong> (Ctrl+4) changed it. Each said who would receive what, No
 was always the default, and Safe Mode turned every one of them off.</p>
 <p><strong>On the twelfth day</strong>, the elves misplaced the
 instructions under a tray of gingerbread. F1 explained the focused
-control, and Ctrl+F1 opened the user guide. Ctrl+Alt+Shift+S searched
-every command by name. F9 gave the status report, Shift+F12 repeated the
-last message in speech and braille, F6 moved between the scanners, the
-pages, the words and the status items, and Shift+F10 opened the menu for
-whatever had focus. <strong>Help &gt; Check this PC</strong> listed
-everything Scan had found on the workshop computer. QUILLBee put the <a
+control, and Ctrl+F1 opened the user guide. Find a Setting or Command,
+on Ctrl+Shift+P since 1.3.0, searched every command by name. F9 gave the
+status report, Shift+F12 repeated the last message in speech and
+braille, F6 moved between the scanners, the pages, the words and the
+status items, and Shift+F10 opened the menu for whatever had focus.
+<strong>Help &gt; Check this PC</strong> listed everything Scan had
+found on the workshop computer. QUILLBee put the <a
 href="quillscan-keyboard-reference.html">keyboard reference</a> beside the <a
 href="quillscan-userguide.html">user guide</a>, where the next elf on duty could
 find them, and chose <strong>View &gt; Minimize to tray</strong> to tuck
@@ -597,13 +601,13 @@ big curly mustache” and chose <strong>Revise this copy</strong>. Version
 curly mustaches. There are also stuffed animals and toys in the sleigh
 that do not have mustaches.” The teddy bear had escaped.</p>
 <p><img src="announcement-card-rudolph.jpg"
-alt="Version 2 of the card: Santa and Mrs. Claus in the sleigh, both now wearing big curly mustaches." /></p>
+alt="Version 2 of the card: Santa and Mrs. Claus in the sleigh, both now wearing big curly mustaches. A teddy bear among the presents has none. Across the top: Happy Holidays from the North Pole." /></p>
 <p>Mrs. Claus came back, heard the check, and did not laugh, or not for
 long. She typed “Remove the mustache from Mrs. Claus only. Santa keeps
 his. Change nothing else.” Version 3 arrived with her face clean-shaven
 and Santa still magnificently curled.</p>
 <p><img src="announcement-card-fixed.jpg"
-alt="Version 3 of the card: Mrs. Claus is clean-shaven again, and Santa keeps his curly mustache." /></p>
+alt="Version 3 of the card: Mrs. Claus is clean-shaven again, and Santa keeps his curly mustache. Across the top: Happy Holidays from the North Pole." /></p>
 <p>Here the elves learned something. The first checkers, asked whether
 the mustache had gone, looked for a mustache and found one that was not
 there. So QUILL’s check now describes the picture first, assumes

@@ -23,8 +23,9 @@ the [changelog](CHANGELOG.html), also Help > What's new, records the release.
   import no longer depend on a connected scanner. Original sources are not
   modified; `.qscan` import retains page data, corrections, metadata and history.
 - Local recognition supports Windows OCR, RapidOCR/OpenVINO, PP-OCR variants
-  and Tesseract. A SQLite-backed queue survives restart, recovers interrupted
-  jobs, limits retries and exposes failure review. Model comparison, image
+  and Tesseract. Background reading uses a SQLite-backed queue that survives
+  restart, recovers interrupted jobs and limits retries. A window for reviewing
+  failed jobs is not built yet. Model comparison, image
   correction and a later result never silently replace edited text.
 - Reader behavior includes low-confidence and heading review, sentence
   navigation across pages, text-to-picture and valid picture-region-to-text
@@ -32,8 +33,8 @@ the [changelog](CHANGELOG.html), also Help > What's new, records the release.
   editable table review. Missing, stale or ambiguous locations fail plainly.
 - Sessions can be titled, categorized, tagged, noted and favorited. The local
   library recursively lists and searches page text, metadata, tags, notes,
-  bookmarks and mail fields through FTS5 or a bounded direct fallback. It can
-  rebuild and check the index, save collision-safely, back up selections, move
+  bookmarks and mail fields by reading the session files directly, within set
+  limits. It can rebuild and check an FTS5 index (search does not use it yet), save collision-safely, back up selections, move
   to reversible trash, restore and make/restore verified whole-library ZIPs.
 - Mail extraction is local and reviewable. Sender, signer, recipient, dates,
   amount, minimum payment, kind and category carry source text and confidence,
@@ -41,7 +42,8 @@ the [changelog](CHANGELOG.html), also Help > What's new, records the release.
   phrase. No mail action is executed.
 - Export supports TXT, Markdown, HTML, DOCX, EPUB, Liblouis BRF, PNG/JPEG page
   images, images-only/searchable PDF and complete page/text archives. Reviewed
-  table structure is preserved where the target format can express it.
+  table structure is preserved in Markdown, HTML, DOCX and EPUB; BRF carries the
+  text only.
 - Watched folders stage files durably. Separate documents save after explicit
   opt-in; current-session staging never reads pages and is acknowledged only
   after a session save. Legacy and queued imports keep retry, pause and

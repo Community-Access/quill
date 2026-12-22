@@ -256,11 +256,12 @@ shape this release. The new QUILL Scan features are independent
 implementations, including the Kurzweil reader over the BSD-licensed
 <code>olefile</code> parser.</p>
 <ul>
-<li><strong>A profile for every repeated job.</strong> Named Scan and
-Read, Background, Automatic Multipage, Timed Flatbed, Book, Image Only,
-Batch, Mail Sorter and Archive profiles keep acquisition, duplex, book,
-OCR, reading and category choices. Timed/manual duplex behavior uses the
-selected profile rather than only storing settings.</li>
+<li><strong>A profile for every repeated job.</strong> Built-in Scan and
+Read, Background Scanning, Automatic Multipage, Timed Flatbed, Book,
+Image Only, Batch Scanning, Mail Sorter and Archive profiles keep
+acquisition, duplex, book, OCR, reading and category choices, and you
+can add your own. Running a profile acts on them: a timed profile starts
+the countdown, and a feeder profile can run manual duplex.</li>
 <li><strong>The scanner can sleep.</strong> Add PDFs, protected PDFs,
 pictures, multipage TIFF, text/Markdown, <code>.qscan</code> and
 Kurzweil documents with no scanner attached. Passwords are used for the
@@ -408,8 +409,8 @@ yes.</p>
 <p>This is the first release, and it is a big one. Here is the tour. The
 user guide walks through every task step by step, and the keyboard
 reference lists every key; both open from the Help menu.</p>
-<h2 id="read-your-first-page-in-three-keys">Read your first page in
-three keys</h2>
+<h3 id="read-your-first-page-in-three-keys">Read your first page in
+three keys</h3>
 <ul>
 <li><strong>Get pages from</strong>, at the top of the window: the
 flatbed scanner, the camera, your phone over Wi-Fi, or pictures and PDFs
@@ -434,11 +435,11 @@ your default, and Scan remembers it next time. With only one scanner,
 Scan picks it for you. The first time you open Scan, it also picks the
 best reading model already on your computer and says which.</p>
 <p>Nine menus keep it tidy: <strong>File, Edit, View, Scan, Page, Read,
-Batch, AI and Help</strong>. Nothing greys out: a command that cannot
-run yet says why and what to do, such as “There is no page yet. Press F5
-to scan one.”</p>
-<h2 id="correct-and-find-like-you-would-anywhere-else">Correct and find
-like you would anywhere else</h2>
+Batch, AI and Help</strong>. Almost nothing greys out: outside the Edit
+menu and the AI rows, a command that cannot run yet says why and what to
+do, such as “There is no page yet. Press F5 to scan one.”</p>
+<h3 id="correct-and-find-like-you-would-anywhere-else">Correct and find
+like you would anywhere else</h3>
 <ul>
 <li>The <strong>Edit</strong> menu has Undo, Redo, Cut, Copy, Paste,
 Delete and Select All on the keys your fingers already know.</li>
@@ -458,7 +459,7 @@ whatever has the focus.</li>
 the date, the amount due), and Save suggests a name from it.
 <strong>Ctrl+Shift+Q</strong> opens every page’s text in QUILL.</li>
 </ul>
-<h2 id="take-on-the-whole-stack">Take on the whole stack</h2>
+<h3 id="take-on-the-whole-stack">Take on the whole stack</h3>
 <ul>
 <li><strong>Books:</strong> press <strong>F8</strong> for each page, or
 turn on <strong>Book mode</strong> and use F5. Scan tells you when the
@@ -466,9 +467,9 @@ page is stored and it is safe to turn.</li>
 <li><strong>Feeders:</strong> capture a stack from a document feeder,
 one side or both.</li>
 <li><strong>Pictures you already have:</strong> paste a picture or
-screenshot, drop files on the window, or add HEIC, BMP, TIFF, WebP and
-PDFs from the <strong>Batch</strong> menu, and let Scan read them while
-you carry on reading.</li>
+screenshot, drop files on the window, or add HEIC (iPhone photos), BMP,
+TIFF, WebP and PDFs from the <strong>Batch</strong> menu, and let Scan
+read them while you carry on reading.</li>
 <li><strong>A whole folder:</strong> copy a folder in File Explorer and
 paste it, or drop it on the window, and its pictures and PDFs come in as
 one batch, in file-name order. Scan asks whether to include the folders
@@ -495,8 +496,8 @@ pages, with undo for every step.</li>
 working copy and read it again without rescanning. Your corrections stay
 put.</li>
 </ul>
-<h2 id="pick-the-reader-that-suits-the-page">Pick the reader that suits
-the page</h2>
+<h3 id="pick-the-reader-that-suits-the-page">Pick the reader that suits
+the page</h3>
 <p>Open <strong>Read &gt; Reading models and settings</strong> and
 choose who reads your pages: Windows OCR, the built-in RapidOCR PP-OCRv6
 Small, Tesseract 5 with its huge range of languages, or an optional
@@ -509,8 +510,8 @@ model; see the user guide for current limits.</p>
 reading models on this page</strong> lets two or more read it side by
 side, shows you where they disagree, and lets you take the reading you
 like, or one line at a time.</p>
-<h2 id="keep-it-share-it-never-lose-it">Keep it, share it, never lose
-it</h2>
+<h3 id="keep-it-share-it-never-lose-it">Keep it, share it, never lose
+it</h3>
 <ul>
 <li>Save the whole document as a <code>.qscan</code> session and reopen
 it any time, scanner or no scanner.</li>
@@ -538,8 +539,8 @@ elsewhere wait and are said when you come back. <strong>Help &gt; Check
 this PC</strong> reports what Scan found on your computer in one
 place.</li>
 </ul>
-<h2 id="barcodes-and-qr-codes-read-for-you">Barcodes and QR codes, read
-for you</h2>
+<h3 id="barcodes-and-qr-codes-read-for-you">Barcodes and QR codes, read
+for you</h3>
 <p>A QR code on a bill, the tracking barcode on a parcel: the reading
 models skip them, because a barcode is not letters. QUILL Scan reads
 them as well, on your own computer, every time a page is read. You hear
@@ -549,7 +550,7 @@ read and copy. A USPS shipping label gives its tracking number and the
 ZIP code it is going to. Scan never opens an address or sends anything,
 and it never decodes the barcode on a sensitive card such as a driver’s
 licence.</p>
-<h2 id="cards-front-and-back">Cards, front and back</h2>
+<h3 id="cards-front-and-back">Cards, front and back</h3>
 <p>Scan a driver’s licence, a membership card or an insurance card on
 both sides and pair them as one sensitive card. Rotate and crop each
 side, check its framing with a local border diagram, cover private
@@ -561,8 +562,8 @@ after hiding the private parts. Send the side with its solid black
 masks, or only the card’s borders with everything inside painted out.
 You see the exact picture first and choose Send. The answer is about
 picture quality only, never about whether a card is genuine.</p>
-<h2 id="help-from-outside-only-when-you-ask">Help from outside, only
-when you ask</h2>
+<h3 id="help-from-outside-only-when-you-ask">Help from outside, only
+when you ask</h3>
 <p>Nothing in this group runs by itself. Each command shows what would
 be sent and who receives it, Cancel or Don’t send is always the default,
 and Safe Mode turns them all off. Once you are sure, check <strong>Don’t
@@ -585,8 +586,8 @@ one small sample picture that comes with Scan, nothing of yours, and
 checks that the answer names its shapes and colours, so you know whether
 your key and model can describe pictures at all.</li>
 </ul>
-<h2 id="make-a-picture-change-it-check-it-share-it">Make a picture,
-change it, check it, share it</h2>
+<h3 id="make-a-picture-change-it-check-it-share-it">Make a picture,
+change it, check it, share it</h3>
 <p><strong>AI &gt; Picture Maker</strong> (Ctrl+Alt+Shift+J) makes a
 picture from your words, with your own OpenAI or Google Gemini key. Not
 quite right? Type a change and choose <strong>Revise this copy</strong>,
@@ -627,8 +628,8 @@ or a podcast episode and get a video ready for YouTube.</li>
 with another AI when it matters), and the picture you started with is
 never changed. The same window is in QUILL Studio, QUILLPress and
 QUILL.</p>
-<h2 id="try-it-early-perspective-connect-jobs-beta">Try it early:
-Perspective Connect jobs (beta)</h2>
+<h3 id="try-it-early-perspective-connect-jobs-beta">Try it early:
+Perspective Connect jobs (beta)</h3>
 <p>Check <strong>Scan &gt; Scanning options &gt; Show beta
 features</strong> and <strong>Scan &gt; Perspective Connect jobs
 (beta)</strong> appears. Sign in to Perspective Connect in your browser,
@@ -638,13 +639,14 @@ computer; when they are right, <strong>Send text to Perspective Connect
 (beta)</strong> sends their text back and completes the job. Nothing is
 sent until you choose to send it, and only that job’s pages are
 included. Beta means it works but may change: tell us how it goes.</p>
-<h2 id="good-to-know">Good to know</h2>
+<h3 id="good-to-know">Good to know</h3>
 <ul>
 <li>QUILL Scan 1.0 is for Windows x64. <a
 href="https://github.com/Community-Access/quill/issues/3996">ARM64 is on
 the way in a later version</a>.</li>
-<li>Flatbed scans are 300 DPI grayscale, the sweet spot for reading
-text.</li>
+<li>Flatbed scans are 300 DPI greyscale by default, the sweet spot for
+reading text. A scanner profile can choose 150 to 600 DPI, colour or
+black and white.</li>
 <li>Searchable PDF export uses Tesseract, so install it from
 <strong>Read &gt; Get Tesseract</strong> first.</li>
 <li>With a duplex feeder, pages arrive in the order your scanner’s

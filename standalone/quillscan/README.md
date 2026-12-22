@@ -15,7 +15,7 @@ and changelog are in `docs/`.
 
 ## What Scan can do
 
-- Acquire flatbed, feeder, native-duplex, planned manual-duplex, camera and
+- Acquire flatbed, feeder, native-duplex, two-pass manual-duplex, camera and
   phone/watched-folder input; scan books with timed and book-specific presets.
 - Import PDFs, protected PDFs, pictures, multipage TIFF, text/Markdown,
   `.qscan`, and Kurzweil 1000 documents without requiring an attached scanner.
@@ -23,7 +23,8 @@ and changelog are in `docs/`.
   arrangements, split book spreads, estimate margins and run optional local
   image correction.
 - Recognize with Windows OCR, RapidOCR/OpenVINO, PP-OCR variants or Tesseract;
-  compare local models and recover a durable recognition queue after restart.
+  compare local models; background reading keeps a queue that recovers after
+  restart.
 - Read continuously, navigate low-confidence lines, headings and sentences,
   review simple tables, add position-aware bookmarks and locate recognized text
   on the original picture or in the opposite direction.
@@ -32,8 +33,9 @@ and changelog are in `docs/`.
 - Ask optional AI for cited OCR, table, handwriting, chart, mail-field or
   selected-library review without allowing it to change the document.
 - Export TXT, Markdown, semantic HTML, DOCX, EPUB, Liblouis BRF, selected page
-  images, PDFs and complete page/text archives. Save, back up, trash, restore
-  and back up the library without overwriting existing files.
+  images, PDFs and complete page/text archives. Save sessions to the library,
+  back them up, move them to trash and restore them without overwriting
+  existing files.
 
 ## Run from source
 

@@ -245,11 +245,12 @@
 <h1 id="quill-scan-keyboard-reference">QUILL Scan keyboard
 reference</h1>
 <h2 id="move-around-the-workspace">Move around the workspace</h2>
-<p>Tab and Shift+Tab move between the scanner selector, page list and
-text editor. Arrow keys select a scanner or page. Delete in the page
-list removes the selected page (see Put pages in order in the user
-guide). Ctrl+E moves directly to the recognized text. Alt reaches the
-menu bar. Editor navigation follows native text conventions: arrows
+<p>Tab and Shift+Tab move between Get pages from, the scanner selector,
+the page list and the text editor. Arrow keys select a source, a scanner
+or a page. Delete in the page list removes the selected page (see <a
+href="quillscan-userguide.html#put-pages-in-order">Put pages in order</a> in the
+user guide). Ctrl+E moves directly to the recognized text. Alt reaches
+the menu bar. Editor navigation follows native text conventions: arrows
 move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and
 Ctrl+V pastes. Changes belong to the selected page.</p>
 <h2 id="every-key-at-a-glance">Every key at a glance</h2>
@@ -327,10 +328,6 @@ picture with its description as alt text for Word.</td>
 <td>Capture from camera.</td>
 </tr>
 <tr>
-<td>Ctrl+V</td>
-<td>Outside the text box: paste a picture as a page.</td>
-</tr>
-<tr>
 <td>Ctrl+Shift+V</td>
 <td>Paste a picture as a page, from anywhere.</td>
 </tr>
@@ -362,16 +359,16 @@ letter.</td>
 <td>Scan the next book page with the Book preset.</td>
 </tr>
 <tr>
+<td>F9</td>
+<td>Report status, with the reading model chosen and Copy Text.</td>
+</tr>
+<tr>
 <td>F11</td>
 <td>Next heading on the page.</td>
 </tr>
 <tr>
 <td>Shift+F11</td>
 <td>Previous heading.</td>
-</tr>
-<tr>
-<td>F9</td>
-<td>Report status, with the reading model chosen and Copy Text.</td>
 </tr>
 <tr>
 <td>Ctrl+Shift+B</td>
@@ -429,10 +426,10 @@ work.</td>
 </tr>
 <tr>
 <td>Ctrl+V</td>
-<td>Paste.</td>
+<td>Paste; outside the text box, paste a picture as a page.</td>
 </tr>
 <tr>
-<td>Del</td>
+<td>Delete</td>
 <td>Delete the selection or the next character.</td>
 </tr>
 <tr>
@@ -454,6 +451,10 @@ work.</td>
 <tr>
 <td>Alt+F2</td>
 <td>Use My Own AI Key.</td>
+</tr>
+<tr>
+<td>Alt+F5</td>
+<td>Use My ChatGPT Subscription.</td>
 </tr>
 <tr>
 <td>Ctrl+Alt+Shift+F2</td>
@@ -481,7 +482,7 @@ Scan and check the answer, sent only after you confirm.</td>
 <td>Report an issue to QUILL support, in your own mail program.</td>
 </tr>
 <tr>
-<td>Shift+F10 or the Menu key</td>
+<td>Shift+F10 or the Applications key</td>
 <td>Open the context menu for the focused control.</td>
 </tr>
 <tr>
@@ -503,10 +504,10 @@ own is in a menu and in the command palette. A command that cannot run
 yet stays in its menu and says why when you choose it.</p>
 <p>In the main window, F6 first reaches <strong>Get pages from</strong>
 (the arrows choose Flatbed scanner, Camera, Phone over Wi-Fi or Pictures
-or PDFs; F5 gets the next page from the one chosen). Alt+C moves to the
-<strong>Flatbed scanner</strong> list (there only while Flatbed scanner
-is chosen), Alt+G to the <strong>Pages</strong> list and Alt+T to the
-<strong>Recognized text</strong>.</p>
+or PDFs on this computer; F5 gets the next page from the one chosen).
+Alt+C moves to the <strong>Flatbed scanner</strong> list (there only
+while Flatbed scanner is chosen), Alt+G to the <strong>Pages</strong>
+list and Alt+T to the <strong>Recognized text</strong>.</p>
 <h2 id="scan-save-and-query">Scan, save and query</h2>
 <table>
 <thead>
@@ -566,8 +567,8 @@ text.</td>
 </table>
 <p>Use <strong>File &gt; Export &gt; Save original page image</strong>
 for the acquired PNG, <strong>Save working image copy</strong> for the
-current orientation, or <strong>Save selected page images</strong> for a
-PNG/JPEG selection. Press Alt+F4 to close and follow the prompt to
+current orientation, or <strong>Export selected page images</strong> for
+a PNG/JPEG selection. Press Alt+F4 to close and follow the prompt to
 discard temporary pages. Save anything you want to keep before
 closing.</p>
 <p>Use <strong>File &gt; Export</strong> or search the command palette
@@ -581,7 +582,7 @@ with the page as Version 1; see the Picture Maker section below. Nothing
 is sent before you choose Yes.</p>
 <h2 id="edit-recognized-text">Edit recognized text</h2>
 <p>These keys are in the <strong>Edit</strong> menu and act on the text
-field that has the focus. In the page list, Del removes the selected
+field that has the focus. In the page list, Delete removes the selected
 page (Scan asks first) and Ctrl+V adds a copied picture as a page;
 otherwise, in the page list, the scanner list and the status items they
 do nothing.</p>
@@ -615,7 +616,7 @@ typing.</td>
 <td>Paste.</td>
 </tr>
 <tr>
-<td>Del</td>
+<td>Delete</td>
 <td>Delete the selection or the next character.</td>
 </tr>
 <tr>
@@ -686,10 +687,16 @@ access keys move to a field or press a button:</p>
 <ul>
 <li>Alt+O: the OCR models list.</li>
 <li>Alt+T: Model details.</li>
-<li>Alt+S: Set Up Model.</li>
+<li>Alt+D: Download Model, for a model that downloads.</li>
+<li>Alt+S: Set Up Model, or Install Granite Docling when Granite is
+selected.</li>
 <li>Alt+W: Cancel Download.</li>
 <li>Alt+R: Remove Model.</li>
 <li>Alt+P: Progress.</li>
+<li>Alt+X: Tesseract executable (optional).</li>
+<li>Alt+L: Tesseract language.</li>
+<li>Alt+F: Tesseract data folder (optional).</li>
+<li>Alt+N: Docling executable (optional).</li>
 <li>Alt+U: Use Selected Model.</li>
 </ul>
 <p>Enter uses the selected model; Escape closes without changing it.</p>
@@ -759,6 +766,10 @@ the answer, sent only after you confirm.</td>
 <td>Use My Own AI Key.</td>
 </tr>
 <tr>
+<td>Alt+F5</td>
+<td>Use My ChatGPT Subscription.</td>
+</tr>
+<tr>
 <td>Ctrl+Alt+Shift+F2</td>
 <td>AI Usage.</td>
 </tr>
@@ -779,7 +790,8 @@ the answer, sent only after you confirm.</td>
 source labels and provider before Send. They open an answer only; they
 do not apply changes to OCR, tables, mail fields or sessions.</p>
 <h2 id="picture-maker">Picture Maker</h2>
-<p>Ctrl+Alt+Shift+J opens it from anywhere in Scan. Inside it:</p>
+<p>Ctrl+Alt+Shift+J opens it from anywhere in Scan.</p>
+<h3 id="picture-maker-window">Picture Maker window</h3>
 <table>
 <thead>
 <tr>
@@ -846,7 +858,8 @@ do not apply changes to OCR, tables, mail fields or sessions.</p>
 </tr>
 </tbody>
 </table>
-<p>In Picture tag and alt text:</p>
+<h3 id="picture-tag-and-alt-text-window">Picture tag and alt text
+window</h3>
 <table>
 <thead>
 <tr>
@@ -1009,10 +1022,10 @@ the same address for the phone’s camera.</p>
 </table>
 <h2 id="perspective-connect-jobs-window-beta">Perspective Connect jobs
 window (beta)</h2>
-<p>Scan &gt; Perspective Connect jobs (beta), Alt+S then N, present when
-Scan &gt; Scanning options &gt; Show beta features (Alt+S, O, E) is
-checked. Scan &gt; Send text to Perspective Connect (beta) is Alt+S then
-D.</p>
+<p>Scan &gt; Perspective Connect jobs (beta), Alt+S, then N, present
+when Scan &gt; Scanning options &gt; Show beta features (Alt+S, then O,
+then E) is checked. Scan &gt; Send text to Perspective Connect (beta) is
+Alt+S, then D.</p>
 <table>
 <thead>
 <tr>
@@ -1068,10 +1081,11 @@ Alt+O.</td>
 <p>Open the Batch menu or command palette for <strong>Add files</strong>
 (Ctrl+Shift+O), <strong>Read selected pages</strong>, <strong>Read all
 waiting pages</strong>, and <strong>Review batch pages</strong>.
-Ctrl+Shift+O also accepts TXT, Markdown and <code>.qscan</code>. Waiting
-OCR jobs are saved and recover after restart; use <strong>Review failed
-recognition jobs</strong> to retry or release one. Escape stops the
-current queue. Enter in page review jumps to the selected editor. F9
+Ctrl+Shift+O also accepts TXT, Markdown and <code>.qscan</code>.
+<strong>Save folder as separate documents</strong> saves one
+<code>.qscan</code> per file in a folder, and <strong>Watch folders
+(preview)</strong> stages files from folders you choose. Escape stops
+the current queue. Enter in page review jumps to the selected editor. F9
 reports status. Ctrl+Shift+S saves the session after the queue finishes;
 Ctrl+O reopens it.</p>
 <h2 id="book-find-and-feeder">Book, Find and feeder</h2>
@@ -1111,28 +1125,42 @@ or working-image replacement. Up to 64 assembly changes can be undone
 during the open session. Save and reopen the session to continue with
 the same page order, acquired and replacement images, and edited text.
 Reopening starts a new undo history.</p>
-<p><strong>Page &gt; Arrange &gt; Split book spread</strong> opens the
-middle/gutter, side and order choices. <strong>Estimate margins</strong>
-proposes four crop values for review. Both can be undone with
+<p><strong>Page &gt; Arrange &gt; Split book spread</strong> splits a
+spread at the middle and asks which page comes first. <strong>Estimate
+margins</strong> proposes four crop values for review. <strong>Correct
+page image</strong> offers clean-up, contrast, straightening and
+black-and-white choices for the working image. Each can be undone with
 <strong>Undo last arrangement</strong>.</p>
+<p><strong>Scan &gt; Timed flatbed sequence</strong> scans the glass
+again and again after a delay you choose, with a spoken countdown;
+Escape stops it.</p>
 <h2 id="profiles-library-mail-and-structure">Profiles, library, mail and
 structure</h2>
 <p>Open <strong>Scan &gt; Manage scanner profiles</strong> for named
 source, resolution, colour, duplex, book, OCR, reading and category
-settings. The controls use normal Tab, arrow, Space and Enter behavior;
-use the profile action buttons to add, copy, rename, edit, delete,
-restore or run one.</p>
+settings. <strong>Scan &gt; Scanning options &gt; Library and processing
+settings</strong> sets the session library folder, the free space Scan
+keeps before scanning, the OCR thread count and the braille table and
+page size for BRF export. The controls use normal Tab, arrow, Space and
+Enter behavior; use the profile action buttons to add, copy, rename,
+edit, delete, restore or run one.</p>
 <p><strong>File &gt; Search session library</strong> opens list,
 recursive search, index rebuild, open, selected backup, trash, restore
 and whole-library backup/restore. Use Tab to move through the folder,
 filter and results, arrow keys to select a session, and Enter on the
 stated action. <strong>File &gt; Save to session library</strong> saves
 the current session into the configured library.</p>
-<p><strong>Page &gt; Edit page metadata and bookmarks</strong>,
-<strong>Add bookmark</strong> and <strong>Go to bookmark</strong> retain
-and find position-aware saved places. <strong>Read &gt; Next
-sentence</strong> and <strong>Previous sentence</strong> cross page
-boundaries.</p>
+<p><strong>Page &gt; Edit page metadata and bookmark</strong> keeps a
+page’s title, author, description, language, category, tags, note and
+one bookmark. <strong>Read &gt; Add bookmark at cursor</strong>,
+<strong>Next bookmark</strong> and <strong>Previous bookmark</strong>
+keep and find saved places. <strong>Read &gt; Next sentence</strong> and
+<strong>Jump to previous sentence</strong> cross page boundaries.
+<strong>Read &gt; Locate text on page picture</strong> says roughly
+where the line at the cursor is on the page picture. <strong>Find text
+in picture by region</strong> goes the other way: type a region as four
+percentages (left, top, width and height) and Scan selects the one
+unchanged recognized line found there.</p>
 <p><strong>Read &gt; Review table</strong> opens the conservative OCR
 table grid. Arrow keys move between cells; edit in place, then choose
 the header, merge-right, merge-below or split action. <strong>Page &gt;
@@ -1156,8 +1184,9 @@ preferences</strong> controls minimize and launch behavior
 independently.</p>
 <h2 id="context-actions">Context actions</h2>
 <ul>
-<li><strong>Shift+F10 or Menu key</strong> opens actions for the focused
-scanner, page, text editor or status cell. Escape dismisses a menu.</li>
+<li><strong>Shift+F10 or the Applications key</strong> opens actions for
+the focused scanner, page, text editor or status cell. Escape dismisses
+a menu.</li>
 <li><strong>F6</strong> moves between areas and reaches the status
 items. Arrow keys move between them. Home and End select the first and
 last. Enter or Space opens the cell actions. Escape returns to the

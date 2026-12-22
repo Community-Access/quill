@@ -3,13 +3,19 @@ QUILL Scan third-party notices
 Special attribution: Stephen (Steve) Clower and the Dotted Page project.
 Independent behavior and design comparison informed QUILL Scan. New parity
 features, including the Kurzweil 1000 reader, are independent implementations.
-The reader uses olefile, a BSD-licensed Python Microsoft compound-file parser.
+The reader uses olefile 0.47, a BSD-licensed Python Microsoft compound-file
+parser.
 
 Open licenses/index.html beside QuillScan.exe for the versions and complete
 license texts of the bundled components, including Python, wxPython, PageScan,
 RapidOCR, PP-OCRv6 Small, ONNX Runtime, OpenCV, OpenVINO and truststore.
 Olefile is copyright Philippe Lagadec and contributors and is licensed under the
 BSD 2-Clause license; its complete notice is in the bundled license index.
+
+RapidOCR 3.10.0 (Apache-2.0) carries the built-in PP-OCRv6 Small text detector
+and recognizer and the PP-OCR mobile text-direction classifier. These are
+PaddleOCR models, licensed Apache-2.0:
+https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE
 
 Tesseract, PP-OCRv5 ONNX, PP-OCRv5 OpenVINO model files and Granite Docling are
 optional, explicitly set up components. PP-OCRv5 files are verified by pinned
@@ -21,8 +27,10 @@ RapidOCR: https://huggingface.co/pitapo/rapidocr and
 https://www.modelscope.cn/models/RapidAI/RapidOCR
 Model license: https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE
 
-Arabic-script recognition uses python-bidi (LGPL); its full license and
-third-party notices are included in licenses/index.html.
+Arabic-script recognition uses python-bidi 0.6.7, licensed LGPL-3.0-or-later.
+Its full license and third-party notices are included in licenses/index.html.
+Source for the exact version shipped:
+https://files.pythonhosted.org/packages/ed/e3/c0c8bf6fca79ac946a28d57f116e3b9e5b10a4469b6f70bf73f3744c49bf/python_bidi-0.6.7.tar.gz
 
 FFmpeg (ffmpeg.exe and ffprobe.exe), in tools\ffmpeg beside QuillScan.exe, makes
 Picture Maker's videos. It is a separate, unmodified program: version 8.1.2, the
