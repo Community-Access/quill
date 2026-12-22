@@ -281,3 +281,44 @@ def test_station_records_beside_reanalysis_years_carry_the_note() -> None:
         "Asheville", 12, 5, rows, today=date(2026, 12, 6), unit="F", climate=climate
     )
     assert summary.count(NOTE) == 1
+
+
+def test_forecast_views_use_the_saved_style_and_distinguish_zero_from_missing() -> None:
+    from quill.core.weather.models import HourlyPeriod
+
+    report = _us_report(hourly=[HourlyPeriod("3 PM", 60, "F", "Clear", 0)])
+    compact = WeatherSettings(report_style="compact")
+    sentences = WeatherSettings(report_style="sentences")
+    hourly = report_text.compose_view("Asheville", report, compact, "hourly", CHECKED)
+    daily = report_text.compose_view("Asheville", report, compact, "daily", CHECKED)
+    assert "3 PM: 60 degrees F\nConditions: Clear\nPrecipitation chance: 0 percent" in hourly
+    assert "High: 66 degrees F\nLow: 40 degrees F\nPrecipitation chance: unavailable" in daily
+    assert "Checked December 6 at 3:00 PM" in daily
+    assert "3 PM: 60 degrees Fahrenheit, Clear." in report_text.compose_view(
+        "Asheville", report, sentences, "hourly"
+    )
+
+
+def test_combined_report_preserves_alert_coverage_problem() -> None:
+    for problem in (
+        "Active alerts could not be checked -- try Refresh.",
+        "Quill Weather does not have a weather alert service for this place yet.",
+    ):
+        report = _us_report(notes=[problem])
+        for style in ("compact", "sentences"):
+            text = report_text.compose(
+                "Asheville", report, WeatherSettings(report_style=style)
+            ).text
+            assert f"Active alerts: {problem}" in text
+            assert "none in effect" not in text
+
+
+def test_missing_wind_speed_is_unavailable_in_both_styles() -> None:
+    from quill.core.weather import render
+
+    current = CurrentConditions(temperature_f=60)
+    settings = WeatherSettings(show_wind=True)
+    assert ("Wind", "unavailable") in current_conditions_fields(current, None, settings)
+    assert "Wind speed is unavailable." in render.current_conditions_block(current, None, settings)
+    current.wind_speed_mph = 0
+    assert ("Wind", "calm") in current_conditions_fields(current, None, settings)

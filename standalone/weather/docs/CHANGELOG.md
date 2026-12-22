@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [3.2.0]
+
+- **Browse Weather Alerts** by region or by searching for a place. Filter by
+  severity, hazard category, event, area, or issuer, save filter defaults, open a
+  hazard digest, and read or copy the official warning and instructions.
+- **Browse Countries** offers bundled cities in Add Location. Duplicate saved
+  places are detected, and **Move This Place Earlier** and **Move This Place
+  Later** save a new order while keeping your current place selected.
+- **Compact Report** applies to hourly and daily outlooks, Weather Center
+  details, past-date reports and copies, and Weather Around Me.
+- Missing wind speed, incomplete precipitation coverage, and unavailable alert
+  data have distinct messages. The alert browser identifies the source and check
+  time and labels earlier results retained after a failed refresh.
+
 ### Tray menu
 
 - You can open the Weather tray menu and check **Watched Places** many

@@ -98,6 +98,9 @@ class WeatherSettings:
     report_style: str = "sentences"
     #: How many years Weather History looks back for one date (1-85).
     history_years: int = 20
+    alert_browser_severity: str = ""
+    alert_browser_hazard: str = ""
+    alert_browser_filter: str = ""
 
     # -- alerts (PRD 13.3) --
     #: Only show alerts at or above this severity ("all" shows every one).
@@ -169,6 +172,17 @@ class WeatherSettings:
         self.section_order = seen or _default_sections()
         self.muted_events = [str(e).strip() for e in self.muted_events if str(e).strip()]
         self.history_years = max(1, min(85, int(self.history_years)))
+        if self.alert_browser_severity not in (
+            "",
+            "Extreme",
+            "Severe",
+            "Moderate",
+            "Minor",
+            "Unknown",
+        ):
+            self.alert_browser_severity = ""
+        self.alert_browser_hazard = self.alert_browser_hazard.strip()[:160]
+        self.alert_browser_filter = self.alert_browser_filter.strip()[:160]
         from quill.core.weather.nowcast import FIELD_CATALOG
 
         chosen: list[str] = []
@@ -218,6 +232,9 @@ def load_settings(data_dir: Path) -> WeatherSettings:
         "temperature_unit",
         "wind_unit",
         "alert_severity_floor",
+        "alert_browser_severity",
+        "alert_browser_hazard",
+        "alert_browser_filter",
         "alert_sound_path",
         "app_startup_view",
         "report_style",
@@ -328,6 +345,9 @@ def save_settings(data_dir: Path, settings: WeatherSettings) -> None:
             "show_pollen": settings.show_pollen,
             "show_marine": settings.show_marine,
             "history_years": settings.history_years,
+            "alert_browser_severity": settings.alert_browser_severity,
+            "alert_browser_hazard": settings.alert_browser_hazard,
+            "alert_browser_filter": settings.alert_browser_filter,
             "report_fields": list(settings.report_fields),
             "report_style": settings.report_style,
             "alert_severity_floor": settings.alert_severity_floor,

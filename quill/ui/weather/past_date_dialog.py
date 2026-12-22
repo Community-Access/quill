@@ -106,6 +106,7 @@ class PastDateDialog(PastDateListsMixin):
         self._order = date_order or date_query.system_date_order()
         self._store = loc_store.load_locations(data_dir)
         settings = settings_mod.load_settings(data_dir)
+        self._compact = settings.report_style == "compact"
         self._units = past_day_text.Units(settings.temperature_unit, settings.wind_unit)
         self._recent = recent_dates.load(data_dir)
         self._request = 0
@@ -377,7 +378,7 @@ class PastDateDialog(PastDateListsMixin):
         self._request = request = self._request + 1
         self._status.SetLabel(f"Getting {date_query.long_date(day)}...")
         units, data_dir, health = self._units, self._data_dir, self._health
-        today = self._today
+        today, compact = self._today, self._compact
 
         def _work(**_kwargs: Any) -> object:
             return past_day_service.look_up_day(
@@ -387,6 +388,7 @@ class PastDateDialog(PastDateListsMixin):
                 longitude=location.longitude,
                 units=units,
                 data_dir=data_dir,
+                compact=compact,
                 today=today,
                 health=health,
             )

@@ -62,6 +62,8 @@ def test_alternating_accounts_and_burst(tmp_path, monkeypatch):
     path = tmp_path / "cache.json"
     write = Mock(wraps=cache.write_json_atomic)
     monkeypatch.setattr(cache, "write_json_atomic", write)
+    # Hold the asynchronous flush until the explicit save, even on a slow runner.
+    monkeypatch.setattr(cache.threading, "Timer", Mock())
     a, b = [cache.EtagCache.load(token, path=path) for token in ("one", "two")]
     a.put("a", "1", 1)
     b.put("b", "2", 2)
