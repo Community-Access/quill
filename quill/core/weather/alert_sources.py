@@ -116,6 +116,7 @@ def fetch_alerts(
     clock: Callable[[], float] = time.time,
     fetchers: dict[str, Fetcher] | None = None,
     zone: str = "",
+    on_partial: Callable[[list[str]], None] | None = None,
 ) -> list[WeatherAlert]:
     """Every live alert for a place from the services that cover it, most
     severe first. Raises :class:`AlertSourceError` when none could answer."""
@@ -167,6 +168,8 @@ def fetch_alerts(
         raise AlertSourceError(
             f"Could not check {service} for alerts: {first}", service_name=service
         ) from first
+    if failures and on_partial is not None:
+        on_partial([coverage.SOURCES[source].name for source, _error in failures])
     return sorted(alerts.values(), key=lambda a: a.tier_rank)
 
 

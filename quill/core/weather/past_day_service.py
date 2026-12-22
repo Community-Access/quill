@@ -43,6 +43,7 @@ def look_up_day(
     longitude: float,
     units: past_day_text.Units,
     data_dir: Path | None,
+    compact: bool = False,
     today: date | None = None,
     now: float | None = None,
     health: data_feed_health.DataFeedHealth | None = None,
@@ -113,7 +114,7 @@ def look_up_day(
         compared = note or "Compared with normal: not available for this date."
     cache.save()
     credits = credits_for(sources, used_acis=climate is not None)
-    lines = past_day_text.day_lines(found, place, units, compared=compared)
+    lines = past_day_text.day_lines(found, place, units, compared=compared, compact=compact)
     return DayResult(
         day=found,
         text="\n".join(lines),

@@ -18,10 +18,10 @@ wx-free and strict-typed.
 from __future__ import annotations
 
 from quill.core.weather import render
-from quill.core.weather.models import CurrentConditions, DailyOutlook
+from quill.core.weather.models import CurrentConditions, DailyOutlook, HourlyPeriod, friendly_date
 from quill.core.weather.settings import WeatherSettings
 
-__all__ = ["current_conditions_fields", "wind_value"]
+__all__ = ["current_conditions_fields", "daily_text", "hourly_text", "wind_value"]
 
 
 def wind_value(
@@ -29,7 +29,9 @@ def wind_value(
 ) -> str:
     """'from the west at 5 miles per hour, gusting to 12 miles per hour', or 'calm'."""
     value = render.convert_wind_mph(mph, settings.wind_unit)
-    if value is None or int(round(value)) == 0:
+    if value is None:
+        return "unavailable"
+    if int(round(value)) == 0:
         return "calm"
     unit = render._WIND_UNIT_WORDS.get(settings.wind_unit, settings.wind_unit)
     heading = render._WIND_WORDS.get(direction, "")
@@ -122,3 +124,51 @@ def current_conditions_fields(
                 f"{aqi}, {category.lower()}" if category else str(aqi),
             ))
     return pairs
+
+
+def _compact_temperature(value: int | None, unit: str) -> str:
+    return "unavailable" if value is None else f"{value} degrees {unit}"
+
+
+def _compact_precipitation(value: int | None) -> str:
+    return "unavailable" if value is None else f"{value} percent"
+
+
+def hourly_text(hour: HourlyPeriod, settings: WeatherSettings) -> str:
+    if settings.report_style == "sentences":
+        return hour.line
+    fields = [
+        f"{hour.time}: {_compact_temperature(hour.temperature, hour.temperature_unit)}",
+        f"Conditions: {hour.short_forecast or 'unavailable'}",
+        f"Precipitation chance: {_compact_precipitation(hour.precipitation_percent)}",
+    ]
+    if hour.wind_speed:
+        wind = " ".join(filter(None, (hour.wind_direction, hour.wind_speed)))
+        fields.append(f"Wind: {wind}")
+    return "\n".join(fields)
+
+
+def daily_text(day: DailyOutlook, settings: WeatherSettings) -> str:
+    if settings.report_style == "sentences":
+        return day.line
+    fields = [
+        f"{day.weekday}, {friendly_date(day.date)}",
+        f"Conditions: {day.condition or 'unavailable'}",
+        f"High: {_compact_temperature(day.high_temp, day.temperature_unit)}",
+        f"Low: {_compact_temperature(day.low_temp, day.temperature_unit)}",
+        f"Precipitation chance: {_compact_precipitation(day.precipitation_percent)}",
+    ]
+    for label, value in (
+        ("Sunrise", day.sunrise),
+        ("Sunset", day.sunset),
+        ("Moon", day.moon_phase),
+        ("Moonrise", day.moonrise),
+        ("Moonset", day.moonset),
+    ):
+        if value:
+            fields.append(f"{label}: {value}")
+    if day.moon_illumination_percent is not None:
+        fields.append(f"Moon illumination: {day.moon_illumination_percent} percent")
+    if day.uv_index is not None:
+        fields.append(f"Ultraviolet index: {day.uv_index}")
+    return "\n".join(fields)

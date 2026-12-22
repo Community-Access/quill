@@ -105,6 +105,10 @@ class AddLocationDialog:
         # order and Alt+M would do nothing without a word. Pressing it explains.
         self._suggesting = False
         search_row.Add(self._suggest_btn, 0, wx.LEFT, 6)
+        browse = wx.Button(self.dialog, label="&Browse Countries")
+        browse.SetHelpText("Choose a country and browse the app's bundled city list.")
+        browse.Bind(wx.EVT_BUTTON, lambda _event: self._browse_countries())
+        search_row.Add(browse, 0, wx.LEFT, 6)
         root.Add(search_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         results_label = wx.StaticText(self.dialog, label="&Results (choose one):")
@@ -307,6 +311,43 @@ class AddLocationDialog:
         )
         self._results_list.SetFocus()
 
+    def _browse_countries(self) -> None:
+        from quill.core.radio import places
+
+        wx = self._wx
+        available = places.countries()
+        picker = wx.SingleChoiceDialog(
+            self.dialog,
+            "Choose a country to browse its bundled cities.",
+            "Browse Weather Locations",
+            [country.name for country in available],
+        )
+        try:
+            if picker.ShowModal() != wx.ID_OK:
+                return
+            country = available[picker.GetSelection()]
+        finally:
+            picker.Destroy()
+
+        self._search_request += 1
+        self._add_single = False
+        self._query.ChangeValue(country.name)
+        results = [
+            geocoding.GeocodeResult(
+                latitude=city.latitude,
+                longitude=city.longitude,
+                name=city.name,
+                state=city.region,
+                query=city.name,
+                country_code=country.code,
+                full_name=", ".join(
+                    dict.fromkeys(filter(None, (city.name, city.region, country.name)))
+                ),
+            )
+            for city in places.cities(country.code)
+        ]
+        self._searched(self._search_request, country.name, results)
+
     # -- Suggest My Location (3.0.3) -----------------------------------------------
 
     def _ask_first(self) -> bool:
@@ -468,8 +509,9 @@ class AddLocationDialog:
             zone_id=result.zone_id,
             country_code=result.country_code,
         )
-        if self._store.contains_point(result.latitude, result.longitude):
-            self._announce(f"{result.display_name} is already saved; adding again.")
+        if self._store.contains_location(location):
+            self._announce(f"{result.display_name} is already saved.")
+            return
         self._store.add(location)
         try:
             loc_store.save_locations(self._data_dir, self._store)

@@ -45,6 +45,7 @@ class PastDateListsMixin:
     _recent_list: Any
     _store: Any
     _units: Any
+    _compact: bool
     _data_dir: Any
     _today: date
     _order: str
@@ -191,7 +192,12 @@ class PastDateListsMixin:
         lines = self._day_text.splitlines()
         compared = next((ln for ln in lines if ln.startswith("Compared with normal")), "")
         return past_day_text.day_text(
-            self._day, place, self._units, compared=compared, credits=self._credits
+            self._day,
+            place,
+            self._units,
+            compared=compared,
+            credits=self._credits,
+            compact=self._compact,
         )
 
     def copy(self) -> None:

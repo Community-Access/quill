@@ -87,6 +87,11 @@ class WeatherMixin(
         menu.Append(now_id, "&Weather Now...\tCtrl+Shift+W")
         menu.Append(quick_id, "&Quick Weather\tCtrl+Shift+Q")
         menu.Append(alerts_id, "Active &Alerts...\tCtrl+Shift+Alt+A")
+        browse_alerts_id = wx.NewIdRef()
+        menu.Append(browse_alerts_id, "Browse Weather Alerts...")
+        self.frame.Bind(
+            wx.EVT_MENU, lambda _e: self.open_weather_alert_browser(), id=browse_alerts_id
+        )
         menu.AppendSeparator()
         test_id, feed_id = wx.NewIdRef(), wx.NewIdRef()
         menu.Append(settings_id, self._menu_label("&Settings...", "weather.settings"))
@@ -182,6 +187,18 @@ class WeatherMixin(
         return app_data_dir()
 
     # -- commands ---------------------------------------------------------------
+
+    def open_weather_alert_browser(self) -> None:
+        if self._weather_blocked_in_safe_mode():
+            return
+        from quill.ui.weather.alert_browser_dialog import AlertBrowserDialog
+
+        AlertBrowserDialog(
+            self.frame,
+            data_dir=self._weather_data_dir(),
+            task_manager=self._task_manager,
+            announce=self._announce,
+        ).show()
 
     def open_weather_center(self, *, focus_alerts: bool = False) -> None:
         """Open the accessible, text-only Weather Center."""
