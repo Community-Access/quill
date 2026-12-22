@@ -140,7 +140,11 @@ def shoutcast_login(settings: StreamSettings, password: str) -> socket.socket:
         raise StreamingError(f"The SHOUTcast server could not be reached: {error}") from error
     with suppress(OSError):
         sock.close()
-    if "invalid" in reply.lower():
+    # SHOUTcast DNAS says "invalid password"; Icecast's SHOUTcast port says
+    # nothing and hangs up the moment the password line is wrong (seen against
+    # the test server 2026-12-22). Either way it is a refusal, said plainly and
+    # not retried ten times as if the line had dropped.
+    if not reply.strip() or "invalid" in reply.lower():
         raise StreamRefused("The SHOUTcast server refused the password.")
     raise StreamingError(f"The SHOUTcast server answered: {reply.strip() or 'nothing'}")
 
