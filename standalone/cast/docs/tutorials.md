@@ -955,6 +955,11 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Alt+Shift+End, Ctrl+Z
    - You should hear: The word pinned in the row, including after a change of sort.
 
+Before continuing, open Downloads, then View, Arrange, Place View Details.
+Choose Title A to Z and uncheck Announce counts. Open another place: its
+settings stay as they were. In Downloads, open Place Columns to move Podcast
+earlier and hear the sample row. Press Escape to keep the earlier columns.
+
 6. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.
    - Keys: Shift+F10
    - You should hear: The first episode playing, and how many were queued.

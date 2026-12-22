@@ -3050,6 +3050,16 @@ For example, pick up Downloads, arrow to Inbox and press Ctrl+V.
 Cast tells you where Downloads landed. Hidden and disabled places do
 not count. In a text field the usual Cut and Paste keys still edit text.
 
+#### Personalize a place's view
+
+Open a place, then choose **View > Arrange > Place View Details...**. Turn
+counts in its name and move-position announcements on or off individually.
+An episode list also has a sort, a choice of flat or show grouping, and a
+finished-episode filter; these are saved with the library rather than changing
+other places. The queue keeps its queue order. Choose **Place Columns...** in
+an episode list to select and arrange the columns read in that place; the
+preview shows the spoken row. Escape leaves the previous settings alone.
+
 #### Pin to Top and undo an arrangement
 
 Choose a single place, folder, podcast in a folder, episode under a podcast,

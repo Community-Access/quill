@@ -29,6 +29,7 @@ COMMANDS = (
     *place_shortcuts.COMMANDS,
     # Menu-only: row shortcuts already overlap other Cast surface commands.
     ("view_details", "Place &View Details...", "Arrange menu"),
+    ("place_columns", "Place C&olumns...", "Arrange menu"),
 )
 DROP = ("before", "after")
 
@@ -64,7 +65,7 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
     # Row menus and their submenus must use the same menu factory.
     submenu = getattr(host, "_wx", wx).Menu()
     for command, title, key in COMMANDS:
-        if command not in ("number", "favorite", "place", "collection", "view_details") and (
+        if command not in ("number", "favorite", "place", "collection", "view_details", "place_columns") and (
             (area == "list" and not getattr(host, "_arrange_scope", ""))
             or (area == "tree" and host._library_find_active())
         ):
@@ -335,10 +336,13 @@ def run(host: Any, command: str, area: str = "") -> None:
             host._announce("No row is picked up.")
         return
     try:
-        if command == "view_details":
-            from quill.ui.podcasts.place_view_dialog import configure
+        if command in ("view_details", "place_columns"):
+            from quill.ui.podcasts import place_view_dialog
 
-            configure(host)
+            if command == "view_details":
+                place_view_dialog.configure(host)
+            else:
+                place_view_dialog.configure_columns(host)
             return
         if command in ("place", "favorite", "collection", "number"):
             place_shortcuts.run(host, command, area or shortcut_area(host))

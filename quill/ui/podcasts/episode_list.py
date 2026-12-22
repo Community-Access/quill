@@ -271,10 +271,14 @@ class CastEpisodeListMixin:
 
     def _apply_list_columns(self, kind: str) -> None:
         from quill.core.media.list_columns import ColumnDef
-        from quill.ui.media.list_columns_view import build_columns, columns_for
+        from quill.ui.media.list_columns_view import build_columns, layouts_for
 
         if kind == "episodes":
-            self._episode_columns = columns_for("cast", "cast.episodes")
+            from quill.core.podcasts.place_views import columns as place_columns
+
+            self._episode_columns = place_columns(
+                self._library, getattr(self, "_current_place", ""), layouts_for("cast")
+            ).columns("cast.episodes")
             columns = self._episode_columns
         else:
             spec = {"podcasts": PODCAST_COLUMNS, "playlists": PLAYLIST_COLUMNS}.get(
@@ -305,8 +309,7 @@ class CastEpisodeListMixin:
         """One podcast's episodes, as the Manager filled them."""
         from quill.core.podcasts.sorting import sort_episodes
 
-        if self._list_kind != "episodes":
-            self._apply_list_columns("episodes")
+        self._apply_list_columns("episodes")
         # No DeleteAllItems: the rows are virtual, so a new count is all a
         # refill needs, and emptying the list first threw away the reader's
         # row and the scroll position with it (FUX-06).
@@ -399,8 +402,7 @@ class CastEpisodeListMixin:
         from quill.core.podcasts.filtering import filter_episodes
 
         del view_label
-        if self._list_kind != "episodes":
-            self._apply_list_columns("episodes")
+        self._apply_list_columns("episodes")
         mode = self._episode_show_filter()
         if not prepared and mode != "all":
             from quill.core.podcasts.finish_window import window_for
@@ -414,7 +416,10 @@ class CastEpisodeListMixin:
         if scope not in arrangements.PAIRS or getattr(self, "_place_opened_playlist_id", ""):
             scope = ""
         if not prepared:
-            pairs = arrangements.pairs_for_place(self._library, scope, pairs, limit=_MAX_ROWS)
+            pairs = arrangements.pairs_for_place(
+                self._library, scope, pairs, limit=_MAX_ROWS,
+                view_scope=getattr(self, "_current_place", ""),
+            )
         shown = pairs[:_MAX_ROWS]
         lead = list(lead_rows or [])
         yield  # the list keeps its rows until the new count lands (FUX-06)

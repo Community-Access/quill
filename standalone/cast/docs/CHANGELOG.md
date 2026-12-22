@@ -15,6 +15,12 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Personalize a place's view (2026-12-22)
+
+View > Arrange > Place View Details saves count and move-position preferences
+with the library. Episode-list views can choose their own sort, show grouping
+and finished-episode filter, and Place Columns remembers that list's column order.
+
 ### Send an episode to Quill Converter for Auphonic (2026-12-21)
 
 **Episode > Process with Auphonic in Quill Converter...** (**Alt+Shift+Q**)

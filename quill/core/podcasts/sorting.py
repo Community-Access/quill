@@ -105,6 +105,7 @@ def sort_pairs(
     *,
     view_mode: str,
     limit: int | None = None,
+    sort_override: str = "",
 ) -> list[tuple[PodcastShow, PodcastEpisode]]:
     """Sort/group cross-show ``(show, episode)`` pairs for a virtual view
     (Inbox, New Episodes, Continue Listening, Favorites) or an Inbox folder,
@@ -125,7 +126,7 @@ def sort_pairs(
     if limit is not None and limit < 0:
         raise ValueError("Episode sort limit cannot be negative")
     if view_mode == "flat":
-        key, reverse = _episode_sort_key(library.settings.episode_sort_mode)
+        key, reverse = _episode_sort_key(sort_override or library.settings.episode_sort_mode)
         if limit is not None:
             return (nlargest if reverse else nsmallest)(limit, pairs, key=lambda pair: key(pair[1]))
         return sorted(pairs, key=lambda pair: key(pair[1]), reverse=reverse)
@@ -136,7 +137,7 @@ def sort_pairs(
             show, episode = pair
             entry = show_keys.get(show.id)
             if entry is None:
-                key, reverse = _episode_sort_key(library.effective_settings(show).episode_sort_mode)
+                key, reverse = _episode_sort_key(sort_override or library.effective_settings(show).episode_sort_mode)
                 entry = (show.title.casefold(), len(show_keys), key, reverse)
                 show_keys[show.id] = entry
             title, order, key, reverse = entry
@@ -154,7 +155,7 @@ def sort_pairs(
         if limit is not None and len(result) >= limit:
             break
         show = show_by_id[show_id]
-        key, reverse = _episode_sort_key(library.effective_settings(show).episode_sort_mode)
+        key, reverse = _episode_sort_key(sort_override or library.effective_settings(show).episode_sort_mode)
         if limit is None:
             result.extend(sorted(by_show[show_id], key=lambda pair: key(pair[1]), reverse=reverse))
         else:
