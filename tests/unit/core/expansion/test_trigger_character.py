@@ -84,7 +84,57 @@ def test_automatic_expansion_uses_the_target_bound_runtime() -> None:
 
 
 def test_the_caret_offset_accounts_for_what_follows_the_expansion() -> None:
-    source = (_ROOT / "quill" / "platform" / "windows" / "text_transaction.py").read_text(
-        encoding="utf-8"
+    # Behavioural rather than a source grep: the caret walks back over the
+    # retyped trigger too, on the keyboard path and the clipboard path alike.
+    from quill.core.external_text import TargetSnapshot, TargetState, TextCapability
+    from quill.platform.windows.clipboard_transaction import (
+        CF_UNICODETEXT,
+        ClipboardItem,
+        ClipboardSnapshot,
     )
-    assert "self._move_caret(caret_from_end + len(trailing_text))" in source
+    from quill.platform.windows.text_injector import InjectionResult
+    from quill.platform.windows.text_transaction import TextTransaction
+
+    class _Clipboard:
+        sequence = 7
+        items = (ClipboardItem(CF_UNICODETEXT, b"x\x00\x00"),)
+
+        def capture(self, format_ids: object, *, max_bytes: int) -> ClipboardSnapshot:
+            del format_ids, max_bytes
+            return ClipboardSnapshot(self.items, self.sequence)
+
+        def current_sequence(self) -> int:
+            return self.sequence
+
+        def current_owner(self) -> int:
+            return 0
+
+        def write(self, items: object) -> bool:
+            self.sequence += 1
+            return True
+
+    target = TargetSnapshot(
+        target_id="t",
+        state=TargetState.SUPPORTED,
+        privilege_match=True,
+        capabilities=frozenset({TextCapability.INSERT_TEXT}),
+    )
+    for use_clipboard in (False, True):
+        moves: list[int] = []
+        transaction = TextTransaction(
+            lambda: target,
+            clipboard=_Clipboard(),
+            send_backspaces=lambda _count: InjectionResult(2, 2),
+            send_text=lambda _text: InjectionResult(2, 2),
+            send_paste=lambda: InjectionResult(4, 4),
+            move_caret=lambda steps, moves=moves: moves.append(steps) or InjectionResult(2, 2),
+            paste_consumed=lambda: True,
+        )
+        transaction.replace_typed_text(
+            "expansion",
+            backspace_count=2,
+            trailing_text=". ",
+            caret_from_end=3,
+            use_clipboard=use_clipboard,
+        )
+        assert moves == [3 + len(". ")]
