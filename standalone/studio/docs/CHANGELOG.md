@@ -10,6 +10,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 **Book Tools > Process with Auphonic in Quill Converter...** (**Alt+Shift+Q**) puts the finished files you choose in Quill Converter's queue. Studio uploads nothing. Quill Converter asks before every upload. Studio sends nothing while **Auphonic (beta)** is off in Quill Converter or in Safe Mode, and says how to turn it on.
 
+### Fixes in recording, status and updates (2026-12-22)
+
+- **A recording that cannot start lets go of the microphone.** When **Record
+  a demonstration** could not start, Studio said why but kept the microphone
+  held, so the next try could find it busy. It now cleans up the failed start,
+  releases the microphone and then says why the recording did not start.
+- **Status text stays still while you read it.** The status box in **Record a
+  demonstration** and in **Broadcast live** was rewritten every second, which
+  moved your place while you read it. While the box has focus, its text no
+  longer changes. Move focus away and the next update shows the latest status.
+  Studio still announces nothing on its own.
+- **A portable copy is told when only the installer is new.** When a newer
+  version had no portable download yet, **Help > Check for Updates** told a
+  portable copy it was up to date. It now says the new version has only the
+  installer, that the installer would set up a separate installed copy, and
+  that nothing was changed. An installed copy is still offered the installer.
+
 ### One result for each voice download
 
 When a voice download finishes in Studio, you hear one result. If you are

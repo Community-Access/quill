@@ -34,16 +34,17 @@ editor and a family of companion apps -- together, **QuillVille**:
 | QUILL (the editor) | The full writing and document environment, for Windows and macOS |
 | Quill Radio | Internet radio with a 60k-station offline catalog, recording, and weather |
 | QUILL Cast | An accessible podcast player with downloads, queue, and notes |
-| QUILL Audio Studio | Audiobook and audio production: chapters, captions, publishing |
+| QUILL Studio | Audiobook and audio production: chapters, captions, publishing |
 | Quill Weather | Forecasts worldwide, moon phases, alert monitoring for the US, Canada, Norway and Europe, US hourly detail |
 | Quill Inkwell | Text expansion |
 | QUILL Transcribe | Dictation into the program you are using |
-| Quill Converter | Local audio and video conversion |
-| QUILL Player | Accessible audio and audiobook playback |
+| Quill Converter | Audio and video conversion on your computer, with optional Auphonic processing |
+| QUILL Player | Accessible audio and audiobook playback, with the LibriVox book library |
 | QUILL Scan | Paper scanning, text recognition and picture management |
 | QUILL Capture | Local audio and video recording; optional live broadcasting (development preview) |
 | Quill Beacon | Encrypted sync beacon |
 | QUILL Social | Accessible social reading (RSS today; a NetworkAdapter contract for more) |
+| QuillVille | The front door: one list of every app, to install, update and open each one |
 
 Many companion apps share one **QuillVille Runtime** -- a single Python
 runtime (about 294 MB) installed once at
@@ -73,7 +74,7 @@ Every app comes as two downloads. Pick the one that fits how you work:
 | Installer | The app plus the shared runtime and the app's media tools; works offline from first launch | Most people |
 | Portable | The same, self-contained in a zip with its own `data` folder; travels on a stick | No-install machines, USB workflows |
 
-QUILL and Audio Studio also have an Offline edition: the installer with the
+QUILL and QUILL Studio also have an Offline edition: the installer with the
 optional components already inside, for people the internet cannot reach.
 
 ### Which file do I want?
@@ -87,7 +88,7 @@ optional components already inside, for people the internet cannot reach.
   `data` folder next to the app, so the whole thing travels.
 - **No internet, or almost none?** Either download works offline from the
   first launch. QUILL's Offline edition also bundles every optional
-  component; Audio Studio's bundles the dictation engine and a starter
+  component; QUILL Studio's bundles the dictation engine and a starter
   model -- and because the runtime is shared, installing it gives every
   QuillVille app on that machine offline dictation.
 
@@ -140,7 +141,15 @@ python -m quill.apps.radio
 python -m quill.apps.podcasts    # QUILL Cast
 python -m quill.apps.studio
 python -m quill.apps.weather
+python -m quill.apps.player
+python -m quill.apps.converter
+python -m quill.apps.inkwell
+python -m quill.apps.transcribe
+python -m quill.apps.quillville  # the QuillVille front door
 ```
+
+Each app also has a `run-quill-<app>.bat` at the root that finds the right
+interpreter and runs the same module.
 
 Notes for a working developer setup:
 
@@ -210,11 +219,17 @@ build-all                    # every product, in the right order
 
 There is one `build-<product>.cmd` per product -- `runtime`,
 `runtime-installer`, `quill`, `radio`, `cast`, `weather`, `studio`,
-`inkwell`, `beacon`, `social`, and `all`. Each is a shim over `build.ps1`,
-which is where the logic lives, so `build.ps1 radio` and `build.cmd radio`
-do exactly the same thing; `build.ps1 list` prints the roster with a
-one-line description apiece. (`converter`, `player`, and `radio-mac` have
-no build shell yet, and `list` says so rather than leaving you guessing.)
+`inkwell`, `transcribe`, `beacon`, `social`, and `all`. Each is a shim over
+`build.ps1`, which is where the logic lives, so `build.ps1 radio` and
+`build.cmd radio` do exactly the same thing; `build.ps1 list` prints the
+roster with a one-line description apiece. QuillVille has no `.cmd` shim;
+build it with `build.ps1 quillville`. (`converter`, `player`, and `radio-mac`
+have no build shell yet, and `list` says so rather than leaving you guessing.
+Converter and Player still have their own
+`standalone\<app>\scripts\build_release.ps1`.)
+`build-quill-apps.ps1` builds several apps one after another and collects
+their installers, portable zips, licences and checksums into one upload
+folder; it publishes nothing.
 
 Nothing needs a path. The interpreter, ISCC, ffmpeg, and libmpv are all
 resolved by `scripts\BuildEnv.ps1`, so the same command works on any machine
@@ -304,7 +319,7 @@ procedure is `docs/build-machine-sync.md`.
 ```powershell
 pytest -m smoke -q               # high-signal core checks, seconds
 pytest -q                        # the full suite (~9 minutes)
-pytest -q -n 8 --dist loadgroup  # parallel (~5.5 minutes)
+pytest -q -n 8 --dist loadgroup  # parallel (~5 minutes)
 
 ruff check .                     # lint
 ruff format --check .            # formatting
@@ -346,10 +361,11 @@ deploy flattens by filename, so a second `README.html` anywhere under
 
 ## Support and issue reporting
 
-Use **Help -> Get Help from Support...** (Ctrl+Alt+F2) inside any of the
-apps: it generates a
-diagnostics bundle (secrets scrubbed), previews the report, and submits
-it -- with a clipboard-and-browser fallback for users with no GitHub setup.
+Use **Help > Get Help from Support...** (Ctrl+Alt+F2) inside any of the
+apps: you fill in a few fields, and your own mail program opens with the
+message to support@community-access.org already written. Nothing is sent
+until you press Send there. If no mail program opens, the whole message is
+copied to the clipboard for you to paste.
 On GitHub, use Discussions for questions and ideas, Issues for confirmed
 bugs and scoped requests.
 

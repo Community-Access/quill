@@ -8,8 +8,8 @@ It uses the same speech models and the same dictation as QUILL and QUILL Lite.
 If you already dictate in QUILL, the words, punctuation and commands you know
 work here too.
 
-Version 1.0.0, the beta, November 2026: the first public release. Help > About
-shows the exact build you have.
+Version 1.0.0, not yet released. It will be the first public release.
+Help > About shows the exact build you have.
 
 ## What it promises
 

@@ -793,9 +793,8 @@ build.</p>
 <ul>
 <li><strong>No personal token.</strong> The workflow’s own token writes
 to this repository. Only the jobs that publish are given
-<code>contents: write</code>; compiling is read-only. The old
-<code>DEV_BUILDS_TOKEN</code> secret is not used and can be
-deleted.</li>
+<code>contents: write</code>; compiling is read-only. No Dev-builds
+secret exists.</li>
 <li>The first job makes the release if it is missing
 (<code>scripts/dev_release_finalize.py --ensure</code>) before eleven
 apps upload in parallel, so they never race to make it.</li>
@@ -1061,13 +1060,11 @@ in Help &gt; Update History.</li>
 <h3 id="one-time-setup-owner">One-time setup (owner)</h3>
 <p>The durable GitHub pieces and the repository secrets are:</p>
 <ol type="1">
-<li><strong>Not needed any more.</strong> The separate Dev-builds
-repository (<code>Community-Access/quillville-dev-builds</code>) and its
-<code>DEV_BUILDS_TOKEN</code> secret are retired: Dev builds are files
-in the rolling <code>dev-builds</code> release of this repository,
-written with the workflow’s own token. After one full Dev to Beta cycle
-has worked, the old repository can be archived or deleted, and the
-<code>DEV_BUILDS_TOKEN</code> secret removed.</li>
+<li><strong>Retired.</strong> Dev builds are files in the rolling
+<code>dev-builds</code> release of this repository, written with the
+workflow’s own token. The separate Dev-builds repository and its
+personal-token secret are no longer used, and that secret is no longer
+in this repository’s secret list. Nothing to set up.</li>
 <li><strong>Done (2026-11-26).</strong> The repository secrets
 <strong>QUILL_PODCAST_INDEX_KEY</strong> and
 <strong>QUILL_PODCAST_INDEX_SECRET</strong> are set. QUILL Cast’s Dev
@@ -1083,20 +1080,24 @@ required reviewer. The feed-signing environment is limited to
 <code>main</code> and trusted <code>v*</code> release tags.</li>
 <li><strong>Done.</strong> Actions can create and approve pull requests,
 and the repository retains <code>QUILL_FEED_SIGNING_KEY</code>.</li>
-<li><strong>Next, after this branch reaches <code>main</code>.</strong>
-Run <strong>release-feeds</strong>, approve
-<code>release-feed-signing</code>, then review and merge the generated
-signed-feed pull request. Until then, apps keep the legacy GitHub path
-when their v2 list is missing.</li>
-<li>Watch the first runs: run <strong>dev-builds</strong> once by hand
-with <strong>force</strong> and read each job; check that the
-<code>dev-builds</code> release holds eleven apps’ files and one line
-per build in its notes, and that the next scheduled run says “main has
-not changed”; run <strong>promote-release</strong> with
-<strong>dry_run</strong> on before any real promotion; and update one
-portable copy and one installed copy by hand, reading
-<code>apply-update.log</code> in the app’s <code>updates</code>
-folder.</li>
+<li><strong>Done.</strong> <strong>release-feeds</strong> created the
+signed v2 lists for every channel-enabled app (pull request #4442), and
+<strong>promote-release</strong> has since promoted Quill Weather builds
+to Stable (<code>docs/release/promotions.log</code>). An app with no v2
+list still uses the legacy GitHub path.</li>
+<li><strong>Still to confirm.</strong> Run <strong>dev-builds</strong>
+once by hand with <strong>force</strong> and read each job; check that
+the <code>dev-builds</code> release holds eleven apps’ files and one
+line per build in its notes, and that the next scheduled run says “main
+has not changed”; and update one portable copy and one installed copy by
+hand, reading <code>apply-update.log</code> in the app’s
+<code>updates</code> folder.</li>
+<li><strong>Owner action: delete one unused secret.</strong> The
+repository still holds a <code>QUILL_FEEDBACK_GITHUB_TOKEN</code>
+secret. No workflow reads it: feedback has gone to support by email
+since 2026-09-26, and <code>scripts/check_no_credentials.py</code> stops
+any build that would ship a feedback token. Delete it with
+<code>gh secret delete QUILL_FEEDBACK_GITHUB_TOKEN</code>.</li>
 </ol>
 <h3 id="the-old-v1-list-and-the-protected-actions-key">The old v1 list
 and the protected Actions key</h3>
