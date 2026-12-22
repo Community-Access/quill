@@ -1,6 +1,6 @@
 """Lifetime and dispatch under rapid menu replacement (#4468).
 
-Use production builders with a 512-ID recycler. A numeric cursor alone is
+Use production builders with a 1024-ID recycler. A numeric cursor alone is
 misleading: some wx builds advance it even after all references die. Here a
 released number is available to the very next allocation. The controls record
 only integers as native event dispatch does. No display or network is needed.
@@ -25,6 +25,8 @@ from quill.core.weather.settings import WeatherSettings
 from quill.ui.window_menu import WindowManager
 from tests.wx_session import patch_call_after
 
+POOL_SIZE = 1024
+
 
 def nop(*args, **kwargs):
     pass
@@ -40,7 +42,11 @@ class Id:
 
 class Pool:
     def __init__(self):
-        self.free = list(range(10000, 10512))
+        # 1024, not 512 (2026-12-22): Cast's complete bar holds about 280 IDs
+        # once Arrange gained its menu-only rows and My Commands, and replacing
+        # the bar briefly holds two generations. The leak check is that every
+        # sample in bound() stays constant; the pool only has to fit the peak.
+        self.free = list(range(10000, 10000 + POOL_SIZE))
         self.live = set()
         self.peak = 0
         self.popups = 0
@@ -371,7 +377,7 @@ def bound(pool, host, step):
         if initial is None:
             initial = sample
         assert sample == initial
-    assert pool.peak < 512
+    assert pool.peak < POOL_SIZE
 
 
 def test_weather_timer_f5_places_and_watched_tray(pool, monkeypatch):
@@ -400,6 +406,10 @@ def test_inkwell_tray(pool, held):
 def test_radio_recent_favorites_and_tray(pool):
     host = radio(pool)
     recent = host._recent_submenu
+    # A station row with no favorite behind it opens no menu at all, so the
+    # station branch needs a real favorite (with its arrangement) to pop up.
+    host._radio_favorites.presentation = NS(rows=NS(pinned=set()), hidden=set())
+    host._selected_favorite = lambda: NS(key="One", folder="", display_label="One")
 
     def update():
         host._rebuild_recent_submenu()

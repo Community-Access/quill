@@ -227,6 +227,15 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="The name and new position of the place you moved.",
             ),
             Step(
+                title="Reset just one change",
+                body=(
+                    "Open View, Arrange, What Have I Changed. Select a pin, a hidden "
+                    "row or a name, then confirm. Only that change is undone; the "
+                    "others stay put. A named saved layout is removed separately."
+                ),
+                hear="The change you chose, reset.",
+            ),
+            Step(
                 title="Arrange them all at once",
                 body=(
                     "View, Places opens a window where you can move, hide, show and "

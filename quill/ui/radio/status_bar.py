@@ -619,7 +619,8 @@ class RadioStatusBar:
 
 
 def _ai_text(host: object) -> str:
-    """The AI cell (codex.md decision 19): "AI: ChatGPT plan"; "" when unknown."""
+    """The AI cell's value (codex.md decision 19): "ChatGPT plan", shown as
+    "AI: ChatGPT plan" because the cell is named AI; "" when unknown."""
     from quill.ui.native_status_bar import ai_status_value
 
     return ai_status_value(host)

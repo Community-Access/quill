@@ -107,6 +107,19 @@ def test_copy_replaces_a_favorites_file_that_has_no_favorites(dirs) -> None:
     assert [f.station.name for f in load_favorites(bundle).favorites] == ["WQXR"]
 
 
+@pytest.mark.parametrize("prior", ['{"favorites": []}', '{"favorites": [], "folders": []}'])
+def test_a_300_empty_favorites_file_is_still_replaced(dirs, prior) -> None:
+    """The shape 3.0.0 wrote, before favorites carried an arrangement, still
+    reads as empty: the arrangement keys a later save adds are not required."""
+    profile, bundle = dirs
+    _favorites(profile, "WQXR")
+    (bundle / "radio_favorites.json").write_text(prior, encoding="utf-8")
+    earlier = pm.find_earlier_data(bundle, profile)
+    assert earlier is not None
+    assert "radio_favorites.json" in pm.copy_earlier_data(earlier, bundle)
+    assert [f.station.name for f in load_favorites(bundle).favorites] == ["WQXR"]
+
+
 @pytest.mark.parametrize("copied", [True, False])
 def test_the_question_is_asked_once(dirs, copied) -> None:
     profile, bundle = dirs

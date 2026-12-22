@@ -3796,7 +3796,7 @@ tune every two seconds at most. **Stop Scan** (Ctrl+Alt+Shift+5), or any tuning
 key you press, ends it. It never scans an FM-DX receiver, because an FM-DX tuner
 is shared by everyone listening.
 
-**Scan Band.** In the same Receiver Dial submenu, choose Scan Band to move
+**Scan Band.** In the same Receiver Dial submenu, choose Scan Band (Alt+Shift+4) to move
 upward from the current frequency using the current mode's tuning step, with
 the same two-second dwell and 32-position cap. It never wraps at a band edge.
 If no strong signal is found, choose Scan Band again to continue from the last
@@ -3897,7 +3897,7 @@ Folders** (Ctrl+Alt+Shift+E) open or close every folder at once.
 
 ### Pins, hidden favorites and numbered moves
 
-In the Favorites tree, open the context menu on a station and select **Move to Position**, **Pin to Top** or **Unpin**, or **Hide from Favorites** or **Restore Hidden Station**. Pins stay at the beginning of their own folder, not the entire tree. Moving within the pinned band preserves the normal sort. **View > Show or Hide Hidden Stations** reveals hidden favorites, even if every station was hidden. A hidden station is not deleted, and exporting favorites still exports all stations. These preferences survive a restart. **View > Station Display Name** changes the label in the current view without renaming the saved station. Use **View > Save Favorites View** to name a configuration, **Switch Favorites View** to bring it back, and **Reset Favorites View** to clear the active presentation without deleting its named views. These snapshots contain pins, hiding, and display names; the existing folder sort settings stay independent.
+In the Favorites tree, open the context menu on a station and select **Move to Position**, **Pin to Top** or **Unpin**, or **Hide from Favorites** or **Restore Hidden Station**. Pins stay at the beginning of their own folder, not the entire tree. Moving within the pinned band preserves the normal sort. **View > Show or Hide Hidden Stations** (Alt+Shift+S) reveals hidden favorites, even if every station was hidden. A hidden station is not deleted, and exporting favorites still exports all stations. These preferences survive a restart. **View > Station Display Name** (Alt+Shift+L) changes the label in the current view without renaming the saved station. Use **View > Save Favorites View** (Alt+Shift+V) to name a configuration, **Switch Favorites View** (Alt+Shift+C) to bring it back, and **Reset Favorites View** (Alt+Shift+Z) to clear the active presentation without deleting its named views. These snapshots contain pins, hiding, and display names; the existing folder sort settings stay independent.
 
 The existing **Arrange > Move to Position** in Lineups also checks that the selected lineup and rows still match when the position dialog closes, so it does not move a newly selected item unexpectedly.
 

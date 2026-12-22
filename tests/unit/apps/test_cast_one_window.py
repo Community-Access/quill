@@ -968,7 +968,12 @@ def test_arrange_frame_keys_and_both_row_menus_keep_the_native_selection(cast_fr
     _run_cast_until(places.box.HasFocus)
     monkeypatch.setattr(places.box, "PopupMenu", lambda menu: seen.append(set(_arrange_rows(menu))))
     frame._on_place_menu(places.selected)
-    assert seen == [set(commands), set(commands)]
+    # Layouts belong to the whole window, so only the menu bar offers them.
+    from quill.ui.podcasts.arrange import COMMANDS
+
+    frame_only = {title.replace("&", "") for key, title, _ in COMMANDS if key.endswith("_layout")}
+    assert frame_only <= set(commands)
+    assert seen == [set(commands) - frame_only, set(commands) - frame_only]
     assert {"Move to Position...", "Pick Up", "Drop Before", "Drop After"} <= set(commands)
     _arrange_key(frame, wx.WXK_DOWN, alt=True, shift=True)
     assert places.box.HasFocus() and places.selected == "inbox" and places.box.GetSelection() == 1

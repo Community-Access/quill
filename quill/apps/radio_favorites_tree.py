@@ -293,19 +293,26 @@ class RadioFavoritesTreeMixin(RadioFavoritesArrangeMixin):
                 ("Move Dow&n\tAlt+Shift+Down", lambda: self._move_selected_favorite(1)),
                 ("Move to &Position...", self._move_favorite_to_position),
                 (
-                    "Unpin"
+                    "Unp&in"
                     if favorite.key in self._radio_favorites.presentation.rows.pinned
-                    else "Pin to Top",
+                    else "P&in to Top",
                     self._toggle_favorite_pin,
                 ),
                 (
-                    "Restore Hidden Station"
+                    "Restore &Hidden Station"
                     if favorite.key in self._radio_favorites.presentation.hidden
-                    else "Hide from Favorites",
+                    else "&Hide from Favorites",
                     self._toggle_favorite_hidden,
                 ),
-                ("Show or Hide Hidden Stations", self._toggle_show_hidden_favorites),
-                ("Station Display Name...", self._rename_favorite_in_view),
+                # Every letter of this one is taken here; its key still shows.
+                (
+                    self._menu_label("Show or Hide Hidden Stations", "radio.favorites_show_hidden"),
+                    self._toggle_show_hidden_favorites,
+                ),
+                (
+                    self._menu_label("Station Disp&lay Name...", "radio.favorites_display_name"),
+                    self._rename_favorite_in_view,
+                ),
                 # "F&older"/"Fold&er": Move to Folder and New Folder both said
                 # &o, so one of the pair silently never answered its key.
                 ("Move to F&older...", self._on_tree_move_to_folder),
@@ -334,7 +341,12 @@ class RadioFavoritesTreeMixin(RadioFavoritesArrangeMixin):
                 ("&Delete Folder...", self._on_tree_remove),
                 ("New F&older...\tCtrl+Shift+E", self._on_new_folder),
                 ("Manage Fa&vorites...", self.open_manage_radio_favorites),
-                ("Show or Hide Hidden Stations", self._toggle_show_hidden_favorites),
+                (
+                    self._menu_label(
+                        "Sho&w or Hide Hidden Stations", "radio.favorites_show_hidden"
+                    ),
+                    self._toggle_show_hidden_favorites,
+                ),
             ]
         id_refs = []
         for label, handler in entries:

@@ -27,23 +27,27 @@ COMMANDS = (
     ("pin", "Pin to T&op", "Alt+Shift+End"),
     ("undo", "Undo Arran&ge", "Ctrl+Z"),
     *place_shortcuts.COMMANDS,
-    # Menu-only: row shortcuts already overlap other Cast surface commands.
-    ("view_details", "Place &View Details...", "Arrange menu"),
-    ("place_columns", "Place C&olumns...", "Arrange menu"),
-    ("place_speech", "Place Row Spee&ch...", "Arrange menu"),
-    ("speech_columns", "Speak in Column O&rder", "Arrange menu"),
-    ("save_layout", "Save &Layout...", "Arrange menu"),
-    ("switch_layout", "&Switch Layout...", "Arrange menu"),
-    ("export_layout", "E&xport Layout...", "Arrange menu"),
-    ("import_layout", "&Import Layout...", "Arrange menu"),
-    ("reset_layout", "What Have I C&hanged?...", "Arrange menu"),
-    ("archive_show", "&Archive Podcast...", "Arrange menu"),
-    ("restore_archive", "Restore Archived Podcast...", "Arrange menu"),
-    ("hide_from_place", "Hide from This Place", "Arrange menu"),
-    ("show_hidden", "Show or Hide Hidden Rows", "Arrange menu"),
-    ("restore_hidden", "Restore Hidden Row...", "Arrange menu"),
-    ("pin_context_command", "Pin Context Command...", "Arrange menu"),
-    ("clear_context_commands", "Clear Context Command Pins", "Arrange menu"),
+    # Menu-only: row shortcuts already overlap other Cast surface commands, so
+    # these have no chord; the access letter is the route. Thirty-one rows
+    # outnumber the alphabet, so the rows that would only duplicate a letter
+    # above (or Unp&in, which replaces Pin to T&op) carry none: a duplicate
+    # advertises a key that only moves between the pair (GATE-14).
+    ("view_details", "Place Vie&w Details...", ""),
+    ("place_columns", "Place Colu&mns...", ""),
+    ("place_speech", "Place Row Speech...", ""),
+    ("speech_columns", "Speak in Column O&rder", ""),
+    ("save_layout", "Save La&yout...", ""),
+    ("switch_layout", "&Switch Layout...", ""),
+    ("export_layout", "E&xport Layout...", ""),
+    ("import_layout", "Import Layout...", ""),
+    ("reset_layout", "What Have I C&hanged?...", ""),
+    ("archive_show", "Archive Podcast...", ""),
+    ("restore_archive", "Restore Archived Podcast...", ""),
+    ("hide_from_place", "Hide from This Place", ""),
+    ("show_hidden", "Show or Hide Hidden Rows", ""),
+    ("restore_hidden", "Restore Hidden Row...", ""),
+    ("pin_context_command", "Pin Context Command...", ""),
+    ("clear_context_commands", "Clear Context Command Pins", ""),
 )
 DROP = ("before", "after")
 
@@ -107,7 +111,7 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
             continue
         if command == "pin" and area:
             title = _pin_title(host, area)
-        label = f"{title} ({key})"
+        label = f"{title} ({key})" if key else title
         if area:
             item = submenu.Append(wx.ID_ANY, label)
             submenu.Bind(wx.EVT_MENU, lambda _e, c=command: run(host, c, area), item)

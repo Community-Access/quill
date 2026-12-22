@@ -400,7 +400,9 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         build_columns(self._results, self._result_columns())
         results_col.Add(self._results, 1, wx.EXPAND)
         if self._station_arrangement_enabled():
-            arrange = wx.Button(self._surface, label="&Arrange Stations...")
+            # No access letter: every letter of "Arrange Stations" is the menu
+            # bar's or another control's here (GATE-14: silence beats a duplicate).
+            arrange = wx.Button(self._surface, label="Arrange Stations...")
             arrange.SetName("Arrange station results")
             arrange.SetHelpText("Pin, hide, name, or save views of the station results.")
             arrange.Bind(wx.EVT_BUTTON, self._station_arrange_menu)

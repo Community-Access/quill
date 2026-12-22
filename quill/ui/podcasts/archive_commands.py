@@ -80,7 +80,7 @@ def run_archive(host: Any, command: str, area: str) -> None:
             raise ValueError("Choose a followed podcast first.")
         answer = show_message_box(
             f"Archive {show.title}? Cast hides it from ordinary places. "
-            "Your subscription, downloads and progress remain. Arrange can restore it.",
+            "You still follow it, and its downloads and progress remain. Arrange can restore it.",
             "Archive Podcast",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
             host.frame,

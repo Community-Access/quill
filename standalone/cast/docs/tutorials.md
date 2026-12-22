@@ -1,6 +1,6 @@
 # QUILL Cast Tutorials
 
-Welcome. There are 25 short lessons here, about 168 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
+Welcome. There are 25 short lessons here, about 172 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
 
 This page is the lessons written out, so you can read them anywhere. If you would rather be walked through, open **Help > Tutorials...** in QUILL Cast. It does a step for you when you ask, and moves on by itself once it hears you have done one.
 
@@ -35,7 +35,7 @@ The keys here are the ones QUILL Cast comes with. If you have changed a key, the
   - Preferences, and one podcast's own settings (8 minutes)
   - Podcast settings you will be glad you found (6 minutes)
 - **Making it yours**: Tidy a library that has grown, choose what a row says and what Enter does, and make a backup you will be very glad of one day.
-  - Arrange a library that has grown (6 minutes)
+  - Arrange a library that has grown (10 minutes)
   - Decide what a row says, and what Enter does (6 minutes)
   - Back it up, move it, and keep your place (6 minutes)
 
@@ -91,7 +91,7 @@ Next: Places; When something breaks.
 
 Everything in Cast happens in one window, and the Places list is its map. You will step into a place and back out, jump to one with its own key, put them in your order, and read everything at once in the status bar.
 
-*9 steps, about 8 minutes.*
+*10 steps, about 8 minutes.*
 
 1. **Go to the Places list.** Each row is a place with a count beside it: Inbox, New Episodes, Continue Listening, Favorites, Playlists, Personal Audio, Play Queue, Downloads, Notifications and Podcasts. Think of each place as a list with one job. The count tells you how much is waiting there.
    - Keys: Alt+L
@@ -114,20 +114,22 @@ Everything in Cast happens in one window, and the Places list is its map. You wi
    - Keys: Alt+Up, Alt+Down, Alt+Shift+Up, Alt+Shift+Down, Ctrl+X, Ctrl+V, Escape, Delete, F2
    - You should hear: The name and new position of the place you moved.
 
-6. **Reset just one change.** Open Arrange > What Have I Changed?, select a pin, hidden row or name, then confirm. The other changes stay put. A named saved layout can be removed separately.
+6. **Reset just one change.** Open View, Arrange, What Have I Changed. Select a pin, a hidden row or a name, then confirm. Only that change is undone; the others stay put. A named saved layout is removed separately.
+   - You should hear: The change you chose, reset.
+
 7. **Arrange them all at once.** View, Places opens a window where you can move, hide, show and rename every place, and Reset to Default puts it all back. This is also where you show Recently Expired, which starts hidden.
    - Keys: Ctrl+Shift+G
    - You should hear: The Places window, with your places in order.
 
-7. **Ask what a whole place can do.** On the Places list, the Applications key opens a menu of what the whole place can do: Clear Entire Queue on the Play Queue, Mark All as Played on the Inbox. The same menu has Rename, Hide, Move Up and Move Down, in case you forget the keys.
+8. **Ask what a whole place can do.** On the Places list, the Applications key opens a menu of what the whole place can do: Clear Entire Queue on the Play Queue, Mark All as Played on the Inbox. The same menu has Rename, Hide, Move Up and Move Down, in case you forget the keys.
    - Keys: Applications, Shift+F10
    - You should hear: A menu of the place's own actions.
 
-8. **Read everything at once in the status bar.** Tab does not stop on the status bar, so press F6 to step into it. Left and Right Arrow move from cell to cell: what is playing, volume, speed, the Queue, Inbox and Downloads counts, the sleep timer and the clock. Enter uses a cell, and F6 or Escape steps out.
+9. **Read everything at once in the status bar.** Tab does not stop on the status bar, so press F6 to step into it. Left and Right Arrow move from cell to cell: what is playing, volume, speed, the Queue, Inbox and Downloads counts, the sleep timer and the clock. Enter uses a cell, and F6 or Escape steps out.
    - Keys: F6, Right Arrow, Enter, Escape
    - You should hear: Each cell in turn, such as the speed and whose it is.
 
-9. **Reach anywhere with Go To.** Go To is one key that reaches everything. It opens a short numbered list of places, and the numbers never change, so your fingers soon learn them. Press a number to go there, or Escape to stay put. Each row also tells you the place's own key.
+10. **Reach anywhere with Go To.** Go To is one key that reaches everything. It opens a short numbered list of places, and the numbers never change, so your fingers soon learn them. Press a number to go there, or Escape to stay put. Each row also tells you the place's own key.
    - Keys: Ctrl+G
    - You should hear: A numbered list of places, then the one you chose.
    - Worth knowing: Settings, inside Go To, chooses which ten places are on it.
@@ -934,7 +936,7 @@ Tidy a library that has grown, choose what a row says and what Enter does, and m
 
 Put your podcasts in folders and in your own order, listen from a whole folder at once, and hide what you have caught up on. You will also keep favorites close, and let a podcast go when you are done.
 
-*10 steps, about 6 minutes.*
+*14 steps, about 10 minutes.*
 
 1. **Make a folder.** Once you follow more than a handful, folders help: News, Comedy, Long Drives, whatever suits you. New Folder, on the Podcasts menu, asks for a name. Folders live in the Podcasts place.
    - Keys: Ctrl+Shift+F
@@ -956,57 +958,36 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Alt+Shift+End, Ctrl+Z
    - You should hear: The word pinned in the row, including after a change of sort.
 
-Save this arrangement as Morning via View, Arrange, Save Layout. Change a
-place's column order and save another layout as Evening. Switch back to Morning;
-its saved columns return. Export Morning to a JSON file, import it under a
-new name, then switch to the imported layout. Your subscriptions remain intact.
+6. **Save the arrangement as a layout.** Choose View, Arrange, Save Layout and call it Morning. Change a place's column order and save another layout as Evening. Switch Layout back to Morning and its columns return. Export Layout writes Morning to a JSON file; Import Layout brings it back under a new name. The podcasts you follow are not touched.
+   - You should hear: The name of the layout you switched to.
 
-Try your personal commands next. View, My Commands, Edit My Commands opens the
-ordered list. Add two harmless navigation commands, move the second earlier and
-confirm. Open My Commands and verify the order. On a podcast row, open Shift+F10,
-Arrange, Pin Context Command; choose a relevant navigation command. Check it is
-first in that row menu, then clear the pins. Save a layout to keep your chosen
-menu order and pins.
+7. **Make a menu of your own commands.** View, My Commands, Edit My Commands opens an ordered list. Add two navigation commands, move the second earlier and confirm; My Commands shows them in that order. On a podcast row, press Shift+F10, open Arrange and choose Pin Context Command to put a command first on that kind of row menu. Clear Context Command Pins puts the menu back. A saved layout keeps both.
+   - Keys: Shift+F10
+   - You should hear: Your pinned command first on the row menu.
 
-In a test library, archive one followed podcast from Arrange, then find it by
-search and restore it from Restore Archived Podcast. On New Episodes hide a
-podcast; Show or Hide Hidden Rows reports the count, and Restore Hidden Row
-removes the hiding rule. Your episodes and subscription are still present.
+8. **Put a podcast away without deleting it.** In Arrange, Archive Podcast hides a followed podcast from the ordinary places; Restore Archived Podcast brings it back. On New Episodes, Hide from This Place hides one podcast there only. Show or Hide Hidden Rows says how many are hidden, and Restore Hidden Row removes the rule. Episodes and downloads are never deleted.
+   - You should hear: How many rows are hidden.
 
-Before continuing, personalize Downloads:
+9. **Give one place its own view.** Open Downloads, then View, Arrange, Place View Details. Choose Title A to Z, group by publication day, long dates and length in words, and turn Announce counts off. New Episodes keeps its own view. Place Columns reorders the columns, Place Row Speech chooses what a row reads and in which order, and Speak in Column Order goes back to reading the columns. Escape in any of them changes nothing, and the view is still there after a restart.
+   - You should hear: The rows read the way you chose.
 
-1. Open Downloads. Open View, Arrange, Place View Details. Choose Title A to Z,
-   group by publication day, and turn Announce counts off. Choose long dates and
-   length in words. Confirm. Arrow across the rows and check the dates and lengths.
-2. Open New Episodes. Its own view has not changed. Go back to Downloads. Open Go To
-   and check the count preference. Turn positions off in Place View Details; an
-   Arrange move and Go To omit the position number, but the keys still work.
-3. Open Place Columns and move Podcast earlier. Listen to the sample. Escape leaves
-   the prior columns. Open Place Row Speech, choose Date before Title and hide the
-   fields you do not want read. Confirm. The columns remain as they were.
-4. Arrow to the next episode. In a Windows build supporting independent row names,
-   the reader gets the chosen row order, once. Choose Speak in Column Order to
-   return to native column reading. Press F1 in either editor for help.
-5. Restart Cast with the same library. Verify Downloads' settings remain and New
-   Episodes is still unchanged.
-
-6. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.
+10. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.
    - Keys: Shift+F10
    - You should hear: The first episode playing, and how many were queued.
 
-7. **Hide what you have caught up on.** Hide Caught-Up Podcasts, on the View menu, hides the podcasts with nothing unplayed, so only the ones with something new for you are left. Press it again to show them all.
+11. **Hide what you have caught up on.** Hide Caught-Up Podcasts, on the View menu, hides the podcasts with nothing unplayed, so only the ones with something new for you are left. Press it again to show them all.
    - Keys: Ctrl+Shift+H
    - You should hear: Caught-up podcasts hidden, and how many.
 
-8. **Keep your favorites close.** Select one episode. Press Alt+Shift+G to add it to Favorites. Press Alt+Shift+M, choose New Collection and type For the car. Press Enter. Open Favorites with Alt+Shift+V. Press Enter on For the car to check the episode, then Backspace to go back.
+12. **Keep your favorites close.** Select one episode. Press Alt+Shift+G to add it to Favorites. Press Alt+Shift+M, choose New Collection and type For the car. Press Enter. Open Favorites with Alt+Shift+V. Press Enter on For the car to check the episode, then Backspace to go back.
    - Keys: Alt+Shift+G, Alt+Shift+M, Alt+Shift+V, Enter, Backspace
    - You should hear: Your episode in the collection.
 
-9. **Give a favorite collection a number.** On For the car, press Alt+Shift+L to add it to Places. Select that shortcut in Places. Pin it with Alt+Shift+End, then press Alt+Home. From another place press Alt+1 and Tab. The first nine visible places have keys in your order.
+13. **Give a favorite collection a number.** On For the car, press Alt+Shift+L to add it to Places. Select that shortcut in Places. Pin it with Alt+Shift+End, then press Alt+Home. From another place press Alt+1 and Tab. The first nine visible places have keys in your order.
    - Keys: Alt+Shift+L, Alt+Shift+End, Alt+Home, Alt+1, Tab
    - You should hear: For the car, followed by the first item when you press Tab.
 
-10. **Let a podcast go.** Unfollow, in the main window, or Delete on a podcast in the Podcasts place. Cast asks first, and asks separately about any downloads. Changed your mind? Ctrl+Z brings it back with its episodes and your place in them.
+14. **Let a podcast go.** Unfollow, in the main window, or Delete on a podcast in the Podcasts place. Cast asks first, and asks separately about any downloads. Changed your mind? Ctrl+Z brings it back with its episodes and your place in them.
    - Keys: Alt+U, Ctrl+Z
    - You should hear: A question that starts on No; after Ctrl+Z, the podcast back.
 

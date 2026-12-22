@@ -1540,9 +1540,26 @@
       "note": ""
     },
     "radio.favorites": {
-      "current": 1,
+      "current": 2,
       "shape": {
         "dataclass:quill.core.radio.favorites:RadioFavoritesStore": {
+          "quill.core.arrange:ListState": {
+            "order": "tuple[str, ...]",
+            "pinned": "tuple[str, ...]"
+          },
+          "quill.core.arrange_presentation:NamedView": {
+            "presentation": "Presentation",
+            "names": "tuple[tuple[str, str], ...]",
+            "show_hidden": "bool"
+          },
+          "quill.core.arrange_presentation:Presentation": {
+            "rows": "ListState",
+            "hidden": "tuple[str, ...]"
+          },
+          "quill.core.arrange_presentation:ViewCollection": {
+            "active": "NamedView",
+            "saved": "tuple[tuple[str, NamedView], ...]"
+          },
           "quill.core.radio.favorites:FavoriteStation": {
             "station": "RadioStation",
             "folder": "str",
@@ -1568,7 +1585,9 @@
           "quill.core.radio.favorites:RadioFavoritesStore": {
             "favorites": "list[FavoriteStation]",
             "folders": "list[str]",
-            "read_failed": "bool"
+            "read_failed": "bool",
+            "views": "ViewCollection",
+            "station_views": "ViewCollection"
           },
           "quill.core.radio.models:RadioStation": {
             "name": "str",
@@ -1595,8 +1614,8 @@
         },
         "function:quill.core.radio.favorites:save_favorites": "sha256:3b4bc099c235f758"
       },
-      "classification": "additive, compatible",
-      "note": "read_failed is in-memory only; the file shape is unchanged (#3396)"
+      "classification": "version bumped",
+      "note": ""
     },
     "radio.history": {
       "current": 2,

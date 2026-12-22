@@ -19,7 +19,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         slug="organise-the-library",
         title="Arrange a library that has grown",
         track="yours",
-        minutes=6,
+        minutes=10,
         surfaces=("Podcasts", "Move to Folder", "QUILL Cast"),
         summary=(
             "Put your podcasts in folders and in your own order, listen from a "
@@ -94,6 +94,54 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
                 keys=("Alt+Shift+End", "Ctrl+Z"),
                 hear="The word pinned in the row, including after a change of sort.",
+            ),
+            Step(
+                title="Save the arrangement as a layout",
+                body=(
+                    "Choose View, Arrange, Save Layout and call it Morning. Change a "
+                    "place's column order and save another layout as Evening. Switch "
+                    "Layout back to Morning and its columns return. Export Layout "
+                    "writes Morning to a JSON file; Import Layout brings it back under "
+                    "a new name. The podcasts you follow are not touched."
+                ),
+                hear="The name of the layout you switched to.",
+            ),
+            Step(
+                title="Make a menu of your own commands",
+                body=(
+                    "View, My Commands, Edit My Commands opens an ordered list. Add two "
+                    "navigation commands, move the second earlier and confirm; My "
+                    "Commands shows them in that order. On a podcast row, press "
+                    "Shift+F10, open Arrange and choose Pin Context Command to put a "
+                    "command first on that kind of row menu. Clear Context Command "
+                    "Pins puts the menu back. A saved layout keeps both."
+                ),
+                keys=("Shift+F10",),
+                hear="Your pinned command first on the row menu.",
+            ),
+            Step(
+                title="Put a podcast away without deleting it",
+                body=(
+                    "In Arrange, Archive Podcast hides a followed podcast from the "
+                    "ordinary places; Restore Archived Podcast brings it back. On New "
+                    "Episodes, Hide from This Place hides one podcast there only. Show "
+                    "or Hide Hidden Rows says how many are hidden, and Restore Hidden "
+                    "Row removes the rule. Episodes and downloads are never deleted."
+                ),
+                hear="How many rows are hidden.",
+            ),
+            Step(
+                title="Give one place its own view",
+                body=(
+                    "Open Downloads, then View, Arrange, Place View Details. Choose "
+                    "Title A to Z, group by publication day, long dates and length in "
+                    "words, and turn Announce counts off. New Episodes keeps its own "
+                    "view. Place Columns reorders the columns, Place Row Speech chooses "
+                    "what a row reads and in which order, and Speak in Column Order "
+                    "goes back to reading the columns. Escape in any of them changes "
+                    "nothing, and the view is still there after a restart."
+                ),
+                hear="The rows read the way you chose.",
             ),
             Step(
                 title="Listen from a whole folder",

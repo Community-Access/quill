@@ -146,7 +146,23 @@ def _replaceable(target: Path) -> bool:
         return True
     except (OSError, ValueError):
         return False
-    return raw in ({"favorites": []}, {"favorites": [], "folders": []})
+    return _is_empty_favorites_payload(raw)
+
+
+def _is_empty_favorites_payload(raw: object) -> bool:
+    """True for what a never-used favorites file holds, in any version's shape.
+
+    A 3.0.0 file held only ``favorites`` (and perhaps ``folders``); later saves
+    also write the default arrangement and views. Every key present must be
+    one an empty store writes, with the value an empty store writes -- so a
+    saved named view or a folder keeps the file, even with no stations in it.
+    """
+    from quill.core.radio.favorites import RadioFavoritesStore, _payload
+
+    if not isinstance(raw, dict) or raw.get("favorites") != []:
+        return False
+    empty = _payload(RadioFavoritesStore())
+    return all(key in empty and value == empty[key] for key, value in raw.items())
 
 
 def remember_answer(bundle_data: Path, *, copied: bool) -> None:

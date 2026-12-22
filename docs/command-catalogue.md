@@ -493,12 +493,17 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Previous Receiver Preset: the Station menu, Receiver Dial.
 - Process with Auphonic in Quill Converter: the Recordings window.
 - Radio Receivers: the Station menu.
+- Reset the Favorites View: the View menu.
+- Save the Favorites View: the View menu.
 - Say or Type a Command: the Help menu, Alt+F11.
 - Scan the Current Receiver Band: the Station menu, Receiver Dial.
 - Scan the Receiver's Presets: the Station menu, Receiver Dial.
+- Set a Favorite Station's Display Name: the View menu.
+- Show or Hide Hidden Favorite Stations: the View menu.
 - Stop Scanning or Searching Receivers: the Station menu, Receiver Dial.
 - Suggest a Station: the AI menu.
 - Switch the Receiver AM Step Between 9 and 10 kHz: the Station menu, Receiver Dial.
+- Switch to a Saved Favorites View: the View menu.
 - Tune Receiver Down: the Station menu, Receiver Dial.
 - Tune Receiver Down by a Big Step: the Station menu, Receiver Dial.
 - Tune Receiver to a Frequency: the Station menu, Receiver Dial.

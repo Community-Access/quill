@@ -810,13 +810,16 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+F11 | Command key | `app.command_key` |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `radio.chatgpt_account` |
+| Alt+Shift+4 | Scan Band | `radio.receiver_scan_band` |
 | Alt+Shift+A | Internet Radio: Where Is the Sound? | `radio.where_is_sound` |
 | Alt+Shift+B | Background station | `radio.background_station` |
+| Alt+Shift+C | Favorites view switch | `radio.favorites_view_switch` |
 | Alt+Shift+D | Mirror output | `radio.mirror_output` |
 | Alt+Shift+F | Play Favorite Station... | `radio.play_favorite` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Alt+Shift+H | Internet Radio: What the Station Played... | `radio.station_playlist` |
 | Alt+Shift+I | Station details | `radio.station_details` |
+| Alt+Shift+L | Favorites display name | `radio.favorites_display_name` |
 | Alt+Shift+Left | Previous song | `radio.previous_song` |
 | Alt+Shift+N | Whats new | `radio.whats_new` |
 | Alt+Shift+O | Internet Radio: Play Random Station | `radio.play_random` |
@@ -826,9 +829,12 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+Q | Process with Auphonic in Quill Converter... | `radio.recording_to_auphonic` |
 | Alt+Shift+R | Internet Radio: Play Random Favorite | `radio.play_random_favorite` |
 | Alt+Shift+Right | Next song | `radio.next_song` |
+| Alt+Shift+S | Favorites show hidden | `radio.favorites_show_hidden` |
 | Alt+Shift+T | Station timeshift | `radio.station_timeshift` |
 | Alt+Shift+U | Internet Radio: Tune as I Move Through Stations | `radio.dial_tuning` |
+| Alt+Shift+V | Favorites view save | `radio.favorites_view_save` |
 | Alt+Shift+W | Which song | `radio.which_song` |
+| Alt+Shift+Z | Favorites view reset | `radio.favorites_view_reset` |
 | Ctrl+. | Radio: Stop | `radio.stop` |
 | Ctrl+Alt+' | Disconnect youtube account | `radio.disconnect_youtube_account` |
 | Ctrl+Alt+0 | Community Picks... | `radio.community_picks` |

@@ -16,19 +16,21 @@ def station_view_key(station: RadioStation) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest() if value else ""
 
 
+def _node_key(node: BrowseNode) -> str:
+    """A node's view key; "" for a node with no station, which no view can hold."""
+    return station_view_key(node.station) if node.station is not None else ""
+
+
 def arrangeable_station_children(children: list[BrowseNode]) -> bool:
     """Only loaded leaf-only buckets can be safely rebuilt without losing subtrees."""
     if not children or any(not node.is_leaf or node.station is None for node in children):
         return False
-    keys = [station_view_key(node.station) for node in children]
+    keys = [_node_key(node) for node in children]
     return all(keys) and len(set(keys)) == len(keys)
 
 
 def arranged_station_children(children: list[BrowseNode], view: NamedView) -> list[BrowseNode]:
     if not arrangeable_station_children(children):
         return children
-    result = project_items(children, view, lambda node: station_view_key(node.station))
-    return [
-        replace(node, label=view.label(station_view_key(node.station), node.label))
-        for node in result
-    ]
+    result = project_items(children, view, _node_key)
+    return [replace(node, label=view.label(_node_key(node), node.label)) for node in result]

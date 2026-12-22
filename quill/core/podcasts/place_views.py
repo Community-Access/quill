@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Any
 
@@ -36,16 +37,19 @@ class PlaceView:
     def read(cls, value: object) -> PlaceView:
         if not isinstance(value, dict):
             return cls()
+
+        def choice(key: str, allowed: Collection[str]) -> str:
+            raw = value.get(key)
+            return raw if isinstance(raw, str) and raw in allowed else ""
+
         return cls(
             counts=value.get("counts") is not False,
             positions=value.get("positions") is not False,
-            sort=value.get("sort") if value.get("sort") in SORTS else "",
-            grouping=value.get("grouping") if value.get("grouping") in GROUPS else "",
+            sort=choice("sort", SORTS),
+            grouping=choice("grouping", GROUPS),
             finished=value.get("finished") is not False,
-            date_style=value.get("date_style") if value.get("date_style") in DATE_STYLES else "",
-            duration_style=value.get("duration_style")
-            if value.get("duration_style") in DURATION_STYLES
-            else "",
+            date_style=choice("date_style", DATE_STYLES),
+            duration_style=choice("duration_style", DURATION_STYLES),
         )
 
     def write(self, old: object = None) -> dict[str, Any]:
@@ -59,14 +63,14 @@ class PlaceView:
                 result.pop(key, None)
             else:
                 result[key] = False
-        for key, value in (
+        for key, text in (
             ("sort", self.sort),
             ("grouping", self.grouping),
             ("date_style", self.date_style),
             ("duration_style", self.duration_style),
         ):
-            if value:
-                result[key] = value
+            if text:
+                result[key] = text
             else:
                 result.pop(key, None)
         return result

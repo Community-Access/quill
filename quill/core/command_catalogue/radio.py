@@ -6,6 +6,7 @@ snapshot, which means NEVER.
 
 from __future__ import annotations
 
+from quill.core.command_catalogue.radio_favorites_view_rows import FAVORITES_VIEW_ROWS
 from quill.core.command_catalogue.radio_receiver_rows import RECEIVER_ROWS
 from quill.core.command_catalogue.spec import Arg, ArgKind, CommandSpec, Kind, Risk
 
@@ -539,4 +540,5 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         apps=_R,
     ),
     *RECEIVER_ROWS,
+    *FAVORITES_VIEW_ROWS,
 )

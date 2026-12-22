@@ -53,5 +53,7 @@ def clear(library: Any, context: str) -> None:
 
 
 def visible_commands(registry: Any, features: Any, ids: tuple[str, ...]) -> list[Any]:
+    if not ids:
+        return []
     visible = {cmd.id: cmd for cmd in registry.list(features)}
     return [visible[key] for key in ids if key in visible]

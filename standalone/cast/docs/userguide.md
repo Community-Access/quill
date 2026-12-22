@@ -3127,8 +3127,8 @@ order is yours; the app's original commands and keys are unchanged. Escape disca
 all edits. The saved menu only references command identifiers; it does not contain
 scripts or run a command simply because a layout was imported.
 
-On a row, choose **Shift+F10 > Arrange > Pin Context Command...** and select an
-available registered command. It will appear first on that kind of row menu.
+On a row, press Shift+F10, open its Arrange submenu, choose **Pin Context Command...**
+and select an available registered command. It will appear first on that kind of row menu.
 Pin another to put it first as well, or **Clear Context Command Pins** to restore
 that context to its normal menu. Running a pinned command uses its ordinary
 availability and permission checks. A command removed from the app is not run.

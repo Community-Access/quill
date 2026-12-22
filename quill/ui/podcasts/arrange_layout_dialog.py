@@ -131,9 +131,9 @@ def _reset_layout(host: Any, library: Any) -> None:
         return
     key, label = choices[index]
     explanation = (
-        "Other saved layouts, subscriptions, episode progress and downloads stay unchanged."
+        "Other saved layouts, followed podcasts, episode progress and downloads stay unchanged."
         if key.startswith('detail:["layout"')
-        else "Saved layouts, subscriptions, episode progress and downloads stay unchanged."
+        else "Saved layouts, followed podcasts, episode progress and downloads stay unchanged."
     )
     confirm = show_message_box(
         f"Reset {label}? {explanation}",
