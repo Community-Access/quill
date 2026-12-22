@@ -10,7 +10,7 @@ from quill.io.scanning.models import model as model_spec
 from quill.io.scanning.models import ocr_status
 from quill.io.scanning.recognition import available_engines
 from quill.ui.dialog_contract import show_message_box
-from quill.ui.native_status_bar import native_status_text
+from quill.ui.native_status_bar import ai_status_value, native_status_text
 from quill.ui.workbench_status_bar import StatusCell, WorkbenchStatusBar
 
 PAGE = (
@@ -115,6 +115,18 @@ def percent_box(rect):
     return f"left {left}, top {top}, width {width} and height {height} percent"
 
 
+def ai_cell(frame):
+    """Last cell uses the same provider selection as the rest of the family."""
+    return StatusCell(
+        "AI",
+        "AI",
+        lambda: ai_status_value(frame) or "Status unavailable",
+        "Which AI is in use. Press Enter to open Choose Your AI.",
+        activate=frame.cmd_ai_choose,
+        menu=lambda: [("Choose Your AI...", frame.cmd_ai_choose)],
+    )
+
+
 class ScanContext:
     def copy_page_text(self):
         # The page's own text, never the text box's words while there is no page.
@@ -139,7 +151,8 @@ class ScanContext:
                     menu=lambda keys=keys: self.available(keys),
                 )
                 for i, (name, keys) in enumerate(CELLS)
-            ],
+            ]
+            + [ai_cell(frame)],
             copy_text=self.copy,
             show_help=lambda cell: show_message_box(cell.help, cell.name, wx.OK, frame),
         )
@@ -170,7 +183,8 @@ class ScanContext:
             page_cell(f.pages, f.current),
             "Unsaved work" if f.unsaved else "Ready",
         ]
-        f.status = native_status_text(self.values)
+        ai = ai_status_value(f)
+        f.status = native_status_text([*self.values, f"AI: {ai or 'Status unavailable'}"])
         self.cells.refresh()
 
     def details(self):

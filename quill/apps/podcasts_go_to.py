@@ -58,6 +58,22 @@ class CastGoToMixin:
             if callable(announce):
                 announce("Go To could not open.")
 
+    def _go_to_row_label(self, index: int, destination: Any) -> str:
+        from quill.core.podcasts import place_views, places
+        from quill.ui.radio.go_to_dialog import _row
+
+        library = getattr(self, "_podcast_library", None)
+        scope = {"manager": "podcasts", "continue": "continue_listening"}.get(
+            destination.id, destination.id
+        )
+        if library is None or places.place(scope, library) is None:
+            return _row(index, destination)
+        view = place_views.state(library, scope)
+        prefix = f"{go_to.position_key(index)}. " if view.positions else ""
+        shortcut = f"  ({destination.key})" if destination.key else ""
+        label = self._place_label(scope)
+        return prefix + label + shortcut
+
     def _open_cast_destination(self, destination_id: str) -> None:
         destination = go_to.destination(destination_id)
         if destination is None:

@@ -38,6 +38,8 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     "core/podcasts/library_transaction.py::save": "content",
     "core/podcasts/library_transaction.py::write": "content",
     "core/podcasts/clips.py::save": "content",
+    # Cast View > Arrange > Export Layout: one named layout to a file the user picks.
+    "ui/podcasts/arrange_layout_dialog.py::run_layout": "export",
     # The NOAA Weather Radio directory (machine-local wxindex-cache): refetched
     # when stale and backed by the bundled snapshot, so losing it costs a fetch.
     "core/radio/wxindex.py::_write_cache": "cache",

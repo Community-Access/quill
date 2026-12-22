@@ -115,7 +115,8 @@ PURPOSES: dict[str, str] = {
     ),
     "Track Settings": (
         "How the selected tracks are mixed: role, gain, compression, leveler, "
-        "denoising, pan, speech or music and start offset. With several tracks "
+        "filtering, noise, breath, hum, loop and trim, pan, speech or music and "
+        "start offset, including whether to keep it when syncing. With several tracks "
         "selected the first one's values are shown, and only the settings you change "
         "are applied to all of them. Nothing is sent from here."
     ),
@@ -154,6 +155,16 @@ PURPOSES: dict[str, str] = {
         "Auphonic credit: the first three minutes of each track are cut on this "
         "computer, uploaded and processed with your settings. Upload Samples and "
         "Audition starts it; Cancel sends nothing."
+    ),
+    "Split Selected Track Channels": (
+        "Split the selected single-stream multichannel audio into separate mono WAV files. "
+        "A new local folder keeps the source safe. Stop cancels incomplete work. Add Files "
+        "to Mix adds each channel to the track list without removing the original."
+    ),
+    "Preview Selected Tracks": (
+        "Hear up to fifteen seconds of the selected tracks only, with a local approximation "
+        "of their gain and pan. Nothing is uploaded or saved. Play and Stop control the sample. "
+        "It does not reproduce Auphonic, sync, ducking or final mix loudness."
     ),
     "Auphonic Audition": (
         "Watch an audition prepare, upload, process and download, then press Play to "

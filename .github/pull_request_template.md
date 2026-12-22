@@ -35,6 +35,7 @@ change).
 - [ ] Every new control has a real visible label created immediately before it; a button that acts on something says what in its label
 - [ ] No two controls in a window share an access key, and every enabled menu item shows its key
 - [ ] Announcements say only what the screen reader cannot already know, and go through the announcement service so they reach braille too
+- [ ] Every new announcement identifies its tier (needs you, worth knowing, routine) and maximum frequency per turn (family rule 12)
 - [ ] Every new control has F1 help written with `SetHelpText` where it is built
 - [ ] Modal dialogs go through `_show_modal_dialog`; Close and Cancel buttons are bound with `bind_close_button`
 - [ ] High contrast themes and system colours still work, and colour is not the only way anything is shown

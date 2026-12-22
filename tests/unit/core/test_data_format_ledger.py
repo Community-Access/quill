@@ -95,7 +95,7 @@ def test_recording_at_launch_lands_in_the_right_folder(
     ledger_mod.record_running_build("radio", "3.2.0")
     ledger_mod.record_running_build("quilllite", "1.2.0")
     shared = ledger_mod.read_ledger(Path(quill_data_dir))
-    assert shared.high("radio.favorites") == 1 and shared.high("lite.settings") == 0
+    assert shared.high("radio.favorites") == 2 and shared.high("lite.settings") == 0
     assert ledger_mod.read_ledger(lite).high("lite.settings") == 2
 
 

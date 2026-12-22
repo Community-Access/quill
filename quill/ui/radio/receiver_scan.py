@@ -26,6 +26,7 @@ from quill.core.radio.receiver_scan import (
     CooldownLedger,
     Reading,
     Sighting,
+    band_scan_targets,
     find_candidates,
     find_sentences,
     parse_find_query,
@@ -116,8 +117,8 @@ class ReceiverScanner:
 
     # -- scan ---------------------------------------------------------------
 
-    def scan(self) -> bool:
-        """Step through this receiver's saved presets; stop on the first strong signal."""
+    def scan(self, *, band: bool = False) -> bool:
+        """Step through presets or the current band; stop on a strong signal."""
         session = self._session
         if getattr(self._host, "_safe_mode", False):
             self._say("Remote receivers are off in Safe Mode.")
@@ -136,9 +137,16 @@ class ReceiverScanner:
                 "listening, so Radio does not sweep it."
             )
             return False
-        presets = scan_targets(
-            load_presets(self._dir()), receiver.identity, session.dial and _band_of(session)
+        presets = (
+            band_scan_targets(session.dial, receiver.identity, session.mode)
+            if band
+            else scan_targets(
+                load_presets(self._dir()), receiver.identity, session.dial and _band_of(session)
+            )
         )
+        if not presets and band:
+            self._say("No higher frequencies in this band. Tune lower to scan again.")
+            return False
         if not presets:
             self._say(
                 "This receiver has no saved presets inside its range to scan. "
@@ -151,11 +159,13 @@ class ReceiverScanner:
         session.scan_cancel = self.cancel
         generation = session._generation
         self._say(
-            f"Scanning {len(presets)} presets, {SCAN_DWELL_SECONDS:g} seconds each. "
+            f"Scanning {len(presets)} {'band positions' if band else 'presets'}, "
+            f"{SCAN_DWELL_SECONDS:g} seconds each. "
             "Stop Scan ends it."
         )
 
         def _work(**_kw: object) -> tuple[str, ReceiverLiveState | None, Any]:
+            last = None
             for preset in presets:
                 if stop.is_set() or session._generation != generation:
                     return "cancelled", None, None
@@ -168,6 +178,7 @@ class ReceiverScanner:
                     )
                 except ReceiverRefused:
                     continue  # one preset the receiver would not take; the scan goes on
+                last = preset
                 if stop.wait(SCAN_DWELL_SECONDS):
                     return "cancelled", None, None
                 state = adapter.read_state(receiver, prepared)
@@ -176,10 +187,12 @@ class ReceiverScanner:
                 threshold = scan_signal_threshold(state.signal_unit)
                 if threshold is not None and state.signal_dbm >= threshold:
                     return "found", state, preset
-            return "none", None, None
+            return "none", None, last
 
         def _ok(result: tuple[str, ReceiverLiveState | None, Any]) -> None:
             self._finish(stop)
+            if stop.is_set() or session._generation != generation:
+                return
             kind, state, preset = result
             if kind == "found" and state is not None and state.signal_dbm is not None:
                 profile = mode_profile(preset.mode)
@@ -190,7 +203,13 @@ class ReceiverScanner:
                     f"signal {_level(state.signal_dbm)} {state.signal_unit}."
                 )
             elif kind == "none":
-                self._say("Scan finished. No preset had a strong signal.")
+                if band and preset is not None:
+                    session.adopt(preset.frequency_mhz, preset.mode)
+                self._say(
+                    "Band scan finished. No strong signal; Scan Band resumes from here."
+                    if band
+                    else "Scan finished. No preset had a strong signal."
+                )
 
         def _failed(error: BaseException) -> None:
             self._finish(stop)

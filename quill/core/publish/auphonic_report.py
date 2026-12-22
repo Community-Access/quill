@@ -68,6 +68,8 @@ class ProductionReport:
             how = "finished"
         elif self.status == _ERROR:
             how = "failed"
+        elif self.status < 0:
+            how = "unknown"
         else:
             how = "not finished yet"
         said = f" (Auphonic said: {self.status_string})" if self.status_string else ""
@@ -146,10 +148,7 @@ def parse_report(detail: dict[str, object]) -> ProductionReport:
     """A production's JSON (the ``data`` block) as a :class:`ProductionReport`."""
     meta = detail.get("metadata")
     title = str(meta.get("title", "") or "") if isinstance(meta, dict) else ""
-    try:
-        status = int(detail.get("status", -1))  # type: ignore[call-overload]
-    except (TypeError, ValueError):
-        status = -1
+    status = auphonic.status_number(detail.get("status"))
     stats = detail.get("statistics")
     levels_block = stats.get("levels") if isinstance(stats, dict) else None
     before, after = _block(levels_block, "input"), _block(levels_block, "output")

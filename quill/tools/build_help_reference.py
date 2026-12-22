@@ -140,6 +140,8 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/converter_auphonic_dialog.py",
             "quill/ui/converter_auphonic_output.py",
             "quill/ui/converter_auphonic_options_dialog.py",
+            "quill/ui/converter_auphonic_channel_split.py",
+            "quill/ui/converter_auphonic_local_preview.py",
             "quill/ui/converter_auphonic_tracks_dialog.py",
             "quill/ui/converter_auphonic_presets_dialog.py",
             "quill/ui/converter_auphonic_audition_dialog.py",

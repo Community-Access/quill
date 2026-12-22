@@ -61,7 +61,8 @@ def open_popup(host: Any, layout: go_to.GoToLayout) -> str | None:
     label = wx.StaticText(dialog, label="&Go to:")
     root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
 
-    listbox = wx.ListBox(dialog, choices=[_row(i, d) for i, d in enumerate(entries)])
+    row_label = getattr(host, "_go_to_row_label", _row)
+    listbox = wx.ListBox(dialog, choices=[row_label(i, d) for i, d in enumerate(entries)])
     listbox.SetName("Places, numbered. Press a number to go straight there.")
     listbox.SetSelection(0)
     root.Add(listbox, 1, wx.EXPAND | wx.ALL, 10)

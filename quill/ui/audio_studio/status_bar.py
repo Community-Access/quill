@@ -29,6 +29,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from quill.ui.native_status_bar import ai_status_value
+
 
 @dataclass(frozen=True)
 class CellSpec:
@@ -156,7 +158,7 @@ class StudioStatusBar:
             CellSpec(
                 key="ai",
                 name="AI",
-                text=lambda: _call_value(host, "ai_status_text", ""),
+                text=lambda: ai_status_value(host),
                 activate=lambda: _call(host, "cmd_ai_choose"),
                 help=(
                     "Which AI is in use, as Which AI Am I Using says it. Press Enter to "

@@ -504,10 +504,10 @@ class AIHubDialog:
         self._announce(
             str(
                 _(
-                    "Auphonic account {user}: {credits} credits available, {count} preset(s)."
+                    "Auphonic account {user}: remaining credits: {credits}, {count} preset(s)."
                 ).format(
                     user=info.username or _("(unnamed)"),
-                    credits=f"{info.credits:g}",
+                    credits=_("unknown") if info.credits is None else f"{info.credits:g}",
                     count=len(presets),
                 )
             )

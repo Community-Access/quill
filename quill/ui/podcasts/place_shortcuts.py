@@ -43,9 +43,17 @@ def numbered(host: Any, digit: int | None = None) -> None:
         host._announce("No places are shown.")
         return
     if digit is None:
-        labels = [
-            f"{i}. {places.label(host._podcast_library, row.id)}" for i, row in enumerate(rows, 1)
-        ]
+        from quill.core.podcasts.place_views import state
+
+        labels = []
+        for i, row in enumerate(rows, 1):
+            label = (
+                host._place_label(row.id)
+                if hasattr(host, "_place_label")
+                else places.label(host._podcast_library, row.id)
+            )
+            prefix = f"{i}. " if state(host._podcast_library, row.id).positions else ""
+            labels.append(prefix + label)
         index = _choose(host.frame, "Go to Place by Number", "Choose a place:", labels)
         if index is None:
             return

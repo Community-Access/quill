@@ -3050,6 +3050,90 @@ For example, pick up Downloads, arrow to Inbox and press Ctrl+V.
 Cast tells you where Downloads landed. Hidden and disabled places do
 not count. In a text field the usual Cut and Paste keys still edit text.
 
+#### Personalize a place's view
+
+Open a place, then choose **View > Arrange > Place View Details...**. Each
+place remembers its own settings with the library. Escape leaves everything as
+it was. Settings in one place never change another place.
+
+- **Announce counts** includes the number of items in that place's name and in
+  Go To. Turn it off if you only want to hear the name.
+- **Announce positions after moving** includes the new position in Arrange's
+  outcome and the position number in Go To. The number shortcuts still work.
+- **Sort episodes** chooses one order for this place rather than changing the
+  library default. **Grouping** puts episodes into one list, by show, by the
+  podcast's library folder or by publication day (newest days first).
+- **Show finished episodes** includes played episodes when the place normally
+  contains them. Turning it off does not delete, unplay or download anything.
+  Play Queue keeps its queue order; sorting, grouping and the finished filter
+  are unavailable there.
+- **Published date** chooses the default wording, a short or relative date or
+  a full day, month and year. **Length wording** chooses the default, a short
+  timecode or time in words.
+
+**Place Columns...** opens the column editor. Move a field up or down, hide
+what you do not want, and listen to the sample; this controls what the native
+list presents. By default the reader follows that column order.
+
+**Place Row Speech...** is an optional independent spoken order. Choose this
+if you want the reader to hear different fields or a different order than
+those shown in the report columns. The sample row changes as you arrange the
+fields. The episode title stays available. Cast supplies the custom row name
+through the native Windows accessible list, not an extra spoken message. If the
+build cannot supply independent row names, Cast explains that and you can still
+use Place Columns. **Speak in Column Order** restores the normal native reading
+order without changing the visible columns. Escape in either editor changes
+nothing. F1 explains the focused control.
+
+The four view commands are keyboard-reachable through **View > Arrange** or
+Shift+F10 > Arrange on a row. They are menu-only rather than new global
+accelerators so editing a text field or using the existing Arrange shortcuts
+never triggers a view change by accident.
+
+#### Save and switch named layouts
+
+Under **View > Arrange**, choose **Save Layout...** and give the current
+arrangement a name, such as Bedtime. **Switch Layout...** restores its saved
+place order, custom names, pins, list views, launch place and menu mode.
+**Export Layout...** saves a named arrangement to JSON; **Import Layout...**
+adds a named layout from that file without activating it. Neither transfers
+media, credentials or subscriptions, and the imported layout does not run
+commands.
+
+**What Have I Changed?...** lists individual ordered and pinned rows, hidden rows, renamed places, saved layouts, and active customizations. Select a single row to reset just that change, a list or place to reset all its settings, or choose Reset all active arrangement customizations. Removing a saved layout is separately listed and confirmed. Confirm to
+reset it; Escape or No leaves the settings unchanged. Saved named layouts
+and your library contents stay intact.
+
+#### Hide rows without deleting them
+
+On a New Episodes row, open Arrange and choose **Hide from This Place** to hide
+that podcast's episodes in New Episodes. In the Inbox, choose the podcast, episode
+or folder you want to hide. Other places retain their own visibility choices.
+**Show or Hide Hidden Rows** temporarily reveals rows hidden in that place and
+reports how many were hidden. **Restore Hidden Row...** removes that row's hiding
+rule entirely. The subscription and files are not removed.
+
+To put a followed podcast away, choose **Archive Podcast...** and confirm. Cast
+hides the podcast from ordinary Places and lists without deleting its subscriptions,
+audio or listening position. Search can still find it. **Restore Archived Podcast...**
+brings it back. Archiving is distinct from a saved layout and a layout reset never
+unarchives a podcast. The Play Queue's actual records are kept.
+
+#### My Commands and context pins
+
+Choose **View > My Commands > Edit My Commands...**. Add a command from the
+Command Palette, move it earlier or later, or remove it from your own menu. The
+order is yours; the app's original commands and keys are unchanged. Escape discards
+all edits. The saved menu only references command identifiers; it does not contain
+scripts or run a command simply because a layout was imported.
+
+On a row, press Shift+F10, open its Arrange submenu, choose **Pin Context Command...**
+and select an available registered command. It will appear first on that kind of row menu.
+Pin another to put it first as well, or **Clear Context Command Pins** to restore
+that context to its normal menu. Running a pinned command uses its ordinary
+availability and permission checks. A command removed from the app is not run.
+Name a layout to save its My Commands order and context pins together with its view.
+
 #### Pin to Top and undo an arrangement
 
 Choose a single place, folder, podcast in a folder, episode under a podcast,

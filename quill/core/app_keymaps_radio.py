@@ -95,6 +95,11 @@ RADIO_KEYMAPS: dict[str, str] = {
     # loaded on this bar (rule 7). Once-a-session commands, so *a* key, not a
     # short one (rule 9).
     "radio.receiver_scan": "Ctrl+Alt+Shift+4",
+    # Scan Band (the bounded band sweep) is Scan Presets' digit without Ctrl,
+    # the way Alt+Shift+PageUp/PageDown is the dial step's bigger sibling: the
+    # same action over a larger range. The digit row has nothing left under
+    # Ctrl+Alt+Shift, and a once-a-session sweep gets *a* key (rule 9).
+    "radio.receiver_scan_band": "Alt+Shift+4",
     "radio.receiver_scan_stop": "Ctrl+Alt+Shift+5",
     "radio.receiver_find_elsewhere": "Ctrl+Alt+Shift+6",
     # Saving whatever is playing. It lived only on a button until
@@ -103,6 +108,17 @@ RADIO_KEYMAPS: dict[str, str] = {
     # Ctrl+D is Show Station Details and Ctrl+F is Search Stations, so
     # neither of the obvious mnemonics was free.
     "radio.toggle_playing_favorite": "Ctrl+Shift+F",
+    # Favorites views (View menu, beside Sort Favorites). Every Ctrl+Alt+Shift
+    # letter on this bar is spent or a family show/hide key, so these take
+    # Alt+Shift letters, as Station Details' Alt+Shift+I already does: S for
+    # Show hidden, L for the display Label, V to save a View, C to Choose
+    # (switch) one and Z to undo the arrangement back to the default view.
+    # Occasional commands, so *a* key rather than a short one (rule 9).
+    "radio.favorites_show_hidden": "Alt+Shift+S",
+    "radio.favorites_display_name": "Alt+Shift+L",
+    "radio.favorites_view_save": "Alt+Shift+V",
+    "radio.favorites_view_switch": "Alt+Shift+C",
+    "radio.favorites_view_reset": "Alt+Shift+Z",
     "radio.toggle_global_volume": "Ctrl+Alt+V",
     "radio.forget_station_volumes": "Ctrl+Alt+Shift+V",
     "radio.toggle_title_announcements": "Ctrl+Alt+T",

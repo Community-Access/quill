@@ -59,6 +59,7 @@ from quill.ui.radio.results_view import ALL_SOURCES as _ALL_SOURCES
 from quill.ui.radio.results_view import ResultsViewMixin
 from quill.ui.radio.search_fanout import run_search
 from quill.ui.radio.search_recents import RecentSearchesMixin
+from quill.ui.radio.station_browser_arrange import StationBrowserArrangeMixin
 from quill.ui.radio.volume_row import add_volume_slider
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.surface_lifetime import surface_tasks
@@ -178,7 +179,7 @@ def country_query(choice_label: str) -> str:
 looks_like_url = page_url_looks_like_url
 
 
-class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
+class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowserArrangeMixin):
     """Browse/search/play/favorite internet radio stations."""
 
     def __init__(
@@ -398,6 +399,14 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         # row speaks. ResultsViewMixin owns the fill side.
         build_columns(self._results, self._result_columns())
         results_col.Add(self._results, 1, wx.EXPAND)
+        if self._station_arrangement_enabled():
+            # No access letter: every letter of "Arrange Stations" is the menu
+            # bar's or another control's here (GATE-14: silence beats a duplicate).
+            arrange = wx.Button(self._surface, label="Arrange Stations...")
+            arrange.SetName("Arrange station results")
+            arrange.SetHelpText("Pin, hide, name, or save views of the station results.")
+            arrange.Bind(wx.EVT_BUTTON, self._station_arrange_menu)
+            results_col.Add(arrange, 0, wx.TOP, 4)
         # TuneIn's directory is a real tree, so it browses in a TreeCtrl that
         # takes the results area's place while the TuneIn category is selected:
         # folders expand (lazily fetched), Enter opens a folder or plays a
@@ -475,6 +484,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
             close_btn = wx.Button(self._surface, wx.ID_CANCEL, "Close")
             bind_close_button(self._win, close_btn, modeless=False)
             close_btn.SetName("Close (playback continues)")
+            close_btn.SetHelpText("Close this window without stopping playback.")
             btn_row.Add(close_btn)
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)
 
@@ -1294,6 +1304,8 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
                 lambda url=station.homepage, s=from_spotify: self._open_url(url, spotify=s),
             ))
         entries.append(("Edit Station &Tags...", lambda s=station: self._edit_tags(s)))
+        if self._station_arrangement_enabled():
+            entries.append(("Arrange Stations...", lambda: self._station_arrange_menu(None)))
         entries.append(("Add to Li&neup...", lambda: lineups_commands.add_station(self, station)))
         if self._on_report_bad_station is not None:
             entries.append((

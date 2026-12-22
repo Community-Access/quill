@@ -24,7 +24,7 @@ def test_every_dial_row_advertises_a_key_and_drives_the_session(wx_session_app):
     scanner = Mock()
     station_menu = wx.Menu()
     ids = _append_dial_menu(station_menu, _host(frame, session, scanner))
-    assert len(ids) == 17
+    assert len(ids) == 18
     submenu = station_menu.FindItemByPosition(0).GetSubMenu()
     labels = [
         submenu.FindItemByPosition(i).GetItemLabel() for i in range(submenu.GetMenuItemCount())
@@ -48,7 +48,9 @@ def test_every_dial_row_advertises_a_key_and_drives_the_session(wx_session_app):
     session.band_step.assert_any_call(1)
     session.band_step.assert_any_call(-1)
     session.toggle_am_step.assert_called_once()
-    scanner.scan.assert_called_once()
+    scanner.scan.assert_any_call()
+    scanner.scan.assert_any_call(band=True)
+    assert scanner.scan.call_count == 2
     scanner.stop.assert_called_once()
     scanner.find_prompt.assert_called_once()
     frame.Destroy()

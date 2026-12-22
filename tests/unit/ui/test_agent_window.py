@@ -443,7 +443,7 @@ def test_dismissing_user_input_returns_no_answer(world, monkeypatch) -> None:
     assert prompt.destroyed
 
 
-def test_tagged_sdk_progress_is_written_and_announced(world) -> None:
+def test_tagged_sdk_progress_is_written_but_quiet(world) -> None:
     window = world.make(_Harness([]))
     summary = "Copilot is starting doc read document."
 
@@ -456,7 +456,7 @@ def test_tagged_sdk_progress_is_written_and_announced(world) -> None:
     )
 
     assert summary in window.transcript.GetValue()
-    assert world.said == [summary]
+    assert world.said == []
 
 
 def test_an_update_will_not_restart_under_a_running_task_or_an_unsent_instruction(
@@ -605,3 +605,61 @@ def test_a_grant_never_outlives_its_task_and_is_never_the_default(world) -> None
 
     assert "allowed for this task" not in window.status.GetValue()
     assert window._granted is False
+
+
+@pytest.mark.parametrize(
+    "title", ["Do a Document Task", "Find and Follow", "Find and Record", "Studio Task"]
+)
+def test_heavy_task_window_keeps_reading_position_and_details(world, title) -> None:
+    window = world.make(_Harness([]))
+    window.SetTitle(title)
+    first = "Initial readable response."
+    window._write(first)
+    window.transcript.SetSelection(0, 7)
+    for index in range(48):
+        window._on_event(
+            AgentEvent(
+                AgentEventKind.TOOL_CALL_REQUESTED, f"Starting {index}", {"announce": "true"}
+            )
+        )
+        window._on_event(
+            AgentEvent(
+                AgentEventKind.TOOL_CALL_COMPLETED, f"Completed {index}", {"announce": "true"}
+            )
+        )
+        if index % 5 == 0:
+            window._on_event(AgentEvent(AgentEventKind.ERROR, "A blocking problem."))
+    assert world.said == ["A blocking problem."]
+    assert "Completed 47" in window.transcript.GetValue()
+    assert window.transcript.GetSelection() == (0, 7)
+
+
+def test_heavy_fake_engine_approval_and_commands_are_not_narrated(world) -> None:
+    world.answers.append(ApprovalChoice.TASK)
+    window = world.make(_Harness(_BOLD * 48))
+    _type(window, "Run 48 commands.")
+    assert len(world.asked) == 1
+    assert world.commands == ["format.bold"] * 48
+    assert len(world.said) == 1
+    assert "48 changes applied" in world.said[0]
+
+
+def test_decision_events_during_speech_are_logged_without_repeating(world) -> None:
+    window = world.make(_Harness([]))
+    reported = AgentEvent(AgentEventKind.ERROR, "Problem requires review.")
+
+    def speak(sentence):
+        world.said.append(sentence)
+        # Simulate a queued UI callback arriving while the announcement service
+        # is handling the first message.
+        window._on_event(
+            AgentEvent(
+                AgentEventKind.TOOL_CALL_COMPLETED, "Decision received", {"announce": "true"}
+            )
+        )
+        window._on_event(reported)
+
+    window._hooks.announce = speak
+    window._on_event(reported)
+    assert world.said == ["Problem requires review."]
+    assert "Decision received" in window.transcript.GetValue()

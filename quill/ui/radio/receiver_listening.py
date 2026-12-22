@@ -63,9 +63,11 @@ from quill.core.radio.receiver_dial import (
 )
 from quill.core.radio.receiver_presets import load_presets
 from quill.core.radio.receivers import (
+    OPENWEBRX_PROFILE_GUIDANCE,
     ReceiverAccess,
     ReceiverBand,
     ReceiverLiveState,
+    ReceiverType,
     RemoteReceiver,
     parse_frequency,
     preview_tuning,
@@ -442,11 +444,26 @@ class ReceiverListening:
         wanted = profile.key if profile is not None else self.mode
         preview = preview_tuning(self.receiver, mhz, mode=(wanted or "FM").upper())
         if not preview.can_apply:
-            self._say(preview.reason)
+            self._say(
+                preview.reason
+                + (
+                    " " + OPENWEBRX_PROFILE_GUIDANCE
+                    if self.receiver.receiver_type is ReceiverType.OPENWEBRX
+                    and not self.dial.within_band(mhz)
+                    else ""
+                )
+            )
             return False
         refusal = self.dial.refusal(mhz)
         if refusal:
-            self._say(refusal)
+            self._say(
+                refusal
+                + (
+                    " " + OPENWEBRX_PROFILE_GUIDANCE
+                    if self.receiver.receiver_type is ReceiverType.OPENWEBRX
+                    else ""
+                )
+            )
             return False
         self._rebuild(mhz, wanted)
         self._pending_label = ""
@@ -500,7 +517,14 @@ class ReceiverListening:
         chosen = presets[index]
         refusal = self.dial.refusal(chosen.frequency_mhz)
         if refusal:
-            self._say(f"Preset {chosen.name}: {refusal}")
+            self._say(
+                f"Preset {chosen.name}: {refusal}"
+                + (
+                    " " + OPENWEBRX_PROFILE_GUIDANCE
+                    if self.receiver.receiver_type is ReceiverType.OPENWEBRX
+                    else ""
+                )
+            )
             return
         self._rebuild(chosen.frequency_mhz, chosen.mode if self.khz_dial else "")
         self._pending_label = f"Preset {chosen.name}"

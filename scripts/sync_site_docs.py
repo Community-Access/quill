@@ -93,6 +93,10 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # Every 3.0 release (3.0.0 to 3.0.3), which the Weather page's
         # "New in 3.0.x" sections link to by anchor.
         "release-notes-3.0": "release-notes-3.0.html",
+        # 3.2.0, which Help > Release Notes now opens (quill/apps/weather.py) and the
+        # user guide links to; mapped so a sync rewrites that link to the site page.
+        "release-notes-3.2": "release-notes-3.2.html",
+        "announcement-3.2": "announcement-3.2.html",
         "tutorials": "tutorials.html",
     },
     "studio": {

@@ -33,73 +33,30 @@ from typing import Any
 import wx
 
 from quill.core.publish import auphonic_tracks as tracks_mod
-from quill.core.publish.auphonic_plan import ACCEPTED_EXTENSIONS, check_inputs
+from quill.core.publish.auphonic_plan import check_inputs
 from quill.core.publish.auphonic_track_edit import (
     FIELDS,
-    NOT_CHOSEN,
     Field,
     TrackEditor,
     parse_offset,
 )
 from quill.core.publish.auphonic_tracks import MasterSettings
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.converter_auphonic_track_controls import (
+    _changed,
+    _choice,
+    _label,
+    _ok_cancel,
+    _place,
+    _value,
+    pick_track_files,
+)
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 
 TRACKS_TITLE = "Multitrack Tracks"
 SETTINGS_TITLE = "Track Settings"
 MIX_TITLE = "Final Mix Settings"
-
-
-def _label(parent: wx.Window, root: wx.BoxSizer, label: str) -> None:
-    """The label goes in first, so it comes before its control in tab order."""
-    root.Add(wx.StaticText(parent, label=label), 0, wx.LEFT | wx.TOP, 8)
-
-
-def _place(root: wx.BoxSizer, control: wx.Window) -> None:
-    root.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-
-
-def _choice(
-    parent: wx.Window,
-    root: wx.BoxSizer,
-    label: str,
-    name: str,
-    table: Sequence[tuple[object, str]],
-    value: object,
-    help_text: str,
-) -> wx.Choice:
-    """A labelled choice whose first entry is "not chosen"; ``.keys`` holds the values."""
-    _label(parent, root, label)
-    control = wx.Choice(parent, choices=[NOT_CHOSEN] + [words for _key, words in table])
-    keys: list[object] = [None] + [key for key, _words in table]
-    control.SetSelection(keys.index(value) if value in keys else 0)
-    control.keys = keys  # type: ignore[attr-defined]
-    control.start = control.GetSelection()  # type: ignore[attr-defined]
-    set_accessible_name(control, name)
-    control.SetHelpText(help_text)
-    _place(root, control)
-    return control
-
-
-def _value(control: wx.Choice) -> object:
-    keys = control.keys  # type: ignore[attr-defined]
-    return keys[max(0, control.GetSelection())]
-
-
-def _changed(control: wx.Choice) -> bool:
-    return bool(control.GetSelection() != control.start)  # type: ignore[attr-defined]
-
-
-def _ok_cancel(dialog: wx.Dialog, root: wx.BoxSizer, ok_help: str) -> None:
-    root.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL | wx.EXPAND, 8)
-    for button_id, text in (
-        (wx.ID_OK, ok_help),
-        (wx.ID_CANCEL, "Closes without changing anything."),
-    ):
-        button = dialog.FindWindow(button_id)
-        if button is not None:
-            button.SetHelpText(text)
 
 
 class AuphonicTrackSettingsDialog(wx.Dialog):
@@ -123,20 +80,34 @@ class AuphonicTrackSettingsDialog(wx.Dialog):
                 f"{count} tracks; the others keep each track's own value."
             )
         root.Add(wx.StaticText(self, label=intro), 0, wx.ALL, 8)
+        panel = wx.ScrolledWindow(self, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
+        panel.SetScrollRate(0, 12)
+        field_root = wx.BoxSizer(wx.VERTICAL)
         self._controls: dict[str, wx.Window] = {}
         for item in FIELDS:
             if item.choices is None:
-                self._controls[item.key] = self._offset_row(root, item, shown.get(item.key))
+                self._controls[item.key] = self._offset_row(
+                    panel, field_root, item, shown.get(item.key)
+                )
             else:
                 self._controls[item.key] = _choice(
-                    self,
-                    root,
+                    panel,
+                    field_root,
                     item.label,
                     item.name,
                     item.choices,
                     shown.get(item.key),
                     item.help,
                 )
+        panel.SetSizer(field_root)
+        panel.FitInside()
+        display = wx.GetClientDisplayRect()
+        preferred = dip_size(self, 550, 450)
+        panel.SetMinSize((
+            min(preferred.width, display.width - 40),
+            min(preferred.height, display.height // 2),
+        ))
+        root.Add(panel, 1, wx.EXPAND | wx.ALL, 8)
         _ok_cancel(
             self,
             root,
@@ -153,10 +124,12 @@ class AuphonicTrackSettingsDialog(wx.Dialog):
         first = self._controls[FIELDS[0].key]
         first.SetFocus()
 
-    def _offset_row(self, root: wx.BoxSizer, item: Field, value: object) -> wx.TextCtrl:
-        _label(self, root, item.label)
+    def _offset_row(
+        self, parent: wx.Window, root: wx.BoxSizer, item: Field, value: object
+    ) -> wx.TextCtrl:
+        _label(parent, root, item.label)
         text = "" if value is None else f"{float(value):g}"  # type: ignore[arg-type]
-        control = wx.TextCtrl(self, value=text)
+        control = wx.TextCtrl(parent, value=text)
         control.start = text  # type: ignore[attr-defined]
         set_accessible_name(control, item.name)
         control.SetHelpText(item.help)
@@ -290,20 +263,6 @@ class AuphonicMixDialog(wx.Dialog):
         )
 
 
-def pick_track_files(parent: wx.Window) -> list[Path]:
-    """Sound files chosen in the system's file picker, or ``[]``."""
-    patterns = ";".join(f"*{extension}" for extension in sorted(ACCEPTED_EXTENSIONS))
-    with wx.FileDialog(
-        parent,
-        "Add tracks",
-        wildcard=f"Sound files ({patterns})|{patterns}",
-        style=wx.FD_OPEN | wx.FD_MULTIPLE | wx.FD_FILE_MUST_EXIST,
-    ) as picker:
-        if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
-            return []
-        return [Path(path) for path in picker.GetPaths()]
-
-
 class AuphonicTracksDialog(wx.Dialog):
     """The track list and its commands. :meth:`editor` reads the result back."""
 
@@ -393,7 +352,18 @@ class AuphonicTracksDialog(wx.Dialog):
         )
         row.Add(self._settings, 0, wx.RIGHT, 6)
         row.Add(self._mix, 0, wx.RIGHT, 6)
-        row.Add(self._local, 0)
+        row.Add(self._local, 0, wx.RIGHT, 6)
+        self._preview = wx.Button(self, label="&Preview Selected Tracks...")
+        self._preview.SetHelpText(
+            "Hear the selected tracks only, with a short local approximation of gain and pan. "
+            "No account or upload."
+        )
+        row.Add(self._preview, 0, wx.RIGHT, 6)
+        self._split_channels = wx.Button(self, label="Split C&hannels...")
+        self._split_channels.SetHelpText(
+            "Split the selected multichannel source into new mono WAV files locally."
+        )
+        row.Add(self._split_channels, 0)
         root.Add(row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         root.Add(wx.StaticText(self, label="Summary of the mi&x:"), 0, wx.LEFT, 8)
@@ -432,6 +402,8 @@ class AuphonicTracksDialog(wx.Dialog):
         self._settings.Bind(wx.EVT_BUTTON, lambda _e: self.edit_settings())
         self._mix.Bind(wx.EVT_BUTTON, lambda _e: self.edit_mix())
         self._local.Bind(wx.EVT_BUTTON, lambda _e: self.mix_locally())
+        self._preview.Bind(wx.EVT_BUTTON, lambda _e: self.preview_tracks())
+        self._split_channels.Bind(wx.EVT_BUTTON, lambda _e: self.split_selected_channels())
         self._list.Bind(wx.EVT_KEY_DOWN, self._on_key)
         self._list.Bind(wx.EVT_LISTBOX, lambda _e: self._sync())
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
@@ -585,6 +557,34 @@ class AuphonicTracksDialog(wx.Dialog):
             refuse=self._refuse,
             announce=self._announce,
         )
+
+    def preview_tracks(self) -> None:
+        from quill.ui.converter_auphonic_local_preview import open_preview
+
+        open_preview(
+            self,
+            self._editor,
+            self.selection(),
+            show_modal=self._show_modal,
+            announce=self._announce,
+            refuse=self._refuse,
+        )
+
+    def split_selected_channels(self) -> None:
+        from quill.ui.converter_auphonic_channel_split import open_channel_split
+
+        files = open_channel_split(
+            self,
+            self._editor,
+            self.selection(),
+            show_modal=self._show_modal,
+            announce=self._announce,
+            refuse=self._refuse,
+        )
+        if files:
+            added = self._editor.add(files)
+            self._reload([len(self._editor) - 1])
+            self._announce(f"Added {len(added)} mono tracks. The original remains in the mix.")
 
     def _run(self, dialog: wx.Dialog, title: str) -> int:
         if self._show_modal is None:

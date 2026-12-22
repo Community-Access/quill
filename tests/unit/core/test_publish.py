@@ -307,7 +307,7 @@ def test_auphonic_account_info_tolerates_junk_credits(monkeypatch) -> None:
         "_json",
         lambda url, token, **k: {"data": {"username": "jeff", "credits": "lots"}},
     )
-    assert auphonic.account_info("tok").credits == 0.0
+    assert auphonic.account_info("tok").credits is None
 
 
 def test_auphonic_status_flags() -> None:
@@ -364,7 +364,7 @@ def _status(*names: str) -> object:
         status=auphonic.DONE_STATUS,
         status_string="Done",
         output_files=[
-            {"download_url": f"https://auphonic.example/{n}", "filename": n} for n in names
+            {"download_url": f"https://auphonic.com/api/download/{n}", "filename": n} for n in names
         ],
     )
 

@@ -14,36 +14,16 @@ from __future__ import annotations
 
 import json
 import logging
-import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from quill.core.audio_enhance import clamp_eq_gain
+from quill.core.arrange_presentation import Presentation, ViewCollection
 from quill.core.radio.models import RadioStation
 from quill.core.radio.natural_order import natural_key
-from quill.core.radio.station_tags import tags_from_json
-from quill.core.radio.timeshift import normalise_station_minutes
 
 _FILE_NAME = "radio_favorites.json"
 
 _log = logging.getLogger(__name__)
-
-
-def _coerce_float(value: object, default: float) -> float:
-    if isinstance(value, bool):
-        return default
-    if isinstance(value, (int, float)):
-        number = float(value)
-    elif isinstance(value, str):
-        try:
-            number = float(value) if value.strip() else default
-        except ValueError:
-            return default
-    else:
-        return default
-    # NaN or infinity in a hand-edited or damaged file skips the field rather
-    # than raising out of the whole load (#3396).
-    return number if math.isfinite(number) else default
 
 
 @dataclass(slots=True)
@@ -167,6 +147,16 @@ class RadioFavoritesStore:
     #: store would wipe every favorite, so :func:`save_favorites` reads again
     #: first and keeps what is on disk.
     read_failed: bool = False
+    views: ViewCollection = field(default_factory=ViewCollection)
+    station_views: ViewCollection = field(default_factory=ViewCollection)
+
+    @property
+    def presentation(self) -> Presentation:
+        return self.views.active.presentation
+
+    @presentation.setter
+    def presentation(self, value: Presentation) -> None:
+        self.views = replace(self.views, active=replace(self.views.active, presentation=value))
 
     def find(self, key: str) -> FavoriteStation | None:
         for favorite in self.favorites:
@@ -193,6 +183,8 @@ class RadioFavoritesStore:
     def remove(self, key: str) -> bool:
         before = len(self.favorites)
         self.favorites = [f for f in self.favorites if f.key != key]
+        if len(self.favorites) != before:
+            self.presentation = self.presentation.prune(f.key for f in self.favorites)
         return len(self.favorites) != before
 
     def clear(self) -> int:
@@ -206,6 +198,7 @@ class RadioFavoritesStore:
         """
         count = len(self.favorites)
         self.favorites = []
+        self.views = ViewCollection()
         return count
 
     def move(self, key: str, *, delta: int) -> bool:
@@ -228,6 +221,23 @@ class RadioFavoritesStore:
                 return True
             target += step
         return False
+
+    def move_to_position(self, key: str, position: int) -> bool:
+        """Move to a one-based position without moving another folder's slots."""
+        from quill.core.arrange import arrange
+
+        item = self.find(key)
+        if item is None:
+            raise ValueError("The favorite changed. Choose it again.")
+        slots = [i for i, favorite in enumerate(self.favorites) if favorite.folder == item.folder]
+        by_key = {self.favorites[i].key: self.favorites[i] for i in slots}
+        if len(by_key) != len(slots):
+            raise ValueError("This folder contains duplicate station identities.")
+        move = arrange(tuple(by_key), key, position)
+        if move.changed:
+            for index, station_key in zip(slots, move.order, strict=True):
+                self.favorites[index] = by_key[station_key]
+        return move.changed
 
     def neighbor_in_folder(self, key: str, step: int) -> FavoriteStation | None:
         """The nearest favorite in the same folder at direction *step* (+1 =
@@ -413,6 +423,59 @@ class RadioFavoritesStore:
             result.extend(items)
         return result
 
+    def arrange_band(self, key: str, *, show_hidden: bool = False) -> tuple[str, ...]:
+        item = self.find(key)
+        if item is None:
+            return ()
+        keys = [f.key for f in self.favorites if f.folder == item.folder]
+        if len(set(keys)) != len(keys):
+            return ()
+        return self.presentation.rows.band(
+            self.presentation.project(keys, show_hidden=show_hidden), key
+        )
+
+    def move_arranged(self, key: str, position: int, *, show_hidden: bool = False) -> bool:
+        from dataclasses import replace
+
+        from quill.core.arrange import arrange
+
+        rows = self.arrange_band(key, show_hidden=show_hidden)
+        move = arrange(rows, key, position)
+        if move.changed:
+            if key in self.presentation.rows.pinned:
+                self.presentation = replace(
+                    self.presentation, rows=self.presentation.rows.save_band(move)
+                )
+            else:
+                # Only visible same-band slots move, retaining hidden and pinned entries.
+                by_key = {f.key: f for f in self.favorites if f.key in rows}
+                slots = [index for index, f in enumerate(self.favorites) if f.key in rows]
+                for index, station_id in zip(slots, move.order, strict=True):
+                    self.favorites[index] = by_key[station_id]
+        return move.changed
+
+    def arranged_favorites(
+        self,
+        sort: str = "manual",
+        folder_sorts: dict[str, str] | None = None,
+        *,
+        show_hidden: bool = False,
+    ) -> list[FavoriteStation]:
+        """Presentation only: pins stay within their folders and exports keep all stations."""
+        groups: dict[str, list[FavoriteStation]] = {}
+        for fav in self.favorites_in_display_order(sort, folder_sorts):
+            groups.setdefault(fav.folder, []).append(fav)
+        result: list[FavoriteStation] = []
+        for items in groups.values():
+            by_key = {f.key: f for f in items}
+            if len(by_key) != len(items):
+                result.extend(items)  # legacy duplicates cannot disappear
+                continue
+            result.extend(
+                by_key[key] for key in self.presentation.project(by_key, show_hidden=show_hidden)
+            )
+        return result
+
     def rename_folder(self, old: str, new: str) -> int:
         """Rename a folder everywhere it appears; returns entries touched.
 
@@ -488,61 +551,9 @@ def load_favorites(data_dir: Path) -> RadioFavoritesStore:
 
 
 def _parse_favorites(raw: object) -> RadioFavoritesStore:
-    """Build a store from the decoded JSON of a favorites file."""
-    entries = raw.get("favorites") if isinstance(raw, dict) else None
-    store = RadioFavoritesStore()
-    if isinstance(raw, dict):
-        raw_folders = raw.get("folders")
-        for path in raw_folders if isinstance(raw_folders, list) else []:
-            if isinstance(path, str) and path.strip():
-                store.folders.append(path.strip().strip("/"))
-    for entry in entries if isinstance(entries, list) else []:
-        if not isinstance(entry, dict):
-            continue
-        station_data = entry.get("station")
-        if not isinstance(station_data, dict):
-            continue
-        station = RadioStation.from_dict(station_data)
-        if station is None:
-            continue
-        volume = int(_coerce_float(entry.get("volume_percent", -1), -1.0))
-        store.favorites.append(
-            FavoriteStation(
-                station=station,
-                folder=str(entry.get("folder", "")),
-                custom=bool(entry.get("custom", False)),
-                custom_name=str(entry.get("custom_name", "")),
-                volume_percent=volume if 0 <= volume <= 100 else -1,
-                has_sound_enhancement_override=bool(
-                    entry.get("has_sound_enhancement_override", False)
-                ),
-                eq_bass_db=clamp_eq_gain(_coerce_float(entry.get("eq_bass_db"), 0.0)),
-                eq_mid_db=clamp_eq_gain(_coerce_float(entry.get("eq_mid_db"), 0.0)),
-                eq_treble_db=clamp_eq_gain(_coerce_float(entry.get("eq_treble_db"), 0.0)),
-                compressor_enabled=bool(entry.get("compressor_enabled", False)),
-                channel_mode=(
-                    str(entry.get("channel_mode"))
-                    if entry.get("channel_mode") in ("stereo", "mono", "left", "right")
-                    else "stereo"
-                ),
-                night_mode_enabled=bool(entry.get("night_mode_enabled", False)),
-                optilab_enabled=bool(entry.get("optilab_enabled", False)),
-                optilab_mode=(
-                    str(entry.get("optilab_mode"))
-                    if entry.get("optilab_mode") in ("off", "podcast", "stream", "limiter")
-                    else "off"
-                ),
-                optilab_input_db=_coerce_float(entry.get("optilab_input_db"), 0.0),
-                optilab_auto_adapt=max(
-                    0, min(100, int(_coerce_float(entry.get("optilab_auto_adapt"), 0.0)))
-                ),
-                optilab_exact=bool(entry.get("optilab_exact", False)),
-                optilab_exact_live=bool(entry.get("optilab_exact_live", False)),
-                timeshift_minutes=normalise_station_minutes(entry.get("timeshift_minutes", -1)),
-                user_tags=tags_from_json(entry.get("user_tags")),
-            )
-        )
-    return store
+    from quill.core.radio.favorites_serialization import _parse_favorites as parse
+
+    return parse(raw)
 
 
 def save_favorites(data_dir: Path, store: RadioFavoritesStore) -> None:
@@ -562,32 +573,6 @@ def save_favorites(data_dir: Path, store: RadioFavoritesStore) -> None:
 
 
 def _payload(store: RadioFavoritesStore) -> dict:
-    """The JSON a favorites file holds for *store*."""
-    return {
-        "folders": list(store.folders),
-        "favorites": [
-            {
-                "station": favorite.station.to_dict(),
-                "folder": favorite.folder,
-                "custom": favorite.custom,
-                "custom_name": favorite.custom_name,
-                "volume_percent": favorite.volume_percent,
-                "has_sound_enhancement_override": favorite.has_sound_enhancement_override,
-                "eq_bass_db": favorite.eq_bass_db,
-                "eq_mid_db": favorite.eq_mid_db,
-                "eq_treble_db": favorite.eq_treble_db,
-                "compressor_enabled": favorite.compressor_enabled,
-                "channel_mode": favorite.channel_mode,
-                "night_mode_enabled": favorite.night_mode_enabled,
-                "optilab_enabled": favorite.optilab_enabled,
-                "optilab_mode": favorite.optilab_mode,
-                "optilab_input_db": favorite.optilab_input_db,
-                "optilab_auto_adapt": favorite.optilab_auto_adapt,
-                "optilab_exact": favorite.optilab_exact,
-                "optilab_exact_live": favorite.optilab_exact_live,
-                "timeshift_minutes": favorite.timeshift_minutes,
-                "user_tags": list(favorite.user_tags),
-            }
-            for favorite in store.favorites
-        ],
-    }
+    from quill.core.radio.favorites_serialization import _payload as payload
+
+    return payload(store)

@@ -31,6 +31,8 @@ APP_AI_DIVERGENCES: dict[tuple[str, str], str] = {
         for app in ("radio", "cast")
         for command in ("tools.hosted_ai_which", "tools.hosted_ai_choose")
     },
+    # In an episode list Ctrl+4 remains Quick Action 4; the shifted Ask key
+    # must not be consumed as a numbered Quick Action.
     ("cast", "tools.hosted_ai_chat_key"): (
         "Ctrl+6 is window 6 on Cast's Window menu and Quick Action 6 in an episode "
         "list; Ask takes Quill Radio's Ask key, Ctrl+Shift+8 (rule 2)."

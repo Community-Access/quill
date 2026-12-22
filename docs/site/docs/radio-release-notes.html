@@ -1609,13 +1609,20 @@ receivers.</strong> Listen now plays OpenWebRX receivers inside Radio,
 as a guest, after the same Connect to Receiver question. <strong>Scan
 Presets</strong> (Ctrl+Alt+Shift+4) steps through the presets you saved
 for the receiver you are listening to and stops on the first strong
-signal; <strong>Stop Scan</strong> is Ctrl+Alt+Shift+5. <strong>Find
-This Station Elsewhere</strong> (Ctrl+Alt+Shift+6) takes a station name
-or a frequency and tells you, one sentence each, which receivers you
-have already allowed hear it best. It looks at one receiver at a time,
-never connects to stay, and is off in Safe Mode. Add Manual Receiver now
-asks which kind of receiver it is. WebSDR receivers still open their
-website, and Radio now says why before asking anything.</p>
+signal; <strong>Scan Band</strong> steps upward by the current tuning
+grid, at most 32 positions, without wrapping or opening a new
+connection. <strong>Stop Scan</strong> is Ctrl+Alt+Shift+5. OpenWebRX
+synchronized IMA ADPCM is also supported; public receiver profile
+changes are not sent because they can interrupt other listeners. Use
+<strong>Open Receiver Website</strong> in Radio Receivers for
+operator-permitted profile controls; then reconnect to read the new
+band. <strong>Find This Station Elsewhere</strong> (Ctrl+Alt+Shift+6)
+takes a station name or a frequency and tells you, one sentence each,
+which receivers you have already allowed hear it best. It looks at one
+receiver at a time, never connects to stay, and is off in Safe Mode. Add
+Manual Receiver now asks which kind of receiver it is. WebSDR receivers
+still open their website, and Radio now says why before asking
+anything.</p>
 <p><strong>Victor and Internet Radio playlists.</strong> Export for
 Victor Reader Stream (Ctrl+Alt+Shift+F10) reviews selected favorites,
 duplicates and exclusions, writes XSPF to a chosen folder or SD card,

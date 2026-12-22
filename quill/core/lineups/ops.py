@@ -18,6 +18,7 @@ import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
+from quill.core.arrange_presentation import ViewCollection
 from quill.core.lineups.fields import ItemFacts
 from quill.core.lineups.merge import Catalogue, RefreshResult, refresh
 from quill.core.lineups.model import (
@@ -586,3 +587,14 @@ __all__ = [
     "set_settings",
     "unique_name",
 ]
+
+
+def set_views(lineup_id: str, expected: ViewCollection, views: ViewCollection) -> Operation:
+    """Atomic compare-and-set for presentation; never touch playback or rule rows."""
+
+    def edit(lineup: Lineup) -> tuple[Lineup, Outcome] | None:
+        if lineup.views != expected:
+            return None
+        return replace(lineup, views=views), Outcome()
+
+    return _with_lineup(lineup_id, edit)

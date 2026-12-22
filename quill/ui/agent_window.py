@@ -19,7 +19,7 @@ Allow once (the default, Enter), Allow for this task, and Don't allow
 applied, and every applied change is one Control Z. Nothing carries over
 between tasks.
 
-**What is spoken (GATE-13).** Only outcomes: the task's closing text summary
+**What is spoken (GATE-13).** Only distinct problems and outcomes: the task's closing text summary
 (decision 13), or why it could not start. The transcript and status line fill
 in silently -- a reader reaches them with Shift+Tab -- and the approval
 question is the dialog's own text, which the reader says as focus lands on it.
@@ -46,6 +46,7 @@ from quill.core.ai.approvals import (
     UiApprovalBridge,
     UserInputAnswer,
 )
+from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
@@ -170,6 +171,7 @@ class AgentWindow(wx.Frame):
         self._running = False
         self._reply: list[str] = []
         self._replied = False
+        self._speech_budget = TaskAnnouncementBudget()
         #: The instruction last sent, and the one held at a provider's limit (#2617).
         self._last_instruction = ""
         self._held = ""
@@ -343,6 +345,7 @@ class AgentWindow(wx.Frame):
         self._running = True
         self._reply = []
         self._replied = False
+        self._speech_budget = TaskAnnouncementBudget()
         self.stop_button.Enable()
         self._set_status(words.WORKING)
         submit = self._hooks.submit or _thread_submit
@@ -366,8 +369,9 @@ class AgentWindow(wx.Frame):
         elif event.kind in _STEP_EVENTS and event.summary:
             self._flush_reply()
             self._write(event.summary)
-            if event.detail.get("announce") == "true":
-                self._hooks.announce(event.summary)
+            message = self._speech_budget.message(event)
+            if message:
+                self._hooks.announce(message)
 
     def _flush_reply(self) -> None:
         text = "".join(self._reply).strip()
@@ -402,7 +406,6 @@ class AgentWindow(wx.Frame):
         status_text = str(getattr(outcome, "status_text", "") or "")
         self._set_status(status_text or summary.split(".", 1)[0] + ".")
         self._hooks.announce(summary)  # the outcome: spoken and brailled once
-        self.instruction.SetFocus()
 
     def _failed(self, error: BaseException) -> None:
         self._running = False
@@ -440,7 +443,9 @@ class AgentWindow(wx.Frame):
         """
         asker = words.engine_name(self._hooks.connection)
         title = f"{asker} needs your answer"
-        launcher = self.instruction
+        launcher = wx.Window.FindFocus()
+        if launcher is None or not self.IsDescendant(launcher):
+            launcher = self.instruction
         try:
             if choices:
                 options = list(choices)
@@ -482,6 +487,8 @@ class AgentWindow(wx.Frame):
         finally:
             if self and not self.IsBeingDeleted():
                 focus_on(self, launcher)
+                if self.IsShown() and launcher and launcher.IsEnabled():
+                    launcher.SetFocus()
 
     def _present_text_answer(self, question: str, title: str, asker: str) -> UserInputAnswer | None:
         dialog = wx.TextEntryDialog(self, question, title)
@@ -513,10 +520,10 @@ class AgentWindow(wx.Frame):
         """Add a line to the transcript, silently (the reader reaches it by Shift+Tab)."""
         if not self or not line.strip():
             return
-        where = self.transcript.GetInsertionPoint()
+        selection = self.transcript.GetSelection()
         prefix = "\n\n" if self.transcript.GetLastPosition() else ""
         self.transcript.AppendText(prefix + line.strip())
-        self.transcript.SetInsertionPoint(where)
+        self.transcript.SetSelection(*selection)
 
     def _set_status(self, state: str) -> None:
         parts = [state.rstrip(".")] if state else []

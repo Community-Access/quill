@@ -342,7 +342,7 @@ def test_plan_words_follow_what_auphonic_says() -> None:
     assert "one-time credits only" in AccountDetails("a", recharge_hours=0.0).plan()
     assert "did not say" in AccountDetails("a").plan()
     sparse = parse_account({"data": {"username": "b", "credits": "junk"}})
-    assert sparse.credits == 0.0 and sparse.onetime_credits is None
+    assert sparse.credits is None and sparse.onetime_credits is None
     assert all("One-time" not in line for line in sparse.lines())
     with pytest.raises(AuphonicError):
         parse_account({"data": []})
@@ -674,3 +674,95 @@ def test_show_notes_are_saved_beside_the_sound_and_never_overwrite(tmp_path) -> 
     assert saved is not None and saved.name == "Episode show notes (2).txt"
     assert (tmp_path / "Episode show notes.txt").read_text(encoding="utf-8") == "mine"
     assert auphonic_run._save_shownotes(tmp_path, "Nothing", SimpleNamespace()) is None
+
+
+@pytest.mark.parametrize("value", [None, "", "nan", "inf", "-inf", -1, True, {}, "bad"])
+def test_unknown_credits_are_never_read_as_zero_or_infinite(monkeypatch, value) -> None:
+    reply = {"data": {"username": "jeff", "credits": value, "recurring_credits": value}}
+    monkeypatch.setattr(auphonic, "_json", lambda *_a, **_k: reply)
+    assert auphonic.account_info("tok").credits is None
+    assert auphonic_account.credit_balance("tok") is None
+    details = parse_account(reply)
+    assert details.credits is None and details.recurring_credits is None
+    assert "did not report" in "\n".join(details.lines())
+    from quill.ui.converter_auphonic_status import account_status
+
+    assert "remaining credits unknown" in account_status("jeff", details.credits, 2)
+
+
+@pytest.mark.parametrize("value", [True, "bad", float("inf"), float("nan"), 3.5, None])
+def test_unreadable_detail_status_never_looks_finished(monkeypatch, value) -> None:
+    monkeypatch.setattr(auphonic, "_json", lambda *_a, **_k: {"data": {"status": value}})
+    with pytest.raises(AuphonicError, match="unreadable production status"):
+        auphonic.production_status("tok", "good1")
+    rows = parse_productions({"data": [{"uuid": "good1", "status": value}]})
+    assert rows[0].status == -1
+
+
+def test_draft_zero_is_preserved_and_unsafe_id_is_refused(monkeypatch) -> None:
+    calls = []
+
+    def fake(url, *_a, **_k):
+        calls.append(url)
+        return {"data": {"status": 0, "status_string": "Draft"}}
+
+    monkeypatch.setattr(auphonic, "_json", fake)
+    assert auphonic.production_status("tok", "good1").status == 0
+    with pytest.raises(AuphonicError):
+        auphonic.production_status("tok", "../user")
+    assert calls == ["https://auphonic.com/api/production/good1.json"]
+
+
+def test_bad_remote_status_preserves_last_known_history(tmp_path) -> None:
+    entry = HistoryEntry("good1", "Finished", state=FAILED, status_string="Failed")
+    rows = [
+        RemoteProduction("good1", "Different", -1, "Unknown"),
+        RemoteProduction("new1", "New", -1, "Unknown"),
+    ]
+    entries = [entry]
+    assert merge_remote(entries, rows, tmp_path) == (0, 0)
+    assert entries == [entry] and entry.state == FAILED and entry.status_string == "Failed"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://evil.example/result.mp3",
+        "https://auphonic.com:444/result",
+        "https://user@auphonic.com/result",
+        "https://[bad/result",
+    ],
+)
+def test_authenticated_download_refuses_invalid_hosts_before_network(monkeypatch, url) -> None:
+    calls = []
+    monkeypatch.setattr(auphonic.urllib.request, "urlopen", lambda *a, **k: calls.append(a))
+    assert not auphonic.is_result_url(url)
+    with pytest.raises(AuphonicError):
+        auphonic._request(url, "secret")
+    assert calls == []
+
+
+def test_short_download_cannot_be_saved_as_completed(monkeypatch, tmp_path) -> None:
+    class ShortResponse:
+        headers = {"Content-Length": "8"}
+
+        def __enter__(self):
+            self.data = iter([b"bad", b""])
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def read(self, size):
+            return next(self.data)
+
+    monkeypatch.setattr(auphonic.urllib.request, "urlopen", lambda *_a, **_k: ShortResponse())
+    status = ProductionStatus(
+        "good1",
+        3,
+        "Done",
+        [{"download_url": "https://auphonic.com/api/download/a.mp3", "filename": "a.mp3"}],
+    )
+    with pytest.raises(AuphonicError, match="advertised size"):
+        auphonic.download_results("tok", status, tmp_path)
+    assert list(tmp_path.iterdir()) == []

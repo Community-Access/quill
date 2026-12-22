@@ -403,9 +403,7 @@ class StudioDemoMixin(
             try:
                 recorder.start()
             except Exception as error:  # noqa: BLE001
-                self._demo_cleanup(recorder)
-                recorder.discard()
-                self._announce(f"Recording could not start: {error}")
+                self._demo_start_failed(recorder, lock, error)
                 return
             self._demo = recorder
             self._demo_title = self.frame.GetTitle()

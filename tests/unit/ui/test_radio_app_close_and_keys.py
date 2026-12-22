@@ -130,6 +130,9 @@ def _move_frame(*, folder_sort: str, moved: bool = True):
     favorite = SimpleNamespace(key="k1", folder="")
     store = SimpleNamespace(
         move=lambda key, *, delta: calls.append(f"store.move({delta})") or moved,
+        # No pins and nothing hidden: the plain within-folder move, not the
+        # arrangement-group one (radio_favorites_arrange).
+        presentation=SimpleNamespace(rows=SimpleNamespace(pinned=set()), hidden=set()),
     )
     frame = SimpleNamespace(
         _selected_favorite=lambda: favorite,
