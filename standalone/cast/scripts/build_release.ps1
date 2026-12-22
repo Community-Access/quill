@@ -82,7 +82,12 @@ if ($LASTEXITCODE -ne 0) { throw "Cast requires QUILL's live-dictation extra and
 
 # GATE-SIBVER (2026-10-03, as Radio's script): the runtime this build ships carries
 # every app's version constant, so no sibling may be ahead of its published release.
-Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Releasing @("cast") -Skip:$SkipPublishedCheck
+if ($DevVersion -and -not $SkipPublishedCheck) {
+    # A local Dev build uses the shared Dev runtime and releases no app.
+    Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Channel dev
+} else {
+    Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Releasing @("cast") -Skip:$SkipPublishedCheck
+}
 
 # -- render docs (html + epub from the markdown source) -----------------------
 & (Join-Path $PSScriptRoot "render_docs.ps1")

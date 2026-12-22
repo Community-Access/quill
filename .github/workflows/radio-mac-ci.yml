@@ -18,6 +18,10 @@ on:
       - ".github/workflows/radio-mac-ci.yml"
   workflow_dispatch:
 
+concurrency:
+  group: radio-mac-ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
