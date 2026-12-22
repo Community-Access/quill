@@ -4656,7 +4656,7 @@ id="recordingstatusframe-quilluistudio_demo_statuspy">RecordingStatusFrame
 <ul>
 <li><code>self.text</code>: Elapsed time, the sounds being recorded,
 whether the screen reader is in the recording, dropped frames and disk
-space left. It updates every second.</li>
+space left. The text stays still while you read it. To refresh it, move focus away.</li>
 <li><code>self.pause_button</code>: Pause the recording; nothing is
 recorded until you resume. The same button resumes.</li>
 <li><code>marker_button</code>: Note this moment, with an optional
@@ -4907,7 +4907,8 @@ stream.</li>
 (<code>quill/ui/studio_live_status.py</code>)</h4>
 <ul>
 <li><code>self.text</code>: On air or reconnecting, time live, sounds in
-the stream, reconnects.</li>
+the stream, reconnects. The text stays still while you read it. To
+refresh it, move focus away.</li>
 <li><code>self.now</code>: The title listeners see. Press Enter or
 Update the title to send it.</li>
 <li><code>send</code>: Send the now-playing title to the server.</li>

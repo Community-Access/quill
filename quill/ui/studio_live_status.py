@@ -13,6 +13,7 @@ import wx
 from quill.stability.wx_dispatch import guard_timer_callback
 from quill.ui.dialog_contract import bind_close_button, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.studio_status_review import refresh_status_text
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
@@ -42,7 +43,8 @@ class LiveStatusFrame(wx.Frame):
         )
         set_accessible_name(self.text, "Status")
         self.text.SetHelpText(
-            "On air or reconnecting, time live, sounds in the stream, reconnects."
+            "On air or reconnecting, time live, sounds in the stream, reconnects. "
+            "The text stays still while you read it. To refresh it, move focus away."
         )
         layout.Add(self.text, 0, wx.EXPAND | wx.ALL, 10)
         row = wx.BoxSizer(wx.HORIZONTAL)
@@ -109,8 +111,7 @@ class LiveStatusFrame(wx.Frame):
             text = self._status()
         except Exception as error:  # noqa: BLE001 - a status read must not break the window
             text = f"Status unavailable: {error}"
-        if text != self.text.GetValue():
-            self.text.ChangeValue(text)
+        refresh_status_text(self.text, text)
 
     def set_muted(self, muted: bool) -> None:
         self.mute.SetLabel("Un&mute everything public" if muted else "&Mute everything public")
