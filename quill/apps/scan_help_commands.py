@@ -101,15 +101,29 @@ class ScanHelpCommands:
         if getattr(self, "closed", False):
             return
         from quill.core.updater.check import evaluate, up_to_date_text
+        from quill.core.updater.preflight import is_setup_asset, no_portable_update_text
         from quill.core.updates import is_newer_version
 
         current = installed()
         # Stable only, newest by version, never GitHub's list order.
-        newest = evaluate(APP_KEY, current, list(found)).target
+        releases_found = list(found)
+        compatible = (
+            [item for item in releases_found if not is_setup_asset(item.download_url)]
+            if portable
+            else releases_found
+        )
+        result = evaluate(APP_KEY, current, compatible)
+        newest = result.target
         if newest is None or not is_newer_version(current, newest.version):
-            from quill.core.updater.channels import ChannelState
+            if portable:
+                from quill.core.updater.policy import choose_offer
 
-            self._update_message(up_to_date_text(current, ChannelState()))
+                unavailable = choose_offer(current, releases_found, result.state).target
+                if unavailable is not None and is_setup_asset(unavailable.download_url):
+                    if is_newer_version(current, unavailable.version):
+                        self._update_message(no_portable_update_text(unavailable.version))
+                        return
+            self._update_message(up_to_date_text(current, result.state))
             return
         from quill.ui.update_notice import show_update_available
 
