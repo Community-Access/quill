@@ -479,6 +479,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Download Preferences: the Stations menu.
 - Export for Victor Reader Stream: the Station menu.
 - Export Setup: the File menu.
+- Find This Station on Other Receivers: the Station menu, Receiver Dial.
 - Forget Station Volumes: the Volume menu.
 - Import Setup: the File menu.
 - Manage Quillins: the Quillins menu.
@@ -492,6 +493,8 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Previous Receiver Preset: the Station menu, Receiver Dial.
 - Radio Receivers: the Station menu.
 - Say or Type a Command: the Help menu, Alt+F11.
+- Scan the Receiver's Presets: the Station menu, Receiver Dial.
+- Stop Scanning or Searching Receivers: the Station menu, Receiver Dial.
 - Suggest a Station: the AI menu.
 - Switch the Receiver AM Step Between 9 and 10 kHz: the Station menu, Receiver Dial.
 - Tune Receiver Down: the Station menu, Receiver Dial.

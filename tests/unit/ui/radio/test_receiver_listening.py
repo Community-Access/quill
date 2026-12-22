@@ -182,9 +182,9 @@ def test_a_denied_receiver_neither_plays_nor_asks(rig):
 
 
 def test_other_receiver_types_say_so_instead_of_connecting(rig):
-    other = replace(rig.receiver, receiver_type=ReceiverType.OPENWEBRX)
+    other = replace(rig.receiver, receiver_type=ReceiverType.WEBSDR)
     assert rig.session.listen(other) is False
-    assert "not available yet" in rig.said[-1]
+    assert "own website" in rig.said[-1]  # said before any consent question
     assert rig.fake.requests == []
 
 

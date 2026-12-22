@@ -18,6 +18,7 @@ wx-free; this module makes no network calls.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
@@ -90,9 +91,35 @@ class ReceiverAdapter(Protocol):
     #: Receive modes offered, as the dialog shows them; empty when there is one.
     modes: tuple[str, ...]
     default_mode: str
+    #: True when each listener has a receiver of their own (a Kiwi, an OpenWebRX
+    #: slice), so tuning, scanning and probing disturb nobody else.  FM-DX tunes
+    #: one shared tuner for every listener, so it is False: Radio never scans it
+    #: and never probes it.
+    per_listener: bool
+    #: False when Radio cannot play this protocol at all (WebSDR): the listener is
+    #: told so *before* being asked to consent to a connection that will not happen.
+    playable: bool
 
     def prepare(self, receiver: RemoteReceiver) -> PreparedReceiver: ...
 
     def tune(
         self, receiver: RemoteReceiver, prepared: PreparedReceiver, request: TuneRequest
     ) -> ReceiverLiveState: ...
+
+    def read_state(
+        self, receiver: RemoteReceiver, prepared: PreparedReceiver
+    ) -> ReceiverLiveState | None:
+        """Where the open session is, read without sending a tune; None if not known yet."""
+        ...
+
+    def probe(
+        self, receiver: RemoteReceiver, request: TuneRequest, stop: threading.Event
+    ) -> ReceiverLiveState:
+        """One short, separate session at *request*: connect, settle, read the signal, close.
+
+        Raises :class:`ReceiverRefused` with the plain reason (including "this
+        protocol cannot be probed").  Only called for receivers the listener
+        already consented to, one at a time, by the scan and find-elsewhere
+        features.
+        """
+        ...

@@ -63,6 +63,7 @@ __all__ = [
     "SndFrame",
     "parse_msg",
     "parse_snd",
+    "probe_signal",
     "refusal_sentence",
     "wav_header",
 ]
@@ -503,17 +504,17 @@ class KiwiStream:
         self,
         address: str,
         *,
-        connector: Callable[..., KiwiConnection] = KiwiConnection.open,
+        connector: Callable[..., Any] = KiwiConnection.open,
     ) -> None:
         self._address = address
         self._connector = connector
         self._lock = threading.Lock()
-        self._spare: KiwiConnection | None = None
-        self._live: KiwiConnection | None = None
+        self._spare: Any = None
+        self._live: Any = None
         self._tuning: tuple[str, Decimal, int, int] | None = None
         self._closed = False
 
-    def connect(self, mode: str, freq_khz: Decimal, low_hz: int, high_hz: int) -> KiwiConnection:
+    def connect(self, mode: str, freq_khz: Decimal, low_hz: int, high_hz: int) -> Any:
         connection = self._connector(
             self._address, mode=mode, freq_khz=freq_khz, low_hz=low_hz, high_hz=high_hz
         )
@@ -553,7 +554,7 @@ class KiwiStream:
             self._tuning = (mode, freq_khz, low_hz, high_hz)
         if connection is None:
             raise KiwiAudioError("The receiver is not connected.")
-        return connection.tune(mode, freq_khz, low_hz, high_hz)
+        return connection.tune(mode, freq_khz, low_hz, high_hz)  # type: ignore[no-any-return]
 
     def close(self) -> None:
         with self._lock:
@@ -563,3 +564,36 @@ class KiwiStream:
         for connection in (spare, live):
             if connection is not None:
                 connection.close()
+
+    @property
+    def signal_dbm(self) -> Decimal | None:
+        """The live connection's latest S-meter reading, read without sending anything."""
+        with self._lock:
+            connection = self._live
+        return connection.signal_dbm if connection is not None else None  # type: ignore[no-any-return]
+
+
+def probe_signal(
+    connector: Callable[..., Any],
+    address: str,
+    *,
+    mode: str,
+    freq_khz: Decimal,
+    low_hz: int,
+    high_hz: int,
+    dwell: float,
+    stop: threading.Event,
+) -> Decimal | None:
+    """Open one short session at a frequency, let the AGC settle, read the S-meter, close.
+
+    This is what "find this station elsewhere" does to one receiver: one
+    connection, held for *dwell* seconds, never kept, never retried.  *stop*
+    ends the wait early (the caller cancelled).  The connection is closed on
+    every path, including an error, so the operator's slot is released.
+    """
+    connection = connector(address, mode=mode, freq_khz=freq_khz, low_hz=low_hz, high_hz=high_hz)
+    try:
+        stop.wait(dwell)
+        return connection.signal_dbm  # type: ignore[no-any-return]
+    finally:
+        connection.close()
