@@ -1,8 +1,10 @@
 """Exercise Radio directory entry points without opening a network connection."""
 
 import http.client
+import threading
+import urllib.error
 import urllib.request
-from unittest.mock import MagicMock
+from unittest.mock import DEFAULT, MagicMock
 
 import pytest
 
@@ -26,6 +28,18 @@ def response(monkeypatch):
     reply = MagicMock()
     opened = MagicMock()
     opened.return_value.__enter__.return_value = reply
+    # urllib.request.urlopen is patched module-wide, so a background thread a
+    # neighbouring test left running in this worker can open it too and read
+    # the same mock: main CI once counted two reads for Radio Paradise's one.
+    # Only the test's own thread gets the fixture reply; any other is offline.
+    test_thread = threading.get_ident()
+
+    def _only_this_thread(*_args, **_kwargs):
+        if threading.get_ident() != test_thread:
+            raise urllib.error.URLError("offline in this test")
+        return DEFAULT
+
+    opened.side_effect = _only_this_thread
     monkeypatch.setattr(urllib.request, "urlopen", opened)
     monkeypatch.setattr(tunein, "no_downgrade_urlopen", opened)
     # Run a fresh lookup with no on-disk cache or retry, exposing the
