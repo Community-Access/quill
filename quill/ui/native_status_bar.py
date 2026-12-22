@@ -57,6 +57,17 @@ __all__ = [
 SEPARATOR = ". "
 
 
+def ai_status_value(host: Any) -> str:
+    """Value for a cell already named AI; leave the provider name untouched."""
+    status = getattr(host, "ai_status_text", None)
+    text = str(status() or "").strip() if callable(status) else ""
+    if text.casefold() == "ai":
+        return ""
+    if text.casefold().startswith("ai:"):
+        return text[3:].strip()
+    return text
+
+
 def native_status_text(labels: Iterable[str]) -> str:
     """One line of text from the cells' labels, in the order they are shown.
 

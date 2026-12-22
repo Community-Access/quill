@@ -24,6 +24,8 @@ readable place and a test can drive the text functions with a fake host.
 
 from __future__ import annotations
 
+from quill.ui.native_status_bar import ai_status_value
+
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -156,7 +158,7 @@ class StudioStatusBar:
             CellSpec(
                 key="ai",
                 name="AI",
-                text=lambda: _call_value(host, "ai_status_text", ""),
+                text=lambda: ai_status_value(host),
                 activate=lambda: _call(host, "cmd_ai_choose"),
                 help=(
                     "Which AI is in use, as Which AI Am I Using says it. Press Enter to "

@@ -97,3 +97,19 @@ def test_the_page_context_menu_offers_scribe():
     from quill.apps.scan_context import PAGE
 
     assert "scribe_page" in PAGE and "retry" in PAGE and "alt_text" in PAGE
+
+
+def test_scan_ai_cell_matches_which_ai_and_opens_chooser(monkeypatch):
+    opened = []
+    window = frame("files")
+    window.ai_status_text = lambda: "AI: Automatic: ChatGPT plan"
+    window.cmd_ai_choose = lambda: opened.append(True)
+    cell = scan_context.ai_cell(window)
+    assert cell.key == "AI" and cell.text() == "Automatic: ChatGPT plan"
+    assert "Choose Your AI" in cell.help
+    assert cell.spoken() == "AI, Automatic: ChatGPT plan"
+    cell.activate()
+    assert opened == [True]
+    values, status = refreshed(window, monkeypatch)
+    assert len(values) == len(scan_context.CELLS)
+    assert status.endswith("AI: Automatic: ChatGPT plan")

@@ -371,7 +371,13 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
             if pair is not None:
                 self._on_rename_episode(pair[1])  # type: ignore[attr-defined]
             return
-        if event.ControlDown() and ord("1") <= code <= ord("9") and selected is not None:
+        if (
+            event.ControlDown()
+            and not event.ShiftDown()
+            and not event.AltDown()
+            and ord("1") <= code <= ord("9")
+            and selected is not None
+        ):
             if selected[0] == "episode":
                 from quill.ui.podcasts.manager_menus import direct_key_action
 

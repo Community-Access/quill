@@ -620,8 +620,9 @@ class RadioStatusBar:
 
 def _ai_text(host: object) -> str:
     """The AI cell (codex.md decision 19): "AI: ChatGPT plan"; "" when unknown."""
-    text = getattr(host, "ai_status_text", None)
-    return str(text()) if callable(text) else ""
+    from quill.ui.native_status_bar import ai_status_value
+
+    return ai_status_value(host)
 
 
 def _call(host: object, name: str, *args: object) -> None:
