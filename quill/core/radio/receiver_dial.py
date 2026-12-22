@@ -207,6 +207,11 @@ def is_consent_remembered(data_dir: Path, identity: str) -> bool:
     return bool(identity) and identity in _load_consent(data_dir)
 
 
+def remembered_identities(data_dir: Path) -> tuple[str, ...]:
+    """Every receiver the listener ticked Remember for (what Find Elsewhere may look at)."""
+    return tuple(_load_consent(data_dir))
+
+
 def remember_consent(data_dir: Path, identity: str) -> bool:
     if not identity:
         return False

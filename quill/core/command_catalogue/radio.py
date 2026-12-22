@@ -649,4 +649,28 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         where="the Station menu, Receiver Dial",
         apps=_R,
     ),
+    CommandSpec(
+        "radio.receiver_scan",
+        "Scan the Receiver's Presets",
+        risk=_N,
+        group="Receivers",
+        where="the Station menu, Receiver Dial",
+        apps=_R,
+    ),
+    CommandSpec(
+        "radio.receiver_scan_stop",
+        "Stop Scanning or Searching Receivers",
+        risk=_N,
+        group="Receivers",
+        where="the Station menu, Receiver Dial",
+        apps=_R,
+    ),
+    CommandSpec(
+        "radio.receiver_find_elsewhere",
+        "Find This Station on Other Receivers",
+        risk=_N,
+        group="Receivers",
+        where="the Station menu, Receiver Dial",
+        apps=_R,
+    ),
 )
