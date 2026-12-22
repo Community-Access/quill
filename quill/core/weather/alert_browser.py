@@ -1,0 +1,230 @@
+"""Sources and filtering for the on-demand weather alert browser."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from time import time
+from typing import Any
+from urllib.parse import urlencode, urljoin, urlsplit
+
+from quill.core.weather import (
+    alert_sources,
+    cap,
+    coverage,
+    eccc,
+    geocoding,
+    met_no,
+    meteoalarm,
+    nws,
+)
+from quill.core.weather._http import HTTP_ERRORS, http_json, request_timeout
+from quill.core.weather.models import WeatherAlert
+from quill.core.weather.source_cache import shared
+
+_log = logging.getLogger(__name__)
+NWS = "National Weather Service"
+CANADA = "Environment and Climate Change Canada"
+EUROPE = "MeteoAlarm"
+PAGE_LIMIT = 6
+
+
+@dataclass(slots=True)
+class AlertResults:
+    area: str
+    source: str
+    checked: datetime
+    alerts: list[WeatherAlert] = field(default_factory=list)
+    problem: str = ""
+    detail_rows: dict[str, dict[str, str]] = field(default_factory=dict)
+
+
+def _active(alert: WeatherAlert, now: datetime) -> bool:
+    end = cap.parse_time(alert.ends or alert.expires)
+    return end is None or end > now
+
+
+def _pages(
+    endpoint: str, query: dict[str, str], *, get: Callable[[str], Any]
+) -> tuple[list[dict[str, Any]], str]:
+    """Follow only pagination for the selected provider and alert collection."""
+    home = urlsplit(endpoint)
+    allowed_paths = {home.path}
+    if home.hostname == "api.weather.gov":
+        allowed_paths.add("/alerts")
+    url = f"{endpoint}?{urlencode(query)}"
+    seen: set[str] = set()
+    features: list[dict[str, Any]] = []
+    problem = ""
+    for _ in range(PAGE_LIMIT):
+        try:
+            target = urlsplit(url)
+            if (
+                target.scheme != home.scheme
+                or target.netloc != home.netloc
+                or target.path not in allowed_paths
+                or url in seen
+            ):
+                raise ValueError("Invalid alert pagination")
+            seen.add(url)
+            with request_timeout(8):
+                data = get(url)
+            if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+                raise ValueError("Invalid alert response")
+            rows = data["features"]
+            usable = [
+                row
+                for row in rows
+                if isinstance(row, dict) and isinstance(row.get("properties"), dict)
+            ]
+            if len(usable) != len(rows):
+                problem = "Some alert records could not be read."
+            features.extend(usable)
+            pagination = data.get("pagination")
+            links = data.get("links")
+            if isinstance(pagination, dict):
+                next_url = pagination.get("next")
+            elif isinstance(links, list):
+                next_url = next(
+                    (
+                        link.get("href")
+                        for link in links
+                        if isinstance(link, dict) and link.get("rel") == "next"
+                    ),
+                    None,
+                )
+            else:
+                next_url = None
+            if not next_url:
+                return features, problem
+            if not isinstance(next_url, str):
+                raise ValueError("Invalid next alert page")
+            url = urljoin(url, next_url)
+        except HTTP_ERRORS:
+            _log.debug("Alert browser could not retrieve a page", exc_info=True)
+            return features, (
+                "Some alert pages could not be checked."
+                if features
+                else "The alert feed could not be checked."
+            )
+    return features, "The alert feed has more pages. Narrow the region to see more results."
+
+
+def regional(kind: str, value: str, *, get: Callable[[str], Any] = http_json) -> AlertResults:
+    checked = datetime.now(UTC)
+    if kind == CANADA:
+        rows, problem = _pages(eccc.COLLECTION_URL, {"f": "json", "limit": "100"}, get=get)
+        alerts = eccc.alerts_from_json(
+            {"features": rows}, None, None, now=checked, language=coverage.preferred_language("")
+        )
+        return AlertResults(
+            "Canada", CANADA, checked, [a for a in alerts if _active(a, checked)], problem
+        )
+    area = value.strip().upper()
+    if area and (len(area) != 2 or not area.isascii() or not area.isalpha()):
+        raise ValueError("Enter a two-letter U.S. state or territory code, such as AZ.")
+    query = {"status": "actual"}
+    if area:
+        query["area"] = area
+    rows, problem = _pages("https://api.weather.gov/alerts/active", query, get=get)
+    alerts = nws.alerts_from_json({"features": rows})
+    unique = {alert.id: alert for alert in alerts if alert.id and _active(alert, checked)}
+    if len(alerts) < len(rows):
+        problem = problem or "Some alert records could not be read."
+    return AlertResults(area or "all NWS areas", NWS, checked, list(unique.values()), problem)
+
+
+def europe(
+    country: str, area: str, data_dir: Path, *, clock: Callable[[], float] = time
+) -> AlertResults:
+    checked = datetime.now(UTC)
+    if country == "NO":
+        alerts = met_no.active_alerts(
+            None,
+            None,
+            language=coverage.preferred_language(""),
+            cache=shared(data_dir),
+            clock=clock,
+        )
+        return AlertResults(area, met_no.SENDER, checked, alerts)
+    alerts, rows = meteoalarm.country_summaries(country, now=checked, clock=clock)
+    return AlertResults(area, EUROPE, checked, alerts, detail_rows=rows)
+
+
+def european_detail(row: dict[str, str], data_dir: Path) -> WeatherAlert | None:
+    return meteoalarm.summary_detail(
+        row, cache=shared(data_dir), language=coverage.preferred_language("")
+    )
+
+
+def for_place(place: geocoding.GeocodeResult, data_dir: Path) -> AlertResults:
+    lat, lon = place.latitude, place.longitude
+    zone = place.zone_id
+    sources = [coverage.NWS] if zone else coverage.alert_sources_for(lat, lon)
+    checked = datetime.now(UTC)
+    source = ", ".join(coverage.SOURCES[key].name for key in sources)
+    partial: list[str] = []
+    try:
+        alerts = alert_sources.fetch_alerts(
+            lat, lon, data_dir=data_dir, zone=zone, on_partial=partial.extend
+        )
+    except alert_sources.AlertSourceError as error:
+        return AlertResults(
+            place.display_name,
+            source,
+            checked,
+            problem=(f"Could not check {error.service_name or 'the alert service'}."),
+        )
+    note = "" if zone else alert_sources.coverage_note(lat, lon, data_dir)
+    if partial:
+        note = f"Some sources could not be checked: {', '.join(partial)}."
+    return AlertResults(
+        place.display_name, source, checked, [a for a in alerts if _active(a, checked)], note
+    )
+
+
+def filtered(
+    alerts: list[WeatherAlert], text: str, severity: str = "", *, now: datetime | None = None
+) -> list[WeatherAlert]:
+    terms = text.casefold().split()
+    now = now or datetime.now(UTC)
+    found = []
+    for alert in alerts:
+        if not _active(alert, now) or (
+            severity and alert.severity.casefold() != severity.casefold()
+        ):
+            continue
+        fields = " ".join((
+            alert.event,
+            alert.event_key,
+            alert.area_description,
+            alert.headline,
+            alert.sender_name,
+        )).casefold()
+        if all(term in fields for term in terms):
+            found.append(alert)
+    return sorted(found, key=lambda alert: alert.tier_rank)
+
+
+def hazard_digest(alerts: list[WeatherAlert], *, now: datetime | None = None) -> str:
+    """Summarize the distinct affected areas and earliest expiry by hazard."""
+    now = now or datetime.now(UTC)
+    grouped: dict[str, list[WeatherAlert]] = {}
+    for alert in filtered(alerts, "", now=now):
+        grouped.setdefault(alert.event, []).append(alert)
+    lines = []
+    for event, entries in grouped.items():
+        areas = {alert.area_description for alert in entries if alert.area_description}
+        ends = [cap.parse_time(alert.ends or alert.expires) for alert in entries]
+        upcoming = min((end for end in ends if end is not None and end > now), default=None)
+        count = len(entries)
+        line = f"{event}. {count} alert{'s' if count != 1 else ''}."
+        if areas:
+            line += f" {len(areas)} affected area listing{'s' if len(areas) != 1 else ''}."
+        if upcoming:
+            line += f" Earliest known end: {upcoming.astimezone():%b %d, %I:%M %p %Z}."
+        lines.append(line)
+    return "\n".join(lines)

@@ -429,3 +429,17 @@ def test_a_city_search_is_left_in_the_providers_order() -> None:
     ]
     results = geocoding.results_from_nominatim(data, "Springfield")
     assert [r.display_name for r in results] == ["Springfield, Illinois", "Springfield, Ontario"]
+
+
+def test_geocoding_search_ignores_invalid_provider_coordinates() -> None:
+    from quill.core.weather.geocoding import results_from_nominatim
+
+    results = results_from_nominatim(
+        [
+            {"lat": "NaN", "lon": "-110.97"},
+            {"lat": "32.22", "lon": "181"},
+            {"lat": "32.22", "lon": "-110.97", "display_name": "Tucson, Arizona, United States"},
+        ],
+        "Tucson",
+    )
+    assert [match.display_name for match in results] == ["Tucson, Arizona, United States"]

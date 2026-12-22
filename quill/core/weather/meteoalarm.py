@@ -348,10 +348,13 @@ def alert_from_row(
     languages: tuple[str, ...],
     now: datetime,
     get: Get,
+    allow_fallback: bool = True,
 ) -> WeatherAlert | None:
     try:
         message = _fetch_cap(row["cap"], cache, get)
-    except (*HTTP_ERRORS, MeteoAlarmError, ValueError):
+    except (*HTTP_ERRORS, MeteoAlarmError):
+        if not allow_fallback:
+            raise
         return _fallback(row)
     display = cap.pick_info(message, languages)
     if display is None or not cap.is_live(message, display, now):
@@ -402,3 +405,32 @@ def active_alerts(
             if alert is not None:
                 alerts.setdefault(alert.id, alert)
     return sorted(alerts.values(), key=lambda a: a.tier_rank)
+
+
+def country_summaries(
+    country: str, *, now: datetime, clock: Callable[[], float], get: Get = http_get
+) -> tuple[list[WeatherAlert], dict[str, dict[str, str]]]:
+    """List a country's warnings from its index. Fetch CAP only when opened."""
+    alerts: dict[str, WeatherAlert] = {}
+    detail: dict[str, dict[str, str]] = {}
+    for row in _feed(country, get, clock):
+        if row.get("status", "Actual").lower() != "actual":
+            continue
+        if row.get("message_type", "Alert").lower() == "cancel":
+            continue
+        expires = cap.parse_time(row.get("expires", ""))
+        if expires is not None and expires <= now:
+            continue
+        alert = _fallback(row)
+        alerts.setdefault(alert.id, alert)
+        detail.setdefault(alert.id, row)
+    return sorted(alerts.values(), key=lambda alert: alert.tier_rank), detail
+
+
+def summary_detail(
+    row: dict[str, str], *, cache: SourceCache, language: str
+) -> WeatherAlert | None:
+    languages = (language, "en") if language != "en" else ("en",)
+    return alert_from_row(
+        row, cache, languages=languages, now=datetime.now(UTC), get=http_get, allow_fallback=False
+    )

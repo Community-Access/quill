@@ -359,7 +359,13 @@ def active_alerts(
         data = http_json(f"{_API}/alerts/active?{where}")
     except HTTP_ERRORS as error:
         raise WeatherError(f"Could not reach the weather service: {error}") from error
-    return alerts_from_json(data)
+    features = data.get("features") if isinstance(data, dict) else None
+    if not isinstance(features, list):
+        raise WeatherError("The National Weather Service sent an unreadable alert response.")
+    alerts = alerts_from_json(data)
+    if features and not alerts:
+        raise WeatherError("The National Weather Service sent no readable alert records.")
+    return alerts
 
 
 def fetch_report_worldwide(

@@ -150,7 +150,6 @@ def alerts_from_items(
         english = cap.pick_info(message, ("en",))
         alerts.append(cap.cap_to_alert(message, display, english, sender=SENDER))
     alerts.sort(key=lambda a: a.tier_rank)
-    cache.forget_except("metno:cap:", {f"metno:cap:{i['link']}" for i in items})
     return alerts
 
 
@@ -158,8 +157,8 @@ def alerts_from_items(
 
 
 def active_alerts(
-    lat: float,
-    lon: float,
+    lat: float | None,
+    lon: float | None,
     *,
     language: str = "en",
     cache: SourceCache | None = None,
@@ -171,7 +170,14 @@ def active_alerts(
     feed cannot be reached or read; an empty list means it answered and there
     are none."""
     store = cache if cache is not None else SourceCache()
-    key = f"metno:feed:{lat:.4f},{lon:.4f}"
+    if lat is None and lon is None:
+        url = f"{_BASE}current.rss"
+        key = "metno:feed:national"
+    elif lat is not None and lon is not None:
+        url = feed_url(lat, lon)
+        key = f"metno:feed:{lat:.4f},{lon:.4f}"
+    else:
+        raise ValueError("Both coordinates are required for a point check.")
     cached = store.get_stale(key)
     items: list[dict[str, str]] | None = None
     if cached is not None:
@@ -180,7 +186,7 @@ def active_alerts(
             items = list(data.get("items", []))
     if items is None:
         try:
-            response = get(feed_url(lat, lon), accept="application/rss+xml")
+            response = get(url, accept="application/rss+xml")
         except HTTP_ERRORS as error:
             raise MetNoError(f"Could not reach MET Norway: {error}") from error
         items = items_from_rss(response.body)
