@@ -117,6 +117,9 @@ class ExternalTextReason(StrEnum):
     CLIPBOARD_CHANGED = "clipboard_changed"
     ADAPTER_UNAVAILABLE = "adapter_unavailable"
     PARTIAL_INJECTION = "partial_injection"
+    #: Ctrl+V was sent, but the target was never seen to take it (#4700 / #3467):
+    #: the text may or may not be there, so this is never success and never retried.
+    PASTE_UNCONFIRMED = "paste_unconfirmed"
     TIMEOUT = "timeout"
     CANCELLED = "cancelled"
     FAILED = "failed"

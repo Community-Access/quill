@@ -207,6 +207,7 @@ def test_clipboard_fallback_pastes_and_restores() -> None:
         lambda: target,
         clipboard=clipboard,
         send_paste=lambda: pasted.append(True) or InjectionResult(4, 4),
+        paste_consumed=lambda: True,
     )
 
     result = transaction.insert_text("new", use_clipboard=True)
@@ -307,6 +308,7 @@ def test_clipboard_replacement_writes_before_erasing_then_pastes() -> None:
         clipboard=clipboard,
         send_backspaces=lambda _count: events.append("erase") or InjectionResult(6, 6),
         send_paste=lambda: events.append("paste") or InjectionResult(4, 4),
+        paste_consumed=lambda: True,
     )
 
     result = transaction.replace_typed_text("replacement", backspace_count=3, use_clipboard=True)
@@ -363,9 +365,12 @@ def test_clipboard_replacement_refuses_new_clipboard_before_erasing() -> None:
 
 
 def test_clipboard_replacement_never_pastes_new_user_copy_after_erase() -> None:
+    # The person's copy is neither pasted nor restored over; and because the
+    # abbreviation is already erased, the expansion is typed instead (#4714 row 44).
     clipboard = FakeClipboard()
     copied = (ClipboardItem(CF_UNICODETEXT, b"new user content"),)
     pasted: list[bool] = []
+    typed: list[str] = []
 
     def backspaces(_count: int) -> InjectionResult:
         clipboard.write(copied)
@@ -375,13 +380,14 @@ def test_clipboard_replacement_never_pastes_new_user_copy_after_erase() -> None:
         _target,
         clipboard=clipboard,
         send_backspaces=backspaces,
+        send_text=lambda text: typed.append(text) or InjectionResult(6, 6),
         send_paste=lambda: pasted.append(True) or InjectionResult(4, 4),
     )
 
     result = transaction.replace_typed_text("new", backspace_count=3, use_clipboard=True)
 
-    assert result.status is OperationStatus.STALE
-    assert result.reason is ExternalTextReason.CLIPBOARD_CHANGED
+    assert result.status is OperationStatus.APPLIED
+    assert typed == ["new"]
     assert not pasted
     assert clipboard.items == copied
 

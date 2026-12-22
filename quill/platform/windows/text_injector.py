@@ -158,7 +158,9 @@ class InjectionResult:
 #: not one: it changes nothing about a KEYEVENTF_UNICODE character.
 _COMMAND_MODIFIERS = (0x12, 0x11, 0x5B, 0x5C)  # Alt, Ctrl, left and right Windows
 #: How long to wait for them to be let go before typing anyway is refused.
-_MODIFIER_WAIT_S = 2.0
+#: Public because one text transaction's time limit must cover it (#4714 row 44).
+MODIFIER_WAIT_S = 2.0
+_MODIFIER_WAIT_S = MODIFIER_WAIT_S
 
 
 def _command_modifier_held() -> bool:

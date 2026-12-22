@@ -10,9 +10,9 @@ Windows-only, wx-free.
 from __future__ import annotations
 
 from quill.core.external_text import ExternalTextReason, OperationStatus
-from quill.platform.windows.clipboard_transaction import ClipboardStatus
+from quill.platform.windows.clipboard_transaction import ClipboardStatus, PasteWait
 
-__all__ = ["CLIPBOARD_PROBLEMS"]
+__all__ = ["CLIPBOARD_PROBLEMS", "PASTE_WAIT_PROBLEMS"]
 
 #: Clipboard status -> (operation status, reason, the sentence spoken).
 CLIPBOARD_PROBLEMS: dict[ClipboardStatus, tuple[OperationStatus, ExternalTextReason, str]] = {
@@ -46,5 +46,28 @@ CLIPBOARD_PROBLEMS: dict[ClipboardStatus, tuple[OperationStatus, ExternalTextRea
         OperationStatus.FAILED,
         ExternalTextReason.FAILED,
         "The clipboard operation failed before it completed.",
+    ),
+}
+
+#: How a wait for the target to take Ctrl+V ended, when it did not see the paste
+#: land (#4700 / #3467). None of these is success: the text may or may not be
+#: there, so each one says to check it rather than inviting a second paste.
+PASTE_WAIT_PROBLEMS: dict[PasteWait, tuple[OperationStatus, ExternalTextReason, str]] = {
+    PasteWait.UNCONFIRMED: (
+        OperationStatus.NEEDS_REVIEW,
+        ExternalTextReason.PASTE_UNCONFIRMED,
+        "The paste was not confirmed, so check the text. Your clipboard was put back.",
+    ),
+    PasteWait.CLIPBOARD_CHANGED: (
+        OperationStatus.NEEDS_REVIEW,
+        ExternalTextReason.PASTE_UNCONFIRMED,
+        "The paste was not confirmed, so check the text. The clipboard changed "
+        "meanwhile, and the newer contents were kept.",
+    ),
+    PasteWait.CANCELLED: (
+        OperationStatus.CANCELLED,
+        ExternalTextReason.CANCELLED,
+        "Cancelled before the paste was confirmed, so check the text. Your clipboard "
+        "was put back, unless something newer was copied.",
     ),
 }
