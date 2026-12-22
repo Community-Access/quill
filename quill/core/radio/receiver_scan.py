@@ -10,8 +10,8 @@ the Phase 2 hand-off asked for):
 * **Scan** moves along one receiver the listener is already connected to.  It
   holds the one slot already held, opens no connection of its own, and sends at
   most one tune per :data:`SCAN_DWELL_SECONDS`, so the six-opens-a-minute
-  backstop in the relay is untouched.  It steps through the *presets the
-  listener saved for that receiver* (never an invented sweep), at most
+  backstop in the relay is untouched.  It steps through saved presets or explicitly requested mode-grid
+  positions in the current band, at most
   :data:`SCAN_MAX_STEPS` of them, stops on the first signal at or above the
   threshold, and stops at once when the listener tunes by hand, stops
   listening or presses Stop Scan.
@@ -36,6 +36,7 @@ from decimal import Decimal
 from quill.core.radio.hf_dial import format_khz, mode_profile, parse_tune_text
 from quill.core.radio.receiver_adapter import ReceiverAdapter
 from quill.core.radio.receiver_presets import StoredReceiverPreset
+from quill.core.radio.receiver_dial import FrequencyDial
 from quill.core.radio.receivers import (
     ReceiverAccess,
     ReceiverBand,
@@ -56,6 +57,7 @@ __all__ = [
     "parse_find_query",
     "scan_signal_threshold",
     "scan_targets",
+    "band_scan_targets",
 ]
 
 #: Seconds on each preset while scanning: long enough for the AGC and S-meter to
@@ -111,6 +113,36 @@ def scan_targets(
             continue
         chosen.append(preset)
         if len(chosen) >= limit:
+            break
+    return tuple(chosen)
+
+
+def band_scan_targets(
+    dial: FrequencyDial,
+    receiver_identity: str,
+    mode: str,
+    *,
+    limit: int = SCAN_MAX_STEPS,
+) -> tuple[StoredReceiverPreset, ...]:
+    """Sweep upward from the next mode-grid position; never wrap or exceed the cap."""
+    if (
+        not all(value.is_finite() for value in (
+            dial.frequency_mhz, dial.minimum_mhz, dial.maximum_mhz, dial.step_mhz
+        ))
+        or dial.step_mhz <= 0
+        or not dial.within_band(dial.frequency_mhz)
+    ):
+        return ()
+    chosen: list[StoredReceiverPreset] = []
+    for _ in range(max(0, min(limit, SCAN_MAX_STEPS))):
+        moved, edge = dial.moved(1)
+        if moved == dial:
+            break
+        dial = moved
+        chosen.append(StoredReceiverPreset(
+            receiver_identity, "band sweep", dial.frequency_mhz, mode
+        ))
+        if edge:
             break
     return tuple(chosen)
 

@@ -137,7 +137,7 @@ def test_openwebrx_adapter_starts_where_the_receiver_starts_and_tunes_inside_its
     [
         ({"refuse": "full"}, "full or busy"),
         ({"refuse": "nosdr"}, "no radio available"),
-        ({"compression": "adpcm"}, "compressed audio"),
+        ({"compression": "unsupported"}, "compressed audio"),
     ],
 )
 def test_openwebrx_refusals_are_plain_reasons_and_free_the_slot(kwargs, words):
@@ -152,10 +152,11 @@ def test_openwebrx_refusals_are_plain_reasons_and_free_the_slot(kwargs, words):
         fake.stop()
 
 
-def test_openwebrx_audio_is_a_streaming_wav_through_the_relay():
+@pytest.mark.parametrize("compression", ["none", "adpcm"])
+def test_openwebrx_audio_is_a_streaming_wav_through_the_relay(compression):
     import httpx
 
-    fake = FakeOpenWebRx()
+    fake = FakeOpenWebRx(compression=compression)
     address = fake.start()
     try:
         adapter = adapter_for(ReceiverType.OPENWEBRX)

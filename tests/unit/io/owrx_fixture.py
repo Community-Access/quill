@@ -102,7 +102,12 @@ class FakeOpenWebRx:
                 samples = [
                     int(6000 * math.sin((seq * _SAMPLES + n) * 0.07)) for n in range(_SAMPLES)
                 ]
-                connection.send(b"\x02" + struct.pack(f"<{_SAMPLES}h", *samples))
+                if self.compression == "adpcm":
+                    # One synchronized block with nonzero initial predictor.
+                    pcm = b"SYNC" + struct.pack("<hh", 0, 100) + b"\0" * 1001
+                else:
+                    pcm = struct.pack(f"<{_SAMPLES}h", *samples)
+                connection.send(b"\x02" + pcm)
                 connection.send(b"\x01" + b"\x00" * 8)  # a spectrum frame: ignored by listeners
                 connection.send(
                     json.dumps({"type": "smeter", "value": 10 ** (self.signal_db / 10)})

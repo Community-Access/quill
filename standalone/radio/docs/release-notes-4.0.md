@@ -1331,7 +1331,10 @@ cycle the mode, all under **Station > Receiver Dial**.
 OpenWebRX receivers inside Radio, as a guest, after the same Connect to
 Receiver question. **Scan Presets** (Ctrl+Alt+Shift+4) steps through the presets
 you saved for the receiver you are listening to and stops on the first strong
-signal; **Stop Scan** is Ctrl+Alt+Shift+5. **Find This Station Elsewhere**
+signal; **Scan Band** steps upward by the current tuning grid, at most 32
+positions, without wrapping or opening a new connection. **Stop Scan** is
+Ctrl+Alt+Shift+5. OpenWebRX synchronized IMA ADPCM is also supported; public
+receiver profile changes are not sent because they can interrupt other listeners. **Find This Station Elsewhere**
 (Ctrl+Alt+Shift+6) takes a station name or a frequency and tells you, one
 sentence each, which receivers you have already allowed hear it best. It looks
 at one receiver at a time, never connects to stay, and is off in Safe Mode.

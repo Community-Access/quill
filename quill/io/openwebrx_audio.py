@@ -26,7 +26,8 @@ Protocol facts come from the public ``jketterl/openwebrx`` source
   little-endian 16-bit PCM at the ``output_rate`` the client asked for when the
   server's ``audio_compression`` is ``none``; and that the S-meter is in dB
   relative to the receiver's own full scale, not dBm.  A server that sends
-  ADPCM audio is refused with a sentence rather than guessed at.
+  ADPCM audio uses the synchronized IMA stream framing documented in the public
+  OpenWebRX AudioEngine.js client (read 2026-12-22); no real receiver tested.
 
 A receiver covers only the slice of spectrum its current *profile* streams
 (``center_freq`` plus or minus half of ``samp_rate``).  Radio never switches a
@@ -46,6 +47,7 @@ import json
 import math
 import queue
 import threading
+import struct
 import time
 from collections.abc import Iterator
 from decimal import Decimal
@@ -88,6 +90,46 @@ class OpenWebRxAudioError(ReceiverAudioError):
     code = "QUILL-IO-RADIO-OPENWEBRX-AUDIO"
 
 
+class _SynchronizedAdpcm:
+    """Decode OpenWebRX IMA ADPCM with periodic SYNC + little-endian state.
+
+    Wire reference: jketterl/openwebrx, htdocs/lib/AudioEngine.js,
+    decodeWithSync. Exactly 1001 compressed bytes follow each state header.
+    Keep bounded partial-header state across WebSocket frame boundaries.
+    """
+
+    def __init__(self) -> None:
+        self._codec = _kiwi.ImaAdpcmDecoder()
+        self._pending = bytearray()
+        self._remaining = 0
+
+    def decode(self, data: bytes) -> bytes:
+        self._pending.extend(data)
+        result = bytearray()
+        while self._pending:
+            if self._remaining:
+                size = min(self._remaining, len(self._pending))
+                result.extend(self._codec.decode(bytes(self._pending[:size])))
+                del self._pending[:size]
+                self._remaining -= size
+                continue
+            start = self._pending.find(b"SYNC")
+            if start < 0:
+                self._pending[:] = self._pending[-3:]
+                break
+            if start:
+                del self._pending[:start]
+            if len(self._pending) < 8:
+                break
+            index, predictor = struct.unpack_from("<hh", self._pending, 4)
+            del self._pending[:8]
+            if not 0 <= index <= 88:
+                continue
+            self._codec.index, self._codec.prev = index, predictor
+            self._remaining = 1001
+        return bytes(result)
+
+
 class OwrxConnection:
     """One tuned OpenWebRX audio session with a reader thread."""
 
@@ -118,6 +160,8 @@ class OwrxConnection:
         self.center_hz: int | None = None
         self.span_hz: int | None = None
         self._started = False
+        self._compression = "none"
+        self._adpcm = _SynchronizedAdpcm()
         self._thread: threading.Thread | None = None
 
     # -- opening ----------------------------------------------------------
@@ -241,16 +285,19 @@ class OwrxConnection:
 
     def _on_config(self, config: dict[str, Any]) -> None:
         compression = str(config.get("audio_compression") or "none").lower()
-        if compression != "none":
+        if compression not in {"none", "adpcm"}:
             self.problem = (
                 "This receiver sends compressed audio that Radio cannot play yet. "
                 "Open its website to listen."
             )
             return
+        if compression != self._compression:
+            self._compression = compression
+            self._adpcm = _SynchronizedAdpcm()
         try:
             center = int(float(config["center_freq"]))
             span = int(float(config["samp_rate"]))
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             return
         if span <= 0 or center < 0:
             return
@@ -262,7 +309,7 @@ class OwrxConnection:
             # No frequency asked for: begin where the receiver itself begins.
             try:
                 start = int(float(config.get("start_freq", center)))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 start = center
             self.freq_mhz = Decimal(start) / 1_000_000
         refusal = self._coverage_refusal(self.freq_mhz)
@@ -288,13 +335,15 @@ class OwrxConnection:
         if len(frame) < 2 or len(frame) > _MAX_FRAME or frame[0] != 0x02:
             return  # spectrum, secondary and HD audio are not for a listener here
         body = frame[1:]
-        even = len(body) - (len(body) % 2)
-        pcm = body[:even]  # little-endian int16 (unverified); passed through as is
+        if self._compression == "adpcm":
+            pcm = self._adpcm.decode(body)
+        else:
+            pcm = body[:len(body) - (len(body) % 2)]
+        if not pcm:
+            return
         with self._cond:
             self.frames += 1
             self._cond.notify_all()
-        if not pcm:
-            return
         try:
             self._audio.put_nowait(pcm)
         except queue.Full:

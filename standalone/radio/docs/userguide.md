@@ -3763,8 +3763,8 @@ Radio never switches the receiver's profile, because that would change what ever
 other listener hears. The modes are AM, USB, LSB, CW and narrow FM, and the
 signal figure is in dB on the receiver's own scale, not dBm, so it is not
 comparable with a Kiwi's. A full receiver, a receiver with no radio attached, or
-one that sends compressed audio Radio cannot play each get one plain sentence and
-nothing plays. This was written against OpenWebRX's public source and a built-in
+one that sends unsupported compressed audio each get one plain sentence and
+nothing plays. Radio also supports synchronized IMA ADPCM compressed audio. This was written against OpenWebRX's public source and a built-in
 test receiver, and has not been checked against a live one.
 
 **WebSDR.** Radio cannot play WebSDR receivers, because the WebSDR audio
@@ -3784,6 +3784,12 @@ uses the connection you already have: it opens no other connection and sends one
 tune every two seconds at most. **Stop Scan** (Ctrl+Alt+Shift+5), or any tuning
 key you press, ends it. It never scans an FM-DX receiver, because an FM-DX tuner
 is shared by everyone listening.
+
+**Scan Band.** In the same Receiver Dial submenu, choose Scan Band to move
+upward from the current frequency using the current mode's tuning step, with
+the same two-second dwell and 32-position cap. It never wraps at a band edge.
+If no strong signal is found, choose Scan Band again to continue from the last
+successful tune. Stop Scan or a manual tune ends the sweep.
 
 **Find This Station Elsewhere.** **Station > Receiver Dial > Find This Station
 Elsewhere** (Ctrl+Alt+Shift+6) asks for a station name you saved as a preset, or a
