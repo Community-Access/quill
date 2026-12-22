@@ -85,6 +85,7 @@
     "lxml",
     "mutagen",
     "nacl",
+    "olefile",
     "pil",
     "pillow",
     "pillow-heif",

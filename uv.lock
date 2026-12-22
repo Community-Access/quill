@@ -5729,6 +5729,7 @@ dependencies = [
     { name = "defusedxml" },
     { name = "feedparser" },
     { name = "lxml" },
+    { name = "olefile" },
     { name = "platform-utils" },
     { name = "pygments" },
     { name = "python-docx" },
@@ -5825,7 +5826,6 @@ nemotron = [
     { name = "sherpa-onnx" },
 ]
 ocr = [
-    { name = "olefile" },
     { name = "onnxruntime", version = "1.32.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32'" },
     { name = "opencv-python-headless", marker = "sys_platform == 'win32'" },
     { name = "openvino", marker = "sys_platform == 'win32'" },
@@ -5880,7 +5880,6 @@ runtime = [
     { name = "microsoft-copilot-sdk" },
     { name = "mutagen" },
     { name = "numpy" },
-    { name = "olefile" },
     { name = "onnxruntime", version = "1.32.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32'" },
     { name = "opencv-python-headless", marker = "sys_platform == 'win32'" },
     { name = "openpyxl" },
@@ -6030,8 +6029,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'live-dictation'", specifier = ">=2.5.1" },
     { name = "numpy", marker = "extra == 'nemotron'", specifier = ">=2.5.3" },
     { name = "numpy", marker = "extra == 'runtime'", specifier = ">=2.5.1" },
-    { name = "olefile", marker = "extra == 'ocr'", specifier = "==0.47" },
-    { name = "olefile", marker = "extra == 'runtime'", specifier = "==0.47" },
+    { name = "olefile", specifier = "==0.47" },
     { name = "onnxruntime", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "==1.32.0" },
     { name = "onnxruntime", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "==1.32.0" },
     { name = "openai-agents", marker = "extra == 'ai-openai'", specifier = ">=0.22.3" },

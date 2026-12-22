@@ -93,6 +93,7 @@
     "nacl",
     "numpy",
     "numpy.libs",
+    "olefile",
     "openpyxl",
     "pdfminer",
     "pdfminer-six",

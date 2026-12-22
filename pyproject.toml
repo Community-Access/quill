@@ -54,6 +54,10 @@ dependencies = [
     "tzdata>=2026.4",
     # Native .docx reading/writing without requiring Pandoc.
     "python-docx>=1.2.0",
+    # Kurzweil .kes import (quill/io/scanning/compound_file.py): a .kes is an
+    # OLE/CFB container, read with the standard BSD-licensed parser rather than
+    # another reader's CFB code. Pure Python, about 100 KB; every app ships it.
+    "olefile==0.47",
     # python-docx pulls lxml in. lxml 6.2.1 was published as a source archive only
     # (no Windows wheel for Python 3.14), so every Windows install had to compile it
     # and failed; 2026-11-29 that broke CI for every open pull request. Skip it.
@@ -281,10 +285,6 @@ ocr = [
     # The QR code in Scan's Receive from phone window, so a phone camera can open
     # the address instead of typing it. Pure Python, BSD-3-Clause, no service.
     "segno==1.6.6",
-    # Kurzweil .kes import in Scan (quill/io/scanning/compound_file.py): a .kes is
-    # an OLE/CFB container, read with the standard BSD-licensed parser rather than
-    # another reader's CFB code. The import is guarded, so only .kes needs it.
-    "olefile==0.47",
     # Barcodes and QR codes on a scanned page (quill/io/scanning/barcodes.py).
     # Apache-2.0, offline; the import is guarded, so a page reads without it.
     "zxing-cpp==3.2.1",

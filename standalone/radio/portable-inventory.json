@@ -86,6 +86,7 @@
     "libx265-217.dll",
     "lxml",
     "nacl",
+    "olefile",
     "pil",
     "pillow",
     "pillow-heif",
