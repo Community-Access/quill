@@ -24,7 +24,9 @@ everything it had is part of 1.0.0, along with everything below.
 - Advanced per-track Auphonic beta controls expose supported filtering, noise,
   breath and hum settings, loop/trim and keep-offset. Multi-edit keeps untouched
   settings. Account and production displays distinguish unreported credits and
-  status; short or untrusted result downloads are refused.
+  status; short or untrusted result downloads are refused. The selected-track
+  preview plays a short local sample, including approximate gain and pan,
+  without touching source files or using credits.
 
 ### Added in the latest testing build (2026-12-21)
 

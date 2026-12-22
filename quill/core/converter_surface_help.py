@@ -156,6 +156,11 @@ PURPOSES: dict[str, str] = {
         "computer, uploaded and processed with your settings. Upload Samples and "
         "Audition starts it; Cancel sends nothing."
     ),
+    "Preview Selected Tracks": (
+        "Hear up to fifteen seconds of the selected tracks only, with a local approximation "
+        "of their gain and pan. Nothing is uploaded or saved. Play and Stop control the sample. "
+        "It does not reproduce Auphonic, sync, ducking or final mix loudness."
+    ),
     "Auphonic Audition": (
         "Watch an audition prepare, upload, process and download, then press Play to "
         "hear the result and Stop to stop it. Return to Settings closes this and "

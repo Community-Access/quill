@@ -365,7 +365,13 @@ class AuphonicTracksDialog(wx.Dialog):
         )
         row.Add(self._settings, 0, wx.RIGHT, 6)
         row.Add(self._mix, 0, wx.RIGHT, 6)
-        row.Add(self._local, 0)
+        row.Add(self._local, 0, wx.RIGHT, 6)
+        self._preview = wx.Button(self, label="&Preview Selected Tracks...")
+        self._preview.SetHelpText(
+            "Hear the selected tracks only, with a short local approximation of gain and pan. "
+            "No account or upload."
+        )
+        row.Add(self._preview, 0)
         root.Add(row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         root.Add(wx.StaticText(self, label="Summary of the mi&x:"), 0, wx.LEFT, 8)
@@ -404,6 +410,7 @@ class AuphonicTracksDialog(wx.Dialog):
         self._settings.Bind(wx.EVT_BUTTON, lambda _e: self.edit_settings())
         self._mix.Bind(wx.EVT_BUTTON, lambda _e: self.edit_mix())
         self._local.Bind(wx.EVT_BUTTON, lambda _e: self.mix_locally())
+        self._preview.Bind(wx.EVT_BUTTON, lambda _e: self.preview_tracks())
         self._list.Bind(wx.EVT_KEY_DOWN, self._on_key)
         self._list.Bind(wx.EVT_LISTBOX, lambda _e: self._sync())
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
@@ -556,6 +563,18 @@ class AuphonicTracksDialog(wx.Dialog):
             show_modal=self._show_modal,
             refuse=self._refuse,
             announce=self._announce,
+        )
+
+    def preview_tracks(self) -> None:
+        from quill.ui.converter_auphonic_local_preview import open_preview
+
+        open_preview(
+            self,
+            self._editor,
+            self.selection(),
+            show_modal=self._show_modal,
+            announce=self._announce,
+            refuse=self._refuse,
         )
 
     def _run(self, dialog: wx.Dialog, title: str) -> int:

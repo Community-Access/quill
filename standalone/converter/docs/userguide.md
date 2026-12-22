@@ -1314,6 +1314,12 @@ more than one track with Control+Arrow and Control+Space.
   **only the settings you change are applied to all of the selected tracks**.
   A setting you leave alone keeps each track's own value, so editing three
   tracks at once never flattens two of them to the first one's.
+- **Preview Selected Tracks...** (Alt+P). Select one track to hear it alone,
+  or several to hear together and mute the others. **Play** prepares up to
+  fifteen seconds of local sound with the selected gain, pan and approximate
+  local effects. **Stop** ends preparation or playback. Nothing is sent or
+  retained, and no source is changed. This does not reproduce Auphonic
+  processing, start offsets, sync, ducking or final mix loudness.
 - **Final Mix Settings...** (Alt+M). What belongs to the whole mix: **Even out
   the levels**, **Normalize loudness**, **Loudness measurement** (program,
   dialogue or RMS), **Loudness target**, **Peak limit**, **Dual mono** and
