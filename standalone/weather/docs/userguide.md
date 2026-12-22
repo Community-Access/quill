@@ -3,13 +3,28 @@
 Quill Weather is a small, standalone, screen-reader-first weather app. It reads
 you the weather for the places you save, and it watches those places for official
 weather alerts and speaks each new one as it is issued, even while the window is
-hidden in the system tray. This guide is for Quill Weather 3.1.0, published on
-14 December 2026.
+hidden in the system tray. This guide covers Quill Weather 3.2.0.
 
 The first half of this guide covers the app itself: its window, the tray, how
 monitoring and alert choices work, its menus, help and updates. The second half,
 "Weather features -- full reference", covers each weather feature in detail. Quill
 Radio carries the same Weather menu, so the features behave the same there.
+
+## What's new in 3.2
+
+- **Browse Weather Alerts** by region or by searching for a place. Filter by
+  severity, hazard category, event, area, or issuer, save filter defaults, open a
+  hazard digest, and read or copy the official warning and instructions.
+- **Browse Countries** offers bundled cities in Add Location. Duplicate saved
+  places are detected, and **Move This Place Earlier** and **Move This Place
+  Later** save a new order while keeping your current place selected.
+- **Compact Report** applies to hourly and daily outlooks, Weather Center
+  details, past-date reports and copies, and Weather Around Me.
+- Missing wind speed, incomplete precipitation coverage, and unavailable alert
+  data have distinct messages. The alert browser identifies the source and check
+  time and labels earlier results retained after a failed refresh.
+
+See the [3.2.0 release notes](release-notes-3.2.html) for a full walkthrough.
 
 ## What's new in 3.1
 
@@ -144,6 +159,29 @@ The main window is the weather itself. From top to bottom it holds:
 Every command is on the menu bar: **File**, **Places**, **Weather**, **View**,
 **Options**, **AI**, **Help** and **Window**. Alt plus the underlined letter
 opens each.
+
+## Browse Weather Alerts
+
+Choose **Browse Weather Alerts...** from the Weather menu or Command Palette.
+Select all National Weather Service areas, a U.S. state or territory, Canada,
+a MeteoAlarm country, Norway, or **Search for a place**. Place search accepts a
+city, postal code, address, named place, forecast zone, or coordinates. If
+several matches come back, choose the intended place before checking alerts.
+
+Select **Load Alerts** to check that scope. The status gives the source, the
+checked time and any coverage or provider problem. On a failed refresh, the
+browser labels earlier results with the time of their last check.
+
+Filter by severity, hazard type, or words in the hazard, affected area,
+headline, or issuer. **Hazard Summary** counts alerts by hazard and lists the
+earliest known end. Press Enter on a result or use **Open Full Alert** to read
+and copy the issuer's alert and instructions. For MeteoAlarm, the browser fetches
+the full alert when opened and labels cases where only the summary is available.
+**Save Filters as Default** remembers browser filters between sessions.
+Alert Choices still controls what your monitor delivers.
+
+**Browse Countries** in Add Location uses the bundled city list. Pick a
+country, then select a city to save. Use the regular search for other places.
 
 ## The weather report and the Places menu
 
@@ -294,6 +332,9 @@ The **Places** menu (Alt+P) holds:
 - **Refresh** (F5) -- fetches the weather again and says the short sentence;
 - **Make This the Primary Place** (Ctrl+Alt+Shift+Home) -- says "Denver is now
   your primary place. Quick Weather follows it.";
+- **Move This Place Earlier** and **Move This Place Later** save the order
+  used by the Location list and the next and previous place commands.
+  The location you are reading stays selected.
 - **Remove This Place...** (Ctrl+Shift+Del, or Delete in Location) -- asks
   first, and No is the default;
 - **Open in Weather Center...** (Ctrl+Shift+C) -- the same weather as lists,

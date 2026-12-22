@@ -28,6 +28,11 @@ def register_weather_commands(host: Any) -> None:
             "Weather: Active Alerts...",
             lambda: host.open_weather_center(focus_alerts=True),
         ),
+        (
+            "weather.alert_browser",
+            "Weather: Browse Weather Alerts...",
+            host.open_weather_alert_browser,
+        ),
         ("weather.add_location", "Weather: Add Location...", host.open_weather_add_location),
         ("weather.settings", "Weather: Settings...", host.open_weather_settings),
         ("weather.test_alert", "Weather: Test Alert", host.weather_test_alert),

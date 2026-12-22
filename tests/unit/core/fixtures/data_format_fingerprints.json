@@ -1933,6 +1933,9 @@
             "report_fields": "list[str]",
             "report_style": "str",
             "history_years": "int",
+            "alert_browser_severity": "str",
+            "alert_browser_hazard": "str",
+            "alert_browser_filter": "str",
             "alert_severity_floor": "str",
             "muted_events": "list[str]",
             "announce_alert_count_on_open": "bool",
@@ -1952,7 +1955,7 @@
             "suggest_location_ask_first": "bool"
           }
         },
-        "function:quill.core.weather.settings:save_settings": "sha256:939a5a15ebc05b38"
+        "function:quill.core.weather.settings:save_settings": "sha256:381ee71c587b2cbe"
       },
       "classification": "additive, compatible",
       "note": ""

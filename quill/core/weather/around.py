@@ -91,7 +91,7 @@ def request_url(latitude: float, longitude: float) -> tuple[str, int]:
 
 def _num(block: dict[str, Any], key: str) -> float | None:
     value = block.get(key)
-    if isinstance(value, int | float) and not isinstance(value, bool):
+    if isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value):
         return float(value)
     return None
 
@@ -106,12 +106,16 @@ def parse(data: Any, latitude: float, longitude: float) -> list[Sample]:
         if not isinstance(current, dict):
             continue
         code = _num(current, "weather_code")
+        precipitation = _num(current, "precipitation")
+        snowfall = _num(current, "snowfall")
+        if code is None and (precipitation is None or snowfall is None):
+            continue
         samples.append(
             Sample(
                 bearing=spot[0],
                 km=spot[1],
-                precipitation=_num(current, "precipitation") or 0.0,
-                snowfall=_num(current, "snowfall") or 0.0,
+                precipitation=precipitation or 0.0,
+                snowfall=snowfall or 0.0,
                 code=round(code) if code is not None else None,
                 wind_kmh=_num(current, "wind_speed_10m"),
                 wind_from=_num(current, "wind_direction_10m"),
@@ -159,13 +163,18 @@ def distance_words(km: float, metric: bool) -> str:
     return f"{round(km)} kilometres" if metric else f"{round(km / 1.609344 / 5) * 5} miles"
 
 
-def describe(samples: list[Sample], *, metric: bool = False) -> list[str]:
+def describe(samples: list[Sample], *, metric: bool = False, compact: bool = False) -> list[str]:
     """The report's lines: here first, then each direction's nearest wet point,
     the ones heading this way first."""
+    if not samples:
+        return ["Nearby precipitation data is unavailable."]
+    partial = len(samples) < 1 + len(RINGS_KM) * len(BEARINGS)
     here = next((s for s in samples if s.bearing is None), None)
     lines: list[str] = []
     if here is not None:
         lines.append(f"{_what(here)} here now." if here.wet else "Dry here now.")
+    else:
+        lines.append("Precipitation at this location is unavailable.")
     nearest: dict[float, Sample] = {}
     for s in samples:
         if s.bearing is None or not s.wet:
@@ -174,7 +183,10 @@ def describe(samples: list[Sample], *, metric: bool = False) -> list[str]:
             nearest[s.bearing] = s
     if not nearest:
         reach = distance_words(max(RINGS_KM), metric)
-        lines.append(f"No rain or snow within about {reach} in any direction.")
+        if partial:
+            lines.append("No rain or snow in the available samples. Coverage is incomplete.")
+        else:
+            lines.append(f"No rain or snow within about {reach} in any direction.")
         return lines
     found = sorted(
         nearest.values(), key=lambda s: (movement(s) != "moving toward you", s.km, s.bearing)
@@ -182,9 +194,21 @@ def describe(samples: list[Sample], *, metric: bool = False) -> list[str]:
     for s in found:
         line = f"{_what(s)} {distance_words(s.km, metric)} {compass_name(s.bearing or 0)}"
         moving = movement(s)
-        lines.append(f"{line}, {moving}." if moving else f"{line}.")
+        if compact:
+            direction = compass_name(s.bearing or 0).capitalize()
+            lines.extend([
+                direction,
+                f"Precipitation: {_what(s)}",
+                f"Distance: {distance_words(s.km, metric)}",
+            ])
+            if moving:
+                lines.append(f"Movement: {moving}")
+        else:
+            lines.append(f"{line}, {moving}." if moving else f"{line}.")
     dry = [compass_name(b) for b in BEARINGS if b not in nearest]
-    if len(dry) >= 4:
+    if partial:
+        lines.append("Nearby precipitation coverage is incomplete.")
+    elif len(dry) >= 4:
         lines.append("Dry in every other direction.")  # a long list buries the news
     elif dry:
         named = dry[0] if len(dry) == 1 else f"{', '.join(dry[:-1])} and {dry[-1]}"

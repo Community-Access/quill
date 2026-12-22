@@ -34,6 +34,19 @@ class WeatherLocationStore:
             for loc in self.locations
         )
 
+    def contains_location(self, location: WeatherLocation) -> bool:
+        """Match a point or zone without mistaking a zone centroid for a point."""
+        return any(
+            (loc.zone_id.casefold() == location.zone_id.casefold())
+            if location.zone_id
+            else (
+                not loc.zone_id
+                and abs(loc.latitude - location.latitude) < 1e-4
+                and abs(loc.longitude - location.longitude) < 1e-4
+            )
+            for loc in self.locations
+        )
+
     def add(self, location: WeatherLocation, *, make_primary: bool = False) -> WeatherLocation:
         """Append a location (assigning an id if it lacks one). The first
         location added always becomes primary; others only on request."""

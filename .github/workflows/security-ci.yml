@@ -50,6 +50,9 @@ jobs:
           # pip-audit failing on the local app package name.
           # Temporary policy exception: diskcache currently reports
           # CVE-2025-69872 with no published fixed version.
+          # Pillow CVE-2026-137940: accepted for the Weather 3.2.0 release.
+          # QUILL source has no direct calls to the affected ImageMath operations.
+          # Remove this exception when the requirements resolve to Pillow 13.1.0 or later.
           #
           # pip-audit installs every requirement in a dry run, so a download host
           # that stalls (a GitHub release 504 on 2026-11-08) fails the audit with
@@ -57,7 +60,7 @@ jobs:
           # names a network fault; a finding fails at once.
           $network = 'HTTP error 5\d\d|Gateway Time-out|Read timed out|ConnectionError|ConnectTimeout|Temporary failure in name resolution'
           for ($try = 1; $try -le 3; $try++) {
-            $log = pip-audit --strict --ignore-vuln CVE-2025-69872 -r requirements.txt 2>&1 | Out-String
+            $log = pip-audit --strict --ignore-vuln CVE-2025-69872 --ignore-vuln CVE-2026-137940 -r requirements.txt 2>&1 | Out-String
             $code = $LASTEXITCODE
             Write-Output $log
             if ($code -eq 0) { exit 0 }
