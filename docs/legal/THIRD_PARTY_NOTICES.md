@@ -843,7 +843,7 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 
 - **What it is:** Reads PDF structure.
 - **Included in:** Every product in the family.
-- **Version:** 6.21.2
+- **Version:** 7.2.0
 - **Licence:** BSD-3-Clause
 - **Copyright:** Copyright (c) 2006-2008, Mathieu Fenniak; pypdf contributors
 - **Upstream:** https://github.com/py-pdf/pypdf

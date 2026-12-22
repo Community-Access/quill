@@ -1,6 +1,6 @@
 # Add to a Quill development environment with the ui and ocr extras.
 mcp==1.30.0
-pypdf==6.21.4
+pypdf==7.2.0
 pypdfium2==5.13.0
 openpyxl>=3.1
 # Install the native PageScan wheel separately for hardware acquisition.
