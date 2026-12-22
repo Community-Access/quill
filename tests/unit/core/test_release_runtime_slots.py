@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from quill.core import runtime_cli, runtime_refs
+from quill.core import runtime_cli, runtime_reclaim, runtime_refs
 from quill.core.app_version import read_marker_value, runtime_slot
 from quill.core.self_update import build_apply_update_script
 from quill.core.updater.channels import ChannelState
@@ -112,6 +112,9 @@ def test_refs_by_slot_keep_an_older_apps_stable_folder(tmp_path: Path) -> None:
 
 def test_the_last_app_leaving_a_beta_slot_frees_it(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(runtime_cli, "_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(
+        runtime_reclaim, "scan_installs", lambda: runtime_reclaim.InstallScan([], False)
+    )
     runtime_refs.register(tmp_path, "radio", "3.13-beta")
     runtime_refs.register(tmp_path, "quilllite", "3.13")
     assert runtime_cli.main(["unregister", "radio", "3.13-beta"]) == 10

@@ -395,6 +395,98 @@ end;
 var
   gUninstallSlot: string;
 
+// -- what the app left running and at logon (#5101) ------------------------
+//
+// THE REBOOT BUG. An app's own "start with Windows" option writes an HKCU Run
+// value (radio_startup.py and its siblings); no installer ever wrote it, so
+// no uninstaller removed it. And a running tray app keeps its launcher open
+// (launcher.c waits on the child), so the per-user uninstall -- which has no
+// Restart Manager and cannot queue reboot deletes -- left the launcher
+// behind while this fragment, below, deleted the runtime. At the next logon
+// the Run value started the orphaned launcher, which said "The QuillVille
+// Runtime is missing". So, before any file goes: close what runs from {app}
+// (asking first, unless silent), and remove the Run value that points here.
+#ifndef AppRunValue
+  #if AppRefId == "radio"
+    #define AppRunValue "QuillRadio"
+  #elif AppRefId == "cast"
+    #define AppRunValue "QuillCast"
+  #elif AppRefId == "weather"
+    #define AppRunValue "QuillWeather"
+  #elif AppRefId == "inkwell"
+    #define AppRunValue "QuillInkwell"
+  #elif AppRefId == "transcribe"
+    #define AppRunValue "QuillTranscribe"
+  #elif AppRefId == "quillville"
+    #define AppRunValue "QuillVille"
+  #else
+    #define AppRunValue ""
+  #endif
+#endif
+
+const
+  QuillRunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+
+function AppProcessScript(Stop: Boolean): string;
+var
+  AppDir: string;
+begin
+  // Every process whose program is inside {app}, and the runtime process
+  // each one started. Matched by full path, never by name, so a portable
+  // copy elsewhere is not touched. The exit code is how many were found.
+  AppDir := AddBackslash(ExpandConstant('{app}'));
+  StringChangeEx(AppDir, '''', '''''', True);
+  Result := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "' +
+    '$a=''' + AppDir + '''; $all=@(Get-CimInstance Win32_Process); ' +
+    '$own=@($all | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($a, [StringComparison]::OrdinalIgnoreCase) -and $_.Name -notlike ''unins*'' }); ' +
+    '$ids=@($own | ForEach-Object { $_.ProcessId }); ' +
+    '$kids=@($all | Where-Object { $ids -contains $_.ParentProcessId } | ForEach-Object { $_.ProcessId }); ';
+  if Stop then
+    Result := Result + '($kids + $ids) | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }; Start-Sleep -Milliseconds 500; ';
+  Result := Result + 'exit [Math]::Min($own.Count, 100)"';
+end;
+
+procedure StopRunningApp();
+var
+  Found: Integer;
+begin
+  if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), AppProcessScript(False),
+              '', SW_HIDE, ewWaitUntilTerminated, Found) then
+    exit;
+  if Found <= 0 then
+    exit;
+  if not UninstallSilent() then
+    if MsgBox('{#SetupSetting("AppName")} is still running. It has to close before it can be removed.' + #13#10#13#10 +
+              'Close it now? Anything not saved in it will be lost.' + #13#10#13#10 +
+              'Choose No to close it yourself first; files that are still in use are left behind.',
+              mbConfirmation, MB_YESNO) <> IDYES then
+      exit;
+  Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), AppProcessScript(True),
+       '', SW_HIDE, ewWaitUntilTerminated, Found);
+end;
+
+procedure RemoveStartupEntries();
+var
+  Names: TArrayOfString;
+  I: Integer;
+  Data, AppDir, RuntimeRoot: string;
+begin
+  // A Run value that starts a program inside {app}, whatever its name; and
+  // this app's own value when it starts the shared runtime instead (the
+  // interpreter form app_command writes when no launcher is known). A value
+  // pointing anywhere else -- a portable copy -- is left alone.
+  AppDir := Lowercase(AddBackslash(ExpandConstant('{app}')));
+  RuntimeRoot := Lowercase(ExpandConstant('{localappdata}\QuillVille\Runtime\'));
+  if not RegGetValueNames(HKCU, QuillRunKey, Names) then
+    exit;
+  for I := 0 to GetArrayLength(Names) - 1 do
+    if RegQueryStringValue(HKCU, QuillRunKey, Names[I], Data) then
+      if (Pos(AppDir, Lowercase(Data)) > 0) or
+         (('{#AppRunValue}' <> '') and (CompareText(Names[I], '{#AppRunValue}') = 0) and
+          (Pos(RuntimeRoot, Lowercase(Data)) > 0)) then
+        RegDeleteValue(HKCU, QuillRunKey, Names[I]);
+end;
+
 function UninstallRuntimeDir(): string;
 begin
   Result := ExpandConstant('{localappdata}\QuillVille\Runtime') + '\' + gUninstallSlot;
@@ -406,6 +498,8 @@ var
 begin
   if CurUninstallStep = usUninstall then
   begin
+    StopRunningApp();
+    RemoveStartupEntries();
     gUninstallSlot := GetIniString('runtime', 'slot', RuntimeMajor(),
                                    ExpandConstant('{app}\quill-app-version.ini'));
     if gUninstallSlot = '' then

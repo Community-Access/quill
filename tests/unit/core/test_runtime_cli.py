@@ -4,13 +4,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from quill.core import runtime_cli, runtime_refs
+from quill.core import runtime_cli, runtime_reclaim, runtime_refs
 
 
 def _point_data_dir(monkeypatch, tmp_path: Path) -> None:
     import quill.core.paths as paths
 
     monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path)
+    # No installed apps on this pretend machine unless a test adds some.
+    monkeypatch.setattr(
+        runtime_reclaim, "scan_installs", lambda: runtime_reclaim.InstallScan([], False)
+    )
 
 
 def test_register_records_the_ref(monkeypatch, tmp_path: Path) -> None:
@@ -24,6 +28,50 @@ def test_unregister_last_app_signals_removable(monkeypatch, tmp_path: Path) -> N
     runtime_cli.main(["register", "radio", "3.13.1"])
     # Only app on this runtime -> exit 10 tells the installer it may delete it.
     assert runtime_cli.main(["unregister", "radio", "3.13.1"]) == 10
+
+
+def _installed_app(tmp_path: Path, name: str, slot: str | None) -> Path:
+    app = tmp_path / "Programs" / name
+    app.mkdir(parents=True)
+    text = "[app]\nversion=1.0.0\n"
+    if slot is not None:
+        text += f"[runtime]\nslot={slot}\n"
+    (app / "quill-app-version.ini").write_text(text, encoding="utf-8")
+    return app
+
+
+def test_unregister_keeps_a_slot_an_installed_app_names(monkeypatch, tmp_path: Path) -> None:
+    # #5101: Weather never registered (or lost its ref), but its ini says 3.14.
+    # Removing Radio must not take the runtime out from under it.
+    _point_data_dir(monkeypatch, tmp_path)
+    weather = _installed_app(tmp_path, "Quill Weather", "3.14")
+    monkeypatch.setattr(
+        runtime_reclaim, "scan_installs", lambda: runtime_reclaim.InstallScan([weather], False)
+    )
+    runtime_cli.main(["register", "radio", "3.14"])
+    assert runtime_cli.main(["unregister", "radio", "3.14"]) == 0
+
+
+def test_unregister_keeps_stable_for_an_ini_without_a_slot(monkeypatch, tmp_path: Path) -> None:
+    _point_data_dir(monkeypatch, tmp_path)
+    old = _installed_app(tmp_path, "Old Weather", None)
+    monkeypatch.setattr(
+        runtime_reclaim, "scan_installs", lambda: runtime_reclaim.InstallScan([old], False)
+    )
+    runtime_cli.main(["register", "radio", "3.14"])
+    assert runtime_cli.main(["unregister", "radio", "3.14"]) == 0
+    runtime_cli.main(["register", "radio", "3.14-beta"])
+    assert runtime_cli.main(["unregister", "radio", "3.14-beta"]) == 10
+
+
+def test_unregister_still_frees_a_slot_no_install_names(monkeypatch, tmp_path: Path) -> None:
+    _point_data_dir(monkeypatch, tmp_path)
+    beta = _installed_app(tmp_path, "Beta Cast", "3.14-beta")
+    monkeypatch.setattr(
+        runtime_reclaim, "scan_installs", lambda: runtime_reclaim.InstallScan([beta], False)
+    )
+    runtime_cli.main(["register", "radio", "3.14"])
+    assert runtime_cli.main(["unregister", "radio", "3.14"]) == 10
 
 
 def test_unregister_keeps_runtime_when_others_remain(monkeypatch, tmp_path: Path) -> None:

@@ -152,6 +152,13 @@ Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Co
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillWeather.exe"; IconFilename: "{app}\quill-weather.ico"; AppUserModelID: "CommunityAccess.QuillWeather"; Check: WantsDesktopIcon; Components: main
 
+[UninstallRun]
+; The severe-weather check Quill Weather schedules for itself
+; (quill/platform/windows/scheduled_task.py). Left behind, it starts a
+; program that no longer exists every few minutes (#5101).
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN QuillWeatherAlertCheck /F"; \
+  Flags: runhidden; RunOnceId: "DeleteWeatherAlertTask"
+
 [UninstallDelete]
 ; Remove only Weather's own {app} payload. The shared runtime is left
 ; to the fragment's CurUninstallStepChanged, which deletes it only

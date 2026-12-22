@@ -397,3 +397,45 @@ def test_every_installer_defines_the_macros_it_interpolates() -> None:
         "these installers interpolate a macro nothing defines, so ISCC aborts on "
         f"the first build that compiles them: {problems}"
     )
+
+
+# -- #5101: nothing an app set up for itself may outlive its uninstall -------
+
+
+def _uninstall_step_body() -> str:
+    text = FRAGMENT.read_text(encoding="utf-8")
+    start = text.index("procedure CurUninstallStepChanged")
+    return text[start : text.index("usPostUninstall then", start)]
+
+
+def test_uninstall_closes_the_app_and_drops_its_startup_entry_first() -> None:
+    # A running tray app kept its launcher locked, so the per-user uninstall
+    # left it behind while the runtime was deleted; the app's own Run value
+    # then started it at the next logon: "The QuillVille Runtime is missing".
+    body = _uninstall_step_body()
+    assert "StopRunningApp();" in body
+    assert "RemoveStartupEntries();" in body
+    text = FRAGMENT.read_text(encoding="utf-8")
+    # Matched by full path under {app}, never by image name alone.
+    assert "ExecutablePath.StartsWith($a" in text
+    assert "Software\Microsoft\Windows\CurrentVersion\Run" in text
+
+
+def test_every_startup_value_an_app_writes_is_known_to_the_fragment() -> None:
+    text = FRAGMENT.read_text(encoding="utf-8")
+    windows = REPO / "quill" / "platform" / "windows"
+    for module in ("radio", "cast", "weather", "inkwell", "transcribe", "quillville"):
+        source = (windows / f"{module}_startup.py").read_text(encoding="utf-8")
+        name = re.search(r'^_VALUE_NAME = "([^"]+)"', source, re.M)
+        assert name, module
+        assert f'#define AppRunValue "{name.group(1)}"' in text, module
+
+
+def test_scheduled_tasks_are_deleted_on_uninstall() -> None:
+    for script, task in (
+        ("standalone/weather/installer/quill-weather.iss", "QuillWeatherAlertCheck"),
+        ("standalone/radio/installer/quill-radio.iss", "QuillRadioScheduledRecordingWake"),
+    ):
+        text = (REPO / script).read_text(encoding="utf-8")
+        section = text[text.index("[UninstallRun]") :]
+        assert f"/Delete /TN {task} /F" in section, script
