@@ -79,7 +79,7 @@ def is_denied_target(
     return any(fragment in title for fragment in DENIED_TITLE_FRAGMENTS)
 
 
-#: Applications that need the clipboard route rather than typed keystrokes.
+#: Applications that should offer manual copy rather than typed keystrokes.
 #: Empty by design: rather than guessing which programs misbehave, Inkwell lets
 #: someone add the one that does. ``injection_mode_for`` resolves it.
 DEFAULT_PASTE_PROCESSES: frozenset[str] = frozenset()
@@ -95,8 +95,8 @@ def injection_mode_for(
 
     Typed keystrokes are right almost everywhere and never touch the clipboard.
     A few targets drop synthetic keys, and for those the answer has to be per
-    application rather than a global switch -- otherwise fixing one stubborn app
-    means every other app pays the cost of the clipboard being borrowed.
+    application rather than a global switch -- otherwise one stubborn app
+    would bring up the manual copy prompt for every other app.
     """
     process = process_name.strip().lower()
     if process:

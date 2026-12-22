@@ -13449,9 +13449,10 @@ deny-list): the focused element must accept text -- decided once when a match
 fires, never per keystroke, from a real caret, a known text window class, or UI
 Automation, with &quot;no opinion&quot; meaning yes; a window belonging to an elevated
 process is detected and reported once, because a normal-privilege process never
-sees its keys; and delivery resolves per application, so the clipboard-paste
-route can be enabled for one stubborn program without every other program having
-its clipboard borrowed.
+sees its keys; and delivery resolves per application, so one program can offer
+Copy Replacement or Cancel without changing how any other program receives
+expansions. Neither the original text nor the clipboard changes until you choose
+what to do.
 
 **Undo, on-demand expansion, and survival.** Backspace immediately after an
 expansion restores the abbreviation (expiring after a few seconds, any other

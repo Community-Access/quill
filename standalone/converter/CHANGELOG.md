@@ -20,7 +20,10 @@ published, and everything in it is part of 1.0.0.
 - **Auphonic (beta).** Auphonic is off unless you check **Auphonic (beta)** in
   File > Preferences (Ctrl+,); off, its four Convert menu rows and their keys
   are hidden, and your token, history and waiting work are kept. Anyone who
-  had already used Auphonic here starts with it on.
+  had already used Auphonic here starts with it on. The same Preferences box
+  sets where Auphonic results are saved (the Converter's own folders, beside
+  each original, or a folder you choose) and the largest file uploaded (8 GB
+  unless changed, 1 to 64).
 
 - **Smaller files for speech.** Bit rate in the Advanced section now goes
   down to 32 kbps: 32, 48, 64 and 80 kbps sit below 96, so a voice recording

@@ -21,11 +21,24 @@ everything it had is part of 1.0.0, along with everything below.
 
 ### Added in the latest testing build (2026-12-21)
 
+- **You choose where Auphonic (beta) results are saved, and how large an upload
+  may be.** File > Preferences (Ctrl+,) gains an **Auphonic** box. **Auphonic
+  results are saved** (Alt+R) offers a folder named after each file inside the
+  output folder (as before, and still the default), beside each original file,
+  or a folder you pick with **Choose the Auphonic Results Folder...** (Alt+C).
+  It applies to sound and video results, to work fetched later from Auphonic
+  Work Waiting and Production History, and it is the folder checked before
+  anything is uploaded. Nothing is ever replaced: a taken name is numbered,
+  such as "film (2).mp4". **Auphonic upload limit, in gigabytes** (Alt+U) sets
+  the largest file sent, from 1 to 64; it stays 8 unless you change it, and it
+  is Quill Converter's own guard, not a limit of Auphonic's.
+
 - **Finished files from Studio, Radio and Cast.** QUILL Studio, Quill Radio
   and QUILL Cast each have **Process with Auphonic in Quill Converter...**
   (Alt+Shift+Q), which puts a finished file in this queue. Nothing is
   uploaded by the other app: you still choose **Process with Auphonic** here,
   and the confirmation still asks before every upload.
+
 - **Programme information for Auphonic (beta).** **Tags, Cover and Chapter
   Marks** now holds the author, series or album, a short and a long description,
   an episode number and a website, sent with the production and listed in the

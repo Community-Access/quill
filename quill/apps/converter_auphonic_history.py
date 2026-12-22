@@ -31,6 +31,8 @@ from typing import Any
 
 import wx
 
+from quill.apps import converter_auphonic_storage as storage
+
 _SAFE_MODE = "Processing with Auphonic is unavailable in Safe Mode."
 #: Said if an Auphonic command is reached while Auphonic (beta) is off.
 BETA_OFF = "Auphonic is off. To use it, check Auphonic (beta) in File, Preferences (Ctrl+,)."
@@ -72,13 +74,18 @@ class ConverterAuphonicHistoryMixin:
             remove_entry(store, entry.uuid)
 
         dest = self._history_dest()
+        # Where a production found only in the account would be saved: the
+        # person's own choice (it has no file here to be saved beside).
+        place = storage.place_for(getattr(self, "_settings", None))
         chosen = ask_history(
             self,
             load_history(store),
-            refresh=lambda deliver: start_history_refresh(store, dest, deliver),
+            refresh=lambda deliver: start_history_refresh(store, dest, deliver, place=place),
             open_folder=open_results_folder,
             remove=remove,
-            load_older=lambda offset, deliver: start_load_older(store, dest, offset, deliver),
+            load_older=lambda offset, deliver: start_load_older(
+                store, dest, offset, deliver, place=place
+            ),
             report=lambda entry, deliver: start_report(store, entry, deliver),
             list_files=start_file_list,
             save_file=start_file_save,
@@ -112,7 +119,7 @@ class ConverterAuphonicHistoryMixin:
             token,
             lambda runner: runner.resume([record]),
             f"Downloading {entry.title} again from Auphonic",
-            Path(entry.out_dir).parent,
+            storage.fetched_folder(getattr(self, "_settings", None), [entry.out_dir]),
             door="Convert > Auphonic Production History can try again",
         )
 
@@ -140,7 +147,7 @@ class ConverterAuphonicHistoryMixin:
 # -- wx-free helpers (module level so tests can replace them) ----------------------------
 
 
-def start_history_refresh(store: Path, dest: Path, deliver: Any) -> None:
+def start_history_refresh(store: Path, dest: Path, deliver: Any, *, place: Any = None) -> None:
     """Read the account's productions off the UI thread; ``deliver(entries, words)`` on it.
 
     Only the network read runs on the worker. The merge and the write happen
@@ -168,7 +175,7 @@ def start_history_refresh(store: Path, dest: Path, deliver: Any) -> None:
             # been asked for; this older list must not overwrite what it brings.
             return
         try:
-            entries, words = merge_into_history(store, dest, remote)
+            entries, words = merge_into_history(store, dest, remote, place=place)
         except OSError as error:
             deliver(None, f"Auphonic answered, but the history could not be saved: {error}")
             return
@@ -188,7 +195,9 @@ def start_history_refresh(store: Path, dest: Path, deliver: Any) -> None:
     threading.Thread(target=worker, daemon=True, name="converter-auphonic-history").start()
 
 
-def start_load_older(store: Path, dest: Path, offset: int, deliver: Any) -> None:
+def start_load_older(
+    store: Path, dest: Path, offset: int, deliver: Any, *, place: Any = None
+) -> None:
     """Read the next page of the account's productions (the ones after *offset*).
 
     ``deliver(entries, words, got)`` runs on the UI thread. Like a Refresh, only
@@ -219,7 +228,7 @@ def start_load_older(store: Path, dest: Path, offset: int, deliver: Any) -> None
 
         try:
             entries = load_history(store)
-            _updated, added = merge_remote(entries, list(remote), dest)
+            _updated, added = merge_remote(entries, list(remote), dest, place)
             if added or _updated:
                 save_history(store, entries)
         except OSError as error:
@@ -330,12 +339,14 @@ def start_file_save(choice: Any, target: Path, deliver: Any) -> None:
     threading.Thread(target=worker, daemon=True, name="converter-auphonic-file").start()
 
 
-def merge_into_history(store: Path, dest: Path, remote: list[Any]) -> tuple[list[Any], str]:
+def merge_into_history(
+    store: Path, dest: Path, remote: list[Any], *, place: Any = None
+) -> tuple[list[Any], str]:
     """Merge the account's productions into the history file; returns it and words."""
     from quill.core.publish.auphonic_history import load_history, merge_remote, save_history
 
     entries = load_history(store)
-    updated, added = merge_remote(entries, list(remote), dest)
+    updated, added = merge_remote(entries, list(remote), dest, place)
     if updated or added:
         save_history(store, entries)
     found = f"{len(remote)} recent production{'s' if len(remote) != 1 else ''}"

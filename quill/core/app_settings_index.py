@@ -292,8 +292,8 @@ INKWELL_SETTINGS: tuple[SettingEntry, ...] = (
     ),
     SettingEntry(
         "inkwell.paste",
-        "Insert by pasting (for apps that drop typed text)",
-        description="Borrow the clipboard to insert. Also Options, Ctrl+Alt+P.",
+        "Offer to copy for pasting",
+        description="Offer Copy Replacement or Cancel. Also Options, Ctrl+Alt+P.",
         aliases=("paste", "clipboard", "typing", "injection", "keystrokes"),
     ),
     SettingEntry(

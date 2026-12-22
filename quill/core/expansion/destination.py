@@ -114,6 +114,7 @@ class HeldOffer:
 
     sentence: str
     can_insert: bool
+    copy_replacement: bool = False
 
 
 def failure_reason(result: OperationResult) -> str:
