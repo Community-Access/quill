@@ -14,6 +14,10 @@ on:
       - quill/platform/windows/screen_recorder*.py
       - .github/workflows/capture-package.yml
 
+concurrency:
+  group: capture-package-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 

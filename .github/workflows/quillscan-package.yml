@@ -11,6 +11,10 @@ on:
       - quill/io/picture_metadata.py
       - quill/io/scanning/**
       - .github/workflows/quillscan-package.yml
+concurrency:
+  group: quillscan-package-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:

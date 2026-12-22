@@ -25,6 +25,10 @@ on:
       - ".github/workflows/security-ci.yml"
       - ".github/workflows/pr-ci.yml"
 
+concurrency:
+  group: security-ci-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
   security-events: write
