@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from quill.core.auphonic_handoff import CHORD, RADIO_COMMAND
 from quill.core.radio.dial_tuning import DIAL_KEYS
 from quill.core.radio.song_marks import SONG_MARK_KEYS
 from quill.core.radio.streamsift_keys import STREAMSIFT_KEYS
@@ -338,4 +339,8 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.connect_youtube_account": "Ctrl+Alt+;",
     "radio.disconnect_youtube_account": "Ctrl+Alt+'",
     "tools.quillins_manager": "Ctrl+Alt+]",
+    # Recordings > Process with Auphonic in Quill Converter... (#2189): Q for
+    # Queue. One of the few Alt+Shift letters left on this bar, and the chord
+    # QUILL Studio and QUILL Cast give the same command (rule 2).
+    RADIO_COMMAND: CHORD,
 }

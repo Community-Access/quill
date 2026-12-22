@@ -4533,13 +4533,45 @@ scheduled, none coming up".
 
 The list keeps itself up to date every couple of seconds, without losing your
 place. **Shift+F10** (or the Applications key) on a finished recording offers
-**Play** (Enter), **Open in Folder**, **Split into Songs** (Alt+Shift+T) and
+**Play** (Enter), **Open in Folder**, **Split into Songs** (Alt+Shift+T),
+**Process with Auphonic in Quill Converter...** (Alt+Shift+Q) and
 **Delete...** (Delete), then **Mark for Deleting** and, while anything is
 marked, **Remove N Marked...** and **Clear Marks**. On a recording still being
 made it offers **Stop Recording**. Its menus are **Recordings** (Alt+R, with
-**Split into Songs**, Alt+Shift+T, and **Close**, Ctrl+W), **Station** and
+**Split into Songs**, Alt+Shift+T, **Process with Auphonic in Quill
+Converter...**, Alt+Shift+Q, and **Close**, Ctrl+W), **Station** and
 **Window**. To choose what each row says,
 see "What each row says" in Chapter 14.
+
+#### Send a recording to Quill Converter for Auphonic
+
+Auphonic is an online service that levels and cleans up a recording. Quill
+Converter is the family app that sends files to it, from your own Auphonic
+account. Quill Radio can put a finished recording in Quill Converter's queue
+for you.
+
+1. Press **Ctrl+Shift+R** (**Record > Recordings...**) and select a finished
+   recording. To send several, mark each one with **.** (period).
+2. Press **Alt+Shift+Q**, or choose **Process with Auphonic in Quill
+   Converter...** from the **Recordings** menu or from **Shift+F10**.
+3. Quill Converter opens with the recording in its queue. Quill Radio says
+   "Sent" and the file name, and that nothing has been uploaded.
+4. In Quill Converter, choose **Convert > Process with Auphonic** (Ctrl+Shift+A).
+
+Quill Radio never uploads anything. Quill Converter asks you to confirm
+before every upload, and **Cancel** is the default answer. Marked recordings
+arrive in the order of the list, and the queue keeps that order. It is the
+track order if you choose one multitrack production.
+
+Quill Radio sends nothing and tells you why in these cases:
+
+- **Auphonic (beta)** is off in Quill Converter. To turn it on, open Quill
+  Converter and check **Auphonic (beta)** in **File > Preferences**.
+- Quill Radio is running in Safe Mode.
+- Quill Converter is not installed.
+- The recording is still being made, the file is gone, or Auphonic does not
+  take that kind of file. A raw capture saved as MKA is one example; convert
+  it to WAV or FLAC in Quill Converter first.
 
 #### Transcribe a saved recording
 

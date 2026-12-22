@@ -54,6 +54,7 @@ _TITLE_SOURCE_FILES = (
     "quill/apps/podcasts_file_commands.py",  # Cast's Copy Files and Start from the Beginning
     "quill/apps/radio_receiver_menu.py",  # Radio Receivers, Pinned Listening and Mark Live Moment
     "quill/apps/radio_menu_bar.py",  # Radio's Station menu, including Victor export
+    "quill/apps/studio_auphonic.py",  # Studio's Process with Auphonic in Quill Converter
 )
 
 _APP_DISPLAY = {
