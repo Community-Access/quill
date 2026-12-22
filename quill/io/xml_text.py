@@ -25,37 +25,33 @@ allow, and they are the three that carry meaning in prose, so they stay.
 
 from __future__ import annotations
 
-__all__ = ["count_xml_incompatible", "is_xml_compatible", "strip_xml_incompatible"]
+import re
 
+__all__ = [
+    "count_xml_incompatible",
+    "is_xml_compatible",
+    "mark_xml_incompatible",
+    "strip_xml_incompatible",
+]
 
-def _allowed(char: str) -> bool:
-    """Whether *char* is a character XML 1.0 can represent.
-
-    The production is ``#x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] |
-    [#x10000-#x10FFFF]`` -- so: the three useful control characters, then
-    everything from space up, minus the surrogate block and the two permanently
-    unassigned code points at the end of the BMP.
-    """
-    point = ord(char)
-    if point in (0x09, 0x0A, 0x0D):
-        return True
-    if point < 0x20:
-        return False
-    if 0xD800 <= point <= 0xDFFF:  # unpaired surrogate
-        return False
-    if point in (0xFFFE, 0xFFFF):
-        return False
-    return point <= 0x10FFFF
+# The complement of the XML 1.0 Char production, shared by every output policy.
+# Tab, LF, CR and the entire supplementary planes are legal characters.
+_INCOMPATIBLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 def is_xml_compatible(text: str) -> bool:
     """Whether *text* can be written into an XML document unchanged."""
-    return all(_allowed(char) for char in text)
+    return _INCOMPATIBLE.search(text) is None
 
 
 def count_xml_incompatible(text: str) -> int:
     """How many characters of *text* XML cannot represent."""
-    return sum(1 for char in text if not _allowed(char))
+    return sum(1 for _ in _INCOMPATIBLE.finditer(text))
+
+
+def mark_xml_incompatible(text: str) -> tuple[str, int]:
+    """Substitute U+FFFD so text on either side never joins into new markup."""
+    return _INCOMPATIBLE.subn("\ufffd", text)
 
 
 def strip_xml_incompatible(text: str) -> tuple[str, int]:
@@ -66,7 +62,4 @@ def strip_xml_incompatible(text: str) -> tuple[str, int]:
     silently rewrote somebody's document would be indistinguishable from one
     that did not. The caller says the number.
     """
-    if is_xml_compatible(text):
-        return text, 0
-    kept = [char for char in text if _allowed(char)]
-    return "".join(kept), len(text) - len(kept)
+    return _INCOMPATIBLE.subn("", text)
