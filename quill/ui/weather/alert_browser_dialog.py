@@ -106,12 +106,12 @@ class AlertBrowserDialog:
         load = wx.Button(dialog, label="&Load Alerts")
         load.SetHelpText("Check the selected scope and report when and where the data was checked.")
         root.Add(load, 0, wx.LEFT | wx.BOTTOM, 8)
-        root.Add(wx.StaticText(dialog, label="Check &status"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        root.Add(wx.StaticText(dialog, label="Check status"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._status = wx.TextCtrl(dialog, style=wx.TE_READONLY)
         self._status.SetHelpText(
             "Read the source, checked time, matching count, and any coverage or provider problem."
         )
-        add_control("Check &status", self._status)
+        add_control("Check status", self._status)
         self._status.ChangeValue("Choose a scope and select Load Alerts.")
         root.Add(wx.StaticText(dialog, label="Se&verity"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._severity = wx.Choice(dialog, choices=_SEVERITIES)
