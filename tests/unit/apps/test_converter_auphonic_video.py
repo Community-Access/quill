@@ -170,7 +170,8 @@ def test_a_video_over_the_limit_is_refused_before_anything_is_asked(env, monkeyp
     assert windows.offered == [] and fake.requests == []
     assert host.boxes == [
         "None of the queued files can be sent to Auphonic.\n\n"
-        "film.mp4: it is 5 MB, and Quill Converter sends at most 2 MB in one upload."
+        "film.mp4: it is 5 MB, and Quill Converter sends at most 2 MB in one upload "
+        "(File, Preferences changes that limit)."
     ]
     # In a batch the rest still goes, and the confirmation names the one left out.
     host._entries = [(env["film"], None), (env["talk"], None)]
