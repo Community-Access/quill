@@ -165,7 +165,7 @@ class AlertBrowserDialog:
         self._digest.SetHelpText(
             "Read alert and area counts and the earliest known end for each matching hazard."
         )
-        save = wx.Button(dialog, label="Save &Filters as Default")
+        save = wx.Button(dialog, label="Save Filters as &Default")
         save.SetHelpText("Use these browser filters the next time Weather Alert Browser opens.")
         close = wx.Button(dialog, wx.ID_CANCEL, "Close")
         close.SetHelpText("Close the browser and return to Weather. Escape does the same.")
