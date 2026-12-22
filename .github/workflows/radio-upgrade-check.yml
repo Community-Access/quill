@@ -8,6 +8,10 @@ on:
       - standalone/radio/scripts/verify_windows_coexistence.py
       - tests/unit/scripts/test_radio_windows_coexistence.py
       - standalone/radio/portable-inventory.json
+concurrency:
+  group: radio-upgrade-check-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:
