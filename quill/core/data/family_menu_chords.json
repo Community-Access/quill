@@ -1120,7 +1120,7 @@
   ["a QuillVille app", "ui/lineups/menus.py Paste After", "Ctrl+Alt+V"],
   ["a QuillVille app", "ui/lineups/menus.py Paste Before", "Ctrl+V"],
   ["a QuillVille app", "ui/lineups/menus.py Pause or Resume", "Ctrl+Space"],
-  ["a QuillVille app", "ui/lineups/menus.py Pin or Unpin in View", "Ctrl+Alt+I"],
+  ["a QuillVille app", "ui/lineups/menus.py Pin or Unpin in View", "Ctrl+Alt+Home"],
   ["a QuillVille app", "ui/lineups/menus.py Play", "Ctrl+Enter"],
   ["a QuillVille app", "ui/lineups/menus.py Play Next", "Ctrl+Shift+Enter"],
   ["a QuillVille app", "ui/lineups/menus.py Play This Lineup", "Ctrl+Alt+P"],
