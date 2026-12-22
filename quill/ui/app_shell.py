@@ -879,11 +879,17 @@ class AppShellFrame(
         if not silent_no_update:
             self._announce("Checking for updates")
         prefer_portable = self._running_portable_build()
+        # Builds a portable copy skipped for having only Setup (#4719).
+        setup_only: list[object] = []
         app_prefix = ""
         if app_key:
             from quill.core.companion_install import ASSET_PREFIX
+            from quill.core.release_catalog import BY_KEY
 
-            app_prefix = ASSET_PREFIX.get(app_key, "")
+            # A held app is not offered as a sibling download, but its own check
+            # must still read its own assets, never the editor's releases (#4719).
+            known = BY_KEY.get(app_key)
+            app_prefix = ASSET_PREFIX.get(app_key) or (known.lookup_asset_prefix if known else "")
 
         def _fetch(**_kw: object) -> object:
             # Absorb the task manager's injected kwargs (cancellation_token, ...).
@@ -897,6 +903,7 @@ class AppShellFrame(
                         api_url,
                         prefer_portable=prefer_portable,
                         match_edition=match_edition,
+                        setup_only=setup_only,
                     )
 
                 from quill.core.updater.profiles import PROFILES
@@ -906,7 +913,9 @@ class AppShellFrame(
                     # path only while none is published (release channels).
                     from quill.core.updater.feed_fetch import releases_for_check
 
-                    return releases_for_check(app_key, _legacy, portable=prefer_portable)
+                    return releases_for_check(
+                        app_key, _legacy, portable=prefer_portable, setup_only=setup_only
+                    )
                 return _legacy()
             return fetch_releases(api_url, prefer_portable=prefer_portable)
 
@@ -915,6 +924,7 @@ class AppShellFrame(
                 # The channel decides what may be offered, and the newest by
                 # *version* wins -- never GitHub's list order (release channels).
                 from quill.core.updater.check import evaluate, up_to_date_text
+                from quill.core.updater.preflight import portable_gap_text
 
                 result = evaluate(app_key, current_version, list(releases))
                 for notice in result.notices:
@@ -925,7 +935,10 @@ class AppShellFrame(
                         # A manual check deserves a real dialog, not just a spoken
                         # announcement that's easy to miss over other app noise.
                         self._show_message_box(
-                            up_to_date_text(current_version, result.state, known_app=bool(app_key)),
+                            portable_gap_text(current_version, setup_only, result.state)
+                            or up_to_date_text(
+                                current_version, result.state, known_app=bool(app_key)
+                            ),
                             "Check for Updates",
                             wx.ICON_INFORMATION | wx.OK,
                         )

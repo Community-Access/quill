@@ -511,6 +511,7 @@ def fetch_app_releases(
     *,
     prefer_portable: bool | None = None,
     match_edition: bool = True,
+    setup_only: list[GitHubRelease] | None = None,
 ) -> list[GitHubRelease]:
     """Releases in the shared repo that carry an asset for one specific app,
     newest-first. Each app updates independently from its own assets in the
@@ -520,7 +521,8 @@ def fetch_app_releases(
     no asset for this app is skipped entirely.
 
     ``match_edition=False``: one installer, one portable zip -- see
-    :func:`_app_asset_url`.
+    :func:`_app_asset_url`. *setup_only*, when given, collects each release a
+    portable copy skipped because it has only Setup, so the check can say so.
     """
     api_url = api_url or resolve_releases_api_url()
     if prefer_portable is None:
@@ -536,9 +538,16 @@ def fetch_app_releases(
             prefer_portable=bool(prefer_portable),
             match_edition=match_edition,
         )
-        if not url:
+        sink = releases
+        if not url and setup_only is not None and prefer_portable:
+            # Never offered to a portable copy, only reported (#4719).
+            sink = setup_only
+            url = _app_asset_url(
+                r.get("assets"), app_prefix, prefer_portable=False, match_edition=False
+            )
+        if not url or (sink is setup_only and not url.lower().endswith(".exe")):
             continue
-        releases.append(
+        sink.append(
             GitHubRelease(
                 version=_app_version_from_tag(str(r.get("tag_name") or r.get("name") or "")),
                 download_url=url,
