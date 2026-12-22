@@ -3666,7 +3666,10 @@ does not play or occupy a receiver merely because a row is highlighted.
 Refresh preserves the search and filters and reports failed providers and
 cached-data age. **Open Receiver Website** hands the highlighted receiver
 to the default browser. **Add Manual Receiver** accepts a public HTTPS
-address and keeps it in the session for review.
+address and keeps it in the session for review. Radio also remembers eligible
+public HTTPS receiver listings when you close and reopen the app. It does not
+save credentials, recording data or a tuning permission in the directory.
+Addresses with paths, queries or fragments stay in the session only.
 
 For an FM-DX receiver whose operator allows guest tuning, enter a frequency
 such as `88.1 MHz` or `88100 kHz`, choose the mode, and press **Preview**
@@ -3676,6 +3679,77 @@ reports RDS station name and signal when the receiver provides them.
 Unknown permission and listen-only access cannot tune. FM-DX tuning changes
 may be heard by other listeners, and the operator's time limits and native
 policy still apply.
+
+**Listen inside Radio (FM-DX).** Highlight an FM-DX receiver and press
+**Listen**. The first time you connect to a receiver, Radio asks. The answer
+defaults to **Don't Connect**, and nothing is sent until you choose **Connect**.
+Check **Remember my choice for this receiver** to skip the question for that one
+receiver; every other receiver still asks. The receiver's operator can see your
+internet address while you listen, and may limit listeners or session length.
+Radio never reconnects in a loop: after a drop it tries a small, announced
+number of times and then tells you, so you can pick another receiver. Safe Mode
+makes no receiver connection.
+
+The audio plays through Radio's ordinary player, so pause, volume, Stop,
+recording, Pinned Listening and Mark Live Moment work as they do for a
+station. Radio says the frequency, the station name when the receiver reports
+one, and signal strength.
+
+While the receiver is playing, click in the **Frequency** box and press **Up**
+or **Down** to step by 0.1 MHz, **Page Up** or **Page Down** to step by 1 MHz,
+or **Ctrl+Home** or **Ctrl+End** for the bottom or top of the band. The band
+limits come from the receiver when it states them, otherwise the FM broadcast
+band. Radio waits until you stop pressing the key, sends one tune, and says
+the result once. Type a frequency and press **Apply** to go straight to it.
+A receiver that does not let guests tune still plays, and Radio says so
+instead of sending a tune.
+
+With the window closed, use **Station > Receiver Dial**: **Tune Up**
+(Ctrl+Alt+Shift+Right), **Tune Down** (Ctrl+Alt+Shift+Left), **Big Step Up** (Alt+Shift+PageUp),
+**Big Step Down** (Alt+Shift+PageDown),
+**Lowest Frequency** (Ctrl+Alt+Shift+Home), **Highest Frequency**
+(Ctrl+Alt+Shift+End), **Tune to
+Frequency...** (Ctrl+Alt+Shift+1), and **Next Preset** (Ctrl+Alt+Shift+3) and
+**Previous Preset** (Ctrl+Alt+Shift+2) for presets you saved for that receiver.
+Press **Stop Listening**, or Radio's own Stop, to end the session and release
+the connection. FM-DX and KiwiSDR play inside Radio; OpenWebRX and WebSDR
+rows still open the receiver's website.
+
+**Listen inside Radio (KiwiSDR).** A KiwiSDR is a shortwave receiver that covers
+roughly 10 kHz to 30 MHz. Highlight one and press **Listen**; the same
+**Connect to Receiver** question is asked first and defaults to **Don't
+Connect**. Radio joins as a guest, with no account and no password, and the
+audio plays through the ordinary player. Most Kiwis have only a few listener
+slots. If every slot is taken, or the receiver wants a password or is down,
+Radio says so in one sentence and nothing plays; choose another receiver. Press
+**Stop Listening** and the slot is released at once.
+
+A Kiwi is tuned in kilohertz and has a **mode**. In the **Frequency** box a bare
+number is kilohertz, so type 7200 for 7.2 MHz, or add MHz to say otherwise.
+Choose the mode in the **Mode** box: AM, AM narrow, synchronous AM, USB, LSB,
+CW, CW narrow or narrow FM. The Up and Down keys step by the mode's own grid:
+9 kHz for AM (or 10 kHz, see below), 1 kHz for USB and LSB, and 100 Hz for CW;
+Page Up and Page Down take ten times that for AM, 10 kHz for USB and LSB, and
+1 kHz for CW. A frequency that is off the grid steps to the next grid point, so
+you never skip over a station. Radio waits until you stop pressing, sends one
+tune, and says the result once, for example "7200 kHz, AM, signal strength -73
+dBm". The signal figure is the receiver's own S-meter, in dBm.
+
+With the window closed, **Station > Receiver Dial** has the same commands, plus
+**Next Mode** (Ctrl+Alt+Shift+PageUp) and **Previous Mode** (Ctrl+Alt+Shift+PageDown),
+**Next Band** (Ctrl+Alt+Shift+Insert) and **Previous Band** (Ctrl+Alt+Shift+Delete), and
+**AM Step, 9 or 10 kHz** (Ctrl+Alt+Shift+Down). Bands jump to the start of the
+next or previous shortwave broadcast band (49 metre, 41 metre, 31 metre and the
+rest) or amateur band (80, 40, 20 metres and the rest) that the receiver covers,
+in that band's usual mode: AM for broadcast; for amateur, LSB on 160, 80 and 40
+metres, CW on 30 metres and USB on the rest. **Tune to Frequency** takes a kilohertz value and, if you like, a mode
+after it, such as 7200 LSB. Broadcast AM uses a 9 kHz grid in most of the world
+and 10 kHz in the Americas; the AM Step command switches between them, and
+Radio starts with 9 kHz each time it opens. Saved presets remember their mode.
+
+Radio has been written against the public KiwiSDR protocol and a built-in
+test receiver. It has not yet been checked against a live KiwiSDR on every
+build, so an unusual receiver may behave differently; tell us which one.
 
 Named frequency presets can be saved for the highlighted receiver and are
 kept in the shared Radio data folder. KiwiSDR and OpenWebRX ranges and

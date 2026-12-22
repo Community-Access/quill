@@ -354,9 +354,9 @@ class DictationHotkeysMixin(WindowsDictationCommandsMixin):
         from quill.core.speech.dictation import InsertionContext
 
         editor = self.editor
-        text = editor.GetValue()
         start, end = editor.GetSelection()
         caret = editor.GetInsertionPoint()
+        prefix_char, suffix_char = _neighbour_chars(editor, caret)
         return InsertionContext(
             document_id=str(id(self.document)),
             document_revision=int(getattr(self.document, "revision", 0)),
@@ -364,8 +364,8 @@ class DictationHotkeysMixin(WindowsDictationCommandsMixin):
             caret=caret,
             selection_start=start,
             selection_end=end,
-            prefix_char=text[caret - 1] if caret > 0 else "",
-            suffix_char=text[caret] if caret < len(text) else "",
+            prefix_char=prefix_char,
+            suffix_char=suffix_char,
             read_only=self._document_is_read_only(),
             content_mode=self._effective_markup_kind(),
         )
@@ -469,6 +469,23 @@ class DictationHotkeysMixin(WindowsDictationCommandsMixin):
             self._set_status(status)
         if message:
             self._announce(message, force=True)
+
+
+def _neighbour_chars(editor: Any, caret: int) -> tuple[str, str]:
+    """The characters just before and after *caret*, read without the document.
+
+    Locked dictation only needs these two to space and capitalise what it
+    inserts. ``GetValue()`` copied the whole document on the UI thread at every
+    start, and then indexed it by code point with a caret that Windows counts
+    in UTF-16 units, so after an emoji the "neighbours" were the wrong
+    characters (#4706 row 18). ``GetRange`` takes the same positions the caret
+    does; two positions either side cover a character that takes two of them.
+    """
+    last = int(editor.GetLastPosition())
+    caret = max(0, min(caret, last))
+    before = str(editor.GetRange(max(0, caret - 2), caret)) if caret > 0 else ""
+    after = str(editor.GetRange(caret, min(last, caret + 2))) if caret < last else ""
+    return before[-1:], after[:1]
 
 
 # State -> Alt+F9 status announcement (PRD §18.4).

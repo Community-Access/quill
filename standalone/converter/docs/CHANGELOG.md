@@ -19,6 +19,78 @@ video to sound and video to video, on your own computer. The app was first
 built in July 2026 as an audio converter; that build was never published, and
 everything it had is part of 1.0.0, along with everything below.
 
+### Added in the latest testing build (2026-12-21)
+
+- **Programme information for Auphonic (beta).** **Tags, Cover and Chapter
+  Marks** now holds the author, series or album, a short and a long description,
+  an episode number and a website, sent with the production and listed in the
+  confirmation and in Production History. They are for that production only,
+  never remembered or saved in a preset. **Show only my presets** (Alt+Y) leaves
+  Auphonic's own presets out of the list. In **Presets and Audition**, leveler
+  strength, loudness measurement (program, dialogue or RMS) and hum reduction
+  join the settings you can take over from a preset, and the audition player
+  gains **Pause**, **Back 10 Seconds** and **Forward 10 Seconds**. Auphonic's
+  names for the new fields have not yet been checked against a real account.
+
+- **Auphonic checks the finished-files folder before sending anything.** If the
+  folder cannot be created or written to, Process with Auphonic says so in one
+  sentence and sends nothing, so no credit is spent on a result that could not
+  be saved. If a production's waiting or history record cannot be saved, you
+  are told once that the production continues but will not be listed in Work
+  Waiting or History if the app closes.
+- **Production reports and a longer history for Auphonic (beta).** Production
+  History now keeps a plain-words report for each production that ended (how it
+  ended, warnings, loudness measured before and after, processing time used),
+  read once from Auphonic as it ends; **Production Report** (Alt+T) reads one on
+  request. **Load Older** (Alt+D) adds the next 100 older productions from your
+  account, **Download File...** (Alt+F) saves just one of a production's files
+  with Save As and never over another file, and the list now keeps up to 1000
+  productions. Auphonic's report fields have not yet been checked against a real
+  account.
+
+- **Video through Auphonic (beta).** Process with Auphonic now sends a video
+  file whole, picture and sound, as a separate production, instead of refusing
+  it. The **Send to Auphonic?** window says that the video itself is uploaded,
+  how large each one is and at least how much credit it uses, and that
+  Auphonic's terms decide how long it is kept; Cancel is still its default.
+  **Output format** gains **Video, with the processed sound** when a video is
+  queued. The upload is streamed and can be stopped, a file over 8 GB is
+  refused before anything is sent, and Work Waiting and Production History say
+  which productions were videos. A multitrack production still takes sound
+  files only. Video has not yet been checked against a real Auphonic account.
+- **Multitrack Tracks for Auphonic (beta).** In Process with Auphonic, a
+  multitrack production now has a **Multitrack Tracks...** button (Alt+L): put
+  the tracks in order (Alt+Up and Alt+Down), rename, remove or add them, set
+  each track's role in the mix, gain, compression, leveler strength,
+  denoising, pan, speech or music and start offset, and set the final mix's
+  loudness and timing. Selecting several tracks changes only the settings you
+  touch. A plain-words summary says what will be sent before anything is.
+  The **Send to Auphonic?** window now defaults to Cancel.
+- **Track timing and track files for Auphonic multitrack (beta).** When you ask
+  Auphonic to line the tracks up, a track under about 70 seconds is named in
+  the confirmation, because Auphonic needs about a minute of shared sound.
+  After the production, the report says which tracks Auphonic shifted and by
+  how much and which it could not line up, and whether it suggests Sync Tracks.
+  **More Options** has **Save each track as** (Alt+K): every processed track as
+  FLAC or WAV, unpacked safely into a new folder beside the final mix. Auphonic's
+  timing report and track zip have not yet been checked against a real
+  production.
+- **Mix Locally for multitrack.** **Mix Locally...** (Alt+L) in Multitrack Tracks
+  mixes the tracks on your own computer with FFmpeg and the same settings you set
+  for Auphonic: roles, gain, ducking, compression, leveler, denoising, pan,
+  offsets and a two-pass loudness target. No account, no upload, no credit, and
+  it works offline. It is not Auphonic's result, and the window says what it
+  leaves out. It can also save each processed track on its own.
+- **Presets and Audition for Auphonic (beta).** **Presets and Audition...**
+  (Alt+D) in Process with Auphonic changes a preset one setting at a time
+  (use the preset's value, set your own, or turn it off) instead of replacing
+  all of its processing, reads what a preset says, applies a saved multitrack
+  preset by track name after showing which tracks match, and saves your choices
+  as a new or updated preset after a consent screen. **Audition...** hears the
+  first three minutes of every track as a separate, billed production with its
+  own consent. Quill never deletes a preset or production from your account.
+  None of this has been checked against a real account.
+
 ### Added in the last testing builds (2026-12-14 and 2026-12-15)
 
 - **Auphonic is now a beta you switch on.** File > Preferences (Ctrl+,) has a

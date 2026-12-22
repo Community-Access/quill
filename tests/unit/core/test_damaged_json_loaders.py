@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -16,13 +17,14 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from quill.core import audio_enhance, autosave, braille_pack, bw_speech, diagnostics
+from quill.core import audio_enhance, autosave, braille_pack, bw_speech, diagnostics, file_lock
 from quill.core import dictation_owner as owner
 from quill.core.braille_worker import main as braille_worker_main
 from quill.core.companion_install import resolve_companion_asset
 from quill.core.demo_recording import DemoRecordingError
 from quill.core.demo_recording_session import SESSION_FILE, SessionRecord, plan_from_dict
 from quill.core.document import Document
+from quill.core.file_lock import serialized_write
 
 # -- dictation request queue --------------------------------------------------
 
@@ -49,9 +51,14 @@ def test_concurrent_senders_and_the_owner_lose_no_request(tmp_path: Path) -> Non
             taken.extend(owner.take_requests(folder=tmp_path))
         taken.extend(owner.take_requests(folder=tmp_path))
 
+    accepted: list[bool] = []
+
     def send_loop() -> None:
         for _ in range(each):
-            assert owner.send_request("toggle", sender="radio", folder=tmp_path)
+            # A sender is told when the queue was too busy; what it was told
+            # "yes" to must never be lost. (Starved senders are legitimate on a
+            # loaded runner, a silently dropped acknowledged one is the bug.)
+            accepted.append(owner.send_request("toggle", sender="radio", folder=tmp_path))
 
     taker = threading.Thread(target=take_loop)
     taker.start()
@@ -62,7 +69,26 @@ def test_concurrent_senders_and_the_owner_lose_no_request(tmp_path: Path) -> Non
         worker.join()
     done.set()
     taker.join()
-    assert len(taken) == senders * each
+    assert len(accepted) == senders * each
+    assert len(taken) == sum(accepted)
+    assert any(accepted)
+
+
+def test_a_busy_queue_lock_refuses_the_send_and_leaves_the_queue_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner.send_request("toggle", sender="radio", folder=tmp_path)
+    real = owner.guarded_write
+
+    def busy(path: Path, **kwargs: object):  # noqa: ANN202
+        assert kwargs.get("require_lock") is True
+        raise TimeoutError("busy")
+
+    monkeypatch.setattr(owner, "guarded_write", busy)
+    assert owner.send_request("toggle", sender="radio", folder=tmp_path) is False
+    assert owner.take_requests(folder=tmp_path) == []
+    monkeypatch.setattr(owner, "guarded_write", real)
+    assert len(owner.take_requests(folder=tmp_path)) == 1
 
 
 def test_send_and_take_hold_the_queue_lock(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -228,6 +254,45 @@ def test_concurrent_event_records_are_all_kept(events_path: Path) -> None:
     for thread in threads:
         thread.join()
     assert len(diagnostics.load_diagnostic_events(limit=100)) == 40
+
+
+def test_a_busy_events_file_is_waited_for_beyond_the_default_lock_wait(
+    events_path: Path,
+) -> None:
+    held = threading.Event()
+
+    def hold() -> None:
+        with serialized_write(events_path):
+            held.set()
+            time.sleep(file_lock.DEFAULT_LOCK_TIMEOUT_S + 0.4)
+
+    holder = threading.Thread(target=hold)
+    holder.start()
+    assert held.wait(5)
+    try:
+        diagnostics.record_diagnostic_event("command", "waited")
+    finally:
+        holder.join()
+    assert [e.name for e in diagnostics.load_diagnostic_events()] == ["waited"]
+
+
+def test_a_momentary_read_refusal_does_not_lose_the_event(
+    events_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    events_path.parent.mkdir(parents=True)
+    events_path.write_text('[{"timestamp": "t", "kind": "k", "name": "old"}]', encoding="utf-8")
+    real_read_text = Path.read_text
+    refusals = [2]
+
+    def flaky(self: Path, *args: object, **kwargs: object) -> str:
+        if self == events_path and refusals[0]:
+            refusals[0] -= 1
+            raise PermissionError(13, "in use by another program")
+        return real_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", flaky)
+    diagnostics.record_diagnostic_event("command", "new")
+    assert [e.name for e in diagnostics.load_diagnostic_events()] == ["old", "new"]
 
 
 def test_the_support_url_carries_no_name_or_email_and_fits() -> None:

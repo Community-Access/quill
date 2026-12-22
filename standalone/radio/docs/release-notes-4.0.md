@@ -1297,12 +1297,35 @@ playing through Windows Media work as before.
 (Ctrl+Alt+Shift+F7) opens public FM-DX and KiwiSDR listings from attributed
 directories. Search by place or name, filter by type and access, read source
 and operator notes, refresh without losing filters, and open the receiver
-website without starting playback or occupying a session.
+website without starting playback or occupying a session. Radio remembers
+public HTTPS receiver listings between sessions without saving credentials or
+carrying forward tuning approval.
 
 **Tune where the operator allows it.** FM-DX listeners can preview and apply a
 frequency, recheck guest controls before tuning, hear confirmation and RDS or
 signal details where available, and save named frequency presets. Unknown
 permission and listen-only receivers remain non-tunable.
+
+**Listen to an FM-DX receiver inside Radio.** Press **Listen** in Radio
+Receivers and the receiver plays through the normal player, with pause,
+volume, recording, Pinned Listening and Mark Live Moment working as they do
+for a station. Radio asks before the first connection to any receiver
+(the answer defaults to No, and is remembered only if you check the box), then
+tunes from the keyboard: arrow keys step by the band's increment, Page Up and
+Page Down take a bigger step, and Ctrl+Home and Ctrl+End jump to the edges,
+with one spoken result after you stop pressing. **Station > Receiver Dial**
+does the same with the window closed. Receivers that do not let guests tune
+still play.
+
+**Listen to a KiwiSDR shortwave receiver inside Radio.** Listen now plays
+KiwiSDR receivers too, as a guest with no account or password, after the same
+Connect to Receiver question (default Don't Connect). If every listener slot is
+taken, or the receiver wants a password, Radio says why in one sentence and
+nothing plays. Tune in kilohertz with a mode (AM, AM narrow, USB, LSB, CW and
+narrow FM): the arrow keys step by the mode's own grid (9 or 10 kHz for AM,
+1 kHz for single sideband), **Next Band** and **Previous Band** jump between the
+shortwave broadcast and amateur bands, and **Next Mode** and **Previous Mode**
+cycle the mode, all under **Station > Receiver Dial**.
 
 **Victor and Internet Radio playlists.** Export for Victor Reader Stream
 (Ctrl+Alt+Shift+F10) reviews selected favorites, duplicates and exclusions,

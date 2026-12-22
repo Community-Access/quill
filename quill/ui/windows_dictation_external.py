@@ -81,12 +81,10 @@ def foreground_problem(
     the person's list of program file names (``windows_dictation_never_type``).
     """
     try:
+        from quill.platform.windows.elevation import Elevation, self_is_elevated, window_elevation
         from quill.platform.windows.external_target import capture_uia_focus
         from quill.platform.windows.foreground import foreground_window_info
-        from quill.platform.windows.text_target import (
-            unreachable_because_elevated,
-            window_handles_own_expansion,
-        )
+        from quill.platform.windows.text_target import window_handles_own_expansion
     except Exception:  # noqa: BLE001 - not Windows
         return f"{app} types into other programs on Windows only."
     import os
@@ -103,7 +101,10 @@ def foreground_problem(
         return listed
     if window_handles_own_expansion(window.hwnd):
         return "This is a QUILL window: press Ctrl+F11 to dictate here."
-    if unreachable_because_elevated(window.hwnd):
+    elevation = window_elevation(window.hwnd)
+    if elevation is Elevation.UNAVAILABLE:
+        return "Windows could not verify access to the focused program, so nothing was typed."
+    if elevation is Elevation.ELEVATED and not self_is_elevated():
         return (
             f"That program is running as administrator, so Windows will not let {app} type into it."
         )

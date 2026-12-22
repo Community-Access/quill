@@ -24,7 +24,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 360 audited sites (248 helped, 112 named-help).
+Control coverage: 365 audited sites (253 helped, 112 named-help).
 
 ### Every window, and what it is for
 
@@ -67,6 +67,8 @@ Control coverage: 360 audited sites (248 helped, 112 named-help).
 **Closing Quill Radio.** A recording is being written right now, and exiting would stop it. Exit finishes the file and quits; Minimize to Tray keeps recording with the window tucked away; Cancel returns to the app. The checkbox makes your answer permanent -- changeable later in Preferences.
 
 **Community Picks.** Stations and podcasts the community recommends, kept as a list on the web so it grows without waiting for an update. It works the same way as ACB Media Podcasts: choose from the left, arrange on the right, and Add These puts them in your Favorites and Subscriptions in that order. When the list cannot be fetched the window says so and shows the copy that came with the app, so it always opens. Anything you have already added says so, and an entry the curators retire simply stops being offered -- nothing you added is ever removed for you.
+
+**Connect to Receiver.** A question before Radio first connects to a remote receiver. It says who can see your internet address and what is sent. Connect starts listening; Don't Connect, the default, sends nothing. Check Remember my choice to stop being asked for that one receiver.
 
 **Delete Lineup.** Deleting a lineup removes its rules and its order, never the stations, episodes or files in it. Undo brings it back.
 
@@ -142,7 +144,7 @@ Control coverage: 360 audited sites (248 helped, 112 named-help).
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
 
-**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Preview reviews a tuning change without touching the audio, Apply makes it after you confirm, and Save Preset keeps a frequency, mode and filter for that receiver.
+**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX or KiwiSDR receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver.
 
 **Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
@@ -350,6 +352,12 @@ Control coverage: 360 audited sites (248 helped, 112 named-help).
 
 - `self._fav_btn`: Saves the station that is playing right now to your favorites -- or removes it, when it is already there. The label says which.
 - `close_btn`: Closes the player and puts focus back where you came from. Playback is not touched.
+#### ReceiverConsentDialog (`quill/ui/radio/receiver_consent_dialog.py`)
+
+- `self._text`: What connecting to this public receiver shares, and who can see it. Read it, then choose Connect or Don't Connect.
+- `self._remember`: When checked, Radio will not ask again before connecting to this one receiver. Other receivers still ask.
+- `connect`: Connect to this receiver and start listening.
+- `decline`: Do not connect. Nothing is sent to the receiver.
 #### RadioReceiverDialog (`quill/ui/radio/receiver_dialog.py`)
 
 - `self._search`: Search public receivers by place, city, country, call sign or name.
@@ -357,7 +365,7 @@ Control coverage: 360 audited sites (248 helped, 112 named-help).
 - `self._access`: Filter results by unknown, listen-only, allowed or denied tuning access.
 - `self._results`: Highlighted receiver name, location, type and tuning access.
 - `self._details`: Operator notes, source, website, access, session limits and saved presets.
-- `self._frequency`: Enter a frequency in MHz or kHz, then preview and apply it.
+- `self._frequency`: Enter a frequency, then preview and apply it. A shortwave receiver reads a bare number as kilohertz, an FM receiver as megahertz; add kHz or MHz to say.
 - `self._mode`: Choose a receive mode advertised by the selected receiver.
 - `self._preview_tune`: Review the frequency without changing current audio.
 - `self._apply_tune`: Apply a previously previewed tuning change after permission confirmation.
@@ -366,6 +374,10 @@ Control coverage: 360 audited sites (248 helped, 112 named-help).
 - `self._manual`: Add a public HTTPS receiver address manually.
 - `self._website`: Open the highlighted receiver website in the default browser.
 - `close_button`: Close the receiver browser. Playback is not changed.
+#### ListenControls (`quill/ui/radio/receiver_listen_controls.py`)
+
+- `self.listen`: Play the highlighted FM-DX or KiwiSDR receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
+- `self.stop`: Stop listening to the receiver and release its connection.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 
 - `start_btn`: Begins capturing now, in the background. The Recordings window and the status bar both show the progress.
@@ -2469,7 +2481,7 @@ Control coverage: 119 audited sites (119 helped).
 
 ## Quill Converter
 
-Control coverage: 79 audited sites (79 helped).
+Control coverage: 118 audited sites (118 helped).
 
 ### Every window, and what it is for
 
@@ -2479,7 +2491,13 @@ Control coverage: 79 audited sites (79 helped).
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
+**Audition with Auphonic?.** The consent for an audition, which is a separate production that uses Auphonic credit: the first three minutes of each track are cut on this computer, uploaded and processed with your settings. Upload Samples and Audition starts it; Cancel sends nothing.
+
 **Auphonic Account.** Whether an Auphonic token is stored on this computer, and on Check Account, who the account is, the credits left and the plan. Sign In stores a token only after Auphonic accepts it; Sign Out removes it, for the Audio Studio too. Nothing is uploaded from here.
+
+**Auphonic Audition.** Watch an audition prepare, upload, process and download, then press Play to hear the result and Stop to stop it. Return to Settings closes this and deletes the temporary sound; it does not send the full production.
+
+**Auphonic Presets and Fields.** Change your Auphonic preset's settings one at a time instead of replacing them all: for each field, use the preset's value, set your own, or turn it off, and every other field stays the preset's. Read Preset Settings shows what the preset says, Apply Multitrack Preset matches saved track names to your tracks, Save as Preset writes your choices to your account after asking, and Audition hears the first three minutes. Opening this sends nothing.
 
 **Auphonic Production History.** Every production Quill Converter sent to Auphonic, newest first, kept on this computer: its status, its files and where its results went. Refresh from Auphonic brings the statuses up to date, Download Again fetches the results once more without replacing a file, and Remove from List forgets one here only.
 
@@ -2513,25 +2531,33 @@ Control coverage: 79 audited sites (79 helped).
 
 **File Properties.** What is inside the file you highlighted, in plain words: its length and size, its tags, each video, audio and subtitle track, whether it has cover art, and its chapters. It is read-only, and Copy All puts it on the clipboard.
 
+**Final Mix Settings.** What belongs to the whole multitrack mix: loudness normalization, how loudness is measured, the target, the peak limit, dual mono and whether the tracks already start together. Nothing is sent from here.
+
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
 **Keyboard Shortcuts.** Every key in Quill Converter, grouped by menu, in one read-only list you can arrow through or copy. It is a reference; nothing here changes a key.
 
-**More Auphonic Options.** Custom processing's own values -- loudness target, peak limit, leveling, filtering and noise reduction -- used when Processing is set to Custom, plus a second output format and captions with a transcript. OK keeps them for this submission; nothing is sent from here.
+**More Auphonic Options.** Custom processing's own values -- loudness target, peak limit, leveling, filtering and noise reduction -- used when Processing is set to Custom, plus a second output format, captions with a transcript and, for a multitrack production, every processed track as separate files. OK keeps them for this submission; nothing is sent from here.
 
-**Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing and the output format. Nothing is uploaded until you confirm on the next page.
+**Multitrack Tracks.** The tracks of one Auphonic multitrack production, in the order they are sent. Move them up and down, rename or remove them, add files, and open Track Settings for the selected tracks or Final Mix Settings for the whole mix. The summary at the bottom says in plain words what will be sent. OK keeps the work for this submission; nothing is sent from here.
+
+**Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. A video is sent whole, picture and sound, as a separate production. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing and the output format. Nothing is uploaded until you confirm on the next page.
 
 **Quill Converter.** Convert audio and video between formats: sound to sound, video to sound, or video to video. Queue your files or folders, choose a format, a preset and any effects -- Preview lets you hear fifteen seconds of the result first -- and Convert. Everything runs on this computer, your originals are never touched, and a file already in the output folder is numbered around, never overwritten.
 
 **Rename.** The document's new title in your Scribe account.
 
+**Save Preset to Auphonic?.** The last look before a preset is written to your Auphonic account: its name, what it will hold and what it never holds. Save to Account writes it; Cancel saves nothing. Quill never deletes a preset.
+
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
+
+**Save as Auphonic Preset.** Name the preset and choose a new one or an update of the preset you read. Continue shows exactly what would be stored and asks before anything is written to your Auphonic account; Cancel saves nothing.
 
 **Scribe Status.** Who is signed in to Scribe for Documents, the pages left, and every conversion on this computer, in one text field to arrow through or pan in braille. The first line is the most important fact; Account, Usage, Now converting, Waiting and Recent follow. Refresh reads your account again. Escape closes it.
 
 **Scribe for Documents Options.** One set of Scribe for Documents choices for the whole QUILL family: who is signed in and the pages left, Sign In or Sign Out, your account in the browser, the default formats, the download folder, whether results open by themselves, and Progress and results: a sound, speech, both or neither for a conversion starting, each stage, finishing, and failing or needing you, with a button to hear the success and the failure sound. OK saves; Cancel leaves things as they were.
 
-**Send to Auphonic?.** The last look before anything leaves this computer: every file to be uploaded and every file left out, the preset and processing, and where the results will be saved. Upload and Process sends them using your Auphonic credits; Cancel sends nothing.
+**Send to Auphonic?.** The last look before anything leaves this computer: every file to be uploaded and every file left out, each video's size and the credit it uses, the preset and processing, and where the results will be saved. Upload and Process sends them using your Auphonic credits; Cancel sends nothing.
 
 **Show and Hide Key.** Choose one key that shows and hides Quill Converter from any program. Type it, for example with Ctrl, Alt and Shift held, or leave the box empty for no key. A key another QuillVille app already uses is refused, and you are told whose it is.
 
@@ -2541,7 +2567,9 @@ Control coverage: 79 audited sites (79 helped).
 
 **Tag Editor.** Every tag of one MP3, M4A, M4B or MP4 file, over five pages -- title, artist and album, the people, the dates and numbers, sorting, and the cover art. Control+Tab moves between pages. OK writes the tags into the file; the sound itself is not touched.
 
-**Tags, Cover and Chapter Marks.** What your Auphonic productions carry besides their sound: an artist and an album that replace the files' own tags, a JPEG or PNG cover image uploaded with each production, and, for one production, its chapter marks typed one a line. OK keeps them for this submission; nothing is sent from here.
+**Tags, Cover and Chapter Marks.** What your Auphonic productions carry besides their sound: programme information (an author, a series or album, a short and a long description, an episode number and a website), a JPEG or PNG cover image uploaded with each production, and, for one production, its chapter marks typed one a line. The programme information is kept for this submission only, never in a preset. OK keeps them for this submission; nothing is sent from here.
+
+**Track Settings.** How the selected tracks are mixed: role, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected the first one's values are shown, and only the settings you change are applied to all of them. Nothing is sent from here.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
@@ -2639,11 +2667,14 @@ Control coverage: 79 audited sites (79 helped).
 - `self._check_btn`: Asks Auphonic who the token belongs to, how many credits are left, and which presets you have saved. Nothing is uploaded.
 - `self._status`: What the last account check found: the account name and its credits, or what went wrong. Read-only.
 - `self._preset`: Which of your saved Auphonic presets every production uses, or your account's default. Check Account and Load Presets fills the list; the preset you used last time is offered until then.
-- `self._processing`: Keep whatever the preset does, use Quick cleanup instead (Auphonic's filtering, leveling and loudness normalization at its usual settings), or use Custom processing: your own loudness target, peak limit and noise reduction, chosen with the More Options button.
+- `self._only_mine`: When checked, the Preset list leaves out the presets Auphonic supplies and shows only the ones you saved. A preset you have already chosen stays in the list. It is remembered for next time.
+- `self._processing`: Keep whatever the preset does, use Quick cleanup instead (Auphonic's filtering, leveling and loudness normalization at its usual settings), or use Custom processing: your own loudness target, peak limit and noise reduction, chosen with the More Options button; or keep the preset and change only the settings you pick, one by one, in Presets and Audition.
 - `self._denoise`: Quick cleanup only. Lets Auphonic take out steady background noise. It can also change quiet background sounds you wanted to keep, so it is off unless you turn it on.
-- `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix.
-- `self._tags_btn`: Opens a window for an artist and album to tag every production with, a cover image to upload with it, and, for one production, its chapter marks. Nothing is sent from there.
+- `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix. With a video in the queue the list also offers the video back with its processed sound; any other format returns sound only.
+- `self._tags_btn`: Opens a window for the programme information every production is sent with (author, series, descriptions, episode number, website), a cover image to upload with it, and, for one production, its chapter marks. Nothing is sent from there.
 - `self._more_btn`: Opens a window for Custom processing's loudness target, peak limit and noise reduction, a second output format, and captions with a transcript. Nothing is sent from there.
+- `self._tracks_btn`: Multitrack only. Opens the track list: put the tracks in order, rename or remove them, add files, and set each track's role, gain, compression, leveler, denoising and pan, and the final mix's loudness. A plain-words summary says what will be sent. Nothing is sent from there.
+- `self._presets_btn`: Opens a window to change the preset's settings one by one, apply a saved multitrack preset, save your choices as a preset, or audition the first three minutes. Nothing is sent when it opens; each button there says what it does.
 #### AuphonicConfirmDialog (`quill/ui/converter_auphonic_dialog.py`)
 
 - `self._body`: Everything this submission does, read-only: the service, every file sent and every file left out, the preset and processing, and where the results are saved. Nothing has been uploaded yet.
@@ -2658,8 +2689,9 @@ Control coverage: 79 audited sites (79 helped).
 - `ok`: Shows everything that will be sent, and where the results go, before anything is uploaded.
 #### AuphonicTagsDialog (`quill/ui/converter_auphonic_options_dialog.py`)
 
-- `self._artist`: The artist or author every production is tagged with. Leave it empty to keep each file's own artist tag.
-- `self._album`: The album, show or book name every production is tagged with. Leave it empty to keep each file's own album tag.
+- `self._artist`: The author or artist every production is tagged with. Leave it empty to keep each file's own artist tag. Kept for this production only.
+- `self._album`: The series, show, album or book name every production is tagged with. Leave it empty to keep each file's own album tag. Kept for this production only.
+- `self._website`: The web address for this episode or show, starting with http:// or https://. Leave it empty to send none.
 - `self._cover`: The picture uploaded with each production as its cover art, or No cover image. Read-only; use Choose Cover Image to pick one.
 - `self._choose`: Opens a file picker for a JPEG or PNG picture of up to 10 MB. It is uploaded to Auphonic with each production; the picture itself is not changed.
 - `self._remove`: Sends no cover image. The picture file is not touched.
@@ -2670,6 +2702,43 @@ Control coverage: 79 audited sites (79 helped).
 - `self._filtering`: Auphonic's filtering: takes out rumble and other sound below the voice, and evens out the tone. Usually on.
 - `self._transcript`: Auphonic's speech recognition writes what is said: captions (an SRT file) and a plain-text transcript, saved beside the sound. It uses more of your Auphonic credits, and it needs an output format chosen.
 - `self._shownotes`: Auphonic listens to the recording and writes chapter marks, which go into the saved file and a chapters file beside it, and show notes: a subtitle, a brief and a long summary, and tags, saved as a text file beside the sound. It needs Make captions and a transcript on, and a paying Auphonic account: a free account may refuse the production.
+#### AuphonicTracksDialog (`quill/ui/converter_auphonic_tracks_dialog.py`)
+
+- `self._list`: The tracks of the mix, in the order they are sent, each with its name and what it will get. Select one or several: Control+Arrow and Control+Space select more than one. Alt+Up and Alt+Down move the selected tracks, and Delete takes them out of the mix. Your files are never changed.
+- `self._up`: Moves the selected tracks one place earlier in the mix. Alt+Up does the same from the list.
+- `self._down`: Moves the selected tracks one place later in the mix. Alt+Down does the same from the list.
+- `self._rename`: Gives the selected track another name. The name labels the track at Auphonic and in the summary; the file keeps its own name.
+- `self._remove`: Takes the selected tracks out of the mix. The files stay where they are and in the queue; Add Files puts one back.
+- `self._add`: Chooses more sound files to add as the last tracks of the mix. Nothing is sent from here.
+- `self._settings`: Opens the settings of the selected tracks: role in the mix, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected, only what you change is applied to all.
+- `self._mix`: Opens the settings of the whole mix: loudness target and measurement, peak limit, dual mono and whether the tracks already start together.
+- `self._local`: Mixes these tracks on this computer with ffmpeg, with the settings shown here. No Auphonic account, no upload and no credit, and it works offline. It is not Auphonic's result: the same settings sound different.
+- `self._summary`: In plain words, what will be sent: every track in order with its settings, the final mix, and anything that stops it from being sent yet. Read-only; it changes as you edit.
+- `ask`: Type the track's new name. The file itself keeps its name.
+#### AuphonicPresetsDialog (`quill/ui/converter_auphonic_presets_dialog.py`)
+
+- `self._preset`: The preset chosen in Process with Auphonic. Everything below is laid over it. Read-only here; change it back in Process with Auphonic.
+- `self._read_btn`: Asks Auphonic what the chosen preset saves, so each field below can say what your choice replaces. One request; nothing is uploaded or changed.
+- `self._list`: Every setting you can take over from the preset, and whose value it is now. A field left as the preset's sends nothing, so Auphonic applies the preset's own value. Choose one, then set how it is decided below.
+- `self._source`: Whose value the selected field uses: the preset's own (nothing is sent), one you set yourself, or off where the field can be turned off.
+- `self._value`: The value for the selected field when you set it yourself, from the choices Auphonic offers for it.
+- `self._apply_btn`: Multitrack only, after Read Preset Settings. Matches the preset's saved track names to your tracks, shows which match and which do not, and applies the saved settings only if you say yes.
+- `self._save_btn`: Saves these choices as a preset in your Auphonic account, as a new preset or an update. Asks first, and says exactly what is stored. Quill never deletes a preset.
+- `self._audition_btn`: Hears the first three minutes with these settings as a separate production that uses Auphonic credit. Asks first, with its own confirmation.
+- `self._pick`: Separate productions only: which file the audition uses. A multitrack audition uses every track.
+#### AuphonicAuditionDialog (`quill/ui/converter_auphonic_audition_dialog.py`)
+
+- `self._status`: Where the audition is: preparing the samples, uploading, processing, downloading, then ready to play, or what went wrong. Read-only.
+- `self._play_btn`: Plays the audition's processed sound from the start. Available once it has come back from Auphonic.
+- `self._stop_btn`: While the audition is running, gives up on it (a production already started at Auphonic keeps going there and still uses credit). Once it is ready, stops the sound.
+- `self._pause_btn`: Pauses the audition where it is. Play carries on from the same place.
+- `self._back_btn`: Moves the audition ten seconds earlier, or to its start. The new place is spoken.
+- `self._forward_btn`: Moves the audition ten seconds later, or to its end. The new place is spoken.
+- `back`: Closes the audition and returns to the settings. The temporary sound is deleted. It does not send the full production.
+#### SavePresetDialog (`quill/ui/converter_auphonic_consent_dialog.py`)
+
+- `self._name`: The name the new preset will have in your Auphonic account. An update keeps the preset's own name.
+- `self._kind`: A new preset adds one to your account. An update, offered only after the preset chosen in Process with Auphonic has been read, replaces the settings it holds now; for a multitrack preset only the final mix and output change and its tracks stay.
 #### AuphonicHistoryDialog (`quill/ui/converter_auphonic_history_dialog.py`)
 
 - `self._list`: Every production Quill Converter sent to Auphonic, newest first: its title, its last known status and when it was sent. The list is kept on this computer; nothing contacted Auphonic to show it.
@@ -2678,6 +2747,8 @@ Control coverage: 79 audited sites (79 helped).
 - `download`: Fetches the highlighted production's results from Auphonic again, into its results folder. A file already there is never replaced; the new one gets a number. If it is still processing, this waits for it.
 - `self._folder_btn`: Opens the highlighted production's results folder in File Explorer.
 - `self._remove_btn`: Forgets the highlighted production on this computer. It stays in your Auphonic account and its saved files stay where they are.
+- `self._report_btn`: Shows what Auphonic said about the highlighted production in the Details box: how it ended, warnings, measured loudness and the processing time used. It is read from Auphonic once and kept here. Nothing is uploaded.
+- `self._file_btn`: Lists the files the highlighted production holds at Auphonic, asks which one to save and where, and saves it. A file with that name is never replaced; the new one gets a number.
 - `close`: Closes this window; the history is kept for next time.
 #### AuphonicAccountDialog (`quill/ui/converter_auphonic_history_dialog.py`)
 
@@ -4169,6 +4240,8 @@ Control coverage: 414 audited sites (414 helped).
 
 **Help > Workbench Keys.** Every key in this window, by family.
 
+**Help > Make a Key Card....** Save a print card and a braille-ready file of every key here, to a folder you choose.
+
 **Help > Key Describer.** Press keys to hear what each does here, without doing it. Escape stops.
 
 **Help > Say Last Result Again.** Say the last result again.
@@ -5533,6 +5606,9 @@ Control coverage: 414 audited sites (414 helped).
 #### GitHubWorkbenchEvidenceMixin (`quill/ui/github_workbench_evidence.py`)
 
 - `box`: Choose an existing file to check with GitHub CLI without uploading it.
+#### GitHubWorkbenchKeyCardMixin (`quill/ui/github_workbench_key_card.py`)
+
+- `box`: Choose where to save the print card. The braille-ready text file is saved beside it, with the same name.
 #### WorkbenchListDialog (`quill/ui/github_workbench_list_dialog.py`)
 
 - `self.details`: The selected row in full.

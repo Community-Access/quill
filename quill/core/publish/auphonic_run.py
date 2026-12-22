@@ -28,7 +28,9 @@ from types import ModuleType
 from typing import Any
 
 from quill.core.error_codes import CodedError
-from quill.core.publish.auphonic import AuphonicCancelled, AuphonicError
+from quill.core.publish import auphonic_video as video
+from quill.core.publish.auphonic import AuphonicCancelled, AuphonicCreditError, AuphonicError
+from quill.core.publish.auphonic_credit import check_credit, seconds_for
 from quill.core.publish.auphonic_history import record_outcome, record_sent
 from quill.core.publish.auphonic_options import COVER_FIELD
 from quill.core.publish.auphonic_plan import (
@@ -39,10 +41,20 @@ from quill.core.publish.auphonic_plan import (
     SourceDetails,
     add_pending,
     production_body,
+    programme_lines,
     remove_pending,
     result_folder,
     track_ids,
+    tracks_choose_settings,
     uploads_for,
+)
+from quill.core.publish.auphonic_report import report_words
+from quill.core.publish.auphonic_safety import RecordWatch, folder_problem, refusal
+from quill.core.publish.auphonic_sync import parse_sync
+from quill.core.publish.auphonic_track_zip import (
+    AuphonicTrackZipError,
+    is_tracks_zip,
+    unpack_tracks,
 )
 
 SAVED = "saved"
@@ -66,6 +78,10 @@ class Outcome:
     files: list[Path] = field(default_factory=list)
     left_out: int = 0
     uuid: str = ""  # the Auphonic production, once there is one (Production History)
+    #: Auphonic refused for want of credits: the rest of the queue would be
+    #: refused too, so the run stops sending instead of uploading into it.
+    out_of_credit: bool = False
+    report: list[str] = field(default_factory=list)  # the production report, kept in history
 
 
 @dataclass(slots=True)
@@ -119,6 +135,12 @@ def _default_client() -> ModuleType:
     return auphonic
 
 
+def _default_balance(token: str) -> float | None:
+    from quill.core.publish.auphonic_account import credit_balance
+
+    return credit_balance(token)
+
+
 @dataclass(slots=True)
 class Runner:
     """Sends a batch, or resumes pending work. See the module docstring."""
@@ -136,13 +158,27 @@ class Runner:
     #: Production History's file; every started production and its outcome
     #: is recorded there when it is given (post-MVP, auphonic_history).
     history: Path | None = None
+    #: Ask Auphonic for the balance before each upload and stop short of an
+    #: upload it would refuse (#2180). Off for tests that script no account.
+    check_credits: bool = False
+    #: Credits left in hours (``None`` = not said); the account module's read when omitted.
+    read_balance: Callable[[str], float | None] = _default_balance
+    #: Length of a file in seconds (``None`` = unknown); ffprobe when omitted.
+    measure: Callable[[Path], float | None] | None = None
+    #: Reads a finished or failed production's report: ``fn(token, uuid) -> ProductionReport``.
+    #: ``None`` (the default) asks for none; the app sets it, tests that script no report leave it.
+    report_fetch: Callable[[str, str], Any] | None = None
     #: Where a person fetches a result later, said when one is left behind.
     waiting_door: str = _WAITING_DOOR
+    #: Told once per run, in words, when a pending or history record cannot be saved.
+    on_warning: Callable[[str], None] | None = None
     _last: tuple[str, int] = ("", -1)
+    _watch: RecordWatch = field(default_factory=RecordWatch)
 
     def __post_init__(self) -> None:
         import time
 
+        self._watch.on_warning = self.on_warning
         if self.client is None:
             self.client = _default_client()
         if self.sleep is None:
@@ -162,26 +198,50 @@ class Runner:
     ) -> RunResult:
         """Send *eligible* as *choices* says; results go under *dest*."""
         result = RunResult()
+        self._watch.reset()
+        if (bad := folder_problem(dest)) and eligible:
+            # Before anything is uploaded: a bad folder found later costs credit.
+            if choices.mode == MULTITRACK:
+                names = [choices.title.strip()]
+            else:
+                names = [path.name for path in eligible]
+            for index, name in enumerate(names):
+                self._record(result, Outcome(name, NOT_SENT, refusal(bad)), index, len(names))
+            return result
         if choices.mode == MULTITRACK:
             title = choices.title.strip()
-            ids = track_ids(eligible)
-            outcome = self._submit(
+            # The multitrack editor's order, names and settings (#2200), else one
+            # track per queued file, named after it.
+            plan = choices.tracks
+            files = list(choices.track_files) or eligible
+            ids = plan.ids if plan is not None else track_ids(files)
+            chosen = plan if tracks_choose_settings(plan) else None
+            outcome = self._credit_stop(title, files, multitrack=True) or self._submit(
                 choices,
                 name=title,
                 title=title,
-                body=production_body(choices, title=title, tracks=ids),
-                uploads=uploads_for(choices, list(zip(ids, eligible, strict=True))),
+                body=production_body(choices, title=title, tracks=ids, track_plan=chosen),
+                uploads=uploads_for(choices, list(zip(ids, files, strict=True))),
                 folder=result_folder(dest, title),
                 place=(0, 1),
             )
             self._record(result, outcome, 0, 1)
             return result
         total = len(eligible)
+        out_of_credit = False
         for index, path in enumerate(eligible):
             if self.is_cancelled():
                 outcome = Outcome(
                     path.name, NOT_SENT, f"{path.name} was not sent: you stopped first."
                 )
+            elif out_of_credit:
+                outcome = Outcome(
+                    path.name,
+                    NOT_SENT,
+                    f"{path.name} was not sent: Auphonic had no credits left for the file before.",
+                )
+            elif blocked := self._credit_stop(path.name, [path], multitrack=False):
+                outcome = blocked
             else:
                 found = details(path)
                 title = (found.title if found is not None else "") or path.stem
@@ -194,12 +254,14 @@ class Runner:
                     folder=result_folder(dest, path.stem),
                     place=(index, total),
                 )
+            out_of_credit = out_of_credit or outcome.out_of_credit
             self._record(result, outcome, index, total)
         return result
 
     def resume(self, records: list[PendingProduction]) -> RunResult:
         """Wait for and download each pending production, one at a time."""
         result = RunResult()
+        self._watch.reset()
         for index, record in enumerate(records):
             if self.is_cancelled():
                 outcome = Outcome(
@@ -210,15 +272,44 @@ class Runner:
             self._record(result, outcome, index, len(records))
         return result
 
+    def _credit_stop(self, name: str, files: list[Path], *, multitrack: bool) -> Outcome | None:
+        """A NOT_SENT outcome when the balance cannot cover *files*, else ``None``.
+
+        An unreadable balance is unknown, not zero: it never blocks.
+        """
+        if not self.check_credits:
+            return None
+        try:
+            balance: float | None = self.read_balance(self.token)
+        except AuphonicError:
+            balance = None
+        measure = self.measure
+        estimate = (
+            seconds_for(files, multitrack=multitrack, measure=measure)
+            if measure is not None
+            else seconds_for(files, multitrack=multitrack)
+        )
+        verdict = check_credit(balance, estimate, name=name)
+        if verdict.enough:
+            return None
+        return Outcome(name, NOT_SENT, verdict.message, out_of_credit=True)
+
     def _record(self, result: RunResult, outcome: Outcome, index: int, total: int) -> None:
         result.outcomes.append(outcome)
+        if self.report_fetch is not None and outcome.uuid and outcome.state in (SAVED, FAILED):
+            outcome.report = report_words(self.report_fetch, self.token, outcome.uuid)
         if self.history is not None and outcome.uuid:
             try:
                 record_outcome(
-                    self.history, outcome.uuid, outcome.state, outcome.message, outcome.files
+                    self.history,
+                    outcome.uuid,
+                    outcome.state,
+                    outcome.message,
+                    outcome.files,
+                    outcome.report,
                 )
-            except OSError:
-                pass  # the history line keeps its last state
+            except OSError as error:
+                self._watch.failed(error)  # the history line keeps its last state
         if self.on_outcome is not None:
             self.on_outcome(outcome, index, total)
 
@@ -235,6 +326,8 @@ class Runner:
         folder: Path,
         place: tuple[int, int],
     ) -> Outcome:
+        if refused := video.size_refusal(path for _field, path in uploads):  # it may have grown
+            return Outcome(name, NOT_SENT, f"{refused} Nothing was uploaded.")
         unstarted = (
             "The production was never started, so it used no credits; your Auphonic "
             f"account may list it, unstarted, as {title}."
@@ -242,6 +335,8 @@ class Runner:
         self._progress(f"Sending {name}{_of(place)} to Auphonic", place, 0.0)
         try:
             production = self.client.create_production(self.token, body)
+        except AuphonicCreditError as error:
+            return _no_credit(name, error, "Nothing was uploaded, so nothing was used.")
         except AuphonicError as error:
             return Outcome(
                 name, FAILED, f"Auphonic did not accept {name}: {said(error)} Nothing was uploaded."
@@ -265,6 +360,8 @@ class Runner:
                 )
             except AuphonicCancelled:
                 return Outcome(name, STOPPED, f"Stopped while uploading {path.name}. {unstarted}")
+            except AuphonicCreditError as error:
+                return _no_credit(name, error, unstarted)
             except (AuphonicError, OSError) as error:
                 return Outcome(
                     name, FAILED, f"Uploading {path.name} failed: {said(error)} {unstarted}"
@@ -279,9 +376,13 @@ class Runner:
             inputs=[path.name for path in sounds],
             preset_label=choices.preset_label or "your account's default preset",
             out_dir=str(folder),
+            programme=programme_lines(choices),
+            kind=video.kind_of(choices.videos, sounds[0]),
         )
         try:
             self.client.start_created(self.token, production)
+        except AuphonicCreditError as error:
+            return _no_credit(name, error, unstarted)
         except AuphonicError as error:
             self._history_sent(record)  # Refresh from Auphonic can settle what happened
             return Outcome(
@@ -293,8 +394,8 @@ class Runner:
             )
         try:
             add_pending(self.store, record)
-        except OSError:
-            pass  # the run goes on; only a later Resume is lost
+        except OSError as error:
+            self._watch.failed(error)  # the run goes on; only a later Resume is lost
         self._history_sent(record)
         return self._finish(record, place, name=name)
 
@@ -302,8 +403,8 @@ class Runner:
         if self.history is not None:
             try:
                 record_sent(self.history, record)
-            except OSError:
-                pass  # the run goes on; only the history line is lost
+            except OSError as error:
+                self._watch.failed(error)  # the run goes on; only the history line is lost
 
     def _finish(
         self, record: PendingProduction, place: tuple[int, int], *, name: str = ""
@@ -367,12 +468,12 @@ class Runner:
     def _download(
         self, record: PendingProduction, status: Any, place: tuple[int, int], name: str
     ) -> Outcome:
-        kept, left_out = self.client.audio_results(status)
+        kept, left_out, what = video.results(self.client, status, record.kind)
         left = _left_out(left_out)
         if not kept.output_files:
             self._forget(record)
             return Outcome(
-                name, FAILED, f"Auphonic finished {name} but returned no sound file to save.{left}"
+                name, FAILED, f"Auphonic finished {name} but returned no {what} file to save.{left}"
             )
         folder = Path(record.out_dir)
         base = _UPLOAD_SHARE + _PROCESS_SHARE
@@ -403,12 +504,20 @@ class Runner:
         notes = _save_shownotes(folder, name, status)
         if notes is not None:
             files = [*files, notes]
+        files, unpacked = _unpack_track_zips(files)
         self._forget(record)
         noun = "file" if len(files) == 1 else "files"
+        timing = ""
+        if record.mode == MULTITRACK:
+            timing = parse_sync(
+                getattr(status, "statistics", {}), getattr(status, "warnings", [])
+            ).words()
         return Outcome(
             name,
             SAVED,
-            f"{name}: {len(files)} {noun} saved in {folder}.{left}",
+            f"{name}: {len(files)} {noun} saved in {folder}.{left}"
+            + (f" {unpacked}" if unpacked else "")
+            + (f" {timing}" if timing else ""),
             files=list(files),
             left_out=left_out,
         )
@@ -462,10 +571,45 @@ def _save_shownotes(folder: Path, name: str, status: Any) -> Path | None:
     return target
 
 
+def _unpack_track_zips(files: list[Path]) -> tuple[list[Path], str]:
+    """Unpack any tracks zip among *files*; ``(files, sentence)``.
+
+    A zip that cannot be unpacked safely is kept as downloaded and the sentence
+    says why; the result is still saved, so this never fails the production.
+    """
+    out: list[Path] = []
+    notes: list[str] = []
+    for path in files:
+        if not is_tracks_zip(path):
+            out.append(path)
+            continue
+        try:
+            folder, tracks = unpack_tracks(path)
+        except AuphonicTrackZipError as error:
+            out.append(path)
+            notes.append(f"{said(error)} The zip is saved as it came, so you can open it yourself.")
+            continue
+        out.extend(tracks)
+        count = len(tracks)
+        notes.append(f"{count} processed track{'s' if count != 1 else ''} unpacked into {folder}.")
+    return out, " ".join(notes)
+
+
 def options_safe(name: str) -> str:
     from quill.core.publish.auphonic_plan import folder_name
 
     return folder_name(name)
+
+
+def _no_credit(name: str, error: BaseException, tail: str) -> Outcome:
+    """The outcome when Auphonic refused for want of credits."""
+    return Outcome(
+        name,
+        FAILED,
+        f"Auphonic has no credits left for {name}: {said(error)} {tail} The rest of the "
+        "queue is not being sent.",
+        out_of_credit=True,
+    )
 
 
 def said(error: BaseException) -> str:

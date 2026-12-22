@@ -23,8 +23,9 @@ from dataclasses import dataclass
 from quill.core.publish import auphonic
 from quill.core.publish.auphonic import API_BASE, AuphonicError
 
-#: How many recent productions Refresh from Auphonic asks for.
-RECENT_LIMIT = 50
+#: How many productions Refresh from Auphonic and Load Older ask for at a time
+#: (Auphonic's page limit is 100).
+RECENT_LIMIT = 100
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,6 +104,23 @@ def account_details(token: str) -> AccountDetails:
     return parse_account(auphonic._json(f"{API_BASE}/user.json", token))
 
 
+def credit_balance(token: str) -> float | None:
+    """Credits left in hours, or ``None`` when Auphonic does not say.
+
+    Unlike ``auphonic.account_info`` (which shows ``0`` for a missing field), an
+    absent or unreadable balance is *unknown*: the credit gate must never
+    treat "not supplied" as "none left".
+    """
+    user = auphonic._json(f"{API_BASE}/user.json", token).get("data")
+    value = user.get("credits") if isinstance(user, dict) else None
+    if value is None or isinstance(value, bool) or value == "":
+        return None
+    try:
+        return float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+
+
 def parse_productions(data: dict[str, object]) -> list[RemoteProduction]:
     """``productions.json``'s list as :class:`RemoteProduction` rows (pure)."""
     rows = data.get("data")
@@ -131,7 +149,14 @@ def parse_productions(data: dict[str, object]) -> list[RemoteProduction]:
     return found
 
 
-def list_productions(token: str, *, limit: int = RECENT_LIMIT) -> list[RemoteProduction]:
-    """The account's most recent productions (``GET /api/productions.json``)."""
+def list_productions(
+    token: str, *, limit: int = RECENT_LIMIT, offset: int = 0
+) -> list[RemoteProduction]:
+    """One page of the account's productions, newest first (``GET /api/productions.json``).
+
+    *offset* skips that many newer ones, so Load Older asks for the next page.
+    """
     count = max(1, min(int(limit), 100))
-    return parse_productions(auphonic._json(f"{API_BASE}/productions.json?limit={count}", token))
+    skip = max(0, int(offset))
+    url = f"{API_BASE}/productions.json?limit={count}&offset={skip}"
+    return parse_productions(auphonic._json(url, token))

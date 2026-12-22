@@ -273,3 +273,40 @@ def _agent() -> AgentSpec:
         system_prompt="Improve.",
         default_scope=ContextScope.SELECTION,
     )
+
+
+@pytest.mark.parametrize("source", ["argument", "environment"])
+def test_safe_mode_refuses_optional_pack_probe_and_launch(monkeypatch, tmp_path, source) -> None:
+    from quill.ai_packs import _base, copilot
+    from quill.ai_packs.claude_tool_session import ClaudeToolHarness
+    from quill.core.ai.engines import build_engine_registry
+
+    if source == "argument":
+        monkeypatch.setattr(sys, "argv", ["quill", "--safe-mode"])
+    else:
+        monkeypatch.setenv("QUILL_SAFE_MODE", "1")
+
+    def unexpected(*_args, **_kwargs):
+        pytest.fail("Safe Mode must not probe or launch an optional SDK")
+
+    monkeypatch.setattr(_base, "modules_missing", unexpected)
+    monkeypatch.setattr(copilot, "resolve_runtime_path", unexpected)
+    registry = build_engine_registry()
+    for pack in (p for p in registry.all() if p.id in PACK_IDS):
+        available, reason = pack.is_available()
+        assert available is False
+        assert reason and "Safe Mode" in reason
+
+    injected = SdkHarness(invoke=unexpected)
+    agent = AgentSpec(id="fake", display_name="Fake", system_prompt="")
+    ctx = AIContext(prompt="test only")
+    events = []
+    gw = _gateway(tmp_path, FakeHost(), events)
+    session = injected.start_session(agent, ctx, gw, PermissionBroker(), events.append)
+    assert session.run().status == "error"
+
+    claude = ClaudeToolHarness()
+    monkeypatch.setattr(claude, "_module", unexpected)
+    refused = claude.start_tool_session(agent, ctx, None, None, events.append)
+    assert refused.run().status == "error"
+    assert "Safe Mode" in events[-1].summary

@@ -92,7 +92,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar
 
-from quill.ai_packs._base import Invoke, SdkHarness
+from quill.ai_packs._base import SAFE_MODE_REFUSAL, Invoke, SdkHarness, pack_loading_disabled
 from quill.core.ai import copilot_auth
 from quill.core.ai.agent_workdir import AgentFolders, agent_folders
 from quill.core.ai.copilot_preferences import (
@@ -384,6 +384,8 @@ class CopilotHarness(SdkHarness):
 
     def is_available(self) -> tuple[bool, str | None]:
         """Report a missing SDK or runtime without trying to download either."""
+        if pack_loading_disabled():
+            return False, SAFE_MODE_REFUSAL
         try:
             if resolve_runtime_path() is None:
                 return False, COPILOT_MISSING

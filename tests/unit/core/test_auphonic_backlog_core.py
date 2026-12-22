@@ -350,7 +350,9 @@ def test_plan_words_follow_what_auphonic_says() -> None:
 
 def test_the_production_list_is_one_read_and_odd_rows_are_dropped(wire) -> None:
     rows = auphonic_account.list_productions("tok")
-    assert [r["url"] for r in wire] == ["https://auphonic.com/api/productions.json?limit=50"]
+    assert [r["url"] for r in wire] == [
+        "https://auphonic.com/api/productions.json?limit=100&offset=0"
+    ]
     assert wire[0]["method"] == "GET" and wire[0]["body"] is None
     assert rows == [
         RemoteProduction("Known1", "Episode 1", 3, "Done", "2026-10-16 09:30"),
@@ -418,7 +420,9 @@ def test_a_damaged_history_reads_as_empty_and_the_list_is_capped(tmp_path: Path)
     store = tmp_path / "h.json"
     store.write_text("{not json", encoding="utf-8")
     assert load_history(store) == []
-    save_history(store, [HistoryEntry(f"U{n}", f"T{n}") for n in range(250)])
+    save_history(
+        store, [HistoryEntry(f"U{n}", f"T{n}") for n in range(auphonic_history.MAX_ENTRIES + 50)]
+    )
     assert len(load_history(store)) == auphonic_history.MAX_ENTRIES
 
 

@@ -12,6 +12,15 @@ statuses up to date (and adds ones sent from elsewhere); **Download Again**
 folder, never over an existing file; **Open Folder** opens where its results
 went; **Remove from List** forgets it here only.
 
+**Production Report** shows what Auphonic said about the highlighted
+production in plain words (how it ended, warnings, measured loudness, the
+processing time used) in Details, and keeps it with the entry; the report is
+read from Auphonic once and only when you press the button or a production you
+sent has just ended. **Download File** lists the files the production holds,
+asks which one and where to save it with Save As, and never replaces a file
+(a taken name gets a number). **Load Older** asks Auphonic for the next 100
+older productions, after a Refresh has listed the newest 100.
+
 **Auphonic Account** says whether a token is stored (signed in) and, after
 an explicit **Check Account**, who it belongs to, the credits left and the
 plan. **Sign In** checks a typed token and stores it only when Auphonic
@@ -26,12 +35,19 @@ change only unfocused text, which is then spoken (GATE-12/13).
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import wx
 
+from quill.core.publish.auphonic_account import RECENT_LIMIT
 from quill.core.publish.auphonic_history import HistoryEntry
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.converter_auphonic_history_more import (
+    HistoryMoreMixin,
+    choose_one_file,
+    choose_save_target,
+)
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
 
@@ -43,7 +59,7 @@ _EMPTY = (
 )
 
 
-class AuphonicHistoryDialog(wx.Dialog):
+class AuphonicHistoryDialog(HistoryMoreMixin, wx.Dialog):
     """Past productions; :meth:`selected` is the one Download Again fetches."""
 
     def __init__(
@@ -55,6 +71,12 @@ class AuphonicHistoryDialog(wx.Dialog):
         open_folder: Callable[[HistoryEntry], str],
         remove: Callable[[HistoryEntry], None],
         announce: Callable[[str], None],
+        load_older: Callable[[int, Callable[..., None]], None] | None = None,
+        report: Callable[[HistoryEntry, Callable[..., None]], None] | None = None,
+        list_files: Callable[[HistoryEntry, Callable[..., None]], None] | None = None,
+        save_file: Callable[[Any, Path, Callable[..., None]], None] | None = None,
+        choose_file: Callable[[wx.Window, list[str]], int | None] | None = None,
+        choose_target: Callable[[wx.Window, str, str], str] | None = None,
     ) -> None:
         super().__init__(
             parent,
@@ -68,6 +90,16 @@ class AuphonicHistoryDialog(wx.Dialog):
         self._remove = remove
         self._announce = announce
         self._refreshing = False
+        self._load_older = load_older
+        self._report = report
+        self._list_files = list_files
+        self._save_file = save_file
+        self._choose_file = choose_file or choose_one_file
+        self._choose_target = choose_target or choose_save_target
+        #: How many of the account's productions are listed (Load Older's offset);
+        #: ``None`` until a Refresh has said, and after the last page.
+        self._offset: int | None = None
+        self._busy = False
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="&Productions, newest first:"), 0, wx.ALL, 8)
         self._list = wx.ListBox(self, size=dip_size(self, 600, 160))
@@ -113,9 +145,36 @@ class AuphonicHistoryDialog(wx.Dialog):
             "Forgets the highlighted production on this computer. It stays in your "
             "Auphonic account and its saved files stay where they are."
         )
+        self._older_btn = wx.Button(self, label="Load Ol&der")
+        self._older_btn.SetHelpText(
+            f"Asks Auphonic for the next {RECENT_LIMIT} older productions in your account "
+            "and adds them to the list. It needs a Refresh first, and dims when there are "
+            "no older ones. Nothing is uploaded and no credits are used."
+        )
+        self._report_btn = wx.Button(self, label="Production Repor&t")
+        self._report_btn.SetHelpText(
+            "Shows what Auphonic said about the highlighted production in the Details box: "
+            "how it ended, warnings, measured loudness and the processing time used. It is "
+            "read from Auphonic once and kept here. Nothing is uploaded."
+        )
+        self._file_btn = wx.Button(self, label="Download &File...")
+        self._file_btn.SetHelpText(
+            "Lists the files the highlighted production holds at Auphonic, asks which one "
+            "to save and where, and saves it. A file with that name is never replaced; the "
+            "new one gets a number."
+        )
         close = wx.Button(self, wx.ID_CANCEL, label="Close")
         close.SetHelpText("Closes this window; the history is kept for next time.")
-        for button in (self._refresh_btn, download, self._folder_btn, self._remove_btn, close):
+        for button in (
+            self._refresh_btn,
+            self._older_btn,
+            download,
+            self._report_btn,
+            self._file_btn,
+            self._folder_btn,
+            self._remove_btn,
+            close,
+        ):
             row.Add(button, 0, wx.RIGHT, 6)
         root.Add(row, 0, wx.ALL, 8)
         bind_close_button(self, close, modeless=False)
@@ -133,6 +192,9 @@ class AuphonicHistoryDialog(wx.Dialog):
         self._list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
         self._refresh_btn.Bind(wx.EVT_BUTTON, lambda _e: self.refresh())
         self._folder_btn.Bind(wx.EVT_BUTTON, lambda _e: self.open_folder())
+        self._older_btn.Bind(wx.EVT_BUTTON, lambda _e: self.older())
+        self._report_btn.Bind(wx.EVT_BUTTON, lambda _e: self.show_report())
+        self._file_btn.Bind(wx.EVT_BUTTON, lambda _e: self.download_file())
         self._remove_btn.Bind(wx.EVT_BUTTON, lambda _e: self.remove_selected())
         self._reload()
         (self._list if self._entries else self._refresh_btn).SetFocus()
@@ -150,6 +212,9 @@ class AuphonicHistoryDialog(wx.Dialog):
             ok.Enable(has)
         self._folder_btn.Enable(has)
         self._remove_btn.Enable(has)
+        self._report_btn.Enable(has and self._report is not None)
+        self._file_btn.Enable(has and self._list_files is not None)
+        self._older_btn.Enable(self._load_older is not None and self._offset is not None)
         self._show_details()
 
     def _show_details(self) -> None:
@@ -191,14 +256,22 @@ class AuphonicHistoryDialog(wx.Dialog):
         self._announce("Asking Auphonic for your recent productions...")
         self._refresh(self.refreshed)
 
-    def refreshed(self, entries: list[HistoryEntry] | None, message: str) -> None:
-        """The refresh's answer, on the UI thread (also called directly by tests)."""
+    def refreshed(
+        self, entries: list[HistoryEntry] | None, message: str, got: int | None = None
+    ) -> None:
+        """The refresh's answer, on the UI thread (also called directly by tests).
+
+        *got* is how many productions Auphonic listed: a full page means there
+        may be older ones, so Load Older opens; fewer means this was all of them.
+        """
         if not self:  # the window closed while Auphonic answered
             return
         self._refreshing = False
         if entries is not None:
             current = self.selected()
             self._entries = list(entries)
+            if got is not None:
+                self._offset = got if got >= RECENT_LIMIT else None
             self._reload(current.uuid if current is not None else "")
         self._announce(message)
 
@@ -236,8 +309,13 @@ def ask_history(
     refresh: Callable[[Callable[[list[HistoryEntry] | None, str], None]], None],
     open_folder: Callable[[HistoryEntry], str],
     remove: Callable[[HistoryEntry], None],
+    **more: Any,
 ) -> HistoryEntry | None:
-    """The production to download again, or ``None`` when closed."""
+    """The production to download again, or ``None`` when closed.
+
+    *more* carries the optional ``load_older``, ``report``, ``list_files`` and
+    ``save_file`` actions; a window opened without one dims its button.
+    """
     dialog = AuphonicHistoryDialog(
         host.frame,
         entries,
@@ -245,6 +323,7 @@ def ask_history(
         open_folder=open_folder,
         remove=remove,
         announce=lambda text: host._announce(text),
+        **more,
     )
     try:
         if (

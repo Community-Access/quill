@@ -1362,7 +1362,8 @@ is not on the word list is named, so you only need to check that one.
 **Sync Now** runs it and tells you in a sentence what happened: what came
 back, what went out, and whether two computers disagreed about a place (the
 most recent wins, and you are told). It can also run when playback stops, if
-you like. If both computers remembered a different place in the same thing
+you like, and once more as you close the app with an episode playing or paused
+(it waits at most three seconds, says nothing, and never holds the window open). If both computers remembered a different place in the same thing
 and they are more than a few minutes apart, QUILL treats that as a real
 disagreement and tells you, instead of quietly picking one.
 

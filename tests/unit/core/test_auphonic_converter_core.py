@@ -179,12 +179,15 @@ def test_ineligible_files_are_named_with_a_reason(tmp_path: Path) -> None:
     )
     assert eligible == [good]  # and the repeat is sent once
     reasons = {item.path.name: item.reason for item in skipped}
-    assert "video file" in reasons["film.mp4"]
+    # The default is a multitrack track: sound only, and it says so.
+    assert reasons["film.mp4"] == "it is a video file, and only sound files can be tracks"
     assert ".ape" in reasons["old.ape"] and "WAV or FLAC" in reasons["old.ape"]
     assert "empty" in reasons["empty.mp3"]
     assert "folder" in reasons["folder"]
     assert "no longer there" in reasons["gone.mp3"]
-    assert "video picture" in reasons["pictured.m4a"]
+    assert reasons["pictured.m4a"] == (
+        "it holds a video picture, and only sound files can be tracks"
+    )
 
 
 def test_problems_block_the_submission(tmp_path: Path) -> None:

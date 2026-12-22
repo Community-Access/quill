@@ -38,7 +38,7 @@ _TIMEOUT_SECONDS = 8.0
 _MAX_BYTES = 256 * 1024
 
 #: Strip HTML tags from a SHOUTcast v1 ``/7.html`` body before splitting fields.
-_TAG_RE = re.compile(r"<[^>]+>")
+_TAG_RE = re.compile(r"<[^<>]+>")
 
 
 def status_endpoint_candidates(stream_url: str) -> list[tuple[str, str, str]]:

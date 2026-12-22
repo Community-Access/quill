@@ -91,14 +91,10 @@ def test_a_release_with_only_retired_assets_offers_nothing(monkeypatch) -> None:
     assert _app_asset_url(retired_only, "Quill-Beacon", prefer_portable=True) == ""
 
 
-def test_a_release_missing_this_edition_still_offers_something(monkeypatch) -> None:
-    """Fall-through, not nothing: a release that published no portable zip
-    still hands a portable listener the installer rather than no update."""
+def test_a_release_missing_the_portable_zip_does_not_offer_lite_setup(monkeypatch) -> None:
     monkeypatch.setattr(edition, "detect", lambda *_a, **_k: edition.PORTABLE)
     without_portable = [a for a in LITE if "Portable" not in a["name"]]
-    assert _app_asset_url(without_portable, "QuillLite", prefer_portable=True).endswith(
-        "QuillLite-Setup-Shared-1.0.0.exe"
-    )
+    assert _app_asset_url(without_portable, "QuillLite", prefer_portable=True) == ""
 
 
 def test_a_source_run_with_no_edition_falls_back_to_the_portable_hint(monkeypatch) -> None:

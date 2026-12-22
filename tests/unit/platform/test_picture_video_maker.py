@@ -66,3 +66,32 @@ def test_a_good_encode_is_moved_into_place(tmp_path, monkeypatch):
     assert maker.make_picture_video("ffmpeg", plan) == "checked"
     assert plan.output.read_bytes() == b"new"
     assert not any(".partial" in p.name for p in tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("encoder_already_finished", [False, True])
+def test_cancel_after_encoder_start_keeps_existing_video(
+    tmp_path, monkeypatch, encoder_already_finished
+):
+    from quill.stability.task_manager import CancellationToken, CancelledError
+
+    plan = _plan(tmp_path)
+    plan.output.write_bytes(b"old")
+    token = CancellationToken()
+    monkeypatch.setattr(maker, "probe_duration_ms", lambda _p: 60_000)
+
+    def encode(command, *, cancelled, **_kwargs):
+        assert not cancelled()
+        Path(command[-1]).write_bytes(b"partial video")
+        token.cancel()
+        assert cancelled()
+        return SimpleNamespace(returncode=0, stderr="") if encoder_already_finished else None
+
+    monkeypatch.setattr(maker, "run_ffmpeg_cancellable", encode)
+    with pytest.raises(CancelledError):
+        maker.make_picture_video("ffmpeg", plan, token)
+    assert plan.output.read_bytes() == b"old"
+    assert {path.name for path in tmp_path.iterdir()} == {
+        "cover.png",
+        "show - video.mp4",
+        "show.m4a",
+    }
