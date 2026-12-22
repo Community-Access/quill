@@ -134,4 +134,6 @@ def test_band_scan_uses_current_mode_grid_and_never_wraps():
     assert [item.frequency_mhz for item in found] == [D("7.205"), D("7.210")]
     assert all(item.receiver_identity == "receiver-a" and item.mode == "am" for item in found)
     assert band_scan_targets(dial.edge(high=True), "receiver-a", "am") == ()
-    assert len(band_scan_targets(FrequencyDial(D("1"), D("1"), D("100")), "a", "am", limit=999)) == 32
+    assert (
+        len(band_scan_targets(FrequencyDial(D("1"), D("1"), D("100")), "a", "am", limit=999)) == 32
+    )

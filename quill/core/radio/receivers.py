@@ -17,7 +17,6 @@ from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from urllib.parse import urlsplit
 
-
 OPENWEBRX_PROFILE_GUIDANCE = (
     "Changing the OpenWebRX profile can interrupt other listeners. "
     "In Radio Receivers, select this receiver and choose Open Receiver Website. "

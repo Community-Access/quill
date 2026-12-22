@@ -40,7 +40,10 @@ from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOS
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
-    "Move to Position": "Move the selected row to the top, bottom, or a numbered position. Escape leaves the order unchanged.",
+    "Move to Position": (
+        "Move the selected row to the top, bottom, or a numbered position. "
+        "Escape leaves the order unchanged."
+    ),
     "Show and Hide Key": (
         "Choose one key that shows and hides the player from any program. Type it, "
         "for example with Ctrl, Alt and Shift held, or leave the box empty for "

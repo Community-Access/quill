@@ -46,8 +46,8 @@ import contextlib
 import json
 import math
 import queue
-import threading
 import struct
+import threading
 import time
 from collections.abc import Iterator
 from decimal import Decimal

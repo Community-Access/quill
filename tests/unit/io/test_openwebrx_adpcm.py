@@ -1,7 +1,8 @@
 """Offline OpenWebRX ADPCM frame decoding, including split synchronization."""
+
 import struct
 
-from quill.io.openwebrx_audio import _SynchronizedAdpcm, OwrxConnection
+from quill.io.openwebrx_audio import OwrxConnection, _SynchronizedAdpcm
 
 
 def test_adpcm_split_sync_header_and_periodic_predictor():
@@ -10,7 +11,9 @@ def test_adpcm_split_sync_header_and_periodic_predictor():
     assert codec.decode(b"NC" + struct.pack("<hh", 0, 100)[:2]) == b""
     assert codec.decode(struct.pack("<h", 100) + b"\0") == struct.pack("<hh", 100, 100)
     assert len(codec.decode(b"\0" * 1000)) == 4000
-    assert codec.decode(b"SYNC" + struct.pack("<hh", 0, -50) + b"\0") == struct.pack("<hh", -50, -50)
+    assert codec.decode(b"SYNC" + struct.pack("<hh", 0, -50) + b"\0") == struct.pack(
+        "<hh", -50, -50
+    )
 
 
 def test_adpcm_invalid_header_never_reports_audio():

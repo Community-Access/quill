@@ -26,11 +26,11 @@ from quill.core.radio.receiver_scan import (
     CooldownLedger,
     Reading,
     Sighting,
+    band_scan_targets,
     find_candidates,
     find_sentences,
     parse_find_query,
     scan_signal_threshold,
-    band_scan_targets,
     scan_targets,
 )
 from quill.core.radio.receivers import ReceiverBand, ReceiverLiveState

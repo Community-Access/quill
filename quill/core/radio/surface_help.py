@@ -44,7 +44,10 @@ from quill.core.windows_dictation.surface_help import PROGRESS_PREFIX_PURPOSES
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
-    "Move to Position": "Move the selected row to the top, bottom, or a numbered position. Escape leaves the order unchanged.",
+    "Move to Position": (
+        "Move the selected row to the top, bottom, or a numbered position. "
+        "Escape leaves the order unchanged."
+    ),
     # -- the windows -------------------------------------------------------------
     "Quill Radio": (
         "The main window: your favorite stations as a folder tree you play "

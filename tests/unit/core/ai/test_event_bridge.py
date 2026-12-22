@@ -101,7 +101,9 @@ def test_heavy_task_progress_is_quiet_but_distinct_problems_speak_once() -> None
         if index % 4 == 0:
             events.append(AgentEvent(AgentEventKind.ERROR, "Connection lost."))
         if index % 9 == 0:
-            events.append(AgentEvent(AgentEventKind.WARNING, "Cannot read item.", {"announce": "true"}))
+            events.append(
+                AgentEvent(AgentEventKind.WARNING, "Cannot read item.", {"announce": "true"})
+            )
         for event in events:
             event_log.append(event.summary)
             message = budget.message(event)

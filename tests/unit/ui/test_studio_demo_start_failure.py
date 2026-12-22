@@ -34,7 +34,9 @@ def test_failed_demo_start_releases_microphone_and_allows_retry(monkeypatch, dis
         return lock
 
     notices = []
-    tasks = SimpleNamespace(submit=lambda _name, _work, *, on_success, **_kw: on_success(None, None))
+    tasks = SimpleNamespace(
+        submit=lambda _name, _work, *, on_success, **_kw: on_success(None, None)
+    )
     host = SimpleNamespace(
         _take_demo_microphone=take,
         _release_demo_microphone=StudioDemoMixin._release_demo_microphone,
@@ -51,7 +53,11 @@ def test_failed_demo_start_releases_microphone_and_allows_retry(monkeypatch, dis
     )
     host._demo_start_failed = lambda *args: StudioDemoMixin._demo_start_failed(host, *args)
     plan = SimpleNamespace(
-        screen=False, window_handle=None, countdown=0, source=lambda _kind: None, target_label="Test"
+        screen=False,
+        window_handle=None,
+        countdown=0,
+        source=lambda _kind: None,
+        target_label="Test",
     )
     monkeypatch.setattr(screen_recorder, "DemoRecorder", Recorder)
     StudioDemoMixin._begin_demonstration(host, plan, "fake-ffmpeg", None)

@@ -10,7 +10,8 @@ the Phase 2 hand-off asked for):
 * **Scan** moves along one receiver the listener is already connected to.  It
   holds the one slot already held, opens no connection of its own, and sends at
   most one tune per :data:`SCAN_DWELL_SECONDS`, so the six-opens-a-minute
-  backstop in the relay is untouched.  It steps through saved presets or explicitly requested mode-grid
+  backstop in the relay is untouched.  It steps through saved presets or
+  explicitly requested mode-grid
   positions in the current band, at most
   :data:`SCAN_MAX_STEPS` of them, stops on the first signal at or above the
   threshold, and stops at once when the listener tunes by hand, stops
@@ -35,8 +36,8 @@ from decimal import Decimal
 
 from quill.core.radio.hf_dial import format_khz, mode_profile, parse_tune_text
 from quill.core.radio.receiver_adapter import ReceiverAdapter
-from quill.core.radio.receiver_presets import StoredReceiverPreset
 from quill.core.radio.receiver_dial import FrequencyDial
+from quill.core.radio.receiver_presets import StoredReceiverPreset
 from quill.core.radio.receivers import (
     ReceiverAccess,
     ReceiverBand,

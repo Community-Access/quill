@@ -607,7 +607,9 @@ def test_a_grant_never_outlives_its_task_and_is_never_the_default(world) -> None
     assert window._granted is False
 
 
-@pytest.mark.parametrize("title", ["Do a Document Task", "Find and Follow", "Find and Record", "Studio Task"])
+@pytest.mark.parametrize(
+    "title", ["Do a Document Task", "Find and Follow", "Find and Record", "Studio Task"]
+)
 def test_heavy_task_window_keeps_reading_position_and_details(world, title) -> None:
     window = world.make(_Harness([]))
     window.SetTitle(title)
@@ -615,12 +617,16 @@ def test_heavy_task_window_keeps_reading_position_and_details(world, title) -> N
     window._write(first)
     window.transcript.SetSelection(0, 7)
     for index in range(48):
-        window._on_event(AgentEvent(
-            AgentEventKind.TOOL_CALL_REQUESTED, f"Starting {index}", {"announce": "true"}
-        ))
-        window._on_event(AgentEvent(
-            AgentEventKind.TOOL_CALL_COMPLETED, f"Completed {index}", {"announce": "true"}
-        ))
+        window._on_event(
+            AgentEvent(
+                AgentEventKind.TOOL_CALL_REQUESTED, f"Starting {index}", {"announce": "true"}
+            )
+        )
+        window._on_event(
+            AgentEvent(
+                AgentEventKind.TOOL_CALL_COMPLETED, f"Completed {index}", {"announce": "true"}
+            )
+        )
         if index % 5 == 0:
             window._on_event(AgentEvent(AgentEventKind.ERROR, "A blocking problem."))
     assert world.said == ["A blocking problem."]
@@ -646,8 +652,11 @@ def test_decision_events_during_speech_are_logged_without_repeating(world) -> No
         world.said.append(sentence)
         # Simulate a queued UI callback arriving while the announcement service
         # is handling the first message.
-        window._on_event(AgentEvent(AgentEventKind.TOOL_CALL_COMPLETED, "Decision received",
-                                    {"announce": "true"}))
+        window._on_event(
+            AgentEvent(
+                AgentEventKind.TOOL_CALL_COMPLETED, "Decision received", {"announce": "true"}
+            )
+        )
         window._on_event(reported)
 
     window._hooks.announce = speak
