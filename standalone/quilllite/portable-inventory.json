@@ -94,6 +94,7 @@
     "numpy",
     "numpy.libs",
     "olefile",
+    "olefileio_pl.py",
     "openpyxl",
     "pdfminer",
     "pdfminer-six",

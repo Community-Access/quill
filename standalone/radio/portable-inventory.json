@@ -87,6 +87,7 @@
     "lxml",
     "nacl",
     "olefile",
+    "olefileio_pl.py",
     "pil",
     "pillow",
     "pillow-heif",
