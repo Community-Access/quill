@@ -5,7 +5,9 @@ first field is *Find a setting*; Converter had neither (qc.md X-01). Most of
 what Converter can be set to do is on its main window, in the same place as
 the job it shapes, and stays there -- a second copy of the format list in
 another window would be two places to set up one conversion. So this window
-holds the two app-level switches that until now lived only in menus, and its
+holds the two app-level switches that until now lived only in menus, the
+Auphonic (beta) switch with where Auphonic results are saved and how large an
+upload may be (:mod:`quill.apps.converter_auphonic_storage`), and its
 search reaches everything else through the declarative index in
 :mod:`quill.core.app_settings_index`: choose *Bit rate* and Preferences
 closes, Advanced Options is shown if it was hidden, focus lands on Bit rate,
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.apps import converter_auphonic_storage
 from quill.core.app_settings_index import CONVERTER_SETTINGS
 from quill.core.settings_finder import SettingEntry, moved_to
 
@@ -42,6 +45,10 @@ def open_preferences(host: Any) -> None:
     from quill.ui.app_preferences_dialog import PreferenceCheckbox, PreferencesDialog
 
     settings = host._settings
+    window: list[Any] = []  # the dialog, once built, for the Auphonic folder button
+    auphonic_choices, auphonic_texts, auphonic_actions = converter_auphonic_storage.rows(
+        host, window
+    )
     dialog = PreferencesDialog(
         host.frame,
         app_title="Quill Converter",
@@ -69,18 +76,25 @@ def open_preferences(host: Any) -> None:
                 "Account, with their keys, straight away. Unchecked, they are "
                 "hidden, and your stored token, history and waiting work are kept.",
                 bool(settings.auphonic_beta),
+                group=converter_auphonic_storage.GROUP,
                 key="converter.auphonic_beta",
             ),
         ],
-        actions=[app_sounds.preference_action(host, key=app_sounds.SETTING_KEY)],
+        choices=auphonic_choices,
+        texts=auphonic_texts,
+        actions=[
+            app_sounds.preference_action(host, key=app_sounds.SETTING_KEY),
+            *auphonic_actions,
+        ],
         announce_cb=host._announce,
-        declared=list(CONVERTER_SETTINGS),
+        declared=[*CONVERTER_SETTINGS, *converter_auphonic_storage.SETTINGS],
         go_elsewhere=lambda entry: go_to_setting(host, entry),
     )
+    window.append(dialog)
     result = dialog.show()
     if result is None:
         return
-    (open_when_done, show_advanced, auphonic), _choices, _texts = result
+    (open_when_done, show_advanced, auphonic), chosen, typed = result
     # Only what changed is applied, and each change says itself; an OK that
     # changed nothing says nothing, because nothing happened.
     if open_when_done != bool(settings.open_folder_when_done):
@@ -92,6 +106,7 @@ def open_preferences(host: Any) -> None:
         host._announce("Advanced Options shown." if show_advanced else "Advanced Options hidden.")
     if auphonic != bool(settings.auphonic_beta):
         set_auphonic_beta(host, auphonic)
+    converter_auphonic_storage.apply(host, chosen, typed)
 
 
 def set_open_when_done(host: Any, value: bool) -> None:
