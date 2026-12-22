@@ -968,7 +968,7 @@ Never by sentence in Weather: `weather.noaa_update`. Locations are matched local
 | Expand in other applications | Ctrl+Shift+E | Expansion in other programs on or off | Yes |
 | Excluded Applications | Ctrl+Alt+X | Stop expanding in a program | No |
 
-Never by sentence in Inkwell: Start with Windows, Insert by Pasting, the key pickers, Exit and Check for Updates.
+Never by sentence in Inkwell: Start with Windows, Offer to Copy for Pasting, the key pickers, Exit and Check for Updates.
 
 ### 13.8 Converter (ids in phase 6)
 

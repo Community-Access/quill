@@ -40,7 +40,7 @@ _TITLE = "Quill Weather"
 #: ships with a major version number (decided 2026-11-28). It once shared a
 #: version line with Quill Radio, but the two update independently (each
 #: resolves its own release asset), so nothing requires the numbers to agree.
-_VERSION = "3.1.1"
+_VERSION = "3.2.0"
 _BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 #: Every QuillVille app now updates from the one shared repo, each resolving its
 #: own release asset (Quill-Weather-*), so they update and maintain independently.
@@ -229,7 +229,7 @@ class WeatherAppFrame(
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_weather_doc("prd"), id=prd_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_weather_doc("userguide"), id=guide_id)
         self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self._open_weather_doc("release-notes-3.1"), id=notes_id
+            wx.EVT_MENU, lambda _e: self._open_weather_doc("release-notes-3.2"), id=notes_id
         )
         help_menu.AppendSeparator()
         activity_id, repeat_id = wx.NewIdRef(), wx.NewIdRef()

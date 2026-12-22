@@ -3,13 +3,28 @@
 Quill Weather is a small, standalone, screen-reader-first weather app. It reads
 you the weather for the places you save, and it watches those places for official
 weather alerts and speaks each new one as it is issued, even while the window is
-hidden in the system tray. This guide is for Quill Weather 3.1.0, published on
-14 December 2026.
+hidden in the system tray. This guide covers Quill Weather 3.2.0.
 
 The first half of this guide covers the app itself: its window, the tray, how
 monitoring and alert choices work, its menus, help and updates. The second half,
 "Weather features -- full reference", covers each weather feature in detail. Quill
 Radio carries the same Weather menu, so the features behave the same there.
+
+## What's new in 3.2
+
+- **Browse Weather Alerts** by region or by searching for a place. Filter by
+  severity, hazard category, event, area, or issuer, save filter defaults, open a
+  hazard digest, and read or copy the official warning and instructions.
+- **Browse Countries** offers bundled cities in Add Location. Duplicate saved
+  places are detected, and **Move This Place Earlier** and **Move This Place
+  Later** save a new order while keeping your current place selected.
+- **Compact Report** applies to hourly and daily outlooks, Weather Center
+  details, past-date reports and copies, and Weather Around Me.
+- Missing wind speed, incomplete precipitation coverage, and unavailable alert
+  data have distinct messages. The alert browser identifies the source and check
+  time and labels earlier results retained after a failed refresh.
+
+See the [3.2.0 release notes](release-notes-3.2.html) for a full walkthrough.
 
 ## What's new in 3.1
 

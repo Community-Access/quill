@@ -26,7 +26,8 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from quill.core.publish.auphonic_plan import SEPARATE, PendingProduction, result_folder
+from quill.core.publish.auphonic_plan import SEPARATE, PendingProduction
+from quill.core.publish.auphonic_results import ResultsPlace
 
 HISTORY_FILE = "auphonic_history.json"
 HISTORY_SCHEMA = 1
@@ -253,13 +254,20 @@ def remove_entry(path: Path, uuid: str) -> None:
         save_history(path, kept)
 
 
-def merge_remote(entries: list[HistoryEntry], remote: list[object], dest: Path) -> tuple[int, int]:
+def merge_remote(
+    entries: list[HistoryEntry],
+    remote: list[object],
+    dest: Path,
+    place: ResultsPlace | None = None,
+) -> tuple[int, int]:
     """Bring *entries* up to date from the account's list; returns ``(updated, added)``.
 
     *remote* holds :class:`~quill.core.publish.auphonic_account.RemoteProduction`
     rows. A known production takes Auphonic's status; one started elsewhere
     is added below the rest, with its results folder named after its title
-    inside *dest*. Saved files and outcomes recorded here are never dropped.
+    inside *dest* -- or the folder *place* chooses, when the person picked one
+    (it has no source file here to be saved beside). Saved files and outcomes
+    recorded here are never dropped.
     """
     known = {entry.uuid: entry for entry in entries}
     updated = added = 0
@@ -273,7 +281,7 @@ def merge_remote(entries: list[HistoryEntry], remote: list[object], dest: Path) 
             entry = HistoryEntry(
                 uuid=uuid,
                 title=title,
-                out_dir=str(result_folder(dest, title)),
+                out_dir=str((place or ResultsPlace()).folder(dest, None, title)),
                 sent=str(getattr(row, "created", "")) or _now(),
                 source="account",
             )

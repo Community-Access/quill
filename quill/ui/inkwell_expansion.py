@@ -23,6 +23,7 @@ from quill.core.abbreviations import (
     record_use,
     save_abbreviation_library,
 )
+from quill.core.expansion.destination import HeldText
 from quill.core.expansion.matcher import GlobalMatch
 from quill.core.snippets import SnippetLibrary, load_snippet_library, snippet_library_path
 
@@ -48,6 +49,8 @@ class InkwellExpansionMixin:
     _text_runtime: Callable[[], Any]
     _destination_now: Callable[[], Any]
     _insert_held: Callable[..., None]
+    _offer_copy_replacement: Callable[[HeldText], None]
+    _copy_replacement_queued = False
 
     # -- expansion service -------------------------------------------------------
 
@@ -279,7 +282,7 @@ class InkwellExpansionMixin:
     def _expand_with_fields(self, match: GlobalMatch) -> None:
         """Ask for the fields, restore focus, then expand. UI thread."""
         from quill.core.abbreviations import resolve_expansion
-        from quill.core.expansion.destination import MOVED_REASON, UNREADABLE_REASON, HeldText
+        from quill.core.expansion.destination import MOVED_REASON, UNREADABLE_REASON
         from quill.core.snippets import render_snippet
         from quill.ui.fill_in_dialog import prompt_for_fields
 
@@ -325,17 +328,38 @@ class InkwellExpansionMixin:
         )
         self._insert_held(held, lambda: self._expanded(resolved))
 
+    def _queue_copy_replacement(self, match: GlobalMatch) -> None:
+        """One pending or open fallback per Inkwell, even on repeated triggers."""
+        if self._copy_replacement_queued:
+            return
+        target = self._destination_now()
+        if target is None or not match.target_window or target.window_handle != match.target_window:
+            return
+
+        def offer() -> None:
+            try:
+                self._offer_copy_replacement(HeldText(match.text, target))
+            finally:
+                self._copy_replacement_queued = False
+
+        self._copy_replacement_queued = True
+        wx.CallAfter(offer)
+
     def _inject(self, match: GlobalMatch) -> None:
         """Erase the abbreviation and type the expansion in the focused window."""
         from quill.core.expansion.destination import refusal_sentence
         from quill.core.external_text import OperationStatus
 
+        # Windows queuing Ctrl+V does not confirm the receiving app read the
+        # clipboard. Copy is explicit; no backspaces or borrowed paste here.
+        if self._injection_mode_now() == "paste":
+            self._queue_copy_replacement(match)
+            return
         result = self._text_runtime().replace_typed_text(
             match.text,
             backspace_count=match.backspace_count,
             expected_window=match.target_window,
             trailing_text=_tail(match),
-            use_clipboard=self._injection_mode_now() == "paste",
             caret_from_end=_caret_from_end(match),
         )
         if result.status is not OperationStatus.APPLIED:
@@ -371,8 +395,7 @@ class InkwellExpansionMixin:
         """How to deliver into the window that has focus right now.
 
         The per-application list wins over the global preference, so one
-        stubborn program can use the clipboard route without every other one
-        having its clipboard borrowed.
+        stubborn program can offer a manual copy without affecting other apps.
         """
         from quill.core.expansion.targets import injection_mode_for
 

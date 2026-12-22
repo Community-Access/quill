@@ -2,19 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Weather -- Product Requirements</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +33,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +51,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,14 +84,10 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
-      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -118,8 +107,8 @@
      overflow: visible;
     }
     hr {
+      background-color: #1a1a1a;
       border: none;
-      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +125,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -162,13 +151,10 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -179,10 +165,10 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
     /* CSS for syntax highlighting */
-    html { -webkit-text-size-adjust: 100%; }
     pre > code.sourceCode { white-space: pre; position: relative; }
-    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span { line-height: 1.25; }
     pre > code.sourceCode > span:empty { height: 1.2em; }
     .sourceCode { overflow: visible; }
     code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -193,7 +179,7 @@
     }
     @media print {
     pre > code.sourceCode { white-space: pre-wrap; }
-    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
     }
     pre.numberSource code
       { counter-reset: source-line 0; }
@@ -325,6 +311,31 @@ that app’s first public release. For what is specific to Quill Weather
 <em>as a standalone app</em> (its own process, tray, run-at-login,
 independent distribution), see the app-specific notes at the end of this
 document.</p>
+<h2 id="implementation-status-320">Implementation status (3.2.0)</h2>
+<ul>
+<li><strong>On-demand regional alert browsing</strong> covers all NWS
+areas, individual U.S. states and territories, Canada, Norway, and
+supported MeteoAlarm countries. Point, postal-code, address, and zone
+lookup reuse the existing provider and coverage logic. Browsing does not
+enroll a place in the monitor.</li>
+<li><strong>Alert browser acceptance criteria.</strong> Keyboard users
+can choose a scope, confirm an ambiguous match, filter alerts, inspect a
+hazard digest, open authoritative text, and copy it. Browser filters
+persist separately from monitoring filters. A provider error, partial
+result, or unsupported location must never be represented as a confirmed
+clear result. Earlier results kept after a failed refresh retain their
+original check time.</li>
+<li><strong>Location management.</strong> The bundled country picker
+supports location discovery without a geocoding request. A forecast zone
+and a point at its centroid can coexist, while duplicate points or
+duplicate zone identifiers are rejected. Reordering preserves the
+selected place and the primary-place preference.</li>
+<li><strong>Report styles.</strong> Compact formatting applies to hourly
+and daily views, Weather Center details, past-date display and copies,
+and Weather Around Me. Missing wind and incomplete nearby precipitation
+coverage are explicit. Screen-reader and physical Braille verification
+remain acceptance steps.</li>
+</ul>
 <h2 id="implementation-status-300">Implementation status (3.0.0)</h2>
 <p>Quill Weather 3.0.0 is the first public release of the standalone
 app. The numbers 2.2.0, 2.2.1 and 2.3.0 were used while it was being
@@ -1562,7 +1573,7 @@ each one’s required credit in About, in the alert’s own details and in
 the user guide:</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Source</th>
 <th>Covers</th>
 <th>Words and format</th>
@@ -1570,28 +1581,28 @@ the user guide:</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>National Weather Service (<code>nws.py</code>)</td>
 <td>The United States and its territories, and a forecast zone or county
 typed as a code</td>
 <td>CAP fields as issued; Extreme, Severe, Moderate, Minor</td>
 <td>Every watch check</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Environment Canada (<code>eccc.py</code>)</td>
 <td>Canada (a coarse outline of the border)</td>
 <td>The alert’s words exactly as issued, English or French by the system
 language; severity from the alert’s colour and stated impact</td>
 <td>Remembered for a minute</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>MET Norway (<code>met_no.py</code>)</td>
 <td>Norway, Svalbard and Jan Mayen</td>
 <td>Norwegian or English by the system language, with each alert’s CAP
 file fetched once</td>
 <td>Never faster than every 10 minutes (its terms)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>MeteoAlarm (<code>meteoalarm.py</code>)</td>
 <td>Europe’s national services, except Norway</td>
 <td>The issuer’s own words in the language chosen, naming the national
@@ -3794,13 +3805,13 @@ here is not shipped.</p>
 <code>standalone/weather/</code> as packaging only.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Concern</th>
 <th>Modules</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alert pipeline</td>
 <td><code>alert_sources.py</code> (the one entry,
 <code>fetch_alerts</code>), <code>coverage.py</code>,
@@ -3808,18 +3819,18 @@ here is not shipped.</p>
 <code>meteoalarm.py</code>, <code>cap.py</code>, <code>zones.py</code>,
 <code>source_cache.py</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Which alerts are told</td>
 <td><code>alert_rules.py</code>, <code>alert_rules_store.py</code>,
 <code>alert_rules_text.py</code>, <code>alert_delivery.py</code>,
 <code>place_watch.py</code>, <code>monitor.py</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Health</td>
 <td><code>feed_health.py</code>, <code>feed_health_store.py</code>,
 <code>source_health.py</code>, <code>data_feed_health.py</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>The report</td>
 <td><code>models.py</code>, <code>render.py</code>, <code>nws.py</code>,
 <code>open_meteo.py</code>, <code>astronomy.py</code>,
@@ -3828,7 +3839,7 @@ here is not shipped.</p>
 <code>area_sources.py</code>, <code>nws_extra.py</code>,
 <code>open_meteo_extra.py</code>, <code>severe_outlook.py</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>History and a past day</td>
 <td><code>history.py</code>, <code>history_cache.py</code>,
 <code>history_service.py</code>, <code>history_text.py</code>,
@@ -3837,19 +3848,19 @@ here is not shipped.</p>
 <code>recent_dates.py</code>, <code>acis.py</code>,
 <code>open_meteo_limits.py</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Places and units</td>
 <td><code>locations.py</code>, <code>geocoding.py</code>,
 <code>geo.py</code>, <code>zones.py</code>,
 <code>country_units.py</code>, <code>settings.py</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Background</td>
 <td><code>headless_check.py</code>, with
 <code>quill/platform/windows/scheduled_task.py</code> and
 <code>weather_startup.py</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Help</td>
 <td><code>surface_help.py</code> (the authored F1 text),
 <code>tutorials/</code> (twenty-five lessons in four tracks: your first
@@ -3876,146 +3887,146 @@ the id and key below; the keys are those of
 <code>APP_KEYMAPS["weather"]</code> and appear on the menu rows.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Command id</th>
 <th>Weather menu row</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>weather.now</code></td>
 <td>Weather Now…</td>
 <td>Ctrl+Shift+W</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.quick</code></td>
 <td>Quick Weather</td>
 <td>Ctrl+Shift+Q</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.alerts</code></td>
 <td>Active Alerts…</td>
 <td>Ctrl+Shift+Alt+A</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.add_location</code></td>
 <td>Add Location…</td>
 <td>Ctrl+Alt+Shift+L</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.settings</code></td>
 <td>Settings…</td>
 <td>Ctrl+,</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.test_alert</code></td>
 <td>Test Alert (preview sound, tray, and dialog)</td>
 <td>Ctrl+Alt+Shift+T</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.feed_status</code></td>
 <td>Alert Feed Status…</td>
 <td>Ctrl+Alt+8</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.alert_choices</code></td>
 <td>Alert Choices…</td>
 <td>Ctrl+Alt+Shift+C</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.watch_place</code></td>
 <td>Watch This Place (a check item for the primary place)</td>
 <td>Ctrl+Alt+Shift+U</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.past_date</code></td>
 <td>Weather on a Past Date…</td>
 <td>Ctrl+Alt+D</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.history</code></td>
 <td>Weather History…</td>
 <td>Ctrl+Shift+T</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.next_hours</code></td>
 <td>Next Few Hours</td>
 <td>Ctrl+Shift+U</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.report_fields</code></td>
 <td>Report Fields…</td>
 <td>Ctrl+Shift+E</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.around</code></td>
 <td>Weather Around Me…</td>
 <td>Ctrl+Shift+R</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.right_now</code></td>
 <td>Forecast Sources &gt; Right Now at the Station</td>
 <td>Ctrl+Alt+Shift+O</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.forecast_discussion</code></td>
 <td>Forecast Sources &gt; Forecast Discussion…</td>
 <td>Ctrl+Alt+Shift+D</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.hazard_outlook</code></td>
 <td>Forecast Sources &gt; Hazardous Weather Outlook…</td>
 <td>Ctrl+Alt+Shift+Z</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.uv_index</code></td>
 <td>Forecast Sources &gt; UV Index Today</td>
 <td>Ctrl+Alt+Shift+V</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.usual_temperature</code></td>
 <td>Forecast Sources &gt; Warmer or Colder Than Usual</td>
 <td>Ctrl+Alt+Shift+E</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.severe_outlook</code></td>
 <td>Forecast Sources &gt; Severe Storm Outlook</td>
 <td>Ctrl+Alt+Shift+S</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.tropical_storms</code></td>
 <td>Forecast Sources &gt; Tropical Storms</td>
 <td>Ctrl+Alt+Shift+G</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.noaa_listen</code></td>
 <td>Find your Local NOAA Weather Radio Station (Quill Radio says Listen
 to your Local NOAA Weather Radio)</td>
 <td>Ctrl+Alt+N</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.noaa_update</code></td>
 <td>Update NOAA Weather Radio Directory</td>
 <td>Ctrl+Alt+Shift+N</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.monitor_toggle</code></td>
 <td>Start Weather Monitoring / Stop Weather Monitoring</td>
 <td>Ctrl+Alt+Shift+M</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.monitor_pause</code></td>
 <td>Pause Alert Checks / Resume Alert Checks (disabled while monitoring
 is off)</td>
 <td>Ctrl+Alt+Shift+P</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>weather.tutorials</code></td>
 <td>(Help) Tutorials…</td>
 <td>Ctrl+Alt+F1</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>weather.ai_go_out</code></td>
 <td>(AI) Should I Go Out?</td>
 <td>Ctrl+Shift+G</td>
