@@ -10,7 +10,12 @@ whose own folder says "installer".
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from quill.core.updater.channels import ChannelState
 
 #: Said when a portable copy has no portable download to take (#3964).
 NO_PORTABLE_UPDATE = (
@@ -28,6 +33,19 @@ def is_setup_asset(name: str) -> bool:
 
 def no_portable_update_text(version: str) -> str:
     return NO_PORTABLE_UPDATE.format(which=f"version {version}" if version else "this update")
+
+
+def portable_gap_text(installed: str, setup_only: Sequence[Any], state: ChannelState) -> str:
+    """What a portable copy is told when the only newer build is Setup, or "".
+
+    *setup_only* holds the builds the check skipped for having no portable
+    download. The channel still decides which of them counts, so a Beta-only
+    installer is not reported to a Stable listener.
+    """
+    from quill.core.updater.policy import choose_offer
+
+    target = choose_offer(installed, list(setup_only), state).target if setup_only else None
+    return no_portable_update_text(target.version) if target is not None else ""
 
 
 def edition_problem(install_dir: Path, download: Path, *, portable: bool, version: str) -> str:

@@ -333,17 +333,29 @@ def releases_for_check(
     get: Getter | None = None,
     state_dir: Path | None = None,
     keys: Sequence[bytes] | None = None,
+    setup_only: list[Any] | None = None,
 ) -> list[Any]:
     """The builds an update check chooses from: the signed list, else the old path.
 
     Raises :class:`FeedCheckFailed` when a list exists but cannot be trusted
-    or reached -- never falls back to unsigned data in that case.
+    or reached -- never falls back to unsigned data in that case. For a
+    portable copy, *setup_only* (when given) collects the listed builds that
+    have an installer and no portable file: never offered, only reported, so
+    the check can say why nothing was (#4719).
     """
     result = fetch_feed(app_key, get=get, state_dir=state_dir, keys=keys)
     if result.status == "missing":
         return list(legacy())
     if result.usable and result.feed is not None:
-        return list(offers_from_feed(result.feed, portable=portable))
+        offers = offers_from_feed(result.feed, portable=portable)
+        if portable and setup_only is not None:
+            have = {offer.version for offer in offers}
+            setup_only.extend(
+                offer
+                for offer in offers_from_feed(result.feed, portable=False)
+                if offer.version not in have
+            )
+        return list(offers)
     raise FeedCheckFailed(result.reason or "the list of versions could not be checked")
 
 

@@ -40,7 +40,7 @@ def test_check_updates_uses_launcher_edition(tmp_path, monkeypatch, key, module,
     monkeypatch.setattr(quiet, "run_held", lambda _: False)
     selected = []
 
-    def missing_feed(_app_key, legacy, *, portable):
+    def missing_feed(_app_key, legacy, *, portable, **_kwargs):
         selected.append(portable)
         return legacy()
 
