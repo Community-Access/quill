@@ -78,3 +78,31 @@ def test_player_saved_playlist_arrangement_remembers_only_exact_local_playlist(t
         [],
     )
     assert str(tmp_path) not in str(raw)
+
+
+def test_lineup_named_views_do_not_change_rows_or_overwrite_concurrent_view():
+    from dataclasses import replace
+
+    from quill.core.arrange_presentation import NamedView, ViewCollection
+    from quill.core.lineups import ops
+    from quill.core.lineups.model import Lineup, LineupBook, Row
+    from quill.core.lineups.refs import ItemRef
+
+    a, b = ItemRef("station", "one"), ItemRef("station", "two")
+    lineup = Lineup("news", "News", rows=(Row(a, "One"), Row(b, "Two")))
+    book = LineupBook(lineups=(lineup,))
+    view = NamedView().rename(b.token, "My news")
+    view = replace(
+        view, presentation=view.presentation.toggle_pin(b.token).set_hidden(a.token, True)
+    )
+    views = ViewCollection(view).save("Short")
+    updated, outcome = ops.set_views(lineup.id, lineup.views, views)(book)
+    assert not outcome.stale
+    saved = updated.find(lineup.id)
+    assert saved.rows == lineup.rows
+    assert saved.views.active.presentation.project([a.token, b.token]) == (b.token,)
+    assert saved.views.active.label(b.token, "Two").startswith("My news")
+    assert Lineup.from_dict(saved.to_dict()).views == views
+    assert views.restore("Short").active == view
+    unchanged, stale = ops.set_views(lineup.id, lineup.views, ViewCollection())(updated)
+    assert stale.stale and unchanged == updated

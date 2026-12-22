@@ -12,7 +12,9 @@ plays every kind; Cast plays episodes and hands the rest to Radio.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 
+from quill.core.arrange_presentation import NamedView, ViewCollection
 from quill.core.lineups import ops
 from quill.core.lineups.describe import rule_sentence
 from quill.core.lineups.merge import budget_cut
@@ -120,6 +122,9 @@ class LineupsArrangePlayMixin(LineupsCommandBase):
         if found is None:
             return
         lineup, refs = found
+        if lineup.views.active.presentation.write():
+            self._say("Clear pins and restore hidden items before changing playback order.")
+            return
         visible = self.visible_refs()
         rows = sorted(visible.index(ref) for ref in refs if ref in visible)
         if how in ("up", "down"):
@@ -158,6 +163,112 @@ class LineupsArrangePlayMixin(LineupsCommandBase):
             sentence = sentence.rstrip(".") + " shown."
         self._say(sentence)
 
+    def _set_view(self, lineup: Lineup, views: ViewCollection, said: str) -> None:
+        outcome = self.apply(ops.set_views(lineup.id, lineup.views, views))
+        if outcome is None or outcome.stale:
+            self._say("The arrangement changed in another window. Try again.")
+            self.reload()
+            return
+        self.reload()
+        self._say(said)
+
+    def _edit_row_view(self, verb: str) -> None:
+        found = self._need_items()
+        if found is None or self.lineups_focused():
+            return
+        lineup, refs = found
+        if len(refs) != 1:
+            self._say("Select just one item.")
+            return
+        ref = refs[0]
+        key = ref.token
+        view = lineup.views.active
+        if verb == "pin":
+            view = replace(view, presentation=view.presentation.toggle_pin(key))
+        elif verb == "hide":
+            view = replace(
+                view,
+                presentation=view.presentation.set_hidden(key, key not in view.presentation.hidden),
+            )
+        else:
+            name = dialogs.ask_text(
+                self._lineups_host,
+                self._win,
+                "Name in this view (blank restores the original):",
+                "Item Display Name",
+                dict(view.names).get(key, self._name_of(lineup, ref)),
+            )
+            if name is None:
+                return
+            current = self.current_lineup()
+            if current is None or current.id != lineup.id or current.row_for(ref) is None:
+                self._say("The lineup changed. Choose the item again.")
+                return
+            view = view.rename(key, name)
+        self._set_view(
+            lineup, replace(lineup.views, active=view), "View updated. Playback unchanged."
+        )
+
+    def cmd_pin_view(self) -> None:
+        self._edit_row_view("pin")
+
+    def cmd_hide_view(self) -> None:
+        self._edit_row_view("hide")
+
+    def cmd_rename_view_item(self) -> None:
+        self._edit_row_view("rename")
+
+    def cmd_show_hidden_view(self) -> None:
+        lineup = self._need_lineup()
+        if lineup is not None:
+            view = lineup.views.active
+            view = replace(view, show_hidden=not view.show_hidden)
+            self._set_view(
+                lineup,
+                replace(lineup.views, active=view),
+                "Showing hidden items." if view.show_hidden else "Hidden items not shown.",
+            )
+
+    def cmd_save_view(self) -> None:
+        lineup = self._need_lineup()
+        if lineup is None:
+            return
+        name = dialogs.ask_text(self._lineups_host, self._win, "Name this view:", "Save View")
+        if not name:
+            return
+        if any(
+            key.casefold() == name.casefold() for key, _ in lineup.views.saved
+        ) and not dialogs.confirm(
+            self._lineups_host, self._win, "Replace that saved view?", "Replace View"
+        ):
+            return
+        self._set_view(lineup, lineup.views.save(name), "View saved.")
+
+    def cmd_switch_view(self) -> None:
+        lineup = self._need_lineup()
+        if lineup is None:
+            return
+        names = [name for name, _ in lineup.views.saved]
+        if not names:
+            self._say("No saved views yet.")
+            return
+        index = dialogs.choose(
+            self._lineups_host, self._win, "Choose a view:", "Switch View", names
+        )
+        if index is not None and 0 <= index < len(names):
+            self._set_view(
+                lineup, lineup.views.restore(names[index]), "View restored. Playback unchanged."
+            )
+
+    def cmd_reset_view(self) -> None:
+        lineup = self._need_lineup()
+        if lineup is not None:
+            self._set_view(
+                lineup,
+                replace(lineup.views, active=NamedView()),
+                "Default view restored. Saved views retained.",
+            )
+
     # -- playing ----------------------------------------------------------------------------
 
     def _playable(
@@ -188,7 +299,11 @@ class LineupsArrangePlayMixin(LineupsCommandBase):
         if ref is None:
             self.cmd_play_all()
             return
-        visible = self.visible_refs()
+        get_playback = getattr(self, "playback_refs", None)
+        visible = get_playback(lineup) if callable(get_playback) else self.visible_refs()
+        if ref not in visible:
+            self._say("That item is no longer available.")
+            return
         refs, start = self._playable(lineup, visible, visible.index(ref))
         self._play(lineup, refs, start)
 

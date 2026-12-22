@@ -108,6 +108,19 @@ MENUS: tuple[tuple[str, tuple[Row, ...]], ...] = (
             ("move_top", "Move to &Top", "Alt+Shift+Home", "To the start."),
             ("move_bottom", "Move to &Bottom", "Alt+Shift+End", "To the end."),
             ("move_to", "Move to &Position...", "Ctrl+J", "Type the number to move to."),
+            ("", "", "", ""),
+            (
+                "pin_view",
+                "Pin or Unpin in &View",
+                "",
+                "Pin in this view without changing playback.",
+            ),
+            ("hide_view", "Hide or Restore Item", "", "Hide from view only."),
+            ("show_hidden_view", "Show or Hide Hidden Items", "", "Reveal hidden items."),
+            ("rename_view_item", "Item Display Name...", "", "A name in this view only."),
+            ("save_view", "Save View...", "", "Remember this named view."),
+            ("switch_view", "Switch View...", "", "Restore a named view."),
+            ("reset_view", "Reset View", "", "Reset the active view, retaining saved views."),
         ),
     ),
     (
@@ -160,7 +173,7 @@ def install_menu_bar(window: Any, wx: Any, run: Callable[[str], None]) -> dict[s
             item_id = wx.NewIdRef()
             refs.append(item_id)
             kind = wx.ITEM_CHECK if verb in CHECK_VERBS else wx.ITEM_NORMAL
-            items[verb] = menu.Append(item_id, f"{label}\t{key}", help_text, kind)
+            items[verb] = menu.Append(item_id, f"{label}\t{key}" if key else label, help_text, kind)
             window._win.Bind(wx.EVT_MENU, lambda _e, v=verb: run(v), id=item_id)
         menu_bar.Append(menu, title)
     window._lineups_host.install_menus(window._win, menu_bar, refs)
@@ -190,6 +203,9 @@ ITEM_POPUP: tuple[tuple[str, str], ...] = (
     ("move_top", "Move to &Top"),
     ("move_bottom", "Move to &Bottom"),
     ("move_to", "Move to P&osition..."),
+    ("pin_view", "Pin or Unpin in View"),
+    ("hide_view", "Hide or Restore Item"),
+    ("rename_view_item", "Item Display Name..."),
     ("cut", "&Cut"),
     ("paste_before", "Paste B&efore"),
     ("paste_after", "Paste &After"),
