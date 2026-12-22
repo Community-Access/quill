@@ -15,6 +15,24 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Save and switch named layouts (2026-12-22)
+
+View > Arrange now saves, switches, imports and exports named arrangements.
+Layout files carry presentation preferences, not subscriptions or media.
+What Have I Changed allows selective reset of individual rows, visibility, names, or one saved layout. Archive and restore a podcast or hide
+rows in a place without deleting content. My Commands and context pins use the
+Command Palette registry and are saved in named layouts.
+
+### Personalize a place's view (2026-12-22)
+
+View > Arrange > Place View Details saves count and move-position preferences
+with the library. Episode-list views choose their own sort, folder/show/day
+(or flat) grouping, finished-episode filter, and short or long date and duration
+wording. Place Columns remembers the visible reading order; Place Row Speech can
+choose a separate spoken order with a sample preview where native accessible row
+names are supported. Speak in Column Order restores the default. Go To honors the
+place's count and position preferences.
+
 ### Send an episode to Quill Converter for Auphonic (2026-12-21)
 
 **Episode > Process with Auphonic in Quill Converter...** (**Alt+Shift+Q**)

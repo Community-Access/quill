@@ -171,9 +171,15 @@ def row_text(
     row: Row,
     item: ItemFacts | None,
     presence: Presence,
+    *,
+    name_override: str = "",
 ) -> str:
     """One row as the reader hears it: name, kind, length, source, state."""
-    name = (item.name if item is not None and item.name else row.name) or "Unnamed item"
+    name = (
+        name_override
+        or (item.name if item is not None and item.name else row.name)
+        or "Unnamed item"
+    )
     parts = [name, KIND_LABELS.get(row.ref.kind, row.ref.kind)]
     if item is not None:
         length = "" if item.live else minutes_text(item.length_seconds)

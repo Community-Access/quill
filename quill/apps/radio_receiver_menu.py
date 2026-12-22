@@ -64,6 +64,9 @@ def _append_dial_menu(station_menu: Any, host: Any) -> tuple[Any, ...]:
     def scanner() -> Any:
         return scanner_for(host)
 
+    # Scan Band sends repeated remote tunes, so it is bounded (receiver_scan.py);
+    # it still has a key, because every enabled menu row advertises one. Stop
+    # Scan gave its "c" to Scan Band: every letter of "Scan Band" was taken.
     rows: tuple[tuple[str, str, Any], ...] = (
         ("Tune &Up", "radio.receiver_tune_up", lambda: session().step(1)),
         ("Tune &Down", "radio.receiver_tune_down", lambda: session().step(-1)),
@@ -80,7 +83,8 @@ def _append_dial_menu(station_menu: Any, host: Any) -> tuple[Any, ...]:
         ("Pre&vious Band", "radio.receiver_band_previous", lambda: session().band_step(-1)),
         ("&AM Step, 9 or 10 kHz", "radio.receiver_am_step", lambda: session().toggle_am_step()),
         ("&Scan Presets", "radio.receiver_scan", lambda: scanner().scan()),
-        ("Stop S&can", "radio.receiver_scan_stop", lambda: scanner().stop()),
+        ("S&can Band", "radio.receiver_scan_band", lambda: scanner().scan(band=True)),
+        ("S&top Scan", "radio.receiver_scan_stop", lambda: scanner().stop()),
         (
             "Find This Stat&ion Elsewhere...",
             "radio.receiver_find_elsewhere",

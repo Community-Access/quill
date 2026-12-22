@@ -300,8 +300,10 @@ class PlayerDeckMixin:
         # the Playlist shown, so the mark is set from the truth either way.
         self._set_playlist_shown(True)
         if view.GetItemCount() and view.GetFocusedItem() < 0:
-            playing = self._playlist_index
-            view.Focus(playing if 0 <= playing < view.GetItemCount() else 0)
+            visible = self._playlist_visible
+            view.Focus(
+                visible.index(self._playlist_index) if self._playlist_index in visible else 0
+            )
         view.SetFocus()
 
     def _set_playlist_shown(self, shown: bool) -> None:

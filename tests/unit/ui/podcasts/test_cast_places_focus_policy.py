@@ -168,6 +168,12 @@ class _CtrlKeyEvent(_KeyEvent):
     def HasAnyModifiers(self) -> bool:
         return True
 
+    def ShiftDown(self) -> bool:
+        return False
+
+    def AltDown(self) -> bool:
+        return False
+
 
 def _quick_action_host(ran: list[str], said: list[str]):
     action = SimpleNamespace(enabled=True, run=lambda: ran.append("one"))
@@ -192,6 +198,21 @@ def test_ctrl_digit_runs_the_numbered_quick_action(wx_app) -> None:
 
     CastPlacesHostMixin._on_content_list_key(host, _CtrlKeyEvent(ord("3")))
     assert said == ["No Quick Action on that key."]
+
+
+def test_ctrl_four_stays_on_action_and_ask_chord_passes_through(wx_app) -> None:
+    ran, said = [], []
+    host = _quick_action_host(ran, said)
+    host._resolved_episode_actions = lambda: [
+        SimpleNamespace(enabled=True, run=lambda i=i: ran.append(i)) for i in range(8)
+    ]
+    four = _CtrlKeyEvent(ord("4"))
+    CastPlacesHostMixin._on_content_list_key(host, four)
+    assert ran == [3] and not four.skipped
+    ask = _CtrlKeyEvent(ord("8"))
+    ask.ShiftDown = lambda: True
+    CastPlacesHostMixin._on_content_list_key(host, ask)
+    assert ask.skipped and ran == [3] and not said
 
 
 def test_other_ctrl_chords_fall_through_instead_of_raising(wx_app) -> None:

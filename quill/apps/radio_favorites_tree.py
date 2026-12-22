@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import wx
 
+from quill.apps.radio_favorites_arrange import RadioFavoritesArrangeMixin
 from quill.core.list_follow import land
 from quill.core.radio.row_marks import RowMarks
 from quill.ui.radio import dial_tuning_ui, favorites_first_task, favorites_marks
@@ -37,7 +38,7 @@ def _tree_rows(tree: wx.TreeCtrl) -> list[tuple[tuple[str, str], wx.TreeItemId]]
     return rows
 
 
-class RadioFavoritesTreeMixin:
+class RadioFavoritesTreeMixin(RadioFavoritesArrangeMixin):
     """The Favorites tree and its verbs; mixed into ``RadioAppFrame``."""
 
     #: Stations marked for deleting with "." (xradio2 4.10). Per window, never
@@ -70,11 +71,21 @@ class RadioFavoritesTreeMixin:
         store, sort = self._radio_favorites, self._radio_history.favorites_sort
         folder_sorts = self._radio_history.folder_sort_orders
         marks = getattr(self, "_favorite_marks", None)
+        show_hidden = store.views.active.show_hidden
+        favorites = store.arranged_favorites(sort, folder_sorts, show_hidden=show_hidden)
         shape = (
             list(store.folders_in_display_order(sort)),
             [
-                (f.key, f.folder, favorites_marks.label_for(marks, f.key, f.display_label))
-                for f in store.favorites_in_display_order(sort, folder_sorts)
+                (
+                    f.key,
+                    f.folder,
+                    favorites_marks.label_for(
+                        marks,
+                        f.key,
+                        store.views.active.label(f.key, f.display_label),
+                    ),
+                )
+                for f in favorites
             ],
         )
         selected = self._selected_tree_data()
@@ -108,10 +119,12 @@ class RadioFavoritesTreeMixin:
 
         for path in store.folders_in_display_order(sort):
             folder_item(path)
-        for favorite in store.favorites_in_display_order(sort, folder_sorts):
+        for favorite in favorites:
             # "(marked)" on a row marked for deleting (favorites_marks).
             label = favorites_marks.label_for(
-                getattr(self, "_favorite_marks", None), favorite.key, favorite.display_label
+                getattr(self, "_favorite_marks", None),
+                favorite.key,
+                store.views.active.label(favorite.key, favorite.display_label),
             )
             item = tree.AppendItem(folder_item(favorite.folder), label)
             tree.SetItemData(item, ("station", favorite.key))
@@ -232,38 +245,6 @@ class RadioFavoritesTreeMixin:
         # a focused TreeCtrl's EVT_KEY_DOWN can see it.
         event.Skip()
 
-    def _move_selected_favorite(self, delta: int) -> None:
-        """Move the selected favorite up (-1) or down (+1) within its folder,
-        only when that folder is in manual order, and speak where it landed."""
-        favorite = self._selected_favorite()
-        if favorite is None:
-            self._announce("Select a station to move it.")
-            return
-        folder_sort = self._radio_history.folder_sort_orders.get(
-            favorite.folder, self._radio_history.favorites_sort
-        )
-        switched = False
-        if folder_sort != "manual":
-            # Reordering is a clear intent to reorder: switch to manual order
-            # (revealing the preserved hand-arranged order, announced below) and
-            # move within it. No longer bakes the sorted view over the stored
-            # order, which used to destroy it (#1186).
-            self._force_favorites_manual_order()
-            switched = True
-        from quill.ui.radio.favorites_manager_dialog import move_announcement
-
-        if not self._radio_favorites.move(favorite.key, delta=delta):
-            self._announce("Already at the edge of its folder.")
-            if switched:
-                self._reload_favorites_tree(keep_key=favorite.key)
-            return
-        # Speak the new position before the tree reload re-announces the item, so
-        # "Moved down, now above X" is what the listener hears.
-        prefix = "Switched to manual order. " if switched else ""
-        self._announce(prefix + move_announcement(self._radio_favorites, favorite.key, delta))
-        self._save_radio_favorites()
-        self._reload_favorites_tree(keep_key=favorite.key)
-
     def _force_favorites_manual_order(self) -> None:
         """Switch favorites to manual sort WITHOUT rewriting the stored order.
 
@@ -291,6 +272,9 @@ class RadioFavoritesTreeMixin:
         entries: list[tuple[str, object]] = []
         if selected[0] == "station":
             favorite = self._selected_favorite()
+            if favorite is None:
+                menu.Destroy()
+                return
             playing = (
                 favorite is not None
                 and self._radio_controller.state.station is not None
@@ -307,6 +291,28 @@ class RadioFavoritesTreeMixin:
                 # hear about.
                 ("Move &Up\tAlt+Shift+Up", lambda: self._move_selected_favorite(-1)),
                 ("Move Dow&n\tAlt+Shift+Down", lambda: self._move_selected_favorite(1)),
+                ("Move to &Position...", self._move_favorite_to_position),
+                (
+                    "Unp&in"
+                    if favorite.key in self._radio_favorites.presentation.rows.pinned
+                    else "P&in to Top",
+                    self._toggle_favorite_pin,
+                ),
+                (
+                    "Restore &Hidden Station"
+                    if favorite.key in self._radio_favorites.presentation.hidden
+                    else "&Hide from Favorites",
+                    self._toggle_favorite_hidden,
+                ),
+                # Every letter of this one is taken here; its key still shows.
+                (
+                    self._menu_label("Show or Hide Hidden Stations", "radio.favorites_show_hidden"),
+                    self._toggle_show_hidden_favorites,
+                ),
+                (
+                    self._menu_label("Station Disp&lay Name...", "radio.favorites_display_name"),
+                    self._rename_favorite_in_view,
+                ),
                 # "F&older"/"Fold&er": Move to Folder and New Folder both said
                 # &o, so one of the pair silently never answered its key.
                 ("Move to F&older...", self._on_tree_move_to_folder),
@@ -335,6 +341,12 @@ class RadioFavoritesTreeMixin:
                 ("&Delete Folder...", self._on_tree_remove),
                 ("New F&older...\tCtrl+Shift+E", self._on_new_folder),
                 ("Manage Fa&vorites...", self.open_manage_radio_favorites),
+                (
+                    self._menu_label(
+                        "Sho&w or Hide Hidden Stations", "radio.favorites_show_hidden"
+                    ),
+                    self._toggle_show_hidden_favorites,
+                ),
             ]
         id_refs = []
         for label, handler in entries:

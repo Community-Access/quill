@@ -15,10 +15,11 @@ class CastPlaceContentMixin:
     def _fill_place(self, place_id: str, *, keep: Any = None, focus: bool = False) -> bool:
         """Return whether an asynchronous preparation owns the remaining opening."""
         from quill.core.podcasts import saved_places
+        from quill.core.podcasts.archive_arrange import projection
         from quill.core.podcasts.virtual_views import virtual_view_pairs
         from quill.ui.podcasts import favorite_lists
 
-        library = self._podcast_library  # type: ignore[attr-defined]
+        library = projection(self._podcast_library, place_id)  # type: ignore[attr-defined]
         pane = self._content  # type: ignore[attr-defined]
         entry = places_model.place(place_id, self._podcast_library)
         if entry is None:

@@ -226,7 +226,10 @@ def test_the_status_bar_ends_with_the_ai_cell(cast) -> None:
 
     specs = build_specs(cast, wx)
     assert specs[-1].key == "ai"
-    assert specs[-1].text() == "AI: ChatGPT plan"
+    # The value only: the bar puts the cell's name in front, so it reads
+    # "AI: ChatGPT plan" once and never "AI: AI: ..." (#2528,
+    # tests/unit/ui/test_active_app_ai_parity.py checks the rendered face).
+    assert specs[-1].text() == "ChatGPT plan"
 
 
 def test_casts_sentences_name_its_choose_key(cast) -> None:

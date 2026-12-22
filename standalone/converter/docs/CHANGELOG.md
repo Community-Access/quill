@@ -19,6 +19,16 @@ video to sound and video to video, on your own computer. The app was first
 built in July 2026 as an audio converter; that build was never published, and
 everything it had is part of 1.0.0, along with everything below.
 
+### Added in the latest testing build (2026-12-22)
+
+- Advanced per-track Auphonic beta controls expose supported filtering, noise,
+  breath and hum settings, loop/trim and keep-offset. Multi-edit keeps untouched
+  settings. Account and production displays distinguish unreported credits and
+  status; short or untrusted result downloads are refused. The selected-track
+  preview plays a short local sample, including approximate gain and pan,
+  without touching source files or using credits. Split Channels extracts a
+  single multichannel stream into individual mono tracks in a separate folder.
+
 ### Added in the latest testing build (2026-12-21)
 
 - **You choose where Auphonic (beta) results are saved, and how large an upload

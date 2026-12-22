@@ -647,17 +647,18 @@ its title. Nothing is ever decided from what you typed.</p>
 <p>By default an expansion is typed, as synthesised keystrokes. That is
 the right default: it never touches your clipboard.</p>
 <p>A few applications – some rich editors, some terminals – drop fast
-synthetic keystrokes. For those, turn on <strong>Options &gt; Insert by
-pasting</strong>. Inkwell then puts the expansion on the clipboard,
-pastes it, and puts your previous clipboard contents back. It is a
-fallback precisely because borrowing the clipboard is rude, and it
-always restores.</p>
-<p>This can also be set <strong>per application</strong>, which is
-usually what you want: one stubborn program should not mean every other
-program has its clipboard borrowed. List the program’s file name under
-<code>paste_processes</code> in <code>inkwell.json</code> beside the
-abbreviation library, and only that program uses the clipboard
-route.</p>
+synthetic keystrokes. For those, turn on <strong>Options &gt; Offer to
+copy for pasting</strong>. Inkwell leaves the text you typed and the
+clipboard alone and offers two choices. <strong>Copy
+Replacement</strong> copies the expansion for you to paste over the
+abbreviation yourself. Select just the abbreviation so you do not
+replace the space or punctuation you already typed.
+<strong>Cancel</strong> (the default, also Escape) changes neither the
+text nor the clipboard.</p>
+<p>This can also be set <strong>per application</strong>. List the
+program’s file name under <code>paste_processes</code> in
+<code>inkwell.json</code> beside the abbreviation library; only that
+program offers to copy the expansion.</p>
 <h2 id="13-import-and-export">13. Import and export</h2>
 <p>The manager’s <strong>Import…</strong> and <strong>Export…</strong>
 buttons read and write the shared library as JSON. Export is the honest
@@ -697,9 +698,9 @@ the library:</p>
 <td>The master switch (Ctrl+Shift+E).</td>
 </tr>
 <tr>
-<td>Insert by pasting</td>
+<td>Offer to copy for pasting</td>
 <td>Off</td>
-<td>Use the clipboard route (section 12).</td>
+<td>Offer Copy Replacement or Cancel (section 12).</td>
 </tr>
 <tr>
 <td>Announce every expansion</td>
@@ -994,7 +995,8 @@ everywhere else.</p>
 re-read the file when it changes; if one was mid-edit when the other
 saved, close the manager and try again.</p>
 <p><strong>Some text arrives scrambled or truncated in one particular
-app.</strong> Turn on Options &gt; Insert by pasting (section 12).</p>
+app.</strong> Turn on Options &gt; Offer to copy for pasting (section
+12).</p>
 <p><strong>An abbreviation fires when I do not want it.</strong> Set
 that entry’s <em>Expand after</em> to Never; Quick Insert can still
 reach it.</p>

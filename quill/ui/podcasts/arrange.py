@@ -27,6 +27,27 @@ COMMANDS = (
     ("pin", "Pin to T&op", "Alt+Shift+End"),
     ("undo", "Undo Arran&ge", "Ctrl+Z"),
     *place_shortcuts.COMMANDS,
+    # Menu-only: row shortcuts already overlap other Cast surface commands, so
+    # these have no chord; the access letter is the route. Thirty-one rows
+    # outnumber the alphabet, so the rows that would only duplicate a letter
+    # above (or Unp&in, which replaces Pin to T&op) carry none: a duplicate
+    # advertises a key that only moves between the pair (GATE-14).
+    ("view_details", "Place Vie&w Details...", ""),
+    ("place_columns", "Place Colu&mns...", ""),
+    ("place_speech", "Place Row Speech...", ""),
+    ("speech_columns", "Speak in Column O&rder", ""),
+    ("save_layout", "Save La&yout...", ""),
+    ("switch_layout", "&Switch Layout...", ""),
+    ("export_layout", "E&xport Layout...", ""),
+    ("import_layout", "Import Layout...", ""),
+    ("reset_layout", "What Have I C&hanged?...", ""),
+    ("archive_show", "Archive Podcast...", ""),
+    ("restore_archive", "Restore Archived Podcast...", ""),
+    ("hide_from_place", "Hide from This Place", ""),
+    ("show_hidden", "Show or Hide Hidden Rows", ""),
+    ("restore_hidden", "Restore Hidden Row...", ""),
+    ("pin_context_command", "Pin Context Command...", ""),
+    ("clear_context_commands", "Clear Context Command Pins", ""),
 )
 DROP = ("before", "after")
 
@@ -60,16 +81,37 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
     import wx
 
     # Row menus and their submenus must use the same menu factory.
+    from quill.ui.podcasts.my_command_menu import append_pins
+
+    append_pins(host, menu, area)
     submenu = getattr(host, "_wx", wx).Menu()
     for command, title, key in COMMANDS:
-        if command not in ("number", "favorite", "place", "collection") and (
+        if area and command.endswith("_layout"):
+            continue
+        if command not in (
+            "number",
+            "favorite",
+            "place",
+            "collection",
+            "view_details",
+            "place_columns",
+            "place_speech",
+            "speech_columns",
+            "archive_show",
+            "restore_archive",
+            "hide_from_place",
+            "show_hidden",
+            "restore_hidden",
+            "pin_context_command",
+            "clear_context_commands",
+        ) and (
             (area == "list" and not getattr(host, "_arrange_scope", ""))
             or (area == "tree" and host._library_find_active())
         ):
             continue
         if command == "pin" and area:
             title = _pin_title(host, area)
-        label = f"{title} ({key})"
+        label = f"{title} ({key})" if key else title
         if area:
             item = submenu.Append(wx.ID_ANY, label)
             submenu.Bind(wx.EVT_MENU, lambda _e, c=command: run(host, c, area), item)
@@ -333,6 +375,39 @@ def run(host: Any, command: str, area: str = "") -> None:
             host._announce("No row is picked up.")
         return
     try:
+        if command in (
+            "archive_show",
+            "restore_archive",
+            "hide_from_place",
+            "show_hidden",
+            "restore_hidden",
+        ):
+            from quill.ui.podcasts.archive_commands import run_archive
+
+            run_archive(host, command, area or shortcut_area(host))
+            return
+        if command in ("pin_context_command", "clear_context_commands"):
+            from quill.ui.podcasts.my_command_menu import pin_command
+
+            pin_command(
+                host, area or shortcut_area(host), clear=command == "clear_context_commands"
+            )
+            return
+        if command.endswith("_layout"):
+            from quill.ui.podcasts.arrange_layout_dialog import run_layout
+
+            run_layout(host, command)
+            return
+        if command in ("view_details", "place_columns", "place_speech", "speech_columns"):
+            from quill.ui.podcasts import place_view_dialog
+
+            if command == "view_details":
+                place_view_dialog.configure(host)
+            elif command == "place_columns":
+                place_view_dialog.configure_columns(host)
+            else:
+                place_view_dialog.configure_speech(host, use_columns=command == "speech_columns")
+            return
         if command in ("place", "favorite", "collection", "number"):
             place_shortcuts.run(host, command, area or shortcut_area(host))
             return
@@ -428,7 +503,15 @@ def run(host: Any, command: str, area: str = "") -> None:
             _restore(host, row, area)
         if command in DROP:
             host._arrange_pickup = None
-        outcome = move.sentence(row.name, relative=relative)
-        host._announce(outcome[:-1] + " pinned." if pinned else outcome)
+        from quill.core.podcasts.place_views import state
+
+        place = target.key if area == "places" else getattr(host, "_current_place", "")
+        if state(library, place).positions:
+            outcome = move.sentence(row.name, relative=relative)
+            host._announce(outcome[:-1] + " pinned." if pinned else outcome)
+        elif move.changed:
+            host._announce(f"Moved {row.name}.")
+        else:
+            host._announce(f"{row.name} is already there.")
     except ValueError as error:
         host._announce(str(error))

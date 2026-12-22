@@ -184,7 +184,8 @@ class LineupsWindow(LineupsCommandsMixin, LineupsArrangePlayMixin, LineupsRefres
             "an item changes the order but not how long it stays. Keep (Ctrl+K) holds "
             "an item whatever the rules say. Delete puts it in Removed Items, and no "
             "rule brings it back. Enter plays from here; Alt+Enter says why an item "
-            "is here; Alt+Shift+Up and Down move it."
+            "is here; Alt+Shift+Up and Down move it. Arrange offers pins, hidden items, "
+            "display names and named views without changing playback."
         )
         right.Add(self._items, 1, wx.EXPAND)
         lists.Add(right, 1, wx.EXPAND)
@@ -258,6 +259,11 @@ class LineupsWindow(LineupsCommandsMixin, LineupsArrangePlayMixin, LineupsRefres
 
     def visible_refs(self) -> list[ItemRef]:
         return list(self._visible)
+
+    def playback_refs(self, lineup: Lineup) -> list[ItemRef]:
+        """Same kind filter as before; presentation does not change playback."""
+        kinds = SHOW_FILTERS[max(0, self._show.GetSelection())][1]
+        return [row.ref for row in lineup.rows if not kinds or row.ref.kind in kinds]
 
     def facts_for(self, ref: ItemRef) -> tuple[Presence, ItemFacts | None]:
         if self._catalogue is None:
@@ -333,10 +339,20 @@ class LineupsWindow(LineupsCommandsMixin, LineupsArrangePlayMixin, LineupsRefres
             for row in (lineup.rows if lineup is not None else ())
             if not kinds or row.ref.kind in kinds
         ]
+        view = lineup.views.active if lineup is not None else None
+        if view is not None:
+            by_key = {row.ref.token: row for row in rows}
+            rows = [
+                by_key[k] for k in view.presentation.project(by_key, show_hidden=view.show_hidden)
+            ]
         wanted = []
         for row in rows:
             presence, facts = self.facts_for(row.ref)
-            wanted.append(describe.row_text(row, facts, presence))
+            label = dict(view.names).get(row.ref.token, "") if view is not None else ""
+            said = describe.row_text(row, facts, presence, name_override=label)
+            if view is not None:
+                said = view.presentation.label(row.ref.token, said, show_hidden=view.show_hidden)
+            wanted.append(said)
         name = lineup.name if lineup is not None else ""
         shown = name.replace("&", "&&")  # a name with & is not a mnemonic
         label = f"I&tems in {shown}:" if name else "I&tems:"

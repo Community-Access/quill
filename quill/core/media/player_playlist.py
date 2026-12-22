@@ -29,10 +29,13 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
+import hashlib
 import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from quill.core.arrange_presentation import NamedView, Presentation, ViewCollection
 
 __all__ = [
     "BOOK_MINUTES_CHOICES",
@@ -140,6 +143,13 @@ def move_rows(
         return None
     if (delta < 0 and chosen[0] == 0) or (delta > 0 and chosen[-1] == len(items) - 1):
         return None
+    if len(chosen) == 1:
+        from quill.core.arrange import arrange
+
+        row = chosen[0]
+        position = max(1, min(len(items), row + delta + 1))
+        plan = arrange(tuple(str(index) for index in range(len(items))), str(row), position)
+        return [items[int(index)] for index in plan.order], [position - 1]
     block = [items[row] for row in chosen]
     rest = [item for row, item in enumerate(items) if row not in set(chosen)]
     start = max(0, min(len(rest), chosen[0] + delta))
@@ -234,3 +244,83 @@ class PlaylistUndo:
 
     def __len__(self) -> int:
         return len(self._changes)
+
+
+def arrangement_indices(
+    items: Sequence[Item], presentation: Presentation, *, show_hidden: bool = False
+) -> list[int]:
+    """Return display-to-playback indices, retaining duplicate object occurrences."""
+    keys = [str(id(item)) for item in items]
+    if len(set(keys)) != len(keys):
+        return list(range(len(items)))
+    index = {key: row for row, key in enumerate(keys)}
+    return [index[key] for key in presentation.project(keys, show_hidden=show_hidden)]
+
+
+def arrangement_identity(path: Path, items: Sequence[Item]) -> tuple[str, list[str]]:
+    """Only persist local, unambiguous saved-playlist identities; never URLs or titles."""
+    identity: list[str] = []
+    for item in items:
+        kind, value = item[1]
+        if kind != "track" or not isinstance(value, tuple) or len(value) != 2:
+            return "", []
+        identity.append(hashlib.sha256(str(value).encode("utf-8")).hexdigest())
+    if not identity or len(set(identity)) != len(identity):
+        return "", []
+    scope = hashlib.sha256(
+        ("playlist:" + str(path.absolute()) + ":" + ",".join(identity)).encode("utf-8")
+    ).hexdigest()
+    return scope, identity
+
+
+def _mapped(values: object, mapping: dict[str, str]) -> list[str]:
+    """*values* (one written row-key list) translated through *mapping*; unknown keys drop."""
+    if not isinstance(values, list | tuple):
+        return []
+    return [mapping[k] for k in values if isinstance(k, str) and k in mapping]
+
+
+def serialize_arrangement(
+    state: Presentation, items: Sequence[Item], keys: Sequence[str]
+) -> dict[str, list[str]]:
+    mapping = {str(id(item)): key for item, key in zip(items, keys, strict=True)}
+    return {field: _mapped(values, mapping) for field, values in state.write().items()}
+
+
+def restore_arrangement(raw: object, items: Sequence[Item], keys: Sequence[str]) -> Presentation:
+    mapping = {key: str(id(item)) for item, key in zip(items, keys, strict=True)}
+    state = Presentation.read(raw)
+    return Presentation.read({
+        field: _mapped(values, mapping) for field, values in state.write().items()
+    })
+
+
+def remap_views(views: ViewCollection, mapping: dict[str, str]) -> ViewCollection:
+    """Translate runtime row identities to/from stable local track hashes."""
+
+    def remap(view: NamedView) -> NamedView:
+        raw = view.presentation.write()
+        mapped = {field: _mapped(values, mapping) for field, values in raw.items()}
+        return NamedView(
+            Presentation.read(mapped),
+            tuple((mapping[k], name) for k, name in view.names if k in mapping),
+            view.show_hidden,
+        )
+
+    return ViewCollection(
+        remap(views.active), tuple((name, remap(view)) for name, view in views.saved)
+    )
+
+
+def serialize_views(views: ViewCollection, items: Sequence[Item], keys: Sequence[str]) -> dict:
+    return remap_views(
+        views, {str(id(item)): key for item, key in zip(items, keys, strict=True)}
+    ).write()
+
+
+def restore_views(raw: object, items: Sequence[Item], keys: Sequence[str]) -> ViewCollection:
+    if isinstance(raw, dict) and "active" not in raw and "saved" not in raw:
+        views = ViewCollection(NamedView(Presentation.read(raw)))  # previous format
+    else:
+        views = ViewCollection.read(raw)
+    return remap_views(views, {key: str(id(item)) for item, key in zip(items, keys, strict=True)})

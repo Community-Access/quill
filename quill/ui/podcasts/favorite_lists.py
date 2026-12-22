@@ -16,13 +16,21 @@ def fill(
     pairs: list[tuple[Any, Any]] | None = None,
 ) -> None:
     """Keep a row slot per item, but expose only real episodes to player commands."""
-    library = host._podcast_library
+    from quill.core.podcasts.archive_arrange import pairs as visible_pairs
+    from quill.core.podcasts.archive_arrange import projection
+
+    original = host._podcast_library
+    library = projection(original, place_id)
     if refs is None:
         refs = saved_places.references(library, place_id)
     if pairs is None:
         pairs = saved_places.referenced_episodes(library, refs)
     shows = {s.id: s for s in library.shows}
-    episodes = {arrangements.episode_key(s.id, e.guid): (s, e) for s, e in pairs if not e.hidden}
+    episodes = {
+        arrangements.episode_key(s.id, e.guid): (s, e)
+        for s, e in visible_pairs(original, place_id, pairs)
+        if not e.hidden
+    }
     if not episodes and not any(key.startswith("collection:") for key in refs):
         host._fill_podcast_rows([
             shows[k[5:]] for k in refs if k.startswith("show:") and k[5:] in shows

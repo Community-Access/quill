@@ -30,7 +30,7 @@ def opened():
     host._content_is_list = lambda: True
     host._current_place = "favorites"
     host._list_kind = "episodes"
-    host._list_columns = [SimpleNamespace(id="title")]
+    host._list_columns = [SimpleNamespace(id="title", label="Title", width=0)]
     host._selected_episode_sort_mode = lambda: "newest_first"
     host._remembered_episode_row = lambda show: 0
     host._selection_button_chunks = lambda: iter(())

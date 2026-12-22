@@ -108,7 +108,11 @@ def fill(
     library = host._podcast_library
     pane = host._content
     term = query(host)
-    matches = list(pairs if prepared else filter_pairs(pairs, term))
+    from quill.core.podcasts import archive_arrange
+
+    matches = list(
+        archive_arrange.pairs(library, "inbox", pairs if prepared else filter_pairs(pairs, term))
+    )
     if not has_folder_view(library):
         pane.show(pane.LIST)
         host._fill_episodes_from_pairs(matches)
@@ -140,6 +144,10 @@ def fill(
             parent, folder_id = pending.pop()
             nested = []
             for key, label in children.get(folder_id, []):
+                if not archive_arrange.showing_hidden(
+                    library, "inbox"
+                ) and f"inbox_browse_folder:{key}" in archive_arrange.hidden(library, "inbox"):
+                    continue
                 item = tree.AppendItem(parent, label)
                 data = ("inbox_browse_folder", key)
                 tree.SetItemData(item, data)

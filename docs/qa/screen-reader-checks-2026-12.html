@@ -249,6 +249,66 @@ and a synthetic local recording. Record the app, build, reader version,
 display scale and result. Keep the boxes clear until you have tried each
 step. Do not include recording text, credentials or real announcements
 in logs.</p>
+<h2 id="cast-arrange-phase-5-4687">Cast Arrange, phase 5 (#4687)</h2>
+<p>Written test procedure, not a completed manual test.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Save two layouts with different
+place order, pins, columns and startup place. Switch between them,
+verify one outcome, focus, and persistence. Export, import under a new
+name, then activate; verify importing a layout does not execute any of
+its commands or change subscriptions and files. Cancel every
+dialog.</label></li>
+<li><label><input type="checkbox" />Open What Have I Changed, select a
+view to reset, decline and confirm in turn. Reset all active
+customizations; saved named layouts, archive state, subscriptions and
+playback positions remain. Check F1 and labels.</label></li>
+<li><label><input type="checkbox" />Archive a disposable followed
+podcast. Verify ordinary places omit it, search can locate it, and
+Restore Archived Podcast returns it with progress and downloads
+untouched. Hide a New Episodes podcast and an Inbox folder
+independently; Show Hidden reports how many and Restore Hidden Row
+restores the specific row.</label></li>
+<li><label><input type="checkbox" />View &gt; My Commands &gt; Edit My
+Commands: add, remove, move, cancel and save. Verify only the curated
+order appears, original keys unchanged. Pin a command to one row
+context, confirm it is at the top only there, then clear pins. Verify
+disabled or removed commands cannot run. Check F1, focus and unambiguous
+outcomes.</label></li>
+</ul>
+<h2 id="cast-arrange-phase-4-4686">Cast Arrange, phase 4 (#4686)</h2>
+<p>Written test procedure, not a completed manual test. Automated core
+tests cover storage, order and the row-name callback; native Windows
+behavior remains unverified.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />With a disposable library containing
+two folders, several shows and episodes on at least two dates, open
+Downloads and choose View &gt; Arrange &gt; Place View Details. Verify
+every control has a name and F1 purpose. Escape leaves settings, row
+selection and focus unchanged.</label></li>
+<li><label><input type="checkbox" />In Downloads choose group by folder,
+show, day and flat, checking sort within each grouping. Toggle finished
+episodes and verify no file or episode is deleted. Switch to New
+Episodes and confirm its distinct settings. Restart to verify
+storage.</label></li>
+<li><label><input type="checkbox" />Set count and position switches
+independently. Check Places, Ctrl+G Go To, Go to Place by Number, and an
+Arrange move. Ensure navigation digits and chords still work;
+announcements and braille are not duplicated and focus stays on the
+row.</label></li>
+<li><label><input type="checkbox" />In Place Columns, hide/reorder
+fields and review the sample. Cancel and compare with the prior actual
+list. In Place Row Speech, set a different field order and confirm.
+Verify visual columns do not change, the native reader reads the chosen
+row once, and selection, focus, arrows, type ahead and multi-select
+still work. Test Speak in Column Order restores native reading. If MSAA
+row names are not supported, verify the app describes the limitation and
+Place Columns still works.</label></li>
+<li><label><input type="checkbox" />Switch short and long date and
+duration wording, including an episode with an invalid date or
+unspecified length. Verify empty facts are not invented and only the
+current place changes. Check F1, Cancel, and persistent
+settings.</label></li>
+</ul>
 <h2 id="cast-arrange-phase-3-4685">Cast Arrange, phase 3 (#4685)</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />In Cast, use Alt+Shift+G on a
@@ -589,6 +649,20 @@ Resume says nothing is paused.</label></li>
 conversation records it and the status line says some steps are allowed.
 Press Ask First: hear “Asking first again” once, and the next such step
 asks. Check braille for each sentence.</label></li>
+</ul>
+<h3 id="arrange-family-additional-native-verification-not-run">Arrange
+family: additional native verification (not run)</h3>
+<ul>
+<li>Cast: reset one named pin/hidden row/place label without resetting
+other customizations; remove one named layout explicitly.</li>
+<li>Radio: pin/hide/reveal from Favorites, Lineups, Search Stations and
+a loaded station-only Browse folder; verify focus follows the intended
+station, then reveal even when all stations hidden. Open mixed/unloaded
+source folder: native order stays intact.</li>
+<li>Player: pin/hide/reveal, label and switch exact local saved playlist
+view; verify Enter plays its actual row. In Book Library, apply a named
+result view, reopen and search; verify Cancel without Apply keeps saved
+settings unchanged.</li>
 </ul>
 </main>
 </body>

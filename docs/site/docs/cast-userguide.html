@@ -3768,6 +3768,100 @@ beside a row inside it. To move a podcast into an empty folder, use
 <p>For example, pick up Downloads, arrow to Inbox and press Ctrl+V. Cast
 tells you where Downloads landed. Hidden and disabled places do not
 count. In a text field the usual Cut and Paste keys still edit text.</p>
+<h4 id="personalize-a-places-view">Personalize a place’s view</h4>
+<p>Open a place, then choose <strong>View &gt; Arrange &gt; Place View
+Details…</strong>. Each place remembers its own settings with the
+library. Escape leaves everything as it was. Settings in one place never
+change another place.</p>
+<ul>
+<li><strong>Announce counts</strong> includes the number of items in
+that place’s name and in Go To. Turn it off if you only want to hear the
+name.</li>
+<li><strong>Announce positions after moving</strong> includes the new
+position in Arrange’s outcome and the position number in Go To. The
+number shortcuts still work.</li>
+<li><strong>Sort episodes</strong> chooses one order for this place
+rather than changing the library default. <strong>Grouping</strong> puts
+episodes into one list, by show, by the podcast’s library folder or by
+publication day (newest days first).</li>
+<li><strong>Show finished episodes</strong> includes played episodes
+when the place normally contains them. Turning it off does not delete,
+unplay or download anything. Play Queue keeps its queue order; sorting,
+grouping and the finished filter are unavailable there.</li>
+<li><strong>Published date</strong> chooses the default wording, a short
+or relative date or a full day, month and year. <strong>Length
+wording</strong> chooses the default, a short timecode or time in
+words.</li>
+</ul>
+<p><strong>Place Columns…</strong> opens the column editor. Move a field
+up or down, hide what you do not want, and listen to the sample; this
+controls what the native list presents. By default the reader follows
+that column order.</p>
+<p><strong>Place Row Speech…</strong> is an optional independent spoken
+order. Choose this if you want the reader to hear different fields or a
+different order than those shown in the report columns. The sample row
+changes as you arrange the fields. The episode title stays available.
+Cast supplies the custom row name through the native Windows accessible
+list, not an extra spoken message. If the build cannot supply
+independent row names, Cast explains that and you can still use Place
+Columns. <strong>Speak in Column Order</strong> restores the normal
+native reading order without changing the visible columns. Escape in
+either editor changes nothing. F1 explains the focused control.</p>
+<p>The four view commands are keyboard-reachable through <strong>View
+&gt; Arrange</strong> or Shift+F10 &gt; Arrange on a row. They are
+menu-only rather than new global accelerators so editing a text field or
+using the existing Arrange shortcuts never triggers a view change by
+accident.</p>
+<h4 id="save-and-switch-named-layouts">Save and switch named
+layouts</h4>
+<p>Under <strong>View &gt; Arrange</strong>, choose <strong>Save
+Layout…</strong> and give the current arrangement a name, such as
+Bedtime. <strong>Switch Layout…</strong> restores its saved place order,
+custom names, pins, list views, launch place and menu mode.
+<strong>Export Layout…</strong> saves a named arrangement to JSON;
+<strong>Import Layout…</strong> adds a named layout from that file
+without activating it. Neither transfers media, credentials or
+subscriptions, and the imported layout does not run commands.</p>
+<p><strong>What Have I Changed?…</strong> lists individual ordered and
+pinned rows, hidden rows, renamed places, saved layouts, and active
+customizations. Select a single row to reset just that change, a list or
+place to reset all its settings, or choose Reset all active arrangement
+customizations. Removing a saved layout is separately listed and
+confirmed. Confirm to reset it; Escape or No leaves the settings
+unchanged. Saved named layouts and your library contents stay
+intact.</p>
+<h4 id="hide-rows-without-deleting-them">Hide rows without deleting
+them</h4>
+<p>On a New Episodes row, open Arrange and choose <strong>Hide from This
+Place</strong> to hide that podcast’s episodes in New Episodes. In the
+Inbox, choose the podcast, episode or folder you want to hide. Other
+places retain their own visibility choices. <strong>Show or Hide Hidden
+Rows</strong> temporarily reveals rows hidden in that place and reports
+how many were hidden. <strong>Restore Hidden Row…</strong> removes that
+row’s hiding rule entirely. The subscription and files are not
+removed.</p>
+<p>To put a followed podcast away, choose <strong>Archive
+Podcast…</strong> and confirm. Cast hides the podcast from ordinary
+Places and lists without deleting its subscriptions, audio or listening
+position. Search can still find it. <strong>Restore Archived
+Podcast…</strong> brings it back. Archiving is distinct from a saved
+layout and a layout reset never unarchives a podcast. The Play Queue’s
+actual records are kept.</p>
+<h4 id="my-commands-and-context-pins">My Commands and context pins</h4>
+<p>Choose <strong>View &gt; My Commands &gt; Edit My Commands…</strong>.
+Add a command from the Command Palette, move it earlier or later, or
+remove it from your own menu. The order is yours; the app’s original
+commands and keys are unchanged. Escape discards all edits. The saved
+menu only references command identifiers; it does not contain scripts or
+run a command simply because a layout was imported.</p>
+<p>On a row, press Shift+F10, open its Arrange submenu, choose
+<strong>Pin Context Command…</strong> and select an available registered
+command. It will appear first on that kind of row menu. Pin another to
+put it first as well, or <strong>Clear Context Command Pins</strong> to
+restore that context to its normal menu. Running a pinned command uses
+its ordinary availability and permission checks. A command removed from
+the app is not run. Name a layout to save its My Commands order and
+context pins together with its view.</p>
 <h4 id="pin-to-top-and-undo-an-arrangement">Pin to Top and undo an
 arrangement</h4>
 <p>Choose a single place, folder, podcast in a folder, episode under a

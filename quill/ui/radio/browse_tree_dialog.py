@@ -51,6 +51,7 @@ from quill.ui.radio import (
     transport_keys,
 )
 from quill.ui.radio import dial_tuning_ui as dial_tuning
+from quill.ui.radio.browse_loaded_favorites import BrowseLoadedFavoritesMixin
 from quill.ui.radio.browse_marks import favorite_button, row_text
 from quill.ui.radio.volume_row import add_volume_slider
 from quill.ui.spoken_name import set_spoken_name
@@ -60,7 +61,7 @@ from quill.ui.surface_lifetime import surface_tasks
 _PLACEHOLDER = {"kind": "placeholder"}
 
 
-class BrowseTreeDialog:
+class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
     """Browse every station source in one lazily-loaded tree."""
 
     def __init__(
@@ -311,6 +312,10 @@ class BrowseTreeDialog:
         surface_menu = wx.Menu()
         close_id = wx.NewIdRef()
         surface_menu.Append(close_id, "&Close\tCtrl+W")
+        arrange_id = wx.NewIdRef()
+        surface_menu.Append(arrange_id, "&Arrange Stations...")
+        self._win.Bind(wx.EVT_MENU, lambda _e: self._arrange_station_bucket(), id=arrange_id)
+        self._menu_id_refs.append(arrange_id)
         self._win.Bind(wx.EVT_MENU, lambda _e: self._win.Close(), id=close_id)
         menu_bar.Append(surface_menu, "&Browse")
         # The app's own Station commands, so Alt+S means here what it means in
@@ -499,6 +504,12 @@ class BrowseTreeDialog:
         tree = self._tree
         if not node.IsOk():
             return
+        from quill.ui.radio import browse_station_arrange
+
+        original = children
+        children = browse_station_arrange.project(self, node, children, failed=failed)
+        if original and not children:
+            empty_text = "All stations hidden. Arrange Stations can reveal them."
         tree.DeleteChildren(node)  # clear the "Loading..." placeholder
         if not children:
             # A branch that came back empty because it could not be reached is
@@ -507,7 +518,7 @@ class BrowseTreeDialog:
             # every expand would be a network request for a known answer.
             # A *reason* (no key entered, a key refused) is also worth retrying:
             # the listener is about to fix it and come back.
-            unreachable = failed or browse_sources.last_error_was_network()
+            unreachable = failed or (not original and browse_sources.last_error_was_network())
             if unreachable or reason:
                 from quill.ui.radio import browse_refresh
 
@@ -527,7 +538,13 @@ class BrowseTreeDialog:
         # an empty folder now carries one explanatory row, and counting that
         # would announce "1 item" for a folder holding nothing.
         count = len(children)
-        said = reason if (reason and not count and not failed) else ""
+        said = (
+            empty_text
+            if original and not children
+            else reason
+            if (reason and not count and not failed)
+            else ""
+        )
         if not quiet:  # FUX-06: a refresh is not news; "Added X" already said it
             self._announce(said or self._children_summary(node, count, failed=failed))
         from quill.ui.radio import browse_prefetch
@@ -829,67 +846,17 @@ class BrowseTreeDialog:
         self._on_favorites_changed()
         self._refresh_favorites_branch()
 
-    def _loaded_stations_under(self, node: Any) -> list[Any]:
-        """The stations already loaded under *node*, in tree order.
-
-        Only what is loaded, deliberately -- exactly like Add All to Favorites.
-        A folder nobody has opened has no children to read, and fetching them to
-        decide whether a context menu should carry an item would make opening a
-        menu a network request.
-        """
-        tree = self._tree
-        rows: list[Any] = []
-        if not node.IsOk():
-            return rows
-        child, cookie = tree.GetFirstChild(node)
-        while child.IsOk():
-            data = self._node_data(child)
-            station = data.get("station") if data else None
-            if station is not None:
-                rows.append(station)
-            child, cookie = tree.GetNextChild(node, cookie)
-        return rows
-
-    def _favorite_folder(self, node: Any) -> None:
-        """Add every loaded station under a folder to Favorites in one go.
-
-        Only the stations already loaded into the tree are added; if the folder
-        has not been opened yet, ask the listener to open it first, so a huge
-        genre is not fetched-and-favorited blind.
-        """
-        tree = self._tree
-        if not node.IsOk():
-            return
-        added = 0
-        loaded_any = False
-        child, cookie = tree.GetFirstChild(node)
-        while child.IsOk():
-            data = self._node_data(child)
-            station = data.get("station") if data else None
-            if station is not None:
-                loaded_any = True
-                if not self._favorites.contains(station):
-                    self._favorites.add(station)
-                    added += 1
-            child, cookie = tree.GetNextChild(node, cookie)
-        if not loaded_any:
-            self._announce("Open the folder first to load its stations, then try again.")
-            return
-        if added:
-            self._on_favorites_changed()
-            self._refresh_favorites_branch()
-        self._announce(
-            f"Added {added} station{'' if added == 1 else 's'} to Favorites."
-            if added
-            else "Those stations are already in Favorites."
-        )
-
     def _refresh_selected(self) -> None:
         """Re-fetch the highlighted node's source (or its parent source).
         See :mod:`quill.ui.radio.browse_refresh`."""
         from quill.ui.radio import browse_refresh
 
         browse_refresh.refresh_selected(self)
+
+    def _arrange_station_bucket(self) -> None:
+        from quill.ui.radio import browse_station_arrange
+
+        browse_station_arrange.menu(self)
 
     def _on_context_menu(self, event: Any) -> None:
         """The row's menu, for right-click and keyboard alike (browse_tree_menu)."""

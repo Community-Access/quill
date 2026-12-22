@@ -224,7 +224,10 @@ def test_a_route_sentence_names_radios_choose_key(radio) -> None:
 def test_the_status_bar_ends_with_the_ai_cell(radio) -> None:
     specs = radio._status_bar._build_specs()
     assert specs[-1].key == "ai"
-    assert specs[-1].text() == "AI: ChatGPT plan"
+    # The cell is named AI, so its value no longer repeats the name (#2528);
+    # the face still reads "AI: ChatGPT plan".
+    assert specs[-1].text() == "ChatGPT plan"
+    assert radio._status_bar._button_label(specs[-1]) == "AI: ChatGPT plan"
 
 
 def test_safe_mode_refuses_every_ai_command(radio) -> None:

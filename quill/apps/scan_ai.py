@@ -213,6 +213,11 @@ class ScanAiMixin(ScanAiFeaturesMixin, CheckDescriptionMixin, AppAiMixin):
             host = self._scan_ai_host = AppAiHost(self, app="scan", agent_name=AGENT_NAME)
         return host
 
+    def _refresh_ai_line(self):
+        context = getattr(self, "context", None)
+        if context is not None:
+            context.refresh()
+
     def _check_description_confirm(self, question, title):
         """Check AI Description asks with Scan's own Send / Don't send question."""
         return confirm_ai_send(self, question, title)

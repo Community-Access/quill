@@ -37,15 +37,20 @@ editor and a family of companion apps -- together, **QuillVille**:
 | QUILL Audio Studio | Audiobook and audio production: chapters, captions, publishing |
 | Quill Weather | Forecasts worldwide, moon phases, alert monitoring for the US, Canada, Norway and Europe, US hourly detail |
 | Quill Inkwell | Text expansion |
+| QUILL Transcribe | Dictation into the program you are using |
+| Quill Converter | Local audio and video conversion |
+| QUILL Player | Accessible audio and audiobook playback |
+| QUILL Scan | Paper scanning, text recognition and picture management |
+| QUILL Capture | Local audio and video recording; optional live broadcasting (development preview) |
 | Quill Beacon | Encrypted sync beacon |
 | QUILL Social | Accessible social reading (RSS today; a NetworkAdapter contract for more) |
 
-The companion apps share one **QuillVille Runtime** -- a single Python
+Many companion apps share one **QuillVille Runtime** -- a single Python
 runtime (about 294 MB) installed once at
-`%LOCALAPPDATA%\QuillVille\Runtime\3.14` and reused by every app, so a
-person who installs three apps downloads the shared engine once. Media
-tools (ffmpeg, libmpv, about 304 MB) ride only with the apps that declare
-them: Radio, Cast, and Audio Studio. Everything an installer ships works
+`%LOCALAPPDATA%\QuillVille\Runtime\3.14` and reused by apps that declare
+the shared runtime. QUILL Scan and QUILL Capture use their own standalone
+packaging. Media tools (ffmpeg, libmpv) ride only with the apps that declare
+them. Everything an installer ships works
 offline the moment installation finishes; larger optional components
 (dictation engines, neural voices, extra spell-check languages) are offered
 in-app as consented, SHA-256-verified downloads. How the runtime got this

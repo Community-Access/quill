@@ -2,13 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -33,12 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
-        font-size: 12pt;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -51,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -84,10 +91,14 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
+      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -107,8 +118,8 @@
      overflow: visible;
     }
     hr {
-      background-color: #1a1a1a;
       border: none;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -125,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -151,10 +162,13 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -165,7 +179,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -253,7 +266,7 @@ separately in <a href="CONTROL_REFERENCE.md">CONTROL_REFERENCE.md</a>,
 generated from <code>topics.json</code> by
 <code>quill/tools/build_docs.py</code>.</p>
 <h2 id="quill-radio">Quill Radio</h2>
-<p>Control coverage: 365 audited sites (253 helped, 112 named-help).</p>
+<p>Control coverage: 366 audited sites (255 helped, 111 named-help).</p>
 <h3 id="every-window-and-what-it-is-for">Every window, and what it is
 for</h3>
 <p><strong>ACB Media Podcasts.</strong> Everything ACB Media publishes,
@@ -507,11 +520,14 @@ this window is open; F11 fills the screen and Escape leaves full
 screen.</p>
 <p><strong>Radio Receivers.</strong> Browse remote radio receivers by
 place, country, call sign or name, and see how each can be reached.
-Nothing plays until you ask: Listen plays an FM-DX or KiwiSDR receiver
-inside Radio after you confirm the connection, and Up and Down in the
-Frequency box then tune it. Preview reviews a tuning change without
-touching the audio, Apply makes it, and Save Preset keeps a frequency,
-mode and filter for that receiver.</p>
+Nothing plays until you ask: Listen plays an FM-DX, KiwiSDR or OpenWebRX
+receiver inside Radio after you confirm the connection, and Up and Down
+in the Frequency box then tune it. Preview reviews a tuning change
+without touching the audio, Apply makes it, and Save Preset keeps a
+frequency, mode and filter for that receiver. For OpenWebRX, Open
+Receiver Website lets you choose a different profile if its operator
+allows it; changing the profile may interrupt other listeners. Return to
+Radio and reconnect.</p>
 <p><strong>Radio Recordings.</strong> Everything you have recorded,
 live: the capture being written right now with its size growing, every
 finished file newest first, and upcoming scheduled recordings. Enter
@@ -1027,7 +1043,8 @@ directories.</li>
 hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX or WebSDR
 receiver, then give its address and a name.</li>
 <li><code>self._website</code>: Open the highlighted receiver website in
-the default browser.</li>
+the default browser. For OpenWebRX, use its own profile controls only
+with operator permission.</li>
 <li><code>close_button</code>: Close the receiver browser. Playback is
 not changed.</li>
 </ul>
@@ -1116,6 +1133,15 @@ off in Safe Mode.</li>
 station or for every station; a confirmation asks which.</li>
 <li><code>close_btn</code>: Closes Song History; logging continues while
 stations play.</li>
+</ul>
+<h4
+id="stationbrowserdialog-quilluiradiostation_browser_dialogpy">StationBrowserDialog
+(<code>quill/ui/radio/station_browser_dialog.py</code>)</h4>
+<ul>
+<li><code>arrange</code>: Pin, hide, name, or save views of the station
+results.</li>
+<li><code>close_btn</code>: Close this window without stopping
+playback.</li>
 </ul>
 <h4 id="module-level-quilluiradiostation_details_dialogpy">(module
 level) (<code>quill/ui/radio/station_details_dialog.py</code>)</h4>
@@ -1472,7 +1498,8 @@ after some days, or never. Moving an item changes the order but not how
 long it stays. Keep (Ctrl+K) holds an item whatever the rules say.
 Delete puts it in Removed Items, and no rule brings it back. Enter plays
 from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down
-move it.</li>
+move it. Arrange offers pins, hidden items, display names and named
+views without changing playback.</li>
 </ul>
 <h4 id="radioappframe-quillappsradiopy">RadioAppFrame
 (<code>quill/apps/radio.py</code>)</h4>
@@ -1585,7 +1612,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 388 audited sites (299 helped, 89 named-help).</p>
+<p>Control coverage: 393 audited sites (304 helped, 89 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1595,6 +1622,8 @@ selected one’s own page.</p>
 one episode – people, links, chapters, transcripts, funding – as
 reviewable, copyable text. What is missing here is missing from the
 feed, not hidden by Cast.</p>
+<p><strong>Add My Command.</strong> Choose a command from the Command
+Palette to add to My Commands.</p>
 <p><strong>Add Podcast.</strong> Follow a new show. Search the
 directories by name, or paste a feed address you already have. What you
 add lands in your library, and its episodes appear the first time the
@@ -1605,6 +1634,8 @@ your library.</p>
 <p><strong>Add to Lineup.</strong> Choose the lineup to add to, or New
 Lineup to make one. Items you add stay until you remove them, whatever
 the rules say.</p>
+<p><strong>Archive Podcast.</strong> Hide a podcast from Cast’s ordinary
+places without deleting its contents.</p>
 <p><strong>Ask.</strong> A conversation about the episode in front of
 you, on whichever AI is in use: the episode, its show notes, its
 chapters and where you are in it go with every message, never the audio.
@@ -1701,6 +1732,8 @@ Filter rule: what it looks at – the title, the show notes, the people on
 the episode, its type, length, age, season or number – how to compare,
 and the value. Words, wildcards and regular expressions all work on
 text.</p>
+<p><strong>Export Layout.</strong> Write a named layout file containing
+arrangement settings only.</p>
 <p><strong>Export Rules.</strong> Save this lineup’s rules to a file, to
 share or to use on another computer.</p>
 <p><strong>Feed Check.</strong> Which of the podcasts you follow need
@@ -1737,6 +1770,8 @@ to Stable from a newer version. When Stable can read everything you have
 saved, you can go back now. When it can’t, you can wait for Stable to
 catch up, or go back to the copy saved when you joined. Close changes
 nothing.</p>
+<p><strong>Import Layout.</strong> Read a layout file into the library;
+it does not change the active layout.</p>
 <p><strong>Import OPML.</strong> Bring shows in from another podcast
 app’s OPML export. Choose the file, review what it found, and import;
 anything you already follow is left alone rather than added twice.</p>
@@ -1768,6 +1803,8 @@ make a new one. Folders are yours to invent, and filing changes nothing
 about what is downloaded or played.</p>
 <p><strong>Move to Position.</strong> Type the position to move to,
 counting from 1. The new position is said once the item is there.</p>
+<p><strong>My Commands.</strong> Choose which commands appear in your
+personal menu and arrange their order.</p>
 <p><strong>Name These Chapters.</strong> New chapter titles AI help
 wrote from the transcript. Suggestions from AI help, for you to decide.
 Each row starts accepted; Space switches it between Accept and Skip, and
@@ -1803,6 +1840,14 @@ opens, how it looks and the first format offered when saving. Use
 existing chapters, find them locally from speech and pauses or omit
 them. Escape keeps your previous choices. Nothing changes in an editor
 until you open the result.</p>
+<p><strong>Pin Context Command.</strong> Choose a Command Palette
+command for the top of this kind of row menu.</p>
+<p><strong>Place Columns.</strong> Choose the columns this place reads,
+and their reading order. Escape changes nothing.</p>
+<p><strong>Place Row Speech.</strong> Choose and preview which episode
+fields are spoken independently of the visible columns.</p>
+<p><strong>Place View Details.</strong> Choose how this place presents
+episodes, counts and positions. Escape changes nothing.</p>
 <p><strong>Places.</strong> The order of the places in the main window,
 and which of them it shows. Up and Down move a place, Hide and Show take
 it out of the list or put it back, Rename gives it your own name, and
@@ -1887,6 +1932,10 @@ unique, ignoring capitals, so Go to a Lineup always means one thing.</p>
 <p><strong>Rename Place.</strong> Your own name for a place in the main
 window. Leave it as shipped, or blank, to keep the shipped name; nothing
 in the place changes.</p>
+<p><strong>Restore Archived Podcast.</strong> Choose an archived podcast
+to return to Cast’s ordinary places.</p>
+<p><strong>Restore Hidden Row.</strong> Choose a hidden row to restore
+in this place.</p>
 <p><strong>Review Feed Repairs.</strong> The podcasts whose feeds
 stopped working, and where Cast found each show: the new address and how
 sure Cast is, or that it found nothing. The findings below the list say
@@ -1904,6 +1953,8 @@ lineup plays through.</p>
 current episode filter. Open it again to get an updated list.</p>
 <p><strong>Save Find in Places.</strong> Name a shortcut to these Find
 results. It looks for fresh matches each time you open it.</p>
+<p><strong>Save Layout.</strong> Save the current arrangement and view
+settings by name.</p>
 <p><strong>Save Lineup.</strong> A name for the Play Queue’s current
 order, so Apply Lineup can put it back later. Saving never changes the
 queue itself.</p>
@@ -1951,6 +2002,8 @@ nothing.</p>
 Out Volume and Smart Speed, for the podcast that is playing or for every
 podcast. Apply puts them into effect and the window stays open, so you
 can listen and adjust again.</p>
+<p><strong>Switch Layout.</strong> Choose a saved arrangement without
+changing subscriptions or playback data.</p>
 <p><strong>Test.</strong> One test of a rule: a field, a comparison and
 a value. A number test never matches an item that does not say, so a
 podcast with no length is never ‘at most 10 minutes’.</p>
@@ -2191,19 +2244,6 @@ accept just a few.</li>
 <li><code>apply_btn</code>: Does every suggestion marked Accept, and
 nothing else.</li>
 <li><code>cancel</code>: Closes this window. Nothing changes.</li>
-</ul>
-<h4 id="module-level-quilluipodcastsarrange_positionpy">(module level)
-(<code>quill/ui/podcasts/arrange_position.py</code>)</h4>
-<ul>
-<li><code>choice</code>: Choose Top, Bottom or Position number. Tab to
-enter the number, or press Enter to move. Escape leaves the order
-unchanged.</li>
-<li><code>number</code>: The current position is selected. Type the new
-position and press Enter.</li>
-<li><code>ok</code>: Moves this row to the chosen position in the same
-list.</li>
-<li><code>cancel</code>: Returns to the selected row without changing
-its position.</li>
 </ul>
 <h4
 id="chapterlistwindow-quilluipodcastschapter_list_windowpy">ChapterListWindow
@@ -2589,6 +2629,20 @@ your whole library – and it narrows whatever the filter and sort above
 already chose rather than replacing them. Enter says how many
 matched.</li>
 </ul>
+<h4 id="module-level-quilluipodcastsmy_command_menupy">(module level)
+(<code>quill/ui/podcasts/my_command_menu.py</code>)</h4>
+<ul>
+<li><code>selected</code>: Use the arrow keys to select a command. Move
+Up or Down rearranges the menu.</li>
+<li><code>add_btn</code>: Choose a new command from the Command
+Palette.</li>
+<li><code>remove_btn</code>: Remove the selected command from your menu,
+not from the app.</li>
+<li><code>up_btn</code>: Move the selected command one position earlier
+in your menu.</li>
+<li><code>down_btn</code>: Move the selected command one position later
+in your menu.</li>
+</ul>
 <h4
 id="notificationswindow-quilluipodcastsnotifications_windowpy">NotificationsWindow
 (<code>quill/ui/podcasts/notifications_window.py</code>)</h4>
@@ -2692,6 +2746,24 @@ that opened it.</li>
 <ul>
 <li><code>dialog</code>: Use the arrow keys, then press Enter. Escape
 goes back without making a change.</li>
+</ul>
+<h4 id="module-level-quilluipodcastsplace_view_dialogpy">(module level)
+(<code>quill/ui/podcasts/place_view_dialog.py</code>)</h4>
+<ul>
+<li><code>counts</code>: Include the current item count in this place’s
+name.</li>
+<li><code>positions</code>: Include the new row position when an Arrange
+move finishes.</li>
+<li><code>finished</code>: Include played episodes when the place
+includes them.</li>
+<li><code>sort</code>: Choose how episodes in this place are
+sorted.</li>
+<li><code>group</code>: Choose whether episodes are grouped by show,
+folder, or publication day.</li>
+<li><code>date</code>: Choose the spoken and displayed publication date
+wording.</li>
+<li><code>duration</code>: Choose a timecode or words for the episode
+duration.</li>
 </ul>
 <h4 id="placeschooser-quilluipodcastsplaces_chooserpy">PlacesChooser
 (<code>quill/ui/podcasts/places_chooser.py</code>)</h4>
@@ -3079,10 +3151,11 @@ after some days, or never. Moving an item changes the order but not how
 long it stays. Keep (Ctrl+K) holds an item whatever the rules say.
 Delete puts it in Removed Items, and no rule brings it back. Enter plays
 from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down
-move it.</li>
+move it. Arrange offers pins, hidden items, display names and named
+views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 39 audited sites (26 helped, 13 named-help).</p>
+<p>Control coverage: 44 audited sites (31 helped, 13 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -3177,6 +3250,8 @@ just the transport – Play/Pause and the chapter moves – so the book
 stays in reach while you work somewhere else. It drives the same
 playback session as the main window; there is no second audio stream,
 and closing it stops nothing.</p>
+<p><strong>Move to Position.</strong> Move the selected row to the top,
+bottom, or a numbered position. Escape leaves the order unchanged.</p>
 <p><strong>Open Location.</strong> Play a file or a stream from the web.
 Type or paste its address, which must start with https; an https link on
 the clipboard is already in the box, so Enter plays it. Nothing is
@@ -3260,6 +3335,19 @@ this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
 <h3 id="every-authored-control-help-sentence-2">Every authored control
 help sentence</h3>
+<h4 id="module-level-quilluimediaarrange_positionpy">(module level)
+(<code>quill/ui/media/arrange_position.py</code>)</h4>
+<ul>
+<li><code>choice</code>: Choose Top, Bottom or Position number. Tab to
+enter the number, or press Enter to move. Escape leaves the order
+unchanged.</li>
+<li><code>number</code>: The current position is selected. Type the new
+position and press Enter.</li>
+<li><code>ok</code>: Moves this row to the chosen position in the same
+list.</li>
+<li><code>cancel</code>: Returns to the selected row without changing
+its position.</li>
+</ul>
 <h4 id="audiodsppanel-quilluimediaaudio_dsp_panelpy">AudioDspPanel
 (<code>quill/ui/media/audio_dsp_panel.py</code>)</h4>
 <ul>
@@ -3282,6 +3370,8 @@ catalog. Focus moves to the results when any are found.</li>
 <li><code>self._results</code>: The books the search found, each as
 title and author. Enter or the Play button opens the highlighted book in
 the player, streamed section by section.</li>
+<li><code>arrange</code>: Pin, hide, name and save views of library
+results without changing the books.</li>
 </ul>
 <h4
 id="listcolumnsdialog-quilluimedialist_columns_dialogpy">ListColumnsDialog
@@ -4656,7 +4746,8 @@ id="recordingstatusframe-quilluistudio_demo_statuspy">RecordingStatusFrame
 <ul>
 <li><code>self.text</code>: Elapsed time, the sounds being recorded,
 whether the screen reader is in the recording, dropped frames and disk
-space left. The text stays still while you read it. To refresh it, move focus away.</li>
+space left. The text stays still while you read it. To refresh it, move
+focus away.</li>
 <li><code>self.pause_button</code>: Pause the recording; nothing is
 recorded until you resume. The same button resumes.</li>
 <li><code>marker_button</code>: Note this moment, with an optional
@@ -6129,7 +6220,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 119 audited sites (119 helped).</p>
+<p>Control coverage: 127 audited sites (127 helped).</p>
 <h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6276,6 +6367,10 @@ down, rename or remove them, add files, and open Track Settings for the
 selected tracks or Final Mix Settings for the whole mix. The summary at
 the bottom says in plain words what will be sent. OK keeps the work for
 this submission; nothing is sent from here.</p>
+<p><strong>Preview Selected Tracks.</strong> Hear up to fifteen seconds
+of the selected tracks only, with a local approximation of their gain
+and pan. Nothing is uploaded or saved. Play and Stop control the sample.
+It does not reproduce Auphonic, sync, ducking or final mix loudness.</p>
 <p><strong>Process with Auphonic.</strong> Send the queue’s sound files
 to your own Auphonic account to be post-produced online, then save the
 results here. A video is sent whole, picture and sound, as a separate
@@ -6334,6 +6429,11 @@ another browser, and Continue closes this once you are signed in.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
+<p><strong>Split Selected Track Channels.</strong> Split the selected
+single-stream multichannel audio into separate mono WAV files. A new
+local folder keeps the source safe. Stop cancels incomplete work. Add
+Files to Mix adds each channel to the track list without removing the
+original.</p>
 <p><strong>Tag Editor.</strong> Every tag of one MP3, M4A, M4B or MP4
 file, over five pages – title, artist and album, the people, the dates
 and numbers, sorting, and the cover art. Control+Tab moves between
@@ -6348,10 +6448,11 @@ programme information is kept for this submission only, never in a
 preset. OK keeps them for this submission; nothing is sent from
 here.</p>
 <p><strong>Track Settings.</strong> How the selected tracks are mixed:
-role, gain, compression, leveler, denoising, pan, speech or music and
-start offset. With several tracks selected the first one’s values are
-shown, and only the settings you change are applied to all of them.
-Nothing is sent from here.</p>
+role, gain, compression, leveler, filtering, noise, breath, hum, loop
+and trim, pan, speech or music and start offset, including whether to
+keep it when syncing. With several tracks selected the first one’s
+values are shown, and only the settings you change are applied to all of
+them. Nothing is sent from here.</p>
 <p><strong>Turn On Scribe for Documents.</strong> Scribe for Documents
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
@@ -6742,6 +6843,34 @@ a transcript on, and a paying Auphonic account: a free account may
 refuse the production.</li>
 </ul>
 <h4
+id="channelsplitdialog-quilluiconverter_auphonic_channel_splitpy">ChannelSplitDialog
+(<code>quill/ui/converter_auphonic_channel_split.py</code>)</h4>
+<ul>
+<li><code>self._status</code>: Explains the local file operation and
+reads its status. Read only.</li>
+<li><code>self._split</code>: Split every channel of the chosen file and
+save new local mono WAVs.</li>
+<li><code>self._stop</code>: Stop splitting and remove unfinished output
+files.</li>
+<li><code>self._add</code>: Add the finished mono files as separate
+tracks. Keep the source untouched.</li>
+<li><code>self.FindWindow(wx.ID_CANCEL)</code>: Close without adding
+files. Finished WAVs stay saved.</li>
+</ul>
+<h4
+id="localtrackpreview-quilluiconverter_auphonic_local_previewpy">LocalTrackPreview
+(<code>quill/ui/converter_auphonic_local_preview.py</code>)</h4>
+<ul>
+<li><code>self._details</code>: Read what this local sample can and
+cannot represent.</li>
+<li><code>self._play</code>: Prepare and play up to fifteen seconds of
+the selected tracks only.</li>
+<li><code>self._stop</code>: Cancel the sample or stop sound. No media
+is saved.</li>
+<li><code>self.FindWindow(wx.ID_CANCEL)</code>: Stop the preview and
+return to the track selection.</li>
+</ul>
+<h4
 id="auphonictracksdialog-quilluiconverter_auphonic_tracks_dialogpy">AuphonicTracksDialog
 (<code>quill/ui/converter_auphonic_tracks_dialog.py</code>)</h4>
 <ul>
@@ -6773,6 +6902,10 @@ tracks already start together.</li>
 ffmpeg, with the settings shown here. No Auphonic account, no upload and
 no credit, and it works offline. It is not Auphonic’s result: the same
 settings sound different.</li>
+<li><code>self._preview</code>: Hear the selected tracks only, with a
+short local approximation of gain and pan. No account or upload.</li>
+<li><code>self._split_channels</code>: Split the selected multichannel
+source into new mono WAV files locally.</li>
 <li><code>self._summary</code>: In plain words, what will be sent: every
 track in order with its settings, the final mix, and anything that stops
 it from being sent yet. Read-only; it changes as you edit.</li>

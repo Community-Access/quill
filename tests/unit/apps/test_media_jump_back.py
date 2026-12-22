@@ -276,6 +276,8 @@ def test_a_daisy_book_resumes(quill_data_dir: Path, tmp_path: Path, monkeypatch)
     player._daisy_build = lambda _resolved, _root: ([], [], audio)
     player._set_playlist_from_nodes = lambda: None
     player._replace_playlist = lambda *_a, **_k: None  # the Playlist (2.0)
+    remembered: list[Path] = []
+    player._remember_playlist_source = remembered.append  # its saved arrangement
     player._now_playing = SimpleNamespace(SetValue=lambda _v: None)
     player._refresh_chapters = player._refresh_bookmarks = lambda: None
     player.frame = None
@@ -284,6 +286,7 @@ def test_a_daisy_book_resumes(quill_data_dir: Path, tmp_path: Path, monkeypatch)
     QuillMediaPlayerFrame._load_daisy(player, ncx)
 
     assert player._player.loads == [(str(audio), 14 * MINUTE)]
+    assert remembered == [ncx]
 
 
 def test_player_goes_back_across_files_of_a_book(quill_data_dir: Path, tmp_path: Path) -> None:

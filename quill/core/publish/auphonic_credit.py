@@ -20,6 +20,7 @@ Rules, each from the Accessible Auphonic comparison (#2200):
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,7 +47,7 @@ def estimate_seconds(durations: Iterable[float | None], *, multitrack: bool) -> 
     multitrack mix, the only one otherwise. Unreadable lengths (``None`` or
     not positive) are ignored; if none is readable the estimate is unknown.
     """
-    known = [float(d) for d in durations if d is not None and d > 0]
+    known = [float(d) for d in durations if d is not None and math.isfinite(d) and d > 0]
     if not known:
         return None
     return max(known) if multitrack else sum(known)
@@ -54,7 +55,9 @@ def estimate_seconds(durations: Iterable[float | None], *, multitrack: bool) -> 
 
 def billed_seconds(estimate: float | None) -> float:
     """The estimate raised to Auphonic's three-minute minimum."""
-    return max(estimate or 0.0, MINIMUM_SECONDS)
+    return max(
+        estimate if estimate is not None and math.isfinite(estimate) else 0.0, MINIMUM_SECONDS
+    )
 
 
 def _minutes(seconds: float) -> str:
@@ -72,7 +75,7 @@ def check_credit(
     """May *name* be sent? An unknown balance is allowed, and says so."""
     needed = billed_seconds(estimate)
     needed_hours = needed / 3600
-    if balance_hours is None:
+    if balance_hours is None or not math.isfinite(balance_hours):
         return CreditCheck(
             True,
             "Auphonic did not say how many credits are left, so QUILL cannot check; "
@@ -101,7 +104,7 @@ def probe_seconds(path: Path) -> float | None:
         length = probe(path).duration_s
     except Exception:  # noqa: BLE001 - an unreadable file simply has no estimate
         return None
-    return length if length > 0 else None
+    return length if math.isfinite(length) and length > 0 else None
 
 
 def seconds_for(
