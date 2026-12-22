@@ -117,7 +117,9 @@ def test_restore_waits_a_bounded_settle_time_when_consumption_cannot_be_seen() -
 
     result = transaction.replace_typed_text("new", backspace_count=3, use_clipboard=True)
 
-    assert result.status is OperationStatus.APPLIED
+    # Nothing saw the paste land, so it is reported for review, never as success.
+    assert result.status is OperationStatus.NEEDS_REVIEW
+    assert result.reason is ExternalTextReason.PASTE_UNCONFIRMED
     assert clock.value >= 0.3  # it waited before restoring, and no longer than the bound
     assert clock.value < 0.4
     assert events == ["write", "paste", "restore"]
@@ -139,7 +141,8 @@ def test_clipboard_the_person_copied_meanwhile_is_never_overwritten() -> None:
     transaction._sleep = sleep_then_copy
     result = transaction.replace_typed_text("new", backspace_count=3, use_clipboard=True)
 
-    assert result.reason is ExternalTextReason.CLIPBOARD_CHANGED
+    assert result.status is OperationStatus.NEEDS_REVIEW
+    assert result.reason is ExternalTextReason.PASTE_UNCONFIRMED
     assert clipboard.items == copied
     assert "restore" not in events
 
