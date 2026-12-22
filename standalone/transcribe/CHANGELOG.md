@@ -4,7 +4,7 @@ All notable changes to QUILL Transcribe are recorded here. The fuller version
 lives in `docs/CHANGELOG.md` (and its HTML and EPUB twins) and ships with the
 app.
 
-## 1.0.0 - 2026-11-01
+## 1.0.0 - not yet released
 
 Testing rebuild: **1.0.0 (build 3)**. The packages have not been published
 yet. 1.0.0 is the first public release, planned for 1 November 2026, so

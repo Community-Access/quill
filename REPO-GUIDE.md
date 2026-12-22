@@ -41,8 +41,11 @@ accurate summary of the architecture).
   - `quill/plugins/` — plugin-facing API surfaces and the Quillin (extension)
     manifest model.
   - `quill/quillins_bundled/` — the Quillin extensions that ship in the box.
-  - `quill/apps/` — the companion apps' source (radio, weather, and the gated
-    apps), sharing core/io/stability with the editor.
+  - `quill/apps/` — the QuillVille apps' source: Radio, Cast, Studio, Player,
+    Weather, Inkwell, Converter, Transcribe, Scan, the QuillVille launcher,
+    QUILL Lite, Beacon, Capture and the rest. Each is an entry point plus its
+    mixins, sharing core/io/stability with the editor. Feature code lives here,
+    never under `standalone/`.
 - `tests/` — the test suite: `unit/` (mirrors the package layout),
   `stability/`, `integration/` (including live AI provider checks), `uia/`
   (CI-only screen-reader UI automation), `structure/` (repository layout
@@ -64,9 +67,15 @@ accurate summary of the architecture).
   release assets from pinned LibreOffice sources).
 - `installer/` — the Inno Setup installer sources (`quill.iss` is generated;
   edit the generator, not the .iss).
-- `standalone/` — self-contained build wrappers for the companion apps
-  (radio, weather, cast, studio, converter, beacon, player, social) plus the
-  shared `runtime/`.
+- `standalone/` — the packaging shell for each app: launcher, installer
+  script, icon, build script and the app's own documents (`docs/` holds its
+  user guide, changelog, release notes and PRD). One folder per app: `radio`,
+  `radio-mac`, `cast`, `studio`, `player`, `weather`, `weather-ios`,
+  `inkwell`, `converter`, `transcribe`, `quillscan`, `quillville`,
+  `quilllite`, `quillpress`, `quillgithub`, `quilltasks`, `capture`,
+  `beacon` and `social`, plus the shared `runtime/`. Two folders hold code of their
+  own: `social/` (Quill Social is its own codebase) and `quilltasks/` (a
+  local QUILL Tasks prototype).
 - `packages/` — JavaScript packages, currently `@quill/api` for the Node.js
   Quillin runtime.
 - `examples/` — example Quillins demonstrating the extension API.
@@ -86,7 +95,11 @@ accurate summary of the architecture).
 
 - `.github/` — CI workflows: PR CI, Accessibility CI (the merge gate), docs
   artifact regeneration, security CI, UIA regression, Windows and macOS
-  release pipelines, GitHub Pages for the site.
+  release pipelines, GitHub Pages for the site, and the release-channel
+  workflows: `dev-builds.yml` (the daily unsigned Dev builds),
+  `release-feeds.yml`, `release-feed-batch.yml` and `promote-release.yml`
+  (which sign the update lists in the protected `release-feed-signing`
+  environment). `docs/release/RELEASE.md` explains each one.
 - `_fork-private/` — fork-local templates (spec template, AI handoff notes);
   not part of the product.
 
@@ -106,7 +119,10 @@ accurate summary of the architecture).
 - `docs/user guide/` — the end-user guide (`userguide.md`), which also ships
   inside the app.
 - `docs/release/` — everything needed to cut and verify a release:
-  - `RELEASE.md` — the release checklist/runbook.
+  - `RELEASE.md` — the release checklist/runbook, including the release
+    channels, the signed update lists and the one-time owner setup.
+  - `whats-new/` — the What's New pages written for app releases.
+  - `promotions.log` — one line for every build promoted to Beta or Stable.
   - `acceptance/` — the 1.0.0 Acceptance Test Book (see below).
   - `qa-samples/` — the sample documents the acceptance book opens.
   - `upgrade-test/` — upgrade-path regression runbooks and installers.
@@ -132,7 +148,11 @@ accurate summary of the architecture).
   notices.
 - `docs/engineering/` — engineering deep-dives and post-mortems.
 - `docs/design/` — design notes (e.g. publishing).
-- `docs/apps/` — companion app docs (beacon, cast, converter, player).
+- `docs/apps/` — companion app notes kept for the QUILL 1.0 sign-off
+  (beacon, cast, converter, player, radio; its `README.md` explains why). Each
+  app's current guide, changelog and release notes live in
+  `standalone/<app>/docs/`, and `scripts/sync_site_docs.py` copies them onto
+  the site.
 - `docs/audio-studio/`, `docs/math/`, `docs/quillins/`, `docs/translations/`,
   `docs/tutorials/`, `docs/podcast/` — feature-area documentation; and
   `docs/superpowers/` — internal plans/specs written during AI-assisted
@@ -141,11 +161,19 @@ accurate summary of the architecture).
 ### Documentation conventions
 
 - Every `docs/**/*.md` has generated `.html` and `.epub` siblings. CI
-  enforces parity (`scripts/check_docs_artifacts.py`); after editing a
-  Markdown file, regenerate both:
-  `pandoc file.md -f gfm -t html5 -s -o file.html` and
-  `pandoc file.md -f gfm -t epub3 -o file.epub` (the Docs artifacts workflow
-  can also push them for same-repo PRs).
+  enforces parity (`scripts/check_docs_artifacts.py`). After editing a
+  Markdown file, regenerate both with the project's renderer, not plain
+  Pandoc. For the `docs/` tree that is `_build_docs` in
+  `scripts/release_readiness.py` (the full script also runs lint, the
+  dependency audit and the tests first); for an app's own documents it is
+  `standalone/<app>/scripts/render_docs.ps1` (QUILL Scan:
+  `render_docs.py`). The Docs artifacts workflow can also push the
+  regenerated files for same-repo pull requests. Every renderer uses `gfm+smart`, the
+  accessible template in `docs/pandoc/quill-accessible.html5` (page
+  language, skip link, `main` landmark) and a fixed EPUB date and
+  identifier, so an unchanged file renders byte for byte the same. Then run
+  `python scripts/sync_site_docs.py` to copy the app pages onto the site
+  (`--check` reports drift without writing).
 - The repository root allows only sanctioned Markdown (`README.md`,
   `CHANGELOG.md`, `CLAUDE.md`, this guide); everything else belongs under
   `docs/` (enforced by `tests/unit/structure/test_repo_layout.py`).
@@ -174,15 +202,24 @@ the human sign-off phase is what the acceptance run completes.
 - `README.md` — project front page. `CHANGELOG.md` — release history (read
   by release tooling; stays at root). `CLAUDE.md` — engineering invariants
   for AI-assisted work. `REPO-GUIDE.md` — this guide.
-- `report.md` — the current implementation and release-engineering record.
-  `report2.md` — the separate human/live acceptance and external-confirmation
-  record. Completed rows are removed as they reach main. Historical
+- Remaining work lives in GitHub issues, not in root files. The root
+  `report.md` was retired on 2026-11-29. Historical `report.md`,
   `complete.md`, `complete2.md`, `wp_missing.md`, `how.md`, and `ear.md`
   work-list citations resolve in git history. `how.md`'s WordPress walkthrough
   is now `docs/design/wordpress-ux-walkthrough.md`.
+- `in.md` — the evidence ledger for the release work tracked in issue #3842.
+  `player.md` — the parked QUILL Player 2.0 plan. Both are sanctioned by the
+  root layout gate (`tests/unit/structure/test_repo_layout.py`).
+- `packaging/` — `RELEASE-VERIFICATION.md` (the per-installer release
+  checklist) and `winget/` (the Windows Package Manager manifests and
+  templates; see `docs/planning/winget.md`). `release-risk/` — the finding
+  ledger behind issue #3842's risk review.
+- `metadata.json` — the Azure Trusted Signing account and certificate
+  profile that `scripts/code_signing.py` reads (`docs/code-signing.md`). It
+  holds no secret.
 - `LICENSE`, `NOTICE` — licensing.
-- `pyproject.toml`, `requirements.txt`, `uv.lock`, `.quill-reqs.sha256` —
-  Python packaging and dependency pinning.
+- `pyproject.toml`, `requirements.txt`, `uv.lock` — Python packaging and
+  dependency pinning.
 - `build.ps1` — the build engine: one dispatcher over every product's real
   build script. It resolves the script (`standalone/<app>/scripts/build_release.ps1`,
   `standalone/runtime/build_runtime*.ps1`, or
@@ -194,7 +231,7 @@ the human sign-off phase is what the acceptance run completes.
 - `build.cmd`, `build-<product>.cmd` — the command-line front doors:
   `build-radio`, `build-runtime`, `build-runtime-installer`, `build-quill`,
   `build-cast`, `build-weather`, `build-studio`, `build-inkwell`,
-  `build-beacon`, `build-social`, and `build-all`. Each is a shim that calls
+  `build-transcribe`, `build-beacon`, `build-social`, and `build-all`. Each is a shim that calls
   `build.ps1` with its product name and forwards every option
   (`-SkipSharedRuntime`, `-Offline`, `-Sign`, `-NoLog`, `-NoCopy`, ...)
   unchanged. They prefer PowerShell 7 and fall back to Windows PowerShell, so
@@ -204,9 +241,12 @@ the human sign-off phase is what the acceptance run completes.
   process" in `README.md`.
 - `run-from-source.bat` / `.sh` / `.command`, `run-current-build.bat` —
   convenience launchers for QUILL itself.
+- `build-quill-apps.ps1` — builds several apps one after another and
+  collects their installers, portable zips, licences and checksums into one
+  upload folder. It publishes nothing.
 - `run-quill-<app>.bat` — the same thing for each QuillVille app, one per
   runnable module: `radio`, `cast`, `lite`, `studio`, `weather`, `inkwell`,
-  `converter`, `player`, `beacon`. Each forwards its arguments to the app, and
+  `converter`, `player`, `transcribe`, `capture`, `beacon`. Each forwards its arguments to the app, and
   `--print-python` answers "which interpreter would this use?" without opening
   a window. They run the **source**; `standalone/<app>/dist/` holds a frozen
   build with its own copy of the `quill` package, which no source edit reaches.
@@ -214,8 +254,10 @@ the human sign-off phase is what the acceptance run completes.
   interpreter search and the dev-build flags once — the same shape as
   `build-<product>.cmd` over `build.ps1`. (Quill Social is absent on purpose:
   it is its own codebase under `standalone/social/`, not a `quill.apps` module.)
-- `installer/`-adjacent root helpers: `quill-pub.key` (the public update
-  signing key), `babel.cfg` (translation extraction).
+- `installer/`-adjacent root helpers: `quill-pub.key` (the public Ed25519
+  publisher key for artifact provenance, read by `quill/tools/signing.py`;
+  the update lists are checked against `quill/core/feed-pub.key` instead),
+  `babel.cfg` (translation extraction).
 - Config: `.gitignore`, `.gitattributes`, `.pre-commit-config.yaml`,
   `.markdownlint-cli2.jsonc`.
 

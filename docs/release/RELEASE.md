@@ -444,7 +444,7 @@ one row per build.
 
 - **No personal token.** The workflow's own token writes to this repository.
   Only the jobs that publish are given `contents: write`; compiling is
-  read-only. The old `DEV_BUILDS_TOKEN` secret is not used and can be deleted.
+  read-only. No Dev-builds secret exists.
 - The first job makes the release if it is missing (`scripts/dev_release_finalize.py
   --ensure`) before eleven apps upload in parallel, so they never race to make it.
 - Every job builds from the one commit the first job chose. After the uploads,
@@ -674,12 +674,10 @@ What happens after "Install and restart now" (`quill/core/self_update.py`,
 
 The durable GitHub pieces and the repository secrets are:
 
-1. **Not needed any more.** The separate Dev-builds repository
-   (`Community-Access/quillville-dev-builds`) and its `DEV_BUILDS_TOKEN` secret
-   are retired: Dev builds are files in the rolling `dev-builds` release of this
-   repository, written with the workflow's own token. After one full Dev to
-   Beta cycle has worked, the old repository can be archived or deleted, and the
-   `DEV_BUILDS_TOKEN` secret removed.
+1. **Retired.** Dev builds are files in the rolling `dev-builds` release of
+   this repository, written with the workflow's own token. The separate
+   Dev-builds repository and its personal-token secret are no longer used, and
+   that secret is no longer in this repository's secret list. Nothing to set up.
 2. **Done (2026-11-26).** The repository secrets **QUILL_PODCAST_INDEX_KEY** and
    **QUILL_PODCAST_INDEX_SECRET** are set. QUILL Cast's Dev and Beta builds read
    them to bundle Cast's Podcast Index search; without them Cast builds with no
@@ -691,17 +689,20 @@ The durable GitHub pieces and the repository secrets are:
    `main` and trusted `v*` release tags.
 5. **Done.** Actions can create and approve pull requests, and the repository
    retains `QUILL_FEED_SIGNING_KEY`.
-6. **Next, after this branch reaches `main`.** Run **release-feeds**, approve
-   `release-feed-signing`, then review and merge the
-   generated signed-feed pull request. Until then, apps keep the legacy GitHub
-   path when their v2 list is missing.
-7. Watch the first runs: run **dev-builds** once by hand with **force** and
+6. **Done.** **release-feeds** created the signed v2 lists for every
+   channel-enabled app (pull request #4442), and **promote-release** has since
+   promoted Quill Weather builds to Stable (`docs/release/promotions.log`). An
+   app with no v2 list still uses the legacy GitHub path.
+7. **Still to confirm.** Run **dev-builds** once by hand with **force** and
    read each job; check that the `dev-builds` release holds eleven apps' files and
    one line per build in its notes, and that the next scheduled run says "main has
-   not changed"; run
-   **promote-release** with **dry_run** on before any real promotion; and
-   update one portable copy and one installed copy by hand, reading
+   not changed"; and update one portable copy and one installed copy by hand, reading
    `apply-update.log` in the app's `updates` folder.
+8. **Owner action: delete one unused secret.** The repository still holds a
+   `QUILL_FEEDBACK_GITHUB_TOKEN` secret. No workflow reads it: feedback has
+   gone to support by email since 2026-09-26, and
+   `scripts/check_no_credentials.py` stops any build that would ship a
+   feedback token. Delete it with `gh secret delete QUILL_FEEDBACK_GITHUB_TOKEN`.
 
 ### The old v1 list and the protected Actions key
 

@@ -12,6 +12,21 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 The Favorites tree offers Move to Position: top, bottom or a number. Cancel leaves it in place.
 
+### Radio Receivers: Scan Band, compressed audio and the receiver's website (2026-12-22)
+
+- **Station > Receiver Dial > Scan Band** (Alt+Shift+4) moves upward from the
+  current frequency by the current mode's tuning step, two seconds on each, and
+  stops on the first strong signal. It tries at most 32 positions, never wraps
+  at a band edge and opens no new connection. If it finds nothing, choose it
+  again to carry on. Stop Scan (Ctrl+Alt+Shift+5) or a manual tune ends it.
+- OpenWebRX receivers that send synchronized IMA ADPCM compressed audio now
+  play. Other compressed audio still gets one plain sentence and nothing plays.
+- Radio never changes a public receiver's profile, because that can interrupt
+  other listeners. To change band on an OpenWebRX receiver whose operator
+  allows it, select it in **Radio Receivers** and choose **Open Receiver
+  Website**, change the profile there, then stop and Listen again. Radio opens
+  the site only when you choose that button.
+
 ### Favorites presentation and shared Lineups safety (2026-12-22)
 
 - Favorite pins stay within their folder; hidden stations can be revealed and restored without deleting them. Exports retain all stations.

@@ -4,7 +4,16 @@ All notable changes to QUILL Transcribe are recorded here, newest first. The
 release notes (`release-notes-1.0.md`) tell the same story as a narrative; this
 file is the itemized list.
 
-## 1.0.0 - 2026-11-01
+## 1.0.0 - not yet released
+
+### A portable copy is told when only the installer is new (2026-12-22)
+
+When a newer version had no portable download yet, **Help > Check for
+Updates** told a portable copy of QUILL Transcribe it was up to date. It now
+says the new version has only the installer, that the installer would set
+up a separate installed copy, and that nothing was changed. An installed
+copy is still offered the installer. An automatic check
+stays silent about it, as it does when there is nothing new.
 
 ### Find speakers: a more accurate model, and who talked how long (2026-12-16)
 
@@ -166,8 +175,8 @@ in QUILL Lite when QUILL is not installed, and with neither editor says so and
 points to Save As (FUX-02).
 
 Testing rebuild: **1.0.0 (build 3)**. The packages have not been published
-yet. QUILL Transcribe 1.0.0 is the first public release, planned for
-1 November 2026; there was no earlier public version, so everything below is
+yet. QUILL Transcribe 1.0.0 is the first public release; there was no
+earlier public version, so everything below is
 new in 1.0.0, including what the first test builds (builds 1 and 2) already
 did. Build 3 adds Help > What's New and keeps everything else. The changes are
 grouped by area; most say where in the user guide to read more.

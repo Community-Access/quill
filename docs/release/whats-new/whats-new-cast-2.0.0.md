@@ -20,6 +20,8 @@ In **Podcasts > Browse Podcasts**, explore Apple shows and episodes by country o
 
 Press **Shift+F10** on a queue row to move it to the top or remove it without stopping playback. In the downloads list, the same key lets you reorder waiting transfers without interrupting one already running.
 
+Make each place your own with **View > Arrange**: pin a row (**Alt+Shift+End**), move it to a position (**Alt+Shift+Home**), hide it, or archive a podcast without deleting it. Each place keeps its own sort, grouping, columns and spoken order. Save named layouts and switch between them; **What Have I Changed** resets one change at a time.
+
 Show the queue or Inbox as a folder tree or a flat list. Filter by title or podcast without changing the order. Set playback speed directly with **Ctrl+Alt+Shift+Up**, or change the speed steps in Preferences.
 
 For the full changelog press **Ctrl+Shift+F1**; for release notes press **Ctrl+Alt+R**; for tutorials press **Ctrl+Alt+F1**.
