@@ -11,6 +11,7 @@ from time import monotonic, time
 from typing import Any
 from urllib.parse import urlencode, urljoin, urlsplit
 
+from quill.core.error_codes import CodedError
 from quill.core.net_read import ReplyTooLarge
 from quill.core.weather import (
     alert_sources,
@@ -43,8 +44,10 @@ _NWS_TEXT_LIMIT = 4 * 1024 * 1024
 _ALERT_TEXT_FIELDS = tuple(item.name for item in fields(WeatherAlert) if item.name != "references")
 
 
-class _AlertLimitReached(Exception):
+class _AlertLimitReached(CodedError):
     """Stop collecting results while retaining everything already checked."""
+
+    code = "QUILL-WEATHER-ALERTS-LIMIT"
 
 
 @dataclass(slots=True)
