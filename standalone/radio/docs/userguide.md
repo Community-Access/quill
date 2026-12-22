@@ -3760,7 +3760,12 @@ itself starts, and the dial is limited to that slice. If you type a frequency
 outside it, Radio says what the slice is, for example "That frequency is outside
 what this receiver is streaming now, 7.1 to 7.3 megahertz," and sends nothing;
 Radio never switches the receiver's profile, because that would change what every
-other listener hears. The modes are AM, USB, LSB, CW and narrow FM, and the
+other listener hears. Select the receiver in **Radio Receivers**, then choose
+**Open Receiver Website**. If the site offers profile controls and the
+operator allows you to change them, choose the desired profile there. Return to
+Radio, stop the old receiver session, and choose Listen again to read the new
+band. Radio does not open a browser or change a profile automatically.
+The modes are AM, USB, LSB, CW and narrow FM, and the
 signal figure is in dB on the receiver's own scale, not dBm, so it is not
 comparable with a Kiwi's. A full receiver, a receiver with no radio attached, or
 one that sends unsupported compressed audio each get one plain sentence and

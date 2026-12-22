@@ -18,6 +18,14 @@ from enum import StrEnum
 from urllib.parse import urlsplit
 
 
+OPENWEBRX_PROFILE_GUIDANCE = (
+    "Changing the OpenWebRX profile can interrupt other listeners. "
+    "In Radio Receivers, select this receiver and choose Open Receiver Website. "
+    "Use the website's profile controls only if the operator permits it, "
+    "then return to Radio and reconnect to read the new band."
+)
+
+
 class ReceiverAccess(StrEnum):
     """Whether guest tuning is known and allowed."""
 

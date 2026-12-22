@@ -123,8 +123,12 @@ def test_openwebrx_adapter_starts_where_the_receiver_starts_and_tunes_inside_its
             state = adapter.tune(receiver, prepared, TuneRequest(D("7.1"), "usb"))
             assert state.mode == "usb" and state.signal_unit == "dB"
             assert fake.params["mod"] == "usb" and fake.params["offset_freq"] == -50_000
-            with pytest.raises(ReceiverRefused, match="outside what this receiver is streaming"):
+            with pytest.raises(ReceiverRefused, match="outside what this receiver is streaming") as exc:
                 adapter.tune(receiver, prepared, TuneRequest(D("14.2"), "am"))
+            assert "Open Receiver Website" in str(exc.value)
+            assert "operator permits" in str(exc.value)
+            assert not any(isinstance(message, dict) and message.get("type") == "selectprofile"
+                           for message in fake.messages)
         finally:
             prepared.release()
         assert fake.wait_closed()

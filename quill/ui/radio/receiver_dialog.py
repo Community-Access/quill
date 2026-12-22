@@ -13,6 +13,7 @@ from quill.core.radio.receiver_directory_store import (
     save_receiver_directory,
 )
 from quill.core.radio.receivers import (
+    OPENWEBRX_PROFILE_GUIDANCE,
     ReceiverAccess,
     ReceiverCache,
     ReceiverType,
@@ -181,7 +182,10 @@ class RadioReceiverDialog(wx.Dialog):
             "Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, "
             "KiwiSDR, OpenWebRX or WebSDR receiver, then give its address and a name."
         )
-        self._website.SetHelpText("Open the highlighted receiver website in the default browser.")
+        self._website.SetHelpText(
+            "Open the highlighted receiver website in the default browser. "
+            "For OpenWebRX, use its own profile controls only with operator permission."
+        )
         actions.Add(self._refresh, 0, wx.ALL, 3)
         actions.Add(self._manual, 0, wx.ALL, 3)
         actions.Add(self._website, 0, wx.ALL, 3)
@@ -345,6 +349,8 @@ class RadioReceiverDialog(wx.Dialog):
             f"{notes}\n\nSource: {receiver.source}\nWebsite: {website}\n"
             f"Access: {access_text(receiver.access)}\nSession: {session}\n"
             f"Presets: {preset_text}"
+            + ("\n\n" + OPENWEBRX_PROFILE_GUIDANCE
+               if receiver.receiver_type is ReceiverType.OPENWEBRX else "")
         )
 
     def _set_mode_choices(self, receiver: RemoteReceiver) -> None:

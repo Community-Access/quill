@@ -53,6 +53,7 @@ from collections.abc import Iterator
 from decimal import Decimal
 from typing import Any
 
+from quill.core.radio.receivers import OPENWEBRX_PROFILE_GUIDANCE
 from quill.io import kiwisdr_audio as _kiwi
 from quill.io.fmdx_audio import ReceiverAudioError
 
@@ -369,7 +370,7 @@ class OwrxConnection:
         if abs(offset) > self.span_hz // 2:
             return (
                 f"That frequency is outside what this receiver is streaming now, "
-                f"{self.coverage_text()}."
+                f"{self.coverage_text()}. {OPENWEBRX_PROFILE_GUIDANCE}"
             )
         return ""
 

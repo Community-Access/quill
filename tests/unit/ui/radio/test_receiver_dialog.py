@@ -280,3 +280,27 @@ def test_add_manual_receiver_asks_which_kind_and_keeps_it(wx_session_app, monkey
     session.note_receivers.assert_called_once()
     dialog.Destroy()
     frame.Destroy()
+
+
+def test_openwebrx_profile_help_and_explicit_website_route(wx_session_app, monkeypatch):
+    receiver = RemoteReceiver(
+        "https://example.org/", "Test", "", "", ReceiverType.OPENWEBRX,
+        "https://example.org/", "https://example.org/", "test",
+    )
+    launch = Mock(return_value=True)
+    monkeypatch.setattr(wx, "LaunchDefaultApplication", launch)
+    frame = wx.Frame(None)
+    dialog = RadioReceiverDialog(frame, Mock(), announce=Mock())
+    try:
+        dialog._rows = [receiver]
+        dialog._results.Set(["Test"])
+        dialog._results.SetSelection(0)
+        dialog._show_selected()
+        assert "interrupt other listeners" in dialog._details.GetValue()
+        assert "Open Receiver Website" in dialog._details.GetValue()
+        launch.assert_not_called()
+        dialog._website.Command(wx.CommandEvent(wx.EVT_BUTTON.typeId))
+        launch.assert_called_once_with(receiver.website)
+    finally:
+        dialog.Destroy()
+        frame.Destroy()

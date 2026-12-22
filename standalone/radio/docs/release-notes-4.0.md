@@ -1334,7 +1334,9 @@ you saved for the receiver you are listening to and stops on the first strong
 signal; **Scan Band** steps upward by the current tuning grid, at most 32
 positions, without wrapping or opening a new connection. **Stop Scan** is
 Ctrl+Alt+Shift+5. OpenWebRX synchronized IMA ADPCM is also supported; public
-receiver profile changes are not sent because they can interrupt other listeners. **Find This Station Elsewhere**
+receiver profile changes are not sent because they can interrupt other listeners.
+Use **Open Receiver Website** in Radio Receivers for operator-permitted
+profile controls; then reconnect to read the new band. **Find This Station Elsewhere**
 (Ctrl+Alt+Shift+6) takes a station name or a frequency and tells you, one
 sentence each, which receivers you have already allowed hear it best. It looks
 at one receiver at a time, never connects to stay, and is off in Safe Mode.

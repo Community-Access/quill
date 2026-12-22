@@ -144,7 +144,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
 
-**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX or KiwiSDR receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver.
+**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX, KiwiSDR or OpenWebRX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, Open Receiver Website lets you choose a different profile if its operator allows it; changing the profile may interrupt other listeners. Return to Radio and reconnect.
 
 **Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
@@ -372,7 +372,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 - `self._save_preset`: Save the previewed frequency, mode and filter as a named receiver preset.
 - `self._refresh`: Refresh public receiver directories.
 - `self._manual`: Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX or WebSDR receiver, then give its address and a name.
-- `self._website`: Open the highlighted receiver website in the default browser.
+- `self._website`: Open the highlighted receiver website in the default browser. For OpenWebRX, use its own profile controls only with operator permission.
 - `close_button`: Close the receiver browser. Playback is not changed.
 #### ListenControls (`quill/ui/radio/receiver_listen_controls.py`)
 
