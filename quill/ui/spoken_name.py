@@ -109,6 +109,8 @@ def _attach(ctrl: Any, name: str) -> Any | None:
 
 # The name given through wx.Window.SetAccessibleName, kept for spoken_name().
 _NATIVE_ATTR = "_quill_native_spoken_name"
+#: Set once a RichEdit's HWND carries a UIA name annotation to clear.
+_UIA_ATTR = "_quill_uia_name_annotated"
 
 
 def _name_parts(ctrl: Any, name: str) -> None:
@@ -173,11 +175,49 @@ def set_spoken_name(ctrl: Any, name: object) -> bool:
             except Exception:  # noqa: BLE001
                 pass
             _name_parts(ctrl, text)
+            _name_rich_edit(ctrl, text)
             return True
     if _attach(ctrl, text) is None:
         return sys.platform == "darwin"
     _name_parts(ctrl, text)
+    _name_rich_edit(ctrl, text)
     return True
+
+
+def _is_rich_edit(ctrl: Any) -> bool:
+    text_ctrl = getattr(wx, "TextCtrl", None) if wx is not None else None
+    if not isinstance(text_ctrl, type) or not isinstance(ctrl, text_ctrl):
+        return False
+    try:
+        return bool(ctrl.GetWindowStyleFlag() & (wx.TE_RICH | wx.TE_RICH2))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _name_rich_edit(ctrl: Any, name: str) -> None:
+    """RichEdit answers UIA itself and ignores accName: annotate its HWND too.
+
+    Without it every rich field -- the F1 help body among them -- is "RichEdit
+    Control" to Narrator while NVDA and JAWS say its name
+    (:mod:`quill.platform.windows.uia_name`).
+    """
+    if sys.platform != "win32" or not _is_rich_edit(ctrl):
+        return
+    try:
+        from quill.platform.windows.uia_name import clear_uia_name, set_uia_name
+
+        hwnd = int(ctrl.GetHandle())
+        if set_uia_name(hwnd, name) and not getattr(ctrl, _UIA_ATTR, False):
+            setattr(ctrl, _UIA_ATTR, True)
+
+            def _on_destroy(event: Any, _hwnd: int = hwnd) -> None:
+                if event.GetEventObject() is ctrl:
+                    clear_uia_name(_hwnd)
+                event.Skip()
+
+            ctrl.Bind(wx.EVT_WINDOW_DESTROY, _on_destroy)
+    except Exception:  # noqa: BLE001 - a naming failure must not break a dialog
+        pass
 
 
 def spoken_name(ctrl: Any) -> str:
