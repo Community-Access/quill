@@ -37,6 +37,24 @@ def test_fragments_on_one_printed_line_become_one_row_left_to_right():
     assert rows[0].bounds == (40, row_top(0) - 1, 600, row_top(0) + 2 + H)
 
 
+def test_right_to_left_fragments_and_columns_read_in_script_order():
+    rows = merge_rows(
+        [box("left", 40, 100, 100), box("right", 110, 100, 180)],
+        OcrLine,
+        right_to_left=True,
+    )
+    assert rows[0].text == "right left"
+    columns = [
+        box("left one", 40, 100, 200),
+        box("right one", 400, 100, 560),
+        box("left two", 40, 130, 200),
+        box("right two", 400, 130, 560),
+    ]
+    ordered = in_reading_order(columns, right_to_left=True)
+    assert [row.text for row in ordered] == ["right one", "right two", "left one", "left two"]
+    assert reflow(ordered, right_to_left=True) == "right one right two\nleft one left two"
+
+
 def test_a_row_takes_its_least_certain_box_so_one_doubtful_word_still_flags_it():
     rows = merge_rows(
         [box("Total due", 40, row_top(0), 200), box("$1O.5O", 220, row_top(0), 300, 41.0)],

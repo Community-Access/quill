@@ -1,15 +1,20 @@
 """Local still-image ingestion and evidence for the batch review list."""
 
+import copy
 import io
 import shutil
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import cast
+from uuid import uuid4
 
 from PIL import Image, ImageOps
 
 from quill.core.atomic_io import atomic_output
+from quill.io.scanning.attempts import ScanRecognition
 from quill.io.scanning.document import ScanPage
+from quill.io.scanning.geometry import ImageGeometry
 from quill.io.scanning.kurzweil import KES_SUFFIX, KesFile
 from quill.io.scanning.session import MAX_IMAGE, MAX_PAGES
 
@@ -22,10 +27,13 @@ PHONE_JPEG = "MPO"
 #: What the open dialog, the drop target and the phone folder accept.
 PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".heic", ".heif", ".bmp", ".tif", ".tiff", ".webp")
 PDF_SUFFIX = ".pdf"
+TEXT_SUFFIXES = (".txt", ".text", ".md", ".markdown")
+SESSION_SUFFIX = ".qscan"
 #: A page with this much text of its own in a PDF is not read again.
 PDF_TEXT_ENOUGH = 40
 #: The most pixels a page's picture may have (import_image refuses more).
 MAX_PIXELS = 40_000_000
+MAX_IMAGE_FRAMES = 2_000
 #: Letter paper, in inches: the blank picture of a Kurzweil page with no scan.
 LETTER = (8.5, 11)
 
@@ -40,7 +48,13 @@ def _allow_heic() -> None:
 
 
 def accepted(path: Path) -> bool:
-    return path.suffix.lower() in (*PICTURE_SUFFIXES, PDF_SUFFIX, KES_SUFFIX)
+    return path.suffix.lower() in (
+        *PICTURE_SUFFIXES,
+        PDF_SUFFIX,
+        KES_SUFFIX,
+        *TEXT_SUFFIXES,
+        SESSION_SUFFIX,
+    )
 
 
 @dataclass(frozen=True)
@@ -57,10 +71,20 @@ class Incoming:
     text: str = ""
     taken_from: str = ""
     notes: tuple[str, ...] = ()
+    page: ScanPage | None = None
+
+
+class PdfPasswordNeeded(ValueError):
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        super().__init__(f"{self.path.name} needs a password before its pages can be imported.")
 
 
 def expand(
-    sources: list[Path], work_dir: Path, cancel_requested: Callable[[], bool] | None = None
+    sources: list[Path],
+    work_dir: Path,
+    cancel_requested: Callable[[], bool] | None = None,
+    pdf_passwords: dict[str, str] | None = None,
 ) -> list[Incoming]:
     """Pictures as they are; each PDF page drawn as a picture, with its own text;
     each Kurzweil 1000 page as its scan, with the text Kurzweil read.
@@ -83,6 +107,19 @@ def expand(
             folder.mkdir(parents=True, exist_ok=True)
             pages += _kes_pages(source, folder, cancel_requested)
             continue
+        if suffix in TEXT_SUFFIXES:
+            folder = work_dir / f"text-{len(pages)}-{source.stem[:20]}"
+            folder.mkdir(parents=True, exist_ok=True)
+            pages += _text_pages(source, folder, cancel_requested)
+            continue
+        if suffix == SESSION_SUFFIX:
+            folder = work_dir / f"session-{len(pages)}-{uuid4().hex}"
+            folder.mkdir(parents=True, exist_ok=True)
+            pages += _session_pages(source, folder, cancel_requested)
+            continue
+        if suffix in PICTURE_SUFFIXES:
+            pages += _picture_pages(source, work_dir, cancel_requested)
+            continue
         if suffix != PDF_SUFFIX:
             pages.append(Incoming(source, source.name))
             continue
@@ -91,18 +128,211 @@ def expand(
         drawn: list[Path] = []
         try:
             for picture in iter_pdf_pages(
-                source, folder, max_pages=MAX_PAGES, cancel_requested=cancel_requested
+                source,
+                folder,
+                max_pages=MAX_PAGES,
+                cancel_requested=cancel_requested,
+                password=(pdf_passwords or {}).get(str(source), ""),
             ):
                 drawn.append(picture)
         except PdfRenderCancelled:
             pass  # keep what was drawn; the caller's stop says the rest
-        except (PdfRasterError, OSError, ValueError) as problem:
+        except PdfRasterError as problem:
+            if "password-protected" in str(problem).casefold():
+                raise PdfPasswordNeeded(source) from problem
             raise ValueError(f"{source.name} could not be opened as a PDF: {problem}") from problem
-        texts = _pdf_texts(source, len(drawn))
+        except (OSError, ValueError) as problem:
+            raise ValueError(f"{source.name} could not be opened as a PDF: {problem}") from problem
+        texts = _pdf_texts(
+            source,
+            len(drawn),
+            (pdf_passwords or {}).get(str(source), ""),
+        )
         for number, (picture, text) in enumerate(zip(drawn, texts, strict=True), 1):
             name = f"{source.name}, page {number}"
             pages.append(Incoming(picture, name, text, "the PDF" if text else ""))
     return pages
+
+
+def _picture_pages(
+    source: Path,
+    work_dir: Path,
+    cancel_requested: Callable[[], bool] | None,
+) -> list[Incoming]:
+    _allow_heic()
+    try:
+        with Image.open(source) as image:
+            frames = getattr(image, "n_frames", 1)
+            if image.format == PHONE_JPEG:
+                return [Incoming(source, source.name)]
+            if frames <= 1:
+                return [Incoming(source, source.name)]
+            if frames > MAX_IMAGE_FRAMES:
+                raise ValueError(f"{source.name} has more than {MAX_IMAGE_FRAMES} image pages.")
+            folder = work_dir / f"frames-{uuid4().hex}"
+            folder.mkdir(parents=True, exist_ok=True)
+            incoming = []
+            for index in range(frames):
+                if cancel_requested is not None and cancel_requested():
+                    break
+                image.seek(index)
+                if image.width * image.height > MAX_PIXELS:
+                    raise ValueError(
+                        f"{source.name}, frame {index + 1}, exceeds 40 million pixels."
+                    )
+                target = folder / f"page-{index + 1:04d}.png"
+                normalized = _normalized_picture(image)
+                normalized.save(target, format="PNG")
+                incoming.append(
+                    Incoming(
+                        target,
+                        f"{source.name}, image {index + 1}",
+                        notes=(f"Image {index + 1} of {frames} from {source.name}.",),
+                    )
+                )
+            return incoming
+    except (OSError, Image.DecompressionBombError) as error:
+        raise ValueError(f"{source.name} could not be opened as a picture: {error}") from error
+
+
+def _normalized_picture(image: Image.Image) -> Image.Image:
+    """Convert unusual bit depths to a lossless 8-bit image for Scan storage."""
+    if image.mode == "1":
+        return image.copy()
+    if image.mode in ("I;16", "I;16L", "I;16B", "I", "F"):
+        highest = image.getextrema()[1]
+        numeric = highest if isinstance(highest, (int, float)) else 255
+        values = image.convert("I")
+        if numeric <= 255:
+            return values.convert("L")
+        result = Image.new("L", image.size, 255)
+        for top in range(image.height):
+            row = values.crop((0, top, image.width, top + 1))
+            flattened = getattr(row, "get_flattened_data", None)
+            pixels = cast(
+                Iterable[int | float],
+                flattened() if flattened is not None else row.getdata(),
+            )
+            data = bytes(max(0, min(255, round(value * 255 / numeric))) for value in pixels)
+            result.paste(Image.frombytes("L", (image.width, 1), data), (0, top))
+        return result
+    if image.mode in ("L", "RGB"):
+        return image.copy()
+    return image.convert("RGBA").convert("RGB") if "A" in image.getbands() else image.convert("RGB")
+
+
+def _text_pages(
+    source: Path,
+    folder: Path,
+    cancel_requested: Callable[[], bool] | None,
+) -> list[Incoming]:
+    try:
+        if source.stat().st_size > 16 * 1024 * 1024:
+            raise ValueError(f"{source.name} is larger than the 16 MiB text-file limit.")
+        text = source.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as error:
+        raise ValueError(f"{source.name} is not valid UTF-8 text.") from error
+    except OSError as error:
+        raise ValueError(f"{source.name} could not be read: {error}") from error
+    chunks = text_pages(text)
+    incoming = []
+    for index, chunk in enumerate(chunks, start=1):
+        if cancel_requested is not None and cancel_requested():
+            break
+        picture = folder / f"page-{index:04d}.png"
+        _blank_picture(picture, 300)
+        incoming.append(
+            Incoming(
+                picture,
+                f"{source.name}, page {index}",
+                chunk,
+                "the text file",
+                ("Imported as text; this page has no source image.",),
+            )
+        )
+    return incoming
+
+
+def text_pages(text: str, size: int = 4000) -> list[str]:
+    """Split text near paragraph boundaries without silently dropping content."""
+    if not text:
+        return [""]
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    pages: list[str] = []
+    remaining = normalized
+    while len(remaining) > size:
+        cut = remaining.rfind("\n\n", 0, size + 1)
+        if cut < size // 2:
+            cut = remaining.rfind(" ", 0, size + 1)
+        if cut <= 0:
+            cut = size
+        pages.append(remaining[:cut].strip("\n"))
+        remaining = remaining[cut:].lstrip()
+    pages.append(remaining)
+    return pages
+
+
+def _session_pages(
+    source: Path,
+    folder: Path,
+    cancel_requested: Callable[[], bool] | None,
+) -> list[Incoming]:
+    from quill.io.scanning.session import read_session
+
+    try:
+        pages, _current = read_session(source, folder)
+    except (OSError, ValueError) as error:
+        raise ValueError(f"{source.name} could not be opened as a QUILL Scan session.") from error
+    pair_ids = {pair: uuid4().hex for pair in {page.pair_id for page in pages if page.pair_id}}
+    incoming = []
+    for index, original in enumerate(pages, start=1):
+        if cancel_requested is not None and cancel_requested():
+            break
+        page = _reidentify_page(copy.deepcopy(original))
+        if original.pair_id:
+            page.pair_id = pair_ids[original.pair_id]
+        page.source_file = ""
+        page.connect_job = ""
+        page.notes = (*page.notes, f"Imported from QUILL Scan session {source.name}.")
+        incoming.append(
+            Incoming(
+                page.working_source,
+                f"{source.name}, page {index}",
+                page.corrected,
+                "the QUILL Scan session",
+                page.notes,
+                page,
+            )
+        )
+    return incoming
+
+
+def _reidentify_page(page: ScanPage) -> ScanPage:
+    """Give an imported page fresh image provenance without losing its history."""
+    old = page.page_id
+    new = uuid4().hex
+
+    def geometry(value: ImageGeometry | None) -> ImageGeometry | None:
+        if isinstance(value, ImageGeometry) and value.origin == old:
+            return replace(value, origin=new)
+        return value
+
+    def recognition(value: ScanRecognition) -> ScanRecognition:
+        return replace(value, geometry=geometry(value.geometry))
+
+    page.page_id = new
+    page.geometry = geometry(page.geometry)
+    page.reading = recognition(page.reading) if page.reading is not None else None
+    page.comparison = [recognition(item) for item in page.comparison]
+    if page.image_undo is not None:
+        undo = page.image_undo
+        page.image_undo = replace(
+            undo,
+            reading=recognition(undo.reading) if undo.reading is not None else None,
+            comparison=tuple(recognition(item) for item in undo.comparison),
+            geometry=geometry(undo.geometry),
+        )
+    return page
 
 
 def _kes_pages(
@@ -182,14 +412,14 @@ def _blank_picture(target: Path, dpi: int) -> None:
         blank.save(target, format="PNG", dpi=(dpi, dpi))
 
 
-def _pdf_texts(source: Path, count: int) -> list[str]:
+def _pdf_texts(source: Path, count: int, password: str = "") -> list[str]:
     """Each page's own text, or "" where it has none worth using."""
     try:
         import pypdfium2 as pdfium  # type: ignore[import-untyped,import-not-found,unused-ignore]
     except ImportError:
         return [""] * count
     texts = []
-    document = pdfium.PdfDocument(str(source))
+    document = pdfium.PdfDocument(str(source), password=password)
     try:
         for index in range(count):
             page = document[index]
@@ -239,17 +469,22 @@ def import_image(source: Path, target: Path, remaining: int) -> str:
         evidence = []
         if image.getexif().get(274, 1) in range(2, 9):
             evidence.append("Source orientation tag applied. Check reading direction.")
-        with image.convert("RGB") as rgb:
-            if rgb.getcolors(maxcolors=1) is not None:
+        with _normalized_picture(image) as normalized:
+            if normalized.convert("L").getcolors(maxcolors=1) is not None:
                 evidence.append("Uniform pixel values; page may be blank.")
-        with atomic_output(target, require_nonempty=True) as temporary:
-            if image.format == "PNG" and image.getexif().get(274, 1) == 1:
-                shutil.copyfile(source, temporary)
-            else:
-                ImageOps.exif_transpose(image).convert("RGB").save(temporary, format="PNG")
-            size = temporary.stat().st_size
-            if size > min(remaining, MAX_IMAGE):
-                raise ValueError("Page exceeds the remaining document size limit.")
+            with atomic_output(target, require_nonempty=True) as temporary:
+                if (
+                    image.format == "PNG"
+                    and image.getexif().get(274, 1) == 1
+                    and image.mode in ("1", "L", "RGB")
+                ):
+                    shutil.copyfile(source, temporary)
+                else:
+                    normalized_oriented = _normalized_picture(ImageOps.exif_transpose(image))
+                    normalized_oriented.save(temporary, format="PNG")
+                size = temporary.stat().st_size
+                if size > min(remaining, MAX_IMAGE):
+                    raise ValueError("Page exceeds the remaining document size limit.")
     return " ".join(evidence)
 
 
@@ -258,6 +493,8 @@ def needs_ocr(page: ScanPage) -> bool:
 
 
 def _recognition_state(page: ScanPage) -> str:
+    if page.text_image_stale:
+        return "Needs attention. Text is from a previous image; read this page again."
     if page.problem:
         return "Needs attention. " + page.problem
     if not page.attempted:

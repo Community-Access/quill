@@ -14,6 +14,10 @@ from quill.io.scanning.models import (
     CATALOGUE,
     DOCLING_ID,
     OPENVINO_ID,
+    PPOCRV5_ENHANCED_ID,
+    PPOCRV5_MOBILE_ARABIC_ID,
+    PPOCRV5_MOBILE_ID,
+    PPOCRV5_MOBILE_IDS,
     PPOCRV5_ONNX_ID,
     RAPIDOCR_V6_ID,
     RECOMMENDED_ID,
@@ -24,12 +28,14 @@ from quill.io.scanning.models import (
 from quill.io.scanning.recognition import Preferences, recognize
 
 
-def test_catalogue_has_the_six_honest_choices() -> None:
-    assert len(CATALOGUE) == 6
+def test_catalogue_has_the_expected_choices() -> None:
+    assert len(CATALOGUE) == 13
     assert {spec.id for spec in CATALOGUE} == {
         "windows-ocr",
         "tesseract",
         RAPIDOCR_V6_ID,
+        *PPOCRV5_MOBILE_IDS,
+        PPOCRV5_ENHANCED_ID,
         PPOCRV5_ONNX_ID,
         OPENVINO_ID,
         DOCLING_ID,
@@ -61,6 +67,118 @@ def test_preferences_migrate_display_names_without_losing_paths(tmp_path: Path) 
     assert prefs.docling_executable == ""
 
 
+def test_mobile_choice_persists(tmp_path: Path) -> None:
+    path = tmp_path / "ocr.json"
+    prefs = Preferences(engine=PPOCRV5_MOBILE_ID, language="deu")
+    prefs.save(path)
+    assert Preferences.load(path) == prefs
+    assert legacy_engine_id("PP-OCRv5 Mobile English") == PPOCRV5_MOBILE_ID
+
+
+def test_mobile_readiness_requires_both_models_and_runtime(monkeypatch, tmp_path: Path) -> None:
+    from quill.io.scanning.models import model
+    from quill.io.scanning.recognition import available_engines, engine_available
+
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    monkeypatch.setattr("quill.io.scanning.rapidocr_engine.rapidocr_available", lambda: True)
+    prefs = Preferences(engine=PPOCRV5_MOBILE_ID)
+    spec = model(PPOCRV5_MOBILE_ID)
+    assert spec is not None
+    assert not engine_available(prefs)
+    folder = model_store.model_folder(spec)
+    folder.mkdir(parents=True)
+    for asset in spec.assets:
+        with (folder / asset.name).open("wb") as stream:
+            stream.truncate(asset.size)
+    assert engine_available(prefs)
+    assert PPOCRV5_MOBILE_ID in available_engines(prefs)
+    monkeypatch.setattr("quill.io.scanning.rapidocr_engine.rapidocr_available", lambda: False)
+    assert not engine_available(prefs)
+    assert PPOCRV5_MOBILE_ID not in available_engines(prefs)
+
+
+def test_mobile_dispatch_and_errors(monkeypatch, tmp_path: Path) -> None:
+    import pytest
+
+    from quill.io.ocr import OcrCancelledError, OcrFailedError
+    from quill.io.scanning import rapidocr_engine
+
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    monkeypatch.setattr(rapidocr_engine, "rapidocr_available", lambda: True)
+    prefs = Preferences(engine=PPOCRV5_MOBILE_ID)
+    image = tmp_path / "page.png"
+    with pytest.raises(OcrFailedError, match="Reading models and settings"):
+        recognize(image, prefs, Event())
+
+    folder = model_store.model_folder(PPOCRV5_MOBILE_ID)
+    folder.mkdir(parents=True)
+    (folder / "det.onnx").touch()
+    (folder / "rec.onnx").touch()
+    seen = []
+
+    def build(det: str, rec: str, dictionary: str | None, right_to_left: bool = False):
+        seen.append((det, rec, dictionary, right_to_left))
+        return lambda _image: SimpleNamespace(txts=("hello",), scores=(0.9,), boxes=None)
+
+    monkeypatch.setattr(rapidocr_engine, "_v5_engine", build)
+    result = recognize(image, prefs, Event())
+    assert result.text == "hello\n"
+    assert result.executable == PPOCRV5_MOBILE_ID
+    assert seen == [(str(folder / "det.onnx"), str(folder / "rec.onnx"), None, False)]
+
+    cancel = Event()
+    cancel.set()
+    with pytest.raises(OcrCancelledError):
+        recognize(image, prefs, cancel)
+
+    def fail(_det: str, _rec: str, _dictionary: str | None, _rtl: bool = False):
+        raise RuntimeError("model failed")
+
+    monkeypatch.setattr(rapidocr_engine, "_v5_engine", fail)
+    with pytest.raises(OcrFailedError, match="Mobile English could not read.*model failed"):
+        recognize(image, prefs, Event())
+
+
+def test_each_mobile_language_persists_and_dispatches(monkeypatch, tmp_path: Path) -> None:
+    from quill.io.scanning import rapidocr_engine
+    from quill.io.scanning.recognition import engine_available
+
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    monkeypatch.setattr(rapidocr_engine, "rapidocr_available", lambda: True)
+    monkeypatch.setattr(rapidocr_engine, "rtl_available", lambda: True)
+    calls = []
+
+    def build(det, rec, dictionary, right_to_left=False):
+        calls.append((det, rec, dictionary, right_to_left))
+        return lambda _image: SimpleNamespace(txts=("text",), scores=(0.9,), boxes=None)
+
+    monkeypatch.setattr(rapidocr_engine, "_v5_engine", build)
+    for model_id in (*PPOCRV5_MOBILE_IDS, PPOCRV5_ENHANCED_ID):
+        prefs = Preferences(engine=model_id)
+        path = tmp_path / "prefs.json"
+        prefs.save(path)
+        assert Preferences.load(path) == prefs
+        folder = model_store.model_folder(model_id)
+        folder.mkdir(parents=True)
+        spec = next(spec for spec in CATALOGUE if spec.id == model_id)
+        for asset in spec.assets:
+            with (folder / asset.name).open("wb") as stream:
+                stream.truncate(asset.size)
+        assert engine_available(prefs)
+        result = recognize(tmp_path / "page.png", prefs, Event())
+        assert result.executable == model_id
+        english = model_id in (PPOCRV5_MOBILE_ID, PPOCRV5_ENHANCED_ID)
+        assert result.language == ("en" if english else "multilingual")
+        assert calls[-1] == (
+            str(folder / "det.onnx"),
+            str(folder / "rec.onnx"),
+            None,
+            model_id == PPOCRV5_MOBILE_ARABIC_ID,
+        )
+    monkeypatch.setattr(rapidocr_engine, "rtl_available", lambda: False)
+    assert not engine_available(Preferences(engine=PPOCRV5_MOBILE_ARABIC_ID))
+
+
 def test_dispatch_reaches_rapidocr_with_a_cancellable_event(monkeypatch) -> None:
     seen: list[tuple[Path, Event]] = []
 
@@ -74,6 +192,25 @@ def test_dispatch_reaches_rapidocr_with_a_cancellable_event(monkeypatch) -> None
     result = recognize(image, Preferences(engine=RAPIDOCR_V6_ID), cancel)
     assert result.text == "paper\n"
     assert seen == [(image, cancel)]
+
+
+def test_preferences_persist_ocr_thread_count(tmp_path) -> None:
+    prefs = Preferences(engine=RAPIDOCR_V6_ID, threads=3)
+    target = tmp_path / "ocr.json"
+    prefs.save(target)
+    assert Preferences.load(target).threads == 3
+
+
+def test_dispatch_passes_configured_threads(monkeypatch) -> None:
+    seen = []
+
+    def fake(image, cancel, *, threads=0):
+        seen.append(threads)
+        return OcrResult(text="paper", engine="RapidOCR")
+
+    monkeypatch.setattr("quill.io.scanning.rapidocr_engine.recognize_rapidocr_v6", fake)
+    recognize(Path("page.png"), Preferences(engine=RAPIDOCR_V6_ID, threads=4), Event())
+    assert seen == [4]
 
 
 def test_rapidocr_output_keeps_confidence_and_bounding_boxes() -> None:
@@ -226,7 +363,10 @@ def test_checksum_failure_is_reported_plainly(monkeypatch, tmp_path: Path) -> No
 def test_every_downloadable_asset_is_pinned_to_an_immutable_revision() -> None:
     for spec in CATALOGUE:
         for asset in spec.assets:
-            assert asset.url.startswith("https://huggingface.co/")
+            assert asset.url.startswith((
+                "https://huggingface.co/",
+                "https://www.modelscope.cn/models/RapidAI/RapidOCR/",
+            ))
             revision = asset.url.split("/resolve/", 1)[1].split("/", 1)[0]
             assert len(revision) == 40 and all(c in "0123456789abcdef" for c in revision)
 

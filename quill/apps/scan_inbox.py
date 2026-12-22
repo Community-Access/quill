@@ -1,7 +1,9 @@
 """Scan's Batch menu: add pictures, read waiting pages, review them. One page at a time."""
 
 from collections import deque
+from dataclasses import replace
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Event
 from uuid import uuid4
 
@@ -21,6 +23,9 @@ from quill.io.scanning.inbox import (
     KES_SUFFIX,
     PDF_SUFFIX,
     PICTURE_SUFFIXES,
+    SESSION_SUFFIX,
+    TEXT_SUFFIXES,
+    PdfPasswordNeeded,
     expand,
     import_image,
     needs_ocr,
@@ -30,10 +35,23 @@ from quill.io.scanning.models import WINDOWS_ID, legacy_engine_id
 from quill.io.scanning.recognition import recognize as recognize_selected
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
 from quill.io.scanning.working_page import working_image
-from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.dialog_contract import (
+    apply_modal_ids,
+    bind_close_button,
+    show_message_box,
+    show_modal_dialog,
+)
+from quill.ui.dpi import dip_size
 
 OPEN_WILDCARD = "Pictures, PDFs and Kurzweil documents|" + ";".join(
-    f"*{s}" for s in (*PICTURE_SUFFIXES, PDF_SUFFIX, KES_SUFFIX)
+    f"*{s}"
+    for s in (
+        *PICTURE_SUFFIXES,
+        PDF_SUFFIX,
+        KES_SUFFIX,
+        *TEXT_SUFFIXES,
+        SESSION_SUFFIX,
+    )
 )
 
 
@@ -63,16 +81,43 @@ def _scan_made(path):
 class ScanInbox(AssemblyCommands, OnlineOcrCommands):
     def read_working_page(self, record, turns, prefs, stop):
         """Recognize a page's working image with the chosen engine."""
+        profile = getattr(self, "active_scan_profile", None)
+        prefs = replace(
+            prefs,
+            engine=profile.engine or prefs.engine if profile is not None else prefs.engine,
+            language=(
+                "+".join(profile.languages)
+                if profile is not None and profile.languages
+                else prefs.language
+            ),
+            threads=getattr(self.options, "ocr_threads", 0),
+        )
         with working_image(record.working_source, turns) as source:
-            if legacy_engine_id(prefs.engine) == WINDOWS_ID:
-                return ocr_image(source)
-            return recognize_selected(source, prefs, stop)
+            if profile is None or not profile.denoise:
+                if legacy_engine_id(prefs.engine) == WINDOWS_ID:
+                    return ocr_image(source)
+                return recognize_selected(source, prefs, stop)
+            from quill.io.scanning.image_correction import CorrectionOptions, apply_correction
+
+            with TemporaryDirectory(prefix="quill-scan-ocr-") as temporary:
+                cleaned = Path(temporary) / "cleaned.png"
+                apply_correction(
+                    source,
+                    0,
+                    cleaned,
+                    CorrectionOptions(inversion="off", median=True),
+                    cancel=stop,
+                )
+                if legacy_engine_id(prefs.engine) == WINDOWS_ID:
+                    return ocr_image(cleaned)
+                return recognize_selected(cleaned, prefs, stop)
 
     def inbox_commands(self):
         return [
             *self.assembly_commands(),
             ("online_ocr", "Try online OCR...", self.try_online_ocr),
             ("import_images", "Add files...", self.import_images),
+            ("folder_documents", "Save folder as separate documents...", self.folder_documents),
             ("ocr_chosen", "Read selected pages...", lambda: self.batch_ocr(True)),
             ("ocr_all", "Read all waiting pages", lambda: self.batch_ocr(False)),
             ("inbox_review", "Review batch pages...", self.inbox_review),
@@ -83,6 +128,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         return {
             **self.assembly_states(),
             "import_images": not self.busy and len(self.pages) < MAX_PAGES,
+            "folder_documents": not self.busy,
             "ocr_chosen": ready,
             "ocr_all": ready,
             "inbox_review": bool(self.pages),
@@ -112,7 +158,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             return
         with wx.FileDialog(
             self,
-            "Add files: pictures, PDFs or Kurzweil documents",
+            "Add files: pictures, PDFs, text, QUILL Scan sessions or Kurzweil documents",
             wildcard=OPEN_WILDCARD,
             style=wx.FD_OPEN | wx.FD_MULTIPLE | wx.FD_FILE_MUST_EXIST,
         ) as dialog:
@@ -121,7 +167,98 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             paths = [Path(p) for p in dialog.GetPaths()]
         self.add_pictures(paths)
 
-    def add_pictures(self, paths, origin="", then=None, read=True, caption=""):
+    def folder_documents(self):
+        from quill.io.scanning.folder_documents import import_folder_documents
+
+        if self.busy:
+            return
+        with wx.DirDialog(self, "Choose the folder to import", style=wx.DD_DIR_MUST_EXIST) as dlg:
+            if show_modal_dialog(dlg, "Choose folder to import") != wx.ID_OK:
+                return
+            folder = Path(dlg.GetPath())
+        answer = show_message_box(
+            "Include files in subfolders? No imports only the selected folder.",
+            "Include subfolders",
+            wx.YES_NO | wx.CANCEL | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self,
+        )
+        if answer not in (wx.YES, wx.ID_YES, wx.NO, wx.ID_NO):
+            return
+        subfolders = answer in (wx.YES, wx.ID_YES)
+        with wx.DirDialog(
+            self, "Choose where to save the separate Scan documents", style=wx.DD_DIR_MUST_EXIST
+        ) as dlg:
+            if show_modal_dialog(dlg, "Choose output folder") != wx.ID_OK:
+                return
+            output = Path(dlg.GetPath())
+        stop = self.ocr_cancel = Event()
+        self.busy = True
+        self.say("Saving separate documents locally. Escape stops after the current file.")
+
+        def progress(index, total, source):
+            def announce():
+                if self.ocr_cancel is stop and not getattr(self, "closed", False):
+                    self.say(f"Processing file {index} of {total}: {source.name}.")
+
+            wx.CallAfter(announce)
+
+        def finished(result):
+            if self.ocr_cancel is stop:
+                self.ocr_cancel = None
+            if result.exception():
+                self.finish(f"Folder import could not start: {result.exception()}")
+                return
+            items, stopped = result.result()
+            counts = {
+                status: sum(item.status == status for item in items)
+                for status in ("saved", "failed", "skipped")
+            }
+            summary = (
+                f"{counts['saved']} saved, {counts['failed']} failed, {counts['skipped']} skipped."
+                + (" Stopped before the remaining files." if stopped else "")
+            )
+            self.finish(summary)
+            details = (
+                "\n\n".join(
+                    f"{item.status.capitalize()}: {item.source}\n{item.detail}" for item in items
+                )
+                or "No files were processed."
+            )
+            with wx.Dialog(
+                self,
+                title="Separate document import results",
+                style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+            ) as dialog:
+                root = wx.BoxSizer(wx.VERTICAL)
+                root.Add(wx.StaticText(dialog, label="&Results:"), 0, wx.ALL, 8)
+                body = wx.TextCtrl(
+                    dialog,
+                    value=summary + "\n\n" + details,
+                    style=wx.TE_MULTILINE | wx.TE_READONLY,
+                    size=dip_size(dialog, 600, 350),
+                )
+                root.Add(body, 1, wx.EXPAND | wx.ALL, 8)
+                close = wx.Button(dialog, wx.ID_CANCEL, "Close")
+                root.Add(close, 0, wx.ALL, 8)
+                dialog.SetSizerAndFit(root)
+                apply_modal_ids(dialog, affirmative_id=wx.ID_CANCEL, cancel_id=wx.ID_CANCEL)
+                bind_close_button(dialog, close, modeless=False)
+                body.SetFocus()
+                show_modal_dialog(dialog, "Separate document import results")
+
+        self.worker(
+            lambda: import_folder_documents(
+                folder,
+                output,
+                Path(self.storage.name),
+                subfolders=subfolders,
+                cancel=stop,
+                progress=progress,
+            ),
+            finished,
+        )
+
+    def add_pictures(self, paths, origin="", then=None, read=True, caption="", completed=None):
         """Add pictures and PDF pages to the document, then read what needs it.
 
         The one way in for the file dialog, a drop, a paste and the phone
@@ -130,6 +267,8 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         them without reading (a selfie has nothing to read). *caption*, when
         given, is each page's text, written by Scan rather than read: a selfie's
         "Selfie, 8 December 2026 at 1:30 PM..." line, so its page is not blank.
+        If the import starts, *completed* receives whether every page was
+        added; this does not mean the document has been saved.
         """
         paths = [Path(p) for p in paths]
         if self.busy:
@@ -162,21 +301,41 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         added = 0
         carried = 0  # pages whose picture brought its own alternative text
         queue = deque()
+        pdf_passwords: dict[str, str] = {}
 
         def expanded(result):
             if result.exception():
+                error = result.exception()
+                if isinstance(error, PdfPasswordNeeded):
+                    with wx.PasswordEntryDialog(
+                        self,
+                        (
+                            f"Enter the password for {error.path.name}. It is used only "
+                            "for this import and is not stored."
+                        ),
+                        "Open protected PDF",
+                    ) as dialog:
+                        if show_modal_dialog(dialog, "Open protected PDF") == wx.ID_OK:
+                            pdf_passwords[str(error.path)] = dialog.GetValue()
+                            self.worker(do_expand, expanded)
+                            return
                 self.ocr_cancel = None
-                self.finish(str(result.exception()))
+                self.finish(str(error))
+                if completed is not None:
+                    completed(False)
                 return
             queue.extend(result.result())
             if len(queue) + len(self.pages) > MAX_PAGES:
                 queue.clear()
                 self.ocr_cancel = None
                 self.finish(f"Those would pass the {MAX_PAGES}-page document limit. Nothing added.")
+                if completed is not None:
+                    completed(False)
                 return
             advance()
 
         def advance():
+            nonlocal added, carried
             if not queue or stop.is_set():
                 self.ocr_cancel = None
                 left = f"; {len(queue)} remaining" if queue else ""
@@ -191,11 +350,27 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                 self.finish(f"Added {pages}{(' ' + origin) if origin else ''}{left}.{own}{after}")
                 if then is not None:
                     then()
+                if completed is not None:
+                    completed(bool(added) and not queue and not stop.is_set())
                 if added and read and not stop.is_set() and self.options.read_after_scan:
                     if any(needs_ocr(p) for p in self.pages):
                         self.batch_ocr(False)
                 return
             incoming = queue.popleft()
+            if incoming.page is not None:
+                record = incoming.page
+                record.acquired = PageSource(
+                    "file",
+                    file_name=incoming.name,
+                )
+                self.pages.append(record)
+                self.page_list.Append(record.label(len(self.pages)))
+                if self.current is None:
+                    self.select_page(0)
+                self.unsaved = True
+                added += 1
+                advance()
+                return
             record = ScanPage(Path(self.storage.name) / f"inbox-{uuid4().hex}.png")
             existing = [p.image for p in self.pages]
 
@@ -211,6 +386,8 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                     self.finish(
                         f"Stopped at {incoming.name}: {result.exception()}. {added} pages retained."
                     )
+                    if completed is not None:
+                        completed(False)
                     return
                 record.import_evidence, offered = result.result()
                 carried += int(offered)
@@ -241,7 +418,15 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
 
             self.worker(ingest, received)
 
-        self.worker(lambda: expand(paths, Path(self.storage.name), stop.is_set), expanded)
+        def do_expand():
+            arguments = (paths, Path(self.storage.name), stop.is_set)
+            return (
+                expand(*arguments, pdf_passwords=pdf_passwords)
+                if pdf_passwords
+                else expand(*arguments)
+            )
+
+        self.worker(do_expand, expanded)
         return True
 
     def batch_ocr(self, choose, quiet=False):

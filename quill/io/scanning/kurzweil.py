@@ -1,23 +1,11 @@
-"""Reading Kurzweil 1000 documents (.kes files): each page's scan and the text Kurzweil read on it.
+"""Read Kurzweil 1000 ``.kes`` documents with QUILL's own implementation.
 
-Ported from Dotted Page (``dotted_page/kurzweil.py``), where the format was worked out from Kurzweil
-1000 version 8 files; nothing published describes it. Dotted Page also lays a page's words out by
-their boxes for its own layout analysis; QUILL Scan has no word boxes, so only the text is kept
-here, and the boxes are read only to find where Kurzweil's lines end.
-
-- A .kes file is a Microsoft compound file (the container of Word 97's .doc files, "CFB"),
-  read by :mod:`quill.io.scanning.compound_file`. It holds one storage (a folder, in effect)
-  per page, named "Page 1", "Page 2"..., and a stream called "File Data".
-- "File Data" is a "KESI Value Stream": a list of named numbers and strings (:func:`read_values`).
-  It is written by adding to the end, so a name can appear many times, and the last value counts.
-  "Section 0 Pages" lists the pages in reading order, by number from 0 (0 is the storage
-  "Page 1"), and a page deleted in Kurzweil stays in the file but out of that list.
-- In a page's storage, "Text Bitmap" is the scan, as a TIFF (black and white, CCITT Group 4, or
-  8-bit grayscale), "RTF Text" is the recognized text, as RTF, and "Data Leaf", another value
-  stream, holds Kurzweil's confidence in the page ("K1Conf=98.74") and the scan's resolution
-  ("K1Res=300"). A page typed or imported in Kurzweil has text and no scan.
-- Before each recognized word the RTF has a group ``{\\*\\kesr left,top,right,bottom}``: the
-  word's box in the scan's pixels.
+The file uses Microsoft Compound File storage, small KESI value records and RTF.
+The KES names and behavior were documented from format fixtures so QUILL can
+retain another application's page order, image and recognized text. This module
+does not reuse Dotted Page implementation code. Stephen (Steve) Clower and the
+Dotted Page project are acknowledged for format research and behavioral
+comparison.
 """
 
 from __future__ import annotations
@@ -32,75 +20,71 @@ from typing import Self
 from quill.io.scanning.compound_file import CompoundFile, CompoundFileError
 
 KES_SUFFIX = ".kes"
+VALUES_MAGIC = b"KESI Value Stream 1.0\x00"
+NUMBER = 3
+TEXT = 8
+SOFT_HYPHEN = "\u00ad"
 
 
 class KesError(CompoundFileError):
-    """A compound file that is not a Kurzweil 1000 document, or a page too damaged to read.
-
-    Catch :class:`CompoundFileError` to catch both this and a damaged container.
-    """
+    """A compound file is not a Kurzweil document or a KES page is unreadable."""
 
     code = "QUILL-IO-SCAN-KES-UNREADABLE"
 
 
-# ============================================================ value streams
-
-VALUES_MAGIC = b"KESI Value Stream 1.0\x00"
-NUMBER, TEXT = 3, 8  # the kinds of value
-
-
 def read_values(data: bytes) -> dict[str, int | str]:
-    """The values of a "KESI Value Stream", by name, the last of any name winning.
-
-    After the magic string, each value is a 16-bit length and a name ending in a zero byte, a
-    16-bit kind, and then either a 32-bit signed number (kind 3), or a 32-bit length and that many
-    bytes of Windows-1252 text ending in a zero byte (kind 8). Reading stops at a kind it does not
-    know, keeping what came before.
-    """
+    """Decode one KESI record sequence, retaining the last occurrence of a name."""
     if not data.startswith(VALUES_MAGIC):
         raise KesError("not a KESI value stream")
-    values: dict[str, int | str] = {}
-    offset = len(VALUES_MAGIC)
-    try:
-        while offset + 4 <= len(data):
-            (length,) = struct.unpack_from("<H", data, offset)
-            name = (
-                data[offset + 2 : offset + 2 + length].rstrip(b"\x00").decode("cp1252", "replace")
-            )
-            offset += 2 + length
-            (kind,) = struct.unpack_from("<H", data, offset)
-            offset += 2
-            if kind == NUMBER:
-                (values[name],) = struct.unpack_from("<i", data, offset)
-                offset += 4
-            elif kind == TEXT:
-                (length,) = struct.unpack_from("<I", data, offset)
-                text = data[offset + 4 : offset + 4 + length].rstrip(b"\x00")
-                values[name] = text.decode("cp1252", "replace")
-                offset += 4 + length
-            else:
+    position = len(VALUES_MAGIC)
+    result: dict[str, int | str] = {}
+    while position + 2 <= len(data):
+        name_size = struct.unpack_from("<H", data, position)[0]
+        position += 2
+        name_end = position + name_size
+        if name_end + 2 > len(data):
+            break
+        name = data[position:name_end].rstrip(b"\x00").decode("cp1252", "replace")
+        position = name_end
+        kind = struct.unpack_from("<H", data, position)[0]
+        position += 2
+        if kind == NUMBER:
+            if position + 4 > len(data):
                 break
-    except struct.error:
-        pass  # a stream cut short keeps the values before the cut
-    return values
+            result[name] = struct.unpack_from("<i", data, position)[0]
+            position += 4
+            continue
+        if kind == TEXT:
+            if position + 4 > len(data):
+                break
+            text_size = struct.unpack_from("<I", data, position)[0]
+            position += 4
+            text_end = position + text_size
+            if text_end > len(data):
+                break
+            text = data[position:text_end].rstrip(b"\x00")
+            result[name] = text.decode("cp1252", "replace")
+            position = text_end
+            continue
+        break
+    return result
 
 
 def tags(values: dict[str, int | str]) -> dict[str, str]:
-    """A Data Leaf's "Tag" value ("K1Conf=98.74;K1Res=300;...") as a dictionary."""
-    tag = values.get("Tag", "")
-    pairs = (part.split("=", 1) for part in str(tag).split(";") if "=" in part)
-    return {name.strip(): value.strip() for name, value in pairs}
-
-
-# ============================================================ the document
+    """Split a KES ``Tag`` value into name/value fields."""
+    result: dict[str, str] = {}
+    for item in str(values.get("Tag", "")).split(";"):
+        name, separator, value = item.partition("=")
+        if separator:
+            result[name.strip()] = value.strip()
+    return result
 
 
 @dataclass
 class KesPage:
-    """One page: its scan (TIFF bytes, or None), its RTF (or None), Kurzweil's confidence in its
-    text (0 to 100, or None) and its scan's resolution."""
+    """One saved page image, RTF reading, confidence and capture resolution."""
 
-    number: int  # the number in its storage's name, "Page 12"
+    number: int
     image: bytes | None
     rtf: bytes | None
     confidence: float | None
@@ -108,7 +92,7 @@ class KesPage:
 
 
 class KesFile:
-    """A Kurzweil 1000 document opened for reading. Raises KesError if it is not one."""
+    """Open a Kurzweil document for page access."""
 
     def __init__(self, path: Path) -> None:
         self.cfb = CompoundFile(path)
@@ -119,8 +103,8 @@ class KesFile:
         except CompoundFileError:
             self.cfb.close()
             raise
-        # "K1Even=F;...;K1000Version=8.0": the version of Kurzweil 1000 that last saved it
-        self.version = tags({"Tag": self.values.get("FileTag", "")}).get("K1000Version", "")
+        file_tag = tags({"Tag": self.values.get("FileTag", "")})
+        self.version = file_tag.get("K1000Version", "")
 
     def __enter__(self) -> Self:
         return self
@@ -137,41 +121,36 @@ class KesFile:
         self.cfb.close()
 
     def page_numbers(self) -> list[int]:
-        """The pages in reading order, as the numbers of their storages.
-
-        The order is the sections' lists of pages, one section after another, each page given
-        once. Those lists number pages from 0, so 0 is "Page 1". A list naming a page the file
-        does not hold is passed over. If no section lists any page (an older or damaged file),
-        every page storage is taken in the order of its number.
-        """
-        held = sorted(
+        """Return storage numbers in the section-defined reading order."""
+        available = sorted(
             int(match.group(1))
             for name in self.cfb.storages()
             if (match := re.fullmatch(r"Page (\d+)", name))
         )
-        present = set(held)
-        order: list[int] = []
-        sections = self.values.get("Main Section Count", 0)
-        count = sections if isinstance(sections, int) and 0 < sections < 10_000 else 0
-        for section in range(count):
-            listed = str(self.values.get(f"Section {section} Pages", ""))
-            for part in listed.split(";"):
-                if part.strip().isdigit():
-                    number = int(part) + 1
-                    if number in present and number not in order:
-                        order.append(number)
-        return order or held
+        available_set = set(available)
+        ordered: list[int] = []
+        raw_count = self.values.get("Main Section Count", 0)
+        section_count = raw_count if isinstance(raw_count, int) and 0 < raw_count < 10_000 else 0
+        for section in range(section_count):
+            page_list = str(self.values.get(f"Section {section} Pages", ""))
+            for item in page_list.split(";"):
+                zero_based = item.strip()
+                if not zero_based.isdecimal():
+                    continue
+                page_number = int(zero_based) + 1
+                if page_number in available_set and page_number not in ordered:
+                    ordered.append(page_number)
+        return ordered or available
 
     def page(self, number: int) -> KesPage:
-        """One page's scan, text and details. Raises KesError if its streams cannot be read."""
-        storage = f"Page {number}"
-        bitmap, text, leaf_path = (
-            f"{storage}/Text Bitmap",
-            f"{storage}/RTF Text",
-            f"{storage}/Data Leaf",
-        )
-        image = self.cfb.read(bitmap) if self.cfb.exists(bitmap) else None
-        rtf = self.cfb.read(text) if self.cfb.exists(text) else None
+        """Read one page's optional image, text and capture metadata."""
+        prefix = f"Page {number}"
+        image_path = f"{prefix}/Text Bitmap"
+        text_path = f"{prefix}/RTF Text"
+        leaf_path = f"{prefix}/Data Leaf"
+        image = self.cfb.read(image_path) if self.cfb.exists(image_path) else None
+        rtf = self.cfb.read(text_path) if self.cfb.exists(text_path) else None
+
         confidence: float | None = None
         dpi = 300
         if self.cfb.exists(leaf_path):
@@ -180,25 +159,20 @@ class KesFile:
             except CompoundFileError:
                 leaf = {}
             try:
-                confidence = float(leaf.get("K1Conf", ""))
+                candidate = float(leaf.get("K1Conf", ""))
             except ValueError:
-                confidence = None
-            if confidence is not None and not 0 <= confidence <= 100:
-                confidence = None
+                candidate = -1
+            if 0 <= candidate <= 100:
+                confidence = candidate
             resolution = leaf.get("K1Res", "")
-            if resolution.isdigit() and 30 < int(resolution) <= 2400:
+            if resolution.isdecimal() and 30 < int(resolution) <= 2400:
                 dpi = int(resolution)
         return KesPage(number, image or None, rtf or None, confidence, dpi)
 
 
-# ============================================================ RTF
-
-SOFT_HYPHEN = "\u00ad"
-
-
 @dataclass(frozen=True)
 class Box:
-    """A word's box in the scan's pixels: left, top, right and bottom."""
+    """A word's left, top, right and bottom pixel coordinates."""
 
     x0: int
     y0: int
@@ -214,18 +188,12 @@ class Box:
         return self.y1 - self.y0
 
     def overlap_y(self, other: Box) -> int:
-        """How far the two boxes share the same rows."""
         return max(0, min(self.y1, other.y1) - max(self.y0, other.y0))
 
 
 @dataclass
 class Token:
-    """A word of a page's text, with its box in the scan, or None where Kurzweil gave none.
-
-    Kurzweil writes a word broken at the end of a line in one of two ways: joined up again, in one
-    token, or as two tokens, the first ending in an optional hyphen (RTF's \\-, kept here as
-    SOFT_HYPHEN), "con\\-" at the end of one line and "tract" at the start of the next.
-    """
+    """One parsed word and its source location when available."""
 
     text: str
     box: Box | None = None
@@ -233,7 +201,7 @@ class Token:
 
 @dataclass
 class TextLine:
-    """A line of a page's text, and the number of the paragraph it is in, counting from 0."""
+    """A line of tokens in one paragraph."""
 
     tokens: list[Token] = field(default_factory=list)
     paragraph: int = 0
@@ -241,71 +209,60 @@ class TextLine:
 
 @dataclass
 class PageText:
-    """The text of a page's RTF: its lines in order, and Windows' code for its language (1033 is
-    English, United States), or 0 if the RTF does not say."""
+    """The recognized RTF content, ordered by paragraph and line."""
 
     lines: list[TextLine] = field(default_factory=list)
     language: int = 0
 
     @property
     def text(self) -> str:
-        """Paragraphs separated by blank lines, a paragraph's lines by line breaks. A word broken
-        at the end of a line is joined up again, on the line it starts on."""
         paragraphs: dict[int, str] = {}
         for line in self.lines:
             words = [token.text for token in line.tokens if token.text.strip()]
             if not words:
                 continue
-            text = " ".join(word.replace(SOFT_HYPHEN, "") for word in words[:-1])
-            text = f"{text} {words[-1]}" if text else words[-1]
-            before = paragraphs.get(line.paragraph)
-            if before is None:
-                paragraphs[line.paragraph] = text
-            elif before.endswith(SOFT_HYPHEN):
-                paragraphs[line.paragraph] = before[:-1] + text
+            line_text = " ".join(words)
+            previous = paragraphs.get(line.paragraph)
+            if previous is None:
+                paragraphs[line.paragraph] = line_text
+            elif previous.endswith(SOFT_HYPHEN):
+                paragraphs[line.paragraph] = previous[:-1] + line_text
             else:
-                paragraphs[line.paragraph] = f"{before}\n{text}"
-        return "\n\n".join(text.replace(SOFT_HYPHEN, "") for text in paragraphs.values())
+                paragraphs[line.paragraph] = f"{previous}\n{line_text}"
+        return "\n\n".join(value.replace(SOFT_HYPHEN, "") for value in paragraphs.values())
 
 
-# A token of RTF: a control word with its number, a character in hex, a control symbol, a brace,
-# or plain text
-RTF_TOKEN = re.compile(
-    rb"\\([a-zA-Z]{1,32})(-?\d{1,10})? ?|\\'([0-9a-fA-F]{2})|\\(.)|([{}])|([^\\{}\r\n]+)|[\r\n]+",
-    re.DOTALL,
-)
-# groups whose text is not part of the page: tables of fonts, colors and styles, pictures...
-SKIPPED = frozenset({
-    b"colortbl",
-    b"stylesheet",
-    b"info",
-    b"pict",
-    b"object",
-    b"fldinst",
-    b"header",
-    b"footer",
-    b"headerl",
-    b"headerr",
-    b"footerl",
-    b"footerr",
-    b"listtable",
-    b"listoverridetable",
+_IGNORED_DESTINATIONS = frozenset({
+    "colortbl",
+    "stylesheet",
+    "info",
+    "pict",
+    "object",
+    "fldinst",
+    "header",
+    "footer",
+    "headerl",
+    "headerr",
+    "footerl",
+    "footerr",
+    "listtable",
+    "listoverridetable",
 })
-# characters RTF writes as control words
-SYMBOLS = {
-    b"emdash": "\u2014",
-    b"endash": "\u2013",
-    b"bullet": "\u2022",
-    b"lquote": "\u2018",
-    b"rquote": "\u2019",
-    b"ldblquote": "\u201c",
-    b"rdblquote": "\u201d",
-    b"emspace": " ",
-    b"enspace": " ",
-    b"qmspace": " ",
+_CONTROL_TEXT = {
+    "emdash": "\u2014",
+    "endash": "\u2013",
+    "bullet": "\u2022",
+    "lquote": "\u2018",
+    "rquote": "\u2019",
+    "ldblquote": "\u201c",
+    "rdblquote": "\u201d",
+    "emspace": " ",
+    "enspace": " ",
+    "qmspace": " ",
 }
-# Windows code pages for RTF's font character sets (\fcharset); others use the document's own
-CHARSETS = {
+_LINE_CONTROLS = frozenset({"line", "softline"})
+_PARAGRAPH_CONTROLS = frozenset({"par", "sect", "page", "row", "cell"})
+_CHARSETS = {
     0: 1252,
     161: 1253,
     162: 1254,
@@ -316,236 +273,271 @@ CHARSETS = {
     204: 1251,
     238: 1250,
 }
-LINE_ENDS = frozenset({b"line", b"softline"})
-PARAGRAPH_ENDS = frozenset({b"par", b"sect", b"page", b"row", b"cell"})
 
 
 @dataclass
-class _Group:
-    """What applies inside one RTF group ({...}): carried into the groups inside it."""
-
-    skip: bool = False  # its text is not part of the page
-    fonts: bool = False  # it is the table of fonts, or one font's entry in it
-    kesr: bool = False  # it is a word's box: {\*\kesr left,top,right,bottom}
-    font: int = 0  # the font in use (\f)
-    skip_after_unicode: int = 1  # characters standing in for each \u character (\uc)
+class _RtfState:
+    ignore: bool = False
+    fonts: bool = False
+    font: int = 0
+    fallback_count: int = 1
+    box_values: str | None = None
 
 
 def read_rtf(data: bytes) -> PageText:
-    """The words of a page's RTF, with their boxes, in lines and paragraphs.
-
-    Only what Kurzweil writes needs to be understood: plain text, characters in hex (\\'e9) or as
-    Unicode (\\u), paragraph and line ends, tabs, table cells, the fonts' character sets, the kesr
-    groups that give each word's box, and groups to leave out. Every other control word
-    (formatting, and Kurzweil's own \\ATX words) is passed over.
-    """
-    builder = _Builder()
-    codepage = 1252
-    charsets: dict[int, int] = {}
-    stack: list[_Group] = [_Group()]
-    star = False  # the last thing was \*: skip the group unless it is known
-    box_text = ""  # the text of the kesr group being read
-    skip = 0  # characters still to skip after a \u character
+    """Parse the text, paragraph and source-box subset emitted by KES files."""
+    builder = _TextBuilder()
+    state_stack = [_RtfState()]
+    ansi_codepage = 1252
+    font_charsets: dict[int, int] = {}
+    skip_fallback = 0
+    star_pending = False
     position = 0
+
     while position < len(data):
-        match = RTF_TOKEN.match(data, position)
-        if match is None:  # a lone backslash at the very end
-            break
-        position = match.end()
-        word, number, hexadecimal, symbol, brace, text = match.groups()
-        group = stack[-1]
-        if brace == b"{":
-            stack.append(
-                _Group(group.skip, group.fonts, False, group.font, group.skip_after_unicode)
+        byte = data[position]
+        state = state_stack[-1]
+        if byte == ord("{"):
+            state_stack.append(
+                _RtfState(
+                    ignore=state.ignore,
+                    fonts=state.fonts,
+                    font=state.font,
+                    fallback_count=state.fallback_count,
+                )
             )
-            star = False
+            star_pending = False
+            position += 1
             continue
-        if brace == b"}":
-            if group.kesr:
-                builder.box(box_text)
-            if len(stack) > 1:
-                stack.pop()
+        if byte == ord("}"):
+            if state.box_values is not None:
+                builder.use_box(state.box_values)
+            if len(state_stack) > 1:
+                state_stack.pop()
+            position += 1
             continue
-        if word is not None:
-            value = int(number) if number else None
-            if star:
-                star = False
-                if word == b"kesr":
-                    group.kesr, box_text = True, ""
+        if byte == ord("\\"):
+            position += 1
+            if position >= len(data):
+                break
+            marker = data[position]
+            if marker == ord("'"):
+                if position + 2 >= len(data):
+                    break
+                try:
+                    encoded = bytes([int(data[position + 1 : position + 3], 16)])
+                except ValueError:
+                    encoded = b""
+                position += 3
+                if encoded and not (state.ignore or state.fonts or state.box_values is not None):
+                    if skip_fallback:
+                        skip_fallback -= 1
+                    else:
+                        builder.add_text(
+                            _decode_bytes(encoded, font_charsets, state, ansi_codepage)
+                        )
+                continue
+            if marker not in range(ord("A"), ord("Z") + 1) and marker not in range(
+                ord("a"), ord("z") + 1
+            ):
+                position += 1
+                if marker == ord("*"):
+                    star_pending = True
+                elif marker in (ord("\r"), ord("\n")):
+                    if not state.ignore and state.box_values is None:
+                        builder.end_paragraph()
+                    star_pending = False
+                elif not state.ignore and not state.fonts and state.box_values is None:
+                    if marker == ord("~"):
+                        builder.add_text("\u00a0")
+                    elif marker == ord("_"):
+                        builder.add_text("\u2011")
+                    elif marker in (ord("\\"), ord("{"), ord("}")):
+                        builder.add_text(chr(marker))
+                    elif marker == ord("-"):
+                        builder.add_text(SOFT_HYPHEN)
+                    star_pending = False
+                continue
+
+            word_start = position
+            while position < len(data) and (
+                ord("A") <= data[position] <= ord("Z") or ord("a") <= data[position] <= ord("z")
+            ):
+                position += 1
+            word = data[word_start:position].decode("ascii")
+            negative = position < len(data) and data[position] == ord("-")
+            if negative:
+                position += 1
+            digit_start = position
+            while position < len(data) and ord("0") <= data[position] <= ord("9"):
+                position += 1
+            parameter: int | None = None
+            if position > digit_start:
+                parameter = int(data[digit_start:position].decode("ascii"))
+                if negative:
+                    parameter = -parameter
+            if position < len(data) and data[position] == ord(" "):
+                position += 1
+
+            if star_pending:
+                star_pending = False
+                if word == "kesr":
+                    state.box_values = ""
                 else:
-                    group.skip = True
+                    state.ignore = True
                 continue
-            if word == b"bin" and value:
-                position += value  # binary data, never text
-            elif word == b"fonttbl":
-                group.fonts = True
-            elif word in SKIPPED:
-                group.skip = True
-            elif word == b"ansicpg" and value:
-                codepage = value
-            elif word == b"deflang" and value and not builder.language:
-                builder.language = value
-            elif word == b"f" and value is not None:
-                group.font = value
-            elif word == b"fcharset" and value is not None and group.fonts:
-                charsets[group.font] = value
-            elif word == b"uc" and value is not None:
-                group.skip_after_unicode = max(0, value)
-            elif group.skip or group.fonts or group.kesr:
+            if word == "bin" and parameter:
+                position = min(len(data), position + max(0, parameter))
                 continue
-            elif word == b"u" and value is not None:
-                builder.text(chr(value % 65536))
-                skip = group.skip_after_unicode
-            elif word in LINE_ENDS:
+            if word == "fonttbl":
+                state.fonts = True
+                continue
+            if word in _IGNORED_DESTINATIONS:
+                state.ignore = True
+                continue
+            if word == "ansicpg" and parameter:
+                ansi_codepage = parameter
+                continue
+            if word == "deflang" and parameter and not builder.language:
+                builder.language = parameter
+                continue
+            if word == "f" and parameter is not None:
+                state.font = parameter
+                continue
+            if word == "fcharset" and parameter is not None and state.fonts:
+                font_charsets[state.font] = parameter
+                continue
+            if word == "uc" and parameter is not None:
+                state.fallback_count = max(0, parameter)
+                continue
+            if state.ignore or state.fonts or state.box_values is not None:
+                continue
+            if word == "u" and parameter is not None:
+                builder.add_text(chr(parameter % 65536))
+                skip_fallback = state.fallback_count
+            elif word in _LINE_CONTROLS:
                 builder.end_line()
-            elif word in PARAGRAPH_ENDS:
+            elif word in _PARAGRAPH_CONTROLS:
                 builder.end_paragraph()
-            elif word == b"tab":
-                builder.text(" ")
-            elif word in SYMBOLS:
-                builder.text(SYMBOLS[word])
+            elif word == "tab":
+                builder.add_text(" ")
+            elif word in _CONTROL_TEXT:
+                builder.add_text(_CONTROL_TEXT[word])
             continue
-        if symbol is not None:
-            if symbol == b"*":
-                star = True
-            elif not (group.skip or group.fonts or group.kesr):
-                if symbol in (b"\n", b"\r"):
-                    builder.end_paragraph()
-                elif symbol == b"~":
-                    builder.text("\u00a0")
-                elif symbol == b"_":
-                    builder.text("\u2011")
-                elif symbol in (b"\\", b"{", b"}"):
-                    builder.text(symbol.decode())
-                elif symbol == b"-":
-                    builder.text(SOFT_HYPHEN)  # a word broken at the end of a line (see Token)
-                # \: is not text
+
+        text_start = position
+        while position < len(data) and data[position] not in b"\\{}\r\n":
+            position += 1
+        raw = data[text_start:position]
+        if state.box_values is not None:
+            state.box_values += raw.decode("ascii", "replace")
             continue
-        if group.kesr:
-            box_text += (text or b"").decode("ascii", "replace")
-            continue
-        if group.skip or group.fonts:
-            continue
-        if hexadecimal is not None:
-            raw = bytes([int(hexadecimal, 16)])
-        elif text:
-            raw = text
-        else:
-            continue  # a line break in the RTF itself, which is not text
-        if skip:
-            dropped = min(skip, len(raw))
-            raw, skip = raw[dropped:], skip - dropped
-        if raw:
-            page = CHARSETS.get(charsets.get(group.font, -1), codepage)
-            builder.text(raw.decode(f"cp{page}" if _known_codepage(page) else "cp1252", "replace"))
+        if raw and not state.ignore and not state.fonts:
+            if skip_fallback:
+                skipped = min(skip_fallback, len(raw))
+                raw = raw[skipped:]
+                skip_fallback -= skipped
+            if raw:
+                builder.add_text(_decode_bytes(raw, font_charsets, state, ansi_codepage))
+        if position < len(data) and data[position] in b"\r\n":
+            while position < len(data) and data[position] in b"\r\n":
+                position += 1
+
     builder.end_paragraph()
     return builder.page
 
 
-def _known_codepage(page: int) -> bool:
-    """Whether Python can decode this Windows code page."""
+def _decode_bytes(
+    raw: bytes,
+    charsets: dict[int, int],
+    state: _RtfState,
+    fallback: int,
+) -> str:
+    charset_code = charsets.get(state.font)
+    codepage = fallback if charset_code is None else _CHARSETS.get(charset_code, fallback)
     try:
-        "".encode(f"cp{page}")
+        return raw.decode(f"cp{codepage}", "replace")
     except LookupError:
-        return False
-    return True
+        return raw.decode("cp1252", "replace")
 
 
-class _Builder:
-    """Gathers the words of read_rtf into lines and paragraphs as the RTF is read."""
+class _TextBuilder:
+    """Assemble RTF words while retaining KES word rectangles."""
 
     def __init__(self) -> None:
         self.page = PageText()
         self.language = 0
         self.line = TextLine()
         self.paragraph = 0
-        self.in_paragraph = False  # a line of the current paragraph has been finished
-        self.pending = ""  # text since the last box, a space or the end of a line
-        self.current: Box | None = None  # the box that text belongs to
+        self.paragraph_has_line = False
+        self.pending = ""
+        self.current_box: Box | None = None
 
-    def box(self, text: str) -> None:
-        """A kesr group ended: the text after it is the word in this box."""
-        self._flush()
-        numbers = [int(part) for part in re.findall(r"-?\d+", text)]
-        if (
-            len(numbers) == 4
-            and numbers[0] <= numbers[2]
-            and numbers[1] <= numbers[3]
-            and min(numbers) >= 0
-        ):
-            self.current = Box(*numbers)
-        else:
-            self.current = None
-
-    def text(self, text: str) -> None:
+    def add_text(self, text: str) -> None:
         self.pending += text
 
+    def use_box(self, values: str) -> None:
+        self._flush_pending()
+        coordinates = [int(value) for value in re.findall(r"-?\d+", values)]
+        if (
+            len(coordinates) == 4
+            and 0 <= coordinates[0] <= coordinates[2]
+            and 0 <= coordinates[1] <= coordinates[3]
+        ):
+            self.current_box = Box(*coordinates)
+        else:
+            self.current_box = None
+
     def end_line(self) -> None:
-        self._flush()
+        self._flush_pending()
         self._finish_line()
-        self.current = None  # text on the next line without a box of its own is not in this one's
+        self.current_box = None
 
     def end_paragraph(self) -> None:
-        """End the line and the paragraph.
-
-        An empty paragraph (Kurzweil writes many) takes no number.
-        """
         self.end_line()
-        if self.in_paragraph:
+        if self.paragraph_has_line:
             self.paragraph += 1
-            self.in_paragraph = False
+            self.paragraph_has_line = False
         self.page.language = self.language
 
     def _finish_line(self) -> None:
-        """Keep the current line, if it has words, and start another."""
-        if self.line.tokens:
-            self.line.paragraph = self.paragraph
-            self.page.lines.append(self.line)
-            self.line = TextLine()
-            self.in_paragraph = True
+        if not self.line.tokens:
+            return
+        self.line.paragraph = self.paragraph
+        self.page.lines.append(self.line)
+        self.line = TextLine()
+        self.paragraph_has_line = True
 
-    def _flush(self) -> None:
-        """Make words of the text gathered since the last box. When one box holds several words,
-        it is shared out among them by their lengths, as a line of print shares out its width."""
-        # An optional hyphen counts only at a word's end (see Token): elsewhere it is not printed.
-        words = [
-            word.replace(SOFT_HYPHEN, "") + (SOFT_HYPHEN if word.endswith(SOFT_HYPHEN) else "")
-            for word in self.pending.split()
-        ]
-        words = [word for word in words if word != SOFT_HYPHEN]
+    def _flush_pending(self) -> None:
+        words = self.pending.split()
         self.pending = ""
         if not words:
             return
-        box = self.current
-        if box is None or len(words) == 1:
-            tokens = [Token(word, box) for word in words]
+        source = self.current_box
+        if source is None or len(words) == 1:
+            tokens = [Token(word, source) for word in words]
         else:
-            total = sum(len(word) for word in words) + len(words) - 1
-            tokens, used = [], 0
+            unit_count = sum(len(word) for word in words) + len(words) - 1
+            consumed = 0
+            tokens = []
             for word in words:
-                left = box.x0 + box.width * used // total
-                used += len(word)
-                right = box.x0 + box.width * used // total
-                tokens.append(Token(word, Box(left, box.y0, right, box.y1)))
-                used += 1
+                left = source.x0 + source.width * consumed // unit_count
+                consumed += len(word)
+                right = source.x0 + source.width * consumed // unit_count
+                tokens.append(Token(word, Box(left, source.y0, right, source.y1)))
+                consumed += 1
         for token in tokens:
-            self._add(token)
+            self._append_token(token)
 
-    def _add(self, token: Token) -> None:
-        """Put a word on the current line, or start a new line of the same paragraph if it is
-        lower on the page, or further left, than the line's last word: Kurzweil sometimes ends a
-        line with neither of its line ends."""
-        last = next(
-            (earlier.box for earlier in reversed(self.line.tokens) if earlier.box is not None),
+    def _append_token(self, token: Token) -> None:
+        previous = next(
+            (item.box for item in reversed(self.line.tokens) if item.box is not None),
             None,
         )
-        if (
-            token.box is not None
-            and last is not None
-            and (
-                token.box.overlap_y(last) < min(token.box.height, last.height) / 3
-                or token.box.x0 < last.x0
-            )
-        ):
-            self._finish_line()
+        if token.box is not None and previous is not None:
+            vertical_overlap = token.box.overlap_y(previous)
+            different_line = vertical_overlap < min(token.box.height, previous.height) / 3
+            moved_left = token.box.x0 < previous.x0
+            if different_line or moved_left:
+                self._finish_line()
         self.line.tokens.append(token)

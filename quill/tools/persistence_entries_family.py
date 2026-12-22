@@ -73,6 +73,11 @@ FAMILY_ENTRIES: dict[str, str] = {
     # camera last chosen and the auto-capture and tone switches. Three
     # small values; an unreadable file reads as defaults (qs.md stage 12).
     "apps/scan_camera.py::save_settings": "marker",
+    # QUILL Scan's watched folders (watch/watch-profiles.json): removing a
+    # stopped folder rewrites the person's own profile list without it, after
+    # the removal is journaled, then reads it back to verify. Self-describing;
+    # an unreadable file is refused rather than overwritten.
+    "io/scanning/watched_folders.py::remove_folder": "content",
     "apps/beacon/a11y.py::save": "marker",
     "apps/beacon/external_player.py::save_settings": "marker",
     "apps/beacon/routing.py::save_rules": "content",

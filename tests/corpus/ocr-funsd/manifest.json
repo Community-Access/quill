@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "id": "funsd-cc-by-4-ocr-v1",
+  "source_archive_sha256": "c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f",
+  "samples": [
+    {
+      "id": "funsd-82092117",
+      "image": "images/82092117.png",
+      "truth": "truth/82092117.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82200067_0069",
+      "image": "images/82200067_0069.png",
+      "truth": "truth/82200067_0069.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82250337_0338",
+      "image": "images/82250337_0338.png",
+      "truth": "truth/82250337_0338.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82251504",
+      "image": "images/82251504.png",
+      "truth": "truth/82251504.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82252956_2958",
+      "image": "images/82252956_2958.png",
+      "truth": "truth/82252956_2958.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82253058_3059",
+      "image": "images/82253058_3059.png",
+      "truth": "truth/82253058_3059.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82253245_3247",
+      "image": "images/82253245_3247.png",
+      "truth": "truth/82253245_3247.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82253362_3364",
+      "image": "images/82253362_3364.png",
+      "truth": "truth/82253362_3364.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82254765",
+      "image": "images/82254765.png",
+      "truth": "truth/82254765.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82491256",
+      "image": "images/82491256.png",
+      "truth": "truth/82491256.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82504862",
+      "image": "images/82504862.png",
+      "truth": "truth/82504862.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82562350",
+      "image": "images/82562350.png",
+      "truth": "truth/82562350.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82573104",
+      "image": "images/82573104.png",
+      "truth": "truth/82573104.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-82837252",
+      "image": "images/82837252.png",
+      "truth": "truth/82837252.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-83443897",
+      "image": "images/83443897.png",
+      "truth": "truth/83443897.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-83553333_3334",
+      "image": "images/83553333_3334.png",
+      "truth": "truth/83553333_3334.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-83573282",
+      "image": "images/83573282.png",
+      "truth": "truth/83573282.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-83594639",
+      "image": "images/83594639.png",
+      "truth": "truth/83594639.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-83624198",
+      "image": "images/83624198.png",
+      "truth": "truth/83624198.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    },
+    {
+      "id": "funsd-83635935",
+      "image": "images/83635935.png",
+      "truth": "truth/83635935.txt",
+      "language": "eng",
+      "condition": "scanned-form",
+      "source": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+      "license": "FUNSD: CC-BY 4.0"
+    }
+  ]
+}

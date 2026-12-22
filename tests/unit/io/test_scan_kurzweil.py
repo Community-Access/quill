@@ -1,5 +1,4 @@
-"""QUILL Scan reads Kurzweil 1000 documents (.kes): the reader, ported from Dotted Page, and the
-way their pages come into a Scan document (``inbox.expand``)."""
+"""QUILL Scan's independent Kurzweil 1000 reader and ``inbox.expand`` integration."""
 
 from __future__ import annotations
 

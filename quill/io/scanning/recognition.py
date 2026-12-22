@@ -2,7 +2,7 @@
 
 import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from threading import Event, Thread
 from time import monotonic
@@ -13,6 +13,9 @@ from quill.io.ocr import OcrCancelledError, OcrFailedError, OcrResult, WindowsOc
 from quill.io.scanning.models import (
     DOCLING_ID,
     OPENVINO_ID,
+    PPOCRV5_ENHANCED_ID,
+    PPOCRV5_MOBILE_ARABIC_ID,
+    PPOCRV5_MOBILE_IDS,
     PPOCRV5_ONNX_ID,
     RAPIDOCR_V6_ID,
     TESSERACT_ID,
@@ -32,6 +35,7 @@ class Preferences:
     language: str = "eng"
     tessdata: str = ""
     docling_executable: str = ""
+    threads: int = 0
 
     @classmethod
     def load(cls, path: Path) -> Self:
@@ -39,17 +43,33 @@ class Preferences:
             raw = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(raw, dict):
                 return cls()
-            allowed = {
-                key: value
-                for key, value in raw.items()
-                if key in cls.__dataclass_fields__ and isinstance(value, str)
-            }
-            prefs = cls(**allowed)
+            prefs = cls(
+                engine=raw.get("engine", WINDOWS_ID)
+                if isinstance(raw.get("engine", WINDOWS_ID), str)
+                else WINDOWS_ID,
+                executable=raw.get("executable", "")
+                if isinstance(raw.get("executable", ""), str)
+                else "",
+                language=raw.get("language", "eng")
+                if isinstance(raw.get("language", "eng"), str)
+                else "eng",
+                tessdata=raw.get("tessdata", "")
+                if isinstance(raw.get("tessdata", ""), str)
+                else "",
+                docling_executable=raw.get("docling_executable", "")
+                if isinstance(raw.get("docling_executable", ""), str)
+                else "",
+            )
+            threads = raw.get("threads", 0)
+            if type(threads) is int and 0 <= threads <= 64:
+                prefs = replace(prefs, threads=threads)
             engine = legacy_engine_id(prefs.engine)
             if engine not in (
                 WINDOWS_ID,
                 TESSERACT_ID,
                 RAPIDOCR_V6_ID,
+                *PPOCRV5_MOBILE_IDS,
+                PPOCRV5_ENHANCED_ID,
                 PPOCRV5_ONNX_ID,
                 OPENVINO_ID,
                 DOCLING_ID,
@@ -61,6 +81,7 @@ class Preferences:
                 language=prefs.language,
                 tessdata=prefs.tessdata,
                 docling_executable=prefs.docling_executable,
+                threads=prefs.threads,
             )
         except (ValueError, TypeError, OSError):
             pass
@@ -87,11 +108,15 @@ def engine_available(prefs: Preferences, model_id: str | None = None) -> bool:
         from quill.io.scanning.rapidocr_engine import rapidocr_available
 
         return rapidocr_available()
-    if chosen == PPOCRV5_ONNX_ID:
+    if chosen in (PPOCRV5_ONNX_ID, PPOCRV5_ENHANCED_ID, *PPOCRV5_MOBILE_IDS):
         from quill.io.scanning import model_store
-        from quill.io.scanning.rapidocr_engine import rapidocr_available
+        from quill.io.scanning.rapidocr_engine import rapidocr_available, rtl_available
 
-        return rapidocr_available() and model_store.installed(PPOCRV5_ONNX_ID)
+        return (
+            rapidocr_available()
+            and (chosen != PPOCRV5_MOBILE_ARABIC_ID or rtl_available())
+            and model_store.installed(chosen)
+        )
     if chosen == OPENVINO_ID:
         from quill.io.scanning import model_store
         from quill.io.scanning.openvino_ocr import openvino_available
@@ -110,6 +135,8 @@ def available_engines(prefs: Preferences) -> tuple[str, ...]:
         WINDOWS_ID,
         TESSERACT_ID,
         RAPIDOCR_V6_ID,
+        *PPOCRV5_MOBILE_IDS,
+        PPOCRV5_ENHANCED_ID,
         PPOCRV5_ONNX_ID,
         OPENVINO_ID,
         DOCLING_ID,
@@ -134,11 +161,43 @@ def recognize(image: Path, prefs: Preferences, cancel: Event, timeout: float = 9
     if model_id == RAPIDOCR_V6_ID:
         from quill.io.scanning.rapidocr_engine import recognize_rapidocr_v6
 
+        if prefs.threads:
+            return recognize_rapidocr_v6(image, cancel, threads=prefs.threads)
         return recognize_rapidocr_v6(image, cancel)
+    if model_id in (*PPOCRV5_MOBILE_IDS, PPOCRV5_ENHANCED_ID):
+        from quill.io.scanning.model_store import model_file
+        from quill.io.scanning.rapidocr_engine import recognize_ppocrv5_pack
+
+        if prefs.threads:
+            return recognize_ppocrv5_pack(
+                image,
+                det=model_file(model_id, "det.onnx"),
+                rec=model_file(model_id, "rec.onnx"),
+                cancel=cancel,
+                model_id=model_id,
+                threads=prefs.threads,
+            )
+        return recognize_ppocrv5_pack(
+            image,
+            det=model_file(model_id, "det.onnx"),
+            rec=model_file(model_id, "rec.onnx"),
+            cancel=cancel,
+            model_id=model_id,
+            threads=prefs.threads,
+        )
     if model_id == PPOCRV5_ONNX_ID:
         from quill.io.scanning.model_store import model_file
         from quill.io.scanning.rapidocr_engine import recognize_ppocrv5_onnx
 
+        if prefs.threads:
+            return recognize_ppocrv5_onnx(
+                image,
+                det=model_file(PPOCRV5_ONNX_ID, "det.onnx"),
+                rec=model_file(PPOCRV5_ONNX_ID, "rec.onnx"),
+                dictionary=model_file(PPOCRV5_ONNX_ID, "dict.txt"),
+                cancel=cancel,
+                threads=prefs.threads,
+            )
         return recognize_ppocrv5_onnx(
             image,
             det=model_file(PPOCRV5_ONNX_ID, "det.onnx"),
@@ -156,6 +215,7 @@ def recognize(image: Path, prefs: Preferences, cancel: Event, timeout: float = 9
             rec_model=model_file(OPENVINO_ID, "rec.xml"),
             dictionary=model_file(OPENVINO_ID, "ppocrv5_dict.txt"),
             cancel=cancel,
+            threads=prefs.threads,
         )
     if model_id == DOCLING_ID:
         from quill.io.scanning.docling_engine import recognize_granite_docling

@@ -30,6 +30,8 @@ def model_name(engine):
 def page_engine_line(page, number, total):
     """Which reading model produced *page*'s text, or why none did."""
     where = f"Page {number} of {total}"
+    if page.text_image_stale:
+        return f"{where}: text is from a previous image; read this page again."
     if page.reading is not None:
         return f"{where}: read by {model_name(page.reading.model_id)}."
     if "Blank page." in page.notes:

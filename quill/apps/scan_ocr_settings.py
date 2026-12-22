@@ -69,7 +69,7 @@ class ScanPreferencesDialog(wx.Dialog):
         )
         set_spoken_name(self.models, "OCR models")
         self.models.SetHelpText(
-            "Six local OCR choices in suggested order. The selected row's details appear below."
+            "Local OCR choices in suggested order. The selected row's details appear below."
         )
         self.models.Bind(wx.EVT_LISTBOX, self._show_details)
         root.Add(models_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
@@ -201,7 +201,11 @@ class ScanPreferencesDialog(wx.Dialog):
     def _status(self, spec: ModelSpec, prefs: Preferences | None = None) -> str:
         draft = prefs or self.draft(spec)
         if spec.is_downloadable:
-            return "Ready on this computer" if model_store.installed(spec) else "Not downloaded"
+            if not model_store.installed(spec):
+                return "Not downloaded"
+            if not engine_available(draft, spec.id):
+                return "Downloaded, but its OCR runtime is unavailable"
+            return "Ready on this computer"
         if spec.id == DOCLING_ID and docling_setup.installed():
             found = discover_docling(draft.docling_executable)
             if found == docling_setup.executable():
@@ -523,6 +527,13 @@ class ScanPreferencesDialog(wx.Dialog):
             return
         prefs = self.draft(spec)
         if not engine_available(prefs, spec.id):
+            if spec.is_downloadable and model_store.installed(spec):
+                self._tell(
+                    f"{spec.name} is downloaded, but its OCR runtime is unavailable. "
+                    "Repair or reinstall QUILL Scan, then try again.",
+                    warning=True,
+                )
+                return
             self._tell(
                 f"{spec.name} is not ready on this computer. Set it up first, then choose "
                 "Use Selected Model.",

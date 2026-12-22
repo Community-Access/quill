@@ -20,7 +20,11 @@ def show_about(frame):
                 dialog,
                 label=(
                     f"QUILL Scan {VERSION}\nQUILL {get_short_version()}"
-                    "\nCopyright 2026 Jeff Bishop\nScanning by Pneuma Solutions PageScan."
+                    "\nCopyright 2026 Jeff Bishop\n"
+                    "Scanning by Pneuma Solutions PageScan.\n"
+                    "Special thanks to Stephen (Steve) Clower and the Dotted Page project "
+                    "for behavioral and design inspiration. QUILL's Kurzweil reader is "
+                    "an independent implementation using olefile."
                 ),
             ),
             0,

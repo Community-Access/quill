@@ -17,7 +17,11 @@ import wx
 
 from quill.apps.scan_ocr_compare import copy_text
 from quill.core.atomic_io import atomic_output
-from quill.io.scanning.inbox import accepted
+from quill.io.scanning.inbox import (
+    KES_SUFFIX,
+    PDF_SUFFIX,
+    PICTURE_SUFFIXES,
+)
 from quill.io.scanning.models import engine_label
 from quill.ui.dialog_contract import (
     apply_modal_ids,
@@ -49,7 +53,9 @@ def page_row(page, number, items):
     reading = page.reading
     for item in items:
         if item == "status":
-            if page.problem:
+            if page.text_image_stale:
+                parts.append("text from previous image; read again")
+            elif page.problem:
                 parts.append("failed")
             elif page.attempted:
                 parts.append("read" if page.corrected.strip() else "no text")
@@ -83,10 +89,12 @@ def page_information(page, number):
     except (OSError, ValueError):
         rows.append("Picture: could not be opened")
     if page.replacement is not None:
-        rows.append("Picture replaced from a file; the original scan is kept")
+        rows.append("Working picture changed; the original image is kept")
     rows.append(f"Turned: {page.turns * 90} degrees from the original")
     if page.side:
         rows.append(f"Marked sensitive: {page.side}")
+    if page.text_image_stale:
+        rows.append("Text is from a previous working image; read this page again")
     if page.reading is not None:
         reading = page.reading
         rows.append(f"Read by: {engine_label(reading.model_id)}")
@@ -315,7 +323,10 @@ class ScanArrivals:
             with atomic_output(self.phone_path()) as temp:
                 temp.write_text(json.dumps(data, indent=1), encoding="utf-8")
         except OSError:
-            _log.warning("Could not save the phone folder settings.")
+            _log.warning("Could not save the phone folder settings.", exc_info=True)
+            self.say("Could not save the phone folder settings. Check the settings folder.")
+            return False
+        return True
 
     def choose_phone_folder(self):
         current = self.phone_settings().get("folder", "")
@@ -329,7 +340,8 @@ class ScanArrivals:
             if answer == wx.CANCEL:
                 return
             if answer == wx.NO:
-                self.save_phone_settings({})
+                if not self.save_phone_settings({}):
+                    return
                 self.phone_timer.Stop()
                 self.say("Scan has stopped watching the phone folder.")
                 return
@@ -339,8 +351,22 @@ class ScanArrivals:
             if show_modal_dialog(dialog, "Phone folder") != wx.ID_OK:
                 return
             folder = Path(dialog.GetPath())
-        seen = sorted(path.name for path in self.phone_pictures(folder))
-        self.save_phone_settings({"folder": str(folder), "seen": seen})
+        try:
+            pictures = self.phone_pictures(folder)
+            signatures = {path.name: self.phone_signature(path) for path in pictures}
+        except OSError as error:
+            self.say(f"Cannot read the phone folder: {error}")
+            return
+        seen = sorted(signatures)
+        if not self.save_phone_settings({
+            "folder": str(folder),
+            "seen": seen,
+            "signatures": signatures,
+            "signature_version": 1,
+        }):
+            return
+        self._phone_observed = {}
+        self._phone_blocked_memory = set()
         self.phone_timer.Start(PHONE_EVERY)
         self.say(
             f"Watching {folder.name}. New pictures there become pages; "
@@ -348,28 +374,101 @@ class ScanArrivals:
         )
 
     def phone_pictures(self, folder):
-        try:
-            return [path for path in folder.iterdir() if path.is_file() and accepted(path)]
-        except OSError:
-            return []
+        accepted_phone = (*PICTURE_SUFFIXES, PDF_SUFFIX, KES_SUFFIX)
+        return [
+            path
+            for path in folder.iterdir()
+            if path.is_file() and path.suffix.casefold() in accepted_phone
+        ]
+
+    @staticmethod
+    def phone_signature(path):
+        state = path.stat()
+        return [state.st_size, state.st_mtime_ns, state.st_ctime_ns]
 
     def check_phone_folder(self):
-        if self.busy or getattr(self, "closed", False):
+        if self.busy or getattr(self, "closed", False) or getattr(self, "_phone_inflight", False):
             return
         settings = self.phone_settings()
         folder = Path(settings.get("folder", "")) if settings.get("folder") else None
         if folder is None:
             return
-        seen = set(settings.get("seen", []))
-        new = sorted(
-            (p for p in self.phone_pictures(folder) if p.name not in seen),
-            key=lambda p: p.stat().st_mtime,
-        )
-        if not new:
+        try:
+            pictures = self.phone_pictures(folder)
+            signatures = {path.name: self.phone_signature(path) for path in pictures}
+        except OSError as error:
+            if not getattr(self, "_phone_folder_unavailable", False):
+                _log.warning("Could not read the phone folder.", exc_info=True)
+                self.say(f"Phone folder unavailable: {error}")
+                self._phone_folder_unavailable = True
             return
-        settings["seen"] = sorted(seen | {p.name for p in new})
-        self.save_phone_settings(settings)
-        self.add_pictures(new, "from your phone folder")
+        self._phone_folder_unavailable = False
+        seen = set(settings.get("seen", []))
+        recorded = settings.get("signatures", {})
+        if not isinstance(recorded, dict):
+            recorded = {}
+        if settings.get("signature_version") != 1:
+            recorded = {name: signatures[name] for name in seen if name in signatures}
+            settings["signatures"], settings["signature_version"] = recorded, 1
+            if not self.save_phone_settings(settings):
+                return
+        blocked = settings.get("blocked", {})
+        if not isinstance(blocked, dict):
+            blocked = {}
+        observed = getattr(self, "_phone_observed", {})
+        memory_blocked = getattr(self, "_phone_blocked_memory", set())
+        self._phone_observed = observed
+        self._phone_blocked_memory = memory_blocked
+        for path in sorted(pictures, key=lambda p: (signatures[p.name][1], p.name)):
+            signature = signatures[path.name]
+            key = (str(folder), path.name)
+            if (
+                signature[0] <= 0
+                or recorded.get(path.name) == signature
+                or path.name in blocked
+                or key in memory_blocked
+            ):
+                continue
+            previous = observed.get(key)
+            observed[key] = signature
+            if previous != signature:
+                continue
+            self._phone_inflight = True
+
+            def completed(success, *, selected=path, version=signature):
+                self._phone_inflight = False
+                current = self.phone_settings()
+                if current.get("folder") != str(folder):
+                    return
+                if success:
+                    saved = current.get("signatures", {})
+                    if not isinstance(saved, dict):
+                        saved = {}
+                    saved[selected.name] = version
+                    current["signatures"] = saved
+                    current["signature_version"] = 1
+                    current["seen"] = sorted(set(current.get("seen", [])) | {selected.name})
+                else:
+                    failed = current.get("blocked", {})
+                    if not isinstance(failed, dict):
+                        failed = {}
+                    failed[selected.name] = version
+                    current["blocked"] = failed
+                    self.say(
+                        f"Import of {selected.name} did not finish. Review any retained pages, "
+                        "then use Batch, Add files to retry. Reset the phone folder to watch "
+                        "that filename again."
+                    )
+                if not self.save_phone_settings(current):
+                    memory_blocked.add((str(folder), selected.name))
+                    self.say(
+                        "Phone folder status was not saved. Review this file before retrying "
+                        "or restarting Scan; the original is unchanged."
+                    )
+
+            if not self.add_pictures([path], "from your phone folder", completed=completed):
+                self._phone_inflight = False
+            return
 
     # -- page information and labels ----------------------------------------------
 

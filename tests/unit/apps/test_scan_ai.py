@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from quill.apps import scan_ai, scan_ask_page
+from quill.apps import scan_ai, scan_ai_assist, scan_ask_page
 from quill.core.ai import reviewed_picture_alt as core_alt
 from quill.io.scanning.alt_text import page_picture
 from quill.io.scanning.attempts import ScanRecognition
@@ -128,6 +128,11 @@ def window(quill_data_dir, wx_session_app, tmp_path, monkeypatch):
         "confirm_ai_send",
         lambda frame, message, title: box(message, title, 0, frame) in (wx.YES, wx.ID_YES),
     )
+    monkeypatch.setattr(
+        scan_ai_assist,
+        "confirm_ai_send",
+        lambda frame, message, title: box(message, title, 0, frame) in (wx.YES, wx.ID_YES),
+    )
     try:
         yield made
     finally:
@@ -138,7 +143,8 @@ def window(quill_data_dir, wx_session_app, tmp_path, monkeypatch):
 
 
 def with_page(window, tmp_path, *, comparison=(), **fields):
-    page = synthetic_page(tmp_path, corrected="Invoice 42\nDue Friday", **fields)
+    corrected = fields.pop("corrected", "Invoice 42\nDue Friday")
+    page = synthetic_page(tmp_path, corrected=corrected, **fields)
     page.comparison = list(comparison)
     window.pages, window.current = [page], page
     return page
@@ -173,6 +179,10 @@ def test_the_ai_menu_is_in_the_family_shape_before_help(window):
         "---",
         "Ask About This &Page...\tCtrl+F5",
         "Compare OCR &Results with AI...",
+        "E&xplain Handwriting, Chart or Diagram...",
+        "Suggest &Table Structure with AI...",
+        "Verify Mai&l Fields with AI...",
+        "Ask Across &Saved Sessions...",
         "Picture &Maker...\tCtrl+Alt+Shift+J",
         "Chec&k AI Description...\tAlt+Shift+F3",
         "---",
@@ -214,17 +224,48 @@ def test_no_chord_is_claimed_twice_anywhere_in_the_menu_bar(window):
 
 
 def test_scans_own_ai_rows_are_commands_and_follow_the_page(window, tmp_path):
-    for key in ("ask_page", "compare_ai"):
+    for key in (
+        "ask_page",
+        "compare_ai",
+        "explain_page",
+        "table_ai",
+        "mail_ai",
+        "library_ai",
+    ):
         assert isinstance(window.commands[key], wx.MenuItem)
     assert window.commands["ask_page"].GetItemLabel() == "Ask About This &Page...\tCtrl+F5"
     # Ask About This Page has a chord, so its row stays enabled and the
     # command says why it cannot run; a disabled row would swallow Ctrl+F5.
     # Picture Maker needs no page: it starts from words, and only waits while busy.
-    assert window.ai_states() == {"ask_page": True, "compare_ai": False, "picture_maker": True}
+    assert window.ai_states() == {
+        "ask_page": True,
+        "compare_ai": False,
+        "explain_page": False,
+        "table_ai": False,
+        "mail_ai": False,
+        "library_ai": True,
+        "picture_maker": True,
+    }
     with_page(window, tmp_path)
-    assert window.ai_states() == {"ask_page": True, "compare_ai": True, "picture_maker": True}
+    assert window.ai_states() == {
+        "ask_page": True,
+        "compare_ai": True,
+        "explain_page": True,
+        "table_ai": True,
+        "mail_ai": True,
+        "library_ai": True,
+        "picture_maker": True,
+    }
     window.busy = True
-    assert window.ai_states() == {"ask_page": True, "compare_ai": False, "picture_maker": False}
+    assert window.ai_states() == {
+        "ask_page": True,
+        "compare_ai": False,
+        "explain_page": False,
+        "table_ai": False,
+        "mail_ai": False,
+        "library_ai": False,
+        "picture_maker": False,
+    }
 
 
 def test_view_follows_edit_as_in_every_other_editor(window):
@@ -255,7 +296,17 @@ def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path, mo
     window._app_ai_relabel()
     assert window._app_ai_can_act()
     assert enabled("cmd_ai_chat_key") and enabled("cmd_scan_ask_page")
-    every = {"ask_page": True, "compare_ai": True, "revise": True, "online_ocr": True, "pdf": True}
+    every = {
+        "ask_page": True,
+        "compare_ai": True,
+        "explain_page": True,
+        "table_ai": True,
+        "mail_ai": True,
+        "library_ai": True,
+        "revise": True,
+        "online_ocr": True,
+        "pdf": True,
+    }
     assert window.ai_action_states(every) == every
 
     from quill.core.ai import own_key
@@ -272,6 +323,10 @@ def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path, mo
     assert window.ai_action_states(every) == {
         "ask_page": False,
         "compare_ai": False,
+        "explain_page": False,
+        "table_ai": False,
+        "mail_ai": False,
+        "library_ai": False,
         "revise": False,
         "online_ocr": False,
         "pdf": True,
@@ -340,10 +395,21 @@ def test_the_menu_rows_run_the_commands(window, monkeypatch):
     ran = []
     monkeypatch.setattr(type(window), "cmd_scan_ask_page", lambda self: ran.append("page"))
     monkeypatch.setattr(type(window), "compare_with_ai", lambda self, page: ran.append("compare"))
+    monkeypatch.setattr(type(window), "cmd_scan_explain_page", lambda self: ran.append("explain"))
+    monkeypatch.setattr(type(window), "cmd_scan_table_ai", lambda self: ran.append("table"))
+    monkeypatch.setattr(type(window), "cmd_scan_mail_ai", lambda self: ran.append("mail"))
+    monkeypatch.setattr(type(window), "cmd_scan_ask_library", lambda self: ran.append("library"))
     window.build_menu_bar()
-    for key in ("ask_page", "compare_ai"):
+    for key in (
+        "ask_page",
+        "compare_ai",
+        "explain_page",
+        "table_ai",
+        "mail_ai",
+        "library_ai",
+    ):
         window.ProcessCommand(window.commands[key].GetId())
-    assert ran == ["page", "compare"]
+    assert ran == ["page", "compare", "explain", "table", "mail", "library"]
 
 
 def test_scan_window_wires_the_ai_menu_states_and_page_menu():
@@ -394,6 +460,9 @@ def test_safe_mode_refuses_every_ai_command_and_sends_nothing(window, tmp_path):
         lambda w: w.cmd_ai_chatgpt(),
         lambda w: w.cmd_ai_own_key(),
         lambda w: w.cmd_scan_compare_ai(),
+        lambda w: w.cmd_scan_table_ai(),
+        lambda w: w.cmd_scan_mail_ai(),
+        lambda w: w.cmd_scan_ask_library(),
     ):
         window.said.clear()
         command(window)
@@ -455,15 +524,16 @@ def test_compare_asks_first_and_no_sends_nothing(window, tmp_path):
 
 
 def test_compare_after_yes_sends_only_the_comparison_text_and_shows_the_answer(window, tmp_path):
-    from quill.io.scanning.comparison import comparison_report
+    from quill.io.scanning.ai_context import ocr_ambiguity_context
 
     page = with_page(window, tmp_path, comparison=compared("Invoice 42", "Invoice 4Z"))
     window.answer = wx.YES
     window.cmd_scan_compare_ai()
+    assert window.sent, window.said
     [(feature, prompt, requires)] = window.sent
     assert (feature, requires) == ("ask", ("text",))
-    assert comparison_report(page.comparison, page_number=1).strip() in prompt
-    assert "You cannot see the page" in prompt
+    assert ocr_ambiguity_context(1, page.corrected, page.comparison) in prompt
+    assert "The page image is not included" in prompt
     assert str(tmp_path) not in prompt and page.image.name not in prompt
     assert window.said == [
         "Asking about the OCR comparison for page 1.",
@@ -482,15 +552,15 @@ def test_compare_never_sends_a_sensitive_side(window, tmp_path):
 
 
 def test_a_long_comparison_is_cut_and_the_question_says_so(window, tmp_path):
-    from quill.core.ai.app_requests import SCAN_COMPARISON_CHARS
+    from quill.io.scanning.ai_context import MAX_AI_CONTEXT_CHARS
 
     long = "\n".join(f"line {n} of a long page" for n in range(900))
     with_page(window, tmp_path, comparison=compared(long, long + "\nextra"))
     window.answer = wx.YES
     window.cmd_scan_compare_ai()
-    assert "the first 12,000 of its" in window.boxes[0][1]
+    assert "the first 12,000 characters" in window.boxes[0][1]
     prompt = window.sent[0][1]
-    assert len(prompt) < SCAN_COMPARISON_CHARS + 1000 and "extra" not in prompt
+    assert len(prompt) < MAX_AI_CONTEXT_CHARS + 1500 and "extra" not in prompt
 
 
 def test_compare_does_nothing_while_busy_or_without_a_page(window, tmp_path):
@@ -499,6 +569,156 @@ def test_compare_does_nothing_while_busy_or_without_a_page(window, tmp_path):
     window.busy = True
     window.cmd_scan_compare_ai()
     assert window.said == [] and window.boxes == [] and window.sent == []
+
+
+def test_table_ai_sends_only_cited_grid_text_and_never_changes_the_table(window, tmp_path):
+    from quill.io.scanning.table_layout import TableBlock, TableGrid
+
+    page = with_page(window, tmp_path)
+    grid = TableGrid(
+        blocks=(
+            TableBlock(1, 1, "Item", (10, 20, 90, 40)),
+            TableBlock(1, 2, "Amount", (110, 20, 210, 40)),
+        ),
+        rows=1,
+        columns=2,
+        header_rows=1,
+        reliable=True,
+    )
+    page.table_review = grid.as_json()
+    before = page.table_review
+    window.answer = wx.YES
+    window.cmd_scan_table_ai()
+    [(feature, prompt, requires)] = window.sent
+    assert feature == "ask" and requires == ("text",)
+    assert "[page 1, row 1, column 2, source x=110-210, y=20-40] Amount" in prompt
+    assert "The page image is not sent" in window.boxes[0][1]
+    assert page.table_review == before
+
+
+def test_mail_ai_sends_corrected_text_and_sources_without_changing_fields(window, tmp_path):
+    page = with_page(
+        window,
+        tmp_path,
+        corrected="From: City Power\nDue Friday\nAmount $42.10",
+    )
+    before = page.mail_review
+    window.answer = wx.YES
+    window.cmd_scan_mail_ai()
+    [(feature, prompt, requires)] = window.sent
+    assert feature == "ask" and requires == ("text",)
+    assert "[page 1, corrected text]" in prompt
+    assert "From: City Power" in prompt
+    assert "Never send, pay, file, reply, move, delete" in prompt
+    assert page.mail_review == before
+
+
+def test_library_ai_uses_selected_sessions_with_filename_page_citations(
+    window, tmp_path, monkeypatch
+):
+    from quill.apps import scan_ai_assist
+    from quill.io.scanning.ai_context import LibraryAiPage
+    from quill.io.scanning.session_library import SessionSearchHit, SessionSearchResult
+
+    path = tmp_path / "letters.qscan"
+    path.write_bytes(b"placeholder")
+    outcome = SessionSearchResult(
+        tmp_path,
+        "",
+        (SessionSearchHit(path, path.name, 0, "2 pages"),),
+        (),
+        1,
+    )
+    monkeypatch.setattr(scan_ai_assist, "list_sessions", lambda folder, **kwargs: outcome)
+    monkeypatch.setattr(window, "library_folder", lambda: tmp_path)
+    monkeypatch.setattr(
+        window,
+        "_read_ai_library_pages",
+        lambda selected: (
+            [LibraryAiPage("letters.qscan", 1, "The letter says Friday.", title="Letter")],
+            0,
+        ),
+    )
+
+    class Choices:
+        def __init__(self, *_args, **_kwargs):
+            self.selected = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def SetSelections(self, selected):
+            self.selected = list(selected)
+
+        def GetSelections(self):
+            return self.selected
+
+    monkeypatch.setattr(scan_ai_assist.wx, "MultiChoiceDialog", Choices)
+
+    def modal(dialog, label):
+        if isinstance(dialog, Choices):
+            dialog.SetSelections([0])
+            return wx.ID_OK
+        if isinstance(dialog, wx.TextEntryDialog):
+            dialog.SetValue("Which day is named?")
+            return wx.ID_OK
+        raise AssertionError(label)
+
+    monkeypatch.setattr(scan_ai_assist, "show_modal_dialog", modal)
+    monkeypatch.setattr(
+        scan_ai_assist,
+        "confirm_ai_send",
+        lambda frame, message, title: True,
+    )
+    window.cmd_scan_ask_library()
+    assert window.sent, window.said
+    [(feature, prompt, requires)] = window.sent
+    assert (feature, requires) == ("ask", ("text",))
+    assert "[letters.qscan, page 1; title: Letter]" in prompt
+    assert "Every factual sentence must cite" in prompt
+    assert "Friday" in prompt
+
+
+def test_library_ai_refuses_an_oversized_selection_before_reading(window, tmp_path, monkeypatch):
+    from quill.apps import scan_ai_assist
+    from quill.io.scanning.session_library import SessionSearchHit, SessionSearchResult
+
+    path = tmp_path / "large.qscan"
+    path.write_bytes(b"x" * (1024 * 1024 + 1))
+    outcome = SessionSearchResult(
+        tmp_path,
+        "",
+        (SessionSearchHit(path, path.name, 0, "one page"),),
+        (),
+        1,
+    )
+    monkeypatch.setattr(scan_ai_assist, "list_sessions", lambda folder, **kwargs: outcome)
+    monkeypatch.setattr(scan_ai_assist, "MAX_AI_LIBRARY_BYTES", 1024 * 1024)
+    monkeypatch.setattr(window, "library_folder", lambda: tmp_path)
+    reads = []
+    monkeypatch.setattr(window, "_read_ai_library_pages", lambda selected: reads.append(selected))
+
+    class Choices:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def SetSelections(self, selected):
+            self.selected = list(selected)
+
+        def GetSelections(self):
+            return [0]
+
+    monkeypatch.setattr(scan_ai_assist.wx, "MultiChoiceDialog", lambda *_a, **_k: Choices())
+    monkeypatch.setattr(scan_ai_assist, "show_modal_dialog", lambda *_a: wx.ID_OK)
+    window.cmd_scan_ask_library()
+    assert window.sent == [] and reads == []
+    assert "limited to 1 MiB" in " ".join(window.said)
 
 
 def test_the_comparison_dialog_button_hands_the_page_to_the_ai_command(window, tmp_path):
@@ -593,7 +813,15 @@ def egress(monkeypatch):
     return sent
 
 
-def run_question(monkeypatch, asker, act, *, service=SERVICE, consent=None):
+def run_question(
+    monkeypatch,
+    asker,
+    act,
+    *,
+    service=SERVICE,
+    consent=None,
+    command="cmd_scan_ask_page",
+):
     """Run the command; *act* drives the real dialog in place of the modal loop."""
     from quill.apps import scan_alt_text
 
@@ -621,7 +849,7 @@ def run_question(monkeypatch, asker, act, *, service=SERVICE, consent=None):
         return wx.ID_CANCEL
 
     monkeypatch.setattr(scan_ask_page, "show_modal_dialog", modal)
-    asker.cmd_scan_ask_page()
+    getattr(asker, command)()
     return boxes, seen
 
 
@@ -659,6 +887,21 @@ def test_safe_mode_refuses_and_prepares_nothing(asker, egress, monkeypatch):
     boxes, seen = run_question(monkeypatch, asker, ask("What is it?"), consent=wx.ID_YES)
     assert asker.said == [scan_ask_page.SAFE_MODE]
     assert asker.worked == 0 and not seen and not boxes and not egress
+
+
+def test_explain_handwriting_chart_or_diagram_prefills_a_reviewed_question(
+    asker, egress, monkeypatch
+):
+    boxes, seen = run_question(
+        monkeypatch,
+        asker,
+        lambda dialog: dialog.send(),
+        consent=wx.ID_YES,
+        command="cmd_scan_explain_page",
+    )
+    assert seen["picture"]
+    assert "handwriting" in boxes[0].casefold()
+    assert len(egress) == 1
 
 
 def test_nothing_happens_without_a_page_or_while_busy(asker, egress, monkeypatch):

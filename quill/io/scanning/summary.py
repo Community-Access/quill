@@ -42,6 +42,16 @@ _DUE = re.compile(
     rf"\b(?:due(?: date| by| on)?|pay by|payable by)\b[:\s]*({_DATE.pattern[2:-2]})", re.IGNORECASE
 )
 _FROM = re.compile(r"^\s*from:\s*(.+)$", re.IGNORECASE | re.MULTILINE)
+_TO = re.compile(r"^\s*(?:to|recipient|bill to)\s*:\s*(.+)$", re.IGNORECASE | re.MULTILINE)
+_MINIMUM = re.compile(
+    rf"\bminimum\s+(?:payment|amount)(?:\s+due)?\b[^\n$£€]{{0,30}}({_MONEY})",
+    re.IGNORECASE,
+)
+_CLOSING = re.compile(
+    r"^\s*(?:(?:yours\s+)?(?:sincerely|faithfully|truly)"
+    r"|(?:kind|best|warm)\s+regards|regards|respectfully|cordially)\s*,?\s*$",
+    re.IGNORECASE | re.MULTILINE,
+)
 _KINDS = (
     (
         "receipt",
@@ -54,7 +64,13 @@ _KINDS = (
         "bill",
         re.compile(r"\b(amount due|account number|billing (?:date|period)|statement)\b", re.I),
     ),
-    ("letter", re.compile(r"^\s*(dear\b|to whom it may concern)", re.I | re.M)),
+    (
+        "letter",
+        re.compile(
+            r"^\s*(dear\b|to whom it may concern|yours sincerely|sincerely|regards)",
+            re.I | re.M,
+        ),
+    ),
 )
 #: Words that make a top line an address, a heading or a greeting rather than a name.
 _NOT_A_NAME = re.compile(
@@ -71,6 +87,9 @@ class Summary:
     dated: str = ""
     amount: str = ""
     due: str = ""
+    signed: str = ""
+    recipient: str = ""
+    minimum: str = ""
 
     def __bool__(self) -> bool:
         return bool(self.kind and (self.sender or self.amount))
@@ -88,6 +107,8 @@ class Summary:
         if self.amount:
             label = "Total" if self.kind == "receipt" else "Amount due"
             parts.append(f"{label} {self.amount}" + (f" by {self.due}." if self.due else "."))
+        if self.minimum and self.minimum != self.amount:
+            parts.append(f"Minimum payment {self.minimum}.")
         return " ".join(parts)
 
 
@@ -114,12 +135,26 @@ def summarize(text: str) -> Summary:
     amount = _AMOUNT.search(text)
     due = _DUE.search(text)
     dated = _DATE.search(text)
+    minimum = _MINIMUM.search(text)
+    recipient = _TO.search(text)
+    signed = ""
+    closing = _CLOSING.search(text)
+    if closing:
+        after = text[closing.end() :].splitlines()
+        for line in after:
+            candidate = line.strip()
+            if candidate and 3 <= len(candidate) <= 60 and re.search(r"[A-Za-z]{3}", candidate):
+                signed = candidate
+                break
     return Summary(
         kind=kind,
         sender=_sender(text),
         dated=dated.group(0) if dated else "",
         amount=re.sub(r"\s", "", amount.group(2)) if amount else "",
         due=due.group(1) if due else "",
+        signed=signed,
+        recipient=recipient.group(1).strip()[:60] if recipient else "",
+        minimum=re.sub(r"\s", "", minimum.group(1)) if minimum else "",
     )
 
 

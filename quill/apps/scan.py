@@ -2,8 +2,10 @@
 
 import logging
 import os
+import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import wx
@@ -33,6 +35,8 @@ from quill.apps.scan_ocr_compare import OcrComparison
 from quill.apps.scan_ocr_settings import edit_preferences
 from quill.apps.scan_page_actions import ScanPageActions
 from quill.apps.scan_phone_wifi import ScanPhoneWifi
+from quill.apps.scan_portable_phone import ScanPortablePhone
+from quill.apps.scan_profiles import ScanProfileCommands
 from quill.apps.scan_proofread import ScanProofread
 from quill.apps.scan_reading import ScanReading
 from quill.apps.scan_reading_view import ScanReadingView
@@ -40,10 +44,14 @@ from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_sessions import ScanSessions
+from quill.apps.scan_settings import ScanSettings
 from quill.apps.scan_source import SourceGroup
 from quill.apps.scan_status import show_status
 from quill.apps.scan_system import ScanSystem
+from quill.apps.scan_timed import TimedScanCommands
 from quill.apps.scan_tray import ScanTray
+from quill.apps.scan_watch_delivery import ScanWatchDelivery
+from quill.apps.scan_watch_ui import ScanWatchMixin
 from quill.core.atomic_io import atomic_output
 from quill.core.sound_events import SoundEvent
 from quill.io.scanning import discover_flatbeds, scan_paths, start_flatbed
@@ -78,11 +86,16 @@ class ScanWindow(
     ScanReadingView,
     ScanCamera,
     ScanPhoneWifi,
+    ScanPortablePhone,
     ScanBackground,
     ScanSystem,
+    TimedScanCommands,
     ScanGo,
+    ScanProfileCommands,
     ScanDescribe,
     ScanArrivals,
+    ScanWatchMixin,
+    ScanWatchDelivery,
     ScanAfterwards,
     ScanProofread,
     FeederCommands,
@@ -99,6 +112,7 @@ class ScanWindow(
     FindRepeat,
     RepeatMessage,
     ScanAiMixin,
+    ScanSettings,
     ScanHelpCommands,
     ScanMenus,
     wx.Frame,
@@ -125,6 +139,7 @@ class ScanWindow(
         self.devices = []
         self.handle = None
         self.flatbed_search = FlatbedSearch(self, wx.CallAfter) if sys.platform == "win32" else None
+        self.scanner_searching = False
         self.busy = False
         self.closed = False
         self.scribe_jobs_started = False
@@ -180,9 +195,13 @@ class ScanWindow(
         self.start_system()
         self.start_background()
         self.Bind(wx.EVT_CLOSE, self.close)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self.window_destroyed)
         self.update()
         self.refresh()
         self.start_recovery()
+        self.initialize_scan_watch(
+            scan_paths.recovery_root().parent / "watch", delivery_callback=self.deliver_watch_item
+        )
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
 
@@ -205,13 +224,14 @@ class ScanWindow(
 
     def update(self):
         page = self.current
-        self.preview.show_file(page and page.image, page.turns if page else 0)
+        self.preview.show_file(page and page.working_source, page.turns if page else 0)
         self.update_heading()
         selected = self.scanners.GetSelection() != wx.NOT_FOUND
         enabled = {
             **self.inbox_states(),
             "feeder": not self.busy,
             **self.recovery_states(),
+            **self.settings_states(),
             **self.compare_states(),
             **self.book_states(selected),
             **self.find_states(),
@@ -222,7 +242,7 @@ class ScanWindow(
             "image": self.current is not None,
             "copy_text": bool(self.current and self.current.corrected),
             "clear_default": bool(self.preferred) and not self.busy,
-            "refresh": not self.busy,
+            "refresh": not self.busy and not getattr(self, "scanner_searching", False),
             "open": not self.busy,
             "new_session": not self.busy,
             "document_text": bool(self.pages) and not self.busy,
@@ -231,6 +251,9 @@ class ScanWindow(
             "scribe_file": not self.busy,
             "scribe_jobs": self.scribe_jobs_started,
             "session": bool(self.pages) and not self.busy,
+            "save_library": bool(self.pages) and not self.busy,
+            "page_images": bool(self.pages) and not self.busy,
+            "scanner_profiles": not self.busy,
             "scan": selected and not self.busy,
             "default": selected and not self.busy,
             "raw": selected and not self.busy,
@@ -241,12 +264,19 @@ class ScanWindow(
                 ("check", "left", "right", "half", "share", "working", "retry"),
                 self.current is not None and not self.busy,
             ),
+            "split_book": self.current is not None and not self.busy,
+            "mail_review": self.current is not None and not self.busy,
+            "page_metadata": self.current is not None and not self.busy,
+            "review_table": self.current is not None and not self.busy,
+            "estimate_margins": self.current is not None and not self.busy,
             "undo": bool(self.current and self.current.history) and not self.busy,
             "reset": bool(self.current and self.current.turns) and not self.busy,
             "review": self.current is not None
             and self.current.candidate is not None
             and not self.busy,
-            "cancel": self.handle is not None or self.ocr_cancel is not None,
+            "cancel": self.handle is not None
+            or self.ocr_cancel is not None
+            or bool(getattr(self, "timed_flatbed", None) and self.timed_flatbed.active),
         }
         self.allowed = self.ai_action_states(enabled)
         for key, value in self.allowed.items():
@@ -266,6 +296,8 @@ class ScanWindow(
 
     def run_or_explain(self, key, action):
         """Run *action*, or say in one sentence why it cannot run and what to do."""
+        if key not in ("cancel", "timed_scan"):
+            self.stop_timed_flatbed()
         if self.command_allowed(key):
             action()
         else:
@@ -309,11 +341,11 @@ class ScanWindow(
 
     def refresh(self, then=None, quiet=False):
         """Look for flatbeds; *then* runs once one is chosen (F5 with no scanner yet)."""
-        if self.busy:
+        if self.busy or getattr(self, "scanner_searching", False):
             return
         index = self.scanners.GetSelection()
         previous = self.devices[index][1:] if index != wx.NOT_FOUND else None
-        self.busy = True
+        self.scanner_searching = True
         # Windows also asks installed TWAIN sources, in a child, beside this search,
         # unless Also list TWAIN drivers is off: then no TWAIN driver is started.
         twain_rows = getattr(self, "flatbed_search", None)
@@ -325,7 +357,7 @@ class ScanWindow(
             self.say("Finding flatbed scanners.")
 
         def found(result):
-            self.busy = False
+            self.scanner_searching = False
             failed = result.exception()
             if failed is not None:
                 self.devices = []
@@ -403,21 +435,62 @@ class ScanWindow(
 
         self.worker(discover_flatbeds, found)
 
-    def scan(self, recognize, book=False, replace_page=None):
+    def scan(self, recognize, book=False, replace_page=None, timed=False):
+        if not timed:
+            stop_timed = getattr(self, "stop_timed_flatbed", None)
+            if stop_timed is not None:
+                stop_timed()
         index = self.scanners.GetSelection()
-        if self.busy or index == wx.NOT_FOUND:
+        if self.busy or not 0 <= index < len(self.devices):
             return
+        storage = getattr(self, "storage", None)
+        if storage is not None:
+            reserve = max(1, getattr(self.options, "reserve_mb", 200)) * 1024 * 1024
+            try:
+                free = shutil.disk_usage(Path(storage.name)).free
+            except OSError:
+                self.say("Could not check free storage. Check the session folder and try again.")
+                return
+            if free <= reserve:
+                self.say(
+                    f"Scanning not started. Keep at least "
+                    f"{reserve // (1024 * 1024)} MB free before scanning."
+                )
+                return
         self.busy = True
-        self.acquiring = flatbed_source(*self.devices[index])
+        profile = getattr(self, "active_scan_profile", None)
+        if profile is None:
+            self.acquiring = flatbed_source(*self.devices[index])
+        else:
+            self.acquiring = flatbed_source(
+                *self.devices[index],
+                dpi=profile.dpi,
+                color=profile.color,
+            )
         self.cue(SoundEvent.PRINT_STARTED)
         self.say("Acquiring page.")
         try:
-            self.handle = start_flatbed(
-                *self.devices[index][1:],
-                lambda page, issue: wx.CallAfter(
-                    self.acquired, page, issue, recognize, book, replace_page
-                ),
-            )
+
+            def callback(page, issue):
+                wx.CallAfter(
+                    self.acquired,
+                    page,
+                    issue,
+                    recognize,
+                    book,
+                    replace_page,
+                )
+
+            if profile is None:
+                self.handle = start_flatbed(*self.devices[index][1:], callback)
+            else:
+                self.handle = start_flatbed(
+                    *self.devices[index][1:],
+                    callback,
+                    dpi=profile.dpi,
+                    color=profile.color,
+                    timeout=float(profile.timeout),
+                )
         except Exception:
             _log.exception("Could not start a flatbed scan.")
             self.finish("Could not start scanning. Refresh scanners and try again.")
@@ -437,6 +510,7 @@ class ScanWindow(
                 self.check_tesseract(offer=True)
 
     def cancel(self):
+        self.stop_timed_flatbed()
         if self.ocr_cancel is not None:
             self.ocr_cancel.set()
         if self.handle is not None:
@@ -451,13 +525,22 @@ class ScanWindow(
     def finish(self, message):
         self.handle = None
         self.busy = False
+        finish_job = getattr(self, "finish_background_job", None)
+        if finish_job is not None:
+            finish_job()
         self.hold_or_say(message)
+        timed = getattr(self, "timed_flatbed", None)
+        if timed is not None:
+            timed.finished(message)
 
     def acquired(self, page, issue, recognize, book=False, replace_page=None):
         if self.closed:
             return
         self.handle = None
         if page is None:
+            timed = getattr(self, "timed_flatbed", None)
+            if timed and timed.capturing:
+                timed.issue = True
             self.finish(issue)
             return
         self.say("Acquisition ended. Saving image.")
@@ -475,10 +558,26 @@ class ScanWindow(
             if replace_page is not None:
                 self.complete_rescan(replace_page, record, issue)
                 return
+            profile = getattr(self, "active_scan_profile", None)
+            if profile is not None and profile.category:
+                record.metadata["category"] = profile.category
+            if (
+                profile is not None
+                and profile.kind == "book"
+                and self.accept_profile_book_page(record, issue, recognize, profile)
+            ):
+                return
             self.pages.append(record)
+            timed = getattr(self, "timed_flatbed", None)
+            if timed and timed.capturing:
+                timed.record = record
+                timed.issue = bool(issue)
             self.page_list.Append(f"Page {len(self.pages)}")
+            profile = getattr(self, "active_scan_profile", None)
             if self.current is None:
                 self.select_page(0)
+            elif profile is not None and profile.move_cursor:
+                self.select_page(len(self.pages) - 1)
             self.unsaved = True
             if not recognize or issue:
                 self.finish((issue + " Page retained.").strip() if issue else "Page image ready.")
@@ -498,18 +597,39 @@ class ScanWindow(
             return
         if self.ocr_cancel is not None:
             self.ocr_cancel.set()
+        self.stop_timed_flatbed(announce=False)
         self.closed = True
+        self.close_scan_watch()
         if getattr(self, "flatbed_search", None) is not None:
             self.flatbed_search.cancel()
         if self.handle is not None:
             self.handle.cancel()
         self.idle_timer.Stop()
+        close_jobs = getattr(self, "close_background_jobs", None)
+        if close_jobs is not None:
+            close_jobs()
         self.tray.dispose()
         if self.__dict__.get("_scribe_host") is not None:
             self._scribe().shutdown()
         self.pool.shutdown(wait=False, cancel_futures=True)
         self.end_recovery(keep=self.unsaved and not event.CanVeto())
         self.storage.cleanup()
+        event.Skip()
+
+    def window_destroyed(self, event):
+        if event.GetEventObject() is self:
+            self.stop_timed_flatbed(announce=False)
+            self.closed = True
+            close_watch = getattr(self, "close_scan_watch", None)
+            if close_watch is not None:
+                close_watch()
+            if self.ocr_cancel is not None:
+                self.ocr_cancel.set()
+            if self.handle is not None:
+                self.handle.cancel()
+            close_jobs = getattr(self, "close_background_jobs", None)
+            if close_jobs is not None:
+                close_jobs()
         event.Skip()
 
 
