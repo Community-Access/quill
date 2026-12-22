@@ -37,7 +37,44 @@ import pytest
 pytestmark = pytest.mark.uia
 
 _LAUNCH_TIMEOUT_SECONDS = 45.0
+_HERE = Path(__file__).resolve().parent
 _TITLE_MARKER = "QUILL for All"
+
+
+#: Journeys for areas the owner has put on hold (decided 2026-12-22). They are
+#: skipped, not deleted, and not weakened: to reopen an area, delete its rows
+#: and the journeys run again exactly as written. A key is a file under
+#: tests/uia, or ``file::test`` (with its ``[param]`` for one parameter) to
+#: hold less than a whole file. The value names the held area; it is the skip
+#: reason the nightly report shows. Every row must name a journey that exists
+#: (tests/unit/test_uia_held_journeys.py), so a rename cannot leave a stale row
+#: quietly holding nothing.
+#:
+#: Journeys that drive a *shared* window (Progress, Activity, Transcribe a
+#: Recording, the transcript reader, Cloud Setup) from QUILL's editor are not
+#: held: QUILL Transcribe, Studio, Cast and Converter open the same windows,
+#: and the editor is only the host that reaches them. Their QUILL Lite copies
+#: are held with Lite.
+HELD_JOURNEYS: dict[str, str] = {
+    "test_app_basics.py": "the QUILL editor",
+    # The editor's own Audio Studio wizard and Workbench (Tools menu), not the
+    # Studio app (quill/apps/studio.py), which no journey here launches.
+    "test_audio_studio_dialogs.py": "the QUILL editor (its Audio Studio)",
+    "test_core_tasks_keyboard.py": "the QUILL editor",
+    "test_dialog_accessibility.py": "the QUILL editor",
+    "test_lite_language_accessibility.py": "QUILL Lite",
+    "test_progress_accessibility.py::"
+    "test_progress_settings_go_back_without_changing_accounts[lite_recording_app]": "QUILL Lite",
+    "test_transcript_reader_accessibility.py::"
+    "test_lite_local_transcript_reader_keyboard_and_return": "QUILL Lite",
+}
+
+
+def held_area(item: pytest.Item) -> str:
+    """The held area *item* belongs to, or ``""`` when it runs."""
+    file = item.path.name if item.path else ""
+    name = getattr(item, "name", "")
+    return HELD_JOURNEYS.get(f"{file}::{name}") or HELD_JOURNEYS.get(file, "")
 
 
 def pytest_collection_modifyitems(config: object, items: list[pytest.Item]) -> None:
@@ -46,7 +83,18 @@ def pytest_collection_modifyitems(config: object, items: list[pytest.Item]) -> N
         reason="UI-automation tests are opt-in: set QUILL_UIA_TESTS=1 on a Windows desktop"
     )
     for item in items:
-        if not (item.path and "uia" in item.path.parts):
+        # This folder only, not any path with a "uia" part: a checkout in a
+        # folder named uia would otherwise skip the whole unit suite with it.
+        if not (item.path and Path(item.path).resolve().is_relative_to(_HERE)):
+            continue
+        area = held_area(item)
+        if area:
+            item.add_marker(
+                pytest.mark.skip(
+                    reason=f"Held: {area} is on hold (owner decision 2026-12-22); "
+                    "remove its row from HELD_JOURNEYS in tests/uia/conftest.py to reopen"
+                )
+            )
             continue
         if enabled:
             # Launching the real app dwarfs the repo-wide 30 s pytest-timeout.

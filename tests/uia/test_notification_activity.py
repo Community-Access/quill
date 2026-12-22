@@ -22,7 +22,8 @@ def test_saved_download_keyboard_round_trip(quill_app) -> None:
     assert controls
     offenders = unnamed_focusable(controls)
     assert not offenders, summarize(offenders)
-    results = dialog.child_window(title="What happened", control_type="List")
+    # Named by its label, colon included; SetName is inert on Windows.
+    results = dialog.child_window(title_re="^What happened:?$", control_type="List")
     results.wait("visible enabled", timeout=5)
     item = results.child_window(title_re=".*Example model.*", control_type="ListItem")
     item.wait("visible", timeout=5)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tests.uia.a11y_scan import scan_window, summarize, unnamed_focusable
+from tests.uia.a11y_scan import scan_window, summarize, unnamed_focusable, wait_focus
 
 pytestmark = pytest.mark.uia
 
@@ -25,7 +25,7 @@ def test_progress_keyboard_round_trip(quill_app) -> None:
     records = scan_window(window)
     assert records
     offenders = unnamed_focusable(records)
-    assert not offenders, summarize(offenders)
+    assert not offenders, "; ".join(summarize(offenders))
     assert all(record.control_type for record in records if record.focusable)
 
     def focused(parent) -> str:
@@ -36,10 +36,11 @@ def test_progress_keyboard_round_trip(quill_app) -> None:
 
     # An empty queue has only one placeholder. Native list controls may put
     # UIA focus on the item or on the list itself.
-    wait_until(5, 0.1, lambda: focused(window) in {"Jobs", "Nothing is running in the background."})
+    empty_list = {"Jobs", "Nothing is running in the background."}
+    wait_focus(lambda: focused(window) in empty_list, "the Jobs list")
     for label in ("Details", "Minimize to Status Bar", "Settings", "Show this window", "Close"):
         window.type_keys("{TAB}", set_foreground=False)
-        wait_until(4, 0.1, lambda prefix=label: focused(window).startswith(prefix))
+        wait_focus(lambda prefix=label: focused(window).startswith(prefix), label, timeout=4)
     window.type_keys("{ESC}", set_foreground=False)
     window.wait_not("visible", timeout=5)
     wait_until(5, 0.1, lambda: any(c.has_keyboard_focus() for c in main.descendants()))
@@ -100,10 +101,13 @@ def test_progress_settings_go_back_without_changing_accounts(request, fixture):
     records = scan_window(picker)
     assert records
     offenders = unnamed_focusable(records)
-    assert not offenders, summarize(offenders)
+    assert not offenders, "; ".join(summarize(offenders))
     assert all(row.control_type for row in records if row.focusable)
     choices.wait("visible enabled", timeout=5)
-    wait_until(5, 0.1, lambda: choices.has_keyboard_focus() or first.has_keyboard_focus())
+    wait_focus(
+        lambda: choices.has_keyboard_focus() or first.has_keyboard_focus(),
+        "the Progress Settings choices",
+    )
     wait_until(5, 0.1, first.is_selected)
     help_on(picker)
     wait_until(5, 0.1, lambda: choices.has_keyboard_focus() or first.has_keyboard_focus())
