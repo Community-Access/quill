@@ -943,9 +943,11 @@ or a Cast feature.</li>
 save as</strong> adds one more <code>output_files</code> entry. Because
 a production’s <code>output_files</code> replaces the preset’s, a second
 format or a transcript needs an output format chosen; Review refuses
-otherwise, in words. Not built: video input and output (the Converter’s
-Auphonic path is sound only by design), URL input, folder recursion (the
-queue already expands folders), and multitrack stem export.</li>
+otherwise, in words. Video input and output were not built here (the
+path was sound only by design); they were added on 2026-12-21, see
+“Video input (2026-12-21)” at the end. Not built: URL input, folder
+recursion (the queue already expands folders), and multitrack stem
+export.</li>
 <li><strong>Webhooks or notifications after the app has closed: not
 built.</strong> They need a server to receive them, which section 8
 rules out.</li>
@@ -1044,6 +1046,43 @@ ported.</li>
 </ul>
 <p>The windows also gained DPI-safe sizes, labels created before their
 controls, and Enter, a double-click or Delete in the history list.</p>
+<h3 id="video-input-2026-12-21">Video input (2026-12-21)</h3>
+<p>The owner’s decision, from the Accessible Auphonic comparison
+(#2200): Quill Converter processes the <strong>full video</strong>, as
+that program does for one file and for a batch. This replaces the first
+release’s rule above (“Reject video files and files containing video
+streams”).</p>
+<ul>
+<li>A video file (MP4, M4V, MOV, MKV, WebM or AVI, or any accepted file
+in which ffprobe finds a moving picture) is eligible for a
+<strong>separate</strong> production and is uploaded whole through the
+same <code>upload.json</code> request, streamed in blocks. A multitrack
+production still takes sound files only, as Accessible Auphonic’s guide
+says; Review refuses a video track in words.</li>
+<li><strong>Output format</strong> gains “Video, with the processed
+sound” when a video is queued. It sends <code>{"format": "video"}</code>
+and nothing else: no ending, bit rate or other video setting is guessed.
+A sound format returns sound only, and the preset’s own outputs return
+whatever the preset makes.</li>
+<li>The one confirmation, whose default button is Cancel, says that the
+video itself is uploaded, each video’s size and least credit (ffprobe’s
+length, never under three minutes), what comes back, and that Auphonic’s
+terms decide how long the video is kept.</li>
+<li>A file over 8 GB is refused before any request, and again just
+before a production is created. The number is Quill Converter’s
+own.</li>
+<li>Pending work and Production History record whether a production was
+a video, so a resumed one saves its video result; a sound production
+keeps leaving a video result out, as before.</li>
+<li>Code: <code>quill/core/publish/auphonic_video.py</code>. No new
+egress site; the <code>_request</code> entry’s text names the video
+upload.</li>
+</ul>
+<p>Unverified against a live account, and to be added to the live check:
+that <code>upload.json</code> takes a video in <code>input_file</code>;
+the accepted video endings; the <code>video</code> output format name
+and how a finished production lists a video result; and any upload limit
+of Auphonic’s own.</p>
 </main>
 </body>
 </html>

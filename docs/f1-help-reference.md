@@ -2481,7 +2481,7 @@ Control coverage: 119 audited sites (119 helped).
 
 ## Quill Converter
 
-Control coverage: 108 audited sites (108 helped).
+Control coverage: 118 audited sites (118 helped).
 
 ### Every window, and what it is for
 
@@ -2541,7 +2541,7 @@ Control coverage: 108 audited sites (108 helped).
 
 **Multitrack Tracks.** The tracks of one Auphonic multitrack production, in the order they are sent. Move them up and down, rename or remove them, add files, and open Track Settings for the selected tracks or Final Mix Settings for the whole mix. The summary at the bottom says in plain words what will be sent. OK keeps the work for this submission; nothing is sent from here.
 
-**Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing and the output format. Nothing is uploaded until you confirm on the next page.
+**Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. A video is sent whole, picture and sound, as a separate production. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing and the output format. Nothing is uploaded until you confirm on the next page.
 
 **Quill Converter.** Convert audio and video between formats: sound to sound, video to sound, or video to video. Queue your files or folders, choose a format, a preset and any effects -- Preview lets you hear fifteen seconds of the result first -- and Convert. Everything runs on this computer, your originals are never touched, and a file already in the output folder is numbered around, never overwritten.
 
@@ -2557,7 +2557,7 @@ Control coverage: 108 audited sites (108 helped).
 
 **Scribe for Documents Options.** One set of Scribe for Documents choices for the whole QUILL family: who is signed in and the pages left, Sign In or Sign Out, your account in the browser, the default formats, the download folder, whether results open by themselves, and Progress and results: a sound, speech, both or neither for a conversion starting, each stage, finishing, and failing or needing you, with a button to hear the success and the failure sound. OK saves; Cancel leaves things as they were.
 
-**Send to Auphonic?.** The last look before anything leaves this computer: every file to be uploaded and every file left out, the preset and processing, and where the results will be saved. Upload and Process sends them using your Auphonic credits; Cancel sends nothing.
+**Send to Auphonic?.** The last look before anything leaves this computer: every file to be uploaded and every file left out, each video's size and the credit it uses, the preset and processing, and where the results will be saved. Upload and Process sends them using your Auphonic credits; Cancel sends nothing.
 
 **Show and Hide Key.** Choose one key that shows and hides Quill Converter from any program. Type it, for example with Ctrl, Alt and Shift held, or leave the box empty for no key. A key another QuillVille app already uses is refused, and you are told whose it is.
 
@@ -2567,7 +2567,7 @@ Control coverage: 108 audited sites (108 helped).
 
 **Tag Editor.** Every tag of one MP3, M4A, M4B or MP4 file, over five pages -- title, artist and album, the people, the dates and numbers, sorting, and the cover art. Control+Tab moves between pages. OK writes the tags into the file; the sound itself is not touched.
 
-**Tags, Cover and Chapter Marks.** What your Auphonic productions carry besides their sound: an artist and an album that replace the files' own tags, a JPEG or PNG cover image uploaded with each production, and, for one production, its chapter marks typed one a line. OK keeps them for this submission; nothing is sent from here.
+**Tags, Cover and Chapter Marks.** What your Auphonic productions carry besides their sound: programme information (an author, a series or album, a short and a long description, an episode number and a website), a JPEG or PNG cover image uploaded with each production, and, for one production, its chapter marks typed one a line. The programme information is kept for this submission only, never in a preset. OK keeps them for this submission; nothing is sent from here.
 
 **Track Settings.** How the selected tracks are mixed: role, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected the first one's values are shown, and only the settings you change are applied to all of them. Nothing is sent from here.
 
@@ -2667,10 +2667,11 @@ Control coverage: 108 audited sites (108 helped).
 - `self._check_btn`: Asks Auphonic who the token belongs to, how many credits are left, and which presets you have saved. Nothing is uploaded.
 - `self._status`: What the last account check found: the account name and its credits, or what went wrong. Read-only.
 - `self._preset`: Which of your saved Auphonic presets every production uses, or your account's default. Check Account and Load Presets fills the list; the preset you used last time is offered until then.
+- `self._only_mine`: When checked, the Preset list leaves out the presets Auphonic supplies and shows only the ones you saved. A preset you have already chosen stays in the list. It is remembered for next time.
 - `self._processing`: Keep whatever the preset does, use Quick cleanup instead (Auphonic's filtering, leveling and loudness normalization at its usual settings), or use Custom processing: your own loudness target, peak limit and noise reduction, chosen with the More Options button; or keep the preset and change only the settings you pick, one by one, in Presets and Audition.
 - `self._denoise`: Quick cleanup only. Lets Auphonic take out steady background noise. It can also change quiet background sounds you wanted to keep, so it is off unless you turn it on.
-- `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix.
-- `self._tags_btn`: Opens a window for an artist and album to tag every production with, a cover image to upload with it, and, for one production, its chapter marks. Nothing is sent from there.
+- `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix. With a video in the queue the list also offers the video back with its processed sound; any other format returns sound only.
+- `self._tags_btn`: Opens a window for the programme information every production is sent with (author, series, descriptions, episode number, website), a cover image to upload with it, and, for one production, its chapter marks. Nothing is sent from there.
 - `self._more_btn`: Opens a window for Custom processing's loudness target, peak limit and noise reduction, a second output format, and captions with a transcript. Nothing is sent from there.
 - `self._tracks_btn`: Multitrack only. Opens the track list: put the tracks in order, rename or remove them, add files, and set each track's role, gain, compression, leveler, denoising and pan, and the final mix's loudness. A plain-words summary says what will be sent. Nothing is sent from there.
 - `self._presets_btn`: Opens a window to change the preset's settings one by one, apply a saved multitrack preset, save your choices as a preset, or audition the first three minutes. Nothing is sent when it opens; each button there says what it does.
@@ -2688,8 +2689,9 @@ Control coverage: 108 audited sites (108 helped).
 - `ok`: Shows everything that will be sent, and where the results go, before anything is uploaded.
 #### AuphonicTagsDialog (`quill/ui/converter_auphonic_options_dialog.py`)
 
-- `self._artist`: The artist or author every production is tagged with. Leave it empty to keep each file's own artist tag.
-- `self._album`: The album, show or book name every production is tagged with. Leave it empty to keep each file's own album tag.
+- `self._artist`: The author or artist every production is tagged with. Leave it empty to keep each file's own artist tag. Kept for this production only.
+- `self._album`: The series, show, album or book name every production is tagged with. Leave it empty to keep each file's own album tag. Kept for this production only.
+- `self._website`: The web address for this episode or show, starting with http:// or https://. Leave it empty to send none.
 - `self._cover`: The picture uploaded with each production as its cover art, or No cover image. Read-only; use Choose Cover Image to pick one.
 - `self._choose`: Opens a file picker for a JPEG or PNG picture of up to 10 MB. It is uploaded to Auphonic with each production; the picture itself is not changed.
 - `self._remove`: Sends no cover image. The picture file is not touched.
@@ -2729,6 +2731,9 @@ Control coverage: 108 audited sites (108 helped).
 - `self._status`: Where the audition is: preparing the samples, uploading, processing, downloading, then ready to play, or what went wrong. Read-only.
 - `self._play_btn`: Plays the audition's processed sound from the start. Available once it has come back from Auphonic.
 - `self._stop_btn`: While the audition is running, gives up on it (a production already started at Auphonic keeps going there and still uses credit). Once it is ready, stops the sound.
+- `self._pause_btn`: Pauses the audition where it is. Play carries on from the same place.
+- `self._back_btn`: Moves the audition ten seconds earlier, or to its start. The new place is spoken.
+- `self._forward_btn`: Moves the audition ten seconds later, or to its end. The new place is spoken.
 - `back`: Closes the audition and returns to the settings. The temporary sound is deleted. It does not send the full production.
 #### SavePresetDialog (`quill/ui/converter_auphonic_consent_dialog.py`)
 
@@ -2742,6 +2747,8 @@ Control coverage: 108 audited sites (108 helped).
 - `download`: Fetches the highlighted production's results from Auphonic again, into its results folder. A file already there is never replaced; the new one gets a number. If it is still processing, this waits for it.
 - `self._folder_btn`: Opens the highlighted production's results folder in File Explorer.
 - `self._remove_btn`: Forgets the highlighted production on this computer. It stays in your Auphonic account and its saved files stay where they are.
+- `self._report_btn`: Shows what Auphonic said about the highlighted production in the Details box: how it ended, warnings, measured loudness and the processing time used. It is read from Auphonic once and kept here. Nothing is uploaded.
+- `self._file_btn`: Lists the files the highlighted production holds at Auphonic, asks which one to save and where, and saves it. A file with that name is never replaced; the new one gets a number.
 - `close`: Closes this window; the history is kept for next time.
 #### AuphonicAccountDialog (`quill/ui/converter_auphonic_history_dialog.py`)
 

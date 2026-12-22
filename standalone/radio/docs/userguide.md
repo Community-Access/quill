@@ -3666,7 +3666,10 @@ does not play or occupy a receiver merely because a row is highlighted.
 Refresh preserves the search and filters and reports failed providers and
 cached-data age. **Open Receiver Website** hands the highlighted receiver
 to the default browser. **Add Manual Receiver** accepts a public HTTPS
-address and keeps it in the session for review.
+address and keeps it in the session for review. Radio also remembers eligible
+public HTTPS receiver listings when you close and reopen the app. It does not
+save credentials, recording data or a tuning permission in the directory.
+Addresses with paths, queries or fragments stay in the session only.
 
 For an FM-DX receiver whose operator allows guest tuning, enter a frequency
 such as `88.1 MHz` or `88100 kHz`, choose the mode, and press **Preview**

@@ -19,6 +19,7 @@ import subprocess
 import threading
 import time
 from collections.abc import Callable
+from contextlib import suppress
 from typing import Any
 
 from quill.core.streaming import (
@@ -91,7 +92,9 @@ def icecast_login(settings: StreamSettings, password: str) -> socket.socket:
         sock.sendall(request)
         reply = _read_head(sock).decode("latin-1", "replace")
     except OSError as error:
-        sock.close()
+        # Keep the original timeout even if closing the failed socket also errors.
+        with suppress(OSError):
+            sock.close()
         raise StreamingError(f"The Icecast server could not be reached: {error}") from error
     status_line = (reply.splitlines() or [""])[0].strip()
     parts = status_line.split(None, 2)
@@ -122,18 +125,24 @@ def shoutcast_login(settings: StreamSettings, password: str) -> socket.socket:
     login, headers = shoutcast_handshake(settings, password)
     try:
         sock = _dial(settings, shoutcast_source_port(settings))
-        sock.sendall(login)
-        reply = sock.recv(256).decode("utf-8", "replace")
-        if not reply.startswith("OK"):
-            sock.close()
-            if "invalid" in reply.lower():
-                raise StreamRefused("The SHOUTcast server refused the password.")
-            raise StreamingError(f"The SHOUTcast server answered: {reply.strip() or 'nothing'}")
-        sock.sendall(headers)
-        sock.settimeout(None)
-        return sock
     except OSError as error:
         raise StreamingError(f"The SHOUTcast server could not be reached: {error}") from error
+    try:
+        sock.sendall(login)
+        reply = sock.recv(256).decode("utf-8", "replace")
+        if reply.startswith("OK"):
+            sock.sendall(headers)
+            sock.settimeout(None)
+            return sock
+    except OSError as error:
+        with suppress(OSError):
+            sock.close()
+        raise StreamingError(f"The SHOUTcast server could not be reached: {error}") from error
+    with suppress(OSError):
+        sock.close()
+    if "invalid" in reply.lower():
+        raise StreamRefused("The SHOUTcast server refused the password.")
+    raise StreamingError(f"The SHOUTcast server answered: {reply.strip() or 'nothing'}")
 
 
 class StreamConnection:
@@ -357,6 +366,11 @@ class StreamConnection:
                     self._give_up(str(error))
                     return
                 self._say(error.args[0] if error.args else str(error), True)
+            except OSError:
+                if self._stop.is_set():
+                    return
+                # A failed encoder launch is retryable; do not let it kill the watcher.
+                self._say("The stream could not restart its encoder.", True)
 
     def _check_still_moving(self) -> None:
         """On air means audio is moving: a server that stops taking it is off air.

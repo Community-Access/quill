@@ -12,10 +12,10 @@ import os
 import tempfile
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
 
 from quill.core.demo_recording import DemoPlan, DemoRecordingError, MarkerLog, SoundSource, sidecar
 from quill.core.demo_recording_verify import Verification, save_reports
+from quill.core.media.ffmpeg_run import FfmpegRunError, run_ffmpeg_cancellable
 from quill.core.picture_video import (
     PictureVideoPlan,
     ffmetadata,
@@ -26,10 +26,11 @@ from quill.core.picture_video import (
 )
 from quill.core.speech.ffmpeg import find_ffprobe, probe_duration_ms
 from quill.stability.safe_subprocess import run_subprocess_safely
+from quill.stability.task_manager import CancellationToken, CancelledError
 
 
 def make_picture_video(
-    ffmpeg: str, plan: PictureVideoPlan, cancellation: Any = None
+    ffmpeg: str, plan: PictureVideoPlan, cancellation: CancellationToken | None = None
 ) -> Verification:
     validate(plan)
     from PIL import Image
@@ -58,7 +59,22 @@ def make_picture_video(
             command = video_command(
                 ffmpeg, replace(plan, output=partial), picture_size=picture_size, metadata=metadata
             )
-            result = run_subprocess_safely(command, timeout_seconds=max(300.0, duration * 3 + 120))
+            timeout = max(300.0, duration * 3 + 120)
+            if cancellation is None:
+                result = run_subprocess_safely(command, timeout_seconds=timeout)
+            else:
+                try:
+                    result = run_ffmpeg_cancellable(
+                        command, timeout_seconds=timeout, cancelled=cancellation.is_cancelled
+                    )
+                except FfmpegRunError as error:
+                    raise DemoRecordingError(f"The video could not be made: {error}") from error
+                if result is None:
+                    raise CancelledError("Operation cancelled")
+        # The rename is the commit point. A cancellation during encoding or
+        # just after FFmpeg exits must leave any existing destination untouched.
+        if cancellation is not None:
+            cancellation.raise_if_cancelled()
         if result.returncode != 0 or not partial.is_file():
             lines = (result.stderr or "").strip().splitlines()
             raise DemoRecordingError(

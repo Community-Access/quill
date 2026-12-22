@@ -400,6 +400,11 @@ class SpeechHubMixin:
         from quill.ui.ai_transcribe_dialog import AIProgressDialog
 
         wx = self._wx
+        if bool(getattr(self, "_safe_mode", False)):
+            self._announce("Downloading components is disabled in Safe Mode.")
+            if on_done is not None:
+                on_done(False)
+            return
         dest_dir = default_kokoro_model_dir()
         dest_dir.mkdir(parents=True, exist_ok=True)
         model_path = dest_dir / KOKORO_ONNX_MODEL_FILENAME
@@ -425,6 +430,8 @@ class SpeechHubMixin:
                     # _set_status already speaks; a second _announce of the same
                     # text would double-speak it (#728).
                     self._set_status("Kokoro is already installed.")
+                    if on_done is not None:
+                        on_done(True)
                     return
 
         cancel = threading.Event()
@@ -449,14 +456,23 @@ class SpeechHubMixin:
                     cancel=cancel,
                 )
             except Exception:  # noqa: BLE001 - the transfer tells failures once
-                wx.CallAfter(progress.close)
+                wx.CallAfter(_finished, False)
+            else:
+                wx.CallAfter(_finished, not cancel.is_set())
+
+        def _finished(ok: bool) -> None:
+            ok = ok and not cancel.is_set()
+            if on_done is not None or not ok:
+                progress.close()
                 if cancel.is_set():
-                    wx.CallAfter(self._set_status, "Kokoro download cancelled.")
-                return
-            progress.switch_to_ok(
-                "Kokoro is ready. Choose OK to open Manage Voices and select a voice.",
-                on_ok=(lambda: on_done(True)) if on_done else self.choose_read_aloud_configuration,
-            )
+                    self._set_status("Kokoro download cancelled.")
+                if on_done is not None:
+                    on_done(ok)
+            else:
+                progress.switch_to_ok(
+                    "Kokoro is ready. Choose OK to open Manage Voices and select a voice.",
+                    on_ok=self.choose_read_aloud_configuration,
+                )
 
         threading.Thread(  # GATE-40-OK: Kokoro model download worker.
             target=_run, daemon=True

@@ -118,6 +118,7 @@ class GlowUpdateResult:
     message: str
     installed_wheels: list[str] = field(default_factory=list)
     rolled_back: bool = False
+    cancelled: bool = False
 
 
 def installed_glow_version() -> str:
@@ -273,6 +274,8 @@ def download_glow_wheels(
     staging_dir: str | os.PathLike[str],
     timeout: int = 120,
     progress: Callable[[int, int], None] | None = None,
+    *,
+    should_cancel: Callable[[], bool] | None = None,
 ) -> list[Path]:
     """Download every wheel in the manifest into ``staging_dir`` and verify it.
 
@@ -285,7 +288,17 @@ def download_glow_wheels(
     total = len(manifest.wheels)
     for index, wheel in enumerate(manifest.wheels):
         target = staging / wheel.filename
-        download_release_asset(wheel.url, target, timeout=timeout)
+        if should_cancel is None:
+            download_release_asset(wheel.url, target, timeout=timeout)
+        else:
+
+            def check_cancel(_done: int = 0, _total: int = 0) -> None:
+                if should_cancel():
+                    raise InterruptedError("GLOW update cancelled")
+
+            check_cancel()
+            download_release_asset(wheel.url, target, timeout=timeout, progress=check_cancel)
+            check_cancel()
         actual = _sha256_of(target)
         if not hmac.compare_digest(actual, wheel.sha256):
             target.unlink(missing_ok=True)
@@ -354,6 +367,8 @@ def apply_glow_update(
     runner: CommandRunner | None = None,
     timeout: int = 120,
     progress: Callable[[int, int], None] | None = None,
+    should_cancel: Callable[[], bool] | None = None,
+    begin_install: Callable[[], bool] | None = None,
 ) -> GlowUpdateResult:
     """Download, verify, and install a GLOW update, rolling back on failure.
 
@@ -362,14 +377,28 @@ def apply_glow_update(
     runtime is never left in a half-updated state. Returns a result describing
     what happened; the new engine loads only after a restart.
     """
+
+    def cancelled() -> GlowUpdateResult:
+        return GlowUpdateResult(False, manifest.version, "GLOW update cancelled.", cancelled=True)
+
     try:
-        wheels = download_glow_wheels(manifest, staging_dir, timeout=timeout, progress=progress)
+        wheels = download_glow_wheels(
+            manifest, staging_dir, timeout=timeout, progress=progress, should_cancel=should_cancel
+        )
+    except InterruptedError as error:
+        if should_cancel is not None and should_cancel():
+            return cancelled()
+        return GlowUpdateResult(False, manifest.version, f"GLOW update download failed: {error}")
     except (ValueError, URLError, OSError) as error:
         return GlowUpdateResult(
             applied=False,
             version=manifest.version,
             message=f"GLOW update download failed: {error}",
         )
+    if (should_cancel is not None and should_cancel()) or (
+        begin_install is not None and not begin_install()
+    ):
+        return cancelled()
     try:
         install_glow_wheels(wheels, runner=runner)
     except (RuntimeError, ValueError) as error:

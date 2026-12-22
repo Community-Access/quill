@@ -71,12 +71,17 @@ class ConverterAuphonicHistoryMixin:
         def remove(entry: Any) -> None:
             remove_entry(store, entry.uuid)
 
+        dest = self._history_dest()
         chosen = ask_history(
             self,
             load_history(store),
-            refresh=lambda deliver: start_history_refresh(store, self._history_dest(), deliver),
+            refresh=lambda deliver: start_history_refresh(store, dest, deliver),
             open_folder=open_results_folder,
             remove=remove,
+            load_older=lambda offset, deliver: start_load_older(store, dest, offset, deliver),
+            report=lambda entry, deliver: start_report(store, entry, deliver),
+            list_files=start_file_list,
+            save_file=start_file_save,
         )
         if chosen is not None:
             self._download_again(chosen)
@@ -167,7 +172,7 @@ def start_history_refresh(store: Path, dest: Path, deliver: Any) -> None:
         except OSError as error:
             deliver(None, f"Auphonic answered, but the history could not be saved: {error}")
             return
-        deliver(entries, words)
+        deliver(entries, words, len(remote))
 
     def worker() -> None:
         from quill.core.publish.auphonic_account import list_productions
@@ -181,6 +186,148 @@ def start_history_refresh(store: Path, dest: Path, deliver: Any) -> None:
         wx.CallAfter(arrived, list(remote))
 
     threading.Thread(target=worker, daemon=True, name="converter-auphonic-history").start()
+
+
+def start_load_older(store: Path, dest: Path, offset: int, deliver: Any) -> None:
+    """Read the next page of the account's productions (the ones after *offset*).
+
+    ``deliver(entries, words, got)`` runs on the UI thread. Like a Refresh, only
+    the read is off-thread; the merge happens against the file as it is then.
+    """
+    from quill.apps.converter_auphonic import load_token
+
+    token = load_token()
+    if not token:
+        deliver(
+            None, "Loading older productions needs your Auphonic API token, and none is stored."
+        )
+        return
+
+    def worker() -> None:
+        from quill.core.publish.auphonic_account import list_productions
+        from quill.core.publish.auphonic_run import said
+
+        try:
+            remote = list_productions(token, offset=offset)
+        except Exception as error:  # noqa: BLE001 - said in words on the UI thread
+            wx.CallAfter(deliver, None, f"Could not load older productions: {said(error)}")
+            return
+        wx.CallAfter(arrived, list(remote))
+
+    def arrived(remote: list[Any]) -> None:
+        from quill.core.publish.auphonic_history import load_history, merge_remote, save_history
+
+        try:
+            entries = load_history(store)
+            _updated, added = merge_remote(entries, list(remote), dest)
+            if added or _updated:
+                save_history(store, entries)
+        except OSError as error:
+            deliver(None, f"Auphonic answered, but the history could not be saved: {error}")
+            return
+        if not remote:
+            deliver(entries, "There are no older productions.", 0)
+            return
+        noun = "production" if added == 1 else "productions"
+        deliver(
+            entries, f"Loaded {len(remote)} older: {added} {noun} added to the list.", len(remote)
+        )
+
+    threading.Thread(target=worker, daemon=True, name="converter-auphonic-older").start()
+
+
+def start_report(store: Path, entry: Any, deliver: Any) -> None:
+    """Read one production's report; ``deliver(uuid, lines | None, words)`` on the UI thread.
+
+    A finished or failed production's report is kept with its history entry;
+    one still processing is shown but not kept, since it would soon be stale.
+    """
+    from quill.apps.converter_auphonic import load_token
+
+    token = load_token()
+    if not token:
+        deliver(entry.uuid, None, "The report needs your Auphonic API token, and none is stored.")
+        return
+
+    def worker() -> None:
+        from quill.core.publish.auphonic_report import fetch_report
+        from quill.core.publish.auphonic_run import said
+
+        try:
+            report = fetch_report(token, entry.uuid)
+        except Exception as error:  # noqa: BLE001 - said in words on the UI thread
+            wx.CallAfter(deliver, entry.uuid, None, f"Could not read the report: {said(error)}")
+            return
+        wx.CallAfter(arrived, report)
+
+    def arrived(report: Any) -> None:
+        from quill.core.publish.auphonic_history import save_report
+
+        lines = report.lines()
+        if report.status in (2, 3):
+            try:
+                save_report(store, entry.uuid, lines)
+            except OSError:
+                pass  # shown now, just not kept
+        deliver(entry.uuid, lines, "")
+
+    threading.Thread(target=worker, daemon=True, name="converter-auphonic-report").start()
+
+
+def start_file_list(entry: Any, deliver: Any) -> None:
+    """Read which files a production holds; ``deliver(choices | None, words)`` on the UI thread."""
+    from quill.apps.converter_auphonic import load_token
+
+    token = load_token()
+    if not token:
+        deliver(None, "Downloading a file needs your Auphonic API token, and none is stored.")
+        return
+
+    def worker() -> None:
+        from quill.core.publish import auphonic
+        from quill.core.publish.auphonic_report import output_choices
+        from quill.core.publish.auphonic_run import said
+
+        try:
+            status = auphonic.production_status(token, entry.uuid)
+        except Exception as error:  # noqa: BLE001 - said in words on the UI thread
+            wx.CallAfter(deliver, None, f"Could not ask Auphonic: {said(error)}")
+            return
+        choices = output_choices(status.output_files) if status.done else []
+        if not choices:
+            words = (
+                "Auphonic has no files for this production yet."
+                if not status.done
+                else "Auphonic holds no files for this production."
+            )
+            wx.CallAfter(deliver, None, words)
+            return
+        wx.CallAfter(deliver, choices, "")
+
+    threading.Thread(target=worker, daemon=True, name="converter-auphonic-files").start()
+
+
+def start_file_save(choice: Any, target: Path, deliver: Any) -> None:
+    """Download one file to *target* (numbered when taken); ``deliver(path | None, words)``."""
+    from quill.apps.converter_auphonic import load_token
+
+    token = load_token()
+    if not token:
+        deliver(None, "Downloading a file needs your Auphonic API token, and none is stored.")
+        return
+
+    def worker() -> None:
+        from quill.core.publish.auphonic_report import download_one
+        from quill.core.publish.auphonic_run import said
+
+        try:
+            path = download_one(token, choice, target)
+        except Exception as error:  # noqa: BLE001 - said in words on the UI thread
+            wx.CallAfter(deliver, None, f"Could not download {choice.filename}: {said(error)}")
+            return
+        wx.CallAfter(deliver, path, "")
+
+    threading.Thread(target=worker, daemon=True, name="converter-auphonic-file").start()
 
 
 def merge_into_history(store: Path, dest: Path, remote: list[Any]) -> tuple[list[Any], str]:

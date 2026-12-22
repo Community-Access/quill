@@ -1,5 +1,6 @@
-"""Process with Auphonic in Quill Converter: the queue's sound files, post-produced
-online through the person's own Auphonic account.
+"""Process with Auphonic in Quill Converter: the queue's sound files, and whole
+videos (:mod:`quill.core.publish.auphonic_video`), post-produced online through
+the person's own Auphonic account.
 
 The one online exception to the Converter's local-first promise, and an
 explicit one (``docs/planning/QUILL-Converter-Auphonic-Integration-PRD.md``):
@@ -30,6 +31,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -85,7 +87,9 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             return
         paths = [entry for entry, _root in self._entries]
         if not paths:
-            self._show_message_box("Add the sound files to send to the queue first.", _TITLE)
+            self._show_message_box(
+                "Add the sound or video files to send to the queue first.", _TITLE
+            )
             return
         self._run_background_task(
             "Checking the files for Auphonic",
@@ -112,11 +116,18 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             return problem(choices, eligible)
 
         single = details.get(eligible[0]) if len(eligible) == 1 else None
+        # Which of them are videos, uploaded whole: a fact about the queue that the
+        # window, the confirmation and the run all read from the choices.
+        videos = tuple(
+            found.video_input
+            for found in (details.get(path) for path in eligible)
+            if found is not None and found.video_input is not None
+        )
         answer = ask_choices(
             self,
             eligible,
             skipped=len(skipped),
-            initial=self._auphonic_initial(),
+            initial=replace(self._auphonic_initial(), videos=videos),
             token=load_token(),
             check=start_account_check,
             problem=why_not,
@@ -126,6 +137,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             self._set_status("Nothing was sent to Auphonic.")
             return
         choices, token, remember, account = answer
+        choices = replace(choices, videos=videos)
         self._remember_auphonic(choices)
         multitrack = choices.mode == "multitrack"
         # The multitrack editor may have reordered, renamed, removed or added tracks.
@@ -215,6 +227,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             processing=s.auphonic_processing,
             denoise=s.auphonic_denoise,
             output_format=s.auphonic_format,
+            only_mine=s.auphonic_only_mine,
         )
 
     def _remember_auphonic(self, choices: AuphonicChoices) -> None:
@@ -225,6 +238,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
         s.auphonic_mode, s.auphonic_processing = choices.mode, kept
         s.auphonic_preset, s.auphonic_preset_name = choices.preset_uuid, choices.preset_label
         s.auphonic_denoise, s.auphonic_format = choices.denoise, choices.output_format
+        s.auphonic_only_mine = choices.only_mine
         self._remember()
 
     # -- Auphonic Work Waiting --------------------------------------------------------
@@ -328,9 +342,11 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
                 self._note_progress, text, int(fraction * 1000), 1000
             ),
             on_outcome=on_outcome,
+            on_warning=lambda text: wx.CallAfter(self._announce, text, force=True),
             is_cancelled=cancel.is_cancelled,
             check_credits=True,  # #2180: no upload Auphonic would refuse for credits
             history=history_path(),  # Production History (Ctrl+Alt+H) records each one
+            report_fetch=_report_reader(),  # one read of Auphonic's report as each ends (#2183)
         )
         if door:
             runner.waiting_door = door
@@ -410,32 +426,37 @@ def inspect_files(paths: list[Path]) -> tuple[list[Path], list[Skipped], dict[Pa
     """Which queued files may be sent, and what each passes through. No network.
 
     ffprobe answers whether a file holds a moving picture (a cover image does
-    not count) and reads its title, artist, album and chapters; without
-    ffprobe, the extension decides and Auphonic reads the file's own tags.
+    not count), how long it is, and reads its title, artist, album and
+    chapters. A file with a picture is a video and is uploaded whole; its size
+    and length go into the confirmation. Without ffprobe, the extension decides
+    and Auphonic reads the file's own tags.
     """
     from quill.core.audio.media_probe import probe
-    from quill.core.publish.auphonic_plan import ACCEPTED_EXTENSIONS, check_inputs
+    from quill.core.publish.auphonic_plan import check_inputs
+    from quill.core.publish.auphonic_video import VIDEO_INPUT_EXTENSIONS, VideoInput
 
-    found: dict[Path, Any] = {}
-
-    def has_video(path: Path) -> bool:
-        info = probe(path)
-        found[path] = info
-        return any(stream.kind == "video" for stream in info.streams)
-
-    candidates = [p for p in paths if p.suffix.lower() in ACCEPTED_EXTENSIONS]
-    eligible, skipped = check_inputs(paths, has_video=has_video if candidates else None)
+    eligible, skipped = check_inputs(paths, videos=True)
     details: dict[Path, SourceDetails] = {}
     for path in eligible:
-        info = found.get(path)
-        if info is None:
-            continue
+        info = probe(path)
+        pictured = (
+            any(stream.kind == "video" for stream in info.streams)
+            if info.streams
+            else path.suffix.lower() in VIDEO_INPUT_EXTENSIONS
+        )
+        try:
+            size = path.stat().st_size
+        except OSError:
+            size = 0
         tags = info.tags
         details[path] = SourceDetails(
             title=tags.get("title", ""),
             artist=tags.get("artist", ""),
             album=tags.get("album", ""),
             chapters=tuple((chapter.start_s, chapter.title) for chapter in info.chapters),
+            video_input=VideoInput(path, size, info.duration_s if info.duration_s > 0 else None)
+            if pictured
+            else None,
         )
     return eligible, skipped, details
 
@@ -490,3 +511,17 @@ def save_token(token: str) -> bool:
         _log.warning("Could not store the Auphonic token in the credential manager")
         return False
     return True
+
+
+def _report_reader() -> Any:
+    """The report reader for a real run, or ``None`` when the client is a stand-in.
+
+    The reader asks Auphonic itself, so a run driven by a scripted client must
+    not get it: its report would be fetched over a real connection.
+    """
+    from types import ModuleType
+
+    from quill.core.publish import auphonic_run
+    from quill.core.publish.auphonic_report import fetch_report
+
+    return fetch_report if isinstance(auphonic_run._default_client(), ModuleType) else None

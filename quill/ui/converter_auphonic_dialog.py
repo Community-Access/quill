@@ -37,7 +37,6 @@ from typing import Any
 
 import wx
 
-from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_plan import (
     CUSTOM,
     FIELDS,
@@ -48,6 +47,8 @@ from quill.core.publish.auphonic_plan import (
     AuphonicChoices,
     PendingProduction,
 )
+from quill.core.publish.auphonic_preset_filter import only_mine
+from quill.core.publish.auphonic_video import format_rows, list_names
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.converter_auphonic_status import account_status
@@ -59,9 +60,6 @@ CONFIRM_TITLE = "Send to Auphonic?"
 WAITING_TITLE = "Auphonic Work Waiting"
 
 _DEFAULT_PRESET = "Your account's default preset"
-_FORMATS: tuple[tuple[str, str], ...] = (("", "Use the preset's outputs"),) + tuple(
-    OUTPUT_FORMATS.items()
-)
 
 
 class AuphonicDialog(wx.Dialog):
@@ -105,11 +103,12 @@ class AuphonicDialog(wx.Dialog):
 
         root.Add(wx.StaticText(self, label="Files to &send, in queue order:"), 0, wx.ALL, 8)
         self._list = wx.ListBox(
-            self, choices=[path.name for path in files], size=dip_size(self, -1, 110)
+            self, choices=list_names(initial.videos, files), size=dip_size(self, -1, 110)
         )
         set_accessible_name(self._list, "Files to send")
         self._list.SetHelpText(
-            "The sound files that will be sent, in the order they are in the queue. "
+            "The files that will be sent, in the order they are in the queue. A video "
+            "says so, and is uploaded whole, picture and sound. "
             "In a multitrack production each one is a track, in this order; to "
             "change the order, rename or remove tracks, or add files, use Multitrack "
             "Tracks."
@@ -200,8 +199,16 @@ class AuphonicDialog(wx.Dialog):
             "preset you used last time is offered until then."
         )
         self._preset_ids: list[str] = []
-        self._fill_presets([], initial.preset_uuid, initial.preset_label)
         root.Add(self._preset, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        self._only_mine = wx.CheckBox(self, label="Show onl&y my presets")
+        self._only_mine.SetValue(initial.only_mine)
+        self._only_mine.SetHelpText(
+            "When checked, the Preset list leaves out the presets Auphonic supplies and "
+            "shows only the ones you saved. A preset you have already chosen stays in "
+            "the list. It is remembered for next time."
+        )
+        root.Add(self._only_mine, 0, wx.ALL, 8)
+        self._fill_presets([], initial.preset_uuid, initial.preset_label)
 
         self._processing = GroupedRadioBox(
             self,
@@ -236,8 +243,9 @@ class AuphonicDialog(wx.Dialog):
         root.Add(self._denoise, 0, wx.LEFT | wx.RIGHT, 8)
 
         root.Add(wx.StaticText(self, label="Output &format:"), 0, wx.LEFT | wx.TOP, 8)
-        self._format = wx.Choice(self, choices=[label for _key, label in _FORMATS])
-        keys = [key for key, _label in _FORMATS]
+        self._formats = format_rows(initial.videos)
+        self._format = wx.Choice(self, choices=[label for _key, label in self._formats])
+        keys = [key for key, _label in self._formats]
         self._format.SetSelection(
             keys.index(initial.output_format) if initial.output_format in keys else 0
         )
@@ -245,16 +253,18 @@ class AuphonicDialog(wx.Dialog):
         self._format.SetHelpText(
             "The format the results come back in: whatever the preset says, or one "
             "format for every production. A multitrack production saves only the "
-            "final mix."
+            "final mix. With a video in the queue the list also offers the video "
+            "back with its processed sound; any other format returns sound only."
         )
         root.Add(self._format, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         extra_row = wx.BoxSizer(wx.HORIZONTAL)
         self._tags_btn = wx.Button(self, label="Tags, Cover and Chapter &Marks...")
         self._tags_btn.SetHelpText(
-            "Opens a window for an artist and album to tag every production with, a "
-            "cover image to upload with it, and, for one production, its chapter "
-            "marks. Nothing is sent from there."
+            "Opens a window for the programme information every production is sent "
+            "with (author, series, descriptions, episode number, website), a cover "
+            "image to upload with it, and, for one production, its chapter marks. "
+            "Nothing is sent from there."
         )
         self._more_btn = wx.Button(self, label="M&ore Options...")
         self._more_btn.SetHelpText(
@@ -303,6 +313,7 @@ class AuphonicDialog(wx.Dialog):
         self._more_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_more())
         self._tracks_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_tracks())
         self._presets_btn.Bind(wx.EVT_BUTTON, lambda _e: self.edit_presets())
+        self._only_mine.Bind(wx.EVT_CHECKBOX, lambda _e: self.refilter_presets())
         self.Bind(wx.EVT_BUTTON, self._on_review, id=wx.ID_OK)
         self._mode.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
         self._processing.Bind(wx.EVT_RADIOBOX, lambda _e: self._sync())
@@ -357,9 +368,23 @@ class AuphonicDialog(wx.Dialog):
 
         run_presets(self)
 
+    def refilter_presets(self) -> None:
+        """Show or hide Auphonic's own presets in the list; the selection stays."""
+        selected = max(0, self._preset.GetSelection())
+        wanted = self._preset_ids[selected] if selected < len(self._preset_ids) else ""
+        label = self._preset.GetString(selected) if wanted else ""
+        self._fill_presets(self._presets, wanted, label)
+        shown = len(self._preset_ids) - 1
+        if self._presets or self._filter_note:
+            noun = "preset" if shown == 1 else "presets"
+            self._announce(f"{shown} {noun} listed. {self._filter_note}".strip())
+
     def _fill_presets(self, presets: list[Any], wanted: str, wanted_label: str = "") -> None:
         labels = [_DEFAULT_PRESET]
         self._preset_ids = [""]
+        self._filter_note = ""
+        if self._only_mine.GetValue():
+            presets, self._filter_note = only_mine(presets, wanted)
         for preset in presets:
             self._preset_ids.append(str(getattr(preset, "uuid", "")))
             labels.append(str(getattr(preset, "name", "") or getattr(preset, "uuid", "")))
@@ -393,8 +418,9 @@ class AuphonicDialog(wx.Dialog):
             preset_label=self._preset.GetString(index) if uuid else "",
             processing=processing,
             denoise=processing == QUICK_CLEANUP and self._denoise.GetValue(),
-            output_format=_FORMATS[max(0, self._format.GetSelection())][0],
+            output_format=self._formats[max(0, self._format.GetSelection())][0],
             title=self._title.GetValue().strip(),
+            only_mine=self._only_mine.GetValue(),
         )
 
     def _on_review(self, event: Any) -> None:

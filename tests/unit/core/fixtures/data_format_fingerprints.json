@@ -465,6 +465,7 @@
             "auphonic_processing": "str",
             "auphonic_denoise": "bool",
             "auphonic_format": "str",
+            "auphonic_only_mine": "bool",
             "auphonic_beta": "bool"
           }
         },
@@ -472,7 +473,7 @@
         "constant:quill.core.converter_settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "Adds the optional Auphonic beta boolean. Prior readers ignore it and retain existing fields; a save by a prior writer omits the new preference."
+      "note": "2026-12-21: added auphonic_only_mine (bool, default False); older builds ignore the unknown key (from_json keeps known fields only), so no bump."
     },
     "inkwell.settings": {
       "current": 1,

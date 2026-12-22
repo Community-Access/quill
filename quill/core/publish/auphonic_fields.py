@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 
 from quill.core.error_codes import CodedError
 from quill.core.publish import auphonic_options as opt
+from quill.core.publish import auphonic_tracks as tracks_mod
 
 USE_PRESET = "preset"
 SET = "set"
@@ -64,6 +65,9 @@ FIELD_NAMES_STATUS: dict[str, str] = {
     "denoisemethod": "algorithms.json + multitrack page",
     "deverbamount": "algorithms.json",
     "debreathamount": "algorithms.json + multitrack page",
+    "levelerstrength": "algorithms.json + multitrack page (a percent, 0 to 120 here)",
+    "dehum": "algorithms.json + multitrack page (0 is automatic; no off value is sent)",
+    "loudnessmethod": "algorithms.json + multitrack page (never loudnesstype)",
     "a field absent from the body means use the preset's": (
         "UNVERIFIED: read from the API pages, never seen on a live account"
     ),
@@ -144,6 +148,25 @@ def _read_db(key: str) -> Callable[[dict[str, object]], str | None]:
         return "off" if value == -1 else f"{value} decibels"
 
     return read
+
+
+def _read_leveler_strength(algorithms: dict[str, object]) -> str | None:
+    value = algorithms.get("levelerstrength")
+    return None if value is None else f"{value} percent"
+
+
+def _read_hum(algorithms: dict[str, object]) -> str | None:
+    value = algorithms.get("dehum")
+    if value is None:
+        return None
+    return "automatic" if value == 0 else f"{value} hertz"
+
+
+def _read_loudness_method(algorithms: dict[str, object]) -> str | None:
+    value = algorithms.get("loudnessmethod")
+    if value is None:
+        return None
+    return next((w for k, w in tracks_mod.LOUDNESS_METHODS if k == value), str(value)).lower()
 
 
 def _short(words: str) -> str:
@@ -236,6 +259,43 @@ FIELDS: tuple[FieldDef, ...] = (
         _read_db("debreathamount"),
         "How much of the breathing Auphonic softens; needs a noise method that supports it.",
     ),
+    FieldDef(
+        "leveler_strength",
+        "Leveler strength",
+        TRACK,
+        tuple((v, f"{v} percent") for v in tracks_mod.LEVELER_STRENGTHS),
+        None,
+        lambda v: {"levelerstrength": v},
+        _read_leveler_strength,
+        "How strongly the leveler evens out loud and quiet parts, in percent. It only "
+        "matters while the leveler is on.",
+    ),
+    FieldDef(
+        "loudness_method",
+        "Loudness measurement",
+        MASTER,
+        tracks_mod.LOUDNESS_METHODS,
+        None,
+        lambda v: {"loudnessmethod": v},
+        _read_loudness_method,
+        "How loudness is measured for the target: as program loudness, as dialogue "
+        "loudness, or as RMS (the way audiobook retailers measure).",
+    ),
+    FieldDef(
+        "hum",
+        "Hum reduction",
+        TRACK,
+        (
+            (0, "Automatic"),
+            (50, "50 hertz mains hum"),
+            (60, "60 hertz mains hum"),
+        ),
+        None,
+        lambda v: {"dehum": v},
+        _read_hum,
+        "Takes out the steady mains hum and its overtones: let Auphonic find it, or "
+        "say it is 50 hertz (Europe) or 60 hertz (the Americas).",
+    ),
 )
 _BY_KEY = {item.key: item for item in FIELDS}
 
@@ -293,6 +353,8 @@ class FieldPlan:
                     found.append(f"{item.label} has no off; choose a value or use the preset's.")
             else:
                 found.append(f"{item.label}: unknown choice {choice.source!r}.")
+        if self.choice("leveler_strength").source == SET and self.choice("leveler").source == OFF:
+            found.append("Leveler strength needs the leveler on, not off.")
         noise = self.choice("noise")
         method = self.choice("noise_method")
         if method.source == SET and noise.source == OFF:

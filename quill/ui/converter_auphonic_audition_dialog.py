@@ -12,8 +12,11 @@ in its own window or phase, none of them silent:
    (all or nothing), then uploaded, processed and downloaded; a read-only status
    says where it is, and Stop gives up before the production starts or waits no
    longer after it has. Progress is announced at most every fifteen seconds.
-3. **The same window** -- once the WAV is back, Play and Stop play it with the
-   system's sound player and Return to Settings closes the window. Closing
+3. **The same window** -- once the WAV is back, Play, Pause, Back, Forward and
+   Stop play it through the family's shared audio engine (the one the Media
+   Player uses); Back and Forward move ten seconds. Where no engine can start,
+   Play and Stop fall back to the system's sound player and Pause, Back and
+   Forward are dimmed, and the status says so. Return to Settings closes the window. Closing
    deletes the temporary WAV. Returning to the settings does **not** send the
    full production: that is the ordinary Review and its own confirmation, which
    asks again and uses credit again.
@@ -38,6 +41,7 @@ from quill.core.publish import auphonic_audition as audition_core
 from quill.core.publish.auphonic_plan import MULTITRACK, AuphonicChoices, problem
 from quill.core.publish.auphonic_run import SAVED, Outcome
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.audio.audio_engine import create_engine
 from quill.ui.converter_auphonic_actions import start_audition
 from quill.ui.converter_auphonic_consent_dialog import consent
 from quill.ui.dialog_contract import apply_modal_ids
@@ -80,6 +84,7 @@ class AuphonicAuditionDialog(wx.Dialog):
         stop_playing: Callable[[], None] = stop_wav,
         clock: Callable[[], float] = time.monotonic,
         out_dir: Path | None = None,
+        engine_factory: Callable[..., Any] = create_engine,
     ) -> None:
         super().__init__(
             parent,
@@ -101,6 +106,9 @@ class AuphonicAuditionDialog(wx.Dialog):
         self._cancel = CancelToken()
         self._running = False
         self._playing = False
+        self._paused = False
+        self._engine: Any = None
+        self._engine_factory = engine_factory
         self._wav: Path | None = None
         self._last_said = -ANNOUNCE_EVERY_SECONDS
         self._outcome: Outcome | None = None
@@ -131,7 +139,22 @@ class AuphonicAuditionDialog(wx.Dialog):
             "at Auphonic keeps going there and still uses credit). Once it is ready, stops "
             "the sound."
         )
+        self._pause_btn = wx.Button(self, label="Pa&use")
+        self._pause_btn.SetHelpText(
+            "Pauses the audition where it is. Play carries on from the same place."
+        )
+        self._back_btn = wx.Button(self, label="&Back 10 Seconds")
+        self._back_btn.SetHelpText(
+            "Moves the audition ten seconds earlier, or to its start. The new place is spoken."
+        )
+        self._forward_btn = wx.Button(self, label="&Forward 10 Seconds")
+        self._forward_btn.SetHelpText(
+            "Moves the audition ten seconds later, or to its end. The new place is spoken."
+        )
         row.Add(self._play_btn, 0, wx.RIGHT, 6)
+        row.Add(self._pause_btn, 0, wx.RIGHT, 6)
+        row.Add(self._back_btn, 0, wx.RIGHT, 6)
+        row.Add(self._forward_btn, 0, wx.RIGHT, 6)
         row.Add(self._stop_btn, 0)
         root.Add(row, 0, wx.ALL, 8)
         # The window's way out: no access key (Enter and Escape already serve it).
@@ -146,9 +169,13 @@ class AuphonicAuditionDialog(wx.Dialog):
         self.SetSizerAndFit(root)
         self._play_btn.Bind(wx.EVT_BUTTON, lambda _e: self.play())
         self._stop_btn.Bind(wx.EVT_BUTTON, lambda _e: self.stop())
+        self._pause_btn.Bind(wx.EVT_BUTTON, lambda _e: self.pause())
+        self._back_btn.Bind(wx.EVT_BUTTON, lambda _e: self.seek(-audition_core.SEEK_STEP_MS))
+        self._forward_btn.Bind(wx.EVT_BUTTON, lambda _e: self.seek(audition_core.SEEK_STEP_MS))
         self.Bind(wx.EVT_CLOSE, self._on_close)
         self.Bind(wx.EVT_BUTTON, self._on_return, id=wx.ID_CANCEL)
-        self._play_btn.Enable(False)
+        for button in (self._play_btn, self._pause_btn, self._back_btn, self._forward_btn):
+            button.Enable(False)
         self._status.SetFocus()
 
     # -- the run -----------------------------------------------------------------------------
@@ -192,6 +219,7 @@ class AuphonicAuditionDialog(wx.Dialog):
         if outcome.state == SAVED and wav is not None:
             self._wav = wav
             self._play_btn.Enable(True)
+            self._open_engine(wav)
             self._announce("The audition is ready. Press Play to hear it.")
             self._play_btn.SetFocus()
         else:
@@ -199,8 +227,49 @@ class AuphonicAuditionDialog(wx.Dialog):
 
     # -- playing -----------------------------------------------------------------------------
 
+    def _open_engine(self, wav: Path) -> None:
+        """Load the result into the shared audio engine, when one can start.
+
+        Without one the window keeps the old Play and Stop and dims the rest,
+        and says so, rather than showing buttons that do nothing.
+        """
+        try:
+            engine = self._engine_factory(
+                self,
+                on_loaded=lambda _ms: None,
+                on_finished=self._on_play_finished,
+                on_error=lambda text: self._announce(f"Could not play the audition: {text}"),
+            )
+            if engine is not None and not engine.load(str(wav)):
+                engine.close()
+                engine = None
+        except Exception:  # noqa: BLE001 - no media backend; the fallback still plays
+            engine = None
+        self._engine = engine
+        for button in (self._pause_btn, self._back_btn, self._forward_btn):
+            button.Enable(engine is not None)
+        if engine is None:
+            self._status.SetValue(
+                self._status.GetValue()
+                + " Pause and seek are not available: no audio engine could start."
+            )
+
+    def _on_play_finished(self) -> None:
+        self._playing = self._paused = False
+        if self:
+            self._announce("The audition has finished.")
+
     def play(self) -> None:
+        """Play from the start, or carry on from where Pause left it."""
         if self._wav is None:
+            return
+        if self._engine is not None:
+            try:
+                self._engine.play()
+            except Exception as error:  # noqa: BLE001 - the backend failed under us
+                self._announce(f"Could not play the audition: {error}")
+                return
+            self._playing, self._paused = True, False
             return
         try:
             self._play(self._wav)
@@ -208,6 +277,31 @@ class AuphonicAuditionDialog(wx.Dialog):
             self._announce(f"Could not play the audition: {error}")
             return
         self._playing = True
+
+    def pause(self) -> None:
+        """Hold the audition where it is; Play carries on."""
+        if self._engine is None or not self._playing:
+            return
+        self._engine.pause()
+        self._playing, self._paused = False, True
+        self._announce(self._place("Paused at"))
+
+    def seek(self, delta_ms: int) -> None:
+        """Move the playhead by *delta_ms* (negative is earlier), staying paused or playing."""
+        if self._engine is None:
+            return
+        length = int(self._engine.length_ms() or 0)
+        target = audition_core.seek_target(int(self._engine.position_ms()), length, delta_ms)
+        self._engine.seek(target)
+        self._announce(self._place("At", target, length))
+
+    def _place(self, lead: str, position: int | None = None, length: int | None = None) -> str:
+        if position is None:
+            position = int(self._engine.position_ms())
+        if length is None:
+            length = int(self._engine.length_ms() or 0)
+        words = f"{lead} {audition_core.clock_words(position)}"
+        return f"{words} of {audition_core.clock_words(length)}." if length > 0 else f"{words}."
 
     def stop(self) -> None:
         """Give up while running; stop the sound once it is ready."""
@@ -217,9 +311,12 @@ class AuphonicAuditionDialog(wx.Dialog):
                 "Stopping the audition. A production already started at Auphonic keeps going there."
             )
             return
-        if self._playing:
-            self._stop_playing()
-            self._playing = False
+        if self._playing or self._paused:
+            if self._engine is not None:
+                self._engine.stop()
+            else:
+                self._stop_playing()
+            self._playing = self._paused = False
             self._announce("Stopped.")
 
     # -- leaving -----------------------------------------------------------------------------
@@ -239,12 +336,19 @@ class AuphonicAuditionDialog(wx.Dialog):
 
     def _cleanup(self) -> None:
         """Stop the sound and delete the temporary result (never the person's files)."""
-        if self._playing:
+        engine, self._engine = self._engine, None
+        if engine is not None:
+            try:
+                engine.stop()
+                engine.close()
+            except Exception:  # noqa: BLE001 - nothing to stop
+                pass
+        elif self._playing:
             try:
                 self._stop_playing()
             except Exception:  # noqa: BLE001 - nothing to stop
                 pass
-            self._playing = False
+        self._playing = self._paused = False
         if self._owns_dir:
             shutil.rmtree(self._out_dir, ignore_errors=True)
 
