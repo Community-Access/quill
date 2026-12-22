@@ -99,6 +99,6 @@ def recover_unread_file(
     store.favorites[:] = on_disk.favorites
     store.folders[:] = on_disk.folders
     # The unread store could not know existing pins/hidden rows. Preserve the disk overlay.
-    store.presentation = on_disk.presentation
+    store.views = on_disk.views
     store.read_failed = False
     return True

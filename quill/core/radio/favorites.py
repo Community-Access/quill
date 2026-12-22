@@ -15,10 +15,10 @@ from __future__ import annotations
 import json
 import logging
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from quill.core.arrange_presentation import Presentation
+from quill.core.arrange_presentation import NamedView, Presentation, ViewCollection
 from quill.core.audio_enhance import clamp_eq_gain
 from quill.core.radio.models import RadioStation
 from quill.core.radio.natural_order import natural_key
@@ -168,7 +168,15 @@ class RadioFavoritesStore:
     #: store would wipe every favorite, so :func:`save_favorites` reads again
     #: first and keeps what is on disk.
     read_failed: bool = False
-    presentation: Presentation = field(default_factory=Presentation)
+    views: ViewCollection = field(default_factory=ViewCollection)
+
+    @property
+    def presentation(self) -> Presentation:
+        return self.views.active.presentation
+
+    @presentation.setter
+    def presentation(self, value: Presentation) -> None:
+        self.views = replace(self.views, active=replace(self.views.active, presentation=value))
 
     def find(self, key: str) -> FavoriteStation | None:
         for favorite in self.favorites:
@@ -210,7 +218,7 @@ class RadioFavoritesStore:
         """
         count = len(self.favorites)
         self.favorites = []
-        self.presentation = Presentation()
+        self.views = ViewCollection()
         return count
 
     def move(self, key: str, *, delta: int) -> bool:
@@ -567,7 +575,11 @@ def _parse_favorites(raw: object) -> RadioFavoritesStore:
     entries = raw.get("favorites") if isinstance(raw, dict) else None
     store = RadioFavoritesStore()
     if isinstance(raw, dict):
-        store.presentation = Presentation.read(raw.get("arrangement"))
+        store.views = (
+            ViewCollection.read(raw.get("arrangement_views"))
+            if "arrangement_views" in raw
+            else ViewCollection(NamedView(Presentation.read(raw.get("arrangement"))))
+        )
         raw_folders = raw.get("folders")
         for path in raw_folders if isinstance(raw_folders, list) else []:
             if isinstance(path, str) and path.strip():
@@ -642,6 +654,7 @@ def _payload(store: RadioFavoritesStore) -> dict:
     return {
         "folders": list(store.folders),
         "arrangement": store.presentation.write(),
+        "arrangement_views": store.views.write(),
         "favorites": [
             {
                 "station": favorite.station.to_dict(),

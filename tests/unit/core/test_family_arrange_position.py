@@ -135,3 +135,28 @@ def test_player_named_views_roundtrip_labels_and_migrate_old_format(tmp_path):
     legacy = restore_views({"pinned": [keys[0]]}, fresh, keys)
     assert legacy.active.presentation.rows.pinned == (str(id(fresh[0])),)
     assert "one.mp3" not in str(raw)
+
+
+def test_radio_named_views_preserve_station_metadata_and_roundtrip(tmp_path):
+    from dataclasses import replace
+
+    from quill.core.radio.favorites import load_favorites, save_favorites
+
+    store = RadioFavoritesStore()
+    store.add(RadioStation("Station A", "a"))
+    store.add(RadioStation("Station B", "b"))
+    view = store.views.active.rename("b", "My station")
+    store.views = replace(
+        store.views, active=replace(view, presentation=view.presentation.toggle_pin("b"))
+    ).save("Morning")
+    save_favorites(tmp_path, store)
+    fresh = load_favorites(tmp_path)
+    assert fresh.views == store.views
+    assert fresh.arranged_favorites()[0].key == "b"
+    assert fresh.find("b").display_label == "Station B"
+    assert (
+        fresh.views
+        .restore("Morning")
+        .active.label("b", fresh.find("b").display_label)
+        .startswith("My station")
+    )

@@ -7,8 +7,11 @@ contract is unchanged.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import wx
 
+from quill.core.arrange_presentation import NamedView
 from quill.core.list_follow import land
 from quill.core.radio.row_marks import RowMarks
 from quill.ui.radio import dial_tuning_ui, favorites_first_task, favorites_marks
@@ -70,7 +73,7 @@ class RadioFavoritesTreeMixin:
         store, sort = self._radio_favorites, self._radio_history.favorites_sort
         folder_sorts = self._radio_history.folder_sort_orders
         marks = getattr(self, "_favorite_marks", None)
-        show_hidden = getattr(self, "_show_hidden_favorites", False)
+        show_hidden = store.views.active.show_hidden
         favorites = store.arranged_favorites(sort, folder_sorts, show_hidden=show_hidden)
         shape = (
             list(store.folders_in_display_order(sort)),
@@ -81,7 +84,7 @@ class RadioFavoritesTreeMixin:
                     favorites_marks.label_for(
                         marks,
                         f.key,
-                        store.presentation.label(f.key, f.display_label, show_hidden=show_hidden),
+                        store.views.active.label(f.key, f.display_label),
                     ),
                 )
                 for f in favorites
@@ -123,9 +126,7 @@ class RadioFavoritesTreeMixin:
             label = favorites_marks.label_for(
                 getattr(self, "_favorite_marks", None),
                 favorite.key,
-                store.presentation.label(
-                    favorite.key, favorite.display_label, show_hidden=show_hidden
-                ),
+                store.views.active.label(favorite.key, favorite.display_label),
             )
             item = tree.AppendItem(folder_item(favorite.folder), label)
             tree.SetItemData(item, ("station", favorite.key))
@@ -255,7 +256,7 @@ class RadioFavoritesTreeMixin:
             return
         store = self._radio_favorites
         if store.presentation.rows.pinned or store.presentation.hidden:
-            show_hidden = getattr(self, "_show_hidden_favorites", False)
+            show_hidden = store.views.active.show_hidden
             rows = store.arrange_band(favorite.key, show_hidden=show_hidden)
             if favorite.key not in rows:
                 self._announce("The folder changed. Choose the station again.")
@@ -305,7 +306,7 @@ class RadioFavoritesTreeMixin:
             self._announce("Select a station to move it.")
             return
         store = self._radio_favorites
-        show_hidden = getattr(self, "_show_hidden_favorites", False)
+        show_hidden = store.views.active.show_hidden
         use_overlay = bool(store.presentation.rows.pinned or store.presentation.hidden)
         rows = (
             store.arrange_band(favorite.key, show_hidden=show_hidden)
@@ -376,12 +377,103 @@ class RadioFavoritesTreeMixin:
         self._reload_favorites_tree(keep_key=favorite.key)
         self._announce("Hidden from Favorites." if hidden else "Restored to Favorites.")
 
+    def _apply_favorites_view(self, views, said: str, *, keep_key: str | None = None) -> None:
+        store = self._radio_favorites
+        if store.read_failed:
+            self._announce("Favorites must load before changing the arrangement.")
+            return
+        store.views = views
+        self._save_radio_favorites()
+        self._reload_favorites_tree(keep_key=keep_key)
+        self._announce(said)
+
     def _toggle_show_hidden_favorites(self) -> None:
-        self._show_hidden_favorites = not getattr(self, "_show_hidden_favorites", False)
-        self._reload_favorites_tree()
-        count = len(self._radio_favorites.presentation.hidden)
-        self._announce(
-            f"{count} hidden station(s) {'shown' if self._show_hidden_favorites else 'hidden'}."
+        store = self._radio_favorites
+        view = store.views.active
+        view = replace(view, show_hidden=not view.show_hidden)
+        self._apply_favorites_view(
+            replace(store.views, active=view),
+            "Showing hidden stations." if view.show_hidden else "Hidden stations not shown.",
+        )
+
+    def _rename_favorite_in_view(self) -> None:
+        store = self._radio_favorites
+        favorite = self._selected_favorite()
+        if favorite is None or store.read_failed:
+            self._announce("Select a loaded favorite first.")
+            return
+        before = store.views
+        with wx.TextEntryDialog(
+            self.frame,
+            "Name in this view (blank restores original):",
+            "Station Display Name",
+            value=dict(before.active.names).get(favorite.key, favorite.display_label),
+        ) as dialog:
+            if self._show_modal_dialog(dialog, "Station Display Name") != wx.ID_OK:
+                return
+            name = dialog.GetValue()
+        if (
+            store is not self._radio_favorites
+            or store.views != before
+            or store.find(favorite.key) is None
+        ):
+            self._announce("Favorites changed. Choose the station again.")
+            return
+        self._apply_favorites_view(
+            replace(before, active=before.active.rename(favorite.key, name)),
+            "Display name updated.",
+            keep_key=favorite.key,
+        )
+
+    def _save_favorites_view(self) -> None:
+        store = self._radio_favorites
+        before = store.views
+        with wx.TextEntryDialog(self.frame, "Name this favorites view:", "Save View") as dialog:
+            if self._show_modal_dialog(dialog, "Save View") != wx.ID_OK:
+                return
+            name = dialog.GetValue().strip()
+        if not name:
+            return
+        if any(key.casefold() == name.casefold() for key, _ in before.saved):
+            with wx.MessageDialog(
+                self.frame,
+                "Replace that saved view?",
+                "Replace View",
+                style=wx.YES_NO | wx.NO_DEFAULT,
+            ) as dialog:
+                if self._show_modal_dialog(dialog, "Replace View") != wx.ID_YES:
+                    return
+        if store is not self._radio_favorites or store.views != before:
+            self._announce("Favorites changed. Try again.")
+            return
+        self._apply_favorites_view(before.save(name), "View saved.")
+
+    def _switch_favorites_view(self) -> None:
+        store = self._radio_favorites
+        before = store.views
+        names = [name for name, _ in before.saved]
+        if not names:
+            self._announce("No saved views yet.")
+            return
+        with wx.SingleChoiceDialog(
+            self.frame, "Choose a favorites view:", "Switch View", names
+        ) as dialog:
+            if self._show_modal_dialog(dialog, "Switch View") != wx.ID_OK:
+                return
+            index = dialog.GetSelection()
+        if (
+            store is not self._radio_favorites
+            or store.views != before
+            or not 0 <= index < len(names)
+        ):
+            self._announce("Favorites changed. Try again.")
+            return
+        self._apply_favorites_view(before.restore(names[index]), "View restored.")
+
+    def _reset_favorites_view(self) -> None:
+        store = self._radio_favorites
+        self._apply_favorites_view(
+            replace(store.views, active=NamedView()), "Default view restored. Saved views retained."
         )
 
     def _force_favorites_manual_order(self) -> None:
@@ -444,6 +536,7 @@ class RadioFavoritesTreeMixin:
                     self._toggle_favorite_hidden,
                 ),
                 ("Show or Hide Hidden Stations", self._toggle_show_hidden_favorites),
+                ("Station Display Name...", self._rename_favorite_in_view),
                 # "F&older"/"Fold&er": Move to Folder and New Folder both said
                 # &o, so one of the pair silently never answered its key.
                 ("Move to F&older...", self._on_tree_move_to_folder),
