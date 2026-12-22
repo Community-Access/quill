@@ -12,6 +12,11 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 The Favorites tree offers Move to Position: top, bottom or a number. Cancel leaves it in place.
 
+### Favorites presentation and shared Lineups safety (2026-12-22)
+
+- Favorite pins stay within their folder; hidden stations can be revealed and restored without deleting them. Exports retain all stations.
+- Lineups rejects stale numbered movement choices and shares the single-row move calculation.
+
 ### Send a recording to Quill Converter for Auphonic (2026-12-21)
 
 - Added **Process with Auphonic in Quill Converter...** (Alt+Shift+Q) to the

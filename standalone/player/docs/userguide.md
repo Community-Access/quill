@@ -192,6 +192,12 @@ Changing it:
 The Applications key (or Shift+F10) on a row opens a short menu: Play, File
 Info, Show in Folder and Remove.
 
+### Customize the Playlist view
+
+Choose **Pin or Unpin in View** or **Hide or Restore in View** from a selected row's context menu. Pins and hiding affect the view only: they do not change the playing order or remove tracks from the saved playlist. Enter still plays the exact selected track. Use **Playlist > Show or Hide Hidden Items** to restore even an entirely hidden list.
+
+Clear pins and restore hidden items before moving rows within the actual playback order, then use **Playlist > Move to Position**. When opening a saved local playlist with distinct tracks, its exact arrangement is remembered; streaming, repeated tracks, and changed or unsaved playlists are session-only. Saving an M3U8 includes the normal playlist, not its view preferences.
+
 ### The play order: Shuffle, Repeat and Stop After Current
 
 - **R** turns **Shuffle** on and off. Shuffle plays every row once, in a random

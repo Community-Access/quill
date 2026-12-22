@@ -3889,6 +3889,12 @@ menu shows the one you are using as checked.
 **View > Expand All Folders** (Ctrl+Alt+E) and **View > Collapse All
 Folders** (Ctrl+Alt+Shift+E) open or close every folder at once.
 
+### Pins, hidden favorites and numbered moves
+
+In the Favorites tree, open the context menu on a station and select **Move to Position**, **Pin to Top** or **Unpin**, or **Hide from Favorites** or **Restore Hidden Station**. Pins stay at the beginning of their own folder, not the entire tree. Moving within the pinned band preserves the normal sort. **View > Show or Hide Hidden Stations** reveals hidden favorites, even if every station was hidden. A hidden station is not deleted, and exporting favorites still exports all stations. These preferences survive a restart.
+
+The existing **Arrange > Move to Position** in Lineups also checks that the selected lineup and rows still match when the position dialog closes, so it does not move a newly selected item unexpectedly.
+
 ### Playing a favorite without the list
 
 Once you have a handful of favorites, you can start them without arrowing at
