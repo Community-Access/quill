@@ -88,22 +88,32 @@ def test_engine_preference_is_isolated_by_app_data_directory(tmp_path: Path) -> 
     quill_dir = tmp_path / "quill"
     lite_dir = tmp_path / "lite"
 
-    set_active(reg, "copilot", data_dir=lite_dir)
+    set_active(reg, "openai_agents", data_dir=lite_dir)
 
-    assert preferred_harness_id(data_dir=lite_dir) == "copilot"
+    assert preferred_harness_id(data_dir=lite_dir) == "openai_agents"
     assert preferred_harness_id(data_dir=quill_dir) == AUTO
     assert preferred_harness_id() == AUTO
 
 
-def test_set_active_unavailable_persists_but_does_not_run() -> None:
+def test_set_active_unavailable_is_refused_and_writes_nothing(tmp_path: Path) -> None:
+    # #4711 B11: a refusal changes nothing. The previous choice stands and the
+    # preference file is byte-for-byte what it was.
     reg = _registry()
+    set_active(reg, "openai_agents")
+    choice = tmp_path / "ai" / "active-harness.json"
+    before = choice.read_bytes()
     target = set_active(reg, "copilot")
-    # Preference is saved (so the UI can offer onboarding) but it is not "active":
-    # the running engine falls back to the first available (Native).
-    assert preferred_harness_id() == "copilot"
     assert target.available is False
     assert target.active is False
-    assert active_target(reg).harness_id == "native"
+    assert choice.read_bytes() == before
+    assert preferred_harness_id() == "openai_agents"
+    assert active_target(reg).harness_id == "openai_agents"
+
+
+def test_refusal_on_a_fresh_install_creates_no_file(tmp_path: Path) -> None:
+    set_active(_registry(), "copilot")
+    assert not (tmp_path / "ai" / "active-harness.json").exists()
+    assert preferred_harness_id() == AUTO
 
 
 def test_set_active_rejects_unknown_engine() -> None:

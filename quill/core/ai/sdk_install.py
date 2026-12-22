@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.error_codes import CodedError
+from quill.stability.safe_mode import should_enable_safe_mode
 
 __all__ = [
     "PackInstall",
@@ -318,7 +319,8 @@ def install_pack(
     spec = PACK_INSTALLS.get(pack_id)
     if spec is None:
         raise PackInstallError(f"Unknown SDK pack: {pack_id!r}.")
-    if os.environ.get("QUILL_SAFE_MODE") == "1":
+    # Both Safe Mode switches, the flag as well as the variable (#4711 B11).
+    if should_enable_safe_mode(sys.argv, os.environ):
         raise PackInstallError("Installing AI engines is disabled in Safe Mode.")
     if not install_supported():
         raise PackInstallError(
