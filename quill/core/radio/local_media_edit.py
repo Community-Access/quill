@@ -90,6 +90,12 @@ def move_to[T](
     rows = normalize(selected, len(items))
     if not rows:
         return list(items), []
+    if len(rows) == 1:
+        from quill.core.arrange import arrange
+
+        target = max(0, min(int(position), len(items) - 1))
+        plan = arrange(tuple(str(index) for index in range(len(items))), str(rows[0]), target + 1)
+        return [items[int(index)] for index in plan.order], [target]
     chosen = set(rows)
     block = [items[index] for index in rows]
     rest = [item for index, item in enumerate(items) if index not in chosen]

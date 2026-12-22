@@ -46,7 +46,8 @@ class LineupsArrangePlayMixin(LineupsCommandBase):
             lineup = self._need_lineup()
             if lineup is None:
                 return
-            count = len(self._book.lineups)
+            before = tuple(item.id for item in self._book.lineups)
+            count = len(before)
             number = dialogs.ask_number(
                 self._lineups_host,
                 self._win,
@@ -57,10 +58,24 @@ class LineupsArrangePlayMixin(LineupsCommandBase):
                 high=max(1, count),
             )
             if number is not None:
+                current = self.current_lineup()
+                if (
+                    current is None
+                    or current.id != lineup.id
+                    or tuple(item.id for item in self._book.lineups) != before
+                ):
+                    self._say("The lineups changed. Choose the lineup again.")
+                    return
                 self._move_lineup(lineup, to=number - 1)
             return
         if not visible:
             return
+        before = tuple(visible)
+        found = self._need_items()
+        if found is None:
+            return
+        lineup, chosen = found
+        chosen = tuple(chosen)
         number = dialogs.ask_number(
             self._lineups_host,
             self._win,
@@ -71,6 +86,15 @@ class LineupsArrangePlayMixin(LineupsCommandBase):
             high=len(visible),
         )
         if number is not None:
+            current = self._need_items()
+            if (
+                current is None
+                or current[0].id != lineup.id
+                or tuple(current[1]) != chosen
+                or tuple(self.visible_refs()) != before
+            ):
+                self._say("The lineup changed. Choose the items again.")
+                return
             self._move("to", position=number - 1)
 
     def _move_lineup(self, lineup: Lineup, *, delta: int = 0, to: int | None = None) -> None:
