@@ -88,7 +88,7 @@ class WeatherMixin(
         menu.Append(quick_id, "&Quick Weather\tCtrl+Shift+Q")
         menu.Append(alerts_id, "Active &Alerts...\tCtrl+Shift+Alt+A")
         browse_alerts_id = wx.NewIdRef()
-        menu.Append(browse_alerts_id, "&Browse Weather Alerts...")
+        menu.Append(browse_alerts_id, "Browse Weather Alerts...")
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self.open_weather_alert_browser(), id=browse_alerts_id
         )

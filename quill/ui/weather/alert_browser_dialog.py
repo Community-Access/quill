@@ -70,17 +70,17 @@ class AlertBrowserDialog:
         self._tasks = surface_tasks(task_manager, lambda: self.dialog)
         root = wx.BoxSizer(wx.VERTICAL)
 
-        def labeled(label: str, control: Any, *, stretch: int = 0) -> None:
-            root.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        def add_control(label: str, control: Any, *, stretch: int = 0) -> None:
             set_accessible_name(control, label.replace("&", ""))
             root.Add(control, stretch, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
+        root.Add(wx.StaticText(dialog, label="&Scope"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._scope = wx.Choice(dialog, choices=_SCOPES)
         self._scope.SetSelection(_SCOPE_NWS)
         self._scope.SetHelpText(
             "Choose an authority, country, or location search. Then select Load Alerts."
         )
-        labeled("&Scope", self._scope)
+        add_control("&Scope", self._scope)
         self._input_label = wx.StaticText(dialog, label="State code or &place")
         root.Add(self._input_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._input = wx.TextCtrl(dialog, style=wx.TE_PROCESS_ENTER)
@@ -106,38 +106,54 @@ class AlertBrowserDialog:
         load = wx.Button(dialog, label="&Load Alerts")
         load.SetHelpText("Check the selected scope and report when and where the data was checked.")
         root.Add(load, 0, wx.LEFT | wx.BOTTOM, 8)
+        root.Add(wx.StaticText(dialog, label="Check &status"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._status = wx.TextCtrl(dialog, style=wx.TE_READONLY)
         self._status.SetHelpText(
             "Read the source, checked time, matching count, and any coverage or provider problem."
         )
-        labeled("Check &status", self._status)
+        add_control("Check &status", self._status)
         self._status.ChangeValue("Choose a scope and select Load Alerts.")
+        root.Add(wx.StaticText(dialog, label="Se&verity"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._severity = wx.Choice(dialog, choices=_SEVERITIES)
         severity = self._defaults.alert_browser_severity
         self._severity.SetSelection(_SEVERITIES.index(severity) if severity else 0)
         self._severity.SetHelpText("Show alerts at the selected severity, or keep every severity.")
-        labeled("Se&verity", self._severity)
+        add_control("Se&verity", self._severity)
+        root.Add(
+            wx.StaticText(dialog, label="&Filter by hazard, area or issuer"),
+            0,
+            wx.LEFT | wx.RIGHT | wx.TOP,
+            8,
+        )
         self._filter = wx.TextCtrl(dialog, style=wx.TE_PROCESS_ENTER)
         self._filter.SetMaxLength(160)
         self._filter.ChangeValue(self._defaults.alert_browser_filter)
         self._filter.SetHelpText("Match words in the hazard, headline, area or issuing authority.")
-        labeled("&Filter by hazard, area or issuer", self._filter)
+        add_control("&Filter by hazard, area or issuer", self._filter)
 
+        root.Add(wx.StaticText(dialog, label="&Hazard type"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._hazards = wx.Choice(dialog, choices=["All hazards"])
         self._hazards.SetSelection(0)
         self._hazards.SetHelpText("Limit results to a hazard category or an official event type.")
-        labeled("&Hazard type", self._hazards)
+        add_control("&Hazard type", self._hazards)
+        root.Add(wx.StaticText(dialog, label="&Results"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._rows = wx.ListBox(dialog)
         self._rows.SetHelpText("Use the arrow keys to select an alert. Enter opens the full alert.")
-        labeled("&Results", self._rows, stretch=1)
+        add_control("&Results", self._rows, stretch=1)
 
+        root.Add(
+            wx.StaticText(dialog, label="Selected alert s&ummary"),
+            0,
+            wx.LEFT | wx.RIGHT | wx.TOP,
+            8,
+        )
         self._preview = wx.TextCtrl(dialog, style=reading_box.style(wx))
         self._preview.SetMinSize((-1, dialog.FromDIP(95)))
         self._preview.SetHelpText(
             "Read the selected alert's headline and affected area. "
             "Open Full Alert has the instructions."
         )
-        labeled("Selected alert s&ummary", self._preview)
+        add_control("Selected alert s&ummary", self._preview)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self._open = wx.Button(dialog, label="&Open Full Alert")
         self._open.Disable()

@@ -2,19 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +33,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +51,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,14 +84,10 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
-      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -118,8 +107,8 @@
      overflow: visible;
     }
     hr {
+      background-color: #1a1a1a;
       border: none;
-      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +125,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -162,13 +151,10 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -179,6 +165,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -5515,7 +5502,7 @@ with the arrow keys.</li>
 QUILL website, in your browser.</li>
 </ul>
 <h2 id="quill-weather">Quill Weather</h2>
-<p>Control coverage: 119 audited sites (119 helped).</p>
+<p>Control coverage: 134 audited sites (134 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5668,12 +5655,23 @@ Ctrl+G returns to the Date field and Ctrl+S saves a range.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the purpose of the window you were in, then the control you were
 on. Escape returns you to it.</p>
+<p><strong>Windows titled “Official Weather Alert Details…”.</strong>
+Read the selected alert and its instructions with the arrow keys. Copy
+saves the text to the clipboard. Escape returns to the alert list.</p>
 <p><strong>Windows titled “Weather Alert…”.</strong> A weather alert, in
 the issuer’s own words, opened the moment the watch found it – also when
 Quill Weather is in the tray, and at startup for an alert issued while
 it was closed. Read the text field with the arrow keys; Previous and
 Next move between alerts when there are several, newest first. Close or
 Escape closes it, and the watch keeps running.</p>
+<p><strong>Windows titled “Weather Alert Browser…”.</strong> Browse
+official weather alerts for a region or search for a place. Load Alerts
+checks the chosen scope. Filter by severity, hazard, area or issuer,
+then press Enter on a result to read or copy the full alert.</p>
+<p><strong>Windows titled “Weather Hazard Summary…”.</strong> Read how
+many matching alerts and affected areas the browser found for each
+hazard, along with the earliest known end. Close returns to the
+browser.</p>
 <h3 id="every-authored-control-help-sentence-7">Every authored control
 help sentence</h3>
 <h4
@@ -5698,6 +5696,8 @@ the results. Nothing is saved unless you choose Add Selected. It asks a
 location service, which sees your internet address as any website does;
 nothing else is sent and nothing is kept. With a VPN the town is
 wherever the VPN is.</li>
+<li><code>browse</code>: Choose a country and browse the app’s bundled
+city list.</li>
 <li><code>self._results_list</code>: The places that matched your
 search, each with enough of its state and county to tell same-named
 towns apart. Arrow to the one you mean; Enter or Add Selected saves
@@ -5711,6 +5711,44 @@ something chosen; the first location you save becomes the primary
 one.</li>
 <li><code>cancel_btn</code>: Close without saving anything. Escape does
 the same.</li>
+</ul>
+<h4
+id="alertbrowserdialog-quilluiweatheralert_browser_dialogpy">AlertBrowserDialog
+(<code>quill/ui/weather/alert_browser_dialog.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Choose an alert region or search a place. Load
+Alerts checks its sources. Filter results by severity, hazard, area or
+issuer. Press Enter on a result to open the issuer’s full alert and
+instructions.</li>
+<li><code>self._scope</code>: Choose an authority, country, or location
+search. Then select Load Alerts.</li>
+<li><code>self._input</code>: Enter a two-letter U.S. state or territory
+code, or search for a city, postal code, address, named place, forecast
+zone, or latitude and longitude.</li>
+<li><code>self._country</code>: Choose a country that publishes alerts
+through MeteoAlarm or MET Norway.</li>
+<li><code>load</code>: Check the selected scope and report when and
+where the data was checked.</li>
+<li><code>self._status</code>: Read the source, checked time, matching
+count, and any coverage or provider problem.</li>
+<li><code>self._severity</code>: Show alerts at the selected severity,
+or keep every severity.</li>
+<li><code>self._filter</code>: Match words in the hazard, headline, area
+or issuing authority.</li>
+<li><code>self._hazards</code>: Limit results to a hazard category or an
+official event type.</li>
+<li><code>self._rows</code>: Use the arrow keys to select an alert.
+Enter opens the full alert.</li>
+<li><code>self._preview</code>: Read the selected alert’s headline and
+affected area. Open Full Alert has the instructions.</li>
+<li><code>self._open</code>: Open the selected alert’s official text.
+Enter on a result does the same.</li>
+<li><code>self._digest</code>: Read alert and area counts and the
+earliest known end for each matching hazard.</li>
+<li><code>save</code>: Use these browser filters the next time Weather
+Alert Browser opens.</li>
+<li><code>close</code>: Close the browser and return to Weather. Escape
+does the same.</li>
 </ul>
 <h4
 id="alertchoicesdialog-quilluiweatheralert_choices_dialogpy">AlertChoicesDialog

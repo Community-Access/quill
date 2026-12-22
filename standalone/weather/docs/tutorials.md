@@ -6,19 +6,6 @@ This page is the lessons written out, so you can read them anywhere. If you woul
 
 The keys here are the ones Quill Weather comes with. If you have changed a key, the lessons inside the app use your key; this page cannot know about the change.
 
-## Try the 3.2 alert browser
-
-1. Choose **Weather > Browse Weather Alerts...** and select **U.S. state or
-   territory**. Type **AZ** and choose **Load Alerts**.
-2. Tab to **Check status** for the source and check time. Try **Pima** in the
-   text filter, or choose a hazard category. If nothing matches, clear the
-   filter to see the full result.
-3. Arrow through **Results** and press Enter to open an alert. Use the arrow
-   keys to read the full text and instructions. Close returns to the browser.
-4. Choose **Hazard Summary** for a grouped view, or **Save Filters as Default**
-   to reuse your filters next time. Try **Search for a place** to check another
-   city without saving it.
-
 ## Contents
 
 - **Your first ten minutes**: Add a place, read everything the app knows about it, and learn the one key that answers without opening anything.
