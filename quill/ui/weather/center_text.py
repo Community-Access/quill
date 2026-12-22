@@ -169,3 +169,21 @@ def status_line(report: Any, *, checked: object = None) -> str:
             bits.append(f"Checked {label}")
     bits.extend(report.notes)
     return " -- ".join(bits)
+
+
+def current_conditions_text(place: str, report: Any, settings: Any, checked: Any) -> str:
+    """Compose the Weather Center's current conditions in Sentence mode."""
+    local_time = local_time_line(settings, report, place, checked)
+    lead = f"{local_time} " if local_time else ""
+    extra = "".join(f" {line}" for line in report.extras)
+    current = report.current
+    if current is None:
+        return f"Weather for {place}. {lead}Current conditions are unavailable right now.{extra}"
+
+    today = report.daily[0] if report.daily else None
+    block = render.current_conditions_block(current, today, settings, report.air_quality)
+    when = ""
+    if current.observed_at:
+        observed = render.friendly_datetime(current.observed_at, report.time_zone)
+        when = f" Observed {observed}."
+    return f"Weather for {place}. {lead}{block}{when}{extra}"

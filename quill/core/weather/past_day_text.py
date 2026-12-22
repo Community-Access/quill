@@ -93,7 +93,7 @@ def day_lines(
                 f"{temp_text(value, t)} degrees {t}" if value is not None else "unavailable"
             )
             lines.append(f"{label}: {temperature}")
-        for label, value in (
+        for label, detail in (
             ("Precipitation", precip_text(day.precip_mm, t)),
             ("Snow", precip_text(day.snow_cm, t, snow=True)),
             ("Wind", wind_text(day.wind_max_kmh, units)),
@@ -103,7 +103,7 @@ def day_lines(
             ("Sunset", format_time(day.sunset) if day.sunset else ""),
             ("Daylight", _daylight(day.daylight_s) if day.daylight_s is not None else ""),
         ):
-            lines.append(f"{label}: {value or 'unavailable'}")
+            lines.append(f"{label}: {detail or 'unavailable'}")
         if compared:
             lines.append(compared)
         return lines

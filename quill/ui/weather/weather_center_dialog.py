@@ -37,8 +37,8 @@ from quill.ui.weather.center_text import (
     _alert_list_label,
     _period_detail_text,
     _temp_words,
+    current_conditions_text,
     failed_report_status,
-    local_time_line,
     status_line,
 )
 from quill.ui.weather.fetch_task import submit_report_fetch
@@ -471,29 +471,12 @@ class WeatherCenterDialog:
         # Skip an empty read-only field in the tab order (no alert -> no box).
         self._show_field(self._alert_detail_label, self._alert_detail, bool(alerts))
 
-        today = result.daily[0] if result.daily else None
-        local_time = local_time_line(self._settings, result, place, self._checked_at)
-        lead = f"{local_time} " if local_time else ""
-        more = "".join(f" {line}" for line in result.extras)
-        if self._settings.report_style == "compact":
-            compact_current = compose_view(
-                place, result, self._settings, "current", self._checked_at
-            )
-            follow.set_text(self._current, compact_current)
-        elif result.current is not None:
-            block = render.current_conditions_block(
-                result.current, today, self._settings, result.air_quality
-            )
-            when = ""
-            if result.current.observed_at:
-                observed = render.friendly_datetime(result.current.observed_at, result.time_zone)
-                when = f" Observed {observed}."
-            follow.set_text(self._current, f"Weather for {place}. {lead}{block}{when}" + more)
-        else:
-            follow.set_text(
-                self._current,
-                f"Weather for {place}. {lead}Current conditions are unavailable right now.{more}",
-            )
+        current = (
+            compose_view(place, result, self._settings, "current", self._checked_at)
+            if self._settings.report_style == "compact"
+            else current_conditions_text(place, result, self._settings, self._checked_at)
+        )
+        follow.set_text(self._current, current)
 
         periods = result.periods[: self._settings.forecast_period_count]
         rows = [(p.name, f"{p.name}: {_temp_words(p)}, {p.short_forecast}") for p in periods]
