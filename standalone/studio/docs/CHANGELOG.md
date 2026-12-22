@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+### Send a finished file to Quill Converter for Auphonic (2026-12-21)
+
+**Book Tools > Process with Auphonic in Quill Converter...** (**Alt+Shift+Q**) puts the finished files you choose in Quill Converter's queue. Studio uploads nothing. Quill Converter asks before every upload. Studio sends nothing while **Auphonic (beta)** is off in Quill Converter or in Safe Mode, and says how to turn it on.
+
 ### One result for each voice download
 
 When a voice download finishes in Studio, you hear one result. If you are

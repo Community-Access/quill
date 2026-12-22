@@ -23,7 +23,7 @@ from pathlib import Path
 
 import wx
 
-from quill.apps import studio_first_task
+from quill.apps import studio_auphonic, studio_first_task
 from quill.apps.studio_capture import StudioCaptureMixin
 from quill.apps.studio_handoff import route_launch
 from quill.apps.studio_library_window import (
@@ -1014,6 +1014,8 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             publish_id, "&Publish a Finished Book...\tCtrl+Shift+U", "Local feed, SFTP, or Auphonic"
         )
         book.Append(feed_id, "&Make a Podcast Feed From a Folder...\tCtrl+Shift+F")
+        auphonic_id = wx.NewIdRef()  # #2189: queues in Quill Converter, uploads nothing
+        book.Append(auphonic_id, *studio_auphonic.menu_row(self))
         book.AppendSeparator()
         book.Append(
             acx_id, "&ACX Compliance Check...\tCtrl+Shift+A", "Measure a file against ACX limits"
@@ -1119,6 +1121,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             (exit_id, self.frame.Close),
             (publish_id, self.publish_book),
             (feed_id, self.make_podcast_feed),
+            (auphonic_id, self.process_with_auphonic),
             (acx_id, self.run_acx_check),
             (sleep_id, self._on_sleep_timer),
             (mute_id, self._on_mute_toggle),
@@ -1233,6 +1236,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             ("studio.open_job", "Open Job File...", self.open_job_file),
             ("studio.publish", "Publish a Finished Book...", self.publish_book),
             ("studio.feed", "Make a Podcast Feed From a Folder...", self.make_podcast_feed),
+            (*studio_auphonic.COMMAND_ROW, self.process_with_auphonic),
             ("studio.acx", "ACX Compliance Check...", self.run_acx_check),
             ("studio.sleep_timer", "Sleep Timer...", self._on_sleep_timer),
             ("studio.mute", "Mute Playback", self._on_mute_toggle),
@@ -1511,6 +1515,10 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             self._show_message_box(str(error), "Publish a Finished Book", wx.ICON_ERROR | wx.OK)
             return
         open_publish_dialog(self, book)
+
+    def process_with_auphonic(self) -> bool:
+        """Book Tools > Process with Auphonic in Quill Converter... (studio_auphonic)."""
+        return studio_auphonic.process_with_auphonic(self)
 
     def make_podcast_feed(self) -> None:
         from quill.ui.audio_studio.feed_dialog import FolderFeedDialog

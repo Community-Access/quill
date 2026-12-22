@@ -490,6 +490,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Previous Receiver Band: the Station menu, Receiver Dial.
 - Previous Receiver Mode: the Station menu, Receiver Dial.
 - Previous Receiver Preset: the Station menu, Receiver Dial.
+- Process with Auphonic in Quill Converter: the Recordings window.
 - Radio Receivers: the Station menu.
 - Say or Type a Command: the Help menu, Alt+F11.
 - Suggest a Station: the AI menu.

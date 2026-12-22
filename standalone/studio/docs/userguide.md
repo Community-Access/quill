@@ -548,6 +548,24 @@ All publishing is unavailable in Safe Mode.
 
 **Book Tools > ACX Compliance Check...** measures any audio file - not just books built here - against the ACX submission window: integrated loudness (target -20 LUFS plus or minus 3), true peak (max -3 dBFS), and noise floor (max -60 dBFS). A passing file is told so plainly; a failing one gets a concrete recommendation per criterion ("make the recording 5.8 dB quieter"). The measurement runs in the background and needs ffmpeg; if ffmpeg is missing the app points you at **Voices > Get FFmpeg...** first.
 
+### Process with Auphonic in Quill Converter
+
+Auphonic is an online service that levels and cleans up a recording. Quill Converter is the family app that sends files to it, from your own Auphonic account. **Book Tools > Process with Auphonic in Quill Converter...** (**Alt+Shift+Q**) puts a finished recording or mix in Quill Converter's queue for you.
+
+1. Choose the command. Studio opens a file picker in the folder of the book highlighted in Your books.
+2. Choose the finished file. To send several, select them all.
+3. Quill Converter opens with the files in its queue. Studio says "Sent" and the file name, and that nothing has been uploaded.
+4. In Quill Converter, choose **Convert > Process with Auphonic** (Ctrl+Shift+A).
+
+Studio never uploads anything from this command. Quill Converter asks you to confirm before every upload, and **Cancel** is the default answer. Several files keep their order in the queue. It is the track order if you choose one multitrack production.
+
+Studio sends nothing and tells you why in these cases:
+
+- **Auphonic (beta)** is off in Quill Converter. To turn it on, open Quill Converter and check **Auphonic (beta)** in **File > Preferences**. Studio says this before the file picker opens.
+- Studio is running in Safe Mode.
+- Quill Converter is not installed.
+- A file is gone, or Auphonic does not take that kind of file.
+
 ### Post an Episode to WordPress
 
 If you look after a WordPress website, **WordPress > Post an Episode to WordPress...** (**Ctrl+Shift+W**) posts a finished recording there. Choose the finished audio file. Studio uploads it to your site's Media Library, or uses the copy already there if you say so, reads its chapters, and offers to make a transcript on this computer when there is none. It then writes a post with a player, the chapters with their times, and the transcript folded away under the player.

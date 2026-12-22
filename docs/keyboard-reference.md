@@ -700,6 +700,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+F3 | Check AI Description... | `ai.check_description` |
 | Alt+Shift+F5 | Stop Describing the Folder | `studio.describe_folder_stop` |
 | Alt+Shift+H | Broadcast hear | `studio.broadcast_hear` |
+| Alt+Shift+Q | Process with Auphonic in Quill Converter... | `studio.process_with_auphonic` |
 | Ctrl+3 | Recording Pre-flight Check... | `tools.hosted_ai_task` |
 | Ctrl+Alt+C | Describe from Camera... | `studio.describe_camera` |
 | Ctrl+Alt+F5 | Describe Again... | `studio.describe_again` |
@@ -822,6 +823,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+P | Internet Radio: Go to Playing Station | `radio.go_to_playing_station` |
 | Alt+Shift+PageDown | Big Step Down | `radio.receiver_tune_big_down` |
 | Alt+Shift+PageUp | Big Step Up | `radio.receiver_tune_big_up` |
+| Alt+Shift+Q | Process with Auphonic in Quill Converter... | `radio.recording_to_auphonic` |
 | Alt+Shift+R | Internet Radio: Play Random Favorite | `radio.play_random_favorite` |
 | Alt+Shift+Right | Next song | `radio.next_song` |
 | Alt+Shift+T | Station timeshift | `radio.station_timeshift` |
@@ -958,6 +960,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+K | Show Speakers | `podcasts.transcript_speakers` |
 | Alt+Shift+N | Rename Speakers... | `podcasts.rename_speakers` |
 | Alt+Shift+O | Open Transcript in Editor | `podcasts.open_transcript` |
+| Alt+Shift+Q | Process with Auphonic in Quill Converter... | `podcasts.process_with_auphonic` |
 | Alt+Shift+R | Read Transcript... | `podcasts.read_transcript` |
 | Alt+Shift+S | Save Transcript As... | `podcasts.save_transcript` |
 | Alt+Shift+T | Make a Transcript of This Episode... | `podcasts.make_transcript` |
