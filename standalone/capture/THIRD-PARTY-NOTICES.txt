@@ -18,16 +18,17 @@ Summary by licence
   BSD 3-Clause License: 23 components
   Apache License, version 2.0: 12 components
   Python Software Foundation License, version 2: 6 components
+  BSD 2-Clause License: 4 components
   GNU Lesser General Public License, version 2.1: 4 components
   The Unlicense (public domain dedication): 4 components
-  BSD 2-Clause License: 3 components
   GNU General Public License, version 2: 3 components
+  GNU Lesser General Public License, version 3: 3 components
   Mozilla Public License, version 2.0: 3 components
   Public domain: 3 components
   Creative Commons Zero 1.0 (public domain dedication): 2 components
   GNU General Public License, version 3: 2 components
   ISC License: 2 components
-  GNU Lesser General Public License, version 3: 2 components
+  MIT-CMU (the historical PIL licence), with the licences of Pillow's bundled libraries: 2 components
   BSD Zero Clause License: 1 component
   GNU Affero General Public License, version 3: 1 component
   BASS licence (Un4seen Developments, proprietary freeware): 1 component
@@ -35,7 +36,6 @@ Summary by licence
   GitHub Copilot CLI License (proprietary): 1 component
   Historical Permission Notice and Disclaimer (HPND): 1 component
   MIT No Attribution License: 1 component
-  MIT-CMU (the historical PIL licence), with the licences of Pillow's bundled libraries: 1 component
   Microsoft Visual C++ Redistributable licence terms: 1 component
   Unicode License v3: 1 component
   No single licence: 1 component
@@ -569,6 +569,17 @@ Upstream: https://openpyxl.readthedocs.io
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Keep the copyright notice and the permission notice with every copy.
 
+olefile
+-------
+
+What it is: Reads Microsoft Compound File containers for QUILL Scan Kurzweil 1000 (.kes) import.
+Version: 0.47
+Licence: BSD-2-Clause, with the historical PIL permission and warranty terms
+Copyright: Copyright (c) 2005-2015 Philippe Lagadec; PIL-derived portions copyright (c) 1997-2005 Secret Labs AB and Fredrik Lundh
+Upstream: https://github.com/decalage2/olefile
+How it reaches you: Bundled: it is inside the installer or the portable zip.
+What the licence asks of us: Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary. Keep the copyright notice and permission notice in the documentation that ships with the binary.
+
 OpenSSL (libssl and libcrypto)
 ------------------------------
 
@@ -711,6 +722,18 @@ Copyright: Copyright (c) 2004-2011 Ryan Kelly; Dimitri Merejkowsky and contribut
 Upstream: https://pyenchant.github.io/pyenchant/
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Ship the LGPL text and keep the library a separate, replaceable file. The pruned Enchant payload also ships GLib, libiconv and libintl (LGPL-2.1-or-later), Hunspell (MPL-1.1, GPL-2.0 or LGPL-2.1, at our choice) and PCRE2 (BSD-3-Clause), plus the English Hunspell dictionaries (see Hunspell dictionaries: SCOWL licence). The exact source of each copyleft part is published with each release, in the copyleft source manifest and the archives it names.
+
+python-bidi
+-----------
+
+What it is: Reorders right-to-left and mixed-direction OCR text for QUILL Scan and other reading surfaces.
+Version: 0.6.7
+Licence: LGPL-3.0-or-later
+Copyright: Copyright (c) Meir Kriheli and python-bidi contributors
+Upstream: https://github.com/MeirKriheli/python-bidi
+Source distribution: https://files.pythonhosted.org/packages/ed/e3/c0c8bf6fca79ac946a28d57f116e3b9e5b10a4469b6f70bf73f3744c49bf/python_bidi-0.6.7.tar.gz (SHA-256: c10065081c0e137975de5d9ba2ff2306286dbf5e0c586d4d5aec87c856239b41)
+How it reaches you: Bundled: it is inside the installer or the portable zip.
+What the licence asks of us: Ship the LGPL-3.0 and GPL-3.0 texts, retain the copyright and license notices, keep the package replaceable, and publish or point to the exact 0.6.7 source archive. The wheel also contains unmodified unicode-bidi/PyO3 Rust dependencies listed in its bundled LICENSE-THIRD-PARTY.yml; their MIT and Apache-2.0 notices remain with the package.
 
 PyGithub
 --------
@@ -2335,7 +2358,7 @@ get in touch
 BSD 2-Clause License
 --------------------
 
-Used by: feedparser, Pygments, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread).
+Used by: feedparser, Pygments, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), olefile.
 
 What it asks of us: Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary.
 
@@ -4205,7 +4228,7 @@ That's all there is to it!
 GNU Lesser General Public License, version 3
 --------------------------------------------
 
-Used by: pillow-heif, PyGithub.
+Used by: pillow-heif, python-bidi, PyGithub.
 
 What it asks of us: Ship the LGPL-3.0 and GPL-3.0 texts. Keep the library replaceable. Offer the library's source, or point to the exact upstream source of the version we ship.
 
@@ -4436,7 +4459,7 @@ documentation is licensed as follows:
 MIT-CMU (the historical PIL licence), with the licences of Pillow's bundled libraries
 -------------------------------------------------------------------------------------
 
-Used by: Pillow.
+Used by: olefile, Pillow.
 
 What it asks of us: Keep the copyright notice and permission notice in the documentation that ships with the binary.
 

@@ -2,10 +2,10 @@ from pathlib import Path
 
 import wx
 
-from quill.io.scanning.text_export import write_document_text
+from quill.io.scanning.text_export import export_page_images, write_document_export
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 
-#: Said when a save dialog chose a file that a new-file-only writer refuses.
+#: Said when an existing destination has not been approved for replacement.
 EXISTS = "That file already exists. Choose a new name."
 
 
@@ -25,24 +25,77 @@ def save_problem(error):
 
 
 class DocumentTextExport:
+    def export_page_images(self):
+        if self.busy or not self.pages:
+            return
+        pages = tuple(self.pages)
+        with wx.MultiChoiceDialog(
+            self,
+            "All pages start selected. Use Space to choose images.",
+            "Export page images",
+            [f"Page {index}" for index in range(1, len(pages) + 1)],
+        ) as choices:
+            choices.SetSelections(list(range(len(pages))))
+            if show_modal_dialog(choices, "Select pages to export") != wx.ID_OK:
+                return
+            selected = sorted(choices.GetSelections())
+        if not selected:
+            self.say("No pages selected.")
+            return
+        with wx.SingleChoiceDialog(
+            self,
+            "Choose the page-image format.",
+            "Export page images",
+            ["PNG", "JPEG"],
+        ) as formats:
+            if show_modal_dialog(formats, "Choose page-image format") != wx.ID_OK:
+                return
+            kind = "png" if formats.GetSelection() == 0 else "jpeg"
+        with wx.DirDialog(self, "Choose the folder for exported page images") as folder:
+            if show_modal_dialog(folder, "Choose export folder") != wx.ID_OK:
+                return
+            target = Path(folder.GetPath())
+        chosen = tuple(pages[index] for index in selected)
+        self.busy = True
+        self.say(f"Saving {len(chosen)} page images as {kind.upper()}.")
+
+        def complete(result):
+            if result.exception():
+                self.finish(f"Page images not saved. {save_problem(result.exception())}")
+                return
+            self.finish(f"Saved {len(result.result())} page images to {target.name}.")
+
+        self.worker(
+            lambda: export_page_images(
+                target,
+                chosen,
+                kind=kind,
+                original=False,
+            ),
+            complete,
+        )
+
     def export_document_text(self):
         if self.busy or not self.pages:
             return
         pages = tuple(self.pages)
         with wx.MultiChoiceDialog(
             self,
-            "All pages start selected. Use Space to toggle a page.",
-            "Save all text",
+            "All pages start selected. Use Space to toggle a page. Exports use corrected text "
+            "only; page boundaries and blank pages are kept. "
+            "Scan does not infer headings or tables.",
+            "Export page text",
             [f"Page {i}" for i in range(1, len(pages) + 1)],
         ) as choices:
             choices.SetSelections(list(range(len(pages))))
-            if show_modal_dialog(choices, "Select text pages") != wx.ID_OK:
+            if show_modal_dialog(choices, "Select pages to export") != wx.ID_OK:
                 return
             selected = sorted(choices.GetSelections())
         if not selected:
             self.say("No pages selected.")
             return
         texts = tuple(pages[i].corrected for i in selected)
+        tables = tuple(getattr(pages[i], "table_review", None) for i in selected)
         blank = [str(i + 1) for i, text in zip(selected, texts, strict=True) if not text.strip()]
         if (
             blank
@@ -57,20 +110,57 @@ class DocumentTextExport:
             return
         with wx.FileDialog(
             self,
-            "Save all text",
-            wildcard="Text (*.txt)|*.txt",
-            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+            "Export page text",
+            wildcard=(
+                "Text (*.txt)|*.txt|Markdown (*.md)|*.md|HTML (*.html)|*.html|"
+                "Word (*.docx)|*.docx|EPUB (*.epub)|*.epub|BRF (*.brf)|*.brf"
+            ),
+            style=wx.FD_SAVE,
             **self.save_dialog_defaults(".txt"),
         ) as dlg:
-            if show_modal_dialog(dlg, "Save all text") != wx.ID_OK:
+            if show_modal_dialog(dlg, "Export page text") != wx.ID_OK:
                 return
             target = Path(dlg.GetPath())
             self.remember_folder(target)
+        overwrite = False
+        if target.exists():
+            if (
+                show_message_box(
+                    f"{target.name} already exists. Replace it?",
+                    "Replace export",
+                    wx.YES_NO | wx.NO_DEFAULT,
+                    self,
+                )
+                != wx.YES
+            ):
+                return
+            overwrite = True
         self.busy = True
-        self.say("Saving all text.")
+        self.say("Saving corrected page text.")
 
         def complete(result):
             error = result.exception()
-            self.finish(f"Text not saved. {save_problem(error)}" if error else "All text saved.")
+            if error:
+                message = f"Text not saved. {save_problem(error)}"
+            elif target.suffix.casefold() == ".html":
+                message = "HTML saved. Review the reading order and document language."
+            elif target.suffix.casefold() == ".md":
+                message = "Markdown saved. Review the document structure."
+            else:
+                message = "All text saved."
+            self.finish(message)
 
-        self.worker(lambda: write_document_text(target, texts, overwrite=True), complete)
+        page_numbers = tuple(index + 1 for index in selected)
+        self.worker(
+            lambda: write_document_export(
+                target,
+                texts,
+                page_numbers,
+                overwrite=overwrite,
+                tables=tables,
+                brf_table=self.options.brf_table,
+                brf_cells=self.options.brf_cells,
+                brf_lines=self.options.brf_lines,
+            ),
+            complete,
+        )

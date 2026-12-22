@@ -281,6 +281,29 @@ def test_the_source_survives_a_restart_and_a_bad_value_does_not(tmp_path):
     assert loaded.source == "flatbed" and loaded.skip_blank is True
 
 
+def test_library_storage_and_runtime_settings_are_bounded(tmp_path):
+    path = tmp_path / "options.json"
+    path.write_text(
+        '{"library_folder":"C:/Sessions","reserve_mb":999999,'
+        '"ocr_threads":999,"brf_cells":1,"brf_lines":999}',
+        encoding="utf-8",
+    )
+    loaded = ScanOptions.load(path)
+    assert loaded.library_folder == "C:/Sessions"
+    assert loaded.reserve_mb == 100_000
+    assert loaded.ocr_threads == 64
+    assert loaded.brf_cells == 10
+    assert loaded.brf_lines == 100
+
+
+def test_damaged_settings_are_preserved_before_defaults_are_used(tmp_path):
+    path = tmp_path / "options.json"
+    path.write_text("{broken", encoding="utf-8")
+    loaded = ScanOptions.load(path)
+    assert loaded == ScanOptions()
+    assert (tmp_path / "options.json.damaged").read_text() == "{broken"
+
+
 def test_device_watch_registers_with_windows_and_lets_go():
     import ctypes
     import sys

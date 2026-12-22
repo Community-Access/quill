@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from quill.io.ocr import LOW_CONFIDENCE_THRESHOLD, OcrResult
+from quill.io.scanning.geometry import ImageGeometry
 
 __all__ = ["MAX_ATTEMPTS", "ScanRecognition", "ScanRecognitionLine", "attempts_from_json"]
 
@@ -57,6 +58,7 @@ class ScanRecognition:
     elapsed_ms: int = 0
     lines: tuple[ScanRecognitionLine, ...] = ()
     error: str = ""
+    geometry: ImageGeometry | None = None
 
     @property
     def low_confidence_count(self) -> int:
@@ -82,7 +84,7 @@ class ScanRecognition:
         )
 
     def to_json(self) -> dict[str, object]:
-        return {
+        row = {
             "model_id": self.model_id,
             "engine": self.engine,
             "text": self.text,
@@ -91,6 +93,9 @@ class ScanRecognition:
             "lines": [line.to_json() for line in self.lines],
             "error": self.error,
         }
+        if self.geometry is not None:
+            row["geometry"] = self.geometry.to_json()
+        return row
 
     @classmethod
     def from_json(cls, raw: object) -> ScanRecognition:
@@ -111,6 +116,11 @@ class ScanRecognition:
             elapsed_ms=elapsed,
             lines=tuple(ScanRecognitionLine.from_json(line) for line in lines),
             error=raw.get("error", ""),
+            geometry=(
+                ImageGeometry.from_json(raw["geometry"])
+                if raw.get("geometry") is not None
+                else None
+            ),
         )
 
 

@@ -29,6 +29,7 @@ def test_every_collected_name_is_one_python_can_import():
     assert "prism" in collected
     # Install names that differ from the import name: collecting these copies nothing.
     assert not {"prismatoid", "pneuma-pagescan", "pneuma_pagescan"} & set(collected)
+    assert "--hidden-import olefile" in BUILD
 
 
 def test_every_required_quill_file_is_one_the_build_adds_and_exists():
@@ -112,7 +113,15 @@ def test_no_portable_build_in_the_family_zips_with_compress_archive():
 def test_pinned_ffmpeg_fetch_uses_the_environment_with_truststore():
     # The host Python on a clean Windows runner lacks the TLS dependency.
     pins = next(line for line in BUILD.splitlines() if "-m pip install" in line)
-    assert "$builder" in pins and "truststore==" in pins
+    assert "$builder" in pins
+    assert "truststore==" in pins
+    assert "olefile==0.47" in pins
+    package_source = next(
+        line for line in BUILD.splitlines() if '$builder -c "import tomllib' in line
+    )
+    assert "p['dependencies']" in package_source
+    assert "p['optional-dependencies']['ui']" in package_source
+    assert "p['optional-dependencies']['ocr']" in package_source
     fetch = next(line for line in BUILD.splitlines() if "--only ffmpeg" in line)
     assert fetch.strip() == r'& $builder "$root\scripts\fetch_build_deps.py" --only ffmpeg'
     assert BUILD.index(pins) < BUILD.index(fetch) < BUILD.index("sign-build")

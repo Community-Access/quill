@@ -13,12 +13,19 @@ page was read and the description made when it was described. Each is made
 once, kept with the page and saved with the session, so nothing is redone.
 """
 
+import logging
+import sqlite3
+
 import wx
+
+from quill.io.scanning import scan_paths
+from quill.io.scanning.recognition_jobs import RecognitionJobQueue
 
 #: How often idle Scan looks for waiting pages, in milliseconds.
 IDLE_EVERY = 4_000
 #: How long to rest on a page before its summary and description are said.
 PAUSE = 900
+_log = logging.getLogger(__name__)
 
 
 def pause_sentence(page, row_items):
@@ -38,12 +45,69 @@ class ScanBackground:
         self.idle_timer.Start(IDLE_EVERY)
         self.pause_call = None
         self.page_list.Bind(wx.EVT_LISTBOX, self.paused_on_page)
+        try:
+            self.recognition_jobs = RecognitionJobQueue(
+                scan_paths.recovery_root().parent / "recognition-jobs.sqlite3"
+            )
+        except (OSError, sqlite3.Error):
+            self.recognition_jobs = None
+            _log.exception("Could not open the durable Scan recognition queue.")
+            self.say(
+                "Background recognition recovery is unavailable. Reading can still be "
+                "started manually from the Batch menu."
+            )
+        self.background_job = None
 
     def read_when_idle(self):
         if not self.options.background_read or self.busy or getattr(self, "closed", False):
             return
-        if any(not p.attempted and not p.problem for p in self.pages):
-            self.batch_ocr(False, quiet=True)
+        queue = getattr(self, "recognition_jobs", None)
+        if queue is None:
+            if any(not page.attempted and not page.problem for page in self.pages):
+                self.batch_ocr(False, quiet=True)
+            return
+        if getattr(self, "background_job", None) is not None:
+            return
+        for page in self.pages:
+            if not page.attempted and not page.problem:
+                queue.add(
+                    "current-session",
+                    page.page_id,
+                    {"engine": self.ocr.engine, "language": self.ocr.language},
+                )
+        job = queue.claim()
+        while job is not None:
+            page = next((item for item in self.pages if item.page_id == job.page_id), None)
+            if page is None or page.attempted or page.problem:
+                queue.finish(job.id)
+                job = queue.claim()
+                continue
+            self.background_job = (job, page)
+            self.recognize_page(page)
+            return
+
+    def finish_background_job(self):
+        current = getattr(self, "background_job", None)
+        queue = getattr(self, "recognition_jobs", None)
+        if current is None or queue is None:
+            return
+        job, page = current
+        self.background_job = None
+        if page.attempted and not page.problem:
+            queue.finish(job.id)
+        else:
+            queue.fail(job.id, page.problem or "Recognition was cancelled before completion.")
+
+    def close_background_jobs(self):
+        current = getattr(self, "background_job", None)
+        queue = getattr(self, "recognition_jobs", None)
+        if current is not None and queue is not None:
+            # A running job becomes queued for recovery when Scan starts again.
+            queue.release(current[0].id, "Scan closed before recognition completed.")
+            self.background_job = None
+        if queue is not None:
+            queue.close()
+            self.recognition_jobs = None
 
     def paused_on_page(self, event):
         event.Skip()

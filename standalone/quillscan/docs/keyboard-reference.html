@@ -336,8 +336,8 @@ picture with its description as alt text for Word.</td>
 </tr>
 <tr>
 <td>Ctrl+Shift+O</td>
-<td>Add files: choose pictures, PDFs or Kurzweil 1000 documents on this
-computer to add as pages.</td>
+<td>Add files: choose pictures, PDFs, text/Markdown, QUILL Scan sessions
+or Kurzweil 1000 documents to add as pages.</td>
 </tr>
 <tr>
 <td>Ctrl+Shift+Q</td>
@@ -494,12 +494,13 @@ Scan and check the answer, sent only after you confirm.</td>
 (Alt+E), <strong>View</strong> (Alt+V), <strong>Scan</strong> (Alt+S),
 <strong>Page</strong> (Alt+P), <strong>Read</strong> (Alt+R),
 <strong>Batch</strong> (Alt+B), <strong>AI</strong> (Alt+I) and
-<strong>Help</strong> (Alt+H). Scan gets paper into the computer; Page
-acts on the page in front of you, with Rotate, Arrange and Card sides as
-submenus; Read turns the picture into text; Batch works on many pages at
-once. Every row has its own underlined letter, and every command without
-a key of its own is in a menu and in the command palette. A command that
-cannot run yet stays in its menu and says why when you choose it.</p>
+<strong>Help</strong> (Alt+H). Scan gets paper into the computer and
+manages scanner profiles; Page acts on the page in front of you, with
+Rotate, Arrange and Card sides as submenus; Read turns the picture into
+text and reviews structure; Batch works on many pages at once. Every row
+has its own underlined letter, and every command without a key of its
+own is in a menu and in the command palette. A command that cannot run
+yet stays in its menu and says why when you choose it.</p>
 <p>In the main window, F6 first reaches <strong>Get pages from</strong>
 (the arrows choose Flatbed scanner, Camera, Phone over Wi-Fi or Pictures
 or PDFs; F5 gets the next page from the one chosen). Alt+C moves to the
@@ -564,8 +565,9 @@ text.</td>
 </tbody>
 </table>
 <p>Use <strong>File &gt; Export &gt; Save original page image</strong>
-for the acquired PNG or <strong>Save working image copy</strong> for the
-current orientation. Press Alt+F4 to close and follow the prompt to
+for the acquired PNG, <strong>Save working image copy</strong> for the
+current orientation, or <strong>Save selected page images</strong> for a
+PNG/JPEG selection. Press Alt+F4 to close and follow the prompt to
 discard temporary pages. Save anything you want to keep before
 closing.</p>
 <p>Use <strong>File &gt; Export</strong> or search the command palette
@@ -713,8 +715,26 @@ after you confirm.</td>
 </tr>
 <tr>
 <td>Alt+I, then R</td>
-<td>Compare OCR Results with AI: sends only the comparison text, after
-you confirm.</td>
+<td>Compare OCR Results with AI: sends cited comparison text, after you
+confirm.</td>
+</tr>
+<tr>
+<td>Alt+I, then X</td>
+<td>Explain handwriting, a chart or a diagram with the approved page
+picture.</td>
+</tr>
+<tr>
+<td>Alt+I, then T</td>
+<td>Suggest table structure from cited OCR rows and columns.</td>
+</tr>
+<tr>
+<td>Alt+I, then L</td>
+<td>Verify mail fields against their exact page-source phrases.</td>
+</tr>
+<tr>
+<td>Alt+I, then S</td>
+<td>Ask one question across up to ten explicitly selected saved
+sessions.</td>
 </tr>
 <tr>
 <td>Ctrl+Alt+Shift+J</td>
@@ -755,6 +775,9 @@ the answer, sent only after you confirm.</td>
 <li>Alt+N: the answer.</li>
 <li>Escape: close.</li>
 </ul>
+<p>The table, mail and saved-session commands show the exact text,
+source labels and provider before Send. They open an answer only; they
+do not apply changes to OCR, tables, mail fields or sessions.</p>
 <h2 id="picture-maker">Picture Maker</h2>
 <p>Ctrl+Alt+Shift+J opens it from anywhere in Scan. Inside it:</p>
 <table>
@@ -1044,10 +1067,13 @@ Alt+O.</td>
 <h2 id="batch-inbox">Batch Inbox</h2>
 <p>Open the Batch menu or command palette for <strong>Add files</strong>
 (Ctrl+Shift+O), <strong>Read selected pages</strong>, <strong>Read all
-waiting pages</strong>, and <strong>Review batch pages</strong>. Escape
-stops the current queue. Enter in page review jumps to the selected
-editor. F9 reports status. Ctrl+Shift+S saves the session after the
-queue finishes; Ctrl+O reopens it.</p>
+waiting pages</strong>, and <strong>Review batch pages</strong>.
+Ctrl+Shift+O also accepts TXT, Markdown and <code>.qscan</code>. Waiting
+OCR jobs are saved and recover after restart; use <strong>Review failed
+recognition jobs</strong> to retry or release one. Escape stops the
+current queue. Enter in page review jumps to the selected editor. F9
+reports status. Ctrl+Shift+S saves the session after the queue finishes;
+Ctrl+O reopens it.</p>
 <h2 id="book-find-and-feeder">Book, Find and feeder</h2>
 <ul>
 <li><strong>F8</strong> captures one page using the saved Book preset.
@@ -1085,6 +1111,34 @@ or working-image replacement. Up to 64 assembly changes can be undone
 during the open session. Save and reopen the session to continue with
 the same page order, acquired and replacement images, and edited text.
 Reopening starts a new undo history.</p>
+<p><strong>Page &gt; Arrange &gt; Split book spread</strong> opens the
+middle/gutter, side and order choices. <strong>Estimate margins</strong>
+proposes four crop values for review. Both can be undone with
+<strong>Undo last arrangement</strong>.</p>
+<h2 id="profiles-library-mail-and-structure">Profiles, library, mail and
+structure</h2>
+<p>Open <strong>Scan &gt; Manage scanner profiles</strong> for named
+source, resolution, colour, duplex, book, OCR, reading and category
+settings. The controls use normal Tab, arrow, Space and Enter behavior;
+use the profile action buttons to add, copy, rename, edit, delete,
+restore or run one.</p>
+<p><strong>File &gt; Search session library</strong> opens list,
+recursive search, index rebuild, open, selected backup, trash, restore
+and whole-library backup/restore. Use Tab to move through the folder,
+filter and results, arrow keys to select a session, and Enter on the
+stated action. <strong>File &gt; Save to session library</strong> saves
+the current session into the configured library.</p>
+<p><strong>Page &gt; Edit page metadata and bookmarks</strong>,
+<strong>Add bookmark</strong> and <strong>Go to bookmark</strong> retain
+and find position-aware saved places. <strong>Read &gt; Next
+sentence</strong> and <strong>Previous sentence</strong> cross page
+boundaries.</p>
+<p><strong>Read &gt; Review table</strong> opens the conservative OCR
+table grid. Arrow keys move between cells; edit in place, then choose
+the header, merge-right, merge-below or split action. <strong>Page &gt;
+Review mail fields</strong> reviews locally extracted sender, recipient,
+signer, dates, amounts and category; <strong>Show source in page
+text</strong> selects the OCR phrase that suggested a field.</p>
 <h2 id="exports-card-sides-and-masks">Exports, card sides and masks</h2>
 <p>Export as PDF, Save all text, the sensitive pair commands, the border
 diagram, the crop and mask suggestions and <strong>Check redacted copy

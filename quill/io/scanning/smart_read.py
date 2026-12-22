@@ -2,9 +2,9 @@
 
 Scan reads a page with the person's chosen model. When that reading is poor (a
 failure, or line confidence low enough that the text needs checking) and the
-person has left "Try a second model when a page reads poorly" on, Scan reads it
-once more with the next ready model and keeps whichever reading is better. One
-sentence then says what happened, so nothing changes silently.
+person has left "Try a second model when a page reads poorly" on, Scan may
+read it once more with a compatible ready model and keep the higher-confidence
+reading. One sentence says what happened, so nothing changes silently.
 
 wx-free and engine-free: the caller passes a ``read(model_id)`` function that
 returns an ``OcrResult`` or raises, which is how the tests drive it.
@@ -18,10 +18,11 @@ from time import monotonic
 from quill.io.ocr import OcrCancelledError, OcrFailedError, OcrResult
 from quill.io.scanning.attempts import ScanRecognition
 from quill.io.scanning.models import (
+    PPOCRV5_ENHANCED_ID,
+    PPOCRV5_MOBILE_ID,
     PPOCRV5_ONNX_ID,
     RAPIDOCR_V6_ID,
     TESSERACT_ID,
-    WINDOWS_ID,
     engine_label,
     legacy_engine_id,
 )
@@ -33,7 +34,15 @@ POOR_SHARE = 0.25
 
 #: Which model to ask second, best first. Experimental and generative models
 #: (OpenVINO, Docling) are never asked unbidden: they are slow or may invent text.
-SECOND_CHOICES = (TESSERACT_ID, RAPIDOCR_V6_ID, WINDOWS_ID, PPOCRV5_ONNX_ID)
+SECOND_CHOICES = (TESSERACT_ID, RAPIDOCR_V6_ID, PPOCRV5_ONNX_ID)
+_ENGLISH_PRIMARY_MODELS = {
+    PPOCRV5_MOBILE_ID,
+    PPOCRV5_ENHANCED_ID,
+    PPOCRV5_ONNX_ID,
+}
+_NO_COMPATIBLE_FALLBACK = (
+    "No compatible automatic second reading is available; compare models manually."
+)
 
 
 @dataclass(frozen=True)
@@ -42,6 +51,7 @@ class ReadOutcome:
 
     kept: ScanRecognition
     tried: tuple[ScanRecognition, ...]
+    fallback_unavailable: bool = False
 
     @property
     def switched(self) -> bool:
@@ -71,10 +81,29 @@ def score(attempt: ScanRecognition) -> float:
     return 60.0 if average is None else average
 
 
-def second_choice(primary: str, ready: Iterable[str]) -> str | None:
+def second_choice(primary: str, ready: Iterable[str], language: str = "") -> str | None:
+    """Choose only where the chosen model and configured language establish English.
+
+    The Windows engine chooses a system language and RapidOCR v6 can read more
+    than English, so neither establishes the intended language as a primary.
+    """
     ready_ids = {legacy_engine_id(model) for model in ready}
     first = legacy_engine_id(primary)
-    return next((m for m in SECOND_CHOICES if m != first and m in ready_ids), None)
+    english_tesseract = language.strip().lower() == "eng"
+    if first != TESSERACT_ID and first not in _ENGLISH_PRIMARY_MODELS:
+        return None
+    if first == TESSERACT_ID and not english_tesseract:
+        return None
+    return next(
+        (
+            model
+            for model in SECOND_CHOICES
+            if model != first
+            and model in ready_ids
+            and (model != TESSERACT_ID or english_tesseract)
+        ),
+        None,
+    )
 
 
 def _attempt(read: Callable[[str], OcrResult], model_id: str) -> ScanRecognition:
@@ -101,24 +130,28 @@ def read_best(
     ready: Iterable[str],
     *,
     second_model: bool,
+    language: str = "",
     cancelled: Callable[[], bool] = lambda: False,
 ) -> ReadOutcome:
-    """Read with *primary*, and with a second ready model when that reads poorly.
+    """Read with *primary* and a compatible ready model if the first reads poorly.
 
     Raises ``OcrCancelledError`` when stopped and ``OcrFailedError`` (with the first
     model's reason) when no model produced a reading, so the caller keeps its existing failure path.
     """
     first = _attempt(read, legacy_engine_id(primary))
     tried = [first]
-    other = second_choice(primary, ready) if second_model else None
+    other = second_choice(primary, ready, language) if second_model else None
+    fallback_unavailable = second_model and reads_poorly(first) and other is None
     if other is not None and reads_poorly(first) and not cancelled():
         tried.append(_attempt(read, other))
     if cancelled():
         raise OcrCancelledError("OCR recognition stopped.")
     kept = max(tried, key=score)  # max keeps the first on a tie: the person's choice
     if kept.error:
-        raise OcrFailedError(first.error)
-    return ReadOutcome(kept=kept, tried=tuple(tried))
+        raise OcrFailedError(
+            f"{first.error} {_NO_COMPATIBLE_FALLBACK}" if fallback_unavailable else first.error
+        )
+    return ReadOutcome(kept=kept, tried=tuple(tried), fallback_unavailable=fallback_unavailable)
 
 
 def lines_to_check(attempt: ScanRecognition) -> int:
@@ -129,6 +162,8 @@ def outcome_sentence(outcome: ReadOutcome) -> str:
     """What Scan says after the page text, for example "Read with Tesseract,
     which read it better than RapidOCR v6 Small. 3 lines worth checking." """
     parts = []
+    if outcome.fallback_unavailable:
+        parts.append(_NO_COMPATIBLE_FALLBACK)
     if outcome.switched:
         first = outcome.tried[0]
         why = "could not read it" if first.error else "read it less surely"

@@ -26,6 +26,9 @@ class ScanGo:
 
     def go(self, recognize):
         """F5 (and Shift+F5, the other way): scan by the route in front of you."""
+        stop = getattr(self, "stop_timed_flatbed", None)
+        if stop is not None:
+            stop()
         if self.busy:
             return
         source = getattr(self, "source", None)  # Get pages from: camera, phone, files
@@ -58,7 +61,19 @@ class ScanGo:
 
     def flatbed_chosen(self):
         """A flatbed picked in the list makes F5 the flatbed again."""
+        stop = getattr(self, "stop_timed_flatbed", None)
+        if stop is not None:
+            stop()
         if self.feeder_route is not None:
             self.feeder_route = None
             self.say("F5 scans from the flatbed again.")
+        profile = getattr(self, "active_scan_profile", None)
+        index = self.scanners.GetSelection()
+        if (
+            profile is not None
+            and 0 <= index < len(self.devices)
+            and self.devices[index][1:] != (profile.device, profile.source)
+        ):
+            self.active_scan_profile = None
+            self.say("Scanner profile no longer applies to this selection.")
         self.update()

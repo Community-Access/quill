@@ -84,7 +84,11 @@ def modals(monkeypatch):
         kind = type(dialog).__name__
         info = {"kind": kind}
         if isinstance(dialog, wx.FileDialog):
-            info.update(message=dialog.GetMessage(), style=dialog.GetWindowStyle())
+            info.update(
+                message=dialog.GetMessage(),
+                style=dialog.GetWindowStyle(),
+                wildcard=dialog.GetWildcard(),
+            )
         if kind == "Dialog":
             info.update(title=dialog.GetTitle())
             labels = [c.GetLabel() for c in dialog.GetChildren() if isinstance(c, wx.StaticText)]
@@ -184,6 +188,20 @@ def test_keeping_your_text_says_so(scan, modals):
     scan.review_retry()
     assert scan.said == ["Kept your text."]
     assert scan.current.corrected == "Dear"
+
+
+def test_stale_text_remains_stale_until_retry_is_accepted(scan, modals):
+    import wx
+
+    scan.current.text_image_stale = True
+    scan.current.candidate = "new reading"
+    modals.answers["box"] = wx.NO
+    scan.review_retry()
+    assert scan.current.text_image_stale
+    modals.answers["box"] = wx.YES
+    scan.review_retry()
+    assert scan.current.corrected == "new reading"
+    assert not scan.current.text_image_stale
 
 
 def kind_box(dialog):
@@ -421,9 +439,79 @@ def test_save_all_text_replaces_a_file_it_asked_about(scan, modals, tmp_path):
     modals.answers["MultiChoiceDialog"] = [lambda d, _i: d.TransferDataFromWindow() and wx.ID_OK]
     modals.answers["FileDialog"] = [choose(target)]
     scan.export_document_text()
-    assert modals.shown[-1]["style"] & wx.FD_OVERWRITE_PROMPT
+    assert not modals.shown[-1]["style"] & wx.FD_OVERWRITE_PROMPT
+    assert "Markdown (*.md)" in modals.shown[-1]["wildcard"]
+    assert "HTML (*.html)" in modals.shown[-1]["wildcard"]
     assert scan.said[-1] == "All text saved."
     assert target.read_text(encoding="utf-8") == "Dear"
+
+
+def test_export_markdown_keeps_selected_page_numbers_and_corrected_text(scan, modals, tmp_path):
+    import wx
+
+    target = tmp_path / "selected.md"
+    scan.pages = [
+        SimpleNamespace(corrected="Original text was corrected."),
+        SimpleNamespace(corrected=""),
+        SimpleNamespace(corrected="Not selected."),
+        SimpleNamespace(corrected="Last corrected page."),
+    ]
+
+    def select_pages(dialog, _info):
+        dialog.SetSelections([0, 1, 3])
+        dialog.TransferDataFromWindow()
+        return wx.ID_OK
+
+    modals.answers["MultiChoiceDialog"] = [select_pages]
+    modals.answers["FileDialog"] = [choose(target)]
+    scan.export_document_text()
+
+    saved = target.read_text(encoding="utf-8")
+    assert "Page 1" in saved and "Page 2" in saved and "Page 4" in saved
+    assert "Page 3" not in saved and "Not selected" not in saved
+    assert "Original text was corrected\\." in saved
+    assert "Last corrected page\\." in saved
+    assert "Markdown saved. Review the document structure." == scan.said[-1]
+
+
+def test_export_does_not_replace_an_existing_file_without_explicit_yes(scan, modals, tmp_path):
+    import wx
+
+    target = tmp_path / "existing.html"
+    target.write_text("keep this", encoding="utf-8")
+    modals.answers["MultiChoiceDialog"] = [
+        lambda dialog, _info: dialog.TransferDataFromWindow() and wx.ID_OK
+    ]
+    modals.answers["FileDialog"] = [choose(target)]
+    modals.answers["box"] = wx.NO
+
+    scan.export_document_text()
+
+    assert target.read_text(encoding="utf-8") == "keep this"
+    assert not scan.busy
+    assert modals.boxes[-1] == ("existing.html already exists. Replace it?", "Replace export")
+
+
+def test_export_cancellation_does_not_open_a_save_dialog(scan, modals):
+    scan.export_document_text()
+
+    assert not any(item["kind"] == "FileDialog" for item in modals.shown)
+    assert not scan.busy
+
+
+def test_export_file_dialog_cancellation_does_not_write(scan, modals, tmp_path):
+    import wx
+
+    modals.answers["MultiChoiceDialog"] = [
+        lambda dialog, _info: dialog.TransferDataFromWindow() and wx.ID_OK
+    ]
+    target = tmp_path / "cancelled.html"
+    modals.answers["FileDialog"] = [lambda _dialog, _info: wx.ID_CANCEL]
+
+    scan.export_document_text()
+
+    assert not target.exists()
+    assert not scan.busy
 
 
 def test_a_failed_save_is_one_plain_sentence():

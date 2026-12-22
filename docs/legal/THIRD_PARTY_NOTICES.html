@@ -283,14 +283,16 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 <li>GNU Lesser General Public License, version 2.1: 6 components</li>
 <li>Python Software Foundation License, version 2: 6 components</li>
 <li>Mozilla Public License, version 2.0: 5 components</li>
+<li>BSD 2-Clause License: 4 components</li>
+<li>GNU Lesser General Public License, version 3: 4 components</li>
 <li>The Unlicense (public domain dedication): 4 components</li>
-<li>BSD 2-Clause License: 3 components</li>
-<li>GNU Lesser General Public License, version 3: 3 components</li>
 <li>Public domain: 3 components</li>
 <li>No single licence: 3 components</li>
 <li>Creative Commons Zero 1.0 (public domain dedication): 2
 components</li>
 <li>ISC License: 2 components</li>
+<li>MIT-CMU (the historical PIL licence), with the licences of Pillow’s
+bundled libraries: 2 components</li>
 <li>BSD Zero Clause License: 1 component</li>
 <li>GNU Affero General Public License, version 3: 1 component</li>
 <li>BASS licence (Un4seen Developments, proprietary freeware): 1
@@ -302,8 +304,6 @@ component</li>
 <li>Historical Permission Notice and Disclaimer (HPND): 1 component</li>
 <li>Inno Setup License: 1 component</li>
 <li>MIT No Attribution License: 1 component</li>
-<li>MIT-CMU (the historical PIL licence), with the licences of Pillow’s
-bundled libraries: 1 component</li>
 <li>Microsoft Visual C++ Redistributable licence terms: 1 component</li>
 <li>NVIDIA Open Model License: 1 component</li>
 <li>OpenMDW License Agreement, version 1.1: 1 component</li>
@@ -1147,6 +1147,26 @@ installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
 </ul>
+<h3 id="olefile">olefile</h3>
+<ul>
+<li><strong>What it is:</strong> Reads Microsoft Compound File
+containers for QUILL Scan Kurzweil 1000 (.kes) import.</li>
+<li><strong>Included in:</strong> Every product in the family.</li>
+<li><strong>Version:</strong> 0.47</li>
+<li><strong>Licence:</strong> BSD-2-Clause, with the historical PIL
+permission and warranty terms</li>
+<li><strong>Copyright:</strong> Copyright (c) 2005-2015 Philippe
+Lagadec; PIL-derived portions copyright (c) 1997-2005 Secret Labs AB and
+Fredrik Lundh</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/decalage2/olefile">https://github.com/decalage2/olefile</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice, the conditions and the disclaimer in the documentation that
+ships with the binary. Keep the copyright notice and permission notice
+in the documentation that ships with the binary.</li>
+</ul>
 <h3 id="openssl-libssl-and-libcrypto">OpenSSL (libssl and
 libcrypto)</h3>
 <ul>
@@ -1417,6 +1437,30 @@ Hunspell (MPL-1.1, GPL-2.0 or LGPL-2.1, at our choice) and PCRE2
 dictionaries: SCOWL licence). The exact source of each copyleft part is
 published with each release, in the copyleft source manifest and the
 archives it names.</li>
+</ul>
+<h3 id="python-bidi">python-bidi</h3>
+<ul>
+<li><strong>What it is:</strong> Reorders right-to-left and
+mixed-direction OCR text for QUILL Scan and other reading surfaces.</li>
+<li><strong>Included in:</strong> Every product in the family.</li>
+<li><strong>Version:</strong> 0.6.7</li>
+<li><strong>Licence:</strong> LGPL-3.0-or-later</li>
+<li><strong>Copyright:</strong> Copyright (c) Meir Kriheli and
+python-bidi contributors</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/MeirKriheli/python-bidi">https://github.com/MeirKriheli/python-bidi</a></li>
+<li><strong>Source distribution:</strong> <a
+href="https://files.pythonhosted.org/packages/ed/e3/c0c8bf6fca79ac946a28d57f116e3b9e5b10a4469b6f70bf73f3744c49bf/python_bidi-0.6.7.tar.gz">https://files.pythonhosted.org/packages/ed/e3/c0c8bf6fca79ac946a28d57f116e3b9e5b10a4469b6f70bf73f3744c49bf/python_bidi-0.6.7.tar.gz</a>
+(SHA-256:
+c10065081c0e137975de5d9ba2ff2306286dbf5e0c586d4d5aec87c856239b41)</li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Ship the LGPL-3.0 and
+GPL-3.0 texts, retain the copyright and license notices, keep the
+package replaceable, and publish or point to the exact 0.6.7 source
+archive. The wheel also contains unmodified unicode-bidi/PyO3 Rust
+dependencies listed in its bundled LICENSE-THIRD-PARTY.yml; their MIT
+and Apache-2.0 notices remain with the package.</li>
 </ul>
 <h3 id="pygithub">PyGithub</h3>
 <ul>
@@ -4480,7 +4524,7 @@ get in touch
 .</code></pre>
 <h3 id="bsd-2-clause-license">BSD 2-Clause License</h3>
 <p>Used by: feedparser, Pygments, MinGW-w64 runtime (libgcc_s_seh,
-libstdc++, libwinpthread).</p>
+libstdc++, libwinpthread), olefile.</p>
 <p>What it asks of us: Keep the copyright notice, the conditions and the
 disclaimer in the documentation that ships with the binary.</p>
 <pre class="text"><code>BSD 2-Clause License
@@ -6602,7 +6646,8 @@ necessary.  Here is a sample; alter the names:
 That&#39;s all there is to it!</code></pre>
 <h3 id="gnu-lesser-general-public-license-version-3">GNU Lesser General
 Public License, version 3</h3>
-<p>Used by: pillow-heif, PyGithub, Hunspell dictionaries.</p>
+<p>Used by: pillow-heif, python-bidi, PyGithub, Hunspell
+dictionaries.</p>
 <p>What it asks of us: Ship the LGPL-3.0 and GPL-3.0 texts. Keep the
 library replaceable. Offer the library’s source, or point to the exact
 upstream source of the version we ship.</p>
@@ -6855,7 +6900,7 @@ documentation is licensed as follows:
 id="mit-cmu-the-historical-pil-licence-with-the-licences-of-pillows-bundled-libraries">MIT-CMU
 (the historical PIL licence), with the licences of Pillow’s bundled
 libraries</h3>
-<p>Used by: Pillow.</p>
+<p>Used by: olefile, Pillow.</p>
 <p>What it asks of us: Keep the copyright notice and permission notice
 in the documentation that ships with the binary.</p>
 <pre class="text"><code>The Python Imaging Library (PIL) is

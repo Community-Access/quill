@@ -39,6 +39,10 @@ def spool_feeder(
     budget: int,
     stop: Event,
     saved: Callable[[Path], None],
+    *,
+    dpi: int = DPI,
+    color: str = COLOR,
+    timeout: float = 90.0,
 ) -> str:
     if feeder not in discover_feeders() or (duplex and not feeder.duplex):
         return "Selected feeder or side setting unavailable. Refresh and choose again."
@@ -83,9 +87,9 @@ def spool_feeder(
         event,
         source=feeder.source,
         duplex=duplex,
-        dpi=DPI,
-        color=COLOR,
-        timeout=90.0,
+        dpi=dpi,
+        color=color,
+        timeout=timeout,
     )
     cancelled = False
     count = 0

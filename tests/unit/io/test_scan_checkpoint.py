@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 import textwrap
+import time
 import zipfile
 from pathlib import Path
 
@@ -204,7 +205,12 @@ CHILD = textwrap.dedent(
     from quill.io.scanning.checkpoint import Checkpoint
     from quill.io.scanning.document import ScanPage
 
-    work, root, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+    work, root, mode, ready = (
+        Path(sys.argv[1]),
+        Path(sys.argv[2]),
+        sys.argv[3],
+        Path(sys.argv[4]),
+    )
     image = work / "fictional-child.png"
     Image.new("RGB", (5, 4), "white").save(image)
     page = ScanPage(image, original="child ocr", corrected="first edit")
@@ -216,12 +222,12 @@ CHILD = textwrap.dedent(
         real = session.ZipFile.write
         def stall(self, *args, **kwargs):
             real(self, *args, **kwargs)
-            print("ready", flush=True)
+            ready.write_text("ready", encoding="utf-8")
             time.sleep(60)
         session.ZipFile.write = stall
         page.corrected = "second edit"
         owner.write([page], 0)
-    print("ready", flush=True)
+    ready.write_text("ready", encoding="utf-8")
     time.sleep(60)
     """
 )
@@ -231,20 +237,23 @@ CHILD = textwrap.dedent(
 def test_a_killed_process_leaves_the_last_whole_checkpoint(tmp_path, mode):
     root = tmp_path / "recovery"
     environment = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[3])}
+    ready = tmp_path / "child-ready"
     child = subprocess.Popen(  # noqa: S603 - this interpreter, a script from this file
-        [sys.executable, "-c", CHILD, str(tmp_path), str(root), mode],
-        stdout=subprocess.PIPE,
+        [sys.executable, "-c", CHILD, str(tmp_path), str(root), mode, str(ready)],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
         env=environment,
     )
     try:
-        assert child.stdout is not None
-        assert child.stdout.readline().strip() == b"ready"
+        deadline = time.monotonic() + 20
+        while not ready.exists() and child.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert ready.exists(), f"checkpoint child exited with {child.poll()}"
         assert orphans(root) == [], "a running instance must not be offered"
     finally:
         child.kill()
         child.wait()
-        if child.stdout is not None:
-            child.stdout.close()
     [orphan] = orphans(root)
     (tmp_path / "out").mkdir()
     restored, current = restore(orphan.path, tmp_path / "out")

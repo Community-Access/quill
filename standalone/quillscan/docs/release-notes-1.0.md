@@ -1,4 +1,52 @@
-# QUILL Scan 1.2 release notes
+# QUILL Scan release notes
+
+## QUILL Scan 1.3.0: one place for the whole reading job
+
+QUILL Scan 1.3.0 started with one practical question: why should a person need a
+scanner switched on to read a PDF already saved on the computer? The answer is
+now straightforward: local documents open without waiting for scanner
+discovery, and repeated scanning jobs keep a profile of their own.
+
+Special thanks to **Stephen (Steve) Clower** and the Dotted Page project for the
+behavioral and design comparison that helped shape this release. The new QUILL
+Scan features are independent implementations, including the Kurzweil reader
+over the BSD-licensed `olefile` parser.
+
+- **A profile for every repeated job.** Named Scan and Read, Background, Automatic Multipage,
+  Timed Flatbed, Book, Image Only, Batch, Mail Sorter and Archive profiles keep
+  acquisition, duplex, book, OCR, reading and category choices. Timed/manual
+  duplex behavior uses the selected profile rather than only storing settings.
+- **The scanner can sleep.** Add PDFs, protected PDFs, pictures, multipage
+  TIFF, text/Markdown, `.qscan` and Kurzweil documents with no scanner attached.
+  Passwords are used for the active PDF import only.
+- **Reading recovers with the document.** Windows OCR, RapidOCR/OpenVINO, PP-OCR models and
+  Tesseract can be compared locally. Durable jobs recover after restart; image
+  identity prevents stale results; originals and edits stay separate.
+- **Structure stays close to reading.** Sentence navigation crosses pages, bookmarks retain a
+  text offset and context, page-picture/text location works in either valid
+  direction, and a conservative table editor can mark headers, edit, merge and
+  split cells.
+- **A shelf instead of a pile.** Save, search and list `.qscan` sessions recursively by
+  page text, notes, metadata, tags, bookmarks and mail fields. Search indexing,
+  checks, selected backup, reversible trash and verified whole-library backup
+  and restore are included.
+- **Mail is reviewed, never acted on.** Local source-aware fields cover kind, sender, signer,
+  recipient, document date, due date, amount, minimum payment and category.
+  Nothing is sent or sorted externally.
+- **The output follows the reader.** Use TXT, Markdown, HTML, DOCX, EPUB, Liblouis BRF, selected page
+  images, PDF or the complete page/text archive. Structured formats retain
+  reviewed table semantics where supported.
+- **Arrivals remain under your control.** Opt in to persistent local staging, retry/pause and
+  either separate-document saves or current-session staging. Current-session
+  items are acknowledged only after a durable session save.
+- **AI offers a second opinion, not a replacement.** Review cited OCR
+  ambiguities, ask for a table-structure proposal, explain handwriting, a chart
+  or a diagram from an approved picture, verify mail fields against their
+  source text, or ask a question across explicitly selected saved sessions.
+  Every request names what will be sent. Scan never silently applies the answer.
+
+Read the [user guide](userguide.html) for each workflow, or open
+[Help > What's new](CHANGELOG.html) for the detailed change history.
 
 ## What is new in 1.2
 
@@ -10,7 +58,11 @@
 QUILL Scan 1.1 is about trust: a page with something on it is read, a page called blank says why, and a file you did not choose is never replaced.
 
 - **Diagnose blank page** (Read menu, **Ctrl+Shift+B**). When Scan says a page looks blank, it now says which check judged it: its own blank check, before your reading model ran. Diagnose blank page shows the facts about that picture: its size, colour mode and resolution, how dark its darkest pixels are, how much of it is darker than the blank limit, where it came from and which reading model never got to run. Then it says what to try. If your scanner handed Scan a completely white picture of a printed page, the report says so, and walks you through testing the scanner's Windows driver and working round it. **Read it anyway** reads the page with the blank check ignored, **Turn off Skip blank pages** makes Scan read every page, and **Save diagnostic files** writes the report for someone helping you, with the page picture only if you check the box for it. Nothing is sent anywhere.
-- **TWAIN scanners, as a preview.** Press **F4** and Scan now also lists the 64-bit TWAIN sources installed on this computer, after your WIA scanners, through the TWAIN Data Source Manager (TWAINDSM) that scanner software installs. That can help a scanner whose maker offers only a TWAIN driver, or one whose WIA driver hands Scan white pages. A TWAIN source is never chosen for you: pick it with **Alt+C** and the arrows. It scans one greyscale page at 300 DPI from the glass. Only x64 sources work, and Scan installs no drivers. This is new and has not yet been tried on a real scanner, so please tell us how it goes; your WIA scanner works exactly as it did in 1.0.
+- **TWAIN scanners.** Press **F4** and Scan also lists installed 64-bit TWAIN
+  sources after its WIA scanners. A TWAIN source is never chosen for you: pick
+  it with **Alt+C** and the arrows. It scans one greyscale page at 300 DPI from
+  the glass. Scan installs no scanner drivers; a source appears only when its
+  own driver and TWAIN manager are installed.
 - **Add files** (Batch menu, **Ctrl+Shift+O**) opens the file picker for pictures and PDFs from anywhere in Scan; choose as many as you like.
 - **The status window** (**F9**) now names the reading model you chose and the one that read the selected page, and its **Copy Text** button copies that page's recognized text.
 - **Faint and sparse pages are read, not skipped as blank.** Scan now checks the whole original page, every colour and the margins included, before deciding it is blank, and skips only a sheet that is white throughout. A page number, a faint line or a yellow highlight is enough to keep a page for reading. Because Scan now errs on the side of reading, a shadow or dust can keep an empty sheet too; check the page count after a feeder scan. **Page > Arrange > Undo last arrangement** still brings back a skipped page, and **Scan > Scanning options > Skip blank pages** turns skipping off: then every page is read, even one that looks blank.
@@ -67,7 +119,7 @@ Nine menus keep it tidy: **File, Edit, View, Scan, Page, Read, Batch, AI and Hel
 
 ## Pick the reader that suits the page
 
-Open **Read > Reading models and settings** and choose who reads your pages: Windows OCR, the built-in RapidOCR PP-OCRv6 Small, Tesseract 5 with its huge range of languages, or an optional extra model. Optional models download only after a question that tells you exactly where they come from, how big they are and where they go, and every file is checked before it is used. They all read on your computer. When a page reads poorly, Scan quietly tries a second model and keeps the better reading.
+Open **Read > Reading models and settings** and choose who reads your pages: Windows OCR, the built-in RapidOCR PP-OCRv6 Small, Tesseract 5 with its huge range of languages, or an optional extra model. Optional models download only after a question that tells you exactly where they come from, how big they are and where they go, and every file is checked before it is used. They all read on your computer. When a page reads poorly, Scan may try a compatible second model; see the user guide for current limits.
 
 Not sure which is best for a tricky page? **Read > Compare reading models on this page** lets two or more read it side by side, shows you where they disagree, and lets you take the reading you like, or one line at a time.
 

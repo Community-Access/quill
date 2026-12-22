@@ -1,9 +1,8 @@
-"""Small Kurzweil 1000 documents, written for the tests (ported from Dotted Page's tests).
+"""Small KES fixtures authored for QUILL Scan's regression tests.
 
-Real .kes files are books, which cannot be kept in the repository, so ``compound_file`` writes
-small ones: a Microsoft compound file (MS-CFB, version 3) holding the streams a Kurzweil document
-has. Streams under 4096 bytes go in the mini stream, as in a real file, so both of the reader's
-ways of reading a stream are tried.
+``compound_file`` creates a compact Microsoft CFB version-3 container with the
+stream names needed by the KES parser. Streams below 4096 bytes use the mini
+stream so both regular and mini-stream access are exercised.
 """
 
 from __future__ import annotations

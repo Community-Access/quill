@@ -30,7 +30,10 @@ from tempfile import TemporaryDirectory
 
 import wx
 
+from quill.apps.scan_session_library import open_session_library
 from quill.core import close_prompt
+from quill.core.safe_paths import safe_filename
+from quill.io.scanning.library_management import ensure_library
 from quill.io.scanning.session import read_session, write_session
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 
@@ -126,7 +129,73 @@ class ScanSessions:
     # -- File > New session (Ctrl+N) ---------------------------------------------
 
     def session_commands(self):
-        return [("new_session", "&New session\tCtrl+N", self.new_session)]
+        return [
+            ("new_session", "&New session\tCtrl+N", self.new_session),
+            ("session_library", "Search session &library...", self.search_session_library),
+            ("save_library", "Save to session &library", self.save_to_library),
+        ]
+
+    def search_session_library(self):
+        if self.busy:
+            self.say("Finish the current operation before searching saved sessions.")
+            return
+        find_folder = getattr(self, "library_folder", None)
+        if find_folder is None:
+            open_session_library(self)
+            return
+        open_session_library(
+            self,
+            folder=find_folder(),
+            on_folder=self.set_library_folder,
+        )
+
+    def set_library_folder(self, folder):
+        options = replace(self.options, library_folder=str(Path(folder).expanduser()))
+        if self.save_scan_options(options):
+            return True
+        return False
+
+    def save_to_library(self):
+        if self.busy or not self.pages:
+            if not self.pages:
+                self.say("There are no pages to save in the session library.")
+            return
+        folder = self.library_folder()
+        if folder is None:
+            with wx.DirDialog(self, "Choose the QUILL Scan session library folder") as dialog:
+                if show_modal_dialog(dialog, "Choose session library folder") != wx.ID_OK:
+                    return
+                folder = Path(dialog.GetPath())
+            if not self.set_library_folder(folder):
+                return
+        try:
+            ensure_library(folder)
+        except OSError:
+            self.say("The session library folder is unavailable. Choose another folder.")
+            return
+        stem = safe_filename(
+            self.suggested_file(".qscan").removesuffix(".qscan"), fallback="Scan session"
+        )
+        target = folder / f"{stem}.qscan"
+        counter = 2
+        while target.exists():
+            target = folder / f"{stem}-{counter}.qscan"
+            counter += 1
+        if self.current is not None:
+            self.current.selection = self.editor.GetSelection()
+        snapshot = [replace(page) for page in self.pages]
+        selected = self.page_list.GetSelection()
+        self.busy = True
+        self.say(f"Saving {target.name} to the session library.")
+
+        def complete(result):
+            if result.exception():
+                self.finish("Session library save failed. Check the folder and free space.")
+                return
+            self.unsaved = False
+            self.finish(f"Saved {target.name} to the session library.")
+
+        self.worker(partial(write_session, target, snapshot, selected), complete)
 
     def new_session(self):
         """Start again with no pages, asking first about unsaved work."""

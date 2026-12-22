@@ -188,7 +188,10 @@ class EditCommands:
 
     def page_undo_reachable(self, control):
         """Whether Ctrl+Z, with *control* focused, would undo a page arrangement."""
-        if not getattr(self, "move_history", ()) or getattr(self, "busy", False):
+        page = getattr(self, "current", None)
+        if (
+            not getattr(self, "move_history", ()) and not getattr(page, "image_undo", None)
+        ) or getattr(self, "busy", False):
             return False
         if not callable(getattr(self, "undo_page_move", None)):
             return False

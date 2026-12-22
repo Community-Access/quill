@@ -22,6 +22,10 @@ __all__ = [
     "DOCLING_ID",
     "MODEL_BY_ID",
     "OPENVINO_ID",
+    "PPOCRV5_ENHANCED_ID",
+    "PPOCRV5_MOBILE_ARABIC_ID",
+    "PPOCRV5_MOBILE_ID",
+    "PPOCRV5_MOBILE_IDS",
     "PPOCRV5_ONNX_ID",
     "RAPIDOCR_V6_ID",
     "RECOMMENDED_ID",
@@ -39,6 +43,17 @@ __all__ = [
 WINDOWS_ID = "windows-ocr"
 TESSERACT_ID = "tesseract"
 RAPIDOCR_V6_ID = "rapidocr-v6-small"
+PPOCRV5_MOBILE_ID = "ppocrv5-mobile-english"
+PPOCRV5_MOBILE_ARABIC_ID = "ppocrv5-mobile-arabic"
+PPOCRV5_MOBILE_IDS = (
+    PPOCRV5_MOBILE_ID,
+    "ppocrv5-mobile-latin",
+    "ppocrv5-mobile-cyrillic",
+    "ppocrv5-mobile-greek",
+    PPOCRV5_MOBILE_ARABIC_ID,
+    "ppocrv5-mobile-devanagari",
+)
+PPOCRV5_ENHANCED_ID = "ppocrv5-enhanced"
 PPOCRV5_ONNX_ID = "ppocrv5-onnx"
 OPENVINO_ID = "ppocrv5-openvino"
 DOCLING_ID = "granite-docling-258m"
@@ -112,6 +127,14 @@ def pretty_bytes(count: int) -> str:
 _MONKT_REVISION = "7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65"
 _MONKT_BASE = f"https://huggingface.co/monkt/paddleocr-onnx/resolve/{_MONKT_REVISION}"
 
+_RAPIDOCR_REVISION = "f2a4d3ed619c18c9b92506aa66f3c4135f14ceb7"
+_RAPIDOCR_BASE = f"https://huggingface.co/pitapo/rapidocr/resolve/{_RAPIDOCR_REVISION}"
+
+_MODELSCOPE_REVISION = "7d0781614ca1a83d5ad9603f713acb2e74855d72"
+_MODELSCOPE_BASE = (
+    f"https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/{_MODELSCOPE_REVISION}"
+)
+
 _OPENVINO_REVISION = "43b29ae79259658ab2af197ef7281bbe20005c4a"
 _OPENVINO_BASE = (
     f"https://huggingface.co/mlboydaisuke/PP-OCRv5-OpenVINO/resolve/{_OPENVINO_REVISION}"
@@ -138,6 +161,115 @@ _ONNX_ASSETS = (
         f"{_MONKT_BASE}/languages/english/dict.txt",
         "e025a66d31f327ba0c232e03f407ae8d105e1e709e7ccb3f408aa778c24e70d6",
         1_416,
+    ),
+)
+
+_MOBILE_ASSETS = (
+    ModelAsset(
+        "det.onnx",
+        f"{_RAPIDOCR_BASE}/onnx/PP-OCRv5/det/ch_PP-OCRv5_mobile_det.onnx",
+        "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+        4_819_576,
+    ),
+    ModelAsset(
+        "rec.onnx",
+        f"{_RAPIDOCR_BASE}/onnx/PP-OCRv5/rec/en_PP-OCRv5_rec_mobile_infer.onnx",
+        "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+        7_872_351,
+    ),
+)
+
+
+def _mobile_language_model(
+    model_id: str, group: str, languages: str, url: str, sha256: str, size: int
+) -> ModelSpec:
+    assets = (_MOBILE_ASSETS[0], ModelAsset("rec.onnx", url, sha256, size))
+    return ModelSpec(
+        id=model_id,
+        plain_name=f"Small model for {group} print",
+        name=f"PP-OCRv5 Mobile {group}",
+        short_name=f"PP-OCRv5 Mobile {group}",
+        tagline="A lightweight language model also used by Dotted Page",
+        description=(
+            "The same lightweight PP-OCRv5 detector and language recognizer used by "
+            "Dotted Page, run through QUILL Scan's RapidOCR integration. Scan uses its "
+            "own preprocessing and layout, so results can differ from Dotted Page."
+        ),
+        good_for=f"Comparing recognition of {group} print with other reading models.",
+        cautions=(
+            "Choose the model for the page's script. Recognition quality varies; "
+            "check the result against the page."
+        ),
+        languages=languages,
+        privacy="The model is downloaded once on request; later recognition is fully offline.",
+        licence="Apache-2.0 (PaddleOCR models)",
+        licence_url="https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE",
+        source_url=f"{_RAPIDOCR_BASE} (detector); {url} (recognizer)",
+        availability="Optional verified download through Read > Reading models and settings.",
+        assets=assets,
+        download_bytes=sum(asset.size for asset in assets),
+        disk_bytes=sum(asset.size for asset in assets),
+    )
+
+
+_MOBILE_LANGUAGE_MODELS = (
+    _mobile_language_model(
+        PPOCRV5_MOBILE_IDS[1],
+        "Latin",
+        "French, German, Spanish, Italian, Portuguese, Dutch, Catalan, Danish, Norwegian, "
+        "Swedish, Finnish, Polish, Czech, Slovak, Slovenian, Croatian, Hungarian, Romanian, "
+        "Turkish, Latin, Icelandic, Irish, Estonian, Latvian, Lithuanian, Malay, Indonesian, "
+        "Vietnamese, Afrikaans and Swahili.",
+        f"{_RAPIDOCR_BASE}/onnx/PP-OCRv5/rec/latin_PP-OCRv5_rec_mobile_infer.onnx",
+        "b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a",
+        7_904_513,
+    ),
+    _mobile_language_model(
+        PPOCRV5_MOBILE_IDS[2],
+        "Cyrillic",
+        "Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Kazakh and Mongolian.",
+        f"{_MODELSCOPE_BASE}/onnx/PP-OCRv5/rec/cyrillic_PP-OCRv5_rec_mobile.onnx",
+        "90f761b4bfcce0c8c561c0cb5c887b0971d3ec01c32164bdf7374a35b0982711",
+        8_074_092,
+    ),
+    _mobile_language_model(
+        PPOCRV5_MOBILE_IDS[3],
+        "Greek",
+        "Greek.",
+        f"{_RAPIDOCR_BASE}/onnx/PP-OCRv5/rec/el_PP-OCRv5_rec_mobile_infer.onnx",
+        "b4368bccd557123c702b7549fee6cd1e94b581337d1c9b65310f109131542b7f",
+        7_832_350,
+    ),
+    _mobile_language_model(
+        PPOCRV5_MOBILE_ARABIC_ID,
+        "Arabic script",
+        "Arabic, Persian and Urdu.",
+        f"{_MODELSCOPE_BASE}/onnx/PP-OCRv5/rec/arabic_PP-OCRv5_rec_mobile.onnx",
+        "c1192e632d0baa9146ae5b756a0e635e3dc63c1733737ebfd1629e87144e9295",
+        8_023_828,
+    ),
+    _mobile_language_model(
+        PPOCRV5_MOBILE_IDS[5],
+        "Devanagari",
+        "Hindi, Marathi, Nepali and Sanskrit.",
+        f"{_MODELSCOPE_BASE}/onnx/PP-OCRv5/rec/devanagari_PP-OCRv5_rec_mobile.onnx",
+        "d6f0a906580e3fa6b324a318718f1f31f268b6ea8ef985f91c2012a37f52c91e",
+        7_940_361,
+    ),
+)
+
+_ENHANCED_ASSETS = (
+    ModelAsset(
+        "det.onnx",
+        f"{_MODELSCOPE_BASE}/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_server.onnx",
+        "0f8846b1d4bba223a2a2f9d9b44022fbc22cc019051a602b41a7fda9667e4cad",
+        88_118_768,
+    ),
+    ModelAsset(
+        "rec.onnx",
+        f"{_MODELSCOPE_BASE}/onnx/PP-OCRv5/rec/ch_PP-OCRv5_rec_server.onnx",
+        "e09385400eaaaef34ceff54aeb7c4f0f1fe014c27fa8b9905d4709b65746562a",
+        84_577_022,
     ),
 )
 
@@ -253,6 +385,59 @@ CATALOGUE: tuple[ModelSpec, ...] = (
         disk_bytes=32 * _MIB,
     ),
     ModelSpec(
+        id=PPOCRV5_MOBILE_ID,
+        plain_name="A small English model, for comparing",
+        name="PP-OCRv5 Mobile English",
+        short_name="PP-OCRv5 Mobile English",
+        tagline="The lightweight models also used by Dotted Page",
+        description=(
+            "The same lightweight PP-OCRv5 detector and English recognizer used by "
+            "Dotted Page, run locally through QUILL Scan's RapidOCR integration. "
+            "Scan uses its own preprocessing and layout, so results may differ from Dotted Page."
+        ),
+        good_for="Comparing a small English print model with Scan's other reading models.",
+        cautions=(
+            "English only. The smaller model missed words on some small print in initial tests; "
+            "compare its reading before relying on it."
+        ),
+        languages="English print.",
+        privacy="The model is downloaded once on request; later recognition is fully offline.",
+        licence="Apache-2.0 (PaddleOCR models)",
+        licence_url="https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE",
+        source_url=_RAPIDOCR_BASE,
+        availability="Optional verified download through Read > Reading models and settings.",
+        assets=_MOBILE_ASSETS,
+        download_bytes=sum(asset.size for asset in _MOBILE_ASSETS),
+        disk_bytes=sum(asset.size for asset in _MOBILE_ASSETS),
+    ),
+    *_MOBILE_LANGUAGE_MODELS,
+    ModelSpec(
+        id=PPOCRV5_ENHANCED_ID,
+        plain_name="A larger English model, for comparing",
+        name="PP-OCRv5 Enhanced English",
+        short_name="PP-OCRv5 Enhanced",
+        tagline="The larger PP-OCRv5 models also used by Dotted Page",
+        description=(
+            "The same server-size PP-OCRv5 detector and recognizer used by Dotted Page, "
+            "run through QUILL Scan's RapidOCR integration. Scan uses its own preprocessing "
+            "and layout, so results can differ."
+        ),
+        good_for="Comparing a larger PP-OCRv5 model on English print.",
+        cautions=(
+            "The download is much larger than the mobile models and may be slower or use "
+            "more memory. Compare the result; a larger model is not always more accurate."
+        ),
+        languages="English print.",
+        privacy="The model is downloaded once on request; later recognition is fully offline.",
+        licence="Apache-2.0 (PaddleOCR models)",
+        licence_url="https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE",
+        source_url=_MODELSCOPE_BASE,
+        availability="Optional verified download through Read > Reading models and settings.",
+        assets=_ENHANCED_ASSETS,
+        download_bytes=sum(asset.size for asset in _ENHANCED_ASSETS),
+        disk_bytes=sum(asset.size for asset in _ENHANCED_ASSETS),
+    ),
+    ModelSpec(
         id=PPOCRV5_ONNX_ID,
         plain_name="A larger model, for comparing",
         name="PP-OCRv5 ONNX",
@@ -365,6 +550,8 @@ _ALIASES = {
     "rapidocr": RAPIDOCR_V6_ID,
     "rapidocr pp-ocrv6 small": RAPIDOCR_V6_ID,
     "rapidocr-v6-small": RAPIDOCR_V6_ID,
+    "pp-ocrv5 mobile english": PPOCRV5_MOBILE_ID,
+    "pp-ocrv5 mobile": PPOCRV5_MOBILE_ID,
     "pp-ocrv5 onnx": PPOCRV5_ONNX_ID,
     "ppocrv5 onnx": PPOCRV5_ONNX_ID,
     "pp-ocrv5 openvino": OPENVINO_ID,

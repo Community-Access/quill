@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Scan 1.2 release notes</title>
+  <title>QUILL Scan release notes</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,7 +242,65 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-scan-12-release-notes">QUILL Scan 1.2 release notes</h1>
+<h1 id="quill-scan-release-notes">QUILL Scan release notes</h1>
+<h2 id="quill-scan-130-one-place-for-the-whole-reading-job">QUILL Scan
+1.3.0: one place for the whole reading job</h2>
+<p>QUILL Scan 1.3.0 started with one practical question: why should a
+person need a scanner switched on to read a PDF already saved on the
+computer? The answer is now straightforward: local documents open
+without waiting for scanner discovery, and repeated scanning jobs keep a
+profile of their own.</p>
+<p>Special thanks to <strong>Stephen (Steve) Clower</strong> and the
+Dotted Page project for the behavioral and design comparison that helped
+shape this release. The new QUILL Scan features are independent
+implementations, including the Kurzweil reader over the BSD-licensed
+<code>olefile</code> parser.</p>
+<ul>
+<li><strong>A profile for every repeated job.</strong> Named Scan and
+Read, Background, Automatic Multipage, Timed Flatbed, Book, Image Only,
+Batch, Mail Sorter and Archive profiles keep acquisition, duplex, book,
+OCR, reading and category choices. Timed/manual duplex behavior uses the
+selected profile rather than only storing settings.</li>
+<li><strong>The scanner can sleep.</strong> Add PDFs, protected PDFs,
+pictures, multipage TIFF, text/Markdown, <code>.qscan</code> and
+Kurzweil documents with no scanner attached. Passwords are used for the
+active PDF import only.</li>
+<li><strong>Reading recovers with the document.</strong> Windows OCR,
+RapidOCR/OpenVINO, PP-OCR models and Tesseract can be compared locally.
+Durable jobs recover after restart; image identity prevents stale
+results; originals and edits stay separate.</li>
+<li><strong>Structure stays close to reading.</strong> Sentence
+navigation crosses pages, bookmarks retain a text offset and context,
+page-picture/text location works in either valid direction, and a
+conservative table editor can mark headers, edit, merge and split
+cells.</li>
+<li><strong>A shelf instead of a pile.</strong> Save, search and list
+<code>.qscan</code> sessions recursively by page text, notes, metadata,
+tags, bookmarks and mail fields. Search indexing, checks, selected
+backup, reversible trash and verified whole-library backup and restore
+are included.</li>
+<li><strong>Mail is reviewed, never acted on.</strong> Local
+source-aware fields cover kind, sender, signer, recipient, document
+date, due date, amount, minimum payment and category. Nothing is sent or
+sorted externally.</li>
+<li><strong>The output follows the reader.</strong> Use TXT, Markdown,
+HTML, DOCX, EPUB, Liblouis BRF, selected page images, PDF or the
+complete page/text archive. Structured formats retain reviewed table
+semantics where supported.</li>
+<li><strong>Arrivals remain under your control.</strong> Opt in to
+persistent local staging, retry/pause and either separate-document saves
+or current-session staging. Current-session items are acknowledged only
+after a durable session save.</li>
+<li><strong>AI offers a second opinion, not a replacement.</strong>
+Review cited OCR ambiguities, ask for a table-structure proposal,
+explain handwriting, a chart or a diagram from an approved picture,
+verify mail fields against their source text, or ask a question across
+explicitly selected saved sessions. Every request names what will be
+sent. Scan never silently applies the answer.</li>
+</ul>
+<p>Read the <a href="userguide.html">user guide</a> for each workflow,
+or open <a href="CHANGELOG.html">Help &gt; What’s new</a> for the
+detailed change history.</p>
 <h2 id="what-is-new-in-12">What is new in 1.2</h2>
 <ul>
 <li><strong>Your ChatGPT plan describes pictures and writes alternative
@@ -280,17 +338,12 @@ page with the blank check ignored, <strong>Turn off Skip blank
 pages</strong> makes Scan read every page, and <strong>Save diagnostic
 files</strong> writes the report for someone helping you, with the page
 picture only if you check the box for it. Nothing is sent anywhere.</li>
-<li><strong>TWAIN scanners, as a preview.</strong> Press
-<strong>F4</strong> and Scan now also lists the 64-bit TWAIN sources
-installed on this computer, after your WIA scanners, through the TWAIN
-Data Source Manager (TWAINDSM) that scanner software installs. That can
-help a scanner whose maker offers only a TWAIN driver, or one whose WIA
-driver hands Scan white pages. A TWAIN source is never chosen for you:
-pick it with <strong>Alt+C</strong> and the arrows. It scans one
-greyscale page at 300 DPI from the glass. Only x64 sources work, and
-Scan installs no drivers. This is new and has not yet been tried on a
-real scanner, so please tell us how it goes; your WIA scanner works
-exactly as it did in 1.0.</li>
+<li><strong>TWAIN scanners.</strong> Press <strong>F4</strong> and Scan
+also lists installed 64-bit TWAIN sources after its WIA scanners. A
+TWAIN source is never chosen for you: pick it with
+<strong>Alt+C</strong> and the arrows. It scans one greyscale page at
+300 DPI from the glass. Scan installs no scanner drivers; a source
+appears only when its own driver and TWAIN manager are installed.</li>
 <li><strong>Add files</strong> (Batch menu,
 <strong>Ctrl+Shift+O</strong>) opens the file picker for pictures and
 PDFs from anywhere in Scan; choose as many as you like.</li>
@@ -450,8 +503,8 @@ Small, Tesseract 5 with its huge range of languages, or an optional
 extra model. Optional models download only after a question that tells
 you exactly where they come from, how big they are and where they go,
 and every file is checked before it is used. They all read on your
-computer. When a page reads poorly, Scan quietly tries a second model
-and keeps the better reading.</p>
+computer. When a page reads poorly, Scan may try a compatible second
+model; see the user guide for current limits.</p>
 <p>Not sure which is best for a tricky page? <strong>Read &gt; Compare
 reading models on this page</strong> lets two or more read it side by
 side, shows you where they disagree, and lets you take the reading you

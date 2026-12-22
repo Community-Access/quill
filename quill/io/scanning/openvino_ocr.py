@@ -59,11 +59,13 @@ def _device() -> str:
     return "NPU" if "NPU" in devices else "CPU"
 
 
-@lru_cache(maxsize=4)
-def _compiled(path: str, device: str) -> Any:
+@lru_cache(maxsize=8)
+def _compiled(path: str, device: str, threads: int = 0) -> Any:
     from openvino import Core  # type: ignore[import-not-found, import-untyped]
 
     core = Core()
+    if threads and device == "CPU":
+        core.set_property(device, {"INFERENCE_NUM_THREADS": threads})
     return core.compile_model(path, device)
 
 
@@ -132,6 +134,7 @@ def recognize_ppocrv5_openvino(
     rec_model: Path,
     dictionary: Path,
     cancel: Event,
+    threads: int = 0,
 ) -> OcrResult:
     """Recognize *image* with the fixed-shape PP-OCRv5 OpenVINO IR."""
     if not openvino_available():
@@ -163,8 +166,8 @@ def recognize_ppocrv5_openvino(
         if raw is None:
             raise OcrFailedError("The scanned image could not be opened.")
         device = _device()
-        detector = _compiled(str(det_model), device)
-        recognizer = _compiled(str(rec_model), device)
+        detector = _compiled(str(det_model), device, threads)
+        recognizer = _compiled(str(rec_model), device, threads)
         detector_input, scale, left, top = _letterbox(raw)
         prediction = _infer(detector, detector_input)
         boxes, _detection_scores = DBPostProcess(

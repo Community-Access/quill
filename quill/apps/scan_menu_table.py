@@ -151,8 +151,10 @@ class ScanMenus:
             *self.system_commands(),
             *self.camera_commands(),
             *self.phone_wifi_commands(),
+            *self.portable_phone_commands(),
             *self.connect_commands(),
             *self.diagnose_commands(),
+            *self.settings_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -170,7 +172,9 @@ class ScanMenus:
                 [
                     row("new_session", "&New session\tCtrl+N"),
                     ("open", "&Open session...\tCtrl+O", lambda: self.session(False)),
+                    row("session_library", "Search session &library..."),
                     ("session", "Save &session...\tCtrl+Shift+S", lambda: self.session(True)),
+                    row("save_library", "Save to session librar&y"),
                     row("recover", "&Recover interrupted session..."),
                     None,
                     ("text", "Save page &text...\tCtrl+S", lambda: self.save(False)),
@@ -183,6 +187,11 @@ class ScanMenus:
                             row("all_pages", "Save all pages and te&xt..."),
                             ("image", "Save &original page image...", lambda: self.save(True)),
                             ("working", "Save &working image copy...", self.export_working),
+                            (
+                                "page_images",
+                                "Export selected page i&mages...",
+                                self.export_page_images,
+                            ),
                             ("share", "Safe &copy to share...", self.share_page),
                             None,
                             row("scribe_page", "Convert page &image with Scribe for Documents..."),
@@ -234,11 +243,18 @@ class ScanMenus:
                         [
                             row("receive_phone", "Receive over &Wi-Fi..."),
                             row("phone_folder", "&Phone folder..."),
+                            row("connected_phone", "&Connected phone photos..."),
                         ],
                     ),
                     Beta(row("connect_jobs", "Perspective Co&nnect jobs (beta)...")),
                     Beta(row("connect_send", "Sen&d text to Perspective Connect (beta)...")),
                     row("preset_run", "Scan with saved &preset..."),
+                    (
+                        "scanner_profiles",
+                        "Ma&nage scanner profiles...",
+                        self.manage_scanner_profiles,
+                    ),
+                    ("timed_scan", "Timed flatbed se&quence...", self.start_timed_flatbed),
                     ("cancel", "S&top\tEsc", self.cancel),
                     None,
                     Sub(
@@ -303,6 +319,8 @@ class ScanMenus:
                             ),
                             None,
                             Toggle("beta_toggle", "Show b&eta features", "beta_features"),
+                            None,
+                            row("scan_settings", "Library and processing settin&gs..."),
                         ],
                     ),
                     Sub(
@@ -330,6 +348,12 @@ class ScanMenus:
                     ("check", "Chec&k this page...", self.check_page),
                     ("copy_text", "&Copy page text", self.context.copy_page_text),
                     row("page_info", "Page &information...\tAlt+Enter"),
+                    ("mail_review", "Review &mail fields...", self.review_mail_fields),
+                    (
+                        "page_metadata",
+                        "Edit page &metadata and bookmark...",
+                        self.edit_page_metadata,
+                    ),
                     row("alt_text", "Alternative &text for page image..."),
                     Sub(
                         "Describ&e",
@@ -363,6 +387,13 @@ class ScanMenus:
                             row("insert_page", "&Insert image before this page..."),
                             row("replace_page", "Re&place working image from file..."),
                             row("crop_page", "&Crop by percentages..."),
+                            (
+                                "estimate_margins",
+                                "&Estimate margins...",
+                                self.estimate_page_margins,
+                            ),
+                            row("correct_image", "C&orrect page image..."),
+                            ("split_book", "Split &book spread...", self.split_book_spread),
                             row("rescan_page", "Re&scan this page..."),
                             row("remove_page", "Remo&ve this page..."),
                             row("undo_move", "&Undo last arrangement"),
@@ -399,6 +430,14 @@ class ScanMenus:
                     row("spell_word", "Spe&ll the word at the cursor\tCtrl+F7"),
                     row("next_heading", "Next &heading\tF11"),
                     row("previous_heading", "Previous h&eading\tShift+F11"),
+                    row("add_bookmark", "Add &bookmark at cursor"),
+                    row("next_bookmark", "Next boo&kmark"),
+                    row("previous_bookmark", "Previous bookmark (&q)"),
+                    row("next_sentence", "Ne&xt sentence"),
+                    row("previous_sentence", "&Jump to previous sentence"),
+                    row("text_location", "Locate text on page p&icture"),
+                    row("picture_location", "Find text in picture b&y region"),
+                    ("review_table", "Review &table...", self.review_table),
                     None,
                     row("compare", "&Compare reading models on this page..."),
                     row("diagnose_blank", "&Diagnose blank page...\tCtrl+Shift+B"),
@@ -420,8 +459,10 @@ class ScanMenus:
                 "&Batch",
                 [
                     row("import_images", "&Add files...\tCtrl+Shift+O"),
+                    row("folder_documents", "Save folder as separate &documents..."),
                     row("paste_picture", "&Paste a picture as a page\tCtrl+Shift+V"),
                     row("batch_report", "&Batch report..."),
+                    ("watch_folders", "Watch &folders (preview)...", self.open_scan_watch_dialog),
                     row("ocr_chosen", "&Read selected pages..."),
                     row("ocr_all", "Read all &waiting pages"),
                     row("inbox_review", "Re&view batch pages..."),
@@ -520,6 +561,8 @@ class ScanMenus:
 
     def flip_option(self, option):
         """Turn one option over, keep it, and say what it now means."""
+        stop = getattr(self, "stop_timed_flatbed", None)
+        stopped = stop(announce=False) if stop is not None else False
         value = not getattr(self.options, option)
         self.options = replace(self.options, **{option: value})
         try:
@@ -533,6 +576,8 @@ class ScanMenus:
         message = on if value else off
         if option == "use_twain":
             message += twain_switched(self, value)
+        if stopped:
+            message += " Timed scanning stopped. Captured pages are kept."
         self.say(message)
 
     def open_doc(self, stem):

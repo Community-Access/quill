@@ -45,10 +45,10 @@ FILES_TITLE = "Save diagnostic files"
 PICTURE_LABEL = "Include the &page picture (it may show private information)"
 
 
-def flatbed_source(name, device, source):
+def flatbed_source(name, device, source, *, dpi=DPI, color=COLOR):
     """What a flatbed scan asks for, and by which route: WIA or TWAIN."""
     api = TWAIN_API if twain.is_twain(device, source) else API
-    return PageSource("flatbed", name, dpi=DPI, color=COLOR, api=api)
+    return PageSource("flatbed", name, dpi=dpi, color=color, api=api)
 
 
 class BlankDiagnosisDialog(wx.Dialog):

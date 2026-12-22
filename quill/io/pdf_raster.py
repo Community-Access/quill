@@ -101,7 +101,7 @@ def page_scale(width_pt: float, height_pt: float, *, max_pixels: int | None = No
 _PDFIUM_PASSWORD_ERROR = 4
 
 
-def _open_pdf(pdfium: Any, path: Path) -> Any:
+def _open_pdf(pdfium: Any, path: Path, password: str = "") -> Any:
     """Open *path* with pdfium, or raise :class:`PdfRasterError` saying why.
 
     A password-protected or damaged PDF used to escape as a raw ``PdfiumError``
@@ -109,7 +109,7 @@ def _open_pdf(pdfium: Any, path: Path) -> Any:
     the sentence Import / Convert says for every other unreadable PDF (#2853).
     """
     try:
-        return pdfium.PdfDocument(str(path))
+        return pdfium.PdfDocument(str(path), password=password)
     except pdfium.PdfiumError as exc:
         if getattr(exc, "err_code", None) == _PDFIUM_PASSWORD_ERROR:
             raise PdfRasterError(
@@ -122,23 +122,23 @@ def _open_pdf(pdfium: Any, path: Path) -> Any:
         ) from exc
 
 
-def pdf_page_count(path: Path) -> int:
+def pdf_page_count(path: Path, password: str = "") -> int:
     """How many pages *path* has, or ``0`` when ``pypdfium2`` is not installed."""
     try:
         import pypdfium2 as pdfium  # type: ignore[import-untyped,import-not-found]
     except ImportError:
         return 0
-    document = _open_pdf(pdfium, path)
+    document = _open_pdf(pdfium, path, password)
     try:
         return len(document)
     finally:
         document.close()
 
 
-def pdf_page_hint(path: Path) -> int:
+def pdf_page_hint(path: Path, password: str = "") -> int:
     """:func:`pdf_page_count` as a hint: ``0`` for a PDF pdfium cannot open."""
     try:
-        return pdf_page_count(path)
+        return pdf_page_count(path, password)
     except PdfRasterError:
         return 0
 
@@ -149,6 +149,7 @@ def iter_pdf_pages(
     *,
     max_pages: int = MAX_RENDER_PAGES,
     cancel_requested: Callable[[], bool] | None = None,
+    password: str = "",
 ) -> Iterator[Path]:
     """Draw the pages of *path* one at a time, yielding each PNG as it is made.
 
@@ -164,7 +165,7 @@ def iter_pdf_pages(
         raise PdfRasterError(
             "Reading PDF pages requires the pypdfium2 package, which is not installed."
         ) from exc
-    document = _open_pdf(pdfium, path)
+    document = _open_pdf(pdfium, path, password)
     try:
         count = len(document)
         if count > max_pages:
@@ -195,10 +196,17 @@ def drawn_pages(
     *,
     max_pages: int = MAX_RENDER_PAGES,
     cancel_requested: Callable[[], bool] | None = None,
+    password: str = "",
 ) -> tuple[Iterator[Path], int]:
     """:func:`iter_pdf_pages` and how many pages it will draw, for a progress count."""
-    pages = iter_pdf_pages(path, work_dir, max_pages=max_pages, cancel_requested=cancel_requested)
-    return pages, min(pdf_page_count(path), max_pages)
+    pages = iter_pdf_pages(
+        path,
+        work_dir,
+        max_pages=max_pages,
+        cancel_requested=cancel_requested,
+        password=password,
+    )
+    return pages, min(pdf_page_count(path, password), max_pages)
 
 
 def render_pdf_pages(
@@ -207,6 +215,7 @@ def render_pdf_pages(
     *,
     max_pages: int = MAX_RENDER_PAGES,
     cancel_requested: Callable[[], bool] | None = None,
+    password: str = "",
 ) -> list[Path]:
     """Draw each page of *path* as a PNG in *work_dir*, in order.
 
@@ -214,5 +223,11 @@ def render_pdf_pages(
     returns, so prefer the iterator when the pages are read one by one.
     """
     return list(
-        iter_pdf_pages(path, work_dir, max_pages=max_pages, cancel_requested=cancel_requested)
+        iter_pdf_pages(
+            path,
+            work_dir,
+            max_pages=max_pages,
+            cancel_requested=cancel_requested,
+            password=password,
+        )
     )

@@ -88,10 +88,16 @@ class Phone(scan_arrivals.ScanArrivals):
     def __init__(self, tmp_path):
         self.settings_path = tmp_path / "settings" / "scanner.json"
         self.settings_path.parent.mkdir()
-        self.busy, self.added = False, []
+        self.busy, self.added, self.messages = False, [], []
+        self.pending = None
 
-    def add_pictures(self, paths, origin=""):
+    def say(self, message):
+        self.messages.append(message)
+
+    def add_pictures(self, paths, origin="", completed=None):
         self.added.append(([p.name for p in paths], origin))
+        self.pending = completed
+        return True
 
 
 def test_only_new_pictures_in_the_phone_folder_become_pages(tmp_path):
@@ -105,7 +111,14 @@ def test_only_new_pictures_in_the_phone_folder_become_pages(tmp_path):
     picture(folder / "new.heic.png")
     (folder / "notes.txt").write_text("x", encoding="utf-8")
     window.check_phone_folder()
+    assert window.added == []
+    window.check_phone_folder()
     assert window.added == [(["new.heic.png"], "from your phone folder")]
+    window.check_phone_folder()
+    assert len(window.added) == 1
+    saved = json.loads(window.phone_path().read_text(encoding="utf-8"))
+    assert saved["seen"] == ["old.jpg"]
+    window.pending(True)
     window.check_phone_folder()
     assert len(window.added) == 1
     saved = json.loads(window.phone_path().read_text(encoding="utf-8"))
@@ -123,4 +136,70 @@ def test_a_busy_window_leaves_the_phone_folder_for_later(tmp_path):
     assert window.added == []
     window.busy = False
     window.check_phone_folder()
+    assert window.added == []
+    window.check_phone_folder()
     assert window.added == [(["a.jpg"], "from your phone folder")]
+
+
+def test_failed_phone_import_is_not_seen_or_automatically_retried(tmp_path):
+    folder = tmp_path / "Camera Roll"
+    folder.mkdir()
+    window = Phone(tmp_path)
+    window.save_phone_settings({"folder": str(folder), "seen": []})
+    picture(folder / "page.jpg")
+    window.check_phone_folder()
+    window.check_phone_folder()
+    window.pending(False)
+    saved = json.loads(window.phone_path().read_text(encoding="utf-8"))
+    assert saved["seen"] == [] and "page.jpg" in saved["blocked"]
+    window.check_phone_folder()
+    assert len(window.added) == 1
+    assert "Review any retained pages" in window.messages[-1]
+    Image.new("RGB", (210, 310), "black").save(folder / "page.jpg")
+    window.check_phone_folder()
+    window.check_phone_folder()
+    assert len(window.added) == 1
+
+
+def test_phone_folder_detects_changed_file_without_duplicating_unchanged(tmp_path):
+    folder = tmp_path / "Camera Roll"
+    folder.mkdir()
+    window = Phone(tmp_path)
+    window.save_phone_settings({"folder": str(folder), "seen": []})
+    source = picture(folder / "page.png")
+    window.check_phone_folder()
+    window.check_phone_folder()
+    window.pending(True)
+    window.check_phone_folder()
+    assert len(window.added) == 1
+    Image.new("RGB", (210, 310), "black").save(source)
+    window.check_phone_folder()
+    assert len(window.added) == 1
+    window.check_phone_folder()
+    assert len(window.added) == 2
+
+
+def test_unavailable_phone_folder_reports_once_and_keeps_settings(tmp_path):
+    folder = tmp_path / "missing"
+    window = Phone(tmp_path)
+    window.save_phone_settings({"folder": str(folder), "seen": []})
+    window.check_phone_folder()
+    window.check_phone_folder()
+    assert len(window.messages) == 1 and "unavailable" in window.messages[0]
+    assert json.loads(window.phone_path().read_text())["folder"] == str(folder)
+
+
+def test_phone_settings_failure_does_not_repeat_import_during_session(tmp_path, monkeypatch):
+    folder = tmp_path / "Camera Roll"
+    folder.mkdir()
+    window = Phone(tmp_path)
+    window.save_phone_settings({"folder": str(folder), "seen": []})
+    picture(folder / "page.jpg")
+    window.check_phone_folder()
+    window.check_phone_folder()
+    monkeypatch.setattr(window, "save_phone_settings", lambda _data: False)
+    window.pending(True)
+    window.check_phone_folder()
+    window.check_phone_folder()
+    assert len(window.added) == 1
+    assert "not saved" in window.messages[-1]
