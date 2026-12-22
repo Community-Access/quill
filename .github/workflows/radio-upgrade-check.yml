@@ -113,7 +113,8 @@ jobs:
           $runtime = 'standalone/runtime/dist/QuillVilleRuntime/QuillVilleRuntime.exe'
           $before = (Get-FileHash $runtime -Algorithm SHA256).Hash
           $version = "2.0.0-dev.$(Get-Date -Format yyyyMMdd).$env:GITHUB_RUN_NUMBER"
-          ./standalone/cast/scripts/build_release.ps1 -Python $python -DevVersion $version -SkipSharedRuntime
+          # Match Dev builds for this unsigned, unpublished test installer.
+          ./standalone/cast/scripts/build_release.ps1 -Python $python -DevVersion $version -SkipSharedRuntime -SkipPublishedCheck
           if ($LASTEXITCODE) { throw 'Cast packaging failed' }
           if ((Get-FileHash $runtime -Algorithm SHA256).Hash -ne $before) { throw 'Runtime changed' }
           "CAST_TEST_BUILD=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
