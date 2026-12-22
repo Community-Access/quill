@@ -274,3 +274,114 @@ def _drain_one(stream):
     yield next(chunks)
     stop.set()
     chunks.close()
+
+
+# -- what a real Kiwi does (#5028 live check, 2026-12-22) ----------------------
+
+
+def test_badp_zero_is_an_accepted_login_not_a_refusal():
+    # A real Kiwi sends ``badp=0`` to every guest it lets in.  Radio read it
+    # as a refusal, so no real KiwiSDR could ever be played.
+    assert refusal_sentence(parse_msg(b"MSG badp=0")) == ""
+    assert "password" in refusal_sentence(parse_msg(b"MSG badp=1"))
+
+
+def test_the_message_order_a_real_kiwi_sends_opens_and_streams():
+    server = FakeKiwi(live_order=True)
+    address = server.start()
+    try:
+        connection = _open(address, timeout=3)
+        try:
+            stop = threading.Event()
+            chunks = connection.chunks(stop)
+            assert next(chunks)[24:28] == struct.pack("<I", 12000)
+            assert len(_pcm(chunks, 512)) >= 512
+            end = time.monotonic() + 2
+            while "SET AR OK in=12000 out=44100" not in server.commands:
+                assert time.monotonic() < end, server.commands
+                time.sleep(0.01)
+            stop.set()
+        finally:
+            connection.close()
+    finally:
+        server.stop()
+    assert server.commands[0] == "SET auth t=kiwi p=#"
+    assert "SET mod=am low_cut=-4900 high_cut=4900 freq=7200.000" in server.commands
+
+
+def _drain_until_end(connection, limit):
+    """Read the stream to its end on a thread; True when it ended within *limit*."""
+    stop = threading.Event()
+    ended = threading.Event()
+    errors = []
+
+    def read():
+        try:
+            for _ in connection.chunks(stop):
+                pass
+        except KiwiAudioError as error:
+            errors.append(str(error))
+        ended.set()
+
+    threading.Thread(target=read, daemon=True).start()
+    finished = ended.wait(limit)
+    stop.set()
+    return finished, errors
+
+
+def test_a_connection_dropped_mid_stream_ends_the_stream_without_hanging():
+    server = FakeKiwi(drop_after=20)
+    address = server.start()
+    try:
+        connection = _open(address, timeout=3)
+        try:
+            finished, _errors = _drain_until_end(connection, 5.0)
+            assert finished, "the stream kept waiting on a dead connection"
+            assert connection.closed.is_set()
+            with pytest.raises(KiwiAudioError):
+                connection.tune("am", D("9580"), -4900, 4900, timeout=1)
+        finally:
+            connection.close()
+    finally:
+        server.stop()
+
+
+def test_a_receiver_that_goes_quiet_mid_stream_is_ended_after_a_bounded_wait(monkeypatch):
+    monkeypatch.setattr(kiwisdr_audio, "_STALL_SECONDS", 0.5)
+    monkeypatch.setattr(kiwisdr_audio, "_KEEPALIVE_EVERY", 0.1)
+    server = FakeKiwi(stall_after=10)
+    address = server.start()
+    try:
+        connection = _open(address, timeout=3)
+        try:
+            finished, errors = _drain_until_end(connection, 5.0)
+            assert finished, "a silent but open receiver held the stream for ever"
+            assert errors == ["The receiver stopped sending audio."]
+        finally:
+            connection.close()
+        assert server.wait_closed()
+    finally:
+        server.stop()
+
+
+def test_a_tune_mid_stream_moves_the_receiver_and_audio_keeps_flowing(kiwi):
+    server, address = kiwi
+    stream = KiwiStream(address)
+    try:
+        stream.connect("am", D("693"), -4900, 4900)
+        stop = threading.Event()
+        chunks = stream.opener(stop)
+        next(chunks)
+        assert len(_pcm(chunks, 1024)) >= 1024
+        assert stream.tune("am", D("6070"), -4900, 4900) == D("-73.0")
+        end = time.monotonic() + 2
+        while server.freq_khz != 6070.0 and time.monotonic() < end:
+            time.sleep(0.01)
+        assert server.freq_khz == 6070.0 and server.mode == "am"
+        assert len(_pcm(chunks, 1024)) >= 1024
+        stop.set()
+        chunks.close()
+    finally:
+        stream.close()
+    assert server.wait_closed()
+    assert server.connections == 1
