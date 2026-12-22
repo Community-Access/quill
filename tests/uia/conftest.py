@@ -63,6 +63,11 @@ HELD_JOURNEYS: dict[str, str] = {
     "test_core_tasks_keyboard.py": "the QUILL editor",
     "test_dialog_accessibility.py": "the QUILL editor",
     "test_lite_language_accessibility.py": "QUILL Lite",
+    # The Activity window is shared, but this journey cannot reach it: in the
+    # editor host Shift+F9 never reaches app.activity (still closed 30 s after
+    # three tries, focus in the document; Ctrl+F and Ctrl+G fail the same way
+    # in the held core-task journeys). Reopen with the editor.
+    "test_notification_activity.py": "the QUILL editor (Shift+F9 does not reach Activity)",
     "test_progress_accessibility.py::"
     "test_progress_settings_go_back_without_changing_accounts[lite_recording_app]": "QUILL Lite",
     "test_transcript_reader_accessibility.py::"
