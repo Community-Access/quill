@@ -182,6 +182,10 @@ class CastEpisodeListMixin:
         # is the list's accessible name on wxMSW ("Inbox (6)").
         self._list_heading = wx.StaticText(parent, label="Places")
         self._episodes = virtual_report_list(wx, parent, self._list_cell_text)
+        from quill.ui.podcasts.spoken_episode_rows import attach
+
+        self._cast_speech_supported = attach(wx, self._episodes, self._spoken_episode)
+
         self._episodes.SetHelpText(
             "The episodes (or podcasts) of the place you chose, one per row, read "
             "column by column. Enter plays an episode or opens a podcast; Space "
@@ -213,6 +217,10 @@ class CastEpisodeListMixin:
     def _list_cell_text(self, row: int, column: int) -> str:
         if not (0 <= row < len(self._list_rows) and 0 <= column < len(self._list_columns)):
             return ""
+        values = self._row_values(row)
+        return str(values.get(self._list_columns[column].id, ""))
+
+    def _row_values(self, row: int) -> dict[str, str]:
         values = self._list_cell_cache.get(row)
         if values is None:
             if self._list_kind == "episodes":
@@ -223,6 +231,12 @@ class CastEpisodeListMixin:
                     if self._list_rows[row][0] == "episode"
                     else {"title": episode.title}
                 )
+                if self._list_rows[row][0] == "episode":
+                    from quill.core.podcasts.place_views import PlaceView, row_format
+
+                    values = row_format(
+                        getattr(self, "_cast_view_preferences", PlaceView()), values, episode
+                    )
             elif self._list_kind == "podcasts":
                 from quill.ui.podcasts.favorite_lists import cells
 
@@ -258,7 +272,26 @@ class CastEpisodeListMixin:
                 first = self._list_columns[0].id
                 values = {**values, first: f"{values.get(first, '')}, pinned"}
             self._list_cell_cache[row] = values
-        return str(values.get(self._list_columns[column].id, ""))
+        return values
+
+    def _spoken_episode(self, row: int) -> str | None:
+        if not 0 <= row < len(getattr(self, "_list_rows", ())):
+            return None
+        if self._list_kind != "episodes" or self._list_rows[row][0] != "episode":
+            return None
+        layout = getattr(self, "_cast_speech_layout", None)
+        if layout is None:
+            return None
+        from quill.core.podcasts.place_views import spoken_row
+
+        values = self._row_values(row)
+        sentence = spoken_row(layout, values)
+        if (
+            ":".join(self._list_rows[row]) in getattr(self, "_list_pins", ())
+            and "pinned" not in sentence
+        ):
+            sentence += ", pinned"
+        return sentence or None
 
     def _set_arrange_scope(self, scope: str) -> None:
         self._arrange_scope = scope
@@ -275,6 +308,11 @@ class CastEpisodeListMixin:
 
         if kind == "episodes":
             from quill.core.podcasts.place_views import columns as place_columns
+            from quill.core.podcasts.place_views import speech_layout, state
+
+            scope = getattr(self, "_current_place", "")
+            self._cast_view_preferences = state(self._library, scope)
+            self._cast_speech_layout = speech_layout(self._library, scope)
 
             self._episode_columns = place_columns(
                 self._library, getattr(self, "_current_place", ""), layouts_for("cast")
@@ -417,7 +455,10 @@ class CastEpisodeListMixin:
             scope = ""
         if not prepared:
             pairs = arrangements.pairs_for_place(
-                self._library, scope, pairs, limit=_MAX_ROWS,
+                self._library,
+                scope,
+                pairs,
+                limit=_MAX_ROWS,
                 view_scope=getattr(self, "_current_place", ""),
             )
         shown = pairs[:_MAX_ROWS]

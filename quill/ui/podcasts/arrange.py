@@ -30,6 +30,8 @@ COMMANDS = (
     # Menu-only: row shortcuts already overlap other Cast surface commands.
     ("view_details", "Place &View Details...", "Arrange menu"),
     ("place_columns", "Place C&olumns...", "Arrange menu"),
+    ("place_speech", "Place Row Spee&ch...", "Arrange menu"),
+    ("speech_columns", "Speak in Column O&rder", "Arrange menu"),
     ("save_layout", "Save &Layout...", "Arrange menu"),
     ("switch_layout", "&Switch Layout...", "Arrange menu"),
     ("export_layout", "E&xport Layout...", "Arrange menu"),
@@ -72,7 +74,16 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
     for command, title, key in COMMANDS:
         if area and command.endswith("_layout"):
             continue
-        if command not in ("number", "favorite", "place", "collection", "view_details", "place_columns") and (
+        if command not in (
+            "number",
+            "favorite",
+            "place",
+            "collection",
+            "view_details",
+            "place_columns",
+            "place_speech",
+            "speech_columns",
+        ) and (
             (area == "list" and not getattr(host, "_arrange_scope", ""))
             or (area == "tree" and host._library_find_active())
         ):
@@ -348,13 +359,15 @@ def run(host: Any, command: str, area: str = "") -> None:
 
             run_layout(host, command)
             return
-        if command in ("view_details", "place_columns"):
+        if command in ("view_details", "place_columns", "place_speech", "speech_columns"):
             from quill.ui.podcasts import place_view_dialog
 
             if command == "view_details":
                 place_view_dialog.configure(host)
-            else:
+            elif command == "place_columns":
                 place_view_dialog.configure_columns(host)
+            else:
+                place_view_dialog.configure_speech(host, use_columns=command == "speech_columns")
             return
         if command in ("place", "favorite", "collection", "number"):
             place_shortcuts.run(host, command, area or shortcut_area(host))

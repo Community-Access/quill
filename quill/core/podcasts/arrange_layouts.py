@@ -1,8 +1,9 @@
 """Named Cast arrangements: export only presentation data, never library contents."""
+
 from __future__ import annotations
 
-from copy import deepcopy
 import json
+from copy import deepcopy
 from typing import Any
 
 from quill.core.arrange import ListState
@@ -52,6 +53,10 @@ def sanitize(raw: object) -> dict[str, Any]:
         if isinstance(entry, dict) and isinstance(entry.get("columns"), dict):
             result["columns"] = ColumnLayouts.from_dict(
                 {EPISODES.id: EPISODES}, entry["columns"]
+            ).to_dict()
+        if isinstance(entry, dict) and isinstance(entry.get("speech"), dict):
+            result["speech"] = ColumnLayouts.from_dict(
+                {EPISODES.id: EPISODES}, entry["speech"]
             ).to_dict()
         if result:
             views[scope] = result
@@ -119,7 +124,11 @@ def changes(library: Any, mode: str) -> list[tuple[str, str]]:
         result.append(("names", f"Renamed places ({len(data['names'])})"))
     for scope, value in sorted(data["lists"].items()):
         label = places.label(library, scope) if places.place(scope, library) else scope
-        result.append((f"list:{scope}", f"{label}: {len(value.get('order', []))} ordered, {len(value.get('pinned', []))} pinned"))
+        result.append((
+            f"list:{scope}",
+            f"{label}: {len(value.get('order', []))} ordered, "
+            f"{len(value.get('pinned', []))} pinned",
+        ))
     for scope in sorted(data["views"]):
         label = places.label(library, scope) if places.place(scope, library) else scope
         result.append((f"view:{scope}", f"{label}: customized view"))
@@ -145,7 +154,7 @@ def reset(library: Any, mode: str, category: str) -> str:
         if category == "all":
             library.extra_settings.pop(setting, None)
         elif category.startswith(prefix):
-            scope = category[len(prefix):]
+            scope = category[len(prefix) :]
             values = _mapping(library.extra_settings.get(setting))
             values.pop(scope, None)
             if values:
