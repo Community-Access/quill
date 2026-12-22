@@ -1,4 +1,54 @@
-# QUILL Scan 1.1: the letter that was almost lost
+# QUILL Scan announcements
+
+## QUILL Scan 1.3.0: The scanner can sleep
+
+A listener wrote to us with a simple request: she wanted to open a PDF in QUILL
+Scan without first connecting a scanner. In 1.3.0, that wish becomes a new rule.
+If the page is already on the computer, Scan reads the file instead of waiting
+for hardware. PDFs, protected PDFs, pictures, multipage TIFF, text, Markdown,
+QUILL Scan sessions and Kurzweil documents all arrive through the same calm
+inbox. Your scanner still matters when paper reaches the glass; it no longer
+gets a vote when the paper is already gone.
+
+Then comes the work people repeat. A “book” is not the same job as a stack of
+mail, and a mail sorter is not the same job as an archive. Named scanner
+profiles now remember the whole job: source, resolution, colour, duplex,
+countdown, book split, language, denoising, deferred reading and category.
+Manual duplex tells you when to turn the stack and refuses to invent an order
+when the two passes do not match.
+
+Reading no longer ends at a page edge. Sentences continue across pages.
+Bookmarks remember both the page and the words. Picture-to-text and text-to-
+picture routes keep a person in the same place. A simple table can be reviewed
+cell by cell, with headers, merges, edits and the source region still
+available. A utility bill can be read as mail, with sender, recipient, dates,
+amount, minimum payment and category beside the exact words that suggested
+them.
+
+The result no longer has to live in one unnamed session. QUILL Scan 1.3.0 adds a
+local, searchable library with notes, tags, favorites, bookmarks, backups,
+reversible trash and complete-library restore. Export follows the person: TXT,
+Markdown, HTML, Word, EPUB, Braille-ready BRF, PNG, JPEG, PDF or a complete
+page-and-text archive.
+
+AI is present as a careful second reader, never as an automatic replacement.
+It can point out OCR ambiguities with page, model and line citations; suggest a
+table's structure; explain handwriting, a chart or a diagram from a reviewed
+picture; verify mail fields against the page; or answer from the saved sessions
+the person explicitly selects. Every request says exactly what would leave the
+computer. Send is always a separate choice. Sensitive card sides stay local.
+Corrected words, table structure, mail fields and library files do not change
+because an answer arrived.
+
+This release gives special thanks to **Stephen (Steve) Clower** and the Dotted
+Page project. Their work supplied an important behavioral and design
+comparison for QUILL Scan. The new features are independent QUILL
+implementations, including the Kurzweil reader over the BSD-licensed `olefile`
+parser. The [release notes](release-notes-1.0.html), [user
+guide](userguide.html) and [What's new](CHANGELOG.html) tell the complete
+story.
+
+## 1.1: the letter that was almost lost
 
 *An announcement of QUILL Scan 1.1 from QUILLbert, QUILLBee and the North Pole crew.*
 
@@ -30,7 +80,8 @@ The report has buttons too. **Read it anyway** reads a skipped page with the bla
 
 The report had one more suggestion: some scanners also offer a TWAIN driver, and a scanner whose usual Windows driver sends white pages may do better through it. In 1.1, **F4** also asks the 64-bit TWAIN Data Source Manager on your computer which TWAIN sources it has, and lists them after your WIA scanners, marked “(TWAIN)” when a scanner appears both ways. A TWAIN source is never chosen for you; pick it with **Alt+C** and the arrows. It scans one greyscale page at 300 DPI from the glass.
 
-This one is a preview, and the elves want to be honest about it: TWAIN support has not yet been tried on a real scanner. Only 64-bit sources work, and Scan installs no scanner drivers, so without them no TWAIN rows appear. Your WIA scanner works exactly as it did in 1.0. If you try a TWAIN scanner, please tell us how it goes.
+Only 64-bit sources work, and Scan installs no scanner drivers, so without
+them no TWAIN rows appear. Your WIA scanner works exactly as it did in 1.0.
 
 ## Smaller gifts in the sack
 
@@ -66,7 +117,7 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 **On the third day**, a letter arrived upside down. Scan noticed, turned it the right way up and read it, and said so. A blank back from the feeder was skipped, with undo, and a page with its edge cut off came with a hint about which way to move it. For the one Scan could not guess, QUILLBee chose **Page > Check this page**, then **Rotate 180 degrees**, then **Read this page again**, and Santa read the retry before deciding whether to replace his own corrections. **Undo rotation** and **Reset orientation** stood by in case she turned one too far. The original stayed exactly as the child had drawn it, including a snowman who stood on his head on purpose.
 
-**On the fourth day**, QUILLbert opened **Read > Reading models and settings**. Windows OCR read at the desk. RapidOCR PP-OCRv6 Small came in the box and needed no graphics card. **Get Tesseract** checked the installer and brought in Tesseract 5 for a letter in another language. Two PP-OCRv5 models, ONNX and OpenVINO, waited as optional downloads. Each asked first, naming its source, size, folder and licence, and every file was checked before it was used. A download could be cancelled, resumed or removed. An elf who had installed Docling himself could try Granite Docling on a page full of tables. When a page read poorly, Scan quietly tried a second model and kept the better reading. To try any ready model on one page, QUILLbert opened the page's context menu and chose **Read this page again with**. For one stubborn page, **Read > Compare reading models on this page** let two or more models read it side by side, with the time, confidence and line differences of each. The words changed only when Santa chose **Use This Result**, or took one line at a time, and the comparison was saved with the session. Every one of them read the page in the workshop and sent it nowhere.
+**On the fourth day**, QUILLbert opened **Read > Reading models and settings**. Windows OCR read at the desk. RapidOCR PP-OCRv6 Small came in the box and needed no graphics card. **Get Tesseract** checked the installer and brought in Tesseract 5 for a letter in another language. Two PP-OCRv5 models, ONNX and OpenVINO, waited as optional downloads. Each asked first, naming its source, size, folder and licence, and every file was checked before it was used. A download could be cancelled, resumed or removed. An elf who had installed Docling himself could try Granite Docling on a page full of tables. When a page read poorly, Scan could try a compatible second model; the user guide explains the current limits. To try any ready model on one page, QUILLbert opened the page's context menu and chose **Read this page again with**. For one stubborn page, **Read > Compare reading models on this page** let two or more models read it side by side, with the time, confidence and line differences of each. The words changed only when Santa chose **Use This Result**, or took one line at a time, and the comparison was saved with the session. Every one of them read the page in the workshop and sent it nowhere.
 
 **On the fifth day**, three thousand letters arrived before breakfast. Santa saved the workshop scanner as his **Book** preset, and F8 scanned a bound wish book page after page; with **Book mode** on, plain F5 did the same. Scan said when each page was stored and safe to turn. The **Read** and **Archive** presets waited for other jobs. **Scan from feeder** took a loose stack, one side or both, and kept the finished pages when a run was interrupted, and after that F5 ran the feeder again. The **Batch** menu read the pictures and PDFs the post elves had already saved, while Santa kept reading, and **Review batch pages** told him how each one had gone. Escape stopped whatever was running.
 

@@ -2,11 +2,64 @@
 
 The [authoritative QUILL Scan PRD and acceptance checklist, issue 3990](https://github.com/Community-Access/quill/issues/3990), governs scope and release decisions. This page points a reader to it.
 
+## QUILL Scan 1.3.0 product scope
+
+Special thanks to Stephen (Steve) Clower and the Dotted Page project for
+independent behavior and design comparison work that informed this parity
+plan. The Kurzweil reader is an independent implementation over the
+BSD-licensed `olefile` parser.
+
+QUILL Scan 1.3.0 provides one local-first reading workspace from acquisition to
+library and export. The [user guide](userguide.html) explains each workflow;
+the [changelog](CHANGELOG.html), also Help > What's new, records the release.
+
+- Acquisition is profile-driven. Named profiles preserve source, device,
+  resolution, colour, timeout, timed capture, native or manual duplex, book
+  split/order, OCR/deferred OCR, reading and category choices. The flatbed,
+  feeder and timed paths enforce the page, byte and configured free-space
+  limits. Manual duplex validates pass counts before interleaving.
+- Local intake covers images, multipage TIFF/PDF, protected PDF with one-time
+  in-memory password, text/Markdown, `.qscan` and Kurzweil files. PDF and picture
+  import no longer depend on a connected scanner. Original sources are not
+  modified; `.qscan` import retains page data, corrections, metadata and history.
+- Local recognition supports Windows OCR, RapidOCR/OpenVINO, PP-OCR variants
+  and Tesseract. A SQLite-backed queue survives restart, recovers interrupted
+  jobs, limits retries and exposes failure review. Model comparison, image
+  correction and a later result never silently replace edited text.
+- Reader behavior includes low-confidence and heading review, sentence
+  navigation across pages, text-to-picture and valid picture-region-to-text
+  location, position-aware bookmarks, conservative table reconstruction and
+  editable table review. Missing, stale or ambiguous locations fail plainly.
+- Sessions can be titled, categorized, tagged, noted and favorited. The local
+  library recursively lists and searches page text, metadata, tags, notes,
+  bookmarks and mail fields through FTS5 or a bounded direct fallback. It can
+  rebuild and check the index, save collision-safely, back up selections, move
+  to reversible trash, restore and make/restore verified whole-library ZIPs.
+- Mail extraction is local and reviewable. Sender, signer, recipient, dates,
+  amount, minimum payment, kind and category carry source text and confidence,
+  can be cleared or corrected, and can navigate back to the matching page
+  phrase. No mail action is executed.
+- Export supports TXT, Markdown, HTML, DOCX, EPUB, Liblouis BRF, PNG/JPEG page
+  images, images-only/searchable PDF and complete page/text archives. Reviewed
+  table structure is preserved where the target format can express it.
+- Watched folders stage files durably. Separate documents save after explicit
+  opt-in; current-session staging never reads pages and is acknowledged only
+  after a session save. Legacy and queued imports keep retry, pause and
+  recovery records without changing original files.
+
+- Optional AI assistance stays reviewable. Compare OCR results produces
+  page/model/line citations; table assistance proposes structure from OCR
+  geometry; handwriting, chart and diagram explanation uses an approved page
+  picture; mail verification cites the exact field source; selected-library
+  questions cite the saved filename and page. No answer silently replaces
+  corrected text, changes table or mail fields, moves a file, pays or sends
+  mail, trains on a private document, or switches providers.
+
 The core workflow is scan, recognize, read and correct text in the native main window, then save. Each page keeps its original image and OCR separately from corrections. The product is built for local acquisition and recognition, keyboard navigation, contextual help and independent use with a screen reader.
 
 [Scribe integration](https://github.com/Community-Access/quill/issues/3997) is the explicit online conversion option. Acquisition and OCR stay local, and every other online command is optional, confirmed and blocked in Safe Mode.
 
-Version 1.1 is for Windows x64. [ARM64 is planned for a later version](https://github.com/Community-Access/quill/issues/3996).
+Version 1.3.0 is for Windows x64. [ARM64 is planned for a later version](https://github.com/Community-Access/quill/issues/3996).
 
 The Batch menu adds pages from pictures, PDFs and the clipboard, and Scan > From your phone adds them from a synced phone folder or a phone over the local Wi-Fi; Batch recognizes selected or all waiting pages while the reader keeps editing. Capture from camera adds a guided camera route. The Book workflow adds named Read, Archive and Book presets, F8 next-page capture, Book mode for F5 and a spoken cue once the image is stored. Feeder support uses the sources the scanner reports, with optional duplex, keeps completed images if a run is interrupted, and makes F5 repeat the last feeder run until a flatbed is chosen. Ctrl+F searches corrected text across pages.
 

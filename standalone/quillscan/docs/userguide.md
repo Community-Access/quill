@@ -1,5 +1,13 @@
 # QUILL Scan user guide
 
+## Acknowledgment
+
+Special thanks to Stephen (Steve) Clower and the Dotted Page project for
+independent behavioral comparison and design inspiration that informed
+QUILL Scan. New parity features are independent implementations. The existing
+Kurzweil reader is independently implemented over the BSD-licensed `olefile`
+compound-file parser.
+
 ## Open the workspace
 
 Somewhere near you is a pile of paper: a letter from the bank, a recipe in a grandparent's handwriting, a manual for something that beeps. QUILL Scan turns that paper into words you can read, correct and keep. Lay a page on the scanner, press **F5**, and a moment later the text is waiting in an ordinary editor, ready for your screen reader, your braille display or your eyes. Each scan adds a page to the same window, so a whole stack becomes one document.
@@ -17,7 +25,7 @@ This guide covers QUILL Scan 1.3.0 for Windows x64. Run the installer and open *
 
 QUILL Scan uses the scanner and flatbed sources PageScan receives from Windows (WIA). A network scanner needs an OS-recognized scanning driver. An IP address or a printer-only queue is insufficient. If a previously selected source disappears, choose another explicitly. To remember a USB or network flatbed, select it and choose **Scan > Scanners > Set as default scanner**. The same action appears in the command palette. The status confirms the scanner name. The app stores the device and source identifiers in your own settings and reselects them when you refresh or restart. If the default disappears, selection stays empty and the status asks you to refresh or choose another flatbed. Selecting another for one scan does not replace the saved default. To change the default, invoke Set as default scanner again. **Scan > Scanners > Clear default scanner** forgets the saved default, and Scan says "Default scanner cleared."
 
-**TWAIN scanners (preview).** F4 also asks the installed 64-bit TWAIN Data Source Manager, in the background, for its sources, so a scanner whose maker supplies only a TWAIN driver can appear in the same **Flatbed scanner** list. WIA scanners are listed and usable straight away; TWAIN rows are added after them when the check finishes, without moving your selection or focus. A TWAIN source is never chosen for you: choose it with Alt+C and the arrows, or select it and choose **Set as default scanner** to have it chosen after each F4. A TWAIN scan is one grayscale page at 300 DPI from the glass, with no driver window; a driver that insists on its own window or on the feeder refuses it. Scan installs no scanner software: a 32-bit-only TWAIN driver, or a computer without the TWAIN manager, simply lists no TWAIN rows. The TWAIN check gives up after six seconds, and a TWAIN scan after 90 seconds or when you press Escape. No scanner model has yet been confirmed with TWAIN on real hardware. To use Windows scanning only, turn off **Scan > Scanners > Also list TWAIN drivers**: the TWAIN rows leave the list at once, and Scan never starts a TWAIN driver until you turn it back on and press F4.
+**TWAIN scanners.** F4 also asks the installed 64-bit TWAIN Data Source Manager, in the background, for its sources, so a scanner whose maker supplies only a TWAIN driver can appear in the same **Flatbed scanner** list. WIA scanners are listed and usable straight away; TWAIN rows are added after them when the check finishes, without moving your selection or focus. A TWAIN source is never chosen for you: choose it with Alt+C and the arrows, or select it and choose **Set as default scanner** to have it chosen after each F4. A TWAIN scan is one grayscale page at 300 DPI from the glass, with no driver window; a driver that insists on its own window or on the feeder refuses it. Scan installs no scanner software: a 32-bit-only TWAIN driver, or a computer without the TWAIN manager, simply lists no TWAIN rows. The TWAIN check gives up after six seconds, and a TWAIN scan after 90 seconds or when you press Escape. To use Windows scanning only, turn off **Scan > Scanners > Also list TWAIN drivers**: the TWAIN rows leave the list at once, and Scan never starts a TWAIN driver until you turn it back on and press F4.
 
 ### My scanner is listed twice
 
@@ -40,7 +48,7 @@ At the top of the main window is **Get pages from**, four choices that are alway
 
 **When no scanner is found**, the flatbed choice stays in the group and says so: "Flatbed scanner: none found, Scan is watching". If it was your choice, Scan moves to **Camera** for now and tells you once. You can still choose the flatbed; F5 then looks for a scanner again.
 
-**Scan keeps watching for one, without checking over and over.** Windows tells Scan the moment a scanner is connected, switched on or removed, and only then does Scan look, once, a couple of seconds later, when Windows has finished setting it up. Nothing runs on a timer, so the watch costs nothing at all while nothing changes, and Scan says nothing. If it happens while you are in another window or program, Scan looks when you come back. Coming back to Scan with no scanner found also looks once, for the rare network scanner Windows does not report, and F4 looks at any time.
+**Scan keeps watching for one, without checking over and over.** Windows tells Scan the moment a scanner is connected, switched on or removed, and only then does Scan look, once, a couple of seconds later, when Windows has finished setting it up. The scanner watch uses no polling timer, so it costs nothing at all while nothing changes, and Scan says nothing. If it happens while you are in another window or program, Scan looks when you come back. Coming back to Scan with no scanner found also looks once, for the rare network scanner Windows does not report, and F4 looks at any time.
 
 **When a scanner is removed or switched off** and Windows reports it, Scan says no scanner is found and, if the flatbed was your choice, moves F5 to the camera for now.
 
@@ -69,6 +77,12 @@ F5 scans by whatever route is in front of you, so you rarely need another key:
 The scanner driver does not tell Scan whether paper is waiting in a feeder, so Scan follows the way you last scanned rather than guessing.
 
 To keep a page as a picture only, press **Shift+F5**, which scans one page without reading it. If you scan many pages that way, turn off **Scan > Read pages after scanning**: then F5 keeps pictures only, and Shift+F5 scans and reads one page. Use the image export command even if recognition fails or finds no text. An empty editor can indicate a blank sheet, an upside-down original or an unavailable recognition language. F9 distinguishes these outcomes where the engine supplies enough information.
+
+### Scan several pages on the flatbed
+
+Select a flatbed and choose **Scan > Timed flatbed sequence**. Enter a delay from 2 to 300 seconds; the initial value is 10 seconds. The first countdown starts immediately. Scan announces the last three seconds, then acquires one page. It waits for the image to be saved and, if **Read pages after scanning** is on, for reading to finish before starting the next countdown. Use that time to change the page on the glass. This is not a feeder or automatic page turner.
+
+Press **Escape** or choose **Scan > Stop** to stop the sequence; if a scan or reading is underway, Scan also requests that operation to stop. Pages already saved are kept. Choosing another Scan menu command or changing the selected scanner stops the sequence. It also stops on a capture, save or reading error, a skipped blank page, or the document page limit. If a page was skipped as blank, **Page > Arrange > Undo last arrangement** can bring it back. A disconnected scanner may not be detected until the next capture is attempted. This feature has been exercised with simulated scanners; behavior with your scanner and driver should be checked.
 
 ## What Scan notices about a page
 
@@ -342,6 +356,41 @@ To keep the entire document, choose **File > Save session** (Ctrl+Shift+S). A .q
 
 Your working copy is temporary. Closing prompts before discarding unsaved work. Save again after editing or adding pages. If a save fails, the previous session file stays intact. Following an interruption, Scan offers to restore unsaved work at the next launch; see Recover an interrupted session. You can also open your last explicitly saved session.
 
+### Keep a searchable session library
+
+Open **Scan > Scanning options > Library and processing settings** and choose
+the folder that should hold saved `.qscan` documents. The folder is remembered
+locally. When pages are ready, choose **File > Save to session library**. Scan
+uses a collision-safe name and never replaces an existing session.
+
+Choose **File > Search session library** to work with the library:
+
+- **Choose folder** selects or changes the location for this visit; the
+  confirmed location is saved in Scan's settings.
+- **List all sessions** shows page counts, favorites, categories, tags and
+  waiting/failed recognition counts without requiring a search phrase.
+- **Search** looks through corrected page text, user notes, metadata, tags,
+  bookmarks and locally reviewed mail fields. Select **Include subfolders**
+  before listing or searching nested folders.
+- **Rebuild search index** creates the local SQLite/FTS index and reports
+  whether indexed files agree with the library. Rebuild after an interruption
+  or after files were changed outside Scan.
+- **Open selected session** validates the complete `.qscan` file before
+  replacing the current document. Unsaved work is confirmed first, and Scan
+  opens at the saved page.
+
+The library is reversible. **Back up selected** keeps a numbered copy in the
+private backup folder. **Move selected to trash** changes no source or export
+and keeps the saved session restorable. **Restore from trash** chooses the
+version to bring back. **Empty trash** permanently removes `.qscan` files only
+after an explicit confirmation.
+
+**Back up library** writes one verified ZIP backup and **Restore library
+backup** validates every member before restoring. Existing files are never
+overwritten; the result reports restored and skipped sessions. Search and
+restore remain local. Limits still bound file count, entry count, query length,
+file size and total bytes so a damaged or unusually large folder fails plainly.
+
 ## Start a new session
 
 When you have finished one document and want to scan the next, press **Ctrl+N** or choose **File > New session**, the first command on the File menu. You do not need to close Scan.
@@ -383,6 +432,8 @@ Open **Read > Reading models and settings**. The **OCR models** list names every
 - **Windows OCR** needs no setup. It uses the OCR languages installed in Windows.
 - **RapidOCR PP-OCRv6 Small** is included with QUILL Scan and is the recommended choice for fast recognition on the CPU. It needs no download and no graphics card.
 - **Tesseract 5** is an optional install with very broad language coverage; see the next section.
+- **PP-OCRv5 Mobile** offers optional small models for English and other language groups. They use the same detector and recognizers as Dotted Page, but Scan's own processing, so results can differ. Each group is a separate download of about 12 MB; see "PP-OCRv5 language models" below.
+- **PP-OCRv5 Enhanced English** is an optional download of about 165 MB. It uses Dotted Page's larger detector and recognizer through Scan's own processing; it can take more time and memory, and is not necessarily more accurate.
 - **PP-OCRv5 ONNX** is a larger optional model for comparison, a download of about 91 MB.
 - **PP-OCRv5 OpenVINO** is an experimental speed path for Intel computers, a download of about 51 MB.
 - **Granite Docling 258M** is experimental and produces structured Markdown for pages with tables, formulas and code. On Windows x64, select it and choose **Install Granite Docling** (Alt+S).
@@ -397,7 +448,7 @@ Open **Read > Reading models and settings**. The **OCR models** list names every
 
 Every one of these reads the page on your computer. No page image or recognized text is uploaded by any of them.
 
-To add a PP-OCRv5 model, select it and choose **Download Model** (Alt+D). Scan asks before anything is fetched. The question names the source address, the download size, the size on disk, the folder it is saved in and the licence. If Windows reports a metered connection, Scan asks about that first. Only the model files are downloaded, and each file is checked against a pinned SHA-256 before it is used. Model downloads are turned off in Safe Mode.
+To add a PP-OCRv5 model, select it and choose **Download Model** (Alt+D). Scan asks before anything is fetched. The question names the source address, the download size, the size on disk, the folder it is saved in and the licence. If Windows reports a metered connection, Scan asks about that first. Only the model files are downloaded, and each downloaded file is checked against a pinned SHA-256 before installation. Model downloads are turned off in Safe Mode.
 
 During a download, focus moves to **Cancel Download** (Alt+W). **Progress** (Alt+P) holds the current percentage, and Scan speaks the progress at each quarter. Cancelling keeps what has arrived, so choosing Download Model again carries on. A failed download says why and leaves your pages and settings unchanged. **Remove Model** (Alt+R) deletes a downloaded model after a confirmation that gives the space it frees.
 
@@ -405,9 +456,36 @@ When the model you want is ready, choose **Use Selected Model** (Alt+U) or press
 
 ## A second reading when a page reads poorly
 
-When a page's reading is unsure (its lines have low confidence) or the model fails, Scan reads the page once more with the next model that is ready, and keeps whichever reading is better. It says so in one sentence after the page is ready, for example "Page 3 ready to read. Read with Tesseract, because RapidOCR v6 Small read it less surely. 2 lines worth checking." If the first reading was better, Scan keeps it and only says how many lines are worth checking.
+When a page's reading is unsure (its lines have low confidence) or the model
+fails, Scan may try a ready, language-compatible model and keep the result with
+the higher reported confidence. It says when it switches. Confidence is not a
+guarantee of accuracy; compare the words with the page.
 
-This is on by default. To turn it off, choose **Read > Try a second model when a page reads poorly**; Scan says which way it is now set and remembers it. The second model is chosen from Tesseract, RapidOCR, Windows OCR and PP-OCRv5 ONNX, whichever are ready, and never the experimental OpenVINO or Docling models. **Read > Read this page again** always uses only your chosen model, because then you asked for that model's reading.
+This setting is on by default; **Read > Try a second model when a page reads
+poorly** turns it off. Automatic fallback is currently limited to the explicit
+English PP-OCRv5 models or Tesseract configured for `eng`, using a ready
+English-capable Tesseract, RapidOCR v6 or PP-OCRv5 ONNX as applicable.
+Tesseract is chosen only when its configured language is exactly `eng`.
+Scan does not assume the intended language for a Windows OCR or RapidOCR v6
+first reading, or for non-English or mixed-language settings. It says when
+no compatible automatic second reading is available; use **Read > Compare
+reading models on this page** to choose alternatives yourself. **Read > Read
+this page again** always uses only your chosen model.
+
+## PP-OCRv5 language models
+
+These are optional, local reading models for printed text. They add choices rather than replacing Windows OCR, Tesseract, RapidOCR v6 or your selected model. Open **Read > Reading models and settings**, select the group for your page, choose **Download Model**, confirm the source, size, folder and licence, and then choose **Use Selected Model**. Selecting a row alone downloads nothing. Each group keeps its own copy of the detector, so removing one group does not remove another. Downloads can be resumed or removed in the same dialog.
+
+- **English** uses the small English recognizer.
+- **Latin** covers French, German, Spanish, Italian, Portuguese, Dutch, Catalan, Danish, Norwegian, Swedish, Finnish, Polish, Czech, Slovak, Slovenian, Croatian, Hungarian, Romanian, Turkish, Latin, Icelandic, Irish, Estonian, Latvian, Lithuanian, Malay, Indonesian, Vietnamese, Afrikaans and Swahili.
+- **Cyrillic** covers Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Kazakh and Mongolian.
+- **Greek** covers Greek.
+- **Arabic script** covers Arabic, Persian and Urdu. Scan applies right-to-left text handling and orders positioned line fragments from right to left for this model.
+- **Devanagari** covers Hindi, Marathi, Nepali and Sanskrit.
+
+Each mobile group downloads the detector and its own recognizer, around 12 MB together. **Enhanced English** downloads the larger detector and recognizer, about 165 MB. The Tesseract language box applies only to Tesseract; it does not select a PP-OCRv5 group. Pick the appropriate row instead.
+
+These are the model files used by Dotted Page, not Dotted Page's complete reading pipeline. Scan arranges and prepares pages differently, and the same model can give different results. A small initial comparison found that Mobile English missed some very small print; multilingual examples also contained errors. Model confidence is not a guarantee of accuracy, especially across languages. Review the text and use **Compare reading models on this page** when the result matters. Mixed-script pages, right-to-left layout and complex documents may require corrections. The bundled RapidOCR v6 remains the recommendation for general use; no new model is selected automatically.
 
 ## Compare OCR models on one page
 
@@ -452,6 +530,15 @@ After correcting settings, choose **Read > Read this page again** to retry the s
 
 You can also choose **Read > Get Tesseract** later. Scan checks the local executable and the selected language first. If something is missing, confirm the approximately 50 MB download to open the UB Mannheim Windows x64 installer. QUILL verifies the installer against a pinned SHA-256. Press Escape during download to cancel. Windows setup lets you review the destination and languages, or cancel. English is included. Additional languages selected in setup may need internet access.
 
+QUILL Scan never elevates its own process. On a computer without administrator
+rights, use a trusted per-user or portable Tesseract installation and put the
+full `tesseract.exe` path and, when needed, its `tessdata` folder in **Read >
+Reading models and settings**. QUILL also discovers common
+`%LOCALAPPDATA%\Tesseract-OCR`, `%LOCALAPPDATA%\Programs\Tesseract-OCR` and
+per-user Scoop locations without a PATH change. If the official setup requests
+administrator approval that is not available, cancel it; a local OCR choice
+such as RapidOCR or Windows OCR remains usable.
+
 After setup, choose **Get Tesseract** again to check the engine and language. For a custom install, first enter its executable and language data folder in **Read > Reading models and settings**. Choose **Read this page again** to retry. Safe Mode disables downloads. Windows OCR remains available without obtaining this component.
 
 - [Tesseract Windows distributions](https://tesseract-ocr.github.io/tessdoc/Downloads.html)
@@ -464,9 +551,51 @@ Focus the page list and press **F1** for its controls, or select a page and choo
 
 Use **Page > Rotate** or the command palette to rotate left, right, or 180 degrees. Undo steps back through the last 64 changes. Reset restores the original orientation. Choose **Read this page again** to retry on the working image. Switch pages or continue editing while it runs. Escape discards the pending result. If you have not edited the page, the new reading simply becomes its text, and Scan says so. If you have, your edits stay and the new reading waits: **Use the second reading** lets you read it and choose Yes to replace your text, or No, and Scan says "Kept your text." Save the session to keep the orientation, undo history, original text, editor text and retry result.
 
+### Correct the working image
+
+Select a page and choose **Page > Arrange > Correct page image**. Every correction is off initially. Choose only what the page needs:
+
+- **Convert to grayscale** removes colour; **Stretch contrast** spreads the useful dark and light tones.
+- **Remove noise with median filter** reduces isolated speckles. It can also remove fine detail.
+- **Correct tilt automatically** estimates a slight tilt across the page, in whole degrees up to 8 degrees either way.
+- **Crop to content automatically** tries to trim plain borders. Inspect the result: shadows, marks and faint edge content can affect the decision.
+- **Image inversion** can remain off, automatically invert a dark page, or always invert it.
+- **Black and white** can remain off, use an automatic global Otsu threshold, use a manual level from 0 to 255, or use **Automatic local threshold** for uneven illumination. The local option compares pixels with a 31-by-31-pixel neighbourhood using a fixed offset; low-contrast detail can disappear. Invert light-on-dark pages first. The manual level starts at 128; pixels at or above it become white. Black-and-white conversion removes transparency; grayscale alone keeps it.
+
+The optional **Correction preset** chooses light cleanup, uneven-lighting
+thresholding or straightening. Choosing a preset resets all the controls above,
+including the manual threshold level. You can adjust any control afterward;
+the image does not change until you choose **Apply**.
+
+Choose **Apply** to process a local working copy; **Cancel** leaves the page unchanged. Applying with every correction off also leaves it unchanged. Scan announces each selected operation as it begins. While processing, press **Escape** to request a stop. A single image operation may need to finish before Scan can stop; wait for its status message. A stopped correction keeps the previous image, text and undo history. Corrections are limited to images of 40 million pixels or fewer, and an expanded straightened image must also fit that limit. Large images can need substantial memory. The original picture remains unchanged. Automatic inversion, tilt and cropping are estimates, not guarantees; check the working image before relying on it.
+
+Scan keeps your earlier text and edits but marks them as belonging to the previous image. Old OCR positions and comparisons are cleared because cropping and straightening change coordinates. Choose **Read > Read this page again** to obtain a reading of the corrected image. If you edited the earlier text, the new reading waits for your choice instead of replacing your edits. To restore the preceding image and recognition, choose **Page > Arrange > Undo last arrangement**; undo later arrangements first. Later text edits are kept and may still need review against the restored picture.
+
+Scan records image identity with new coordinate information. If the image changes
+while reading or correction is running, Scan reports the change instead of
+applying that result. Image locations from older sessions without identity
+information are unavailable rather than guessed.
+
+A saved session retains one previous working-image snapshot per page for undo after reopening. Scan also records internal coordinate provenance for supported EXIF orientation, quarter turns, crop and deskew; clipped or unsupported positions are unavailable rather than guessed. Sessions containing provenance use version 3 and require the updated Scan session reader; older versions cannot open them. Longer arrangement history does not survive reopening.
+
 **File > Export > Save original page image** exports the acquired PNG. **Save working image copy** exports the orientation you chose. To inspect it in another local application, open the saved copy there.
 
 ### Go straight to the lines worth checking
+
+To find an unchanged recognized line in its original picture, place the cursor
+inside it or select text within that line, then choose **Read > Locate text on
+page picture**. Scan reports the approximate area as percentages from the left
+and top of the original stored picture, before its orientation is applied.
+Your text selection stays where it was. Scan says when a position is unavailable:
+for example, if the OCR engine supplied no location, the line occurs more than
+once, the text was edited, or the image identity cannot be verified. This is a
+spoken description, not a visual highlight.
+
+The reverse route is also available where OCR supplied a source region. Choose
+**Page > Locate picture region in text** from a reviewed source area; Scan
+matches that page region to its surviving OCR line, reports any stale
+coordinates, and selects the line when its image identity and text still
+agree. Nothing guesses through an edited page or a replaced image.
 
 A model that reads a page says how sure it is of each line. **Read > Next line to check** (F7) selects the next line it was unsure of and says it with its place: "Line to check, 2 of 5: Thc quick fox." **Previous line to check** (Shift+F7) goes back. At the end, F7 wraps to the first and says so. A line you have already corrected beyond recognition is no longer offered.
 
@@ -475,6 +604,40 @@ A model that reads a page says how sure it is of each line. **Read > Next line t
 **Spell the word at the cursor** (Ctrl+F7) spells the word, or the selected text, letter by letter, naming capitals, spaces and punctuation, so you can tell "rn" from "m" without a braille display.
 
 To describe a page picture, see Write alternative text for a page image.
+
+## Review tables, sentences and saved places
+
+Choose **Read > Review table** on a page with a simple row-and-column OCR layout.
+Scan first shows a conservative grid assembled from located OCR lines. It never
+claims that a complex table, a borderless merge or an edited grid is certain.
+
+- Move with the arrow keys between cells. Read the current column, row and cell.
+- Edit the cell text and choose the reviewed header row or column.
+- Merge a cell right or downward when the source has a spanning cell. Split
+  merged cells to reconstruct a more faithful grid.
+- Inspect the source-region description and the stale-review warning before
+  accepting cells whose image or OCR changed.
+
+Reviewed table structure is stored in the session and is used by semantic HTML,
+DOCX and EPUB exports where those formats support headers and merges. BRF is a
+linear text export and includes clear row/column boundaries rather than a
+visual claim.
+
+For continuous reading, **Read > Next sentence** and **Previous sentence** move
+across page boundaries and say the page location. To return to an important
+place, choose **Page > Add bookmark**, name it and, if desired, include a note.
+Bookmarks retain the text offset, selected page, nearby context and an image
+identity. **Page > Go to bookmark** opens the location and reports a lost or
+stale bookmark instead of guessing. Add a title, author, description, language,
+category, tags, notes and favorite state through **Page > Edit page metadata**;
+these fields are included in library search.
+
+Choose **Page > Review mail fields** for a local, editable review of bills and
+letters. It suggests kind, sender, signer, recipient, document date, due date,
+amount, minimum payment and category with the OCR phrase and confidence that
+led to each suggestion. **Show source in page text** selects that phrase.
+Changing or clearing a field never changes the OCR, and QUILL Scan never sends,
+pays, categorizes externally or deletes mail automatically.
 
 Page checks, rotation, local OCR and saving or opening a working copy require no API key and upload nothing. None of them sends a picture anywhere. The optional AI commands that can send a picture, such as Ask About This Page and Revise this copy with AI, each show you the exact picture and ask first; they are described under Use the AI menu and Picture Maker. Declining leaves the picture on your computer.
 
@@ -554,9 +717,20 @@ This local workflow requires no account. Embedded IPTC accessibility text is ima
 
 ## Use the AI menu
 
-The **AI** menu (Alt+I) sits before Help and has the same shape as in the other QuillVille apps: **Ask**, Scan's own four AI commands (Ask About This Page, Compare OCR Results with AI, Picture Maker and Check AI Description), **Which AI Am I Using** and **Choose Your AI**, then the **Accounts and Usage** submenu. Nothing in it runs by itself: scanning, OCR, saving and opening never contact an AI service. QUILL Scan keeps its AI choice in its own settings and signs in as QUILL Scan. In Safe Mode every command in the menu says "AI is off in Safe Mode." and sends nothing.
+The **AI** menu (Alt+I) sits before Help and has the same shape as in the
+other QuillVille apps: **Ask**, Scan's page, OCR, table, mail and library
+reviews, Picture Maker and Check AI Description, **Which AI Am I Using** and
+**Choose Your AI**, then **Accounts and Usage**. Nothing runs by itself:
+scanning, OCR, saving and opening never contact an AI service. QUILL Scan keeps
+its AI choice in its own settings and signs in as QUILL Scan. In Safe Mode every
+command says "AI is off in Safe Mode." and sends nothing.
 
-The AI menu's rows that send something are unavailable (dimmed) while no AI can receive it: in Safe Mode, when AI is turned off, and when the plan or key you chose has been signed out or removed. That covers **Ask**, **Ask About This Page**, **Compare OCR Results with AI**, **Picture Maker** and **Check AI Description**. **Revise this copy with AI** and **Try online OCR**, in the Read menu, stay available and say why they cannot run. **Which AI Am I Using**, **Choose Your AI** and **Accounts and Usage** are always available, because they are how you get an AI; Which AI Am I Using says "No AI is in use. Choose one." when that is the case.
+Rows that send something are unavailable while no AI can receive it: in Safe
+Mode, when AI is turned off, or when the selected plan or key has been signed
+out or removed. That covers Ask, every Scan review, Picture Maker and Check AI
+Description. **Revise this copy with AI** and **Try online OCR**, in the Read
+menu, remain discoverable and explain why they cannot run. **Which AI Am I
+Using**, **Choose Your AI** and **Accounts and Usage** remain available.
 
 - **Ask** (Ctrl+6) opens a conversation about the selected page. Each question carries the page number, the OCR model and the page's text as the editor has it, shortened when it is long. It never carries the page picture or a file path, and for a sensitive card side it carries no text at all.
 - **Which AI Am I Using** (Ctrl+8) says which connection is in use. **Choose Your AI** (Ctrl+4) changes it.
@@ -568,7 +742,11 @@ The AI menu's rows that send something are unavailable (dimmed) while no AI can 
 
 **A very large picture is refused in words.** A picture of more than 89 million pixels is not sent; Scan says it is too large and asks for a smaller copy. Large JPEGs are shrunk as they are opened, so they no longer need their full size in memory first.
 
-What each key can do: all three ask, describe, write alternative text, compare OCR results and check pictures. **Make the picture** needs OpenAI or Google Gemini, and **Change the picture** needs OpenAI; with Claude, those two say so and send nothing.
+What each choice can do: all three ask, describe, write alternative text, review
+OCR ambiguities, propose table structure, verify mail fields and answer from
+selected saved sessions. Picture-capable choices also check and ask about
+pictures. **Make the picture** needs OpenAI or Google Gemini, and **Change the
+picture** needs OpenAI; with Claude, those two say so and send nothing.
 
 **Ask before sending.** Before anything goes to an AI, Scan says what will be sent and to whom, with **Send** and **Don't send** (Enter and Escape both mean Don't send). Check **Don't ask again before sending to AI** and choose Send, and Scan stops asking. To be asked again, turn on **Scan > Scanning options > Ask before sending to AI**. Two questions are always asked: online reading's review, where you confirm a page is not sensitive, and Scribe, which is not an AI. A sensitive card side is never sent, asked or not.
 
@@ -587,11 +765,64 @@ Like alt text suggestions, this works with a picture-capable model under **My Ch
 
 After **Read > Compare reading models on this page**, choose **AI > Compare OCR Results with AI** (Alt+I, then R), or **Ask AI About These Results** in the results dialog. Scan asks first. The question says what is sent, which is the text each compared model recognized, with its name, time, confidence and line differences, and names who receives it, which is the AI connection you chose. The page image is never sent. No is the default answer, and Scan then says "Nothing was sent."
 
-After Yes, the answer is spoken and opens in a window you can read and copy from. It explains where the models disagree and which lines to check against the page. It does not change your text: use **Use This Result** in the comparison dialog for that. A very long comparison is cut to its first 12,000 characters, and the question says so. If the page has no comparison with at least two results, Scan says so and names the command that makes one. Text from sensitive card sides is never sent.
+After Yes, the answer is spoken and opens in a window you can read and copy
+from. It cites the page, model and line for each meaningful disagreement and
+says where the supplied evidence is not enough to choose. It does not change
+your text: use **Use This Result** in the comparison dialog for that. A very
+long comparison is bounded at 12,000 characters, and the question says so. If
+the page has no comparison with at least two results, Scan says so and names the
+command that makes one. Text from sensitive card sides is never sent.
+
+### Explain handwriting, a chart or a diagram
+
+Choose **AI > Explain Handwriting, Chart or Diagram**. Scan prepares the
+current working picture as a new metadata-free PNG and opens the same review as
+**Ask About This Page** with a focused question already written. The question
+asks the model to transcribe readable handwriting or labels first, then explain
+the content and relationships and say what is unclear. You can change the
+question before approving the exact picture and prompt. The answer is not
+stored with the page and does not change OCR or corrected text.
+
+### Suggest table structure
+
+Choose **AI > Suggest Table Structure with AI** on a page with a detected or
+saved table. Only the table's text, row and column numbers, header state and
+approximate source rectangles go into the request; the page picture is not
+sent. The answer distinguishes clear header or merged-cell proposals from
+uncertain suggestions and cites each proposal by page, row, column and source
+region. Nothing is applied automatically. Use **Read > Review table** to make
+the reviewed change.
+
+### Verify mail fields
+
+Choose **AI > Verify Mail Fields with AI**. The request contains corrected page
+text plus the locally proposed kind, sender, signer, recipient, dates, amount,
+minimum payment and category, each with its source phrase and confidence. The
+answer says keep, change or uncertain and cites that exact source. The command
+never sends, pays, files, replies to, moves or deletes mail, and saved fields do
+not change when the answer returns. Use **Page > Review mail fields** to keep
+the values you decide are right.
+
+### Ask across selected saved sessions
+
+Choose **AI > Ask Across Saved Sessions**. Select at most ten readable `.qscan`
+documents, then type one question. Scan reads the selected sessions locally and
+sends only corrected page text and basic title, category and tag metadata. It
+never sends images or file paths. Sensitive card-side pages are omitted. Every
+factual sentence in the prompt is required to cite the exact saved filename
+and page number. The answer opens no file and changes, moves or deletes nothing.
 
 ### Check AI Description
 
 **AI > Check AI Description** (Alt+Shift+F3) tells you whether the AI you chose can describe pictures at all, so when descriptions come back empty or wrong you know whether the picture, the account or the model is at fault. It sends one small sample picture that comes with QUILL -- a red circle, a blue square and a green triangle on white, nothing of yours -- to the AI in use, and checks that the answer names each shape and each colour. Words that mean the same count: a crimson disc is a red circle. Before anything is sent it may ask two questions: the first time pictures go to that AI connection, whether pictures you ask about may go there, and then Scan's Send and Don't send question for this check. You hear the result once: passed, partly passed (and what it missed), failed, or why it could not finish. Scan keeps the last result on this computer: which AI and model answered, what it named and the answer itself. When the AI in use cannot see, the menu row says "(needs a connection that sees)" and pressing it offers to switch instead of sending. Check AI Description follows Kelly Ford's MyPhotoLibraryDescribed, which has the same check. Thank you, Kelly.
+
+### Keep AI review bounded
+
+Every Scan AI review remains additive. No answer replaces corrected text,
+changes a table or mail field, opens or deletes a session, moves money or sends
+mail. There is no hidden provider fallback and no use of private documents for
+training. Safe Mode refuses every request. The ordinary local OCR, table, mail
+and library workflow remains complete with AI off.
 
 ## Picture Maker: make, change and check pictures
 
@@ -688,11 +919,13 @@ The same fields come from Kelly Ford's Image Description Toolkit, which QUILL St
 Scan reads any picture as a page, wherever it comes from (a camera too: see Capture a page with a camera), and reads it straight away when **Read pages after scanning** is on.
 
 - **From a file.** **Batch > Add files** (Ctrl+Shift+O) accepts PNG, JPEG, HEIC (iPhone photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a page; a page that already has text of its own keeps that text instead of being read again, and its notes say so. Pages are drawn one at a time, so Escape stops a long PDF and keeps the pages already drawn. A PDF longer than 500 pages is refused before anything is drawn (split it, or add it in parts), and a very large page, such as a poster or an engineering drawing, is drawn smaller so it fits Scan's 40-million-pixel limit.
+  Adding pictures or PDFs does not require a scanner to be installed, powered on or connected. Scanner discovery is separate from local file import.
   - **Kurzweil 1000 documents (.kes).** Add files also opens the books and papers you scanned in Kurzweil 1000. Each page comes in, in Kurzweil's reading order, with the picture Kurzweil kept and the text Kurzweil read, so nothing is read again; the page's notes say "Text taken from the Kurzweil 1000 document, not read again." Pages you deleted in Kurzweil stay out. A page Kurzweil kept no picture of, such as one you typed in Kurzweil, still comes in with its text, on a blank page, and its notes say why, so Scan's page numbers match Kurzweil's. To have Scan read a Kurzweil page itself, use Read this page again. A document longer than 500 pages is refused before anything is added, as a long PDF is.
 - **By dropping.** Drag pictures, PDFs or Kurzweil documents from File Explorer onto the Scan window.
 - **By pasting.** Copy a picture, a screenshot (Windows+Shift+S) or picture files, then press **Ctrl+V** anywhere outside the text box, or **Batch > Paste a picture as a page** (Ctrl+Shift+V) from anywhere.
 - **A whole folder.** Copy a folder in File Explorer and paste it into Scan, or drag it onto the window, and every picture, PDF and Kurzweil document in it is added as one batch, in the order you would read the file names: page 2 comes before page 10. Other files, such as a Word document in the same folder, are left out, and the sentence at the end says how many: "Added 12 pages from the folder Letters. 2 files were not pictures, PDFs or Kurzweil documents and were skipped." The same sentence counts anything skipped when you paste or drop a mix of files.
   - **Folders inside it.** When the folder has folders of its own with files Scan can read in them, Scan asks whether to add those too. **Yes** adds every picture in the folder and in the folders inside it, each folder's pictures together; **No** (the default) adds only the pictures directly in the folder you chose; **Cancel** adds nothing. Check **Do not ask again** to keep your answer, and Scan says where to change it. Two switches in **Scan > Scanning options** hold it: **Ask about subfolders when adding a folder** (on until you check the box), and **Add a folder's subfolders too, when not asked**, which is your kept answer. A folder with no folders inside it, or only empty ones, is added without a question.
+  - **One document per file.** Choose **Batch > Save folder as separate documents**, select the source folder, choose whether to include subfolders, and choose an existing output folder. Scan saves a separate `.qscan` for each supported picture, PDF or Kurzweil file; pages of a multi-page document stay together. Available embedded text is retained, and other pages wait to be read. Source files are not changed. Outputs use source names; an existing name is never overwritten, so a collision is reported instead. Hidden or linked files, hidden or linked subfolders, and unsupported files are skipped. The output filesystem must support hard links. At most 2,000 files are inspected; a larger folder is refused before saving anything. Escape requests a stop between files; discovery or the current file must finish first. The results window lists saved, failed and skipped files and their paths. Check the report before retrying; already saved documents remain in place.
 - **From your phone.** Send photos over Wi-Fi with **Scan > From your phone > Receive over Wi-Fi**, or let Scan pick up new photos from a synced folder with **Scan > From your phone > Phone folder**. Both are explained step by step in "Use your phone with QUILL Scan", below.
 
 Your own files are never changed: Scan keeps its own copy of each page.
@@ -821,10 +1054,120 @@ If your phone already copies its photos to the computer, Scan can watch that fol
    - **iPhone:** install iCloud for Windows from the Microsoft Store, sign in with your Apple Account and turn on **Photos**. New photos appear in the iCloud Photos folder in File Explorer.
    - **iPhone or Android with OneDrive:** in the OneDrive app on the phone, turn on **Camera upload**. New photos appear in OneDrive's Pictures, Camera Roll folder on the computer.
 2. In Scan, choose **Scan > From your phone > Phone folder** and choose that folder.
-3. Take pictures on the phone as usual. Each new one becomes a page within about 15 seconds of reaching the computer, and Scan says, for example, "Added 2 pages from your phone folder." Pictures already in the folder when you chose it are left alone.
+3. Take pictures on the phone as usual. Scan checks the folder about every 15 seconds and imports one picture at a time after seeing an unchanged, nonempty file on two checks. Pictures already in the folder when you chose it are left alone.
 4. To watch another folder, or to stop, choose **Scan > From your phone > Phone folder** again. Scan asks whether to choose a different folder; No stops watching.
 
 How quickly a photo reaches the computer depends on iCloud or OneDrive, not on Scan: usually seconds on Wi-Fi, longer on mobile data or in a low-power mode. Scan keeps its own copy of each page and never changes or deletes the photos in the folder.
+
+An unchanged size and timestamps do not prove a sync transfer is finished.
+Changes under an already imported name can be picked up as another picture. On
+upgrading from older settings, existing names are baselined as they are at the
+first successful check; a replacement made before then may not be detected.
+Scan records a picture as handled after all its pages are added, not after the
+session is saved. Save the session and keep the originals: a crash or a failed
+settings write can still require manual reconciliation. If import fails or is
+cancelled, Scan stops automatically retrying that filename, even if it changes,
+to avoid duplicate partial pages. Review any retained pages, then use **Batch >
+Add files** to retry. To watch that filename again, choose the phone folder
+again; pictures already present are baselined rather than imported. Scan reports
+an unavailable folder or settings-write failure.
+
+### Connected phone photos
+
+The Phone folder picker above watches ordinary folders, not the portable-device
+view Windows may show for an iPhone. **Scan > From your phone > Connected phone
+photos** offers a separate Windows portable-device flow:
+
+1. Connect and unlock the phone, and approve its trust/access prompt if asked.
+   Choose the command and an existing folder where Scan can retain local copies.
+2. Check **Allow Windows connected-device access**, then choose **Find devices**.
+   Select a device explicitly and choose **List photos**. Opening the window or
+   checking the box alone does not read a device.
+3. Check the photos you want and choose **Import selected**. Scan copies at
+   most 20 images and 200 MB per batch to new, generated filenames; it does not
+   change or delete phone originals. Copies remain in the chosen folder even if
+   import fails or the dialog closes. Added pages are not saved until you save
+   your session.
+4. **Monitor new** starts a fresh baseline and ten checks, two seconds apart,
+   while this dialog remains open. New photos are offered unchecked, never
+   copied automatically. Stop monitoring before selecting and importing them.
+   This is not persistent or unattended monitoring.
+
+Connected-device import supports images, not phone PDFs or taking a picture remotely.
+Availability depends on Windows, the phone and its trust state; HEIC also needs
+Scan's HEIC support. If access fails or DCIM is unavailable, use Windows Photos
+or File Explorer to copy selected pictures to a local folder without deleting
+originals, then use **Batch > Add files**. Receive over Wi-Fi and synced-folder
+options remain available.
+
+### Watch local or synced folders
+
+**Batch > Watch folders** can stage pictures, PDFs and Kurzweil
+documents from multiple ordinary folders while Scan is open. It is separate
+from the older **Phone folder** above. Use it with local folders or folders
+that a sync application makes available as local files; it does not browse a
+connected phone's portable-device view; use the separate connected-phone flow
+for explicitly selected photos.
+
+1. Choose **Add folder**, browse for the folder, and choose new or changed
+   files only or existing and new files. Select **Include subfolders** if
+   needed, and choose **Current session** or **Separate document**. Scan
+   keeps source files in place. Overlapping watch folders are not supported.
+   **Automatically deliver while Scan is open** has two explicit behaviors:
+   with Current session, ready pages are added without being read, but the
+   session must be saved before the queue item is acknowledged; with Separate
+   document, choose an output folder outside all watched folders and Scan's
+   watch data, and each ready item is saved without reading. Without this
+   choice, delivery remains manual.
+2. Scan checks for a stable file before making a private staged copy. This
+   reduces incomplete transfers but cannot prove a sync application is
+   finished. The queue retains staged copies, including completed ones, until
+   you remove them. Consider available storage and the sensitivity of the files.
+3. Use **Refresh** to inspect folders and queue items. With automatic delivery,
+   Scan either stages a ready input into the current session or saves it as a
+   separate `.qscan`, according to the opt-in choice. Automatic delivery never
+   runs OCR. Current-session items remain visible and unacknowledged until the
+   session is saved.
+   Otherwise, select a ready item and choose **Request delivery**. For the
+   current session, save when prompted so the item can be
+   marked complete. For a separate document, choose an existing output folder;
+   Scan saves a new `.qscan` without overwriting an existing file. The output
+   filesystem must support hard links. Open the saved document to read its
+   waiting pages.
+4. If delivery fails or is cancelled, review any pages already added before
+   trying again. A crash after saving but before queue confirmation can leave
+   an item ready again. For current-session delivery, reopen the saved session,
+   select the item and request delivery again. If its complete set of pages is
+   still present, Scan offers to save and confirm it without adding duplicates.
+   If pages or recovery details are missing, Scan asks you to review them and
+   leaves the item queued. Older sessions may not have those recovery details.
+   For separate-document delivery, request delivery again and choose the same
+   output folder. Scan checks a private delivery receipt, the staged input and
+   the saved document; if they still match, it confirms the saved document
+   without creating another one. If the receipt is missing or damaged, the
+   destination differs, or either file changed, Scan leaves the item queued
+   for review. Documents saved before receipts were introduced may need manual
+   review. **Retry failed staging** retries a failed copy. An automatic-save
+   failure stays visible on its ready item and is not retried until you choose
+   **Retry automatic delivery**. Requesting manual delivery of an automatic
+   item also pauses automatic delivery for that item, even if you cancel;
+   choose **Retry automatic delivery** to resume it after reviewing the item.
+5. To free space after an item is marked complete, select it and choose
+   **Remove saved staged copy**. Confirm the permanent removal of that private
+   copy. The source, saved document and queue record are kept; ready and failed
+   items cannot be removed this way. An unavailable or locked copy is reported.
+6. **Pause watching** keeps the pause across launches; choose **Resume
+   watching** to start again. Pause waits for a save already in progress and
+   does not start another afterwards. Closing Scan can interrupt that save;
+   use the receipt recovery steps above after restarting. Scan never watches
+   while it is closed. An
+   unavailable folder or other startup problem is reported; correct it and
+   choose Resume watching. If saving the pause fails, Scan reports this and
+   stops the current watcher, but cannot promise the pause will survive a
+   restart. **Remove selected folder** stops monitoring that profile without
+   deleting source files or its queued and staged copies.
+
+The watched-folder route is separate from the older Phone folder workflow.
 
 ### Use the phone as a webcam
 
@@ -832,7 +1175,12 @@ Some phones can act as the computer's webcam (for example, Phone Link on Windows
 
 ## Batch Inbox: read a stack of local images
 
-1. Press **Ctrl+Shift+O**, or open **Batch > Add files**. In the file picker, select pictures, PDFs or Kurzweil 1000 documents. Scan appends them in the order returned by the picker, after any captured pages. Use separate imports if you need a precise order. The source files stay in place. Scan stores a PNG page in the session; JPEG metadata is not an archive of the original.
+1. Press **Ctrl+Shift+O**, or open **Batch > Add files**. Select pictures,
+   PDFs, UTF-8 text or Markdown, QUILL Scan `.qscan` sessions, or Kurzweil 1000
+   documents. Multipage TIFF and PDF inputs stay in page order, and imported
+   `.qscan` pages keep images, corrected text, OCR attempts and metadata.
+   Password-protected PDFs prompt for a password used only for that import.
+   Scan appends them after captured pages without changing source files.
 2. Choose **Read selected pages** or **Read all waiting pages**. In the selection dialog, use the platform’s multiple-selection keys and confirm the pages before starting. Both commands use the configured local OCR engine. Completed pages are skipped. For a deliberate second attempt on a completed page, use **Read this page again** and review the replacement.
 3. You can stay in recognized text and read or correct it while the worker processes one page at a time. With JAWS or another screen reader, use **F9** to request current status. Scan announces the batch start and end. Escape stops pending OCR. A running engine call may take time to return. Finished pages and your corrections are retained.
 4. Choose **Review batch pages**. Each row identifies a page and the available evidence: waiting, ready, empty or sparse OCR, uniform pixels, an applied source orientation tag, or an error. Press Enter on a row to move to that page and focus its editor. Use **Check this page**, working rotation and OCR retry to investigate. A rotated tag records how the image was displayed; it cannot prove the text is upright. A uniformly lit or sparsely recognized page can be intentional. Review never deletes it.
@@ -848,6 +1196,26 @@ If an image cannot be imported, Scan identifies it and keeps the preceding pages
 4. To scan a book with F5 instead, turn on **Scan > Book mode: F5 scans the next book page**. F5 then scans the chosen flatbed with your current settings and gives the same safe-to-turn cue; F8 still uses the saved Book preset. The choice is kept between sessions.
 5. To use Read or Archive, choose **Scan > Scan with saved preset**. If the scanner is missing, reconnect and refresh or explicitly save a replacement. If the OCR configuration has changed, restore it or save the new settings to the preset. Save the resulting pages with **Ctrl+Shift+S**.
 
+### Named acquisition profiles
+
+For a repeatable job, choose **Scan > Manage scanner profiles**. Nine starting
+profiles cover Scan and Read, Background Scanning, Automatic Multipage, Timed
+Flatbed, Book, Image Only, Batch, Mail Sorter and Archive. Edit, copy, rename,
+delete or restore the built-ins without changing a scanner.
+
+A profile can keep the scanner and source, 150/200/300/400/600 DPI, gray,
+colour or black-and-white capture, native duplex or a two-pass manual front and
+back, timeout, countdown, book split and side order, language/model, recognition
+task, denoise, table review, blank handling, deferred OCR, reading behavior and a
+document category. Choose **Use selected profile** to apply it. Manual duplex
+scans the fronts, asks you to turn the stack, scans the backs, verifies equal
+counts and then interleaves them. If the counts differ, every retained page
+stays in capture order for review; nothing is silently discarded.
+
+Book profiles can detect or use the middle gutter and keep the original spread
+while adding ordered working pages. An Image Only or Batch profile can defer
+OCR. Archive profiles can offer a searchable PDF after feeder acquisition.
+
 ## Find text across pages
 
 Press **Ctrl+F**. If Scan is busy or there are no pages yet, it says so. Type a literal word or phrase (up to 256 characters) and press Enter. Search uses each page’s editor text, including corrections and intentional deletions. Arrow through the numbered results and excerpts. Press Enter to select the exact match in the editor. With JAWS or another screen reader, use the usual read-selection command to hear it. **Edit > Return from document match** restores the previous page and selection. Escape from the search or results dialog leaves your reading position alone.
@@ -862,13 +1230,25 @@ Load sheets as instructed by the scanner. Choose **Scan > Scan from feeder** or 
 
 Each completed image is stored on disk in the order the scanner delivers it. Duplex uses the driver’s order; Scan cannot yet label individual fronts and backs or confirm which physical surface produced a page. Use a small marked sample stack to learn your device’s loading direction. Acquisition keeps the editor available and leaves OCR for the Batch Inbox. Press **F9** for status or **Escape** to stop. After completion, review the last retained page and use **Ctrl+Shift+S** to save the session.
 
-If the feeder jams or empties, clear the paper path using the scanner’s instructions. After disconnect or timeout, reconnect and invoke **Scan from feeder** again to refresh sources. Check the last retained image before loading only the remaining sheets. After the first run, F5 scans from the same feeder again without asking; choose **Scan from feeder** to pick another source or side, or choose a flatbed in **Flatbed scanner** to make F5 the flatbed again. If a device disappears or loses duplex support, it stops before acquisition. When the local spool cannot keep up, the disk fills, or page/order limits are reached, Scan stops and keeps the images already stored. Do not assume every sheet pulled by the mechanism reached the document.
+If the feeder jams or empties, clear the paper path using the scanner’s instructions. After disconnect or timeout, reconnect and invoke **Scan from feeder** again to refresh sources. Check the last retained image before loading only the remaining sheets. After the first run, F5 scans from the same feeder again without asking; choose **Scan from feeder** to pick another source or side, or choose a flatbed in **Flatbed scanner** to make F5 the flatbed again. If a device disappears or loses duplex support, it stops before acquisition. When the local spool cannot keep up, the configured storage reserve would be crossed, or page/order limits are reached, Scan stops and keeps the images already stored. Do not assume every sheet pulled by the mechanism reached the document.
 
 ## Put pages in order
 
 Choose **Page > Arrange > Move to position**, select its final page number with the arrows and press Enter. Escape cancels. To add a missing sheet, select the page that should follow it and choose **Page > Arrange > Insert image before this page**. To correct a bad capture, choose **Page > Arrange > Replace working image from file** or select your scanner and choose **Page > Arrange > Rescan this page**. The page keeps its acquired image, original OCR and edited text. Choose **Read this page again** to review fresh OCR separately.
 
 Press **Delete** in the page list, or choose **Page > Arrange > Remove this page**, to take a page and its text out of the document. Scan asks first. When the page came from a picture file on this computer (a selfie, a phone photo, a picture you added or dropped), it also asks whether to send that file to the Recycle Bin: **Yes** removes the page and the picture, **No** removes only the page, and **Cancel** (the default) keeps both. A scanned page has no file of its own, so it is only asked about the page. Two switches in **Scan > Scanning options** change this: turn off **Ask before removing a page** and Delete removes the page at once; then **Also delete a removed page's picture file, when not asked** decides whether its picture goes to the Recycle Bin too (off by default, so the file is kept). A file is never erased outright, only sent to the Recycle Bin, where you can restore it. **Ctrl+Z** in the page list, or **Page > Arrange > Undo last arrangement**, reverses a move, insertion, removal or working-image replacement; Scan tells you so when it removes a page. Up to 64 assembly changes can be undone during the open session. Save and reopen the session to continue with the same page order, acquired and replacement images, and edited text. Reopening starts a new undo history.
+
+To split a photograph or scan of an open book, select it and choose
+**Page > Arrange > Split book spread**. Choose an exact middle or detected
+gutter, keep the left side, right side or both, and choose which comes first.
+Scan creates lossless PNG pages in reading order at the spread's position. The
+original spread remains available in Undo until you use **Page > Arrange > Undo
+last arrangement**. This command makes no claim that the detected gutter is
+the correct one; inspect the two new page boundaries.
+
+For a uniform document margin, choose **Page > Arrange > Estimate margins**.
+Review the four percentages before applying the crop. The proposal is local
+geometry, not content recognition, and is reversible with arrangement Undo.
 
 ## Export as PDF
 
@@ -887,9 +1267,29 @@ When the PDF is saved, Scan says so once, with the page count, the kind and the 
 
 ## Save all text
 
-Choose **File > Save all text**. All pages start selected. Move with the arrow keys and press Space to toggle individual pages. Press Enter and choose a new text filename. If a selected page is empty, Scan identifies its page number. Continue to keep its position or cancel and recognize or edit that page first.
+Choose **File > Save all text**. All pages start selected. Move with the arrow
+keys and press Space to toggle individual pages. Press Enter and choose UTF-8
+text (`.txt`), Markdown (`.md`), HTML (`.html`), Word (`.docx`), EPUB (`.epub`)
+or Braille-ready form (`.brf`). The BRF choice runs the installed local
+Liblouis tables using the table and page geometry selected in settings.
 
-The UTF-8 file keeps the editor text in document order with a form-feed separator between pages. Original images, OCR and the session stay on your computer. Ctrl+S still exports only the current editor. A searchable PDF uses fresh OCR from the working images and omits manual corrections.
+If a selected page is empty, Scan identifies its page number. Continue to keep
+its position or cancel and recognize or edit that page first. Replacing an
+existing file requires a separate confirmation.
+
+Text uses form-feed separators; the structured formats label the original page
+numbers. Exports use corrected text in page order and omit original OCR.
+Reviewed table headers and merges are retained in semantic HTML, DOCX and EPUB;
+BRF includes a readable linear version. HTML is local and self-contained.
+EPUB and DOCX do not infer missing headings or language beyond the metadata you
+provided. Ctrl+S exports only the current editor. A searchable PDF uses fresh
+OCR and therefore omits manual corrections.
+
+To keep one or more page pictures, choose **File > Export > Save selected page
+images**, select the pages and choose PNG or JPEG. QUILL Scan never resamples a
+stored source merely to produce the selection. For reproducible processing,
+**Save all pages and text** also writes original images, working images,
+corrected text, OCR attempts and a manifest in one ZIP.
 
 ## Adjust a photographed side locally
 

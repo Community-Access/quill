@@ -25,7 +25,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+Shift+C | Capture from camera. |
 | Ctrl+V | Outside the text box: paste a picture as a page. |
 | Ctrl+Shift+V | Paste a picture as a page, from anywhere. |
-| Ctrl+Shift+O | Add files: choose pictures, PDFs or Kurzweil 1000 documents on this computer to add as pages. |
+| Ctrl+Shift+O | Add files: choose pictures, PDFs, text/Markdown, QUILL Scan sessions or Kurzweil 1000 documents to add as pages. |
 | Ctrl+Shift+Q | Open the text of every page in QUILL (or QUILL Lite). |
 | F7 | Next line to check: select the next line the model was unsure of. |
 | Shift+F7 | Previous line to check. |
@@ -63,7 +63,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Shift+F10 or the Menu key | Open the context menu for the focused control. |
 | Alt+F4 | Close QUILL Scan. |
 
-The menus are **File** (Alt+F), **Edit** (Alt+E), **View** (Alt+V), **Scan** (Alt+S), **Page** (Alt+P), **Read** (Alt+R), **Batch** (Alt+B), **AI** (Alt+I) and **Help** (Alt+H). Scan gets paper into the computer; Page acts on the page in front of you, with Rotate, Arrange and Card sides as submenus; Read turns the picture into text; Batch works on many pages at once. Every row has its own underlined letter, and every command without a key of its own is in a menu and in the command palette. A command that cannot run yet stays in its menu and says why when you choose it.
+The menus are **File** (Alt+F), **Edit** (Alt+E), **View** (Alt+V), **Scan** (Alt+S), **Page** (Alt+P), **Read** (Alt+R), **Batch** (Alt+B), **AI** (Alt+I) and **Help** (Alt+H). Scan gets paper into the computer and manages scanner profiles; Page acts on the page in front of you, with Rotate, Arrange and Card sides as submenus; Read turns the picture into text and reviews structure; Batch works on many pages at once. Every row has its own underlined letter, and every command without a key of its own is in a menu and in the command palette. A command that cannot run yet stays in its menu and says why when you choose it.
 
 In the main window, F6 first reaches **Get pages from** (the arrows choose Flatbed scanner, Camera, Phone over Wi-Fi or Pictures or PDFs; F5 gets the next page from the one chosen). Alt+C moves to the **Flatbed scanner** list (there only while Flatbed scanner is chosen), Alt+G to the **Pages** list and Alt+T to the **Recognized text**.
 
@@ -81,7 +81,10 @@ In the main window, F6 first reaches **Get pages from** (the arrows choose Flatb
 | F9 | Open the status window: the stage, the reading model chosen and which model read this page. Copy Text (Alt+T) copies the page's text. |
 | Shift+F12 | Repeat the last message Scan announced. |
 
-Use **File > Export > Save original page image** for the acquired PNG or **Save working image copy** for the current orientation. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
+Use **File > Export > Save original page image** for the acquired PNG, **Save
+working image copy** for the current orientation, or **Save selected page
+images** for a PNG/JPEG selection. Press Alt+F4 to close and follow the prompt
+to discard temporary pages. Save anything you want to keep before closing.
 
 Use **File > Export** or search the command palette for “Scribe” to start an optional online conversion. The confirmation opens before sign-in or transfer. Tab through the shared format choices and choose Send and Convert, or cancel.
 
@@ -143,7 +146,11 @@ Alt+I opens the AI menu. In Safe Mode each of these says that AI is off and send
 | --- | --- |
 | Ctrl+6 | Ask about the selected page's text. |
 | Ctrl+F5 | Ask About This Page: one question about the page picture, sent only after you confirm. |
-| Alt+I, then R | Compare OCR Results with AI: sends only the comparison text, after you confirm. |
+| Alt+I, then R | Compare OCR Results with AI: sends cited comparison text, after you confirm. |
+| Alt+I, then X | Explain handwriting, a chart or a diagram with the approved page picture. |
+| Alt+I, then T | Suggest table structure from cited OCR rows and columns. |
+| Alt+I, then L | Verify mail fields against their exact page-source phrases. |
+| Alt+I, then S | Ask one question across up to ten explicitly selected saved sessions. |
 | Ctrl+Alt+Shift+J | Picture Maker: make a picture from words, change it and have each version checked. |
 | Alt+Shift+F3 | Check AI Description: describe the shipped sample picture and check the answer, sent only after you confirm. |
 | Ctrl+8 | Which AI Am I Using. |
@@ -158,6 +165,10 @@ In Ask About This Page:
 - Alt+A: Ask.
 - Alt+N: the answer.
 - Escape: close.
+
+The table, mail and saved-session commands show the exact text, source labels
+and provider before Send. They open an answer only; they do not apply changes
+to OCR, tables, mail fields or sessions.
 
 ## Picture Maker
 
@@ -255,7 +266,13 @@ Scan > Perspective Connect jobs (beta), Alt+S then N, present when Scan > Scanni
 
 ## Batch Inbox
 
-Open the Batch menu or command palette for **Add files** (Ctrl+Shift+O), **Read selected pages**, **Read all waiting pages**, and **Review batch pages**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
+Open the Batch menu or command palette for **Add files** (Ctrl+Shift+O), **Read
+selected pages**, **Read all waiting pages**, and **Review batch pages**.
+Ctrl+Shift+O also accepts TXT, Markdown and `.qscan`. Waiting OCR jobs are saved
+and recover after restart; use **Review failed recognition jobs** to retry or
+release one. Escape stops the current queue. Enter in page review jumps to the
+selected editor. F9 reports status. Ctrl+Shift+S saves the session after the
+queue finishes; Ctrl+O reopens it.
 
 ## Book, Find and feeder
 
@@ -269,6 +286,33 @@ Open the Batch menu or command palette for **Add files** (Ctrl+Shift+O), **Read 
 Choose **Page > Arrange > Move to position**, select its final page number with the arrows and press Enter. Escape cancels. To add a missing sheet, select the page that should follow it and choose **Page > Arrange > Insert image before this page**. To correct a bad capture, choose **Page > Arrange > Replace working image from file** or select your scanner and choose **Page > Arrange > Rescan this page**. The page keeps its acquired image, original OCR and edited text. Choose **Read this page again** to review fresh OCR separately.
 
 Choose **Page > Arrange > Remove this page** and confirm to take a sheet out of the document. **Page > Arrange > Undo last arrangement** reverses a move, insertion, removal or working-image replacement. Up to 64 assembly changes can be undone during the open session. Save and reopen the session to continue with the same page order, acquired and replacement images, and edited text. Reopening starts a new undo history.
+
+**Page > Arrange > Split book spread** opens the middle/gutter, side and order
+choices. **Estimate margins** proposes four crop values for review. Both can be
+undone with **Undo last arrangement**.
+
+## Profiles, library, mail and structure
+
+Open **Scan > Manage scanner profiles** for named source, resolution, colour,
+duplex, book, OCR, reading and category settings. The controls use normal Tab,
+arrow, Space and Enter behavior; use the profile action buttons to add, copy,
+rename, edit, delete, restore or run one.
+
+**File > Search session library** opens list, recursive search, index rebuild,
+open, selected backup, trash, restore and whole-library backup/restore. Use Tab
+to move through the folder, filter and results, arrow keys to select a session,
+and Enter on the stated action. **File > Save to session library** saves the
+current session into the configured library.
+
+**Page > Edit page metadata and bookmarks**, **Add bookmark** and **Go to
+bookmark** retain and find position-aware saved places. **Read > Next sentence**
+and **Previous sentence** cross page boundaries.
+
+**Read > Review table** opens the conservative OCR table grid. Arrow keys move
+between cells; edit in place, then choose the header, merge-right, merge-below
+or split action. **Page > Review mail fields** reviews locally extracted sender,
+recipient, signer, dates, amounts and category; **Show source in page text**
+selects the OCR phrase that suggested a field.
 
 ## Exports, card sides and masks
 
