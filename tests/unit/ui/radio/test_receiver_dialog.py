@@ -227,3 +227,56 @@ def test_receiver_refresh_survives_reopening_without_connecting(
             reopened.Destroy()
         dialog.Destroy()
         frame.Destroy()
+
+
+class _Choice:
+    """Stands in for the kind chooser: answers OK with a fixed row."""
+
+    def __init__(self, row: int) -> None:
+        self._row = row
+
+    def __call__(self, *_a, **_k):
+        return self
+
+    def SetSelection(self, _row):  # noqa: N802
+        return None
+
+    def GetSelection(self) -> int:  # noqa: N802
+        return self._row
+
+    def Destroy(self) -> None:  # noqa: N802
+        return None
+
+
+class _Entry:
+    def __init__(self, answers):
+        self._answers = list(answers)
+        self._current = ""
+
+    def __call__(self, *_a, **_k):
+        self._current = self._answers.pop(0)
+        return self
+
+    def GetValue(self) -> str:  # noqa: N802
+        return self._current
+
+    def Destroy(self) -> None:  # noqa: N802
+        return None
+
+
+def test_add_manual_receiver_asks_which_kind_and_keeps_it(wx_session_app, monkeypatch, tmp_path):
+    monkeypatch.setattr("quill.ui.radio.receiver_dialog.app_data_dir", lambda: tmp_path)
+    frame = wx.Frame(None)
+    session = Mock()
+    dialog = RadioReceiverDialog(frame, Mock(), announce=Mock(), session=session)
+    monkeypatch.setattr(wx, "SingleChoiceDialog", _Choice(2))  # OpenWebRX
+    monkeypatch.setattr(wx, "TextEntryDialog", _Entry(["https://owrx.example/", "Hill"]))
+    monkeypatch.setattr(
+        "quill.ui.radio.receiver_dialog.show_modal_dialog", lambda *_a, **_k: wx.ID_OK
+    )
+    dialog._add_manual()
+    added = [r for r in dialog._cache.receivers if r.name == "Hill"]
+    assert added and added[0].receiver_type is ReceiverType.OPENWEBRX
+    session.note_receivers.assert_called_once()
+    dialog.Destroy()
+    frame.Destroy()

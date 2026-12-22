@@ -371,12 +371,12 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 - `self._apply_tune`: Apply a previously previewed tuning change after permission confirmation.
 - `self._save_preset`: Save the previewed frequency, mode and filter as a named receiver preset.
 - `self._refresh`: Refresh public receiver directories.
-- `self._manual`: Add a public HTTPS receiver address manually.
+- `self._manual`: Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX or WebSDR receiver, then give its address and a name.
 - `self._website`: Open the highlighted receiver website in the default browser.
 - `close_button`: Close the receiver browser. Playback is not changed.
 #### ListenControls (`quill/ui/radio/receiver_listen_controls.py`)
 
-- `self.listen`: Play the highlighted FM-DX or KiwiSDR receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
+- `self.listen`: Play the highlighted FM-DX, KiwiSDR or OpenWebRX receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
 - `self.stop`: Stop listening to the receiver and release its connection.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 

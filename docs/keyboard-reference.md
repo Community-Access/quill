@@ -850,6 +850,9 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+1 | Tune to Frequency... | `radio.receiver_tune_to` |
 | Ctrl+Alt+Shift+2 | Previous Preset | `radio.receiver_preset_previous` |
 | Ctrl+Alt+Shift+3 | Next Preset | `radio.receiver_preset_next` |
+| Ctrl+Alt+Shift+4 | Scan Presets | `radio.receiver_scan` |
+| Ctrl+Alt+Shift+5 | Stop Scan | `radio.receiver_scan_stop` |
+| Ctrl+Alt+Shift+6 | Find This Station Elsewhere... | `radio.receiver_find_elsewhere` |
 | Ctrl+Alt+Shift+7 | Internet Radio: YouTube Live Chat... | `radio.youtube_live_chat` |
 | Ctrl+Alt+Shift+8 | Internet Radio: YouTube Video Details... | `radio.youtube_video` |
 | Ctrl+Alt+Shift+9 | Internet Radio: Skip Sponsor Segments in YouTube Videos... | `radio.youtube_sponsorblock` |
