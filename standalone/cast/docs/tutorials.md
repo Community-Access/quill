@@ -955,6 +955,11 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Alt+Shift+End, Ctrl+Z
    - You should hear: The word pinned in the row, including after a change of sort.
 
+Save this arrangement as Morning via View, Arrange, Save Layout. Change a
+place's column order and save another layout as Evening. Switch back to Morning;
+its saved columns return. Export Morning to a JSON file, import it under a
+new name, then switch to the imported layout. Your subscriptions remain intact.
+
 Before continuing, open Downloads, then View, Arrange, Place View Details.
 Choose Title A to Z and uncheck Announce counts. Open another place: its
 settings stay as they were. In Downloads, open Place Columns to move Podcast

@@ -15,6 +15,11 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Save and switch named layouts (2026-12-22)
+
+View > Arrange now saves, switches, imports and exports named arrangements.
+Layout files carry presentation preferences, not subscriptions or media.
+
 ### Personalize a place's view (2026-12-22)
 
 View > Arrange > Place View Details saves count and move-position preferences

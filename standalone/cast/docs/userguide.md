@@ -3060,6 +3060,16 @@ other places. The queue keeps its queue order. Choose **Place Columns...** in
 an episode list to select and arrange the columns read in that place; the
 preview shows the spoken row. Escape leaves the previous settings alone.
 
+#### Save and switch named layouts
+
+Under **View > Arrange**, choose **Save Layout...** and give the current
+arrangement a name, such as Bedtime. **Switch Layout...** restores its saved
+place order, custom names, pins, list views, launch place and menu mode.
+**Export Layout...** saves a named arrangement to JSON; **Import Layout...**
+adds a named layout from that file without activating it. Neither transfers
+media, credentials or subscriptions, and the imported layout does not run
+commands.
+
 #### Pin to Top and undo an arrangement
 
 Choose a single place, folder, podcast in a folder, episode under a podcast,

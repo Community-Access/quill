@@ -1,6 +1,10 @@
 """F1 purpose paragraphs for Cast's Arrange dialogs."""
 
 PURPOSES = {
+    "Save Layout": "Save the current arrangement and view settings by name.",
+    "Switch Layout": "Choose a saved arrangement without changing subscriptions or playback data.",
+    "Import Layout": "Read a layout file into the library; it does not change the active layout.",
+    "Export Layout": "Write a named layout file containing arrangement settings only.",
     "Place View Details": (
         "Choose how this place presents episodes, counts and positions. Escape changes nothing."
     ),

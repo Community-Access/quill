@@ -1,0 +1,107 @@
+"""Named Cast arrangements: export only presentation data, never library contents."""
+from __future__ import annotations
+
+from copy import deepcopy
+import json
+from typing import Any
+
+from quill.core.arrange import ListState
+from quill.core.podcasts import arrangements, launch_place, menu_mode, place_views
+
+KEY = "cast_named_layouts"
+VERSION = 1
+
+
+def _mapping(raw: object) -> dict[str, Any]:
+    return {k: v for k, v in raw.items() if isinstance(k, str)} if isinstance(raw, dict) else {}
+
+
+def _places(raw: object) -> str:
+    if not raw:
+        return ""
+    try:
+        decoded = json.loads(raw) if isinstance(raw, str) else None
+    except ValueError as exc:
+        raise ValueError("Invalid place order in layout.") from exc
+    if not isinstance(decoded, dict):
+        raise ValueError("Invalid place order in layout.")
+    clean: dict[str, list[str]] = {}
+    for key in ("order", "hidden"):
+        values = decoded.get(key, [])
+        if not isinstance(values, list) or any(not isinstance(item, str) for item in values):
+            raise ValueError("Invalid place order in layout.")
+        clean[key] = list(dict.fromkeys(values))
+    from quill.core.podcasts.places import DEFAULT_ORDER
+
+    if set(DEFAULT_ORDER).issubset(clean["hidden"]):
+        raise ValueError("A layout must show at least one built-in place.")
+    return json.dumps(clean)
+
+
+def sanitize(raw: object) -> dict[str, Any]:
+    """Normalize only the fields the layout owns. Unsupported versions are errors."""
+    from quill.core.media.list_columns import ColumnLayouts
+    from quill.core.podcasts.list_columns import EPISODES
+
+    if not isinstance(raw, dict) or raw.get("version") != VERSION:
+        raise ValueError("This is not a supported Cast layout file.")
+    lists = {scope: ListState.read(v).write() for scope, v in _mapping(raw.get("lists")).items()}
+    views: dict[str, Any] = {}
+    for scope, entry in _mapping(raw.get("views")).items():
+        result = place_views.PlaceView.read(entry).write()
+        if isinstance(entry, dict) and isinstance(entry.get("columns"), dict):
+            result["columns"] = ColumnLayouts.from_dict(
+                {EPISODES.id: EPISODES}, entry["columns"]
+            ).to_dict()
+        if result:
+            views[scope] = result
+    return {
+        "version": VERSION,
+        "places": _places(raw.get("places")),
+        "names": {k: v for k, v in _mapping(raw.get("names")).items() if isinstance(v, str)},
+        "lists": {k: v for k, v in lists.items() if v},
+        "views": views,
+        "launch": launch_place.view_at(launch_place.index_for(str(raw.get("launch", "")))),
+        "menus": menu_mode.normalize_mode(raw.get("menus")),
+    }
+
+
+def snapshot(library: Any, mode: str) -> dict[str, Any]:
+    return sanitize({
+        "version": VERSION,
+        "places": library.settings.places_layout,
+        "names": library.settings.view_names,
+        "lists": library.extra_settings.get(arrangements.LISTS),
+        "views": library.extra_settings.get(place_views.KEY),
+        "launch": library.settings.default_launch_view,
+        "menus": mode,
+    })
+
+
+def named(library: Any) -> dict[str, Any]:
+    return deepcopy(_mapping(library.extra_settings.get(KEY)))
+
+
+def save(library: Any, name: str, data: object, *, replace: bool = False) -> None:
+    name = name.strip()
+    if not name or len(name) > 120:
+        raise ValueError("Choose a layout name of at most 120 characters.")
+    layouts = named(library)
+    if name in layouts and not replace:
+        raise ValueError("A layout with that name already exists.")
+    layouts[name] = sanitize(data)
+    library.extra_settings[KEY] = layouts
+
+
+def apply(library: Any, data: object) -> str:
+    """Replace only presentation fields; return the menu mode for the host."""
+    layout = sanitize(data)  # Validate before mutating any live data.
+    library.settings.places_layout = layout["places"]
+    library.settings.view_names = layout["names"]
+    library.settings.default_launch_view = layout["launch"]
+    for key, value in ((arrangements.LISTS, layout["lists"]), (place_views.KEY, layout["views"])):
+        if value:
+            library.extra_settings[key] = value
+        else:
+            library.extra_settings.pop(key, None)
+    return str(layout["menus"])
