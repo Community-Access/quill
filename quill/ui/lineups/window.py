@@ -184,7 +184,8 @@ class LineupsWindow(LineupsCommandsMixin, LineupsArrangePlayMixin, LineupsRefres
             "an item changes the order but not how long it stays. Keep (Ctrl+K) holds "
             "an item whatever the rules say. Delete puts it in Removed Items, and no "
             "rule brings it back. Enter plays from here; Alt+Enter says why an item "
-            "is here; Alt+Shift+Up and Down move it."
+            "is here; Alt+Shift+Up and Down move it. Arrange offers pins, hidden items, "
+            "display names and named views without changing playback."
         )
         right.Add(self._items, 1, wx.EXPAND)
         lists.Add(right, 1, wx.EXPAND)

@@ -3891,7 +3891,7 @@ Folders** (Ctrl+Alt+Shift+E) open or close every folder at once.
 
 ### Pins, hidden favorites and numbered moves
 
-In the Favorites tree, open the context menu on a station and select **Move to Position**, **Pin to Top** or **Unpin**, or **Hide from Favorites** or **Restore Hidden Station**. Pins stay at the beginning of their own folder, not the entire tree. Moving within the pinned band preserves the normal sort. **View > Show or Hide Hidden Stations** reveals hidden favorites, even if every station was hidden. A hidden station is not deleted, and exporting favorites still exports all stations. These preferences survive a restart.
+In the Favorites tree, open the context menu on a station and select **Move to Position**, **Pin to Top** or **Unpin**, or **Hide from Favorites** or **Restore Hidden Station**. Pins stay at the beginning of their own folder, not the entire tree. Moving within the pinned band preserves the normal sort. **View > Show or Hide Hidden Stations** reveals hidden favorites, even if every station was hidden. A hidden station is not deleted, and exporting favorites still exports all stations. These preferences survive a restart. **View > Station Display Name** changes the label in the current view without renaming the saved station. Use **View > Save Favorites View** to name a configuration, **Switch Favorites View** to bring it back, and **Reset Favorites View** to clear the active presentation without deleting its named views. These snapshots contain pins, hiding, and display names; the existing folder sort settings stay independent.
 
 The existing **Arrange > Move to Position** in Lineups also checks that the selected lineup and rows still match when the position dialog closes, so it does not move a newly selected item unexpectedly.
 
@@ -8995,6 +8995,12 @@ Some promises the rules keep, whatever happens:
   of a Lineup, and more than 10 items, for example after a long time away or a
   clock change, it says so plainly, such as "18 items left Morning: 7 days
   passed. Recently Left can bring them back."
+
+### Arrange the Lineup view
+
+Use **Arrange > Pin or Unpin in View**, **Hide or Restore Item**, and **Item Display Name** to personalize the selected item without changing the lineup itself. A hidden item is not the same as a removed item: it remains in the lineup and can still play. **Show or Hide Hidden Items** reveals it even when all rows are hidden.
+
+**Save View** names the current presentation, **Switch View** restores one, and **Reset View** returns to the default presentation while retaining named views. The same arrangement is visible in Radio and Cast. Pinning, hiding and display names do not change the underlying order or the rules. Reset the view before changing playback order, or unpin and restore all hidden items. Playlist playback retains the existing Show type filter, not the presentation filter.
 
 ### Play a Lineup
 

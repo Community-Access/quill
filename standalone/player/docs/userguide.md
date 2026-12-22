@@ -196,7 +196,7 @@ Info, Show in Folder and Remove.
 
 Choose **Pin or Unpin in View** or **Hide or Restore in View** from a selected row's context menu. Pins and hiding affect the view only: they do not change the playing order or remove tracks from the saved playlist. Enter still plays the exact selected track. Use **Playlist > Show or Hide Hidden Items** to restore even an entirely hidden list.
 
-Clear pins and restore hidden items before moving rows within the actual playback order, then use **Playlist > Move to Position**. When opening a saved local playlist with distinct tracks, its exact arrangement is remembered; streaming, repeated tracks, and changed or unsaved playlists are session-only. Saving an M3U8 includes the normal playlist, not its view preferences.
+Clear pins and restore hidden items before moving rows within the actual playback order, then use **Playlist > Move to Position**. Choose **Item Display Name** in the row menu to change the spoken label in the current view. Use **Playlist > Save View**, **Switch View**, and **Reset View** to name, restore, or clear the active presentation. Reset retains saved views. When opening the exact saved local playlist or local book with distinct track identities, names and views are remembered; streams, repeated tracks, and changed or unsaved playlists remain session-only. Saving an M3U8 includes the normal playlist, not its view preferences.
 
 ### The play order: Shuffle, Repeat and Stop After Current
 

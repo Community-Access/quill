@@ -16,6 +16,7 @@ The Favorites tree offers Move to Position: top, bottom or a number. Cancel leav
 
 - Favorite pins stay within their folder; hidden stations can be revealed and restored without deleting them. Exports retain all stations.
 - Lineups rejects stale numbered movement choices and shares the single-row move calculation.
+- Favorites and Lineups support named presentation views, per-view display names, reversible hiding, pins and reset, without rewriting media metadata or playback.
 
 ### Send a recording to Quill Converter for Auphonic (2026-12-21)
 
