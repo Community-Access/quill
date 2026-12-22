@@ -19,6 +19,9 @@ episodes, notes, bookmarks and settings all carry over.
 
 View > Arrange now saves, switches, imports and exports named arrangements.
 Layout files carry presentation preferences, not subscriptions or media.
+What Have I Changed allows selective reset. Archive and restore a podcast or hide
+rows in a place without deleting content. My Commands and context pins use the
+Command Palette registry and are saved in named layouts.
 
 ### Personalize a place's view (2026-12-22)
 

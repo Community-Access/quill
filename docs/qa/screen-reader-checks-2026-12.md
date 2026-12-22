@@ -5,6 +5,26 @@ synthetic local recording. Record the app, build, reader version, display
 scale and result. Keep the boxes clear until you have tried each step.
 Do not include recording text, credentials or real announcements in logs.
 
+## Cast Arrange, phase 5 (#4687)
+
+Written test procedure, not a completed manual test.
+
+- [ ] Save two layouts with different place order, pins, columns and startup place.
+  Switch between them, verify one outcome, focus, and persistence. Export, import
+  under a new name, then activate; verify importing a layout does not execute any
+  of its commands or change subscriptions and files. Cancel every dialog.
+- [ ] Open What Have I Changed, select a view to reset, decline and confirm in turn.
+  Reset all active customizations; saved named layouts, archive state, subscriptions
+  and playback positions remain. Check F1 and labels.
+- [ ] Archive a disposable followed podcast. Verify ordinary places omit it, search
+  can locate it, and Restore Archived Podcast returns it with progress and downloads
+  untouched. Hide a New Episodes podcast and an Inbox folder independently; Show
+  Hidden reports how many and Restore Hidden Row restores the specific row.
+- [ ] View > My Commands > Edit My Commands: add, remove, move, cancel and save.
+  Verify only the curated order appears, original keys unchanged. Pin a command to
+  one row context, confirm it is at the top only there, then clear pins. Verify
+  disabled or removed commands cannot run. Check F1, focus and unambiguous outcomes.
+
 ## Cast Arrange, phase 4 (#4686)
 
 Written test procedure, not a completed manual test. Automated core tests cover

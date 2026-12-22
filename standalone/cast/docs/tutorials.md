@@ -960,6 +960,18 @@ place's column order and save another layout as Evening. Switch back to Morning;
 its saved columns return. Export Morning to a JSON file, import it under a
 new name, then switch to the imported layout. Your subscriptions remain intact.
 
+Try your personal commands next. View, My Commands, Edit My Commands opens the
+ordered list. Add two harmless navigation commands, move the second earlier and
+confirm. Open My Commands and verify the order. On a podcast row, open Shift+F10,
+Arrange, Pin Context Command; choose a relevant navigation command. Check it is
+first in that row menu, then clear the pins. Save a layout to keep your chosen
+menu order and pins.
+
+In a test library, archive one followed podcast from Arrange, then find it by
+search and restore it from Restore Archived Podcast. On New Episodes hide a
+podcast; Show or Hide Hidden Rows reports the count, and Restore Hidden Row
+removes the hiding rule. Your episodes and subscription are still present.
+
 Before continuing, personalize Downloads:
 
 1. Open Downloads. Open View, Arrange, Place View Details. Choose Title A to Z,

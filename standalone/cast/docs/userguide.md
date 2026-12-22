@@ -3105,6 +3105,36 @@ reset, or choose Reset all active arrangement customizations. Confirm to
 reset it; Escape or No leaves the settings unchanged. Saved named layouts
 and your library contents stay intact.
 
+#### Hide rows without deleting them
+
+On a New Episodes row, open Arrange and choose **Hide from This Place** to hide
+that podcast's episodes in New Episodes. In the Inbox, choose the podcast, episode
+or folder you want to hide. Other places retain their own visibility choices.
+**Show or Hide Hidden Rows** temporarily reveals rows hidden in that place and
+reports how many were hidden. **Restore Hidden Row...** removes that row's hiding
+rule entirely. The subscription and files are not removed.
+
+To put a followed podcast away, choose **Archive Podcast...** and confirm. Cast
+hides the podcast from ordinary Places and lists without deleting its subscriptions,
+audio or listening position. Search can still find it. **Restore Archived Podcast...**
+brings it back. Archiving is distinct from a saved layout and a layout reset never
+unarchives a podcast. The Play Queue's actual records are kept.
+
+#### My Commands and context pins
+
+Choose **View > My Commands > Edit My Commands...**. Add a command from the
+Command Palette, move it earlier or later, or remove it from your own menu. The
+order is yours; the app's original commands and keys are unchanged. Escape discards
+all edits. The saved menu only references command identifiers; it does not contain
+scripts or run a command simply because a layout was imported.
+
+On a row, choose **Shift+F10 > Arrange > Pin Context Command...** and select an
+available registered command. It will appear first on that kind of row menu.
+Pin another to put it first as well, or **Clear Context Command Pins** to restore
+that context to its normal menu. Running a pinned command uses its ordinary
+availability and permission checks. A command removed from the app is not run.
+Name a layout to save its My Commands order and context pins together with its view.
+
 #### Pin to Top and undo an arrangement
 
 Choose a single place, folder, podcast in a folder, episode under a podcast,

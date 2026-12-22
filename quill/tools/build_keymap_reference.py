@@ -302,7 +302,9 @@ def generate() -> str:
                 "Place-specific Arrange controls are menu-only to avoid stealing existing "
                 "row and text-input shortcuts. In View > Arrange, or Shift+F10 > Arrange, "
                 "choose **Place View Details**, **Place Columns**, **Place Row Speech** or "
-                "**Speak in Column Order**. F1 explains the focused control.",
+                "**Speak in Column Order**. The named layout, archive/restore, hide/restore, "
+                "and context-pin commands are also menu-only. View > My Commands is the "
+                "personal command menu. F1 explains the focused control.",
                 "",
             ])
     from quill.core.transcription.reader_keys import READER_KEYS
