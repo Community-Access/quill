@@ -1155,6 +1155,25 @@
       "pypi": "openpyxl"
     },
     {
+      "id": "olefile",
+      "name": "olefile",
+      "group": "runtime",
+      "version": "0.47",
+      "licenses": [
+        "BSD-2-Clause",
+        "MIT-CMU"
+      ],
+      "license_label": "BSD-2-Clause, with the historical PIL permission and warranty terms",
+      "copyright": "Copyright (c) 2005-2015 Philippe Lagadec; PIL-derived portions copyright (c) 1997-2005 Secret Labs AB and Fredrik Lundh",
+      "homepage": "https://github.com/decalage2/olefile",
+      "what": "Reads Microsoft Compound File containers for QUILL Scan Kurzweil 1000 (.kes) import.",
+      "products": [
+        "all"
+      ],
+      "delivery": "bundled",
+      "pypi": "olefile"
+    },
+    {
       "id": "openssl",
       "name": "OpenSSL (libssl and libcrypto)",
       "group": "runtime",
@@ -1434,6 +1453,27 @@
       "delivery": "bundled",
       "pypi": "pyenchant",
       "obligations": "Ship the LGPL text and keep the library a separate, replaceable file. The pruned Enchant payload also ships GLib, libiconv and libintl (LGPL-2.1-or-later), Hunspell (MPL-1.1, GPL-2.0 or LGPL-2.1, at our choice) and PCRE2 (BSD-3-Clause), plus the English Hunspell dictionaries (see Hunspell dictionaries: SCOWL licence). The exact source of each copyleft part is published with each release, in the copyleft source manifest and the archives it names."
+    },
+    {
+      "id": "python-bidi",
+      "name": "python-bidi",
+      "group": "runtime",
+      "version": "0.6.7",
+      "licenses": [
+        "LGPL-3.0"
+      ],
+      "license_label": "LGPL-3.0-or-later",
+      "copyright": "Copyright (c) Meir Kriheli and python-bidi contributors",
+      "homepage": "https://github.com/MeirKriheli/python-bidi",
+      "what": "Reorders right-to-left and mixed-direction OCR text for QUILL Scan and other reading surfaces.",
+      "products": [
+        "all"
+      ],
+      "delivery": "bundled",
+      "pypi": "python-bidi",
+      "source_url": "https://files.pythonhosted.org/packages/ed/e3/c0c8bf6fca79ac946a28d57f116e3b9e5b10a4469b6f70bf73f3744c49bf/python_bidi-0.6.7.tar.gz",
+      "source_sha256": "c10065081c0e137975de5d9ba2ff2306286dbf5e0c586d4d5aec87c856239b41",
+      "obligations": "Ship the LGPL-3.0 and GPL-3.0 texts, retain the copyright and license notices, keep the package replaceable, and publish or point to the exact 0.6.7 source archive. The wheel also contains unmodified unicode-bidi/PyO3 Rust dependencies listed in its bundled LICENSE-THIRD-PARTY.yml; their MIT and Apache-2.0 notices remain with the package."
     },
     {
       "id": "pygithub",
