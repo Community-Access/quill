@@ -277,14 +277,14 @@ class ScanProfileCommands:
             grid.AddGrowableCol(1, 1)
             controls: dict[str, wx.Control] = {}
 
-            def text(key, label, value, help_text=""):
+            def text(label, *, key, value, help_text=""):
                 grid.Add(wx.StaticText(panel, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
                 control = wx.TextCtrl(panel, value=str(value), name=label)
                 control.SetHelpText(help_text or f"Set this profile's {label.lower()}.")
                 controls[key] = control
                 grid.Add(control, 1, wx.EXPAND)
 
-            def choice(key, label, values, selected, help_text=""):
+            def choice(label, *, key, values, selected, help_text=""):
                 grid.Add(wx.StaticText(panel, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
                 control = wx.Choice(panel, choices=list(values), name=label)
                 control.SetSelection(
@@ -301,22 +301,30 @@ class ScanProfileCommands:
                 controls[key] = control
                 root.Add(control, 0, wx.BOTTOM, 4)
 
-            text("name", "Profile name", profile.name)
-            choice("kind", "Acquisition kind", KINDS, profile.kind)
-            choice("dpi", "Resolution", ("150", "200", "300", "400", "600"), str(profile.dpi))
-            choice("color", "Colour", ("gray", "color", "bw"), profile.color)
-            choice("split", "Book split", SPLITS, profile.split)
-            choice("sides", "Book sides", SIDES, profile.sides)
-            choice("task", "Recognition task", TASKS, profile.task)
-            text("device", "Scanner device ID", profile.device)
-            text("source", "Scanner source ID", profile.source)
-            text("languages", "Languages (comma-separated)", ", ".join(profile.languages))
-            text("engine", "OCR model ID (blank follows current)", profile.engine)
-            text("category", "Document category", profile.category)
-            text("timeout", "Scanner timeout seconds", profile.timeout)
-            text("countdown", "Timed countdown seconds", profile.countdown)
+            text("Profile name", key="name", value=profile.name)
+            choice("Acquisition kind", key="kind", values=KINDS, selected=profile.kind)
             choice(
-                "original_format", "Original image format", ("png", "jpeg"), profile.original_format
+                "Resolution",
+                key="dpi",
+                values=("150", "200", "300", "400", "600"),
+                selected=str(profile.dpi),
+            )
+            choice("Colour", key="color", values=("gray", "color", "bw"), selected=profile.color)
+            choice("Book split", key="split", values=SPLITS, selected=profile.split)
+            choice("Book sides", key="sides", values=SIDES, selected=profile.sides)
+            choice("Recognition task", key="task", values=TASKS, selected=profile.task)
+            text("Scanner device ID", key="device", value=profile.device)
+            text("Scanner source ID", key="source", value=profile.source)
+            text("Languages (comma-separated)", key="languages", value=", ".join(profile.languages))
+            text("OCR model ID (blank follows current)", key="engine", value=profile.engine)
+            text("Document category", key="category", value=profile.category)
+            text("Scanner timeout seconds", key="timeout", value=profile.timeout)
+            text("Timed countdown seconds", key="countdown", value=profile.countdown)
+            choice(
+                "Original image format",
+                key="original_format",
+                values=("png", "jpeg"),
+                selected=profile.original_format,
             )
             root.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
             checkbox("duplex", "Use native two-sided scanning", profile.duplex)

@@ -53,7 +53,7 @@ class ScanSettings:
             grid = wx.FlexGridSizer(cols=2, vgap=8, hgap=8)
             grid.AddGrowableCol(1, 1)
 
-            def field(label, value, help_text):
+            def field(label, *, value, help_text):
                 grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
                 control = wx.TextCtrl(dialog, value=value, name=label)
                 control.SetHelpText(help_text)
@@ -62,33 +62,33 @@ class ScanSettings:
 
             library = field(
                 "Session library folder",
-                self.options.library_folder,
-                "Leave blank until a library folder is chosen.",
+                value=self.options.library_folder,
+                help_text="Leave blank until a library folder is chosen.",
             )
             reserve = field(
                 "Storage reserve in MB",
-                str(self.options.reserve_mb),
-                "Space Scan keeps available before scanner or feeder acquisition.",
+                value=str(self.options.reserve_mb),
+                help_text="Space Scan keeps available before scanner or feeder acquisition.",
             )
             threads = field(
                 "OCR runtime threads",
-                str(self.options.ocr_threads),
-                "Zero lets the OCR runtime choose its thread count.",
+                value=str(self.options.ocr_threads),
+                help_text="Zero lets the OCR runtime choose its thread count.",
             )
             brf_table = field(
                 "Braille translation table",
-                self.options.brf_table,
-                "A Liblouis table such as en-ueb-g2.ctb.",
+                value=self.options.brf_table,
+                help_text="A Liblouis table such as en-ueb-g2.ctb.",
             )
             brf_cells = field(
                 "BRF cells per line",
-                str(self.options.brf_cells),
-                "Between 10 and 100 cells.",
+                value=str(self.options.brf_cells),
+                help_text="Between 10 and 100 cells.",
             )
             brf_lines = field(
                 "BRF lines per page",
-                str(self.options.brf_lines),
-                "Between 5 and 100 lines.",
+                value=str(self.options.brf_lines),
+                help_text="Between 5 and 100 lines.",
             )
             root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
             choose = wx.Button(dialog, label="Choose library folder...")

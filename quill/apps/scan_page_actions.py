@@ -212,11 +212,6 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
                 8,
             )
             controls = {}
-            source_status = wx.TextCtrl(
-                dialog,
-                style=wx.TE_READONLY | wx.TE_MULTILINE,
-                name="Selected field source",
-            )
             for name in names:
                 layout.Add(wx.StaticText(dialog, label=labels[name]), 0, wx.LEFT | wx.RIGHT, 8)
                 control = wx.TextCtrl(dialog, value=values[name], name=labels[name])
@@ -238,7 +233,14 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
                         or "No source text was found for this suggestion."
                     ),
                 )
+            # The label is built just before its box so a screen reader names it;
+            # the fields above reach the box through their focus handlers.
             layout.Add(wx.StaticText(dialog, label="Source text"), 0, wx.ALL, 8)
+            source_status = wx.TextCtrl(
+                dialog,
+                style=wx.TE_READONLY | wx.TE_MULTILINE,
+                name="Selected field source",
+            )
             layout.Add(source_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
             locate_source = wx.Button(dialog, label="Show source in page text")
             locate_source.SetHelpText(

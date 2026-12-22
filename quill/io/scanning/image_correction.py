@@ -9,6 +9,7 @@ from typing import Literal
 
 from PIL import Image, ImageChops, ImageFilter, ImageOps
 
+from quill.core.error_codes import CodedError
 from quill.io.scanning.working_page import working_image
 
 PIXEL_LIMIT = 40_000_000
@@ -46,8 +47,10 @@ def estimate_margins(image: Image.Image) -> MarginEstimate:
     return MarginEstimate(left, top, max(0, image.width - right), max(0, image.height - bottom))
 
 
-class CorrectionCancelled(Exception):
+class CorrectionCancelled(CodedError):
     """Image correction was cancelled before it could be applied."""
+
+    code = "QUILL-IO-SCAN-CORRECTION-CANCELLED"
 
 
 def _check_cancel(cancel: Event | None) -> None:

@@ -25,7 +25,7 @@ from quill.io.scanning.watched_folders import (
     SEPARATE_DOCUMENT,
     WatchedFolders,
 )
-from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
 _log = logging.getLogger(__name__)
 _MODE_LABELS = {
@@ -458,6 +458,7 @@ class _AddFolderDialog(wx.Dialog):
         root.Add(explanation, 0, wx.ALL, 8)
         root.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizerAndFit(root)
+        apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.folder.SetFocus()
         self.CentreOnParent()
 
@@ -601,6 +602,9 @@ class ScanWatchDialog(wx.Dialog):
             )
         root.Add(self.CreateStdDialogButtonSizer(wx.CLOSE), 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizerAndFit(root)
+        # Escape and the Close button both end the window (wx.Dialog only
+        # answers ID_CANCEL by itself).
+        apply_modal_ids(self, cancel_id=wx.ID_CLOSE)
         self.SetMinSize(self.GetSize())
         self.CentreOnParent()
         self.update_view(snapshot, error, "")

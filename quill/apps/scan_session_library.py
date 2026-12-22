@@ -177,6 +177,7 @@ class SessionLibraryDialog(wx.Dialog):
         query_row.Add(self.cancel_button, 0, wx.LEFT, 6)
         layout.Add(query_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
+        layout.Add(wx.StaticText(panel, label="Sessions found:"), 0, wx.LEFT | wx.RIGHT, 8)
         self.results = wx.ListCtrl(
             panel,
             style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.BORDER_SUNKEN,

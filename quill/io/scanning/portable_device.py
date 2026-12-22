@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
+from quill.core.error_codes import CodedError
+
 MAX_BYTES = 48_000_000
 MAX_OBJECTS = 2000
 MAX_DEVICES = 64
@@ -29,8 +31,10 @@ HELPER_SWITCH = "--quill-scan-wpd-helper"
 HELPER_ENV = "QUILL_SCAN_WPD_CHILD"
 
 
-class PortableDeviceError(RuntimeError):
+class PortableDeviceError(CodedError, RuntimeError):
     """A permission, disconnect, unsupported runtime, limit or cancellation failure."""
+
+    code = "QUILL-IO-SCAN-WPD-FAILED"
 
 
 @dataclass(frozen=True)

@@ -13,6 +13,7 @@ from quill.io.scanning.document import ScanPage, WorkingImageUndo
 from quill.io.scanning.inbox import import_image
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
+from quill.ui.spin_value import spin_value
 
 
 class AssemblyCommands(PairCommands):
@@ -508,7 +509,7 @@ class AssemblyCommands(PairCommands):
             if show_modal_dialog(dialog, "Correct page image") != wx.ID_OK:
                 return
             inversion = ("off", "auto", "on")[invert.GetSelection()]
-            level = (None, "auto", threshold.GetValue(), "local")[threshold_mode.GetSelection()]
+            level = (None, "auto", spin_value(threshold), "local")[threshold_mode.GetSelection()]
             options = CorrectionOptions(
                 grayscale=grayscale.IsChecked(),
                 inversion=inversion,

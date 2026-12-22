@@ -12,6 +12,7 @@ from uuid import uuid4
 from PIL import Image, ImageOps
 
 from quill.core.atomic_io import atomic_output
+from quill.core.error_codes import CodedError
 from quill.io.scanning.attempts import ScanRecognition
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.geometry import ImageGeometry
@@ -74,7 +75,9 @@ class Incoming:
     page: ScanPage | None = None
 
 
-class PdfPasswordNeeded(ValueError):
+class PdfPasswordNeeded(CodedError, ValueError):
+    code = "QUILL-IO-SCAN-PDF-PASSWORD"
+
     def __init__(self, path: Path):
         self.path = Path(path)
         super().__init__(f"{self.path.name} needs a password before its pages can be imported.")

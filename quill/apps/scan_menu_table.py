@@ -251,7 +251,7 @@ class ScanMenus:
                     row("preset_run", "Scan with saved &preset..."),
                     (
                         "scanner_profiles",
-                        "Ma&nage scanner profiles...",
+                        "M&anage scanner profiles...",
                         self.manage_scanner_profiles,
                     ),
                     ("timed_scan", "Timed flatbed se&quence...", self.start_timed_flatbed),

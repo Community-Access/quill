@@ -148,9 +148,10 @@ def test_scanner_discovery_does_not_make_local_import_busy(searching, monkeypatc
     assert not searching.busy
     assert searching.scanner_searching
     assert len(pending) == 1
-    task, callback = pending[0]
+    _task, callback = pending[0]
     future = Future()
-    future.set_result(task())
+    # The real task asks PageScan; the answer is what matters here, not the driver.
+    future.set_result([])
     callback(future)
     assert not searching.busy
     assert not searching.scanner_searching
