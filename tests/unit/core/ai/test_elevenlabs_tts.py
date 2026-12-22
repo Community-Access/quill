@@ -72,6 +72,19 @@ def test_estimate_cost_is_per_1000_chars() -> None:
     assert elevenlabs_tts.estimate_cost_usd(-5) == 0.0
 
 
+def test_each_model_is_estimated_at_its_own_api_price() -> None:
+    # ElevenLabs' API price page on 2026-12-22 (#2566); one $0.30 figure before.
+    assert elevenlabs_tts.PRICES_AS_OF == "2026-12-22"
+    assert elevenlabs_tts.estimate_cost_usd(1000, elevenlabs_tts.DEFAULT_MODEL) == pytest.approx(
+        0.08
+    )
+    assert elevenlabs_tts.estimate_cost_usd(1000, elevenlabs_tts.FLASH_MODEL) == pytest.approx(0.04)
+    # A retired model prices as its replacement; an unknown one as the default.
+    assert elevenlabs_tts.price_per_1000_chars("eleven_turbo_v2_5") == pytest.approx(0.04)
+    assert elevenlabs_tts.price_per_1000_chars("eleven_unknown") == pytest.approx(0.08)
+    assert {m for m, _ in elevenlabs_tts.MODELS} == set(elevenlabs_tts.PRICES_PER_1000_CHARS_USD)
+
+
 def test_export_writes_mp3_and_passes_voice_model(fake_client, tmp_path: Path) -> None:
     out = elevenlabs_tts.export_audio(
         "Hello there.", tmp_path / "doc.mp3", "key", model="eleven_turbo_v2_5", voice="v9"

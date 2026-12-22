@@ -185,6 +185,52 @@ def test_drift_is_reported_and_new_models_are_only_notes(tables):
     assert drift.decision(report, False) == "create"
 
 
+def test_notes_say_what_changed_for_each_provider_in_plain_sentences(tables):
+    tables["elevenlabs"]["eleven_flash_v2_5"] = (0.3,)
+    tables["openai"]["gpt-5-nano"] = (0.05, 0.4)
+    tables["openai"]["gpt-6-luna"] = (0.11, 0.5)
+    tables["claude"]["claude-opus-4-1"] = (15.0, 75.0)
+    notes = drift.check(fetch)["provider_notes"]
+    by = {line.split(":", 1)[0]: line for line in notes}
+    assert list(by) == ["OpenAI", "Google Gemini", "Claude", "ElevenLabs"]
+    assert (
+        "gpt-6-luna went from $0.11 input and $0.50 output per million tokens "
+        "to $0.10 input and $0.50 output per million tokens."
+    ) in by["OpenAI"]
+    assert "No longer listed: gpt-5-nano." in by["OpenAI"]
+    assert "gpt-6.3-astra" in by["OpenAI"]  # a model added on the provider's page
+    assert "Marked retired: claude-opus-4-1." in by["Claude"]
+    assert (
+        "eleven_flash_v2_5 went from $0.30 per 1,000 characters to $0.04 per 1,000 characters."
+    ) in by["ElevenLabs"]
+    # Sentences, not Python tuples, so a screen reader reads them as words.
+    assert not any("(" in line and ",)" in line for line in notes)
+
+
+def test_a_provider_with_nothing_new_says_so_and_one_unread_says_why():
+    assert drift.plain_note("claude") == "Claude: no changes."
+    assert drift.plain_note("gemini", unread="HTTP 403 Forbidden") == (
+        "Google Gemini: could not be read this week (HTTP 403 Forbidden), "
+        "so nothing is known about it."
+    )
+    assert drift.plain_note("openai", gone=["a", "b", "c"]) == (
+        "OpenAI: No longer listed: a, b and c."
+    )
+    assert [drift.dollars(v) for v in (0.08, 10.0, 0.125, 1.5)] == [
+        "$0.08",
+        "$10.00",
+        "$0.125",
+        "$1.50",
+    ]
+
+
+def test_the_issue_body_carries_the_notes_section():
+    path = Path(__file__).resolve().parents[3] / ".github/workflows/model-prices.yml"
+    text = path.read_text(encoding="utf-8")
+    assert '"## Notes"' in text
+    assert "report.provider_notes" in text
+
+
 def test_unreadable_provider_is_named_with_its_reason_and_the_rest_compare(
     tables, monkeypatch, tmp_path
 ):

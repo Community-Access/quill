@@ -47,6 +47,7 @@ __all__ = [
     "model_gone",
     "remembered",
     "replacement_after",
+    "saved_model",
     "successor",
 ]
 
@@ -68,24 +69,32 @@ _SCHEMA_VERSION = 1
 #: OpenAI chat default too. OpenRouter serves those same OpenAI models under
 #: an "openai/" prefix, so they move with them. The "custom" provider is left
 #: alone: another OpenAI-compatible host keeps its own models and its own dates.
+#:
+#: The same page (read again 2026-12-22, #2566) shut the GPT-5 family down on
+#: 2026-12-11, each with a named replacement of the same tier: gpt-5 and
+#: gpt-5-pro go to gpt-6.2-sol, gpt-5-mini to gpt-6.1-terra and gpt-5-nano to
+#: gpt-6-luna. gpt-5-chat-latest and gpt-5-codex shut down on 2026-07-23 and
+#: go to gpt-5.6-sol. None of them is on OpenAI's price page any more.
 _GPT6_LUNA = "gpt-6-luna"
+_OPENAI_RETIRED: dict[str, str] = {
+    "gpt-4o": _GPT6_LUNA,
+    "gpt-4o-mini": _GPT6_LUNA,
+    "gpt-4.1": _GPT6_LUNA,
+    "gpt-4.1-mini": _GPT6_LUNA,
+    "gpt-5": "gpt-6.2-sol",
+    "gpt-5-pro": "gpt-6.2-sol",
+    "gpt-5-mini": "gpt-6.1-terra",
+    "gpt-5-nano": _GPT6_LUNA,
+    "gpt-5-chat-latest": "gpt-5.6-sol",
+    "gpt-5-codex": "gpt-5.6-sol",
+}
 RETIRED: dict[str, dict[str, str]] = {
     "gemini": {
         "gemini-2.5-pro": "gemini-3.8-flash",
         "gemini-2.5-flash": "gemini-3.8-flash",
     },
-    "openai": {
-        "gpt-4o": _GPT6_LUNA,
-        "gpt-4o-mini": _GPT6_LUNA,
-        "gpt-4.1": _GPT6_LUNA,
-        "gpt-4.1-mini": _GPT6_LUNA,
-    },
-    "openrouter": {
-        "openai/gpt-4o": "openai/" + _GPT6_LUNA,
-        "openai/gpt-4o-mini": "openai/" + _GPT6_LUNA,
-        "openai/gpt-4.1": "openai/" + _GPT6_LUNA,
-        "openai/gpt-4.1-mini": "openai/" + _GPT6_LUNA,
-    },
+    "openai": dict(_OPENAI_RETIRED),
+    "openrouter": {f"openai/{old}": f"openai/{new}" for old, new in _OPENAI_RETIRED.items()},
 }
 
 #: A dated snapshot ("gpt-4o-2024-08-06") goes where the model it pins goes.
@@ -198,6 +207,13 @@ def successor(provider: str, model: str) -> str:
         if found:
             return found
     return ""
+
+
+def saved_model(provider: str, model: object) -> str:
+    """A saved *model* as settings load it: its successor when *provider* shut it
+    down (:data:`RETIRED`, #2566), else exactly as saved."""
+    text = str(model or "")
+    return successor(provider, text) or text
 
 
 def remembered(provider: str, model: str) -> str:

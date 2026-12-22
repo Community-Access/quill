@@ -6,6 +6,7 @@ from typing import Any
 
 from quill.core.action_feedback import coerce as _coerce_action_feedback
 from quill.core.ai.connection_choice import load_ai_fields
+from quill.core.ai.model_fallback import saved_model
 from quill.core.ai.vision_prompts import BUILTIN_STYLE_IDS
 from quill.core.editor_font import DEFAULT_FONT_POINTS, clamp_font_points
 from quill.core.inline_note_cue import coerce_note_line_cue
@@ -1437,6 +1438,8 @@ class Settings(EditorDictationSettings):  # the windows_dictation_* fields, shar
         ssh_trust_first_use = bool(data.get("ssh_trust_first_use", False))
         ai_chat_default_provider = str(data.get("ai_chat_default_provider", "")).strip()
         ai_chat_default_model = str(data.get("ai_chat_default_model", ""))
+        if ai_chat_default_provider:  # a model its provider shut down loads as its successor
+            ai_chat_default_model = saved_model(ai_chat_default_provider, ai_chat_default_model)
         ollama_base_url = (
             str(data.get("ollama_base_url", "http://localhost:11434")).strip()
             or "http://localhost:11434"

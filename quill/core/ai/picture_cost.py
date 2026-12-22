@@ -55,7 +55,7 @@ __all__ = [
 ]
 
 #: When the table was last checked against the companies' own price pages.
-PRICES_AS_OF = "2026-12-09"
+PRICES_AS_OF = "2026-12-22"
 
 #: Where each company publishes the prices in :data:`PRICES`.
 PRICE_SOURCES: dict[str, str] = {
@@ -82,10 +82,14 @@ class Price:
 #: List prices per million tokens, standard tier, short prompts. Keys are the
 #: model ids each company's API uses.
 PRICES: dict[str, dict[str, Price]] = {
-    # Checked against developers.openai.com/api/docs/pricing on 2026-12-09
+    # Checked against developers.openai.com/api/docs/pricing on 2026-12-22
     # (standard tier, short context). gpt-4.1-nano is no longer listed there,
-    # so it says "no price known" rather than a remembered figure.
+    # so it says "no price known" rather than a remembered figure. gpt-5,
+    # gpt-5-mini and gpt-5-nano shut down on 2026-12-11 and left the page; a
+    # saved choice of one is priced and sent as its named replacement
+    # (model_fallback.RETIRED: gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna).
     "openai": {
+        "gpt-6.3-astra": Price(8.0, 40.0),
         "gpt-6.2-astra": Price(8.0, 40.0),
         "gpt-6.2-sol": Price(2.0, 10.0),
         "gpt-6.1-sol": Price(2.0, 10.0),
@@ -102,14 +106,11 @@ PRICES: dict[str, dict[str, Price]] = {
         "gpt-5.4-nano": Price(0.20, 1.25),
         "gpt-5.2": Price(1.75, 14.0),
         "gpt-5.1": Price(1.25, 10.0),
-        "gpt-5": Price(1.25, 10.0),
-        "gpt-5-mini": Price(0.25, 2.0),
-        "gpt-5-nano": Price(0.05, 0.40),
         # gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini shut down on 2027-01-14
         # (OpenAI's deprecations page, read 2026-12-15); a saved choice of one
         # is sent as gpt-6-luna (model_fallback.RETIRED), priced above.
     },
-    # Checked against aistudio.google.com/docs/pricing on 2026-12-09 (paid
+    # Checked against aistudio.google.com/docs/pricing on 2026-12-22 (paid
     # tier, text and image input, prompts up to 200k). Gemini 2.5 Pro, 2.5 Flash
     # and the 2.0 models are no longer listed, and 3.6 and 3.8 Flash change price
     # on 2027-01-01, so those say "no price known" rather than a stale figure.
@@ -120,13 +121,15 @@ PRICES: dict[str, dict[str, Price]] = {
         "gemini-3.1-flash-lite": Price(0.25, 1.50),
         "gemini-2.5-flash-lite": Price(0.10, 0.40),
     },
-    # Checked against the Claude API reference's model table on 2026-12-09.
+    # Checked against the Claude API reference's model table on 2026-12-22.
     "claude": {
+        "claude-opus-5-6": Price(4.0, 20.0),
         "claude-opus-5-5": Price(4.0, 20.0),
         "claude-opus-5": Price(5.0, 25.0),
         "claude-opus-4-8": Price(5.0, 25.0),
         "claude-opus-4-7": Price(5.0, 25.0),
         "claude-opus-4-6": Price(5.0, 25.0),
+        "claude-sonnet-5-6": Price(2.0, 10.0),
         "claude-sonnet-5-5": Price(2.0, 10.0),
         "claude-sonnet-5": Price(2.0, 10.0),
         "claude-sonnet-4-6": Price(3.0, 15.0),
@@ -214,6 +217,9 @@ def cost_line(connection: str, provider: str, model: str, pictures: int) -> str:
         return ""
     provider = (provider or "openai").strip().lower()
     model = (model or "").strip()
+    from quill.core.ai.model_fallback import successor
+
+    model = successor(provider, model) or model  # what is sent is what is priced
     if provider == _OLLAMA:
         return "Cost: no charge. Ollama runs on this computer."
     if provider == _OLLAMA_CLOUD:

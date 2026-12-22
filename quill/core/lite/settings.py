@@ -36,7 +36,7 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from quill.core.action_feedback import coerce as _coerce_action_feedback
-from quill.core.ai.connection_choice import load_connection_fields
+from quill.core.ai.connection_choice import load_ai_fields
 from quill.core.inline_note_cue import coerce_note_line_cue
 from quill.core.lite.paths import settings_path
 from quill.core.lite.settings_values import clamp_ms as _clamp_ms
@@ -504,7 +504,7 @@ class Settings(EditorDictationSettings):
             _coerce_action_feedback(self.windows_dictation_phrase_feedback)
         )
         data = asdict(self)
-        for name, value in (editor_fields(data) | load_connection_fields(data)).items():
+        for name, value in (editor_fields(data) | load_ai_fields(data)).items():
             setattr(self, name, value)  # the same cleaning QUILL's loader does
         return self
 
