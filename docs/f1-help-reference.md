@@ -1865,7 +1865,7 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 - `button`: Gain, rumble filter, gate, compressor and limiter for the microphone, in recordings and broadcasts. Rumble filter and limiter are on to begin with.
 #### RecordingStatusFrame (`quill/ui/studio_demo_status.py`)
 
-- `self.text`: Elapsed time, the sounds being recorded, whether the screen reader is in the recording, dropped frames and disk space left. It updates every second.
+- `self.text`: Elapsed time, the sounds being recorded, whether the screen reader is in the recording, dropped frames and disk space left. The text stays still while you read it. To refresh it, move focus away.
 - `self.pause_button`: Pause the recording; nothing is recorded until you resume. The same button resumes.
 - `marker_button`: Note this moment, with an optional label, in the marker list.
 - `self.mute_button`: Silence the microphone in the recording; the device stays open and the muted stretch is marked. Press again to unmute.
@@ -1981,7 +1981,7 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 - `cancel`: Close without changing what goes into the stream.
 #### LiveStatusFrame (`quill/ui/studio_live_status.py`)
 
-- `self.text`: On air or reconnecting, time live, sounds in the stream, reconnects.
+- `self.text`: On air or reconnecting, time live, sounds in the stream, reconnects. The text stays still while you read it. To refresh it, move focus away.
 - `self.now`: The title listeners see. Press Enter or Update the title to send it.
 - `send`: Send the now-playing title to the server.
 - `self.mute`: Listeners hear silence at once; the connection and any saved copy continue. Press again to unmute.
