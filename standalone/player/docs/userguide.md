@@ -105,7 +105,7 @@ menus is also a way to learn them.
   (Ctrl+Alt+Shift+Up), Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).
 - **Playlist** (Alt+Y) — Add Files (Insert), Add Folder (Shift+Insert), Remove
-  from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Sort, Randomise
+  from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Move to Position (one selected item; top, bottom or numbered position), Sort, Randomise
   Order (Ctrl+Shift+R), Undo (Ctrl+Z) and Clear Playlist (Ctrl+Shift+Delete).
 - **Navigation** (Alt+N) — Go to Position (Ctrl+G), Back to Where I Was
   (Alt+Left), Previous Chapter (Ctrl+Alt+Left), Next Chapter (Ctrl+Alt+Right),

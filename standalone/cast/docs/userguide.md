@@ -3070,6 +3070,11 @@ adds a named layout from that file without activating it. Neither transfers
 media, credentials or subscriptions, and the imported layout does not run
 commands.
 
+**What Have I Changed?...** lists the active customizations. Select one to
+reset, or choose Reset all active arrangement customizations. Confirm to
+reset it; Escape or No leaves the settings unchanged. Saved named layouts
+and your library contents stay intact.
+
 #### Pin to Top and undo an arrangement
 
 Choose a single place, folder, podcast in a folder, episode under a podcast,

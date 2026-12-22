@@ -8,6 +8,10 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+### Move to Position (2026-12-22)
+
+The Favorites tree offers Move to Position: top, bottom or a number. Cancel leaves it in place.
+
 ### Send a recording to Quill Converter for Auphonic (2026-12-21)
 
 - Added **Process with Auphonic in Quill Converter...** (Alt+Shift+Q) to the

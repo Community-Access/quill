@@ -3992,6 +3992,7 @@ stations, which is a different question.
 #### Reordering
 
 - **Move Up** and **Move Down** move a station within its folder.
+- **Move to Position...**, in the Favorites tree row menu, moves a station to the top, bottom or a numbered position within its saved manual order. Cancel does not change the sort or the order.
 - For a long move, select the station, choose **Mark for Move**, select where
   it should go, then choose **Move Above** or **Move Below**. The station joins
   that folder.
