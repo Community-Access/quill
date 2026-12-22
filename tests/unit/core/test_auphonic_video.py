@@ -115,7 +115,7 @@ def test_only_the_format_name_is_sent_for_a_video_output(tmp_path: Path) -> None
 def test_the_video_row_is_offered_only_with_a_video_queued(tmp_path: Path) -> None:
     film = _file(tmp_path, "film.mp4")
     keys = [key for key, _label in auphonic_video.format_rows(())]
-    assert keys == ["", "mp3", "aac", "opus", "flac", "wav"]
+    assert keys == ["", "mp3", "aac", "aac-mp4", "opus", "flac", "wav", "wav-24bit"]
     rows = auphonic_video.format_rows((VideoInput(film),))
     assert rows[-1] == (VIDEO_FORMAT, "Video, with the processed sound")
     assert auphonic_video.list_names((VideoInput(film),), [film, tmp_path / "a.wav"]) == [

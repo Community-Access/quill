@@ -1583,11 +1583,24 @@ in <strong>More Options</strong> (see “More options” below). <strong>The
 preset, with some settings changed one by one</strong> keeps the preset
 and replaces only the settings you pick in <strong>Presets and
 Audition</strong> (see below).</li>
-<li><strong>Output format.</strong> <strong>Use the preset’s
-outputs</strong>, or one format for every production: MP3, AAC (M4A),
-Opus, FLAC or WAV. A multitrack production saves only the final mix.
-When a video is in the queue the list has one more row, <strong>Video,
-with the processed sound</strong>.</li>
+<li><strong>Output format</strong> (Alt+F). <strong>Use the preset’s
+outputs</strong>, or one format for every production: MP3; AAC, in an
+M4A file; AAC, in an MP4 file (sound only, not a video); Opus; FLAC;
+WAV, 16-bit; or WAV, 24-bit. A multitrack production saves only the
+final mix. When a video is in the queue the list has one more row,
+<strong>Video, with the processed sound</strong>.</li>
+<li><strong>Output bitrate</strong> (Alt+B). For MP3, AAC and Opus: how
+much data each second of sound uses, in kilobits per second. Higher
+keeps more detail and makes a larger file. <strong>Use the format’s
+default</strong>, the first choice, lets Auphonic pick and sends no
+bitrate at all. Only rates that format offers are listed; changing the
+format keeps your rate if the new format has it and otherwise goes back
+to the format’s default. WAV, FLAC, a video and the preset’s own outputs
+have no bitrate, so the list is unavailable and Tab passes it. The
+bitrate belongs to this format only, not to <strong>Also save
+as</strong> in More Options, and it is not stored in a preset you save.
+Both choices are remembered for next time. A bitrate is not a sampling
+rate: Quill cannot ask Auphonic for a particular sampling rate.</li>
 <li><strong>Tags, Cover and Chapter Marks…</strong> (Alt+M),
 <strong>More Options…</strong> (Alt+O), <strong>Multitrack
 Tracks…</strong> (Alt+L, multitrack only) and <strong>Presets and
@@ -1757,12 +1770,13 @@ send the whole thing. Opening it sends nothing.</p>
 <p><strong>Fields.</strong> The list names every setting you can take
 over from the preset: even out the levels, loudness target, peak limit,
 voice filtering, noise, reverb and breath reduction, leveler strength,
-how loudness is measured (program, dialogue or RMS) and hum reduction
-(automatic, 50 or 60 hertz). Each line says whose value it is. For the
-field you are on, <strong>This field</strong> chooses <strong>Use the
-preset’s value</strong> (the usual choice: Quill sends nothing for it,
-so Auphonic applies the preset’s own), <strong>Set it myself</strong>,
-or, where the field can be turned off, <strong>Turn it off</strong>;
+how loudness is measured (program, dialogue or RMS), hum reduction
+(automatic, 50 or 60 hertz), the compression method and the voice
+filtering method. Each line says whose value it is. For the field you
+are on, <strong>This field</strong> chooses <strong>Use the preset’s
+value</strong> (the usual choice: Quill sends nothing for it, so
+Auphonic applies the preset’s own), <strong>Set it myself</strong>, or,
+where the field can be turned off, <strong>Turn it off</strong>;
 <strong>Value</strong> picks your value from the field’s own list. Every
 field you leave alone stays exactly as the preset has it. This is
 different from <strong>Custom processing</strong>, which replaces all of
@@ -1771,6 +1785,39 @@ asks Auphonic what the preset says, in one request that changes nothing,
 so a line can read “replacing the preset’s -16 LUFS” instead of not
 knowing. <strong>Use These Settings</strong> sets Processing to the
 preset with your changes.</p>
+<p><strong>Compression method</strong> holds back brief loud moments:
+<strong>Auto</strong> lets Auphonic decide, and <strong>Soft</strong>,
+<strong>Medium</strong> and <strong>Hard</strong> hold them back more
+and more firmly. Hard makes speech very even and can sound flat.
+<strong>Turn it off</strong> switches compression off and leaves the
+leveler working. This is about loudness; it has nothing to do with
+making the file smaller. A compression method needs the leveler on: with
+<strong>Even out the levels</strong> turned off, Quill says so instead
+of sending both.</p>
+<p><strong>Voice filtering method</strong> chooses how the voice’s tone
+is treated: <strong>High-pass filter</strong> for low rumble from a desk
+or stand, <strong>Voice AutoEQ</strong> for a muddy or sharp voice,
+<strong>Voice AutoEQ with bandwidth extension</strong> for a muffled
+telephone voice, or <strong>Studio Voice (beta)</strong>. It has no off
+of its own; to have no filtering, turn <strong>Voice filtering</strong>
+off. In a multitrack production both of these settings go to every
+track, the same as choosing them for each track.</p>
+<p><strong>Studio Voice (beta)</strong> rebuilds a damaged or distorted
+voice far more than the other methods, and it can change how a person
+sounds. It is still a beta at Auphonic. The moment you choose it,
+<strong>Use Studio Voice (Beta)?</strong> asks first, in a window whose
+default is Cancel, so Enter declines. It says that a production using it
+is paid for from your own Auphonic credit like every production, and
+that Quill could not confirm what Auphonic charges for Studio Voice and
+cannot show a price, so check Auphonic’s pricing if the cost matters.
+Cancel leaves the field as it was. Nothing is sent from that window, and
+the <strong>Send to Auphonic?</strong> confirmation names Studio Voice
+again before anything is uploaded. Audition it before using it on a
+recording that matters.</p>
+<p>The new format rows, the bitrate, and compression and voice filtering
+method on a single production have not yet been checked against a real
+Auphonic account. Quill sends each of them only when you chose it: left
+alone, nothing is sent and the preset decides.</p>
 <p><strong>Multitrack presets.</strong> A multitrack preset remembers
 each track by name, never by file, with its settings and the final mix.
 After <strong>Read Preset Settings</strong>, <strong>Apply Multitrack
@@ -1858,8 +1905,8 @@ Auphonic may have a different one.</li>
 <li><strong>Video, with the processed sound</strong> returns the video
 with its new sound. Every file in the batch must be a video for this
 choice.</li>
-<li><strong>MP3, AAC (M4A), Opus, FLAC or WAV</strong> returns sound
-only. The picture is uploaded but not returned.</li>
+<li><strong>Any sound format</strong> (MP3, AAC, Opus, FLAC or WAV)
+returns sound only. The picture is uploaded but not returned.</li>
 <li><strong>Use the preset’s outputs</strong> returns whatever the
 preset asks for: a video only if the preset makes one.</li>
 </ul>

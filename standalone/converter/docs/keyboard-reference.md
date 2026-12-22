@@ -341,6 +341,7 @@ Preferences (Ctrl+,).
 | Processing | Alt+G |
 | Reduce background noise | Alt+N |
 | Output format | Alt+F |
+| Output bitrate | Alt+B |
 | Tags, Cover and Chapter Marks... | Alt+M |
 | More Options... | Alt+O |
 | Review | Enter |

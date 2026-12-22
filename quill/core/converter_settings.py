@@ -60,6 +60,7 @@ class ConverterSettings:
     auphonic_processing: str = "preset"
     auphonic_denoise: bool = False
     auphonic_format: str = ""  # "" keeps the preset's outputs
+    auphonic_bitrate: str = ""  # that format's, in kbps; "" is the format's default
     auphonic_only_mine: bool = False  # list only the presets the person saved
     # File > Preferences > Auphonic (beta): every Auphonic row, key and window is
     # hidden until this is checked (converter_menu.show_auphonic_rows). Off for a

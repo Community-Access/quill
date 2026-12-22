@@ -6128,7 +6128,7 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 118 audited sites (118 helped).</p>
+<p>Control coverage: 119 audited sites (119 helped).</p>
 <h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6279,9 +6279,9 @@ this submission; nothing is sent from here.</p>
 to your own Auphonic account to be post-produced online, then save the
 results here. A video is sent whole, picture and sound, as a separate
 production. Choose separate productions or one multitrack production,
-check your account to load your presets, and pick the processing and the
-output format. Nothing is uploaded until you confirm on the next
-page.</p>
+check your account to load your presets, and pick the processing, the
+output format and its bitrate. Nothing is uploaded until you confirm on
+the next page.</p>
 <p><strong>Quill Converter.</strong> Convert audio and video between
 formats: sound to sound, video to sound, or video to video. Queue your
 files or folders, choose a format, a preset and any effects – Preview
@@ -6355,6 +6355,12 @@ Nothing is sent from here.</p>
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
 off again in Tools, Customize Features.</p>
+<p><strong>Use Studio Voice (Beta)?.</strong> Asked when you set the
+voice filtering method to Studio Voice, which is still a beta at
+Auphonic: what it does to a voice, that it uses your account’s credit
+like any production, and that its price could not be confirmed here. Use
+Studio Voice takes it; Cancel, the default, leaves the field as it was.
+Nothing is sent from here.</p>
 <p><strong>Will This Play on My Device?.</strong> First, type the device
 you mean, such as an iPhone, a car stereo or an Echo, or leave it empty
 for the usual ones; Cancel sends nothing. Then the AI’s answer, from the
@@ -6621,11 +6627,6 @@ pick, one by one, in Presets and Audition.</li>
 <li><code>self._denoise</code>: Quick cleanup only. Lets Auphonic take
 out steady background noise. It can also change quiet background sounds
 you wanted to keep, so it is off unless you turn it on.</li>
-<li><code>self._format</code>: The format the results come back in:
-whatever the preset says, or one format for every production. A
-multitrack production saves only the final mix. With a video in the
-queue the list also offers the video back with its processed sound; any
-other format returns sound only.</li>
 <li><code>self._tags_btn</code>: Opens a window for the programme
 information every production is sent with (author, series, descriptions,
 episode number, website), a cover image to upload with it, and, for one
@@ -6674,6 +6675,23 @@ id="auphonicdialog-quilluiconverter_auphonic_dialogpy-1">AuphonicDialog
 <ul>
 <li><code>ok</code>: Shows everything that will be sent, and where the
 results go, before anything is uploaded.</li>
+</ul>
+<h4
+id="outputcontrols-quilluiconverter_auphonic_outputpy">OutputControls
+(<code>quill/ui/converter_auphonic_output.py</code>)</h4>
+<ul>
+<li><code>self.format</code>: The format the results come back in:
+whatever the preset says, or one format for every production. WAV comes
+in 16-bit and 24-bit, and AAC in an M4A or an MP4 file (sound only). A
+multitrack production saves only the final mix. With a video in the
+queue the list also offers the video back with its processed sound; any
+other format returns sound only.</li>
+<li><code>self.bitrate</code>: How much data each second of MP3, AAC or
+Opus sound uses, in kilobits per second: higher keeps more detail and
+makes a larger file. Use the format’s default lets Auphonic choose and
+sends no bitrate. It applies to the output format above, not to a second
+format. WAV, FLAC, a video and the preset’s own outputs have no bitrate,
+so this list is unavailable for them.</li>
 </ul>
 <h4
 id="auphonictagsdialog-quilluiconverter_auphonic_options_dialogpy">AuphonicTagsDialog

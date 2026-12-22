@@ -223,6 +223,8 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
         )
 
     def _auphonic_initial(self) -> AuphonicChoices:
+        from quill.core.publish.auphonic_outputs import kept_bitrate
+
         s = self._settings
         return AuphonicChoices(
             mode=s.auphonic_mode,
@@ -231,6 +233,8 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
             processing=s.auphonic_processing,
             denoise=s.auphonic_denoise,
             output_format=s.auphonic_format,
+            # A remembered rate the format no longer offers is the format's default.
+            bitrate=kept_bitrate(s.auphonic_format, s.auphonic_bitrate),
             only_mine=s.auphonic_only_mine,
         )
 
@@ -242,7 +246,7 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
         s.auphonic_mode, s.auphonic_processing = choices.mode, kept
         s.auphonic_preset, s.auphonic_preset_name = choices.preset_uuid, choices.preset_label
         s.auphonic_denoise, s.auphonic_format = choices.denoise, choices.output_format
-        s.auphonic_only_mine = choices.only_mine
+        s.auphonic_only_mine, s.auphonic_bitrate = choices.only_mine, choices.bitrate
         self._remember()
 
     # -- Auphonic Work Waiting --------------------------------------------------------

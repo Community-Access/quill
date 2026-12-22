@@ -2505,7 +2505,7 @@ Control coverage: 134 audited sites (134 helped).
 
 ## Quill Converter
 
-Control coverage: 118 audited sites (118 helped).
+Control coverage: 119 audited sites (119 helped).
 
 ### Every window, and what it is for
 
@@ -2565,7 +2565,7 @@ Control coverage: 118 audited sites (118 helped).
 
 **Multitrack Tracks.** The tracks of one Auphonic multitrack production, in the order they are sent. Move them up and down, rename or remove them, add files, and open Track Settings for the selected tracks or Final Mix Settings for the whole mix. The summary at the bottom says in plain words what will be sent. OK keeps the work for this submission; nothing is sent from here.
 
-**Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. A video is sent whole, picture and sound, as a separate production. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing and the output format. Nothing is uploaded until you confirm on the next page.
+**Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. A video is sent whole, picture and sound, as a separate production. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing, the output format and its bitrate. Nothing is uploaded until you confirm on the next page.
 
 **Quill Converter.** Convert audio and video between formats: sound to sound, video to sound, or video to video. Queue your files or folders, choose a format, a preset and any effects -- Preview lets you hear fifteen seconds of the result first -- and Convert. Everything runs on this computer, your originals are never touched, and a file already in the output folder is numbered around, never overwritten.
 
@@ -2596,6 +2596,8 @@ Control coverage: 118 audited sites (118 helped).
 **Track Settings.** How the selected tracks are mixed: role, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected the first one's values are shown, and only the settings you change are applied to all of them. Nothing is sent from here.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
+
+**Use Studio Voice (Beta)?.** Asked when you set the voice filtering method to Studio Voice, which is still a beta at Auphonic: what it does to a voice, that it uses your account's credit like any production, and that its price could not be confirmed here. Use Studio Voice takes it; Cancel, the default, leaves the field as it was. Nothing is sent from here.
 
 **Will This Play on My Device?.** First, type the device you mean, such as an iPhone, a car stereo or an Echo, or leave it empty for the usual ones; Cancel sends nothing. Then the AI's answer, from the queued files' details only: for each kind of file, yes or no and why, and what to choose in Convert to when it will not play. Copy puts the answer on the clipboard.
 
@@ -2694,7 +2696,6 @@ Control coverage: 118 audited sites (118 helped).
 - `self._only_mine`: When checked, the Preset list leaves out the presets Auphonic supplies and shows only the ones you saved. A preset you have already chosen stays in the list. It is remembered for next time.
 - `self._processing`: Keep whatever the preset does, use Quick cleanup instead (Auphonic's filtering, leveling and loudness normalization at its usual settings), or use Custom processing: your own loudness target, peak limit and noise reduction, chosen with the More Options button; or keep the preset and change only the settings you pick, one by one, in Presets and Audition.
 - `self._denoise`: Quick cleanup only. Lets Auphonic take out steady background noise. It can also change quiet background sounds you wanted to keep, so it is off unless you turn it on.
-- `self._format`: The format the results come back in: whatever the preset says, or one format for every production. A multitrack production saves only the final mix. With a video in the queue the list also offers the video back with its processed sound; any other format returns sound only.
 - `self._tags_btn`: Opens a window for the programme information every production is sent with (author, series, descriptions, episode number, website), a cover image to upload with it, and, for one production, its chapter marks. Nothing is sent from there.
 - `self._more_btn`: Opens a window for Custom processing's loudness target, peak limit and noise reduction, a second output format, and captions with a transcript. Nothing is sent from there.
 - `self._tracks_btn`: Multitrack only. Opens the track list: put the tracks in order, rename or remove them, add files, and set each track's role, gain, compression, leveler, denoising and pan, and the final mix's loudness. A plain-words summary says what will be sent. Nothing is sent from there.
@@ -2711,6 +2712,10 @@ Control coverage: 118 audited sites (118 helped).
 #### AuphonicDialog (`quill/ui/converter_auphonic_dialog.py`)
 
 - `ok`: Shows everything that will be sent, and where the results go, before anything is uploaded.
+#### OutputControls (`quill/ui/converter_auphonic_output.py`)
+
+- `self.format`: The format the results come back in: whatever the preset says, or one format for every production. WAV comes in 16-bit and 24-bit, and AAC in an M4A or an MP4 file (sound only). A multitrack production saves only the final mix. With a video in the queue the list also offers the video back with its processed sound; any other format returns sound only.
+- `self.bitrate`: How much data each second of MP3, AAC or Opus sound uses, in kilobits per second: higher keeps more detail and makes a larger file. Use the format's default lets Auphonic choose and sends no bitrate. It applies to the output format above, not to a second format. WAV, FLAC, a video and the preset's own outputs have no bitrate, so this list is unavailable for them.
 #### AuphonicTagsDialog (`quill/ui/converter_auphonic_options_dialog.py`)
 
 - `self._artist`: The author or artist every production is tagged with. Leave it empty to keep each file's own artist tag. Kept for this production only.

@@ -27,8 +27,12 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
-from quill.core.publish.auphonic import OUTPUT_FORMATS
+from quill.core.publish import auphonic_outputs
+
+#: Every format offered, by Quill's key (WAV in two depths, AAC in two files).
+OUTPUT_FORMATS = auphonic_outputs.OUTPUT_CHOICES
 
 #: Loudness targets offered, in LUFS, with the words a person reads.
 LOUDNESS_TARGETS: tuple[tuple[int, str], ...] = (
@@ -293,15 +297,25 @@ CHAPTERS_OUTPUT: dict[str, str] = {"format": "chaps", "ending": "chapters.txt"}
 
 
 def outputs(
-    primary: str, second: str, transcript: bool, chapters: bool = False, tracks: str = ""
+    primary: str,
+    second: str,
+    transcript: bool,
+    chapters: bool = False,
+    tracks: str = "",
+    bitrate: str = "",
 ) -> list[dict[str, str]]:
     """The ``output_files`` list: the chosen format, the second one, the
     transcript's files, a chapters file when chapters are generated, and the
-    zip of processed tracks when one is asked for."""
+    zip of processed tracks when one is asked for.
+
+    *bitrate* belongs to the first format only and is sent only when one was
+    chosen (:mod:`quill.core.publish.auphonic_outputs`); the second format
+    always uses its own default.
+    """
     files: list[dict[str, str]] = []
-    for name in (primary, second):
-        if name and {"format": name} not in files:
-            files.append({"format": name})
+    for name, rate in ((primary, bitrate), (second, "")):
+        if name and auphonic_outputs.entry(name) not in files:
+            files.append(auphonic_outputs.entry(name, rate))
     if transcript:
         files += [dict(item) for item in TRANSCRIPT_OUTPUTS]
     if chapters:
@@ -309,6 +323,32 @@ def outputs(
     if tracks:
         files.append({"format": TRACKS_FORMAT, "ending": tracks})
     return files
+
+
+def describe_results(choices: Any, labels: dict[str, str], multitrack: bool) -> str:
+    """What comes back, for the confirmation: the formats (the first with its
+    bitrate when one was chosen), the track files and the transcript.
+
+    *choices* is the window's ``AuphonicChoices``; *labels* the words for every
+    format key, the video's among them.
+    """
+    if not choices.output_format:
+        return "saved in the formats the preset chooses"
+    label = auphonic_outputs.label(choices.output_format, choices.bitrate, labels)
+    if choices.second_format:
+        label += " and " + labels.get(choices.second_format, choices.second_format)
+    output = f"saved as {label} instead of the preset's outputs"
+    if choices.tracks_zip and multitrack:
+        kind = TRACK_FILES_LABELS.get(choices.tracks_zip, choices.tracks_zip)
+        output += f", and every processed track as a separate {kind} file"
+    if choices.transcript:
+        output += f", with captions and a transcript in {language_label(choices.language)}"
+        if choices.shownotes:
+            output += (
+                ", and generated chapters and show notes (a paying Auphonic "
+                "account only; a free one may refuse the production)"
+            )
+    return output
 
 
 def speech_recognition(language: str, *, shownotes: bool = False) -> dict[str, object]:
@@ -372,8 +412,11 @@ def extras_problem(
     shownotes: bool = False,
     tracks: str = "",
     multitrack: bool = True,
+    bitrate: str = "",
 ) -> str:
     """Why the extra choices cannot be sent, in words; ``""`` when they can."""
+    if wrong := auphonic_outputs.bitrate_problem(output_format, bitrate):
+        return wrong
     if shownotes and not transcript:
         return (
             "Generated chapters and show notes come from Auphonic's speech recognition, "

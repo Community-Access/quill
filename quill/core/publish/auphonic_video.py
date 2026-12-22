@@ -50,8 +50,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from quill.core.publish.auphonic import OUTPUT_FORMATS, is_result_url
+from quill.core.publish.auphonic import is_result_url
 from quill.core.publish.auphonic_credit import MINIMUM_SECONDS, billed_seconds
+from quill.core.publish.auphonic_outputs import OUTPUT_CHOICES as OUTPUT_FORMATS
 
 #: What a production's input was; kept with pending work and in the history.
 AUDIO = "audio"
