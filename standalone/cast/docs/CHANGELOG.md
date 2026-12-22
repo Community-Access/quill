@@ -23,8 +23,12 @@ Layout files carry presentation preferences, not subscriptions or media.
 ### Personalize a place's view (2026-12-22)
 
 View > Arrange > Place View Details saves count and move-position preferences
-with the library. Episode-list views can choose their own sort, show grouping
-and finished-episode filter, and Place Columns remembers that list's column order.
+with the library. Episode-list views choose their own sort, folder/show/day
+(or flat) grouping, finished-episode filter, and short or long date and duration
+wording. Place Columns remembers the visible reading order; Place Row Speech can
+choose a separate spoken order with a sample preview where native accessible row
+names are supported. Speak in Column Order restores the default. Go To honors the
+place's count and position preferences.
 
 ### Send an episode to Quill Converter for Auphonic (2026-12-21)
 

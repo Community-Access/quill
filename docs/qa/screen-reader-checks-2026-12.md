@@ -5,6 +5,31 @@ synthetic local recording. Record the app, build, reader version, display
 scale and result. Keep the boxes clear until you have tried each step.
 Do not include recording text, credentials or real announcements in logs.
 
+## Cast Arrange, phase 4 (#4686)
+
+Written test procedure, not a completed manual test. Automated core tests cover
+storage, order and the row-name callback; native Windows behavior remains unverified.
+
+- [ ] With a disposable library containing two folders, several shows and episodes
+  on at least two dates, open Downloads and choose View > Arrange > Place View
+  Details. Verify every control has a name and F1 purpose. Escape leaves settings,
+  row selection and focus unchanged.
+- [ ] In Downloads choose group by folder, show, day and flat, checking sort within
+  each grouping. Toggle finished episodes and verify no file or episode is deleted.
+  Switch to New Episodes and confirm its distinct settings. Restart to verify storage.
+- [ ] Set count and position switches independently. Check Places, Ctrl+G Go To,
+  Go to Place by Number, and an Arrange move. Ensure navigation digits and chords
+  still work; announcements and braille are not duplicated and focus stays on the row.
+- [ ] In Place Columns, hide/reorder fields and review the sample. Cancel and compare
+  with the prior actual list. In Place Row Speech, set a different field order and
+  confirm. Verify visual columns do not change, the native reader reads the chosen
+  row once, and selection, focus, arrows, type ahead and multi-select still work.
+  Test Speak in Column Order restores native reading. If MSAA row names are not
+  supported, verify the app describes the limitation and Place Columns still works.
+- [ ] Switch short and long date and duration wording, including an episode with
+  an invalid date or unspecified length. Verify empty facts are not invented and
+  only the current place changes. Check F1, Cancel, and persistent settings.
+
 ## Cast Arrange, phase 3 (#4685)
 
 - [ ] In Cast, use Alt+Shift+G on a podcast and on an episode. Open Favorites

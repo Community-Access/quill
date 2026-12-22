@@ -3052,13 +3052,43 @@ not count. In a text field the usual Cut and Paste keys still edit text.
 
 #### Personalize a place's view
 
-Open a place, then choose **View > Arrange > Place View Details...**. Turn
-counts in its name and move-position announcements on or off individually.
-An episode list also has a sort, a choice of flat or show grouping, and a
-finished-episode filter; these are saved with the library rather than changing
-other places. The queue keeps its queue order. Choose **Place Columns...** in
-an episode list to select and arrange the columns read in that place; the
-preview shows the spoken row. Escape leaves the previous settings alone.
+Open a place, then choose **View > Arrange > Place View Details...**. Each
+place remembers its own settings with the library. Escape leaves everything as
+it was. Settings in one place never change another place.
+
+- **Announce counts** includes the number of items in that place's name and in
+  Go To. Turn it off if you only want to hear the name.
+- **Announce positions after moving** includes the new position in Arrange's
+  outcome and the position number in Go To. The number shortcuts still work.
+- **Sort episodes** chooses one order for this place rather than changing the
+  library default. **Grouping** puts episodes into one list, by show, by the
+  podcast's library folder or by publication day (newest days first).
+- **Show finished episodes** includes played episodes when the place normally
+  contains them. Turning it off does not delete, unplay or download anything.
+  Play Queue keeps its queue order; sorting, grouping and the finished filter
+  are unavailable there.
+- **Published date** chooses the default wording, a short or relative date or
+  a full day, month and year. **Length wording** chooses the default, a short
+  timecode or time in words.
+
+**Place Columns...** opens the column editor. Move a field up or down, hide
+what you do not want, and listen to the sample; this controls what the native
+list presents. By default the reader follows that column order.
+
+**Place Row Speech...** is an optional independent spoken order. Choose this
+if you want the reader to hear different fields or a different order than
+those shown in the report columns. The sample row changes as you arrange the
+fields. The episode title stays available. Cast supplies the custom row name
+through the native Windows accessible list, not an extra spoken message. If the
+build cannot supply independent row names, Cast explains that and you can still
+use Place Columns. **Speak in Column Order** restores the normal native reading
+order without changing the visible columns. Escape in either editor changes
+nothing. F1 explains the focused control.
+
+The four view commands are keyboard-reachable through **View > Arrange** or
+Shift+F10 > Arrange on a row. They are menu-only rather than new global
+accelerators so editing a text field or using the existing Arrange shortcuts
+never triggers a view change by accident.
 
 #### Save and switch named layouts
 

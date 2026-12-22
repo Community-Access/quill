@@ -297,6 +297,14 @@ def generate() -> str:
         rows.sort(key=lambda row: (row[0], row[2]))
         lines.extend(_table(rows))
         lines.append("")
+        if app_id == "cast":
+            lines.extend([
+                "Place-specific Arrange controls are menu-only to avoid stealing existing "
+                "row and text-input shortcuts. In View > Arrange, or Shift+F10 > Arrange, "
+                "choose **Place View Details**, **Place Columns**, **Place Row Speech** or "
+                "**Speak in Column Order**. F1 explains the focused control.",
+                "",
+            ])
     from quill.core.transcription.reader_keys import READER_KEYS
 
     lines.extend([

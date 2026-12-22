@@ -960,10 +960,22 @@ place's column order and save another layout as Evening. Switch back to Morning;
 its saved columns return. Export Morning to a JSON file, import it under a
 new name, then switch to the imported layout. Your subscriptions remain intact.
 
-Before continuing, open Downloads, then View, Arrange, Place View Details.
-Choose Title A to Z and uncheck Announce counts. Open another place: its
-settings stay as they were. In Downloads, open Place Columns to move Podcast
-earlier and hear the sample row. Press Escape to keep the earlier columns.
+Before continuing, personalize Downloads:
+
+1. Open Downloads. Open View, Arrange, Place View Details. Choose Title A to Z,
+   group by publication day, and turn Announce counts off. Choose long dates and
+   length in words. Confirm. Arrow across the rows and check the dates and lengths.
+2. Open New Episodes. Its own view has not changed. Go back to Downloads. Open Go To
+   and check the count preference. Turn positions off in Place View Details; an
+   Arrange move and Go To omit the position number, but the keys still work.
+3. Open Place Columns and move Podcast earlier. Listen to the sample. Escape leaves
+   the prior columns. Open Place Row Speech, choose Date before Title and hide the
+   fields you do not want read. Confirm. The columns remain as they were.
+4. Arrow to the next episode. In a Windows build supporting independent row names,
+   the reader gets the chosen row order, once. Choose Speak in Column Order to
+   return to native column reading. Press F1 in either editor for help.
+5. Restart Cast with the same library. Verify Downloads' settings remain and New
+   Episodes is still unchanged.
 
 6. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.
    - Keys: Shift+F10
