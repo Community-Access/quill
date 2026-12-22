@@ -237,6 +237,56 @@ def test_everything_round_trips_through_read_wxr(tmp_path) -> None:
     assert validate_wxr(path) == (True, "site.xml is a well-formed WXR 1.2 file with 9 items.")
 
 
+@pytest.mark.parametrize("bad", ["\x0b", "\ud800", "\ufffe"])
+def test_export_replaces_unrepresentable_xml_without_losing_other_text(tmp_path, bad) -> None:
+    api = ExportApi()
+    api.posts[0]["title"]["raw"] = f"One{bad} & two"
+    # Removing the character after escaping would create a new CDATA end.
+    api.posts[0]["content"]["raw"] = f"Résumé 👋\tfirst\nsecond ]]{bad}> ok ]]>"
+    api.posts[0]["link"] = f"{OLD}/article{bad}"
+    api.terms["tags"][0]["slug"] = f'live{bad}"&'
+    path = tmp_path / "site.xml"
+
+    report = export_wxr(api, path)
+
+    assert validate_wxr(path)[0]
+    payload = path.read_bytes()
+    assert f'<guid isPermaLink="false">{OLD}/article\ufffd</guid>'.encode() in payload
+    data = read_wxr(payload, path.name)
+    item = next(i for i in data.items if i.post_id == 100)
+    assert item.title == "One\ufffd & two"
+    assert item.content == "Résumé 👋\tfirst\nsecond ]]\ufffd> ok ]]>"
+    assert ("post_tag", 'live\ufffd"&', "Live") in item.terms
+    assert {i.post_id for i in _items(data, "post")} == {100, 101}
+    assert len([note for note in report.left_out if "U+FFFD" in note]) == 1
+    assert not list(tmp_path.glob("*.part"))
+
+
+@pytest.mark.parametrize(
+    ("controls", "count"), [("\x00", "1 character"), ("\x00\x08", "2 characters")]
+)
+def test_export_reports_only_characters_it_replaced(tmp_path, controls, count) -> None:
+    class ChannelApi(ExportApi):
+        def get(self, route: str, **params: Any) -> Any:
+            result = super().get(route, **params)
+            if route == "":
+                result["name"] = f"Already \ufffd; copied{controls}text."
+            return result
+
+    path = tmp_path / "site.xml"
+    report = export_wxr(ChannelApi(), path)
+    assert (
+        read_wxr(path.read_bytes(), path.name).title
+        == "Already \ufffd; copied" + "\ufffd" * len(controls) + "text."
+    )
+    assert [note for note in report.left_out if "U+FFFD" in note] == [
+        f"Replaced {count} that XML cannot store. "
+        "The replacement character (U+FFFD) marks each place in the export."
+    ]
+    clean, *_ = _export(tmp_path)
+    assert not any("U+FFFD" in note for note in clean.left_out)
+
+
 def test_a_category_export_takes_only_the_terms_people_and_files_it_uses(tmp_path) -> None:
     report, wxr, _path = _export(tmp_path, Scope("category", category=6, category_name="Local"))
     assert [i.post_id for i in wxr.items if i.post_type == "post"] == [100]

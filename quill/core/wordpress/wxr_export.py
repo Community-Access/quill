@@ -35,8 +35,10 @@ from pathlib import Path
 from typing import IO, Any
 from xml.sax.saxutils import escape, quoteattr
 
+from quill.core.counted import plural
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import raw_text, rendered
+from quill.io.xml_text import mark_xml_incompatible
 
 __all__ = [
     "MAX_ROWS",
@@ -109,6 +111,23 @@ class ExportReport:
 
 
 # -- writing ---------------------------------------------------------------------------
+
+
+@dataclass
+class _XmlWriter:
+    """Mark unrepresentable characters at the two output boundaries, never in the source.
+
+    The markup has already been escaped. Substituting rather than deleting a control
+    keeps the two sides from joining into a new CDATA end (]]>).
+    """
+
+    stream: IO[str]
+    replaced: int = 0
+
+    def write(self, text: str) -> None:
+        text, count = mark_xml_incompatible(text)
+        self.replaced += count
+        self.stream.write(text)
 
 
 def _cdata(text: Any) -> str:
@@ -189,7 +208,7 @@ class _Reader:
             return None
 
 
-def _channel_head(out: IO[str], index: Mapping[str, Any], api: WordPressApi) -> None:
+def _channel_head(out: _XmlWriter, index: Mapping[str, Any], api: WordPressApi) -> None:
     url = str(index.get("url") or api.address.site_url).rstrip("/")
     home = str(index.get("home") or url).rstrip("/")
     out.write('<?xml version="1.0" encoding="UTF-8" ?>\n')
@@ -237,7 +256,7 @@ def _read_people_and_terms(reader: _Reader, site: _Site) -> None:
         }
 
 
-def _write_terms(out: IO[str], site: _Site, *, only_used: bool) -> int:
+def _write_terms(out: _XmlWriter, site: _Site, *, only_used: bool) -> int:
     written = 0
     for taxonomy, terms in site.terms.items():
         for ident, term in terms.items():
@@ -284,7 +303,7 @@ def _term(taxonomy: str, ident: int, slug: str, parent: str, name: str, about: s
     )
 
 
-def _write_authors(out: IO[str], site: _Site, *, only_used: bool) -> int:
+def _write_authors(out: _XmlWriter, site: _Site, *, only_used: bool) -> int:
     written = 0
     for ident, person in site.authors.items():
         if only_used and ident not in site.used_authors:
@@ -444,7 +463,8 @@ def export_wxr(api: WordPressApi, path: Path, scope: Scope | None = None) -> Exp
     items_tmp = path.with_name(path.name + ".items.part")
     final_tmp = path.with_name(path.name + ".part")
     try:
-        with items_tmp.open("w", encoding="utf-8", newline="\n") as body:
+        with items_tmp.open("w", encoding="utf-8", newline="\n") as items_stream:
+            body = _XmlWriter(items_stream)
             for post_type, route in _types(reader, scope):
                 params: dict[str, Any] = {"context": "edit", "status": _STATUSES}
                 if scope.kind == "dates":
@@ -463,7 +483,8 @@ def export_wxr(api: WordPressApi, path: Path, scope: Scope | None = None) -> Exp
             _write_media(reader, body, site, report, only_used=only_used)
             if scope.kind == "everything":
                 _write_menus(reader, body, report)
-        with final_tmp.open("w", encoding="utf-8", newline="\n") as out:
+        with final_tmp.open("w", encoding="utf-8", newline="\n") as final_stream:
+            out = _XmlWriter(final_stream)
             _channel_head(out, index if isinstance(index, Mapping) else {}, api)
             report.add("authors", _write_authors(out, site, only_used=only_used))
             report.add("terms", _write_terms(out, site, only_used=only_used))
@@ -475,12 +496,18 @@ def export_wxr(api: WordPressApi, path: Path, scope: Scope | None = None) -> Exp
             out.write(_tag("generator", "QUILL") + "\n")
             with items_tmp.open(encoding="utf-8") as body_in:
                 for line in body_in:
-                    out.write(line)
+                    final_stream.write(line)  # already checked when the item was written
             out.write("</channel>\n</rss>\n")
         final_tmp.replace(path)
     finally:
         items_tmp.unlink(missing_ok=True)
         final_tmp.unlink(missing_ok=True)
+    replaced = body.replaced + out.replaced
+    if replaced:
+        report.left_out.append(
+            f"Replaced {plural(replaced, 'character')} that XML cannot store. "
+            "The replacement character (U+FFFD) marks each place in the export."
+        )
     if scope.kind != "everything":
         report.left_out.append("comments and menus: only an Everything export carries them")
     report.left_out.append(EXTRAS_LEFT_OUT)
@@ -506,7 +533,7 @@ def _note_used(raw: Mapping[str, Any], site: _Site) -> None:
 
 
 def _write_media(
-    reader: _Reader, out: IO[str], site: _Site, report: ExportReport, *, only_used: bool
+    reader: _Reader, out: _XmlWriter, site: _Site, report: ExportReport, *, only_used: bool
 ) -> None:
     for raw in reader.rows("wp/v2/media", {"context": "edit"}, "media files"):
         ident, parent = int(raw.get("id", 0) or 0), int(raw.get("post", 0) or 0)
@@ -522,7 +549,7 @@ def _menus(reader: _Reader) -> list[Mapping[str, Any]]:
     return [m for m in menus or [] if isinstance(m, Mapping)]
 
 
-def _write_menus(reader: _Reader, out: IO[str], report: ExportReport) -> None:
+def _write_menus(reader: _Reader, out: _XmlWriter, report: ExportReport) -> None:
     menus = {int(m.get("id", 0) or 0): m for m in _menus(reader)}
     if not menus:
         report.left_out.append(
