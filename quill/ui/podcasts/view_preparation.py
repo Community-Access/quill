@@ -75,6 +75,7 @@ def prepare_view(
 ) -> PreparedView:
     from quill.core.notifications import load_notifications, newest_first, unread_count
     from quill.core.podcasts import library_view, saved_places
+    from quill.core.podcasts.archive_arrange import projection
     from quill.core.podcasts.arrangements import pairs_for_place
     from quill.core.podcasts.episode_filter_maintenance import visible
     from quill.core.podcasts.filtering import filter_episodes
@@ -86,10 +87,14 @@ def prepare_view(
     from quill.core.podcasts.sorting import sort_episodes, unheard_count
     from quill.core.podcasts.virtual_views import iter_virtual_view_pairs
 
+    original = library
+    library = projection(library, place_id)
     notices = load_notifications(path=notifications_path)
     result = PreparedView(
         counts={
-            place.id: places.count(library, place.id, unread_notices=unread_count(notices))
+            place.id: places.count(
+                projection(original, place.id), place.id, unread_notices=unread_count(notices)
+            )
             for place in places.PLACES
         },
         unheard={show.id: unheard_count(show) for show in library.shows},

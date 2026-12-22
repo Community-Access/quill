@@ -32,6 +32,9 @@ from quill.core import http_client
 from quill.core.error_codes import CodedError
 from quill.core.net_read import read_capped
 from quill.core.publish.auphonic_preset_filter import supplied_flag
+from quill.core.publish.auphonic_response import credit_number as credit_number
+from quill.core.publish.auphonic_response import is_result_url as is_result_url
+from quill.core.publish.auphonic_response import status_number as status_number
 from quill.core.publish.auphonic_sync import production_notices
 from quill.core.safe_redirect import keep_credentials_here
 
@@ -136,7 +139,7 @@ class AccountInfo:
     """The account behind the token: who, and how many credits remain."""
 
     username: str
-    credits: float
+    credits: float | None
 
 
 @dataclass(slots=True)
@@ -180,8 +183,8 @@ def _request(
     :class:`AuphonicCancelled`. With *sink*, a download is written to it block
     by block and ``b""`` is returned, so a large file is never held in memory.
     """
-    if not url.startswith("https://"):
-        raise AuphonicError("Refusing a non-HTTPS Auphonic request.")
+    if not is_result_url(url):
+        raise AuphonicError("Refusing a request outside Auphonic’s HTTPS host.")
     headers = {"User-Agent": http_client.user_agent(), "Authorization": f"Bearer {token}"}
     if content_type:
         headers["Content-Type"] = content_type
@@ -203,7 +206,13 @@ def _request(
             if data is None and (
                 sink is not None or on_bytes is not None or is_cancelled is not None
             ):
-                total = int(resp.headers.get("Content-Length") or 0)
+                length = resp.headers.get("Content-Length")
+                try:
+                    total = int(length) if length is not None else 0
+                except (TypeError, ValueError):
+                    raise AuphonicError("Auphonic returned an invalid download size.") from None
+                if total < 0:
+                    raise AuphonicError("Auphonic returned an invalid download size.")
                 received = bytearray()
                 count = 0
                 while True:
@@ -219,6 +228,8 @@ def _request(
                         received.extend(chunk)
                     if on_bytes is not None:
                         on_bytes(count, total)
+                if length is not None and count != total:
+                    raise AuphonicError("The Auphonic download ended before its advertised size.")
                 return bytes(received)
             return read_capped(resp)
     except urllib.error.HTTPError as error:
@@ -282,10 +293,7 @@ def account_info(token: str) -> AccountInfo:
     user = data.get("data")
     if not isinstance(user, dict):
         raise AuphonicError("Auphonic returned an unexpected response.")
-    try:
-        credits = float(user.get("credits", 0.0) or 0.0)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
-        credits = 0.0
+    credits = credit_number(user.get("credits"))
     return AccountInfo(username=str(user.get("username", "")), credits=credits)
 
 
@@ -370,6 +378,7 @@ def start_production(
 
 def production_status(token: str, production_uuid: str) -> ProductionStatus:
     """The current status of a production."""
+    production_uuid = _check_uuid(production_uuid)
     data = _json(f"{API_BASE}/production/{production_uuid}.json", token)
     production = data.get("data")
     if not isinstance(production, dict):
@@ -378,9 +387,12 @@ def production_status(token: str, production_uuid: str) -> ProductionStatus:
     notes = production.get("shownotes")
     marks = production.get("chapters")
     stats = production.get("statistics")
+    status = status_number(production.get("status"))
+    if status < 0:
+        raise AuphonicError("Auphonic returned an unreadable production status.")
     return ProductionStatus(
         uuid=production_uuid,
-        status=int(production.get("status", -1) or -1),
+        status=status,
         status_string=str(production.get("status_string", "")),
         output_files=[o for o in outputs if isinstance(o, dict)]
         if isinstance(outputs, list)
@@ -487,8 +499,6 @@ _TEXT_RESULT_ENDINGS = frozenset({"srt", "vtt", "webvtt", "txt", "html", "chapte
 #: The zip of processed tracks (UNVERIFIED names); see auphonic_track_zip.
 TRACKS_FORMAT = "tracks"
 _TRACKS_ENDINGS = frozenset({"flac.zip", "wav.zip", "zip"})
-#: The host every result is downloaded from.
-_RESULT_HOST = "auphonic.com"
 
 
 def _check_uuid(production_uuid: str) -> str:
@@ -538,16 +548,6 @@ def upload_input(
 def start_created(token: str, production_uuid: str) -> None:
     """Start a production made by :func:`create_production` (credits are used now)."""
     _json(f"{API_BASE}/production/{_check_uuid(production_uuid)}/start.json", token, data=b"")
-
-
-def is_result_url(url: str) -> bool:
-    """True for an HTTPS address on Auphonic's own host -- the only place
-    Quill Converter downloads a result from."""
-    from urllib.parse import urlsplit
-
-    parts = urlsplit(url)
-    host = (parts.hostname or "").lower()
-    return parts.scheme == "https" and (host == _RESULT_HOST or host.endswith("." + _RESULT_HOST))
 
 
 def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:

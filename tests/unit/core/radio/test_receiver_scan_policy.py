@@ -123,3 +123,17 @@ def test_sentences_name_the_best_first_and_compare_only_the_same_unit():
     assert lines[3] == "1 more heard it too."
     assert "better" not in find_sentences([c], here=here)[0]  # dB is not dBm
     assert find_sentences([], here=None) == []
+
+
+def test_band_scan_uses_current_mode_grid_and_never_wraps():
+    from quill.core.radio.receiver_dial import FrequencyDial
+    from quill.core.radio.receiver_scan import band_scan_targets
+
+    dial = FrequencyDial(D("7.201"), D("7.2"), D("7.21"), D("0.005"))
+    found = band_scan_targets(dial, "receiver-a", "am")
+    assert [item.frequency_mhz for item in found] == [D("7.205"), D("7.210")]
+    assert all(item.receiver_identity == "receiver-a" and item.mode == "am" for item in found)
+    assert band_scan_targets(dial.edge(high=True), "receiver-a", "am") == ()
+    assert (
+        len(band_scan_targets(FrequencyDial(D("1"), D("1"), D("100")), "a", "am", limit=999)) == 32
+    )

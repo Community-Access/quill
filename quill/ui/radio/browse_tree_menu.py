@@ -317,7 +317,13 @@ def show_for_event(dialog: Any, event: Any) -> None:
     if not entries:
         return
 
-    _popup(dialog, entries, _handlers(dialog, node, data, kind, args))
+    handlers = _handlers(dialog, node, data, kind, args)
+    from quill.ui.radio import browse_station_arrange
+
+    if browse_station_arrange.adapter(dialog) is not None:
+        entries = [*entries, row_actions.RowAction("arrange_station_view", "Arrange Stations...")]
+        handlers["arrange_station_view"] = lambda: browse_station_arrange.menu(dialog)
+    _popup(dialog, entries, handlers)
 
 
 def _popup(dialog: Any, entries: list, handlers: dict) -> None:

@@ -24,7 +24,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 365 audited sites (253 helped, 112 named-help).
+Control coverage: 366 audited sites (255 helped, 111 named-help).
 
 ### Every window, and what it is for
 
@@ -144,7 +144,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
 
-**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX or KiwiSDR receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver.
+**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX, KiwiSDR or OpenWebRX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, Open Receiver Website lets you choose a different profile if its operator allows it; changing the profile may interrupt other listeners. Return to Radio and reconnect.
 
 **Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
@@ -372,7 +372,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 - `self._save_preset`: Save the previewed frequency, mode and filter as a named receiver preset.
 - `self._refresh`: Refresh public receiver directories.
 - `self._manual`: Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX or WebSDR receiver, then give its address and a name.
-- `self._website`: Open the highlighted receiver website in the default browser.
+- `self._website`: Open the highlighted receiver website in the default browser. For OpenWebRX, use its own profile controls only with operator permission.
 - `close_button`: Close the receiver browser. Playback is not changed.
 #### ListenControls (`quill/ui/radio/receiver_listen_controls.py`)
 
@@ -411,6 +411,10 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 - `self._lyrics_btn`: Looks the highlighted song's words up on LRCLIB and opens them in the Lyrics window. Only when you press it; off in Safe Mode.
 - `self._clear_btn`: Erases the logged songs -- for this station or for every station; a confirmation asks which.
 - `close_btn`: Closes Song History; logging continues while stations play.
+#### StationBrowserDialog (`quill/ui/radio/station_browser_dialog.py`)
+
+- `arrange`: Pin, hide, name, or save views of the station results.
+- `close_btn`: Close this window without stopping playback.
 #### (module level) (`quill/ui/radio/station_details_dialog.py`)
 
 - `query`: Type any part of what you know about a station: its name, its call sign such as KUOW, its frequency such as 94.9, a word from its slogan or description, or a city. The results below follow as you type; press Enter to move to them, or, when nothing matched, to look for names spelled close to what you typed.
@@ -554,7 +558,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 - `self._example_btn`: Choose a ready-made lineup, such as Morning or New This Week, and make it your own. Its rules are yours to change.
 - `self._lineups`: Your lineups, with how many items each holds and how long it plays. Enter plays the lineup; Tab moves to the Show filter, then its items. Alt+Enter edits its rules, F2 renames, Delete deletes it after asking, and Alt+Shift+Up and Down move it.
 - `self._show`: Show only some kinds of item. Moving items while a kind is hidden moves them among the items you can see.
-- `self._items`: Rules add items, and each rule says when its items go: when they stop matching, when you have finished them, after some days, or never. Moving an item changes the order but not how long it stays. Keep (Ctrl+K) holds an item whatever the rules say. Delete puts it in Removed Items, and no rule brings it back. Enter plays from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down move it.
+- `self._items`: Rules add items, and each rule says when its items go: when they stop matching, when you have finished them, after some days, or never. Moving an item changes the order but not how long it stays. Keep (Ctrl+K) holds an item whatever the rules say. Delete puts it in Removed Items, and no rule brings it back. Enter plays from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down move it. Arrange offers pins, hidden items, display names and named views without changing playback.
 #### RadioAppFrame (`quill/apps/radio.py`)
 
 - `self._now_playing_text`: What is playing. Ctrl+Shift+W says where you are in it; Ctrl+T opens the full details.
@@ -605,7 +609,7 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 388 audited sites (299 helped, 89 named-help).
+Control coverage: 393 audited sites (304 helped, 89 named-help).
 
 ### Every window, and what it is for
 
@@ -613,11 +617,15 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 
 **About This Episode.** Everything the feed says about one episode -- people, links, chapters, transcripts, funding -- as reviewable, copyable text. What is missing here is missing from the feed, not hidden by Cast.
 
+**Add My Command.** Choose a command from the Command Palette to add to My Commands.
+
 **Add Podcast.** Follow a new show. Search the directories by name, or paste a feed address you already have. What you add lands in your library, and its episodes appear the first time the feed is read.
 
 **Add to Collection.** Put a podcast or episode in an existing collection or create one in Favorites. The original stays in your library.
 
 **Add to Lineup.** Choose the lineup to add to, or New Lineup to make one. Items you add stay until you remove them, whatever the rules say.
+
+**Archive Podcast.** Hide a podcast from Cast's ordinary places without deleting its contents.
 
 **Ask.** A conversation about the episode in front of you, on whichever AI is in use: the episode, its show notes, its chapters and where you are in it go with every message, never the audio. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. The Quick questions list holds What did I miss in this episode? and a few more: arrow freely and press Enter on one to put it in the message box.
 
@@ -661,6 +669,8 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 
 **Episode Filter Test.** One test inside an Episode Filter rule: what it looks at -- the title, the show notes, the people on the episode, its type, length, age, season or number -- how to compare, and the value. Words, wildcards and regular expressions all work on text.
 
+**Export Layout.** Write a named layout file containing arrangement settings only.
+
 **Export Rules.** Save this lineup's rules to a file, to share or to use on another computer.
 
 **Feed Check.** Which of the podcasts you follow need something, worst first: failing feeds with the reason, feeds whose episodes are gone, empty feeds, then quiet ones, then the healthy rest; podcasts in Needs Review come first, as not refreshed. Opening it checks nothing; Retry checks the selected feed and Retry All Failed every failing one. When a feed has been removed, now leads nowhere or has lost its episodes, Find New Address looks for where the show went, and a show it finds waits in Needs Review. Cast never stops trying a failing feed.
@@ -678,6 +688,8 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 **Go to a Lineup.** Choose a lineup by name to open it in the Lineups window: quicker than arrowing when you have many.
 
 **Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
+**Import Layout.** Read a layout file into the library; it does not change the active layout.
 
 **Import OPML.** Bring shows in from another podcast app's OPML export. Choose the file, review what it found, and import; anything you already follow is left alone rather than added twice.
 
@@ -697,6 +709,8 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 
 **Move to Position.** Type the position to move to, counting from 1. The new position is said once the item is there.
 
+**My Commands.** Choose which commands appear in your personal menu and arrange their order.
+
 **Name These Chapters.** New chapter titles AI help wrote from the transcript. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
 
 **New Collection.** Give this hand-picked list a name. Find the collection in Favorites.
@@ -714,6 +728,14 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 **Organise My Podcasts.** Folders AI help suggests for your podcasts. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
 
 **Output and Sections.** Choose where the transcript opens, how it looks and the first format offered when saving. Use existing chapters, find them locally from speech and pauses or omit them. Escape keeps your previous choices. Nothing changes in an editor until you open the result.
+
+**Pin Context Command.** Choose a Command Palette command for the top of this kind of row menu.
+
+**Place Columns.** Choose the columns this place reads, and their reading order. Escape changes nothing.
+
+**Place Row Speech.** Choose and preview which episode fields are spoken independently of the visible columns.
+
+**Place View Details.** Choose how this place presents episodes, counts and positions. Escape changes nothing.
 
 **Places.** The order of the places in the main window, and which of them it shows. Up and Down move a place, Hide and Show take it out of the list or put it back, Rename gives it your own name, and Reset restores the shipped order. Hiding a place never removes what is in it.
 
@@ -755,6 +777,10 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 
 **Rename Place.** Your own name for a place in the main window. Leave it as shipped, or blank, to keep the shipped name; nothing in the place changes.
 
+**Restore Archived Podcast.** Choose an archived podcast to return to Cast's ordinary places.
+
+**Restore Hidden Row.** Choose a hidden row to restore in this place.
+
 **Review Feed Repairs.** The podcasts whose feeds stopped working, and where Cast found each show: the new address and how sure Cast is, or that it found nothing. The findings below the list say why, under a heading for each question. Enter updates the selected podcast, keeping everything you have heard and downloaded; Keep Old Address and Remind Me Later leave it alone; More Actions has the rest. Nothing changes until you choose, and these podcasts are not refreshed while they wait.
 
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
@@ -762,6 +788,8 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 **Save Filter in Places.** Name a shortcut to the current episode filter. Open it again to get an updated list.
 
 **Save Find in Places.** Name a shortcut to these Find results. It looks for fresh matches each time you open it.
+
+**Save Layout.** Save the current arrangement and view settings by name.
 
 **Save Lineup.** A name for the Play Queue's current order, so Apply Lineup can put it back later. Saving never changes the queue itself.
 
@@ -784,6 +812,8 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 **Smart Playlist from a Sentence.** The rules Cast would save for the playlist you described. Apply Selected saves the playlist; you can change its rules later with Edit Rules. Cancel saves nothing.
 
 **Sound Enhancements.** Bass, middle and treble, Even Out Volume and Smart Speed, for the podcast that is playing or for every podcast. Apply puts them into effect and the window stays open, so you can listen and adjust again.
+
+**Switch Layout.** Choose a saved arrangement without changing subscriptions or playback data.
 
 **Test.** One test of a rule: a field, a comparison and a value. A number test never matches an item that does not say, so a podcast with no length is never 'at most 10 minutes'.
 
@@ -899,12 +929,6 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 - `skip_all`: Marks every suggestion Skip, so you can accept just a few.
 - `apply_btn`: Does every suggestion marked Accept, and nothing else.
 - `cancel`: Closes this window. Nothing changes.
-#### (module level) (`quill/ui/podcasts/arrange_position.py`)
-
-- `choice`: Choose Top, Bottom or Position number. Tab to enter the number, or press Enter to move. Escape leaves the order unchanged.
-- `number`: The current position is selected. Type the new position and press Enter.
-- `ok`: Moves this row to the chosen position in the same list.
-- `cancel`: Returns to the selected row without changing its position.
 #### ChapterListWindow (`quill/ui/podcasts/chapter_list_window.py`)
 
 - `self.list`: This episode's chapters, title first and then the time. Enter plays from the start of the selected chapter. Type a title to jump to it. Shift and Ctrl select several. The Applications key opens the menu of things to do with the chapter. The list follows playback without moving your place.
@@ -1044,6 +1068,13 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 - `self._episode_filter_choice`: Which episodes the list shows: all of them, only the unplayed ones, only what is downloaded, and so on. It narrows the list you are looking at and changes nothing about the episodes themselves.
 - `self._show_filter_choice`: Which podcasts the folder tree shows -- all of them, or only the ones with something unplayed. Nothing is unfollowed or hidden permanently.
 - `self._episode_search_ctrl`: Narrows the episode list of the podcast you are on, matching episode titles and the show notes. It searches this podcast only -- Search Everywhere is the one that crosses your whole library -- and it narrows whatever the filter and sort above already chose rather than replacing them. Enter says how many matched.
+#### (module level) (`quill/ui/podcasts/my_command_menu.py`)
+
+- `selected`: Use the arrow keys to select a command. Move Up or Down rearranges the menu.
+- `add_btn`: Choose a new command from the Command Palette.
+- `remove_btn`: Remove the selected command from your menu, not from the app.
+- `up_btn`: Move the selected command one position earlier in your menu.
+- `down_btn`: Move the selected command one position later in your menu.
 #### NotificationsWindow (`quill/ui/podcasts/notifications_window.py`)
 
 - `self._list`: What QUILL Cast told you, newest first. A row beginning New has not been read. Enter goes to what it was about; the Applications key offers Play Now, Add to Queue, Go to the Podcast and Mark Read on a new-episode notice. Escape closes the window.
@@ -1083,6 +1114,15 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 #### (module level) (`quill/ui/podcasts/place_shortcuts.py`)
 
 - `dialog`: Use the arrow keys, then press Enter. Escape goes back without making a change.
+#### (module level) (`quill/ui/podcasts/place_view_dialog.py`)
+
+- `counts`: Include the current item count in this place's name.
+- `positions`: Include the new row position when an Arrange move finishes.
+- `finished`: Include played episodes when the place includes them.
+- `sort`: Choose how episodes in this place are sorted.
+- `group`: Choose whether episodes are grouped by show, folder, or publication day.
+- `date`: Choose the spoken and displayed publication date wording.
+- `duration`: Choose a timecode or words for the episode duration.
 #### PlacesChooser (`quill/ui/podcasts/places_chooser.py`)
 
 - `self._list`: Every place, in the order the main window lists them. Up and Down move the selected place; Hide takes it out of the main window's list and Show puts it back; Rename gives it your own name; Reset restores the shipped order and names. Nothing here changes what is in a place.
@@ -1241,11 +1281,11 @@ Control coverage: 388 audited sites (299 helped, 89 named-help).
 - `self._example_btn`: Choose a ready-made lineup, such as Morning or New This Week, and make it your own. Its rules are yours to change.
 - `self._lineups`: Your lineups, with how many items each holds and how long it plays. Enter plays the lineup; Tab moves to the Show filter, then its items. Alt+Enter edits its rules, F2 renames, Delete deletes it after asking, and Alt+Shift+Up and Down move it.
 - `self._show`: Show only some kinds of item. Moving items while a kind is hidden moves them among the items you can see.
-- `self._items`: Rules add items, and each rule says when its items go: when they stop matching, when you have finished them, after some days, or never. Moving an item changes the order but not how long it stays. Keep (Ctrl+K) holds an item whatever the rules say. Delete puts it in Removed Items, and no rule brings it back. Enter plays from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down move it.
+- `self._items`: Rules add items, and each rule says when its items go: when they stop matching, when you have finished them, after some days, or never. Moving an item changes the order but not how long it stays. Keep (Ctrl+K) holds an item whatever the rules say. Delete puts it in Removed Items, and no rule brings it back. Enter plays from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down move it. Arrange offers pins, hidden items, display names and named views without changing playback.
 
 ## QUILL Player
 
-Control coverage: 39 audited sites (26 helped, 13 named-help).
+Control coverage: 44 audited sites (31 helped, 13 named-help).
 
 ### Every window, and what it is for
 
@@ -1289,6 +1329,8 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
 
+**Move to Position.** Move the selected row to the top, bottom, or a numbered position. Escape leaves the order unchanged.
+
 **Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box, so Enter plays it. Nothing is downloaded or saved.
 
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
@@ -1327,6 +1369,12 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ### Every authored control help sentence
 
+#### (module level) (`quill/ui/media/arrange_position.py`)
+
+- `choice`: Choose Top, Bottom or Position number. Tab to enter the number, or press Enter to move. Escape leaves the order unchanged.
+- `number`: The current position is selected. Type the new position and press Enter.
+- `ok`: Moves this row to the chosen position in the same list.
+- `cancel`: Returns to the selected row without changing its position.
 #### AudioDspPanel (`quill/ui/media/audio_dsp_panel.py`)
 
 - `self._preset`: A ready-made shape for the ten band sliders below -- Flat, Voice, Bass, Treble, Night, or Podcast. Choosing one overwrites the sliders; adjust any slider afterwards to fine-tune. Flat is the default and changes nothing.
@@ -1336,6 +1384,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 - `self._query`: A book title, or part of one, to look for in the free LibriVox catalog. Enter or the Search button runs the search; clearing this field clears the results.
 - `search_btn`: Look the typed title up in the LibriVox catalog. Focus moves to the results when any are found.
 - `self._results`: The books the search found, each as title and author. Enter or the Play button opens the highlighted book in the player, streamed section by section.
+- `arrange`: Pin, hide, name and save views of library results without changing the books.
 #### ListColumnsDialog (`quill/ui/media/list_columns_dialog.py`)
 
 - `ok_btn`: Keep the column changes for every list edited here. They are saved and apply to those lists from now on.
@@ -2505,7 +2554,7 @@ Control coverage: 134 audited sites (134 helped).
 
 ## Quill Converter
 
-Control coverage: 119 audited sites (119 helped).
+Control coverage: 127 audited sites (127 helped).
 
 ### Every window, and what it is for
 
@@ -2565,6 +2614,8 @@ Control coverage: 119 audited sites (119 helped).
 
 **Multitrack Tracks.** The tracks of one Auphonic multitrack production, in the order they are sent. Move them up and down, rename or remove them, add files, and open Track Settings for the selected tracks or Final Mix Settings for the whole mix. The summary at the bottom says in plain words what will be sent. OK keeps the work for this submission; nothing is sent from here.
 
+**Preview Selected Tracks.** Hear up to fifteen seconds of the selected tracks only, with a local approximation of their gain and pan. Nothing is uploaded or saved. Play and Stop control the sample. It does not reproduce Auphonic, sync, ducking or final mix loudness.
+
 **Process with Auphonic.** Send the queue's sound files to your own Auphonic account to be post-produced online, then save the results here. A video is sent whole, picture and sound, as a separate production. Choose separate productions or one multitrack production, check your account to load your presets, and pick the processing, the output format and its bitrate. Nothing is uploaded until you confirm on the next page.
 
 **Quill Converter.** Convert audio and video between formats: sound to sound, video to sound, or video to video. Queue your files or folders, choose a format, a preset and any effects -- Preview lets you hear fifteen seconds of the result first -- and Convert. Everything runs on this computer, your originals are never touched, and a file already in the output folder is numbered around, never overwritten.
@@ -2589,11 +2640,13 @@ Control coverage: 119 audited sites (119 helped).
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
+**Split Selected Track Channels.** Split the selected single-stream multichannel audio into separate mono WAV files. A new local folder keeps the source safe. Stop cancels incomplete work. Add Files to Mix adds each channel to the track list without removing the original.
+
 **Tag Editor.** Every tag of one MP3, M4A, M4B or MP4 file, over five pages -- title, artist and album, the people, the dates and numbers, sorting, and the cover art. Control+Tab moves between pages. OK writes the tags into the file; the sound itself is not touched.
 
 **Tags, Cover and Chapter Marks.** What your Auphonic productions carry besides their sound: programme information (an author, a series or album, a short and a long description, an episode number and a website), a JPEG or PNG cover image uploaded with each production, and, for one production, its chapter marks typed one a line. The programme information is kept for this submission only, never in a preset. OK keeps them for this submission; nothing is sent from here.
 
-**Track Settings.** How the selected tracks are mixed: role, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected the first one's values are shown, and only the settings you change are applied to all of them. Nothing is sent from here.
+**Track Settings.** How the selected tracks are mixed: role, gain, compression, leveler, filtering, noise, breath, hum, loop and trim, pan, speech or music and start offset, including whether to keep it when syncing. With several tracks selected the first one's values are shown, and only the settings you change are applied to all of them. Nothing is sent from here.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
@@ -2742,6 +2795,8 @@ Control coverage: 119 audited sites (119 helped).
 - `self._settings`: Opens the settings of the selected tracks: role in the mix, gain, compression, leveler, denoising, pan, speech or music and start offset. With several tracks selected, only what you change is applied to all.
 - `self._mix`: Opens the settings of the whole mix: loudness target and measurement, peak limit, dual mono and whether the tracks already start together.
 - `self._local`: Mixes these tracks on this computer with ffmpeg, with the settings shown here. No Auphonic account, no upload and no credit, and it works offline. It is not Auphonic's result: the same settings sound different.
+- `self._preview`: Hear the selected tracks only, with a short local approximation of gain and pan. No account or upload.
+- `self._split_channels`: Split the selected multichannel source into new mono WAV files locally.
 - `self._summary`: In plain words, what will be sent: every track in order with its settings, the final mix, and anything that stops it from being sent yet. Read-only; it changes as you edit.
 - `ask`: Type the track's new name. The file itself keeps its name.
 #### AuphonicPresetsDialog (`quill/ui/converter_auphonic_presets_dialog.py`)

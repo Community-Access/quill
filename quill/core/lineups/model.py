@@ -18,6 +18,7 @@ import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 
+from quill.core.arrange_presentation import ViewCollection
 from quill.core.lineups.refs import ItemRef
 from quill.core.lineups.rules import Rule
 
@@ -178,6 +179,7 @@ class Lineup:
     #: When rules last ran, for "Updated 6:02" (seconds since the epoch, 0 = never).
     refreshed_at: float = 0.0
     revision: int = 0
+    views: ViewCollection = ViewCollection()
 
     def row_for(self, ref: ItemRef) -> Row | None:
         for row in self.rows:
@@ -203,6 +205,8 @@ class Lineup:
             "rows": [row.to_dict() for row in self.rows],
             "revision": self.revision,
         }
+        if self.views.write():
+            data["arrangement_views"] = self.views.write()
         if self.removed:
             data["removed"] = [entry.to_dict() for entry in self.removed]
         if self.recently_left:
@@ -262,6 +266,7 @@ class Lineup:
             budget_minutes=max(0, int(_float(data.get("budget_minutes")))),
             refreshed_at=_float(data.get("refreshed_at")),
             revision=max(0, int(_float(data.get("revision")))),
+            views=ViewCollection.read(data.get("arrangement_views")),
         )
 
 

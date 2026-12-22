@@ -26,13 +26,14 @@ from quill.core.sound_events import SoundEvent
 from quill.ui.podcasts import favorite_lists
 from quill.ui.podcasts.outcome_feedback import say_outcome
 from quill.ui.podcasts.place_content import CastPlaceContentMixin
+from quill.ui.podcasts.place_notice_commands import CastPlaceNoticeMixin
 
 __all__ = ["CastPlacesHostMixin"]
 
 logger = logging.getLogger(__name__)
 
 
-class CastPlacesHostMixin(CastPlaceContentMixin):
+class CastPlacesHostMixin(CastPlaceContentMixin, CastPlaceNoticeMixin):
     """On ``PodcastsAppFrame``: the Places list and the content pane as one surface."""
 
     _current_place: str = ""
@@ -59,8 +60,10 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         counter = getattr(self, "_cast_place_count", None)
         if callable(counter):
             return counter(place_id)
+        from quill.core.podcasts.archive_arrange import projection
+
         return places_model.count(
-            self._podcast_library,
+            projection(self._podcast_library, place_id),
             place_id,
             unread_notices=self._unread_notice_count() if place_id == "notifications" else 0,
         )
@@ -68,7 +71,9 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
     def _place_label(self, place_id: str) -> str:
         library = self._podcast_library  # type: ignore[attr-defined]
         label = places_model.label(library, place_id)
-        count = self._count_for_place(place_id)
+        from quill.core.podcasts.place_views import state
+
+        count = self._count_for_place(place_id) if state(library, place_id).counts else None
         text = f"{label} ({count})" if count else label
         return arrangements.state(library, "places").label(place_id, text)
 
@@ -371,7 +376,13 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
             if pair is not None:
                 self._on_rename_episode(pair[1])  # type: ignore[attr-defined]
             return
-        if event.ControlDown() and ord("1") <= code <= ord("9") and selected is not None:
+        if (
+            event.ControlDown()
+            and not event.ShiftDown()
+            and not event.AltDown()
+            and ord("1") <= code <= ord("9")
+            and selected is not None
+        ):
             if selected[0] == "episode":
                 from quill.ui.podcasts.manager_menus import direct_key_action
 
@@ -536,62 +547,3 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
             say_outcome(self, said, sound=SoundEvent.CAST_REMOVED)
 
     # -- notices in the list ------------------------------------------------------------------ #
-
-    def _notice_by_id(self, notice_id: str) -> Any:
-        from quill.core.notifications import load_notifications
-
-        try:
-            return next((n for n in load_notifications() if n.id == notice_id), None)
-        except Exception:  # noqa: BLE001
-            return None
-
-    def _open_notice(self, notice_id: str) -> None:
-        from quill.core.notifications import mark_read
-
-        notice = self._notice_by_id(notice_id)
-        if notice is None:
-            return
-        if not notice.read:
-            mark_read(notice.id)
-            self._refresh_place(keep=True)
-        target = str(getattr(notice, "target", "") or "")
-        if not target:
-            self._announce("There is nothing to open for this one.")  # type: ignore[attr-defined]
-            return
-        self.open_notification_target(target)  # type: ignore[attr-defined]
-
-    def _notice_verb(self, notice_id: str, verb: str) -> None:
-        """Play Now ("play") or Add to Queue ("queue") on a notice row."""
-        from quill.ui.podcasts import notice_actions
-
-        notice = self._notice_by_id(notice_id)
-        if notice is None:
-            return
-        done = (
-            notice_actions.play_now(self, notice)
-            if verb == "play"
-            else notice_actions.add_to_queue(self, notice)
-        )
-        if done:
-            self._refresh_place(keep=True)
-
-    def _dismiss_notice(self, notice_id: str) -> None:
-        from quill.core.notifications import load_notifications, save_notifications
-
-        try:
-            entries = load_notifications()
-            kept = [n for n in entries if n.id != notice_id]
-            if len(kept) == len(entries):
-                self._announce(  # type: ignore[attr-defined]
-                    "Cast could not find this notification. Reopen Notifications and try again."
-                )
-                return
-            save_notifications(kept)
-        except Exception as error:  # noqa: BLE001 - keep the row selected for retry
-            logger.warning("Could not remove a Cast notification (%s)", type(error).__name__)
-            self._announce(  # type: ignore[attr-defined]
-                "Cast could not remove this notification. Press Delete to try again."
-            )
-            return
-        self._refresh_place(keep=False)
-        self._announce("Notification removed. Nothing it was about was touched.")  # type: ignore[attr-defined]

@@ -243,8 +243,9 @@ def build_specs(host: Any, wx: Any) -> list[CellSpec]:
 def ai_text(host: Any) -> str:
     """The AI cell (codex.md decision 19): "AI: ChatGPT plan"; "AI: off" until
     AI help is switched on in Preferences."""
-    text = getattr(host, "ai_status_text", None)
-    return str(text()) if callable(text) else ""
+    from quill.ui.native_status_bar import ai_status_value
+
+    return ai_status_value(host)
 
 
 # -- action labels ------------------------------------------------------------

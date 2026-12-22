@@ -112,13 +112,26 @@ def pairs_for_place(
     pairs: Iterable[tuple[PodcastShow, PodcastEpisode]],
     *,
     limit: int | None,
+    view_scope: str | None = None,
 ) -> list[tuple[PodcastShow, PodcastEpisode]]:
+    from quill.core.podcasts.archive_arrange import pairs as visible_pairs
+    from quill.core.podcasts.place_views import state as view_state
+
+    effective_scope = scope if view_scope is None else view_scope
+    view = view_state(library, effective_scope)
+    pairs = visible_pairs(library, effective_scope, pairs)
+    if not view.finished:
+        pairs = (pair for pair in pairs if not pair[1].played)
     return _limited(
         state(library, scope if scope in PAIRS else ""),
         pairs,
         lambda pair: episode_key(pair[0].id, pair[1].guid),
         lambda items, n: sort_pairs(
-            library, items, view_mode=library.settings.episode_list_view_mode, limit=n
+            library,
+            items,
+            view_mode=view.grouping or library.settings.episode_list_view_mode,
+            limit=n,
+            sort_override=view.sort,
         ),
         limit,
     )

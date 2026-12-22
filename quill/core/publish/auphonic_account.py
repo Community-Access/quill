@@ -34,7 +34,7 @@ class AccountDetails:
 
     username: str
     email: str = ""
-    credits: float = 0.0
+    credits: float | None = None
     onetime_credits: float | None = None
     recurring_credits: float | None = None
     recharge_hours: float | None = None
@@ -54,7 +54,10 @@ class AccountDetails:
         lines = [f"Account: {self.username or '(no name)'}"]
         if self.email:
             lines.append(f"Email: {self.email}")
-        lines.append(f"Credits left: {self.credits:g} hours of processing.")
+        if self.credits is None:
+            lines.append("Auphonic did not report the remaining credits.")
+        else:
+            lines.append(f"Credits left: {self.credits:g} hours of processing.")
         if self.onetime_credits is not None:
             lines.append(f"  One-time credits: {self.onetime_credits:g} hours.")
         if self.recurring_credits is not None:
@@ -75,12 +78,7 @@ class RemoteProduction:
 
 
 def _number(value: object) -> float | None:
-    if value is None or value == "":
-        return None
-    try:
-        return float(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
-        return None
+    return auphonic.credit_number(value)
 
 
 def parse_account(data: dict[str, object]) -> AccountDetails:
@@ -91,7 +89,7 @@ def parse_account(data: dict[str, object]) -> AccountDetails:
     return AccountDetails(
         username=str(user.get("username", "") or ""),
         email=str(user.get("email", "") or ""),
-        credits=_number(user.get("credits")) or 0.0,
+        credits=_number(user.get("credits")),
         onetime_credits=_number(user.get("onetime_credits")),
         recurring_credits=_number(user.get("recurring_credits")),
         recharge_hours=_number(user.get("recharge_recurring_credits")),
@@ -107,18 +105,12 @@ def account_details(token: str) -> AccountDetails:
 def credit_balance(token: str) -> float | None:
     """Credits left in hours, or ``None`` when Auphonic does not say.
 
-    Unlike ``auphonic.account_info`` (which shows ``0`` for a missing field), an
-    absent or unreadable balance is *unknown*: the credit gate must never
+    An absent or unreadable balance is *unknown*: the credit gate must never
     treat "not supplied" as "none left".
     """
     user = auphonic._json(f"{API_BASE}/user.json", token).get("data")
     value = user.get("credits") if isinstance(user, dict) else None
-    if value is None or isinstance(value, bool) or value == "":
-        return None
-    try:
-        return float(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
-        return None
+    return auphonic.credit_number(value)
 
 
 def parse_productions(data: dict[str, object]) -> list[RemoteProduction]:
@@ -133,10 +125,7 @@ def parse_productions(data: dict[str, object]) -> list[RemoteProduction]:
             continue  # never a production id QUILL would put in a URL
         metadata = row.get("metadata")
         title = str(metadata.get("title", "") or "") if isinstance(metadata, dict) else ""
-        try:
-            status = int(row.get("status", -1))  # type: ignore[call-overload]
-        except (TypeError, ValueError):
-            status = -1
+        status = auphonic.status_number(row.get("status"))
         found.append(
             RemoteProduction(
                 uuid=uuid,

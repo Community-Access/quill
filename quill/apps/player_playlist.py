@@ -24,14 +24,18 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.apps.player_playlist_arrangement import PlayerPlaylistArrangementMixin
+from quill.core.arrange_presentation import ViewCollection
 from quill.core.media.player_playlist import (
     PlaylistUndo,
     add_items,
+    arrangement_indices,
     follow_order,
     item_path,
     move_rows,
     place_words,
     randomised,
+    remap_views,
     remove_rows,
     sort_items,
     track_item,
@@ -71,7 +75,7 @@ def folder_files(folder: Path) -> list[Path]:
     return sorted(files, key=lambda p: natural_key(p.name))
 
 
-class PlayerPlaylistMixin:
+class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     """The Playlist list: building it, keeping it current, and its edits."""
 
     frame: Any
@@ -90,11 +94,13 @@ class PlayerPlaylistMixin:
         from quill.ui.media.playlist_view import PlaylistView
 
         self._playlist_undo = PlaylistUndo()
+        self._playlist_views = ViewCollection()
+        self._playlist_visible = []
         self._lengths: dict[str, int] = {}
         self._played: set[str] = set()
         view = PlaylistView(parent)
         view.SetMinSize(dip_size(parent, -1, 110))
-        view.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self._play_row(e.GetIndex()))
+        view.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self._play_display_row(e.GetIndex()))
         view.Bind(wx.EVT_CONTEXT_MENU, self._on_playlist_context_menu)
         self._playlist_view = view
         sizer.Add(view, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
@@ -131,6 +137,8 @@ class PlayerPlaylistMixin:
     def _replace_playlist(self, items: list, *, whole_book: bool, current: int = 0) -> None:
         """A new Playlist (Open File, Open Location, Open Playlist)."""
         self._playlist = list(items)
+        self._playlist_arrangement_path = None
+        self._playlist_views = ViewCollection()
         self._playlist_index = current if items else -1
         self._whole_book = whole_book
         self._playlist_undo = PlaylistUndo()
@@ -144,6 +152,10 @@ class PlayerPlaylistMixin:
         queue = self._play_queue()
         queue.order = follow_order(old, items, queue.order)
         self._playlist = list(items)
+        self._playlist_views = remap_views(
+            getattr(self, "_playlist_views", ViewCollection()),
+            {str(id(item)): str(id(item)) for item in items},
+        )
         self._playlist_index = current
         queue.follow(range(len(self._playlist)))
         self._whole_book = False  # an edited list is the listener's, not a book's
@@ -171,18 +183,28 @@ class PlayerPlaylistMixin:
             length = self._player.length_ms()
             if length > 0:
                 self._lengths[current_path] = length
+        arrangement = getattr(self, "_playlist_views", ViewCollection()).active
+        self._playlist_visible = arrangement_indices(
+            self._playlist, arrangement.presentation, show_hidden=arrangement.show_hidden
+        )
         rows = []
-        for row, item in enumerate(self._playlist):
+        for row in self._playlist_visible:
+            item = self._playlist[row]
             path = item_path(item)
             length = self._lengths.get(path, 0)
             rows.append((
-                item[0],
+                arrangement.label(str(id(item)), item[0]),
                 format_duration(length) if length else "",
                 self._row_status(row, path),
             ))
         view.show_rows(rows)
 
     # -- playing a row ----------------------------------------------------
+
+    def _play_display_row(self, row: int) -> None:
+        visible = self._playlist_visible
+        if 0 <= row < len(visible):
+            self._play_row(visible[row])
 
     def _play_row(self, row: int) -> None:
         """Enter on a row: play it from its start."""
@@ -207,7 +229,7 @@ class PlayerPlaylistMixin:
         if current >= 0 and after is not None and current > after:
             current += len(new)
         self._edit_playlist(items, current, what)
-        self._playlist_view.select_rows(rows)
+        self._select_playlist_rows(rows)
         count = len(new)
         self._announce(
             f"Added {count} {'item' if count == 1 else 'items'}, {place_words(items, rows)}"
@@ -248,7 +270,14 @@ class PlayerPlaylistMixin:
 
     def _selected_rows(self) -> list[int]:
         view = self._playlist_view
-        return view.selected_rows() if view is not None else []
+        if view is None:
+            return []
+        visible = getattr(self, "_playlist_visible", list(range(len(self._playlist))))
+        return sorted(visible[row] for row in view.selected_rows() if 0 <= row < len(visible))
+
+    def _select_playlist_rows(self, rows: list[int]) -> None:
+        visible = getattr(self, "_playlist_visible", list(range(len(self._playlist))))
+        self._playlist_view.select_rows([i for i, real in enumerate(visible) if real in rows])
 
     def _on_playlist_remove(self, _event: Any = None) -> None:
         """Delete: off the playlist; the file itself is never touched."""
@@ -260,13 +289,16 @@ class PlayerPlaylistMixin:
         items, current = remove_rows(self._playlist, rows, self._playlist_index)
         self._edit_playlist(items, current, f"remove of {names}")
         if items:
-            self._playlist_view.select_rows([min(rows[0], len(items) - 1)])
+            self._select_playlist_rows([min(rows[0], len(items) - 1)])
         self._announce(f"Removed {names}. Ctrl+Z puts it back.")
 
     def _move_selection(self, delta: int) -> None:
         rows = self._selected_rows()
         if not rows:
             self._announce("Nothing is selected in the playlist.")
+            return
+        if getattr(self, "_playlist_views", ViewCollection()).active.presentation.write():
+            self._announce("Clear pins and restore hidden items before changing playback order.")
             return
         moved = move_rows(self._playlist, rows, delta)
         if moved is None:
@@ -280,9 +312,32 @@ class PlayerPlaylistMixin:
         )
         current = next((row for row, item in enumerate(items) if item is playing), -1)
         self._edit_playlist(items, current, f"move of {self._playlist[rows[0]][0]}")
-        self._playlist_view.select_rows(new_rows)
+        self._select_playlist_rows(new_rows)
         # The reader reads the focused row's title; this says only where it went.
         self._announce(place_words(items, new_rows))
+
+    def _on_playlist_move_position(self, _event: Any = None) -> None:
+        from quill.ui.media.arrange_position import choose_position
+
+        rows = self._selected_rows()
+        if len(rows) != 1:
+            self._announce("Select just one playlist item.")
+            return
+        if getattr(self, "_playlist_views", ViewCollection()).active.presentation.write():
+            self._announce("Clear pins and restore hidden items before changing playback order.")
+            return
+        row = rows[0]
+        before = tuple(id(item) for item in self._playlist)
+        position = choose_position(self.frame, self._playlist[row][0], row + 1, len(before))
+        if position is None:
+            return
+        if before != tuple(id(item) for item in self._playlist) or rows != self._selected_rows():
+            self._announce("The playlist changed. Choose the item again.")
+            return
+        if position == row + 1:
+            self._announce(f"Already {position} of {len(before)}.")
+            return
+        self._move_selection(position - row - 1)
 
     def _on_playlist_move_up(self, _event: Any = None) -> None:
         self._move_selection(-1)
@@ -303,7 +358,7 @@ class PlayerPlaylistMixin:
         # or Alt+Up acts on what the listener chose, not on what moved under it.
         rows = [row for row, item in enumerate(items) if any(item is c for c in chosen)]
         if rows:
-            self._playlist_view.select_rows(rows)
+            self._select_playlist_rows(rows)
         self._announce(f"{said}. Ctrl+Z puts the order back.")
 
     def _on_playlist_sort(self, key: str) -> None:
@@ -341,23 +396,41 @@ class PlayerPlaylistMixin:
         queue.follow(range(len(items)))
         self._refresh_playlist()
         if items:  # a rebuilt list has no focused row; give it one to stand on
-            self._playlist_view.select_rows([current if 0 <= current < len(items) else 0])
+            self._select_playlist_rows([current if 0 <= current < len(items) else 0])
         self._announce(said)
 
     def _on_playlist_select_all(self) -> None:
         self._playlist_view.select_all()
-        count = len(self._playlist)
+        count = len(self._playlist_visible)
         self._announce(f"{count} selected")
 
     # -- the Book Library (Alt+L): a LibriVox book is a Playlist of sections
 
     def _on_open_library(self, _event: Any = None) -> None:
+        import json
+
         import wx
 
         from quill.core.media import librivox
         from quill.ui.media.library_dialog import LibraryDialog
+        from quill.ui.media.output_device_apps import (
+            MEDIA_PLAYER_PREFS,
+            read_device_pref,
+            save_device_pref,
+        )
 
-        dialog = LibraryDialog(self.frame, search_fn=lambda q: librivox.search(q))
+        try:
+            raw = json.loads(read_device_pref(MEDIA_PLAYER_PREFS, "librivox_views") or "{}")
+        except (TypeError, ValueError):
+            raw = {}
+        dialog = LibraryDialog(
+            self.frame,
+            search_fn=lambda q: librivox.search(q),
+            views=ViewCollection.read(raw),
+            save_views=lambda views: save_device_pref(
+                MEDIA_PLAYER_PREFS, "librivox_views", json.dumps(views.write())
+            ),
+        )
         try:
             if self._show_modal_dialog(dialog, "Book Library") == wx.ID_OK:
                 book = dialog.selected_book()
@@ -410,6 +483,7 @@ class PlayerPlaylistMixin:
             self._announce(f"{path.name} has nothing this player can play.")
             return
         self._replace_playlist(read.items, whole_book=False, current=-1)
+        self._remember_playlist_source(path)
         self._play_row(0)
         skipped = (
             f" Left out {read.skipped} that could not be found or played." if read.skipped else ""
@@ -457,13 +531,17 @@ class PlayerPlaylistMixin:
             ("&Play\tEnter", lambda: self._play_row(rows[0])),
             ("File &Info...\tAlt+3", self._on_row_file_info),
             ("Show in &Folder", lambda: self._show_row_in_folder(rows[0])),
+            ("Move to &Position...", self._on_playlist_move_position),
+            ("Pin or Unpin in &View", lambda: self._toggle_playlist_arrangement(True)),
+            ("Hide or Restore in View", lambda: self._toggle_playlist_arrangement(False)),
+            ("Item Display Name...", self._on_playlist_display_name),
             ("&Remove from Playlist\tDelete", self._on_playlist_remove),
         )
         for label, handler in entries:
             item = menu.Append(wx.ID_ANY, label)
             menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), item)
         # At the row, not the mouse: the Applications key has no pointer.
-        rect = self._playlist_view.GetItemRect(rows[0])
+        rect = self._playlist_view.GetItemRect(self._playlist_visible.index(rows[0]))
         self._playlist_view.PopupMenu(menu, rect.GetBottomLeft())
         menu.Destroy()
 

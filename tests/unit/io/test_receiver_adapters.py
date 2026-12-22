@@ -123,8 +123,16 @@ def test_openwebrx_adapter_starts_where_the_receiver_starts_and_tunes_inside_its
             state = adapter.tune(receiver, prepared, TuneRequest(D("7.1"), "usb"))
             assert state.mode == "usb" and state.signal_unit == "dB"
             assert fake.params["mod"] == "usb" and fake.params["offset_freq"] == -50_000
-            with pytest.raises(ReceiverRefused, match="outside what this receiver is streaming"):
+            with pytest.raises(
+                ReceiverRefused, match="outside what this receiver is streaming"
+            ) as exc:
                 adapter.tune(receiver, prepared, TuneRequest(D("14.2"), "am"))
+            assert "Open Receiver Website" in str(exc.value)
+            assert "operator permits" in str(exc.value)
+            assert not any(
+                isinstance(message, dict) and message.get("type") == "selectprofile"
+                for message in fake.messages
+            )
         finally:
             prepared.release()
         assert fake.wait_closed()
@@ -137,7 +145,7 @@ def test_openwebrx_adapter_starts_where_the_receiver_starts_and_tunes_inside_its
     [
         ({"refuse": "full"}, "full or busy"),
         ({"refuse": "nosdr"}, "no radio available"),
-        ({"compression": "adpcm"}, "compressed audio"),
+        ({"compression": "unsupported"}, "compressed audio"),
     ],
 )
 def test_openwebrx_refusals_are_plain_reasons_and_free_the_slot(kwargs, words):
@@ -152,10 +160,11 @@ def test_openwebrx_refusals_are_plain_reasons_and_free_the_slot(kwargs, words):
         fake.stop()
 
 
-def test_openwebrx_audio_is_a_streaming_wav_through_the_relay():
+@pytest.mark.parametrize("compression", ["none", "adpcm"])
+def test_openwebrx_audio_is_a_streaming_wav_through_the_relay(compression):
     import httpx
 
-    fake = FakeOpenWebRx()
+    fake = FakeOpenWebRx(compression=compression)
     address = fake.start()
     try:
         adapter = adapter_for(ReceiverType.OPENWEBRX)

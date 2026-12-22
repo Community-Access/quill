@@ -44,6 +44,10 @@ from quill.core.windows_dictation.surface_help import PROGRESS_PREFIX_PURPOSES
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    "Move to Position": (
+        "Move the selected row to the top, bottom, or a numbered position. "
+        "Escape leaves the order unchanged."
+    ),
     # -- the windows -------------------------------------------------------------
     "Quill Radio": (
         "The main window: your favorite stations as a folder tree you play "
@@ -55,10 +59,12 @@ PURPOSES: dict[str, str] = {
     "Radio Receivers": (
         "Browse remote radio receivers by place, country, call sign or name, "
         "and see how each can be reached. Nothing plays until you ask: Listen "
-        "plays an FM-DX or KiwiSDR receiver inside Radio after you confirm the "
+        "plays an FM-DX, KiwiSDR or OpenWebRX receiver inside Radio after you confirm the "
         "connection, and Up and Down in the Frequency box then tune it. Preview reviews a "
         "tuning change without touching the audio, Apply makes it, and Save "
-        "Preset keeps a frequency, mode and filter for that receiver."
+        "Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, "
+        "Open Receiver Website lets you choose a different profile if its operator allows it; "
+        "changing the profile may interrupt other listeners. Return to Radio and reconnect."
     ),
     "Connect to Receiver": (
         "A question before Radio first connects to a remote receiver. It says "

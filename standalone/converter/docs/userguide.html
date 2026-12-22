@@ -1642,15 +1642,37 @@ Foreground, Background, Ducking background, Unchanged), <strong>Track
 gain</strong>, <strong>Background gain</strong> and <strong>Ducking fade
 time</strong> (for background and ducking tracks only),
 <strong>Compression</strong>, <strong>Leveler strength</strong>,
-<strong>Denoising</strong>, <strong>Speech or music</strong>,
-<strong>Pan</strong> and <strong>Start offset in seconds</strong>. Every
-choice begins with <strong>Not chosen</strong>, which sends nothing and
-leaves the preset or Auphonic to decide. When more than one track is
-selected, the window shows the values of the first one selected, and
-<strong>only the settings you change are applied to all of the selected
-tracks</strong>. A setting you leave alone keeps each track’s own value,
-so editing three tracks at once never flattens two of them to the first
-one’s.</li>
+<strong>Noise method</strong>, <strong>Voice filtering</strong>,
+<strong>Filtering method</strong>, <strong>Noise reduction
+amount</strong>, <strong>Breath reduction</strong>, <strong>Hum
+frequency</strong> and <strong>Hum reduction amount</strong>,
+<strong>Loop and trim</strong>, <strong>Keep start offset when
+syncing</strong>, <strong>Speech or music</strong>, <strong>Pan</strong>
+and <strong>Start offset in seconds</strong>. The advanced choices are
+validated against the surrounding settings; for example, breath
+reduction requires a compatible noise method. Studio Voice (beta)
+remains available through Presets and Audition with its separate
+consent. Every choice begins with <strong>Not chosen</strong>, which
+sends nothing and leaves the preset or Auphonic to decide. When more
+than one track is selected, the window shows the values of the first one
+selected, and <strong>only the settings you change are applied to all of
+the selected tracks</strong>. A setting you leave alone keeps each
+track’s own value, so editing three tracks at once never flattens two of
+them to the first one’s.</li>
+<li><strong>Split Channels…</strong> (Alt+H). Select one multichannel
+source track, then choose Split Channels. The local splitter accepts a
+single audio stream with 2 to 32 channels, writing separate mono WAVs in
+a new folder beside the source. Stop discards unfinished files.
+<strong>Add Files to Mix</strong> adds the completed files as new tracks
+in channel order; the original remains in the mix until you remove it.
+Nothing is uploaded or overwritten.</li>
+<li><strong>Preview Selected Tracks…</strong> (Alt+P). Select one track
+to hear it alone, or several to hear together and mute the others.
+<strong>Play</strong> prepares up to fifteen seconds of local sound with
+the selected gain, pan and approximate local effects.
+<strong>Stop</strong> ends preparation or playback. Nothing is sent or
+retained, and no source is changed. This does not reproduce Auphonic
+processing, start offsets, sync, ducking or final mix loudness.</li>
 <li><strong>Final Mix Settings…</strong> (Alt+M). What belongs to the
 whole mix: <strong>Even out the levels</strong>, <strong>Normalize
 loudness</strong>, <strong>Loudness measurement</strong> (program,

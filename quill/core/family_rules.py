@@ -1,4 +1,4 @@
-"""The eleven rules QUILL and QUILL Lite are held to, and where they came from.
+"""The twelve rules QUILL and QUILL Lite are held to, and where they came from.
 
 These were the plan of record for the 2026-09 parity program (`bad.md`, now
 closed). They live here because the program is over and the rules are not: code
@@ -114,6 +114,14 @@ FAMILY_RULES: tuple[FamilyRule, ...] = (
         "A divergence with a reason beside it is a decision. A divergence "
         "without one is a bug that has been there long enough to look "
         "deliberate.",
+    ),
+    FamilyRule(
+        12,
+        "Every new announcement names its tier (needs you, worth knowing, "
+        "routine) and how often it may fire in one turn.",
+        "A long task can drown important decisions in routine tool chatter. "
+        "Keep routine steps in readable details, announce each distinct problem "
+        "once and leave focus where the person put it.",
     ),
 )
 

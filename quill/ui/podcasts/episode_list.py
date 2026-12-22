@@ -24,6 +24,7 @@ from typing import Any
 
 from quill.core.podcasts import arrangements
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
+from quill.ui.podcasts.episode_list_speech import CastEpisodeListSpeechMixin
 
 __all__ = ["CastEpisodeListMixin", "PODCAST_COLUMNS", "NOTICE_COLUMNS"]
 
@@ -52,7 +53,7 @@ def _layout(columns: Any) -> list[tuple[str, str, int]]:
     return [(c.id, c.label, int(getattr(c, "width", 0) or 0)) for c in columns]
 
 
-class CastEpisodeListMixin:
+class CastEpisodeListMixin(CastEpisodeListSpeechMixin):
     """The one list in the content pane, and the names the Manager code expects."""
 
     # -- the Manager-shaped surface ------------------------------------------- #
@@ -182,6 +183,10 @@ class CastEpisodeListMixin:
         # is the list's accessible name on wxMSW ("Inbox (6)").
         self._list_heading = wx.StaticText(parent, label="Places")
         self._episodes = virtual_report_list(wx, parent, self._list_cell_text)
+        from quill.ui.podcasts.spoken_episode_rows import attach
+
+        self._cast_speech_supported = attach(wx, self._episodes, self._spoken_episode)
+
         self._episodes.SetHelpText(
             "The episodes (or podcasts) of the place you chose, one per row, read "
             "column by column. Enter plays an episode or opens a podcast; Space "
@@ -213,51 +218,7 @@ class CastEpisodeListMixin:
     def _list_cell_text(self, row: int, column: int) -> str:
         if not (0 <= row < len(self._list_rows) and 0 <= column < len(self._list_columns)):
             return ""
-        values = self._list_cell_cache.get(row)
-        if values is None:
-            if self._list_kind == "episodes":
-                episode = self._current_episodes[row]
-                show = self._show_for_selected_episode(row)
-                values = (
-                    self._episode_row_values(episode, show)  # type: ignore[attr-defined]
-                    if self._list_rows[row][0] == "episode"
-                    else {"title": episode.title}
-                )
-            elif self._list_kind == "podcasts":
-                from quill.ui.podcasts.favorite_lists import cells
-
-                values = cells(self, row)
-            elif self._list_kind == "playlists":
-                playlist = self._list_items[row]
-                counts = getattr(self, "_cast_playlist_counts", {})
-                if playlist.id in counts:
-                    count: Any = counts[playlist.id]
-                elif self._podcast_library_is_large():  # type: ignore[attr-defined]
-                    count = "Checking..."
-                else:
-                    from quill.core.podcasts.playlists import resolve_playlist
-
-                    count = len(resolve_playlist(self._library, playlist))
-                values = {
-                    "title": playlist.name,
-                    "kind": "Smart" if playlist.kind == "smart" else "By hand",
-                    "count": str(count),
-                }
-            else:
-                from quill.ui.notification_center import _ago
-
-                notice = self._list_items[row]
-                title = str(getattr(notice, "title", "") or "")
-                body = str(getattr(notice, "body", "") or "")
-                values = {
-                    "title": f"{title} -- {body}" if body else title,
-                    "when": _ago(str(getattr(notice, "timestamp", "") or "")),
-                    "state": "New" if not getattr(notice, "read", True) else "",
-                }
-            if ":".join(self._list_rows[row]) in getattr(self, "_list_pins", ()):
-                first = self._list_columns[0].id
-                values = {**values, first: f"{values.get(first, '')}, pinned"}
-            self._list_cell_cache[row] = values
+        values = self._row_values(row)
         return str(values.get(self._list_columns[column].id, ""))
 
     def _set_arrange_scope(self, scope: str) -> None:
@@ -271,10 +232,19 @@ class CastEpisodeListMixin:
 
     def _apply_list_columns(self, kind: str) -> None:
         from quill.core.media.list_columns import ColumnDef
-        from quill.ui.media.list_columns_view import build_columns, columns_for
+        from quill.ui.media.list_columns_view import build_columns, layouts_for
 
         if kind == "episodes":
-            self._episode_columns = columns_for("cast", "cast.episodes")
+            from quill.core.podcasts.place_views import columns as place_columns
+            from quill.core.podcasts.place_views import speech_layout, state
+
+            scope = getattr(self, "_current_place", "")
+            self._cast_view_preferences = state(self._library, scope)
+            self._cast_speech_layout = speech_layout(self._library, scope)
+
+            self._episode_columns = place_columns(
+                self._library, getattr(self, "_current_place", ""), layouts_for("cast")
+            ).columns("cast.episodes")
             columns = self._episode_columns
         else:
             spec = {"podcasts": PODCAST_COLUMNS, "playlists": PLAYLIST_COLUMNS}.get(
@@ -305,8 +275,7 @@ class CastEpisodeListMixin:
         """One podcast's episodes, as the Manager filled them."""
         from quill.core.podcasts.sorting import sort_episodes
 
-        if self._list_kind != "episodes":
-            self._apply_list_columns("episodes")
+        self._apply_list_columns("episodes")
         # No DeleteAllItems: the rows are virtual, so a new count is all a
         # refill needs, and emptying the list first threw away the reader's
         # row and the scroll position with it (FUX-06).
@@ -399,8 +368,7 @@ class CastEpisodeListMixin:
         from quill.core.podcasts.filtering import filter_episodes
 
         del view_label
-        if self._list_kind != "episodes":
-            self._apply_list_columns("episodes")
+        self._apply_list_columns("episodes")
         mode = self._episode_show_filter()
         if not prepared and mode != "all":
             from quill.core.podcasts.finish_window import window_for
@@ -414,7 +382,16 @@ class CastEpisodeListMixin:
         if scope not in arrangements.PAIRS or getattr(self, "_place_opened_playlist_id", ""):
             scope = ""
         if not prepared:
-            pairs = arrangements.pairs_for_place(self._library, scope, pairs, limit=_MAX_ROWS)
+            pairs = arrangements.pairs_for_place(
+                self._library,
+                scope,
+                pairs,
+                limit=_MAX_ROWS,
+                view_scope=getattr(self, "_current_place", ""),
+            )
+        from quill.core.podcasts.archive_arrange import pairs as visible_pairs
+
+        pairs = list(visible_pairs(self._library, getattr(self, "_current_place", ""), pairs))
         shown = pairs[:_MAX_ROWS]
         lead = list(lead_rows or [])
         yield  # the list keeps its rows until the new count lands (FUX-06)

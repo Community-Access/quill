@@ -455,8 +455,11 @@ class AuphonicDialog(wx.Dialog):
         self._presets = list(presets or [])
         self._fill_presets(self._presets, wanted)
         user = getattr(info, "username", "") or "(no name)"
-        credits = float(getattr(info, "credits", 0.0) or 0.0)
-        self._account = f"account {user}, {credits:g} credit hours left"
+        credits = getattr(info, "credits", None)
+        balance = (
+            "remaining credits unknown" if credits is None else f"{credits:g} credit hours left"
+        )
+        self._account = f"account {user}, {balance}"
         count = len(self._presets)
         gone = wanted and wanted not in self._preset_ids
         missing = (wanted_label or wanted) if gone else ""

@@ -12,6 +12,7 @@ import wx
 
 from quill.apps import radio_audio_menu, radio_go_to, radio_playback_extras, radio_timeshift_menu
 from quill.apps.radio_command_key import append_command_key_rows
+from quill.apps.radio_favorites_view_menu import append_favorites_view
 from quill.apps.radio_receiver_menu import append_receiver_item
 from quill.ui.menu_lifetime import rebuilt_menu_bar
 from quill.ui.radio.radio_ai_host import RadioAiMixin
@@ -34,7 +35,6 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         )
 
         menu_bar = wx.MenuBar()
-
         station_menu = wx.Menu()
         browse_id, search_id, add_id, find_id = (
             wx.NewIdRef(),
@@ -463,8 +463,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
             wx.EVT_MENU, lambda _e: self._toggle_show_status_bar(), id=self._status_bar_item_id
         )
         view_menu.AppendSeparator()
-        # Sort Favorites: the same setting Preferences carries, surfaced here as
-        # radio items so it is one keystroke away and its current value is visible.
+        # Sort Favorites mirrors Preferences as radio items with a visible current value.
         sort_menu = wx.Menu()
         self._sort_item_ids = [wx.NewIdRef() for _ in _FAVORITES_SORT_VALUES]
         # F-keys, not digits (2026-08-17): Ctrl+Alt+Shift+4/5/6 are the
@@ -488,6 +487,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
                 wx.EVT_MENU, lambda _e, v=value: self._set_favorites_sort(v), id=item_id
             )
         view_menu.AppendSubMenu(sort_menu, "Sort &Favorites")
+        append_favorites_view(self, view_menu)
         expand_id, collapse_id = wx.NewIdRef(), wx.NewIdRef()
         view_menu.Append(expand_id, "&Expand All Folders\tCtrl+Alt+E")
         view_menu.Append(collapse_id, "&Collapse All Folders\tCtrl+Alt+Shift+E")

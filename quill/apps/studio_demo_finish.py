@@ -53,6 +53,19 @@ class StudioDemoFinishMixin:
             del self._demo_sounds_were_muted
         self._demo_protect(False)
 
+    def _demo_start_failed(self, recorder, lock, error: Exception) -> None:
+        message = f"Recording could not start: {error}"
+        try:
+            self._demo_cleanup(recorder)
+            recorder.discard()
+        except Exception as cleanup_error:  # noqa: BLE001 - preserve the start failure
+            message += f". Cleanup did not finish: {cleanup_error}"
+        finally:
+            # Only a running recording owns the lock past the start callback.
+            self._demo_lock = None
+            self._release_demo_microphone(lock)
+        self._announce(message)
+
     def stop_demonstration(self, reason: str = "") -> None:
         recorder = getattr(self, "_demo", None)
         if recorder is None:

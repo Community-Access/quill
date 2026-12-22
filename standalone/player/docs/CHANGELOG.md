@@ -10,6 +10,16 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Move to Position (2026-12-22)
+
+The Playlist offers Move to Position: top, bottom or a number. Cancel leaves it in place.
+
+### Playlist presentation (2026-12-22)
+
+- Pin and hide rows in the playlist view without changing playback or export order. Reveal hidden items from the Playlist menu.
+- Named presentation views and display names survive reopening exact local playlists or books with distinct tracks; streams and ambiguous duplicates remain session-only.
+- Standalone Book Library results support pin/hide/reveal, personal labels, named views and explicit Apply View Changes.
+
 ### QUILL Player 2.0: the Deck, the Playlist and the Winamp keys (2026-12-15)
 
 Version 2.0.0, build 1. Quill Media Player is now **QUILL Player**. Your

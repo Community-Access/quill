@@ -146,7 +146,9 @@ class CastPlacesMixin:
         finishes, and hiding it would make following something look like it had
         failed.
         """
-        shows = list(self._podcast_library.shows)
+        from quill.core.podcasts.archive_arrange import projection
+
+        shows = list(projection(self._podcast_library, "podcasts").shows)
         if not getattr(self._podcast_history, "hide_caught_up", False):
             return shows
         kept = []

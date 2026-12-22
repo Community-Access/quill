@@ -340,9 +340,12 @@ def count(library: PodcastLibrary, place_id: str, *, unread_notices: int = 0) ->
         return len(library.playlists)
     if place_id == "downloads":
         return sum(1 for show_ in library.shows for ep in show_.episodes if ep.downloaded_path)
+    from quill.core.podcasts.archive_arrange import pairs as visible_pairs
     from quill.core.podcasts.virtual_views import iter_virtual_view_pairs
 
-    return sum(1 for _pair in iter_virtual_view_pairs(library, place_id))
+    return sum(
+        1 for _pair in visible_pairs(library, place_id, iter_virtual_view_pairs(library, place_id))
+    )
 
 
 def empty_state(library: PodcastLibrary, place_id: str) -> str:

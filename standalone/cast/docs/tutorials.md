@@ -114,7 +114,8 @@ Everything in Cast happens in one window, and the Places list is its map. You wi
    - Keys: Alt+Up, Alt+Down, Alt+Shift+Up, Alt+Shift+Down, Ctrl+X, Ctrl+V, Escape, Delete, F2
    - You should hear: The name and new position of the place you moved.
 
-6. **Arrange them all at once.** View, Places opens a window where you can move, hide, show and rename every place, and Reset to Default puts it all back. This is also where you show Recently Expired, which starts hidden.
+6. **Reset just one change.** Open Arrange > What Have I Changed?, select a pin, hidden row or name, then confirm. The other changes stay put. A named saved layout can be removed separately.
+7. **Arrange them all at once.** View, Places opens a window where you can move, hide, show and rename every place, and Reset to Default puts it all back. This is also where you show Recently Expired, which starts hidden.
    - Keys: Ctrl+Shift+G
    - You should hear: The Places window, with your places in order.
 
@@ -954,6 +955,40 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
 5. **Keep a row at the top.** Choose a podcast, folder, episode, playlist, place or Personal Audio recording. In Arrange, choose Pin to Top. Use Alt+Up or Alt+Down to move it among other pinned rows. Press Alt+Shift+End again to unpin it. Ctrl+Z undoes an arrangement in this list. To protect files from automatic cleanup, use Keep downloads under Storage in Settings for This Podcast.
    - Keys: Alt+Shift+End, Ctrl+Z
    - You should hear: The word pinned in the row, including after a change of sort.
+
+Save this arrangement as Morning via View, Arrange, Save Layout. Change a
+place's column order and save another layout as Evening. Switch back to Morning;
+its saved columns return. Export Morning to a JSON file, import it under a
+new name, then switch to the imported layout. Your subscriptions remain intact.
+
+Try your personal commands next. View, My Commands, Edit My Commands opens the
+ordered list. Add two harmless navigation commands, move the second earlier and
+confirm. Open My Commands and verify the order. On a podcast row, open Shift+F10,
+Arrange, Pin Context Command; choose a relevant navigation command. Check it is
+first in that row menu, then clear the pins. Save a layout to keep your chosen
+menu order and pins.
+
+In a test library, archive one followed podcast from Arrange, then find it by
+search and restore it from Restore Archived Podcast. On New Episodes hide a
+podcast; Show or Hide Hidden Rows reports the count, and Restore Hidden Row
+removes the hiding rule. Your episodes and subscription are still present.
+
+Before continuing, personalize Downloads:
+
+1. Open Downloads. Open View, Arrange, Place View Details. Choose Title A to Z,
+   group by publication day, and turn Announce counts off. Choose long dates and
+   length in words. Confirm. Arrow across the rows and check the dates and lengths.
+2. Open New Episodes. Its own view has not changed. Go back to Downloads. Open Go To
+   and check the count preference. Turn positions off in Place View Details; an
+   Arrange move and Go To omit the position number, but the keys still work.
+3. Open Place Columns and move Podcast earlier. Listen to the sample. Escape leaves
+   the prior columns. Open Place Row Speech, choose Date before Title and hide the
+   fields you do not want read. Confirm. The columns remain as they were.
+4. Arrow to the next episode. In a Windows build supporting independent row names,
+   the reader gets the chosen row order, once. Choose Speak in Column Order to
+   return to native column reading. Press F1 in either editor for help.
+5. Restart Cast with the same library. Verify Downloads' settings remain and New
+   Episodes is still unchanged.
 
 6. **Listen from a whole folder.** On a folder's menu, Play All Unplayed queues the newest unplayed episode from each podcast in it and starts playing. Add All to Queue adds every unplayed episode instead.
    - Keys: Shift+F10

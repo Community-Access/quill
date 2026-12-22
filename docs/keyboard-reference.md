@@ -1022,6 +1022,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | F9 | Repeat Last Result | `app.repeat_last_result` |
 | Shift+F9 | Activity... | `app.activity` |
 
+Place-specific Arrange controls are menu-only to avoid stealing existing row and text-input shortcuts. In View > Arrange, or Shift+F10 > Arrange, choose **Place View Details**, **Place Columns**, **Place Row Speech** or **Speak in Column Order**. The named layout, archive/restore, hide/restore, and context-pin commands are also menu-only. View > My Commands is the personal command menu. F1 explains the focused control.
+
 ## Quill Weather (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.

@@ -105,7 +105,7 @@ menus is also a way to learn them.
   (Ctrl+Alt+Shift+Up), Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).
 - **Playlist** (Alt+Y) — Add Files (Insert), Add Folder (Shift+Insert), Remove
-  from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Sort, Randomise
+  from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Move to Position (one selected item; top, bottom or numbered position), Sort, Randomise
   Order (Ctrl+Shift+R), Undo (Ctrl+Z) and Clear Playlist (Ctrl+Shift+Delete).
 - **Navigation** (Alt+N) — Go to Position (Ctrl+G), Back to Where I Was
   (Alt+Left), Previous Chapter (Ctrl+Alt+Left), Next Chapter (Ctrl+Alt+Right),
@@ -153,6 +153,10 @@ closing never loses the last few seconds.
 
 ---
 
+### Personalize Book Library results
+
+In the standalone Book Library window, Search for a title, then choose **Arrange** or use the Results context menu. Pin a book, hide or restore it, give it a personal display name, show hidden results, and save and switch named views. **Apply View Changes** remembers the arrangement for later searches. Cancel without applying leaves saved preferences unchanged. Book titles, authors, availability, and actual playback remain intact; results with ambiguous identities retain their directory order.
+
 ## 3a. The Playlist
 
 The Playlist is the list of what plays, in order. Opening a file makes a
@@ -191,6 +195,12 @@ Changing it:
 
 The Applications key (or Shift+F10) on a row opens a short menu: Play, File
 Info, Show in Folder and Remove.
+
+### Customize the Playlist view
+
+Choose **Pin or Unpin in View** or **Hide or Restore in View** from a selected row's context menu. Pins and hiding affect the view only: they do not change the playing order or remove tracks from the saved playlist. Enter still plays the exact selected track. Use **Playlist > Show or Hide Hidden Items** to restore even an entirely hidden list.
+
+Clear pins and restore hidden items before moving rows within the actual playback order, then use **Playlist > Move to Position**. Choose **Item Display Name** in the row menu to change the spoken label in the current view. Use **Playlist > Save View**, **Switch View**, and **Reset View** to name, restore, or clear the active presentation. Reset retains saved views. When opening the exact saved local playlist or local book with distinct track identities, names and views are remembered; streams, repeated tracks, and changed or unsaved playlists remain session-only. Saving an M3U8 includes the normal playlist, not its view preferences.
 
 ### The play order: Shuffle, Repeat and Stop After Current
 

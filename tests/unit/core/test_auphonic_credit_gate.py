@@ -218,3 +218,17 @@ def test_credit_balance_tells_missing_from_zero(auphonic_fake: FakeAuphonic) -> 
     auphonic_fake.malformed.add(r"/user\.json")
     with pytest.raises(auphonic.AuphonicError):
         credit_balance("tok")
+
+
+@pytest.mark.parametrize("duration", [float("inf"), float("-inf"), float("nan")])
+def test_invalid_media_duration_is_unknown(duration) -> None:
+    assert estimate_seconds([duration], multitrack=True) is None
+    assert billed_seconds(duration) == MINIMUM_SECONDS
+    assert check_credit(0.0, duration).enough is False
+
+
+@pytest.mark.parametrize("balance", [float("inf"), float("-inf"), float("nan")])
+def test_nonfinite_balance_is_unknown(balance) -> None:
+    result = check_credit(balance, 300.0)
+    assert result.enough and result.balance_hours is None
+    assert "did not say" in result.message

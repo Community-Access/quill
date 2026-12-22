@@ -3040,6 +3040,12 @@ This looks at one page; it is not a web search. If you type something that is
 not an address, such as "jazz", the directories are searched as usual. An
 address with no stream on it gets "Nothing found on that website."
 
+### Arrange station directory results
+
+From a folder of already loaded stations in Browse Stations, use **Browse > Arrange Stations** or the context menu. This shares station-result preferences with Search Stations, whose **Arrange Stations** button is also reachable when every result is hidden. Pin or unpin, hide or restore, reveal hidden stations, choose a display name, save or switch named views, or reset the current view. Directory station IDs are used privately; names and stream addresses do not change.
+
+Only loaded station-only folders with unique, playable identities are arranged. Folders containing subfolders, menu actions or unresolved station identities retain their directory order so navigation and lazy loading cannot be disrupted. The Favorites tree uses its own presentation state. Existing Source filters, column chooser, and sorting remain independent from named station views.
+
 ### Search Stations
 
 **Station > Search Stations...** (Ctrl+F) opens a search with separate fields
@@ -3760,11 +3766,16 @@ itself starts, and the dial is limited to that slice. If you type a frequency
 outside it, Radio says what the slice is, for example "That frequency is outside
 what this receiver is streaming now, 7.1 to 7.3 megahertz," and sends nothing;
 Radio never switches the receiver's profile, because that would change what every
-other listener hears. The modes are AM, USB, LSB, CW and narrow FM, and the
+other listener hears. Select the receiver in **Radio Receivers**, then choose
+**Open Receiver Website**. If the site offers profile controls and the
+operator allows you to change them, choose the desired profile there. Return to
+Radio, stop the old receiver session, and choose Listen again to read the new
+band. Radio does not open a browser or change a profile automatically.
+The modes are AM, USB, LSB, CW and narrow FM, and the
 signal figure is in dB on the receiver's own scale, not dBm, so it is not
 comparable with a Kiwi's. A full receiver, a receiver with no radio attached, or
-one that sends compressed audio Radio cannot play each get one plain sentence and
-nothing plays. This was written against OpenWebRX's public source and a built-in
+one that sends unsupported compressed audio each get one plain sentence and
+nothing plays. Radio also supports synchronized IMA ADPCM compressed audio. This was written against OpenWebRX's public source and a built-in
 test receiver, and has not been checked against a live one.
 
 **WebSDR.** Radio cannot play WebSDR receivers, because the WebSDR audio
@@ -3784,6 +3795,12 @@ uses the connection you already have: it opens no other connection and sends one
 tune every two seconds at most. **Stop Scan** (Ctrl+Alt+Shift+5), or any tuning
 key you press, ends it. It never scans an FM-DX receiver, because an FM-DX tuner
 is shared by everyone listening.
+
+**Scan Band.** In the same Receiver Dial submenu, choose Scan Band to move
+upward from the current frequency using the current mode's tuning step, with
+the same two-second dwell and 32-position cap. It never wraps at a band edge.
+If no strong signal is found, choose Scan Band again to continue from the last
+successful tune. Stop Scan or a manual tune ends the sweep.
 
 **Find This Station Elsewhere.** **Station > Receiver Dial > Find This Station
 Elsewhere** (Ctrl+Alt+Shift+6) asks for a station name you saved as a preset, or a
@@ -3877,6 +3894,12 @@ menu shows the one you are using as checked.
 
 **View > Expand All Folders** (Ctrl+Alt+E) and **View > Collapse All
 Folders** (Ctrl+Alt+Shift+E) open or close every folder at once.
+
+### Pins, hidden favorites and numbered moves
+
+In the Favorites tree, open the context menu on a station and select **Move to Position**, **Pin to Top** or **Unpin**, or **Hide from Favorites** or **Restore Hidden Station**. Pins stay at the beginning of their own folder, not the entire tree. Moving within the pinned band preserves the normal sort. **View > Show or Hide Hidden Stations** reveals hidden favorites, even if every station was hidden. A hidden station is not deleted, and exporting favorites still exports all stations. These preferences survive a restart. **View > Station Display Name** changes the label in the current view without renaming the saved station. Use **View > Save Favorites View** to name a configuration, **Switch Favorites View** to bring it back, and **Reset Favorites View** to clear the active presentation without deleting its named views. These snapshots contain pins, hiding, and display names; the existing folder sort settings stay independent.
+
+The existing **Arrange > Move to Position** in Lineups also checks that the selected lineup and rows still match when the position dialog closes, so it does not move a newly selected item unexpectedly.
 
 ### Playing a favorite without the list
 
@@ -3981,6 +4004,7 @@ stations, which is a different question.
 #### Reordering
 
 - **Move Up** and **Move Down** move a station within its folder.
+- **Move to Position...**, in the Favorites tree row menu, moves a station to the top, bottom or a numbered position within its saved manual order. Cancel does not change the sort or the order.
 - For a long move, select the station, choose **Mark for Move**, select where
   it should go, then choose **Move Above** or **Move Below**. The station joins
   that folder.
@@ -8977,6 +9001,12 @@ Some promises the rules keep, whatever happens:
   of a Lineup, and more than 10 items, for example after a long time away or a
   clock change, it says so plainly, such as "18 items left Morning: 7 days
   passed. Recently Left can bring them back."
+
+### Arrange the Lineup view
+
+Use **Arrange > Pin or Unpin in View**, **Hide or Restore Item**, and **Item Display Name** to personalize the selected item without changing the lineup itself. A hidden item is not the same as a removed item: it remains in the lineup and can still play. **Show or Hide Hidden Items** reveals it even when all rows are hidden.
+
+**Save View** names the current presentation, **Switch View** restores one, and **Reset View** returns to the default presentation while retaining named views. The same arrangement is visible in Radio and Cast. Pinning, hiding and display names do not change the underlying order or the rules. Reset the view before changing playback order, or unpin and restore all hidden items. Playlist playback retains the existing Show type filter, not the presentation filter.
 
 ### Play a Lineup
 
