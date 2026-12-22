@@ -68,6 +68,17 @@ FIELD_NAMES_STATUS: dict[str, str] = {
     "levelerstrength": "algorithms.json + multitrack page (a percent, 0 to 120 here)",
     "dehum": "algorithms.json + multitrack page (0 is automatic; no off value is sent)",
     "loudnessmethod": "algorithms.json + multitrack page (never loudnesstype)",
+    "compressor": (
+        "algorithms.json + multitrack page, per track. UNVERIFIED on a single "
+        'production, and that "off" is its off value; sent only when chosen'
+    ),
+    "filtermethod": (
+        "algorithms.json + multitrack page, per track. UNVERIFIED on a single "
+        "production; sent only when chosen"
+    ),
+    "what Studio Voice costs": (
+        "UNVERIFIED: no price was read anywhere, so the confirmation names no number"
+    ),
     "a field absent from the body means use the preset's": (
         "UNVERIFIED: read from the API pages, never seen on a live account"
     ),
@@ -167,6 +178,39 @@ def _read_loudness_method(algorithms: dict[str, object]) -> str | None:
     if value is None:
         return None
     return next((w for k, w in tracks_mod.LOUDNESS_METHODS if k == value), str(value)).lower()
+
+
+def _read_words(
+    key: str, table: tuple[tuple[str, str], ...]
+) -> Callable[[dict[str, object]], str | None]:
+    def read(algorithms: dict[str, object]) -> str | None:
+        value = algorithms.get(key)
+        if value is None:
+            return None
+        return next((w for k, w in table if k == value), str(value)).lower()
+
+    return read
+
+
+#: The voice filtering method that is still a beta at Auphonic and is asked about first.
+STUDIO_VOICE = "studiovoice"
+#: What the confirmation says before Studio Voice is taken. No price is named
+#: because none could be read (see ``FIELD_NAMES_STATUS``); it says so instead.
+STUDIO_VOICE_CONSENT = (
+    "Studio Voice is a beta feature of Auphonic's: it is still being developed and "
+    "may change or stop working.\n\n"
+    "It rebuilds the voice much more than the other methods. That can rescue a damaged "
+    "or distorted recording, and it can also change how a person sounds.\n\n"
+    "Credit: a production that uses it is paid for from your own Auphonic account's "
+    "credit, like every production, and an audition with it is a separate production "
+    "that uses credit too. Quill Converter could not confirm what Auphonic charges for "
+    "Studio Voice and cannot show a price before you send, so check Auphonic's pricing "
+    "page if the cost matters. The credit check before an upload counts the length of "
+    "the recording only.\n\n"
+    "Nothing is sent now. Choosing it only sets the voice filtering method for the "
+    "next production you confirm. Audition it before using it on a recording that "
+    "matters."
+)
 
 
 def _short(words: str) -> str:
@@ -296,6 +340,31 @@ FIELDS: tuple[FieldDef, ...] = (
         "Takes out the steady mains hum and its overtones: let Auphonic find it, or "
         "say it is 50 hertz (Europe) or 60 hertz (the Americas).",
     ),
+    FieldDef(
+        "compressor",
+        "Compression method",
+        TRACK,
+        tuple((v, words) for v, words in tracks_mod.COMPRESSORS if v != "off"),
+        {"compressor": "off"},
+        lambda v: {"compressor": v},
+        _read_words("compressor", tracks_mod.COMPRESSORS),
+        "How firmly brief loud moments are held back: let Auphonic decide, or soft, "
+        "medium or hard. Hard makes speech very even and can sound flat. Turning it "
+        "off leaves the leveler working. This is about loudness, not file size.",
+    ),
+    FieldDef(
+        "filter_method",
+        "Voice filtering method",
+        TRACK,
+        tuple(tracks_mod.FILTER_METHODS),
+        None,
+        lambda v: {"filtermethod": v},
+        _read_words("filtermethod", tracks_mod.FILTER_METHODS),
+        "How the voice's tone is treated: a high-pass filter for low rumble, Voice "
+        "AutoEQ for a muddy or sharp voice, AutoEQ with bandwidth extension for a "
+        "muffled telephone voice, or Studio Voice (beta), which rebuilds a damaged "
+        "voice and asks you first. To have none, turn Voice filtering off instead.",
+    ),
 )
 _BY_KEY = {item.key: item for item in FIELDS}
 
@@ -334,6 +403,11 @@ class FieldPlan:
         )
 
     @property
+    def studio_voice(self) -> bool:
+        """True when the voice filtering method chosen is Studio Voice (beta)."""
+        return self.choice("filter_method") == FieldChoice(SET, STUDIO_VOICE)
+
+    @property
     def is_default(self) -> bool:
         """True when every field is the preset's (nothing is sent)."""
         return not self.chosen
@@ -355,6 +429,10 @@ class FieldPlan:
                 found.append(f"{item.label}: unknown choice {choice.source!r}.")
         if self.choice("leveler_strength").source == SET and self.choice("leveler").source == OFF:
             found.append("Leveler strength needs the leveler on, not off.")
+        if self.choice("compressor").source == SET and self.choice("leveler").source == OFF:
+            found.append("A compression method needs the leveler on, not off.")
+        if self.choice("filter_method").source == SET and self.choice("filtering").source == OFF:
+            found.append("A voice filtering method needs voice filtering on, not off.")
         noise = self.choice("noise")
         method = self.choice("noise_method")
         if method.source == SET and noise.source == OFF:
@@ -428,4 +506,5 @@ class FieldPlan:
             return "the preset's own processing, unchanged"
         names = [definition(k).label.lower() for k, _c in self.chosen]
         joined = ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
-        return f"the preset's own processing, except {joined}, which you set yourself"
+        beta = " (voice filtering by Studio Voice, a beta feature)" if self.studio_voice else ""
+        return f"the preset's own processing, except {joined}, which you set yourself{beta}"

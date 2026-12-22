@@ -31,6 +31,19 @@ everything it had is part of 1.0.0, along with everything below.
   join the settings you can take over from a preset, and the audition player
   gains **Pause**, **Back 10 Seconds** and **Forward 10 Seconds**. Auphonic's
   names for the new fields have not yet been checked against a real account.
+- **Compression, voice filtering method, more formats and a bitrate for
+  Auphonic (beta).** In **Presets and Audition**, a single file or a batch can
+  now take over the **Compression method** (Auto, Soft, Medium, Hard or off) and
+  the **Voice filtering method** (High-pass filter, Voice AutoEQ, Voice AutoEQ
+  with bandwidth extension or Studio Voice), as a multitrack track already
+  could. Choosing **Studio Voice (beta)** asks first, in a window whose default
+  is Cancel; it says the production uses your Auphonic credit and that Quill
+  could not confirm what Auphonic charges for it. **Output format** gains
+  **WAV, 24-bit** and **AAC, in an MP4 file**, and WAV now says it is 16-bit.
+  A new **Output bitrate** list (Alt+B) offers rates for MP3, AAC and Opus,
+  with **Use the format's default** first, which sends no bitrate. None of
+  these has been checked against a real Auphonic account yet, so each is sent
+  only when you chose it.
 
 - **Auphonic checks the finished-files folder before sending anything.** If the
   folder cannot be created or written to, Process with Auphonic says so in one

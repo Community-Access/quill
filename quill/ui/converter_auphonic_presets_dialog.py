@@ -4,8 +4,9 @@
 is contacted when it opens. It holds:
 
 * **The fields**, a plain list of every setting a person can take over from the
-  preset (loudness, peak limit, leveler, voice filtering, noise, reverb,
-  breath), each saying whose value it is. For the selected one, "This field is"
+  preset (loudness, peak limit, leveler, compression, voice filtering and its
+  method, noise, reverb, breath), each saying whose value it is. For the
+  selected one, "This field is"
   chooses between the preset's value (the default; nothing is sent), a value you
   set, or off, and Value picks it from the field's own list. Every other field
   stays the preset's. The decisions are all
@@ -59,6 +60,7 @@ from quill.core.publish.auphonic_plan import (
 from quill.core.publish.auphonic_plan import (
     USE_PRESET as PRESET_PROCESSING,
 )
+from quill.ui import converter_auphonic_studio_voice as studio_voice
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.converter_auphonic_actions import start_read_preset, start_save_preset
 from quill.ui.converter_auphonic_consent_dialog import SAVE_TITLE, SavePresetDialog, consent
@@ -277,8 +279,15 @@ class AuphonicPresetsDialog(wx.Dialog):
         source = self._source_keys[max(0, self._source.GetSelection())]
         values = [v for v, _w in item.values]
         value = values[max(0, self._value.GetSelection())] if source == SET else None
-        self._plan = self._plan.with_choice(item.key, FieldChoice(source, value))
-        self._value.Enable(source == SET and len(values) > 1)
+        self._take(item.key, FieldChoice(source, value))
+
+    def _take(self, key: str, choice: FieldChoice) -> None:
+        """Keep *choice* for field *key* -- after asking, when it is Studio Voice (beta)."""
+        if studio_voice.allowed(self, self._show_modal, self._announce, self._plan, key, choice):
+            self._plan = self._plan.with_choice(key, choice)
+            self._value.Enable(choice.source == SET and self._value.GetCount() > 1)
+        else:
+            self._show_field()  # a No puts the two boxes back as they were
         self._refresh()
 
     def _value_changed(self) -> None:
@@ -286,10 +295,7 @@ class AuphonicPresetsDialog(wx.Dialog):
         if self._plan.choice(item.key).source != SET:
             return
         values = [v for v, _w in item.values]
-        self._plan = self._plan.with_choice(
-            item.key, FieldChoice(SET, values[max(0, self._value.GetSelection())])
-        )
-        self._refresh()
+        self._take(item.key, FieldChoice(SET, values[max(0, self._value.GetSelection())]))
 
     def plan(self) -> FieldPlan:
         return self._plan

@@ -709,3 +709,35 @@ Unverified against a live account, and to be added to the live check: that
 `upload.json` takes a video in `input_file`; the accepted video endings; the
 `video` output format name and how a finished production lists a video result;
 and any upload limit of Auphonic's own.
+
+### Compression, voice filtering method, formats and bitrate (2026-12-21)
+
+Rows 27, 32, 35, 36 and N5 of the Accessible Auphonic comparison (#2200).
+
+- **Presets and Audition** gains two fields a single file or a batch can take
+  over from the preset, as a multitrack track already could: **Compression
+  method** (`compressor`: auto, soft, medium, hard; "Turn it off" sends `off`)
+  and **Voice filtering method** (`filtermethod`: hipfilter, autoeq, bwe,
+  studiovoice; no off of its own). Left as the preset's, nothing is sent. A
+  multitrack production puts both on every track.
+- Choosing **Studio Voice (beta)** opens **Use Studio Voice (Beta)?**, the
+  shared consent window: read-only words in the focused box, default Cancel.
+  It names beta status and that the production uses the account's credit. It
+  names **no price**, because none could be confirmed, and says so.
+- **Output format** offers seven rows: MP3; AAC in an M4A file; AAC in an MP4
+  file; Opus; FLAC; WAV, 16-bit; WAV, 24-bit. **Output bitrate** offers rates
+  for MP3, AAC and Opus with "Use the format's default" first, which sends no
+  `bitrate`. The bitrate belongs to the first format only and is remembered
+  with it (`auphonic_bitrate`); it is not saved in a preset.
+- Code: `quill/core/publish/auphonic_outputs.py` (formats, bitrate, one
+  `output_files` entry), `quill/core/publish/auphonic_fields.py` (the two
+  fields and the Studio Voice words), `quill/ui/converter_auphonic_output.py`
+  and `quill/ui/converter_auphonic_studio_voice.py`. No new egress site.
+
+Unverified against a live account, sent only when the person chose them, and to
+be added to the live check: `compressor` and `filtermethod` on a single
+production (both are read from Auphonic's algorithm list and the multitrack
+page, per track); that `off` is the compressor's off value; the `wav-24bit`
+format name; that `{"format": "aac", "ending": "mp4"}` returns AAC in an MP4
+file; that plain `wav` is 16-bit; the `bitrate` key, its text form (`"96"`) and
+every offered rate; and what Auphonic charges for Studio Voice.

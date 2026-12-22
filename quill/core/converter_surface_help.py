@@ -75,7 +75,7 @@ PURPOSES: dict[str, str] = {
         "post-produced online, then save the results here. A video is sent "
         "whole, picture and sound, as a separate production. Choose separate "
         "productions or one multitrack production, check your account to load "
-        "your presets, and pick the processing and the output format. Nothing "
+        "your presets, and pick the processing, the output format and its bitrate. Nothing "
         "is uploaded until you confirm on the next page."
     ),
     "Send to Auphonic?": (
@@ -141,6 +141,13 @@ PURPOSES: dict[str, str] = {
         "The last look before a preset is written to your Auphonic account: its name, "
         "what it will hold and what it never holds. Save to Account writes it; Cancel "
         "saves nothing. Quill never deletes a preset."
+    ),
+    "Use Studio Voice (Beta)?": (
+        "Asked when you set the voice filtering method to Studio Voice, which is "
+        "still a beta at Auphonic: what it does to a voice, that it uses your "
+        "account's credit like any production, and that its price could not be "
+        "confirmed here. Use Studio Voice takes it; Cancel, the default, leaves the "
+        "field as it was. Nothing is sent from here."
     ),
     "Audition with Auphonic?": (
         "The consent for an audition, which is a separate production that uses "

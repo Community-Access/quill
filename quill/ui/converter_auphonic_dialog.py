@@ -48,9 +48,10 @@ from quill.core.publish.auphonic_plan import (
     PendingProduction,
 )
 from quill.core.publish.auphonic_preset_filter import only_mine
-from quill.core.publish.auphonic_video import format_rows, list_names
+from quill.core.publish.auphonic_video import list_names
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.converter_auphonic_output import OutputControls
 from quill.ui.converter_auphonic_status import account_status
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
@@ -242,21 +243,9 @@ class AuphonicDialog(wx.Dialog):
         )
         root.Add(self._denoise, 0, wx.LEFT | wx.RIGHT, 8)
 
-        root.Add(wx.StaticText(self, label="Output &format:"), 0, wx.LEFT | wx.TOP, 8)
-        self._formats = format_rows(initial.videos)
-        self._format = wx.Choice(self, choices=[label for _key, label in self._formats])
-        keys = [key for key, _label in self._formats]
-        self._format.SetSelection(
-            keys.index(initial.output_format) if initial.output_format in keys else 0
-        )
-        set_accessible_name(self._format, "Output format")
-        self._format.SetHelpText(
-            "The format the results come back in: whatever the preset says, or one "
-            "format for every production. A multitrack production saves only the "
-            "final mix. With a video in the queue the list also offers the video "
-            "back with its processed sound; any other format returns sound only."
-        )
-        root.Add(self._format, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        # Output format and Output bitrate, label before control (converter_auphonic_output).
+        self._output = OutputControls(self, root, initial)
+        self._format, self._bitrate = self._output.format, self._output.bitrate
 
         extra_row = wx.BoxSizer(wx.HORIZONTAL)
         self._tags_btn = wx.Button(self, label="Tags, Cover and Chapter &Marks...")
@@ -418,7 +407,8 @@ class AuphonicDialog(wx.Dialog):
             preset_label=self._preset.GetString(index) if uuid else "",
             processing=processing,
             denoise=processing == QUICK_CLEANUP and self._denoise.GetValue(),
-            output_format=self._formats[max(0, self._format.GetSelection())][0],
+            output_format=self._output.chosen_format(),
+            bitrate=self._output.chosen_bitrate(),
             title=self._title.GetValue().strip(),
             only_mine=self._only_mine.GetValue(),
         )

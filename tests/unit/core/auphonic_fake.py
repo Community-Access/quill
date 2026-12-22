@@ -33,7 +33,8 @@ tests assert that list stays empty: the route exists so a regression that adds
 a delete is visible rather than a 404. ``/production/{uuid}/multi_input_files/{id}.json``
 changes or removes one track of an unstarted production. A finished production
 returns one file for each audio format its body asked for (a WAV for an
-audition), or an MP3 when it asked for none. Every route and field is a guess at
+audition), with the ending the body named when it named one (AAC in an MP4
+file), or an MP3 when it asked for none. Every route and field is a guess at
 Auphonic's, UNVERIFIED against a live account.
 
 Video (#2200, 2026-12-21), all UNVERIFIED: an upload is read from the client a
@@ -65,6 +66,17 @@ DONE = 3
 KEPT_BODY_BYTES = 1024 * 1024
 _READ_BLOCK = 64 * 1024
 _VIDEO_ENDINGS = ("mp4", "m4v", "mov", "mkv", "webm", "avi")
+#: The audio formats a body may ask for, with the ending each returns unless the
+#: body names one (UNVERIFIED like the rest: "wav-24bit" and an "ending" of "mp4"
+#: for AAC are Quill's reading of Auphonic's format list, #2200).
+_AUDIO_FORMATS = {
+    "mp3": "mp3",
+    "aac": "m4a",
+    "opus": "opus",
+    "flac": "flac",
+    "wav": "wav",
+    "wav-24bit": "wav",
+}
 MINIMUM_HOURS = 180 / 3600
 
 
@@ -349,9 +361,9 @@ class FakeAuphonic:
 
     def _outputs(self, production: Production) -> list[dict[str, Any]]:
         wanted_audio = [
-            str(w["format"])
+            (str(w["format"]), str(w.get("ending", "")))
             for w in production.body.get("output_files", [])
-            if isinstance(w, dict) and w.get("format") in {"wav", "flac", "opus", "aac", "mp3"}
+            if isinstance(w, dict) and w.get("format") in _AUDIO_FORMATS
         ]
         files: list[dict[str, Any]] = []
         asked = [w.get("format") for w in production.body.get("output_files", []) if w]
@@ -369,8 +381,8 @@ class FakeAuphonic:
             })
         if asked == ["video"]:
             return files
-        for fmt in wanted_audio or ["mp3"]:
-            ending = "m4a" if fmt == "aac" else fmt
+        for fmt, asked_ending in wanted_audio or [("mp3", "")]:
+            ending = asked_ending or _AUDIO_FORMATS[fmt]
             files.append({
                 "format": fmt,
                 "ending": ending,

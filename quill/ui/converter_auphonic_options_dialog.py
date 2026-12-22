@@ -27,7 +27,6 @@ from typing import Any
 
 import wx
 
-from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_options import (
     BREATH_AMOUNTS,
     BREATH_METHODS,
@@ -44,6 +43,7 @@ from quill.core.publish.auphonic_options import (
     format_chapters,
     parse_chapters,
 )
+from quill.core.publish.auphonic_outputs import OUTPUT_CHOICES as OUTPUT_FORMATS
 from quill.core.publish.auphonic_plan import MULTITRACK, AuphonicChoices
 from quill.core.publish.auphonic_programme import (
     EPISODE_MAX,

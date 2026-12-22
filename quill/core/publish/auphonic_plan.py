@@ -23,7 +23,6 @@ from pathlib import Path
 
 from quill.core.publish import auphonic_options as options
 from quill.core.publish import auphonic_video as video
-from quill.core.publish.auphonic import OUTPUT_FORMATS
 from quill.core.publish.auphonic_fields import FieldPlan
 from quill.core.publish.auphonic_options import CustomProcessing
 from quill.core.publish.auphonic_programme import ProgrammeInfo
@@ -54,7 +53,7 @@ ACCEPTED_EXTENSIONS: frozenset[str] = frozenset({
 MIN_TRACKS = 2
 
 #: Every output format's words, the video output's among them.
-_OUTPUT_LABELS: dict[str, str] = {**OUTPUT_FORMATS, video.VIDEO_FORMAT: video.VIDEO_FORMAT_LABEL}
+_OUTPUT_LABELS = {**options.OUTPUT_FORMATS, video.VIDEO_FORMAT: video.VIDEO_FORMAT_LABEL}
 
 SEPARATE = "separate"
 MULTITRACK = "multitrack"
@@ -83,6 +82,7 @@ class AuphonicChoices:
     processing: str = USE_PRESET
     denoise: bool = False
     output_format: str = ""  # "" keeps the preset's outputs
+    bitrate: str = ""  # the first format's, in kbps; "" is the format's default
     title: str = ""  # the multitrack production's title
     # Post-MVP (PRD section 14): custom processing, metadata and more results.
     custom: CustomProcessing = CustomProcessing()
@@ -282,6 +282,7 @@ def problem(choices: AuphonicChoices, eligible: list[Path]) -> str:
         productions=1 if choices.mode == MULTITRACK else len(eligible),
         shownotes=choices.shownotes,
         tracks=choices.tracks_zip if choices.mode == MULTITRACK else "",
+        bitrate=choices.bitrate,
     )
 
 
@@ -406,6 +407,7 @@ def production_body(
         choices.transcript,
         chapters=choices.shownotes and choices.transcript,
         tracks=choices.tracks_zip if tracks is not None else "",
+        bitrate=choices.bitrate,
     )
     if files:
         body["output_files"] = files
@@ -450,24 +452,7 @@ def describe_processing(choices: AuphonicChoices) -> str:
         processing = choices.fields.summary()
     else:
         processing = "the preset's own processing, unchanged"
-    if choices.output_format:
-        label = _OUTPUT_LABELS.get(choices.output_format, choices.output_format)
-        if choices.second_format:
-            label += " and " + _OUTPUT_LABELS.get(choices.second_format, choices.second_format)
-        output = f"saved as {label} instead of the preset's outputs"
-        if choices.tracks_zip and choices.mode == MULTITRACK:
-            kind = options.TRACK_FILES_LABELS.get(choices.tracks_zip, choices.tracks_zip)
-            output += f", and every processed track as a separate {kind} file"
-        if choices.transcript:
-            language = options.language_label(choices.language)
-            output += f", with captions and a transcript in {language}"
-            if choices.shownotes:
-                output += (
-                    ", and generated chapters and show notes (a paying Auphonic "
-                    "account only; a free one may refuse the production)"
-                )
-    else:
-        output = "saved in the formats the preset chooses"
+    output = options.describe_results(choices, _OUTPUT_LABELS, choices.mode == MULTITRACK)
     return f"Processing: {processing}. Results: {output}."
 
 

@@ -147,6 +147,8 @@ def test_the_words_say_whose_value_each_field_is_and_what_it_replaces() -> None:
         "Leveler strength: the preset's own setting (the preset does not say).",
         "Loudness measurement: the preset's own setting (the preset does not say).",
         "Hum reduction: the preset's own setting (the preset does not say).",
+        "Compression method: the preset's own setting (the preset does not say).",
+        "Voice filtering method: the preset's own setting (the preset does not say).",
     ]
 
 
