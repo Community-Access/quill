@@ -348,15 +348,16 @@ By default an expansion is typed, as synthesised keystrokes. That is the right
 default: it never touches your clipboard.
 
 A few applications -- some rich editors, some terminals -- drop fast synthetic
-keystrokes. For those, turn on **Options > Insert by pasting**. Inkwell then puts
-the expansion on the clipboard, pastes it, and puts your previous clipboard
-contents back. It is a fallback precisely because borrowing the clipboard is
-rude, and it always restores.
+keystrokes. For those, turn on **Options > Offer to copy for pasting**. Inkwell
+leaves the text you typed and the clipboard alone and offers two choices.
+**Copy Replacement** copies the expansion for you to paste over the abbreviation
+yourself. Select just the abbreviation so you do not replace the space or
+punctuation you already typed. **Cancel** (the default, also Escape) changes
+neither the text nor the clipboard.
 
-This can also be set **per application**, which is usually what you want: one
-stubborn program should not mean every other program has its clipboard borrowed.
-List the program's file name under `paste_processes` in `inkwell.json` beside the
-abbreviation library, and only that program uses the clipboard route.
+This can also be set **per application**. List the program's file name under
+`paste_processes` in `inkwell.json` beside the abbreviation library; only that
+program offers to copy the expansion.
 
 ## 13. Import and export
 
@@ -386,7 +387,7 @@ Inkwell's own preferences live in `inkwell.json` beside the library:
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | Expand in other applications | On | The master switch (Ctrl+Shift+E). |
-| Insert by pasting | Off | Use the clipboard route (section 12). |
+| Offer to copy for pasting | Off | Offer Copy Replacement or Cancel (section 12). |
 | Announce every expansion | Off | A spoken confirmation on top of per-entry speech. |
 | Excluded applications | Empty | Your additions to the permanent list. |
 | Start with Windows | Off | Starts hidden in the tray at login. |
@@ -528,7 +529,7 @@ changes; if one was mid-edit when the other saved, close the manager and try
 again.
 
 **Some text arrives scrambled or truncated in one particular app.** Turn on
-Options > Insert by pasting (section 12).
+Options > Offer to copy for pasting (section 12).
 
 **An abbreviation fires when I do not want it.** Set that entry's *Expand after*
 to Never; Quick Insert can still reach it.

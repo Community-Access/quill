@@ -155,7 +155,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     monkeypatch.setattr(auphonic_plan, "pending_path", lambda _d=None: store)
     history = tmp_path / "data" / "converter" / "auphonic_history.json"
     monkeypatch.setattr(auphonic_history, "history_path", lambda _d=None: history)
-    monkeypatch.setattr(converter_auphonic, "inspect_files", lambda paths: (paths, [], {}))
+    monkeypatch.setattr(converter_auphonic, "inspect_files", lambda paths, **_k: (paths, [], {}))
     monkeypatch.setattr(converter_auphonic, "load_token", lambda: "stored-token")
     monkeypatch.setattr(
         converter_auphonic, "save_token", lambda token: saved_tokens.append(token) is None
@@ -282,7 +282,7 @@ def test_no_eligible_file_explains_every_reason(env, monkeypatch) -> None:
         Skipped(path, "this does not send .wmv video; convert it to MP4 first")
         for path in env["files"]
     ]
-    monkeypatch.setattr(converter_auphonic, "inspect_files", lambda _p: ([], skipped, {}))
+    monkeypatch.setattr(converter_auphonic, "inspect_files", lambda _p, **_k: ([], skipped, {}))
     host.process_with_auphonic()
     assert (
         "None of the queued files" in host.boxes[-1]
@@ -294,7 +294,7 @@ def test_skipped_items_are_counted_in_the_summary(env, monkeypatch) -> None:
     host = env["host"]
     keep, drop = env["files"]
     monkeypatch.setattr(
-        converter_auphonic, "inspect_files", lambda _p: ([keep], [Skipped(drop, "gone")], {})
+        converter_auphonic, "inspect_files", lambda _p, **_k: ([keep], [Skipped(drop, "gone")], {})
     )
     _answer(monkeypatch, (AuphonicChoices(), "t", True, ""))
     host.process_with_auphonic()
