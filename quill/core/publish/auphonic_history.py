@@ -274,6 +274,8 @@ def merge_remote(
     for row in remote:
         uuid = str(getattr(row, "uuid", ""))
         status = int(getattr(row, "status", -1))
+        if status < 0:
+            continue  # a malformed remote row cannot replace a known local outcome
         words = str(getattr(row, "status_string", ""))
         entry = known.get(uuid)
         if entry is None:

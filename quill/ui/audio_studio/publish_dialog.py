@@ -516,14 +516,14 @@ class PublishDialog(PublishSupportMixin, wx.Dialog):
                 + [getattr(p, "name", "") or getattr(p, "uuid", "") for p in self._presets]
             )
             self._preset_pick.SetSelection(0)
-            self._credits = float(info.credits)
+            self._credits = info.credits
             return str(
                 _(
-                    "Auphonic account {user}: {credits} credits available,"
+                    "Auphonic account {user}: remaining credits: {credits},"
                     " {count} preset(s) loaded."
                 ).format(
                     user=info.username or _("(unnamed)"),
-                    credits=f"{info.credits:g}",
+                    credits=_("unknown") if info.credits is None else f"{info.credits:g}",
                     count=len(self._presets),
                 )
             )
