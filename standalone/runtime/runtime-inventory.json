@@ -31,6 +31,7 @@
     "attrs",
     "audioop",
     "base_library.zip",
+    "bidi",
     "certifi",
     "chardet",
     "charset_normalizer",
