@@ -37,6 +37,11 @@ COMMANDS = (
     ("export_layout", "E&xport Layout...", "Arrange menu"),
     ("import_layout", "&Import Layout...", "Arrange menu"),
     ("reset_layout", "What Have I C&hanged?...", "Arrange menu"),
+    ("archive_show", "&Archive Podcast...", "Arrange menu"),
+    ("restore_archive", "Restore Archived Podcast...", "Arrange menu"),
+    ("hide_from_place", "Hide from This Place", "Arrange menu"),
+    ("show_hidden", "Show or Hide Hidden Rows", "Arrange menu"),
+    ("restore_hidden", "Restore Hidden Row...", "Arrange menu"),
 )
 DROP = ("before", "after")
 
@@ -83,6 +88,11 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
             "place_columns",
             "place_speech",
             "speech_columns",
+            "archive_show",
+            "restore_archive",
+            "hide_from_place",
+            "show_hidden",
+            "restore_hidden",
         ) and (
             (area == "list" and not getattr(host, "_arrange_scope", ""))
             or (area == "tree" and host._library_find_active())
@@ -354,6 +364,17 @@ def run(host: Any, command: str, area: str = "") -> None:
             host._announce("No row is picked up.")
         return
     try:
+        if command in (
+            "archive_show",
+            "restore_archive",
+            "hide_from_place",
+            "show_hidden",
+            "restore_hidden",
+        ):
+            from quill.ui.podcasts.archive_commands import run_archive
+
+            run_archive(host, command, area or shortcut_area(host))
+            return
         if command.endswith("_layout"):
             from quill.ui.podcasts.arrange_layout_dialog import run_layout
 

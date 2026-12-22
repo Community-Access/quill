@@ -7,7 +7,7 @@ from copy import deepcopy
 from typing import Any
 
 from quill.core.arrange import ListState
-from quill.core.podcasts import arrangements, launch_place, menu_mode, place_views
+from quill.core.podcasts import archive_arrange, arrangements, launch_place, menu_mode, place_views
 
 KEY = "cast_named_layouts"
 VERSION = 1
@@ -66,6 +66,11 @@ def sanitize(raw: object) -> dict[str, Any]:
         "names": {k: v for k, v in _mapping(raw.get("names")).items() if isinstance(v, str)},
         "lists": {k: v for k, v in lists.items() if v},
         "views": views,
+        "hidden_rows": {
+            scope: sorted(archive_arrange._keys(value))
+            for scope, value in _mapping(raw.get("hidden_rows")).items()
+        },
+        "show_hidden": sorted(archive_arrange._keys(raw.get("show_hidden"))),
         "launch": launch_place.view_at(launch_place.index_for(str(raw.get("launch", "")))),
         "menus": menu_mode.normalize_mode(raw.get("menus")),
     }
@@ -78,6 +83,8 @@ def snapshot(library: Any, mode: str) -> dict[str, Any]:
         "names": library.settings.view_names,
         "lists": library.extra_settings.get(arrangements.LISTS),
         "views": library.extra_settings.get(place_views.KEY),
+        "hidden_rows": library.extra_settings.get(archive_arrange.HIDDEN),
+        "show_hidden": library.extra_settings.get(archive_arrange.SHOW_HIDDEN),
         "launch": library.settings.default_launch_view,
         "menus": mode,
     })
@@ -104,7 +111,12 @@ def apply(library: Any, data: object) -> str:
     library.settings.places_layout = layout["places"]
     library.settings.view_names = layout["names"]
     library.settings.default_launch_view = layout["launch"]
-    for key, value in ((arrangements.LISTS, layout["lists"]), (place_views.KEY, layout["views"])):
+    for key, value in (
+        (arrangements.LISTS, layout["lists"]),
+        (place_views.KEY, layout["views"]),
+        (archive_arrange.HIDDEN, layout["hidden_rows"]),
+        (archive_arrange.SHOW_HIDDEN, layout["show_hidden"]),
+    ):
         if value:
             library.extra_settings[key] = value
         else:
@@ -132,6 +144,9 @@ def changes(library: Any, mode: str) -> list[tuple[str, str]]:
     for scope in sorted(data["views"]):
         label = places.label(library, scope) if places.place(scope, library) else scope
         result.append((f"view:{scope}", f"{label}: customized view"))
+    for scope, value in sorted(data["hidden_rows"].items()):
+        if value:
+            result.append((f"hidden:{scope}", f"{scope}: {len(value)} hidden rows"))
     if data["launch"]:
         result.append(("launch", "Custom startup place"))
     if data["menus"] != "simple":
@@ -150,7 +165,11 @@ def reset(library: Any, mode: str, category: str) -> str:
         library.settings.places_layout = places.encode(places.layout_for(library, reset_order=True))
     if category in ("all", "names"):
         library.settings.view_names = {}
-    for prefix, setting in (("list:", arrangements.LISTS), ("view:", place_views.KEY)):
+    for prefix, setting in (
+        ("list:", arrangements.LISTS),
+        ("view:", place_views.KEY),
+        ("hidden:", archive_arrange.HIDDEN),
+    ):
         if category == "all":
             library.extra_settings.pop(setting, None)
         elif category.startswith(prefix):
@@ -161,6 +180,8 @@ def reset(library: Any, mode: str, category: str) -> str:
                 library.extra_settings[setting] = values
             else:
                 library.extra_settings.pop(setting, None)
+    if category == "all":
+        library.extra_settings.pop(archive_arrange.SHOW_HIDDEN, None)
     if category in ("all", "launch"):
         library.settings.default_launch_view = ""
     return "simple" if category in ("all", "menus") else mode

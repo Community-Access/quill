@@ -59,8 +59,10 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         counter = getattr(self, "_cast_place_count", None)
         if callable(counter):
             return counter(place_id)
+        from quill.core.podcasts.archive_arrange import projection
+
         return places_model.count(
-            self._podcast_library,
+            projection(self._podcast_library, place_id),
             place_id,
             unread_notices=self._unread_notice_count() if place_id == "notifications" else 0,
         )

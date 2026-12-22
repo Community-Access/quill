@@ -461,6 +461,9 @@ class CastEpisodeListMixin:
                 limit=_MAX_ROWS,
                 view_scope=getattr(self, "_current_place", ""),
             )
+        from quill.core.podcasts.archive_arrange import pairs as visible_pairs
+
+        pairs = list(visible_pairs(self._library, getattr(self, "_current_place", ""), pairs))
         shown = pairs[:_MAX_ROWS]
         lead = list(lead_rows or [])
         yield  # the list keeps its rows until the new count lands (FUX-06)
