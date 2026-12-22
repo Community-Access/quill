@@ -34,6 +34,7 @@ COMMANDS = (
     ("switch_layout", "&Switch Layout...", "Arrange menu"),
     ("export_layout", "E&xport Layout...", "Arrange menu"),
     ("import_layout", "&Import Layout...", "Arrange menu"),
+    ("reset_layout", "What Have I C&hanged?...", "Arrange menu"),
 )
 DROP = ("before", "after")
 

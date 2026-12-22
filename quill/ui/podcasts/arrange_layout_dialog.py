@@ -30,6 +30,9 @@ def _file(parent: Any, *, export: bool) -> Path | None:
 
 def run_layout(host: Any, command: str) -> None:
     library = host._podcast_library
+    if command == "reset_layout":
+        _reset_layout(host, library)
+        return
     if command == "save_layout":
         name = name_prompt(host.frame, "Save Layout", message="Layout name:")
         if name is None:
@@ -85,6 +88,11 @@ def run_layout(host: Any, command: str) -> None:
         host._announce(f"{name} layout exported.")
         return
     mode = arrange_layouts.apply(library, layouts[name])
+    _refresh(host, mode)
+    host._announce(f"{name} layout.")
+
+
+def _refresh(host: Any, mode: str) -> None:
     host._podcast_history.menu_mode = mode
     host._save_podcast_history()
     host._save_podcast_library(refresh_now=True)
@@ -93,4 +101,31 @@ def run_layout(host: Any, command: str) -> None:
         host.show_place(visible[0].id, focus=False)
     host._rebuild_places()
     host._build_menu_bar()
-    host._announce(f"{name} layout.")
+
+
+def _reset_layout(host: Any, library: Any) -> None:
+    import wx
+
+    from quill.ui.dialog_contract import show_message_box
+
+    mode = host._cast_menu_mode()
+    changes = arrange_layouts.changes(library, mode)
+    if not changes:
+        host._announce("No active arrangement customizations.")
+        return
+    choices = [*changes, ("all", "Reset all active arrangement customizations")]
+    index = _choose(host.frame, "What Have I Changed?", "Choose a customization to reset, or Escape to keep everything:", [text for _key, text in choices])
+    if index is None:
+        return
+    key, label = choices[index]
+    confirm = show_message_box(
+        f"Reset {label}? Saved layouts, subscriptions, episode progress and downloads stay unchanged.",
+        "Reset Arrangement", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, host.frame,
+        announce=host._announce,
+    )
+    if confirm != wx.YES:
+        return
+    if host._podcast_library is not library or changes != arrange_layouts.changes(library, host._cast_menu_mode()):
+        raise ValueError("The arrangement changed. Review the customizations again.")
+    _refresh(host, arrange_layouts.reset(library, mode, key))
+    host._announce("Arrangement reset.")

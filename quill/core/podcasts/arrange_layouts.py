@@ -105,3 +105,53 @@ def apply(library: Any, data: object) -> str:
         else:
             library.extra_settings.pop(key, None)
     return str(layout["menus"])
+
+
+def changes(library: Any, mode: str) -> list[tuple[str, str]]:
+    """Describe only active arrangement differences; named layouts are retained."""
+    from quill.core.podcasts import places
+
+    data = snapshot(library, mode)
+    result: list[tuple[str, str]] = []
+    if data["places"]:
+        result.append(("places", "Places order and hidden places"))
+    if data["names"]:
+        result.append(("names", f"Renamed places ({len(data['names'])})"))
+    for scope, value in sorted(data["lists"].items()):
+        label = places.label(library, scope) if places.place(scope, library) else scope
+        result.append((f"list:{scope}", f"{label}: {len(value.get('order', []))} ordered, {len(value.get('pinned', []))} pinned"))
+    for scope in sorted(data["views"]):
+        label = places.label(library, scope) if places.place(scope, library) else scope
+        result.append((f"view:{scope}", f"{label}: customized view"))
+    if data["launch"]:
+        result.append(("launch", "Custom startup place"))
+    if data["menus"] != "simple":
+        result.append(("menus", "Advanced menu mode"))
+    return result
+
+
+def reset(library: Any, mode: str, category: str) -> str:
+    """Reset one recorded customization or all active customizations, never saved layouts."""
+    from quill.core.podcasts import places
+
+    valid = {key for key, _label in changes(library, mode)}
+    if category != "all" and category not in valid:
+        raise ValueError("That customization is no longer present.")
+    if category in ("all", "places"):
+        library.settings.places_layout = places.encode(places.layout_for(library, reset_order=True))
+    if category in ("all", "names"):
+        library.settings.view_names = {}
+    for prefix, setting in (("list:", arrangements.LISTS), ("view:", place_views.KEY)):
+        if category == "all":
+            library.extra_settings.pop(setting, None)
+        elif category.startswith(prefix):
+            scope = category[len(prefix):]
+            values = _mapping(library.extra_settings.get(setting))
+            values.pop(scope, None)
+            if values:
+                library.extra_settings[setting] = values
+            else:
+                library.extra_settings.pop(setting, None)
+    if category in ("all", "launch"):
+        library.settings.default_launch_view = ""
+    return "simple" if category in ("all", "menus") else mode

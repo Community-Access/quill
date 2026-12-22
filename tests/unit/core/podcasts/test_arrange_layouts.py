@@ -41,3 +41,17 @@ def test_layout_name_collision_does_not_replace_existing_snapshot():
     else:
         raise AssertionError("duplicate layout name accepted")
     assert arrange_layouts.named(library)["Morning"] == initial
+
+
+def test_selective_reset_retains_other_view_and_named_layouts():
+    library = PodcastLibrary()
+    place_views.save(library, "downloads", place_views.PlaceView(False))
+    place_views.save(library, "inbox", place_views.PlaceView(False))
+    arrange_layouts.save(library, "Morning", arrange_layouts.snapshot(library, "simple"))
+    assert {key for key, _ in arrange_layouts.changes(library, "simple")} == {"view:downloads", "view:inbox"}
+    assert arrange_layouts.reset(library, "simple", "view:downloads") == "simple"
+    assert place_views.state(library, "downloads").counts
+    assert not place_views.state(library, "inbox").counts
+    arrange_layouts.reset(library, "simple", "all")
+    assert place_views.state(library, "inbox").counts
+    assert "Morning" in arrange_layouts.named(library)
