@@ -129,6 +129,27 @@ def focus_in(window: object) -> str:
     return ""
 
 
+def named(window: object, name: str, timeout: float = 5.0) -> object:
+    """The descendant of *window* whose UIA **Name** is *name*.
+
+    Not ``child_window(title=...)``: for an element with a Text pattern (a
+    RichEdit ``Document``) pywinauto's ``title`` compares the element's
+    document *text*, so a correctly named rich field can never match by name.
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            for element in window.descendants():  # type: ignore[attr-defined]
+                if element.element_info.name == name:
+                    return element
+        except Exception:  # noqa: BLE001 - a window mid-build is retried
+            pass
+        if time.monotonic() >= deadline:
+            held = "; ".join(summarize(scan_window(window)))
+            raise AssertionError(f"nothing named {name!r} in the window: {held}")
+        time.sleep(0.1)
+
+
 def wait_focus(test: Callable[[], bool], what: str, timeout: float = 5.0) -> None:
     """Wait until *test* is true; failing, say where keyboard focus really is.
 
