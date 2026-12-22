@@ -28,6 +28,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.expansion.destination import HeldOffer, HeldText, held_offer
+from quill.core.external_text import TargetSnapshot, TextCapability
 
 __all__ = ["FOCUS_SETTLE_MS", "InkwellDestinationMixin"]
 
@@ -38,6 +39,11 @@ _NOWHERE = "Nothing to insert into; copied to the clipboard instead."
 _NO_CLIPBOARD = "Nothing to insert into, and the clipboard could not be opened."
 _COPIED = "Copied the text to the clipboard."
 _COPY_FAILED = "The clipboard could not be opened."
+_COPY_REPLACEMENT = HeldOffer(
+    "Nothing was typed. Choose Copy Replacement to paste it yourself, or Cancel.",
+    can_insert=False,
+    copy_replacement=True,
+)
 #: The action name these outcomes are kept under, for F9 and Activity (FUX-04).
 _ACTION = "Insert Text"
 
@@ -56,6 +62,7 @@ class InkwellDestinationMixin:
     _library: Any
     _data_dir: Any
     _library_stamp: Any
+    _copy_replacement_open = False
 
     # Provided by the shell and the expansion mixin.
     def _announce(self, message: str, *, force: bool = False, sound: str = "") -> None:
@@ -75,7 +82,7 @@ class InkwellDestinationMixin:
 
     # -- seams (the tests replace these) ----------------------------------- #
 
-    def _destination_now(self) -> Any:
+    def _destination_now(self) -> TargetSnapshot | None:
         """The focused control now, or ``None`` when it is Inkwell's own or
         cannot be read. Never its text."""
         try:
@@ -167,8 +174,32 @@ class InkwellDestinationMixin:
             pass
         self._after_focus_settles(lambda: self._type_held(held, after))
 
+    def _offer_copy_replacement(self, held: HeldText) -> None:
+        """Offer a manual copy only while the same writable control still has focus."""
+        current = self._destination_now()
+        if (
+            self._copy_replacement_open
+            or current is None
+            or held.target is None
+            or not held.target.same_identity(current)
+            or current.protected
+            or current.privilege_match is False
+            or not current.supports(TextCapability.INSERT_TEXT)
+        ):
+            return
+        self._copy_replacement_open = True
+        try:
+            # Copy only the replacement. The original trigger character is
+            # still in the destination and must not be pasted a second time.
+            self._offer_held(held, _COPY_REPLACEMENT)
+        finally:
+            self._copy_replacement_open = False
+
     def _type_held(self, held: HeldText, after: Callable[[], None] | None = None) -> None:
         """Type *held* if its place is in front; otherwise keep it and offer."""
+        if self._injection_mode_now() == "paste":
+            self._offer_copy_replacement(held)
+            return
         try:
             result = self._text_runtime().replace_typed_text(
                 held.text,
@@ -176,7 +207,6 @@ class InkwellDestinationMixin:
                 expected_window=held.window,
                 expected_target=held.target,
                 trailing_text=held.trailing_text,
-                use_clipboard=self._injection_mode_now() == "paste",
                 caret_from_end=held.caret_from_end,
             )
         except Exception:  # noqa: BLE001 - a failure keeps the text, never loses it
@@ -203,7 +233,7 @@ class InkwellDestinationMixin:
         from quill.ui.held_text_dialog import COPY, INSERT
 
         choice = self._ask_held(offer)
-        if choice == INSERT:
+        if choice == INSERT and offer.can_insert:
             self._insert_held(held, after)
             return
         said = ""

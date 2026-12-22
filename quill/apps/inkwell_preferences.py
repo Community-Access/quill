@@ -125,9 +125,9 @@ def open_preferences(host: Any) -> None:
                 key="inkwell.close_to_tray",
             ),
             PreferenceCheckbox(
-                "Insert by &pasting (for apps that drop typed text)",
-                "Insert by pasting: borrow the clipboard to insert, then restore "
-                "it. Only for programs that drop typed text.",
+                "Offer to copy for &pasting",
+                "Offer to copy for pasting: choose Copy Replacement to paste it yourself, or "
+                "Cancel to leave what you typed and your clipboard unchanged.",
                 settings.injection_mode == "paste",
                 key="inkwell.paste",
             ),
