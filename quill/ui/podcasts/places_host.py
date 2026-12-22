@@ -68,7 +68,9 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
     def _place_label(self, place_id: str) -> str:
         library = self._podcast_library  # type: ignore[attr-defined]
         label = places_model.label(library, place_id)
-        count = self._count_for_place(place_id)
+        from quill.core.podcasts.place_views import state
+
+        count = self._count_for_place(place_id) if state(library, place_id).counts else None
         text = f"{label} ({count})" if count else label
         return arrangements.state(library, "places").label(place_id, text)
 

@@ -27,6 +27,8 @@ COMMANDS = (
     ("pin", "Pin to T&op", "Alt+Shift+End"),
     ("undo", "Undo Arran&ge", "Ctrl+Z"),
     *place_shortcuts.COMMANDS,
+    # Menu-only: row shortcuts already overlap other Cast surface commands.
+    ("view_details", "Place &View Details...", "Arrange menu"),
 )
 DROP = ("before", "after")
 
@@ -62,7 +64,7 @@ def append_menu(host: Any, menu: Any, area: str = "") -> None:
     # Row menus and their submenus must use the same menu factory.
     submenu = getattr(host, "_wx", wx).Menu()
     for command, title, key in COMMANDS:
-        if command not in ("number", "favorite", "place", "collection") and (
+        if command not in ("number", "favorite", "place", "collection", "view_details") and (
             (area == "list" and not getattr(host, "_arrange_scope", ""))
             or (area == "tree" and host._library_find_active())
         ):
@@ -333,6 +335,11 @@ def run(host: Any, command: str, area: str = "") -> None:
             host._announce("No row is picked up.")
         return
     try:
+        if command == "view_details":
+            from quill.ui.podcasts.place_view_dialog import configure
+
+            configure(host)
+            return
         if command in ("place", "favorite", "collection", "number"):
             place_shortcuts.run(host, command, area or shortcut_area(host))
             return
@@ -428,7 +435,15 @@ def run(host: Any, command: str, area: str = "") -> None:
             _restore(host, row, area)
         if command in DROP:
             host._arrange_pickup = None
-        outcome = move.sentence(row.name, relative=relative)
-        host._announce(outcome[:-1] + " pinned." if pinned else outcome)
+        from quill.core.podcasts.place_views import state
+
+        place = target.key if area == "places" else getattr(host, "_current_place", "")
+        if state(library, place).positions:
+            outcome = move.sentence(row.name, relative=relative)
+            host._announce(outcome[:-1] + " pinned." if pinned else outcome)
+        elif move.changed:
+            host._announce(f"Moved {row.name}.")
+        else:
+            host._announce(f"{row.name} is already there.")
     except ValueError as error:
         host._announce(str(error))
