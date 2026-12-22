@@ -116,3 +116,55 @@ def test_pinned_ffmpeg_fetch_uses_the_environment_with_truststore():
     fetch = next(line for line in BUILD.splitlines() if "--only ffmpeg" in line)
     assert fetch.strip() == r'& $builder "$root\scripts\fetch_build_deps.py" --only ffmpeg'
     assert BUILD.index(pins) < BUILD.index(fetch) < BUILD.index("sign-build")
+
+
+def _top_level_third_party(start: str) -> set[str]:
+    """Third-party names imported at module level by ``start`` and every quill
+    module it reaches the same way (what an import of ``start`` needs)."""
+    import ast
+    import sys
+
+    seen: set[Path] = set()
+    stack = [ROOT / start]
+    needed: set[str] = set()
+    while stack:
+        path = stack.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        for node in ast.parse(path.read_text(encoding="utf-8-sig")).body:
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                names = [node.module] + [f"{node.module}.{a.name}" for a in node.names]
+            else:
+                continue
+            for name in names:
+                top = name.split(".")[0]
+                if top == "quill":
+                    base = ROOT / name.replace(".", "/")
+                    for candidate in (base.with_suffix(".py"), base / "__init__.py"):
+                        if candidate.exists():
+                            stack.append(candidate)
+                            break
+                elif top not in sys.stdlib_module_names:
+                    needed.add(top)
+    return needed
+
+
+def test_build_environment_installs_what_the_picture_code_imports():
+    """The frozen app died at startup with ``No module named 'regex'``: the
+    editor lists regex in pyproject, but Scan builds its own environment from
+    named pins plus a few pyproject groups, and nothing named regex. Every
+    third-party module the picture-copy chain imports at module level must be
+    one that environment installs. Pillow is imported as PIL."""
+    install = next(line for line in BUILD.splitlines() if "-m pip install" in line)
+    packages = next(line for line in BUILD.splitlines() if line.lstrip().startswith("$packages ="))
+    installed = {m.lower() for m in re.findall(r'"([A-Za-z][\w.-]*)(?:[=<>~!]|")', install)}
+    installed |= {"pil"} if "pillow" in installed else set()
+    # The wheel and the pyproject-derived list are the other two sources.
+    if "x.startswith('regex')" in packages:
+        installed.add("regex")
+    needed = _top_level_third_party("quill/io/picture_clean_copy.py")
+    assert "regex" in needed  # the import that broke it, still in the chain
+    assert {name for name in needed if name.lower() not in installed} == set()
