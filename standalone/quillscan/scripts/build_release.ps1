@@ -31,7 +31,7 @@ try {
     & $Python -m venv "$app\build\env"
     if ($LASTEXITCODE) { throw "Could not create build environment." }
     $builder = "$app\build\env\Scripts\python.exe"
-    $packages = & $builder -c "import tomllib; e=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']; print(next(x for x in e['ui'] if x.startswith('wxPython=='))); print(*e['ocr'],sep='\n')"
+    $packages = & $builder -c "import tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; e=p['optional-dependencies']; print(next(x for x in e['ui'] if x.startswith('wxPython=='))); print(*e['ocr'],sep='\n'); print(*(x for x in p['dependencies'] if x.startswith('regex')),sep='\n')"
     if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
     & $builder -m pip install --only-binary=:all: $Wheel @packages "websockets==15.0.1" "truststore==0.10.4" "Pillow==13.0.0" "pypdf==6.21.4" "pypdfium2==5.13.0" "prismatoid==0.18.2" "comtypes==1.4.17" "zxing-cpp==3.2.1" "pyinstaller==6.22.3"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
