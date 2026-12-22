@@ -22,6 +22,7 @@ from quill.core.weather import (
     nws,
 )
 from quill.core.weather._http import HTTP_ERRORS, http_json, request_timeout
+from quill.core.weather.alert_rules import CATEGORIES, category_of
 from quill.core.weather.models import WeatherAlert
 from quill.core.weather.source_cache import shared
 
@@ -116,7 +117,9 @@ def _pages(
 def regional(kind: str, value: str, *, get: Callable[[str], Any] = http_json) -> AlertResults:
     checked = datetime.now(UTC)
     if kind == CANADA:
-        rows, problem = _pages(eccc.COLLECTION_URL, {"f": "json", "limit": "100"}, get=get)
+        rows, problem = _pages(
+            eccc.COLLECTION_URL, {"f": "json", "limit": "500", "skipGeometry": "true"}, get=get
+        )
         alerts = eccc.alerts_from_json(
             {"features": rows}, None, None, now=checked, language=coverage.preferred_language("")
         )
@@ -142,22 +145,22 @@ def europe(
 ) -> AlertResults:
     checked = datetime.now(UTC)
     if country == "NO":
-        alerts = met_no.active_alerts(
-            None,
-            None,
-            language=coverage.preferred_language(""),
-            cache=shared(data_dir),
-            clock=clock,
+        alerts, rows, seen = met_no.country_summaries(shared(data_dir), clock=clock)
+        return AlertResults(
+            area, met_no.SENDER, datetime.fromtimestamp(seen, UTC), alerts, detail_rows=rows
         )
-        return AlertResults(area, met_no.SENDER, checked, alerts)
     alerts, rows = meteoalarm.country_summaries(country, now=checked, clock=clock)
     return AlertResults(area, EUROPE, checked, alerts, detail_rows=rows)
 
 
-def european_detail(row: dict[str, str], data_dir: Path) -> WeatherAlert | None:
-    return meteoalarm.summary_detail(
-        row, cache=shared(data_dir), language=coverage.preferred_language("")
-    )
+def european_detail(
+    row: dict[str, str], data_dir: Path, *, source: str = EUROPE
+) -> WeatherAlert | None:
+    cache = shared(data_dir)
+    language = coverage.preferred_language("")
+    if source == met_no.SENDER:
+        return met_no.summary_detail(row, cache, language=language, now=datetime.now(UTC))
+    return meteoalarm.summary_detail(row, cache=cache, language=language)
 
 
 def for_place(place: geocoding.GeocodeResult, data_dir: Path) -> AlertResults:
@@ -186,18 +189,36 @@ def for_place(place: geocoding.GeocodeResult, data_dir: Path) -> AlertResults:
     )
 
 
+def hazard_options(alerts: list[WeatherAlert]) -> list[str]:
+    """Families first, followed by the issuer's event names."""
+    families = {category_of(alert.event_key or alert.event) for alert in alerts}
+    return [
+        *(f"Category: {name}" for name in CATEGORIES if name in families),
+        *sorted({alert.event for alert in alerts}, key=str.casefold),
+    ]
+
+
 def filtered(
-    alerts: list[WeatherAlert], text: str, severity: str = "", *, now: datetime | None = None
+    alerts: list[WeatherAlert],
+    text: str,
+    severity: str = "",
+    *,
+    hazard: str = "",
+    now: datetime | None = None,
 ) -> list[WeatherAlert]:
     terms = text.casefold().split()
     now = now or datetime.now(UTC)
     found = []
     for alert in alerts:
         if not _active(alert, now) or (
-            severity and alert.severity.casefold() != severity.casefold()
+            severity and (alert.severity.strip() or "Unknown").casefold() != severity.casefold()
         ):
             continue
+        family = category_of(alert.event_key or alert.event)
+        if hazard and hazard not in (alert.event, f"Category: {family}"):
+            continue
         fields = " ".join((
+            family,
             alert.event,
             alert.event_key,
             alert.area_description,

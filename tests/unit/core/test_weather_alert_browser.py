@@ -143,3 +143,40 @@ def test_defaults_are_persisted_without_changing_monitor_filters(tmp_path) -> No
     assert settings.alert_browser_hazard == "Flood Warning"
     assert settings.alert_browser_filter == "Pima"
     assert settings.alert_severity_floor == "all" and settings.muted_events == ["wind"]
+
+
+def test_browser_hazard_family_uses_the_english_key_of_a_translated_alert() -> None:
+    alert = WeatherAlert("a", "Avertissement de neige", event_key="Snowfall Warning")
+    alerts = [alert, WeatherAlert("b", "Flood Warning")]
+    category = "Category: Winter weather"
+    assert category in browser.hazard_options(alerts)
+    assert browser.filtered(alerts, "", hazard=category) == [alert]
+    assert browser.filtered(alerts, "winter") == [alert]
+
+
+def test_norway_browses_one_national_index_before_fetching_any_full_alerts() -> None:
+    from quill.core.weather import met_no
+    from quill.core.weather._http import HttpResponse
+    from quill.core.weather.source_cache import SourceCache
+
+    calls = []
+    now = 1_800_000_000.0
+
+    def get(url, *, accept):
+        calls.append(url)
+        return HttpResponse(
+            200,
+            b"""<rss><channel><item>
+            <guid>norway-1</guid><title>Wind, yellow warning</title>
+            <link>https://api.met.no/weatherapi/metalerts/2.0/cap/norway-1</link>
+            </item></channel></rss>""",
+            {},
+        )
+
+    cache = SourceCache(clock=lambda: now)
+    alerts, details, checked = met_no.country_summaries(cache, get=get, clock=lambda: now)
+    again, _, again_checked = met_no.country_summaries(cache, get=get, clock=lambda: now)
+    assert calls == ["https://api.met.no/weatherapi/metalerts/2.0/current.rss"]
+    assert alerts == again
+    assert checked == again_checked == now
+    assert details["norway-1"]["link"].endswith("/norway-1")

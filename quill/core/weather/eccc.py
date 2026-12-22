@@ -46,7 +46,7 @@ _BY_COLOUR = {"yellow": "Moderate", "orange": "Severe", "red": "Extreme"}
 _BY_IMPACT = {"minor": "Minor", "moderate": "Moderate", "high": "Severe", "extreme": "Extreme"}
 _BY_TYPE = {"warning": "Severe", "watch": "Moderate", "advisory": "Minor", "statement": "Minor"}
 _CERTAINTY = {"high": "Likely", "moderate": "Possible", "low": "Unlikely"}
-_ENDED = ("ended", "cancelled", "canceled")
+_ENDED = ("ended", "expired", "cancelled", "canceled")
 
 
 class EcccError(CodedError):
@@ -87,7 +87,8 @@ def _sentence_case(name: str) -> str:
 
 
 def _live(props: dict[str, Any], now: datetime) -> bool:
-    if str(props.get("status_en") or "").strip().lower() in _ENDED:
+    status = str(props.get("status_en") or props.get("display_status") or "").strip().lower()
+    if status in _ENDED:
         return False
     expires = parse_time(str(props.get("expiration_datetime") or ""))
     return expires is None or expires > now

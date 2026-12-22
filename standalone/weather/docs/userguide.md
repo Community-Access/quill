@@ -149,7 +149,7 @@ opens each.
 
 Choose **Browse Weather Alerts...** from the Weather menu or Command Palette.
 Select all National Weather Service areas, a U.S. state or territory, Canada,
-a supported European country, or **Search for a place**. Place search accepts a
+a MeteoAlarm country, Norway, or **Search for a place**. Place search accepts a
 city, postal code, address, named place, forecast zone, or coordinates. If
 several matches come back, choose the intended place before checking alerts.
 

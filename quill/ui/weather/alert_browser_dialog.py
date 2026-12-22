@@ -31,7 +31,7 @@ _SCOPES = [
     "All National Weather Service areas",
     "U.S. state or territory",
     "Canada",
-    "European country",
+    "MeteoAlarm country or Norway",
     "Search for a place",
 ]
 _SEVERITIES = ["Any severity", "Extreme", "Severe", "Moderate", "Minor", "Unknown"]
@@ -56,7 +56,7 @@ class AlertBrowserDialog:
         self._defaults = load_settings(data_dir)
         self._hazard_name = self._defaults.alert_browser_hazard
         self._countries = sorted(
-            {**meteoalarm.COUNTRIES, "NO": "norway"}.items(), key=lambda item: item[1]
+            {**meteoalarm.COUNTRY_FEEDS, "NO": "norway"}.items(), key=lambda item: item[1]
         )
         ensure_help_provider(wx)
         dialog = self.dialog = wx.Dialog(
@@ -77,6 +77,9 @@ class AlertBrowserDialog:
 
         self._scope = wx.Choice(dialog, choices=_SCOPES)
         self._scope.SetSelection(_SCOPE_NWS)
+        self._scope.SetHelpText(
+            "Choose an authority, country, or location search. Then select Load Alerts."
+        )
         labeled("&Scope", self._scope)
         self._input_label = wx.StaticText(dialog, label="State code or &place")
         root.Add(self._input_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
@@ -88,23 +91,31 @@ class AlertBrowserDialog:
         )
         root.Add(self._input, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self._country_label = wx.StaticText(dialog, label="European cou&ntry")
+        self._country_label = wx.StaticText(dialog, label="&Country")
         root.Add(self._country_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._country = wx.Choice(
             dialog, choices=[slug.replace("-", " ").title() for _code, slug in self._countries]
         )
         self._country.SetSelection(0)
-        set_accessible_name(self._country, "European country")
+        self._country.SetHelpText(
+            "Choose a country that publishes alerts through MeteoAlarm or MET Norway."
+        )
+        set_accessible_name(self._country, "MeteoAlarm country or Norway")
         root.Add(self._country, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         load = wx.Button(dialog, label="&Load Alerts")
+        load.SetHelpText("Check the selected scope and report when and where the data was checked.")
         root.Add(load, 0, wx.LEFT | wx.BOTTOM, 8)
         self._status = wx.TextCtrl(dialog, style=wx.TE_READONLY)
+        self._status.SetHelpText(
+            "Read the source, checked time, matching count, and any coverage or provider problem."
+        )
         labeled("Check &status", self._status)
         self._status.ChangeValue("Choose a scope and select Load Alerts.")
         self._severity = wx.Choice(dialog, choices=_SEVERITIES)
         severity = self._defaults.alert_browser_severity
         self._severity.SetSelection(_SEVERITIES.index(severity) if severity else 0)
+        self._severity.SetHelpText("Show alerts at the selected severity, or keep every severity.")
         labeled("Se&verity", self._severity)
         self._filter = wx.TextCtrl(dialog, style=wx.TE_PROCESS_ENTER)
         self._filter.SetMaxLength(160)
@@ -114,6 +125,7 @@ class AlertBrowserDialog:
 
         self._hazards = wx.Choice(dialog, choices=["All hazards"])
         self._hazards.SetSelection(0)
+        self._hazards.SetHelpText("Limit results to a hazard category or an official event type.")
         labeled("&Hazard type", self._hazards)
         self._rows = wx.ListBox(dialog)
         self._rows.SetHelpText("Use the arrow keys to select an alert. Enter opens the full alert.")
@@ -121,14 +133,26 @@ class AlertBrowserDialog:
 
         self._preview = wx.TextCtrl(dialog, style=reading_box.style(wx))
         self._preview.SetMinSize((-1, dialog.FromDIP(95)))
+        self._preview.SetHelpText(
+            "Read the selected alert's headline and affected area. "
+            "Open Full Alert has the instructions."
+        )
         labeled("Selected alert s&ummary", self._preview)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self._open = wx.Button(dialog, label="&Open Full Alert")
         self._open.Disable()
+        self._open.SetHelpText(
+            "Open the selected alert's official text. Enter on a result does the same."
+        )
         self._digest = wx.Button(dialog, label="Hazard Su&mmary")
         self._digest.Disable()
+        self._digest.SetHelpText(
+            "Read alert and area counts and the earliest known end for each matching hazard."
+        )
         save = wx.Button(dialog, label="Save &Filters as Default")
+        save.SetHelpText("Use these browser filters the next time Weather Alert Browser opens.")
         close = wx.Button(dialog, wx.ID_CANCEL, "Close")
+        close.SetHelpText("Close the browser and return to Weather. Escape does the same.")
         for button in (self._open, self._digest, save):
             buttons.Add(button, 0, wx.RIGHT, 6)
         buttons.AddStretchSpacer()
@@ -287,10 +311,7 @@ class AlertBrowserDialog:
             self._result = result
             self._shown_scope = key
             self._stale = False
-            choices = [
-                "All hazards",
-                *sorted({alert.event for alert in result.alerts}, key=str.casefold),
-            ]
+            choices = ["All hazards", *browser.hazard_options(result.alerts)]
             self._failure = ""
             selected = self._hazard_name
             self._hazards.Set(choices)
@@ -318,12 +339,12 @@ class AlertBrowserDialog:
         result = self._result
         selected_severity = self._severity.GetSelection()
         severity = _SEVERITIES[selected_severity] if selected_severity > 0 else ""
+        hazard = self._hazards.GetStringSelection() if self._hazards.GetSelection() > 0 else ""
         self._visible = (
-            browser.filtered(result.alerts, self._filter.GetValue(), severity) if result else []
+            browser.filtered(result.alerts, self._filter.GetValue(), severity, hazard=hazard)
+            if result
+            else []
         )
-        if self._hazards.GetSelection() > 0:
-            event = self._hazards.GetStringSelection()
-            self._visible = [alert for alert in self._visible if alert.event == event]
         self._rows.Set([_alert_list_label(alert) for alert in self._visible])
         if self._visible:
             index = next(
@@ -441,7 +462,7 @@ class AlertBrowserDialog:
             return
         self._announce("Opening the issuer's full alert.")
         self._submit(
-            lambda: browser.european_detail(row, self._data_dir),
+            lambda: browser.european_detail(row, self._data_dir, source=result.source),
             show,
             failed=lambda: show(alert),
         )

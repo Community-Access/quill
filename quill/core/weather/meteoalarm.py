@@ -101,6 +101,19 @@ COUNTRIES: dict[str, str] = {
     "SK": "slovakia",
 }
 
+# The national feeds do not require an area polygon to browse.
+COUNTRY_FEEDS = {
+    **COUNTRIES,
+    "AD": "andorra",
+    "CH": "switzerland",
+    "EE": "estonia",
+    "GB": "united-kingdom",
+    "IL": "israel",
+    "LU": "luxembourg",
+    "SE": "sweden",
+    "UA": "ukraine",
+}
+
 Get = Callable[..., HttpResponse]
 _LOCK = threading.Lock()
 #: Parsed country feeds, kept in memory only (Germany's is megabytes).
@@ -270,6 +283,8 @@ def entries_from_atom(xml: str | bytes) -> list[dict[str, str]]:
         root = safe_xml.fromstring(xml)
     except (safe_xml.ParseError, safe_xml.UnsafeXMLError, ValueError, TypeError) as error:
         raise MeteoAlarmError("MeteoAlarm sent a feed Quill Weather could not read.") from error
+    if root.tag != "{http://www.w3.org/2005/Atom}feed":
+        raise MeteoAlarmError("MeteoAlarm sent an unexpected feed format.")
     rows: list[dict[str, str]] = []
     for entry in root.iter("{http://www.w3.org/2005/Atom}entry"):
         row: dict[str, str] = {}
@@ -296,7 +311,9 @@ def _feed(
         if held is not None and not fresh and clock() - held[0] < FEED_MEMORY_SECONDS:
             return held[1]
     try:
-        response = get(FEED_URL.format(slug=COUNTRIES[country]), accept="application/atom+xml")
+        # The public legacy endpoint currently negotiates only the wildcard Accept.
+        # Validate that the response is an Atom feed before treating it as empty.
+        response = get(FEED_URL.format(slug=COUNTRY_FEEDS[country]), accept="*/*")
     except HTTP_ERRORS as error:
         raise MeteoAlarmError(f"Could not reach MeteoAlarm: {error}") from error
     rows = entries_from_atom(response.body)
@@ -318,7 +335,7 @@ def _fetch_cap(link: str, cache: SourceCache, get: Get) -> cap.CapMessage:
         return cap.message_from_dict(stored)
     if not link.startswith(CAP_BASE):
         raise MeteoAlarmError("A warning pointed somewhere other than MeteoAlarm.")
-    message = cap.parse_cap(get(link, accept="application/cap+xml").body)
+    message = cap.parse_cap(get(link, accept="*/*").body)
     cache.put(key, cap.message_to_dict(message))
     return message
 
