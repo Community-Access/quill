@@ -1,16 +1,19 @@
 """Move existing page records without replacing their images or text."""
 
+from dataclasses import replace
 from pathlib import Path
+from threading import Event
 from uuid import uuid4
 
 import wx
 
 from quill.apps.scan_pair import PairCommands
 from quill.io.scanning.alt_text import offer_file_alt_text
-from quill.io.scanning.document import ScanPage
+from quill.io.scanning.document import ScanPage, WorkingImageUndo
 from quill.io.scanning.inbox import import_image
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
-from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
+from quill.ui.spin_value import spin_value
 
 
 class AssemblyCommands(PairCommands):
@@ -43,6 +46,7 @@ class AssemblyCommands(PairCommands):
                 lambda: self.assembly_import(True),
             ),
             ("crop_page", "Crop working side by percentages...", self.crop_side),
+            ("correct_image", "Correct this page image...", self.correct_image),
             ("rescan_page", "Rescan current working image...", self.rescan_page),
             ("remove_page", "Remove current page...", self.remove_page),
             ("undo_move", "Undo last arrangement", self.undo_page_move),
@@ -53,13 +57,15 @@ class AssemblyCommands(PairCommands):
             **self.pair_states(),
             "insert_page": not self.busy and len(self.pages) < MAX_PAGES,
             "crop_page": not self.busy and self.current is not None,
+            "correct_image": not self.busy and self.current is not None,
             "replace_page": not self.busy and self.current is not None,
             "rescan_page": not self.busy
             and self.current is not None
             and self.scanners.GetSelection() != wx.NOT_FOUND,
             "remove_page": not self.busy and self.current is not None,
             "move_page": not self.busy and len(self.pages) > 1,
-            "undo_move": not self.busy and bool(self.move_history),
+            "undo_move": not self.busy
+            and bool(self.move_history or (self.current and self.current.image_undo)),
         }
 
     def move_page(self):
@@ -81,7 +87,12 @@ class AssemblyCommands(PairCommands):
         self.relocate(original, target)
 
     def undo_page_move(self):
-        if not self.move_history or self.busy:
+        if self.busy:
+            return
+        if not self.move_history:
+            page = self.current
+            if page is not None and page.image_undo is not None:
+                self.restore_working_image(page, page.image_undo)
             return
         revert = self.move_history[-1]
         self.move_history = self.move_history[:-1]
@@ -207,6 +218,50 @@ class AssemblyCommands(PairCommands):
             focus = self.pages[min(index, len(self.pages) - 1)] if self.pages else None
         self.redraw_pages(focus)
 
+    def estimate_page_margins(self):
+        page = self.current
+        if page is None or self.busy:
+            return
+        source = page.working_source
+        turns = page.turns
+        self.busy = True
+        self.say("Estimating page margins.")
+
+        def estimate():
+            from PIL import Image
+
+            from quill.io.scanning.image_correction import estimate_margins
+            from quill.io.scanning.working_page import working_image
+
+            with working_image(source, turns) as oriented:
+                with Image.open(oriented) as image:
+                    estimate = estimate_margins(image)
+                    return estimate, estimate.as_percent(image.width, image.height)
+
+        def ready(result):
+            self.busy = False
+            if result.exception():
+                self.finish("Could not estimate page margins.")
+                return
+            estimate, percents = result.result()
+            left, top, right, bottom = percents
+            message = (
+                f"Estimated margins: left {left} percent, top {top} percent, "
+                f"right {right} percent, bottom {bottom} percent."
+            )
+            answer = show_message_box(
+                message + "\n\nApply these margins as a content crop?",
+                "Estimate page margins",
+                wx.YES_NO | wx.NO_DEFAULT,
+                self,
+            )
+            if answer == wx.YES:
+                self.crop_side(f"{left} {top} {right} {bottom} 2")
+            else:
+                self.finish(message)
+
+        self.worker(estimate, ready)
+
     def assembly_import(self, replace):
         if self.busy:
             return
@@ -254,6 +309,7 @@ class AssemblyCommands(PairCommands):
 
     def crop_side(self, initial="0 0 0 0"):
         from quill.io.scanning.card_crop import crop_side
+        from quill.io.scanning.geometry import working_geometry
 
         page = self.current
         if page is None or self.busy:
@@ -285,18 +341,271 @@ class AssemblyCommands(PairCommands):
             return
         record = self.new_capture_record()
         source, turns = page.working_source, page.turns
+        snapshot = replace(page)
         self.busy = True
         self.say("Cropping local working copy.")
 
         def finished(result):
             if result.exception():
-                record.image.unlink(missing_ok=True)
                 self.finish(f"Crop unchanged. {result.exception()}")
+            elif (
+                self.current is not page
+                or page.turns != turns
+                or page.working_source != source
+                or not any(existing is page for existing in self.pages)
+            ):
+                record.image.unlink(missing_ok=True)
+                self.finish("Page changed. The crop was not applied.")
             else:
+                record.geometry = result.result()
                 self.complete_rescan(page, record, "")
                 self.say("Working side cropped. Press Ctrl+Z to restore its edges.")
 
-        self.worker(lambda: crop_side(source, turns, record.image, margins), finished)
+        def crop():
+            geometry = working_geometry(snapshot)
+            steps = crop_side(source, turns, record.image, margins)
+            if geometry and working_geometry(snapshot) != geometry:
+                record.image.unlink(missing_ok=True)
+                raise ValueError("Page image changed during cropping.")
+            try:
+                if geometry:
+                    return geometry.append(*steps).with_working_image(record.image)
+                return None
+            except (OSError, ValueError):
+                return None
+
+        self.worker(crop, finished)
+
+    def correct_image(self):
+        from quill.io.scanning.image_correction import CorrectionOptions
+
+        page = self.current
+        if page is None or self.busy:
+            return
+        with wx.Dialog(self, title="Correct page image") as dialog:
+            layout = wx.BoxSizer(wx.VERTICAL)
+            intro = wx.StaticText(
+                dialog,
+                label=(
+                    "Choose optional corrections for this working image. Corrections are applied "
+                    "locally, the original picture is retained, and OCR text is kept for undo."
+                ),
+            )
+            intro.Wrap(dialog.FromDIP(460))
+            layout.Add(intro, 0, wx.ALL, 8)
+
+            grayscale = wx.CheckBox(dialog, label="Convert to &grayscale")
+            grayscale.SetHelpText("Keep brightness only, removing colour.")
+            contrast = wx.CheckBox(dialog, label="Stretch &contrast")
+            contrast.SetHelpText("Expand the darkest and lightest useful tones across the range.")
+            median = wx.CheckBox(dialog, label="Remove &noise with median filter")
+            median.SetHelpText("Reduce isolated speckles while preserving broad strokes.")
+            deskew = wx.CheckBox(dialog, label="Correct &tilt automatically")
+            deskew.SetHelpText("Estimate and straighten a slight whole-page tilt.")
+            crop = wx.CheckBox(dialog, label="Crop to cont&ent automatically")
+            crop.SetHelpText("Trim large plain border areas. This does not edit the original.")
+            for control in (grayscale, contrast, median, deskew, crop):
+                layout.Add(control, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+            layout.Add(
+                wx.StaticText(dialog, label="Image &inversion:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8
+            )
+            invert = wx.Choice(
+                dialog,
+                choices=["Do not invert", "Automatic light-on-dark inversion", "Always invert"],
+            )
+            invert.SetSelection(0)
+            invert.SetName("Image inversion")
+            invert.SetHelpText(
+                "Automatic detects a dark page and makes it light; Always invert forces inversion "
+                "for a known reversed image; Do not invert leaves colours unchanged."
+            )
+            layout.Add(invert, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            layout.Add(
+                wx.StaticText(dialog, label="&Black and white:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8
+            )
+            threshold_mode = wx.Choice(
+                dialog,
+                choices=[
+                    "Off",
+                    "Automatic threshold (Otsu)",
+                    "Manual threshold",
+                    "Automatic local threshold",
+                ],
+            )
+            threshold_mode.SetName("Black and white")
+            threshold_mode.SetSelection(0)
+            threshold_mode.SetHelpText(
+                "Choose a global automatic threshold, manual threshold, or local automatic "
+                "threshold for uneven lighting, or leave black and white off."
+            )
+            layout.Add(threshold_mode, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            layout.Add(
+                wx.StaticText(dialog, label="Manual threshold &level:"),
+                0,
+                wx.LEFT | wx.RIGHT | wx.TOP,
+                8,
+            )
+            threshold = wx.SpinCtrl(dialog, min=0, max=255, initial=128)
+            threshold.SetName("Manual threshold level")
+            threshold.SetHelpText(
+                "Used only with manual threshold. Pixels at or above this level become white."
+            )
+            layout.Add(threshold, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            layout.Add(
+                wx.StaticText(dialog, label="Correction &preset:"),
+                0,
+                wx.LEFT | wx.RIGHT | wx.TOP,
+                8,
+            )
+            preset = wx.Choice(
+                dialog,
+                choices=[
+                    "Custom: leave controls as they are",
+                    "Light cleanup: grayscale and contrast",
+                    "Uneven lighting: grayscale and local threshold",
+                    "Straighten page: automatic tilt correction",
+                ],
+            )
+            preset.SetSelection(0)
+            preset.SetHelpText(
+                "Choosing a preset replaces the correction selections above. "
+                "You can adjust them before applying."
+            )
+            layout.Add(preset, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+
+            def choose_preset(_event):
+                selected = preset.GetSelection()
+                if selected == 0:
+                    return
+                grayscale.SetValue(selected in (1, 2))
+                contrast.SetValue(selected == 1)
+                median.SetValue(False)
+                deskew.SetValue(selected == 3)
+                crop.SetValue(False)
+                invert.SetSelection(0)
+                threshold_mode.SetSelection(3 if selected == 2 else 0)
+                threshold.SetValue(128)
+
+            preset.Bind(wx.EVT_CHOICE, choose_preset)
+            layout.Add(
+                wx.StaticText(
+                    dialog,
+                    label="A preset replaces the selections above; adjust them before Apply.",
+                ),
+                0,
+                wx.LEFT | wx.RIGHT | wx.BOTTOM,
+                8,
+            )
+            layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL, 8)
+            dialog.SetSizerAndFit(layout)
+            dialog.SetHelpText(
+                "Choose only the corrections needed for this page. Nothing changes until Apply."
+            )
+            apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
+            if dialog.FindWindow(wx.ID_OK) is not None:
+                dialog.FindWindow(wx.ID_OK).SetLabel("Apply")
+                dialog.FindWindow(wx.ID_OK).SetDefault()
+            grayscale.SetFocus()
+            if show_modal_dialog(dialog, "Correct page image") != wx.ID_OK:
+                return
+            inversion = ("off", "auto", "on")[invert.GetSelection()]
+            level = (None, "auto", spin_value(threshold), "local")[threshold_mode.GetSelection()]
+            options = CorrectionOptions(
+                grayscale=grayscale.IsChecked(),
+                inversion=inversion,
+                contrast=contrast.IsChecked(),
+                median=median.IsChecked(),
+                deskew=deskew.IsChecked(),
+                content_crop=crop.IsChecked(),
+                threshold=level,
+            )
+
+        self.correct_working_image(page, options)
+
+    def correct_working_image(self, page, options):
+        from quill.io.scanning.geometry import working_geometry
+        from quill.io.scanning.image_correction import CorrectionCancelled, apply_correction
+
+        if not (
+            options.grayscale
+            or options.inversion != "off"
+            or options.contrast
+            or options.median
+            or options.deskew
+            or options.content_crop
+            or options.threshold is not None
+        ):
+            self.say("No image corrections selected. The page is unchanged.")
+            return
+
+        record = self.new_capture_record()
+        source, turns = page.working_source, page.turns
+        snapshot = replace(page)
+        stop = self.ocr_cancel = Event()
+        self.busy = True
+        self.say("Correcting local working copy. Escape requests a stop.")
+
+        def discard_output(message):
+            try:
+                record.image.unlink(missing_ok=True)
+            except OSError as error:
+                self.finish(f"{message} Could not remove temporary copy {record.image}: {error}")
+                return
+            self.finish(message)
+
+        def finished(result):
+            if self.ocr_cancel is stop:
+                self.ocr_cancel = None
+            error = result.exception()
+            if isinstance(error, CorrectionCancelled):
+                self.finish("Image correction stopped. Prior image and text retained.")
+            elif error:
+                self.finish(f"Image correction failed. Prior image retained. {error}")
+            elif stop.is_set():
+                discard_output("Image correction stopped. Prior image and text retained.")
+            elif (
+                self.current is not page
+                or page.turns != turns
+                or page.working_source != source
+                or not any(existing is page for existing in self.pages)
+            ):
+                discard_output("Page changed. The image correction was not applied.")
+            else:
+                record.geometry = result.result()
+                self.complete_rescan(page, record, "")
+                self.say(
+                    "Working image corrected. Earlier text is retained but may not match. "
+                    "Read this page again, or press Ctrl+Z to restore the prior image."
+                )
+
+        def correct():
+            def progress(message):
+                def announce():
+                    if (
+                        self.ocr_cancel is stop
+                        and self.busy
+                        and not self.closed
+                        and not stop.is_set()
+                    ):
+                        self.say(message)
+
+                wx.CallAfter(announce)
+
+            geometry = working_geometry(snapshot)
+            steps = apply_correction(
+                source, turns, record.image, options, cancel=stop, progress=progress
+            )
+            if geometry and working_geometry(snapshot) != geometry:
+                record.image.unlink(missing_ok=True)
+                raise ValueError("Page image changed during correction.")
+            try:
+                if geometry:
+                    return geometry.append(*steps).with_working_image(record.image)
+                return None
+            except (OSError, ValueError):
+                return None
+
+        self.worker(correct, finished)
 
     def rescan_page(self):
         if (
@@ -315,33 +624,70 @@ class AssemblyCommands(PairCommands):
             record.image.unlink(missing_ok=True)
             self.finish(f"Replacement cancelled. Prior image retained. {issue}")
             return
-        old = (
+        previous_undo = page.image_undo
+        old = WorkingImageUndo(
             page.replacement,
             page.turns,
             page.history,
             page.candidate,
             page.import_evidence,
             page.problem,
+            page.original,
+            page.corrected,
+            page.attempted,
+            page.reading,
+            tuple(page.comparison),
+            page.text_image_stale,
+            page.summary,
+            page.notes,
+            page.geometry,
+            page.mail_review,
+            page.table_review,
+            page.table_review_stale,
         )
 
         def undo():
-            (
-                page.replacement,
-                page.turns,
-                page.history,
-                page.candidate,
-                page.import_evidence,
-                page.problem,
-            ) = old
-            self.redraw_pages(page)
-            self.say("Previous working image restored. Editor text retained.")
+            self.restore_working_image(page, old, previous_undo)
 
         self.remember(undo)
+        page.image_undo = old
         page.replacement = record.image
+        page.geometry = record.geometry
+        page.text_image_stale = bool(
+            page.text_image_stale
+            or page.attempted
+            or page.original
+            or page.corrected
+            or page.reading
+            or page.comparison
+        )
+        page.reading, page.comparison = None, []
+        page.summary, page.notes = "", ()
+        page.mail_review = None
+        page.table_review = None
+        page.table_review_stale = False
         page.turns, page.history, page.candidate, page.problem = 0, (), None, ""
         page.import_evidence = record.import_evidence
         self.unsaved = True
         self.finish(
-            "Working image replaced. Original and edits retained. To read the new "
-            "picture, choose Read, Read this page again."
+            "Working image replaced. Earlier text and edits are retained but may not match. "
+            "To read the new picture, choose Read, Read this page again."
         )
+
+    def restore_working_image(self, page, old, previous_undo=None):
+        page.replacement = old.replacement
+        page.geometry = old.geometry
+        page.turns, page.history, page.candidate = old.turns, old.history, old.candidate
+        page.import_evidence, page.problem = old.import_evidence, old.problem
+        page.original, page.attempted = old.original, old.attempted
+        page.reading, page.comparison = old.reading, list(old.comparison)
+        page.text_image_stale = old.text_image_stale or page.corrected != old.corrected
+        page.image_undo = previous_undo
+        page.summary, page.notes = old.summary, old.notes
+        page.mail_review = old.mail_review
+        page.table_review = old.table_review
+        page.table_review_stale = old.table_review_stale
+        if page.corrected != page.original:
+            page.edited = True
+        self.redraw_pages(page)
+        self.say("Previous working image restored. Editor text retained.")

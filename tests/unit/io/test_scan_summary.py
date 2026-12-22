@@ -54,6 +54,19 @@ def test_a_letter_uses_its_from_line():
     assert summary.sentence() == "Letter from Lansing Public Library, November 30, 2026."
 
 
+def test_mail_summary_keeps_signer_recipient_and_minimum():
+    text = (
+        "Consumers Energy\nTo: Jeff Bishop\n"
+        "Amount due $84.12\nMinimum payment $20.00\n"
+        "Sincerely,\nTaylor Smith"
+    )
+    summary = summarize(text)
+    assert summary.recipient == "Jeff Bishop"
+    assert summary.minimum == "$20.00"
+    assert summary.signed == "Taylor Smith"
+    assert "Minimum payment $20.00" in summary.sentence()
+
+
 def test_ordinary_text_has_no_summary():
     assert not summarize("Chapter One\nIt was a bright cold day in April.")
     assert summarize("Chapter One").sentence() == ""

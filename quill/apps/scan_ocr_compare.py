@@ -274,6 +274,7 @@ class OcrComparison:
         self.busy = True
         stop = self.ocr_cancel = Event()
         prefs, turns = self.ocr, page.turns
+        image_snapshot = replace(page)
         number = next(i for i, p in enumerate(self.pages, 1) if p is page)
         self.say(f"Comparing {len(chosen)} OCR models on page {number}. Escape cancels.")
 
@@ -284,14 +285,20 @@ class OcrComparison:
             if self.ocr_cancel is not stop:
                 return
             self.ocr_cancel = None
-            gone = not any(p is page for p in self.pages) or turns != page.turns
+            gone = (
+                not any(p is page for p in self.pages)
+                or turns != page.turns
+                or page.working_source != image_snapshot.working_source
+                or page.geometry != image_snapshot.geometry
+            )
             if stop.is_set() or gone or isinstance(result.exception(), OcrCancelledError):
                 self.finish("OCR comparison cancelled. Text retained.")
                 return
             if result.exception():
                 self.finish("OCR comparison failed. Text retained.")
                 return
-            page.comparison = result.result()
+            attempts, geometry = result.result()
+            page.comparison = [replace(attempt, geometry=geometry) for attempt in attempts]
             self.unsaved = True
             self.finish(f"OCR comparison ready. {difference_sentence(page.comparison)}")
             self.review_comparison(page, number)
@@ -299,7 +306,16 @@ class OcrComparison:
         def progress(message):
             wx.CallAfter(self.say, message)
 
-        self.worker(lambda: compare_page(read, chosen, stop, progress=progress), compared)
+        def compare():
+            from quill.io.scanning.geometry import working_geometry
+
+            geometry = working_geometry(image_snapshot, turns)
+            attempts = compare_page(read, chosen, stop, progress=progress)
+            if geometry is not None and working_geometry(image_snapshot, turns) != geometry:
+                raise ValueError("Page image changed during comparison.")
+            return attempts, geometry
+
+        self.worker(compare, compared)
 
     def review_comparison(self, page, number):
         # Where the window has the AI menu, the dialog offers its comparison command.

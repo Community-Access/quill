@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from quill.apps import scan_menu_table
+from quill.apps import scan_menu_table, scan_timed
 from quill.io.scanning.options import ScanOptions
 
 wx = pytest.importorskip("wx")
@@ -77,6 +77,29 @@ def test_nine_menus_in_order_each_with_its_own_letter(window):
     assert len(set(letters)) == len(letters)
 
 
+def test_every_enabled_page_and_table_state_has_a_registered_command(window):
+    assert {
+        "split_book",
+        "mail_review",
+        "page_metadata",
+        "review_table",
+        "estimate_margins",
+    } <= window.commands.keys()
+
+
+def test_startup_update_has_a_command_for_every_enabled_state(window):
+    window.preview = SimpleNamespace(show_file=lambda *_args: None)
+    window.context.refresh = lambda: None
+    window.update_heading = lambda: None
+    window.refresh_page_rows = lambda: None
+    window.preferred = ()
+    window.handle = None
+    window.ocr_cancel = None
+    window.scribe_jobs_started = False
+    window.timed_flatbed = None
+    window.update()
+
+
 def access_key(label):
     text = label.split("\t")[0].replace("&&", "")
     return text[text.index("&") + 1].lower() if "&" in text else None
@@ -111,6 +134,13 @@ def test_file_starts_with_new_session_on_ctrl_n(window):
     assert first.GetAccel().ToString() == "Ctrl+N"
 
 
+def test_phone_preview_and_session_search_are_reachable_in_menus(window):
+    assert window.commands["connected_phone"].IsEnabled()
+    library = window.commands["session_library"]
+    assert library.IsEnabled()
+    assert library.GetMenu() is window.GetMenuBar().GetMenu(0)
+
+
 def test_scan_reads_by_default_and_shift_f5_goes_the_other_way(window):
     window.ProcessCommand(window.commands["scan"].GetId())
     window.ProcessCommand(window.commands["raw"].GetId())
@@ -129,6 +159,60 @@ def test_turning_reading_off_is_kept_said_and_relabels_shift_f5(window):
     window.ProcessCommand(window.commands["scan"].GetId())
     window.ProcessCommand(window.commands["raw"].GetId())
     assert window.scans == [False, True]
+
+
+@pytest.mark.parametrize(
+    ("key", "option"),
+    [("read_toggle", "read_after_scan"), ("turn_toggle", "auto_turn")],
+)
+def test_menu_toggle_stops_countdown_before_changing_option(window, monkeypatch, key, option):
+    window.closed = False
+    window.devices = [("Flatbed", "device", "source")]
+    scheduled = []
+    initial = getattr(window.options, option)
+
+    def later(_delay, callback):
+        timer = SimpleNamespace(callback=callback, stopped=False)
+
+        def stop():
+            assert getattr(window.options, option) is initial
+            timer.stopped = True
+
+        timer.Stop = stop
+        scheduled.append(timer)
+        return timer
+
+    monkeypatch.setattr(wx, "CallLater", later)
+    window.timed_flatbed = timed = scan_timed.TimedFlatbed(window, 2, window.devices[0][1:], True)
+    timed.schedule()
+    window.ProcessCommand(window.commands[key].GetId())
+    assert scheduled[0].stopped and not timed.active
+    assert getattr(window.options, option) is not initial
+    assert "Timed scanning stopped" in window.said[-1]
+    scheduled[0].callback()  # a timer event already queued before Stop
+    assert window.scans == []
+
+
+@pytest.mark.parametrize("key", ["cancel", "raw"])
+def test_stop_and_other_menu_commands_end_countdown(window, monkeypatch, key):
+    window.closed = False
+    window.handle = window.ocr_cancel = None
+    window.devices = [("Flatbed", "device", "source")]
+    timers = []
+
+    def later(_delay, callback):
+        timer = SimpleNamespace(callback=callback, stopped=False)
+        timer.Stop = lambda: setattr(timer, "stopped", True)
+        timers.append(timer)
+        return timer
+
+    monkeypatch.setattr(wx, "CallLater", later)
+    window.timed_flatbed = timed = scan_timed.TimedFlatbed(window, 2, window.devices[0][1:], True)
+    timed.schedule()
+    window.ProcessCommand(window.commands[key].GetId())
+    assert timers[0].stopped and not timed.active
+    timers[0].callback()
+    assert window.scans == ([False] if key == "raw" else [])
 
 
 def test_file_offers_export_as_pdf(window):

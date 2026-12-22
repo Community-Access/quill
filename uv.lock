@@ -5579,6 +5579,16 @@ wheels = [
 ]
 
 [[package]]
+name = "python-bidi"
+version = "0.6.7"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ed/e3/c0c8bf6fca79ac946a28d57f116e3b9e5b10a4469b6f70bf73f3744c49bf/python_bidi-0.6.7.tar.gz", hash = "sha256:c10065081c0e137975de5d9ba2ff2306286dbf5e0c586d4d5aec87c856239b41", size = 45503, upload-time = "2025-10-22T09:52:49.624Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/47/712cd7d1068795c57fdf6c4acca00716688aa8b4e353b30de2ed8f599fd6/python_bidi-0.6.7-cp314-cp314-win32.whl", hash = "sha256:f7c055a50d068b3a924bd33a327646346839f55bcb762a26ec3fde8ea5d40564", size = 155793, upload-time = "2025-10-22T09:53:02.7Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/e8/1f86bf699b20220578351f9b7b635ed8b6e84dd51ad3cca08b89513ae971/python_bidi-0.6.7-cp314-cp314-win_amd64.whl", hash = "sha256:8a17631e3e691eec4ae6a370f7b035cf0a5767f4457bd615d11728c23df72e43", size = 159821, upload-time = "2025-10-22T09:52:54.95Z" },
+]
+
+[[package]]
 name = "python-dateutil"
 version = "2.9.0.post0"
 source = { registry = "https://pypi.org/simple" }
@@ -5719,6 +5729,7 @@ dependencies = [
     { name = "defusedxml" },
     { name = "feedparser" },
     { name = "lxml" },
+    { name = "olefile" },
     { name = "platform-utils" },
     { name = "pygments" },
     { name = "python-docx" },
@@ -5818,6 +5829,7 @@ ocr = [
     { name = "onnxruntime", version = "1.32.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32'" },
     { name = "opencv-python-headless", marker = "sys_platform == 'win32'" },
     { name = "openvino", marker = "sys_platform == 'win32'" },
+    { name = "python-bidi", marker = "sys_platform == 'win32'" },
     { name = "rapidocr", marker = "sys_platform == 'win32'" },
     { name = "segno" },
     { name = "sounddevice" },
@@ -5882,6 +5894,7 @@ runtime = [
     { name = "pygithub" },
     { name = "pynacl" },
     { name = "pypdf" },
+    { name = "python-bidi", marker = "sys_platform == 'win32'" },
     { name = "python-dateutil" },
     { name = "python-docx" },
     { name = "pywin32", marker = "sys_platform == 'win32'" },
@@ -6016,6 +6029,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'live-dictation'", specifier = ">=2.5.1" },
     { name = "numpy", marker = "extra == 'nemotron'", specifier = ">=2.5.3" },
     { name = "numpy", marker = "extra == 'runtime'", specifier = ">=2.5.1" },
+    { name = "olefile", specifier = "==0.47" },
     { name = "onnxruntime", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "==1.32.0" },
     { name = "onnxruntime", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "==1.32.0" },
     { name = "openai-agents", marker = "extra == 'ai-openai'", specifier = ">=0.22.3" },
@@ -6063,6 +6077,8 @@ requires-dist = [
     { name = "pytest-randomly", marker = "extra == 'dev'", specifier = ">=5.0.0" },
     { name = "pytest-timeout", marker = "extra == 'dev'", specifier = ">=2.4.0" },
     { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3.8.0" },
+    { name = "python-bidi", marker = "sys_platform == 'win32' and extra == 'ocr'", specifier = "==0.6.7" },
+    { name = "python-bidi", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "==0.6.7" },
     { name = "python-dateutil", marker = "extra == 'runtime'", specifier = ">=2.9.0" },
     { name = "python-dateutil", marker = "extra == 'social-app'", specifier = ">=2.9.0" },
     { name = "python-docx", specifier = ">=1.2.0" },

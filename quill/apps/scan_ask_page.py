@@ -37,6 +37,12 @@ from quill.ui.dpi import dip_size
 from quill.ui.reviewed_picture_alt import approve_picture_request, reviewed_plan_route
 
 TITLE = "Ask About This Page"
+EXPLAIN_TITLE = "Explain Handwriting, Chart or Diagram"
+EXPLAIN_QUESTION = (
+    "First transcribe any handwriting, chart labels or diagram labels you can read. "
+    "Then explain the content and relationships in plain words. Identify what is "
+    "unclear, and do not guess names, numbers or meaning."
+)
 SENSITIVE = "Questions are off for this sensitive card side. Nothing is sent."
 SAFE_MODE = "Page questions are unavailable in Safe Mode. Nothing is sent."
 UNAVAILABLE = "Page questions are unavailable in Safe Mode or when AI is off."
@@ -51,10 +57,20 @@ def sensitive_page(page) -> bool:
 class PageQuestionDialog(wx.Dialog):
     """Type a question, approve one request, read the answer. Nothing else changes."""
 
-    def __init__(self, parent, host, label, picture, number):
+    def __init__(
+        self,
+        parent,
+        host,
+        label,
+        picture,
+        number,
+        *,
+        title=TITLE,
+        preset="",
+    ):
         super().__init__(
             parent,
-            title=f"{TITLE}, page {number}",
+            title=f"{title}, page {number}",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.host, self.picture, self.picture_label, self.number = host, picture, label, number
@@ -70,6 +86,7 @@ class PageQuestionDialog(wx.Dialog):
         layout.Add(intro, 0, wx.ALL, 8)
         layout.Add(wx.StaticText(self, label="&Question about this page"), 0, wx.ALL, 4)
         self.question = wx.TextCtrl(self, style=wx.TE_MULTILINE, size=dip_size(self, 480, 80))
+        self.question.ChangeValue(preset)
         self.question.SetMaxLength(SCAN_QUESTION_CHARS)
         set_accessible_name(self.question, "Question about this page")
         self.question.SetHelpText(
@@ -222,6 +239,14 @@ class ScanAskPage:
 
     def cmd_scan_ask_page(self):
         """Ask About This Page (Ctrl+F5): every route to the command lands here."""
+        self.start_page_question(TITLE)
+
+    def cmd_scan_explain_page(self):
+        """Explain handwriting, a chart or a diagram from one approved picture."""
+        self.start_page_question(EXPLAIN_TITLE, EXPLAIN_QUESTION)
+
+    def start_page_question(self, title=TITLE, preset=""):
+        """Prepare the current page once, then open the picture-question review."""
         reason = (
             "Wait for the current operation to finish."
             if self.busy
@@ -247,15 +272,29 @@ class ScanAskPage:
                 )
                 return
             self.update()
-            self.question_page(page, number, *result.result())
+            self.question_page(
+                page,
+                number,
+                *result.result(),
+                title=title,
+                preset=preset,
+            )
 
         self.worker(lambda: page_picture(source, turns), ready)
 
-    def question_page(self, page, number, picture, size):
+    def question_page(self, page, number, picture, size, *, title=TITLE, preset=""):
         label = f"page {number} working image, {size[0]} by {size[1]} pixels"
         host = ScanAltHost(self, sensitive_page(page))
-        with PageQuestionDialog(self, host, label, picture, number) as dialog:
+        with PageQuestionDialog(
+            self,
+            host,
+            label,
+            picture,
+            number,
+            title=title,
+            preset=preset,
+        ) as dialog:
             try:
-                show_modal_dialog(dialog, TITLE)
+                show_modal_dialog(dialog, title)
             finally:
                 dialog.stop()

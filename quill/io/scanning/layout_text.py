@@ -81,7 +81,10 @@ def _same_row(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> boo
 
 
 def merge_rows[LineT: _Boxed](
-    lines: Sequence[LineT], make: Callable[[str, float, tuple[int, int, int, int]], LineT]
+    lines: Sequence[LineT],
+    make: Callable[[str, float, tuple[int, int, int, int]], LineT],
+    *,
+    right_to_left: bool = False,
 ) -> list[LineT]:
     """The boxes of *lines* joined into the rows of the page, top to bottom.
 
@@ -114,12 +117,12 @@ def merge_rows[LineT: _Boxed](
             if gap[1] - gap[0] > ROW_GAP * height or (
                 gap[1] - gap[0] > GUTTER_GAP * height and _is_gutter(gap, row, rows)
             ):
-                merged.append(_join_run(run, make))
+                merged.append(_join_run(run, make, right_to_left))
                 run = [line]
             else:
                 run.append(line)
-        merged.append(_join_run(run, make))
-    merged.sort(key=lambda line: (_box(line)[1], _left(line)))
+        merged.append(_join_run(run, make, right_to_left))
+    merged.sort(key=lambda line: (_box(line)[1], -_left(line) if right_to_left else _left(line)))
     return merged
 
 
@@ -149,7 +152,7 @@ def _is_gutter(
     return False
 
 
-def reflow(rows: Sequence[_Boxed]) -> str:
+def reflow(rows: Sequence[_Boxed], *, right_to_left: bool = False) -> str:
     """The text of *rows* (one column, top to bottom) as paragraphs.
 
     Rows are joined with a space within a paragraph and paragraphs end with a
@@ -162,10 +165,14 @@ def reflow(rows: Sequence[_Boxed]) -> str:
         return "\n".join(row.text.strip() for row in kept)
     # Each block by its own line height: a label's small print beside a
     # notice's large print is measured against itself (2026-12-09).
-    return "\n".join(_reflow_block(block) for block in blocks(kept))
+    return "\n".join(
+        _reflow_block(block, right_to_left) for block in blocks(kept, right_to_left=right_to_left)
+    )
 
 
-def blocks[LineT: _Boxed](rows: Sequence[LineT]) -> list[list[LineT]]:
+def blocks[LineT: _Boxed](
+    rows: Sequence[LineT], *, right_to_left: bool = False
+) -> list[list[LineT]]:
     """*rows* grouped into the blocks of the page, each read top to bottom.
 
     Two things side by side -- a notice beside a shipping label, two columns --
@@ -182,7 +189,9 @@ def blocks[LineT: _Boxed](rows: Sequence[LineT]) -> list[list[LineT]]:
         return []
     height = median(_height(_box(row)) for row in kept)
     found: list[list[LineT]] = []
-    for row in sorted(kept, key=lambda line: (_box(line)[1], _left(line))):
+    for row in sorted(
+        kept, key=lambda line: (_box(line)[1], -_left(line) if right_to_left else _left(line))
+    ):
         box = _box(row)
         home = None
         for block in reversed(found):
@@ -200,17 +209,19 @@ def blocks[LineT: _Boxed](rows: Sequence[LineT]) -> list[list[LineT]]:
     return found
 
 
-def in_reading_order[LineT: _Boxed](rows: Sequence[LineT]) -> list[LineT]:
+def in_reading_order[LineT: _Boxed](
+    rows: Sequence[LineT], *, right_to_left: bool = False
+) -> list[LineT]:
     """*rows* in the order :func:`reflow` reads them, block by block.
 
     An engine keeps its lines in this order, so F7's lines worth checking and
     the heading list, which look for each line in the text one after another,
     find them all.
     """
-    return [row for block in blocks(rows) for row in block]
+    return [row for block in blocks(rows, right_to_left=right_to_left) for row in block]
 
 
-def _reflow_block(kept: Sequence[_Boxed]) -> str:
+def _reflow_block(kept: Sequence[_Boxed], right_to_left: bool = False) -> str:
     height = median(_height(_box(row)) for row in kept)
     # The block's right margin, from its body: a full-width title above one
     # column of two belongs to the left column's block, and measuring that
@@ -220,11 +231,11 @@ def _reflow_block(kept: Sequence[_Boxed]) -> str:
     widths = sorted(_box(row)[2] - _box(row)[0] for row in body)
     if _box(kept[0])[2] - _box(kept[0])[0] <= 1.5 * widths[len(widths) // 2]:
         body = kept
-    right_edge = max(_box(row)[2] for row in body)
+    edge = min(_box(row)[0] for row in body) if right_to_left else max(_box(row)[2] for row in body)
     paragraphs: list[str] = []
     current = kept[0].text.strip()
     for before, row in zip(kept, kept[1:], strict=False):
-        if _continues(before, row, height, right_edge):
+        if _continues(before, row, height, edge, right_to_left):
             text = row.text.strip()
             if _HYPHEN_END.search(current) and before.confidence >= _SURE and text[:1].islower():
                 current = current[:-1] + text
@@ -237,14 +248,18 @@ def _reflow_block(kept: Sequence[_Boxed]) -> str:
     return "\n".join(paragraphs)
 
 
-def _continues(before: _Boxed, row: _Boxed, height: float, right_edge: int) -> bool:
+def _continues(
+    before: _Boxed, row: _Boxed, height: float, edge: int, right_to_left: bool = False
+) -> bool:
     """Whether *row* carries on the paragraph *before* is in."""
     above, below = _box(before), _box(row)
     if below[1] - above[3] > PARAGRAPH_GAP * height:
         return False  # a gap: a new paragraph
-    if right_edge - above[2] > SHORT_END * height:
+    short_end = above[0] - edge if right_to_left else edge - above[2]
+    if short_end > SHORT_END * height:
         return False  # the row above stopped short: it ended its paragraph
-    if below[0] - above[0] > INDENT * height:
+    indent = above[2] - below[2] if right_to_left else below[0] - above[0]
+    if indent > INDENT * height:
         return False  # indented: a new paragraph
     if _height(above) > 1.3 * height and _height(below) <= 1.1 * height:
         return False  # a larger heading above body text
@@ -252,7 +267,9 @@ def _continues(before: _Boxed, row: _Boxed, height: float, right_edge: int) -> b
 
 
 def _join_run[LineT: _Boxed](
-    run: list[LineT], make: Callable[[str, float, tuple[int, int, int, int]], LineT]
+    run: list[LineT],
+    make: Callable[[str, float, tuple[int, int, int, int]], LineT],
+    right_to_left: bool = False,
 ) -> LineT:
     if len(run) == 1:
         return run[0]
@@ -265,7 +282,8 @@ def _join_run[LineT: _Boxed](
     )
     rated = [line.confidence for line in run if line.confidence >= 0]
     confidence = min(rated) if rated else -1.0
-    return make(" ".join(line.text.strip() for line in run), confidence, bounds)
+    ordered = reversed(run) if right_to_left else iter(run)
+    return make(" ".join(line.text.strip() for line in ordered), confidence, bounds)
 
 
 def _box(line: _Boxed) -> tuple[int, int, int, int]:

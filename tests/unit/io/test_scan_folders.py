@@ -40,20 +40,22 @@ def test_a_folder_gives_its_pictures_in_order_and_counts_the_rest(tmp_path):
     assert names(found, tmp_path) == ["inner/deep.png", "scan 1.pdf", "scan 2.png", "scan 10.jpg"]
 
 
-def test_the_question_is_asked_only_when_folders_inside_hold_pictures(tmp_path):
+def test_the_question_is_asked_when_folders_inside_hold_supported_pages(tmp_path):
     flat = tmp_path / "flat"
     touch(flat / "a.png")
     (flat / "empty").mkdir()
     touch(flat / "docs" / "readme.txt")
-    assert not has_pages_below(flat)
+    assert has_pages_below(flat)
     asked = []
     result = expand_folders([flat], lambda folder: asked.append(folder) or True)
-    assert asked == [] and names(result.files, flat) == ["a.png"]
+    assert asked == [flat]
+    assert names(result.files, flat) == ["a.png", "docs/readme.txt"]
 
     nested = tmp_path / "Letters"
     touch(nested / "1.png")
     touch(nested / "2024" / "b.png")
     assert has_pages_below(nested)
+    asked.clear()
     result = expand_folders([nested, nested], lambda folder: asked.append(folder.name) or False)
     assert asked == ["Letters"]  # once per paste, however many folders
     assert names(result.files, nested) == ["1.png"] and result.folders == ["Letters", "Letters"]

@@ -1,4 +1,54 @@
-# QUILL Scan 1.1: the letter that was almost lost
+# QUILL Scan announcements
+
+## QUILL Scan 1.3.0: The scanner can sleep
+
+A listener wrote to us with a simple request: she wanted to open a PDF in QUILL
+Scan without first connecting a scanner. In 1.3.0, that wish becomes a new rule.
+If the page is already on the computer, Scan reads the file instead of waiting
+for hardware. PDFs, protected PDFs, pictures, multipage TIFF, text, Markdown,
+QUILL Scan sessions and Kurzweil documents all arrive through the same calm
+inbox. Your scanner still matters when paper reaches the glass; it no longer
+gets a vote when the paper is already gone.
+
+Then comes the work people repeat. A “book” is not the same job as a stack of
+mail, and a mail sorter is not the same job as an archive. Named scanner
+profiles now remember the whole job: source, resolution, colour, duplex,
+countdown, book split, language, denoising, deferred reading and category.
+Manual duplex tells you when to turn the stack and refuses to invent an order
+when the two passes do not match.
+
+Reading no longer ends at a page edge. Sentences continue across pages.
+Bookmarks remember both the page and the words. Picture-to-text and text-to-
+picture routes keep a person in the same place. A simple table can be reviewed
+cell by cell, with headers, merges, edits and the source region still
+available. A utility bill can be read as mail, with sender, recipient, dates,
+amount, minimum payment and category beside the exact words that suggested
+them.
+
+The result no longer has to live in one unnamed session. QUILL Scan 1.3.0 adds a
+local, searchable library with notes, tags, favorites, bookmarks, backups,
+reversible trash and complete-library restore. Export follows the person: TXT,
+Markdown, HTML, Word, EPUB, Braille-ready BRF, PNG, JPEG, PDF or a complete
+page-and-text archive.
+
+AI is present as a careful second reader, never as an automatic replacement.
+It can point out OCR ambiguities with page, model and line citations; suggest a
+table's structure; explain handwriting, a chart or a diagram from a reviewed
+picture; verify mail fields against the page; or answer from the saved sessions
+the person explicitly selects. Every request says exactly what would leave the
+computer. Send is always a separate choice. Sensitive card sides stay local.
+Corrected words, table structure, mail fields and library files do not change
+because an answer arrived.
+
+This release gives special thanks to **Stephen (Steve) Clower** and the Dotted
+Page project. Their work supplied an important behavioral and design
+comparison for QUILL Scan. The new features are independent QUILL
+implementations, including the Kurzweil reader over the BSD-licensed `olefile`
+parser. The [release notes](release-notes-1.0.html), [user
+guide](userguide.html) and [What's new](CHANGELOG.html) tell the complete
+story.
+
+## 1.1: the letter that was almost lost
 
 *An announcement of QUILL Scan 1.1 from QUILLbert, QUILLBee and the North Pole crew.*
 
@@ -12,13 +62,13 @@ One letter was missing, and nobody had thrown it away. Scan had looked at it, de
 
 That is QUILL Scan 1.1.
 
-## Wren’s letter is read
+### Wren’s letter is read
 
 Scan 1.0 decided a page was blank from a small grey copy of it, and a small grey copy can lose a yellow highlight, a single faint line or a page number in the corner. Scan 1.1 checks the whole original page instead, every colour and the margins included, and skips only a sheet that is white throughout. When in doubt, it keeps the page and reads it. Wren’s letter came through on the first try.
 
 Because Scan now errs on the side of reading, a shadow or a speck of dust can keep an empty sheet too, so Pip now checks the page count after a feeder run. **Page > Arrange > Undo last arrangement** still brings back a page that was skipped, and **Scan > Scanning options > Skip blank pages** turns skipping off. Off now really means off: every page is read by your reading model, even one that looks blank, and if the reading finds no text, Scan says so and why. (In 1.0, a page that looked blank was kept but still not read.)
 
-## The scanner that only saw snow
+### The scanner that only saw snow
 
 The next morning, the old workshop scanner in the mailroom started handing back nothing but white. Every page, blank. Scan said “Page 1 looks blank”, and in 1.1 it says one thing more: which check judged it, Scan’s own blank check, before the reading model ever ran, and where to find out more.
 
@@ -26,13 +76,14 @@ QUILLBee pressed **Ctrl+Shift+B** for **Read > Diagnose blank page**. The report
 
 The report has buttons too. **Read it anyway** reads a skipped page with the blank check ignored. **Turn off Skip blank pages** does what it says. **Copy** and **Save report** keep the words, and **Save diagnostic files** writes the report and its measurements to a folder for whoever is helping you, with the page picture only if you check the box for it. Nothing is sent anywhere.
 
-## Another way to the mailroom scanner
+### Another way to the mailroom scanner
 
-The report had one more suggestion: some scanners also offer a TWAIN driver, and a scanner whose usual Windows driver sends white pages may do better through it. In 1.1, **F4** also asks the 64-bit TWAIN Data Source Manager on your computer which TWAIN sources it has, and lists them after your WIA scanners, marked “(TWAIN)” when a scanner appears both ways. A TWAIN source is never chosen for you; pick it with **Alt+C** and the arrows. It scans one greyscale page at 300 DPI from the glass.
+The report had one more suggestion: some scanners also offer a TWAIN driver, and a scanner whose usual Windows driver sends white pages may do better through it. In 1.1, **F4** also asks the 64-bit TWAIN Data Source Manager on your computer which TWAIN sources it has, and lists them after your WIA scanners, marked “(TWAIN)” when a scanner appears both ways. (Since 1.3.0 the two rows read “(TWAIN driver)” and “(Windows scanning, WIA, recommended)”.) A TWAIN source is never chosen for you; pick it with **Alt+C** and the arrows. It scans one greyscale page at 300 DPI from the glass.
 
-This one is a preview, and the elves want to be honest about it: TWAIN support has not yet been tried on a real scanner. Only 64-bit sources work, and Scan installs no scanner drivers, so without them no TWAIN rows appear. Your WIA scanner works exactly as it did in 1.0. If you try a TWAIN scanner, please tell us how it goes.
+Only 64-bit sources work, and Scan installs no scanner drivers, so without
+them no TWAIN rows appear. Your WIA scanner works exactly as it did in 1.0.
 
-## Smaller gifts in the sack
+### Smaller gifts in the sack
 
 - **Add files** has a key. **Ctrl+Shift+O**, in the **Batch** menu, opens the file picker for pictures and PDFs from anywhere in Scan, as many as you like at once. Pip used it for the mailroom pages while the scanner was being looked at.
 - **The status window (F9) is a real window.** It names the reading model you chose and the one that read the selected page, or says that none did because the page was judged blank first. Its **Copy Text** button puts that page’s words on the clipboard.
@@ -42,13 +93,13 @@ This one is a preview, and the elves want to be honest about it: TWAIN support h
 
 Wren’s letter, by the way, asked for a yellow bicycle. The elves are on it.
 
-## Get QUILL Scan 1.1
+### Get QUILL Scan 1.1
 
 QUILL Scan 1.1 is for Windows 10 or later, 64-bit, as an installer or a portable ZIP, and both are signed. To update, run the 1.1 installer over your copy of 1.0; for the portable ZIP, extract it to a new folder and copy your old `data` folder into it. Every letter, recipe and wish list is still read on your own computer, and nothing goes online unless you ask. Pages can come from a scanner, a camera, your phone over your own Wi-Fi, or files you already have. The optional AI commands use your own API key, and Safe Mode turns them off. Scanning is powered by PageScan, the MIT-licensed acquisition library from Pneuma Solutions. The [release notes](release-notes-1.0.html) give the full tour, the [user guide](userguide.html) walks through every task, and the [keyboard reference](keyboard-reference.html) keeps every key in one place.
 
 ## The 1.0 announcement: the Twelve Days of QUILLMas
 
-*How QUILL Scan 1.0 came to the North Pole, told on 10 December 2026. Everything in it still holds in 1.1.*
+*How QUILL Scan 1.0 came to the North Pole, told on 10 December 2026. Some keys and commands have changed since; the keyboard reference has the current ones.*
 
 Santa’s vision is not what it used to be. The cookies are still easy to find, and the sleigh is doing wonderfully, but the letters from boys and girls have become a little hard to read.
 
@@ -66,13 +117,13 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 **On the third day**, a letter arrived upside down. Scan noticed, turned it the right way up and read it, and said so. A blank back from the feeder was skipped, with undo, and a page with its edge cut off came with a hint about which way to move it. For the one Scan could not guess, QUILLBee chose **Page > Check this page**, then **Rotate 180 degrees**, then **Read this page again**, and Santa read the retry before deciding whether to replace his own corrections. **Undo rotation** and **Reset orientation** stood by in case she turned one too far. The original stayed exactly as the child had drawn it, including a snowman who stood on his head on purpose.
 
-**On the fourth day**, QUILLbert opened **Read > Reading models and settings**. Windows OCR read at the desk. RapidOCR PP-OCRv6 Small came in the box and needed no graphics card. **Get Tesseract** checked the installer and brought in Tesseract 5 for a letter in another language. Two PP-OCRv5 models, ONNX and OpenVINO, waited as optional downloads. Each asked first, naming its source, size, folder and licence, and every file was checked before it was used. A download could be cancelled, resumed or removed. An elf who had installed Docling himself could try Granite Docling on a page full of tables. When a page read poorly, Scan quietly tried a second model and kept the better reading. To try any ready model on one page, QUILLbert opened the page's context menu and chose **Read this page again with**. For one stubborn page, **Read > Compare reading models on this page** let two or more models read it side by side, with the time, confidence and line differences of each. The words changed only when Santa chose **Use This Result**, or took one line at a time, and the comparison was saved with the session. Every one of them read the page in the workshop and sent it nowhere.
+**On the fourth day**, QUILLbert opened **Read > Reading models and settings**. Windows OCR read at the desk. RapidOCR PP-OCRv6 Small came in the box and needed no graphics card. **Get Tesseract** checked the installer and brought in Tesseract 5 for a letter in another language. Two PP-OCRv5 models, ONNX and OpenVINO, waited as optional downloads. Each asked first, naming its source, size, folder and licence, and every file was checked before it was used. A download could be cancelled, resumed or removed. An elf who had installed Docling himself could try Granite Docling on a page full of tables. When a page read poorly, Scan could try a compatible second model; the user guide explains the current limits. To try any ready model on one page, QUILLbert opened the page's context menu and chose **Read this page again with**. For one stubborn page, **Read > Compare reading models on this page** let two or more models read it side by side, with the time, confidence and line differences of each. The words changed only when Santa chose **Use This Result**, or took one line at a time, and the comparison was saved with the session. Every one of them read the page in the workshop and sent it nowhere.
 
 **On the fifth day**, three thousand letters arrived before breakfast. Santa saved the workshop scanner as his **Book** preset, and F8 scanned a bound wish book page after page; with **Book mode** on, plain F5 did the same. Scan said when each page was stored and safe to turn. The **Read** and **Archive** presets waited for other jobs. **Scan from feeder** took a loose stack, one side or both, and kept the finished pages when a run was interrupted, and after that F5 ran the feeder again. The **Batch** menu read the pictures and PDFs the post elves had already saved, while Santa kept reading, and **Review batch pages** told him how each one had gone. Escape stopped whatever was running.
 
 **On the sixth day**, an elf dropped the stack. Santa moved pages back into order, inserted the one found under the sleigh, replaced a smudged one, rescanned another and removed a grocery list, with up to 64 steps of undo. Ctrl+Shift+S put every page, picture and correction into one scan session, and Ctrl+O brought them back after supper, with no scanner switched on. When a reindeer tripped over the power cord, the next launch offered to restore the unsaved pages. For the most private letters, **File > Export > Recovery checkpoints** turned the recovery copy off.
 
-**On the seventh day**, Santa kept his treasures. Ctrl+S saved one letter's corrected words. **Save original page image** kept the picture as it was scanned, and **Save working image copy** kept it the way Santa had turned it. **Save all text** gathered every letter into one file. **Save as searchable PDF** made a book of them, once Tesseract was installed. **Save all pages and text** packed everything into one ZIP, with a manifest for the archive elf, and Ctrl+Shift+Q opened every letter's words in QUILL.
+**On the seventh day**, Santa kept his treasures. Ctrl+S saved one letter's corrected words. **Save original page image** kept the picture as it was scanned, and **Save working image copy** kept it the way Santa had turned it. **Save all text** gathered every letter into one file. **Save as searchable PDF**, now **File > Export as PDF**, made a book of them, once Tesseract was installed. **Save all pages and text** packed everything into one ZIP, with a manifest for the archive elf, and Ctrl+Shift+Q opened every letter's words in QUILL.
 
 **On the eighth day**, the elves wanted to share a drawing of a turnip. **Alternative text for page image** let Santa describe it at four lengths, Concise, Short, Medium and Long, all kept with the page. **Suggest alt text** asked once, drafted all four and never replaced the words Santa had reviewed. When the picture changed, Scan flagged the description for another look. For a photo of the reindeer, **Describe this page** (Ctrl+D) said what the picture showed, and **Copy picture with description** asked how to copy it, then put the photo into an email with its description as alt text. **Safe copy to share** made a new PNG or JPEG, covered the return address with a black rectangle, removed the hidden details from the file and carried the description Santa had approved.
 
@@ -82,7 +133,7 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 **On the eleventh day**, some jobs needed help from outside, and each one asked first. **Scribe for Documents** named the file and the service before converting it. **Try online OCR** showed Santa the exact picture, waited for his yes, set the new reading beside his own words and changed nothing until he chose. **Revise this copy with AI** took a cocoa stain off a recipe card and handed back a separate candidate to compare, save or discard. The **AI** menu, the same one as in the rest of QuillVille, had **Ask** (Ctrl+6) about the words of a letter, never its picture, and **Ask About This Page** (Ctrl+F5) for one question about a wax seal. **Which AI Am I Using** (Ctrl+8) named the helper on duty and **Choose Your AI** (Ctrl+4) changed it. Each said who would receive what, No was always the default, and Safe Mode turned every one of them off.
 
-**On the twelfth day**, the elves misplaced the instructions under a tray of gingerbread. F1 explained the focused control, and Ctrl+F1 opened the user guide. Ctrl+Alt+Shift+S searched every command by name. F9 gave the status report, Shift+F12 repeated the last message in speech and braille, F6 moved between the scanners, the pages, the words and the status items, and Shift+F10 opened the menu for whatever had focus. **Help > Check this PC** listed everything Scan had found on the workshop computer. QUILLBee put the [keyboard reference](keyboard-reference.html) beside the [user guide](userguide.html), where the next elf on duty could find them, and chose **View > Minimize to tray** to tuck Scan into the notification area for the night.
+**On the twelfth day**, the elves misplaced the instructions under a tray of gingerbread. F1 explained the focused control, and Ctrl+F1 opened the user guide. Find a Setting or Command, on Ctrl+Shift+P since 1.3.0, searched every command by name. F9 gave the status report, Shift+F12 repeated the last message in speech and braille, F6 moved between the scanners, the pages, the words and the status items, and Shift+F10 opened the menu for whatever had focus. **Help > Check this PC** listed everything Scan had found on the workshop computer. QUILLBee put the [keyboard reference](keyboard-reference.html) beside the [user guide](userguide.html), where the next elf on duty could find them, and chose **View > Minimize to tray** to tuck Scan into the notification area for the night.
 
 ### And on Christmas Eve: Mrs. Claus makes a card
 
@@ -92,11 +143,11 @@ Then she went to fetch the cocoa.
 
 Rudolph, who had been watching, typed "Give everyone in the sleigh a big curly mustache" and chose **Revise this copy**. Version 2 was checked as soon as it arrived: "Partly. Both have been given big, curly mustaches. There are also stuffed animals and toys in the sleigh that do not have mustaches." The teddy bear had escaped.
 
-![Version 2 of the card: Santa and Mrs. Claus in the sleigh, both now wearing big curly mustaches.](announcement-card-rudolph.jpg)
+![Version 2 of the card: Santa and Mrs. Claus in the sleigh, both now wearing big curly mustaches. A teddy bear among the presents has none. Across the top: Happy Holidays from the North Pole.](announcement-card-rudolph.jpg)
 
 Mrs. Claus came back, heard the check, and did not laugh, or not for long. She typed "Remove the mustache from Mrs. Claus only. Santa keeps his. Change nothing else." Version 3 arrived with her face clean-shaven and Santa still magnificently curled.
 
-![Version 3 of the card: Mrs. Claus is clean-shaven again, and Santa keeps his curly mustache.](announcement-card-fixed.jpg)
+![Version 3 of the card: Mrs. Claus is clean-shaven again, and Santa keeps his curly mustache. Across the top: Happy Holidays from the North Pole.](announcement-card-fixed.jpg)
 
 Here the elves learned something. The first checkers, asked whether the mustache had gone, looked for a mustache and found one that was not there. So QUILL's check now describes the picture first, assumes nothing, and gives its verdict last, and Gemini answered: "Mrs. Claus sits beside him with a smiling face that has no mustache. Verdict: Yes." A check is one AI's opinion, so when it matters Mrs. Claus checks again with another AI, or chooses **View in browser** and asks an elf who can see.
 

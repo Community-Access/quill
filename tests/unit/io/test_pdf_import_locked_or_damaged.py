@@ -82,3 +82,14 @@ def test_page_helpers_raise_the_product_error(tmp_path: Path, make, said: str) -
         pdf_page_count(path)
     with pytest.raises(PdfRasterError, match=said):
         drawn_pages(path, tmp_path)
+
+
+def test_scan_pdf_helper_accepts_an_explicit_password_without_storing_it(tmp_path: Path) -> None:
+    path = _locked(tmp_path)
+    assert pdf_page_count(path, "disposable-password") == 1
+    pages = tmp_path / "pages"
+    pages.mkdir()
+    iterator, count = drawn_pages(path, pages, password="disposable-password")
+    rendered = list(iterator)
+    assert count == 1
+    assert len(rendered) == 1 and rendered[0].is_file()

@@ -137,7 +137,11 @@ class Checkpoint:
             total = sum(
                 image.stat().st_size
                 for page in pages
-                for image in (page.image, page.replacement)
+                for image in (
+                    page.image,
+                    page.replacement,
+                    page.image_undo.replacement if page.image_undo else None,
+                )
                 if image is not None
             )
             if total > MAX_CHECKPOINT:

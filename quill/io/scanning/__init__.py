@@ -53,7 +53,13 @@ def discover_flatbeds() -> list[Flatbed]:
 
 
 def start_flatbed(
-    device_id: str, source_id: str, finished: Callable[[CapturedPage | None, str], None]
+    device_id: str,
+    source_id: str,
+    finished: Callable[[CapturedPage | None, str], None],
+    *,
+    dpi: int = DPI,
+    color: str = COLOR,
+    timeout: float = 90.0,
 ) -> ScanHandle:
     """Deliver one terminal callback with the retained page and safe status.
 
@@ -63,6 +69,8 @@ def start_flatbed(
     from quill.io.scanning import twain
 
     if twain.is_twain(device_id, source_id):
+        if dpi != DPI or color != COLOR:
+            raise ValueError("The selected TWAIN source currently supports 300 DPI grayscale.")
         return twain.Acquisition(device_id, finished)
     backend = import_module("pagescan")
     page: CapturedPage | None = None
@@ -99,5 +107,15 @@ def start_flatbed(
             finished(page, issue)
 
     return cast(
-        ScanHandle, backend.start_scan(device_id, on_event, source=source_id, dpi=DPI, color=COLOR)
+        ScanHandle,
+        backend.start_scan(
+            device_id,
+            on_event,
+            **{
+                "source": source_id,
+                "dpi": dpi,
+                "color": color,
+                **({"timeout": timeout} if timeout != 90.0 else {}),
+            },
+        ),
     )

@@ -14,7 +14,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
-from quill.io.scanning.document import ScanPage
+from quill.io.scanning.document import ScanBookmark, ScanPage
 from quill.io.scanning.session import MAX_IMAGE, MAX_PAGES, MAX_SESSION
 
 __all__ = ["MAX_EXPORT_TEXT", "ScanExportError", "export_all_pages"]
@@ -49,7 +49,18 @@ def export_all_pages(path: Path, pages: Sequence[ScanPage]) -> None:
     image_total = text_total = 0
     for number, page in enumerate(ordered, start=1):
         stem = f"page-{number:03d}"
-        row: dict[str, object] = {"number": number, "edited": page.edited}
+        row: dict[str, object] = {
+            "number": number,
+            "edited": page.edited,
+            "tags": list(page.tags),
+            "metadata": dict(page.metadata),
+            "bookmarks": [
+                bookmark.as_json() if isinstance(bookmark, ScanBookmark) else bookmark
+                for bookmark in page.bookmarks
+            ],
+            "mail_review": page.mail_review,
+            "table_review": page.table_review,
+        }
         for key, member, image in (
             ("image", f"images/{stem}.png", page.image),
             ("working_image", f"images/{stem}-working.png", page.replacement),

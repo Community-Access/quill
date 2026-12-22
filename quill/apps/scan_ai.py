@@ -5,7 +5,7 @@ Using and Choose Your AI, then the Accounts and Usage submenu, laid out by
 :mod:`quill.core.ai.ai_menu_layout`. Every ``cmd_ai_*`` command, Safe Mode's
 refusal, the agreement and the capability gate are the shared mixins'
 (:class:`~quill.ui.hosted_ai_app_adapter.AppAiMixin`); this module holds the
-hooks and Scan's own two features.
+hooks and Scan's page, OCR, table, mail and library review features.
 
 * **Ask** (Ctrl+6) is about the selected page: its number, the OCR model and
   its text as the editor has it. Never the picture, never a file path, and
@@ -31,11 +31,15 @@ Revise this copy with AI, alternative text and Try online OCR stay where they
 are, on the page: each has its own review window and is not an AI-menu row.
 """
 
+from quill.apps.scan_ai_assist import ScanAiAssistMixin
 from quill.apps.scan_ask_page import ScanAskPage, sensitive_page
 from quill.apps.scan_picture_maker import ScanPictureMaker
 from quill.apps.scan_send_ask import confirm_ai_send
-from quill.core.ai.app_requests import SCAN_COMPARISON_CHARS, scan_comparison_prompt
-from quill.io.scanning.comparison import comparison_report
+from quill.io.scanning.ai_context import (
+    MAX_AI_CONTEXT_CHARS,
+    ocr_ambiguity_context,
+    ocr_ambiguity_prompt,
+)
 from quill.io.scanning.models import engine_label
 from quill.ui.hosted_ai_app_adapter import AppAiHost, AppAiMixin
 from quill.ui.hosted_ai_check_description import CheckDescriptionMixin
@@ -56,13 +60,21 @@ PURPOSE = (
     "page image or the whole session."
 )
 
-#: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique at each level (A P R M K W C, then U for the submenu; inside it H O S P).
+#: The AI menu: command id, label, handler name; "" is a separator. Mnemonics
+#: are unique at each menu level.
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("", "", ""),
     ("scan.ask_about_this_page", "Ask About This &Page...", "cmd_scan_ask_page"),
     ("scan.compare_ocr_results_with_ai", "Compare OCR &Results with AI...", "cmd_scan_compare_ai"),
+    (
+        "scan.explain_page_with_ai",
+        "E&xplain Handwriting, Chart or Diagram...",
+        "cmd_scan_explain_page",
+    ),
+    ("scan.suggest_table_ai", "Suggest &Table Structure with AI...", "cmd_scan_table_ai"),
+    ("scan.verify_mail_ai", "Verify Mai&l Fields with AI...", "cmd_scan_mail_ai"),
+    ("scan.ask_library_ai", "Ask Across &Saved Sessions...", "cmd_scan_ask_library"),
     ("scan.picture_maker", "Picture &Maker...", "cmd_scan_picture_maker"),
     ("ai.check_description", "Chec&k AI Description...", "cmd_ai_check_description"),
     ("", "", ""),
@@ -78,20 +90,40 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
 COMMAND_KEYS = {
     "cmd_scan_ask_page": "ask_page",
     "cmd_scan_compare_ai": "compare_ai",
+    "cmd_scan_explain_page": "explain_page",
+    "cmd_scan_table_ai": "table_ai",
+    "cmd_scan_mail_ai": "mail_ai",
+    "cmd_scan_ask_library": "library_ai",
     "cmd_scan_picture_maker": "picture_maker",
 }
 
 
-class ScanAiFeaturesMixin(ScanAskPage, ScanPictureMaker):
-    """Compare OCR Results with AI, Ask About This Page and the Picture Maker."""
+class ScanAiFeaturesMixin(ScanAiAssistMixin, ScanAskPage, ScanPictureMaker):
+    """Page, OCR, table, mail and library review plus the Picture Maker."""
 
     #: The rows in ``ScanWindow.commands`` that send something to an AI. They
     #: dim while no AI can receive it, whatever else would enable them.
-    AI_ACTION_KEYS = ("ask_page", "compare_ai", "revise", "online_ocr", "picture_maker")
+    AI_ACTION_KEYS = (
+        "ask_page",
+        "compare_ai",
+        "explain_page",
+        "table_ai",
+        "mail_ai",
+        "library_ai",
+        "revise",
+        "online_ocr",
+        "picture_maker",
+    )
 
     def ai_states(self):
         ready = self.current is not None and not self.busy
-        return {**self.ask_page_states(), "compare_ai": ready, **self.picture_maker_states()}
+        return {
+            **self.ask_page_states(),
+            "compare_ai": ready,
+            "explain_page": ready,
+            **self.assist_ai_states(),
+            **self.picture_maker_states(),
+        }
 
     def ai_action_states(self, enabled):
         """*enabled* with every AI action off while no AI is chosen and signed in."""
@@ -133,12 +165,11 @@ class ScanAiFeaturesMixin(ScanAskPage, ScanPictureMaker):
         if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):
             return
         number = next(i for i, p in enumerate(self.pages, 1) if p is page)
-        report = comparison_report(results, page_number=number)
-        size = len(report.strip())
+        context = ocr_ambiguity_context(number, page.corrected, results)
         sent = (
-            f"the first {SCAN_COMPARISON_CHARS:,} of its {size:,} characters"
-            if size > SCAN_COMPARISON_CHARS
-            else f"{size:,} characters"
+            f"the first {MAX_AI_CONTEXT_CHARS:,} characters, at the local safety limit"
+            if "[Context truncated at the local safety limit.]" in context
+            else f"{len(context):,} characters"
         )
         recipient = self.scan_ai_recipient()
         if not confirm_ai_send(
@@ -146,14 +177,15 @@ class ScanAiFeaturesMixin(ScanAskPage, ScanPictureMaker):
             f"Send the OCR comparison text for page {number} to {recipient}?\n\n"
             f"What is sent: the text each of the {len(results)} compared OCR models "
             "recognized on this page, with each model's name, time, confidence and line "
-            f"differences ({sent}), and a request to explain the differences.\n\n"
+            f"citations ({sent}), plus your corrected text and a "
+            "request to explain the meaningful disagreements.\n\n"
             "The page image is not sent. The answer does not change your page or its text.",
             COMPARE_TITLE,
         ):
             self.say("Nothing was sent.")
             return
         self._app_ai_request(
-            scan_comparison_prompt(report),
+            ocr_ambiguity_prompt(context),
             lambda text: self._app_ai_show(
                 text or "No answer came back.", title=f"{COMPARE_TITLE}, page {number}"
             ),

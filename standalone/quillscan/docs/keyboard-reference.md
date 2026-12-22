@@ -2,7 +2,7 @@
 
 ## Move around the workspace
 
-Tab and Shift+Tab move between the scanner selector, page list and text editor. Arrow keys select a scanner or page. Delete in the page list removes the selected page (see Put pages in order in the user guide). Ctrl+E moves directly to the recognized text. Alt reaches the menu bar. Editor navigation follows native text conventions: arrows move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to the selected page.
+Tab and Shift+Tab move between Get pages from, the scanner selector, the page list and the text editor. Arrow keys select a source, a scanner or a page. Delete in the page list removes the selected page (see [Put pages in order](userguide.html#put-pages-in-order) in the user guide). Ctrl+E moves directly to the recognized text. Alt reaches the menu bar. Editor navigation follows native text conventions: arrows move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to the selected page.
 
 ## Every key at a glance
 
@@ -23,17 +23,16 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+D | Describe this page. |
 | Ctrl+Shift+D | Copy picture with description: choose the format, such as the picture with its description as alt text for Word. |
 | Ctrl+Shift+C | Capture from camera. |
-| Ctrl+V | Outside the text box: paste a picture as a page. |
 | Ctrl+Shift+V | Paste a picture as a page, from anywhere. |
-| Ctrl+Shift+O | Add files: choose pictures, PDFs or Kurzweil 1000 documents on this computer to add as pages. |
+| Ctrl+Shift+O | Add files: choose pictures, PDFs, text/Markdown, QUILL Scan sessions or Kurzweil 1000 documents to add as pages. |
 | Ctrl+Shift+Q | Open the text of every page in QUILL (or QUILL Lite). |
 | F7 | Next line to check: select the next line the model was unsure of. |
 | Shift+F7 | Previous line to check. |
 | Ctrl+F7 | Spell the word at the cursor, or the selection, letter by letter. |
 | F8 | Scan the next book page with the Book preset. |
+| F9 | Report status, with the reading model chosen and Copy Text. |
 | F11 | Next heading on the page. |
 | Shift+F11 | Previous heading. |
-| F9 | Report status, with the reading model chosen and Copy Text. |
 | Ctrl+Shift+B | Diagnose blank page: why Scan judged a page blank, and what to try. |
 | Shift+F12 | Repeat the last message. |
 | Escape | Stop a scan, recognition, queue or export that is running. |
@@ -47,25 +46,26 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+Y | Redo. |
 | Ctrl+X | Cut. |
 | Ctrl+C | Copy. |
-| Ctrl+V | Paste. |
-| Del | Delete the selection or the next character. |
+| Ctrl+V | Paste; outside the text box, paste a picture as a page. |
+| Delete | Delete the selection or the next character. |
 | Ctrl+A | Select all the page text. |
 | Ctrl+6 | Ask the AI about the selected page's text. |
 | Ctrl+8 | Which AI Am I Using. |
 | Ctrl+4 | Choose Your AI. |
 | Alt+F2 | Use My Own AI Key. |
+| Alt+F5 | Use My ChatGPT Subscription. |
 | Ctrl+Alt+Shift+F2 | AI Usage. |
 | Ctrl+Alt+Shift+K | Privacy Agreement. |
 | Alt+Shift+F3 | Check AI Description: describe the sample picture that comes with Scan and check the answer, sent only after you confirm. |
 | Ctrl+Shift+P | Find a Setting or Command. |
 | Ctrl+Alt+U | Check for updates. |
 | Ctrl+Alt+F2 | Report an issue to QUILL support, in your own mail program. |
-| Shift+F10 or the Menu key | Open the context menu for the focused control. |
+| Shift+F10 or the Applications key | Open the context menu for the focused control. |
 | Alt+F4 | Close QUILL Scan. |
 
-The menus are **File** (Alt+F), **Edit** (Alt+E), **View** (Alt+V), **Scan** (Alt+S), **Page** (Alt+P), **Read** (Alt+R), **Batch** (Alt+B), **AI** (Alt+I) and **Help** (Alt+H). Scan gets paper into the computer; Page acts on the page in front of you, with Rotate, Arrange and Card sides as submenus; Read turns the picture into text; Batch works on many pages at once. Every row has its own underlined letter, and every command without a key of its own is in a menu and in the command palette. A command that cannot run yet stays in its menu and says why when you choose it.
+The menus are **File** (Alt+F), **Edit** (Alt+E), **View** (Alt+V), **Scan** (Alt+S), **Page** (Alt+P), **Read** (Alt+R), **Batch** (Alt+B), **AI** (Alt+I) and **Help** (Alt+H). Scan gets paper into the computer and manages scanner profiles; Page acts on the page in front of you, with Rotate, Arrange and Card sides as submenus; Read turns the picture into text and reviews structure; Batch works on many pages at once. Every row has its own underlined letter, and every command without a key of its own is in a menu and in the command palette. A command that cannot run yet stays in its menu and says why when you choose it.
 
-In the main window, F6 first reaches **Get pages from** (the arrows choose Flatbed scanner, Camera, Phone over Wi-Fi or Pictures or PDFs; F5 gets the next page from the one chosen). Alt+C moves to the **Flatbed scanner** list (there only while Flatbed scanner is chosen), Alt+G to the **Pages** list and Alt+T to the **Recognized text**.
+In the main window, F6 first reaches **Get pages from** (the arrows choose Flatbed scanner, Camera, Phone over Wi-Fi or Pictures or PDFs on this computer; F5 gets the next page from the one chosen). Alt+C moves to the **Flatbed scanner** list (there only while Flatbed scanner is chosen), Alt+G to the **Pages** list and Alt+T to the **Recognized text**.
 
 ## Scan, save and query
 
@@ -81,7 +81,10 @@ In the main window, F6 first reaches **Get pages from** (the arrows choose Flatb
 | F9 | Open the status window: the stage, the reading model chosen and which model read this page. Copy Text (Alt+T) copies the page's text. |
 | Shift+F12 | Repeat the last message Scan announced. |
 
-Use **File > Export > Save original page image** for the acquired PNG or **Save working image copy** for the current orientation. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
+Use **File > Export > Save original page image** for the acquired PNG, **Save
+working image copy** for the current orientation, or **Export selected page
+images** for a PNG/JPEG selection. Press Alt+F4 to close and follow the prompt
+to discard temporary pages. Save anything you want to keep before closing.
 
 Use **File > Export** or search the command palette for “Scribe” to start an optional online conversion. The confirmation opens before sign-in or transfer. Tab through the shared format choices and choose Send and Convert, or cancel.
 
@@ -89,7 +92,7 @@ To change an ordinary page picture with AI, select the page, press Shift+F10 and
 
 ## Edit recognized text
 
-These keys are in the **Edit** menu and act on the text field that has the focus. In the page list, Del removes the selected page (Scan asks first) and Ctrl+V adds a copied picture as a page; otherwise, in the page list, the scanner list and the status items they do nothing.
+These keys are in the **Edit** menu and act on the text field that has the focus. In the page list, Delete removes the selected page (Scan asks first) and Ctrl+V adds a copied picture as a page; otherwise, in the page list, the scanner list and the status items they do nothing.
 
 | Key | Action |
 | --- | --- |
@@ -98,7 +101,7 @@ These keys are in the **Edit** menu and act on the text field that has the focus
 | Ctrl+X | Cut the selection. |
 | Ctrl+C | Copy the selection. |
 | Ctrl+V | Paste. |
-| Del | Delete the selection or the next character. |
+| Delete | Delete the selection or the next character. |
 | Ctrl+A | Select all the page text. |
 | Ctrl+F | Find text in all pages. |
 | F3 | Find the next match, on any page. Opens Find when nothing was searched for. |
@@ -127,10 +130,15 @@ In **Read > Reading models and settings**, these access keys move to a field or 
 
 - Alt+O: the OCR models list.
 - Alt+T: Model details.
-- Alt+S: Set Up Model.
+- Alt+D: Download Model, for a model that downloads.
+- Alt+S: Set Up Model, or Install Granite Docling when Granite is selected.
 - Alt+W: Cancel Download.
 - Alt+R: Remove Model.
 - Alt+P: Progress.
+- Alt+X: Tesseract executable (optional).
+- Alt+L: Tesseract language.
+- Alt+F: Tesseract data folder (optional).
+- Alt+N: Docling executable (optional).
 - Alt+U: Use Selected Model.
 
 Enter uses the selected model; Escape closes without changing it.
@@ -143,12 +151,17 @@ Alt+I opens the AI menu. In Safe Mode each of these says that AI is off and send
 | --- | --- |
 | Ctrl+6 | Ask about the selected page's text. |
 | Ctrl+F5 | Ask About This Page: one question about the page picture, sent only after you confirm. |
-| Alt+I, then R | Compare OCR Results with AI: sends only the comparison text, after you confirm. |
+| Alt+I, then R | Compare OCR Results with AI: sends cited comparison text, after you confirm. |
+| Alt+I, then X | Explain handwriting, a chart or a diagram with the approved page picture. |
+| Alt+I, then T | Suggest table structure from cited OCR rows and columns. |
+| Alt+I, then L | Verify mail fields against their exact page-source phrases. |
+| Alt+I, then S | Ask one question across up to ten explicitly selected saved sessions. |
 | Ctrl+Alt+Shift+J | Picture Maker: make a picture from words, change it and have each version checked. |
 | Alt+Shift+F3 | Check AI Description: describe the shipped sample picture and check the answer, sent only after you confirm. |
 | Ctrl+8 | Which AI Am I Using. |
 | Ctrl+4 | Choose Your AI. |
 | Alt+F2 | Use My Own AI Key. |
+| Alt+F5 | Use My ChatGPT Subscription. |
 | Ctrl+Alt+Shift+F2 | AI Usage. |
 | Ctrl+Alt+Shift+K | Privacy Agreement. |
 
@@ -159,9 +172,15 @@ In Ask About This Page:
 - Alt+N: the answer.
 - Escape: close.
 
+The table, mail and saved-session commands show the exact text, source labels
+and provider before Send. They open an answer only; they do not apply changes
+to OCR, tables, mail fields or sessions.
+
 ## Picture Maker
 
-Ctrl+Alt+Shift+J opens it from anywhere in Scan. Inside it:
+Ctrl+Alt+Shift+J opens it from anywhere in Scan.
+
+### Picture Maker window
 
 | Key | Action |
 | --- | --- |
@@ -180,7 +199,7 @@ Ctrl+Alt+Shift+J opens it from anywhere in Scan. Inside it:
 | Alt+G | Add as a page. |
 | Escape | Close. The pictures stay saved. |
 
-In Picture tag and alt text:
+### Picture tag and alt text window
 
 | Key | Action |
 | --- | --- |
@@ -238,7 +257,7 @@ Scan > From your phone > Receive over Wi-Fi. Focus starts on the address, which 
 
 ## Perspective Connect jobs window (beta)
 
-Scan > Perspective Connect jobs (beta), Alt+S then N, present when Scan > Scanning options > Show beta features (Alt+S, O, E) is checked. Scan > Send text to Perspective Connect (beta) is Alt+S then D.
+Scan > Perspective Connect jobs (beta), Alt+S, then N, present when Scan > Scanning options > Show beta features (Alt+S, then O, then E) is checked. Scan > Send text to Perspective Connect (beta) is Alt+S, then D.
 
 | Key | Action |
 | --- | --- |
@@ -255,7 +274,13 @@ Scan > Perspective Connect jobs (beta), Alt+S then N, present when Scan > Scanni
 
 ## Batch Inbox
 
-Open the Batch menu or command palette for **Add files** (Ctrl+Shift+O), **Read selected pages**, **Read all waiting pages**, and **Review batch pages**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
+Open the Batch menu or command palette for **Add files** (Ctrl+Shift+O), **Read
+selected pages**, **Read all waiting pages**, and **Review batch pages**.
+Ctrl+Shift+O also accepts TXT, Markdown and `.qscan`. **Save folder as separate
+documents** saves one `.qscan` per file in a folder, and **Watch folders
+(preview)** stages files from folders you choose. Escape stops the current queue. Enter in page review jumps to the
+selected editor. F9 reports status. Ctrl+Shift+S saves the session after the
+queue finishes; Ctrl+O reopens it.
 
 ## Book, Find and feeder
 
@@ -270,6 +295,46 @@ Choose **Page > Arrange > Move to position**, select its final page number with 
 
 Choose **Page > Arrange > Remove this page** and confirm to take a sheet out of the document. **Page > Arrange > Undo last arrangement** reverses a move, insertion, removal or working-image replacement. Up to 64 assembly changes can be undone during the open session. Save and reopen the session to continue with the same page order, acquired and replacement images, and edited text. Reopening starts a new undo history.
 
+**Page > Arrange > Split book spread** splits a spread at the middle and asks
+which page comes first. **Estimate margins** proposes four crop values for review. **Correct
+page image** offers clean-up, contrast, straightening and black-and-white
+choices for the working image. Each can be undone with **Undo last
+arrangement**.
+
+**Scan > Timed flatbed sequence** scans the glass again and again after a delay
+you choose, with a spoken countdown; Escape stops it.
+
+## Profiles, library, mail and structure
+
+Open **Scan > Manage scanner profiles** for named source, resolution, colour,
+duplex, book, OCR, reading and category settings. **Scan > Scanning options >
+Library and processing settings** sets the session library folder, the free
+space Scan keeps before scanning, the OCR thread count and the braille table
+and page size for BRF export. The controls use normal Tab,
+arrow, Space and Enter behavior; use the profile action buttons to add, copy,
+rename, edit, delete, restore or run one.
+
+**File > Search session library** opens list, recursive search, index rebuild,
+open, selected backup, trash, restore and whole-library backup/restore. Use Tab
+to move through the folder, filter and results, arrow keys to select a session,
+and Enter on the stated action. **File > Save to session library** saves the
+current session into the configured library.
+
+**Page > Edit page metadata and bookmark** keeps a page's title, author,
+description, language, category, tags, note and one bookmark. **Read > Add
+bookmark at cursor**, **Next bookmark** and **Previous bookmark** keep and find
+saved places. **Read > Next sentence** and **Jump to previous sentence** cross
+page boundaries. **Read > Locate text on page picture** says roughly where the
+line at the cursor is on the page picture. **Find text in picture by region**
+goes the other way: type a region as four percentages (left, top, width and
+height) and Scan selects the one unchanged recognized line found there.
+
+**Read > Review table** opens the conservative OCR table grid. Arrow keys move
+between cells; edit in place, then choose the header, merge-right, merge-below
+or split action. **Page > Review mail fields** reviews locally extracted sender,
+recipient, signer, dates, amounts and category; **Show source in page text**
+selects the OCR phrase that suggested a field.
+
 ## Exports, card sides and masks
 
 Export as PDF, Save all text, the sensitive pair commands, the border diagram, the crop and mask suggestions and **Check redacted copy with AI** have no keys of their own. Reach them from the File menu and **Page > Card sides**, or from the command palette (Ctrl+Shift+P). Their dialogs use Tab, the arrow keys, Space to toggle a page, Enter to accept and Escape to cancel. The user guide gives the steps for each.
@@ -280,7 +345,7 @@ Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL 
 
 ## Context actions
 
-- **Shift+F10 or Menu key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
+- **Shift+F10 or the Applications key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
 - **F6** moves between areas and reaches the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
 - **F9** opens the whole status, with the reading model chosen and which model read the selected page. **Copy Text** (Alt+T) there copies the page's recognized text; **View > Copy status** copies the status itself.
 

@@ -84,6 +84,10 @@ _ALIASES = {
     "cv2": "opencv-python-headless",
     # zxing-cpp, Scan's barcode reader, imports as zxingcpp.
     "zxingcpp": "zxing-cpp",
+    # python-bidi, RapidOCR's right-to-left reordering, imports as bidi.
+    "bidi": "python-bidi",
+    # olefile also installs its old name as a top-level compatibility module.
+    "olefileio_pl.py": "olefile",
     "shapely.libs": "shapely",
     # The Microsoft Copilot SDK imports as ``copilot`` (its package data folder).
     "copilot": "microsoft-copilot-sdk",

@@ -12,7 +12,7 @@ import pytest
 from quill.apps import scan_reading
 from quill.io.ocr import OcrLine, OcrResult
 from quill.io.scanning.document import ScanPage
-from quill.io.scanning.models import RAPIDOCR_V6_ID, TESSERACT_ID, WINDOWS_ID
+from quill.io.scanning.models import PPOCRV5_MOBILE_ID, RAPIDOCR_V6_ID, TESSERACT_ID, WINDOWS_ID
 from quill.io.scanning.options import ScanOptions
 from quill.io.scanning.recognition import Preferences
 
@@ -75,13 +75,23 @@ def ready(monkeypatch):
 
 
 def test_a_poor_page_is_read_again_and_the_reason_is_said(tmp_path, ready):
-    table = {RAPIDOCR_V6_ID: ocr("Dcar", 40), TESSERACT_ID: ocr("Dear", 92)}
+    table = {PPOCRV5_MOBILE_ID: ocr("Dcar", 40), TESSERACT_ID: ocr("Dear", 92)}
     window = Window(tmp_path, table)
+    window.ocr = Preferences(engine=PPOCRV5_MOBILE_ID, language="eng")
     window.recognize_page(window.current)
-    assert window.asked == [RAPIDOCR_V6_ID, TESSERACT_ID]
+    assert window.asked == [PPOCRV5_MOBILE_ID, TESSERACT_ID]
     assert window.current.corrected == "Dear"
     assert window.current.reading.model_id == TESSERACT_ID
     assert window.said[-1].startswith("Page 1 ready to read. Read with Tesseract, because")
+
+
+def test_non_english_tesseract_does_not_switch_to_english_fallback(tmp_path, ready):
+    window = Window(tmp_path, {TESSERACT_ID: ocr("نص", 40)})
+    window.ocr = Preferences(engine=TESSERACT_ID, language="ara")
+    window.recognize_page(window.current)
+    assert window.asked == [TESSERACT_ID]
+    assert window.current.corrected == "نص"
+    assert "compare models manually" in window.said[-1]
 
 
 def test_read_this_page_again_uses_only_the_chosen_model(tmp_path, ready):
@@ -101,6 +111,44 @@ def test_read_again_after_a_failed_first_reading_applies_it(tmp_path, ready):
     window.recognize_page(window.current, retry=True)
     assert window.current.corrected == "Dear" and window.current.problem == ""
     assert window.current.candidate is None
+
+
+def test_reading_records_the_oriented_image_coordinate_frame(tmp_path, ready):
+    from PIL import Image
+
+    from quill.io.scanning.geometry import reading_line_location
+
+    result = OcrResult(text="hello", engine="x", lines=[OcrLine("hello", 90, (10, 5, 20, 15))])
+    window = Window(tmp_path, {RAPIDOCR_V6_ID: result})
+    Image.new("L", (80, 60), 255).save(window.current.image)
+    window.current.turns = 1
+    window.table = {(RAPIDOCR_V6_ID, 1): result}
+    window.recognize_page(window.current, retry=True)
+    assert window.current.reading.geometry is not None
+    assert reading_line_location(window.current, 0, original=True) == (
+        (5, 50),
+        (5, 40),
+        (15, 40),
+        (15, 50),
+    )
+
+
+def test_image_replaced_during_ocr_does_not_get_location_provenance(tmp_path, ready):
+    from PIL import Image
+
+    result = OcrResult(text="hello", engine="x", lines=[OcrLine("hello", 90, (10, 5, 20, 15))])
+    window = Window(tmp_path, {RAPIDOCR_V6_ID: result})
+    Image.new("L", (80, 60), 255).save(window.current.image)
+
+    def read(record, turns, prefs, stop):
+        Image.new("L", (80, 60), 0).save(record.image)
+        return result
+
+    window.read_working_page = read
+    window.recognize_page(window.current, retry=True)
+    assert window.current.corrected == ""
+    assert window.current.reading is None
+    assert "changed during recognition" in window.current.problem
 
 
 def test_read_again_keeps_edited_text_and_offers_the_new_reading(tmp_path, ready):
@@ -166,8 +214,7 @@ def drawn(tmp_path, name, lines=True):
 def test_an_upside_down_page_is_turned_and_said(tmp_path, ready):
     table = {
         RAPIDOCR_V6_ID: ocr("uaq ʇxǝʇ", 20),
-        TESSERACT_ID: ocr("still nonsense", 25),
-        (TESSERACT_ID, 2): ocr("Dear reader", 95),
+        (RAPIDOCR_V6_ID, 2): ocr("Dear reader", 95),
     }
     window = Window(tmp_path, table, ScanOptions())
     window.recognize_page(window.current)

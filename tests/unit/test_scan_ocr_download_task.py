@@ -13,7 +13,8 @@ import pytest
 
 from quill.apps import scan_ocr_settings
 from quill.core.release_assets import DownloadCancelled
-from quill.io.scanning.models import CATALOGUE
+from quill.io.scanning.models import CATALOGUE, MODEL_BY_ID, PPOCRV5_MOBILE_ID
+from quill.io.scanning.recognition import Preferences
 from quill.stability.task_manager import UiLifetimeToken
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,6 +34,23 @@ class Field:
 class Stand(SimpleNamespace):
     def __bool__(self):
         return True
+
+
+def test_downloaded_mobile_model_reports_missing_runtime(monkeypatch):
+    spec = MODEL_BY_ID[PPOCRV5_MOBILE_ID]
+    monkeypatch.setattr(scan_ocr_settings.model_store, "installed", lambda _spec: True)
+    monkeypatch.setattr(scan_ocr_settings, "engine_available", lambda _prefs, _id: False)
+    messages = []
+    stand = Stand(
+        _busy=None,
+        selected=lambda: spec,
+        draft=lambda _spec: Preferences(engine=spec.id),
+        _tell=lambda message, **_kwargs: messages.append(message),
+    )
+    status = scan_ocr_settings.ScanPreferencesDialog._status(stand, spec)
+    assert status == "Downloaded, but its OCR runtime is unavailable"
+    scan_ocr_settings.ScanPreferencesDialog._on_ok(stand, None)
+    assert "Repair or reinstall QUILL Scan" in messages[0]
 
 
 @pytest.fixture
@@ -123,7 +141,7 @@ def fake(folder, name, files):
     )
 
 
-def test_notices_stage_the_four_ocr_packages_and_pep_639_licence_folders(tmp_path, monkeypatch):
+def test_notices_stage_ocr_packages_and_pep_639_licence_folders(tmp_path, monkeypatch):
     module = notices_module()
     site = tmp_path / "site"
     (tmp_path / "base").mkdir()
@@ -134,17 +152,30 @@ def test_notices_stage_the_four_ocr_packages_and_pep_639_licence_folders(tmp_pat
         fake(site, "openvino", ["openvino-1.dist-info/licenses/licensing/runtime.txt"]),
         fake(site, "onnxruntime", ["onnxruntime/ThirdPartyNotices.txt", "onnxruntime/x.py"]),
         fake(site, "opencv-python-headless", ["cv2/LICENSE-3RD-PARTY.txt"]),
+        fake(site, "olefile", ["olefile-1.dist-info/LICENSE.txt"]),
+        fake(site, "python-bidi", ["python_bidi-1.dist-info/licenses/COPYING.LESSER"]),
         fake(site, "unrelated", ["unrelated/LICENSE"]),
     ]
     monkeypatch.setattr(module, "distributions", lambda: found)
     out = tmp_path / "out"
     module.stage(out)
     index = (out / "index.html").read_text(encoding="utf-8")
-    for name in ("rapidocr", "openvino", "onnxruntime", "opencv-python-headless"):
+    for name in (
+        "rapidocr",
+        "openvino",
+        "onnxruntime",
+        "opencv-python-headless",
+        "olefile",
+        "python-bidi",
+    ):
         assert f"<h2>{name} 1.0</h2>" in index
     assert "unrelated" not in index and "x.py" not in index
     assert (out / "rapidocr" / "rapidocr-3.dist-info" / "licenses" / "MODEL_LICENSES.md").is_file()
     assert (out / "onnxruntime" / "onnxruntime" / "ThirdPartyNotices.txt").is_file()
+    assert (out / "olefile" / "olefile-1.dist-info" / "LICENSE.txt").is_file()
+    assert (
+        out / "python-bidi" / "python_bidi-1.dist-info" / "licenses" / "COPYING.LESSER"
+    ).is_file()
 
 
 def test_the_freeze_collects_the_bundled_ocr_engine_and_its_models():
@@ -152,6 +183,7 @@ def test_the_freeze_collects_the_bundled_ocr_engine_and_its_models():
         encoding="utf-8"
     )
     assert "--collect-all rapidocr" in script and "--collect-all openvino" in script
+    assert "--collect-submodules bidi" in script
     # Granite Docling setup installs only from this hashed lock.
     assert "quill\\io\\scanning\\docling_requirements.txt;quill\\io\\scanning" in script
 

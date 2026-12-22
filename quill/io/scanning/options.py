@@ -6,11 +6,15 @@ for that switch alone, so one bad field never costs the others.
 """
 
 import json
-from dataclasses import asdict, dataclass, fields
+import logging
+import shutil
+from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 from typing import Self
 
 from quill.core.atomic_io import atomic_output
+
+_log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -67,12 +71,35 @@ class ScanOptions:
     #: child process, beside Windows scanning (WIA). Off never starts a TWAIN
     #: driver or the TWAIN helper. Scan > Scanners > Also list TWAIN drivers.
     use_twain: bool = True
+    #: Saved .qscan documents shown in File > Search session library. Empty means
+    #: the person has not selected a persistent library location.
+    library_folder: str = ""
+    #: Local storage kept free before a scanner or feeder starts.
+    reserve_mb: int = 200
+    #: OCR runtime threads; 0 lets the runtime choose.
+    ocr_threads: int = 0
+    #: Braille export table and page geometry.
+    brf_table: str = "en-ueb-g2.ctb"
+    brf_cells: int = 40
+    brf_lines: int = 25
 
     @classmethod
     def load(cls, path: Path) -> Self:
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except OSError:
+            return cls()
+        except ValueError:
+            try:
+                damaged = path.with_name(path.name + ".damaged")
+                counter = 2
+                while damaged.exists():
+                    damaged = path.with_name(f"{path.name}.damaged-{counter}")
+                    counter += 1
+                shutil.copy2(path, damaged)
+                _log.warning("Preserved damaged Scan settings at %s", damaged)
+            except OSError:
+                _log.exception("Could not preserve damaged Scan settings at %s", path)
             return cls()
         if not isinstance(raw, dict):
             return cls()
@@ -81,7 +108,24 @@ class ScanOptions:
             for field in fields(cls)
             if type(raw.get(field.name)) is type(field.default)  # bool stays bool, str str
         }
-        return cls(**kept)
+        loaded = cls(**kept)
+        return replace(
+            loaded,
+            reserve_mb=max(1, min(100_000, loaded.reserve_mb)),
+            ocr_threads=max(0, min(64, loaded.ocr_threads)),
+            brf_cells=max(10, min(100, loaded.brf_cells)),
+            brf_lines=max(5, min(100, loaded.brf_lines)),
+            brf_table=loaded.brf_table[:200] or "en-ueb-g2.ctb",
+            library_folder=loaded.library_folder[:4096],
+            source=(
+                loaded.source
+                if loaded.source in {"flatbed", "camera", "phone", "files"}
+                else "flatbed"
+            ),
+            pdf_kind=loaded.pdf_kind
+            if loaded.pdf_kind in {"searchable", "images"}
+            else "searchable",
+        )
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)

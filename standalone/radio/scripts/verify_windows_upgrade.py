@@ -19,15 +19,15 @@ from pathlib import Path
 from quill.core.self_update import build_apply_update_script, stage_portable_update
 
 OLD = "3.0.4"
-BASELINE = "3.0.5-dev.20261216.1"
+BASELINE = "3.0.5-dev.20261217.1"
 DEV = os.environ.get("RADIO_TEST_BUILD") or BASELINE
 # GitHub asset digests. Do not follow a moving latest release or trust a
 # replacement uploaded under the same filename.
 PINS = {
     (OLD, False): "9e76182b7577dd6c0dc44d8ca2c34bb2da082d8bb36baac351bcbc4acef1263a",
     (OLD, True): "33f90fa7c22fb50dbd4bb8be52bd3737ed84284f0820306fd9850bdfe359bf29",
-    (BASELINE, False): "1e9d1bbdd7839b52ed9979aa6e401aa73239104f73f9b9cad7294e2662b2c5e5",
-    (BASELINE, True): "1d3fb521ac678dcd37f55f03469482b20c5f5966472a74bd4755c76b9a2f668d",
+    (BASELINE, False): "5784477afd4fd22427cc4544f6185f9a2d365330c3e369c047097de653d6766c",
+    (BASELINE, True): "721661d2df7578971c75067849d65ec0fd43a1b73821be40e9fa9beb23c67f66",
 }
 LAUNCHER = "QuillRadio.exe"
 

@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from quill.io.scanning.document import ScanPage
 from quill.io.scanning.feeder import Feeder, spool_feeder
 
 
@@ -45,6 +46,53 @@ def test_missing_source_and_unsupported_duplex(monkeypatch, tmp_path):
     for source, two in [(feeder, True), (Feeder("Test", "other", "feed", False), False)]:
         assert "unavailable" in spool_feeder(source, two, tmp_path, 5, 100, Event(), lambda p: None)
     assert not list(tmp_path.iterdir())
+
+
+def test_manual_duplex_interleaves_bottom_back_pass_after_fronts(tmp_path):
+    from quill.apps.scan_feeder import FeederCommands
+
+    class Host(FeederCommands):
+        def __init__(self):
+            self.messages = []
+            self.pages = []
+            self.current = None
+            self.redrawn = None
+
+        def finish(self, message):
+            self.messages.append(message)
+
+        def say(self, message):
+            self.messages.append(message)
+
+        def redraw_pages(self, focus):
+            self.redrawn = focus
+
+        def batch_ocr(self, _choose):
+            raise AssertionError("This test did not request reading.")
+
+    paths = [tmp_path / f"{name}.png" for name in ("f1", "f2", "b1", "b2")]
+    for path in paths:
+        path.write_bytes(path.name.encode())
+    fronts = [ScanPage(paths[0]), ScanPage(paths[1])]
+    backs = [ScanPage(paths[2]), ScanPage(paths[3])]
+    host = Host()
+    host.pages = [*fronts, *backs]
+    host.current = fronts[0]
+
+    host._finish_manual_duplex(fronts, backs, "fronts", "backs", None, False)
+
+    assert [page.image.name for page in host.pages] == [
+        "f1.png",
+        "b2.png",
+        "f2.png",
+        "b1.png",
+    ]
+    assert [page.metadata["duplex_side"] for page in host.pages] == [
+        "Front",
+        "Back",
+        "Front",
+        "Back",
+    ]
 
 
 @pytest.mark.parametrize(

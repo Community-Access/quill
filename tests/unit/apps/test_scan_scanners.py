@@ -38,6 +38,7 @@ def searching(wx_session_app, monkeypatch, tmp_path):
             wx.Frame.__init__(self, None)
             self.scanners = wx.Choice(self)
             self.devices, self.preferred, self.busy = [], None, False
+            self.scanner_searching = False
             self.settings_path = tmp_path / "scan-default.json"
             self.said = []
             # Get pages from has its own tests (test_scan_source); here it passes
@@ -138,6 +139,22 @@ def test_a_search_does_not_start_while_another_is_running(searching):
     searching.busy = True
     scan.ScanWindow.refresh(searching)
     assert searching.said == []
+
+
+def test_scanner_discovery_does_not_make_local_import_busy(searching, monkeypatch):
+    pending = []
+    searching.worker = lambda task, callback: pending.append((task, callback))
+    scan.ScanWindow.refresh(searching)
+    assert not searching.busy
+    assert searching.scanner_searching
+    assert len(pending) == 1
+    _task, callback = pending[0]
+    future = Future()
+    # The real task asks PageScan; the answer is what matters here, not the driver.
+    future.set_result([])
+    callback(future)
+    assert not searching.busy
+    assert not searching.scanner_searching
 
 
 def test_no_scanner_says_so(searching):

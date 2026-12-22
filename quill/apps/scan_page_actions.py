@@ -6,14 +6,19 @@ from pathlib import Path
 import wx
 
 from quill.apps.scan_alt_text import STALE, ScanAltText
+from quill.apps.scan_book import editor_offset
 from quill.apps.scan_pdf_export import ScanPdfExport
 from quill.apps.scan_revise import ScanReviseMixin
 from quill.apps.scan_text_export import EXISTS, DocumentTextExport, save_problem
 from quill.core.ai.reviewed_picture_alt import DECORATIVE_COPY_NOTE, is_decorative
 from quill.core.atomic_io import atomic_copy
+from quill.io.scanning.book_split import split_book_spread
+from quill.io.scanning.document import ScanBookmark, ScanPage, bookmark_label
+from quill.io.scanning.mail_review import extract_mail_review
 from quill.io.scanning.working_page import page_facts, working_image
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.text_positions import text_index
 
 REDACT_PROMPT = (
     "To black out part of the page, type four numbers separated by commas: left, top, "
@@ -60,8 +65,299 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
     def turn_page(self, action):
         page = self.current
         page.orient(action)
+        if page.table_review is not None:
+            page.table_review_stale = True
         self.unsaved = True
         self.say(f"Working copy rotated {page.turns * 90} degrees clockwise from original.")
+
+    def edit_page_metadata(self):
+        page = self.current
+        if page is None or self.busy:
+            return
+        existing_bookmark = (
+            page.bookmarks[0]
+            if page.bookmarks and isinstance(page.bookmarks[0], ScanBookmark)
+            else None
+        )
+        with wx.Dialog(self, title="Page metadata and bookmark") as dialog:
+            layout = wx.BoxSizer(wx.VERTICAL)
+            fields = {}
+            for name, label, value in (
+                ("title", "Title", page.metadata.get("title", "")),
+                ("author", "Author", page.metadata.get("author", "")),
+                (
+                    "description",
+                    "Description",
+                    page.metadata.get("description", ""),
+                ),
+                ("language", "Language code", page.metadata.get("language", "")),
+                ("category", "Category", page.metadata.get("category", "")),
+                ("tags", "Tags, separated by commas", ", ".join(page.tags)),
+                (
+                    "bookmark",
+                    "Bookmark name",
+                    bookmark_label(page.bookmarks[0]) if page.bookmarks else "",
+                ),
+                ("note", "Note", page.metadata.get("note", "")),
+            ):
+                layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.RIGHT, 8)
+                control = wx.TextCtrl(dialog, value=value, name=label)
+                control.SetHelpText(f"Edit this page's {label.lower()} metadata.")
+                fields[name] = control
+                layout.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            favorite = wx.CheckBox(dialog, label="Mark as favorite")
+            favorite.SetHelpText(
+                "Include this page in favorite library sessions for faster identification."
+            )
+            favorite.SetValue(page.metadata.get("favorite") == "true")
+            layout.Add(favorite, 0, wx.ALL, 8)
+            layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+            dialog.FindWindowById(wx.ID_OK).SetLabel("Save metadata")
+            dialog.FindWindowById(wx.ID_CANCEL).SetDefault()
+            apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
+            dialog.SetSizerAndFit(layout)
+            fields["title"].SetFocus()
+            if show_modal_dialog(dialog, "Page metadata and bookmark") != wx.ID_OK:
+                return
+            title = fields["title"].GetValue().strip()[:80]
+            author = fields["author"].GetValue().strip()[:200]
+            description = fields["description"].GetValue().strip()[:2000]
+            language = fields["language"].GetValue().strip()[:80]
+            category = fields["category"].GetValue().strip()[:80]
+            tags = tuple(
+                dict.fromkeys(
+                    tag.strip()[:80] for tag in fields["tags"].GetValue().split(",") if tag.strip()
+                )
+            )[:32]
+            bookmark = fields["bookmark"].GetValue().strip()[:200]
+            note = fields["note"].GetValue().strip()[:2000]
+            is_favorite = favorite.GetValue()
+        page.metadata = {
+            key: value
+            for key, value in (
+                ("title", title),
+                ("author", author),
+                ("description", description),
+                ("language", language),
+                ("category", category),
+                ("note", note),
+                ("favorite", "true" if is_favorite else ""),
+            )
+            if value
+        }
+        page.tags = tags
+        if bookmark:
+            first, last = self.editor.GetSelection()
+            start = text_index(self.editor, page.corrected, first)
+            end = text_index(self.editor, page.corrected, last)
+            context = page.corrected[
+                max(0, start - 20) : min(len(page.corrected), max(end, start) + 60)
+            ]
+            if existing_bookmark is not None and existing_bookmark.name == bookmark:
+                kept = replace(existing_bookmark, note=note)
+            else:
+                kept = ScanBookmark(bookmark, start, end if end > start else None, context, note)
+            page.bookmarks = (kept, *page.bookmarks[1:])
+        else:
+            page.bookmarks = page.bookmarks[1:]
+        self.unsaved = True
+        self.finish("Page metadata and bookmark saved.")
+
+    def review_mail_fields(self):
+        page = self.current
+        if page is None or self.busy:
+            return
+        if page.mail_review:
+            from quill.io.scanning.mail_review import MailReview
+
+            review = MailReview.from_json(page.mail_review)
+        else:
+            review = None
+        review = review or extract_mail_review(page.corrected)
+        names = (
+            "kind",
+            "sender",
+            "signed",
+            "recipient",
+            "dated",
+            "due",
+            "amount",
+            "minimum",
+            "category",
+        )
+        values = {name: getattr(review, name).value for name in names}
+        labels = {
+            "kind": "Kind",
+            "sender": "Sender",
+            "signed": "Signed by",
+            "recipient": "Recipient",
+            "dated": "Date",
+            "due": "Due date",
+            "amount": "Amount",
+            "minimum": "Minimum payment",
+            "category": "Category",
+        }
+        with wx.Dialog(self, title="Review mail fields") as dialog:
+            layout = wx.BoxSizer(wx.VERTICAL)
+            layout.Add(
+                wx.StaticText(
+                    dialog,
+                    label=(
+                        "These are local suggestions from the corrected OCR text. "
+                        "Review or change every value; no field is accepted automatically."
+                    ),
+                ),
+                0,
+                wx.ALL,
+                8,
+            )
+            controls = {}
+            for name in names:
+                layout.Add(wx.StaticText(dialog, label=labels[name]), 0, wx.LEFT | wx.RIGHT, 8)
+                control = wx.TextCtrl(dialog, value=values[name], name=labels[name])
+                control.SetHelpText(
+                    "Local suggestion. "
+                    + (
+                        f"Source: {getattr(review, name).source or 'none'}; "
+                        f"confidence: {getattr(review, name).confidence} percent."
+                        if getattr(review, name).source
+                        else "No source text was found."
+                    )
+                )
+                controls[name] = control
+                layout.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+                control.Bind(
+                    wx.EVT_SET_FOCUS,
+                    lambda _event, field=name: source_status.ChangeValue(
+                        getattr(review, field).source
+                        or "No source text was found for this suggestion."
+                    ),
+                )
+            # The label is built just before its box so a screen reader names it;
+            # the fields above reach the box through their focus handlers.
+            layout.Add(wx.StaticText(dialog, label="Source text"), 0, wx.ALL, 8)
+            source_status = wx.TextCtrl(
+                dialog,
+                style=wx.TE_READONLY | wx.TE_MULTILINE,
+                name="Selected field source",
+            )
+            layout.Add(source_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+            locate_source = wx.Button(dialog, label="Show source in page text")
+            locate_source.SetHelpText(
+                "Close this review and select the focused field's OCR source in the page editor."
+            )
+            layout.Add(locate_source, 0, wx.ALL, 8)
+            navigate = None
+
+            def show_source(_event):
+                nonlocal navigate
+                focused = wx.Window.FindFocus()
+                selected = next(
+                    (name for name, control in controls.items() if control is focused),
+                    "sender",
+                )
+                navigate = getattr(review, selected).source
+                dialog.EndModal(10_000)
+
+            locate_source.Bind(wx.EVT_BUTTON, show_source)
+            layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+            dialog.FindWindowById(wx.ID_OK).SetLabel("Accept reviewed fields")
+            dialog.FindWindowById(wx.ID_CANCEL).SetDefault()
+            apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
+            dialog.SetSizerAndFit(layout)
+            controls["kind"].SetFocus()
+            answer = show_modal_dialog(dialog, "Review mail fields")
+            if answer == 10_000 and navigate:
+                found = page.corrected.find(navigate)
+                if found >= 0:
+                    first = editor_offset(self.editor, page.corrected, found)
+                    last = editor_offset(self.editor, page.corrected, found + len(navigate))
+                    self.editor.SetSelection(first, last)
+                    self.editor.SetFocus()
+                    self.say("Mail-field source selected in the page text.")
+                else:
+                    self.say("Mail-field source text is no longer in the edited page.")
+                return
+            if answer != wx.ID_OK:
+                return
+            saved = review.as_json()
+            for name, control in controls.items():
+                saved[name]["value"] = control.GetValue().strip()[:500]
+                saved[name]["confidence"] = (
+                    max(
+                        getattr(review, name).confidence,
+                        100 if control.GetValue().strip() else 0,
+                    )
+                    if control.GetValue().strip() == getattr(review, name).value
+                    else 100
+                )
+                saved[name]["source"] = (
+                    getattr(review, name).source
+                    if control.GetValue().strip() == getattr(review, name).value
+                    else "Person-reviewed"
+                )
+        page.mail_review = saved
+        self.unsaved = True
+        self.finish("Mail fields reviewed and kept with this page.")
+
+    def split_book_spread(self):
+        page = self.current
+        if page is None or self.busy:
+            return
+        with wx.SingleChoiceDialog(
+            self,
+            "Choose the order of the two split pages.",
+            "Split book spread",
+            ["Left page first", "Right page first"],
+        ) as dialog:
+            if show_modal_dialog(dialog, "Split book spread") != wx.ID_OK:
+                return
+            left_to_right = dialog.GetSelection() == 0
+        index = self.pages.index(page)
+        source = page.working_source
+        turns = page.turns
+
+        def split():
+            from uuid import uuid4
+
+            output = Path(self.storage.name) / f"book-split-{uuid4().hex}"
+            first, second = split_book_spread(
+                source,
+                output,
+                left_to_right=left_to_right,
+            )
+            first_page = ScanPage(first, acquired=page.acquired)
+            second_page = ScanPage(second, acquired=page.acquired)
+            first_page.turns = turns
+            second_page.turns = turns
+            return first_page, second_page
+
+        self.busy = True
+        self.say("Splitting the book spread.")
+
+        def split_ready(result):
+            self.busy = False
+            if result.exception():
+                self.finish(f"Could not split the spread: {result.exception()}")
+                return
+            if self.current is not page or page not in self.pages:
+                self.finish("The spread changed before it could be split.")
+                return
+            first, second = result.result()
+            prior = list(self.pages)
+            self.pages[index : index + 1] = [first, second]
+            self.redraw_pages(first)
+            self.unsaved = True
+
+            def undo():
+                self.pages[:] = prior
+                self.redraw_pages(page)
+                self.say("Book spread split undone.")
+
+            self.remember(undo)
+            self.finish("Spread split into two pages. Undo restores the spread.")
+
+        self.worker(split, split_ready)
 
     def check_page(self):
         page = self.current
@@ -99,6 +395,7 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
         elif self.current is page:
             page.corrected = page.candidate
             page.edited = self.unsaved = True
+            page.text_image_stale = False
             self.editor.ChangeValue(page.corrected)
             self.say("Editor text replaced. Original OCR retained.")
 

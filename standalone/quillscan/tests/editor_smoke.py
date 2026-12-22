@@ -49,7 +49,7 @@ class EditorWorkflow(unittest.TestCase):
         def exercise():
             frame = next(w for w in wx.GetTopLevelWindows() if isinstance(w, scan.ScanWindow))
             try:
-                wait_for(lambda: not frame.busy)
+                wait_for(lambda: not frame.busy and not frame.scanner_searching)
                 frame.scanners.SetSelection(0)
                 frame.update()
                 frame.settings_path = Path(frame.storage.name) / "settings.json"
@@ -57,12 +57,12 @@ class EditorWorkflow(unittest.TestCase):
                 self.assertIn("Default scanner set to Test LAN flatbed", frame.status)
                 devices.clear()
                 frame.refresh()
-                wait_for(lambda: not frame.busy)
+                wait_for(lambda: not frame.busy and not frame.scanner_searching)
                 self.assertEqual(frame.scanners.GetSelection(), wx.NOT_FOUND)
                 self.assertIn("No flatbed scanner found", frame.status)  # wording since ff7b19864
                 devices.append(device)
                 frame.refresh()
-                wait_for(lambda: not frame.busy)
+                wait_for(lambda: not frame.busy and not frame.scanner_searching)
                 self.assertEqual(frame.scanners.GetStringSelection(), device.name)
 
                 frame.ProcessCommand(frame.commands["scan"].GetId())
@@ -85,7 +85,7 @@ class EditorWorkflow(unittest.TestCase):
                 self.assertEqual(frame.editor.GetValue(), "First pageFirst")
                 frame.editor.SetSelection(2, 4)
                 frame.ProcessCommand(frame.commands["scan"].GetId())
-                wait_for(lambda: not frame.busy)
+                wait_for(lambda: not frame.busy and not frame.scanner_searching)
                 self.assertIs(wx.Window.FindFocus(), frame.editor)
                 self.assertEqual(frame.editor.GetSelection(), (2, 4))
                 self.assertEqual(len(frame.pages), 2)
@@ -119,7 +119,7 @@ class EditorWorkflow(unittest.TestCase):
                         patch.object(wx.FileDialog, "GetPath", return_value=str(target)),
                     ):
                         frame.ProcessCommand(frame.commands["share"].GetId())
-                        wait_for(lambda: not frame.busy)
+                        wait_for(lambda: not frame.busy and not frame.scanner_searching)
                     self.assertTrue(target.exists(), frame.status)
                     self.assertIn(b"Reviewed page", target.read_bytes())
                     self.assertEqual(frame.current.alt_short, "Reviewed page")
@@ -130,11 +130,11 @@ class EditorWorkflow(unittest.TestCase):
                         patch.object(wx.FileDialog, "GetPath", return_value=str(session)),
                     ):
                         frame.ProcessCommand(frame.commands["session"].GetId())
-                        wait_for(lambda: not frame.busy)
+                        wait_for(lambda: not frame.busy and not frame.scanner_searching)
                         self.assertTrue(session.is_file())
                         frame.select_page(1)
                         frame.ProcessCommand(frame.commands["open"].GetId())
-                        wait_for(lambda: not frame.busy)
+                        wait_for(lambda: not frame.busy and not frame.scanner_searching)
                         self.assertEqual(frame.current.original, "First page")
                         self.assertEqual(frame.current.alt_short, "Reviewed page")
                         self.assertEqual(frame.editor.GetValue(), "First pageFirst")
@@ -177,7 +177,7 @@ class EditorWorkflow(unittest.TestCase):
                                 patch.dict(os.environ, QUILL_SAFE_MODE="1" if safe else "0"),
                             ):
                                 frame.ProcessCommand(frame.commands["ocr"].GetId())
-                                wait_for(lambda: not frame.busy)
+                                wait_for(lambda: not frame.busy and not frame.scanner_searching)
                                 probe.assert_called_once()
                                 self.assertEqual(confirm.call_count, int(not ready and not safe))
                                 confirm.reset_mock()
@@ -210,7 +210,7 @@ class EditorWorkflow(unittest.TestCase):
                     retried = OcrResult("OCR", "tesseract", lines=[OcrLine("OCR", 95.0)])
                     with patch.object(scan.ScanWindow, "read_working_page", new=lambda *a: retried):
                         frame.ProcessCommand(frame.commands["retry"].GetId())
-                        wait_for(lambda: not frame.busy)
+                        wait_for(lambda: not frame.busy and not frame.scanner_searching)
                     self.assertEqual(frame.current.original, "Second page")  # kept; OCR waits
                     self.assertEqual(frame.editor.GetValue(), "My draft")
                     frame.ProcessCommand(frame.commands["right"].GetId())
