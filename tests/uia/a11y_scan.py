@@ -109,6 +109,26 @@ def focused_name() -> str:
         return f"(unknown: {exc})"
 
 
+def focus_in(window: object) -> str:
+    """The name of the focused element when it is inside *window*, else ``""``.
+
+    Asks UIA for the focused element and walks up from it, rather than asking
+    each descendant ``has_keyboard_focus()``: a native list's focused row is
+    UIA's focused element while its own HasKeyboardFocus can still read false.
+    """
+    from pywinauto.uia_defines import IUIA
+    from pywinauto.uia_element_info import UIAElementInfo
+
+    handle = int(window.wrapper_object().handle)  # type: ignore[attr-defined]
+    focused = UIAElementInfo(IUIA().get_focused_element())
+    info = focused
+    while info is not None:
+        if info.handle and int(info.handle) == handle:
+            return str(focused.name or "")
+        info = info.parent
+    return ""
+
+
 def wait_focus(test: Callable[[], bool], what: str, timeout: float = 5.0) -> None:
     """Wait until *test* is true; failing, say where keyboard focus really is.
 

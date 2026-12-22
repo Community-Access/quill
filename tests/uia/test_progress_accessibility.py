@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from tests.uia.a11y_scan import scan_window, summarize, unnamed_focusable, wait_focus
+from tests.uia.a11y_scan import (
+    focus_in,
+    scan_window,
+    summarize,
+    unnamed_focusable,
+    wait_focus,
+)
 
 pytestmark = pytest.mark.uia
 
@@ -29,10 +35,7 @@ def test_progress_keyboard_round_trip(quill_app) -> None:
     assert all(record.control_type for record in records if record.focusable)
 
     def focused(parent) -> str:
-        for control in parent.descendants():
-            if control.has_keyboard_focus():
-                return control.element_info.name
-        return ""
+        return focus_in(parent)
 
     # An empty queue has only one placeholder. Native list controls may put
     # UIA focus on the item or on the list itself.
@@ -62,14 +65,9 @@ def test_progress_settings_go_back_without_changing_accounts(request, fixture):
     window.wait("visible enabled ready", timeout=10)
     settings = window.child_window(control_type="Button", title_re="^Settings.*")
     settings.wait("visible enabled", timeout=5)
-    wait_until(
-        5,
-        0.1,
-        lambda: any(
-            c.has_keyboard_focus()
-            and c.element_info.name in {"Jobs", "Nothing is running in the background."}
-            for c in window.descendants()
-        ),
+    wait_focus(
+        lambda: focus_in(window) in {"Jobs", "Nothing is running in the background."},
+        "the Jobs list",
     )
     # Work from the empty list. The unavailable actions should be skipped.
     for name in ("Details", "Minimize to Status Bar", "Settings"):
@@ -83,12 +81,22 @@ def test_progress_settings_go_back_without_changing_accounts(request, fixture):
             ),
         )
 
+    def owner_title(owner) -> str:
+        try:
+            return owner.window_text()
+        except Exception:  # noqa: BLE001 - diagnostics only
+            return "(unknown)"
+
     def help_on(owner):
         owner.type_keys("{F1}", set_foreground=False)
         help_window = owner.child_window(title_re="^Help: .*", control_type="Window")
         help_window.wait("enabled visible", timeout=5)
         text = help_window.child_window(title="Help text")
-        text.wait("visible enabled", timeout=5)
+        try:
+            text.wait("visible enabled", timeout=5)
+        except Exception as exc:  # noqa: BLE001 - say what the help window holds
+            held = "; ".join(summarize(scan_window(help_window)))
+            raise AssertionError(f"no 'Help text' in {owner_title(owner)} help: {held}") from exc
         wait_until(5, 0.1, text.has_keyboard_focus)
         help_window.type_keys("{ESC}", set_foreground=False)
         help_window.wait_not("visible", timeout=5)
