@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from quill.core.auphonic_handoff import CHORD, RADIO_COMMAND
 from quill.core.radio.dial_tuning import DIAL_KEYS
 from quill.core.radio.song_marks import SONG_MARK_KEYS
 from quill.core.radio.streamsift_keys import STREAMSIFT_KEYS
@@ -87,6 +88,15 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.receiver_band_next": "Ctrl+Alt+Shift+Insert",
     "radio.receiver_band_previous": "Ctrl+Alt+Shift+Delete",
     "radio.receiver_am_step": "Ctrl+Alt+Shift+Down",
+    # Scan and Find Elsewhere (#5028 phase 3). Every Ctrl+Alt+Shift letter and
+    # F-key on this bar is spent, so these take the digit row's free middle: 4, 5
+    # and 6 (1 to 3 are the dial's Tune to and presets, 7 to 0 are YouTube's).
+    # The editors' paste-tray chords on those digits are editor chords and never
+    # loaded on this bar (rule 7). Once-a-session commands, so *a* key, not a
+    # short one (rule 9).
+    "radio.receiver_scan": "Ctrl+Alt+Shift+4",
+    "radio.receiver_scan_stop": "Ctrl+Alt+Shift+5",
+    "radio.receiver_find_elsewhere": "Ctrl+Alt+Shift+6",
     # Saving whatever is playing. It lived only on a button until
     # 2026-08-21, so it had no key and no menu home at all. Beside
     # Ctrl+Shift+M so the favorites pair is one thing to remember;
@@ -329,4 +339,8 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.connect_youtube_account": "Ctrl+Alt+;",
     "radio.disconnect_youtube_account": "Ctrl+Alt+'",
     "tools.quillins_manager": "Ctrl+Alt+]",
+    # Recordings > Process with Auphonic in Quill Converter... (#2189): Q for
+    # Queue. One of the few Alt+Shift letters left on this bar, and the chord
+    # QUILL Studio and QUILL Cast give the same command (rule 2).
+    RADIO_COMMAND: CHORD,
 }

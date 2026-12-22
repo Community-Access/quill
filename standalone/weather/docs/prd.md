@@ -10,6 +10,27 @@ Notices.
 
 This is the complete, authoritative product-requirements document for the QUILL Weather feature set -- the weather code shared by the standalone **Quill Weather** app and **Quill Radio**, which carries the same Weather menu. It moved here from the Quill Radio PRD when Quill Weather became its own app, and 3.0.0 is that app's first public release. For what is specific to Quill Weather *as a standalone app* (its own process, tray, run-at-login, independent distribution), see the app-specific notes at the end of this document.
 
+## Implementation status (3.2.0)
+
+- **On-demand regional alert browsing** covers all NWS areas, individual U.S.
+  states and territories, Canada, Norway, and supported MeteoAlarm countries.
+  Point, postal-code, address, and zone lookup reuse the existing provider and
+  coverage logic. Browsing does not enroll a place in the monitor.
+- **Alert browser acceptance criteria.** Keyboard users can choose a scope,
+  confirm an ambiguous match, filter alerts, inspect a hazard digest, open
+  authoritative text, and copy it. Browser filters persist separately from
+  monitoring filters. A provider error, partial result, or unsupported location
+  must never be represented as a confirmed clear result. Earlier results kept
+  after a failed refresh retain their original check time.
+- **Location management.** The bundled country picker supports location discovery
+  without a geocoding request. A forecast zone and a point at its centroid can
+  coexist, while duplicate points or duplicate zone identifiers are rejected.
+  Reordering preserves the selected place and the primary-place preference.
+- **Report styles.** Compact formatting applies to hourly and daily views,
+  Weather Center details, past-date display and copies, and Weather Around Me.
+  Missing wind and incomplete nearby precipitation coverage are explicit.
+  Screen-reader and physical Braille verification remain acceptance steps.
+
 ## Implementation status (3.0.0)
 
 Quill Weather 3.0.0 is the first public release of the standalone app. The numbers 2.2.0, 2.2.1 and 2.3.0 were used while it was being built and were never released, so nothing in this document is "shipped in 2.x": it describes 3.0.0 and what is planned after it. Requirement ids are unchanged. Where a section below describes more than 3.0.0 builds, a **Status in 3.0.0** note says what exists and what does not, and section 33 maps this specification onto the code as it now stands.

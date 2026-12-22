@@ -11,10 +11,12 @@ offered -- with every platform call faked, so nothing is typed for real.
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
+from quill.core.expansion.destination import HeldText
 from quill.core.expansion.matcher import GlobalMatch
 from quill.core.external_text import TargetSnapshot, TargetState, TextCapability
 from quill.platform.windows.text_injector import InjectionResult
@@ -50,6 +52,7 @@ class _Host(InkwellExpansionMixin, InkwellDestinationMixin):
 
     def __init__(self, place: TargetSnapshot | None) -> None:
         self.place = place
+        self.mode = "keys"
         self.typed: list[str] = []
         self.erased: list[int] = []
         self.said: list[str] = []
@@ -89,7 +92,7 @@ class _Host(InkwellExpansionMixin, InkwellDestinationMixin):
         return self.answers.pop(0) if self.answers else None
 
     def _injection_mode_now(self) -> str:
-        return "keys"
+        return self.mode
 
     # the shell, faked
     def _announce(self, message: str, *, force: bool = False, sound: str = "") -> None:
@@ -345,3 +348,129 @@ def test_fields_do_not_open_when_windows_cannot_name_the_field(
 
     assert host.typed == [] and host.erased == []
     assert host.said == ["Not expanded, because Windows cannot say where the focus is."]
+
+
+@pytest.mark.parametrize("choice", [COPY, None])
+def test_held_paste_mode_only_changes_clipboard_when_chosen(choice: str | None) -> None:
+    host = _Host(_START)
+    host.mode = "paste"
+    host.answers = [choice]
+    finished: list[bool] = []
+
+    host._insert_held(
+        HeldText(_PRIVATE, _START, backspace_count=3, trailing_text=" "),
+        lambda: finished.append(True),
+    )
+
+    assert not host.typed and not host.erased and not finished
+    assert len(host.offers) == 1
+    assert host.offers[0].copy_replacement and not host.offers[0].can_insert
+    assert _PRIVATE not in host.offers[0].sentence
+    assert host.clipboard == ([_PRIVATE] if choice == COPY else [])
+    assert host.said == (["Copied the text to the clipboard."] if choice == COPY else [])
+
+
+@pytest.mark.parametrize("choice", [COPY, None])
+def test_global_paste_mode_queues_one_fallback_without_expanding(
+    choice: str | None, wx_call_after: Any
+) -> None:
+    queued: list[Any] = []
+    wx_call_after(queued.append)
+    host = _Host(_START)
+    host.mode = "paste"
+    host.answers = [choice]
+
+    host._inject(_plain_match(11))
+    host._inject(_plain_match(11))
+
+    assert len(queued) == 1 and not host.offers
+    assert not host.erased and not host.typed and not host.clipboard
+    queued[0]()
+
+    assert len(host.offers) == 1
+    assert host.offers[0].copy_replacement and not host.offers[0].can_insert
+    assert host.clipboard == (["by the way"] if choice == COPY else [])
+    assert not host.erased and not host.typed and not host.expanded
+    assert host.said == (["Copied the text to the clipboard."] if choice == COPY else [])
+
+
+@pytest.mark.parametrize(
+    "new_focus",
+    [_OTHER_FIELD, _OTHER_PROGRAM, _field(protected=True), _field(privilege_match=False)],
+)
+def test_global_copy_offer_drops_if_target_is_no_longer_eligible(
+    new_focus: TargetSnapshot, wx_call_after: Any
+) -> None:
+    queued: list[Any] = []
+    wx_call_after(queued.append)
+    host = _Host(_START)
+    host.mode = "paste"
+    host._inject(_plain_match(11))
+    host.place = new_focus
+    queued[0]()
+
+    assert not host.offers and not host.said and not host.brought_back
+    assert not host.erased and not host.typed and not host.clipboard and not host.expanded
+
+
+@pytest.mark.parametrize(
+    "target", [_OTHER_FIELD, _field(protected=True), _field(privilege_match=False)]
+)
+def test_held_copy_offer_never_overrides_target_guard(target: TargetSnapshot) -> None:
+    host = _Host(target)
+    host.mode = "paste"
+
+    host._type_held(HeldText(_PRIVATE, _START))
+
+    assert not host.offers and not host.said
+    assert not host.erased and not host.typed and not host.clipboard and not host.expanded
+
+
+def test_copy_replacement_dialog_defaults_to_cancel(
+    monkeypatch: pytest.MonkeyPatch, wx_call_after: Any
+) -> None:
+    import wx
+
+    from quill.core.expansion.destination import HeldOffer
+    from quill.ui.held_text_dialog import ask_held_text
+
+    wx_call_after(lambda *_args: None)
+    actions: list[tuple[str, object]] = []
+    buttons: list[tuple[int, str]] = []
+    dialog = SimpleNamespace(
+        SetName=lambda _name: None,
+        SetSizerAndFit=lambda _sizer: None,
+        SetEscapeId=lambda code: actions.append(("escape", code)),
+        Destroy=lambda: actions.append(("destroy", None)),
+    )
+    monkeypatch.setattr(wx, "Dialog", lambda *_args, **_kwargs: dialog)
+    monkeypatch.setattr(wx, "BoxSizer", lambda _direction: SimpleNamespace(Add=lambda *_args: None))
+    monkeypatch.setattr(
+        wx, "StaticText", lambda *_args, **_kwargs: SimpleNamespace(Wrap=lambda _width: None)
+    )
+    ids = iter((21, 22))
+    monkeypatch.setattr(wx, "NewIdRef", lambda: next(ids))
+
+    def button(_parent: Any, code: int, label: str) -> Any:
+        buttons.append((code, label))
+        return SimpleNamespace(
+            Bind=lambda *_args: None,
+            SetDefault=lambda: actions.append(("default", code)),
+            SetFocus=lambda: actions.append(("focus", code)),
+        )
+
+    monkeypatch.setattr(wx, "Button", button)
+    result = ask_held_text(
+        None,
+        HeldOffer("Nothing was typed.", can_insert=False, copy_replacement=True),
+        lambda _dialog, _title: wx.ID_CANCEL,
+    )
+
+    assert result is None
+    assert buttons == [(22, "&Copy Replacement"), (wx.ID_CANCEL, "Cancel")]
+    assert actions == [
+        ("default", wx.ID_CANCEL),
+        ("focus", wx.ID_CANCEL),
+        ("escape", wx.ID_CANCEL),
+        ("destroy", None),
+    ]

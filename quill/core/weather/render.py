@@ -78,7 +78,9 @@ def wind_phrase(
 ) -> str:
     """A full sentence describing the wind, gust included when stronger."""
     value = convert_wind_mph(mph, settings.wind_unit)
-    if value is None or int(round(value)) == 0:
+    if value is None:
+        return "Wind speed is unavailable."
+    if int(round(value)) == 0:
         return "The air is calm."
     unit = _WIND_UNIT_WORDS.get(settings.wind_unit, settings.wind_unit)
     heading = _WIND_WORDS.get(direction, "")

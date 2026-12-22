@@ -77,11 +77,36 @@ def spoken_summary(day: PastDay, place: str, units: Units) -> str:
 
 
 def day_lines(
-    day: PastDay, place: str, units: Units, *, compared: str = ""
+    day: PastDay, place: str, units: Units, *, compared: str = "", compact: bool = False
 ) -> list[str]:  # fmt: skip
     """The day as the current report reads it, one sentence per line."""
     t = units.temperature
     lines = [summary_line(day, place)]
+    if compact:
+        for label, value in (
+            ("High", day.high_c),
+            ("Low", day.low_c),
+            ("Feels-like high", day.feels_high_c),
+            ("Feels-like low", day.feels_low_c),
+        ):
+            temperature = (
+                f"{temp_text(value, t)} degrees {t}" if value is not None else "unavailable"
+            )
+            lines.append(f"{label}: {temperature}")
+        for label, detail in (
+            ("Precipitation", precip_text(day.precip_mm, t)),
+            ("Snow", precip_text(day.snow_cm, t, snow=True)),
+            ("Wind", wind_text(day.wind_max_kmh, units)),
+            ("Gusts", wind_text(day.gust_max_kmh, units)),
+            ("Wind direction", compass_name(day.wind_from) if day.wind_from is not None else ""),
+            ("Sunrise", format_time(day.sunrise) if day.sunrise else ""),
+            ("Sunset", format_time(day.sunset) if day.sunset else ""),
+            ("Daylight", _daylight(day.daylight_s) if day.daylight_s is not None else ""),
+        ):
+            lines.append(f"{label}: {detail or 'unavailable'}")
+        if compared:
+            lines.append(compared)
+        return lines
     if day.high_c is not None or day.low_c is not None:
         parts = []
         if day.high_c is not None:
@@ -189,22 +214,37 @@ def hour_cells(hour: HourRow, units: Units) -> tuple[str, str, str, str, str, st
     )
 
 
-def hour_sentence(hour: HourRow, units: Units) -> str:
+def hour_sentence(hour: HourRow, units: Units, *, compact: bool = False) -> str:
     when, sky, temp, feels, precip, wind = hour_cells(hour, units)
+    if compact:
+        return "\n".join((
+            when,
+            f"Conditions: {sky}",
+            f"Temperature: {temp}",
+            f"Feels like: {feels}",
+            f"Precipitation: {precip}",
+            f"Wind: {wind}",
+        ))
     return (
         f"{when}: {sky.lower()}, {temp}, feels like {feels}, precipitation {precip}, wind {wind}."
     )
 
 
 def day_text(
-    day: PastDay, place: str, units: Units, *, compared: str = "", credits: str = ""
+    day: PastDay,
+    place: str,
+    units: Units,
+    *,
+    compared: str = "",
+    credits: str = "",
+    compact: bool = False,
 ) -> str:
     """Everything Copy puts on the clipboard: the day, each hour, the credits."""
-    lines = day_lines(day, place, units, compared=compared)
+    lines = day_lines(day, place, units, compared=compared, compact=compact)
     if day.hours:
         lines.append("")
         lines.append("Hour by hour:")
-        lines.extend(hour_sentence(h, units) for h in day.hours)
+        lines.extend(hour_sentence(h, units, compact=compact) for h in day.hours)
     if credits:
         lines.extend(["", f"Sources: {credits}"])
     return "\n".join(lines)

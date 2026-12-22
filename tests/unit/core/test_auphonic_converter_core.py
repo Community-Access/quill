@@ -23,13 +23,13 @@ from quill.core.publish.auphonic_plan import (
     add_pending,
     check_inputs,
     confirmation_text,
-    folder_name,
     load_pending,
     problem,
     production_body,
     remove_pending,
     track_ids,
 )
+from quill.core.publish.auphonic_results import folder_name
 from quill.core.publish.auphonic_run import (
     FAILED,
     NOT_SENT,

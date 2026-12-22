@@ -121,6 +121,13 @@ class CastEpisodeMenuMixin:
             "Post This Episode to &WordPress...\tCtrl+Alt+P",
             lambda: post_selected_episode(app),
         )
+        from quill.ui.podcasts.auphonic_handoff import MENU_LABEL as auphonic_label
+
+        row(  # #2189: queues in Quill Converter; its own confirmation gates uploads
+            "",
+            label(auphonic_label, "podcasts.process_with_auphonic"),
+            lambda: app.podcast_process_with_auphonic(),
+        )
         app._append_scribe_episode_row(menu)  # PRD 8.6, podcasts_scribe.py
         if list(getattr(app._podcast_history, "episodes", ()) or ()):
             menu.AppendSeparator()

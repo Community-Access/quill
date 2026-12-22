@@ -220,7 +220,9 @@ def results_from_nominatim(data: object, query: str) -> list[GeocodeResult]:
         try:
             lat = float(item["lat"])
             lon = float(item["lon"])
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             continue
         raw_addr = item.get("address")
         addr = raw_addr if isinstance(raw_addr, dict) else {}

@@ -45,8 +45,7 @@ class PdfWorkflow(unittest.TestCase):
 
             def export():
                 with (
-                    patch("quill.apps.scan_page_actions.show_message_box", return_value=wx.YES),
-                    answer_modal("quill.apps.scan_page_actions.show_modal_dialog", wx.ID_OK),
+                    answer_modal("quill.apps.scan_pdf_export.show_modal_dialog", wx.ID_OK),
                     patch.object(wx.FileDialog, "GetPath", return_value=str(target)),
                 ):
                     frame.ProcessCommand(frame.commands["pdf"].GetId())
@@ -87,7 +86,7 @@ class PdfWorkflow(unittest.TestCase):
             self.assertIn("already exists", frame.state)
             # Now the name exists when the simulated Save dialog accepts it.
             export()
-            self.assertEqual(frame.state, "Searchable PDF saved.")
+            self.assertEqual(frame.state, "Saved 2 pages as a searchable PDF, fiction.pdf.")
             self.assertEqual(len(PdfReader(target).pages), 2)
             target.unlink()
             with Image.new("RGB", (1200, 400), "white") as blank:

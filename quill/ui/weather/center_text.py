@@ -8,9 +8,11 @@ re-exports these names, which is how its tests reach them.
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from quill.core.first_task import NextAction, first_task_line
+from quill.core.weather import render
 
 __all__ = [
     "NO_LOCATIONS",
@@ -129,8 +131,6 @@ def failed_status(error: object, *, checked: object, shown_place: str, place: st
     """
     said = f"Could not load weather for {place}: {str(error).rstrip('.')}."
     if shown_place:
-        from datetime import datetime
-
         when = ""
         if isinstance(checked, datetime):
             when = f", checked at {checked.astimezone().strftime('%I:%M %p').lstrip('0')}"
@@ -149,7 +149,7 @@ def failed_report_status(result: object, *, checked: object, shown_place: str, p
     return failed_status(error, checked=checked, shown_place=shown_place, place=place)
 
 
-def status_line(report: Any) -> str:
+def status_line(report: Any, *, checked: object = None) -> str:
     """The source line under the Weather Center: where this report came from."""
     bits = [
         f"Source: National Weather Service office {report.office}"
@@ -160,5 +160,30 @@ def status_line(report: Any) -> str:
         bits.append(f"zone {report.forecast_zone}")
     if report.current and report.current.station_id:
         bits.append(f"observed at {report.current.station_id}")
+    when = getattr(report, "retrieved_at", "")
+    if not when and isinstance(checked, datetime):
+        when = checked.isoformat()
+    if when:
+        label = render.friendly_datetime(when, getattr(report, "time_zone", ""))
+        if label:
+            bits.append(f"Checked {label}")
     bits.extend(report.notes)
     return " -- ".join(bits)
+
+
+def current_conditions_text(place: str, report: Any, settings: Any, checked: Any) -> str:
+    """Compose the Weather Center's current conditions in Sentence mode."""
+    local_time = local_time_line(settings, report, place, checked)
+    lead = f"{local_time} " if local_time else ""
+    extra = "".join(f" {line}" for line in report.extras)
+    current = report.current
+    if current is None:
+        return f"Weather for {place}. {lead}Current conditions are unavailable right now.{extra}"
+
+    today = report.daily[0] if report.daily else None
+    block = render.current_conditions_block(current, today, settings, report.air_quality)
+    when = ""
+    if current.observed_at:
+        observed = render.friendly_datetime(current.observed_at, report.time_zone)
+        when = f" Observed {observed}."
+    return f"Weather for {place}. {lead}{block}{when}{extra}"

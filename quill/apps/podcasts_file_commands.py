@@ -47,6 +47,11 @@ CAST_FILE_COMMANDS: tuple[tuple[str, str, str], ...] = (
     ("podcasts.hide_episode", "Hide Episode", "podcast_hide_episode"),
     ("podcasts.show_hidden_episodes", "Show Hidden Episodes...", "podcast_show_hidden_episodes"),
     ("podcasts.start_over", "Start from the Beginning", "podcast_start_over"),
+    (
+        "podcasts.process_with_auphonic",
+        "Process with Auphonic in Quill Converter...",
+        "podcast_process_with_auphonic",
+    ),
 )
 
 #: The Edit menu's rows, in order: (label, command id). Undo, History and
@@ -190,6 +195,12 @@ class CastFileCommandsMixin:
             self._announce("Select an episode first.")  # type: ignore[attr-defined]
             return 0
         return start_over_many(self, episodes)
+
+    def podcast_process_with_auphonic(self) -> bool:
+        """Episode > Process with Auphonic in Quill Converter...: queues, uploads nothing."""
+        from quill.ui.podcasts.auphonic_handoff import send_selection
+
+        return send_selection(self)
 
     def _on_library_delete_key(self, event: Any) -> None:
         """Delete in the library tree: Ctrl+Delete hides an episode, as in a list.

@@ -14,9 +14,11 @@ the words and the guards around that:
 * **What counts as a video.** A file whose picture ffprobe found, or, when
   ffprobe cannot be asked, one of :data:`VIDEO_INPUT_EXTENSIONS`.
 * **The size guard.** :data:`UPLOAD_LIMIT_BYTES` is Quill Converter's own
-  ceiling for one upload, checked when the queue is inspected and again just
-  before a production is created (:func:`size_refusal`). The upload itself is streamed a block at a
-  time by the shared client; nothing here reads a file.
+  ceiling for one upload unless the person changed it in Preferences
+  (:func:`quill.core.publish.auphonic_results.limit_bytes`), checked when the
+  queue is inspected and again just before a production is created
+  (:func:`size_refusal`). The upload itself is streamed a block at a time by
+  the shared client; nothing here reads a file.
 * **The consent words.** :func:`consent_lines` says plainly that the video is
   uploaded, how large each one is, at least how much credit each one uses, what
   comes back, and that Auphonic's terms decide how long it keeps the video.
@@ -148,11 +150,11 @@ def too_large(size: int, *, limit: int | None = None) -> str:
         return ""
     return (
         f"it is {size_words(size)}, and Quill Converter sends at most "
-        f"{size_words(ceiling)} in one upload"
+        f"{size_words(ceiling)} in one upload (File, Preferences changes that limit)"
     )
 
 
-def size_refusal(paths: Iterable[Path]) -> str:
+def size_refusal(paths: Iterable[Path], *, limit: int | None = None) -> str:
     """A sentence naming the first of *paths* over the limit; ``""`` when none is.
 
     Asked again just before a production is created: the file may have grown
@@ -161,7 +163,7 @@ def size_refusal(paths: Iterable[Path]) -> str:
     """
     for path in paths:
         try:
-            reason = too_large(path.stat().st_size)
+            reason = too_large(path.stat().st_size, limit=limit)
         except OSError:
             continue
         if reason:

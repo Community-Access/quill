@@ -36,7 +36,7 @@ from quill.core.weather.cap import parse_time
 from quill.core.weather.models import WeatherAlert
 from quill.core.weather.source_cache import SourceCache
 
-_API = "https://api.weather.gc.ca/collections/weather-alerts/items"
+COLLECTION_URL = "https://api.weather.gc.ca/collections/weather-alerts/items"
 #: Alerts are issued and updated through the day; a minute is polite and fresh.
 CACHE_SECONDS = 60
 SENDER = "Environment Canada"
@@ -46,7 +46,7 @@ _BY_COLOUR = {"yellow": "Moderate", "orange": "Severe", "red": "Extreme"}
 _BY_IMPACT = {"minor": "Minor", "moderate": "Moderate", "high": "Severe", "extreme": "Extreme"}
 _BY_TYPE = {"warning": "Severe", "watch": "Moderate", "advisory": "Minor", "statement": "Minor"}
 _CERTAINTY = {"high": "Likely", "moderate": "Possible", "low": "Unlikely"}
-_ENDED = ("ended", "cancelled", "canceled")
+_ENDED = ("ended", "expired", "cancelled", "canceled")
 
 
 class EcccError(CodedError):
@@ -58,7 +58,7 @@ class EcccError(CodedError):
 def request_url(lat: float, lon: float) -> str:
     """The query for one place: a box a few hundred metres across (the point is
     checked against each area afterwards)."""
-    return f"{_API}?f=json&limit=100&bbox={geo.bbox_around(lat, lon, half_degrees=0.005)}"
+    return f"{COLLECTION_URL}?f=json&limit=100&bbox={geo.bbox_around(lat, lon, half_degrees=0.005)}"
 
 
 def severity_of(props: dict[str, Any]) -> str:
@@ -87,7 +87,8 @@ def _sentence_case(name: str) -> str:
 
 
 def _live(props: dict[str, Any], now: datetime) -> bool:
-    if str(props.get("status_en") or "").strip().lower() in _ENDED:
+    status = str(props.get("status_en") or props.get("display_status") or "").strip().lower()
+    if status in _ENDED:
         return False
     expires = parse_time(str(props.get("expiration_datetime") or ""))
     return expires is None or expires > now
@@ -129,7 +130,12 @@ def alert_from_feature(feature: dict[str, Any], language: str = "en") -> Weather
 
 
 def alerts_from_json(
-    data: object, lat: float, lon: float, *, now: datetime | None = None, language: str = "en"
+    data: object,
+    lat: float | None,
+    lon: float | None,
+    *,
+    now: datetime | None = None,
+    language: str = "en",
 ) -> list[WeatherAlert]:
     """The live alerts whose area contains the point, most severe first."""
     now = now or datetime.now(UTC)
@@ -142,7 +148,12 @@ def alerts_from_json(
             continue
         geometry = feature.get("geometry")
         # A feature without a shape cannot be placed; one with a shape must hold the point.
-        if geometry is not None and not geo.geometry_contains(geometry, lat, lon):
+        if (
+            lat is not None
+            and lon is not None
+            and geometry is not None
+            and not geo.geometry_contains(geometry, lat, lon)
+        ):
             continue
         alert = alert_from_feature(feature, language)
         if alert is not None and alert.id:

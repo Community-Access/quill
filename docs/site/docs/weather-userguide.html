@@ -2,19 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Weather User Guide</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +33,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +51,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,14 +84,10 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
-      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -118,8 +107,8 @@
      overflow: visible;
     }
     hr {
+      background-color: #1a1a1a;
       border: none;
-      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +125,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -162,13 +151,10 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -179,6 +165,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -247,12 +234,32 @@
 app. It reads you the weather for the places you save, and it watches
 those places for official weather alerts and speaks each new one as it
 is issued, even while the window is hidden in the system tray. This
-guide is for Quill Weather 3.1.0, published on 14 December 2026.</p>
+guide covers Quill Weather 3.2.0.</p>
 <p>The first half of this guide covers the app itself: its window, the
 tray, how monitoring and alert choices work, its menus, help and
 updates. The second half, “Weather features – full reference”, covers
 each weather feature in detail. Quill Radio carries the same Weather
 menu, so the features behave the same there.</p>
+<h2 id="whats-new-in-32">What’s new in 3.2</h2>
+<ul>
+<li><strong>Browse Weather Alerts</strong> by region or by searching for
+a place. Filter by severity, hazard category, event, area, or issuer,
+save filter defaults, open a hazard digest, and read or copy the
+official warning and instructions.</li>
+<li><strong>Browse Countries</strong> offers bundled cities in Add
+Location. Duplicate saved places are detected, and <strong>Move This
+Place Earlier</strong> and <strong>Move This Place Later</strong> save a
+new order while keeping your current place selected.</li>
+<li><strong>Compact Report</strong> applies to hourly and daily
+outlooks, Weather Center details, past-date reports and copies, and
+Weather Around Me.</li>
+<li>Missing wind speed, incomplete precipitation coverage, and
+unavailable alert data have distinct messages. The alert browser
+identifies the source and check time and labels earlier results retained
+after a failed refresh.</li>
+</ul>
+<p>See the <a href="weather-release-notes-3.2.html">3.2.0 release notes</a> for
+a full walkthrough.</p>
 <h2 id="whats-new-in-31">What’s new in 3.1</h2>
 <p>Quill Weather 3.1 is a free update. Nothing you saved changes.</p>
 <ul>
@@ -409,6 +416,29 @@ keys;</li>
 <strong>View</strong>, <strong>Options</strong>, <strong>AI</strong>,
 <strong>Help</strong> and <strong>Window</strong>. Alt plus the
 underlined letter opens each.</p>
+<h2 id="browse-weather-alerts">Browse Weather Alerts</h2>
+<p>Choose <strong>Browse Weather Alerts…</strong> from the Weather menu
+or Command Palette. Select all National Weather Service areas, a U.S.
+state or territory, Canada, a MeteoAlarm country, Norway, or
+<strong>Search for a place</strong>. Place search accepts a city, postal
+code, address, named place, forecast zone, or coordinates. If several
+matches come back, choose the intended place before checking alerts.</p>
+<p>Select <strong>Load Alerts</strong> to check that scope. The status
+gives the source, the checked time and any coverage or provider problem.
+On a failed refresh, the browser labels earlier results with the time of
+their last check.</p>
+<p>Filter by severity, hazard type, or words in the hazard, affected
+area, headline, or issuer. <strong>Hazard Summary</strong> counts alerts
+by hazard and lists the earliest known end. Press Enter on a result or
+use <strong>Open Full Alert</strong> to read and copy the issuer’s alert
+and instructions. For MeteoAlarm, the browser fetches the full alert
+when opened and labels cases where only the summary is available.
+<strong>Save Filters as Default</strong> remembers browser filters
+between sessions. Alert Choices still controls what your monitor
+delivers.</p>
+<p><strong>Browse Countries</strong> in Add Location uses the bundled
+city list. Pick a country, then select a city to save. Use the regular
+search for other places.</p>
 <h2 id="the-weather-report-and-the-places-menu">The weather report and
 the Places menu</h2>
 <h3 id="from-a-zip-code-to-the-forecast">From a ZIP code to the
@@ -538,43 +568,43 @@ and no timing line doesn’t mean you’re clear.</p>
 reference</h4>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Keys</th>
 <th>What they do</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alt+L</td>
 <td>Focus Location.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alt+S</td>
 <td>Focus Show weather.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Tab or Shift+Tab</td>
 <td>Move between Location, Show weather, any Active alerts button, and
 Weather report.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Arrow keys in Show weather</td>
 <td>Select the view. The report changes while focus stays in the
 chooser.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Enter on Active alerts</td>
 <td>Open the issuer’s full text.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Escape in alert details</td>
 <td>Return to the control that opened the alert.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Alt+R</td>
 <td>Focus Weather report.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>F1</td>
 <td>Ask about the focused control.</td>
 </tr>
@@ -624,6 +654,10 @@ Place</strong> (Ctrl+PgUp);</li>
 the short sentence;</li>
 <li><strong>Make This the Primary Place</strong> (Ctrl+Alt+Shift+Home) –
 says “Denver is now your primary place. Quick Weather follows it.”;</li>
+<li><strong>Move This Place Earlier</strong> and <strong>Move This Place
+Later</strong> save the order used by the Location list and the next and
+previous place commands. The location you are reading stays
+selected.</li>
 <li><strong>Remove This Place…</strong> (Ctrl+Shift+Del, or Delete in
 Location) – asks first, and No is the default;</li>
 <li><strong>Open in Weather Center…</strong> (Ctrl+Shift+C) – the same
@@ -1359,41 +1393,41 @@ one of these keys, and nothing runs on a timer. The menu is called AI,
 and Alt+I opens it.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>What</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Ask</td>
 <td>Ctrl+Shift+8</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Which AI Am I Using</td>
 <td>Ctrl+F8 (press it twice quickly to open Choose Your AI)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Choose Your AI</td>
 <td>Ctrl+Shift+F8</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Should I Go Out?</td>
 <td>Ctrl+Shift+G</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Use My ChatGPT Subscription</td>
 <td>Alt+F5</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Use My Own AI Key</td>
 <td>Alt+F2</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>AI Usage</td>
 <td>Ctrl+Alt+Shift+F2</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Privacy Agreement</td>
 <td>Ctrl+Alt+Shift+K</td>
 </tr>
@@ -1962,37 +1996,37 @@ hour: time, sky, temperature, feels like, precipitation and wind.</p>
 in brief:</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>To move</th>
 <th>Press</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>A day back or on</td>
 <td>Alt+Left or Alt+Right. Page Up or Page Down also work, except in the
 Weather that day box, the lists and the Place list, where they keep
 their usual meaning.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>A week back or on</td>
 <td>Alt+Shift+Left or Alt+Shift+Right, or Shift+Page Up or Shift+Page
 Down (with the same exceptions)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>A month back or on</td>
 <td>Ctrl+Page Up or Ctrl+Page Down</td>
 </tr>
-<tr>
+<tr class="even">
 <td>The same day last year or next year</td>
 <td>Ctrl+Shift+Page Up or Ctrl+Shift+Page Down, or the Same Day Last
 Year and Same Day Next Year buttons</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Back to the Date field</td>
 <td>Ctrl+G</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Save a date range</td>
 <td>Ctrl+S</td>
 </tr>

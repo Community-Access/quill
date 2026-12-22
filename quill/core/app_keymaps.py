@@ -22,6 +22,7 @@ from quill.core.app_keymaps_ai import SMALL_APP_AI_KEYMAPS, with_agent_tasks
 from quill.core.app_keymaps_cast import CAST_FILE_KEYMAPS
 from quill.core.app_keymaps_quillville import QUILLVILLE_KEYMAPS
 from quill.core.app_keymaps_radio import RADIO_KEYMAPS
+from quill.core.app_keymaps_studio import STUDIO_FAMILY_KEYMAPS
 from quill.core.app_keymaps_weather import WEATHER_KEYMAPS
 from quill.core.keymap import DEFAULT_KEYMAP
 from quill.core.wordpress.workbench_keymaps import WORKBENCH_KEYMAPS
@@ -79,16 +80,7 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         # Ctrl+Alt+Shift+H is Capture Hotkeys. Capture shares both (rule 2).
         "studio.broadcast_listeners": "Ctrl+Alt+Shift+A",
         "studio.broadcast_hear": "Alt+Shift+H",
-        # The family's AI (codex.md Phase 3). No Window menu here, so the
-        # editors' Ctrl+8, Ctrl+4 and Ctrl+6 hold, from DEFAULT_KEYMAP
-        # (decision 14). Use My ChatGPT Subscription keeps its id, once keyless
-        # on the Capture menu, and takes the family's Alt+F5 (rule 2). Privacy
-        # Agreement takes Radio's Alt+Shift+F2: Ctrl+Alt+Shift+K is Ask AI
-        # About a Video above (rule 11; app_ai_keys.APP_AI_DIVERGENCES).
-        # Describe a Picture: the family's Describe key (codex.md 10B.6).
-        "studio.chatgpt_account": "Alt+F5",
-        "tools.hosted_ai_privacy": "Alt+Shift+F2",
-        "studio.describe_picture": "Ctrl+F5",
+        **STUDIO_FAMILY_KEYMAPS,  # the family's AI keys, Auphonic hand-over: app_keymaps_studio.py
     },
     # QUILL Transcribe's AI rows (codex.md Phase 3); its other keys are in
     # transcribe_menus.py. Ctrl+1 to Ctrl+9 are its Window menu keys, so the

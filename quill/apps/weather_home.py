@@ -26,6 +26,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
+from quill.apps.weather_home_places import WeatherHomePlacesMixin
 from quill.apps.weather_view import WeatherViewMixin
 from quill.ui.dialog_contract import set_accessible_name
 
@@ -43,7 +44,7 @@ _SAFE_MODE_TEXT = (
 )
 
 
-class WeatherHomeMixin(WeatherViewMixin):
+class WeatherHomeMixin(WeatherHomePlacesMixin, WeatherViewMixin):
     """The home report on Quill Weather's frame, and its View menu. Host: ``WeatherAppFrame``."""
 
     frame: Any
@@ -200,58 +201,6 @@ class WeatherHomeMixin(WeatherViewMixin):
         from quill.apps import weather_first_task
 
         self._announce(weather_first_task.line_text(self))  # type: ignore[attr-defined]
-
-    def home_make_primary(self) -> None:
-        """Places > Make This the Primary Place: the one Quick Weather follows."""
-        from quill.core.weather import locations as loc_store
-
-        location = self._home_location()
-        if location is None:
-            self._home_say_no_place()
-            return
-        store = self._home_store()
-        primary = store.primary()
-        if primary is not None and primary.id == location.id:
-            self._announce(f"{location.label} is already your primary place.")  # type: ignore[attr-defined]
-            return
-        store.set_primary(location.id)
-        try:
-            loc_store.save_locations(self._weather_data_dir(), store)  # type: ignore[attr-defined]
-        except OSError:
-            self._announce("The primary place could not be saved.")  # type: ignore[attr-defined]
-            return
-        self._home_rebuild_place_rows()
-        self._announce(  # type: ignore[attr-defined]
-            f"{location.label} is now your primary place. Quick Weather follows it."
-        )
-
-    def home_remove_place(self) -> None:
-        """Delete in the Location box, or Places > Remove This Place: asks first."""
-        import wx
-
-        from quill.core.weather import locations as loc_store
-        from quill.ui.weather import center_follow as follow
-
-        location = self._home_location()
-        if location is None:
-            self._announce("There is no place to remove.")  # type: ignore[attr-defined]
-            return
-        had_focus = wx.Window.FindFocus() in (self._home_choice, self._home_report)
-        if not follow.confirm_remove(wx, self.frame, location.label, self._announce):  # type: ignore[attr-defined]
-            return
-        store = self._home_store()
-        store.remove(location.id)
-        loc_store.save_locations(self._weather_data_dir(), store)  # type: ignore[attr-defined]
-        self._home_request += 1  # a fetch still coming for it must not refill the box
-        self._home_reload_places()
-        if self._home_places:
-            self._announce(f"Removed {location.label}.")  # type: ignore[attr-defined]
-            self.home_refresh(say_place=False)
-        else:
-            self._announce(f"Removed {location.label}.")  # type: ignore[attr-defined]
-            self._refresh_statusbar()  # type: ignore[attr-defined]
-            if had_focus:  # the box it was in is hidden now: the Getting started line
-                self._focus_initial_control()  # type: ignore[attr-defined]
 
     # -- fetching ---------------------------------------------------------------
 
@@ -544,6 +493,8 @@ class WeatherHomeMixin(WeatherViewMixin):
             (None, None),
             ("Re&fresh\tF5", lambda: self.home_refresh(say_place=True)),
             ("Make This the &Primary Place\tCtrl+Alt+Shift+Home", self.home_make_primary),
+            ("Move This Place &Earlier", lambda: self.home_move_place(-1)),
+            ("Move This Place &Later", lambda: self.home_move_place(1)),
             ("Re&move This Place...\tCtrl+Shift+Del", self.home_remove_place),
             (None, None),
             ("Open in Weather &Center...\tCtrl+Shift+C", self.open_weather_center_lists),

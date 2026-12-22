@@ -200,9 +200,7 @@ class QuillInkwellFrame(
         )
         options_menu.AppendSeparator()
         self._paste_item_id = wx.NewIdRef()
-        options_menu.AppendCheckItem(
-            self._paste_item_id, "Insert by &pasting (for apps that drop typed text)\tCtrl+Alt+P"
-        )
+        options_menu.AppendCheckItem(self._paste_item_id, "Offer to copy for &pasting\tCtrl+Alt+P")
         options_menu.Check(self._paste_item_id, self._settings.injection_mode == "paste")
         self.frame.Bind(
             wx.EVT_MENU,
@@ -450,7 +448,7 @@ class QuillInkwellFrame(
         self._settings.injection_mode = "paste" if paste else "type"
         self._preference_saver.queue(self._settings)
         self._announce(
-            "Expansions are pasted; the clipboard is restored afterwards."
+            "Expansions offer Copy Replacement or Cancel. Nothing is pasted automatically."
             if paste
             else "Expansions are typed; the clipboard is never touched."
         )

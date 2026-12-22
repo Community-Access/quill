@@ -71,3 +71,14 @@ def test_a_few_dry_directions_are_named() -> None:
             replies[i] = _reply(0.5, 63)
     lines = around.describe(around.parse(replies, 40.0, -100.0))
     assert "Dry to the north, east and south." in lines
+
+
+def test_failed_or_partial_reply_cannot_be_read_as_all_clear() -> None:
+    assert around.describe(around.parse({"current": {}}, 1, 2)) == [
+        "Nearby precipitation data is unavailable."
+    ]
+    lines = around.describe(around.parse([_reply()], 1, 2))
+    assert lines == [
+        "Dry here now.",
+        "No rain or snow in the available samples. Coverage is incomplete.",
+    ]

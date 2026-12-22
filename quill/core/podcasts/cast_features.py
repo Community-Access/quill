@@ -475,6 +475,7 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.hide_episode": "",
     "podcasts.show_hidden_episodes": "",
     "podcasts.start_over": "",
+    "podcasts.process_with_auphonic": "",
     # downloads and keeping
     "podcasts.downloads": "downloads",
     "podcasts.pause_all_downloads": "downloads",

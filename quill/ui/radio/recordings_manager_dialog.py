@@ -38,7 +38,7 @@ from quill.core.radio.recordings_index import (
 from quill.ui.dialog_contract import announce_surface_exit, apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.list_stay_still import NO_ANCHOR, capture_report, selected_rows
-from quill.ui.radio import recordings_marks, recordings_split
+from quill.ui.radio import recordings_auphonic, recordings_marks, recordings_split
 from quill.ui.radio.marks_shared import with_ignored_note
 from quill.ui.radio.recordings_queue import RecordingsQueueMixin
 from quill.ui.radio.recordings_row_view import RecordingsRowViewMixin
@@ -213,6 +213,7 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
         menu_bar = wx.MenuBar()
         surface_menu = wx.Menu()
         recordings_split.add_menu_row(self, surface_menu)  # Split into Songs, Alt+Shift+T
+        recordings_auphonic.add_menu_row(self, surface_menu)  # to Quill Converter (#2189)
         close_id = wx.NewIdRef()
         surface_menu.Append(close_id, "&Close\tCtrl+W")
         self._win.Bind(wx.EVT_MENU, lambda _e: self._win.Close(), id=close_id)

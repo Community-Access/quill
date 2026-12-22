@@ -37,7 +37,7 @@ from typing import Any
 
 from quill.core.weather import render
 from quill.core.weather.history_text import DIFFERENT_SOURCES_NOTE
-from quill.core.weather.render_fields import current_conditions_fields
+from quill.core.weather.render_fields import current_conditions_fields, daily_text, hourly_text
 from quill.ui.weather.center_text import (
     _alert_detail_text,
     _alert_list_label,
@@ -162,9 +162,13 @@ def sources_of(report: Any, settings: Any) -> set[str]:
 # -- sections --------------------------------------------------------------------
 
 
-def _alerts_section(alerts: list[Any], compact: bool) -> list[str]:
+def _alerts_section(report: Any, alerts: list[Any], compact: bool) -> list[str]:
+    problem = alert_status_problem(report)
     if not alerts:
-        return [f"{ALERTS_HEADING}: none in effect."]
+        empty = problem or (
+            "none match your alert settings." if report.alerts else "none in effect."
+        )
+        return [f"{ALERTS_HEADING}: {empty}"]
     n = len(alerts)
     lines = [f"{ALERTS_HEADING}: {n} in effect."]
     for number, alert in enumerate(alerts, start=1):
@@ -172,6 +176,8 @@ def _alerts_section(alerts: list[Any], compact: bool) -> list[str]:
             lines.append("")
         lines.append(f"Alert {number} of {n}: {_alert_list_label(alert)}.")
         lines.append(_alert_detail_text(alert))
+    if problem:
+        lines.append(problem)
     return lines
 
 
@@ -224,12 +230,12 @@ def _forecast_section(report: Any, settings: Any, *, include_outlooks: bool = Tr
             lines.append("")
         source = NWS if report.office else OPEN_METEO
         lines.append(f"Hourly, the next {len(report.hourly)} hours ({source}):")
-        lines.extend(hour.line for hour in report.hourly)
+        lines.extend(hourly_text(hour, settings) for hour in report.hourly)
     if include_outlooks and report.daily:
         if not compact:
             lines.append("")
         lines.append(f"Daily outlook, {len(report.daily)} days ({OPEN_METEO}):")
-        lines.extend(day.line for day in report.daily)
+        lines.extend(daily_text(day, settings) for day in report.daily)
     return lines
 
 
@@ -238,7 +244,7 @@ def compose(place: str, report: Any, settings: Any, checked: object = None) -> H
     alerts = render.filtered_alerts(report, settings)
     compact = _compact(settings)
     sections = {
-        "alerts": _alerts_section(alerts, compact),
+        "alerts": _alerts_section(report, alerts, compact),
         "current": _current_section(place, report, settings, checked),
         "forecast": _forecast_section(report, settings),
     }
@@ -254,7 +260,7 @@ def compose(place: str, report: Any, settings: Any, checked: object = None) -> H
     lines.append("")
     if len(sources_of(report, settings)) > 1:
         lines.append(DIFFERENT_SOURCES_NOTE)
-    lines.append(status_line(report))
+    lines.append(status_line(report, checked=checked))
     return HomeReport("\n".join(lines), alerts_at, tuple(a.id for a in alerts))
 
 
@@ -269,17 +275,23 @@ def compose_view(place: str, report: Any, settings: Any, view: str, checked: obj
             if report.hourly
             else ["The hourly forecast is unavailable right now."]
         )
-        lines.extend(hour.line for hour in report.hourly)
+        lines.extend(hourly_text(hour, settings) for hour in report.hourly)
     elif view == "daily":
         lines = (
             [f"Daily outlook, {len(report.daily)} days ({OPEN_METEO}):"]
             if report.daily
             else ["The daily outlook is unavailable right now."]
         )
-        lines.extend(day.line for day in report.daily)
+        lines.extend(daily_text(day, settings) for day in report.daily)
     else:
         lines = _forecast_section(report, settings, include_outlooks=False)
-    return "\n".join([f"Weather for {place}.", "", *lines, "", status_line(report)])
+    return "\n".join([
+        f"Weather for {place}.",
+        "",
+        *lines,
+        "",
+        status_line(report, checked=checked),
+    ])
 
 
 def alert_status_problem(report: Any) -> str:
@@ -303,7 +315,10 @@ def headline(place: str, report: Any, settings: Any) -> str:
         bits.append(f"{render.temp_phrase(current.temperature_f, settings)}{sky}.")
     n = len(alerts)
     if n == 0:
-        bits.append(alert_status_problem(report) or "No alerts.")
+        bits.append(
+            alert_status_problem(report)
+            or ("No alerts match your settings." if report.alerts else "No alerts.")
+        )
     elif n == 1:
         bits.append(f"1 alert, {alerts[0].event}.")
     else:

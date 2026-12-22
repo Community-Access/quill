@@ -224,6 +224,22 @@ PURPOSES: dict[str, str] = {
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     (
+        "Weather Alert Browser",
+        "Browse official weather alerts for a region or search for a place. "
+        "Load Alerts checks the chosen scope. Filter by severity, hazard, area or "
+        "issuer, then press Enter on a result to read or copy the full alert.",
+    ),
+    (
+        "Weather Hazard Summary",
+        "Read how many matching alerts and affected areas the browser found for "
+        "each hazard, along with the earliest known end. Close returns to the browser.",
+    ),
+    (
+        "Official Weather Alert Details",
+        "Read the selected alert and its instructions with the arrow keys. "
+        "Copy saves the text to the clipboard. Escape returns to the alert list.",
+    ),
+    (
         "Help:",
         "This is the help window itself: the purpose of the window you were "
         "in, then the control you were on. Escape returns you to it.",

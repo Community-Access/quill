@@ -23,7 +23,7 @@ from pathlib import Path
 
 import wx
 
-from quill.apps import studio_first_task
+from quill.apps import studio_auphonic, studio_first_task
 from quill.apps.studio_capture import StudioCaptureMixin
 from quill.apps.studio_handoff import route_launch
 from quill.apps.studio_library_window import (
@@ -87,11 +87,6 @@ from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.main_frame_speech_downloads import SpeechDownloadsMixin
 from quill.ui.whats_new import open_whats_new
-
-try:  # winsound is Windows-only; previews fall back to MCI/startfile elsewhere
-    import winsound as _winsound
-except ImportError:  # pragma: no cover - non-Windows
-    _winsound = None  # type: ignore[assignment]
 
 _TITLE = "QUILL Studio"
 #: Studio's own version, not QUILL's: About and Check for Updates both read it,
@@ -204,47 +199,6 @@ def _sapi5_voice_short_name(voice_id: str) -> str:
         if part.isalpha():
             return part.lower()
     return last.lower()
-
-
-def _wav_duration_seconds(path: Path, *, fallback: float = 12.0) -> float:
-    """Length of a PCM wav in seconds; a safe cap when it cannot be read so the
-    preview wait loop never blocks the worker indefinitely."""
-    try:
-        import wave
-
-        with wave.open(str(path), "rb") as handle:
-            frames = handle.getnframes()
-            rate = handle.getframerate()
-            if rate:
-                return frames / float(rate)
-    except Exception:  # noqa: BLE001 - an unreadable header degrades to the cap
-        pass
-    return fallback
-
-
-def _await_playback(
-    *,
-    duration: float,
-    still_current: Callable[[], bool],
-    purge: Callable[[], None],
-    sleep: Callable[[float], None],
-    now: Callable[[], float],
-    poll: float = 0.05,
-) -> bool:
-    """Wait out an asynchronously-playing preview clip, cutting it short the
-    moment it is superseded.
-
-    Returns True if playback was interrupted (Stop pressed / a newer preview
-    started): ``purge`` is called to cut the audio. Returns False when the clip
-    plays to its natural end. Pure (time and sleep are injected) so the
-    interruption logic is unit-tested without winsound or real threads."""
-    deadline = now() + duration
-    while now() < deadline:
-        if not still_current():
-            purge()
-            return True
-        sleep(poll)
-    return False
 
 
 class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, StudioScribeMixin):
@@ -1014,6 +968,8 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             publish_id, "&Publish a Finished Book...\tCtrl+Shift+U", "Local feed, SFTP, or Auphonic"
         )
         book.Append(feed_id, "&Make a Podcast Feed From a Folder...\tCtrl+Shift+F")
+        auphonic_id = wx.NewIdRef()  # #2189: queues in Quill Converter, uploads nothing
+        book.Append(auphonic_id, *studio_auphonic.menu_row(self))
         book.AppendSeparator()
         book.Append(
             acx_id, "&ACX Compliance Check...\tCtrl+Shift+A", "Measure a file against ACX limits"
@@ -1119,6 +1075,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             (exit_id, self.frame.Close),
             (publish_id, self.publish_book),
             (feed_id, self.make_podcast_feed),
+            (auphonic_id, self.process_with_auphonic),
             (acx_id, self.run_acx_check),
             (sleep_id, self._on_sleep_timer),
             (mute_id, self._on_mute_toggle),
@@ -1233,6 +1190,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             ("studio.open_job", "Open Job File...", self.open_job_file),
             ("studio.publish", "Publish a Finished Book...", self.publish_book),
             ("studio.feed", "Make a Podcast Feed From a Folder...", self.make_podcast_feed),
+            (*studio_auphonic.COMMAND_ROW, self.process_with_auphonic),
             ("studio.acx", "ACX Compliance Check...", self.run_acx_check),
             ("studio.sleep_timer", "Sleep Timer...", self._on_sleep_timer),
             ("studio.mute", "Mute Playback", self._on_mute_toggle),
@@ -1511,6 +1469,10 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             self._show_message_box(str(error), "Publish a Finished Book", wx.ICON_ERROR | wx.OK)
             return
         open_publish_dialog(self, book)
+
+    def process_with_auphonic(self) -> bool:
+        """Book Tools > Process with Auphonic in Quill Converter... (studio_auphonic)."""
+        return studio_auphonic.process_with_auphonic(self)
 
     def make_podcast_feed(self) -> None:
         from quill.ui.audio_studio.feed_dialog import FolderFeedDialog
@@ -2178,26 +2140,10 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
                     return candidate
         return None
 
-    def _purge_preview_playback(self) -> None:
-        if _winsound is not None:
-            try:
-                _winsound.PlaySound(None, _winsound.SND_PURGE)
-            except Exception:  # noqa: BLE001
-                pass
-        try:
-            import ctypes as _ct
-
-            _ct.windll.winmm.mciSendStringW("stop quill_preview", None, 0, None)  # type: ignore[attr-defined]
-            _ct.windll.winmm.mciSendStringW("close quill_preview", None, 0, None)  # type: ignore[attr-defined]
-        except Exception:  # noqa: BLE001
-            pass
-
     def _stop_active_voice_preview(self) -> None:
-        """Supersede whatever preview is active: bump the generation (in-flight
-        synthesis results get discarded when they check), then cut playback."""
+        """Supersede the previous request; each file player owns its cleanup."""
         self._preview_generation += 1
         self._cancel_preview_cue_timer()
-        self._purge_preview_playback()
 
     def _cancel_preview_cue_timer(self) -> None:
         """Stop any pending 'generating preview' cue so it never fires after the
@@ -2226,52 +2172,12 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
     def _play_preview_asset(
         self, sample_path: Path, still_current: Callable[[], bool] | None = None
     ) -> None:
-        """Play a preview clip so Stop can cut it mid-phrase.
+        """Play a preview clip; Stop invalidates the current request."""
+        if sys.platform == "win32":
+            from quill.ui.voice_preview_playback import play_mci_preview
 
-        Playback is asynchronous and this method returns only when the clip
-        finishes or ``still_current`` reports the preview was superseded -- at
-        which point it purges the audio. A blocking play (the old behavior)
-        could not be interrupted: Stop's SND_PURGE only cancels async sounds,
-        so speech ran to the end regardless of Stop (issue #4)."""
-        import time as _time
-
-        current = still_current if still_current is not None else (lambda: True)
-        suffix = sample_path.suffix.lower()
-        if suffix == ".wav" and _winsound is not None:
-            _winsound.PlaySound(str(sample_path), _winsound.SND_FILENAME | _winsound.SND_ASYNC)
-            _await_playback(
-                duration=_wav_duration_seconds(sample_path),
-                still_current=current,
-                purge=self._purge_preview_playback,
-                sleep=_time.sleep,
-                now=_time.monotonic,
-            )
+            play_mci_preview(sample_path, still_current or (lambda: True))
             return
-        try:
-            import ctypes as _ct
-
-            _winmm = _ct.windll.winmm  # type: ignore[attr-defined]
-            _alias = "quill_preview"
-            _path = str(sample_path).replace('"', "")
-            _winmm.mciSendStringW(f'open "{_path}" type mpegvideo alias {_alias}', None, 0, None)
-            try:
-                # Play async (no 'wait') and poll so a superseding Stop -- which
-                # sends MCI 'stop'/'close' via _purge_preview_playback -- takes
-                # effect immediately instead of after the whole clip.
-                _winmm.mciSendStringW(f"play {_alias}", None, 0, None)
-                buf = _ct.create_unicode_buffer(64)
-                while True:
-                    if not current():
-                        break
-                    _winmm.mciSendStringW(f"status {_alias} mode", buf, 64, None)
-                    if buf.value != "playing":
-                        break
-                    _time.sleep(0.05)
-            finally:
-                _winmm.mciSendStringW(f"close {_alias}", None, 0, None)
-            return
-        except (AttributeError, OSError):
-            pass
         if sys.platform == "darwin":
             import subprocess as _subprocess
 

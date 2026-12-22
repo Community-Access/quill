@@ -127,6 +127,22 @@ def _fallback_alert(item: dict[str, str]) -> WeatherAlert:
     )
 
 
+def summary_detail(
+    item: dict[str, str],
+    cache: SourceCache,
+    *,
+    language: str,
+    now: datetime,
+    get: Callable[..., HttpResponse] = http_get,
+) -> WeatherAlert | None:
+    message = _fetch_cap(item["link"], cache, get)
+    display = cap.pick_info(message, languages_for(language))
+    if display is None or not cap.is_live(message, display, now):
+        return None
+    english = cap.pick_info(message, ("en",))
+    return cap.cap_to_alert(message, display, english, sender=SENDER)
+
+
 def alerts_from_items(
     items: list[dict[str, str]],
     cache: SourceCache,
@@ -136,25 +152,53 @@ def alerts_from_items(
     get: Callable[..., HttpResponse] = http_get,
 ) -> list[WeatherAlert]:
     now = now or datetime.now(UTC)
-    wanted = languages_for(language)
     alerts: list[WeatherAlert] = []
     for item in items:
         try:
-            message = _fetch_cap(item["link"], cache, get)
+            alert = summary_detail(item, cache, language=language, now=now, get=get)
         except (*HTTP_ERRORS, MetNoError):
-            alerts.append(_fallback_alert(item))
-            continue
-        display = cap.pick_info(message, wanted)
-        if display is None or not cap.is_live(message, display, now):
-            continue
-        english = cap.pick_info(message, ("en",))
-        alerts.append(cap.cap_to_alert(message, display, english, sender=SENDER))
+            alert = _fallback_alert(item)
+        if alert is not None:
+            alerts.append(alert)
     alerts.sort(key=lambda a: a.tier_rank)
-    cache.forget_except("metno:cap:", {f"metno:cap:{i['link']}" for i in items})
     return alerts
 
 
-# -- the one call ------------------------------------------------------------------
+def _feed_items(
+    key: str,
+    url: str,
+    store: SourceCache,
+    *,
+    get: Callable[..., HttpResponse],
+    clock: Callable[[], float],
+) -> tuple[list[dict[str, str]], float]:
+    cached = store.get_stale(key)
+    if cached is not None:
+        data, stored_at = cached
+        if isinstance(data, dict) and clock() < float(data.get("until", 0)):
+            return list(data.get("items", [])), stored_at
+    try:
+        response = get(url, accept="application/rss+xml")
+    except HTTP_ERRORS as error:
+        raise MetNoError(f"Could not reach MET Norway: {error}") from error
+    items = items_from_rss(response.body)
+    checked = clock()
+    store.put(key, {"until": _expires_epoch(response, checked), "items": items})
+    return items, checked
+
+
+def country_summaries(
+    cache: SourceCache,
+    *,
+    get: Callable[..., HttpResponse] = http_get,
+    clock: Callable[[], float] = time.time,
+) -> tuple[list[WeatherAlert], dict[str, dict[str, str]], float]:
+    """Browse the national index without requesting every full CAP document."""
+    items, checked = _feed_items(
+        "metno:feed:national", f"{_BASE}current.rss", cache, get=get, clock=clock
+    )
+    detail = {item["id"]: item for item in items}
+    return [_fallback_alert(item) for item in detail.values()], detail, checked
 
 
 def active_alerts(
@@ -167,22 +211,8 @@ def active_alerts(
     get: Callable[..., HttpResponse] = http_get,
     clock: Callable[[], float] = time.time,
 ) -> list[WeatherAlert]:
-    """MET Norway's live alerts for a place. Raises :class:`MetNoError` when the
-    feed cannot be reached or read; an empty list means it answered and there
-    are none."""
+    """MET Norway's live point alerts, using the provider's cache lifetime."""
     store = cache if cache is not None else SourceCache()
     key = f"metno:feed:{lat:.4f},{lon:.4f}"
-    cached = store.get_stale(key)
-    items: list[dict[str, str]] | None = None
-    if cached is not None:
-        data, _stored = cached
-        if isinstance(data, dict) and clock() < float(data.get("until", 0)):
-            items = list(data.get("items", []))
-    if items is None:
-        try:
-            response = get(feed_url(lat, lon), accept="application/rss+xml")
-        except HTTP_ERRORS as error:
-            raise MetNoError(f"Could not reach MET Norway: {error}") from error
-        items = items_from_rss(response.body)
-        store.put(key, {"until": _expires_epoch(response, clock()), "items": items})
+    items, _checked = _feed_items(key, feed_url(lat, lon), store, get=get, clock=clock)
     return alerts_from_items(items, store, language=language, now=now, get=get)

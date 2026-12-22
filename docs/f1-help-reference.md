@@ -371,12 +371,12 @@ Control coverage: 365 audited sites (253 helped, 112 named-help).
 - `self._apply_tune`: Apply a previously previewed tuning change after permission confirmation.
 - `self._save_preset`: Save the previewed frequency, mode and filter as a named receiver preset.
 - `self._refresh`: Refresh public receiver directories.
-- `self._manual`: Add a public HTTPS receiver address manually.
+- `self._manual`: Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX or WebSDR receiver, then give its address and a name.
 - `self._website`: Open the highlighted receiver website in the default browser.
 - `close_button`: Close the receiver browser. Playback is not changed.
 #### ListenControls (`quill/ui/radio/receiver_listen_controls.py`)
 
-- `self.listen`: Play the highlighted FM-DX or KiwiSDR receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
+- `self.listen`: Play the highlighted FM-DX, KiwiSDR or OpenWebRX receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
 - `self.stop`: Stop listening to the receiver and release its connection.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 
@@ -2264,7 +2264,7 @@ Control coverage: 13 audited sites (13 helped).
 
 ## Quill Weather
 
-Control coverage: 119 audited sites (119 helped).
+Control coverage: 134 audited sites (134 helped).
 
 ### Every window, and what it is for
 
@@ -2324,7 +2324,13 @@ Control coverage: 119 audited sites (119 helped).
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
+**Windows titled "Official Weather Alert Details...".** Read the selected alert and its instructions with the arrow keys. Copy saves the text to the clipboard. Escape returns to the alert list.
+
 **Windows titled "Weather Alert...".** A weather alert, in the issuer's own words, opened the moment the watch found it -- also when Quill Weather is in the tray, and at startup for an alert issued while it was closed. Read the text field with the arrow keys; Previous and Next move between alerts when there are several, newest first. Close or Escape closes it, and the watch keeps running.
+
+**Windows titled "Weather Alert Browser...".** Browse official weather alerts for a region or search for a place. Load Alerts checks the chosen scope. Filter by severity, hazard, area or issuer, then press Enter on a result to read or copy the full alert.
+
+**Windows titled "Weather Hazard Summary...".** Read how many matching alerts and affected areas the browser found for each hazard, along with the earliest known end. Close returns to the browser.
 
 ### Every authored control help sentence
 
@@ -2333,10 +2339,28 @@ Control coverage: 119 audited sites (119 helped).
 - `self._query`: The place to look up. Any of these forms works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a street address, or a forecast zone code (MDZ013). A bare latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no search. Enter searches, and a search that finds one place adds it at once; with several, Enter again adds the chosen one. Clearing the field clears the results.
 - `self._search_btn`: Look the typed place up with the free OpenStreetMap search, anywhere in the world, and fill the results list with the matching places. Five-digit US ZIPs use a second keyless postal service when OpenStreetMap is empty, times out or fails. The search runs in the background; the status line below reports progress.
 - `self._suggest_btn`: Offer the town your internet connection appears to come from, as an approximate place at the top of the results. Nothing is saved unless you choose Add Selected. It asks a location service, which sees your internet address as any website does; nothing else is sent and nothing is kept. With a VPN the town is wherever the VPN is.
+- `browse`: Choose a country and browse the app's bundled city list.
 - `self._results_list`: The places that matched your search, each with enough of its state and county to tell same-named towns apart. Arrow to the one you mean; Enter or Add Selected saves it.
 - `self._name`: What Quill Weather should call this place -- Home, Work, Mom's -- in lists, reports, and spoken alerts. Optional: left empty, the place's own name from the search result is used.
 - `self._add_btn`: Save the highlighted place to your locations and close this window. Enabled once the results list has something chosen; the first location you save becomes the primary one.
 - `cancel_btn`: Close without saving anything. Escape does the same.
+#### AlertBrowserDialog (`quill/ui/weather/alert_browser_dialog.py`)
+
+- `dialog`: Choose an alert region or search a place. Load Alerts checks its sources. Filter results by severity, hazard, area or issuer. Press Enter on a result to open the issuer's full alert and instructions.
+- `self._scope`: Choose an authority, country, or location search. Then select Load Alerts.
+- `self._input`: Enter a two-letter U.S. state or territory code, or search for a city, postal code, address, named place, forecast zone, or latitude and longitude.
+- `self._country`: Choose a country that publishes alerts through MeteoAlarm or MET Norway.
+- `load`: Check the selected scope and report when and where the data was checked.
+- `self._status`: Read the source, checked time, matching count, and any coverage or provider problem.
+- `self._severity`: Show alerts at the selected severity, or keep every severity.
+- `self._filter`: Match words in the hazard, headline, area or issuing authority.
+- `self._hazards`: Limit results to a hazard category or an official event type.
+- `self._rows`: Use the arrow keys to select an alert. Enter opens the full alert.
+- `self._preview`: Read the selected alert's headline and affected area. Open Full Alert has the instructions.
+- `self._open`: Open the selected alert's official text. Enter on a result does the same.
+- `self._digest`: Read alert and area counts and the earliest known end for each matching hazard.
+- `save`: Use these browser filters the next time Weather Alert Browser opens.
+- `close`: Close the browser and return to Weather. Escape does the same.
 #### AlertChoicesDialog (`quill/ui/weather/alert_choices_dialog.py`)
 
 - `ok`: Save these choices and close. A sentence then says what you chose.
