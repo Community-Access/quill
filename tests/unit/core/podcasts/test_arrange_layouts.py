@@ -48,10 +48,36 @@ def test_selective_reset_retains_other_view_and_named_layouts():
     place_views.save(library, "downloads", place_views.PlaceView(False))
     place_views.save(library, "inbox", place_views.PlaceView(False))
     arrange_layouts.save(library, "Morning", arrange_layouts.snapshot(library, "simple"))
-    assert {key for key, _ in arrange_layouts.changes(library, "simple")} == {"view:downloads", "view:inbox"}
+    assert {"view:downloads", "view:inbox"} <= {
+        key for key, _ in arrange_layouts.changes(library, "simple")
+    }
     assert arrange_layouts.reset(library, "simple", "view:downloads") == "simple"
     assert place_views.state(library, "downloads").counts
     assert not place_views.state(library, "inbox").counts
     arrange_layouts.reset(library, "simple", "all")
     assert place_views.state(library, "inbox").counts
     assert "Morning" in arrange_layouts.named(library)
+
+
+def test_selective_reset_one_pin_and_hidden_row_preserves_other_rows_and_layout():
+    from quill.core.arrange import ListState
+    from quill.core.podcasts import archive_arrange, arrangements
+
+    library = PodcastLibrary(shows=[PodcastShow(id="a", title="A"), PodcastShow(id="b", title="B")])
+    arrangements.save(
+        library, "subscriptions", ListState(("show:a", "show:b"), ("show:a", "show:b"))
+    )
+    archive_arrange.set_hidden(library, "inbox", "show:a", True)
+    archive_arrange.set_hidden(library, "inbox", "show:b", True)
+    arrange_layouts.save(library, "Morning", arrange_layouts.snapshot(library, "simple"))
+    changes = dict(arrange_layouts.changes(library, "simple"))
+    pin = next(key for key, label in changes.items() if label.endswith("pin A"))
+    hidden = next(key for key, label in changes.items() if label.endswith("hidden A"))
+    arrange_layouts.reset(library, "simple", pin)
+    arrange_layouts.reset(library, "simple", hidden)
+    assert arrangements.state(library, "subscriptions").pinned == ("show:b",)
+    assert archive_arrange.hidden(library, "inbox") == {"show:b"}
+    assert "Morning" in arrange_layouts.named(library)
+    layout = next(key for key, label in changes.items() if label.startswith("Saved layout"))
+    arrange_layouts.reset(library, "simple", layout)
+    assert not arrange_layouts.named(library)

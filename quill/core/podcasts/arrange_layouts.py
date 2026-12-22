@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
+from dataclasses import replace
 from typing import Any
 
 from quill.core.arrange import ListState
@@ -140,6 +141,25 @@ def apply(library: Any, data: object) -> str:
     return str(layout["menus"])
 
 
+def _row_name(library: Any, key: str) -> str:
+    """Resolve a row key for the review, without exposing feed URLs or GUIDs."""
+    kind, _, ident = key.partition(":")
+    if kind == "show":
+        show = library.find_show(ident)
+        return show.title if show else "Unavailable podcast"
+    if kind == "episode":
+        show_id, _, guid = ident.partition("\x00")
+        show = library.find_show(show_id)
+        episode = next((ep for ep in show.episodes if ep.guid == guid), None) if show else None
+        return episode.title if episode else "Unavailable episode"
+    folder = next((f for f in (*library.folders, *library.inbox_folders) if f.id == ident), None)
+    return folder.name if folder else "Unavailable row"
+
+
+def _detail_key(verb: str, scope: str, row: str) -> str:
+    return f"detail:{json.dumps([verb, scope, row], ensure_ascii=False)}"
+
+
 def changes(library: Any, mode: str) -> list[tuple[str, str]]:
     """Describe only active arrangement differences; named layouts are retained."""
     from quill.core.podcasts import places
@@ -150,6 +170,15 @@ def changes(library: Any, mode: str) -> list[tuple[str, str]]:
         result.append(("places", "Places order and hidden places"))
     if data["names"]:
         result.append(("names", f"Renamed places ({len(data['names'])})"))
+        for scope, name in sorted(data["names"].items()):
+            result.append((_detail_key("name", scope, ""), f"Name of {name}"))
+    layout = places.layout_for(library)
+    defaults = places.layout_for(library, reset_order=True)
+    for scope in sorted(layout.hidden ^ defaults.hidden):
+        result.append((
+            _detail_key("place_hidden", scope, ""),
+            f"Visibility of {places.label(library, scope)}",
+        ))
     for scope, value in sorted(data["lists"].items()):
         label = places.label(library, scope) if places.place(scope, library) else scope
         result.append((
@@ -157,12 +186,35 @@ def changes(library: Any, mode: str) -> list[tuple[str, str]]:
             f"{label}: {len(value.get('order', []))} ordered, "
             f"{len(value.get('pinned', []))} pinned",
         ))
+        for key in value.get("pinned", []):
+            result.append((
+                _detail_key("pin", scope, key),
+                f"{label}: pin {_row_name(library, key)}",
+            ))
+        for key in value.get("order", []):
+            result.append((
+                _detail_key("order", scope, key),
+                f"{label}: order of {_row_name(library, key)}",
+            ))
     for scope in sorted(data["views"]):
         label = places.label(library, scope) if places.place(scope, library) else scope
         result.append((f"view:{scope}", f"{label}: customized view"))
     for scope, value in sorted(data["hidden_rows"].items()):
         if value:
-            result.append((f"hidden:{scope}", f"{scope}: {len(value)} hidden rows"))
+            label = places.label(library, scope) if places.place(scope, library) else scope
+            result.append((f"hidden:{scope}", f"{label}: {len(value)} hidden rows"))
+            for key in value:
+                result.append((
+                    _detail_key("hidden", scope, key),
+                    f"{label}: hidden {_row_name(library, key)}",
+                ))
+    for name in sorted(named(library)):
+        result.append((_detail_key("layout", "", name), f"Saved layout {name} (remove snapshot)"))
+    for scope in data["show_hidden"]:
+        result.append((
+            _detail_key("reveal", scope, ""),
+            f"Showing hidden rows in {places.label(library, scope)}",
+        ))
     if data["my_commands"] or data["context_commands"]:
         result.append(("commands", "My Commands and context pins"))
     if data["launch"]:
@@ -179,6 +231,41 @@ def reset(library: Any, mode: str, category: str) -> str:
     valid = {key for key, _label in changes(library, mode)}
     if category != "all" and category not in valid:
         raise ValueError("That customization is no longer present.")
+    if category.startswith("detail:"):
+        verb, scope, row = json.loads(category[len("detail:") :])
+        if verb in ("pin", "order"):
+            state = arrangements.state(library, scope)
+            field = "pinned" if verb == "pin" else "order"
+            arrangements.save(
+                library,
+                scope,
+                replace(state, **{field: tuple(k for k in getattr(state, field) if k != row)}),
+            )
+        elif verb == "hidden":
+            archive_arrange.set_hidden(library, scope, row, False)
+        elif verb == "name":
+            names = dict(library.settings.view_names)
+            names.pop(scope, None)
+            library.settings.view_names = names
+        elif verb == "place_hidden":
+            layout = places.layout_for(library)
+            defaults = places.layout_for(library, reset_order=True)
+            hidden = set(layout.hidden)
+            (hidden.add if scope in defaults.hidden else hidden.discard)(scope)
+            library.settings.places_layout = places.encode(
+                replace(layout, hidden=frozenset(hidden))
+            )
+        elif verb == "layout":
+            layouts = named(library)
+            layouts.pop(row, None)
+            if layouts:
+                library.extra_settings[KEY] = layouts
+            else:
+                library.extra_settings.pop(KEY, None)
+        elif verb == "reveal":
+            if archive_arrange.showing_hidden(library, scope):
+                archive_arrange.toggle_show_hidden(library, scope)
+        return mode
     if category in ("all", "places"):
         library.settings.places_layout = places.encode(places.layout_for(library, reset_order=True))
     if category in ("all", "names"):

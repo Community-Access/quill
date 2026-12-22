@@ -1,4 +1,5 @@
 """Named layout commands. Imported files never execute commands or load library data."""
+
 from __future__ import annotations
 
 import json
@@ -19,8 +20,12 @@ def _file(parent: Any, *, export: bool) -> Path | None:
 
     title = "Export Layout" if export else "Import Layout"
     dialog = wx.FileDialog(
-        parent, title, wildcard="Cast layout (*.json)|*.json",
-        style=(wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT) if export else (wx.FD_OPEN | wx.FD_FILE_MUST_EXIST),
+        parent,
+        title,
+        wildcard="Cast layout (*.json)|*.json",
+        style=(wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT)
+        if export
+        else (wx.FD_OPEN | wx.FD_FILE_MUST_EXIST),
     )
     try:
         return Path(dialog.GetPath()) if show_modal_dialog(dialog, title) == wx.ID_OK else None
@@ -39,7 +44,9 @@ def run_layout(host: Any, command: str) -> None:
             return
         if host._podcast_library is not library:
             raise ValueError("The library changed. Save the layout again.")
-        arrange_layouts.save(library, name, arrange_layouts.snapshot(library, host._cast_menu_mode()))
+        arrange_layouts.save(
+            library, name, arrange_layouts.snapshot(library, host._cast_menu_mode())
+        )
         host._save_podcast_library()
         host._announce(f"{name} layout saved.")
         return
@@ -114,18 +121,32 @@ def _reset_layout(host: Any, library: Any) -> None:
         host._announce("No active arrangement customizations.")
         return
     choices = [*changes, ("all", "Reset all active arrangement customizations")]
-    index = _choose(host.frame, "What Have I Changed?", "Choose a customization to reset, or Escape to keep everything:", [text for _key, text in choices])
+    index = _choose(
+        host.frame,
+        "What Have I Changed?",
+        "Choose a customization to reset, or Escape to keep everything:",
+        [text for _key, text in choices],
+    )
     if index is None:
         return
     key, label = choices[index]
+    explanation = (
+        "Other saved layouts, subscriptions, episode progress and downloads stay unchanged."
+        if key.startswith('detail:["layout"')
+        else "Saved layouts, subscriptions, episode progress and downloads stay unchanged."
+    )
     confirm = show_message_box(
-        f"Reset {label}? Saved layouts, subscriptions, episode progress and downloads stay unchanged.",
-        "Reset Arrangement", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, host.frame,
+        f"Reset {label}? {explanation}",
+        "Reset Arrangement",
+        wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+        host.frame,
         announce=host._announce,
     )
     if confirm != wx.YES:
         return
-    if host._podcast_library is not library or changes != arrange_layouts.changes(library, host._cast_menu_mode()):
+    if host._podcast_library is not library or changes != arrange_layouts.changes(
+        library, host._cast_menu_mode()
+    ):
         raise ValueError("The arrangement changed. Review the customizations again.")
     _refresh(host, arrange_layouts.reset(library, mode, key))
     host._announce("Arrangement reset.")
