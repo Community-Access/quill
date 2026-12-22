@@ -339,7 +339,7 @@ class OwrxConnection:
         if self._compression == "adpcm":
             pcm = self._adpcm.decode(body)
         else:
-            pcm = body[:len(body) - (len(body) % 2)]
+            pcm = body[: len(body) - (len(body) % 2)]
         if not pcm:
             return
         with self._cond:

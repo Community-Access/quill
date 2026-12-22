@@ -284,8 +284,14 @@ def test_add_manual_receiver_asks_which_kind_and_keeps_it(wx_session_app, monkey
 
 def test_openwebrx_profile_help_and_explicit_website_route(wx_session_app, monkeypatch):
     receiver = RemoteReceiver(
-        "https://example.org/", "Test", "", "", ReceiverType.OPENWEBRX,
-        "https://example.org/", "https://example.org/", "test",
+        "https://example.org/",
+        "Test",
+        "",
+        "",
+        ReceiverType.OPENWEBRX,
+        "https://example.org/",
+        "https://example.org/",
+        "test",
     )
     launch = Mock(return_value=True)
     monkeypatch.setattr(wx, "LaunchDefaultApplication", launch)

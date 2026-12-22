@@ -139,7 +139,8 @@ class ReceiverScanner:
             return False
         presets = (
             band_scan_targets(session.dial, receiver.identity, session.mode)
-            if band else scan_targets(
+            if band
+            else scan_targets(
                 load_presets(self._dir()), receiver.identity, session.dial and _band_of(session)
             )
         )
@@ -206,7 +207,8 @@ class ReceiverScanner:
                     session.adopt(preset.frequency_mhz, preset.mode)
                 self._say(
                     "Band scan finished. No strong signal; Scan Band resumes from here."
-                    if band else "Scan finished. No preset had a strong signal."
+                    if band
+                    else "Scan finished. No preset had a strong signal."
                 )
 
         def _failed(error: BaseException) -> None:

@@ -20,6 +20,7 @@ from quill.ui.radio.radio_ai_host import RadioAiMixin
 
 class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
     """Radio's menu bar; mixed into ``RadioAppFrame``."""
+
     @rebuilt_menu_bar
     def _build_menu_bar(self) -> None:
         # Module constants stay in radio.py (the app version is GATE-APPVER's).
@@ -462,8 +463,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
             wx.EVT_MENU, lambda _e: self._toggle_show_status_bar(), id=self._status_bar_item_id
         )
         view_menu.AppendSeparator()
-        # Sort Favorites: the same setting Preferences carries, surfaced here as
-        # radio items so it is one keystroke away and its current value is visible.
+        # Sort Favorites mirrors Preferences as radio items with a visible current value.
         sort_menu = wx.Menu()
         self._sort_item_ids = [wx.NewIdRef() for _ in _FAVORITES_SORT_VALUES]
         # F-keys, not digits (2026-08-17): Ctrl+Alt+Shift+4/5/6 are the

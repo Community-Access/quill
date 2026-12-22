@@ -349,8 +349,11 @@ class RadioReceiverDialog(wx.Dialog):
             f"{notes}\n\nSource: {receiver.source}\nWebsite: {website}\n"
             f"Access: {access_text(receiver.access)}\nSession: {session}\n"
             f"Presets: {preset_text}"
-            + ("\n\n" + OPENWEBRX_PROFILE_GUIDANCE
-               if receiver.receiver_type is ReceiverType.OPENWEBRX else "")
+            + (
+                "\n\n" + OPENWEBRX_PROFILE_GUIDANCE
+                if receiver.receiver_type is ReceiverType.OPENWEBRX
+                else ""
+            )
         )
 
     def _set_mode_choices(self, receiver: RemoteReceiver) -> None:

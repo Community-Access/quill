@@ -127,9 +127,10 @@ def band_scan_targets(
 ) -> tuple[StoredReceiverPreset, ...]:
     """Sweep upward from the next mode-grid position; never wrap or exceed the cap."""
     if (
-        not all(value.is_finite() for value in (
-            dial.frequency_mhz, dial.minimum_mhz, dial.maximum_mhz, dial.step_mhz
-        ))
+        not all(
+            value.is_finite()
+            for value in (dial.frequency_mhz, dial.minimum_mhz, dial.maximum_mhz, dial.step_mhz)
+        )
         or dial.step_mhz <= 0
         or not dial.within_band(dial.frequency_mhz)
     ):
@@ -140,9 +141,9 @@ def band_scan_targets(
         if moved == dial:
             break
         dial = moved
-        chosen.append(StoredReceiverPreset(
-            receiver_identity, "band sweep", dial.frequency_mhz, mode
-        ))
+        chosen.append(
+            StoredReceiverPreset(receiver_identity, "band sweep", dial.frequency_mhz, mode)
+        )
         if edge:
             break
     return tuple(chosen)

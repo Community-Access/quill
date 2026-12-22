@@ -494,6 +494,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Process with Auphonic in Quill Converter: the Recordings window.
 - Radio Receivers: the Station menu.
 - Say or Type a Command: the Help menu, Alt+F11.
+- Scan the Current Receiver Band: the Station menu, Receiver Dial.
 - Scan the Receiver's Presets: the Station menu, Receiver Dial.
 - Stop Scanning or Searching Receivers: the Station menu, Receiver Dial.
 - Suggest a Station: the AI menu.

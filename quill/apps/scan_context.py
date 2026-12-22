@@ -151,7 +151,8 @@ class ScanContext:
                     menu=lambda keys=keys: self.available(keys),
                 )
                 for i, (name, keys) in enumerate(CELLS)
-            ] + [ai_cell(frame)],
+            ]
+            + [ai_cell(frame)],
             copy_text=self.copy,
             show_help=lambda cell: show_message_box(cell.help, cell.name, wx.OK, frame),
         )
