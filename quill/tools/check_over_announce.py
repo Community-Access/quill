@@ -12,6 +12,9 @@ changes -- the app must announce only what it alone knows.
 
 Three mechanical patterns, each a real way to say something twice:
 
+Family rule 12 additionally requires an explicit speech tier for every
+normalized task event, including any new SDK progress kind.
+
 1. **An announcement inside an ``EVT_SET_FOCUS``-only handler.** Focus
    arrival is the one event every screen reader narrates on its own;
    anything spoken from a handler that exists *for* focus races or repeats
@@ -216,8 +219,20 @@ def _check_file(path: Path) -> list[Violation]:
     return violations
 
 
+def _task_event_violations() -> list[Violation]:
+    from quill.core.ai.event_bridge import TASK_EVENT_TIERS
+    from quill.core.ai.events import AgentEventKind
+
+    tiers = {"needs you", "worth knowing", "routine"}
+    return [
+        Violation("quill/core/ai/event_bridge.py", 1, f"{kind}: missing valid task speech tier")
+        for kind in AgentEventKind
+        if TASK_EVENT_TIERS.get(kind) not in tiers
+    ]
+
+
 def scan() -> list[Violation]:
-    violations: list[Violation] = []
+    violations = _task_event_violations()
     for rel_dir in _SCAN_DIRS:
         root = _REPO_ROOT / rel_dir
         if not root.exists():

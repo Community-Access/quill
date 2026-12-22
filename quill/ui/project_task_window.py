@@ -27,8 +27,8 @@ elsewhere in QUILL, it says once "The project task is waiting for you. Press
 Ctrl+3 to answer." and waits; the question opens when the window is active
 again. When QUILL itself is in the background, nothing is spoken at all.
 
-**Spoken (GATE-13):** the plan is ready, the task needs you, a command's
-result sentence, a turn applied, undone or done. Everything else fills in
+**Spoken (GATE-13):** the plan is ready, the task needs you, a distinct command failure,
+a turn applied, undone or done. Everything else fills in
 silently, and every spoken line goes through the editor's announcement
 service, so it is brailled too (GATE-BRAILLE).
 """
@@ -46,6 +46,7 @@ import wx
 
 from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
+from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
@@ -293,6 +294,7 @@ class ProjectTaskWindow(AgentWindow):
         self._running = True
         self._reply = []
         self._replied = False
+        self._speech_budget = TaskAnnouncementBudget()
         self._told_waiting = False
         self.stop_button.Enable()
         self._set_status(task_words.WORKING)
@@ -410,8 +412,11 @@ class ProjectTaskWindow(AgentWindow):
             return
         self._flush_reply()
         self._write(sentence)
-        self._project_hooks.cue("task_complete" if ok else "ai_error")
-        self._hooks.announce(sentence)  # counts and failures are always spoken
+        if not ok:
+            message = self._speech_budget.problem(sentence)
+            if message:
+                self._project_hooks.cue("ai_error")
+                self._hooks.announce(message)
 
     def files_were_changed(self, paths: list[Path]) -> None:
         self._project_hooks.files_changed(paths)

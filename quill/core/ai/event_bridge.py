@@ -19,7 +19,10 @@ from enum import IntEnum
 
 from quill.core.ai.events import AgentEvent, AgentEventKind
 
-__all__ = ["AnnouncementLevel", "SpeakFn", "announce_for", "EventBridge"]
+__all__ = [
+    "AnnouncementLevel", "SpeakFn", "announce_for", "EventBridge",
+    "TaskAnnouncementBudget", "TASK_EVENT_TIERS",
+]
 
 # The UI's announce callback.
 SpeakFn = Callable[[str], None]
@@ -116,3 +119,50 @@ class EventBridge:
             return
         self._last = message
         self._speak(message)
+
+
+# Family rule 12: task events are classified once, not by provider-specific
+# "announce" flags. Routine events remain in the transcript, never in speech.
+# A distinct problem may be spoken once per turn. Permission questions already
+# use a native accessible dialog, and terminal outcomes have their own summary.
+TASK_EVENT_TIERS: dict[AgentEventKind, str] = {
+    AgentEventKind.AGENT_STARTED: "routine",
+    AgentEventKind.AGENT_THINKING_SUMMARY: "routine",
+    AgentEventKind.AGENT_TEXT_DELTA: "routine",
+    AgentEventKind.TOOL_CALL_REQUESTED: "routine",
+    AgentEventKind.TOOL_CALL_ALLOWED: "routine",
+    AgentEventKind.TOOL_CALL_DENIED: "routine",
+    AgentEventKind.TOOL_CALL_COMPLETED: "routine",
+    AgentEventKind.PATCH_PROPOSED: "routine",
+    AgentEventKind.PATCH_APPLIED: "routine",
+    AgentEventKind.PERMISSION_REQUIRED: "needs you",
+    AgentEventKind.WARNING: "worth knowing",
+    AgentEventKind.ERROR: "needs you",
+    AgentEventKind.AGENT_COMPLETED: "worth knowing",
+    AgentEventKind.AGENT_CANCELLED: "worth knowing",
+}
+
+
+class TaskAnnouncementBudget:
+    """Default task-window speech: once per distinct problem, no per-tool chatter.
+
+    The terminal summary and the native permission dialog own their own speech.
+    Reset at each turn, including a resumed or new project turn.
+    """
+
+    def __init__(self) -> None:
+        self._problems: set[str] = set()
+
+    def problem(self, sentence: str) -> str | None:
+        sentence = sentence.strip()
+        if not sentence or sentence in self._problems:
+            return None
+        self._problems.add(sentence)
+        return sentence
+
+    def message(self, event: AgentEvent) -> str | None:
+        if event.kind is AgentEventKind.ERROR:
+            return self.problem(event.summary)
+        if event.kind is AgentEventKind.WARNING and event.detail.get("announce") == "true":
+            return self.problem(event.summary)
+        return None

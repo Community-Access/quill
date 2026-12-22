@@ -76,3 +76,38 @@ def test_bridge_set_level_changes_output() -> None:
     bridge.set_level(AnnouncementLevel.BALANCED)
     bridge.handle(_ev(AgentEventKind.AGENT_STARTED, "started2"))
     assert spoken == ["started2"]
+
+
+def test_every_task_event_has_an_explicit_tier() -> None:
+    from quill.core.ai.event_bridge import TASK_EVENT_TIERS
+
+    assert set(TASK_EVENT_TIERS) == set(AgentEventKind)
+    assert set(TASK_EVENT_TIERS.values()) <= {"routine", "worth knowing", "needs you"}
+
+
+def test_heavy_task_progress_is_quiet_but_distinct_problems_speak_once() -> None:
+    from quill.core.ai.event_bridge import TaskAnnouncementBudget
+
+    budget = TaskAnnouncementBudget()
+    spoken = []
+    event_log = []
+    for index in range(48):
+        events = [
+            AgentEvent(AgentEventKind.TOOL_CALL_REQUESTED, f"Start {index}", {"announce": "true"}),
+            AgentEvent(AgentEventKind.PERMISSION_REQUIRED, f"Allow {index}?"),
+            AgentEvent(AgentEventKind.TOOL_CALL_ALLOWED, f"Allowed {index}"),
+            AgentEvent(AgentEventKind.TOOL_CALL_COMPLETED, f"Finish {index}", {"announce": "true"}),
+        ]
+        if index % 4 == 0:
+            events.append(AgentEvent(AgentEventKind.ERROR, "Connection lost."))
+        if index % 9 == 0:
+            events.append(AgentEvent(AgentEventKind.WARNING, "Cannot read item.", {"announce": "true"}))
+        for event in events:
+            event_log.append(event.summary)
+            message = budget.message(event)
+            if message:
+                spoken.append(message)
+    assert spoken == ["Connection lost.", "Cannot read item."]
+    assert "Finish 47" in event_log
+    assert len(event_log) > 192
+    assert TaskAnnouncementBudget().problem("Connection lost.") == "Connection lost."

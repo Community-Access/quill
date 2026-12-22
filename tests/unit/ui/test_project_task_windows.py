@@ -229,3 +229,32 @@ def test_a_question_answered_by_stop_never_opens_afterwards(
         assert opened == ["asked"] and live.future.result() == "yes"
     finally:
         window.Destroy()
+
+
+def test_heavy_command_turn_keeps_details_and_speaks_distinct_failures_once(
+    wx_session_app: Any, tmp_path: Path
+) -> None:
+    from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow
+
+    said: list[str] = []
+    hooks = ProjectTaskHooks(
+        announce=said.append,
+        connection="copilot",
+        make_runner=lambda _a, _u: None,
+        make_host=lambda _b, _n: None,
+        project="proj",
+    )
+    window = ProjectTaskWindow(None, hooks)
+    try:
+        window._write("Reading this.")
+        window.transcript.SetSelection(0, 7)
+        for index in range(48):
+            window.command_finished(f"Command {index} succeeded.", tmp_path, True)
+            if index % 4 == 0:
+                window.command_finished("Command blocked.", tmp_path, False)
+        assert said == ["Command blocked."]
+        assert "Command 47 succeeded." in window.transcript.GetValue()
+        assert window.transcript.GetSelection() == (0, 7)
+        assert "Output" in window.project_buttons
+    finally:
+        window.Destroy()
