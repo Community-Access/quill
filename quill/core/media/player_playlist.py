@@ -140,6 +140,13 @@ def move_rows(
         return None
     if (delta < 0 and chosen[0] == 0) or (delta > 0 and chosen[-1] == len(items) - 1):
         return None
+    if len(chosen) == 1:
+        from quill.core.arrange import arrange
+
+        row = chosen[0]
+        position = max(1, min(len(items), row + delta + 1))
+        plan = arrange(tuple(str(index) for index in range(len(items))), str(row), position)
+        return [items[int(index)] for index in plan.order], [position - 1]
     block = [items[row] for row in chosen]
     rest = [item for row, item in enumerate(items) if row not in set(chosen)]
     start = max(0, min(len(rest), chosen[0] + delta))

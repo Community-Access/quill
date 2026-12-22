@@ -284,6 +284,26 @@ class PlayerPlaylistMixin:
         # The reader reads the focused row's title; this says only where it went.
         self._announce(place_words(items, new_rows))
 
+    def _on_playlist_move_position(self, _event: Any = None) -> None:
+        from quill.ui.media.arrange_position import choose_position
+
+        rows = self._selected_rows()
+        if len(rows) != 1:
+            self._announce("Select just one playlist item.")
+            return
+        row = rows[0]
+        before = tuple(id(item) for item in self._playlist)
+        position = choose_position(self.frame, self._playlist[row][0], row + 1, len(before))
+        if position is None:
+            return
+        if before != tuple(id(item) for item in self._playlist) or rows != self._selected_rows():
+            self._announce("The playlist changed. Choose the item again.")
+            return
+        if position == row + 1:
+            self._announce(f"Already {position} of {len(before)}.")
+            return
+        self._move_selection(position - row - 1)
+
     def _on_playlist_move_up(self, _event: Any = None) -> None:
         self._move_selection(-1)
 
@@ -457,6 +477,7 @@ class PlayerPlaylistMixin:
             ("&Play\tEnter", lambda: self._play_row(rows[0])),
             ("File &Info...\tAlt+3", self._on_row_file_info),
             ("Show in &Folder", lambda: self._show_row_in_folder(rows[0])),
+            ("Move to &Position...", self._on_playlist_move_position),
             ("&Remove from Playlist\tDelete", self._on_playlist_remove),
         )
         for label, handler in entries:

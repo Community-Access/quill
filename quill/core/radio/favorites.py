@@ -229,6 +229,23 @@ class RadioFavoritesStore:
             target += step
         return False
 
+    def move_to_position(self, key: str, position: int) -> bool:
+        """Move to a one-based position without moving another folder's slots."""
+        from quill.core.arrange import arrange
+
+        item = self.find(key)
+        if item is None:
+            raise ValueError("The favorite changed. Choose it again.")
+        slots = [i for i, favorite in enumerate(self.favorites) if favorite.folder == item.folder]
+        by_key = {self.favorites[i].key: self.favorites[i] for i in slots}
+        if len(by_key) != len(slots):
+            raise ValueError("This folder contains duplicate station identities.")
+        move = arrange(tuple(by_key), key, position)
+        if move.changed:
+            for index, station_key in zip(slots, move.order, strict=True):
+                self.favorites[index] = by_key[station_key]
+        return move.changed
+
     def neighbor_in_folder(self, key: str, step: int) -> FavoriteStation | None:
         """The nearest favorite in the same folder at direction *step* (+1 =
         below, -1 = above) from *key*, or None at the folder edge.

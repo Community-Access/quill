@@ -264,6 +264,35 @@ class RadioFavoritesTreeMixin:
         self._save_radio_favorites()
         self._reload_favorites_tree(keep_key=favorite.key)
 
+    def _move_favorite_to_position(self) -> None:
+        from quill.ui.media.arrange_position import choose_position
+
+        favorite = self._selected_favorite()
+        if favorite is None:
+            self._announce("Select a station to move it.")
+            return
+        store = self._radio_favorites
+        rows = tuple(f.key for f in store.favorites if f.folder == favorite.folder)
+        if favorite.key not in rows or len(rows) != len(set(rows)):
+            self._announce("The folder changed. Choose the station again.")
+            return
+        current = rows.index(favorite.key) + 1
+        position = choose_position(self.frame, f"{favorite.display_label} (manual order)", current, len(rows))
+        if position is None:
+            return
+        if self._radio_favorites is not store or rows != tuple(
+            f.key for f in store.favorites if f.folder == favorite.folder
+        ):
+            self._announce("The folder changed. Choose the station again.")
+            return
+        if not store.move_to_position(favorite.key, position):
+            self._announce(f"{favorite.display_label} is already {current} of {len(rows)} in manual order.")
+            return
+        self._force_favorites_manual_order()
+        self._save_radio_favorites()
+        self._reload_favorites_tree(keep_key=favorite.key)
+        self._announce(f"{position} of {len(rows)} in manual order.")
+
     def _force_favorites_manual_order(self) -> None:
         """Switch favorites to manual sort WITHOUT rewriting the stored order.
 
@@ -307,6 +336,7 @@ class RadioFavoritesTreeMixin:
                 # hear about.
                 ("Move &Up\tAlt+Shift+Up", lambda: self._move_selected_favorite(-1)),
                 ("Move Dow&n\tAlt+Shift+Down", lambda: self._move_selected_favorite(1)),
+                ("Move to &Position...", self._move_favorite_to_position),
                 # "F&older"/"Fold&er": Move to Folder and New Folder both said
                 # &o, so one of the pair silently never answered its key.
                 ("Move to F&older...", self._on_tree_move_to_folder),
