@@ -120,8 +120,16 @@ class WeatherMoreMixin:
             except HTTP_ERRORS as error:
                 health.record_failure("open_meteo_around", error, time.time())
                 return error
-            health.record_success("open_meteo_around", time.time())
-            return around.describe(samples, metric=settings.temperature_unit == "C")
+            if not samples:
+                error = ValueError("No usable nearby precipitation data")
+                health.record_failure("open_meteo_around", error, time.time())
+            else:
+                health.record_success("open_meteo_around", time.time())
+            return around.describe(
+                samples,
+                metric=settings.temperature_unit == "C",
+                compact=settings.report_style == "compact",
+            )
 
         self._weather_in_background(
             "weather-around", _work, lambda result: self._weather_around_done(location, result)

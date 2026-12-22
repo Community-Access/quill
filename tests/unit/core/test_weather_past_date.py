@@ -250,3 +250,13 @@ def test_recent_dates_newest_first_no_repeats(tmp_path: Path) -> None:
     assert recent_dates.load(tmp_path) == entries
     (tmp_path / "weather_recent_dates.json").write_text("{bad", encoding="utf-8")
     assert recent_dates.load(tmp_path) == []
+
+
+def test_compact_past_date_copy_keeps_units_missing_fields_and_source() -> None:
+    day = past_day.PastDay("2025-11-26", high_c=20, precip_mm=0)
+    text = past_day_text.day_text(
+        day, "Tucson", past_day_text.Units(), compact=True, credits="Open-Meteo"
+    )
+    assert "High: 68 degrees F\nLow: unavailable" in text
+    assert "Precipitation: none" in text
+    assert text.endswith("Sources: Open-Meteo")

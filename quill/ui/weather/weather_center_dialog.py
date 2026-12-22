@@ -24,6 +24,7 @@ from quill.core.weather import locations as loc_store
 from quill.core.weather import render
 from quill.core.weather import settings as settings_mod
 from quill.core.weather.models import WeatherLocation, WeatherReport
+from quill.core.weather.render_fields import daily_text, hourly_text
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
@@ -41,6 +42,7 @@ from quill.ui.weather.center_text import (
     status_line,
 )
 from quill.ui.weather.fetch_task import submit_report_fetch
+from quill.ui.weather.report_text import alert_status_problem, compose_view
 
 
 class WeatherCenterDialog:
@@ -458,8 +460,13 @@ class WeatherCenterDialog:
         self._shown_location = place_key
         self._shown_alerts = alerts
         rows = [(a.id, _alert_list_label(a)) for a in alerts]
-        at, gone = follow.fill_list(self, "alerts", self._alerts_list, rows, "No active alerts.")
-        self._alerts_label.SetLabel(f"Act&ive Alerts ({len(alerts) or 'none'}):")
+        problem = alert_status_problem(result)
+        empty_alerts = problem or (
+            "No active alerts match your settings." if result.alerts else "No active alerts."
+        )
+        at, gone = follow.fill_list(self, "alerts", self._alerts_list, rows, empty_alerts)
+        alert_count = len(alerts) or ("status unknown" if problem else "none")
+        self._alerts_label.SetLabel(f"Act&ive Alerts ({alert_count}):")
         follow.set_text(self._alert_detail, _alert_detail_text(alerts[at]) if alerts else "")
         # Skip an empty read-only field in the tab order (no alert -> no box).
         self._show_field(self._alert_detail_label, self._alert_detail, bool(alerts))
@@ -468,7 +475,12 @@ class WeatherCenterDialog:
         local_time = local_time_line(self._settings, result, place, self._checked_at)
         lead = f"{local_time} " if local_time else ""
         more = "".join(f" {line}" for line in result.extras)
-        if result.current is not None:
+        if self._settings.report_style == "compact":
+            compact_current = compose_view(
+                place, result, self._settings, "current", self._checked_at
+            )
+            follow.set_text(self._current, compact_current)
+        elif result.current is not None:
             block = render.current_conditions_block(
                 result.current, today, self._settings, result.air_quality
             )
@@ -496,35 +508,41 @@ class WeatherCenterDialog:
         rows = [(h.start or h.time, h.line) for h in hourly]
         empty = "Hourly forecast unavailable."
         at, _ = follow.fill_list(self, "hourly", self._hourly_list, rows, empty)
-        follow.set_text(self._hourly_detail, hourly[at].line if hourly else "")
+        follow.set_text(
+            self._hourly_detail, hourly_text(hourly[at], self._settings) if hourly else ""
+        )
         self._show_field(self._hourly_detail_label, self._hourly_detail, bool(hourly))
 
         rows = [(str(day.date), day.line) for day in result.daily]
         empty = "Extended daily outlook unavailable."
         at, _ = follow.fill_list(self, "daily", self._daily_list, rows, empty)
-        follow.set_text(self._daily_detail, result.daily[at].line if result.daily else "")
+        follow.set_text(
+            self._daily_detail, daily_text(result.daily[at], self._settings) if result.daily else ""
+        )
         self._show_field(self._daily_detail_label, self._daily_detail, bool(result.daily))
 
-        self._status.SetValue(status_line(result))
+        self._status.SetValue(status_line(result, checked=self._checked_at))
         self._surface.Layout()
 
         n = len(alerts)
         summary = f"Weather for {place}. "
         summary += (
-            "There are no active alerts. "
+            f"{empty_alerts} "
             if n == 0
             else (
                 f"There {'is' if n == 1 else 'are'} {n} active "
                 f"alert{'' if n == 1 else 's'}. The most urgent is a {alerts[0].event}. "
             )
         )
+        if n and problem:
+            summary += f"{problem} "
         if result.current is not None and result.current.temperature_f is not None:
             summary += render.current_conditions_line(result.current, self._settings) + "."
         # Said for a fetch the person asked for; a redraw says it only when
         # what it says changed. An alert the reader was on that has gone is
         # said once, with it (FUX-06).
-        said = (location.id, tuple(a.id for a in alerts))
-        went = gone_sentence(f"The {before[gone].event}") if gone in before else ""
+        said = (location.id, tuple(a.id for a in alerts), problem, bool(result.alerts))
+        went = gone_sentence(f"The {before[gone].event}") if gone in before and not problem else ""
         speak = ""
         if self._settings.announce_alert_count_on_open and (
             (fetched and not quiet) or said != getattr(self, "_said_summary", None) or went
@@ -566,14 +584,14 @@ class WeatherCenterDialog:
             return
         index = self._hourly_list.GetSelection()
         if 0 <= index < len(self._report.hourly):
-            self._hourly_detail.SetValue(self._report.hourly[index].line)
+            self._hourly_detail.SetValue(hourly_text(self._report.hourly[index], self._settings))
 
     def _on_daily_selected(self) -> None:
         if self._report is None:
             return
         index = self._daily_list.GetSelection()
         if 0 <= index < len(self._report.daily):
-            self._daily_detail.SetValue(self._report.daily[index].line)
+            self._daily_detail.SetValue(daily_text(self._report.daily[index], self._settings))
 
     # -- remove a location ------------------------------------------------------
 
