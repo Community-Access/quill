@@ -19,7 +19,7 @@ Two steps fix it, both from the boxes' own bounds:
   keeps its lines.
 
 The rows stay the engine's lines (``OcrResult.lines``), so confidence, bounds,
-the searchable PDF, F7's lines worth checking and the heading list all still
+the searchable PDF, Ctrl+F8's lines worth checking and the heading list all still
 find each row in the text in order: :func:`reflow` only ever joins rows with a
 space, and drops a line-end hyphen only when the row was read confidently.
 
@@ -64,7 +64,7 @@ GUTTER_GAP = 0.8
 #: How many other rows must show the same empty gap for it to be a gutter.
 GUTTER_ROWS = 2
 #: Confidence (0-100) below which a line-end hyphen is kept: it may be a misread,
-#: and the row must stay findable for F7.
+#: and the row must stay findable for Ctrl+F8.
 _SURE = 60.0
 
 _HYPHEN_END = re.compile(r"[A-Za-z]-$")
@@ -214,7 +214,7 @@ def in_reading_order[LineT: _Boxed](
 ) -> list[LineT]:
     """*rows* in the order :func:`reflow` reads them, block by block.
 
-    An engine keeps its lines in this order, so F7's lines worth checking and
+    An engine keeps its lines in this order, so Ctrl+F8's lines worth checking and
     the heading list, which look for each line in the text one after another,
     find them all.
     """

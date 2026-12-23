@@ -292,9 +292,12 @@ text in one archive</a></li>
 local CPU recognition</a></li>
 <li><a href="#check-and-correct-a-page">Check and correct a
 page</a></li>
+<li><a href="#change-the-pages-picture-the-image-menu">Change the page’s
+picture: the Image menu</a></li>
 <li><a href="#review-tables-sentences-and-saved-places">Review tables,
 sentences and saved places</a></li>
 <li><a href="#edit-recognized-text">Edit recognized text</a></li>
+<li><a href="#check-spelling">Check spelling</a></li>
 <li><a href="#use-context-menus">Use context menus</a></li>
 <li><a href="#write-alternative-text-for-a-page-image">Write alternative
 text for a page image</a></li>
@@ -601,7 +604,8 @@ copy, and the page’s notes keep a record.</p>
 page reads poorly or not at all, Scan tries it upside down and turned a
 quarter each way, and keeps a turn only when the text then reads
 clearly. It says “The page was upside down, so Scan turned it.”
-<strong>Page &gt; Rotate &gt; Undo rotation</strong> turns it back.</li>
+<strong>Image &gt; Undo image change</strong> (Alt+Shift+Z) turns it
+back.</li>
 <li><strong>Blank pages are skipped.</strong> Scan checks the full page,
 including the margins, before reading. It skips only sheets that look
 white throughout. A page number, a faint line or a mark at the edge can
@@ -1120,8 +1124,8 @@ yours.</li>
 added and read in the main window, as any pictures are: “Added 3 pages
 from Perspective Connect.”, then the reading sentences you know. Files
 that are not pictures or PDFs are counted and skipped.</li>
-<li>Check and correct the pages as usual (F7 moves to the next line
-worth checking).</li>
+<li>Check and correct the pages as usual (Ctrl+F8 moves to the next line
+worth checking, and F7 checks the spelling).</li>
 </ol>
 <p>The first device to claim a job gets it. If another computer took it
 first, Scan says “That job was claimed on another device.” and refreshes
@@ -1171,19 +1175,22 @@ pressed while the last request was still running.</li>
 <p>Use Alt to reach the menu bar. <strong>File</strong> starts a new
 session, saves text, exports a PDF, an image or the session, and exits.
 <strong>Edit</strong> holds Undo, Redo, Cut, Copy, Paste, Delete, Select
-All and the Find commands. <strong>View</strong> focuses the editor,
-reports status and repeats the last message. <strong>Scan</strong> gets
-pages in: it scans, opens the camera or your phone, refreshes scanners
-and stops a scan. <strong>Page</strong> acts on the page in front of
-you, with Describe, Rotate, Arrange and Card sides submenus.
-<strong>Read</strong> reads a page again, moves to lines to check and
-headings, compares reading models and holds the reading models and
-settings. <strong>Batch</strong> adds pictures or PDFs, reads many pages
-at once and saves the batch report. <strong>AI</strong> holds Ask and
-the other AI commands. <strong>Help</strong> offers contextual help, the
-user guide, the keyboard reference, <strong>What’s new</strong> (the
-changes in this release), Check this PC, the face model, <strong>Check
-for updates</strong> (Ctrl+Alt+U), <strong>Report an issue</strong>
+All, the Find commands and the Spelling submenu. <strong>View</strong>
+focuses the editor, reports status and repeats the last message.
+<strong>Scan</strong> gets pages in: it scans, opens the camera or your
+phone, refreshes scanners and stops a scan. <strong>Page</strong> acts
+on the page in front of you, with Describe, Arrange and Card sides
+submenus; Arrange keeps page order only. <strong>Image</strong> (Alt+M)
+changes the current page’s picture: crop, straighten, rotate, flip,
+clean up, split, replace, undo and revert. <strong>Read</strong> reads a
+page again, moves to lines to check and headings, compares reading
+models and holds the reading models and settings. <strong>Batch</strong>
+adds pictures or PDFs, reads many pages at once and saves the batch
+report. <strong>AI</strong> holds Ask and the other AI commands.
+<strong>Help</strong> offers contextual help, the user guide, the
+keyboard reference, <strong>What’s new</strong> (the changes in this
+release), Check this PC, the face model, <strong>Check for
+updates</strong> (Ctrl+Alt+U), <strong>Report an issue</strong>
 (Ctrl+Alt+F2), <strong>Email support</strong>, command search and
 About.</p>
 <p><strong>Help &gt; Check for updates</strong> asks QUILL Scan’s own
@@ -1718,88 +1725,17 @@ for working dimensions, rotation relative to the original, and the last
 OCR result. Sparse text or uniform brightness can warrant review even
 when a page is valid. These checks cannot establish that all content was
 captured.</p>
-<p>Use <strong>Page &gt; Rotate</strong> or the command palette to
-rotate left, right, or 180 degrees. Undo steps back through the last 64
-changes. Reset restores the original orientation. Choose <strong>Read
-this page again</strong> to retry on the working image. Switch pages or
-continue editing while it runs. Escape discards the pending result. If
-you have not edited the page, the new reading simply becomes its text,
-and Scan says so. If you have, your edits stay and the new reading
-waits: <strong>Use the second reading</strong> lets you read it and
-choose Yes to replace your text, or No, and Scan says “Kept your text.”
-Save the session to keep the orientation, undo history, original text,
-editor text and retry result.</p>
-<h3 id="correct-the-working-image">Correct the working image</h3>
-<p>Select a page and choose <strong>Page &gt; Arrange &gt; Correct page
-image</strong>. Every correction is off initially. Choose only what the
-page needs:</p>
-<ul>
-<li><strong>Convert to grayscale</strong> removes colour;
-<strong>Stretch contrast</strong> spreads the useful dark and light
-tones.</li>
-<li><strong>Remove noise with median filter</strong> reduces isolated
-speckles. It can also remove fine detail.</li>
-<li><strong>Correct tilt automatically</strong> estimates a slight tilt
-across the page, in whole degrees up to 8 degrees either way.</li>
-<li><strong>Crop to content automatically</strong> tries to trim plain
-borders. Inspect the result: shadows, marks and faint edge content can
-affect the decision.</li>
-<li><strong>Image inversion</strong> can remain off, automatically
-invert a dark page, or always invert it.</li>
-<li><strong>Black and white</strong> can remain off, use an automatic
-global Otsu threshold, use a manual level from 0 to 255, or use
-<strong>Automatic local threshold</strong> for uneven illumination. The
-local option compares pixels with a 31-by-31-pixel neighbourhood using a
-fixed offset; low-contrast detail can disappear. Invert light-on-dark
-pages first. The manual level starts at 128; pixels at or above it
-become white. Black-and-white conversion removes transparency; grayscale
-alone keeps it.</li>
-</ul>
-<p>The optional <strong>Correction preset</strong> chooses light
-cleanup, uneven-lighting thresholding or straightening. Choosing a
-preset resets all the controls above, including the manual threshold
-level. You can adjust any control afterward; the image does not change
-until you choose <strong>Apply</strong>.</p>
-<p>Choose <strong>Apply</strong> to process a local working copy;
-<strong>Cancel</strong> leaves the page unchanged. Applying with every
-correction off also leaves it unchanged. Scan announces each selected
-operation as it begins. While processing, press <strong>Escape</strong>
-to request a stop. A single image operation may need to finish before
-Scan can stop; wait for its status message. A stopped correction keeps
-the previous image, text and undo history. Corrections are limited to
-images of 40 million pixels or fewer, and an expanded straightened image
-must also fit that limit. Large images can need substantial memory. The
-original picture remains unchanged. Automatic inversion, tilt and
-cropping are estimates, not guarantees; check the working image before
-relying on it.</p>
-<p>Scan keeps your earlier text and edits but marks them as belonging to
-the previous image. Old OCR positions and comparisons are cleared
-because cropping and straightening change coordinates. The page’s
-summary, notes, reviewed mail fields and reviewed table are cleared too,
-until you read the page again or undo. Choose <strong>Read &gt; Read
-this page again</strong> to obtain a reading of the corrected image. If
-you edited the earlier text, the new reading waits for your choice
-instead of replacing your edits. To restore the preceding image and
-recognition, choose <strong>Page &gt; Arrange &gt; Undo last
-arrangement</strong>; undo later arrangements first. Later text edits
-are kept and may still need review against the restored picture.</p>
-<p>Scan records image identity with new coordinate information. If the
-image changes while reading or correction is running, Scan reports the
-change instead of applying that result. Image locations from older
-sessions without identity information are unavailable rather than
-guessed.</p>
-<p>A saved session retains one previous working-image snapshot per page
-for undo after reopening. Scan also records internal coordinate
-provenance for supported EXIF orientation, quarter turns, crop and
-deskew; clipped or unsupported positions are unavailable rather than
-guessed. Sessions containing provenance use session format 3, or 4 when
-pages carry reviews, tags, metadata or bookmarks, and need Scan 1.3.0 or
-later; older versions cannot open them. Longer arrangement history does
-not survive reopening.</p>
-<p><strong>File &gt; Export &gt; Save original page image</strong>
-exports the acquired PNG. <strong>Save working image copy</strong>
-exports the orientation you chose. To inspect it in another local
-application, open the saved copy there.</p>
+<p>To turn, crop or clean up the picture, use the <strong>Image</strong>
+menu (see <a href="#change-the-pages-picture-the-image-menu">Change the
+page’s picture: the Image menu</a>). Choose <strong>Read this page
+again</strong> to retry on the working image. Switch pages or continue
+editing while it runs. Escape discards the pending result. If you have
+not edited the page, the new reading simply becomes its text, and Scan
+says so. If you have, your edits stay and the new reading waits:
+<strong>Use the second reading</strong> lets you read it and choose Yes
+to replace your text, or No, and Scan says “Kept your text.” Save the
+session to keep the orientation, undo history, original text, editor
+text and retry result.</p>
 <h3 id="go-straight-to-the-lines-worth-checking">Go straight to the
 lines worth checking</h3>
 <p>To find a recognized line in its original picture, place the cursor
@@ -1821,23 +1757,205 @@ unchanged recognized line has its centre in that area, Scan selects it;
 otherwise it says so. Nothing guesses through an edited page or a
 replaced image.</p>
 <p>A model that reads a page says how sure it is of each line.
-<strong>Read &gt; Next line to check</strong> (F7) selects the next line
-it was unsure of and says it with its place: “Line to check, 2 of 5: Thc
-quick fox.” <strong>Previous line to check</strong> (Shift+F7) goes
-back. At the end, F7 wraps to the first and says so. A line you have
-already corrected beyond recognition is no longer offered.</p>
+<strong>Read &gt; Next line to check</strong> (Ctrl+F8) selects the next
+line it was unsure of and says it with its place: “Line to check, 2 of
+5: Thc quick fox.” <strong>Previous line to check</strong>
+(Ctrl+Shift+F8) goes back. At the end, Ctrl+F8 wraps to the first and
+says so. These were on F7 and Shift+F7 before F7 became Spelling, as it
+is in QUILL, QUILL Lite and Word; F8 stays Scan next book page. A line
+you have already corrected beyond recognition is no longer offered.</p>
 <p><strong>Next heading</strong> (F11) and <strong>Previous
 heading</strong> (Shift+F11), in the Read menu, select the next or
 previous line that looks like a heading and say it with its place, such
 as “Heading, 2 of 4: Account summary”. They wrap at the ends and say
 so.</p>
-<p><strong>Spell the word at the cursor</strong> (Ctrl+F7) spells the
+<p><strong>Spell the word at the cursor</strong> (Alt+F8) spells the
 word, or the selected text, letter by letter, naming capitals, spaces
 and punctuation, so you can tell “rn” from “m” without a braille
 display.</p>
 <p>To describe a page picture, see <a
 href="#write-alternative-text-for-a-page-image">Write alternative text
 for a page image</a>.</p>
+<h2 id="change-the-pages-picture-the-image-menu">Change the page’s
+picture: the Image menu</h2>
+<p>The <strong>Image</strong> menu (Alt+M, because the AI menu has
+Alt+I) sits after Page and holds everything that changes the current
+page’s picture. Every row has a key. Each change is made to a working
+copy on this computer: the picture as scanned is always kept, which is
+what lets <strong>Revert to original image</strong> get back to it.
+After a change, the page’s earlier text stays and is marked as belonging
+to the previous picture; choose <strong>Read &gt; Read this page
+again</strong> for text from the changed one.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crop…</td>
+<td>Ctrl+Shift+X</td>
+<td>Asks how: <strong>Crop to content automatically</strong> trims plain
+borders; <strong>Estimate the margins, then decide</strong> says how
+much border each edge has and asks before cropping; <strong>Enter
+percentages to remove from each edge</strong> takes four whole numbers,
+left, top, right and bottom, and an optional fifth for padding.</td>
+</tr>
+<tr>
+<td>Straighten</td>
+<td>Ctrl+Shift+T</td>
+<td>Corrects a slight tilt in one step, with no dialog.</td>
+</tr>
+<tr>
+<td>Rotate left, Rotate right</td>
+<td>Ctrl+Shift+L, Ctrl+Shift+R</td>
+<td>Turns the picture a quarter turn.</td>
+</tr>
+<tr>
+<td>Rotate 180 degrees</td>
+<td>Ctrl+Shift+U</td>
+<td>Turns an upside-down page.</td>
+</tr>
+<tr>
+<td>Flip horizontal</td>
+<td>Ctrl+Shift+H</td>
+<td>Mirrors the picture left to right, for a page a phone or a mirrored
+scanner captured backwards.</td>
+</tr>
+<tr>
+<td>Flip vertical</td>
+<td>Ctrl+Shift+J</td>
+<td>Mirrors the picture top to bottom.</td>
+</tr>
+<tr>
+<td>Clean up image…</td>
+<td>Ctrl+Shift+I</td>
+<td>Grayscale, contrast, brightness, noise, tilt, crop, inversion and
+black and white, chosen together and applied at once (see below).</td>
+</tr>
+<tr>
+<td>Split book spread…</td>
+<td>Ctrl+Shift+K</td>
+<td>Splits a photographed open book into two pages.</td>
+</tr>
+<tr>
+<td>Replace image from file…</td>
+<td>Ctrl+Shift+F</td>
+<td>Puts a picture file in place of this page’s working picture.</td>
+</tr>
+<tr>
+<td>Undo image change</td>
+<td>Alt+Shift+Z</td>
+<td>Takes back the last picture change on this page, one step at a
+time.</td>
+</tr>
+<tr>
+<td>Revert to original image…</td>
+<td>Ctrl+Shift+F12</td>
+<td>Asks first, then goes back to the page as scanned and reads it
+again.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Undo image change</strong> works on the page in front of you,
+newest change first, for as many steps as the page keeps (32). A change
+that made a new working copy, such as a crop, a flip or a clean-up, is
+also on <strong>Page &gt; Arrange &gt; Undo last arrangement</strong>
+(Ctrl+Z in the page list), as it always was: whichever you use first
+takes it off both. After you reopen a saved session, Undo image change
+can still take back the last working picture.</p>
+<p><strong>Revert to original image</strong> asks “Revert this page to
+the image as scanned? Your corrections to this picture are discarded.”
+No is the default, so Enter keeps the picture. Yes puts back the picture
+as scanned, with no turns, and reads the page again. If you had edited
+the text, your edits stay and the new reading waits for <strong>Read
+&gt; Use the second reading</strong>. Revert can itself be undone with
+Undo image change. A page that already shows the picture as scanned says
+so instead of asking.</p>
+<p>When a command cannot run, for example Undo image change on a page
+whose picture has not changed, it stays in the menu and says why when
+you choose it.</p>
+<h3 id="clean-up-image">Clean up image</h3>
+<p>Select a page and choose <strong>Image &gt; Clean up image</strong>
+(Ctrl+Shift+I). Every correction is off initially, and Brightness is 0.
+Choose only what the page needs:</p>
+<ul>
+<li><strong>Convert to grayscale</strong> removes colour;
+<strong>Stretch contrast</strong> spreads the useful dark and light
+tones.</li>
+<li><strong>Remove noise with median filter</strong> reduces isolated
+speckles. It can also remove fine detail.</li>
+<li><strong>Brightness, in percent</strong> lightens a dark photo with a
+positive number, up to 100, or darkens a pale one with a negative
+number, down to minus 100. Zero leaves it as it is.</li>
+<li><strong>Correct tilt automatically</strong> estimates a slight tilt
+across the page, in whole degrees up to 8 degrees either way.</li>
+<li><strong>Crop to content automatically</strong> tries to trim plain
+borders. Inspect the result: shadows, marks and faint edge content can
+affect the decision.</li>
+<li><strong>Image inversion</strong> can remain off, automatically
+invert a dark page, or always invert it.</li>
+<li><strong>Black and white</strong> can remain off, use an automatic
+global Otsu threshold, use a manual level from 0 to 255, or use
+<strong>Automatic local threshold</strong> for uneven illumination. The
+local option compares pixels with a 31-by-31-pixel neighbourhood using a
+fixed offset; low-contrast detail can disappear. Invert light-on-dark
+pages first. The manual level starts at 128; pixels at or above it
+become white. Black-and-white conversion removes transparency; grayscale
+alone keeps it.</li>
+</ul>
+<p>The optional <strong>Clean-up preset</strong>, the first choice in
+the window, picks light cleanup, uneven-lighting thresholding,
+straightening, or a dark photo (lighten by 30 percent and stretch
+contrast). Choosing a preset resets all the controls below it, including
+the manual threshold level, which is available only while Black and
+white is set to Manual threshold. You can adjust any control afterward;
+the image does not change until you choose <strong>Apply</strong>.</p>
+<p>Choose <strong>Apply</strong> to process a local working copy;
+<strong>Cancel</strong> leaves the page unchanged. Applying with every
+correction off also leaves it unchanged. Scan announces each selected
+operation as it begins. While processing, press <strong>Escape</strong>
+to request a stop. A single image operation may need to finish before
+Scan can stop; wait for its status message. A stopped correction keeps
+the previous image, text and undo history. Corrections are limited to
+images of 40 million pixels or fewer, and an expanded straightened image
+must also fit that limit. Large images can need substantial memory. The
+original picture remains unchanged. Automatic inversion, tilt and
+cropping are estimates, not guarantees; check the working image before
+relying on it.</p>
+<p>Scan keeps your earlier text and edits but marks them as belonging to
+the previous image. Old OCR positions and comparisons are cleared
+because cropping and straightening change coordinates. The page’s
+summary, notes, reviewed mail fields and reviewed table are cleared too,
+until you read the page again or undo. Choose <strong>Read &gt; Read
+this page again</strong> to obtain a reading of the corrected image. If
+you edited the earlier text, the new reading waits for your choice
+instead of replacing your edits. To restore the preceding image and
+recognition, choose <strong>Image &gt; Undo image change</strong>
+(Alt+Shift+Z), or <strong>Page &gt; Arrange &gt; Undo last
+arrangement</strong>; whichever you use takes the change off both, so it
+is never undone twice. Later text edits are kept and may still need
+review against the restored picture.</p>
+<p>Scan records image identity with new coordinate information. If the
+image changes while reading or correction is running, Scan reports the
+change instead of applying that result. Image locations from older
+sessions without identity information are unavailable rather than
+guessed.</p>
+<p>A saved session retains one previous working-image snapshot per page
+for undo after reopening. Scan also records internal coordinate
+provenance for supported EXIF orientation, quarter turns, crop and
+deskew; clipped or unsupported positions are unavailable rather than
+guessed. Sessions containing provenance use session format 3, or 4 when
+pages carry reviews, tags, metadata or bookmarks, and need Scan 1.3.0 or
+later; older versions cannot open them. Longer arrangement history does
+not survive reopening.</p>
+<p><strong>File &gt; Export &gt; Save original page image</strong>
+exports the acquired PNG. <strong>Save working image copy</strong>
+exports the orientation you chose. To inspect it in another local
+application, open the saved copy there.</p>
 <h2 id="review-tables-sentences-and-saved-places">Review tables,
 sentences and saved places</h2>
 <p>Choose <strong>Read &gt; Review table</strong> on a page with a
@@ -1915,6 +2033,51 @@ while Scan is opening or saving a session. <strong>Page &gt; Copy page
 text</strong> still copies the whole page without selecting it. Edits
 belong to the selected page and are kept when you switch pages. Undo
 history starts again when you move to another page.</p>
+<h2 id="check-spelling">Check spelling</h2>
+<p>Scan checks the page text with the same spell checker as QUILL and
+QUILL Lite: the same dictionaries and languages, and <strong>the same
+personal dictionary</strong>, so a word you add in QUILL is known in
+Scan and one you add in Scan is known in QUILL. The commands are in
+<strong>Edit &gt; Spelling</strong>, on the family’s keys:</p>
+<ul>
+<li><strong>Spelling…</strong> (F7) opens the spelling review for the
+page, starting at the cursor: each word the dictionary does not know,
+with suggestions, and Change, Change All, Ignore Once, Ignore All, Add
+to Dictionary and Undo Last. It is the same review window QUILL uses,
+with its own F1 help.</li>
+<li><strong>Next misspelling</strong> (Ctrl+F7, or Alt+F7) and
+<strong>Previous misspelling</strong> (Ctrl+Shift+F7) select the next or
+previous unknown word and say it. Press again to move on.</li>
+<li><strong>Spelling for this word…</strong> (Alt+Shift+F7) lists
+suggestions for the misspelled word at the cursor; choose one and press
+Enter to replace it, or Escape to leave it.</li>
+<li><strong>Misspelling list…</strong> (Alt+Shift+L) lists every
+misspelling on the page, in reading order with its line; choose one and
+press Enter to go to it.</li>
+<li><strong>Add word to dictionary</strong> (Ctrl+Alt+F9) teaches the
+word at the cursor.</li>
+<li><strong>Check spelling as I type</strong> (Ctrl+Alt+F7) is off at
+first, because a freshly read page would be full of alerts. Turn it on
+to hear a tone, or the word, shortly after you finish typing a
+misspelled word.</li>
+<li><strong>Spelling and document language…</strong> chooses the
+spelling language. Until you choose one, Scan uses the language the page
+was read in.</li>
+</ul>
+<p>In the page text, the context menu (Shift+F10 or the Applications
+key) on a misspelled word starts with its suggestions, then a submenu
+named for the word: <strong>Ignore Once</strong>; <strong>Ignore on All
+Pages</strong>, until Scan closes; <strong>Add to My
+Dictionary</strong>; <strong>More Suggestions</strong>; <strong>Check
+Page</strong>, the spelling review; and <strong>Next
+Misspelling</strong> and <strong>Previous Misspelling</strong>. A Scan
+page has no file of its own, so there is no “this document only”
+dictionary.</p>
+<p>A correction changes only the page’s text; the picture is never
+touched. Edit &gt; Undo (Ctrl+Z in the text) takes back the last
+correction, or a whole spelling review at once, until you type again:
+the page text keeps one level of undo. <strong>Ignore All</strong> lasts
+until Scan closes.</p>
 <h2 id="use-context-menus">Use context menus</h2>
 <p>Focus the flatbed scanner, scanned pages, or recognized text. Press
 <strong>Shift+F10</strong> or the <strong>Applications key</strong>, or
@@ -1928,11 +2091,12 @@ at the last refresh. Refresh after reconnecting a device. Select a
 listed flatbed to scan, set a default or start image-only acquisition.
 <strong>Stop</strong> acts during acquisition, recognition or a timed
 sequence; at other times it says there is nothing to stop.</li>
-<li>On a page, check its image, rotate the working copy, undo or reset
-orientation, retry OCR, focus recognized text, export, or convert the
-page image with Scribe for Documents. A retry replaces the text only of
-a page you have not edited. Select a page first; while an operation is
-in progress, a page command says that Scan is still working.</li>
+<li>On a page, check its image, rotate or flip the working copy, undo an
+image change or revert to the original image, retry OCR, focus
+recognized text, export, or convert the page image with Scribe for
+Documents. A retry replaces the text only of a page you have not edited.
+Select a page first; while an operation is in progress, a page command
+says that Scan is still working.</li>
 <li><strong>Read a page again with another model, from the context
 menu.</strong> On a page, or in its recognized text, open the context
 menu and choose <strong>Read this page again with</strong>. Its submenu
@@ -3304,12 +3468,12 @@ pulled by the mechanism reached the document.</p>
 select its final page number with the arrows and press Enter. Escape
 cancels. To add a missing sheet, select the page that should follow it
 and choose <strong>Page &gt; Arrange &gt; Insert image before this
-page</strong>. To correct a bad capture, choose <strong>Page &gt;
-Arrange &gt; Replace working image from file</strong> or select your
-scanner and choose <strong>Page &gt; Arrange &gt; Rescan this
-page</strong>. The page keeps its acquired image, original OCR and
-edited text. Choose <strong>Read this page again</strong> to review
-fresh OCR separately.</p>
+page</strong>. To correct a bad capture, choose <strong>Image &gt;
+Replace image from file</strong> (Ctrl+Shift+F) or select your scanner
+and choose <strong>Page &gt; Arrange &gt; Rescan this page</strong>. The
+page keeps its acquired image, original OCR and edited text. Choose
+<strong>Read this page again</strong> to review fresh OCR
+separately.</p>
 <p>Press <strong>Delete</strong> in the page list, or choose
 <strong>Page &gt; Arrange &gt; Remove this page</strong>, to take a page
 and its text out of the document. Scan asks first.</p>
@@ -3327,24 +3491,28 @@ to the Recycle Bin too (off by default, so the file is kept). A file is
 never erased outright, only sent to the Recycle Bin, where you can
 restore it.</p>
 <p><strong>Ctrl+Z</strong> in the page list, or <strong>Page &gt;
-Arrange &gt; Undo last arrangement</strong>, reverses a move, insertion,
-removal or working-image replacement; Scan tells you so when it removes
-a page. Up to 64 assembly changes can be undone during the open session.
-Save and reopen the session to continue with the same page order,
-acquired and replacement images, and edited text. Reopening starts a new
-undo history.</p>
+Arrange &gt; Undo last arrangement</strong>, reverses a move, insertion
+or removal, and the picture changes that made a new working copy; Scan
+tells you so when it removes a page. <strong>Page &gt; Arrange</strong>
+holds only page order: Move, Insert, Remove, Rescan and Undo last
+arrangement. The picture tools are in the <strong>Image</strong> menu.
+Up to 64 assembly changes can be undone during the open session. Save
+and reopen the session to continue with the same page order, acquired
+and replacement images, and edited text. Reopening starts a new undo
+history.</p>
 <p>To split a photograph or scan of an open book, select it and choose
-<strong>Page &gt; Arrange &gt; Split book spread</strong>. Choose
+<strong>Image &gt; Split book spread</strong> (Ctrl+Shift+K). Choose
 whether the left or right page comes first. Scan splits at the exact
 middle and creates two lossless PNG pages in reading order at the
 spread’s position. The original spread remains available in Undo until
 you use <strong>Page &gt; Arrange &gt; Undo last arrangement</strong>.
 Inspect the two new page boundaries. Gutter detection and keeping only
 one side are settings of a Book scanner profile.</p>
-<p>For a uniform document margin, choose <strong>Page &gt; Arrange &gt;
-Estimate margins</strong>. Review the four percentages before applying
-the crop. The proposal is local geometry, not content recognition, and
-is reversible with arrangement Undo.</p>
+<p>For a uniform document margin, choose <strong>Image &gt;
+Crop</strong> (Ctrl+Shift+X), then <strong>Estimate the margins, then
+decide</strong>. Review the four percentages before applying the crop.
+The proposal is local geometry, not content recognition, and is
+reversible with arrangement Undo.</p>
 <h2 id="export-as-pdf">Export as PDF</h2>
 <p>Choose <strong>File &gt; Export as PDF</strong> (Alt+F, then P). The
 <strong>Export as PDF</strong> window names the PDF kind and tells you
@@ -3432,17 +3600,19 @@ pages and text</strong> also writes original images, working images,
 corrected text, OCR attempts and a manifest in one ZIP.</p>
 <h2 id="adjust-a-photographed-side-locally">Adjust a photographed side
 locally</h2>
-<p>Select the sideways page and use <strong>Page &gt; Rotate &gt; Rotate
-right</strong> or <strong>Rotate left</strong>. For an upside-down
-sheet, choose the 180-degree command. Choose <strong>Page &gt; Arrange
-&gt; Crop by percentages</strong>. Enter four whole numbers in left,
-top, right, bottom order. For example, <strong>5 0 0 0</strong> removes
-five percent from the left after rotation. Press Enter to apply or
-Escape to keep every edge. If the picture is off-center or a corner is
-missing, keep the full frame and retake the picture. Cropping cannot
-restore a missing corner.</p>
-<p>Choose <strong>Page &gt; Arrange &gt; Undo last arrangement</strong>
-to recover the previous working picture. Original pixels and editor
+<p>Select the sideways page and use <strong>Image &gt; Rotate
+right</strong> (Ctrl+Shift+R) or <strong>Rotate left</strong>
+(Ctrl+Shift+L). For an upside-down sheet, choose <strong>Rotate 180
+degrees</strong> (Ctrl+Shift+U). Choose <strong>Image &gt; Crop</strong>
+(Ctrl+Shift+X), then <strong>Enter percentages to remove from each
+edge</strong>. Enter four whole numbers in left, top, right, bottom
+order. For example, <strong>5 0 0 0</strong> removes five percent from
+the left after rotation. Press Enter to apply or Escape to keep every
+edge. If the picture is off-center or a corner is missing, keep the full
+frame and retake the picture. Cropping cannot restore a missing
+corner.</p>
+<p>Choose <strong>Image &gt; Undo image change</strong> (Alt+Shift+Z) to
+recover the previous working picture. Original pixels and editor
 corrections are retained. OCR runs only when you request it. This manual
 command does not identify a front or back, detect glare, or assess an
 identity document.</p>
@@ -3458,15 +3628,16 @@ Enter. Escape leaves it unassigned. Scan announces the assigned side.
 Labels and the pair’s identity survive Save session and Open
 session.</p>
 <p>Select either side to <strong>Page &gt; Card sides &gt; Swap front
-and back</strong>, <strong>Page &gt; Arrange &gt; Replace working image
-from file</strong>, or <strong>Page &gt; Arrange &gt; Rescan this
-page</strong>. For an upside-down side choose 180-degree rotation. For
-an off-center sheet use <strong>Page &gt; Arrange &gt; Crop by
-percentages</strong>. Enter left, top, right and bottom amounts,
-followed optionally by padding. For example, <strong>10 5 0 5 3</strong>
-retains three percentage points of extra border on each cropped edge. If
-a corner is clipped, keep the entire image and recapture it. Undo the
-last assembly change to restore a cropped or replaced image.</p>
+and back</strong>, <strong>Image &gt; Replace image from file</strong>,
+or <strong>Page &gt; Arrange &gt; Rescan this page</strong>. For an
+upside-down side choose <strong>Image &gt; Rotate 180 degrees</strong>.
+For an off-center sheet use <strong>Image &gt; Crop</strong>, then
+<strong>Enter percentages to remove from each edge</strong>. Enter left,
+top, right and bottom amounts, followed optionally by padding. For
+example, <strong>10 5 0 5 3</strong> retains three percentage points of
+extra border on each cropped edge. If a corner is clipped, keep the
+entire image and recapture it. Undo the last assembly change to restore
+a cropped or replaced image.</p>
 <p>Choose <strong>Page &gt; Card sides &gt; Export pair as PDF</strong>
 to export just its front followed by its back. A single assigned side
 requires confirmation. It asks the same question as <strong>File &gt;
@@ -3488,7 +3659,7 @@ This command runs locally and sends nothing.</p>
 <h2 id="review-a-card-crop-or-mask-locally">Review a card crop or mask
 locally</h2>
 <p>For an off-center front that you know is upside down, select
-<strong>Page &gt; Rotate &gt; Rotate 180 degrees</strong>, then
+<strong>Image &gt; Rotate 180 degrees</strong> (Ctrl+Shift+U), then
 <strong>Page &gt; Card sides &gt; Suggest padded side crop</strong>.
 Scan cannot infer upright text from a rectangular border. If all edges
 are detected, the crop dialog reports left, top, right and bottom insets

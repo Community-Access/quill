@@ -1,8 +1,10 @@
 """Proofread a page by its doubtful lines (qs.md Part 5, item 7).
 
-F7 and Shift+F7 move to the next and previous line the reading model was unsure
-of, select it in the text and say it with its place in the list; Ctrl+F7 spells
-the word at the cursor, letter by letter. The doubtful lines come from the
+Ctrl+F8 and Ctrl+Shift+F8 move to the next and previous line the reading model
+was unsure of, select it in the text and say it with its place in the list;
+Alt+F8 spells the word at the cursor, letter by letter. They were on F7,
+Shift+F7 and Ctrl+F7 until 2026-12-22, when Scan took the family's spelling
+keys (wv.md Q1; keymap.py says why). The doubtful lines come from the
 reading the page's text came from, so a page read before this existed, or a line
 since corrected beyond recognition, simply has nothing to move to.
 """
@@ -13,6 +15,7 @@ from dataclasses import replace
 import wx
 
 from quill.apps.scan_book import editor_offset
+from quill.apps.scan_spelling import ScanSpelling
 from quill.io.ocr import LOW_CONFIDENCE_THRESHOLD
 from quill.io.scanning.document import ScanBookmark, bookmark_label
 from quill.io.scanning.geometry import reading_line_location, working_geometry
@@ -112,12 +115,16 @@ def word_at(text, index):
     return ""
 
 
-class ScanProofread:
+class ScanProofread(ScanSpelling):
     def proofread_commands(self):
         return [
-            ("next_check", "&Next line to check\tF7", lambda: self.step_check(1)),
-            ("previous_check", "&Previous line to check\tShift+F7", lambda: self.step_check(-1)),
-            ("spell_word", "Spe&ll the word at the cursor\tCtrl+F7", self.spell_at_cursor),
+            ("next_check", "&Next line to check\tCtrl+F8", lambda: self.step_check(1)),
+            (
+                "previous_check",
+                "&Previous line to check\tCtrl+Shift+F8",
+                lambda: self.step_check(-1),
+            ),
+            ("spell_word", "Spe&ll the word at the cursor\tAlt+F8", self.spell_at_cursor),
             ("next_heading", "Next &heading\tF11", lambda: self.step_heading(1)),
             ("previous_heading", "Previous h&eading\tShift+F11", lambda: self.step_heading(-1)),
             ("text_location", "Locate text on page picture", self.locate_text_on_picture),

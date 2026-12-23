@@ -350,10 +350,14 @@ class CastMenuBarMixin(
         help_menu.Append(tutorials_id, self._menu_label("&Tutorials...", "podcasts.tutorials"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_tutorials(), id=tutorials_id)
         help_menu.Append(guide_id, "User Gui&de\tCtrl+Alt+D")
-        # Help > Key Card (#2217). No access letter: every letter of "Key Card"
-        # is already a row's on this menu (GATE-14), so Alt+Shift+/ reaches it.
+        # Help > Key Card (#2217), named "Quick Key Card" here alone: every
+        # letter of "Key Card" is already a row's on this menu (GATE-14), and
+        # the row went letterless until wv.md Q18 (2026-12-22) renamed it for
+        # the free I. "Key Card" stays in the name, so the guide, the card's
+        # own heading and every sibling's row still name the same thing; the
+        # siblings keep "&Key Card" because K is free on their Help menus.
         card_id = wx.NewIdRef()
-        help_menu.Append(card_id, self._menu_label("Key Card", "app.key_card"))
+        help_menu.Append(card_id, self._menu_label("Qu&ick Key Card", "app.key_card"))
         self.frame.Bind(
             wx.EVT_MENU,
             lambda _e: open_shell_key_card(self, "cast", "QUILL Cast"),

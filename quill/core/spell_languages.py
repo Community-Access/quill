@@ -159,3 +159,35 @@ def installable_languages() -> list[str]:
         if component.startswith("spell-")
     ]
     return sorted(lang for lang in out if lang not in installed)
+
+
+#: Reading-model language codes (Tesseract's three letters, Windows OCR's two)
+#: and the spell-check language each one means. QUILL Scan checks a page in the
+#: language it was read in unless somebody has chosen one (wv.md, 2026-12-22).
+_OCR_SPELL_LANGUAGES: dict[str, str] = {
+    "eng": "en_US",
+    "en": "en_US",
+    "fra": "fr_FR",
+    "fre": "fr_FR",
+    "fr": "fr_FR",
+    "spa": "es_ES",
+    "es": "es_ES",
+}
+
+
+def spell_language_for(ocr_language: str) -> str:
+    """The spell-check language for a reading model's language code.
+
+    ``"eng"``, ``"fra+eng"`` (the first is the page's main language),
+    ``"en-GB"`` and ``"en_GB"`` all resolve; a code with no dictionary QUILL
+    knows of falls back to :data:`DEFAULT_LANGUAGE`, which is the language the
+    checker would have used anyway.
+    """
+    first = ocr_language.strip().replace("-", "_").split("+")[0].strip()
+    if first in _LANGUAGE_NAMES:
+        return first
+    base, _sep, region = first.partition("_")
+    tagged = f"{base.lower()}_{region.upper()}"
+    if region and tagged in _LANGUAGE_NAMES:
+        return tagged
+    return _OCR_SPELL_LANGUAGES.get(base.lower(), DEFAULT_LANGUAGE)

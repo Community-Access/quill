@@ -26,13 +26,32 @@ Tab and Shift+Tab move between Get pages from, the scanner selector, the page li
 | Ctrl+Shift+V | Paste a picture as a page, from anywhere. |
 | Ctrl+Shift+O | Add files: choose pictures, PDFs, text/Markdown, QUILL Scan sessions or Kurzweil 1000 documents to add as pages. |
 | Ctrl+Shift+Q | Open the text of every page in QUILL (or QUILL Lite). |
-| F7 | Next line to check: select the next line the model was unsure of. |
-| Shift+F7 | Previous line to check. |
-| Ctrl+F7 | Spell the word at the cursor, or the selection, letter by letter. |
+| F7 | Spelling: review the page's misspellings with suggestions. |
+| Ctrl+F7 or Alt+F7 | Next misspelling. |
+| Ctrl+Shift+F7 | Previous misspelling. |
+| Alt+Shift+F7 | Spelling for this word: suggestions for the word at the cursor. |
+| Alt+Shift+L | Misspelling list: every misspelling on the page. |
+| Ctrl+Alt+F9 | Add the word at the cursor to your dictionary, shared with QUILL. |
+| Ctrl+Alt+F7 | Check spelling as I type, on or off (off at first). |
+| Ctrl+F8 | Next line to check: select the next line the model was unsure of. |
+| Ctrl+Shift+F8 | Previous line to check. |
+| Alt+F8 | Spell the word at the cursor, or the selection, letter by letter. |
 | F8 | Scan the next book page with the Book preset. |
 | F9 | Report status, with the reading model chosen and Copy Text. |
 | F11 | Next heading on the page. |
 | Shift+F11 | Previous heading. |
+| Ctrl+Shift+X | Crop the page's picture: to its content, from estimated margins, or by percentages. |
+| Ctrl+Shift+T | Straighten the page's picture. |
+| Ctrl+Shift+L | Rotate the picture left. |
+| Ctrl+Shift+R | Rotate the picture right. |
+| Ctrl+Shift+U | Rotate the picture 180 degrees. |
+| Ctrl+Shift+H | Flip the picture horizontally (mirror it left to right). |
+| Ctrl+Shift+J | Flip the picture vertically. |
+| Ctrl+Shift+I | Clean up image: grayscale, contrast, brightness, noise, tilt, crop, inversion and black and white. |
+| Ctrl+Shift+K | Split a book spread into two pages. |
+| Ctrl+Shift+F | Replace the page's picture from a file. |
+| Alt+Shift+Z | Undo image change. |
+| Ctrl+Shift+F12 | Revert to the original image, after asking. |
 | Ctrl+Shift+B | Diagnose blank page: why Scan judged a page blank, and what to try. |
 | Shift+F12 | Repeat the last message. |
 | Escape | Stop a scan, recognition, queue or export that is running. |
@@ -63,7 +82,7 @@ Tab and Shift+Tab move between Get pages from, the scanner selector, the page li
 | Shift+F10 or the Applications key | Open the context menu for the focused control. |
 | Alt+F4 | Close QUILL Scan. |
 
-The menus are **File** (Alt+F), **Edit** (Alt+E), **View** (Alt+V), **Scan** (Alt+S), **Page** (Alt+P), **Read** (Alt+R), **Batch** (Alt+B), **AI** (Alt+I) and **Help** (Alt+H). Scan gets paper into the computer and manages scanner profiles; Page acts on the page in front of you, with Rotate, Arrange and Card sides as submenus; Read turns the picture into text and reviews structure; Batch works on many pages at once. Every row has its own underlined letter, and every command without a key of its own is in a menu and in the command palette. A command that cannot run yet stays in its menu and says why when you choose it.
+The menus are **File** (Alt+F), **Edit** (Alt+E), **View** (Alt+V), **Scan** (Alt+S), **Page** (Alt+P), **Image** (Alt+M), **Read** (Alt+R), **Batch** (Alt+B), **AI** (Alt+I) and **Help** (Alt+H). Scan gets paper into the computer and manages scanner profiles; Page acts on the page in front of you, with Arrange (page order only) and Card sides as submenus; Image changes the current page's picture; Read turns the picture into text and reviews structure; Batch works on many pages at once. Every row has its own underlined letter, and every command without a key of its own is in a menu and in the command palette. A command that cannot run yet stays in its menu and says why when you choose it.
 
 In the main window, F6 first reaches **Get pages from** (the arrows choose Flatbed scanner, Camera, Phone over Wi-Fi or Pictures or PDFs on this computer; F5 gets the next page from the one chosen). Alt+C moves to the **Flatbed scanner** list (there only while Flatbed scanner is chosen), Alt+G to the **Pages** list and Alt+T to the **Recognized text**.
 
@@ -120,7 +139,7 @@ After Scan stops unexpectedly, the next launch asks whether to restore unsaved p
 ## Check a page and retry OCR from the keyboard
 
 1. Tab to the page list and select a page with the arrow keys. Press F1 for page-list help. Open **Page > Check this page** to read its dimensions, working rotation and OCR result.
-2. Choose **Page > Rotate**, then **Rotate left**, **Rotate right** or **Rotate 180 degrees**. **Undo rotation** reverses the last change. **Reset orientation** restores the acquired orientation.
+2. Open the **Image** menu (Alt+M) and choose **Rotate left** (Ctrl+Shift+L), **Rotate right** (Ctrl+Shift+R) or **Rotate 180 degrees** (Ctrl+Shift+U). **Undo image change** (Alt+Shift+Z) reverses the last change. **Revert to original image** (Ctrl+Shift+F12) restores the page as scanned, after asking.
 3. Choose **Read this page again**. Escape cancels the pending recognition result. Choose **Use the second reading** to read the result. Choose Yes to replace the selected page’s editor text or No to keep it. The original OCR remains in the session.
 4. Press Ctrl+Shift+S to save the session, including the working orientation and retry result. Ctrl+S exports the current editor text.
 
@@ -294,15 +313,20 @@ queue finishes; Ctrl+O reopens it.
 
 ## Page assembly
 
-Choose **Page > Arrange > Move to position**, select its final page number with the arrows and press Enter. Escape cancels. To add a missing sheet, select the page that should follow it and choose **Page > Arrange > Insert image before this page**. To correct a bad capture, choose **Page > Arrange > Replace working image from file** or select your scanner and choose **Page > Arrange > Rescan this page**. The page keeps its acquired image, original OCR and edited text. Choose **Read this page again** to review fresh OCR separately.
+Choose **Page > Arrange > Move to position**, select its final page number with the arrows and press Enter. Escape cancels. To add a missing sheet, select the page that should follow it and choose **Page > Arrange > Insert image before this page**. To correct a bad capture, choose **Image > Replace image from file** (Ctrl+Shift+F) or select your scanner and choose **Page > Arrange > Rescan this page**. The page keeps its acquired image, original OCR and edited text. Choose **Read this page again** to review fresh OCR separately.
 
-Choose **Page > Arrange > Remove this page** and confirm to take a sheet out of the document. **Page > Arrange > Undo last arrangement** reverses a move, insertion, removal or working-image replacement. Up to 64 assembly changes can be undone during the open session. Save and reopen the session to continue with the same page order, acquired and replacement images, and edited text. Reopening starts a new undo history.
+Choose **Page > Arrange > Remove this page** and confirm to take a sheet out of the document. **Page > Arrange > Undo last arrangement** reverses a move, insertion or removal, and the picture changes that made a new working copy. Up to 64 assembly changes can be undone during the open session. Save and reopen the session to continue with the same page order, acquired and replacement images, and edited text. Reopening starts a new undo history.
 
-**Page > Arrange > Split book spread** splits a spread at the middle and asks
-which page comes first. **Estimate margins** proposes four crop values for review. **Correct
-page image** offers clean-up, contrast, straightening and black-and-white
-choices for the working image. Each can be undone with **Undo last
-arrangement**.
+The page's picture has its own menu, **Image** (Alt+M), and every row in it has a key:
+**Crop** (Ctrl+Shift+X) crops to the content, from estimated margins, or by
+percentages; **Straighten** (Ctrl+Shift+T) corrects tilt in one step; the
+rotations and **Flip horizontal** (Ctrl+Shift+H) and **Flip vertical**
+(Ctrl+Shift+J) turn or mirror it; **Clean up image** (Ctrl+Shift+I) offers
+grayscale, contrast, brightness, noise, tilt, crop, inversion and black and
+white; **Split book spread** (Ctrl+Shift+K) splits a spread at the middle and
+asks which page comes first. **Undo image change** (Alt+Shift+Z) takes back
+the last picture change on this page, and **Revert to original image**
+(Ctrl+Shift+F12) asks, then goes back to the page as scanned and reads it again.
 
 **Scan > Timed flatbed sequence** scans the glass again and again after a delay
 you choose, with a spoken countdown; Escape stops it.

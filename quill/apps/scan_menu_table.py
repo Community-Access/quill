@@ -1,7 +1,7 @@
 """The QUILL Scan menu bar: every menu and its rows, in the order they are read.
 
-Nine menus (qs.md Part 3): File, Edit, View, Scan, Page, Read, Batch, the
-family's AI menu and Help. A row is ``(key, label, handler)``; ``None`` is a
+Ten menus (qs.md Part 3, and wv.md for Image): File, Edit, View, Scan, Page,
+Image, Read, Batch, the family's AI menu and Help. A row is ``(key, label, handler)``; ``None`` is a
 separator; ``Sub(label, rows)`` is a submenu; ``Toggle(key, label, option)`` is a
 checkable row bound to one ``ScanOptions`` switch. ``Beta(row)`` is a row that is in
 its menu only while Show beta features is checked (``show_beta_rows``). The key names the row in
@@ -113,6 +113,10 @@ TOGGLE_SPEECH = {
         "Scan will also list TWAIN drivers. Press F4 to look for them.",
         "Scan will use Windows scanning (WIA) only, and will not start TWAIN drivers.",
     ),
+    "spell_as_you_type": (
+        "Spelling will be checked as you type in the page text.",
+        "Spelling will be checked only when you ask.",
+    ),
     "read_after_scan": (
         "Pages will be read after scanning.",
         "Pages will be kept as pictures only. Shift+F5 scans and reads one page.",
@@ -208,7 +212,16 @@ class ScanMenus:
                     ("exit", "E&xit", self.Close),
                 ],
             ),
-            ("&Edit", [*self.edit_commands(), None, *self.find_commands()]),
+            (
+                "&Edit",
+                [
+                    *self.edit_commands(),
+                    None,
+                    *self.find_commands(),
+                    None,
+                    Sub("&Spelling", self.spelling_rows()),
+                ],
+            ),
             (
                 "&View",
                 [
@@ -369,30 +382,12 @@ class ScanMenus:
                         ],
                     ),
                     None,
-                    Sub(
-                        "&Rotate",
-                        [
-                            ("left", "Rotate &left", lambda: self.turn_page("left")),
-                            ("right", "Rotate &right", lambda: self.turn_page("right")),
-                            ("half", "Rotate &180 degrees", lambda: self.turn_page("half")),
-                            ("undo", "&Undo rotation", lambda: self.turn_page("undo")),
-                            ("reset", "Re&set orientation", lambda: self.turn_page("reset")),
-                        ],
-                    ),
+                    # Page order only. The picture tools moved to Image (wv.md).
                     Sub(
                         "&Arrange",
                         [
                             row("move_page", "&Move to position..."),
                             row("insert_page", "&Insert image before this page..."),
-                            row("replace_page", "Re&place working image from file..."),
-                            row("crop_page", "&Crop by percentages..."),
-                            (
-                                "estimate_margins",
-                                "&Estimate margins...",
-                                self.estimate_page_margins,
-                            ),
-                            row("correct_image", "C&orrect page image..."),
-                            ("split_book", "Split &book spread...", self.split_book_spread),
                             row("rescan_page", "Re&scan this page..."),
                             row("remove_page", "Remo&ve this page..."),
                             row("undo_move", "&Undo last arrangement"),
@@ -414,6 +409,7 @@ class ScanMenus:
                     ),
                 ],
             ),
+            ("I&mage", self.image_menu_rows()),  # Alt+M: the AI menu owns Alt+I
             (
                 "&Read",
                 [
@@ -424,9 +420,9 @@ class ScanMenus:
                     ),
                     ("review", "&Use the second reading...", self.review_retry),
                     None,
-                    row("next_check", "&Next line to check\tF7"),
-                    row("previous_check", "&Previous line to check\tShift+F7"),
-                    row("spell_word", "Spe&ll the word at the cursor\tCtrl+F7"),
+                    row("next_check", "&Next line to check\tCtrl+F8"),
+                    row("previous_check", "&Previous line to check\tCtrl+Shift+F8"),
+                    row("spell_word", "Spe&ll the word at the cursor\tAlt+F8"),
                     row("next_heading", "Next &heading\tF11"),
                     row("previous_heading", "Previous h&eading\tShift+F11"),
                     row("add_bookmark", "Add &bookmark at cursor"),

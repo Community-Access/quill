@@ -325,6 +325,7 @@ New, wx-free, unit-tested:
 | P11 | Data formats: compute `can_roll_back_to` and `min_safe_downgrade` for the new Stable; **warn** if the promotion makes the previous Stable an unsafe target, and print exactly which format moved | 5.2 |
 | P12 | Docs build gates pass for the app's docs (`check_docs_artifacts.py`, GATE-SITE-LINKS) | existing |
 | P13 | Runtime build referenced in `runtime` exists in the release's assets or as a `runtime-<channel>` tag (6.5) | `gh` |
+| P14 | For Stable, Radio and Lite only: the release object sits within 20 of the top of the whole listing, because installed Radio 3.0.x and Lite 1.0-1.1 read only the first 30 (9.2) | `gh api --paginate` |
 
 Actions on success:
 
@@ -745,7 +746,7 @@ Buttons: "Wait for Stable" (the default), "Use the copy from 3 October", Close (
 Installed Radio and Lite read only the first 30 releases.
 
 - **Do not publish each Dev build as a GitHub Release of its own in `Community-Access/quill`.** *(Updated 2026-11-26: the separate `quillville-dev-builds` repository this bullet first chose, and its personal token, are retired.)* Dev builds are files in **one rolling prerelease, tagged `dev-builds`**, which takes a single place on that first page for good; feed URLs point at its files (`quill/tools/dev_release.py`, `scripts/dev_release_finalize.py`).
-- **Cap Betas in the main repo.** When a Beta is superseded, `publish_release.py` *deletes the GitHub release object but keeps the tag* (old Beta bits stay downloadable from the dev-builds repo mirror if needed). A gate (`test_release_page_budget.py`, run by `publish_release.py`) refuses to publish if more than **20** releases are newer than any app's newest Stable on the default listing.
+- **Cap Betas in the main repo.** When a Beta is superseded, `publish_release.py` *deletes the GitHub release object but keeps the tag* (old Beta bits stay downloadable from the dev-builds repo mirror if needed). A gate (`test_release_page_budget.py`, run by `publish_release.py`) refuses to publish if more than **20** releases are newer than Radio's or Lite's newest Stable on the default listing. *(Updated 2026-12-22: only those two apps shipped copies that read one page; every other app's copies read pages of 100, so their newest Stable may sit as deep as 290, inside the 300 the paged reader reaches. The publishing scripts read every page of the listing, and `promote_release.py` refuses (P14) to make a Radio or Lite Beta Stable while its release object sits more than 20 down, because promotion keeps the Beta's place.)*
 - Phase 0 adds `?per_page=100` to every API call in the new builds. That fixes future copies; the cap protects the copies already out there.
 
 ### 9.3 Bridge releases (the first channel-aware versions)

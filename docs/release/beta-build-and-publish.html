@@ -424,9 +424,10 @@ site’s download pages link to specific release files (for example
 testers can use the GitHub prerelease page directly; when a build is
 promoted to Stable, update those links and merge, and the site updates
 itself.</li>
-<li>Watch the page budget: installed Radio 3.0.4 and Lite 1.1.2 read
-only the first 30 releases; <code>publish_release.py</code> refuses
-unsafe publishes and removes older Beta release objects unless you pass
+<li>Watch the page budget: installed Radio 3.0.x and Lite 1.0-1.1 read
+only the first 30 releases (other apps read every page);
+<code>publish_release.py</code> refuses unsafe publishes and removes
+older Beta release objects unless you pass
 <code>--keep-superseded</code>.</li>
 </ol>
 </main>

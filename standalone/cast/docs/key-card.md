@@ -60,7 +60,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Ctrl+,** | Preferences |
 | **F9** | Repeat Last Result |
 | **Ctrl+Alt+D** | User Guide |
-| **Alt+Shift+/** | Key Card |
+| **Alt+Shift+/** | Quick Key Card |
 
 ## More keys
 
