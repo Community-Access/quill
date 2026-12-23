@@ -65,6 +65,20 @@ _CHECKOUT_ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))  # noqa: F8
 if sys.path[:1] != [_CHECKOUT_ROOT]:
     sys.path.insert(0, _CHECKOUT_ROOT)
 
+# urllib3-future's .pth overwrites the real urllib3 package in site-packages at
+# every interpreter start, so on a build machine that has caldav (or niquests)
+# installed, what freezes as "urllib3" is the fork -- and the fork needs jh2 and
+# qh3, which the excludes below keep out. Frozen without them it cannot reach an
+# HTTP/2 server at all; frozen with them it ships undeclared payload (Quill
+# Weather's signed build, 2026-12-23). Neither is a build, so stop here and say
+# how to restore urllib3. check_build_env.py runs the same check before this.
+sys.path.insert(1, os.path.join(_CHECKOUT_ROOT, "scripts"))
+from check_build_env import urllib3_fork_problem  # noqa: E402
+
+_urllib3_fork = urllib3_fork_problem()
+if _urllib3_fork:
+    raise SystemExit(f"quillville-runtime.spec: {_urllib3_fork}")
+
 quill_datas, quill_binaries, quill_hidden = collect_all("quill")
 # No bug-report credential ships in any QuillVille build (2026-09-26; feedback
 # is email-only). collect_all("quill") would sweep a stale, gitignored
@@ -344,6 +358,20 @@ a = Analysis(
         # check_runtime_imports.py exists for.
         "openai",
         "jiter",
+        # The caldav -> niquests -> urllib3-future chain (2026-12-23), listed in
+        # scripts/check_build_env.py URLLIB3_FORK_CHAIN. Quill Weather's signed
+        # build failed the inventory gate on jh2 and qh3, swept from a build
+        # machine that has caldav installed for something else. Nothing under
+        # quill/ imports any of these and pyproject declares none. They are
+        # safe to exclude only because the guard above refuses a build whose
+        # urllib3 is really urllib3-future (which needs jh2 for HTTP/2). The
+        # runtime is shared by every QuillVille app, so this is fixed once here.
+        "caldav",
+        "niquests",
+        "wassima",
+        "urllib3_future",
+        "jh2",
+        "qh3",
         # tomli is deliberately NOT excluded, though the 2026-08-18 probe found
         # it broken too (a mypyc-compiled dist whose hashed runtime module never
         # shipped). PyInstaller's setuptools hook aliases the vendored

@@ -10,15 +10,32 @@ before the build so a drift fails loudly instead.
 
 from __future__ import annotations
 
+import re
+import subprocess
 import tomllib
 from pathlib import Path
 
 import pytest
 
-from scripts.check_build_env import _expand, check, quill_source_problem
+from scripts import check_build_env
+from scripts.check_build_env import (
+    URLLIB3_FORK_CHAIN,
+    _expand,
+    check,
+    is_urllib3_fork,
+    quill_source_problem,
+    urllib3_fork_problem,
+)
 
 _PYPROJECT = Path("pyproject.toml")
 _BUILD_RUNTIME = Path("standalone/runtime/build_runtime.ps1")
+_RUNTIME_SPEC = Path("standalone/runtime/quillville-runtime.spec")
+
+
+@pytest.fixture(autouse=True)
+def _genuine_urllib3(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The check() tests are about pyproject, not about this machine's urllib3."""
+    monkeypatch.setattr(check_build_env, "urllib3_fork_problem", lambda python=None: None)
 
 
 def _optional() -> dict[str, list[str]]:
@@ -155,3 +172,84 @@ def test_the_check_ignores_the_working_directory(
     monkeypatch.setenv("PYTHONPATH", str(other))
     monkeypatch.chdir(built)
     assert quill_source_problem(built, None) is not None
+
+
+# -- the caldav -> niquests -> urllib3-future chain (2026-12-23) ---------------
+# Quill Weather's signed build failed the runtime inventory gate on jh2 and qh3,
+# swept from a build machine with caldav installed. Excluding them is right only
+# while the frozen urllib3 is the real one: urllib3-future's .pth overwrites it,
+# and the fork cannot reach an HTTP/2 server without jh2.
+
+
+def _spec_excludes() -> set[str]:
+    text = _RUNTIME_SPEC.read_text(encoding="utf-8")
+    block = text.split("excludes=[", 1)[1].split("\n    ],", 1)[0]
+    return set(re.findall(r'^\s*"([^"]+)",', block, re.M))
+
+
+def test_the_runtime_spec_excludes_the_whole_undeclared_chain() -> None:
+    missing = set(URLLIB3_FORK_CHAIN) - _spec_excludes()
+    assert not missing, f"quillville-runtime.spec no longer excludes {sorted(missing)}"
+
+
+def test_the_chain_is_not_declared_or_imported_by_quill() -> None:
+    """If something starts needing one of these, declare it and drop the exclude."""
+    pyproject = _PYPROJECT.read_text(encoding="utf-8").lower()
+    for name in URLLIB3_FORK_CHAIN:
+        assert f'"{name.replace("_", "-")}' not in pyproject, name
+    # git grep, not a Python walk of quill/: the walk takes over a minute here.
+    pattern = rf"^\s*(import|from)\s+({'|'.join(URLLIB3_FORK_CHAIN)})\b"
+    found = subprocess.run(
+        ["git", "grep", "-n", "-E", pattern, "--", "quill/*.py"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert found.returncode == 1, found.stdout or found.stderr
+
+
+def test_the_spec_refuses_a_forked_urllib3_before_it_collects_anything() -> None:
+    text = _RUNTIME_SPEC.read_text(encoding="utf-8")
+    collect = text.index('quill_datas, quill_binaries, quill_hidden = collect_all("quill")')
+    guard = text.index("urllib3_fork_problem()")
+    assert guard < collect
+    assert "raise SystemExit" in text[guard:collect]
+
+
+def test_urllib3_future_overwriting_urllib3_is_recognised(tmp_path: Path) -> None:
+    real = tmp_path / "real" / "urllib3"
+    (real / "contrib").mkdir(parents=True)
+    (real / "__init__.py").write_text("", encoding="utf-8")
+    assert not is_urllib3_fork(real)
+    synced = tmp_path / "synced" / "urllib3"
+    synced.mkdir(parents=True)
+    (synced / ".u3f_sync").write_text("__version__ = '2.25.911'", encoding="utf-8")
+    assert is_urllib3_fork(synced)
+    hface = tmp_path / "hface" / "urllib3"
+    (hface / "contrib" / "hface").mkdir(parents=True)
+    assert is_urllib3_fork(hface)
+
+
+def test_a_forked_urllib3_fails_the_preflight_with_the_fix(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import importlib.util
+
+    fake = tmp_path / "urllib3"
+    fake.mkdir()
+    (fake / "__init__.py").write_text("", encoding="utf-8")
+    (fake / ".u3f_sync").write_text("", encoding="utf-8")
+    real_find_spec = importlib.util.find_spec
+
+    def find_spec(name, *args, **kwargs):
+        if name == "urllib3":
+            return importlib.util.spec_from_file_location("urllib3", fake / "__init__.py")
+        return real_find_spec(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib.util, "find_spec", find_spec)
+    problem = urllib3_fork_problem()
+    assert problem is not None
+    assert "urllib3-future" in problem and "URLLIB3_NO_OVERRIDE=1" in problem
+    assert "uninstall" not in problem
+    (fake / ".u3f_sync").unlink()
+    assert urllib3_fork_problem() is None
