@@ -243,13 +243,15 @@ class DocumentSpellingMixin(DocumentSpellingNavigationMixin):
         """
         import time
 
+        from quill.core.spelling.navigation import alert_channels, live_alert_due
+
         word = str(getattr(item, "word", ""))
         start = int(getattr(item, "start", 0))
         policy = self._live_alert_policy()
         key = (word.lower(), start)
         now = time.monotonic()
-        if key == self._last_live_word and (
-            policy.repeat_ms <= 0 or (now - self._last_live_alert_at) * 1000 < policy.repeat_ms
+        if not live_alert_due(
+            self._last_live_word, self._last_live_alert_at, key, now, policy.repeat_ms
         ):
             return  # already said, and not long enough ago to say again
         self._last_live_word = key
@@ -270,10 +272,10 @@ class DocumentSpellingMixin(DocumentSpellingNavigationMixin):
         # the alert apart from a clean document (bad.md S12).
         from quill.core.sound_events import SoundEvent
 
-        has_clip = self._has_sound_for(SoundEvent.SPELLING_ALERT)
-        if policy.sound and has_clip:
+        play, speak = alert_channels(policy, self._has_sound_for(SoundEvent.SPELLING_ALERT))
+        if play:
             self._play_spelling_alert()
-        if policy.speech or (policy.sound and not has_clip):
+        if speak:
             self._announce(message)
 
     #: The keys that move the caret without changing the text. A caret that

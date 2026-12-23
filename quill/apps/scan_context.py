@@ -18,8 +18,10 @@ PAGE = (
     "left",
     "right",
     "half",
-    "undo",
-    "reset",
+    "flip_horizontal",
+    "flip_vertical",
+    "undo_image",
+    "revert_image",
     "retry",
     "rescan_page",
     "review",
@@ -232,7 +234,10 @@ class ScanContext:
 
     def editor_rows(self):
         e = self.frame.editor
+        # A misspelled word's corrections come first, as in both editors (wv.md).
+        spelling = getattr(self.frame, "spelling_context_rows", None)
         return [
+            *(spelling() if spelling is not None else []),
             ("&Undo", e.CanUndo(), lambda: undo_text(e)),
             ("&Redo", can_redo(e), lambda: redo_text(e)),
             ("Cu&t", e.CanCut(), e.Cut),

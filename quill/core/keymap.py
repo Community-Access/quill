@@ -383,17 +383,14 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # stays (rule 2). Same modifiers, one F-key down, so the habit still
     # transfers. Recorded in lite/parity.py DIVERGENCES (rule 11).
     "tools.spelling_announcements": "Ctrl+Alt+Shift+F6",
-    # tools.spell_check_ranked retired 2026-09-16: ranked review is the F7
-    # dialog's own checkbox, so it is one dialog with one key instead of the
-    # same dialog on two (bad.md P0.3). Alt+Shift+F7 is Spelling for This
-    # Word in both editors now, which is where QUILL Lite's has always been
-    # in spirit and where Word puts the word-level check.
-    # Alt+F7 is Add Word to Dictionary in QUILL Lite and was the word-level
-    # check here, so one spelling reflex taught the dictionary and the other
-    # did not, on the same key. Alt+F7 is Next Misspelling in both now -- an
-    # alias, below -- which is what Word means by it, and no habit on it can
-    # change anything. Spelling for This Word takes Alt+Shift+F7 in both
-    # (bad.md 3.6, P0.3).
+    # tools.spell_check_ranked retired 2026-09-16: ranked review is the F7 dialog's own
+    # checkbox, so it is one dialog with one key instead of the same dialog on two (bad.md
+    # P0.3). Alt+Shift+F7 is Spelling for This Word in both editors now, which is where
+    # QUILL Lite's has always been in spirit and where Word puts the word-level check.
+    # Alt+F7 is Add Word to Dictionary in QUILL Lite and was the word-level check here, so one
+    # spelling reflex taught the dictionary and the other did not, on the same key. Alt+F7 is Next
+    # Misspelling in both now -- an alias, below -- which is what Word means by it, and no habit on
+    # it can change anything. Spelling for This Word takes Alt+Shift+F7 in both (bad.md 3.6, P0.3).
     "tools.spell_check_word_at_cursor": "Alt+Shift+F7",
     # Add Word to Dictionary was reachable in QUILL only from the context
     # menu -- a capability with no command and no key. Deliberately OFF the
@@ -403,6 +400,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.next_misspelling": "Ctrl+F7",
     "tools.previous_misspelling": "Ctrl+Shift+F7",
     "tools.misspelling_list": "Alt+Shift+L",
+    # QUILL Scan took this whole spelling row on 2026-12-22 (wv.md Q1, rules 1 and 2); its own
+    # proofreading moved off F7 to Ctrl+F8, Ctrl+Shift+F8 and Alt+F8, because F8 is Scan's
+    # "next book page" -- Scan's keys (rule 7), and scan_proofread.py says the rest.
     # --- Commands QUILL had and left keyless, on QUILL Lite's chords ----------
     #
     # Rule 8 of bad.md: every registered editor command has a key or a written

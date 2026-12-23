@@ -24,12 +24,7 @@ from quill.io.scanning.models import RAPIDOCR_V6_ID, TESSERACT_ID, WINDOWS_ID, e
 from quill.io.scanning.page_quality import same_sheet
 from quill.io.scanning.recognition import Preferences, RecognitionError, available_engines
 from quill.io.scanning.scanner_profiles import task_reading
-from quill.io.scanning.smart_read import (
-    find_upright,
-    outcome_sentence,
-    read_best,
-    turned_sentence,
-)
+from quill.io.scanning.smart_read import find_upright, outcome_sentence, read_best, turned_sentence
 from quill.io.scanning.summary import (
     HANDWRITING_SENTENCE,
     may_be_handwriting,
@@ -289,9 +284,10 @@ class ScanReading:
         self.unsaved = True
         self.finish("Table review saved with page text and source locations.")
 
-    def recognize_page(self, record, retry=False, book=False, model=None):
+    def recognize_page(self, record, retry=False, book=False, model=None, lead=""):
         """Read *record*; with *model*, once with that reading model (the context
-        menu's Read this page again with), leaving the chosen model unchanged."""
+        menu's Read this page again with), leaving the chosen model unchanged.
+        *lead* (an outcome) starts the same announcement, so it is not cut off."""
         self.busy = True
         stop = self.ocr_cancel = Event()
         prefs, turns, options = self.ocr, record.turns, self.options
@@ -300,7 +296,8 @@ class ScanReading:
             prefs = replace(prefs, engine=model)
         number = next(i for i, p in enumerate(self.pages, 1) if p is record)
         self.say(
-            ("Page stored. Safe to turn the book page. " if book else "")
+            lead
+            + ("Page stored. Safe to turn the book page. " if book else "")
             + f"Reading page {number} with {engine_label(prefs.engine)}. Escape cancels."
         )
         # A retry is the person asking for one model's reading: give exactly that.

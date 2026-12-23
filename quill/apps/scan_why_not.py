@@ -74,13 +74,13 @@ CONDITIONS: dict[str, tuple[Callable[[Any], bool], Callable[[Any], str]]] = {
         lambda w: bool(getattr(w.current, "corrected", "")),
         _message("This page has no text yet. Read it again, or type in the text box."),
     ),
-    "rotated": (
-        lambda w: bool(w.current and w.current.history),
-        _message("This page has not been rotated, so there is nothing to undo."),
+    "image_history": (
+        lambda w: bool(w.current and w.image_change_to_undo(w.current)),
+        _message("This page's picture has not changed, so there is nothing to undo."),
     ),
-    "turned": (
-        lambda w: bool(w.current and w.current.turns),
-        _message("This page is already the way it was scanned."),
+    "image_changed": (
+        lambda w: bool(w.current and (w.current.replacement is not None or w.current.turns)),
+        _message("This page already shows the image as scanned."),
     ),
     "retry_text": (
         lambda w: bool(w.current and w.current.candidate is not None),
@@ -239,8 +239,6 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "left": ("page",),
     "right": ("page",),
     "half": ("page",),
-    "undo": ("page", "rotated"),
-    "reset": ("page", "turned"),
     "review": ("page", "retry_text"),
     "retry": ("page",),
     "next_check": ("page",),
@@ -257,6 +255,15 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "open_quill": ("page",),
     "previous_check": ("page",),
     "spell_word": ("page",),
+    # Edit > Spelling: each says itself when the page has no text yet.
+    "spelling": ("page",),
+    "next_misspelling": ("page",),
+    "previous_misspelling": ("page",),
+    "spelling_word": ("page",),
+    "misspelling_list": ("page",),
+    "add_word": ("page",),
+    "spell_toggle": (),
+    "spelling_language": (),
     "raw": (),
     "timed_scan": (),  # the timed scan handler explains its own prerequisites
     "book_toggle": (),
@@ -279,7 +286,12 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "crop_page": ("page",),
     "correct_image": ("page",),
     "split_book": ("page",),
-    "estimate_margins": ("page",),
+    # Image
+    "straighten": ("page",),
+    "flip_horizontal": ("page",),
+    "flip_vertical": ("page",),
+    "undo_image": ("page", "image_history"),
+    "revert_image": ("page", "image_changed"),
     "rescan_page": ("page", "scanner"),
     "remove_page": ("page",),
     "undo_move": ("move_history",),

@@ -6,7 +6,7 @@
 
 QUILL Scan scans and photographs pages and reads them aloud.
 
-These are the 24 keys you will use most, grouped by task. Every key here
+These are the 31 keys you will use most, grouped by task. Every key here
 is a default: if you change a key in the app, the app's menus show your own.
 Press F1 on any control to hear what it does, and Alt to reach the menus.
 
@@ -26,8 +26,10 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | Key | Action |
 | --- | --- |
 | **Ctrl+E** | Focus page text |
-| **F7** | Next line to check |
-| **Shift+F7** | Previous line to check |
+| **F7** | Spelling |
+| **Ctrl+F7** | Next misspelling |
+| **Ctrl+F8** | Next line to check |
+| **Ctrl+Shift+F8** | Previous line to check |
 | **F11** | Next heading |
 | **Shift+F11** | Previous heading |
 | **Ctrl+F** | Find in all pages |
@@ -41,6 +43,16 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Ctrl+D** | Describe this page |
 | **F6** | Next area |
 | **Shift+F6** | Previous area |
+
+## Image
+
+| Key | Action |
+| --- | --- |
+| **Ctrl+Shift+X** | Crop |
+| **Ctrl+Shift+T** | Straighten |
+| **Ctrl+Shift+R** | Rotate right |
+| **Ctrl+Shift+I** | Clean up image |
+| **Alt+Shift+Z** | Undo image change |
 
 ## Sessions
 

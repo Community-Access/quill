@@ -167,6 +167,7 @@ def test_the_ai_menu_is_in_the_family_shape_before_help(window):
         "&View",
         "&Scan",
         "&Page",
+        "I&mage",
         "&Read",
         "&Batch",
         "A&I",

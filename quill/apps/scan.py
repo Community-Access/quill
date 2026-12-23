@@ -263,16 +263,12 @@ class ScanWindow(
             "diagnose_blank": not self.busy and self.blank_target() is not None,
             "ocr": not self.busy,
             **dict.fromkeys(
-                ("check", "left", "right", "half", "share", "working", "retry"),
+                ("check", "share", "working", "retry"),
                 self.current is not None and not self.busy,
             ),
-            "split_book": self.current is not None and not self.busy,
             "mail_review": self.current is not None and not self.busy,
             "page_metadata": self.current is not None and not self.busy,
             "review_table": self.current is not None and not self.busy,
-            "estimate_margins": self.current is not None and not self.busy,
-            "undo": bool(self.current and self.current.history) and not self.busy,
-            "reset": bool(self.current and self.current.turns) and not self.busy,
             "review": self.current is not None
             and self.current.candidate is not None
             and not self.busy,

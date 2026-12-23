@@ -279,6 +279,7 @@ def test_edit_sits_between_file_and_view_and_every_row_has_a_key_route(window):
         "Find next",
         "Find previous",
         "Return from document match",
+        "Spelling",
     ]
     keys = [access_key(label) for label in labels]
     assert all(keys) and len(keys) == len(set(keys))

@@ -78,9 +78,13 @@ def test_scanner_sentence_depends_on_whether_any_were_found():
 
 
 def test_page_specific_reasons():
-    window = stand(current=page(), pages=[page()])
-    assert "not been rotated" in why_not.reason(window, "undo")
-    assert "already the way it was scanned" in why_not.reason(window, "reset")
+    window = stand(
+        current=page(replacement=None, image_undo=None, page_id="p"),
+        pages=[page()],
+        image_change_to_undo=lambda current: bool(current.history or current.image_undo),
+    )
+    assert "nothing to undo" in why_not.reason(window, "undo_image")
+    assert "already shows the image as scanned" in why_not.reason(window, "revert_image")
     assert "Read this page again" in why_not.reason(window, "review")
     assert "nowhere to move" in why_not.reason(window, "move_page")
 

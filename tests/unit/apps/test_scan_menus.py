@@ -1,4 +1,4 @@
-"""QUILL Scan's nine menus (qs.md Part 3): their order, access keys and the reading toggle.
+"""QUILL Scan's ten menus (qs.md Part 3): their order, access keys and the reading toggle.
 
 The real Scan menu bar on a window that owns no scanner. Every row must carry an
 access key no other row in its menu uses, because a duplicate makes Windows cycle
@@ -61,13 +61,14 @@ def titles(window):
     return [bar.GetMenuLabel(index) for index in range(bar.GetMenuCount())]
 
 
-def test_nine_menus_in_order_each_with_its_own_letter(window):
+def test_ten_menus_in_order_each_with_its_own_letter(window):
     assert titles(window) == [
         "&File",
         "&Edit",
         "&View",
         "&Scan",
         "&Page",
+        "I&mage",
         "&Read",
         "&Batch",
         "A&I",
@@ -83,7 +84,9 @@ def test_every_enabled_page_and_table_state_has_a_registered_command(window):
         "mail_review",
         "page_metadata",
         "review_table",
-        "estimate_margins",
+        "crop_page",
+        "undo_image",
+        "revert_image",
     } <= window.commands.keys()
 
 
@@ -243,3 +246,41 @@ def test_options_survive_a_bad_field(tmp_path):
     assert loaded.second_model is False
     path.write_text("not json", encoding="utf-8")
     assert ScanOptions.load(path) == ScanOptions()
+
+
+def _chords(menu, found, path=""):
+    for item in menu.GetMenuItems():
+        if item.IsSeparator():
+            continue
+        label = item.GetItemLabel()
+        sub = item.GetSubMenu()
+        if sub is not None:
+            _chords(sub, found, f"{path}{label} > ")
+        elif "\t" in label:
+            chord = "+".join(sorted(label.split("\t", 1)[1].lower().split("+")))
+            found.setdefault(chord, []).append(path + label)
+
+
+def test_no_chord_is_claimed_twice_in_the_menu_bar(window):
+    """A key on two rows means one of them silently never fires (wv.md Q2)."""
+    bar = window.GetMenuBar()
+    found = {}
+    for index in range(bar.GetMenuCount()):
+        _chords(bar.GetMenu(index), found)
+    twice = {chord: rows for chord, rows in found.items() if len(rows) > 1}
+    assert not twice, twice
+
+
+def test_image_menu_rows_each_have_a_key_and_spelling_takes_f7(window):
+    bar = window.GetMenuBar()
+    image = bar.GetMenu(bar.FindMenu("Image"))
+    rows = [item for item in image.GetMenuItems() if not item.IsSeparator()]
+    assert len(rows) == 12
+    assert all("\t" in item.GetItemLabel() for item in rows)
+    assert window.commands["spelling"].GetItemLabel().endswith("\tF7")
+    assert window.commands["next_check"].GetItemLabel().endswith("\tCtrl+F8")
+    assert window.commands["previous_check"].GetItemLabel().endswith("\tCtrl+Shift+F8")
+    assert window.commands["spell_word"].GetItemLabel().endswith("\tAlt+F8")
+    page = bar.GetMenu(bar.FindMenu("Page"))
+    labels = [item.GetItemLabelText() for item in page.GetMenuItems()]
+    assert "Rotate" not in labels  # the Image menu is the only home (wv.md Q5)
