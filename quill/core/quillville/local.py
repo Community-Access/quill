@@ -4,9 +4,12 @@
 
 1. **The Windows Uninstall key** whose ``DisplayName`` is the app's
    ``uninstall_display_name`` (each installer writes ``<AppName> <version>``,
-   so ``Quill Radio 3.0.4`` matches ``Quill Radio``), HKCU then HKLM, the
+   so ``Quill Radio 3.0.4`` matches ``Quill Radio``; Inno Setup's own default,
+   ``<AppName> version <version>``, matches too), HKCU then HKLM, the
    64-bit view then the 32-bit one: its ``InstallLocation``,
-   ``DisplayVersion`` and ``UninstallString``.
+   ``DisplayVersion`` and ``UninstallString``. An app whose catalogue row
+   names its ``uninstall_key`` (``{<AppId>}_is1``: an app released from its
+   own repository) is found by that key first, whatever it is called.
 2. **The shared runtime's registrations** (:mod:`quill.core.runtime_refs`):
    an app registered there whose Uninstall key carries another name is found
    by looking for its launcher in every registered install folder, as
@@ -42,6 +45,7 @@ __all__ = [
     "UninstallEntry",
     "default_environment",
     "display_name_matches",
+    "hashed_mutex_name",
     "find_launcher",
     "portable_home",
     "portable_homes",
@@ -66,6 +70,13 @@ _MUTEX_PREFIXES: dict[str, str] = {
     "studio": "quill-audio-studio",  # quill/apps/studio.py
 }
 
+#: Apps whose ``wx.SingleInstanceChecker`` is named ``<prefix>-<hash>``, the
+#: hash being the first 20 hex digits of the SHA-256 of the user name
+#: (Perspective Meetings' ``single_instance.py``, in its own repository).
+_HASHED_MUTEX_PREFIXES: dict[str, str] = {
+    "perspectivemeetings": "PerspectiveMeetings",
+}
+
 _UNINSTALL_SUBKEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
 
 
@@ -81,6 +92,8 @@ class UninstallEntry:
     hive: str = ""
     #: ``64`` or ``32``.
     view: str = ""
+    #: The Uninstall subkey's own name (Inno Setup's ``{<AppId>}_is1``).
+    key_name: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,6 +161,8 @@ class LocalEnvironment:
     edition_choices: Mapping[str, bool] = field(default_factory=dict)
     probe_slot: Callable[[str], bool | None] = _unknown
     probe_mutex: Callable[[str], bool | None] = _unknown
+    #: :data:`_HASHED_MUTEX_PREFIXES`'s guard, by prefix.
+    probe_hashed_mutex: Callable[[str], bool | None] = _unknown
     is_file: Callable[[Path], bool] = _false
     is_dir: Callable[[Path], bool] = _false
     read_version_marker: Callable[[Path], str] = _no_marker
@@ -209,6 +224,7 @@ def read_uninstall_entries() -> list[UninstallEntry]:
                             uninstall_string=values["UninstallString"],
                             hive=hive_name,
                             view=view_name,
+                            key_name=name,
                         )
                     )
     return entries
@@ -252,6 +268,23 @@ def _windows_user_name() -> str:
 
 def _probe_mutex(prefix: str) -> bool | None:
     """Whether the named mutex ``<prefix>-<user>`` exists, opened and closed again."""
+    return _probe_named_mutex(lambda user: f"{prefix}-{user}")
+
+
+def hashed_mutex_name(prefix: str, user: str) -> str:
+    """``<prefix>-<first 20 hex of sha256(user)>`` (:data:`_HASHED_MUTEX_PREFIXES`)."""
+    import hashlib
+
+    return f"{prefix}-{hashlib.sha256(user.encode('utf-8')).hexdigest()[:20]}"
+
+
+def _probe_hashed_mutex(prefix: str) -> bool | None:
+    """Whether the mutex :func:`hashed_mutex_name` names exists, opened and closed again."""
+    return _probe_named_mutex(lambda user: hashed_mutex_name(prefix, user))
+
+
+def _probe_named_mutex(name_for: Callable[[str], str]) -> bool | None:
+    """Whether the mutex named for this Windows user exists; None = cannot tell."""
     if sys.platform != "win32":
         return None
     try:
@@ -262,7 +295,7 @@ def _probe_mutex(prefix: str) -> bool | None:
             return None
         synchronize = 0x00100000
         kernel32 = ctypes.windll.kernel32
-        handle = kernel32.OpenMutexW(synchronize, False, f"{prefix}-{user}")
+        handle = kernel32.OpenMutexW(synchronize, False, name_for(user))
         if handle:
             kernel32.CloseHandle(handle)
             return True
@@ -300,6 +333,7 @@ def default_environment(data_dir: Path | None = None) -> LocalEnvironment:
         portable=root is not None and detect(root) == PORTABLE,
         probe_slot=_probe_slot,
         probe_mutex=_probe_mutex,
+        probe_hashed_mutex=_probe_hashed_mutex,
         is_file=lambda path: path.is_file(),
         is_dir=lambda path: path.is_dir(),
         read_version_marker=_read_marker,
@@ -331,6 +365,7 @@ def portable_homes(env: LocalEnvironment) -> tuple[Path, ...]:
 def display_name_matches(display_name: str, wanted: str) -> bool:
     """``Quill Radio 3.0.4`` and ``Quill Radio`` match ``Quill Radio``.
 
+    So does ``Quill Radio version 3.0.4``, Inno Setup's default display name.
     ``Quill Radio Pro`` does not: what follows the name must be a version.
     """
     name = display_name.strip().lower()
@@ -339,8 +374,10 @@ def display_name_matches(display_name: str, wanted: str) -> bool:
         return False
     if name == target:
         return True
-    rest = name[len(target) :] if name.startswith(target + " ") else ""
-    return bool(rest) and rest.lstrip()[:1].isdigit()
+    rest = name[len(target) :].lstrip() if name.startswith(target + " ") else ""
+    if rest.startswith("version "):
+        rest = rest[len("version ") :].lstrip()
+    return bool(rest) and rest[:1].isdigit()
 
 
 def find_launcher(app: AppEntry, folder: Path, env: LocalEnvironment) -> Path | None:
@@ -357,6 +394,11 @@ def find_launcher(app: AppEntry, folder: Path, env: LocalEnvironment) -> Path | 
 def _match_entry(app: AppEntry, entries: Iterable[UninstallEntry]) -> UninstallEntry | None:
     names = (app.uninstall_display_name, *LEGACY_DISPLAY_NAMES.get(app.key, ()))
     ordered = sorted(entries, key=lambda entry: (entry.hive != "HKCU", entry.view != "64"))
+    if app.uninstall_key:
+        wanted_key = app.uninstall_key.lower()
+        for entry in ordered:
+            if entry.key_name.lower() == wanted_key:
+                return entry
     for wanted in names:
         for entry in ordered:
             if display_name_matches(entry.display_name, wanted):
@@ -373,6 +415,9 @@ def probe_running(app: AppEntry, env: LocalEnvironment) -> bool | None:
     prefix = _MUTEX_PREFIXES.get(app.key)
     if prefix is not None:
         return env.probe_mutex(prefix)
+    hashed = _HASHED_MUTEX_PREFIXES.get(app.key)
+    if hashed is not None:
+        return env.probe_hashed_mutex(hashed)
     return None
 
 

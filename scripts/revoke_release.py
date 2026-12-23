@@ -39,7 +39,7 @@ from quill.tools import release_feed as rf  # noqa: E402
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--app", required=True, choices=sorted(rf.APPS))
+    parser.add_argument("--app", required=True, choices=sorted(rf.FEED_APPS))
     parser.add_argument("--version", required=True)
     parser.add_argument("--reason", required=True)
     parser.add_argument("--replacement", default="")

@@ -7,7 +7,8 @@
   before the first paint; the network is asked afterwards, on the task
   manager, and the answer lands on the UI thread through ``wx.CallAfter``.
 * **Two calls, and only when allowed.** A check fetches the signed catalogue
-  and the one shared releases listing -- on an explicit Refresh, or in the
+  and the one shared releases listing (and, for an app released from a
+  repository of its own, that repository's) -- on an explicit Refresh, or in the
   background only while Check for Updates Automatically is on. Safe Mode
   makes neither: QuillVille shows what it already knows and says so.
 * **Nothing is a guess.** A catalogue that is refused, or a network that does
@@ -101,6 +102,12 @@ class QuillVilleRefreshMixin:
                 payload = list(services.releases())
             except Exception as exc:  # noqa: BLE001 - offline is an answer, not a crash
                 payload, problem = None, str(exc) or exc.__class__.__name__
+            if payload is not None:
+                from quill.core.quillville.fetch import release_repos
+
+                # Apps released from their own repositories: one listing each,
+                # marked with where it came from (fetch.fetch_external_releases).
+                payload.extend(services.releases_from(release_repos(merge.catalogue.apps)))
             return RefreshOutcome(
                 merge,
                 self._read_computer(merge),
@@ -199,7 +206,7 @@ class QuillVilleRefreshMixin:
         """Rows from what is known now, then the list, the pages and the status bar."""
         from quill.apps.quillville_model import build_rows
         from quill.core.quillville.builtin import current_quillville_version
-        from quill.core.quillville.fetch import index_releases
+        from quill.core.quillville.fetch import index_releases, unread_app_keys
 
         env = getattr(self, "_local_env", None)
         portable = False
@@ -225,6 +232,7 @@ class QuillVilleRefreshMixin:
                         app, self._catalogue.apps, self._payload, portable=own
                     )
         services = self._services  # type: ignore[attr-defined]
+        unread = unread_app_keys(self._catalogue.apps, self._payload)
         self._rows = build_rows(
             self._catalogue,
             self._locals,
@@ -236,6 +244,7 @@ class QuillVilleRefreshMixin:
             dev_build=services.dev_build(),
             source_mode=env is not None and not env.frozen,
             prereleases_for=services.prereleases_for,
+            unread=unread,
         )
         from quill.apps.quillville_model import lost_sign_sentences
 
@@ -245,6 +254,7 @@ class QuillVilleRefreshMixin:
             releases,
             releases_checked=self._releases_checked,
             prereleases_for=services.prereleases_for,
+            unread=unread,
         )
         self._populate_list(select_key=select_key)  # type: ignore[attr-defined]
         self._populate_releases()  # type: ignore[attr-defined]

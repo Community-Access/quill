@@ -39,7 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("expiry")
     for name in ("show", "sign", "refresh", "revoke"):
         p = sub.add_parser(name)
-        p.add_argument("--app", required=True, choices=sorted(rf.APPS))
+        p.add_argument("--app", required=True, choices=sorted(rf.FEED_APPS))
         p.add_argument("--key-file", type=Path)
         if name == "revoke":
             p.add_argument("--version", required=True)
@@ -70,7 +70,9 @@ def run(
         present = {feed.app for feed in feeds}
         expected = set(rf.APPS)
         missing = sorted(expected - present)
-        extra = sorted(present - expected)
+        # An app released from its own repository has a feed once its first
+        # release is listed, not before.
+        extra = sorted(present - expected - set(rf.EXTERNAL_APPS))
         if missing:
             out("Missing product feeds: " + ", ".join(missing))
             failed += 1

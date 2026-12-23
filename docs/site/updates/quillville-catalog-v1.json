@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T10:54:38Z",
+  "generated_at": "2026-12-23T13:04:02Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -477,6 +477,42 @@
       "user_guide_url": "https://community-access.github.io/quill/docs/quillpress-userguide.html",
       "min_quillville": "1.0.0",
       "supports_start_with_windows": false
+    },
+    {
+      "key": "perspectivemeetings",
+      "name": "Perspective Meetings",
+      "asset_prefix": "Perspective-Meetings",
+      "tag_key": "",
+      "lit": false,
+      "missing_signs": [
+        "a download on a signed update feed (its Community-Access/perspective-meetings-windows release, listed by the release-feeds workflow)",
+        "a What's New page for 2.1.0 at docs/site/docs/perspective-meetings/WHATS-NEW.html",
+        "a screen-reader sign-off for 2.1.0"
+      ],
+      "summary": "Keep your meeting links, calendar and reminders in one keyboard-friendly place, and join when you choose.",
+      "description": "Perspective Meetings for Windows, made with Techopolis, keeps the links to your meetings in folders you arrange, with a local calendar by day, week, month or agenda, reminders while it is running, and supported iCloud calendars and contacts. It is released from its own repository, and QuillVille installs, updates and opens it like any other app in the family.",
+      "tasks": [
+        "keep my meeting links",
+        "find a meeting link",
+        "join a meeting",
+        "keep a calendar",
+        "remind me of a meeting",
+        "see my iCloud calendar"
+      ],
+      "category": "Work",
+      "order": 75,
+      "launcher_exe": "Perspective Meetings.exe",
+      "launcher_aliases": [],
+      "portable_dir": "Perspective Meetings",
+      "uninstall_display_name": "Perspective Meetings",
+      "ipc_slot": "",
+      "user_guide_url": "https://community-access.github.io/quill/docs/perspective-meetings/USER-GUIDE.html",
+      "min_quillville": "1.0.0",
+      "module": "",
+      "supports_start_with_windows": false,
+      "release_repo": "Community-Access/perspective-meetings-windows",
+      "asset_pattern": "Perspective-Meetings-{version}-{kind}",
+      "uninstall_key": "{BCB09648-4E72-4267-85E8-06BCE475AB6C}_is1"
     },
     {
       "key": "quillgithub",

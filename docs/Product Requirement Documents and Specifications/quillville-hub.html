@@ -478,6 +478,57 @@ either file disagrees with the tree. Three Stable releases published
 before the paperwork signs existed (Radio 3.0.4, QUILL Lite 1.1.2,
 Weather 3.1.1) are excused that paperwork for that exact version only,
 in a table that may only shrink.</p>
+<h4 id="apps-released-from-a-repository-of-their-own">Apps released from
+a repository of their own</h4>
+<p>An app whose code and releases live outside this repository (the
+first is Perspective Meetings,
+<code>Community-Access/perspective-meetings-windows</code>) is a row of
+<code>EXTERNAL_PRODUCTS</code> in
+<code>quill/core/release_catalog_external.py</code>, never of
+<code>PRODUCTS</code>, so no family build, version or sibling gate looks
+for its source here. The row names its repository, tag prefix
+(<code>v</code>), asset pattern
+(<code>Perspective-Meetings-{version}-{kind}</code>, where kind is
+<code>setup.exe</code> or <code>portable.zip</code>), checksum file
+(<code>SHA256SUMS.txt</code>), the version QUILL has prepared for, its
+installer <code>AppId</code>, and where QUILL hosts its documents
+(<code>docs/site/docs/perspective-meetings/</code>). Its signs are read
+by <code>read_external_signs</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Read from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A door, a signed door</td>
+<td>its own v2 feed, exactly as for a family app (the feed is QUILL’s,
+listed from its repository’s release)</td>
+</tr>
+<tr>
+<td>A house number</td>
+<td>the feed’s tag is <code>v&lt;version&gt;</code>, the version is not
+ahead of the row’s, and every file is named by the asset pattern</td>
+</tr>
+<tr>
+<td>A welcome mat</td>
+<td>the hosted <code>WHATS-NEW.html</code> names the version in a
+heading; the hosted <code>USER-GUIDE.html</code> and
+<code>KEYBOARD-REFERENCE.html</code> exist</td>
+</tr>
+<tr>
+<td>The guest book</td>
+<td><code>docs/qa/signoffs/&lt;app&gt;-&lt;ver&gt;.md</code>, the
+family’s own sheet</td>
+</tr>
+<tr>
+<td>A front gate</td>
+<td>the row’s <code>AppId</code> is a GUID</td>
+</tr>
+</tbody>
+</table>
 <h3 id="42-shape">4.2 Shape</h3>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
@@ -504,14 +555,23 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;ipc_slot&quot;</span><span class="fu">:</span> <span class="st">&quot;radio&quot;</span><span class="fu">,</span></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;user_guide_url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://community-access.github.io/quill/docs/radio-userguide.html&quot;</span><span class="fu">,</span></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;min_quillville&quot;</span><span class="fu">:</span> <span class="st">&quot;1.0.0&quot;</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;news&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-08-quillmas&quot;</span><span class="fu">,</span> <span class="dt">&quot;date&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-08&quot;</span><span class="fu">,</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>     <span class="dt">&quot;summary&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">}</span></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;signature_ed25519&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;base64 over the canonical JSON without this field&gt;&quot;</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;key&quot;</span><span class="fu">:</span> <span class="st">&quot;perspectivemeetings&quot;</span><span class="fu">,</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;release_repo&quot;</span><span class="fu">:</span> <span class="st">&quot;Community-Access/perspective-meetings-windows&quot;</span><span class="fu">,</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;asset_pattern&quot;</span><span class="fu">:</span> <span class="st">&quot;Perspective-Meetings-{version}-{kind}&quot;</span><span class="fu">,</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;uninstall_key&quot;</span><span class="fu">:</span> <span class="st">&quot;{BCB09648-4E72-4267-85E8-06BCE475AB6C}_is1&quot;</span><span class="fu">,</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;launcher_exe&quot;</span><span class="fu">:</span> <span class="st">&quot;Perspective Meetings.exe&quot;</span><span class="fu">,</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;portable_dir&quot;</span><span class="fu">:</span> <span class="st">&quot;Perspective Meetings&quot;</span><span class="fu">,</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;...&quot;</span><span class="fu">:</span> <span class="st">&quot;the other fields as above; module, ipc_slot and tag_key are empty&quot;</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;news&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-08-quillmas&quot;</span><span class="fu">,</span> <span class="dt">&quot;date&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-08&quot;</span><span class="fu">,</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>     <span class="dt">&quot;summary&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">}</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;signature_ed25519&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;base64 over the canonical JSON without this field&gt;&quot;</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <h3 id="43-how-a-copy-of-quillville-decides-what-to-show">4.3 How a copy
 of QuillVille decides what to show</h3>
 <ol type="1">
@@ -547,24 +607,46 @@ separator; <code>asset_prefix</code> is letters, digits and hyphens;
 every URL is <code>https://</code>. A catalogue cannot name a program to
 run, only a file name QuillVille then looks for inside the app’s own
 registered install folder or portable folder.</p>
+<p><code>release_repo</code> must be a repository of the
+<code>Community-Access</code> organisation
+(<code>Community-Access/&lt;name&gt;</code>, no <code>..</code>);
+<code>asset_pattern</code> is letters, digits and hyphens ending
+<code>-{version}-{kind}</code>; <code>uninstall_key</code> is a braced
+GUID followed by <code>_is1</code>. A remote catalogue therefore cannot
+send QuillVille to a repository outside the family, nor make it download
+a file whose name the pattern does not produce, and the download is
+still checked against the listing’s digest and Authenticode before
+anything runs.</p>
 <h2 id="5-what-is-on-this-computer">5. What is on this computer</h2>
 <p>For each app QuillVille resolves, in order:</p>
 <ul>
-<li><strong>Installed copy.</strong> The Windows Uninstall key whose
+<li><strong>Installed copy.</strong> The Windows Uninstall key named
+<code>uninstall_key</code>, when the row has one (an Inno
+<code>AppId</code> key survives a renamed product), else the key whose
 <code>DisplayName</code> matches <code>uninstall_display_name</code>
-(HKCU then HKLM, 64- and 32-bit views): its
-<code>InstallLocation</code>, <code>DisplayVersion</code> and
-<code>UninstallString</code>. Then the shared runtime’s registrations
-(<code>runtime_refs</code>), then a portable sibling folder next to
-QuillVille’s own.</li>
+(Inno’s default <code>&lt;name&gt; version &lt;x&gt;</code> included;
+HKCU then HKLM, 64- and 32-bit views): its <code>InstallLocation</code>,
+<code>DisplayVersion</code> and <code>UninstallString</code>. Then the
+shared runtime’s registrations (<code>runtime_refs</code>), then a
+portable sibling folder next to QuillVille’s own.</li>
 <li><strong>Launcher.</strong> <code>launcher_exe</code> (or an alias)
 inside that folder, and it must exist. From source,
 <code>python -m &lt;module&gt;</code>.</li>
 <li><strong>Running.</strong> Whether the app’s single-instance slot is
-held by a live process – probed without claiming it.</li>
+held by a live process – probed without claiming it. An app released
+from its own repository may name its mutex differently: Perspective
+Meetings holds <code>PerspectiveMeetings-</code> plus the first 20 hex
+digits of the SHA-256 of the user name, which QuillVille opens but never
+creates.</li>
 <li><strong>Available version.</strong> The newest release in the one
 shared repository with an asset for this app and this edition (installer
-or portable), from a single releases listing shared by every row.</li>
+or portable), from a single releases listing shared by every row. An app
+with <code>release_repo</code> is read from that repository’s own
+listing instead (one request per repository, not per row), matching
+exactly the file its <code>asset_pattern</code> names; a repository that
+cannot be read leaves its apps “could not check”, never “not offered”.
+Its portable copy gets the family’s <code>quill-app-version.ini</code>
+written beside it on install, since its own build writes none.</li>
 </ul>
 <p>Each row resolves to one state: <em>Not installed</em>,
 <em>Installed</em>, <em>Update available</em>, <em>Running</em>,
@@ -696,9 +778,10 @@ copied for support.</li>
 <h2 id="11-network">11. Network</h2>
 <p>Three outbound calls, each an entry in the network egress audit: the
 catalogue fetch (GitHub Pages), the releases listing (GitHub API, shared
-with the updater) and the asset download (the updater’s existing path).
-The background check makes the first two only when the setting is on.
-QuillVille listens on nothing.</p>
+with the updater; one more listing per repository an app is released
+from, through the same call site) and the asset download (the updater’s
+existing path). The background check makes the first two only when the
+setting is on. QuillVille listens on nothing.</p>
 <h2 id="12-out-of-scope-for-10">12. Out of scope for 1.0</h2>
 <p>Installing apps on macOS; third-party apps in the catalogue; delta
 updates.</p>

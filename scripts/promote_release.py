@@ -94,7 +94,7 @@ def _docs_gate() -> bool:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--app", required=True, choices=sorted(rf.APPS))
+    parser.add_argument("--app", required=True, choices=sorted(rf.FEED_APPS))
     parser.add_argument("--version", required=True)
     parser.add_argument("--to", required=True, choices=("beta", "stable"))
     parser.add_argument("--dry-run", action="store_true")

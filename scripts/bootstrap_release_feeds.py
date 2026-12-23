@@ -166,6 +166,11 @@ def run(
 ) -> int:
     args = build_parser().parse_args(argv)
     active = [product.key for product in PRODUCTS if product.channels_enabled]
+    # An app released from its own repository is never bootstrapped from the
+    # main listing, but once its feed exists --refresh-all keeps it from expiring.
+    external = [key for key in rf.EXTERNAL_APPS if (rf.feed_dir(root) / f"{key}.json").is_file()]
+    if args.refresh_all:
+        active += external
     selected = active if args.app == "all" else [args.app]
     unknown = sorted(set(selected) - set(active))
     if unknown:

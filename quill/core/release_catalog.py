@@ -10,6 +10,11 @@ Nothing here says whether an app is *released*. That used to be a hand-set
 2026-12-23 (``qv.md``, owner decision Q13) an app is offered in QuillVille when
 its signs are there (:mod:`quill.core.quillville.signs`), and ``wave="held"``
 is the one veto an owner keeps.
+
+An app whose code and releases live in a repository of its own (Perspective
+Meetings) is not a row here: it is an :class:`ExternalProduct` in
+:data:`EXTERNAL_PRODUCTS`, which QuillVille and the signed feed tools read
+beside this list and nothing else does.
 """
 
 from __future__ import annotations
@@ -20,6 +25,14 @@ from importlib import import_module
 from pathlib import Path
 from types import MappingProxyType
 from typing import Literal
+
+from quill.core.release_catalog_external import (
+    EXTERNAL_ASSET_KINDS,
+    EXTERNAL_BY_KEY,
+    EXTERNAL_PRODUCTS,
+    MAIN_REPO,
+    ExternalProduct,
+)
 
 ReleaseWave = Literal["platform", "companion", "later", "held"]
 
@@ -396,6 +409,22 @@ BY_KEY: MappingProxyType[str, ReleaseProduct] = MappingProxyType({
     product.key: product for product in PRODUCTS
 })
 
+
+def feed_enabled(key: str) -> bool:
+    """Whether the signed v2 feed tools may list *key*: a channel-enabled family
+    product, or an external app its owner has not held."""
+    if key in BY_KEY:
+        return BY_KEY[key].channels_enabled
+    external = EXTERNAL_BY_KEY.get(key)
+    return external is not None and external.channels_enabled
+
+
+def release_repo(key: str) -> str:
+    """The repository *key*'s releases are on."""
+    external = EXTERNAL_BY_KEY.get(key)
+    return external.repo if external is not None else MAIN_REPO
+
+
 PLATFORM_VARIANTS = frozenset({"radio-mac", "weather-ios"})
 
 
@@ -478,12 +507,19 @@ def data_dir(key: str) -> Path:
 
 __all__ = [
     "BY_KEY",
+    "EXTERNAL_ASSET_KINDS",
+    "EXTERNAL_BY_KEY",
+    "EXTERNAL_PRODUCTS",
+    "MAIN_REPO",
     "PLATFORM_VARIANTS",
     "PRODUCTS",
+    "ExternalProduct",
     "ReleaseProduct",
     "ReleaseWave",
     "data_dir",
+    "feed_enabled",
     "installed_version",
     "product",
+    "release_repo",
     "version_parts",
 ]

@@ -11,6 +11,10 @@ every field is validated before it is used (section 4.4):
   own installer registered (or its portable folder).
 * ``asset_prefix`` is letters, digits and hyphens; ``key`` is ``[a-z0-9]+``.
 * every URL is ``https://``.
+* ``release_repo``, for an app released from a repository of its own, is a
+  ``Community-Access/<name>`` repository and nothing else; its
+  ``asset_pattern`` is ``<prefix>-{version}-{kind}``, and its
+  ``uninstall_key`` is an Inno Setup ``{<AppId>}_is1``.
 * a ``schema`` this build does not know is refused outright.
 
 **The merge** (section 4.3): a verified remote catalogue wins *field by field*
@@ -107,6 +111,16 @@ class AppEntry:
     module: str = ""
     #: Whether QuillVille offers Start with Windows for this app.
     supports_start_with_windows: bool = False
+    #: The repository an app released from its own repository is released
+    #: from (``Community-Access/perspective-meetings-windows``); "" for every
+    #: app released from QUILL's (:mod:`.fetch`).
+    release_repo: str = ""
+    #: Such an app's download names: ``Perspective-Meetings-{version}-{kind}``,
+    #: ``{kind}`` being ``setup.exe`` or ``portable.zip``.
+    asset_pattern: str = ""
+    #: The Uninstall subkey its installer writes (``{<AppId>}_is1``), found
+    #: before any display name is compared (:mod:`.local`).
+    uninstall_key: str = ""
 
     @property
     def launcher_names(self) -> tuple[str, ...]:
@@ -195,6 +209,10 @@ _VERSION_RE = re.compile(r"^\d+(\.\d+){0,3}([-+.][0-9A-Za-z.+-]{1,40})?$")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _NEWS_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
+#: Only the family's own organisation can be named as a release source.
+_RELEASE_REPO_RE = re.compile(r"^Community-Access/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+_ASSET_PATTERN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,59}-\{version\}-\{kind\}$")
+_UNINSTALL_KEY_RE = re.compile(r"^\{[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\}_is1$")
 _SEPARATORS = ("/", "\\", ":")
 
 #: Longest text each field may carry. Generous for prose, tight for names.
@@ -333,6 +351,17 @@ def validate_app_field(name: str, value: object) -> object:
         return https_url(name, value)
     if name == "min_quillville":
         return _version(name, value)
+    if name in ("release_repo", "asset_pattern", "uninstall_key"):
+        pattern = {
+            "release_repo": _RELEASE_REPO_RE,
+            "asset_pattern": _ASSET_PATTERN_RE,
+            "uninstall_key": _UNINSTALL_KEY_RE,
+        }[name]
+        if not isinstance(value, str) or (
+            value and (".." in value or not pattern.fullmatch(value))
+        ):
+            raise CatalogueError(f"{name} is not one QuillVille can use: {value!r}.")
+        return value
     if name == "module":
         if not isinstance(value, str):
             raise CatalogueError("module must be text.")

@@ -138,6 +138,13 @@ def _spawn(argv: Sequence[str], cwd: Path | None) -> None:
     )
 
 
+def _write_version_marker(folder: Path, version: str) -> None:
+    """Record *version* in a portable folder the way the family's builds do."""
+    from quill.core.app_version import MARKER_NAME
+
+    (folder / MARKER_NAME).write_text(f"[app]\nversion = {version}\n", encoding="utf-8")
+
+
 def _remove_tree(path: Path) -> None:
     import shutil
 
@@ -153,6 +160,8 @@ class ActionEnvironment:
     run_installer: Callable[[Path], int | None] = _run_installer
     spawn: Callable[[Sequence[str], Path | None], None] = _spawn
     remove_tree: Callable[[Path], None] = _remove_tree
+    #: The family's version marker, for a portable app whose own zip has none.
+    write_version_marker: Callable[[Path, str], None] = _write_version_marker
     unlink: Callable[[Path], None] = lambda path: path.unlink(missing_ok=True)
     #: The portable folder the welcome chose may not exist yet.
     make_dir: Callable[[Path], None] = lambda path: path.mkdir(parents=True, exist_ok=True)
@@ -253,6 +262,8 @@ def install_app(
             env.extract(local_file, target_parent)
             _quietly(env.unlink, local_file)
             folder = target_parent / app.portable_dir
+            if app.release_repo:  # its own build writes no family version marker
+                _quietly(lambda path: env.write_version_marker(path, release.version), folder)
             return ActionResult(
                 True,
                 action,

@@ -94,6 +94,27 @@ Stable releases published before the paperwork signs existed (Radio 3.0.4,
 QUILL Lite 1.1.2, Weather 3.1.1) are excused that paperwork for that exact
 version only, in a table that may only shrink.
 
+#### Apps released from a repository of their own
+
+An app whose code and releases live outside this repository (the first is
+Perspective Meetings, `Community-Access/perspective-meetings-windows`) is a
+row of `EXTERNAL_PRODUCTS` in `quill/core/release_catalog_external.py`, never
+of `PRODUCTS`, so no family build, version or sibling gate looks for its
+source here. The row names its repository, tag prefix (`v`), asset pattern
+(`Perspective-Meetings-{version}-{kind}`, where kind is `setup.exe` or
+`portable.zip`), checksum file (`SHA256SUMS.txt`), the version QUILL has
+prepared for, its installer `AppId`, and where QUILL hosts its documents
+(`docs/site/docs/perspective-meetings/`). Its signs are read by
+`read_external_signs`:
+
+| Sign | Read from |
+|---|---|
+| A door, a signed door | its own v2 feed, exactly as for a family app (the feed is QUILL's, listed from its repository's release) |
+| A house number | the feed's tag is `v<version>`, the version is not ahead of the row's, and every file is named by the asset pattern |
+| A welcome mat | the hosted `WHATS-NEW.html` names the version in a heading; the hosted `USER-GUIDE.html` and `KEYBOARD-REFERENCE.html` exist |
+| The guest book | `docs/qa/signoffs/<app>-<ver>.md`, the family's own sheet |
+| A front gate | the row's `AppId` is a GUID |
+
 ### 4.2 Shape
 
 ```json
@@ -121,6 +142,15 @@ version only, in a table that may only shrink.
       "ipc_slot": "radio",
       "user_guide_url": "https://community-access.github.io/quill/docs/radio-userguide.html",
       "min_quillville": "1.0.0"
+    },
+    {
+      "key": "perspectivemeetings",
+      "release_repo": "Community-Access/perspective-meetings-windows",
+      "asset_pattern": "Perspective-Meetings-{version}-{kind}",
+      "uninstall_key": "{BCB09648-4E72-4267-85E8-06BCE475AB6C}_is1",
+      "launcher_exe": "Perspective Meetings.exe",
+      "portable_dir": "Perspective Meetings",
+      "...": "the other fields as above; module, ipc_slot and tag_key are empty"
     }
   ],
   "news": [
@@ -163,22 +193,41 @@ digits and hyphens; every URL is `https://`. A catalogue cannot name a program
 to run, only a file name QuillVille then looks for inside the app's own
 registered install folder or portable folder.
 
+`release_repo` must be a repository of the `Community-Access` organisation
+(`Community-Access/<name>`, no `..`); `asset_pattern` is letters, digits and
+hyphens ending `-{version}-{kind}`; `uninstall_key` is a braced GUID followed
+by `_is1`. A remote catalogue therefore cannot send QuillVille to a
+repository outside the family, nor make it download a file whose name the
+pattern does not produce, and the download is still checked against the
+listing's digest and Authenticode before anything runs.
+
 ## 5. What is on this computer
 
 For each app QuillVille resolves, in order:
 
-* **Installed copy.** The Windows Uninstall key whose `DisplayName` matches
-  `uninstall_display_name` (HKCU then HKLM, 64- and 32-bit views): its
+* **Installed copy.** The Windows Uninstall key named `uninstall_key`, when the
+  row has one (an Inno `AppId` key survives a renamed product), else the key
+  whose `DisplayName` matches `uninstall_display_name` (Inno's default
+  `<name> version <x>` included; HKCU then HKLM, 64- and 32-bit views): its
   `InstallLocation`, `DisplayVersion` and `UninstallString`. Then the shared
   runtime's registrations (`runtime_refs`), then a portable sibling folder next
   to QuillVille's own.
 * **Launcher.** `launcher_exe` (or an alias) inside that folder, and it must
   exist. From source, `python -m <module>`.
 * **Running.** Whether the app's single-instance slot is held by a live
-  process -- probed without claiming it.
+  process -- probed without claiming it. An app released from its own
+  repository may name its mutex differently: Perspective Meetings holds
+  `PerspectiveMeetings-` plus the first 20 hex digits of the SHA-256 of the
+  user name, which QuillVille opens but never creates.
 * **Available version.** The newest release in the one shared repository with
   an asset for this app and this edition (installer or portable), from a
-  single releases listing shared by every row.
+  single releases listing shared by every row. An app with `release_repo` is
+  read from that repository's own listing instead (one request per
+  repository, not per row), matching exactly the file its `asset_pattern`
+  names; a repository that cannot be read leaves its apps "could not check",
+  never "not offered". Its portable copy gets the family's
+  `quill-app-version.ini` written beside it on install, since its own build
+  writes none.
 
 Each row resolves to one state: *Not installed*, *Installed*, *Update
 available*, *Running*, *Working* (an install or update in progress), or
@@ -257,7 +306,8 @@ list by name, so it doubles as an ordinary search.
 
 Three outbound calls, each an entry in the network egress audit: the catalogue
 fetch (GitHub Pages), the releases listing (GitHub API, shared with the
-updater) and the asset download (the updater's existing path). The background
+updater; one more listing per repository an app is released from, through the
+same call site) and the asset download (the updater's existing path). The background
 check makes the first two only when the setting is on. QuillVille listens on
 nothing.
 

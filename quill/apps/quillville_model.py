@@ -107,12 +107,29 @@ class QuillVilleServices:
     #: None is :func:`fetch.load_catalogue`.
     load: Callable[[RemoteCatalogue | None], MergeResult] | None = None
     releases: Callable[[], list[object]] = _default_releases
+    #: The listings of the repositories apps released from their own are on
+    #: (``AppEntry.release_repo``); None is :func:`fetch.fetch_external_releases`
+    #: when :attr:`releases` is the real listing, and nothing when a caller
+    #: gave its own (that listing is then the whole answer).
+    external_releases: Callable[[Sequence[str]], list[object]] | None = None
     prereleases_for: Callable[[str], bool] = _default_prereleases
     open_url: Callable[[str], bool] = _default_open_url
     dev_build: Callable[[], bool] = _default_dev_build
     now: Callable[[], datetime] = _now
     #: Backup sources; None is every app's real settings (backup.default_sources).
     backup_sources: Sequence[Any] | None = None
+
+    def releases_from(self, repos: Sequence[str]) -> list[object]:
+        """The releases of the apps released from their own repositories. Never raises."""
+        if not repos:
+            return []
+        if self.external_releases is not None:
+            return list(self.external_releases(repos))
+        if self.releases is not _default_releases:
+            return []
+        from quill.core.quillville.fetch import fetch_external_releases
+
+        return fetch_external_releases(repos)
 
     def check_catalogue(self) -> CatalogueCheck:
         if self.check is not None:
@@ -234,6 +251,7 @@ def build_rows(
     dev_build: bool,
     source_mode: bool,
     prereleases_for: Callable[[str], bool],
+    unread: frozenset[str] = frozenset(),
 ) -> list[AppRow]:
     """Every visible app as a row, in catalogue order. Pure.
 
@@ -242,6 +260,9 @@ def build_rows(
     unless it is installed, which keeps working and says in one sentence why
     nothing is offered. A development build lists every house, and a dark one
     says which signs it still lacks -- the family's release checklist.
+
+    *unread* names the apps whose own repository's listing could not be read
+    on this check: they are "not checked", never "nothing published".
     """
     from quill.core.quillville.catalog import needs_newer_quillville, visible_apps
     from quill.core.quillville.signs import lost_sign_sentence
@@ -254,17 +275,18 @@ def build_rows(
         releases = releases_by_key.get(app.key, ())
         prereleases = prereleases_for(app.key)
         latest = latest_release(releases, include_prereleases=prereleases)
+        checked = releases_checked and app.key not in unread
         status = resolve_state(
             app,
             local,
             latest,
             needs_newer_quillville=needs_newer_quillville(app, quillville_version, catalogue),
-            releases_checked=releases_checked,
+            releases_checked=checked,
             working=working.get(app.key, ""),
             source_mode=source_mode,
         )
         dark = ""
-        lost = lost_sign(app, latest, releases_checked=releases_checked)
+        lost = lost_sign(app, latest, releases_checked=checked)
         if lost:
             if not (local.installed or dev_build):
                 continue
@@ -287,6 +309,7 @@ def lost_sign_sentences(
     *,
     releases_checked: bool,
     prereleases_for: Callable[[str], bool],
+    unread: frozenset[str] = frozenset(),
 ) -> list[str]:
     """One sentence for each lit house that lost a sign on this check, listed or not.
 
@@ -302,7 +325,7 @@ def lost_sign_sentences(
         latest = latest_release(
             releases_by_key.get(app.key, ()), include_prereleases=prereleases_for(app.key)
         )
-        lost = lost_sign(app, latest, releases_checked=releases_checked)
+        lost = lost_sign(app, latest, releases_checked=releases_checked and app.key not in unread)
         if lost:
             local = locals_by_key.get(app.key)
             installed = bool(local is not None and local.installed)
