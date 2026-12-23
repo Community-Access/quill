@@ -43,6 +43,14 @@ from quill.platform.windows.text_injector import (
     send_paste_checked,
     send_text_checked,
 )
+from quill.platform.windows.typed_readback import (
+    TYPE_SETTLE_S,
+    Arrival,
+    ReadAround,
+    check_arrival,
+    prefers_clipboard,
+    wait_for_arrival,
+)
 
 __all__ = [
     "SelectionCapture",
@@ -111,6 +119,8 @@ class TextTransaction:
         paste_settle_s: float = _DEFAULT_PASTE_SETTLE_S,
         cancelled: Callable[[], bool] | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        read_around: ReadAround | None = None,
+        type_settle_s: float = TYPE_SETTLE_S,
     ) -> None:
         self._target_probe = target_probe
         self._selection_capture = selection_capture
@@ -126,6 +136,10 @@ class TextTransaction:
         self._paste_settle_s = max(0.0, float(paste_settle_s))
         self._cancelled = cancelled
         self._sleep = sleep
+        #: Reads the text either side of the caret, so typed text is reported
+        #: applied only once it is seen to have arrived as typed (#5122).
+        self._read_around = read_around
+        self._type_settle_s = max(0.0, float(type_settle_s))
 
     def capture_session(
         self,
@@ -385,6 +399,8 @@ class TextTransaction:
                 )
         typing = (session, payload, capability, operation_message, affected)
         caret_steps = caret_from_end + len(trailing_text) if caret_from_end else 0
+        # An editor known to garble fast typing gets the clipboard (#5122).
+        use_clipboard = use_clipboard or prefers_clipboard(session.target)
         if not use_clipboard:
             # The time limit is decided here, before anything is erased (#4714
             # row 44). Once the abbreviation is gone the only safe ending is its
@@ -483,6 +499,11 @@ class TextTransaction:
             # neither pasted nor restored over; the expansion is typed instead.
             return self._type_payload(*typing, caret_steps)
         consumed = self._paste_consumed or self._selection_taken(session, expected_source)
+        settle_s = self._paste_settle_s
+        if consumed is None:
+            # A read-back confirms early, so it can afford the typing settle (#5122).
+            consumed = self._arrival_probe(session.target, payload, caret_steps)
+            settle_s = max(settle_s, self._type_settle_s) if consumed else settle_s
         try:
             injection = self._send_paste()
         except Exception:  # noqa: BLE001
@@ -510,7 +531,7 @@ class TextTransaction:
         # wait until the paste is seen to land (or a bounded settle time passes,
         # which is reported as unconfirmed rather than as success).
         waited = clipboard_transaction.wait_for_paste(
-            consumed, self._cancelled, self._paste_settle_s, self._sleep
+            consumed, self._cancelled, settle_s, self._sleep
         )
         restored = clipboard_transaction.restore()
         if restored.status not in {ClipboardStatus.RESTORED, ClipboardStatus.CHANGED}:
@@ -557,6 +578,7 @@ class TextTransaction:
         caret_steps: int,
     ) -> OperationResult:
         """Type *payload* and move the caret: the end of every erase that landed."""
+        verify = self._arrival_probe(session.target, payload, caret_steps) is not None
         injection = self._send_text(payload)
         if not injection.complete:
             return self._result(
@@ -576,6 +598,24 @@ class TextTransaction:
                     target=session.target,
                     capability=capability,
                 )
+        if verify and self._read_around is not None:
+            arrival = wait_for_arrival(
+                session.target,
+                payload,
+                caret_steps,
+                self._read_around,
+                clock=self._clock,
+                sleep=self._sleep,
+                settle_s=self._type_settle_s,
+            )
+            if arrival is Arrival.MISSING:
+                return self._result(
+                    OperationStatus.NEEDS_REVIEW,
+                    ExternalTextReason.TYPED_UNCONFIRMED,
+                    "The text may not have arrived as typed, so check it.",
+                    target=session.target,
+                    capability=capability,
+                )
         return self._result(
             OperationStatus.APPLIED,
             ExternalTextReason.APPLIED,
@@ -584,6 +624,19 @@ class TextTransaction:
             capability=capability,
             affected_characters=affected,
         )
+
+    def _arrival_probe(
+        self, target: TargetSnapshot, payload: str, caret_steps: int
+    ) -> Callable[[], bool] | None:
+        """A check that *payload* is now around the caret, or None when it cannot tell.
+
+        Asked before sending: text already there (the same words twice) or
+        unreadable means a later read would prove nothing (#5122).
+        """
+        read = self._read_around
+        if read is None or check_arrival(target, payload, caret_steps, read) is not Arrival.MISSING:
+            return None
+        return lambda: check_arrival(target, payload, caret_steps, read) is Arrival.ARRIVED
 
     def _selection_taken(
         self, session: TextSession, expected_source: str | None

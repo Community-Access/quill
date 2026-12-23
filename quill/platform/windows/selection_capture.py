@@ -1,8 +1,10 @@
 """Bounded UI Automation selection capture for external text operations.
 
 The reader asks only the currently focused UIA element for its selection. It
-never selects all, reads a document range, or stores a clipboard history. Any
+never selects all, reads the whole document, or stores a clipboard history. Any
 provider or identity failure returns ``None`` so callers can refuse mutation.
+:func:`read_text_around_caret` reads a bounded stretch either side of the caret,
+only to confirm that typed text arrived as typed (#5122). Nothing is kept.
 
 Windows-only, wx-free.
 """
@@ -13,9 +15,13 @@ from typing import Any
 
 from quill.core.external_text import SelectionSnapshot, TargetSnapshot
 
-__all__ = ["capture_uia_selection"]
+__all__ = ["capture_uia_selection", "read_text_around_caret"]
 
 _UIA_TEXT_PATTERN = 10014
+_ENDPOINT_START = 0
+_ENDPOINT_END = 1
+_UNIT_CHARACTER = 0
+_MAX_AROUND_CHARACTERS = 4096
 _MAX_SELECTION_CHARACTERS = 4096
 
 
@@ -53,6 +59,46 @@ def capture_uia_selection(
             selected_text=selected_text,
             revision=revision,
         )
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def read_text_around_caret(
+    target: TargetSnapshot, before: int, after: int
+) -> tuple[str, str] | None:
+    """Up to *before* characters before the caret and *after* after it, in the
+    focused element of *target*; ``None`` when they cannot be read."""
+    try:
+        import comtypes.client  # noqa: PLC0415 - optional Windows dependency
+
+        uia_module = comtypes.client.GetModule("UIAutomationCore.dll")
+        automation = comtypes.client.CreateObject(
+            "{ff48dba4-60ef-4201-aa87-54103eef594e}",
+            interface=uia_module.IUIAutomation,
+        )
+        element = automation.GetFocusedElement()
+        if not element or not _belongs_to_target(element, target):
+            return None
+        pattern = _text_pattern(element.GetCurrentPattern(_UIA_TEXT_PATTERN), uia_module)
+        if not pattern:
+            return None
+        ranges = pattern.GetSelection()
+        if not ranges or int(ranges.Length) < 1:
+            return None
+        caret = ranges.GetElement(0)
+        if not caret:
+            return None
+        head = caret.Clone()
+        head.MoveEndpointByRange(_ENDPOINT_END, caret, _ENDPOINT_START)
+        head.MoveEndpointByUnit(
+            _ENDPOINT_START, _UNIT_CHARACTER, -min(_MAX_AROUND_CHARACTERS, max(0, before))
+        )
+        tail = caret.Clone()
+        tail.MoveEndpointByRange(_ENDPOINT_START, caret, _ENDPOINT_END)
+        tail.MoveEndpointByUnit(
+            _ENDPOINT_END, _UNIT_CHARACTER, min(_MAX_AROUND_CHARACTERS, max(0, after))
+        )
+        return str(head.GetText(-1)), str(tail.GetText(-1))
     except Exception:  # noqa: BLE001
         return None
 

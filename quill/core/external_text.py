@@ -120,6 +120,9 @@ class ExternalTextReason(StrEnum):
     #: Ctrl+V was sent, but the target was never seen to take it (#4700 / #3467):
     #: the text may or may not be there, so this is never success and never retried.
     PASTE_UNCONFIRMED = "paste_unconfirmed"
+    #: Every key was accepted, but the text read back around the caret is not
+    #: what was typed (#5122): never success, and never typed again.
+    TYPED_UNCONFIRMED = "typed_unconfirmed"
     TIMEOUT = "timeout"
     CANCELLED = "cancelled"
     FAILED = "failed"

@@ -70,6 +70,7 @@ _REASONS: dict[ExternalTextReason, str] = {
     ExternalTextReason.PARTIAL_INJECTION: "Windows took only part of it",
     ExternalTextReason.CLIPBOARD_CHANGED: "the clipboard changed while it was being pasted",
     ExternalTextReason.PASTE_UNCONFIRMED: "Windows did not confirm the paste",
+    ExternalTextReason.TYPED_UNCONFIRMED: "the text may not have arrived as typed",
 }
 
 #: Reasons where going back to the same place and trying again can work: the
@@ -141,6 +142,13 @@ def held_offer(result: OperationResult) -> HeldOffer | None:
             "to put the text on the clipboard.",
             False,
         )
+    if result.reason is ExternalTextReason.TYPED_UNCONFIRMED:
+        # Something landed, maybe garbled: Insert would type it twice (#5122).
+        return HeldOffer(
+            "The text may not have arrived as typed: check that field, and choose "
+            "Copy to put it on the clipboard.",
+            False,
+        )
     if result.reason is ExternalTextReason.PARTIAL_INJECTION:
         return HeldOffer(
             "Only part of the text was typed: check that field, and choose Copy "
@@ -172,6 +180,8 @@ def refusal_sentence(result: OperationResult, *, action: str) -> str:
         return f"Only partly {action}; check the text."
     if result.reason is ExternalTextReason.PASTE_UNCONFIRMED:
         return f"Possibly not {action}: Windows did not confirm the paste; check the text."
+    if result.reason is ExternalTextReason.TYPED_UNCONFIRMED:
+        return f"Possibly not {action} as typed; check the text."
     reason = failure_reason(result)
     if action == "undone" and reason == MOVED_REASON:
         reason = "the focus has moved to another window"
