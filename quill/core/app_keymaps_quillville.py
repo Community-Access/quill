@@ -28,12 +28,17 @@ QUILLVILLE_KEYMAPS: dict[str, str] = {
     "quillville.view_updates": "Ctrl+Shift+3",
     "quillville.view_not_installed": "Ctrl+Shift+4",
     "quillville.refresh": "F5",
+    # The family's status bar (F6 reaches it, in the window's own key handler):
+    # View > Status Bar on QUILL's and QUILL Lite's key (Notepad's View > Status
+    # Bar), and Read Status Bar on QUILL Player's.
+    "quillville.toggle_status_bar": "Alt+Shift+B",
+    "quillville.read_status_bar": "Shift+F6",
     # Alt, not Ctrl: Ctrl+3, Ctrl+4 and Ctrl+8 are the family's AI chords in
     # every app with an AI menu, and an app may give them no other meaning
     # (test_main_frame_hosted_ai.py). Alt+digit is no menu's access key.
     "quillville.page_apps": "Alt+1",
     "quillville.page_whats_new": "Alt+2",
-    "quillville.page_news": "Alt+3",
+    "quillville.page_notifications": "Alt+3",
     "quillville.app_launch": "Ctrl+O",
     "quillville.app_install": "Ctrl+I",
     "quillville.app_update": "Ctrl+U",

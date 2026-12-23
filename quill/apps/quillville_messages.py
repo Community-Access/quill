@@ -16,20 +16,27 @@ where QuillVille acts on them, every time the catalogue is applied:
   QuillVille or showing the window that hasn't been seen, show that
   notification once"). Never from the tray, never over another app. Remind Me
   Later shows it one more time; after that it is seen.
-* **The News page shows only what is for this computer**: messages aimed at
-  an app that is installed here, on its version and channel, whose dates are
-  current.
+* **The Notifications page shows only what is for QuillVille and this
+  computer**: messages tagged ``show_in: ["quillville", ...]``
+  (:mod:`quill.core.quillville.news_schema`; an untagged, older item is legacy
+  and never shown here), aimed at an app that is installed here, on its version
+  and channel, whose dates are current. The same messages are the only ones
+  QuillVille records, toasts or shows in its once-only dialog.
+* **Help > Notifications and Help > Family News open that page** (Jeff,
+  2026-12-23): in QuillVille the page *is* the list of its messages, so there
+  is no second window for them.
 
 QuillVille hears the messages for **every installed app** (plus its own); each
 app's Help > Family News hears only its own.
 
-**How many are new** is said in two places, both from one count
+**How many are new** is said in four places, all from one count
 (:func:`quill.core.quillville.messages.unseen`, over the shared seen list):
-the window title ("QuillVille, 2 new announcements") and the Help >
-Notifications row ("Notifications (2 new)..."). Both follow every change -- a
-catalogue applied, a message read here or in another app -- and neither is
-announced: the screen reader reads a title when the window takes focus, and a
-menu row when it is reached (GATE-13).
+the window title ("QuillVille, 2 new notifications"), the page's tab
+("Notifications (2 new)"), the Help > Notifications row ("Notifications (2
+new)") and the status bar's Notifications cell. All follow every change -- a
+catalogue applied, a message read here or in another app -- and none is
+announced: the screen reader reads a title when the window takes focus, a tab
+or a menu row when it is reached, and a cell when F6 arrives on it (GATE-13).
 """
 
 from __future__ import annotations
@@ -38,6 +45,13 @@ from typing import Any
 
 import wx
 
+from quill.apps.quillville_view import (
+    _PAD,
+    _READ_STYLE,
+    NOTIFICATIONS_PAGE,
+    notifications_tab_label,
+)
+from quill.ui.dpi import dip
 from quill.ui.notification_center import NotificationCenterMixin
 
 __all__ = [
@@ -45,6 +59,7 @@ __all__ = [
     "QuillVilleMessagesMixin",
     "access_index",
     "keep_access_index",
+    "notifications_row_label",
     "window_title",
 ]
 
@@ -52,8 +67,9 @@ __all__ = [
 class QuillVilleMessagesMixin(NotificationCenterMixin):
     """Mixed into ``QuillVilleFrame``. Call :meth:`_init_messages` once.
 
-    Brings the family's Notifications window (Help > Notifications) with it:
-    it is where every message QuillVille records can be found again.
+    Owns the Notifications page. The family's Notifications window comes with
+    the mixin (every app records into the same list), but in QuillVille Help >
+    Notifications opens the page instead.
     """
 
     def _init_messages(self) -> None:
@@ -88,11 +104,15 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         return Audience(base.app_key, base.versions, base.channels, edition)
 
     def _news_for_window(self) -> list[Any]:
-        """The catalogue's messages aimed at this computer, current today."""
+        """The catalogue's messages tagged for QuillVille, aimed here, current today."""
         from quill.core.quillville.messages import for_audience
 
         catalogue = getattr(self, "_catalogue", None)
-        news = list(catalogue.news) if catalogue is not None else []
+        news = [
+            item
+            for item in (catalogue.news if catalogue is not None else ())
+            if item.shown_in("quillville")
+        ]
         try:
             return for_audience(news, self._messages_audience())
         except Exception:  # noqa: BLE001 - a message is never worth a broken page
@@ -217,30 +237,134 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
             self._messages_showing = False
             self._refresh_unseen()
 
+    # -- the Notifications page -------------------------------------------------- #
+
+    def _build_news_page(self, parent: Any) -> Any:
+        page = wx.Panel(parent)
+        root = wx.BoxSizer(wx.VERTICAL)
+        label = wx.StaticText(page, label="&Messages:")
+        self._news_list = wx.ListCtrl(page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
+        self._news_list.SetName("Messages")
+        self._news_list.SetHelpText(
+            "The QUILL family's messages for the apps on this computer, newest first: "
+            "news, and notices or urgent messages, which say so first. Reading one "
+            "takes it off the count on this page's tab. Enter opens its page on the "
+            "QUILL website."
+        )
+        for index, (title, width) in enumerate((("Date", 120), ("Title", 400))):
+            self._news_list.InsertColumn(index, title, width=dip(page, width))
+        self._news_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_news_selected)
+        self._news_list.Bind(wx.EVT_SET_FOCUS, self._on_news_focus)
+        self._news_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self.cmd_open_news())
+        summary_label = wx.StaticText(page, label="&Summary:")
+        self._news_summary = wx.TextCtrl(page, style=_READ_STYLE)
+        self._news_summary.SetName("Summary")
+        self._news_summary.SetHelpText("The selected message, to read with the arrow keys.")
+        self._news_button = wx.Button(page, label="Open in &Browser")
+        self._news_button.SetHelpText(
+            "Opens the whole message on the QUILL website, in your browser."
+        )
+        self._news_button.Bind(wx.EVT_BUTTON, lambda _e: self.cmd_open_news())
+        root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
+        root.Add(self._news_list, 1, wx.EXPAND | wx.ALL, _PAD)
+        root.Add(summary_label, 0, wx.LEFT | wx.RIGHT, _PAD)
+        root.Add(self._news_summary, 1, wx.EXPAND | wx.ALL, _PAD)
+        root.Add(self._news_button, 0, wx.ALL, _PAD)
+        page.SetSizer(root)
+        return page
+
+    def show_notifications(self, *, select_id: str = "") -> None:
+        """Help > Notifications and Help > Family News: the Notifications page.
+
+        On *select_id*'s message when it is there (a toast, a Notifications row
+        elsewhere), else on the row already selected. Arriving in the list reads
+        the selected row, so it is then not new (``_on_news_focus``).
+        """
+        news = getattr(self, "_news_items", [])
+        index = next((i for i, item in enumerate(news) if item.id == select_id), -1)
+        if index >= 0:
+            state = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
+            self._news_list.SetItemState(index, state, state)
+            self._news_list.EnsureVisible(index)
+            self._show_news(index)
+        self.show_page(NOTIFICATIONS_PAGE)  # type: ignore[attr-defined]
+
+    def _populate_news(self) -> None:
+        # Only the messages tagged for QuillVille and aimed at this computer.
+        news = self._news_for_window()
+        self._news_items = news
+        lst = self._news_list
+        lst.DeleteAllItems()
+        from quill.core.quillville.messages import KIND_LABELS
+
+        for index, item in enumerate(news):
+            lst.InsertItem(index, item.date)
+            # The kind leads, so "Urgent" is heard before the title.
+            kind = KIND_LABELS.get(item.kind, "")
+            lst.SetItem(index, 1, f"{kind}: {item.title}" if kind else item.title)
+        if news:
+            lst.SetItemState(0, wx.LIST_STATE_SELECTED, wx.LIST_STATE_SELECTED)
+        self._show_news(0 if news else -1)
+        self._deliver_messages()
+
+    def _show_news(self, index: int) -> None:
+        news = getattr(self, "_news_items", [])
+        if 0 <= index < len(news):
+            from quill.ui.family_news import message_text
+
+            item = news[index]
+            self._set_box(self._news_summary, message_text(item))  # type: ignore[attr-defined]
+            self._news_button.Enable(bool(item.url))
+        else:
+            self._set_box(  # type: ignore[attr-defined]
+                self._news_summary, "There are no messages for the apps on this computer."
+            )
+            self._news_button.Enable(False)
+
+    def _on_news_selected(self, event: Any) -> None:
+        index = self._news_list.GetFirstSelected()
+        self._show_news(index)
+        # Read only when the person moved to it: filling the list selects the
+        # first row too, and that is not reading it.
+        if wx.Window.FindFocus() is self._news_list:
+            self.mark_news_read(index)
+        event.Skip()
+
+    def _on_news_focus(self, event: Any) -> None:
+        # Arriving in the list reads its selected row: that row is read. Marks
+        # only; says nothing (GATE-13 -- the reader reads the row itself).
+        event.Skip()
+        self.mark_news_read(self._news_list.GetFirstSelected())
+
+    def cmd_open_news(self) -> None:
+        news = getattr(self, "_news_items", [])
+        index = self._news_list.GetFirstSelected()
+        if not 0 <= index < len(news) or not news[index].url:
+            self._announce("This message has no page to open.")  # type: ignore[attr-defined]
+            return
+        if not self._services.open_url(news[index].url):  # type: ignore[attr-defined]
+            self._announce(f"Could not open the browser. The page is {news[index].url}")  # type: ignore[attr-defined]
+
     # -- Family News and Notifications ----------------------------------------------- #
 
     def open_family_news(self, *, select_id: str = "") -> None:
-        """Help > Family News: this computer's messages, in the family's window."""
-        from quill.ui.family_news import open_family_news
-
+        """Help > Family News: in QuillVille, the Notifications page."""
         try:
-            open_family_news(
-                self, app_key="quillville", select_id=select_id, items=self._news_for_window()
-            )
+            self.show_notifications(select_id=select_id)
         finally:
             self._refresh_unseen()
 
     def open_notifications(self) -> None:
-        """Help > Notifications; a message opened from it is then not new."""
+        """Help > Notifications: the Notifications page, not a second window."""
         try:
-            super().open_notifications()
+            self.show_notifications()
         finally:
             self._refresh_unseen()
 
     # -- how many are new: the title and the Notifications row --------------------- #
 
     def mark_news_read(self, index: int) -> None:
-        """The News page's row *index* was read: seen everywhere, and the count follows."""
+        """The Notifications page's row *index* was read: seen everywhere, and the count follows."""
         from quill.core.quillville.messages import load_state, mark
 
         news = getattr(self, "_news_items", [])
@@ -261,10 +385,10 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
             return 0
 
     def _refresh_unseen(self) -> None:
-        """Put the count in the title and the Notifications row, if it changed.
+        """Put the count in the title, the tab, the Help row and the status bar.
 
         Silent on purpose (GATE-13): the reader reads the new title itself when
-        the window takes focus, and the row when the Help menu reaches it.
+        the window takes focus, the tab and the row when they are reached.
         """
         count = self._unseen_count()
         if count == getattr(self, "_unseen_shown", None):
@@ -277,16 +401,29 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
                 frame.SetTitle(title)
         except Exception:  # noqa: BLE001 - a frame being destroyed keeps its title
             pass
+        self._relabel_notifications_tab(count)
         self._relabel_notifications_row(count)
+        refresh = getattr(self, "_refresh_status_cells", None)
+        if callable(refresh):
+            refresh()
+
+    def _relabel_notifications_tab(self, count: int) -> None:
+        notebook = getattr(self, "_notebook", None)
+        if notebook is None:
+            return
+        label = notifications_tab_label(count)
+        try:
+            if notebook.GetPageText(NOTIFICATIONS_PAGE) != label:
+                notebook.SetPageText(NOTIFICATIONS_PAGE, label)
+        except Exception:  # noqa: BLE001 - a stale tab is better than a crash
+            pass
 
     def _relabel_notifications_row(self, count: int) -> None:
-        from quill.ui.support_menu import notifications_label
-
         item_id = getattr(self, "_unseen_menu_id", None)
         if item_id is None:
             return
         label = keep_access_index(
-            notifications_label(self, count), getattr(self, "_unseen_menu_access", 0)
+            notifications_row_label(self, count), getattr(self, "_unseen_menu_access", 0)
         )
         try:
             menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
@@ -301,11 +438,20 @@ WINDOW_NAME = "QuillVille"
 
 
 def window_title(count: int) -> str:
-    """QuillVille's title: its name, then how many announcements are new."""
+    """QuillVille's title: its name, then how many notifications are new."""
     if count <= 0:
         return WINDOW_NAME
-    noun = "announcement" if count == 1 else "announcements"
+    noun = "notification" if count == 1 else "notifications"
     return f"{WINDOW_NAME}, {count} new {noun}"
+
+
+def notifications_row_label(host: Any, count: int) -> str:
+    """Help > Notifications: "&Notifications (2 new)", with its key.
+
+    No ellipsis: the row opens a page of this window, not a dialog.
+    """
+    title = f"&Notifications ({count} new)" if count > 0 else "&Notifications"
+    return str(host._menu_label(title, "app.notifications"))
 
 
 def access_index(label: str) -> int:

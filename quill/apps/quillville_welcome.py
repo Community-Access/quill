@@ -8,7 +8,11 @@ and the rules are :mod:`quill.core.quillville.welcome`'s.
 **It says nothing of its own** (GATE-13). Each page's title becomes the
 window's title, and focus moves to the page's first control, so the screen
 reader already says where you are and what is there; announcing the page as
-well would say it twice.
+well would say it twice. The first page's first control is the read-only box
+that says what QuillVille is, and focus is put there again once the window is
+on screen (``wx.CallAfter``): a focus set while it is still being built is
+lost on wxMSW when Windows activates it. Closing it -- Finish, Skip or Escape
+-- puts focus on the app list.
 
 Finish saves the answers into QuillVille's settings, which is what drives
 every download afterwards (:func:`quill.core.quillville.actions.release_edition_portable`
@@ -96,6 +100,7 @@ class WelcomeDialog(wx.Dialog):
         self.SetSize(dip_size(self, 600, 460))
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Skip")
         self.show_page(0)
+        self.Bind(wx.EVT_SHOW, self._on_show)
 
     # -- the pages ------------------------------------------------------------------ #
 
@@ -238,6 +243,18 @@ class WelcomeDialog(wx.Dialog):
         self.Layout()
         self._first[self.index].SetFocus()
 
+    def focus_page(self) -> None:
+        """Focus the shown page's first control (the read-only box on page one)."""
+        try:
+            self._first[self.index].SetFocus()
+        except RuntimeError:  # closed before the deferred call ran
+            pass
+
+    def _on_show(self, event: Any) -> None:
+        event.Skip()
+        if event.IsShown():
+            wx.CallAfter(self.focus_page)
+
     def go(self, delta: int) -> None:
         self.show_page(self.index + delta)
 
@@ -307,6 +324,8 @@ class QuillVilleWelcomeMixin:
             choices = dialog.choices if answer == wx.ID_OK else None
         finally:
             dialog.Destroy()
+            # Back to the window's first control, whichever way it closed.
+            self._settle_focus()  # type: ignore[attr-defined]
         if choices is None:
             if not self._settings.welcome_shown:  # type: ignore[attr-defined]
                 self._settings.welcome_shown = True  # type: ignore[attr-defined]

@@ -1,4 +1,4 @@
-"""QuillVille's window: the Apps, What's New and News pages, and the status bar.
+"""QuillVille's window: the Apps, What's New and Notifications pages.
 
 ``quillville-hub.md`` sections 7 and 8. Stock controls only -- a search box,
 report-mode lists, plain read-only text and buttons -- so every screen reader
@@ -21,6 +21,14 @@ reads them the way it reads any Windows program. Three rules shape it:
 Plain read-only boxes are filled after they are made, never through the
 constructor, so wx builds the plain EDIT control braille displays read
 (``quill/ui/weather/reading_box.py`` has the story).
+
+**Where focus lands.** Every time the window opens -- at launch, after the
+welcome closes, back from the tray -- focus goes to the app list on the Apps
+page (``_focus_initial_control``), deferred with ``wx.CallAfter`` because on
+wxMSW a focus set before the window is active is lost when Windows activates
+it. Nothing is said about it: the reader says where focus went (GATE-13).
+
+The status bar is :mod:`quill.apps.quillville_status`'s.
 """
 
 from __future__ import annotations
@@ -43,7 +51,24 @@ from quill.apps.quillville_model import (
 )
 from quill.ui.dpi import dip
 
-__all__ = ["QuillVilleViewMixin", "PRIMARY_LABELS"]
+__all__ = [
+    "NOTIFICATIONS_PAGE",
+    "PAGE_TITLES",
+    "PRIMARY_LABELS",
+    "QuillVilleViewMixin",
+    "notifications_tab_label",
+]
+
+#: The three pages, in order. The third carries how many messages are new.
+PAGE_TITLES: tuple[str, str, str] = ("Apps", "What's New", "Notifications")
+NOTIFICATIONS_PAGE = 2
+
+
+def notifications_tab_label(count: int) -> str:
+    """The Notifications tab: "Notifications (2 new)", or its bare name."""
+    name = PAGE_TITLES[NOTIFICATIONS_PAGE]
+    return f"{name} ({count} new)" if count > 0 else name
+
 
 _PAD = 8
 #: How long typing must pause before the best match is said (milliseconds).
@@ -62,6 +87,15 @@ PRIMARY_LABELS: dict[str, str] = {
 _READ_STYLE = wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
 
 
+def _is_inside(window: Any, top: Any) -> bool:
+    """Whether *window* is *top* or one of its descendants."""
+    while window is not None:
+        if window is top:
+            return True
+        window = window.GetParent()
+    return False
+
+
 class QuillVilleViewMixin:
     """The pages, the list and the status bar. Mixed into ``QuillVilleFrame``."""
 
@@ -73,13 +107,17 @@ class QuillVilleViewMixin:
     def _build_main_panel(self) -> None:
         frame = self.frame  # type: ignore[attr-defined]
         self._notebook = wx.Notebook(frame)
-        self._notebook.AddPage(self._build_apps_page(self._notebook), "Apps")
-        self._notebook.AddPage(self._build_releases_page(self._notebook), "What's New")
-        self._notebook.AddPage(self._build_news_page(self._notebook), "News")
-        bar = frame.GetStatusBar()
-        bar.SetFieldsCount(4)
-        bar.SetStatusWidths([-3, -2, -2, -2])
+        apps, whats_new, notifications = PAGE_TITLES
+        self._notebook.AddPage(self._build_apps_page(self._notebook), apps)
+        self._notebook.AddPage(self._build_releases_page(self._notebook), whats_new)
+        self._notebook.AddPage(self._build_news_page(self._notebook), notifications)
+        root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(self._notebook, 1, wx.EXPAND)
+        status_panel = self._build_status_row(frame)  # type: ignore[attr-defined]
+        root.Add(status_panel, 0, wx.EXPAND)
+        frame.SetSizer(root)
         frame.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
+        self._focus_settled = False
 
     def _build_apps_page(self, parent: Any) -> Any:
         page = wx.Panel(parent)
@@ -175,49 +213,60 @@ class QuillVilleViewMixin:
         self._release_rows: list[ReleaseRow] = []
         return page
 
-    def _build_news_page(self, parent: Any) -> Any:
-        page = wx.Panel(parent)
-        root = wx.BoxSizer(wx.VERTICAL)
-        label = wx.StaticText(page, label="Announce&ments:")
-        self._news_list = wx.ListCtrl(page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
-        self._news_list.SetName("Announcements")
-        self._news_list.SetHelpText(
-            "The QUILL family's announcements, newest first, such as a new app or a change "
-            "that affects every app."
-        )
-        for index, (title, width) in enumerate((("Date", 120), ("Title", 400))):
-            self._news_list.InsertColumn(index, title, width=dip(page, width))
-        self._news_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_news_selected)
-        self._news_list.Bind(wx.EVT_SET_FOCUS, self._on_news_focus)
-        self._news_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self.cmd_open_news())
-        summary_label = wx.StaticText(page, label="&Summary:")
-        self._news_summary = wx.TextCtrl(page, style=_READ_STYLE)
-        self._news_summary.SetName("Summary")
-        self._news_summary.SetHelpText("The selected announcement, to read with the arrow keys.")
-        self._news_button = wx.Button(page, label="Open in &Browser")
-        self._news_button.SetHelpText(
-            "Opens the whole announcement on the QUILL website, in your browser."
-        )
-        self._news_button.Bind(wx.EVT_BUTTON, lambda _e: self.cmd_open_news())
-        root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self._news_list, 1, wx.EXPAND | wx.ALL, _PAD)
-        root.Add(summary_label, 0, wx.LEFT | wx.RIGHT, _PAD)
-        root.Add(self._news_summary, 1, wx.EXPAND | wx.ALL, _PAD)
-        root.Add(self._news_button, 0, wx.ALL, _PAD)
-        page.SetSizer(root)
-        return page
-
     # -- pages ------------------------------------------------------------------ #
 
     def show_page(self, index: int) -> None:
-        """View > Apps / What's New / News Page: that page, with its list focused."""
+        """View > Apps / What's New / Notifications Page: that page, its list focused."""
+        # A place chosen on purpose: the first activation must not move it back.
+        self._focus_settled = True
         self._notebook.SetSelection(index)
         target = (self._list, self._releases_list, self._news_list)[index]
         target.SetFocus()
 
     def _focus_initial_control(self) -> None:
-        self._notebook.SetSelection(0)
-        self._list.SetFocus()
+        """The first control of the window: the app list, on the Apps page."""
+        self._focus_settled = True
+        try:
+            self._notebook.SetSelection(0)
+            self._list.SetFocus()
+        except RuntimeError:  # the window is being destroyed
+            pass
+
+    def _settle_focus(self) -> None:
+        """Put focus on the first control once the window has been activated.
+
+        ``wx.CallAfter``: on wxMSW a SetFocus made while the window is being
+        shown is undone when Windows activates it and restores its own idea of
+        the focused child (the notebook's tabs, or nothing at all).
+        """
+        wx.CallAfter(self._focus_initial_control)
+
+    def _on_view_activate(self, event: Any) -> None:
+        """The window became active with focus nowhere inside it: the first control.
+
+        The first activation always settles it; later ones only when focus was
+        lost (a dialog closed over nothing, a restore from the tray), so coming
+        back to the window otherwise keeps your place.
+        """
+        event.Skip()
+        if not event.GetActive():
+            return
+        if not getattr(self, "_focus_settled", False):
+            self._settle_focus()
+            return
+        wx.CallAfter(self._refocus_if_lost)
+
+    def _refocus_if_lost(self) -> None:
+        """After an activation has settled: the first control, if focus is nowhere here."""
+        frame = self.frame  # type: ignore[attr-defined]
+        try:
+            if not frame.IsShown() or frame.IsIconized():
+                return
+            focused = wx.Window.FindFocus()
+            if focused is None or not _is_inside(focused, frame):
+                self._focus_initial_control()
+        except RuntimeError:  # the window is being destroyed
+            pass
 
     def _focus_list(self) -> None:
         self._list.SetFocus()
@@ -297,6 +346,7 @@ class QuillVilleViewMixin:
 
     def _on_app_selected(self, event: Any) -> None:
         self._show_selected()
+        self._refresh_status_cells()  # type: ignore[attr-defined]  # the App cell follows
         if not getattr(self, "_selecting", False):
             self._mark_seen(self.selected_row())
         event.Skip()
@@ -370,6 +420,10 @@ class QuillVilleViewMixin:
         if plain and key == wx.WXK_ESCAPE and focused is self._search and self._search.GetValue():
             self._search.SetValue("")
             return
+        if plain and key == wx.WXK_F6:
+            # F6 and only F6 reaches the status bar, as in every family app.
+            self.focus_status_bar()  # type: ignore[attr-defined]
+            return
         event.Skip()
 
     # -- the search --------------------------------------------------------------- #
@@ -439,19 +493,7 @@ class QuillVilleViewMixin:
             now=self._services.now(),  # type: ignore[attr-defined]
         )
 
-    def _refresh_status_cells(self) -> None:
-        bar = self.frame.GetStatusBar()  # type: ignore[attr-defined]
-        if bar is None or bar.GetFieldsCount() < 4:
-            return
-        for index, text in (
-            (1, self.installed_cell()),
-            (2, self.updates_cell()),
-            (3, self.last_checked_cell()),
-        ):
-            if bar.GetStatusText(index) != text:
-                bar.SetStatusText(text, index)
-
-    # -- What's New and News ---------------------------------------------------------------- #
+    # -- What's New and Notifications ---------------------------------------------------- #
 
     def _populate_releases(self) -> None:
         rows = recent_releases(self._rows) if self._releases_checked else []
@@ -477,57 +519,3 @@ class QuillVilleViewMixin:
         if 0 <= index < len(self._release_rows):
             self._set_box(self._release_notes, self._release_rows[index].notes)
         event.Skip()
-
-    def _populate_news(self) -> None:
-        # Only the messages aimed at this computer (quillville_messages.py).
-        news = self._news_for_window()  # type: ignore[attr-defined]
-        self._news_items = news
-        lst = self._news_list
-        lst.DeleteAllItems()
-        from quill.core.quillville.messages import KIND_LABELS
-
-        for index, item in enumerate(news):
-            lst.InsertItem(index, item.date)
-            # The kind leads, so "Urgent" is heard before the title.
-            kind = KIND_LABELS.get(item.kind, "")
-            lst.SetItem(index, 1, f"{kind}: {item.title}" if kind else item.title)
-        if news:
-            lst.SetItemState(0, wx.LIST_STATE_SELECTED, wx.LIST_STATE_SELECTED)
-        self._show_news(0 if news else -1)
-        self._deliver_messages()  # type: ignore[attr-defined]
-
-    def _show_news(self, index: int) -> None:
-        news = getattr(self, "_news_items", [])
-        if 0 <= index < len(news):
-            from quill.ui.family_news import message_text
-
-            item = news[index]
-            self._set_box(self._news_summary, message_text(item))
-            self._news_button.Enable(bool(item.url))
-        else:
-            self._set_box(self._news_summary, "There is no news yet.")
-            self._news_button.Enable(False)
-
-    def _on_news_selected(self, event: Any) -> None:
-        index = self._news_list.GetFirstSelected()
-        self._show_news(index)
-        # Read only when the person moved to it: filling the list selects the
-        # first row too, and that is not reading it.
-        if wx.Window.FindFocus() is self._news_list:
-            self.mark_news_read(index)  # type: ignore[attr-defined]
-        event.Skip()
-
-    def _on_news_focus(self, event: Any) -> None:
-        # Arriving in the list reads its selected row: that row is read. Marks
-        # only; says nothing (GATE-13 -- the reader reads the row itself).
-        event.Skip()
-        self.mark_news_read(self._news_list.GetFirstSelected())  # type: ignore[attr-defined]
-
-    def cmd_open_news(self) -> None:
-        news = getattr(self, "_news_items", [])
-        index = self._news_list.GetFirstSelected()
-        if not 0 <= index < len(news) or not news[index].url:
-            self._announce("This announcement has no page to open.")  # type: ignore[attr-defined]
-            return
-        if not self._services.open_url(news[index].url):  # type: ignore[attr-defined]
-            self._announce(f"Could not open the browser. The page is {news[index].url}")  # type: ignore[attr-defined]

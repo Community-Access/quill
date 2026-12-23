@@ -8,8 +8,12 @@ install, open, update, repair or remove it. The design of record is
 Everything that is not a window is in :mod:`quill.core.quillville` (wx-free,
 strict-typed). The window is this frame and its mixins:
 
-* :mod:`quill.apps.quillville_view` -- the Apps, What's New and News pages,
-  the search, the list's keys and the status bar;
+* :mod:`quill.apps.quillville_view` -- the Apps and What's New pages, the
+  search, the list's keys and where focus lands when the window opens;
+* :mod:`quill.apps.quillville_status` -- the status bar (F6), Read Status Bar
+  and View > Status Bar;
+* :mod:`quill.apps.quillville_messages` -- the Notifications page and the
+  family's messages;
 * :mod:`quill.apps.quillville_refresh` -- the catalogue, the computer and the
   releases, loaded at once and refreshed in the background;
 * :mod:`quill.apps.quillville_actions` -- open, install, update, repair,
@@ -42,6 +46,7 @@ from quill.apps.quillville_menus import build_menu_bar, build_tray_menu
 from quill.apps.quillville_messages import QuillVilleMessagesMixin
 from quill.apps.quillville_model import Filter, QuillVilleServices
 from quill.apps.quillville_refresh import QuillVilleRefreshMixin
+from quill.apps.quillville_status import QuillVilleStatusMixin
 from quill.apps.quillville_tools import QuillVilleToolsMixin
 from quill.apps.quillville_view import QuillVilleViewMixin
 from quill.apps.quillville_welcome import QuillVilleWelcomeMixin
@@ -66,6 +71,7 @@ OPTIONAL_COMPONENTS: tuple[str, ...] = ()
 class QuillVilleFrame(
     AppShellFrame,
     QuillVilleViewMixin,
+    QuillVilleStatusMixin,
     QuillVilleRefreshMixin,
     QuillVilleActionsMixin,
     QuillVilleAppCommandsMixin,
@@ -120,6 +126,9 @@ class QuillVilleFrame(
             self._update_tray_name()
         self.frame.Bind(wx.EVT_CLOSE, self._on_close)
         self.frame.Bind(wx.EVT_ACTIVATE, self._on_activate)
+        # A third handler on the same event (each Skips): focus on the first
+        # control whenever the window is activated with focus nowhere inside.
+        self.frame.Bind(wx.EVT_ACTIVATE, self._on_view_activate)
         self._start_ipc_poll()
         self._start_check_timer()
         if safe_mode:
@@ -291,9 +300,13 @@ def main() -> int:
     if frame._tray_available and "--tray" in sys.argv and "--window" not in sys.argv:
         frame.frame.Hide()
     else:
-        frame.frame.Show()
-        frame.frame.Raise()
-        wx.CallAfter(frame._focus_initial_control)
+        # Shown, in front and focused exactly as a restore from the tray is:
+        # Raise alone is refused when the launcher (a shortcut, a console)
+        # still holds the foreground, and the window then opened behind it
+        # with focus nowhere. The app list, once Windows has activated it.
+        from quill.ui.tray_restore import restore_window
+
+        restore_window(frame.frame, frame._focus_initial_control)
         # The welcome, the first time only (qv.md 1a), over the list it leads to.
         wx.CallAfter(frame.maybe_show_welcome)
     try:

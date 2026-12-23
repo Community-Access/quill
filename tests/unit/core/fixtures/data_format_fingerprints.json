@@ -1535,14 +1535,15 @@
             "portable_folder": "str",
             "app_editions": "dict[str, str]",
             "default_channel": "str",
+            "show_status_bar": "bool",
             "read_only": "bool"
           }
         },
-        "function:quill.core.quillville.settings:save_settings": "sha256:965c0e633f7133ae",
+        "function:quill.core.quillville.settings:save_settings": "sha256:e4947abbe4bc208e",
         "constant:quill.core.quillville.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "show_status_bar added 2026-12-23; load_settings reads every key with a default, so older builds ignore it and newer builds default it to True"
     },
     "radio.favorites": {
       "current": 2,

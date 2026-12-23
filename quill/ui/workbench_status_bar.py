@@ -61,6 +61,7 @@ class WorkbenchStatusBar:
         copy_text: Callable[[str], None],
         show_help: Callable[[StatusCell], None],
         label_limit: int = 0,
+        native_field: int = 0,
     ) -> None:
         import wx
 
@@ -70,6 +71,9 @@ class WorkbenchStatusBar:
         self._copy_text = copy_text
         self._show_help = show_help
         self._label_limit = label_limit
+        #: Which field of the native bar the cells are mirrored into: 0, unless
+        #: the app keeps its last message in field 0 (QuillVille).
+        self._native_field = native_field
         self._inside = False
         self._return_focus: Any = None
         bar = self
@@ -133,7 +137,8 @@ class WorkbenchStatusBar:
                 button.SetLabel(label.replace("&", "&&"))
                 button.SetName(words)
                 spoken.append(words)
-        self._native.SetStatusText(". ".join(spoken))
+        if self._native_field < self._native.GetFieldsCount():
+            self._native.SetStatusText(". ".join(spoken), self._native_field)
         if [cell.key for cell in self.visible_cells()] != before:
             # The row's height can go from nothing to a line of buttons: the
             # window lays out again, or the cells stay squeezed to no height.

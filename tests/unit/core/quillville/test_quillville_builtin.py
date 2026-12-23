@@ -109,6 +109,29 @@ def test_the_launchers_agree_with_the_runtime_table() -> None:
         assert app.module == runtime.module
 
 
+#: The apps QuillVille launched offering, and the version each was offered at:
+#: What's New lists their releases from that version on, and nothing older.
+_WHATS_NEW_FROM = {"weather": "3.2.0", "player": "2.0.0", "perspectivemeetings": "2.1.0"}
+
+
+def test_whats_new_is_tagged_for_the_launch_apps_only() -> None:
+    catalogue = builtin_catalogue()
+    tagged = {app.key: app.whats_new_from for app in catalogue.apps if app.whats_new_from}
+    assert tagged == _WHATS_NEW_FROM
+    # Published in every row, so a remote catalogue can move a floor without a release.
+    rows = builtin_catalogue_json()["apps"]
+    assert all("whats_new_from" in row for row in rows)
+
+
+def test_a_whats_new_floor_must_be_a_version() -> None:
+    from quill.core.quillville.catalog import CatalogueError, validate_app_field
+
+    assert validate_app_field("whats_new_from", "3.2.0") == "3.2.0"
+    assert validate_app_field("whats_new_from", "") == ""
+    with pytest.raises(CatalogueError):
+        validate_app_field("whats_new_from", "soon")
+
+
 def test_news_is_valid_and_newest_first() -> None:
     news = builtin_catalogue().news
     assert news

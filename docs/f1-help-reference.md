@@ -2281,7 +2281,7 @@ Control coverage: 21 audited sites (21 helped).
 
 **Move QuillVille to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
-**QuillVille.** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the family's recent releases, and the News page its announcements.
+**QuillVille.** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the new releases of the apps QuillVille offers, and the Notifications page the family's messages. F6 reaches the status bar.
 
 **Release Channel: QuillVille.** Choose which versions this app offers you: Stable, the one we recommend; Beta, new features a few weeks early; or Dev, work in progress for testers. Arrowing through the choices only explains them -- nothing changes until you choose Switch.
 
@@ -2299,12 +2299,19 @@ Control coverage: 21 audited sites (21 helped).
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
-**Windows titled "QuillVille, ...".** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the family's recent releases, and the News page its announcements.
+**Windows titled "QuillVille, ...".** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the new releases of the apps QuillVille offers, and the Notifications page the family's messages. F6 reaches the status bar.
+
+**Windows titled "Status bar help: ...".** What one cell of the status bar shows, and what Enter does on it. F6 reaches the status bar; Left and Right move between its cells.
 
 **Windows titled "What's New in ...".** The release notes of this app for every version newer than the one on this computer, newest first, to read with the arrow keys. Copy puts them on the clipboard.
 
 ### Every authored control help sentence
 
+#### QuillVilleMessagesMixin (`quill/apps/quillville_messages.py`)
+
+- `self._news_list`: The QUILL family's messages for the apps on this computer, newest first: news, and notices or urgent messages, which say so first. Reading one takes it off the count on this page's tab. Enter opens its page on the QUILL website.
+- `self._news_summary`: The selected message, to read with the arrow keys.
+- `self._news_button`: Opens the whole message on the QUILL website, in your browser.
 #### TextReportDialog (`quill/apps/quillville_tools.py`)
 
 - `self.box`: The whole report, to read with the arrow keys. Copy puts all of it on the clipboard.
@@ -2319,9 +2326,6 @@ Control coverage: 21 audited sites (21 helped).
 - `self._guide_button`: Opens the selected app's user guide in your browser.
 - `self._releases_list`: Recent releases across the whole family, newest first: which app, which version, and when. The notes for the selected release are below.
 - `self._release_notes`: What changed in the selected release, as its authors wrote it. Read it with the arrow keys.
-- `self._news_list`: The QUILL family's announcements, newest first, such as a new app or a change that affects every app.
-- `self._news_summary`: The selected announcement, to read with the arrow keys.
-- `self._news_button`: Opens the whole announcement on the QUILL website, in your browser.
 #### WelcomeDialog (`quill/apps/quillville_welcome.py`)
 
 - `self.back`: Go back to the previous page. Your answers there are kept.

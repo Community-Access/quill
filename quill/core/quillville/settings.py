@@ -24,6 +24,7 @@ Small on purpose (``quillville-hub.md`` section 8):
   Install as Portable, over ``default_edition``.
 * ``default_channel`` -- the welcome's Stable or Beta: ``beta`` puts each app
   QuillVille installs on Beta, unless that app already has a channel of its own.
+* ``show_status_bar`` -- View > Status Bar. **On** by default.
 
 Persisted with the atomic write, stamped with a schema version; a file from a
 newer build is read and never written back (the template is
@@ -71,6 +72,7 @@ class QuillVilleSettings:
     portable_folder: str = ""
     app_editions: dict[str, str] = field(default_factory=dict)
     default_channel: str = "stable"
+    show_status_bar: bool = True
     #: Set when the file came from a newer build: read, never written back.
     read_only: bool = False
 
@@ -124,6 +126,8 @@ def load_settings(data_dir: Path) -> QuillVilleSettings:
         }
     channel = raw.get("default_channel", "stable")
     settings.default_channel = channel if channel in _CHANNELS else "stable"
+    shown_bar = raw.get("show_status_bar", True)
+    settings.show_status_bar = shown_bar if isinstance(shown_bar, bool) else True
     try:
         version = int(raw.get("schema_version", SCHEMA_VERSION) or SCHEMA_VERSION)
     except (TypeError, ValueError):
@@ -157,6 +161,7 @@ def save_settings(data_dir: Path, settings: QuillVilleSettings) -> None:
                 "portable_folder": settings.portable_folder,
                 "app_editions": dict(sorted(settings.app_editions.items())),
                 "default_channel": settings.default_channel,
+                "show_status_bar": settings.show_status_bar,
             },
         ),
     )
