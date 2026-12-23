@@ -286,3 +286,6 @@ platform-report.md
 describe.md
 # The Codex family plan Jeff reviews at the repo root (2026-10-31); a working draft, not a repo document.
 /codex.md
+
+# Local caches written by tools at run time (scan OCR models and the like).
+.cache/
