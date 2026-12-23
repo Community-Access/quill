@@ -78,7 +78,10 @@ class ScanBackground:
         job = queue.claim()
         while job is not None:
             page = next((item for item in self.pages if item.page_id == job.page_id), None)
-            if page is None or page.attempted or page.problem:
+            # A page with a problem is still read while its job has attempts left:
+            # the queue re-offers a failed reading up to MAX_ATTEMPTS times, and
+            # only then keeps it, for Batch, Failed recognition jobs.
+            if page is None or page.attempted:
                 queue.finish(job.id)
                 job = queue.claim()
                 continue

@@ -212,6 +212,17 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
                 8,
             )
             controls = {}
+            # The field the person was last in: the button takes focus when it is
+            # pressed, so FindFocus would always name the button, never the field.
+            last_field = {"name": names[0]}
+
+            def field_focused(event, field):
+                last_field["name"] = field
+                source_status.ChangeValue(
+                    getattr(review, field).source or "No source text was found for this suggestion."
+                )
+                event.Skip()
+
             for name in names:
                 layout.Add(wx.StaticText(dialog, label=labels[name]), 0, wx.LEFT | wx.RIGHT, 8)
                 control = wx.TextCtrl(dialog, value=values[name], name=labels[name])
@@ -228,10 +239,7 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
                 layout.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
                 control.Bind(
                     wx.EVT_SET_FOCUS,
-                    lambda _event, field=name: source_status.ChangeValue(
-                        getattr(review, field).source
-                        or "No source text was found for this suggestion."
-                    ),
+                    lambda event, field=name: field_focused(event, field),
                 )
             # The label is built just before its box so a screen reader names it;
             # the fields above reach the box through their focus handlers.
@@ -244,20 +252,16 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
             layout.Add(source_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
             locate_source = wx.Button(dialog, label="Show source in page text")
             locate_source.SetHelpText(
-                "Close this review and select the focused field's OCR source in the page editor."
+                "Select the OCR source of the field you were last in, in the page text "
+                "behind this review. The review stays open with your changes, and focus "
+                "returns to that field."
             )
             layout.Add(locate_source, 0, wx.ALL, 8)
-            navigate = None
 
             def show_source(_event):
-                nonlocal navigate
-                focused = wx.Window.FindFocus()
-                selected = next(
-                    (name for name, control in controls.items() if control is focused),
-                    "sender",
-                )
-                navigate = getattr(review, selected).source
-                dialog.EndModal(10_000)
+                field = last_field["name"]
+                self.select_mail_source(page, getattr(review, field).source, labels[field])
+                controls[field].SetFocus()
 
             locate_source.Bind(wx.EVT_BUTTON, show_source)
             layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
@@ -267,17 +271,6 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
             dialog.SetSizerAndFit(layout)
             controls["kind"].SetFocus()
             answer = show_modal_dialog(dialog, "Review mail fields")
-            if answer == 10_000 and navigate:
-                found = page.corrected.find(navigate)
-                if found >= 0:
-                    first = editor_offset(self.editor, page.corrected, found)
-                    last = editor_offset(self.editor, page.corrected, found + len(navigate))
-                    self.editor.SetSelection(first, last)
-                    self.editor.SetFocus()
-                    self.say("Mail-field source selected in the page text.")
-                else:
-                    self.say("Mail-field source text is no longer in the edited page.")
-                return
             if answer != wx.ID_OK:
                 return
             saved = review.as_json()
@@ -299,6 +292,27 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
         page.mail_review = saved
         self.unsaved = True
         self.finish("Mail fields reviewed and kept with this page.")
+
+    def select_mail_source(self, page, source, label):
+        """Select *source* in the page text, behind the open review, and say so.
+
+        Only the outcome is said: the screen reader already names the field that
+        focus returns to.
+        """
+        if not source:
+            self.say(f"No source text was found for the {label.lower()} suggestion.")
+            return
+        found = page.corrected.find(source)
+        if found < 0:
+            self.say(f"The {label.lower()} source text is no longer in the edited page.")
+            return
+        first = editor_offset(self.editor, page.corrected, found)
+        last = editor_offset(self.editor, page.corrected, found + len(source))
+        self.editor.SetSelection(first, last)
+        self.say(
+            f"{label} source selected in the page text. It stays selected when you "
+            "close this review."
+        )
 
     def split_book_spread(self):
         page = self.current

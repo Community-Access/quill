@@ -312,7 +312,18 @@ class ScanProfileCommands:
             choice("Colour", key="color", values=("gray", "color", "bw"), selected=profile.color)
             choice("Book split", key="split", values=SPLITS, selected=profile.split)
             choice("Book sides", key="sides", values=SIDES, selected=profile.sides)
-            choice("Recognition task", key="task", values=TASKS, selected=profile.task)
+            choice(
+                "Recognition task",
+                key="task",
+                values=TASKS,
+                selected=profile.task,
+                help_text=(
+                    "What the pages are. Receipt and financial keep lines in order and "
+                    "say a summary first; book and newspaper put two columns in reading "
+                    "order and say no summary; photograph does neither; general follows "
+                    "Scanning options."
+                ),
+            )
             text("Scanner device ID", key="device", value=profile.device)
             text("Scanner source ID", key="source", value=profile.source)
             text("Languages (comma-separated)", key="languages", value=", ".join(profile.languages))
@@ -320,12 +331,6 @@ class ScanProfileCommands:
             text("Document category", key="category", value=profile.category)
             text("Scanner timeout seconds", key="timeout", value=profile.timeout)
             text("Timed countdown seconds", key="countdown", value=profile.countdown)
-            choice(
-                "Original image format",
-                key="original_format",
-                values=("png", "jpeg"),
-                selected=profile.original_format,
-            )
             root.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
             checkbox("duplex", "Use native two-sided scanning", profile.duplex)
             checkbox(
@@ -342,18 +347,33 @@ class ScanProfileCommands:
             checkbox("read", "Read the first completed page", profile.read)
             checkbox("move_cursor", "Move the reading position to new pages", profile.move_cursor)
             checkbox("denoise", "Remove image noise before recognition", profile.denoise)
-            checkbox("tables", "Detect and review tables", profile.tables)
-            checkbox("remove_blank", "Flag and omit blank pages", profile.remove_blank)
+            checkbox(
+                "tables",
+                "Detect and review tables",
+                profile.tables,
+                "After a page is read, say when it holds a table, and note it on the "
+                "page, so Read, Review table can check its cells.",
+            )
+            checkbox(
+                "remove_blank",
+                "Flag and omit blank pages",
+                profile.remove_blank,
+                "When Skip pages that look blank is off, a page that looked blank is "
+                "read anyway; if no text is found it is removed. Undo last arrangement "
+                "brings it back.",
+            )
             checkbox("skip_blank", "Skip pages that look blank", profile.skip_blank)
             checkbox(
                 "searchable_pdf", "Offer a searchable PDF when complete", profile.searchable_pdf
             )
-            root.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
-            apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
             panel.SetSizer(root)
             outer = wx.BoxSizer(wx.VERTICAL)
             outer.Add(panel, 1, wx.EXPAND)
+            # The buttons belong to the dialog, so they go in its own sizer, below the
+            # scrolled fields (wx asserts when a sizer holds another parent's windows).
+            outer.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
             dialog.SetSizer(outer)
+            apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
             dialog.SetMinSize(dialog.FromDIP((700, 620)))
             controls["name"].SetFocus()
             if show_modal_dialog(dialog, f"Edit scanner profile: {profile.name}") != wx.ID_OK:
@@ -388,7 +408,6 @@ class ScanProfileCommands:
                     category=value("category").strip(),
                     timeout=int(value("timeout")),
                     countdown=int(value("countdown")),
-                    original_format=value("original_format"),
                     duplex=checked("duplex"),
                     manual_duplex=checked("manual_duplex"),
                     countdown_sound=checked("countdown_sound"),
@@ -446,7 +465,25 @@ class ScanProfileCommands:
             self.run_feeder_profile(profile)
             return
         recognize = profile.recognize and not profile.wait_to_recognize
+        pages_before = len(self.pages)
         self.scan(recognize, book=profile.kind == "book")
+        if profile.searchable_pdf and self.busy:
+            # Offer a searchable PDF when complete: on the flatbed too, once the
+            # page is stored and read (offer_profile_pdf, from finish).
+            self.profile_pdf_from = pages_before
+
+    def offer_profile_pdf(self) -> None:
+        """Called by ``finish``: offer a flatbed profile's PDF once its work is done."""
+        if getattr(self, "profile_pdf_from", None) is not None and not self.busy:
+            wx.CallAfter(self._offer_profile_pdf_now)
+
+    def _offer_profile_pdf_now(self) -> None:
+        start = getattr(self, "profile_pdf_from", None)
+        if start is None or self.busy or getattr(self, "closed", False):
+            return  # more work began (a book spread's pages being read): its finish offers
+        self.profile_pdf_from = None
+        if len(self.pages) > start:  # a page was kept, not skipped as blank or lost
+            self.export_pdf()
 
     def run_feeder_profile(self, profile: ScannerProfile) -> None:
         from quill.io.scanning.feeder import discover_feeders

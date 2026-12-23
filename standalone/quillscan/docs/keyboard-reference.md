@@ -275,7 +275,9 @@ Scan > Perspective Connect jobs (beta), Alt+S, then N, present when Scan > Scann
 ## Batch Inbox
 
 Open the Batch menu or command palette for **Add files** (Ctrl+Shift+O), **Read
-selected pages**, **Read all waiting pages**, and **Review batch pages**.
+selected pages**, **Read all waiting pages**, **Review batch pages** and
+**Failed recognition jobs**. In Failed recognition jobs, Alt+J moves to the list,
+Alt+R retries the selected job, Alt+M removes it, and Escape closes the window.
 Ctrl+Shift+O also accepts TXT, Markdown and `.qscan`. **Save folder as separate
 documents** saves one `.qscan` per file in a folder, and **Watch folders
 (preview)** stages files from folders you choose. Escape stops the current queue. Enter in page review jumps to the
@@ -333,7 +335,8 @@ height) and Scan selects the one unchanged recognized line found there.
 between cells; edit in place, then choose the header, merge-right, merge-below
 or split action. **Page > Review mail fields** reviews locally extracted sender,
 recipient, signer, dates, amounts and category; **Show source in page text**
-selects the OCR phrase that suggested a field.
+selects the OCR phrase that suggested the field you were last in, keeps the
+review open and returns focus to that field.
 
 ## Exports, card sides and masks
 

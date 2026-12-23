@@ -22,7 +22,6 @@ def test_named_scanner_profile_round_trip(tmp_path):
         skip_blank=False,
         read_ready=False,
         deferred_ocr=True,
-        original_format="png",
         category="Archive",
     )
     target = save_profile(tmp_path, profile)

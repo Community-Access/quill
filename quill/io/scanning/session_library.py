@@ -1,12 +1,21 @@
-"""Bounded search, indexing and integrity checks for saved QUILL Scan sessions."""
+"""Bounded search, indexing and integrity checks for saved QUILL Scan sessions.
+
+Search and List all read the local full-text index, ``library.sqlite3`` in the
+library folder, when it agrees with every session file they are about to look
+at: each one indexed, none changed since (same modification time and size).
+Otherwise -- no index, an older index, a changed or new file, or any SQLite
+failure -- they read the session files themselves. The two paths give the same
+results: the index stores the very text and summary the file path builds, and
+the same limits, checks and error rows apply to both.
+"""
 
 from __future__ import annotations
 
 import os
-import re
 import sqlite3
 import stat
 import threading
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -23,81 +32,165 @@ MAX_QUERY_LENGTH = 256
 MAX_RESULTS = 1_000
 MAX_EXCERPT_LENGTH = 280
 
+#: The index file, kept in the library folder it describes.
+INDEX_NAME = "library.sqlite3"
+#: Bumped when the stored shape changes; an index of another version is rebuilt.
+INDEX_VERSION = 2
+_PRIVATE_FOLDERS = frozenset({".quill-trash", ".quill-backups"})
+
+
+def _like_pattern(folded: str) -> str:
+    """*folded* as a LIKE pattern that matches it literally anywhere."""
+    escaped = folded.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+def _page_searchable(page: ScanPage) -> str:
+    """Everything search looks through on one page, in one string."""
+    return "\n".join((
+        page.corrected,
+        _mail_text(page),
+        *page.tags,
+        *(f"{key}: {value}" for key, value in page.metadata.items()),
+        *page.notes,
+        *(bookmark_label(bookmark) for bookmark in page.bookmarks),
+    ))
+
+
+def _session_summary(pages: Sequence[ScanPage]) -> str:
+    """What List all says about one session."""
+    categories = sorted({
+        str(page.metadata.get("category")) for page in pages if page.metadata.get("category")
+    })
+    tags = sorted({tag for page in pages for tag in page.tags})
+    details = [f"{len(pages)} page(s)"]
+    title = next((page.metadata.get("title") for page in pages if page.metadata.get("title")), "")
+    author = next(
+        (page.metadata.get("author") for page in pages if page.metadata.get("author")), ""
+    )
+    if title:
+        details.append(f"title: {title}")
+    if author:
+        details.append(f"author: {author}")
+    if any(page.metadata.get("favorite") == "true" for page in pages):
+        details.append("favorite")
+    if categories:
+        details.append("categories: " + ", ".join(categories))
+    if tags:
+        details.append("tags: " + ", ".join(tags))
+    pending = sum(not page.attempted and not page.problem for page in pages)
+    if pending:
+        details.append(f"{pending} waiting for recognition")
+    failed = sum(bool(page.problem) for page in pages)
+    if failed:
+        details.append(f"{failed} recognition failure(s)")
+    return "; ".join(details)
+
+
+def _library_paths(root: Path) -> list[Path]:
+    return sorted(
+        path
+        for path in root.rglob("*.qscan")
+        if not any(part in _PRIVATE_FOLDERS for part in path.relative_to(root).parts)
+    )
+
+
+def _stamp(path: Path) -> tuple[int, int]:
+    """The modification time and size that say whether *path* changed."""
+    status = path.stat()
+    return status.st_mtime_ns, status.st_size
+
 
 class SessionLibraryIndex:
-    """SQLite/FTS5 index for saved QUILL Scan sessions."""
+    """SQLite/FTS5 index for saved QUILL Scan sessions.
 
-    def __init__(self, database: Path) -> None:
+    Each session row keeps its file's modification time and size, its List all
+    summary or the reason it could not be read; each page row keeps the text
+    search looks through, and that text casefolded for matching. With
+    ``create=False`` an existing index is only read: nothing is created,
+    migrated or written, and a missing or older index raises.
+    """
+
+    def __init__(self, database: Path, *, create: bool = True) -> None:
         self.database = Path(database)
-        self.database.parent.mkdir(parents=True, exist_ok=True)
+        if not create and not self.database.is_file():
+            raise FileNotFoundError(f"No session index at {self.database.name}.")
+        if create:
+            self.database.parent.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.connection = sqlite3.connect(self.database, check_same_thread=False)
-        self.connection.execute("PRAGMA journal_mode=WAL")
-        self.connection.execute("PRAGMA synchronous=FULL")
+        try:
+            if create:
+                self.connection.execute("PRAGMA journal_mode=WAL")
+                self.connection.execute("PRAGMA synchronous=FULL")
+                self._ensure_schema()
+            else:
+                version = self.connection.execute("PRAGMA user_version").fetchone()[0]
+                if version != INDEX_VERSION:
+                    raise sqlite3.DatabaseError("The session index is from another version.")
+                self.connection.execute("PRAGMA query_only=ON")
+        except BaseException:
+            self.connection.close()
+            raise
+
+    def _ensure_schema(self) -> None:
+        version = self.connection.execute("PRAGMA user_version").fetchone()[0]
+        if version != INDEX_VERSION:
+            # An older index held one row per session; it is rebuilt, not read.
+            for table in ("sessions", "session_text", "page_text"):
+                self.connection.execute(f"DROP TABLE IF EXISTS {table}")
+        tokenizer = "trigram" if sqlite3.sqlite_version_info >= (3, 34, 0) else "unicode61"
         self.connection.execute(
-            "CREATE TABLE IF NOT EXISTS sessions "
-            "(path TEXT PRIMARY KEY, filename TEXT, page_count INTEGER, mtime_ns INTEGER)"
+            "CREATE TABLE IF NOT EXISTS sessions ("
+            "path TEXT PRIMARY KEY, filename TEXT, page_count INTEGER, "
+            "mtime_ns INTEGER, size INTEGER, summary TEXT, error TEXT)"
         )
         self.connection.execute(
-            "CREATE VIRTUAL TABLE IF NOT EXISTS session_text USING fts5("
-            "path UNINDEXED, filename, page_text, tags, metadata, "
-            "tokenize='unicode61 remove_diacritics 2')"
+            "CREATE VIRTUAL TABLE IF NOT EXISTS page_text USING fts5("
+            "path UNINDEXED, page_number UNINDEXED, text UNINDEXED, folded, "
+            f"tokenize='{tokenizer}')"
         )
+        self.connection.execute(f"PRAGMA user_version={INDEX_VERSION}")
+        self.connection.commit()
 
     def close(self) -> None:
         with self.lock:
             self.connection.close()
 
+    def _key(self, path: Path) -> str:
+        return path.relative_to(self.database.parent).as_posix()
+
     def rebuild(self) -> int:
+        """Index every library session; return how many could be read."""
         with self.lock:
             self.connection.execute("DELETE FROM sessions")
-            self.connection.execute("DELETE FROM session_text")
+            self.connection.execute("DELETE FROM page_text")
             count = 0
-            paths = sorted(
-                path
-                for path in self.database.parent.rglob("*.qscan")
-                if not any(
-                    part in {".quill-trash", ".quill-backups"}
-                    for part in path.relative_to(self.database.parent).parts
-                )
-            )
-            for path in paths:
+            for path in _library_paths(self.database.parent):
+                try:
+                    mtime_ns, size = _stamp(path)
+                except OSError:
+                    continue  # gone already: the next check reports it missing
+                key = self._key(path)
                 with TemporaryDirectory(prefix="quill-scan-index-") as temporary:
                     try:
                         pages, _current = read_session(path, Path(temporary))
-                    except (OSError, ValueError, KeyError, TypeError):
+                    except (OSError, ValueError, KeyError, TypeError) as error:
+                        # Kept with its reason, so search reports it as the files would.
+                        self.connection.execute(
+                            "INSERT INTO sessions VALUES (?, ?, 0, ?, ?, '', ?)",
+                            (key, path.name, mtime_ns, size, _failure_message(error)),
+                        )
                         continue
-                text = "\n".join(
-                    "\n".join((
-                        page.corrected,
-                        _mail_text(page),
-                        *page.tags,
-                        *(f"{key}: {value}" for key, value in page.metadata.items()),
-                        *page.notes,
-                        *(bookmark_label(bookmark) for bookmark in page.bookmarks),
-                    ))
-                    for page in pages
-                )
-                metadata = path.stat().st_mtime_ns
                 self.connection.execute(
-                    "INSERT INTO sessions("
-                    "path, filename, page_count, mtime_ns"
-                    ") VALUES (?, ?, ?, ?)",
-                    (str(path), path.name, len(pages), metadata),
+                    "INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, '')",
+                    (key, path.name, len(pages), mtime_ns, size, _session_summary(pages)),
                 )
-                self.connection.execute(
-                    "INSERT INTO session_text(path, filename, page_text, tags, metadata) "
-                    "VALUES (?, ?, ?, ?, ?)",
+                self.connection.executemany(
+                    "INSERT INTO page_text(path, page_number, text, folded) VALUES (?, ?, ?, ?)",
                     (
-                        str(path),
-                        path.name,
-                        text,
-                        " ".join(tag for page in pages for tag in page.tags),
-                        " ".join(
-                            f"{key}: {value}"
-                            for page in pages
-                            for key, value in page.metadata.items()
-                        ),
+                        (key, number, text, text.casefold())
+                        for number, text in enumerate(map(_page_searchable, pages), start=1)
                     ),
                 )
                 count += 1
@@ -105,46 +198,114 @@ class SessionLibraryIndex:
             return count
 
     def search(self, query: str, limit: int = 100) -> tuple[tuple[str, str], ...]:
+        """Sessions with a page containing *query*, ignoring case: (path, filename)."""
         normalized = query.strip()
         if not normalized:
             return ()
-        terms = re.findall(r"[^\W_]+(?:['’][^\W_]+)?", normalized, flags=re.UNICODE)
-        fts_query = " AND ".join(f'"{term.replace(chr(34), chr(34) * 2)}"' for term in terms)
-        if not fts_query:
-            fts_query = '"' + normalized.replace('"', '""') + '"'
         with self.lock:
             rows = self.connection.execute(
-                "SELECT path, filename FROM session_text WHERE session_text MATCH ? LIMIT ?",
-                (fts_query, limit),
+                "SELECT DISTINCT page_text.path, sessions.filename FROM page_text "
+                "JOIN sessions ON sessions.path = page_text.path "
+                "WHERE folded LIKE ? ESCAPE '\\' ORDER BY page_text.path LIMIT ?",
+                (_like_pattern(normalized.casefold()), limit),
             ).fetchall()
-        return tuple((str(path), str(filename)) for path, filename in rows)
+        return tuple((str(self.database.parent / key), str(name)) for key, name in rows)
+
+    def sessions(self) -> dict[str, tuple[int, int, str, str]]:
+        """Each indexed session: key -> (mtime_ns, size, summary, error)."""
+        with self.lock:
+            rows = self.connection.execute(
+                "SELECT path, mtime_ns, size, summary, error FROM sessions"
+            ).fetchall()
+        return {
+            str(key): (int(mtime), int(size), str(summary), str(error))
+            for key, mtime, size, summary, error in rows
+        }
+
+    def matching_pages(self, query: str) -> dict[str, dict[int, str]]:
+        """Pages whose text contains *query* ignoring case: key -> {page number: text}."""
+        with self.lock:
+            rows = self.connection.execute(
+                "SELECT path, page_number, text FROM page_text WHERE folded LIKE ? ESCAPE '\\'",
+                (_like_pattern(query.casefold()),),
+            ).fetchall()
+        found: dict[str, dict[int, str]] = {}
+        for key, number, text in rows:
+            found.setdefault(str(key), {})[int(number)] = str(text)
+        return found
 
     def integrity(self) -> dict[str, object]:
         """Compare indexed sessions with the current library files."""
-        with self.lock:
-            indexed = dict(
-                self.connection.execute("SELECT path, mtime_ns FROM sessions").fetchall()
-            )
-        current = {
-            str(path): path.stat().st_mtime_ns
-            for path in self.database.parent.rglob("*.qscan")
-            if not any(
-                part in {".quill-trash", ".quill-backups"}
-                for part in path.relative_to(self.database.parent).parts
-            )
-        }
-        missing = sorted(set(current) - set(indexed))
-        stale = sorted(
-            path for path in set(current) & set(indexed) if indexed[path] != current[path]
-        )
-        orphaned = sorted(set(indexed) - set(current))
+        indexed = {key: (mtime, size) for key, (mtime, size, _s, _e) in self.sessions().items()}
+        current = {}
+        for path in _library_paths(self.database.parent):
+            try:
+                current[self._key(path)] = _stamp(path)
+            except OSError:
+                continue
+        root = self.database.parent
+
+        def absolute(keys: Iterable[str]) -> tuple[str, ...]:
+            return tuple(sorted(str(root / key) for key in keys))
+
         return {
             "indexed": len(indexed),
             "current": len(current),
-            "missing": tuple(missing),
-            "stale": tuple(stale),
-            "orphaned": tuple(orphaned),
+            "missing": absolute(set(current) - set(indexed)),
+            "stale": absolute(
+                key for key in set(current) & set(indexed) if indexed[key] != current[key]
+            ),
+            "orphaned": absolute(set(indexed) - set(current)),
         }
+
+
+class _IndexedLibrary:
+    """What the index says about the files one search or listing will visit."""
+
+    def __init__(self, folder: Path, sessions: dict[str, tuple[int, int, str, str]]) -> None:
+        self.folder = folder
+        self.sessions = sessions
+        self.matches: dict[str, dict[int, str]] = {}
+
+    def key(self, path: Path) -> str:
+        return path.relative_to(self.folder).as_posix()
+
+    def failure(self, path: Path) -> SessionSearchError | None:
+        error = self.sessions[self.key(path)][3]
+        return SessionSearchError(path.name, error) if error else None
+
+    def pages(self, path: Path) -> list[tuple[int, str]]:
+        return sorted(self.matches.get(self.key(path), {}).items())
+
+    def summary(self, path: Path) -> str:
+        return self.sessions[self.key(path)][2]
+
+
+def _open_index(folder: Path, files: Sequence[Path], query: str | None) -> _IndexedLibrary | None:
+    """The index for *files*, when it agrees with every one of them; otherwise None."""
+    try:
+        index = SessionLibraryIndex(folder / INDEX_NAME, create=False)
+    except (OSError, sqlite3.Error):
+        return None
+    try:
+        library = _IndexedLibrary(folder, index.sessions())
+        for path in files:
+            stored = library.sessions.get(library.key(path))
+            if stored is None or stored[:2] != _stamp(path):
+                return None  # new or changed since the index was built
+        if query is not None:
+            library.matches = index.matching_pages(query)
+        return library
+    except (OSError, ValueError, sqlite3.Error):
+        return None
+    finally:
+        index.close()
+
+
+def _file_pages(path: Path) -> list[tuple[int, str]]:
+    with TemporaryDirectory(prefix="quill-scan-library-") as temporary:
+        pages, _current = read_session(path, Path(temporary))
+    return [(number, _page_searchable(page)) for number, page in enumerate(pages, start=1)]
 
 
 @dataclass(frozen=True)
@@ -214,6 +375,8 @@ class SessionSearchResult:
     scanned_files: int
     cancelled: bool = False
     truncated: bool = False
+    #: True when the answer came from the index rather than from reading the files.
+    used_index: bool = False
 
 
 def _failure_message(error: Exception) -> str:
@@ -313,12 +476,14 @@ def search_sessions(
     cancel_event: Event | None = None,
     limits: SearchLimits | None = None,
     include_subfolders: bool = False,
+    use_index: bool = True,
 ) -> SessionSearchResult:
     """Search corrected page text in direct-child ``.qscan`` files.
 
-    Each document is validated with :func:`read_session` in a private temporary
-    directory. Temporary page images are removed before the next document, and
-    no library source file is modified.
+    With *use_index*, the library's index answers when it agrees with every file
+    (see the module docstring); otherwise each document is validated with
+    :func:`read_session` in a private temporary directory, whose page images are
+    removed before the next document. No library source file is modified.
     """
     folder = Path(folder)
     limits = limits or SearchLimits()
@@ -383,6 +548,7 @@ def search_sessions(
         )
     truncated = found_more or entries_limited
     total_bytes = 0
+    indexed = _open_index(folder, files, normalized_query) if use_index else None
 
     for path in files:
         if cancel_event.is_set():
@@ -414,20 +580,15 @@ def search_sessions(
                 break
             total_bytes += size
             scanned_files += 1
-            with TemporaryDirectory(prefix="quill-scan-library-") as temporary:
-                pages, _current = read_session(path, Path(temporary))
-            for page_number, page in enumerate(pages, start=1):
+            failure = indexed.failure(path) if indexed is not None else None
+            if failure is not None:
+                errors.append(failure)
+                continue
+            pages = indexed.pages(path) if indexed is not None else _file_pages(path)
+            for page_number, searchable in pages:
                 if cancel_event.is_set():
                     cancelled = True
                     break
-                searchable = "\n".join((
-                    page.corrected,
-                    _mail_text(page),
-                    *page.tags,
-                    *(f"{key}: {value}" for key, value in page.metadata.items()),
-                    *page.notes,
-                    *(bookmark_label(bookmark) for bookmark in page.bookmarks),
-                ))
                 excerpt = _matching_excerpt(searchable, normalized_query, limits.max_excerpt_length)
                 if excerpt is None:
                     continue
@@ -473,6 +634,7 @@ def search_sessions(
         scanned_files,
         cancelled,
         truncated,
+        indexed is not None,
     )
 
 
@@ -482,8 +644,13 @@ def list_sessions(
     cancel_event: Event | None = None,
     limits: SearchLimits | None = None,
     include_subfolders: bool = False,
+    use_index: bool = True,
 ) -> SessionSearchResult:
-    """List valid saved sessions with page, category and tag summaries."""
+    """List valid saved sessions with page, category and tag summaries.
+
+    The index answers when it agrees with every listed file, as for
+    :func:`search_sessions`; otherwise each file is read.
+    """
     folder = Path(folder)
     limits = limits or SearchLimits()
     cancel_event = cancel_event or Event()
@@ -506,10 +673,7 @@ def list_sessions(
         for path in sorted(folder.rglob("*.qscan")):
             if cancel_event.is_set():
                 break
-            if any(
-                part in {".quill-trash", ".quill-backups"}
-                for part in path.relative_to(folder).parts
-            ):
+            if any(part in _PRIVATE_FOLDERS for part in path.relative_to(folder).parts):
                 continue
             files.append(path)
             if len(files) >= limits.max_files:
@@ -522,45 +686,23 @@ def list_sessions(
             limits.max_directory_entries,
             errors,
         )
+    indexed = _open_index(folder, files, None) if use_index else None
     scanned = 0
     for path in files:
         if cancel_event.is_set():
             break
         try:
-            with TemporaryDirectory(prefix="quill-scan-library-list-") as temporary:
-                pages, _current = read_session(path, Path(temporary))
-            categories = sorted({
-                str(page.metadata.get("category"))
-                for page in pages
-                if page.metadata.get("category")
-            })
-            tags = sorted({tag for page in pages for tag in page.tags})
-            details = [f"{len(pages)} page(s)"]
-            title = next(
-                (page.metadata.get("title") for page in pages if page.metadata.get("title")),
-                "",
-            )
-            author = next(
-                (page.metadata.get("author") for page in pages if page.metadata.get("author")),
-                "",
-            )
-            if title:
-                details.append(f"title: {title}")
-            if author:
-                details.append(f"author: {author}")
-            if any(page.metadata.get("favorite") == "true" for page in pages):
-                details.append("favorite")
-            if categories:
-                details.append("categories: " + ", ".join(categories))
-            if tags:
-                details.append("tags: " + ", ".join(tags))
-            pending = sum(not page.attempted and not page.problem for page in pages)
-            if pending:
-                details.append(f"{pending} waiting for recognition")
-            failed = sum(bool(page.problem) for page in pages)
-            if failed:
-                details.append(f"{failed} recognition failure(s)")
-            hits.append(SessionSearchHit(path, path.name, 0, "; ".join(details)))
+            if indexed is not None:
+                failure = indexed.failure(path)
+                if failure is not None:
+                    errors.append(failure)
+                    continue
+                summary = indexed.summary(path)
+            else:
+                with TemporaryDirectory(prefix="quill-scan-library-list-") as temporary:
+                    pages, _current = read_session(path, Path(temporary))
+                summary = _session_summary(pages)
+            hits.append(SessionSearchHit(path, path.name, 0, summary))
             scanned += 1
         except (OSError, ValueError, KeyError, TypeError) as error:
             errors.append(SessionSearchError(path.name, _failure_message(error)))
@@ -572,4 +714,5 @@ def list_sessions(
         scanned,
         cancel_event.is_set(),
         len(files) >= limits.max_files,
+        indexed is not None,
     )

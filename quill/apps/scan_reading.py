@@ -23,6 +23,7 @@ from quill.io.scanning.geometry import ImageGeometry, working_geometry
 from quill.io.scanning.models import RAPIDOCR_V6_ID, TESSERACT_ID, WINDOWS_ID, engine_label
 from quill.io.scanning.page_quality import same_sheet
 from quill.io.scanning.recognition import Preferences, RecognitionError, available_engines
+from quill.io.scanning.scanner_profiles import task_reading
 from quill.io.scanning.smart_read import (
     find_upright,
     outcome_sentence,
@@ -35,6 +36,7 @@ from quill.io.scanning.summary import (
     reading_order,
     summarize,
 )
+from quill.io.scanning.table_layout import table_grid
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 
 _log = logging.getLogger(__name__)
@@ -48,6 +50,15 @@ LOOKED_BLANK_NOTE = "Looked blank to Scan's check; read anyway because Skip blan
 
 #: Where to go when a page looked blank or was judged blank.
 DIAGNOSE_POINTER = "Read, Diagnose blank page (Ctrl+Shift+B) says why and what to try."
+
+#: Said and noted when a profile with Detect and review tables finds one.
+TABLE_FOUND = "It looks like a table; Read, Review table checks its cells."
+
+
+def looks_like_table(lines):
+    """Whether a reading's boxed lines make a dependable grid of two by two or more."""
+    grid = table_grid(lines or ())
+    return grid is not None and grid.reliable and grid.rows >= 2 and grid.columns >= 2
 
 
 class BlankPage(NamedTuple):
@@ -367,6 +378,9 @@ class ScanReading:
             done = result.result()
             self.unsaved = True
             record.problem = ""
+            profile = getattr(self, "active_scan_profile", None)
+            # The profile's recognition task: summary first or not, columns or not.
+            task = task_reading(profile)
             if record.table_review is not None:
                 record.table_review_stale = True
             if done.looked is not None:
@@ -377,7 +391,7 @@ class ScanReading:
             kept = done.outcome.kept
             if retry:
                 # The same column order as a first reading, whichever way it is used.
-                ordered = reading_order(kept.lines)
+                ordered = reading_order(kept.lines) if task.columns else None
                 if ordered is not None and ordered != kept.text:
                     kept = replace(kept, text=ordered)
             if retry and record.edited and record.corrected.strip():
@@ -433,7 +447,7 @@ class ScanReading:
             if placement and options.placement_warnings:
                 heard.append(placement)
                 notes.append(placement)
-            ordered = reading_order(kept.lines)
+            ordered = reading_order(kept.lines) if task.columns else None
             if ordered is not None and ordered != kept.text:
                 kept = replace(kept, text=ordered)
                 heard.append("Two columns, read left column first.")
@@ -444,7 +458,11 @@ class ScanReading:
             if done.codes:
                 heard.append(spoken_codes(done.codes))
                 notes.extend(code_note(code) for code in done.codes)
-            summary = summarize(kept.text) if options.summary_first else None
+            if profile is not None and profile.tables and looks_like_table(kept.lines):
+                heard.append(TABLE_FOUND)
+                notes.append(TABLE_FOUND)
+            summary_first = options.summary_first if task.summary is None else task.summary
+            summary = summarize(kept.text) if summary_first else None
             record.summary = summary.sentence() if summary else ""
             if record.summary:
                 heard.insert(0, record.summary)
@@ -458,6 +476,10 @@ class ScanReading:
                 self.editor.SetSelection(*selection)
             said = " ".join(part for part in heard if part)
             if not kept.text:
+                if looked_blank and profile is not None and profile.remove_blank:
+                    # Flag and omit blank pages: read anyway, found empty, so omitted.
+                    if self.omit_blank_page(record, number, kept.model_id):
+                        return
                 why = ""
                 if looked_blank:
                     self.last_blank = BlankPage(record, number, None, kept.model_id)
@@ -471,7 +493,6 @@ class ScanReading:
             doubtful = kept.low_confidence_count
             self.page_cue(SoundEvent.SPELLING_ALERT if doubtful else SoundEvent.TASK_COMPLETE)
             self.finish(f"Page {number} ready to read. {said}".strip())
-            profile = getattr(self, "active_scan_profile", None)
             if (profile is not None and profile.read) or options.read_while_scanning:
                 # The page itself, after the sentence about it; the next F5 or
                 # F8 starts its own sentence, which cuts this one short.
@@ -536,6 +557,35 @@ class ScanReading:
             f"Page {number} looks blank, so Scan skipped it. {judged} "
             f"Page, Arrange, Undo last arrangement brings it back. {why}"
         )
+
+    def omit_blank_page(self, record, number, engine=""):
+        """Remove a page read anyway that looked blank and held no text, with undo.
+
+        A profile's Flag and omit blank pages, for when Skip pages that look
+        blank is off: the page was read, so faint writing would have been kept;
+        nothing was found, so it goes. False when this window cannot remove a page.
+        """
+        if not hasattr(self, "remove_record") or not any(p is record for p in self.pages):
+            return False
+        index = self.pages.index(record)
+        record.attempted = True
+        record.notes = (LOOKED_BLANK_NOTE, "No text was found, so the page was omitted.")
+        self.remove_record(record)
+        self.last_blank = BlankPage(record, number, index, engine or self.ocr.engine)
+
+        def undo():
+            if any(page is record for page in self.pages):
+                return
+            self.pages.insert(min(index, len(self.pages)), record)
+            self.redraw_pages(record)
+            self.say(f"Blank page {number} brought back.")
+
+        self.remember(undo)
+        self.finish(
+            f"Page {number} looked blank and no text was found, so Scan omitted it. "
+            "Page, Arrange, Undo last arrangement brings it back."
+        )
+        return True
 
     def choose_first_model(self):
         """On a first launch (no saved OCR settings), use the best ready model.

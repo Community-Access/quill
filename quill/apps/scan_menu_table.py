@@ -155,6 +155,7 @@ class ScanMenus:
             *self.connect_commands(),
             *self.diagnose_commands(),
             *self.settings_commands(),
+            *self.failed_jobs_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -466,6 +467,7 @@ class ScanMenus:
                     row("ocr_chosen", "&Read selected pages..."),
                     row("ocr_all", "Read all &waiting pages"),
                     row("inbox_review", "Re&view batch pages..."),
+                    row("failed_jobs", "Failed recognition &jobs..."),
                 ],
             ),
             (

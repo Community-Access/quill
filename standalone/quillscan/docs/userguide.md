@@ -175,7 +175,7 @@ Scan also notices what kind of page it read:
 
 Two more switches in Scanning options, both off by default, are for long batches:
 
-- **Read waiting pages in the background.** While Scan has nothing else to do, pages that have never been read are read quietly, one at a time, and one sentence says how many when they are done. Escape stops it, as it stops any reading. A page that failed waits for you rather than being tried again and again. This only reads: describing a page sends its picture to an AI, and Scan never does that without asking.
+- **Read waiting pages in the background.** While Scan has nothing else to do, pages that have never been read are read quietly, one at a time, and one sentence says how many when they are done. Escape stops it, as it stops any reading. A page that fails is tried up to three times; after the third failure it waits for you, listed in **Batch > Failed recognition jobs**. This only reads: describing a page sends its picture to an AI, and Scan never does that without asking.
 - **Say a page's summary and description when I pause on it.** As you arrow through the page list your screen reader reads each row; rest on one for a moment and Scan adds what the row does not say: the summary made when the page was read, and its description if it has one. Nothing is made again; both were kept with the page when they were first made.
 
 What Scan notices about a page can be turned off in **Scan > Scanning options** too: **Turn pages that are sideways or upside down**, **Say when the paper looks badly placed** and **Skip blank pages**. All three are on by default, and Scan remembers your choices.
@@ -455,8 +455,11 @@ Choose **File > Search session library** to work with the library:
   before listing or searching nested folders.
 - **Rebuild search index** writes a local search index, `library.sqlite3`, in
   the library folder and reports whether it agrees with the session files.
-  Search and List all currently read the session files themselves, so they do
-  not depend on the index.
+  Search and List all use the index when it agrees with every file they look
+  at. When there is no index, or a file is new or has changed since the last
+  rebuild, or the index cannot be read, they read the session files
+  themselves instead. The results are the same either way; the index only
+  makes them faster.
 - **Open selected session** validates the complete `.qscan` file before
   replacing the current document. Unsaved work is confirmed first, and Scan
   opens at the saved page.
@@ -468,7 +471,11 @@ to trash** changes no source or export and keeps the saved session restorable.
 one you choose to the library's top folder. **Empty trash** permanently removes
 `.qscan` files only after an explicit confirmation.
 
-**Back up library** writes one verified ZIP backup. **Restore library backup**
+**Back up library** writes one verified ZIP backup. If the file you choose
+already exists, the Save dialog asks before replacing it. Yes replaces the old
+backup only once the new one is complete and verified, so a failure part-way
+through leaves the old backup as it was; No leaves it untouched.
+**Restore library backup**
 first checks the whole backup for unsafe paths and sizes, then restores each
 valid session and skips any that are invalid or already present. Existing files
 are never overwritten; the result reports restored and skipped sessions. Search
@@ -708,8 +715,12 @@ claims that a complex table, a borderless merge or an edited grid is certain.
 Reviewed table structure is stored in the session and is used by Markdown,
 HTML, DOCX and EPUB exports where those formats support headers and merges.
 Saving the review also changes the page text where an edited cell's original
-wording appears exactly once. BRF exports the corrected text only, without
-table structure.
+wording appears exactly once. BRF cannot set cells side by side in a braille
+line, so it gives a reviewed table as a linear table before the page text: a
+line with its size, then one line for each row, naming every cell by its column
+heading ("Amount: $84.12", or "Column 2" when no header row was confirmed),
+then "End of table". A merged cell is given once and an empty cell is called
+blank.
 
 For continuous reading, **Read > Next sentence** and **Read > Jump to previous
 sentence** move across page boundaries and say the page location. To return to
@@ -724,8 +735,10 @@ library search.
 Choose **Page > Review mail fields** for a local, editable review of bills and
 letters. It suggests kind, sender, signer, recipient, document date, due date,
 amount, minimum payment and category with the OCR phrase and confidence that
-led to each suggestion. **Show source in page text** closes the review without
-keeping changes made in it and selects the phrase behind the sender field.
+led to each suggestion. **Show source in page text** selects the phrase behind
+the field you were last in, in the page text behind the review, and says so. The
+review stays open with your changes, focus returns to that field, and the phrase
+stays selected when you close the review.
 Changing or clearing a field never changes the OCR, and QUILL Scan never sends,
 pays, categorizes externally or deletes mail automatically.
 
@@ -1315,6 +1328,19 @@ Some phones can act as the computer's webcam (for example, Phone Link on Windows
 4. Choose **Review batch pages**. Each row identifies a page and the available evidence: waiting, ready, empty or sparse OCR, uniform pixels, an applied source orientation tag, or an error. Press Enter on a row to move to that page and focus its editor. Use **Check this page**, working rotation and OCR retry to investigate. A rotated tag records how the image was displayed; it cannot prove the text is upright. A uniformly lit or sparsely recognized page can be intentional. Review never deletes it.
 5. After the batch ends, use **Ctrl+Shift+S** to save a scan session. Reopen with **Ctrl+O** and run the batch command to resume waiting or failed pages. Save before closing. An interrupted process can lose changes made after the last explicit save.
 
+### Failed recognition jobs
+
+With **Read waiting pages in the background** on, a page that still cannot be
+read after three tries is kept as a failed job. Choose **Batch > Failed
+recognition jobs** to see them. The list (Alt+J) gives each job's page, or "Not
+in this session" for a page from an earlier session, when it failed and why. An
+empty list says "No failed jobs". **Retry** (Alt+R) queues the selected page
+again with three fresh tries and clears its problem, so it is waiting again; it
+is read while Scan is idle, or at once with **Batch > Read all waiting pages**.
+A page that is not in this session cannot be read again here. **Remove**
+(Alt+M) forgets the job and keeps the page. Scan says the outcome of each, and
+focus stays on the list. **Close** or Escape leaves the window.
+
 If an image cannot be imported, Scan identifies it and keeps the preceding pages. Select the remaining files again, leaving out the file that failed. A document holds up to 500 pages, each up to 40 million pixels and 128 MiB, within the session size limit. If OCR fails, check the configured engine and language, then retry. Ready means OCR returned text; review the output for missing words, clipping and reading order.
 
 ## Scan a book without leaving your place
@@ -1335,9 +1361,20 @@ delete or restore the built-ins without changing a scanner.
 A profile can keep the scanner and source, 150/200/300/400/600 DPI, gray,
 colour or black-and-white capture, native duplex or a two-pass manual front and
 back, a timeout for feeder scans, countdown, book split and side order,
-language/model, denoise, skipping blank pages, deferred OCR, reading behavior and
-a document category. The profile window also stores a recognition task, table
-review and other blank-page choices, but Scan does not apply those yet. Choose
+language/model, denoise, skipping blank pages, deferred OCR, reading behavior,
+a document category, a recognition task, table detection and omitting blank
+pages. The recognition task says what the pages are: **receipt** and
+**financial** keep each line in order, so an amount stays beside its item, and
+say a short summary first; **book** and **newspaper** put a two-column page into
+reading order and say no summary; **photograph** does neither; **general** does
+what Scanning options say. **Detect and review tables** says when a page just
+read looks like a table, and notes it on the page, so **Read > Review table** can
+check its cells. **Flag and omit blank pages** matters when **Skip pages that
+look blank** is off: a page that looked blank is read anyway, in case of faint
+writing, and if no text is found Scan removes it and says so; **Page > Arrange >
+Undo last arrangement** brings it back. These three apply to a page read as it
+is scanned on the flatbed; a feeder profile's pages are read as a batch with
+the profile's model and languages. Choose
 **Use selected profile** to close the window and scan with it now. Manual duplex
 scans the fronts, asks you to turn the stack, scans the backs, verifies equal
 counts and then interleaves them. If the counts differ, every retained page
@@ -1347,8 +1384,10 @@ Book profiles can split each spread at the middle or a detected gutter, keep
 the left side, the right side or both, and keep the original spread while
 adding ordered working pages. Image Only captures without OCR; Batch Scanning
 keeps OCR waiting. A feeder or manual-duplex profile with **Offer a searchable
-PDF when complete** offers one after acquisition. The built-in Archive profile
-scans the flatbed in colour and does not offer a PDF.
+PDF when complete** offers one after acquisition. On the flatbed, the offer
+comes once the page is stored and read, and only if a page was kept: the
+built-in Archive profile scans the flatbed in colour, reads the page and then
+offers the PDF.
 
 ## Find text across pages
 
@@ -1426,7 +1465,9 @@ existing file requires a separate confirmation.
 Text uses form-feed separators; the structured formats label the original page
 numbers. Exports use corrected text in page order and omit original OCR.
 Reviewed table headers and merges are retained in semantic HTML, DOCX and EPUB;
-BRF includes a readable linear version. HTML is local and self-contained.
+Markdown keeps the cells, and BRF gives each reviewed table as a linear table,
+one row a line with each cell named by its column heading. HTML is local and
+self-contained.
 EPUB and DOCX do not infer missing headings or language beyond the metadata you
 provided. Ctrl+S exports only the current editor. A searchable PDF uses fresh
 OCR and therefore omits manual corrections.

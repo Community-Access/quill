@@ -158,6 +158,7 @@
   "quill/apps/scan_describe.py::DescriptionWordingDialog.__init__::wx.Choice": "modal-hook",
   "quill/apps/scan_describe.py::DescriptionWordingDialog.__init__::wx.TextCtrl": "modal-hook",
   "quill/apps/scan_diagnose.py::BlankDiagnosisDialog.__init__::wx.TextCtrl": "modal-hook",
+  "quill/apps/scan_failed_jobs.py::FailedJobsDialog.__init__::wx.ListCtrl": "named",
   "quill/apps/scan_inbox.py::ScanInbox.folder_documents.finished::wx.TextCtrl": "modal-hook",
   "quill/apps/scan_ocr_compare.py::OcrComparisonDialog.__init__::wx.ListBox": "named",
   "quill/apps/scan_ocr_compare.py::OcrComparisonDialog.__init__::wx.ListBox#2": "named",

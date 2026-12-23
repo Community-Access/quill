@@ -255,10 +255,16 @@ parser rather than Dotted Page implementation code.</p></li>
 copy, rename, delete, restore and run named profiles. Profiles keep the
 scanner and source, resolution, colour, native or manual duplex,
 timeout, timed countdown, book split and side order, language/model,
-denoise, deferred OCR, reading, skip-blank and category choices. (A
-recognition task, table review and other blank-page choices are stored
-but not applied yet.) Manual duplex interleaves the front pass with the
-reversed back pass only after the counts match.</p></li>
+denoise, deferred OCR, reading, skip-blank and category choices. A
+recognition task chooses whether a page read as it is scanned says a
+summary first and whether two columns are put in reading order (receipts
+and statements keep each line in order); Detect and review tables says
+when a page looks like a table; and Flag and omit blank pages removes,
+with undo, a page that looked blank and read empty. A profile’s
+searchable PDF is offered after a flatbed scan too, so the Archive
+profile now offers one. The original image format choice was removed:
+sessions keep page pictures as PNG. Manual duplex interleaves the front
+pass with the reversed back pass only after the counts match.</p></li>
 <li><p><strong>A practical session library.</strong> Choose a library
 folder, save the current session into it, list or search documents
 recursively, rebuild the local search index and open a result at its
@@ -266,23 +272,26 @@ saved place. Search covers corrected text, notes, metadata, mail fields,
 tags and bookmarks. Sessions can be backed up, moved to reversible
 trash, restored or permanently removed after confirmation. Whole-library
 backups are verified before publication and restore without overwriting
-existing files. Search reads the session files directly, within set
-limits, so it works even without the index.</p></li>
+existing files; replacing an existing backup after the Save dialog’s
+question works, in one step, and a failure keeps the old one. Search and
+List all use the index when it agrees with every file, and read the
+session files otherwise, with the same results and limits.</p></li>
 <li><p><strong>Durable background reading.</strong> With <strong>Read
 waiting pages in the background</strong> on, the pages waiting to be
 read are kept in a local queue. A page being read when Scan closed is
 queued again on the next start, a page is never queued twice, and a page
 that fails is tried at most three times. The queue uses Scan’s own OCR
-and never changes a user-edited result without a separate review. There
-is no window yet for reviewing failed jobs; Batch &gt; Read selected
-pages retries a failed page.</p></li>
+and never changes a user-edited result without a separate review. Batch
+&gt; Failed recognition jobs lists each page the queue gave up on, when
+and why, with Retry and Remove.</p></li>
 <li><p><strong>Fuller text and image export.</strong> File &gt; Save all
 text exports the corrected text of the pages you select as TXT,
 Markdown, HTML, Word (DOCX), EPUB or braille-ready BRF (translated with
 Liblouis). Page order and empty positions are kept, and Markdown and
 HTML label each page’s number. Scan does not guess headings; table
 cells, header rows and merged cells you reviewed with Read &gt; Review
-table are kept where the format supports them. File &gt; Export &gt;
+table are kept where the format supports them, and BRF gives each
+reviewed table as a linear table, one row a line. File &gt; Export &gt;
 Export selected page images saves working images as PNG or JPEG. Scan
 asks before replacing a file.</p></li>
 <li><p><strong>More local input choices.</strong> Batch &gt; Add files
@@ -302,16 +311,19 @@ source-location and stale-review state.</p></li>
 fields extracts kind, sender, signer, recipient, document date, due
 date, amount, minimum payment and category locally. Each field carries
 OCR source text and confidence; Show source in page text selects the
-sender’s matched passage. Nothing is submitted or sorted
-automatically.</p></li>
+matched passage of the field you were in, keeping the review open with
+your changes. Nothing is submitted or sorted automatically.</p></li>
 <li><p><strong>Optional AI review, with the source attached.</strong>
-Compare OCR results can now explain disagreements with page, model and
-line citations. AI can also propose table structure, explain
-handwriting, a chart or a diagram from an approved page picture, verify
-mail fields against their exact source phrases, or answer from saved
-sessions the person explicitly selects. Every request names what is sent
-and requires a separate Send choice. Sensitive card sides stay local; AI
-never silently changes OCR, tables, mail fields or sessions.</p></li>
+Compare OCR results can now explain disagreements, sending your
+corrected text and each model’s lines, labelled by page, model and line,
+with each line’s confidence where the model gave one; the question
+before it lists exactly that. AI can also propose table structure,
+explain handwriting, a chart or a diagram from an approved page picture,
+verify mail fields against their exact source phrases, or answer from
+saved sessions the person explicitly selects. Every request names what
+is sent and requires a separate Send choice. Sensitive card sides stay
+local; AI never silently changes OCR, tables, mail fields or
+sessions.</p></li>
 <li><p><strong>Book, margin and duplex support.</strong> Page &gt;
 Arrange &gt; Split book spread splits a spread at the middle, in the
 page order you choose. A Book scanner profile can also split at a

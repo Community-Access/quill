@@ -15,7 +15,10 @@ the [changelog](CHANGELOG.html), also Help > What's new, records the release.
 
 - Acquisition is profile-driven. Named profiles preserve source, device,
   resolution, colour, timeout, timed capture, native or manual duplex, book
-  split/order, OCR/deferred OCR, reading and category choices. The flatbed,
+  split/order, OCR/deferred OCR, reading and category choices, a recognition
+  task (summary first and column order), table detection and omitting pages
+  that looked blank and read empty. A searchable PDF is offered after a
+  feeder run and after a flatbed profile scan. The flatbed,
   feeder and timed paths enforce the page, byte and configured free-space
   limits. Manual duplex validates pass counts before interleaving.
 - Local intake covers images, multipage TIFF/PDF, protected PDF with one-time
@@ -24,8 +27,9 @@ the [changelog](CHANGELOG.html), also Help > What's new, records the release.
   modified; `.qscan` import retains page data, corrections, metadata and history.
 - Local recognition supports Windows OCR, RapidOCR/OpenVINO, PP-OCR variants
   and Tesseract. Background reading uses a SQLite-backed queue that survives
-  restart, recovers interrupted jobs and limits retries. A window for reviewing
-  failed jobs is not built yet. Model comparison, image
+  restart, recovers interrupted jobs and tries a failed page at most three times.
+  Batch > Failed recognition jobs lists each failed job's page, time and reason,
+  with Retry and Remove. Model comparison, image
   correction and a later result never silently replace edited text.
 - Reader behavior includes low-confidence and heading review, sentence
   navigation across pages, text-to-picture and valid picture-region-to-text
@@ -33,17 +37,19 @@ the [changelog](CHANGELOG.html), also Help > What's new, records the release.
   editable table review. Missing, stale or ambiguous locations fail plainly.
 - Sessions can be titled, categorized, tagged, noted and favorited. The local
   library recursively lists and searches page text, metadata, tags, notes,
-  bookmarks and mail fields by reading the session files directly, within set
-  limits. It can rebuild and check an FTS5 index (search does not use it yet), save collision-safely, back up selections, move
-  to reversible trash, restore and make/restore verified whole-library ZIPs.
+  bookmarks and mail fields within set limits. Search and listing read the
+  rebuilt FTS5 index when it agrees with every file, and read the session files
+  otherwise, with the same results. It can save collision-safely, back up selections, move
+  to reversible trash, restore and make/restore verified whole-library ZIPs; a
+  whole-library ZIP replaces an existing one only atomically, after a yes.
 - Mail extraction is local and reviewable. Sender, signer, recipient, dates,
   amount, minimum payment, kind and category carry source text and confidence,
-  can be cleared or corrected, and can navigate back to the matching page
-  phrase. No mail action is executed.
+  can be cleared or corrected, and can select the matching page phrase for the
+  focused field without closing the review. No mail action is executed.
 - Export supports TXT, Markdown, HTML, DOCX, EPUB, Liblouis BRF, PNG/JPEG page
   images, images-only/searchable PDF and complete page/text archives. Reviewed
-  table structure is preserved in Markdown, HTML, DOCX and EPUB; BRF carries the
-  text only.
+  table structure is preserved in Markdown, HTML, DOCX and EPUB, and BRF carries
+  it as a linear table, one row a line with cells named by column heading.
 - Watched folders stage files durably. Separate documents save after explicit
   opt-in; current-session staging never reads pages and is acknowledged only
   after a session save. Legacy and queued imports keep retry, pause and

@@ -29,11 +29,14 @@ class LibraryAiPage:
     sensitive: bool = False
 
 
+_TRUNCATED = "[Context truncated at the local safety limit.]"
+
+
 def _bounded(value: str, limit: int = MAX_AI_CONTEXT_CHARS) -> str:
     text = value.strip()
     if len(text) <= limit:
         return text
-    marker = "\n[Context truncated at the local safety limit.]"
+    marker = "\n" + _TRUNCATED
     return text[: max(0, limit - len(marker))].rstrip() + marker
 
 
@@ -42,35 +45,89 @@ def _lines(text: str) -> list[str]:
     return rows or [""]
 
 
-def ocr_ambiguity_context(
+@dataclass(frozen=True, slots=True)
+class OcrComparisonPayload:
+    """What Compare OCR Results with AI sends, and the words that describe it.
+
+    Built in one place, so the consent question can name only what the context
+    really holds: the person's corrected text and each model's lines, with a
+    line's confidence only where a model reported one. No time, file path,
+    picture or hidden metadata is ever in it.
+    """
+
+    context: str
+    models: tuple[str, ...]
+    with_confidence: bool
+    truncated: bool
+
+    def what_is_sent(self) -> str:
+        """The consent question's "What is sent" sentence, read from this payload."""
+        count = len(self.models)
+        size = (
+            f"the first {MAX_AI_CONTEXT_CHARS:,} characters, at the local safety limit"
+            if self.truncated
+            else f"{len(self.context):,} characters"
+        )
+        confidence = (
+            ", with the model's confidence for each line where it reported one"
+            if self.with_confidence
+            else ""
+        )
+        return (
+            "What is sent: your corrected text for this page, and the lines each of the "
+            f"{count} compared OCR model{'s' if count != 1 else ''} recognized "
+            f"({', '.join(self.models)}){confidence}. Each line is labelled with the page, "
+            f"the model and its line number ({size}). A request to explain the "
+            "meaningful disagreements goes with it."
+        )
+
+
+def ocr_comparison_payload(
     page_number: int,
     corrected: str,
     attempts: Sequence[ScanRecognition],
-) -> str:
-    """Describe line-numbered OCR evidence without image paths or hidden metadata."""
+) -> OcrComparisonPayload:
+    """Line-numbered OCR evidence without image paths or hidden metadata."""
     chunks = [f"[page {page_number}, person's corrected text]"]
     for number, corrected_line in enumerate(_lines(corrected), start=1):
         chunks.append(f"[page {page_number}, corrected line {number}] {corrected_line}")
 
+    models: list[str] = []
+    with_confidence = False
     for attempt in attempts:
         if attempt.error or not attempt.text.strip():
             continue
         source = engine_label(attempt.engine or attempt.model_id)
+        models.append(source)
         lines = attempt.lines or ()
         if lines:
             for number, ocr_line in enumerate(lines, start=1):
-                confidence = (
-                    f", confidence {ocr_line.confidence:.0f}%"
-                    if 0 <= ocr_line.confidence <= 100
-                    else ""
-                )
+                confidence = ""
+                if 0 <= ocr_line.confidence <= 100:
+                    confidence = f", confidence {ocr_line.confidence:.0f}%"
+                    with_confidence = True
                 chunks.append(
                     f"[page {page_number}, {source}, line {number}{confidence}] {ocr_line.text}"
                 )
         else:
             for number, recognized_line in enumerate(_lines(attempt.text), start=1):
                 chunks.append(f"[page {page_number}, {source}, line {number}] {recognized_line}")
-    return _bounded("\n".join(chunks))
+    context = _bounded("\n".join(chunks))
+    return OcrComparisonPayload(
+        context=context,
+        models=tuple(models),
+        with_confidence=with_confidence,
+        truncated=context.endswith(_TRUNCATED),
+    )
+
+
+def ocr_ambiguity_context(
+    page_number: int,
+    corrected: str,
+    attempts: Sequence[ScanRecognition],
+) -> str:
+    """Describe line-numbered OCR evidence without image paths or hidden metadata."""
+    return ocr_comparison_payload(page_number, corrected, attempts).context
 
 
 def ocr_ambiguity_prompt(context: str) -> str:
