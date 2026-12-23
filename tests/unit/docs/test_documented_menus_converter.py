@@ -80,6 +80,8 @@ def test_converter_documents_promise_only_what_the_menus_show(
             DOCS / "userguide.md",
             DOCS / "key-card.md",
             DOCS / "whats-new-1.0.0.md",
+            DOCS / "release-notes-1.0.md",
+            DOCS / "announcement.md",
         ],
         items,
         ALLOW,

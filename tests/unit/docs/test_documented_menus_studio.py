@@ -24,6 +24,8 @@ DOCS = [
     ROOT / "standalone" / "studio" / "docs" / "userguide.md",
     # The key card (#2217) names each command beside its key: the claim this gate reads.
     ROOT / "standalone" / "studio" / "docs" / "key-card.md",
+    # The release notes for the coming release name menus too.
+    ROOT / "standalone" / "studio" / "docs" / "release-notes-2.0.md",
 ]
 
 #: Findings allowed on purpose, each with its reason. Empty: fix the document.

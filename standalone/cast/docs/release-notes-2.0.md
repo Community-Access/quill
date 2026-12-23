@@ -671,7 +671,7 @@ had.
 - A screen reader if you use one: Cast is made for JAWS, NVDA and Narrator.
 - A few extras use FFmpeg, a free audio tool. With Advanced Features on,
   **Help > Media Tools** (Ctrl+Alt+Shift+F1) tells you what it adds, and
-  **Help > Get FFmpeg...** fetches it when you ask.
+  **Help > Get FFmpeg...**, also an Advanced row, fetches it when you ask.
 
 Installed Cast uses the shared QuillVille Runtime, which includes PyMuPDF
 under the AGPL-3.0 licence. The exact source of it, and of every other GPL

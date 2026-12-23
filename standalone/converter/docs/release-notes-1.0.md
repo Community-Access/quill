@@ -395,7 +395,7 @@ Nothing downloads the first time you use a feature. Both downloads carry:
   YouTube.
 - **mutagen**, for carrying cover art and chapters into the converted copy.
 
-Converting never touches the internet, and neither does the frame comparison.
+A conversion runs on your computer, and so does the frame comparison.
 The things that do, Check for Updates, Convert from URL, Auphonic, Scribe for
 Documents, the AI menu, picture suggestions and WordPress, each run only when
 you ask.

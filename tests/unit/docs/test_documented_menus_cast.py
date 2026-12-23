@@ -55,6 +55,9 @@ DOCS = [
     ROOT / "standalone" / "cast" / "docs" / "key-card.md",
     # Its What's new page, a copy of docs/release/whats-new (sync_whats_new_copies.py).
     ROOT / "standalone" / "cast" / "docs" / "whats-new-2.0.0.md",
+    # The release notes and announcement for the coming release name menus too.
+    ROOT / "standalone" / "cast" / "docs" / "release-notes-2.0.md",
+    ROOT / "standalone" / "cast" / "docs" / "announcement-2.0.md",
 ]
 
 #: Finding key -> why it is allowed. Keep it short and honest; fix the document

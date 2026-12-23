@@ -244,8 +244,8 @@ notification switch applies too. If you turn off pop-ups, the entry remains in
 Notifications.
 
 Press **Enter** on a shared notification to open the transcript reader or
-select the exact failed job or download in **Progress**. **Shift+F9** shows
-recent downloads across sessions.
+select the exact failed job or download in **Progress**. **Shift+F9** opens
+Activity, which lists what Cast has said.
 
 #### One speed scale for every Quill app
 

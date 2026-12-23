@@ -75,9 +75,10 @@ updates install themselves again.
    and recordings come with you either way.
 3. **For an installed copy,** run `Quill-Radio-Setup-Shared-4.0.0.exe`, then
    start Quill Radio from its Start menu shortcut.
-4. **For a portable copy,** keep your old folder as it is and unzip
-   `Quill-Radio-Portable-4.0.0.zip` into a new folder. Open `QuillRadio.exe`
-   from the new folder.
+4. **For a portable copy,** back up its folder first. Unzip
+   `Quill-Radio-Portable-4.0.0.zip` into a new folder, then move the `data`
+   folder from your old copy into the new one, replacing the empty `data`
+   folder the zip brought. Open `QuillRadio.exe` from the new folder.
 5. Press **Alt+F1** to check that **Help > About** shows 4.0.0, and look over
    your stations, favorites and podcasts.
 
@@ -144,7 +145,9 @@ Ask answers on whichever AI you pick in **Choose Your AI...**
 (**Ctrl+Shift+F8**, on the **Community > AI** menu). There are five choices:
 QUILL's free AI, which Community Access runs for the whole family at no cost
 to you; your own ChatGPT plan; your GitHub Copilot; Codex, for tasks; and your
-own OpenAI or Google Gemini key. With QUILL's free AI, your question and what
+own OpenAI or Google Gemini key. In a copy that cannot offer GitHub Copilot
+or Codex yet, that row says Not available yet, and you can choose another.
+With QUILL's free AI, your question and what
 goes with it travel through Community Access's service on the way to the AI
 that answers. Quill Radio keeps its own choice, so choosing here changes
 nothing in your other apps, and **Which AI Am I Using** (**Ctrl+F8**) tells you

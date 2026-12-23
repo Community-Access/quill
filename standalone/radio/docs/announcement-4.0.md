@@ -25,7 +25,7 @@ this? What was that song? Did anything happen while I was busy? And can I play
 my own music here too? There was never a public 3.1 or 3.2, because all of
 that work grew into this release.
 
-## Ask about what is playing
+## Ask who is singing
 
 Press **Ctrl+Shift+8** for **Community > Ask...** and ask about the station or
 the song: who sings it, what the album is, where the station is, what the
@@ -37,7 +37,8 @@ You choose which AI answers in **Choose Your AI...** (**Ctrl+Shift+F8**). One
 choice is QUILL's free AI, which Community Access runs for the family at no
 cost to you. Others are the ChatGPT plan you may already pay for, signed in
 once with **Use My ChatGPT Subscription...** (**Alt+F5**), your GitHub Copilot,
-or your own AI key.
+or your own AI key. In a copy that cannot offer GitHub Copilot yet, that
+row says Not available yet, and you can choose another.
 
 Ask only knows what Quill Radio knows in words: the station's name, and the
 song title the station sends. It never listens to the station and never
@@ -124,8 +125,8 @@ asks first.
 
 ## Made for screen reader users from the start
 
-Quill Radio is built by and for people who use screen readers. Every control
-has a spoken name, and text stays sharp when Windows is set to 150 or 200
+Quill Radio is built by and for people who use screen readers. Controls that
+had no spoken name now have one, and text stays sharp when Windows is set to 150 or 200
 percent. It says only what your screen reader does not already know: a result
 that arrived in the background, a new episode, how something you did turned
 out. And **F1** answers everywhere: press it in any window to hear what the
@@ -135,7 +136,9 @@ window is for, then what the control you are on does.
 
 On 3.0.4, choosing Install and restart can close Quill Radio without
 installing the update. Please update by hand this one time: run the 4.0.0
-installer, or unzip the portable copy into a new folder. After that, updates
+installer. For a portable copy, back up its folder first, unzip the 4.0.0 zip
+into a new folder, and move the `data` folder from your old copy into the new
+one, replacing the empty `data` folder the zip brought. After that, updates
 install themselves again.
 
 Before you start, finish any recording and close Quill Radio, including its

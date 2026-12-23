@@ -114,9 +114,9 @@ happened to it, ready to paste into an email.
 
 Nothing downloads the first time you use a feature. The conversion engine, the
 player, the link downloader and the tagging tools are all inside the download.
-Converting never touches the internet. The things that do, such as checking for
-updates, downloading from a link and asking for a picture description, happen
-only when you ask.
+A conversion runs on your computer. The things that go online, such as checking
+for updates, downloading from a link, sending a recording to Auphonic and asking
+for a picture description, happen only when you ask for them.
 
 There are two downloads, so choose the one that suits you:
 
