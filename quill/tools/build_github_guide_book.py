@@ -1,12 +1,13 @@
-"""Generate the GitHub Guide as one book, for each editor (GitHub PRD D15, GH-R-115).
+"""Generate QUILL's GitHub Guide as one book (GitHub PRD D15, GH-R-115).
 
 The guide is written as a contents page and thirteen chapter pages, which
 is right for F1 (Ctrl+F1 opens the chapter for where you are) and awkward
 to carry: a reading app or a braille display wants one book. This joins the
-same Markdown, in order, into ``<prefix>-book.md`` beside each guide's chapter
-folder (``github-guide-book.md`` for QUILL, ``lite-github-guide-book.md`` for QUILL
-Lite), not in it, since that folder holds only the chapters its contents page
-links. So the book is the guide and cannot say anything else:
+same Markdown, in order, into ``<prefix>-book.md`` beside the guide's chapter
+folder (``github-guide-book.md``), not in it, since that folder holds only the
+chapters its contents page links. So the book is the guide and cannot say
+anything else. QUILL Lite has no GitHub features and no longer ships a copy
+(``lite-github-guide-book.md`` was removed on 2026-12-23).
 
 - the contents page's opening and Keys at a glance come first, then each
   chapter, its own level 1 heading starting a new section of the EPUB;
@@ -36,7 +37,6 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 #: (guide folder, the file-name prefix of its pages).
 GUIDES: tuple[tuple[Path, str], ...] = (
     (_REPO_ROOT / "docs" / "user guide" / "github-guide", "github-guide"),
-    (_REPO_ROOT / "standalone" / "quilllite" / "docs" / "github-guide", "lite-github-guide"),
 )
 
 _LINK = re.compile(

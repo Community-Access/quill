@@ -43,10 +43,6 @@ DOCUMENTS: tuple[Path, ...] = (
     _DOCS / "release-notes-2.0.md",
 )
 
-_GITHUB_GUIDE_QUILL_MENU = (
-    "QUILL's menu, in the GitHub guide both editors ship; the chapter names it as QUILL's"
-)
-
 #: Claims that are right although the menu does not keep them, each with why.
 #: Prefer fixing the document; an entry here is for a sentence that is *about*
 #: another program's menu or about where a command used to be.
@@ -68,22 +64,6 @@ ALLOW: dict[str, str] = {
     "path:tools > open quill studio": (
         "release-gated: shown only once Studio is released, which the paragraph says"
     ),
-    # The GitHub guide is one text shipped in both editors (docs/user guide/
-    # github-guide/ and github-guide/lite-github-guide*.md). Where it names QUILL's
-    # menus it says so, and QUILL Lite reaches the same windows from
-    # File > GitHub Workbench.
-    "path:file > open from remote > github": _GITHUB_GUIDE_QUILL_MENU,
-    "path:file > open from remote > github workbench": _GITHUB_GUIDE_QUILL_MENU,
-    "path:file > open from remote > open github reference": _GITHUB_GUIDE_QUILL_MENU,
-    "path:file > open from remote > clone repository": _GITHUB_GUIDE_QUILL_MENU,
-    "path:tools > git and github > github": _GITHUB_GUIDE_QUILL_MENU,
-    "path:tools > git and github > github > security alerts": _GITHUB_GUIDE_QUILL_MENU,
-    "path:tools > git and github > github > from this line": _GITHUB_GUIDE_QUILL_MENU,
-    "path:tools > git and github > local git > resolve conflicts": _GITHUB_GUIDE_QUILL_MENU,
-    "path:tools > git and github > local git > worktrees": _GITHUB_GUIDE_QUILL_MENU,
-    "path:tools > customize and support > profiles": _GITHUB_GUIDE_QUILL_MENU,
-    "path:help > download optional components": _GITHUB_GUIDE_QUILL_MENU,
-    "path:help > why don't i see": _GITHUB_GUIDE_QUILL_MENU,
     # Keys of the Review Dictation window, not of the menu bar: they work only
     # while that window has focus, and the guide's table says so.
     "key:back to the words exactly as you said them": (
@@ -129,40 +109,11 @@ def _workbench() -> list[MenuItem]:
     return _items(lite_arrange(rows, workbench=True))
 
 
-def _github_workbench_window() -> list[MenuItem]:
-    """The GitHub Workbench window's own menu bar, which the GitHub guide teaches.
-
-    QUILL Lite's user guide reads the GitHub guide as a run of its own chapters,
-    and that book is mostly about the Workbench window: File, Edit, View, Go,
-    Item, Repository, Account, Tools, Window and Help there are the window's,
-    not the editor's. A path into that bar passes where its chapter says
-    "Workbench", which every GitHub chapter does when it means the window.
-    """
-    from quill.core.github.workbench_window_menu import WINDOW_MENU
-    from quill.core.workbench.menus import MenuRow, MenuSub
-
-    out: list[MenuItem] = []
-    for menu in WINDOW_MENU:
-        top = menu.title.replace("&", "")
-        out.append(MenuItem((top,)))
-        for row in menu.rows:
-            if isinstance(row, MenuRow):
-                out.append(MenuItem((top, row.label.replace("&", "")), row.key))
-            elif isinstance(row, MenuSub):
-                sub = row.title.replace("&", "")
-                out.append(MenuItem((top, sub)))
-                for inner in row.rows:
-                    if inner is not None:
-                        out.append(MenuItem((top, sub, inner.label.replace("&", "")), inner.key))
-    return out
-
-
-#: #3986 took GitHub, WordPress and Forms out of QUILL Lite. Two documents still
-#: say where those rows were: the changelog, which is history and rightly keeps
-#: saying so, and the GitHub guide run inside Lite's guide, which still ships and
-#: is retired as its own piece of work (the guide opener, the book builder and
-#: the installers all still name it). The guides' other chapters get no such
-#: pass: they teach the app as it is now.
+#: #3986 took GitHub, WordPress and Forms out of QUILL Lite. One document still
+#: says where those rows were: the changelog, which is history and rightly keeps
+#: saying so. The GitHub guide run Lite's guide used to carry was removed on
+#: 2026-12-23, and the guides' chapters get no such pass: they teach the app as
+#: it is now.
 _REMOVED_AREAS = re.compile(
     r"github|wordpress|form|block notes|note on this block|media library|"
     r"play media here|clone repository|picture from the media"
@@ -170,8 +121,6 @@ _REMOVED_AREAS = re.compile(
 
 
 def _is_history_of_a_removed_area(finding: str) -> bool:
-    if finding.startswith("lite-github-guide"):
-        return True
     return finding.startswith("CHANGELOG.md:") and bool(_REMOVED_AREAS.search(finding))
 
 
@@ -192,8 +141,6 @@ def test_every_documented_menu_path_and_command_is_on_a_new_install_menu() -> No
             OptIn(_everything(), _SWITCH_PHRASES),
             # A GitHub menu path passes where its section says workbench mode.
             OptIn(_workbench(), ("workbench mode",)),
-            # The GitHub Workbench window's own menus, in the GitHub guide.
-            OptIn(_github_workbench_window(), ("workbench",)),
         ],
     )
     findings = [f for f in findings if not _is_history_of_a_removed_area(f)]

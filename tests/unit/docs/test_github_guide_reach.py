@@ -4,7 +4,9 @@ The GitHub Guide is fourteen chapters (eleven until Chapter 12, the Workbench,
 2026-11-10; twelve until Chapter 13, Properties, Filters and Permissions;
 thirteen until Chapter 14, GitHub in QUILL Lite, 2026-11-20).
 QUILL's contents page listed five until 2026-11-08, so six chapters
-were reachable only from inside the guide itself.
+were reachable only from inside the guide itself. QUILL Lite shipped a copy
+until 2026-12-23; it has no GitHub features, so that copy is gone, and the last
+test here keeps it gone.
 """
 
 from __future__ import annotations
@@ -18,18 +20,16 @@ from quill.core import user_guide_files as ugf
 
 _ROOT = Path(__file__).resolve().parents[3]
 _QUILL_BOOK = _ROOT / "docs" / "user guide" / "github-guide"
-_LITE_GUIDE_DIR = _ROOT / "standalone" / "quilllite" / "docs" / "github-guide"
+_LITE_DOCS = _ROOT / "standalone" / "quilllite" / "docs"
 
 #: Contents page -> (the folder its GitHub chapters are in, their file prefix).
 _CONTENTS = {
     ugf.QUILL_GUIDE: (_QUILL_BOOK, "github-guide-"),
     ugf.GITHUB_GUIDE: (_QUILL_BOOK, "github-guide-"),
-    ugf.LITE_GUIDE: (_LITE_GUIDE_DIR, "lite-github-guide-"),
-    _LITE_GUIDE_DIR / "lite-github-guide.md": (_LITE_GUIDE_DIR, "lite-github-guide-"),
 }
 
 
-#: Raise this with the chapter that adds one; both books keep the same count.
+#: Raise this with the chapter that adds one.
 _CHAPTER_COUNT = 14
 
 
@@ -79,5 +79,15 @@ def test_the_gates_that_read_the_guide_read_the_github_guide_too() -> None:
     text = ugf.read_guide_text(ugf.QUILL_GUIDE)
     assert "# Chapter 11: Keyboard reference" in text
     lite = ugf.read_guide_text(ugf.LITE_GUIDE)
-    # QUILL Lite's guide holds its own copy as chapters; QUILL's is not added twice.
-    assert lite.count("# The GitHub Guide for QUILL and QUILL Lite") == 1
+    # QUILL Lite has no GitHub features: its guide neither holds nor borrows one.
+    assert "# The GitHub Guide for QUILL and QUILL Lite" not in lite
+    assert "github-guide" not in ugf.LITE_GUIDE.read_text(encoding="utf-8")
+
+
+def test_quill_lite_ships_no_github_guide() -> None:
+    from quill.core.guide_locations import find_guide, guide_candidates
+
+    assert not (_LITE_DOCS / "github-guide").exists()
+    assert not list(_LITE_DOCS.glob("lite-github-guide*"))
+    assert guide_candidates("quilllite", "github", roots=[_ROOT]) == []
+    assert find_guide("quilllite", "github") is None

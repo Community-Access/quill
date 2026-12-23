@@ -124,9 +124,9 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Types]
 Name: "full"; Description: "Full installation (recommended)"
-; Compact leaves out nothing a person reads: the User Guide and the GitHub
-; Guide come with every install type, as they do with the portable copy, and
-; Help > Open User Guide and Open GitHub Guide open them from here.
+; Compact leaves out nothing a person reads: the User Guide comes with every
+; install type, as it does with the portable copy, and Help > Open User Guide
+; opens it from here.
 Name: "compact"; Description: "Compact installation"
 Name: "custom"; Description: "Custom installation"; Flags: iscustom
 
@@ -135,7 +135,7 @@ Name: "custom"; Description: "Custom installation"; Flags: iscustom
 ; Without it the per-app C launcher has no Python to spawn.
 Name: "runtime"; Description: "Shared QuillVille runtime (Python) -- installed once, reused by every QuillVille app"; Types: full compact custom; Flags: fixed
 Name: "main"; Description: "{#AppName} (required)"; Types: full compact custom; Flags: fixed
-Name: "docs"; Description: "Documentation (User Guide, GitHub Guide, Release Notes, Product Requirements)"; Types: full compact custom
+Name: "docs"; Description: "Documentation (User Guide, Release Notes, Product Requirements)"; Types: full compact custom
 
 [INI]
 ; The version THIS installer installed, read by quill.core.app_version for
@@ -182,6 +182,12 @@ Source: "..\..\..\build\dictation-python\*"; DestDir: "{app}\dictation-models\py
 ; behind, and the Start Menu reads out the product twice under two spellings.
 Type: filesandordirs; Name: "{autoprograms}\QuillLite"
 Type: files; Name: "{autodesktop}\QuillLite.lnk"
+; QUILL Lite has no GitHub features, so its GitHub Guide was removed (2026-12):
+; an upgrade takes away the old Start Menu shortcut and the guide's pages, which
+; would otherwise sit there describing commands the app no longer has.
+Type: files; Name: "{group}\{#AppName} GitHub Guide.lnk"
+Type: filesandordirs; Name: "{app}\docs\github-guide"
+Type: files; Name: "{app}\docs\lite-github-guide-book.*"
 
 [Icons]
 ; There is no [Tasks] section and no postinstall [Run] entry, on purpose.
@@ -211,7 +217,6 @@ Type: files; Name: "{autodesktop}\QuillLite.lnk"
 ; before it is right on purpose.
 Name: "{group}\{#AppName}"; Filename: "{app}\QuillLite.exe"; IconFilename: "{app}\quill-lite.ico"; AppUserModelID: "CommunityAccess.QuillLite"; Components: main
 Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Components: docs
-Name: "{group}\{#AppName} GitHub Guide"; Filename: "{app}\docs\github-guide\lite-github-guide.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillLite.exe"; IconFilename: "{app}\quill-lite.ico"; AppUserModelID: "CommunityAccess.QuillLite"; Check: WantsDesktopIcon; Components: main
 ; Explorer's Send To > Convert with Scribe for Documents (Scribe PRD 8.10), opt-in:

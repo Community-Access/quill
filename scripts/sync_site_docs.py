@@ -241,12 +241,13 @@ def _planned_with_keys(app_key: str | None = None) -> list[tuple[str, Path, Path
 #: folder under ``docs/`` and those links work unchanged. Each chapter's own link
 #: back to the contents (``../userguide.html``) is the one thing rewritten: on
 #: the site, ``/docs/userguide.html`` is QUILL's guide, not this app's. QUILL
-#: Lite's GitHub Guide has its own folder, as QUILL's does (2026-11-09).
+#: Lite's GitHub Guide had a folder here too until 2026-12-23, when it was
+#: removed: QUILL Lite has no GitHub features, so it ships no GitHub Guide.
 #: QUILL Tasks' three guide chapters joined on 2026-12-21: its user guide links
 #: ``guide/tasks-guide-*.html``, which the site did not publish, so syncing the
 #: guide (rather than leaving the old copy) would have broken three site links.
 GUIDE_FOLDERS: dict[str, tuple[str, ...]] = {
-    "quilllite": ("guide", "github-guide"),
+    "quilllite": ("guide",),
     "quilltasks": ("guide",),
 }
 

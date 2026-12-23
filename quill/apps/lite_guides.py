@@ -15,7 +15,7 @@ __all__ = ["DocumentGuidesMixin"]
 
 
 class DocumentGuidesMixin:
-    """``cmd_user_guide`` and ``cmd_github_guide``, mixed into the document window."""
+    """``cmd_user_guide``, mixed into the document window (QUILL Lite has no GitHub Guide)."""
 
     _announce: Any
 
