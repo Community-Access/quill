@@ -277,7 +277,8 @@ Scan > Perspective Connect jobs (beta), Alt+S, then N, present when Scan > Scann
 Open the Batch menu or command palette for **Add files** (Ctrl+Shift+O), **Read
 selected pages**, **Read all waiting pages**, **Review batch pages** and
 **Failed recognition jobs**. In Failed recognition jobs, Alt+J moves to the list,
-Alt+R retries the selected job, Alt+M removes it, and Escape closes the window.
+Alt+R or Enter retries the selected job, Alt+M or Delete removes it, and Escape
+closes the window.
 Ctrl+Shift+O also accepts TXT, Markdown and `.qscan`. **Save folder as separate
 documents** saves one `.qscan` per file in a folder, and **Watch folders
 (preview)** stages files from folders you choose. Escape stops the current queue. Enter in page review jumps to the

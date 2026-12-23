@@ -78,6 +78,14 @@ def opened(monkeypatch, *steps):
         return wx.ID_CLOSE
 
     monkeypatch.setattr(scan_failed_jobs, "show_modal_dialog", show)
+    # The outcome waits SAY_DELAY_MS after focus returns; run it at once here.
+    delays = seen.delays = []
+
+    def call_later(milliseconds, function, *args):
+        delays.append(milliseconds)
+        function(*args)
+
+    monkeypatch.setattr(scan_failed_jobs.wx, "CallLater", call_later)
     return seen
 
 
@@ -118,18 +126,26 @@ def test_it_opens_and_lists_each_job_with_its_page_time_and_reason(host, queue, 
     host.show_failed_jobs()
     assert seen.titles == [("Failed recognition jobs", "Failed recognition jobs")]
     assert seen.rows[0] == [
-        ("Page 2", "December 22, 2026 at 15:04", "Reading failed. Check the image."),
-        ("Not in this session", "December 22, 2026 at 15:04", "The model is not installed."),
+        ("Page 2", "December 22, 2026 at 3:04 PM", "Reading failed. Check the image."),
+        ("Not in this session", "December 22, 2026 at 3:04 PM", "The model is not installed."),
     ]
     assert host.said == [], "opening says nothing: the reader reads the title and the list"
 
 
 def test_an_empty_list_says_no_failed_jobs(host, monkeypatch):
-    seen = opened(monkeypatch, lambda dialog: press(dialog.retry_button))
+    seen = opened(
+        monkeypatch,
+        lambda dialog: press(dialog.retry_button),
+        lambda dialog: press(dialog.remove_button),
+    )
     host.show_failed_jobs()
     assert seen.rows[0] == [("No failed jobs", "", "")]
-    assert host.said == ["No failed jobs."]
-    assert seen.focus[0] == ["list"]
+    assert host.said == [
+        "There are no failed jobs to retry.",
+        "There are no failed jobs to remove.",
+    ]
+    assert seen.focus == [["list"], ["list"]]
+    assert seen.delays == [scan_failed_jobs.SAY_DELAY_MS] * 2
 
 
 def test_retry_queues_the_page_again_and_focus_stays_on_the_list(host, queue, monkeypatch):
@@ -143,9 +159,8 @@ def test_retry_queues_the_page_again_and_focus_stays_on_the_list(host, queue, mo
 
     seen = opened(monkeypatch, retry)
     host.show_failed_jobs()
-    assert host.said == [
-        "Page 3 is waiting to be read again. It will be read while Scan is idle. No failed jobs."
-    ]
+    assert host.said == ["Page 3 is waiting to be read again. It will be read while Scan is idle."]
+    assert seen.delays == [scan_failed_jobs.SAY_DELAY_MS], "said after focus speech"
     assert seen.focus[0] == ["list"]
     assert seen.rows[0] == [("No failed jobs", "", "")]
     assert page.problem == "", "the page is waiting again"
@@ -183,14 +198,57 @@ def test_remove_forgets_the_job_keeps_the_page_and_focus(host, queue, monkeypatc
 
     seen = opened(monkeypatch, remove_first, remove_first)
     host.show_failed_jobs()
-    assert seen.rows[0] == [("Page 2", "December 22, 2026 at 15:04", "Second reason.")]
+    assert seen.rows[0] == [("Page 2", "December 22, 2026 at 3:04 PM", "Second reason.")]
     assert seen.rows[1] == [("No failed jobs", "", "")]
     assert host.said == [
-        "Job removed. Page 1 is kept.",
-        "Job removed. Page 2 is kept. No failed jobs.",
+        "Removed the failed job. Page 1 is kept.",
+        "Removed the failed job. Page 2 is kept.",
     ]
     assert seen.focus == [["list"], ["list"]]
     assert len(host.pages) == 3 and queue.failed_jobs() == ()
+
+
+class Key:
+    """A list key event: only the code and Skip are read."""
+
+    def __init__(self, code):
+        self.code, self.skipped = code, False
+
+    def GetKeyCode(self):  # noqa: N802 - the wx name
+        return self.code
+
+    def Skip(self):  # noqa: N802 - the wx name
+        self.skipped = True
+
+
+def test_delete_on_the_list_removes_the_job_and_other_keys_pass(host, queue, monkeypatch):
+    import wx
+
+    fail_for_good(queue, host.pages[0].page_id, "Reading failed.")
+    passed = []
+
+    def keys(dialog):
+        down = Key(wx.WXK_DOWN)
+        dialog.on_list_key(down)
+        passed.append(down.skipped)
+        delete = Key(wx.WXK_DELETE)
+        dialog.on_list_key(delete)
+        passed.append(delete.skipped)
+
+    seen = opened(monkeypatch, keys)
+    host.show_failed_jobs()
+    assert passed == [True, False], "arrows move as usual; Delete is taken"
+    assert host.said == ["Removed the failed job. Page 1 is kept."]
+    assert queue.failed_jobs() == () and seen.focus[0] == ["list"]
+
+
+def test_enter_on_a_row_retries_it(host, queue, monkeypatch):
+    fail_for_good(queue, host.pages[1].page_id, "Reading failed.")
+    seen = opened(monkeypatch, lambda dialog: dialog.on_activated(None))
+    host.show_failed_jobs()
+    assert host.said[0].startswith("Page 2 is waiting to be read again.")
+    assert queue.failed_jobs() == () and queue.waiting() == 1
+    assert seen.focus[0] == ["list"]
 
 
 def test_close_ends_the_window_and_escape_is_close(host, monkeypatch):
@@ -225,6 +283,8 @@ def test_every_control_is_named_helped_and_keyed_once(host, monkeypatch):
         texts = [c.GetLabel() for c in dialog.GetChildren()[0].GetChildren()]
         keys = [text[text.index("&") + 1].lower() for text in texts if "&" in text]
         assert sorted(keys) == ["j", "m", "r"]
+        assert "Delete also removes it." in dialog.list.GetHelpText()
+        assert "Enter" in dialog.list.GetHelpText()
         assert isinstance(dialog.list, wx.ListCtrl)
 
     opened(monkeypatch, check)

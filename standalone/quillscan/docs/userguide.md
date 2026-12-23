@@ -1338,8 +1338,9 @@ empty list says "No failed jobs". **Retry** (Alt+R) queues the selected page
 again with three fresh tries and clears its problem, so it is waiting again; it
 is read while Scan is idle, or at once with **Batch > Read all waiting pages**.
 A page that is not in this session cannot be read again here. **Remove**
-(Alt+M) forgets the job and keeps the page. Scan says the outcome of each, and
-focus stays on the list. **Close** or Escape leaves the window.
+(Alt+M) forgets the job and keeps the page. On a row, Enter retries it and
+Delete removes it. Scan says the outcome of each, and focus stays on the list.
+**Close** or Escape leaves the window.
 
 If an image cannot be imported, Scan identifies it and keeps the preceding pages. Select the remaining files again, leaving out the file that failed. A document holds up to 500 pages, each up to 40 million pixels and 128 MiB, within the session size limit. If OCR fails, check the configured engine and language, then retry. Ready means OCR returned text; review the output for missing words, clipping and reading order.
 
