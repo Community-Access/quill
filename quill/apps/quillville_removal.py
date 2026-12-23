@@ -68,6 +68,13 @@ class EmergencyRemovalDialog(wx.Dialog):
         self._open_guide = open_guide
         gap = dip(self, 10)
         root = wx.BoxSizer(wx.VERTICAL)
+        # The box's spoken name is the text built just before it (GATE-CTLLABEL).
+        root.Add(
+            wx.StaticText(self, label="What the Emergency Removal Tool does:"),
+            0,
+            wx.LEFT | wx.RIGHT | wx.TOP,
+            gap,
+        )
         self.box = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
         self.box.SetName("What the Emergency Removal Tool does")
         self.box.SetHelpText(
