@@ -1,10 +1,17 @@
 """Proofread a page by its doubtful lines (qs.md Part 5, item 7).
 
-Ctrl+F8 and Ctrl+Shift+F8 move to the next and previous line the reading model
+Ctrl+Alt+. and Ctrl+Alt+, move to the next and previous line the reading model
 was unsure of, select it in the text and say it with its place in the list;
-Alt+F8 spells the word at the cursor, letter by letter. They were on F7,
+Ctrl+Alt+; spells the word at the cursor, letter by letter. They were on F7,
 Shift+F7 and Ctrl+F7 until 2026-12-22, when Scan took the family's spelling
-keys (wv.md Q1; keymap.py says why). The doubtful lines come from the
+keys (wv.md Q1; keymap.py says why), and on Ctrl+F8, Ctrl+Shift+F8 and Alt+F8
+until 2026-12-23, when Scan gave the F8 row back its meaning in QUILL and QUILL
+Lite (rule 2): F8 extends a selection, Ctrl+F8 copies all (Scan's Copy page
+text), Ctrl+Shift+F8 reselects and Alt+F8 reads all. Ctrl+Alt+. and Ctrl+Alt+,
+are Next and Previous Problem in both editors -- the next place a checker
+flagged -- which is what a doubtful line is, so the pair takes that chord
+(rule 2). Ctrl+Alt+; beside them is free in both editors and in Scan, and keeps
+the word-level check with the line-level one. The doubtful lines come from the
 reading the page's text came from, so a page read before this existed, or a line
 since corrected beyond recognition, simply has nothing to move to.
 """
@@ -118,20 +125,21 @@ def word_at(text, index):
 class ScanProofread(ScanSpelling):
     def proofread_commands(self):
         return [
-            ("next_check", "&Next line to check\tCtrl+F8", lambda: self.step_check(1)),
+            ("next_check", "&Next line to check\tCtrl+Alt+.", lambda: self.step_check(1)),
             (
                 "previous_check",
-                "&Previous line to check\tCtrl+Shift+F8",
+                "&Previous line to check\tCtrl+Alt+,",
                 lambda: self.step_check(-1),
             ),
-            ("spell_word", "Spe&ll the word at the cursor\tAlt+F8", self.spell_at_cursor),
+            ("spell_word", "Spe&ll the word at the cursor\tCtrl+Alt+;", self.spell_at_cursor),
             ("next_heading", "Next &heading\tF11", lambda: self.step_heading(1)),
             ("previous_heading", "Previous h&eading\tShift+F11", lambda: self.step_heading(-1)),
             ("text_location", "Locate text on page picture", self.locate_text_on_picture),
             ("picture_location", "Find text at page region", self.find_text_at_picture_region),
             ("add_bookmark", "A&dd bookmark at cursor", self.add_bookmark),
-            ("next_bookmark", "Next boo&kmark", lambda: self.step_bookmark(1)),
-            ("previous_bookmark", "Previous book&mark", lambda: self.step_bookmark(-1)),
+            # QUILL's and QUILL Lite's bookmark keys (rule 2), free in Scan.
+            ("next_bookmark", "Next boo&kmark\tF2", lambda: self.step_bookmark(1)),
+            ("previous_bookmark", "Previous book&mark\tShift+F2", lambda: self.step_bookmark(-1)),
             ("next_sentence", "Next se&ntence", lambda: self.step_sentence(1)),
             ("previous_sentence", "Pre&vious sentence", lambda: self.step_sentence(-1)),
         ]

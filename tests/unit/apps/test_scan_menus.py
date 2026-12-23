@@ -278,9 +278,14 @@ def test_image_menu_rows_each_have_a_key_and_spelling_takes_f7(window):
     assert len(rows) == 12
     assert all("\t" in item.GetItemLabel() for item in rows)
     assert window.commands["spelling"].GetItemLabel().endswith("\tF7")
-    assert window.commands["next_check"].GetItemLabel().endswith("\tCtrl+F8")
-    assert window.commands["previous_check"].GetItemLabel().endswith("\tCtrl+Shift+F8")
-    assert window.commands["spell_word"].GetItemLabel().endswith("\tAlt+F8")
+    assert window.commands["next_check"].GetItemLabel().endswith("\tCtrl+Alt+.")
+    assert window.commands["previous_check"].GetItemLabel().endswith("\tCtrl+Alt+,")
+    assert window.commands["spell_word"].GetItemLabel().endswith("\tCtrl+Alt+;")
+    # The F8 row means what it means in QUILL (rule 2): Ctrl+F8 copies all.
+    assert window.commands["copy_text"].GetItemLabel().endswith("\tCtrl+F8")
+    assert window.commands["book"].GetItemLabel().endswith("\tCtrl+Shift+F5")
+    assert window.commands["next_bookmark"].GetItemLabel().endswith("\tF2")
+    assert window.commands["previous_bookmark"].GetItemLabel().endswith("\tShift+F2")
     page = bar.GetMenu(bar.FindMenu("Page"))
     labels = [item.GetItemLabelText() for item in page.GetMenuItems()]
     assert "Rotate" not in labels  # the Image menu is the only home (wv.md Q5)

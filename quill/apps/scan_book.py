@@ -60,7 +60,16 @@ class BookCommands:
         return [
             ("preset_save", "Save current scanner as preset...", self.save_capture_preset),
             ("preset_run", "Scan with saved preset...", self.choose_capture_preset),
-            ("book", "Scan next book page\tF8", lambda: self.run_capture_preset("Book")),
+            # Ctrl+Shift+F5, beside F5 Scan and Shift+F5, not F8: F8 starts a
+            # selection everywhere else in the family, and a QUILL habit pressed
+            # in the page text should never start the scanner (rules 2 and 4).
+            # QUILL's Ctrl+Shift+F5 is only an alias of List Bookmarks, which
+            # Scan does not have; Studio keeps its own Describe a Folder there.
+            (
+                "book",
+                "Scan next book page\tCtrl+Shift+F5",
+                lambda: self.run_capture_preset("Book"),
+            ),
         ]
 
     def choose_preset_name(self, title):

@@ -374,7 +374,7 @@ F1 on any of these says what it does.
 
 1. Select the job in the list and press **Claim and read** (Alt+L). Scan says "Claiming Chapter 3 and getting its files."
 2. When the files have arrived, the window closes and the pages are added and read in the main window, as any pictures are: "Added 3 pages from Perspective Connect.", then the reading sentences you know. Files that are not pictures or PDFs are counted and skipped.
-3. Check and correct the pages as usual (Ctrl+F8 moves to the next line worth checking, and F7 checks the spelling).
+3. Check and correct the pages as usual (Ctrl+Alt+. moves to the next line worth checking, and F7 checks the spelling).
 
 The first device to claim a job gets it. If another computer took it first, Scan says "That job was claimed on another device." and refreshes the list. If a file could not be downloaded, Scan says so and keeps the job yours: choose the job, now marked "Claimed by you", and **Claim and read** again.
 
@@ -664,11 +664,11 @@ exactly one unchanged recognized line has its centre in that area, Scan
 selects it; otherwise it says so. Nothing guesses through an edited page or a
 replaced image.
 
-A model that reads a page says how sure it is of each line. **Read > Next line to check** (Ctrl+F8) selects the next line it was unsure of and says it with its place: "Line to check, 2 of 5: Thc quick fox." **Previous line to check** (Ctrl+Shift+F8) goes back. At the end, Ctrl+F8 wraps to the first and says so. These were on F7 and Shift+F7 before F7 became Spelling, as it is in QUILL, QUILL Lite and Word; F8 stays Scan next book page. A line you have already corrected beyond recognition is no longer offered.
+A model that reads a page says how sure it is of each line. **Read > Next line to check** (Ctrl+Alt+.) selects the next line it was unsure of and says it with its place: "Line to check, 2 of 5: Thc quick fox." **Previous line to check** (Ctrl+Alt+,) goes back. At the end, Ctrl+Alt+. wraps to the first and says so. These are the keys QUILL and QUILL Lite use for Next and Previous Problem, the next place a checker flagged. They were on F7 and Shift+F7 before F7 became Spelling, as it is in QUILL, QUILL Lite and Word, and then briefly on Ctrl+F8 and Ctrl+Shift+F8, which QUILL uses for Copy All and Reselect. A line you have already corrected beyond recognition is no longer offered.
 
 **Next heading** (F11) and **Previous heading** (Shift+F11), in the Read menu, select the next or previous line that looks like a heading and say it with its place, such as "Heading, 2 of 4: Account summary". They wrap at the ends and say so.
 
-**Spell the word at the cursor** (Alt+F8) spells the word, or the selected text, letter by letter, naming capitals, spaces and punctuation, so you can tell "rn" from "m" without a braille display.
+**Spell the word at the cursor** (Ctrl+Alt+;) spells the word, or the selected text, letter by letter, naming capitals, spaces and punctuation, so you can tell "rn" from "m" without a braille display.
 
 To describe a page picture, see [Write alternative text for a page image](#write-alternative-text-for-a-page-image).
 
@@ -753,7 +753,8 @@ For continuous reading, **Read > Next sentence** and **Read > Jump to previous
 sentence** move across page boundaries and say the page location. To return to
 an important place, choose **Read > Add bookmark at cursor** and name it.
 Bookmarks keep the page, the text position and nearby text. **Read > Next
-bookmark** and **Read > Previous bookmark** move to each bookmark in turn and
+bookmark** (F2) and **Read > Previous bookmark** (Shift+F2), the bookmark keys
+QUILL and QUILL Lite use, move to each bookmark in turn and
 say when its original location has changed. Add a title, author, description,
 language, category, tags, a note, the first bookmark's name and favorite state
 through **Page > Edit page metadata and bookmark**; these fields are included in
@@ -780,7 +781,7 @@ Select a page and press **Ctrl+E** to move to its recognized text. The **Edit** 
 - **Delete** (Del) removes the selection, or the next character when nothing is selected.
 - **Select All** (Ctrl+A) selects the whole page text.
 
-These commands act on the text field that has the focus. In the page list, Delete removes the selected page, after asking (see [Put pages in order](#put-pages-in-order)), and Paste adds a copied picture as a page; in the scanner list and the status items they do nothing. A command that cannot run is unavailable in the menu: Undo before any change, Cut and Copy with nothing selected, and every change while Scan is opening or saving a session. **Page > Copy page text** still copies the whole page without selecting it. Edits belong to the selected page and are kept when you switch pages. Undo history starts again when you move to another page.
+These commands act on the text field that has the focus. In the page list, Delete removes the selected page, after asking (see [Put pages in order](#put-pages-in-order)), and Paste adds a copied picture as a page; in the scanner list and the status items they do nothing. A command that cannot run is unavailable in the menu: Undo before any change, Cut and Copy with nothing selected, and every change while Scan is opening or saving a session. **Page > Copy page text** (Ctrl+F8, QUILL's Copy All key) still copies the whole page without selecting it. Edits belong to the selected page and are kept when you switch pages. Undo history starts again when you move to another page.
 
 ## Check spelling
 
@@ -1391,8 +1392,8 @@ If an image cannot be imported, Scan identifies it and keeps the preceding pages
 
 1. Refresh scanners with **F4**. Choose the flatbed, set the local OCR engine and, for Tesseract, the installed language. Windows OCR uses the system recognition languages.
 2. Choose **Scan > Scanners > Save this scanner as a preset** and select **Book**. This saves the exact device and source, 300 DPI grayscale, and the current OCR configuration on this computer. Saving again replaces that named preset. **Read** also recognizes each scan. **Archive** captures an image without OCR.
-3. Place the first page and press **F8**. Wait for **“Page stored. Safe to turn the book page.”** This cue follows successful acquisition and image storage. On cancellation or capture failure, check the status before moving the page. When recognition finishes, press F8 for the next page. You can keep reading or correcting an earlier page. Use F9 to request status.
-4. To scan a book with F5 instead, turn on **Scan > Book mode: F5 scans the next book page**. F5 then scans the chosen flatbed with your current settings and gives the same safe-to-turn cue; F8 still uses the saved Book preset. The choice is kept between sessions.
+3. Place the first page and press **Ctrl+Shift+F5** (**Scan > Scan next book page**). Wait for **“Page stored. Safe to turn the book page.”** This cue follows successful acquisition and image storage. On cancellation or capture failure, check the status before moving the page. When recognition finishes, press Ctrl+Shift+F5 for the next page. You can keep reading or correcting an earlier page. Use F9 to request status.
+4. To scan a book with F5 instead, turn on **Scan > Book mode: F5 scans the next book page**. F5 then scans the chosen flatbed with your current settings and gives the same safe-to-turn cue; Ctrl+Shift+F5 still uses the saved Book preset. (Scan next book page was on F8 until 1.3.0; F8 is left alone now, because in QUILL and QUILL Lite it starts a selection.) The choice is kept between sessions.
 5. To use Read or Archive, choose **Scan > Scan with saved preset**. If the scanner is missing, reconnect and refresh or explicitly save a replacement. If the OCR configuration has changed, restore it or save the new settings to the preset. Save the resulting pages with **Ctrl+Shift+S**.
 
 ### Named acquisition profiles

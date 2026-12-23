@@ -33,10 +33,13 @@ Tab and Shift+Tab move between Get pages from, the scanner selector, the page li
 | Alt+Shift+L | Misspelling list: every misspelling on the page. |
 | Ctrl+Alt+F9 | Add the word at the cursor to your dictionary, shared with QUILL. |
 | Ctrl+Alt+F7 | Check spelling as I type, on or off (off at first). |
-| Ctrl+F8 | Next line to check: select the next line the model was unsure of. |
-| Ctrl+Shift+F8 | Previous line to check. |
-| Alt+F8 | Spell the word at the cursor, or the selection, letter by letter. |
-| F8 | Scan the next book page with the Book preset. |
+| Ctrl+Alt+. | Next line to check: select the next line the model was unsure of. |
+| Ctrl+Alt+, | Previous line to check. |
+| Ctrl+Alt+; | Spell the word at the cursor, or the selection, letter by letter. |
+| Ctrl+F8 | Copy page text: the whole page, as Copy All does in QUILL. |
+| Ctrl+Shift+F5 | Scan the next book page with the Book preset. |
+| F2 | Next bookmark, as in QUILL. |
+| Shift+F2 | Previous bookmark. |
 | F9 | Report status, with the reading model chosen and Copy Text. |
 | F11 | Next heading on the page. |
 | Shift+F11 | Previous heading. |
@@ -306,7 +309,7 @@ queue finishes; Ctrl+O reopens it.
 
 ## Book, Find and feeder
 
-- **F8** captures one page using the saved Book preset. Listen for the page-stored cue before turning the page; wait for OCR to finish before pressing F8 again.
+- **Ctrl+Shift+F5** captures one page using the saved Book preset. Listen for the page-stored cue before turning the page; wait for OCR to finish before pressing Ctrl+Shift+F5 again. (It was F8 before 1.3.0; F8 starts a selection in QUILL and QUILL Lite, so Scan leaves it alone.)
 - **Scan > Book mode: F5 scans the next book page** makes F5 do the same with the chosen flatbed and your current settings.
 - **Ctrl+F** finds a phrase across all page editors. Arrows choose a result, Enter selects it, and **Edit > Return from document match** restores the earlier selection. **F3** and **Shift+F3** move to the next and previous match.
 - **Scan > Scan from feeder** opens the source and side chooser. Arrows choose an advertised mode, Enter starts, Escape stops. F9 reports status. Afterwards F5 runs the same feeder again until you choose a flatbed. Save retained pages after the operation finishes.
@@ -349,7 +352,7 @@ current session into the configured library.
 
 **Page > Edit page metadata and bookmark** keeps a page's title, author,
 description, language, category, tags, note and one bookmark. **Read > Add
-bookmark at cursor**, **Next bookmark** and **Previous bookmark** keep and find
+bookmark at cursor**, **Next bookmark** (F2) and **Previous bookmark** (Shift+F2) keep and find
 saved places. **Read > Next sentence** and **Jump to previous sentence** cross
 page boundaries. **Read > Locate text on page picture** says roughly where the
 line at the cursor is on the page picture. **Find text in picture by region**

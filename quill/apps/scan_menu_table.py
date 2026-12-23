@@ -245,7 +245,7 @@ class ScanMenus:
                     ("raw", RAW_LABELS[0], lambda: self.go(not self.options.read_after_scan)),
                     Toggle("read_toggle", "&Read pages after scanning", "read_after_scan"),
                     None,
-                    row("book", "Scan next &book page\tF8"),
+                    row("book", "Scan next &book page\tCtrl+Shift+F5"),
                     Toggle("book_toggle", "Boo&k mode: F5 scans the next book page", "book_mode"),
                     ("feeder", "Scan from &feeder...", self.choose_feeder),
                     row("camera", "Capture from ca&mera...\tCtrl+Shift+C"),
@@ -358,7 +358,8 @@ class ScanMenus:
                 "&Page",
                 [
                     ("check", "Chec&k this page...", self.check_page),
-                    ("copy_text", "&Copy page text", self.context.copy_page_text),
+                    # QUILL's Copy All key (rule 2): the page is the whole text in the box.
+                    ("copy_text", "&Copy page text\tCtrl+F8", self.context.copy_page_text),
                     row("page_info", "Page &information...\tAlt+Enter"),
                     ("mail_review", "Review &mail fields...", self.review_mail_fields),
                     (
@@ -420,14 +421,16 @@ class ScanMenus:
                     ),
                     ("review", "&Use the second reading...", self.review_retry),
                     None,
-                    row("next_check", "&Next line to check\tCtrl+F8"),
-                    row("previous_check", "&Previous line to check\tCtrl+Shift+F8"),
-                    row("spell_word", "Spe&ll the word at the cursor\tAlt+F8"),
+                    # Off the F8 row, which is QUILL's selection row (scan_proofread.py).
+                    row("next_check", "&Next line to check\tCtrl+Alt+."),
+                    row("previous_check", "&Previous line to check\tCtrl+Alt+,"),
+                    row("spell_word", "Spe&ll the word at the cursor\tCtrl+Alt+;"),
                     row("next_heading", "Next &heading\tF11"),
                     row("previous_heading", "Previous h&eading\tShift+F11"),
                     row("add_bookmark", "Add &bookmark at cursor"),
-                    row("next_bookmark", "Next boo&kmark"),
-                    row("previous_bookmark", "Previous bookmark (&q)"),
+                    # F2 and Shift+F2: Next and Previous Bookmark in QUILL (rule 2).
+                    row("next_bookmark", "Next boo&kmark\tF2"),
+                    row("previous_bookmark", "Previous bookmark (&q)\tShift+F2"),
                     row("next_sentence", "Ne&xt sentence"),
                     row("previous_sentence", "&Jump to previous sentence"),
                     row("text_location", "Locate text on page p&icture"),

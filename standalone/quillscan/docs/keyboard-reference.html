@@ -370,22 +370,34 @@ QUILL.</td>
 <td>Check spelling as I type, on or off (off at first).</td>
 </tr>
 <tr>
-<td>Ctrl+F8</td>
+<td>Ctrl+Alt+.</td>
 <td>Next line to check: select the next line the model was unsure
 of.</td>
 </tr>
 <tr>
-<td>Ctrl+Shift+F8</td>
+<td>Ctrl+Alt+,</td>
 <td>Previous line to check.</td>
 </tr>
 <tr>
-<td>Alt+F8</td>
+<td>Ctrl+Alt+;</td>
 <td>Spell the word at the cursor, or the selection, letter by
 letter.</td>
 </tr>
 <tr>
-<td>F8</td>
+<td>Ctrl+F8</td>
+<td>Copy page text: the whole page, as Copy All does in QUILL.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+F5</td>
 <td>Scan the next book page with the Book preset.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Next bookmark, as in QUILL.</td>
+</tr>
+<tr>
+<td>Shift+F2</td>
+<td>Previous bookmark.</td>
 </tr>
 <tr>
 <td>F9</td>
@@ -1173,9 +1185,11 @@ jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the
 session after the queue finishes; Ctrl+O reopens it.</p>
 <h2 id="book-find-and-feeder">Book, Find and feeder</h2>
 <ul>
-<li><strong>F8</strong> captures one page using the saved Book preset.
-Listen for the page-stored cue before turning the page; wait for OCR to
-finish before pressing F8 again.</li>
+<li><strong>Ctrl+Shift+F5</strong> captures one page using the saved
+Book preset. Listen for the page-stored cue before turning the page;
+wait for OCR to finish before pressing Ctrl+Shift+F5 again. (It was F8
+before 1.3.0; F8 starts a selection in QUILL and QUILL Lite, so Scan
+leaves it alone.)</li>
 <li><strong>Scan &gt; Book mode: F5 scans the next book page</strong>
 makes F5 do the same with the chosen flatbed and your current
 settings.</li>
@@ -1244,14 +1258,15 @@ the current session into the configured library.</p>
 <p><strong>Page &gt; Edit page metadata and bookmark</strong> keeps a
 page’s title, author, description, language, category, tags, note and
 one bookmark. <strong>Read &gt; Add bookmark at cursor</strong>,
-<strong>Next bookmark</strong> and <strong>Previous bookmark</strong>
-keep and find saved places. <strong>Read &gt; Next sentence</strong> and
-<strong>Jump to previous sentence</strong> cross page boundaries.
-<strong>Read &gt; Locate text on page picture</strong> says roughly
-where the line at the cursor is on the page picture. <strong>Find text
-in picture by region</strong> goes the other way: type a region as four
-percentages (left, top, width and height) and Scan selects the one
-unchanged recognized line found there.</p>
+<strong>Next bookmark</strong> (F2) and <strong>Previous
+bookmark</strong> (Shift+F2) keep and find saved places. <strong>Read
+&gt; Next sentence</strong> and <strong>Jump to previous
+sentence</strong> cross page boundaries. <strong>Read &gt; Locate text
+on page picture</strong> says roughly where the line at the cursor is on
+the page picture. <strong>Find text in picture by region</strong> goes
+the other way: type a region as four percentages (left, top, width and
+height) and Scan selects the one unchanged recognized line found
+there.</p>
 <p><strong>Read &gt; Review table</strong> opens the conservative OCR
 table grid. Arrow keys move between cells; edit in place, then choose
 the header, merge-right, merge-below or split action. <strong>Page &gt;
