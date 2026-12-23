@@ -363,6 +363,20 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.release_feed_audit"),
     ),
     Gate(
+        "upgrade-paths",
+        "GATE-UPGRADE: every shipped build's frozen update reader still accepts and "
+        "ranks the next release today's tools publish (docs/release/upgrade-path-contract.md)",
+        (
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "tests/unit/release/test_upgrade_paths.py",
+        ),
+    ),
+    Gate(
         "data-formats",
         "GATE-DATAFMT: a saved shape changes only with a bumped version or a review",
         (sys.executable, "-m", "quill.tools.data_format_audit"),
