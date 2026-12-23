@@ -2,52 +2,129 @@
 
 ## QUILL Scan 1.3.0: one place for the whole reading job
 
-QUILL Scan 1.3.0 started with one practical question: why should a person need a
-scanner switched on to read a PDF already saved on the computer? The answer is
-now straightforward: local documents open without waiting for scanner
-discovery, and repeated scanning jobs keep a profile of their own.
+QUILL Scan 1.3.0 is being prepared now. It began with one practical question:
+why should anyone need a scanner switched on to read a PDF that is already
+saved on the computer? Answering it properly changed more than the File menu.
+Files now open without waiting for a scanner, the jobs you repeat keep a
+profile of their own, and what you read has somewhere to live afterwards.
 
-Special thanks to **Stephen (Steve) Clower** and the Dotted Page project for the
-behavioral and design comparison that helped shape this release. The new QUILL
-Scan features are independent implementations, including the Kurzweil reader
-over the BSD-licensed `olefile` parser.
+Special thanks to **Stephen (Steve) Clower** and the Dotted Page project,
+whose work gave us an important comparison for how QUILL Scan should behave
+and feel. The new features are QUILL's own work; Kurzweil documents are read
+with the BSD-licensed olefile library.
 
-- **A profile for every repeated job.** Built-in Scan and Read, Background Scanning,
-  Automatic Multipage, Timed Flatbed, Book, Image Only, Batch Scanning, Mail Sorter
-  and Archive profiles keep acquisition, duplex, book, OCR, reading and category
-  choices, and you can add your own. Running a profile acts on them: a timed
-  profile starts the countdown, and a feeder profile can run manual duplex.
-- **The scanner can sleep.** Add PDFs, protected PDFs, pictures, multipage
-  TIFF, text/Markdown, `.qscan` and Kurzweil documents with no scanner attached.
-  Passwords are used for the active PDF import only.
-- **Reading recovers with the document.** Windows OCR, RapidOCR/OpenVINO, PP-OCR models and
-  Tesseract can be compared locally. Durable jobs recover after restart; image
-  identity prevents stale results; originals and edits stay separate.
-- **Structure stays close to reading.** Sentence navigation crosses pages, bookmarks retain a
-  text offset and context, page-picture/text location works in either valid
-  direction, and a conservative table editor can mark headers, edit, merge and
-  split cells.
-- **A shelf instead of a pile.** Save, search and list `.qscan` sessions recursively by
-  page text, notes, metadata, tags, bookmarks and mail fields. Search indexing,
-  checks, selected backup, reversible trash and verified whole-library backup
-  and restore are included.
-- **Mail is reviewed, never acted on.** Local source-aware fields cover kind, sender, signer,
-  recipient, document date, due date, amount, minimum payment and category.
-  Nothing is sent or sorted externally.
-- **The output follows the reader.** Use TXT, Markdown, HTML, DOCX, EPUB, Liblouis BRF, selected page
-  images, PDF or the complete page/text archive. Structured formats retain
-  reviewed table semantics where supported.
-- **Arrivals remain under your control.** Opt in to persistent local staging, retry/pause and
-  either separate-document saves or current-session staging. Current-session
-  items are acknowledged only after a durable session save.
-- **AI offers a second opinion, not a replacement.** Review cited OCR
-  ambiguities, ask for a table-structure proposal, explain handwriting, a chart
-  or a diagram from an approved picture, verify mail fields against their
-  source text, or ask a question across explicitly selected saved sessions.
-  Every request names what will be sent. Scan never silently applies the answer.
+### Start here
 
-Read the [user guide](userguide.html) for each workflow, or open
-[Help > What's new](CHANGELOG.html) for the detailed change history.
+- **Open documents with no scanner attached.** PDFs, pictures, text and
+  Kurzweil documents open straight away.
+- **Give each repeated job a profile.** Book, Mail Sorter, Timed Flatbed and
+  six more come built in, and you can add your own.
+- **Read across pages.** Sentences, bookmarks, the page picture and simple
+  tables all stay close to where you are reading.
+- **Review your mail.** Sender, dates and amounts are gathered for you to
+  check, and nothing is ever sent or paid.
+- **Keep everything in a library.** Search, tag and back up your saved
+  sessions, then export to the format you need.
+- **Ask AI for a second opinion.** Several new requests, each one asked about
+  before anything is sent.
+
+### Open documents with the scanner asleep
+
+Add a PDF, a password-protected PDF, a picture, a multipage TIFF, a text or
+Markdown file, a saved QUILL Scan session or a Kurzweil 1000 document, and
+Scan opens it straight away, with no scanner attached and no wait for one to
+be found. **Add files** (Batch menu, **Ctrl+Shift+O**) takes as many as you
+like. When a PDF has a password, Scan uses it for that one import and does not
+keep it.
+
+### Give each repeated job a profile
+
+Open **Scan > Manage scanner profiles...** to see the built-in profiles: Scan
+and Read, Background Scanning, Automatic Multipage, Timed Flatbed, Book, Image
+Only, Batch Scanning, Mail Sorter and Archive. Each remembers the whole job:
+where the pages come from, the resolution and colour, one side or both, the
+countdown, how a book spread is split, the reading language, whether to clean
+up speckles, whether to read now or later, and the category the pages belong
+in. You can add your own profiles beside them.
+
+Running a profile does what it says. A timed profile starts its countdown. A
+feeder profile can scan both sides on a feeder that only reads one: Scan tells
+you when to turn the stack over, and if the second pass does not match the
+first, it says so rather than inventing an order.
+
+### Read across pages, and compare the reading
+
+**Next sentence** and **Jump to previous sentence** in the **Read** menu now
+carry on across the end of a page. **Add bookmark at cursor** remembers the words around the
+cursor as well as the page, so Next bookmark brings you back to the exact
+place. **Locate text on page picture** shows where the words you are reading
+sit on the page, and **Find text in picture by region** works the other way
+round.
+
+**Read > Review table...** opens a simple table cell by cell. You can mark
+header cells, correct a cell, and merge or split cells, and the part of the
+page each cell came from stays available. Exports that understand tables keep
+the structure you reviewed.
+
+To see which reading model handles a page best, **Read > Compare reading
+models on this page...** reads it with each model ready on your computer, such
+as Windows OCR, RapidOCR and Tesseract, and lets you take the best line or the
+whole of one result. Nothing changes until you choose. The
+original page picture and your edited copy are always kept apart, and if Scan
+closes in the middle of a job, **File > Recover interrupted session...** brings
+the work back.
+
+### Review your mail
+
+**Page > Review mail fields...** reads a letter as mail. It gathers the kind
+of letter, the sender, who signed it, the recipient, the date, the due date,
+the amount, the minimum payment and a category, each shown beside the words on
+the page that suggested it, so you can check them and correct them. All of
+this happens on your computer. Scan never sends, pays or files anything.
+
+### Keep everything in a library
+
+**File > Save to session library** puts the current session on a searchable
+shelf on your computer, and **File > Search session library...** finds it again
+by its page text, notes, details, tags, bookmarks or mail fields. The library
+keeps favourites, can back up the sessions you select, moves sessions to a
+trash you can restore from, and makes a backup of the whole library that it
+checks and can restore in one go.
+
+When you want the words somewhere else, **File > Save all text...** writes
+plain text, Markdown, HTML, Word, EPUB or braille-ready BRF. **File > Export as
+PDF...** makes a PDF, and the **File > Export** submenu saves selected page
+pictures as PNG or JPEG, or every page together with its text.
+
+### Bring in pages from watched folders
+
+**Batch > Watch folders (preview)...** picks up new files as they arrive, and
+remembers them between sessions if you turn that on. You choose whether each
+arrival is saved as its own document or added to the session you are working
+on. An item added to your session is only marked as handled once the session
+is saved, so nothing slips away if Scan closes first. Watching can be paused
+and resumed at any time.
+
+### Ask AI for a second opinion
+
+The **AI** menu has new requests, and none of them replaces your own
+judgement. **Compare OCR Results with AI** points out the words the reading
+models disagreed on, with the page, the model and the line for each.
+**Suggest Table Structure with AI** proposes headers and cells for a table you
+are reviewing. **Explain Handwriting, Chart or Diagram** describes a page
+picture you approve. **Verify Mail Fields with AI** checks mail fields against
+the page text. **Ask Across Saved Sessions** answers a question from only the
+sessions you choose.
+
+Before anything leaves your computer, Scan names what it would send and asks
+first, with Send and Don't send, unless you have told it to stop asking.
+Sensitive card sides are never sent. An answer is shown to you; it never
+changes your corrected words, your tables, your mail fields or your library on
+its own.
+
+Read the [QUILL Scan user guide](userguide.html) for each task step by step,
+or open [What's new in QUILL Scan](CHANGELOG.html), also on **Help > What's
+new**, for the detailed history of changes.
 
 ## What is new in 1.2
 

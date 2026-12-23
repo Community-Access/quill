@@ -39,6 +39,7 @@ wx = pytest.importorskip("wx")
 DOCS = [
     ROOT / "standalone" / "beacon" / "CHANGELOG.md",
     ROOT / "standalone" / "beacon" / "docs" / "USER-GUIDE-QuillSync.md",
+    ROOT / "standalone" / "beacon" / "docs" / "release-notes-0.1.md",
 ]
 
 #: Finding key -> why it is allowed. Empty: every finding so far was a document

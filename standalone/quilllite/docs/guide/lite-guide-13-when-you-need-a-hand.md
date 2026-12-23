@@ -323,5 +323,5 @@ menu by menu.
 ---
 
 - Previous: [Chapter 12: Your files, updates and QUILL for All](lite-guide-12-your-files-updates-and-quill-for-all.html)
-- Next: [Keyboard reference](lite-guide-keyboard-reference.html)
+- Next: [Chapter 17: Scribe for Documents](lite-guide-17-scribe-for-documents.html)
 - [Contents](../userguide.html)
