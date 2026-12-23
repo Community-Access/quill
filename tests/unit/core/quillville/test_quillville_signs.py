@@ -23,7 +23,6 @@ from quill.core.quillville import signs as signs_module
 from quill.core.quillville.signs import (
     GRANDFATHERED,
     SIGNS_PATH,
-    is_lit,
     load_signs,
     lost_sign_sentence,
     read_all_signs,
@@ -44,14 +43,16 @@ def test_the_generated_signs_are_what_the_tree_shows() -> None:
     )
 
 
-def test_the_hand_flag_agrees_with_the_signs() -> None:
-    """Step one of qv.md section 2: ``released`` may not disagree with the signs."""
-    disagree = {
-        product.key: (product.released, is_lit(product.key))
-        for product in PRODUCTS
-        if product.in_quillville and product.released != is_lit(product.key)
-    }
-    assert not disagree, f"(hand flag, signs) disagree: {disagree}"
+def test_there_is_no_hand_flag() -> None:
+    """qv.md section 2: ``released`` stops being typed by hand. The gate that held
+    it to the signs passed, and the flag was deleted (2026-12-23); nothing may
+    bring a hand-set light switch back, on the product or on a catalogue row."""
+    from dataclasses import fields
+
+    from quill.core.quillville.catalog import AppEntry
+
+    assert "released" not in {item.name for item in fields(ReleaseProduct)}
+    assert "released" not in {item.name for item in fields(AppEntry)}
 
 
 #: Every grandfathered release there has ever been. The table may only shrink.

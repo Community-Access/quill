@@ -4,6 +4,12 @@ Versions, build scripts, feed entries, sibling checks and the family build
 command must all agree with this list. A new standalone wrapper is not a
 release product until it is named here; a held product may have no installer
 yet, but it cannot disappear silently from the maintenance inventory.
+
+Nothing here says whether an app is *released*. That used to be a hand-set
+``released`` flag, and it disagreed with reality in both directions; since
+2026-12-23 (``qv.md``, owner decision Q13) an app is offered in QuillVille when
+its signs are there (:mod:`quill.core.quillville.signs`), and ``wave="held"``
+is the one veto an owner keeps.
 """
 
 from __future__ import annotations
@@ -36,7 +42,6 @@ class ReleaseProduct:
     wave: ReleaseWave = "held"
     shared_runtime: bool = True
     wrapper: str = ""
-    released: bool = False
     snapshot_files: tuple[str, ...] = ()
     data_location: Literal["quill_data", "lite_data", "beacon_data", "social_data"] = "quill_data"
     asset_match_prefix: str = ""
@@ -84,7 +89,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "scripts/build_windows_distribution.py",
         "platform",
         False,
-        released=False,
         snapshot_files=("settings.json", "keymap.json"),
         release_menu_file="quill/ui/main_frame_updates.py",
     ),
@@ -103,13 +107,12 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "platform",
         True,
         "standalone/quilllite",
-        True,
         ("settings.json", "lite_keymap.json"),
         "lite_data",
         release_menu_file="quill/apps/lite_updates.py",
     ),
     # QuillVille, the family's own app: it installs, opens and updates every
-    # other row here (quillville-hub.md). Not released until the owner says so.
+    # other row here (quillville-hub.md). Held until the owner says so.
     # Its tag follows the family convention, ``quill-quillville-v``: the PRD's
     # ``quillville-v`` is not a tag ``quill.core.release_tags`` can parse, so no
     # copy of QuillVille could ever see its own updates under it.
@@ -128,7 +131,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "held",  # until it ships: no update feed is published or expected yet
         True,
         "standalone/quillville",
-        False,
         release_menu_file="quill/apps/quillville_menus.py",
     ),
     ReleaseProduct(
@@ -178,7 +180,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "platform",
         True,
         "standalone/radio",
-        True,
         release_menu_file="quill/apps/radio_menu_bar.py",
     ),
     ReleaseProduct(
@@ -213,7 +214,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "platform",
         True,
         "standalone/transcribe",
-        False,
         ("transcribe.json",),
         release_menu_file="quill/apps/transcribe_menus.py",
     ),
@@ -232,7 +232,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "platform",
         True,
         "standalone/converter",
-        False,
         ("converter.json", "converter-queue.json"),
         release_menu_file="quill/apps/converter_menu.py",
     ),
@@ -251,7 +250,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "companion",
         True,
         "standalone/studio",
-        False,
         (
             "studio-ai.json",
             "audio_studio_book_prefs.json",
@@ -327,7 +325,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "companion",
         True,
         "standalone/inkwell",
-        False,
         ("inkwell.json",),
         release_menu_file="quill/apps/inkwell.py",
     ),
@@ -346,7 +343,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "platform",
         True,
         "standalone/weather",
-        True,
         ("weather_settings.json",),
         release_menu_file="quill/apps/weather.py",
     ),
@@ -365,7 +361,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "later",
         True,
         "standalone/social",
-        False,
         ("a11y.json", "keymap.json", "mastodon_apps.json"),
         "social_data",
         release_menu_file="quill/apps/social/ui/frame_menu.py",
@@ -385,7 +380,6 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "later",
         True,
         "standalone/beacon",
-        False,
         (
             "a11y.json",
             "player_settings.json",
