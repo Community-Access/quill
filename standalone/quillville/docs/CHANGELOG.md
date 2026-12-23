@@ -9,6 +9,17 @@ the itemized list.
 Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
 it.
 
+### Its own signed update list, and installers Windows has checked (2026-12-23)
+
+- **Help > Check for Updates** reads QuillVille's own signed list of versions
+  from the family's website, as the other apps do, and Help > Release Channel
+  chooses Stable or Beta for QuillVille itself.
+- **Before it runs an installer**, QuillVille asks Windows who signed it. A
+  download that is not signed by the family is deleted and nothing runs:
+  "QUILL Scan was not installed: the download could not be verified. Nothing
+  on your computer was changed." An unsigned Beta still runs on its published
+  checksum, because Beta builds are never signed.
+
 ### Check for Updates reads QuillVille's own releases (2026-12-22)
 
 - **Help > Check for Updates** read the QUILL editor's releases, so QuillVille

@@ -3,6 +3,8 @@
 Release-channels plan 6.9. The product catalogue is the one place an app joins
 channels: every buildable, non-held product gets a profile automatically, and
 the release-catalog gate refuses a menu, feed or snapshot surface that omits it.
+A held product with ``own_feed`` (QuillVille, before its first release) has a
+profile too, so the copies it ships check their own signed feed from day one.
 
 wx-free and strict-typed.
 """
@@ -63,6 +65,10 @@ _SNAPSHOT_WORDS = {
         "your Beacon accessibility, player, routing and sync settings",
         "Your bookmark database is not copied, and updates don't change it.",
     ),
+    "quillville": (
+        "your QuillVille preferences",
+        "Your apps and their settings are not copied, and updates don't change them.",
+    ),
     "social": (
         "your Social accessibility, keymap and connected-app settings",
         "Your posts, accounts and database are not copied, and updates don't change them.",
@@ -71,7 +77,7 @@ _SNAPSHOT_WORDS = {
 
 PROFILES: dict[str, UpdaterProfile] = {}
 for release_product in PRODUCTS:
-    if not release_product.channels_enabled:
+    if not release_product.has_updater_profile:
         continue
     covers, leaves = _SNAPSHOT_WORDS.get(
         release_product.key,

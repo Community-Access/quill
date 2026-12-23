@@ -85,6 +85,12 @@ the tree by `quill/core/quillville/signs.py`:
 | The guest book | `docs/qa/signoffs/<app>-<ver>.md` saying `Result: pass`, with tester, screen readers and date |
 | A front gate | an installer script with its own `AppId` |
 
+The signed door also says who signs the files: each file's
+`authenticode_subject` when the feed names one, otherwise the family's own
+subject, `FAMILY_PUBLISHER` (`CN=Jeffrey Bishop`, `docs/code-signing.md`).
+`signs.publisher_for` is what an install compares the downloaded installer's
+signer with (section 6).
+
 `wave="held"` in `release_catalog.py` is a veto only: it keeps a ready app
 dark and can never light one. `scripts/build_quillville_catalog.py` writes
 what it read to `quill/core/quillville/signs.json` (shipped, so the built-in
@@ -189,7 +195,7 @@ available*, *Running*, *Working* (an install or update in progress), or
 | Action | What happens |
 |---|---|
 | Open | Starts the app's launcher; a running app comes to the front (its own single-instance handling). |
-| Install | Resolves the asset (installer for an installed QuillVille, portable zip for a portable one), downloads it with progress over the verified path the self-updater uses, checks its digest, then runs the installer or extracts the zip beside QuillVille. |
+| Install | Resolves the asset (installer for an installed QuillVille, portable zip for a portable one), downloads it with progress over the verified path the self-updater uses, checks its digest, then runs the installer or extracts the zip beside QuillVille. Before an installer runs, Windows is asked (`WinVerifyTrust`, `quill/platform/windows/authenticode.py`) whether its Authenticode signature is valid and signed by `signs.publisher_for` the app; anything else deletes the download and says "QUILL Scan was not installed: the download could not be verified. Nothing on your computer was changed." A Beta or Dev build with no signature at all runs on its digest, because those builds are never signed (`code_signing.signing_refused`); a signature one does carry must still be valid and the family's (`quill/core/quillville/install_trust.py`). |
 | Update | The same, for a newer version. If the app is running, QuillVille asks first: "Quill Radio is open. Close it and update?" |
 | Update All | Every row with an update, one after another, with one summary at the end: "Updated 3 apps. Quill Cast could not be updated: ...". |
 | Repair | Reinstalls the version that is installed. |
@@ -238,7 +244,11 @@ list by name, so it doubles as an ordinary search.
   `tests/unit/apps/test_no_quillville_launcher.py` keeps it removed; this spec
   does not bring it back.
 * QuillVille manages its own updates like every app (Help > Check for
-  Updates), and does not list itself among the apps.
+  Updates), and does not list itself among the apps. It has its own updater
+  profile (`own_feed=True` in `release_catalog.py`, while it is still held),
+  so its check reads its own signed `updates/v2/quillville.json` and falls
+  back to the GitHub listing only while that feed is not published. Un-holding
+  it is what lets the feed tools, Dev builds and sibling offers see it.
 * Release Channel is in the Help menu, through the family's shared helper.
 
 ## 10. Family tools
