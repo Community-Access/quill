@@ -256,7 +256,10 @@ class ScanSpelling:
         if not self.have_text():
             return None
         text, caret = self.spelling_text()
-        context = spelling_context(text, caret, self.spell_dictionary(), self.ignores())
+        # A page has no file name: OCR text is prose, never code (filename=None).
+        context = spelling_context(
+            text, caret, self.spell_dictionary(), self.ignores(), filename=None
+        )
         if context is None:
             self.say("No misspelling at the cursor.")
             return None
@@ -380,7 +383,12 @@ class ScanSpelling:
         try:
             text, caret = self.spelling_text()
             context = spelling_context(
-                text, caret, self.spell_dictionary(), self.ignores(), limit=MENU_SUGGESTIONS
+                text,
+                caret,
+                self.spell_dictionary(),
+                self.ignores(),
+                limit=MENU_SUGGESTIONS,
+                filename=None,
             )
         except Exception:  # noqa: BLE001 - a spell check must never eat the menu
             return []
@@ -438,7 +446,7 @@ class ScanSpelling:
             return
         try:
             text, caret = self.spelling_text()
-            item = misspelling_behind(text, caret, self.spell_dictionary())
+            item = misspelling_behind(text, caret, self.spell_dictionary(), filename=None)
             if (
                 item is None
                 or self.ignores().skips(text, item)
