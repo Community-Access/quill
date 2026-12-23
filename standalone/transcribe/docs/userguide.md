@@ -1088,9 +1088,7 @@ Spanish, percent of words wrong (lower is better):
 The test ran on one fast laptop, so the apps judge speed against the built-in
 Moonshine's speed on your own computer, measured by a two-second check. What
 it did not settle: how a real 4 GB computer behaves with NVDA or JAWS
-running, which still needs a person to try. The full record, with every model
-and set, is the benchmark report in QUILL's documentation,
-`docs/qa/dictation-real-speech-benchmark-2026-10-22.md`.
+running, which still needs a person to try.
 
 ### A worked example
 

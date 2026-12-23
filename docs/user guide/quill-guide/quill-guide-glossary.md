@@ -196,6 +196,6 @@ status bar and the cheat sheet, these chords are written `QUILL Key + <key>`. In
 
 ---
 
-- Previous: [Appendix E: Design notes for developers](quill-guide-appendix-e-design-notes-for-developers.html)
+- Previous: [Appendix D: Notes from earlier versions](quill-guide-appendix-d-notes-from-earlier-versions.html)
 - Next: [Licences and notices](quill-guide-licences-and-notices.html)
 - [Contents](../userguide.html)

@@ -547,11 +547,9 @@ is waiting for its next key), `abbreviation_expanded`, `abbreviation_deleted`,
 compare events. Every sound in the pack is different, so two events never
 sound the same.
 
-If you make sound packs, you can map any event to any WAV file. The full QSP
-format and list of events are in the product requirements document, under
-"Sound notifications and QSP sound packs." If you run QUILL from a source
-checkout, the `audition_ink_sounds` script in its scripts folder plays the
-pack family by family, and adding `--all` plays every sound in it.
+If you make sound packs, you can map any event to any WAV file, and
+**Tools > Quillins > Submit to Quillin Hub...** checks a finished pack before
+you share it.
 
 ## Braille mode
 
@@ -753,8 +751,8 @@ Translation runs separately from QUILL, so a translation failure can never
 take QUILL down. If it fails, QUILL tells you why and does not open an empty
 document. The Translation submenu is also hidden in Safe Mode.
 
-Translation works the same whether you use the installed version, the
-portable version or a source checkout. The pack carries its own translation
+Translation works the same whether you use the installed version or the
+portable version. The pack carries its own translation
 tool (`lou_translate`, next to the tables), so you do not need to install
 liblouis for Python separately. If you do have it, QUILL uses it, because it
 is a little faster.

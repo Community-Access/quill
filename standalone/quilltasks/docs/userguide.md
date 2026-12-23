@@ -4,7 +4,7 @@ A thought arrives halfway through something else. Give it a line in Quick Add, p
 
 ## Before you start
 
-This is a development preview that runs from source. Use a made-up task. If you need to start the app, follow the [desktop setup instructions](../README.md). Once the desktop window is open, you can do the first two exercises offline.
+This is an early preview with no installer yet. Use a made-up task. Once the desktop window is open, you can do the first two exercises offline.
 
 ## Choose a chapter
 

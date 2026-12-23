@@ -12,4 +12,4 @@ You can type a task once, keep working offline, then bring it into a browser thr
 
 ## Before you use it
 
-This preview runs from source with fictional data. The private-sync checks passed with PostgreSQL, Chromium and a native Linux window. Windows hardware and screen-reader validation, production sign-in and key protection are still ahead. For a keyboard walkthrough, open the [QUILL Tasks user guide](userguide.html).
+This preview has no installer yet and is meant for fictional data. The private-sync checks passed with PostgreSQL, Chromium and a native Linux window. Windows hardware and screen-reader validation, production sign-in and key protection are still ahead. For a keyboard walkthrough, open the [QUILL Tasks user guide](userguide.html).

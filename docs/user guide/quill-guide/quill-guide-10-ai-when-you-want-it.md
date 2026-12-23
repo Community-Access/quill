@@ -1758,8 +1758,8 @@ be kept there too.
 
 ### Keys from environment variables
 
-For developers and test machines, keys can also come from environment
-variables, whichever storage mode is on. These always win and are never saved
+Keys can also come from environment variables, whichever storage mode is on,
+which is handy on a shared or managed computer. These always win and are never saved
 to disk.
 
 | Provider | Environment variable |
@@ -1937,14 +1937,11 @@ read.
 A skill is a `.sqp` (Skill Quill Pack) file: a plain Markdown document with
 YAML front matter at the top. Open any `.sqp` file in QUILL to read and edit
 it, and share a skill by sharing the file. The appendix on writing skills, at
-the end of this guide, walks you through it, and the full reference is section
-20 of `docs/quillins.md`.
+the end of this guide, walks you through it.
 
-To check a skill file for mistakes before you share it, run:
-
-```
-python -m quill.tools.sqp_validator yourskill.sqp
-```
+To check a skill file for mistakes before you share it, import it into your
+own AI Library (Skills tab, **Import .sqp**). If something is wrong, QUILL says
+"Import failed" and names the problem.
 
 ## The rest of the AI menu
 
@@ -2096,8 +2093,7 @@ Each message tells you what to do next:
 - API keys are stored in Windows Credential Manager when it is available,
   with DPAPI-encrypted storage as a fallback.
 
-For the full policy, see the repository's `docs/legal/PRIVACY.md` and
-`docs/legal/RESPONSIBLE_AI_USE.md`. The AI Privacy Reference at the end of
+The AI Privacy Reference at the end of
 this chapter lists exactly what each AI action sends, and where.
 
 ## Ask Quill Chat setup (on-device AI)
@@ -2111,12 +2107,13 @@ It can run entirely on your own computer:
 - Windows and Linux: `llama.cpp` (`llama-cpp-python`, with a GGUF model).
 - macOS on Apple Silicon, macOS 26 or later: Apple Foundation Models.
 
-To set up the on-device model:
+On Windows and Linux, on-device chat needs llama.cpp support, which the
+standard download does not include yet. Where it is available, set up the
+on-device model like this:
 
-1. Install the dependencies: `pip install -r requirements.txt`
-2. Put a `.gguf` model in `%APPDATA%\\Quill\\models\\` (Windows), or set the
+1. Put a `.gguf` model in `%APPDATA%\\Quill\\models\\` (Windows), or set the
    `QUILL_LLAMA_MODEL` environment variable to the model's full path.
-3. Open **AI > Ask Quill...** and send a prompt. (The older Writing Assistant
+2. Open **AI > Ask Quill...** and send a prompt. (The older Writing Assistant
    window is no longer on the menu; type "Writing Assistant" in the Command
    Palette, `Ctrl+Shift+P`, if you still want it.)
 
@@ -2680,8 +2677,8 @@ Choose the provider, model and voice under **Settings > Read Aloud**:
   languages) or Gemini 3.8 Flash-Lite (costs less).
 - **ElevenLabs (export only)**: premium, audiobook-grade narration, with
   Multilingual v2 (high quality) or Flash v2.5 (fast). ElevenLabs is for
-  **audio export**, not live reading. It needs the optional `elevenlabs`
-  package (`pip install quill[elevenlabs]`) and an **ElevenLabs API key**
+  **audio export**, not live reading. It needs ElevenLabs support, which the
+  standard download does not include yet, and an **ElevenLabs API key**
   credential, the same key the ElevenLabs transcription provider uses.
 
 Add the API key for your chosen provider in the AI Hub. ElevenLabs uses your

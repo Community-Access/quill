@@ -599,7 +599,3 @@ Nothing in QuillBeacon's AI runs on a timer, and Safe Mode turns all of it off.
    email, and follow
    the magic-link sign-in. Point sync at a shared folder, or use the hosted
    service when it is available.
-
-For the technical design and the order in which apps will gain sync, see
-`Docs/PLAN-quillsync-integration.md`. This document is the user's view; that
-one is the builder's view.

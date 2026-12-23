@@ -15,9 +15,8 @@ broadcasting, so what you learn in one works in the other.
 
 ## Start here
 
-This is a development preview, not a public release. It runs from a copy of
-the source code on Windows, and there is no installer, release date or public
-announcement yet. The last chapter, "What still needs checking", says what has
+This is a development preview, not a public release. There is no installer,
+release date or public announcement yet. The last chapter, "What still needs checking", says what has
 to be confirmed first.
 
 Here is what the preview can do, with a chapter for each below:
@@ -231,10 +230,7 @@ while live, global shortcuts arriving from other programs, the runtime setup,
 the installer and the update downloads. Until then, this page makes no promise
 of a release date, an installer or automatic updates.
 
-## Try it from a Windows checkout
+## The portable edition
 
-Run `run-quill-capture.bat` from the repository root. Its `--check` option
-confirms that Capture can find FFmpeg and ffprobe without opening a window. The
-instructions for building the installer and the portable ZIP are in the source
-README. The portable edition keeps its settings, temporary files and default
+The portable edition keeps its settings, temporary files and default
 recordings beside the program, in a folder called `data`.
