@@ -58,7 +58,7 @@ _MAX_FILE_BYTES = 5 * 1024 * 1024
 _EXTENSIONS = {
     item.key: ".qrbackup" if item.key == "radio" else ".qcbackup" if item.key == "cast" else ".zip"
     for item in PRODUCTS
-    if item.channels_enabled
+    if item.has_updater_profile
 }
 
 
@@ -123,7 +123,7 @@ def _product_adapter(app_key: str) -> _Adapter:
 
 
 for _product in PRODUCTS:
-    if _product.channels_enabled and _product.key not in _ADAPTERS:
+    if _product.has_updater_profile and _product.key not in _ADAPTERS:
         _ADAPTERS[_product.key] = _product_adapter(_product.key)
 
 
