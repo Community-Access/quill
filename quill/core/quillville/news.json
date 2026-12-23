@@ -1,26 +1,27 @@
 {
-  "_about": "The family's messages, newest first, published in the QuillVille catalogue by scripts/build_quillville_catalog.py and shown where each item's show_in says. Each id is unique and never reused; date is YYYY-MM-DD; url, when present, is https. kind is news (the default), notice or urgent; a notice or urgent item must have an end date (ends) and only the repository owner may add one (.github/CODEOWNERS). Optional: starts and ends (YYYY-MM-DD, inclusive) and target {apps: [app keys], version_from (inclusive), version_below (exclusive), channels: [stable|beta|dev], editions: [installed|portable]}. show_in says where an item may be shown: a list of quillville (QuillVille's Notifications page, its one-time dialog and toast) and family_news (each app's Help > Family News). An item without show_in is legacy: Family News only, never QuillVille. Every item dated 2026-12-23 or later must carry show_in. The schema is quill/core/quillville/news_schema.py; tests/unit/core/quillville/test_quillville_news_authoring.py is its gate.",
+  "_about": "The family's messages, newest first, published in the QuillVille catalogue by scripts/build_quillville_catalog.py and shown where each item's show_in says. Each id is unique and never reused; date is YYYY-MM-DD. kind is news (the default), tip, notice or urgent. A tip is listed and marked Tip but never counted as new and never shown unasked. A notice or urgent item must have an end date (ends) and only the repository owner may add one (.github/CODEOWNERS). title and summary are required; summary is what copies built before body existed show. body is optional: the whole message in plain text, at most 4000 characters, paragraphs separated by a blank line (\n\n in this file), no HTML, no < and no &. Do not write url: every message's url is its own page, news/<id>.html on the QUILL site, which the build writes from the same title, date and body (summary when there is no body); python scripts/build_quillville_catalog.py --check fails when a page differs. more_url is an optional https link to more (an app page, a download), shown as More Information; more_label (one line, at most 60 characters) says what is there, and is that link's text on the page. Optional: starts and ends (YYYY-MM-DD, inclusive) and target {apps: [app keys], version_from (inclusive), version_below (exclusive), channels: [stable|beta|dev], editions: [installed|portable]}. show_in says where an item may be shown: a list of quillville (QuillVille's Notifications page, its one-time dialog and toast) and family_news (each app's Help > Family News). An item without show_in is legacy: Family News only, never QuillVille. Every item dated 2026-12-23 or later must carry show_in. The schema is quill/core/quillville/news_schema.py; tests/unit/core/quillville/test_quillville_news_authoring.py is its gate; the PRD's \"Messages\" section (docs/Product Requirement Documents and Specifications/quillville-hub.md) says what each field is for.",
   "news": [
     {
       "id": "2026-12-09-describe-the-screen",
       "date": "2026-12-09",
       "title": "In the works: Describe the Screen",
-      "summary": "QUILL and QUILL Lite are gaining Describe the Screen: a description of the whole screen, one window, the focused item or the picture on the clipboard. It arrives with their next releases.",
-      "url": ""
+      "summary": "QUILL and QUILL Lite are gaining Describe the Screen: a description of the whole screen, one window, the focused item or the picture on the clipboard. It arrives with their next releases."
     },
     {
       "id": "2026-12-08-quill-scan-site",
       "date": "2026-12-08",
       "title": "QUILL Scan has its own page",
       "summary": "QUILL Scan, which turns paper on a scanner into a page image and editable text, now has its own page on the QUILL site, with every one of its documents.",
-      "url": "https://community-access.github.io/quill/scan/"
+      "more_url": "https://community-access.github.io/quill/scan/",
+      "more_label": "the QUILL Scan page"
     },
     {
       "id": "2026-12-07-weather-3-0-1",
       "date": "2026-12-07",
       "title": "Quill Weather 3.0.1 is out",
       "summary": "Quill Weather 3.0.1 was published on 7 December 2026. Check for Updates in Quill Weather, or install it from QuillVille.",
-      "url": "https://community-access.github.io/quill/weather/"
+      "more_url": "https://community-access.github.io/quill/weather/",
+      "more_label": "the Quill Weather page"
     }
   ]
 }

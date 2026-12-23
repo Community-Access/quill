@@ -370,3 +370,43 @@ def test_f1_in_the_counted_window_is_still_quillvilles_purpose() -> None:
 
     counted = "QuillVille, 2 new notifications"
     assert surface_help.purpose_for_title(counted) == surface_help.PURPOSES["QuillVille"]
+
+
+def test_a_tip_is_listed_as_a_tip_and_never_counted(make_frame, world: World, toasts) -> None:
+    from quill.core.quillville.messages import load_state
+
+    world.catalogue = _news(_fresh_news("2026-12-22-tip", kind="tip", title="Press F6"))
+    frame = make_frame(world)
+    assert _rows(frame) == ["Tip: Press F6"]
+    assert frame._notebook.GetPageText(2) == "Notifications"  # nothing new
+    assert frame.frame.GetTitle() == "QuillVille"
+    assert toasts == [] and load_state().recorded == []  # never shown, never recorded
+
+
+def test_the_page_shows_the_whole_message_and_its_links(make_frame, world: World, toasts) -> None:
+    from quill.core.quillville.news_schema import page_url
+
+    world.catalogue = _news(
+        _fresh_news(
+            "2026-12-22-long",
+            title="A long one",
+            summary="Short.",
+            body="All of it.\n\nAnd more.",
+            more_url="https://example.org/download",
+        ),
+        _fresh_news("2026-12-21-plain", title="Plain", date="2026-12-21"),
+    )
+    frame = make_frame(world)
+    assert frame._news_summary.GetValue().endswith("All of it.\n\nAnd more.")
+    assert frame._news_button.IsEnabled() and frame._news_more.IsShown()
+    frame.cmd_open_news()
+    frame.cmd_open_news_more()
+    assert world.opened == [page_url("2026-12-22-long"), "https://example.org/download"]
+    # A message with no second link: Open in Browser still opens its page, and
+    # there is no More Information button to Tab to.
+    state = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
+    frame._news_list.SetItemState(1, state, state)
+    frame._show_news(1)
+    assert frame._news_button.IsEnabled() and not frame._news_more.IsShown()
+    frame.cmd_open_news()
+    assert world.opened[-1] == page_url("2026-12-21-plain")

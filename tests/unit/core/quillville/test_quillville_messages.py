@@ -192,3 +192,15 @@ def test_remind_me_later_shows_a_message_at_most_twice(tmp_path: Path) -> None:
     assert load_state(state).deferred == ["m"] and load_state(state).seen == []
     assert remind_later("m", path=state) is False  # that was its last showing
     assert load_state(state).seen == ["m"]
+
+
+def test_a_tip_is_listed_but_never_counted_recorded_toasted_or_shown() -> None:
+    """A tip is for reading when somebody looks: it never asks for attention."""
+    tip = _item("tip", kind="tip", date="2026-12-21")
+    news = _item("news", date="2026-12-21")
+    items = [tip, news]
+    assert for_audience(items, _weather(), on=_DAY) == items  # listed, like news
+    assert [m.id for m in unseen(items, _weather(), MessageState(), on=_DAY)] == ["news"]
+    plan = plan_arrivals(items, _weather(), MessageState(), on=_DAY)
+    assert [m.id for m in plan.to_record] == ["news"]
+    assert plan.to_toast == () and plan.to_show == ()

@@ -82,19 +82,36 @@ def row_label(item: Any) -> str:
 
 
 def message_text(item: Any) -> str:
-    """The whole message, as the read-only box shows it."""
+    """The whole message, as the read-only box shows it: title, date, then the text.
+
+    The text is the body when there is one -- every paragraph, a blank line
+    between them, so the arrows walk the whole message -- and otherwise the
+    summary. A notice or an urgent message says until when it applies.
+    """
+    from quill.core.quillville.news_schema import INTERRUPTING_KINDS, body_paragraphs
+
     title = str(getattr(item, "title", "") or "").strip()
-    summary = str(getattr(item, "summary", "") or "").strip()
-    lines = [title, "", summary] if summary else [title]
-    ends = str(getattr(item, "ends", "") or "").strip()
     date = str(getattr(item, "date", "") or "").strip()
+    body = str(getattr(item, "body", "") or "").strip()
+    summary = str(getattr(item, "summary", "") or "").strip()
+    paragraphs = body_paragraphs(body) if body else ((summary,) if summary else ())
+    lines = [title]
     if date:
-        lines += ["", f"Published {date}."]
-    if ends and getattr(item, "kind", "news") != "news":
-        lines.append(f"Applies until {ends}.")
-    if not getattr(item, "url", ""):
-        lines.append("There are no further details online.")
+        lines.append(f"Published {date}.")
+    for paragraph in paragraphs:
+        lines += ["", paragraph]
+    ends = str(getattr(item, "ends", "") or "").strip()
+    if ends and getattr(item, "kind", "news") in INTERRUPTING_KINDS:
+        lines += ["", f"Applies until {ends}."]
     return "\n".join(lines).strip()
+
+
+#: The second link's button, wherever a message has ``more_url``.
+MORE_INFORMATION_LABEL = "More &Information"
+_MORE_HELP = (
+    "Opens the page this message points to for more, such as an app's page or "
+    "a download, in your browser. Only a message with such a page has this button."
+)
 
 
 def _taken_letters(menu: Any) -> set[str]:
@@ -228,7 +245,11 @@ def open_family_news(
     """
     import wx
 
-    from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids
+    from quill.ui.dialog_contract import (
+        apply_listbox_activation,
+        apply_modal_ids,
+        bind_close_button,
+    )
 
     if items is None:
         from quill.core.quillville.messages import audience_for_app, for_audience, load_messages
@@ -257,10 +278,15 @@ def open_family_news(
     buttons = wx.BoxSizer(wx.HORIZONTAL)
     buttons.AddStretchSpacer(1)
     details = wx.Button(dialog, wx.ID_OK, label="Open &Details")
-    details.SetHelpText("Opens the full post about the selected message in your browser.")
+    details.SetHelpText(
+        "Opens the selected message's own page on the QUILL website, with the "
+        "same full text, in your browser."
+    )
+    more = wx.Button(dialog, label=MORE_INFORMATION_LABEL)
+    more.SetHelpText(_MORE_HELP)
     close = wx.Button(dialog, wx.ID_CANCEL, label="Close")
     close.SetHelpText("Closes Family News.")
-    for button in (details, close):
+    for button in (details, more, close):
         buttons.Add(button, 0, wx.LEFT, 6)
     root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
 
@@ -276,21 +302,27 @@ def open_family_news(
         if text.GetValue() != body:
             text.ChangeValue(body)
             text.SetInsertionPoint(0)
-        details.Enable(bool(item is not None and item.url))
+        details.Enable(item is not None)
+        # No second link, no button: Tab never lands on one that does nothing.
+        if more.Show(bool(item is not None and getattr(item, "more_url", ""))):
+            dialog.Layout()
         if item is not None and item.id not in marked:
             marked.add(item.id)
             _mark_seen(item)
 
+    def open_link(url: str) -> None:
+        if not url:
+            say(_EMPTY)
+        elif not _open_url(host, url):
+            say(f"Could not open the browser. The page is {url}")
+
     def open_details(_event: Any = None) -> None:
         item = current()
-        if item is None:
-            say(_EMPTY)
-            return
-        if not item.url:
-            say("This message has no details online.")
-            return
-        if not _open_url(host, item.url):
-            say(f"Could not open the browser. The page is {item.url}")
+        open_link(str(item.url) if item is not None else "")
+
+    def open_more(_event: Any = None) -> None:
+        item = current()
+        open_link(str(getattr(item, "more_url", "")) if item is not None else "")
 
     listbox.Set([row_label(item) for item in news] or [_EMPTY])
     start = next((i for i, item in enumerate(news) if item.id == select_id), 0)
@@ -298,6 +330,8 @@ def open_family_news(
     listbox.Bind(wx.EVT_LISTBOX, show)
     apply_listbox_activation(listbox, open_details)
     details.Bind(wx.EVT_BUTTON, open_details)
+    more.Bind(wx.EVT_BUTTON, open_more)
+    bind_close_button(dialog, close, modeless=False)
     show()
 
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
@@ -313,18 +347,21 @@ def open_family_news(
 def show_message_dialog(host: Any, item: Any, *, can_defer: bool = True) -> str:
     """The once-only dialog for a notice or an urgent message.
 
-    Returns ``"details"`` (Open Details was chosen; the link was handed to the
-    browser), ``"later"`` (Remind Me Later) or ``"close"``. The caller decides
+    Returns ``"details"`` (Read Online or More Information was chosen; the
+    link was handed to the browser), ``"later"`` (Remind Me Later) or
+    ``"close"``. The caller decides
     what each means for the shared seen list. *can_defer* is False on the
     message's second and last showing, which leaves Remind Me Later out rather
     than offering a promise that will not be kept.
 
-    The focus starts in the message text, so the reader says the dialog's
-    title and then reads the message: nothing needs announcing.
+    The whole message is in a read-only box -- title, date, every paragraph of
+    its body -- and the focus starts there, so the reader says the dialog's
+    title and then reads the message with the arrows: nothing needs announcing.
+    Read Online opens the message's own page, which carries the same text.
     """
     import wx
 
-    from quill.ui.dialog_contract import apply_modal_ids
+    from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 
     kind = str(getattr(item, "kind", "notice"))
     title = _DIALOG_TITLES.get(kind, "QuillVille notice")
@@ -334,8 +371,9 @@ def show_message_dialog(host: Any, item: Any, *, can_defer: bool = True) -> str:
     root.Add(wx.StaticText(dialog, label="&Message"), 0, wx.LEFT | wx.TOP, 8)
     text = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
     text.SetHelpText(
-        "A message from the QUILL family about the apps on this computer, shown "
-        "once. Family News on every app's Help menu has it again."
+        "A message from the QUILL family about the apps on this computer, in full, "
+        "to read with the arrow keys. It is shown once; Family News on every app's "
+        "Help menu has it again."
     )
     root.Add(text, 1, wx.EXPAND | wx.ALL, 8)
     text.ChangeValue(message_text(item))
@@ -343,16 +381,23 @@ def show_message_dialog(host: Any, item: Any, *, can_defer: bool = True) -> str:
 
     buttons = wx.BoxSizer(wx.HORIZONTAL)
     buttons.AddStretchSpacer(1)
-    details = wx.Button(dialog, wx.ID_OK, label="Open &Details")
-    details.SetHelpText("Opens the full post about this message in your browser.")
-    details.Enable(bool(getattr(item, "url", "")))
+    details = wx.Button(dialog, wx.ID_OK, label="Read &Online")
+    details.SetHelpText(
+        "Opens this message's own page on the QUILL website, with the same full "
+        "text, in your browser, and closes the message."
+    )
+    more_url = str(getattr(item, "more_url", "") or "")
+    more = None
+    if more_url:  # no second link, no button
+        more = wx.Button(dialog, label=MORE_INFORMATION_LABEL)
+        more.SetHelpText(_MORE_HELP + " It closes the message.")
     later = None
     if can_defer:
         later = wx.Button(dialog, label="Remind Me &Later")
         later.SetHelpText("Shows this message once more, the next time QuillVille's window opens.")
     close = wx.Button(dialog, wx.ID_CANCEL, label="Close")
     close.SetHelpText("Closes the message. It is not shown again.")
-    for button in (details, later, close):
+    for button in (details, more, later, close):
         if button is not None:
             buttons.Add(button, 0, wx.LEFT, 6)
     root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
@@ -360,24 +405,29 @@ def show_message_dialog(host: Any, item: Any, *, can_defer: bool = True) -> str:
     choice = {"value": "close"}
     say = _say(host)
 
-    def on_details(_event: Any) -> None:
+    def open_and_close(url: str) -> None:
         choice["value"] = "details"
         dialog.EndModal(wx.ID_OK)
-        url = str(getattr(item, "url", "") or "")
         if url and not _open_url(host, url):
             wx.CallAfter(say, f"Could not open the browser. The page is {url}")
+
+    def on_details(_event: Any) -> None:
+        open_and_close(str(getattr(item, "url", "") or ""))
 
     def on_later(_event: Any) -> None:
         choice["value"] = "later"
         dialog.EndModal(wx.ID_CANCEL)
 
     details.Bind(wx.EVT_BUTTON, on_details)
+    if more is not None:
+        more.Bind(wx.EVT_BUTTON, lambda _e: open_and_close(more_url))
     if later is not None:
         later.Bind(wx.EVT_BUTTON, on_later)
+    bind_close_button(dialog, close, modeless=False)
 
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
     dialog.SetSizerAndFit(root)
-    dialog.SetSize(dip_size(dialog, 520, 300))
+    dialog.SetSize(dip_size(dialog, 560, 420))
     text.SetFocus()
     try:
         _show_modal_dialog(host, dialog, title)

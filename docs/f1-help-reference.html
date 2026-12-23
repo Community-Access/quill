@@ -5492,7 +5492,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 21 audited sites (21 helped).</p>
+<p>Control coverage: 22 audited sites (22 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -5584,13 +5584,18 @@ id="quillvillemessagesmixin-quillappsquillville_messagespy">QuillVilleMessagesMi
 (<code>quill/apps/quillville_messages.py</code>)</h4>
 <ul>
 <li><code>self._news_list</code>: The QUILL family’s messages for the
-apps on this computer, newest first: news, and notices or urgent
-messages, which say so first. Reading one takes it off the count on this
-page’s tab. Enter opens its page on the QUILL website.</li>
-<li><code>self._news_summary</code>: The selected message, to read with
-the arrow keys.</li>
-<li><code>self._news_button</code>: Opens the whole message on the QUILL
-website, in your browser.</li>
+apps on this computer, newest first: news, tips, and notices or urgent
+messages; a tip, a notice or an urgent message says so first. Reading
+one takes it off the count on this page’s tab, and a tip is never
+counted. Enter opens its page on the QUILL website.</li>
+<li><code>self._news_summary</code>: The selected message in full: its
+title, its date and all of its text, to read with the arrow keys.</li>
+<li><code>self._news_button</code>: Opens the selected message’s own
+page on the QUILL website, with the same full text, in your browser.
+Every message has one.</li>
+<li><code>self._news_more</code>: Opens the page the selected message
+points to for more, such as an app’s page or a download. Only a message
+with such a page has this button.</li>
 </ul>
 <h4 id="textreportdialog-quillappsquillville_toolspy">TextReportDialog
 (<code>quill/apps/quillville_tools.py</code>)</h4>

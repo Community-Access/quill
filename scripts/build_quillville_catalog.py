@@ -27,6 +27,13 @@ copy of QuillVille refuses, falling back to its built-in list. The site deploy
 ``release-feed-signing`` job whenever the committed copy does not verify, and
 refuses to publish one that does not.
 
+**Every message's page** (:mod:`quill.core.quillville.news_pages`): this
+script also writes ``docs/site/news/<id>.html`` for every message in
+``news.json``, and ``docs/site/news/index.html``, from the same title, date and
+body the apps show -- a message's ``url`` is its page -- and removes a page
+whose message has gone. ``--check`` fails when a page differs, is missing or
+is left over.
+
 ``generated_at`` changes only when the content does, so running this twice
 writes the same bytes.
 
@@ -49,7 +56,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from quill.core.quillville.builtin import builtin_catalogue_json  # noqa: E402
+from quill.core.quillville.builtin import builtin_catalogue_json, load_news  # noqa: E402
+from quill.core.quillville.news_pages import site_pages  # noqa: E402
 from quill.core.quillville.signature import (  # noqa: E402
     SIGNATURE_FIELD,
     sign_catalogue,
@@ -58,6 +66,7 @@ from quill.core.quillville.signature import (  # noqa: E402
 from quill.core.quillville.signs import SIGNS_PATH, read_all_signs, signs_payload  # noqa: E402
 
 DEFAULT_OUTPUT = ROOT / "docs" / "site" / "updates" / "quillville-catalog-v1.json"
+DEFAULT_PAGES = ROOT / "docs" / "site" / "news"
 _VOLATILE = ("generated_at", SIGNATURE_FIELD)
 
 
@@ -112,6 +121,33 @@ def build(
     return payload, "UNSIGNED (set QUILL_FEED_SIGNING_KEY): every QuillVille will refuse it"
 
 
+def stale_pages(folder: Path, pages: dict[str, str]) -> list[str]:
+    """The pages in *folder* that differ from *pages*, are missing, or are left over."""
+    stale = []
+    for name, text in sorted(pages.items()):
+        path = folder / name
+        try:
+            current = path.read_text(encoding="utf-8")
+        except OSError:
+            current = None
+        if current != text:
+            stale.append(str(path))
+    if folder.is_dir():
+        stale += [str(path) for path in sorted(folder.glob("*.html")) if path.name not in pages]
+    return stale
+
+
+def write_pages(folder: Path, pages: dict[str, str]) -> None:
+    """Write *pages* into *folder*, and remove a page whose message has gone."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for path in folder.glob("*.html"):
+        if path.name not in pages:
+            path.unlink()
+    for name, text in pages.items():
+        with (folder / name).open("w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+
+
 def _render(payload: dict[str, Any]) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
@@ -124,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--signs-output", type=Path, default=SIGNS_PATH)
+    parser.add_argument("--pages-output", type=Path, default=DEFAULT_PAGES)
     parser.add_argument(
         "--check",
         action="store_true",
@@ -149,8 +186,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if signed else 1
     signs = fresh_signs()
     fresh = fresh_catalogue(signs)
+    pages_output: Path = args.pages_output
+    pages = site_pages(load_news())
     if args.check:
-        stale: list[str] = []
+        stale: list[str] = stale_pages(pages_output, pages)
         if _read(signs_output) != json.loads(_render_signs(signs)):
             stale.append(str(signs_output))
         if existing is None or _content(existing) != _content(fresh):
@@ -181,9 +220,11 @@ def main(argv: list[str] | None = None) -> int:
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(_render(payload))
+    write_pages(pages_output, pages)
     lit = sorted(key for key, entry in signs["apps"].items() if entry["lit"])
     print(
-        f"Wrote {output} ({len(payload['apps'])} apps, {len(payload['news'])} news; {how}). "
+        f"Wrote {output} ({len(payload['apps'])} apps, {len(payload['news'])} news; {how}) "
+        f"and {len(pages)} pages in {pages_output}. "
         f"Lit: {', '.join(lit) or 'none'}."
     )
     return 0

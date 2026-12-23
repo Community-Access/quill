@@ -162,10 +162,28 @@ command shows an app's whole history.
 ### The Notifications page
 
 The QUILL family's messages for the apps on this computer: news, such as a new
-app, and notices or urgent messages, which say so before their title. The
-selected message is below the list, and Open in Browser shows the whole
-message on the QUILL website. Help > Notifications (**Ctrl+Alt+Shift+F3**) and
-Help > Family News (**Ctrl+Alt+PageDown**) both open this page.
+app; tips, on getting more out of the apps; and notices or urgent messages. A
+tip, a notice or an urgent message says so before its title. The selected
+message is in full in the box below the list: its title, the date it was
+published and then all of its text, so you can read it with the arrow keys.
+**Open in Browser** opens the same message on its own page on the QUILL
+website. A message that points somewhere else as well, such as an app's page
+or a download, also has a **More Information** button. Help > Notifications
+(**Ctrl+Alt+Shift+F3**) and Help > Family News (**Ctrl+Alt+PageDown**) both
+open this page.
+
+A tip is never counted as new and never shown to you unasked: it is there for
+when you look.
+
+### When a notice opens by itself
+
+A notice, or an urgent message, is shown to you once, in a window of its own,
+the next time you open QuillVille. The whole message is in a box you can read
+with the arrow keys, and the focus starts there. **Read Online** opens the
+message's own page on the QUILL website, and **More Information** is there
+when the message points somewhere else as well. **Remind Me Later** shows it
+once more, the next time the window opens, and **Close** (or Escape) closes
+it. An urgent message also raises one Windows notification.
 
 ### How many notifications are new
 

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T17:42:19Z",
+  "generated_at": "2026-12-23T19:13:46Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -651,7 +651,7 @@
       "date": "2026-12-09",
       "title": "In the works: Describe the Screen",
       "summary": "QUILL and QUILL Lite are gaining Describe the Screen: a description of the whole screen, one window, the focused item or the picture on the clipboard. It arrives with their next releases.",
-      "url": ""
+      "url": "https://community-access.github.io/quill/news/2026-12-09-describe-the-screen.html"
     },
     {
       "id": "2026-12-08-quill-scan-site",
@@ -659,7 +659,9 @@
       "date": "2026-12-08",
       "title": "QUILL Scan has its own page",
       "summary": "QUILL Scan, which turns paper on a scanner into a page image and editable text, now has its own page on the QUILL site, with every one of its documents.",
-      "url": "https://community-access.github.io/quill/scan/"
+      "url": "https://community-access.github.io/quill/news/2026-12-08-quill-scan-site.html",
+      "more_url": "https://community-access.github.io/quill/scan/",
+      "more_label": "the QUILL Scan page"
     },
     {
       "id": "2026-12-07-weather-3-0-1",
@@ -667,7 +669,9 @@
       "date": "2026-12-07",
       "title": "Quill Weather 3.0.1 is out",
       "summary": "Quill Weather 3.0.1 was published on 7 December 2026. Check for Updates in Quill Weather, or install it from QuillVille.",
-      "url": "https://community-access.github.io/quill/weather/"
+      "url": "https://community-access.github.io/quill/news/2026-12-07-weather-3-0-1.html",
+      "more_url": "https://community-access.github.io/quill/weather/",
+      "more_label": "the Quill Weather page"
     }
   ]
 }
