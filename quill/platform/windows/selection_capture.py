@@ -36,8 +36,8 @@ def capture_uia_selection(
         element = automation.GetFocusedElement()
         if element is None or not _belongs_to_target(element, target):
             return None
-        pattern = element.GetCurrentPattern(_UIA_TEXT_PATTERN)
-        if pattern is None:
+        pattern = _text_pattern(element.GetCurrentPattern(_UIA_TEXT_PATTERN), uia_module)
+        if not pattern:
             return None
         ranges = pattern.GetSelection()
         if ranges is None or int(ranges.Length) < 1:
@@ -60,14 +60,68 @@ def capture_uia_selection(
 def _belongs_to_target(element: Any, target: TargetSnapshot) -> bool:
     native_handle = _as_int(_attribute(element, "CurrentNativeWindowHandle", 0))
     process_id = _as_int(_attribute(element, "CurrentProcessId", 0))
-    if target.window_handle and native_handle and target.window_handle != native_handle:
+    if (
+        target.window_handle
+        and native_handle
+        and not _inside_window(native_handle, target.window_handle)
+    ):
         return False
+    if target.control_id.startswith("hwnd:") and native_handle:
+        if target.control_id != f"hwnd:{native_handle}":
+            return False
     if target.process_id and process_id and target.process_id != process_id:
         return False
     automation_id = _as_text(_attribute(element, "CurrentAutomationId", ""))
     if target.control_id.startswith("automation:"):
         return target.control_id == "automation:" + automation_id
     return True
+
+
+def _text_pattern(pattern: Any, uia_module: Any) -> Any:
+    """*pattern* as ``IUIAutomationTextPattern``.
+
+    comtypes hands ``GetCurrentPattern`` back as a bare ``IUnknown``, which has
+    no ``GetSelection``: without the ``QueryInterface`` every real selection
+    read raised, was swallowed, and came back as "no readable selection"
+    (found by the on-screen check, PR #5108). An absent pattern is a NULL
+    pointer, which is falsy rather than ``None``.
+    """
+    if not pattern:
+        return None
+    interface = getattr(uia_module, "IUIAutomationTextPattern", None)
+    query = getattr(pattern, "QueryInterface", None)
+    if interface is None or query is None:
+        return pattern
+    return query(interface)
+
+
+def _inside_window(native_handle: int, window_handle: int) -> bool:
+    """Whether *native_handle* is *window_handle* or one of its child windows.
+
+    The target's ``window_handle`` is the foreground (top-level) window, while
+    the focused element's own handle is usually a child: Word's document is a
+    ``_WwG`` inside ``OpusApp``, Notepad's editor a ``RichEditD2DPT`` inside
+    ``Notepad``. Comparing the two for equality refused every such selection
+    ("The target did not provide a readable selection"), so Replace Selection
+    never reached Word or Notepad (found by the on-screen check, PR #5108).
+    """
+    if native_handle == window_handle:
+        return True
+    return _root_window(native_handle) == window_handle
+
+
+def _root_window(handle: int) -> int:
+    """The top-level window that owns *handle* (``GetAncestor(GA_ROOT)``), or 0."""
+    try:
+        import ctypes  # noqa: PLC0415 - Windows-only
+
+        user32 = ctypes.WinDLL("user32")
+        get_ancestor = user32.GetAncestor
+        get_ancestor.restype = ctypes.c_void_p
+        get_ancestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+        return int(get_ancestor(handle, 2) or 0)  # GA_ROOT
+    except Exception:  # noqa: BLE001 - no answer is never "same window"
+        return 0
 
 
 def _runtime_revision(element: Any) -> str:
