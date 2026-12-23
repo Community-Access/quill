@@ -584,9 +584,10 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         _GEN,
         "Alt+W",
         "Show or hide the main window",
-        "Window menu",
-        "different",
-        "A menu bar letter wins (GATE-15); the Player is one window.",
+        "Nothing",
+        "none",
+        "The Player is one window and never hides it from itself; Ctrl+Alt+P "
+        "goes to the Deck, and the tray icon brings the window back.",
     ),
     ClassicKey(
         _GEN,

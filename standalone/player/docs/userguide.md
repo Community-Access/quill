@@ -461,7 +461,7 @@ Winamp.
 | Any window | Ctrl+W | Windowshade mode | Minimize to Tray | Different | Ctrl+W closes a window in Microsoft's apps (rule 1); here it tucks the Player into the tray and keeps playing. Compact Mode (Ctrl+Alt+K) is the nearest to windowshade. |
 | Any window | Ctrl+D | Double size | Nothing | No Player equivalent | Windows' own scaling and the screen magnifier do this. |
 | Any window | Ctrl+E | Easy move | Nothing | No Player equivalent |  |
-| Any window | Alt+W | Show or hide the main window | Window menu | Different | A menu bar letter wins (GATE-15); the Player is one window. |
+| Any window | Alt+W | Show or hide the main window | Nothing | No Player equivalent | The Player is one window and never hides it from itself; Ctrl+Alt+P goes to the Deck, and the tray icon brings the window back. |
 | Any window | Alt+E | Show or hide the playlist editor | Show or hide the Playlist | Same |  |
 | Any window | Alt+G | Show or hide the equalizer | Equalizer and Effects | Same |  |
 | Any window | Alt+L | Media library | Book Library | Same |  |
