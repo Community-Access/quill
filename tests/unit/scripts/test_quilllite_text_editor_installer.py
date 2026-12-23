@@ -101,6 +101,26 @@ def test_uninstall_puts_notepad_back_but_only_our_values() -> None:
     code = ISS.read_text(encoding="utf-8").split("[Code]", 1)[1]
     assert "<event('CurUninstallStepChanged')>" in code
     assert "Image File Execution Options\\notepad.exe" in code
-    assert "{app}\\QuillLite.exe" in code  # only values naming this install
+    # QUILL Lite's command wherever it points (#5101): this folder's launcher,
+    # an older install's, a portable copy's or the shared runtime's
+    # "-m quill.apps.lite" form -- windows_editor.py's rule, not {app}\ alone.
+    assert "CommandExeStem(Value) = 'quilllite'" in code
+    assert "Pos(' -m quill.apps.lite ', Text) > 0" in code
+    assert "Pos(' --notepad ', Text) > 0" in code
     assert "RegDeleteValue(HKLM64" in code
     assert "RegDeleteKey" not in code  # Microsoft's own keys are left alone
+
+
+def test_an_uninstall_that_cannot_put_notepad_back_says_so() -> None:
+    """#5101: a silent non-admin uninstall leaves a note; a declined or failed
+    prompt is read back and the user is told Notepad is still redirected."""
+    code = ISS.read_text(encoding="utf-8").split("[Code]", 1)[1]
+    start = code.index("procedure PutNotepadBack(")
+    body = code[start : code.index("#include", start)]
+    assert "else if UninstallSilent then" in body and "LeaveNotepadNote();" in body
+    assert "Started := ShellExec('runas'" in body
+    # Read back after the attempt, whichever way it went.
+    assert body.count("NotepadKeysPointingHere(Keys)") >= 2
+    assert "Notepad is still set to open QUILL Lite" in body
+    assert "RemovalToolHint" in body
+    assert "{userdesktop}" in code

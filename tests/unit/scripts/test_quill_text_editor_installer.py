@@ -87,8 +87,13 @@ def test_uninstall_puts_notepad_back_but_only_our_values() -> None:
     assert "<event('CurUninstallStepChanged')>" in code
     assert "procedure CurUninstallStepChanged(" in code  # the data prompt still runs
     assert "Image File Execution Options\\notepad.exe" in code
-    assert "ExpandConstant('{app}\\')" in code  # only values naming this install
-    assert "Pos('--notepad'" in code
+    # QUILL's own command wherever it points (#5101), by windows_editor's rule:
+    # --notepad, and a quill launcher or the quill module. Not {app}\ alone,
+    # which left a hook from an older install path behind.
+    assert "Pos(' --notepad ', Text) > 0" in code
+    assert "CommandExeStem(Value) = 'quill'" in code
+    assert "Pos(' -m quill ', Text) > 0" in code
+    assert "Emergency Removal Tool" in code  # a declined prompt says what to do
     assert "RegDeleteValue(HKLM64" in code
     assert "RegDeleteKey" not in code  # Microsoft's own keys are left alone
 

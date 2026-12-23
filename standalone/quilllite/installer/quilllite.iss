@@ -390,20 +390,54 @@ begin
 end;
 
 { Open QUILL Lite Instead of Notepad (Tools menu) points every Notepad launch at
-  this folder's QuillLite.exe through Image File Execution Options. Left behind
-  by an uninstall, Notepad would stop opening at all, so the uninstaller takes
-  those Debugger values out again: only values naming this install's
-  QuillLite.exe, in the parent key and in the Windows 11 per-path subkeys.
-  Another program's value, and Microsoft's own values, are left alone. }
+  QUILL Lite through Image File Execution Options. Left behind by an uninstall,
+  Notepad would stop opening at all, so the uninstaller takes those Debugger
+  values out again, in the parent key and in the Windows 11 per-path subkeys.
+  It matches QUILL Lite's command wherever it points -- this folder's
+  QuillLite.exe, an older install somewhere else, a portable copy, or the
+  shared runtime's "-m quill.apps.lite" form -- by the same rule the app uses
+  (quill/platform/windows/windows_editor.py: --notepad, and a QUILL Lite
+  launcher or the quill.apps.lite module). Another program's value, QUILL's
+  own, and Microsoft's values are left alone (#5101). }
 const
   NotepadIfeoKey = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\notepad.exe';
+  RemovalToolHint = 'To put Notepad back later, run the QUILL Emergency Removal Tool ' +
+    '(QuillRemovalTool.ps1, from https://github.com/Community-Access/quill/blob/main/docs/emergency-removal.md) ' +
+    'and allow administrator rights when Windows asks, or turn off Open QUILL Lite Instead of Notepad ' +
+    'in QUILL Lite before uninstalling.';
+
+function CommandExeStem(Command: string): string;
+var
+  Text: string;
+  Stop: Integer;
+begin
+  Text := Trim(Command);
+  if Copy(Text, 1, 1) = '"' then
+  begin
+    Text := Copy(Text, 2, Length(Text));
+    Stop := Pos('"', Text);
+  end
+  else
+    Stop := Pos(' ', Text);
+  if Stop > 0 then
+    Text := Copy(Text, 1, Stop - 1);
+  Result := Lowercase(ChangeFileExt(ExtractFileName(Text), ''));
+end;
+
+function IsLiteNotepadDebugger(Value: string): Boolean;
+var
+  Text: string;
+begin
+  Text := Lowercase(' ' + Value + ' ');
+  Result := (Pos(' --notepad ', Text) > 0) and
+    ((CommandExeStem(Value) = 'quilllite') or (Pos(' -m quill.apps.lite ', Text) > 0));
+end;
 
 function DebuggerPointsHere(Key: string): Boolean;
 var
   Value: string;
 begin
-  Result := RegQueryStringValue(HKLM64, Key, 'Debugger', Value) and
-    (Pos(Lowercase(ExpandConstant('{app}\QuillLite.exe')), Lowercase(Value)) > 0);
+  Result := RegQueryStringValue(HKLM64, Key, 'Debugger', Value) and IsLiteNotepadDebugger(Value);
 end;
 
 function NotepadKeysPointingHere(var Keys: TArrayOfString): Integer;
@@ -427,12 +461,28 @@ begin
   Result := GetArrayLength(Keys);
 end;
 
+procedure LeaveNotepadNote();
+var
+  Note: string;
+begin
+  { A silent uninstall cannot ask for administrator rights, and nobody reads
+    its log. So the note goes where it will be found. }
+  Note := ExpandConstant('{userdesktop}\Notepad still opens QUILL Lite.txt');
+  SaveStringToFile(Note,
+    'QUILL Lite was uninstalled, but Notepad is still set to open QUILL Lite instead.' + #13#10 +
+    'Removing that setting needs administrator rights, which a silent uninstall cannot ask for,' + #13#10 +
+    'so until it is removed Notepad may not open.' + #13#10 + #13#10 +
+    RemovalToolHint + #13#10, False);
+  Log('Notepad still opens QUILL Lite: no administrator rights in a silent uninstall. Note left at ' + Note);
+end;
+
 <event('CurUninstallStepChanged')>
 procedure PutNotepadBack(CurUninstallStep: TUninstallStep);
 var
   Keys: TArrayOfString;
   I, ResultCode: Integer;
   Params: string;
+  Started: Boolean;
 begin
   if (CurUninstallStep <> usUninstall) or (NotepadKeysPointingHere(Keys) = 0) then
     Exit;
@@ -441,7 +491,12 @@ begin
     for I := 0 to GetArrayLength(Keys) - 1 do
       RegDeleteValue(HKLM64, Keys[I], 'Debugger');
   end
-  else if not UninstallSilent then
+  else if UninstallSilent then
+  begin
+    LeaveNotepadNote();
+    Exit;
+  end
+  else
   begin
     { One administrator prompt for every key, the same command the app runs. }
     Params := '/d /s /c "';
@@ -455,8 +510,21 @@ begin
     Params := Params + '"';
     MsgBox('QUILL Lite is still opening in place of Notepad. To put Notepad back, ' +
       'Windows will ask for administrator approval next.', mbInformation, MB_OK);
-    ShellExec('runas', ExpandConstant('{cmd}'), Params, '', SW_HIDE,
+    Started := ShellExec('runas', ExpandConstant('{cmd}'), Params, '', SW_HIDE,
       ewWaitUntilTerminated, ResultCode);
+    if not Started then
+      Log('The administrator prompt to put Notepad back was declined or failed: ' + SysErrorMessage(ResultCode));
+  end;
+  { Read it back: say so plainly if Notepad is still redirected. }
+  if NotepadKeysPointingHere(Keys) > 0 then
+  begin
+    Log('Notepad still opens QUILL Lite after the uninstall tried to put it back.');
+    if UninstallSilent then
+      LeaveNotepadNote()
+    else
+      MsgBox('Notepad is still set to open QUILL Lite, because Windows did not allow the change. ' +
+        'Until it is put back, Notepad may not open.' + #13#10 + #13#10 + RemovalToolHint,
+        mbError, MB_OK);
   end;
 end;
 

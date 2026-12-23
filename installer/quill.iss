@@ -1144,13 +1144,44 @@ end;
 const
   NotepadIfeoKey = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\notepad.exe';
 
+  NotepadRemovalToolHint = 'To put Notepad back, run the QUILL Emergency Removal Tool ' +
+    '(QuillRemovalTool.ps1, from https://github.com/Community-Access/quill/blob/main/docs/emergency-removal.md) ' +
+    'and allow administrator rights when Windows asks.';
+
+function CommandExeStem(Command: String): String;
+var
+  Text: String;
+  Stop: Integer;
+begin
+  Text := Trim(Command);
+  if Copy(Text, 1, 1) = '"' then
+  begin
+    Text := Copy(Text, 2, Length(Text));
+    Stop := Pos('"', Text);
+  end
+  else
+    Stop := Pos(' ', Text);
+  if Stop > 0 then
+    Text := Copy(Text, 1, Stop - 1);
+  Result := Lowercase(ChangeFileExt(ExtractFileName(Text), ''));
+end;
+
+// QUILL's Notepad command wherever it points -- this folder, an older install
+// elsewhere, or a source run's "python -m quill" -- by the rule the app itself
+// uses (quill/platform/windows/windows_editor.py): --notepad, and a quill
+// launcher or the quill module. Matching only {app}\ left a hook from a
+// previous install path behind, and with it a Notepad that no longer opened
+// (#5101). QUILL Lite's hook (QuillLite.exe, -m quill.apps.lite) is its own.
 function DebuggerPointsHere(Key: String): Boolean;
 var
-  Value: String;
+  Value, Text: String;
 begin
-  Result := RegQueryStringValue(HKLM64, Key, 'Debugger', Value) and
-    (Pos(Lowercase(ExpandConstant('{app}\')), Lowercase(Value)) > 0) and
-    (Pos('--notepad', Lowercase(Value)) > 0);
+  Result := False;
+  if not RegQueryStringValue(HKLM64, Key, 'Debugger', Value) then
+    Exit;
+  Text := Lowercase(' ' + Value + ' ');
+  Result := (Pos(' --notepad ', Text) > 0) and
+    ((CommandExeStem(Value) = 'quill') or (Pos(' -m quill ', Text) > 0));
 end;
 
 function NotepadKeysPointingHere(var Keys: TArrayOfString): Integer;
@@ -1217,17 +1248,22 @@ begin
     Params := Params + '"';
     MsgBox('QUILL is still opening in place of Notepad. To put Notepad back, ' +
       'Windows will ask for administrator approval next.', mbInformation, MB_OK);
-    ShellExec('runas', ExpandConstant('{cmd}'), Params, '', SW_HIDE,
-      ewWaitUntilTerminated, ResultCode);
+    if not ShellExec('runas', ExpandConstant('{cmd}'), Params, '', SW_HIDE,
+      ewWaitUntilTerminated, ResultCode) then
+      Log('The administrator prompt to put Notepad back was declined or failed: ' + SysErrorMessage(ResultCode));
   end;
   if NotepadKeysPointingHere(Keys) > 0 then
   begin
     Result := False;
-    Log('Uninstall stopped: Notepad still opens QUILL and that could not be undone.');
+    // A silent uninstall stops too, and says why where it can: the log, and
+    // the exit code the caller sees.
+    Log('Uninstall stopped: Notepad is still set to open QUILL, and removing that needs ' +
+      'administrator rights. ' + NotepadRemovalToolHint);
     if not UninstallSilent then
-      MsgBox('Notepad still opens QUILL, and Windows did not allow that to be undone. ' +
-        'The uninstall has stopped so that Notepad keeps working. Turn off Open QUILL ' +
-        'Instead of Notepad in QUILL, or uninstall as an administrator.', mbError, MB_OK);
+      MsgBox('Notepad is still set to open QUILL, because Windows did not allow the change. ' +
+        'The uninstall has stopped so that Notepad keeps working.' + #13#10 + #13#10 +
+        'Turn off Open QUILL Instead of Notepad in QUILL, or uninstall as an administrator. ' +
+        NotepadRemovalToolHint, mbError, MB_OK);
   end;
 end;
 

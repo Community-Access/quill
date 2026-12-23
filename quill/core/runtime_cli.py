@@ -96,6 +96,29 @@ def _heal_launch_entries(launcher_dir: str) -> int:
     return 0
 
 
+def _slot_named_by_installs(slot: str) -> bool:
+    """Whether an app still installed runs on *slot*, whatever the refs file says.
+
+    The refs file is not the only witness (#5101): an app installed before
+    refcounting, or whose registration was lost, still names its slot in its
+    own ``quill-app-version.ini``. Uninstalling a sibling must not delete the
+    runtime under it -- that is how Quill Weather, still installed, lost its
+    runtime when Quill Radio was removed. An ini naming no slot is an older
+    app on the Stable slot. Any doubt keeps the runtime: disk space is the
+    cost of being wrong that way, a broken app the cost of the other.
+    """
+    from quill.core import runtime_reclaim
+
+    try:
+        named, unknown = runtime_reclaim.slots_named_by_installs(
+            runtime_reclaim.scan_installs().app_dirs
+        )
+    except Exception:  # noqa: BLE001 - an unreadable registry means "keep it"
+        return True
+    stable = not slot.endswith(("-beta", "-dev"))
+    return slot in named or (unknown and stable)
+
+
 def _reclaim_old_slots(current_slot: str) -> int:
     """Remove runtime slots nothing needs (an older Python's, an abandoned Beta or Dev one).
 
@@ -158,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
             # By slot: a Beta slot goes when its last app goes, and an older
             # app registered as "3.13.1" still keeps the Stable slot alive.
             if runtime_refs.slot_referenced(data_dir, version):
+                return 0
+            if _slot_named_by_installs(version):
                 return 0
             return _UNREFERENCED_EXIT
         if command == "is-referenced":
