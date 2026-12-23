@@ -7,7 +7,6 @@ where it fell when every transport button was greyed.
 
 from __future__ import annotations
 
-import gc
 from pathlib import Path
 
 import pytest
@@ -23,11 +22,8 @@ def player(quill_data_dir: Path, wx_session_app):
     try:
         yield frame
     finally:
-        # Every clock the window started, as its own close path stops them.
-        for timer in [o for o in gc.get_objects() if isinstance(o, wx.Timer)]:
-            if timer.IsRunning():
-                timer.Stop()
-        frame.frame.Destroy()
+        # The window's own close path stops every clock it started (player_close).
+        frame.frame.Close(force=True)
 
 
 def test_a_line_before_now_playing_names_what_begins_and_its_keys(player) -> None:

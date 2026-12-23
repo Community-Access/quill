@@ -10,10 +10,15 @@ frame watches. The slider itself is built in the panel, beside its F1 help.
 Mixed into :class:`quill.ui.audio_studio.player_panel.PlayerPanel`, which
 supplies ``_engine``, ``_volume``, ``_mute_btn``, ``_muted``,
 ``_pre_mute_volume``, ``_announce``, ``_on_mute_cb`` and ``_on_volume_cb``.
+
+Since 2.0.0 it also owns Winamp's Shift+V, the fade-out stop
+(:meth:`PlayerVolumeMixin.fade_out_and_stop`): a fade is the engine's volume
+leaving the slider's for a moment, which is the same relationship.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import wx
@@ -103,3 +108,135 @@ class PlayerVolumeMixin:
                 self._mute_btn.SetLabel(self._mute_label(False))
             if self._on_volume_cb is not None:
                 self._on_volume_cb(value)
+
+    # -- Shift+V: fade out, then stop ----------------------------------------
+
+    def fade_out_and_stop(self, seconds: float, on_done: Callable[[], None]) -> bool:
+        """Winamp's Shift+V: ramp the engine down over *seconds*, then stop.
+
+        Only the engine's volume moves. The slider -- the listener's level,
+        which is what is saved per book and what unmute restores -- is never
+        touched, and once the player has stopped the engine goes back to it,
+        so the next play starts where the listener left it. While the fade
+        runs the engine is behind a :class:`_FadeGuard`: anything that plays,
+        pauses, stops, seeks, loads or sets the volume ends the fade first
+        and puts the level back, so no path can leave the player quiet.
+
+        *on_done* runs once the player has stopped (at once when there was
+        nothing to fade). Returns True when a fade started.
+        """
+        engine = self._engine
+        if engine is None:
+            return False
+        if getattr(self, "_fade", None) is not None:
+            return True  # already fading: a second Shift+V lets it finish
+        if self._muted or seconds <= 0 or not engine.is_playing():
+            self.stop()  # type: ignore[attr-defined]
+            on_done()
+            return False
+        from quill.core.media.fade import fade_interval_ms, fade_levels
+
+        timer = wx.Timer(self)  # type: ignore[arg-type]
+        self._fade = _Fade(engine, fade_levels(int(self._volume.GetValue())), on_done, timer)
+        self._engine = _FadeGuard(engine, self.end_fade)
+        self.Bind(wx.EVT_TIMER, lambda _e: self.fade_step(), timer)  # type: ignore[attr-defined]
+        timer.Start(fade_interval_ms(seconds))
+        return True
+
+    def _bind_clocks(self, on_tick: Callable[[], None]) -> None:
+        """Bind the position tick, and stop it and any fade when the panel dies.
+
+        wx does not stop a timer whose owner is deleted: the next tick lands on
+        freed memory. Closing the window stops them too, but a panel can be
+        destroyed without its frame's close path (a test, a host that drops it).
+        """
+        self.Bind(wx.EVT_TIMER, lambda _e: on_tick(), self._timer)  # type: ignore[attr-defined]
+        own_id = self.GetId()  # type: ignore[attr-defined]
+
+        def on_destroy(event: Any) -> None:
+            event.Skip()
+            if event.GetId() == own_id:  # a child's destroy is not ours
+                self.stop_clocks()
+
+        self.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)  # type: ignore[attr-defined]
+
+    def stop_clocks(self) -> None:
+        """Stop the position tick and drop any fade, touching no engine.
+
+        For a panel going away: the engine is the host's to close, and the
+        slider -- the saved level -- was never lowered by a fade.
+        """
+        self._timer.Stop()  # type: ignore[attr-defined]
+        fade = getattr(self, "_fade", None)
+        if fade is None:
+            return
+        self._fade = None
+        fade.timer.Stop()
+        self._engine = fade.engine
+
+    def fade_step(self) -> None:
+        """One step down; after the last, stop and restore the level."""
+        fade = getattr(self, "_fade", None)
+        if fade is None:
+            return
+        if fade.step < len(fade.levels):
+            fade.engine.set_volume(fade.levels[fade.step])
+            fade.step += 1
+            if fade.step < len(fade.levels):
+                return
+        self.end_fade(stopped=True)
+        fade.on_done()
+
+    def fading(self) -> bool:
+        """Whether a Shift+V fade is running."""
+        return getattr(self, "_fade", None) is not None
+
+    def end_fade(self, *, stopped: bool = False) -> None:
+        """Stop fading now and put the engine back to the listener's level.
+
+        *stopped* is the fade finishing: the engine stops first, so the
+        restored level is never heard as a last loud moment.
+        """
+        fade = getattr(self, "_fade", None)
+        if fade is None:
+            return
+        self._fade = None
+        fade.timer.Stop()
+        self.Unbind(wx.EVT_TIMER, source=fade.timer)  # type: ignore[attr-defined]
+        self._engine = fade.engine
+        if stopped:
+            self.stop()  # type: ignore[attr-defined]
+        fade.engine.set_volume(0 if self._muted else int(self._volume.GetValue()))
+
+
+class _Fade:
+    """One fade in progress: the real engine, its levels and where it is."""
+
+    __slots__ = ("engine", "levels", "on_done", "step", "timer")
+
+    def __init__(self, engine: Any, levels: list[int], on_done: Any, timer: Any) -> None:
+        self.engine, self.levels, self.on_done, self.timer = engine, levels, on_done, timer
+        self.step = 0
+
+
+#: Engine calls that mean the listener did something else: each ends the fade.
+_INTERRUPTS = frozenset({"play", "pause", "stop", "seek", "load", "set_volume"})
+
+
+class _FadeGuard:
+    """Stands in for the engine while a fade runs; see ``fade_out_and_stop``."""
+
+    def __init__(self, engine: Any, end_fade: Callable[[], None]) -> None:
+        self._guarded = engine
+        self._end_fade = end_fade
+
+    def __getattr__(self, name: str) -> Any:
+        attr = getattr(self._guarded, name)
+        if name not in _INTERRUPTS or not callable(attr):
+            return attr
+
+        def interrupted(*args: Any, **kwargs: Any) -> Any:
+            self._end_fade()
+            return attr(*args, **kwargs)
+
+        return interrupted

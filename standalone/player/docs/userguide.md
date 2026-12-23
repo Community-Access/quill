@@ -267,7 +267,7 @@ answer to — one shared map, so nothing has to be relearned per app.
 | X | Play, or resume what is paused. While a song is playing, start it again from the top |
 | C | Pause / unpause |
 | V | Stop |
-| Shift+V | Stop (Winamp's fade-out; this engine has no fade, so it stops cleanly) |
+| Shift+V | Fade out, then stop, as in Winamp; the volume comes back for the next play |
 | Ctrl+V | Stop after the current track |
 | B | Next track |
 | Z | Previous track |
@@ -373,109 +373,129 @@ equalizer window: the top-row **1** to **0** raise bands 1 to 10 by one
 decibel, **Q** to **P** lower them, and **S** goes to the equalizer preset.
 You hear the band and its new level, for example "60 Hz +2 dB".
 
+**Shift+V fades out**, then stops, as in Winamp: over 2 seconds unless you
+choose otherwise under **Fade out when stopping with Shift+V** in
+Preferences (half a second to 5). You hear "Stopped" once, when it has
+stopped, and the volume comes back afterwards, so the next play starts at your
+level. Any other play, pause, stop, seek or volume key during the fade ends it
+at once. Check **Plain V fades out too** in Preferences and V fades as well.
+
+**Winamp's way, where the Player differs.** The last column says which keys
+can be switched. Open **File > Preferences...** (Ctrl+, or Ctrl+P) and find
+the **Winamp Keys** box: each of those keys has a choice between QUILL
+Player's way and Winamp's, and **Use Winamp's keys wherever they differ**
+sets every one at once (clear it to put them all back). When a switch takes a
+key from a Player command, the command moves rather than disappearing:
+**Undo** goes to **Alt+Backspace** and **Add Bookmark** to **Ctrl+Alt+B**, and
+their menu rows show the new key. The other switches change one place only:
+Ctrl+O opens a playlist in the Playlist, Ctrl+S goes to the equalizer preset
+on the Audio page, Ctrl+A is Always on Top outside the Playlist, Up and Down
+change the volume on buttons and check boxes, and X starts a playing book
+again.
+
 On the Deck and the position slider, **Home** and **End** are the start and
 the end of the track. In the Playlist they are its first and last rows, as in
 Winamp.
 
-| Window | Key | Winamp | QUILL Player | Match | Why |
-| --- | --- | --- | --- | --- | --- |
-| Main window | Z | Previous track | Previous track | Same |  |
-| Main window | X | Play, restart, or unpause | Play or unpause; while playing, restart a track | Different | A book (an item longer than Preferences' book length) is left playing, because restarting a ten-hour book by one key is a destructive habit (rule 4); X says Already playing. |
-| Main window | C | Pause or unpause | Pause or unpause | Same |  |
-| Main window | V | Stop | Stop | Same |  |
-| Main window | Shift+V | Stop with fade-out | Stop | Different | The Player's engines have no fade-out, so Shift+V stops cleanly. |
-| Main window | Ctrl+V | Stop after the current track | Stop after the current track | Same |  |
-| Main window | B | Next track | Next track | Same |  |
-| Main window | Left | Back 5 seconds | Back 5 seconds | Same |  |
-| Main window | Right | Forward 5 seconds | Forward 5 seconds | Same |  |
-| Main window | Up | Volume up | Volume up on the Deck; elsewhere Up moves in the list or tree | Different | The Deck is the Player's main window, and Up is the volume there. In the Playlist and the Chapters tree Up moves between rows, as in Winamp's own playlist editor; Ctrl+Up is the volume everywhere. |
-| Main window | Down | Volume down | Volume down on the Deck; elsewhere Down moves in the list or tree | Different | As Up: Ctrl+Down is the volume everywhere. |
-| Main window | R | Repeat | Repeat | Same |  |
-| Main window | S | Shuffle | Shuffle | Same |  |
-| Main window | L | Open or play a file | Open a file | Same |  |
-| Main window | Ctrl+L | Open or play a location | Open Location | Same |  |
-| Main window | Shift+L | Open or play a directory | Open Folder as Book | Same |  |
-| Main window | Insert | Open or play a directory | Open Folder as Book (in the Playlist, Add Folder) | Same |  |
-| Main window | Alt+3 | File info | File Info | Same |  |
-| Main window | J | Jump to file | Jump to File | Same |  |
-| Main window | Ctrl+J | Jump to time | Go to Position | Same | Go to Position is the Player's jump to time; Ctrl+G opens it too. |
-| Main window | Ctrl+T | Elapsed or remaining time | Elapsed or remaining time | Same, and a second key | T does it too (the family's key for it, as in Quill Radio). |
-| Main window | Ctrl+Z | Start of the playlist | Undo (in the Playlist) | Different | Ctrl+Z is Microsoft's Undo (rule 1), and the Playlist's edits undo. Home in the Playlist goes to its first row. |
-| Main window | Ctrl+B | End of the playlist | Add Bookmark | Different | Add Bookmark is what a listener in a book does most (rule 3). End in the Playlist goes to its last row. |
-| Main window | Numpad 0 | Open or play a file | Open a file | Same |  |
-| Main window | Ctrl+Numpad 0 | Open or play a location | Open Location | Same |  |
-| Main window | Numpad 1 | Back 10 tracks | Back 10 tracks | Same |  |
-| Main window | Numpad 2 | Volume down | Volume down | Same |  |
-| Main window | Numpad 3 | Forward 10 tracks | Forward 10 tracks | Same |  |
-| Main window | Numpad 4 | Previous track | Previous track | Same |  |
-| Main window | Numpad 5 | Play, restart, or unpause | Play (as X) | Same |  |
-| Main window | Numpad 6 | Next track | Next track | Same |  |
-| Main window | Numpad 7 | Back 5 seconds | Back 5 seconds | Same |  |
-| Main window | Numpad 8 | Volume up | Volume up | Same |  |
-| Main window | Numpad 9 | Forward 5 seconds | Forward 5 seconds | Same |  |
-| Main window | Numpad decimal | Jump to file | Jump to File | Same |  |
-| Playlist editor | R | Repeat | Repeat | Same |  |
-| Playlist editor | S | Shuffle | Shuffle | Same |  |
-| Playlist editor | L | Add a file | Add Files | Same |  |
-| Playlist editor | Numpad 0 | Add a file | Add Files | Same |  |
-| Playlist editor | Ctrl+L | Add a location | Open Location (it plays; it is not added) | Different | The Playlist holds files and folders only, so a location is opened and played instead of being added. |
-| Playlist editor | Shift+L | Add a directory | Add Folder | Same |  |
-| Playlist editor | Insert | Add a directory | Add Folder | Same |  |
-| Playlist editor | Ctrl+N | New (clear) playlist | Clear Playlist | Same, and a second key | Ctrl+Shift+Delete does it too, and Ctrl+Z brings the list back. |
-| Playlist editor | Ctrl+O | Open (load) a playlist | Open File | Different | Ctrl+O is Microsoft's Open (rule 1) in every window of the Player; Open Playlist is Ctrl+Alt+O. |
-| Playlist editor | Ctrl+S | Save the playlist | Save Playlist | Same |  |
-| Playlist editor | Alt+3 | Track info | File Info | Same |  |
-| Playlist editor | Ctrl+E | Edit the selected file's name | Nothing | No Player equivalent | The Player never renames your files. Item Display Name (Ctrl+Shift+F2) changes only what the Playlist calls a row. |
-| Playlist editor | Ctrl+A | Select all | Select all | Same |  |
-| Playlist editor | Ctrl+I | Invert the selection | Invert the selection | Same |  |
-| Playlist editor | Delete | Remove the selected tracks | Remove from Playlist | Same |  |
-| Playlist editor | Ctrl+Delete | Crop (remove the others) | Nothing | No Player equivalent |  |
-| Playlist editor | Ctrl+Shift+Delete | Clear the playlist | Clear Playlist | Same |  |
-| Playlist editor | Alt+Delete | Remove missing files | Nothing | No Player equivalent |  |
-| Playlist editor | Alt+Up | Move the selection up | Move Up | Same |  |
-| Playlist editor | Alt+Down | Move the selection down | Move Down | Same |  |
-| Playlist editor | Up and Down | Move the cursor | Move between rows | Same |  |
-| Playlist editor | Page Up and Page Down | Move the cursor a page | Move a page of rows | Same |  |
-| Playlist editor | Home | First track | First row | Same |  |
-| Playlist editor | End | Last track | Last row | Same |  |
-| Playlist editor | Enter | Play the selected track | Play the selected track | Same |  |
-| Playlist editor | Ctrl+Shift+1 | Sort by title | Sort by title | Same |  |
-| Playlist editor | Ctrl+Shift+2 | Sort by file name | Sort by file name | Same |  |
-| Playlist editor | Ctrl+Shift+3 | Sort by path and file name | Sort by folder and file name | Same |  |
-| Playlist editor | Ctrl+R | Reverse the playlist | Nothing | No Player equivalent |  |
-| Playlist editor | Ctrl+Shift+R | Randomize the playlist | Randomise Order | Same |  |
-| Playlist editor | Ctrl+F4 | Close (hide) the playlist editor | Hide the Playlist, from inside it | Same | Alt+E does it too. |
-| Equalizer | 1 to 0 | Raise bands 1 to 10 | On the Audio page: raise bands 1 to 10 by 1 dB | Same |  |
-| Equalizer | Q to P | Lower bands 1 to 10 | On the Audio page: lower bands 1 to 10 by 1 dB | Same |  |
-| Equalizer | ` (backquote) | Raise the preamp | Nothing | No Player equivalent | The Player has no preamp; Volume boost on the Audio page is the nearest. |
-| Equalizer | Tab | Lower the preamp | Move to the next control | Different | Tab moves focus in every Windows window (rule 1). |
-| Equalizer | N | Turn the equalizer on or off | Nothing | No Player equivalent | Choose Flat to turn it off. |
-| Equalizer | A | Equalizer auto-load | Nothing | No Player equivalent |  |
-| Equalizer | S | Open the presets menu | Go to the equalizer preset | Same |  |
-| Equalizer | Ctrl+S | Load a preset | Save Playlist | Different | Ctrl+S is Microsoft's Save (rule 1). |
-| Equalizer | Ctrl+F4 | Close (hide) the equalizer | Hide the tabs, from inside them | Same |  |
-| Any window | F1 | Help and the About box | Help for the control you are on | Different | F1 answers with the focused control's own help in every family app (rule 1, and the family's F1 gate). |
-| Any window | Ctrl+F1 | About box | Winamp Keys | Different | Winamp's About box is where its shortcut list lived; Ctrl+F1 opens that list directly. About QUILL Player is Ctrl+Alt+A. |
-| Any window | Ctrl+A | Always on top | Select all (in the Playlist) | Different | Ctrl+A is Microsoft's Select All (rule 1). Always on Top is Ctrl+Shift+T. |
-| Any window | Ctrl+Alt+A | Always on top for the playlist editor | About QUILL Player | Different | One window, so one Always on Top (Ctrl+Shift+T). |
-| Any window | Ctrl+W | Windowshade mode | Minimize to Tray | Different | Ctrl+W closes a window in Microsoft's apps (rule 1); here it tucks the Player into the tray and keeps playing. Compact Mode (Ctrl+Alt+K) is the nearest to windowshade. |
-| Any window | Ctrl+D | Double size | Nothing | No Player equivalent | Windows' own scaling and the screen magnifier do this. |
-| Any window | Ctrl+E | Easy move | Nothing | No Player equivalent |  |
-| Any window | Alt+W | Show or hide the main window | Nothing | No Player equivalent | The Player is one window and never hides it from itself; Ctrl+Alt+P goes to the Deck, and the tray icon brings the window back. |
-| Any window | Alt+E | Show or hide the playlist editor | Show or hide the Playlist | Same |  |
-| Any window | Alt+G | Show or hide the equalizer | Equalizer and Effects | Same |  |
-| Any window | Alt+L | Media library | Book Library | Same |  |
-| Any window | Alt+V | Video window | View menu | Different | The Player plays sound only; Alt+V is the View menu. |
-| Any window | Alt+T | Minibrowser (Winamp 2) | Nothing | No Player equivalent |  |
-| Any window | Ctrl+Tab | Cycle through Winamp's windows | Move between the tabs | Same |  |
-| Any window | Alt+S | Skin selection | Sound menu | Different | The Player has no skins; Alt+S is the Sound menu. |
-| Any window | Ctrl+P | Preferences | Preferences | Same, and a second key | Ctrl+, is Preferences in every family app and does it too (rule 5). |
-| Any window | Alt+F | Main menu | File menu | Same |  |
-| Any window | Alt+M | Minimize | Add Bookmark, on the Bookmarks page | Different | Taken by a control on the Bookmarks page (GATE-14); Ctrl+W tucks the Player away. |
-| Any window | Ctrl+H | Recently played | Nothing | No Player equivalent |  |
-| Any window | Ctrl+Alt+N | New Winamp window | Edit Bookmark Note | Different | The Player is one window; a second launch hands its file to the first. |
-| Any window | Ctrl+O, Alt+K, Ctrl+K, Ctrl+Shift+K | Visualization | Not visualization | No Player equivalent | The Player has no visualizations; Ctrl+O is Open File and Ctrl+Shift+K the output device. |
-| Global hotkeys | Ctrl+Alt+Insert, Home, End, Page Up, Page Down, arrows; Ctrl+Alt+J, Ctrl+Alt+L | Play, pause, stop, track, volume and seek from any program | The keyboard's media keys, from any program | Different | Winamp ships these off. The Player takes the media keys instead, and keeps Ctrl+Alt+Left and Right for chapters and Ctrl+Alt+L for Lyrics in its own window. |
+| Window | Key | Winamp | QUILL Player | Match | Why | Winamp's way |
+| --- | --- | --- | --- | --- | --- | --- |
+| Main window | Z | Previous track | Previous track | Same |  |  |
+| Main window | X | Play, restart, or unpause | Play or unpause; while playing, restart a track | Different | A book (an item longer than Preferences' book length) is left playing, because restarting a ten-hour book by one key is a destructive habit (rule 4); X says Already playing. | Can be switched in Preferences > Winamp Keys |
+| Main window | C | Pause or unpause | Pause or unpause | Same |  |  |
+| Main window | V | Stop | Stop | Same |  |  |
+| Main window | Shift+V | Stop with fade-out | Fade out, then stop | Same | Over 2 seconds unless Preferences says otherwise (half a second to 5), and the volume comes back afterwards, so the next play starts at your level. Any other play, pause, stop, seek or volume key ends the fade at once. Preferences can make plain V fade too. |  |
+| Main window | Ctrl+V | Stop after the current track | Stop after the current track | Same |  |  |
+| Main window | B | Next track | Next track | Same |  |  |
+| Main window | Left | Back 5 seconds | Back 5 seconds | Same |  |  |
+| Main window | Right | Forward 5 seconds | Forward 5 seconds | Same |  |  |
+| Main window | Up | Volume up | Volume up on the Deck; elsewhere Up moves in the list or tree | Different | The Deck is the Player's main window, and Up is the volume there. In the Playlist and the Chapters tree Up moves between rows, as in Winamp's own playlist editor; Ctrl+Up is the volume everywhere. | Can be switched in Preferences > Winamp Keys |
+| Main window | Down | Volume down | Volume down on the Deck; elsewhere Down moves in the list or tree | Different | As Up: Ctrl+Down is the volume everywhere. | Can be switched in Preferences > Winamp Keys |
+| Main window | R | Repeat | Repeat | Same |  |  |
+| Main window | S | Shuffle | Shuffle | Same |  |  |
+| Main window | L | Open or play a file | Open a file | Same |  |  |
+| Main window | Ctrl+L | Open or play a location | Open Location | Same |  |  |
+| Main window | Shift+L | Open or play a directory | Open Folder as Book | Same |  |  |
+| Main window | Insert | Open or play a directory | Open Folder as Book (in the Playlist, Add Folder) | Same |  |  |
+| Main window | Alt+3 | File info | File Info | Same |  |  |
+| Main window | J | Jump to file | Jump to File | Same |  |  |
+| Main window | Ctrl+J | Jump to time | Go to Position | Same | Go to Position is the Player's jump to time; Ctrl+G opens it too. |  |
+| Main window | Ctrl+T | Elapsed or remaining time | Elapsed or remaining time | Same, and a second key | T does it too (the family's key for it, as in Quill Radio). |  |
+| Main window | Ctrl+Z | Start of the playlist | Undo (in the Playlist) | Different | Ctrl+Z is Microsoft's Undo (rule 1), and the Playlist's edits undo. Home in the Playlist goes to its first row. | Can be switched in Preferences > Winamp Keys |
+| Main window | Ctrl+B | End of the playlist | Add Bookmark | Different | Add Bookmark is what a listener in a book does most (rule 3). End in the Playlist goes to its last row. | Can be switched in Preferences > Winamp Keys |
+| Main window | Numpad 0 | Open or play a file | Open a file | Same |  |  |
+| Main window | Ctrl+Numpad 0 | Open or play a location | Open Location | Same |  |  |
+| Main window | Numpad 1 | Back 10 tracks | Back 10 tracks | Same |  |  |
+| Main window | Numpad 2 | Volume down | Volume down | Same |  |  |
+| Main window | Numpad 3 | Forward 10 tracks | Forward 10 tracks | Same |  |  |
+| Main window | Numpad 4 | Previous track | Previous track | Same |  |  |
+| Main window | Numpad 5 | Play, restart, or unpause | Play (as X) | Same |  |  |
+| Main window | Numpad 6 | Next track | Next track | Same |  |  |
+| Main window | Numpad 7 | Back 5 seconds | Back 5 seconds | Same |  |  |
+| Main window | Numpad 8 | Volume up | Volume up | Same |  |  |
+| Main window | Numpad 9 | Forward 5 seconds | Forward 5 seconds | Same |  |  |
+| Main window | Numpad decimal | Jump to file | Jump to File | Same |  |  |
+| Playlist editor | R | Repeat | Repeat | Same |  |  |
+| Playlist editor | S | Shuffle | Shuffle | Same |  |  |
+| Playlist editor | L | Add a file | Add Files | Same |  |  |
+| Playlist editor | Numpad 0 | Add a file | Add Files | Same |  |  |
+| Playlist editor | Ctrl+L | Add a location | Open Location (it plays; it is not added) | Different | The Playlist holds files and folders only, so a location is opened and played instead of being added. | Cannot be switched: the Playlist holds files and folders, so there is no location row to add. |
+| Playlist editor | Shift+L | Add a directory | Add Folder | Same |  |  |
+| Playlist editor | Insert | Add a directory | Add Folder | Same |  |  |
+| Playlist editor | Ctrl+N | New (clear) playlist | Clear Playlist | Same, and a second key | Ctrl+Shift+Delete does it too, and Ctrl+Z brings the list back. |  |
+| Playlist editor | Ctrl+O | Open (load) a playlist | Open File | Different | Ctrl+O is Microsoft's Open (rule 1) in every window of the Player; Open Playlist is Ctrl+Alt+O. | Can be switched in Preferences > Winamp Keys |
+| Playlist editor | Ctrl+S | Save the playlist | Save Playlist | Same |  |  |
+| Playlist editor | Alt+3 | Track info | File Info | Same |  |  |
+| Playlist editor | Ctrl+E | Edit the selected file's name | Nothing | No Player equivalent | The Player never renames your files. Item Display Name (Ctrl+Shift+F2) changes only what the Playlist calls a row. |  |
+| Playlist editor | Ctrl+A | Select all | Select all | Same |  |  |
+| Playlist editor | Ctrl+I | Invert the selection | Invert the selection | Same |  |  |
+| Playlist editor | Delete | Remove the selected tracks | Remove from Playlist | Same |  |  |
+| Playlist editor | Ctrl+Delete | Crop (remove the others) | Nothing | No Player equivalent |  |  |
+| Playlist editor | Ctrl+Shift+Delete | Clear the playlist | Clear Playlist | Same |  |  |
+| Playlist editor | Alt+Delete | Remove missing files | Nothing | No Player equivalent |  |  |
+| Playlist editor | Alt+Up | Move the selection up | Move Up | Same |  |  |
+| Playlist editor | Alt+Down | Move the selection down | Move Down | Same |  |  |
+| Playlist editor | Up and Down | Move the cursor | Move between rows | Same |  |  |
+| Playlist editor | Page Up and Page Down | Move the cursor a page | Move a page of rows | Same |  |  |
+| Playlist editor | Home | First track | First row | Same |  |  |
+| Playlist editor | End | Last track | Last row | Same |  |  |
+| Playlist editor | Enter | Play the selected track | Play the selected track | Same |  |  |
+| Playlist editor | Ctrl+Shift+1 | Sort by title | Sort by title | Same |  |  |
+| Playlist editor | Ctrl+Shift+2 | Sort by file name | Sort by file name | Same |  |  |
+| Playlist editor | Ctrl+Shift+3 | Sort by path and file name | Sort by folder and file name | Same |  |  |
+| Playlist editor | Ctrl+R | Reverse the playlist | Nothing | No Player equivalent |  |  |
+| Playlist editor | Ctrl+Shift+R | Randomize the playlist | Randomise Order | Same |  |  |
+| Playlist editor | Ctrl+F4 | Close (hide) the playlist editor | Hide the Playlist, from inside it | Same | Alt+E does it too. |  |
+| Equalizer | 1 to 0 | Raise bands 1 to 10 | On the Audio page: raise bands 1 to 10 by 1 dB | Same |  |  |
+| Equalizer | Q to P | Lower bands 1 to 10 | On the Audio page: lower bands 1 to 10 by 1 dB | Same |  |  |
+| Equalizer | ` (backquote) | Raise the preamp | Nothing | No Player equivalent | The Player has no preamp; Volume boost on the Audio page is the nearest. |  |
+| Equalizer | Tab | Lower the preamp | Move to the next control | Different | Tab moves focus in every Windows window (rule 1). | Cannot be switched: Tab must move focus for anyone on the keyboard. |
+| Equalizer | N | Turn the equalizer on or off | Nothing | No Player equivalent | Choose Flat to turn it off. |  |
+| Equalizer | A | Equalizer auto-load | Nothing | No Player equivalent |  |  |
+| Equalizer | S | Open the presets menu | Go to the equalizer preset | Same |  |  |
+| Equalizer | Ctrl+S | Load a preset | Save Playlist | Different | Ctrl+S is Microsoft's Save (rule 1). | Can be switched in Preferences > Winamp Keys |
+| Equalizer | Ctrl+F4 | Close (hide) the equalizer | Hide the tabs, from inside them | Same |  |  |
+| Any window | F1 | Help and the About box | Help for the control you are on | Different | F1 answers with the focused control's own help in every family app (rule 1, and the family's F1 gate). | Cannot be switched: F1 is the family's help key in every app. |
+| Any window | Ctrl+F1 | About box | Winamp Keys | Different | Winamp's About box is where its shortcut list lived; Ctrl+F1 opens that list directly. About QUILL Player is Ctrl+Alt+A. | Cannot be switched: the shortcut list is what this key is for here; About keeps Ctrl+Alt+A. |
+| Any window | Ctrl+A | Always on top | Select all (in the Playlist) | Different | Ctrl+A is Microsoft's Select All (rule 1). Always on Top is Ctrl+Shift+T. | Can be switched in Preferences > Winamp Keys |
+| Any window | Ctrl+Alt+A | Always on top for the playlist editor | About QUILL Player | Different | One window, so one Always on Top (Ctrl+Shift+T). | Cannot be switched: the Player has one window, so one Always on Top. |
+| Any window | Ctrl+W | Windowshade mode | Minimize to Tray | Different | Ctrl+W closes a window in Microsoft's apps (rule 1); here it tucks the Player into the tray and keeps playing. Compact Mode (Ctrl+Alt+K) is the nearest to windowshade. | Cannot be switched: windowshade has nothing to show a screen reader, and Ctrl+W hides a window in every Microsoft app. |
+| Any window | Ctrl+D | Double size | Nothing | No Player equivalent | Windows' own scaling and the screen magnifier do this. |  |
+| Any window | Ctrl+E | Easy move | Nothing | No Player equivalent |  |  |
+| Any window | Alt+W | Show or hide the main window | Nothing | No Player equivalent | The Player is one window and never hides it from itself; Ctrl+Alt+P goes to the Deck, and the tray icon brings the window back. |  |
+| Any window | Alt+E | Show or hide the playlist editor | Show or hide the Playlist | Same |  |  |
+| Any window | Alt+G | Show or hide the equalizer | Equalizer and Effects | Same |  |  |
+| Any window | Alt+L | Media library | Book Library | Same |  |  |
+| Any window | Alt+V | Video window | View menu | Different | The Player plays sound only; Alt+V is the View menu. | Cannot be switched: a menu bar letter. |
+| Any window | Alt+T | Minibrowser (Winamp 2) | Nothing | No Player equivalent |  |  |
+| Any window | Ctrl+Tab | Cycle through Winamp's windows | Move between the tabs | Same |  |  |
+| Any window | Alt+S | Skin selection | Sound menu | Different | The Player has no skins; Alt+S is the Sound menu. | Cannot be switched: a menu bar letter. |
+| Any window | Ctrl+P | Preferences | Preferences | Same, and a second key | Ctrl+, is Preferences in every family app and does it too (rule 5). |  |
+| Any window | Alt+F | Main menu | File menu | Same |  |  |
+| Any window | Alt+M | Minimize | Add Bookmark, on the Bookmarks page | Different | Taken by a control on the Bookmarks page (GATE-14); Ctrl+W tucks the Player away. | Cannot be switched: a control's access key on the Bookmarks page. |
+| Any window | Ctrl+H | Recently played | Nothing | No Player equivalent |  |  |
+| Any window | Ctrl+Alt+N | New Winamp window | Edit Bookmark Note | Different | The Player is one window; a second launch hands its file to the first. | Cannot be switched: the Player is one window. |
+| Any window | Ctrl+O, Alt+K, Ctrl+K, Ctrl+Shift+K | Visualization | Not visualization | No Player equivalent | The Player has no visualizations; Ctrl+O is Open File and Ctrl+Shift+K the output device. |  |
+| Global hotkeys | Ctrl+Alt+Insert, Home, End, Page Up, Page Down, arrows; Ctrl+Alt+J, Ctrl+Alt+L | Play, pause, stop, track, volume and seek from any program | The keyboard's media keys, from any program | Different | Winamp ships these off. The Player takes the media keys instead, and keeps Ctrl+Alt+Left and Right for chapters and Ctrl+Alt+L for Lyrics in its own window. | Cannot be switched: a key held machine-wide is taken from every other program. |
 
 Every key says what it did, and positions are spoken as words ("1 minute 40
 seconds of 58 minutes"), never as a clock face — read aloud, `1:40` is a time of
@@ -1174,8 +1194,13 @@ mode, Always on top and the Sleep timer, which reset when the player closes. Eac
 does exactly what its menu row does. **Treat items longer than this as books**
 (10 minutes unless you change it) decides what X leaves alone; see Section 4.
 **Use the keyboard's media keys** and **Show what is playing in Windows**,
-both on to start with, are described in Section 12. All three are kept for
-next time. Its **Find a setting** box searches these and
+both on to start with, are described in Section 12. A box labelled
+**Stopping** holds **Fade out when stopping with Shift+V** (2 seconds to
+start with) and **Plain V fades out too** (off), and a box labelled **Winamp
+Keys** holds a choice for each key the Player answers differently from Winamp,
+with **Use Winamp's keys wherever they differ** above them; both are described
+in Section 4, under "Every classic key, one by one". All of these are kept for
+next time. Ctrl+P opens Preferences too, as in Winamp. Its **Find a setting** box searches these and
 the settings that stay in the main window: type "skip silence", press Down to
 the match and press Enter, and Preferences closes, the Audio page comes forward and the focus lands on Skip
 silence.

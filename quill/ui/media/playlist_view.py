@@ -42,7 +42,7 @@ class PlaylistView(wx.ListCtrl):
         self.SetHelpText(
             "What plays, in order. Up and Down move through it and Enter plays "
             "the highlighted item. Delete takes it off the playlist (the file "
-            "is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down "
+            "is never touched) and Undo (Ctrl+Z) puts it back; Alt+Up and Alt+Down "
             "move it; L or Shift+Insert adds files, and Shift+L or Insert a "
             "folder, as in Winamp. The Winamp letters work here too: X to play, "
             "B for the next track, R for repeat and S for shuffle. Escape "

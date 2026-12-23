@@ -118,7 +118,9 @@ def test_preferences_offers_both_switches_and_runs_their_handlers(
             keys = [box.key for box in seen["checkboxes"]]
             checks[keys.index("player.media_keys")] = False
             checks[keys.index("player.now_playing_card")] = False
-            return checks, [0, 1], []
+            # Sleep off, books at the second length; the rest as they were.
+            choices = [choice.selected_index for choice in seen["choices"]]
+            return checks, [0, 1, *choices[2:]], []
 
     monkeypatch.setattr(app_preferences_dialog, "PreferencesDialog", _Dialog)
     ran: list[tuple[str, bool]] = []

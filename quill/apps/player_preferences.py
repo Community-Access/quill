@@ -14,6 +14,11 @@ must be to count as a book (player.md 16.4) -- X leaves a playing book alone
 and restarts a playing song -- and, since 2.0.0, the keyboard's media keys and
 Windows' now-playing card (:mod:`quill.apps.player_media_keys`).
 
+Since 2.0.0 it also holds Shift+V's fade (how long, and whether plain V fades
+too) and the **Winamp Keys** box: each key QUILL Player answers differently
+from Winamp, with Winamp's way one choice away, and "Use Winamp's keys
+wherever they differ" to set them all (:mod:`quill.apps.player_winamp_switches`).
+
 Settings that live in the main window -- speed, volume and the Audio tab --
 stay there. The search reaches them through
 :data:`quill.core.app_settings_index.PLAYER_SETTINGS`: choose *Skip silence*
@@ -29,10 +34,16 @@ from types import SimpleNamespace
 from typing import Any
 
 from quill.apps.player_media_keys import MEDIA_KEYS_KEY, NOW_PLAYING_CARD_KEY, pref_on
+from quill.apps.player_winamp_switches import (
+    SWITCHES,
+    WINAMP_GROUP,
+    saved_fade_on_stop,
+    saved_fade_seconds,
+)
 from quill.core.app_settings_index import PLAYER_SETTINGS
 from quill.core.settings_finder import SettingEntry, moved_to
 
-__all__ = ["SESSION_GROUP", "go_to_setting", "open_preferences"]
+__all__ = ["SESSION_GROUP", "go_to_setting", "open_preferences", "toggle_view"]
 
 #: The box every reset-on-close row sits in; short, because it is read on entry.
 SESSION_GROUP = "This session only"
@@ -47,6 +58,9 @@ _TOGGLES = (
     ("magical", lambda host: bool(host._magical), "_on_toggle_magical"),
     ("on_top", lambda host: _on_top(host), "_on_toggle_ontop"),
 )
+
+#: The box Shift+V's fade settings sit in.
+_FADE_GROUP = "Stopping"
 
 #: (setting, handler name) per saved switch -- player_media_keys.py.
 _SAVED_SWITCHES = (
@@ -72,6 +86,7 @@ def _sleep_minutes(host: Any) -> int:
 
 def open_preferences(host: Any) -> None:
     """File > Preferences (Ctrl+,)."""
+    from quill.core.media.fade import FADE_SECONDS_CHOICES, fade_seconds_label
     from quill.core.media.player_playlist import BOOK_MINUTES_CHOICES
     from quill.ui import app_sounds, slider_keys, speed_prefs
     from quill.ui.app_preferences_dialog import (
@@ -87,6 +102,10 @@ def open_preferences(host: Any) -> None:
     book_minutes = host._book_minutes()
     book_values = list(BOOK_MINUTES_CHOICES)
     sleep_values = [value for _label, value in _SLEEP_CHOICES]
+    fade_values = list(FADE_SECONDS_CHOICES)
+    fade_before, fade_on_stop_before = saved_fade_seconds(), saved_fade_on_stop()
+    ways_before = host._winamp_ways()
+    all_winamp = len(ways_before) == len(SWITCHES)
     dialog = PreferencesDialog(
         host.frame,
         app_title="QUILL Player",
@@ -142,6 +161,26 @@ def open_preferences(host: Any) -> None:
                 saved_before[1],
                 key="player.now_playing_card",
             ),
+            PreferenceCheckbox(
+                "Plain V fades out too",
+                "Plain V fades out too: V fades out over the same time as Shift+V "
+                "before it stops, as Winamp can be set to. Off, V stops at once. "
+                "Saved for next time.",
+                fade_on_stop_before,
+                group=_FADE_GROUP,
+                key="player.fade_on_stop",
+            ),
+            PreferenceCheckbox(
+                "Use Winamp's keys wherever they differ",
+                "Use Winamp's keys wherever they differ: sets every key in this "
+                "box to Winamp's way when you check it, and every one back to "
+                "QUILL Player's when you clear it. Undo then moves to "
+                "Alt+Backspace and Add Bookmark to Ctrl+Alt+B. Leave it alone to "
+                "choose key by key below. Saved for next time.",
+                all_winamp,
+                group=WINAMP_GROUP,
+                key="player.winamp_keys",
+            ),
         ],
         choices=[
             PreferenceChoice(
@@ -165,6 +204,30 @@ def open_preferences(host: Any) -> None:
                 book_values.index(book_minutes) if book_minutes in book_values else 1,
                 key="player.book_minutes",
             ),
+            PreferenceChoice(
+                "Fade out when stopping with Shift+V:",
+                "Fade out when stopping with Shift+V: how long Shift+V takes to "
+                "fade the sound out before it stops, as in Winamp. The volume "
+                "comes back afterwards, so the next play starts at your level; "
+                "any other play, pause, stop, seek or volume key ends the fade "
+                "at once. Saved for next time.",
+                [fade_seconds_label(value) for value in fade_values],
+                fade_values.index(fade_before),
+                group=_FADE_GROUP,
+                key="player.stop_fade_seconds",
+            ),
+            *(
+                PreferenceChoice(
+                    switch.label,
+                    switch.help_text,
+                    [switch.player_way, switch.winamp_way],
+                    1 if switch.name in ways_before else 0,
+                    group=WINAMP_GROUP,
+                    key=switch.setting,
+                    after_checks=True,
+                )
+                for switch in SWITCHES
+            ),
         ],
         announce_cb=host._announce,
         declared=list(PLAYER_SETTINGS),
@@ -173,9 +236,11 @@ def open_preferences(host: Any) -> None:
     result = dialog.show()
     if result is None:
         return
-    checks, (sleep_index, book_index), _texts = result
+    checks, (sleep_index, book_index, fade_index, *way_indexes), _texts = result
     # Each handler says what changed, exactly as its menu row does.
-    session_checks, saved_checks = checks[: len(_TOGGLES)], checks[len(_TOGGLES) :]
+    session_checks = checks[: len(_TOGGLES)]
+    saved_checks = checks[len(_TOGGLES) : len(_TOGGLES) + len(_SAVED_SWITCHES)]
+    fade_on_stop, winamp_all = checks[len(_TOGGLES) + len(_SAVED_SWITCHES) :]
     for (key, _read, handler), old, new in zip(_TOGGLES, before, session_checks, strict=True):
         if new != old:
             _toggle(host, key, handler, new)
@@ -188,6 +253,23 @@ def open_preferences(host: Any) -> None:
     new_book = book_values[max(0, book_index)]
     if new_book != book_minutes:
         host._set_book_minutes(new_book)
+    host._set_fade_prefs(fade_values[max(0, fade_index)], bool(fade_on_stop))
+    host._set_winamp_ways(_chosen_ways(way_indexes, all_winamp, bool(winamp_all)))
+
+
+def _chosen_ways(way_indexes: list[int], all_before: bool, all_now: bool) -> frozenset[str]:
+    """The switches set to Winamp's way: the one-switch-for-all wins when it moved."""
+    if all_now != all_before:
+        return frozenset(switch.name for switch in SWITCHES) if all_now else frozenset()
+    return frozenset(
+        switch.name for switch, index in zip(SWITCHES, way_indexes, strict=True) if index == 1
+    )
+
+
+def toggle_view(host: Any, key: str, handler: str) -> None:
+    """Flip a View check mark (Always on Top...) as its menu row would."""
+    current = dict((name, read) for name, read, _h in _TOGGLES)[key](host)
+    _toggle(host, key, handler, not current)
 
 
 def _toggle(host: Any, key: str, handler: str, value: bool) -> None:

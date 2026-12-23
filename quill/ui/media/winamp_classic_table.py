@@ -49,6 +49,9 @@ class ClassicKey:
     (this key and Player's own both do it), ``different`` (deliberately; *note*
     says why) or ``none`` (Player has no such feature).
 
+    A ``different`` row either names a *switch* (Preferences > Winamp Keys can
+    give the key Winamp's way) or says why it is *fixed*.
+
     *check* is how the test proves the Player half: ``("key", token, ctrl,
     shift, alt, context, action)`` for a key the hook resolves, ``("menu",
     label)`` for a menu row whose shown key is *key*, or ``()`` when there is
@@ -62,6 +65,13 @@ class ClassicKey:
     verdict: str
     note: str = ""
     check: tuple[Any, ...] = ()
+    #: The Preferences > Winamp Keys switch that gives this key Winamp's way,
+    #: and the check for that way (as *check*), from
+    #: :mod:`quill.apps.player_winamp_switches`.
+    switch: str = ""
+    winamp_check: tuple[Any, ...] = ()
+    #: Why a ``different`` row cannot be switched to Winamp's way.
+    fixed: str = ""
 
 
 def _k(token: str, action: str, *, ctrl=False, shift=False, alt=False, context=WINDOW):  # type: ignore[no-untyped-def]
@@ -91,6 +101,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "because restarting a ten-hour book by one key is a destructive habit "
         "(rule 4); X says Already playing.",
         _m("Play"),
+        switch="x_books",
     ),
     ClassicKey(_MAIN, "C", "Pause or unpause", "Pause or unpause", "same", check=_m("Pause")),
     ClassicKey(_MAIN, "V", "Stop", "Stop", "same", check=_m("Stop")),
@@ -98,9 +109,12 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         _MAIN,
         "Shift+V",
         "Stop with fade-out",
-        "Stop",
-        "different",
-        "The Player's engines have no fade-out, so Shift+V stops cleanly.",
+        "Fade out, then stop",
+        "same",
+        "Over 2 seconds unless Preferences says otherwise (half a second to 5), "
+        "and the volume comes back afterwards, so the next play starts at your "
+        "level. Any other play, pause, stop, seek or volume key ends the fade at "
+        "once. Preferences can make plain V fade too.",
         _k("V", "stop_fade", shift=True),
     ),
     ClassicKey(
@@ -133,6 +147,8 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "the Playlist and the Chapters tree Up moves between rows, as in "
         "Winamp's own playlist editor; Ctrl+Up is the volume everywhere.",
         _k("UP", "volume_up", context=DECK),
+        switch="up_down",
+        winamp_check=_k("UP", "volume_up", context="button"),
     ),
     ClassicKey(
         _MAIN,
@@ -142,6 +158,8 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "different",
         "As Up: Ctrl+Down is the volume everywhere.",
         _k("DOWN", "volume_down", context=DECK),
+        switch="up_down",
+        winamp_check=_k("DOWN", "volume_down", context="button"),
     ),
     ClassicKey(_MAIN, "R", "Repeat", "Repeat", "same", check=_m("Repeat: off")),
     ClassicKey(_MAIN, "S", "Shuffle", "Shuffle", "same", check=_m("Shuffle")),
@@ -206,6 +224,8 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Ctrl+Z is Microsoft's Undo (rule 1), and the Playlist's edits undo. "
         "Home in the Playlist goes to its first row.",
         _m("Undo"),
+        switch="ctrl_z",
+        winamp_check=_k("Z", "start_of_playlist", ctrl=True),
     ),
     ClassicKey(
         _MAIN,
@@ -216,6 +236,8 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Add Bookmark is what a listener in a book does most (rule 3). End in "
         "the Playlist goes to its last row.",
         _m("Add Bookmark"),
+        switch="ctrl_b",
+        winamp_check=_k("B", "end_of_playlist", ctrl=True),
     ),
     # -- main window: numpad
     ClassicKey(
@@ -339,6 +361,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "The Playlist holds files and folders only, so a location is opened "
         "and played instead of being added.",
         _m("Open Location..."),
+        fixed="the Playlist holds files and folders, so there is no location row to add.",
     ),
     ClassicKey(
         _LIST,
@@ -367,6 +390,8 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Ctrl+O is Microsoft's Open (rule 1) in every window of the Player; "
         "Open Playlist is Ctrl+Alt+O.",
         _m("Open File..."),
+        switch="ctrl_o",
+        winamp_check=_k("O", "open_playlist", ctrl=True, context=PLAYLIST),
     ),
     ClassicKey(
         _LIST, "Ctrl+S", "Save the playlist", "Save Playlist", "same", check=_m("Save Playlist...")
@@ -495,6 +520,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Move to the next control",
         "different",
         "Tab moves focus in every Windows window (rule 1).",
+        fixed="Tab must move focus for anyone on the keyboard.",
     ),
     ClassicKey(
         _EQ, "N", "Turn the equalizer on or off", "Nothing", "none", "Choose Flat to turn it off."
@@ -515,6 +541,8 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Save Playlist",
         "different",
         "Ctrl+S is Microsoft's Save (rule 1).",
+        switch="ctrl_s",
+        winamp_check=_k("S", "eq_presets", ctrl=True, context=EQUALIZER),
     ),
     ClassicKey(
         _EQ,
@@ -533,6 +561,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "different",
         "F1 answers with the focused control's own help in every family app "
         "(rule 1, and the family's F1 gate).",
+        fixed="F1 is the family's help key in every app.",
     ),
     ClassicKey(
         _GEN,
@@ -543,6 +572,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Winamp's About box is where its shortcut list lived; Ctrl+F1 opens "
         "that list directly. About QUILL Player is Ctrl+Alt+A.",
         _m("Winamp Keys..."),
+        fixed="the shortcut list is what this key is for here; About keeps Ctrl+Alt+A.",
     ),
     ClassicKey(
         _GEN,
@@ -551,6 +581,8 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Select all (in the Playlist)",
         "different",
         "Ctrl+A is Microsoft's Select All (rule 1). Always on Top is Ctrl+Shift+T.",
+        switch="ctrl_a",
+        winamp_check=_k("A", "always_on_top", ctrl=True),
     ),
     ClassicKey(
         _GEN,
@@ -559,6 +591,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "About QUILL Player",
         "different",
         "One window, so one Always on Top (Ctrl+Shift+T).",
+        fixed="the Player has one window, so one Always on Top.",
     ),
     ClassicKey(
         _GEN,
@@ -570,6 +603,10 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Player into the tray and keeps playing. Compact Mode (Ctrl+Alt+K) is "
         "the nearest to windowshade.",
         _m("Minimize to Tray"),
+        fixed=(
+            "windowshade has nothing to show a screen reader, and Ctrl+W hides "
+            "a window in every Microsoft app."
+        ),
     ),
     ClassicKey(
         _GEN,
@@ -613,6 +650,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "View menu",
         "different",
         "The Player plays sound only; Alt+V is the View menu.",
+        fixed="a menu bar letter.",
     ),
     ClassicKey(_GEN, "Alt+T", "Minibrowser (Winamp 2)", "Nothing", "none"),
     ClassicKey(_GEN, "Ctrl+Tab", "Cycle through Winamp's windows", "Move between the tabs", "same"),
@@ -623,6 +661,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Sound menu",
         "different",
         "The Player has no skins; Alt+S is the Sound menu.",
+        fixed="a menu bar letter.",
     ),
     ClassicKey(
         _GEN,
@@ -641,6 +680,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Add Bookmark, on the Bookmarks page",
         "different",
         "Taken by a control on the Bookmarks page (GATE-14); Ctrl+W tucks the Player away.",
+        fixed="a control's access key on the Bookmarks page.",
     ),
     ClassicKey(_GEN, "Ctrl+H", "Recently played", "Nothing", "none"),
     ClassicKey(
@@ -650,6 +690,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Edit Bookmark Note",
         "different",
         "The Player is one window; a second launch hands its file to the first.",
+        fixed="the Player is one window.",
     ),
     ClassicKey(
         _GEN,
@@ -669,6 +710,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Winamp ships these off. The Player takes the media keys instead, and "
         "keeps Ctrl+Alt+Left and Right for chapters and Ctrl+Alt+L for Lyrics "
         "in its own window.",
+        fixed="a key held machine-wide is taken from every other program.",
     ),
 )
 
@@ -686,12 +728,18 @@ def classic_table_markdown() -> str:
         "none": "No Player equivalent",
     }
     lines = [
-        "| Window | Key | Winamp | QUILL Player | Match | Why |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Window | Key | Winamp | QUILL Player | Match | Why | Winamp's way |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in CLASSIC_KEYS:
+        if row.switch:
+            way = "Can be switched in Preferences > Winamp Keys"
+        elif row.fixed:
+            way = f"Cannot be switched: {row.fixed}"
+        else:
+            way = ""
         lines.append(
             f"| {row.window} | {_cell(row.key)} | {_cell(row.winamp)} | {_cell(row.player)} "
-            f"| {words[row.verdict]} | {_cell(row.note)} |"
+            f"| {words[row.verdict]} | {_cell(row.note)} | {_cell(way)} |"
         )
     return "\n".join(lines)

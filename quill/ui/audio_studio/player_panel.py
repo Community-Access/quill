@@ -217,7 +217,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         self.SetSizer(sizer)
 
         self._timer = wx.Timer(self)
-        self.Bind(wx.EVT_TIMER, lambda _e: self._on_tick(), self._timer)
+        self._bind_clocks(self._on_tick)  # the tick, and both clocks stop on destroy
         self._sync_enabled()
 
     # -- public API -------------------------------------------------------------
