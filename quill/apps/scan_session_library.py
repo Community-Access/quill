@@ -519,7 +519,7 @@ class SessionLibraryDialog(wx.Dialog):
                 return
             target = Path(dialog.GetPath())
         try:
-            count = backup_library(self._folder, target)
+            count = backup_library(self._folder, target, overwrite=True)  # the Save dialog asked
         except (OSError, ValueError, FileExistsError) as error:
             self.status.SetLabel(f"Library backup failed: {error}")
             return

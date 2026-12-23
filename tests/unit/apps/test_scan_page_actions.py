@@ -615,3 +615,115 @@ def test_review_safe_copy_with_no_words_offers_nothing_to_embed(scan, modals, tm
     assert "no alternative text yet" in seen["text"]
     assert scan.said[-1] == "Safe copy saved."
     assert scan.current.alt_version == ""
+
+
+# -- Review mail fields: Show source in page text (#5103) --------------------- #
+
+BILL = "From: Consumers Energy\nStatement date December 1, 2026\nAmount due $84.12\n"
+
+
+class SelectingEditor:
+    """The page editor behind the review: it records the selection it is given."""
+
+    def __init__(self):
+        self.selection = None
+        self.focused = False
+
+    def ChangeValue(self, value):  # noqa: N802 - wx's name
+        pass
+
+    def SetSelection(self, first, last):  # noqa: N802 - wx's name
+        self.selection = (first, last)
+
+    def SetFocus(self):  # noqa: N802 - wx's name
+        self.focused = True
+
+
+def mail_field(dialog, name):
+    import wx
+
+    boxes = (c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl))
+    return next(box for box in boxes if box.GetName() == name)
+
+
+def focus_on(control):
+    import wx
+
+    event = wx.FocusEvent(wx.wxEVT_SET_FOCUS, control.GetId())
+    event.SetEventObject(control)
+    control.GetEventHandler().ProcessEvent(event)
+
+
+def press(dialog, label):
+    import wx
+
+    button = next(
+        c for c in dialog.GetChildren() if isinstance(c, wx.Button) and c.GetLabel() == label
+    )
+    event = wx.CommandEvent(wx.wxEVT_BUTTON, button.GetId())
+    event.SetEventObject(button)
+    button.GetEventHandler().ProcessEvent(event)
+
+
+def test_show_source_selects_the_field_you_were_in_and_keeps_the_review_open(
+    scan, modals, monkeypatch
+):
+    import wx
+
+    from quill.apps import scan_page_actions
+
+    scan.current.corrected = BILL
+    scan.editor = SelectingEditor()
+    monkeypatch.setattr(scan_page_actions, "editor_offset", lambda _e, _t, index: index)
+    refocused = []
+    monkeypatch.setattr(wx.TextCtrl, "SetFocus", lambda self: refocused.append(self.GetName()))
+    seen = {}
+
+    def review(dialog, _info):
+        amount = mail_field(dialog, "Amount")
+        focus_on(amount)
+        mail_field(dialog, "Sender").ChangeValue("Consumers Energy Co.")
+        refocused.clear()
+        press(dialog, "Show source in page text")
+        # Still in the review (this answer is still running), the edit still in its box.
+        seen["sender"] = mail_field(dialog, "Sender").GetValue()
+        return wx.ID_OK
+
+    modals.answers["Dialog"] = [review]
+    scan.review_mail_fields()
+    start = BILL.index("$84.12")
+    # The Amount field's source, not the sender's, although focus was on the button.
+    assert scan.editor.selection == (start, start + len("$84.12"))
+    assert refocused == ["Amount"]
+    assert scan.editor.focused is False
+    assert seen["sender"] == "Consumers Energy Co."
+    # The review was accepted afterwards, so the edit made before the button is kept.
+    assert scan.current.mail_review["sender"]["value"] == "Consumers Energy Co."
+    assert scan.said == [
+        "Amount source selected in the page text. It stays selected when you close this review.",
+        "Mail fields reviewed and kept with this page.",
+    ]
+
+
+def test_show_source_says_when_the_source_has_left_the_page(scan, modals, monkeypatch):
+    import wx
+
+    from quill.apps import scan_page_actions
+
+    scan.current.corrected = BILL
+    scan.current.mail_review = None
+    scan.editor = SelectingEditor()
+    monkeypatch.setattr(scan_page_actions, "editor_offset", lambda _e, _t, index: index)
+    monkeypatch.setattr(wx.TextCtrl, "SetFocus", lambda self: None)
+
+    def review(dialog, _info):
+        focus_on(mail_field(dialog, "Sender"))
+        scan.current.corrected = "Nothing of the bill is left."
+        press(dialog, "Show source in page text")
+        return wx.ID_CANCEL
+
+    modals.answers["Dialog"] = [review]
+    scan.review_mail_fields()
+    assert scan.editor.selection is None
+    assert scan.said == ["The sender source text is no longer in the edited page."]
+    assert scan.current.mail_review is None

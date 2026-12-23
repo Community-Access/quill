@@ -58,12 +58,44 @@ class ScannerProfile:
     skip_blank: bool = True
     read_ready: bool = True
     deferred_ocr: bool = False
-    original_format: str = "png"
     category: str = ""
     searchable_pdf: bool = False
 
     def as_json(self) -> dict[str, object]:
         return asdict(self)
+
+
+@dataclass(frozen=True, slots=True)
+class TaskReading:
+    """How a profile's recognition task finishes a page read as it is scanned.
+
+    *summary* says the short summary first (True), never (False), or as Scanning
+    options' "Say a short summary first" says (None). *columns* puts a page read
+    as two columns back into reading order, left column first.
+    """
+
+    summary: bool | None
+    columns: bool
+
+
+#: What each recognition task changes. A receipt or a statement is laid out in
+#: rows of item and amount: reading its "left column first" would part every
+#: amount from its line, so those tasks keep the lines in order. A book page or a
+#: newspaper is prose, where a summary of a letter or bill would be a guess.
+TASK_READING = {
+    "general": TaskReading(summary=None, columns=True),
+    "book": TaskReading(summary=False, columns=True),
+    "newspaper": TaskReading(summary=False, columns=True),
+    "financial": TaskReading(summary=True, columns=False),
+    "receipt": TaskReading(summary=True, columns=False),
+    "photograph": TaskReading(summary=False, columns=False),
+}
+
+
+def task_reading(profile: ScannerProfile | None) -> TaskReading:
+    """The reading *profile*'s task asks for; Scan's usual reading without one."""
+    task = profile.task if profile is not None else "general"
+    return TASK_READING.get(task, TASK_READING["general"])
 
 
 def validate_profile(profile: ScannerProfile) -> None:
@@ -79,8 +111,6 @@ def validate_profile(profile: ScannerProfile) -> None:
         raise ValueError("Countdown must be from 2 to 300 seconds.")
     if not 5 <= profile.timeout <= 300:
         raise ValueError("Timeout must be from 5 to 300 seconds.")
-    if profile.original_format not in ("png", "jpeg"):
-        raise ValueError("Original format must be PNG or JPEG.")
     if profile.split not in SPLITS:
         raise ValueError("Book split must be automatic, middle or off.")
     if profile.sides not in SIDES:
@@ -159,7 +189,6 @@ def load_profiles(folder: Path) -> tuple[ScannerProfile, ...]:
                 skip_blank=raw.get("skip_blank", True) is True,
                 read_ready=raw.get("read_ready", True) is True,
                 deferred_ocr=raw.get("deferred_ocr", False) is True,
-                original_format=str(raw.get("original_format", "png")),
                 category=str(raw.get("category", ""))[:80],
                 searchable_pdf=raw.get("searchable_pdf", False) is True,
             )

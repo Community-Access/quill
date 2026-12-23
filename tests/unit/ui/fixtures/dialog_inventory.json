@@ -131,6 +131,7 @@
   "quill/apps/scan_diagnose.py::DiagnosticFilesDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/scan_diagnose.py::ScanBlankDiagnosis.save_blank_files::wx.DirDialog": "native",
   "quill/apps/scan_diagnose.py::ScanBlankDiagnosis.save_blank_report::wx.FileDialog": "native",
+  "quill/apps/scan_failed_jobs.py::FailedJobsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/scan_feeder.py::FeederCommands.choose_feeder.found::wx.SingleChoiceDialog": "native",
   "quill/apps/scan_folders.py::ask_subfolders::wx.RichMessageDialog": "native",
   "quill/apps/scan_inbox.py::ScanInbox.add_pictures.expanded::wx.PasswordEntryDialog": "native",

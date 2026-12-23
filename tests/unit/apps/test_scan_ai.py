@@ -518,9 +518,53 @@ def test_compare_asks_first_and_no_sends_nothing(window, tmp_path):
     [(title, message)] = window.boxes
     assert title == "Compare OCR Results with AI"
     assert "page 1 to Google Gemini, using your own Google Gemini key?" in message
-    assert "the text each of the 2 compared OCR models" in message
+    assert "the lines each of the 2 compared OCR models recognized" in message
     assert "The page image is not sent." in message
     assert window.said == ["Nothing was sent."] and window.sent == []
+
+
+def test_compare_consent_names_exactly_what_the_prompt_carries(window, tmp_path):
+    """#5103: the question once promised a time and line citations that were never sent."""
+    from quill.io.scanning.ai_context import ocr_comparison_payload
+    from quill.io.scanning.attempts import ScanRecognitionLine
+
+    results = [
+        ScanRecognition(
+            model_id=WINDOWS_ID,
+            engine="Engine 1",
+            text="Invoice 42",
+            elapsed_ms=12,
+            lines=(ScanRecognitionLine("Invoice 42", 91, (0, 0, 10, 10)),),
+        ),
+        ScanRecognition(model_id=TESSERACT_ID, engine="Engine 2", text="Invoice 4Z"),
+        ScanRecognition(model_id=TESSERACT_ID, engine="Broken", text="", error="failed"),
+    ]
+    page = with_page(window, tmp_path, comparison=results)
+    window.answer = wx.YES
+    window.cmd_scan_compare_ai()
+    [(_title, message)] = window.boxes
+    [(_feature, prompt, _requires)] = window.sent
+    payload = ocr_comparison_payload(1, page.corrected, page.comparison)
+    assert payload.what_is_sent() in message and payload.context in prompt
+    # Two models answered; the failed one is neither counted nor sent.
+    assert payload.models == ("Engine 1", "Engine 2")
+    assert "each of the 2 compared OCR models recognized (Engine 1, Engine 2)" in message
+    assert "Broken" not in prompt
+    # Confidence is promised because a line carries one, and it is in the prompt.
+    assert "confidence for each line where it reported one" in message
+    assert "confidence 91%" in prompt
+    # Nothing is promised that is not sent: no time, no elapsed milliseconds.
+    for missing in ("time", "citation", "12 ms"):
+        assert missing not in message.casefold()
+    assert "elapsed" not in prompt.casefold() and "12 ms" not in prompt
+
+
+def test_compare_consent_promises_no_confidence_when_no_model_gave_one(window, tmp_path):
+    with_page(window, tmp_path, comparison=compared("Invoice 42", "Invoice 4Z"))
+    window.cmd_scan_compare_ai()
+    [(_title, message)] = window.boxes
+    assert "confidence" not in message
+    assert "your corrected text for this page" in message
 
 
 def test_compare_after_yes_sends_only_the_comparison_text_and_shows_the_answer(window, tmp_path):

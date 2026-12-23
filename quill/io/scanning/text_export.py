@@ -169,6 +169,7 @@ def write_document_export(
             table=brf_table,
             cells=brf_cells,
             lines=brf_lines,
+            tables=tables,
         )
         return
     if suffix == ".md":
@@ -226,6 +227,38 @@ def _html_cell(grid: TableGrid, row: int, column: int, tag: str) -> str:
         attrs.append(f'colspan="{block.col_span}"')
     attributes = (" " + " ".join(attrs)) if attrs else ""
     return f"<{tag}{attributes}>{escape(block.text)}</{tag}>"
+
+
+def linear_table_lines(grid: TableGrid) -> list[str]:
+    """A reviewed table as print lines for braille: one row a line, cells by heading.
+
+    A linear (listed) table, the braille layout for a table too wide for the
+    line: an opening line with its size, then each body row on its own line with
+    every cell named by its column heading ("Amount: $5"), or "Column N" when no
+    header row was confirmed, and a closing line. A merged cell is given once, at
+    the first position it covers, and an empty cell is said to be blank, so a
+    reader never counts separators to learn which column a value is in.
+    """
+    headings = []
+    for column in range(grid.columns):
+        heading = " ".join(grid.cell(row, column).strip() for row in range(grid.header_rows))
+        headings.append(heading.strip() or f"Column {column + 1}")
+    body = range(grid.header_rows, grid.rows)
+    lines = [
+        f"Table, {len(body)} row{'s' if len(body) != 1 else ''} "
+        f"by {grid.columns} column{'s' if grid.columns != 1 else ''}."
+    ]
+    for number, row in enumerate(body, start=1):
+        entries = []
+        for column in range(grid.columns):
+            block = grid.block_at(row, column)
+            if block is not None and (block.row != row + 1 or block.column != column + 1):
+                continue  # covered by a merged cell already given
+            value = block.text.strip() if block is not None else ""
+            entries.append(f"{headings[column]}: {value or 'blank'}")
+        lines.append(f"Row {number}. " + "; ".join(entries) + ".")
+    lines.append("End of table.")
+    return lines
 
 
 def _escape_markdown_line(line: str) -> str:
@@ -455,10 +488,18 @@ def write_brf_export(
     lines: int = 25,
     table: str = "en-ueb-g2.ctb",
     translate: Callable[[str], str] | None = None,
+    tables: tuple[dict | None, ...] = (),
 ) -> None:
+    """Write braille-ready BRF; a reviewed table comes first, in linear form.
+
+    Like Markdown, a page's reviewed table goes before its text. A grid of cells
+    cannot sit side by side in a 40-cell line, so each row becomes its own line
+    that names every cell by its column heading (``linear_table_lines``).
+    """
     _validate_pages(texts, page_numbers)
     if cells < 1 or lines < 1:
         raise ValueError("BRAILLE page geometry must be positive.")
+    reviewed = _table_grid_values(tables, len(texts))
     if target.exists() and not overwrite:
         raise FileExistsError("Choose a new filename. That file already exists.")
     translator = translate
@@ -473,7 +514,7 @@ def write_brf_export(
 
         translator = translate_braille
     output = []
-    for number, text in zip(page_numbers, texts, strict=True):
+    for number, text, grid in zip(page_numbers, texts, reviewed, strict=True):
         page_lines = list(
             textwrap.wrap(
                 translator(f"Page {number}"),
@@ -483,6 +524,20 @@ def write_brf_export(
             )
             or [""]
         )
+        if grid is not None:
+            for line in linear_table_lines(grid):
+                # A row that runs over continues two cells in, so every row starts
+                # at the margin, where a reader's hand finds it.
+                page_lines.extend(
+                    textwrap.wrap(
+                        translator(line),
+                        width=cells,
+                        subsequent_indent="  ",
+                        replace_whitespace=False,
+                        drop_whitespace=True,
+                    )
+                    or [""]
+                )
         for line in text.splitlines() or [""]:
             braille = translator(line)
             page_lines.extend(

@@ -94,11 +94,16 @@ def empty_trash(root: Path) -> int:
     return len(items)
 
 
-def backup_library(root: Path, target: Path) -> int:
-    """Create a verified, atomic ZIP of every saved library session."""
+def backup_library(root: Path, target: Path, *, overwrite: bool = False) -> int:
+    """Create a verified, atomic ZIP of every saved library session.
+
+    The ZIP is written and checked beside *target*, then moved onto it in one
+    step, so an existing backup the person agreed to replace (*overwrite*) is
+    either replaced whole or left exactly as it was.
+    """
     location = ensure_library(root)
     target = Path(target)
-    if target.exists():
+    if target.exists() and not overwrite:
         raise FileExistsError("Choose a new library backup filename.")
     paths = sorted(
         path

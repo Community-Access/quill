@@ -23,6 +23,7 @@ from quill.apps.scan_context import ScanContext
 from quill.apps.scan_describe import ScanDescribe
 from quill.apps.scan_diagnose import ScanBlankDiagnosis, flatbed_source
 from quill.apps.scan_edit import EditCommands
+from quill.apps.scan_failed_jobs import ScanFailedJobs
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_find import FindRepeat
 from quill.apps.scan_flatbeds import FlatbedSearch, choices, scanners_found_message
@@ -88,6 +89,7 @@ class ScanWindow(
     ScanPhoneWifi,
     ScanPortablePhone,
     ScanBackground,
+    ScanFailedJobs,
     ScanSystem,
     TimedScanCommands,
     ScanGo,
@@ -532,6 +534,9 @@ class ScanWindow(
         timed = getattr(self, "timed_flatbed", None)
         if timed is not None:
             timed.finished(message)
+        offer_pdf = getattr(self, "offer_profile_pdf", None)
+        if offer_pdf is not None:
+            offer_pdf()  # a flatbed profile's searchable PDF, once its page is done
 
     def acquired(self, page, issue, recognize, book=False, replace_page=None):
         if self.closed:

@@ -271,6 +271,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "ocr_chosen": ("pages", "waiting"),
     "ocr_all": ("pages", "waiting"),
     "inbox_review": ("pages",),
+    "failed_jobs": (),  # says itself when there is no queue to read
     # Page arrangement and card pairs
     "move_page": ("two_pages",),
     "insert_page": ("room",),

@@ -36,9 +36,8 @@ from quill.apps.scan_ask_page import ScanAskPage, sensitive_page
 from quill.apps.scan_picture_maker import ScanPictureMaker
 from quill.apps.scan_send_ask import confirm_ai_send
 from quill.io.scanning.ai_context import (
-    MAX_AI_CONTEXT_CHARS,
-    ocr_ambiguity_context,
     ocr_ambiguity_prompt,
+    ocr_comparison_payload,
 )
 from quill.io.scanning.models import engine_label
 from quill.ui.hosted_ai_app_adapter import AppAiHost, AppAiMixin
@@ -165,27 +164,19 @@ class ScanAiFeaturesMixin(ScanAiAssistMixin, ScanAskPage, ScanPictureMaker):
         if self._ai_choose_first() or not self._ai_ready() or not self._ai_capable("text"):
             return
         number = next(i for i, p in enumerate(self.pages, 1) if p is page)
-        context = ocr_ambiguity_context(number, page.corrected, results)
-        sent = (
-            f"the first {MAX_AI_CONTEXT_CHARS:,} characters, at the local safety limit"
-            if "[Context truncated at the local safety limit.]" in context
-            else f"{len(context):,} characters"
-        )
+        payload = ocr_comparison_payload(number, page.corrected, results)
         recipient = self.scan_ai_recipient()
         if not confirm_ai_send(
             self,
             f"Send the OCR comparison text for page {number} to {recipient}?\n\n"
-            f"What is sent: the text each of the {len(results)} compared OCR models "
-            "recognized on this page, with each model's name, time, confidence and line "
-            f"citations ({sent}), plus your corrected text and a "
-            "request to explain the meaningful disagreements.\n\n"
+            f"{payload.what_is_sent()}\n\n"
             "The page image is not sent. The answer does not change your page or its text.",
             COMPARE_TITLE,
         ):
             self.say("Nothing was sent.")
             return
         self._app_ai_request(
-            ocr_ambiguity_prompt(context),
+            ocr_ambiguity_prompt(payload.context),
             lambda text: self._app_ai_show(
                 text or "No answer came back.", title=f"{COMPARE_TITLE}, page {number}"
             ),
