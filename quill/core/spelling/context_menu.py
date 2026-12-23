@@ -51,6 +51,8 @@ __all__ = [
     "MAX_CONTEXT_SUGGESTIONS",
     "IgnoreList",
     "SpellingContext",
+    "action_rows",
+    "actions_title",
     "spelling_context",
 ]
 
@@ -184,3 +186,38 @@ def _word_at_or_before(
     if found is not None or position <= 0:
         return found
     return misspelling_at_position(text, position - 1, dictionary, filename=filename)
+
+
+def action_rows(word: str, *, document_scope: bool = True) -> list[tuple[str, str] | None]:
+    """The Spelling Actions submenu as ``(verb, label)`` rows; ``None`` is a separator.
+
+    One list for every app with a spelling context menu (QUILL Lite, QUILL
+    Scan), so the rows are the same rows in the same order everywhere. *word*
+    arrives already escaped for a menu. *document_scope* is False where there
+    is no file to keep a "this document only" dictionary beside (a Scan page);
+    there the rows say what Scan does, which is pages: the ignore covers every
+    page until Scan closes, and the review checks the page in front of you.
+    Mnemonics are their own namespace inside the submenu, so these only have to
+    miss each other (GATE-14).
+    """
+    rows: list[tuple[str, str] | None] = [
+        ("ignore_once", "&Ignore Once"),
+        ("ignore_word", "I&gnore in This Document" if document_scope else "I&gnore on All Pages"),
+        ("add_personal", f'Add "{word}" to My &Dictionary'),
+    ]
+    if document_scope:
+        rows.append(("add_document", "Add to This Document &Only"))
+    rows += [
+        None,
+        ("more", "&More Suggestions..."),
+        ("review", "Chec&k Document..." if document_scope else "Chec&k Page..."),
+        ("next", "&Next Misspelling"),
+        ("previous", "Pre&vious Misspelling"),
+    ]
+    return rows
+
+
+def actions_title(word: str) -> str:
+    """The submenu's title. The word is in it: a submenu is read as one row on
+    the way past, and "Spelling" alone does not say which word it is about."""
+    return f'&Spelling Actions for "{word}"'

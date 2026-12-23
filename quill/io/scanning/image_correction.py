@@ -7,7 +7,7 @@ from pathlib import Path
 from threading import Event
 from typing import Literal
 
-from PIL import Image, ImageChops, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageOps
 
 from quill.core.error_codes import CodedError
 from quill.io.scanning.working_page import working_image
@@ -17,6 +17,11 @@ LOCAL_RADIUS = 15
 LOCAL_OFFSET = 10
 LOCAL_TILE_WIDTH = 2048
 LOCAL_TILE_HEIGHT = 512
+#: Brightness is a percentage either way: -100 is black, 100 doubles every tone.
+BRIGHTNESS_LIMIT = 100
+#: A mirror is an EXIF orientation (2 left-right, 4 top-bottom), which is how
+#: the geometry already maps a point through one; each is its own inverse.
+FLIP_ORIENTATION = {"horizontal": 2, "vertical": 4}
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,10 +72,34 @@ class CorrectionOptions:
     deskew: bool = False
     content_crop: bool = False
     threshold: int | Literal["auto", "local"] | None = None
+    #: Mirror the picture first: "" leaves it, "horizontal" swaps left and
+    #: right, "vertical" swaps top and bottom (a page captured backwards).
+    flip: Literal["", "horizontal", "vertical"] = ""
+    #: Lighten (positive) or darken (negative) by this percentage; 0 leaves it.
+    brightness: int = 0
 
     def __post_init__(self) -> None:
         if self.inversion not in ("off", "auto", "on"):
             raise ValueError("Inversion must be 'off', 'auto', or 'on'.")
+        if self.flip not in ("", *FLIP_ORIENTATION):
+            raise ValueError("Flip must be '', 'horizontal', or 'vertical'.")
+        if type(self.brightness) is not int or abs(self.brightness) > BRIGHTNESS_LIMIT:
+            raise ValueError("Brightness must be a whole percentage from -100 through 100.")
+
+    @property
+    def changes_anything(self) -> bool:
+        """Whether applying these options can change the picture at all."""
+        return bool(
+            self.grayscale
+            or self.inversion != "off"
+            or self.contrast
+            or self.median
+            or self.deskew
+            or self.content_crop
+            or self.threshold is not None
+            or self.flip
+            or self.brightness
+        )
 
 
 def _otsu_level(gray: Image.Image) -> int:
@@ -216,6 +245,16 @@ def apply_correction(
             has_alpha = "A" in image.getbands() or "transparency" in image.info
             image = image.convert("RGBA" if has_alpha else "RGB")
 
+        if options.flip:
+            report(f"Flipping the image {options.flip}ly.")
+            method = (
+                Image.Transpose.FLIP_LEFT_RIGHT
+                if options.flip == "horizontal"
+                else Image.Transpose.FLIP_TOP_BOTTOM
+            )
+            image = image.transpose(method)
+            steps.append(("orientation", FLIP_ORIENTATION[options.flip]))
+
         if options.deskew:
             report("Estimating and correcting page tilt.")
             angle = _deskew_angle(ImageOps.grayscale(image), cancel)
@@ -246,6 +285,12 @@ def apply_correction(
             )
             if mean < 128:
                 image = _map_colour(image, ImageOps.invert)
+
+        _check_cancel(cancel)
+        if options.brightness:
+            report("Changing image brightness.")
+            factor = 1 + options.brightness / 100
+            image = _map_colour(image, lambda tone: ImageEnhance.Brightness(tone).enhance(factor))
 
         _check_cancel(cancel)
         if options.contrast:

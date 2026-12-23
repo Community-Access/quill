@@ -111,6 +111,30 @@ class WorkingImageUndo:
     table_review: dict | None = None
     table_review_stale: bool = False
 
+    @classmethod
+    def of(cls, page: ScanPage) -> WorkingImageUndo:
+        """Everything a picture change replaces on *page*, to put back on undo."""
+        return cls(
+            page.replacement,
+            page.turns,
+            page.history,
+            page.candidate,
+            page.import_evidence,
+            page.problem,
+            page.original,
+            page.corrected,
+            page.attempted,
+            page.reading,
+            tuple(page.comparison),
+            page.text_image_stale,
+            page.summary,
+            page.notes,
+            page.geometry,
+            page.mail_review,
+            page.table_review,
+            page.table_review_stale,
+        )
+
 
 @dataclass
 class ScanPage:

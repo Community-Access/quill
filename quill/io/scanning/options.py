@@ -62,6 +62,13 @@ class ScanOptions:
     #: Show features still in beta (Perspective Connect jobs), which may change.
     #: Off by default; Scan > Scanning options > Show beta features.
     beta_features: bool = False
+    #: Check spelling while typing in the page text: a short tone (or the words,
+    #: with no sound pack) for a misspelled word just finished. Off by default,
+    #: because a page of OCR text arrives all at once (wv.md Q4).
+    spell_as_you_type: bool = False
+    #: The spelling language chosen in Edit > Spelling; "" follows each page's
+    #: reading language.
+    spelling_language: str = ""
     #: Where F5 gets the next page (scan_source): flatbed, camera, phone or files.
     source: str = "flatbed"
     #: The PDF kind File > Export as PDF opens on: the last one chosen,
@@ -117,6 +124,7 @@ class ScanOptions:
             brf_lines=max(5, min(100, loaded.brf_lines)),
             brf_table=loaded.brf_table[:200] or "en-ueb-g2.ctb",
             library_folder=loaded.library_folder[:4096],
+            spelling_language=loaded.spelling_language[:40],
             source=(
                 loaded.source
                 if loaded.source in {"flatbed", "camera", "phone", "files"}

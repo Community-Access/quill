@@ -22,12 +22,15 @@ from quill.core import spellcheck
 from quill.core.settings import save_settings
 
 
-def open_spell_language_chooser(wx: Any, host: Any) -> None:
+def open_spell_language_chooser(
+    wx: Any, host: Any, *, save: Callable[[], object] | None = None
+) -> None:
     """Show the language chooser and apply (or download then apply) the choice.
 
     *host* is the MainFrame: it supplies ``frame``, ``settings``,
     ``_show_modal_dialog``, ``_show_message_box``, ``_announce``, and
-    ``_set_status``.
+    ``_set_status``. *save* is the app's own way to keep the choice; without
+    one it is QUILL's settings file. QUILL Scan passes its own (2026-12-22).
     """
     active = spellcheck.active_language()
     entries = language_entries()
@@ -62,9 +65,9 @@ def open_spell_language_chooser(wx: Any, host: Any) -> None:
         return
     lang, needs_download = entries[index]
     if needs_download:
-        _download_then_apply(wx, host, lang)
+        _download_then_apply(wx, host, lang, save=save)
     else:
-        _apply_language(host, lang)
+        _apply_language(host, lang, save=save)
 
 
 def language_entries() -> list[tuple[str, bool]]:

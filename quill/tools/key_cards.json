@@ -509,6 +509,8 @@
         "title": "Read and check",
         "rows": [
           "Focus page text",
+          "Spelling",
+          "Next misspelling",
           "Next line to check",
           "Previous line to check",
           "Next heading",
@@ -524,6 +526,16 @@
           "Describe this page",
           "Next area",
           "Previous area"
+        ]
+      },
+      {
+        "title": "Image",
+        "rows": [
+          "Crop",
+          "Straighten",
+          "Rotate right",
+          "Clean up image",
+          "Undo image change"
         ]
       },
       {

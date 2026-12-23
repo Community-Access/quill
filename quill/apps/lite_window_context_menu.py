@@ -72,7 +72,13 @@ from __future__ import annotations
 import wx
 
 from quill.core.links import find_link_at_cursor
-from quill.core.spelling.context_menu import IgnoreList, SpellingContext, spelling_context
+from quill.core.spelling.context_menu import (
+    IgnoreList,
+    SpellingContext,
+    action_rows,
+    actions_title,
+    spelling_context,
+)
 from quill.core.text_units import native_length
 from quill.ui.atomic_edit import replace_as_one_undo
 
@@ -252,61 +258,44 @@ class DocumentContextMenuMixin:
             empty.Enable(False)
         menu.AppendSeparator()
 
+        # The rows, their order and their words are shared with QUILL Scan
+        # (quill.core.spelling.context_menu.action_rows, 2026-12-22). A second
+        # scope, "this document only", because the two answers are genuinely
+        # different: a surname belongs in the personal dictionary and a
+        # project's product name belongs beside the file.
+        commands = {
+            "ignore_once": (lambda ctx: self._ignore_once_from_context(ctx), ""),
+            "ignore_word": (lambda ctx: self._ignore_word_from_context(ctx), ""),
+            "add_personal": (lambda ctx: self._teach_from_context(ctx, "personal"), ""),
+            "add_document": (lambda ctx: self._teach_from_context(ctx, "document"), ""),
+            "more": (
+                lambda _ctx: self.run_unless_read_only("cmd_spell_word_at_cursor"),
+                "cmd_spell_word_at_cursor",
+            ),
+            "review": (
+                lambda _ctx: self.run_unless_read_only("cmd_spell_review"),
+                "cmd_spell_review",
+            ),
+            "next": (lambda _ctx: self.cmd_next_misspelling(), "cmd_next_misspelling"),
+            "previous": (lambda _ctx: self.cmd_previous_misspelling(), "cmd_previous_misspelling"),
+        }
         spelling = self._new_menu()
-        ignore_once = spelling.Append(wx.ID_ANY, "&Ignore Once")
-        menu.Bind(
-            wx.EVT_MENU, lambda _e, ctx=context: self._ignore_once_from_context(ctx), ignore_once
-        )
-        ignore_all = spelling.Append(wx.ID_ANY, "I&gnore in This Document")
-        menu.Bind(
-            wx.EVT_MENU, lambda _e, ctx=context: self._ignore_word_from_context(ctx), ignore_all
-        )
+        escaped = self._escape_menu_text(word)
+        for row in action_rows(escaped):
+            if row is None:
+                spelling.AppendSeparator()
+                continue
+            verb, label = row
+            run, command = commands[verb]
+            item = spelling.Append(
+                wx.ID_ANY, self._context_label(label, command) if command else label
+            )
+            menu.Bind(wx.EVT_MENU, lambda _e, fn=run, ctx=context: fn(ctx), item)
 
-        add_personal = spelling.Append(
-            wx.ID_ANY, f'Add "{self._escape_menu_text(word)}" to My &Dictionary'
-        )
-        menu.Bind(
-            wx.EVT_MENU,
-            lambda _e, ctx=context: self._teach_from_context(ctx, "personal"),
-            add_personal,
-        )
-        # A second scope, because the two answers are genuinely different: a
-        # surname belongs in the personal dictionary and a project's product
-        # name belongs beside the file, where somebody else opening it gets it
-        # too and nobody's personal list fills up with a job they left.
-        add_document = spelling.Append(wx.ID_ANY, "Add to This Document &Only")
-        menu.Bind(
-            wx.EVT_MENU,
-            lambda _e, ctx=context: self._teach_from_context(ctx, "document"),
-            add_document,
-        )
-        spelling.AppendSeparator()
-
-        more = spelling.Append(
-            wx.ID_ANY, self._context_label("&More Suggestions...", "cmd_spell_word_at_cursor")
-        )
-        menu.Bind(
-            wx.EVT_MENU, lambda _e: self.run_unless_read_only("cmd_spell_word_at_cursor"), more
-        )
-        review = spelling.Append(
-            wx.ID_ANY, self._context_label("Chec&k Document...", "cmd_spell_review")
-        )
-        menu.Bind(wx.EVT_MENU, lambda _e: self.run_unless_read_only("cmd_spell_review"), review)
-        nxt = spelling.Append(
-            wx.ID_ANY, self._context_label("&Next Misspelling", "cmd_next_misspelling")
-        )
-        menu.Bind(wx.EVT_MENU, lambda _e: self.cmd_next_misspelling(), nxt)
-        previous = spelling.Append(
-            wx.ID_ANY, self._context_label("Pre&vious Misspelling", "cmd_previous_misspelling")
-        )
-        menu.Bind(wx.EVT_MENU, lambda _e: self.cmd_previous_misspelling(), previous)
-
-        # The word is in the title too. A submenu is read as one row on the way
-        # past, and "Spelling" alone does not say which word it is about --
-        # which is the same reason every row inside it names the word. What is
-        # in here is everything that is *not* a correction: the corrections
-        # themselves are above, where the first Down arrow reaches them.
-        menu.AppendSubMenu(spelling, f'&Spelling Actions for "{self._escape_menu_text(word)}"')
+        # The word is in the title too (action_rows explains). What is in here
+        # is everything that is *not* a correction: the corrections themselves
+        # are above, where the first Down arrow reaches them.
+        menu.AppendSubMenu(spelling, actions_title(escaped))
         menu.AppendSeparator()
 
     def _append_link_section(self, menu: wx.Menu, position: int) -> None:

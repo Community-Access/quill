@@ -8,6 +8,29 @@
   New parity implementations are independent. QUILL's Kurzweil reader uses
   the BSD-licensed `olefile` parser rather than Dotted Page implementation code.
 
+- **An Image menu.** Everything that changes a page's picture now has its own
+  top-level menu, **Image** (Alt+M), after Page, and every row has a key:
+  Crop (Ctrl+Shift+X: to content, from estimated margins, or by percentages,
+  in one place), Straighten (Ctrl+Shift+T, in one step), Rotate left, right
+  and 180 degrees (Ctrl+Shift+L, R and U), the new Flip horizontal and Flip
+  vertical (Ctrl+Shift+H and J), Clean up image (Ctrl+Shift+I, the Correct
+  page image window renamed, now with a Brightness setting and a Dark photo
+  preset), Split book spread (Ctrl+Shift+K), Replace image from file
+  (Ctrl+Shift+F), the new Undo image change (Alt+Shift+Z) and the new Revert
+  to original image (Ctrl+Shift+F12), which asks first. Page > Arrange keeps
+  page order only, and Page > Rotate is gone: the picture tools are no longer
+  in their old places.
+
+- **Spelling, the family's.** Edit > Spelling checks the page text with the
+  spell checker, dictionaries and personal dictionary QUILL and QUILL Lite
+  use, on their keys: F7 Spelling, Ctrl+F7 or Alt+F7 next misspelling,
+  Ctrl+Shift+F7 previous, Alt+Shift+F7 spelling for this word, Alt+Shift+L
+  the misspelling list and Ctrl+Alt+F9 add a word. Check spelling as I type
+  (Ctrl+Alt+F7) is off at first. The text box's context menu offers
+  suggestions for a misspelled word. To make room, Next and Previous line to
+  check moved from F7 and Shift+F7 to Ctrl+F8 and Ctrl+Shift+F8, and Spell
+  the word at the cursor from Ctrl+F7 to Alt+F8.
+
 - **A portable copy is offered only a portable update.** Help > Check for
   updates (Ctrl+Alt+U) now gives a portable copy the newest portable ZIP it
   can use; before, it could offer the installer. When a newer version has

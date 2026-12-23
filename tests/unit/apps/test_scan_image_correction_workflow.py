@@ -420,7 +420,7 @@ def test_failure_leaves_page_and_undo_unchanged(tmp_path):
 
 def test_dialog_defaults_cancel_and_auto_threshold(wx_app, monkeypatch, tmp_path):
 
-    from quill.apps import scan_assembly
+    from quill.apps import scan_image_cleanup as scan_assembly
 
     class DialogWindow(AssemblyCommands, wx.Frame):
         def __init__(self):
@@ -438,6 +438,9 @@ def test_dialog_defaults_cancel_and_auto_threshold(wx_app, monkeypatch, tmp_path
         def cancel(dialog, _title):
             choices = [item for item in dialog.GetChildren() if isinstance(item, wx.Choice)]
             assert [choice.GetSelection() for choice in choices] == [0, 0, 0]
+            # The preset comes first, before the controls it fills in (wv.md review).
+            assert choices[0].GetName() == "Clean-up preset"
+            choices = choices[1:]
             assert choices[0].GetString(0) == "Do not invert"
             assert choices[1].GetString(0) == "Off"
             assert choices[1].GetString(1) == "Automatic threshold (Otsu)"
@@ -451,7 +454,7 @@ def test_dialog_defaults_cancel_and_auto_threshold(wx_app, monkeypatch, tmp_path
 
         def apply_auto(dialog, _title):
             choices = [item for item in dialog.GetChildren() if isinstance(item, wx.Choice)]
-            choices[1].SetSelection(1)
+            choices[2].SetSelection(1)  # preset, inversion, black and white
             return wx.ID_OK
 
         monkeypatch.setattr(scan_assembly, "show_modal_dialog", apply_auto)
@@ -461,7 +464,7 @@ def test_dialog_defaults_cancel_and_auto_threshold(wx_app, monkeypatch, tmp_path
 
         def apply_local(dialog, _title):
             choices = [item for item in dialog.GetChildren() if isinstance(item, wx.Choice)]
-            choices[1].SetSelection(3)
+            choices[2].SetSelection(3)
             return wx.ID_OK
 
         monkeypatch.setattr(scan_assembly, "show_modal_dialog", apply_local)
@@ -478,11 +481,11 @@ def test_dialog_defaults_cancel_and_auto_threshold(wx_app, monkeypatch, tmp_path
                 choices = [item for item in dialog.GetChildren() if isinstance(item, wx.Choice)]
                 controls = [item for item in dialog.GetChildren() if isinstance(item, wx.CheckBox)]
                 controls[-1].SetValue(True)
-                choices[0].SetSelection(2)
-                choices[2].SetSelection(selected)
-                event = wx.CommandEvent(wx.EVT_CHOICE.typeId, choices[2].GetId())
-                choices[2].GetEventHandler().ProcessEvent(event)
-                assert choices[0].GetSelection() == 0 and not controls[-1].GetValue()
+                choices[1].SetSelection(2)  # inversion; the preset is choices[0]
+                choices[0].SetSelection(selected)
+                event = wx.CommandEvent(wx.EVT_CHOICE.typeId, choices[0].GetId())
+                choices[0].GetEventHandler().ProcessEvent(event)
+                assert choices[1].GetSelection() == 0 and not controls[-1].GetValue()
                 return wx.ID_OK
 
             monkeypatch.setattr(scan_assembly, "show_modal_dialog", apply_preset)
@@ -496,7 +499,7 @@ def test_apply_without_corrections_leaves_working_page_and_files_untouched(
     wx_app, monkeypatch, tmp_path
 ):
 
-    from quill.apps import scan_assembly
+    from quill.apps import scan_image_cleanup as scan_assembly
 
     source, replacement = tmp_path / "source.png", tmp_path / "working.png"
     picture(source, (80, 60))
@@ -549,7 +552,11 @@ def test_apply_without_corrections_leaves_working_page_and_files_untouched(
 
         def apply_without_options(dialog, _title):
             # A manual value is irrelevant while black-and-white remains Off.
-            next(c for c in dialog.GetChildren() if isinstance(c, wx.SpinCtrl)).SetValue(200)
+            next(
+                c
+                for c in dialog.GetChildren()
+                if isinstance(c, wx.SpinCtrl) and c.GetName() == "Manual threshold level"
+            ).SetValue(200)
             return wx.ID_OK
 
         monkeypatch.setattr(scan_assembly, "show_modal_dialog", apply_without_options)
