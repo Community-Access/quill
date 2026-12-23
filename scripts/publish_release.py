@@ -37,9 +37,12 @@ signed; a ``-dev``, ``-alpha``, ``-beta`` or ``-rc`` build's installer must not
 be. Either mismatch is refused here, before anything is created, so a
 candidate that could never reach Stable does not spend a week on Beta first.
 
-Before anything is created it checks the **page budget**: installed Quill
-Radio 3.0.4 and QUILL Lite 1.1.2 read only the first 30 releases, so the main
-repository may not hold more than 20 newer than any app's newest Stable one.
+Before anything is created it reads every page of the release listing and
+checks the **page budget**: installed Quill Radio 3.0.x and QUILL Lite 1.0-1.1
+read only the first 30 releases, so the main repository may not hold more than
+20 newer than *those apps'* newest Stable one; every other app's copies read
+pages of 100, and their newest Stable may sit as deep as 290
+(``quill.core.updater.feed_publish.page_budget_problems``).
 When a newer Beta supersedes older ones, their GitHub release objects are
 deleted (the tags stay) and they leave the feed; ``--keep-superseded`` keeps
 them.
@@ -246,8 +249,8 @@ def run(
     if wants_build:
         build = parsed.build or args.build
         if not build:
-            # The tags on GitHub and the builds already in the feed, so a build
-            # that fell off the first page of releases still counts.
+            # Every tag on GitHub (every page) and the builds already in the
+            # feed, so a build whose release object was deleted still counts.
             known = [listed.tag for listed in listing]
             known += [rf.tag_for(args.app, r.version) for r in feed.releases]
             build = next_build(known, args.app, parsed.plain())

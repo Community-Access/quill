@@ -61,7 +61,12 @@ def test_radio_preview_refuses_a_folder_with_only_other_builds(tmp_path: Path) -
         return path.read_bytes() == b"fixture"
 
     def listing(args: list[str]) -> str:
-        assert args == ["api", f"repos/{rf.MAIN_REPO}/releases?per_page=100"]
+        assert args == [
+            "api",
+            f"repos/{rf.MAIN_REPO}/releases?per_page=100",
+            "--paginate",
+            "--slurp",
+        ]
         return "[]"
 
     def preview() -> int:

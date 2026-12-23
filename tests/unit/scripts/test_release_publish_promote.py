@@ -292,6 +292,7 @@ class FakeGh:
     def __init__(self, files: dict[str, bytes]) -> None:
         self.files = files
         self.calls: list[list[str]] = []
+        self.listed: list[str] = []
 
     def __call__(self, args):
         args = list(args)
@@ -300,6 +301,10 @@ class FakeGh:
             return json.dumps({"id": 7, "body": ""})
         if args[0] == "api" and "/releases/7/assets" in args[1]:
             return json.dumps([[{"name": name} for name in self.files]])
+        if args[0] == "api" and "/releases?per_page=" in args[1]:
+            # The whole listing as a one-page reader sees it: a promoted
+            # release sits at the top (P14).
+            return json.dumps([[{"tag_name": t, "created_at": "2026-10-01"} for t in self.listed]])
         if args[0] == "api":
             return json.dumps([])
         if args[:2] == ["release", "download"]:
@@ -309,6 +314,8 @@ class FakeGh:
             return ""
         if args[:2] == ["release", "view"]:
             return json.dumps({"isDraft": False, "tagName": args[2]})
+        if args[:2] == ["release", "create"]:
+            self.listed.insert(0, args[2])
         return ""
 
 
