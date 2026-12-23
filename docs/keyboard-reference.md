@@ -1054,6 +1054,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+D | Weather on a Past Date... | `weather.past_date` |
 | Ctrl+Alt+F1 | Tutorials | `weather.tutorials` |
 | Ctrl+Alt+N | Noaa listen | `weather.noaa_listen` |
+| Ctrl+Alt+Shift+B | Browse Weather Alerts... | `weather.alert_browser` |
 | Ctrl+Alt+Shift+C | Alert choices | `weather.alert_choices` |
 | Ctrl+Alt+Shift+D | Forecast Discussion... | `weather.forecast_discussion` |
 | Ctrl+Alt+Shift+E | Warmer or Colder Than Usual | `weather.usual_temperature` |

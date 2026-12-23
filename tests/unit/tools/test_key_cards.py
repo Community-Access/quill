@@ -65,7 +65,8 @@ def test_every_card_teaches_its_own_key_card_row(cards: list[build_key_cards.App
 
     for card in cards:
         keys = {row.key: row.action for _title, rows in card.groups for row in rows}
-        assert keys.get(KEY_CARD_KEY, "").lower() == "key card", card.app
+        # "Quick Key Card" in QUILL Cast, where K is another row's (wv.md Q18).
+        assert keys.get(KEY_CARD_KEY, "").lower() in ("key card", "quick key card"), card.app
 
 
 def test_the_shape_is_one_heading_task_groups_and_two_column_tables(
