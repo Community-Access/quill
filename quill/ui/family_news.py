@@ -48,11 +48,12 @@ __all__ = [
 ]
 
 TITLE = "Family News"
-#: The family's key for Help > Family News, in every app. Ctrl+Alt+PageDown was
-#: the one key free in every app of the family (``family_chords.every_default_chord``,
-#: 2026-12-22) that an AltGr keyboard does not type as a character and that a
-#: slipped modifier cannot turn into a close: Ctrl+Alt+F4 was free too, and is
-#: one missed Control from Alt+F4.
+#: The family's key for Help > Family News, in every app. In 2026-12 it was the one
+#: key free in every app, counting the system-wide defaults, that AltGr cannot
+#: type and a slipped modifier cannot turn into a close (Ctrl+Alt+F4 and
+#: Alt+Shift+F4 are one missed key from Alt+F4; Ctrl+Alt+Shift+F11 is Describe the
+#: Active Window, F12 Cast's show and hide). The show-and-hide picker offered it
+#: as a suggestion until then (``family_chords._SUGGESTIONS``).
 FAMILY_NEWS_KEY = "Ctrl+Alt+PageDown"
 #: The row as written, so the family key scan (``family_chords``) sees its key.
 #: M, not N: Release Channel, appended after it in most Help menus, takes N
@@ -107,14 +108,19 @@ def _taken_letters(menu: Any) -> set[str]:
     return taken
 
 
+#: Letters Help rows appended *after* Family News claim (&About, Get &FFmpeg).
+_LATE_LETTERS = frozenset("af")
+
+
 def free_access_label(menu: Any, label: str) -> str:
     """*label* (a menu label and its key), its access letter moved if *menu* already uses it.
 
     Two rows on one letter in one menu means the letter cycles between them
     instead of choosing either (GATE-14), and the Help menus of the family
     differ: Quill Radio's has What's &New, QuillVille's Release Channel. The
-    first letter of the name that is free wins; with none free the row has no
-    letter, which is merely silent, rather than a duplicate, which is wrong.
+    first letter of the name that is free wins, A and F last (rows appended
+    after it -- &About, Get &FFmpeg -- take those); with none free the row has
+    no letter, which is merely silent, rather than a duplicate, which is wrong.
     """
     text, tab, key = label.partition("\t")
     if "&" not in text:
@@ -123,15 +129,24 @@ def free_access_label(menu: Any, label: str) -> str:
     if text.split("&", 1)[1][:1].lower() not in taken:
         return label
     name = text.replace("&", "")
-    for index, char in enumerate(name):
+    late = {index for index, char in enumerate(name) if char.lower() in _LATE_LETTERS}
+    order = [i for i in range(len(name)) if i not in late] + sorted(late)
+    for index in order:
+        char = name[index]
         if char.isalpha() and char.lower() not in taken:
             return f"{name[:index]}&{name[index:]}{tab}{key}"
     return f"{name}{tab}{key}"
 
 
-def family_news_label(menu: Any = None) -> str:
+#: Apps whose Help menu changes shape with a mode, so the free letter would too.
+#: QUILL Cast's Advanced menus add Media Tools (&M); a row whose letter moved
+#: with the mode would be a different row to learn, so Cast's is always I.
+_LABEL_FOR_APP = {"cast": "Fam&ily News...\t" + FAMILY_NEWS_KEY}
+
+
+def family_news_label(menu: Any = None, *, app_key: str = "") -> str:
     """:data:`FAMILY_NEWS_LABEL`, with a letter *menu* does not already use."""
-    return free_access_label(menu, FAMILY_NEWS_LABEL)
+    return free_access_label(menu, _LABEL_FOR_APP.get(app_key, FAMILY_NEWS_LABEL))
 
 
 def append_family_news_item(host: Any, help_menu: Any, wx: Any, *, app_key: str) -> Any:
@@ -142,7 +157,7 @@ def append_family_news_item(host: Any, help_menu: Any, wx: Any, *, app_key: str)
     ref that is collected can be reissued to another row.
     """
     item_id = wx.NewIdRef()
-    help_menu.Append(item_id, family_news_label(help_menu))
+    help_menu.Append(item_id, family_news_label(help_menu, app_key=app_key))
     frame = getattr(host, "frame", host)
     # A host with a view of its own (QuillVille hears every installed app's
     # messages, not one app's) opens that; every other app opens its own.
@@ -182,7 +197,7 @@ def _parent(host: Any) -> Any:
     return None
 
 
-def _run_modal(host: Any, dialog: Any, title: str) -> int:
+def _show_modal_dialog(host: Any, dialog: Any, title: str) -> int:
     shower = getattr(host, "_show_modal_dialog", None)
     if callable(shower):
         result = shower(dialog, title)
@@ -288,7 +303,7 @@ def open_family_news(
     dialog.SetSize(dip_size(dialog, 620, 460))
     listbox.SetFocus()
     try:
-        _run_modal(host, dialog, TITLE)
+        _show_modal_dialog(host, dialog, TITLE)
     finally:
         dialog.Destroy()
 
@@ -363,7 +378,7 @@ def show_message_dialog(host: Any, item: Any, *, can_defer: bool = True) -> str:
     dialog.SetSize(dip_size(dialog, 520, 300))
     text.SetFocus()
     try:
-        _run_modal(host, dialog, title)
+        _show_modal_dialog(host, dialog, title)
     finally:
         dialog.Destroy()
     return choice["value"]

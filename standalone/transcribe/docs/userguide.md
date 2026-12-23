@@ -46,7 +46,7 @@ It has one page:
    is only advice: the model in the box above is the one you get.
 4. **Start and stop key** - the key that starts and stops dictation from any
    program. It is **Alt+Shift+Backslash** (`Alt+Shift+\`) unless you change it.
-   Type another, for example Ctrl+Alt+PageDown, or press **Record Key** (Alt+C)
+   Type another, for example Ctrl+Alt+PageUp, or press **Record Key** (Alt+C)
    and then press the combination you want: it is written into the box for you.
    Leave the box empty for no key. A key another QuillVille app already uses is
    refused with the name of the app that uses it. If a key does something else

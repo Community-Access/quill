@@ -111,5 +111,8 @@ FAMILY_ENTRIES: dict[str, str] = {
     # the person chose, file by file from a declared inventory.
     "core/quillville/settings.py::save_settings": "versioned",
     "core/quillville/signature.py::save_cached_catalogue": "cache",
+    # Which family messages were shown, toasted, recorded or put off
+    # (quillville-messages.json): id lists; lost, a message is shown once more.
+    "core/quillville/messages.py::mark": "marker",
     "core/quillville/backup.py::restore_family_settings": "export",
 }

@@ -199,6 +199,20 @@ _REVIEWED: tuple[CommandSpec, ...] = (
         group="Help",
     ),
     CommandSpec(
+        "help.family_news",
+        "Family News",
+        "Read the QUILL family's news and notices for this app",
+        aliases=("family news", "quillville news", "news and notices"),
+        examples=(
+            "show the family news",
+            "are there any notices",
+            "what's new in the family",
+        ),
+        risk=_S,
+        kind=Kind.OPENS_DIALOG,
+        group="Help",
+    ),
+    CommandSpec(
         "tools.cloud_transcription_setup",
         "Set Up Cloud Transcription",
         "Open the window for adding or removing a transcription service",

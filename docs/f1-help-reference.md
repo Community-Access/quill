@@ -2222,7 +2222,7 @@ Control coverage: 47 audited sites (47 helped).
 - `self.test_result`: What the last microphone test found.
 - `self.model`: The model that turns your speech into text. Only models already on this computer are listed here; more can be downloaded later from the Model Library. The one you choose is used every time until you change it.
 - `self.advice`: The model that suits this computer and why, as an estimate. It is only advice: the model you choose above is the one used.
-- `self.key`: The key that starts and stops dictation from any program: Alt+Shift+\ unless you change it. Type another, for example Ctrl+Alt+PageDown, press Record Key to press it instead, or leave the box empty to use the tray menu only.
+- `self.key`: The key that starts and stops dictation from any program: Alt+Shift+\ unless you change it. Type another, for example Ctrl+Alt+PageUp, press Record Key to press it instead, or leave the box empty to use the tray menu only.
 - `self.record_key`: Press a key combination and it is written into the start and stop key box. A key another program already uses may not arrive: type that one.
 - `self.command_key`: Optional. Press this key in the field you are dictating into and the next thing you say is a command, as if you had said QUILL first: press it, then say scratch that. Press it twice for command mode. Empty unless you choose one; saying QUILL before a command works without it.
 - `self.record_command`: Press a key combination and it is written into the command key box.

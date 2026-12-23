@@ -357,11 +357,11 @@ def test_none_of_the_new_keys_is_registered_until_chosen(host: Any) -> None:
 def test_chosen_keys_are_registered_at_launch_and_released(host: Any) -> None:
     host._settings.dictation_hotkey = ""
     host._settings.status_hotkey = "Ctrl+Alt+PageUp"
-    host._settings.resume_hotkey = "Ctrl+Alt+PageDown"
+    host._settings.resume_hotkey = "Ctrl+Alt+F4"
     host._settings.discard_hotkey = "Alt+Shift+PageDown"
     assert host._start_transcribe_keys() == ""
     assert len(host.frame.hotkeys) == 3
-    assert host.optional_key("resume_hotkey") == "Ctrl+Alt+PageDown"
+    assert host.optional_key("resume_hotkey") == "Ctrl+Alt+F4"
     host._release_transcribe_keys()
     assert host.frame.hotkeys == {}
 
@@ -380,7 +380,7 @@ def test_choosing_a_key_goes_through_the_family_picker_with_its_conflicts(
     import quill.ui.show_hide_key_picker as picker
     from quill.core.transcribe.settings import load_settings
 
-    host._settings.command_hotkey = "Ctrl+Alt+PageDown"
+    host._settings.command_hotkey = "Ctrl+Alt+F4"
     seen: dict[str, Any] = {}
 
     def fake(_host: Any, _wx: Any, **kwargs: Any) -> None:
@@ -391,7 +391,7 @@ def test_choosing_a_key_goes_through_the_family_picker_with_its_conflicts(
     monkeypatch.setattr(picker, "run_system_key_command", fake)
     host.choose_optional_key("discard_hotkey")
     assert seen["app_id"] == "transcribe" and seen["caption"] == "Discard Held Words Key"
-    assert seen["own"]["Command Key"] == "Ctrl+Alt+PageDown"  # its siblings are refused
+    assert seen["own"]["Command Key"] == "Ctrl+Alt+F4"  # its siblings are refused
     assert "Discard Held Words Key" not in seen["own"]
     assert load_settings(host._data_dir).discard_hotkey == "Ctrl+Alt+PageUp"
     assert host.optional_key("discard_hotkey") == "Ctrl+Alt+PageUp"

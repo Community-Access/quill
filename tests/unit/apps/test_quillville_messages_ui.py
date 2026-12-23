@@ -18,6 +18,7 @@ from quill.core.quillville.catalog import parse_catalogue
 from quill.core.quillville.messages import load_state, target_for
 from tests.unit.apps import test_quillville_app as _base
 from tests.unit.apps.test_quillville_app import _ROWS, World
+from tests.wx_session import patch_call_after
 
 # The frame, its fake world and its harness: test_quillville_app's own fixtures.
 harness = _base.harness
@@ -168,11 +169,10 @@ def test_the_first_start_welcome_comes_before_any_message(
 ) -> None:
     world.catalogue = _news(_NOTICE)
     frame = make_frame(world)
-    queued: list[Any] = []
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *a: queued.append(fn))
+    queued = patch_call_after(monkeypatch, lambda *_a, **_k: None)
     frame._settings.welcome_shown = False
     frame._queue_message_dialogs()
-    assert queued == []
+    assert len(queued) == 0
     frame._settings.welcome_shown = True
     frame._queue_message_dialogs()
-    assert queued == [frame._show_pending_messages]
+    assert [call[0] for call in queued.calls] == [frame._show_pending_messages]

@@ -71,7 +71,7 @@ _CTRL_ALT_DOCUMENTED: frozenset[str] = frozenset({
     # is one nobody remembers on the day they need it. Same exemption as above,
     # and for Family News: no AltGr character, no default JAWS or NVDA command.
     "help.report_bug",  # Ctrl+Alt+F2
-    "help.family_news",  # Ctrl+Alt+PageDown, Family News: same exemption, a page key
+    "help.family_news",  # Ctrl+Alt+PageDown, Family News: same exemption
     "view.toggle_tab_control",  # legacy Ctrl+Alt+Shift+T allowance; now a QUILL-key chord
     # EdSharp port: heading shortcuts override NVDA switch-to-synth-N (Ctrl+Alt+1..6).
     "format.heading_1",

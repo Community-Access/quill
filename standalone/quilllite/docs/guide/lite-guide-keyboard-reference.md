@@ -493,6 +493,7 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Shift+F9** | Activity... |
 | **F9** | Repeat Last Result |
 | **Ctrl+Shift+PageDown** | Say Progress |
+| **Ctrl+Alt+PageDown** | Family News... |
 | **Ctrl+Alt+F2** | Get Help from Support... |
 | **Ctrl+Alt+U** | Check for Updates... |
 | **Shift+F1** | About QUILL Lite |

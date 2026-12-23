@@ -6,7 +6,7 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 ## QUILL
 
-67 commands can be asked for in a sentence here.
+68 commands can be asked for in a sentence here.
 
 ### QUILL: AI
 
@@ -95,6 +95,8 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 - **Command Palette (Ctrl+Shift+P).** Show every command, to search them.
   Say: "show me every command"; "open the command palette"; "list all the commands".
+- **Family News (Ctrl+Alt+PageDown).** Read the QUILL family's news and notices for this app.
+  Say: "show the family news"; "are there any notices"; "what's new in the family".
 - **Say Progress (Ctrl+Shift+PageDown).** Say how far the background work has got: transcriptions and model downloads.
   Say: "how far has the transcription got"; "is the download finished"; "what is running in the background".
 - **What Can I Say Here (Ctrl+Alt+Shift+F1).** List what you can say or do in this window.
@@ -215,7 +217,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ## QUILL Lite
 
-47 commands can be asked for in a sentence here.
+48 commands can be asked for in a sentence here.
 
 ### QUILL Lite: AI
 
@@ -275,6 +277,8 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 - **Command Palette (Ctrl+Shift+P).** Show every command, to search them.
   Say: "show me every command"; "open the command palette"; "list all the commands".
+- **Family News (Ctrl+Alt+PageDown).** Read the QUILL family's news and notices for this app.
+  Say: "show the family news"; "are there any notices"; "what's new in the family".
 - **Say Progress (Ctrl+Shift+PageDown).** Say how far the background work has got: transcriptions and model downloads.
   Say: "how far has the transcription got"; "is the download finished"; "what is running in the background".
 - **What Can I Say Here (Ctrl+Alt+Shift+F1).** List what you can say or do in this window.

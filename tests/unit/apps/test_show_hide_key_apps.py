@@ -205,15 +205,15 @@ def test_choosing_inkwells_quick_insert_key_keeps_it(app, data_dir, later, monke
     said: list[str] = []
     try:
         monkeypatch.setattr(
-            show_hide_key_picker, "choose_show_hide_key", lambda *_a, **_k: "Ctrl+Alt+PageDown"
+            show_hide_key_picker, "choose_show_hide_key", lambda *_a, **_k: "Ctrl+Alt+F4"
         )
         monkeypatch.setattr(
             frame, "_replace_global_hotkey", lambda hid, chord: swapped.append((hid, chord)) or True
         )
         monkeypatch.setattr(frame, "_announce", lambda text, **_k: said.append(text))
         frame.choose_inkwell_key("quick_insert_hotkey")
-        assert [chord for _hid, chord in swapped] == ["Ctrl+Alt+PageDown"]
-        assert load_settings(data_dir).quick_insert_hotkey == "Ctrl+Alt+PageDown"
-        assert said == ["Ctrl+Alt+PageDown now opens Quill Inkwell's Quick Insert."]
+        assert [chord for _hid, chord in swapped] == ["Ctrl+Alt+F4"]
+        assert load_settings(data_dir).quick_insert_hotkey == "Ctrl+Alt+F4"
+        assert said == ["Ctrl+Alt+F4 now opens Quill Inkwell's Quick Insert."]
     finally:
         _close(frame)

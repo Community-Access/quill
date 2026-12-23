@@ -1,7 +1,7 @@
 """Family News: the family's messages in every app, and the once-only dialog.
 
 ``qv.md`` "Talking to the town", Jeff's answers Q-N1 and Q-N2 (2026-12-22).
-The window is reached through its one seam, ``family_news._run_modal``: the
+The window is reached through its one seam, ``family_news._show_modal_dialog``: the
 fake inspects the real dialog the code built, presses what a listener would
 press, and returns -- so what is tested is the window people meet, not a
 description of it.
@@ -99,7 +99,7 @@ def test_the_row_carries_the_family_key_and_moves_its_letter_off_a_taken_one() -
     assert family_news.FAMILY_NEWS_KEY in family_news.FAMILY_NEWS_LABEL
     assert family_news.family_news_label(_FakeMenu("&Help")) == family_news.FAMILY_NEWS_LABEL
     moved = family_news.family_news_label(_FakeMenu("Find a Setting or Co&mmand...", "&File"))
-    assert moved.startswith("F&amily News...")  # M and F are taken: A is the next free
+    assert moved.startswith("Fam&ily News...")  # M and F are taken: I, before the late A
     assert moved.endswith("\tCtrl+Alt+PageDown")
 
 
@@ -129,7 +129,9 @@ def test_family_news_lists_newest_first_and_reading_a_notice_marks_it_seen(
         seen["after"] = text.GetValue()
         return wx.ID_CANCEL
 
-    monkeypatch.setattr(family_news, "_run_modal", lambda _host, dialog, title: run(dialog, title))
+    monkeypatch.setattr(
+        family_news, "_show_modal_dialog", lambda _host, dialog, title: run(dialog, title)
+    )
     items = [
         _item("old", date="2026-12-01"),
         _item("note", kind="notice", ends="2027-01-31", date="2026-11-30", title="Act"),
@@ -155,7 +157,7 @@ def test_an_empty_list_says_so_and_details_is_off(
         seen["enabled"] = details.IsEnabled()
         return wx.ID_CANCEL
 
-    monkeypatch.setattr(family_news, "_run_modal", lambda _h, dialog, _t: run(dialog))
+    monkeypatch.setattr(family_news, "_show_modal_dialog", lambda _h, dialog, _t: run(dialog))
     family_news.open_family_news(_Host(), app_key="radio", items=[])
     assert seen["rows"] == ["There is no family news for this app right now."]
     assert seen["enabled"] is False
@@ -166,7 +168,9 @@ def test_open_details_hands_the_link_to_the_browser(
 ) -> None:
     host = _Host()
     monkeypatch.setattr(
-        family_news, "_run_modal", lambda _h, dialog, _t: _press(dialog, "Open &Details") or 0
+        family_news,
+        "_show_modal_dialog",
+        lambda _h, dialog, _t: _press(dialog, "Open &Details") or 0,
     )
     family_news.open_family_news(
         host, app_key="radio", items=[_item("a", url="https://example.org/a")]
@@ -192,7 +196,7 @@ def test_the_message_dialog_reports_the_choice(
         _press(dialog, label)
         return 0
 
-    monkeypatch.setattr(family_news, "_run_modal", lambda _h, dialog, _t: run(dialog))
+    monkeypatch.setattr(family_news, "_show_modal_dialog", lambda _h, dialog, _t: run(dialog))
     item = _item("u", kind="urgent", ends="2027-01-01", url="https://example.org/u")
     assert family_news.show_message_dialog(host, item) == choice
 
@@ -208,7 +212,9 @@ def test_closing_is_the_default_and_the_title_names_the_kind(
         seen["focus_text"] = _children(dialog, wx.TextCtrl)[0].GetValue()
         return wx.ID_CANCEL
 
-    monkeypatch.setattr(family_news, "_run_modal", lambda _h, dialog, title: run(dialog, title))
+    monkeypatch.setattr(
+        family_news, "_show_modal_dialog", lambda _h, dialog, title: run(dialog, title)
+    )
     item = _item("u", kind="urgent", ends="2027-01-01", title="Pulled release")
     assert family_news.show_message_dialog(_Host(), item, can_defer=False) == "close"
     assert seen["title"] == "QuillVille urgent message"
