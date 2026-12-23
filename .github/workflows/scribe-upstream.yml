@@ -1,0 +1,117 @@
+name: Weekly Scribe client check
+# Pneuma's Scribe for Documents client library (PneumaSolutions/scribe-api-client,
+# `scribe-client` on PyPI and crates.io) against the release QUILL's own client
+# was reviewed against (quill/core/scribe/__init__.py). One bot-owned issue,
+# assigned to the owner, says when a newer release is published.
+on:
+  schedule:
+    - cron: '17 15 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: weekly-scribe-upstream
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.compare.outputs.report }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compare Pneuma's tags and packages with the reviewed version
+        id: compare
+        shell: bash
+        env:
+          # Read-only, and only to raise the GitHub API rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          result=0
+          python3 -m scripts.scribe_upstream > "$RUNNER_TEMP/scribe.json" || result=$?
+          printf 'report=%s\n' "$(cat "$RUNNER_TEMP/scribe.json")" >> "$GITHUB_OUTPUT"
+          exit "$result"
+
+  report:
+    needs: compare
+    if: ${{ !cancelled() && needs.compare.outputs.report != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Maintain a single bot-owned report
+        uses: actions/github-script@v9
+        env:
+          REPORT: ${{ needs.compare.outputs.report }}
+          RESULT: ${{ needs.compare.result }}
+        with:
+          script: |
+            const report = JSON.parse(process.env.REPORT)
+            const {owner, repo} = context.repo
+            const title = "Scribe for Documents: Pneuma's client library changed"
+            const marker = "<!-- quill-scribe-upstream-v1 -->"
+            const owner_login = "accesswatch"
+            if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(report.latest)) throw Error("Unexpected version in the report.")
+            const seen = "<!-- latest: " + report.latest + " -->"
+            const issues = github.rest.issues
+            const matches = []
+            for await (const page of github.paginate.iterator(issues.listForRepo, {
+              owner, repo, creator: "github-actions[bot]", state: "all", per_page: 100
+            })) {
+              for (const item of page.data) {
+                if (!item.pull_request && item.user.login === "github-actions[bot]" &&
+                    item.body?.startsWith(marker)) matches.push(item)
+              }
+            }
+            if (matches.length > 1) throw Error("Multiple reports found. Review them before updating.")
+            const existing = matches[0]
+            const complete = process.env.RESULT === "success" && report.checked > 0 &&
+              report.unchecked.length === 0
+            const clean = complete && report.clean === true && report.changes.length === 0
+            const body = [
+              marker,
+              seen,
+              "",
+              ...(complete ? [] : [
+                "Incomplete check: some sources could not be read (see Not read this week).",
+                ""
+              ]),
+              report.body
+            ].join("\n")
+            if (body.length > 65000) throw Error("Report too long. Review the comparison output.")
+            if (clean) {
+              // Every source is at the reviewed version: close an open report, else nothing.
+              if (existing && existing.state === "open") {
+                await issues.update({owner, repo, issue_number: existing.number, body, state: "closed"})
+              }
+              return
+            }
+            // Nothing newer, but a source was not read: the failed compare job says which.
+            if (report.changes.length === 0) return
+            // Closed by hand after this same release was reported: leave it closed
+            // until a still newer release appears.
+            if (existing && existing.state === "closed" && (existing.body || "").includes(seen)) return
+            let number
+            if (existing) {
+              await issues.update({owner, repo, issue_number: existing.number, title, body, state: "open"})
+              number = existing.number
+            } else {
+              number = (await issues.create({owner, repo, title, body})).data.number
+            }
+            try {
+              await issues.addAssignees({owner, repo, issue_number: number, assignees: [owner_login]})
+            } catch (error) {
+              core.warning("Could not assign " + owner_login + ": " + error.message)
+            }
+            try {
+              await issues.getLabel({owner, repo, name: "scribe"})
+              await issues.addLabels({owner, repo, issue_number: number, labels: ["scribe"]})
+            } catch (error) {
+              if (error.status !== 404) throw error
+            }

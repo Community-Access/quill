@@ -112,3 +112,18 @@ QUILL uses all ten: `html`, `html_stream`, `offline_html`, `pdf`, `docx`, `epub`
 1. **Sign in once.** Signing in should complete as before. If Scribe's server did not send `state` back, sign-in would now fail with "Scribe for Documents did not sign you in. Try again." Pneuma's own client relies on the server sending it back, so it should work, but this has not been tried against production.
 2. **Watch a preview live, then drop the connection.** Convert a several-page PDF with the preview open, and turn Wi-Fi off and on during the preview. The preview should start at the document's first heading, and nothing should be missing or repeated after the reconnect. With the preview tab focused, check with NVDA, JAWS and Narrator that a burst of 20 or more replayed blocks is not spoken and does not move the caret.
 3. **Refuse a sign-in while in the browser.** Start a sign-in and close Scribe's page without signing in. On coming back to QUILL, the sign-in window should say "Scribe for Documents did not sign you in. Try again." once, with focus on Try Again.
+
+## Keeping up
+
+The audit above was read at commit `c74a2dc` (23 November 2026). Pneuma has released since, and QUILL pins no version of its library, so three constants in `quill/core/scribe/__init__.py` stand in for the pin:
+
+- **`UPSTREAM_CLIENT_VERSION`** (also `UPSTREAM_REVIEWED`), now `0.6.0`: the newest release of Pneuma's client that QUILL's model has been reviewed against. `UPSTREAM_REVIEWED_COMMIT` is its commit, `576db82`.
+- **`UPSTREAM_IMPLEMENTED`**, now `0.4.1`: the newest release whose wire changes QUILL builds. 0.5.0 and 0.6.0 are reviewed but not built: the `paper_size` setting (0.5.0), the `ebraille` format, the `braille_math_code` setting and the `scribe-output-formats` request header (0.6.0). Until they are, the settings and formats sections above describe the crate as it stood at `c74a2dc`, not at 0.6.0.
+
+**The weekly check.** `.github/workflows/scribe-upstream.yml` runs `scripts/scribe_upstream.py` on Mondays at 15:17 UTC, and on demand. It reads the newest tag of `PneumaSolutions/scribe-api-client`, the `scribe-client` version on PyPI and on crates.io, and the commits on `main` since the reviewed commit. Pneuma publishes tags but no GitHub Releases, so the "Release x.y.z" commit messages are the release notes, and the check quotes them. It downloads no package and runs none of Pneuma's code.
+
+When any of them is newer than the reviewed version, it opens one issue, "Scribe for Documents: Pneuma's client library changed", assigned to the owner. The issue lists the releases and commits, links them, and names what to review here: formats and settings (`model.rs`), endpoints and headers (`client.rs`), the channel, sign-in and the Python binding. A later run updates the same issue, and reopens it if it was closed and a newer release appears. A source that cannot be read is named, and the run fails instead of writing anything.
+
+**To close the issue:** review the new release against `quill/core/scribe/` and record what changed in this document. Then raise `UPSTREAM_CLIENT_VERSION` and `UPSTREAM_REVIEWED_COMMIT`. Raise `UPSTREAM_IMPLEMENTED` once what the release added is built. The next run closes the issue by itself.
+
+The check is a CI script, not part of QUILL, so the network egress audit (GATE-9), which scans only `quill/`, has no row for it.
