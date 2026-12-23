@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Emergency Removal of QUILL Products</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="emergency-removal-of-quill-products">Emergency Removal of QUILL
+Products</h1>
+<p>The QUILL Emergency Removal Tool finds every QUILL product on your
+computer and removes the ones you choose. It finds current and old
+versions, including QUILL for All 0.9.x, whether they were installed or
+are portable copies. It also finds what an uninstall left behind. It is
+one PowerShell script, <code>QuillRemovalTool.ps1</code>. It asks one
+question at a time, and changes nothing until you have heard a full
+summary and answered yes.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<p>Use the tool when the normal route does not work. The normal route is
+Settings, then Apps, then Installed apps, then the product’s Uninstall
+button.</p>
+<p>Use it when:</p>
+<ul>
+<li>A QUILL product, or what is left of one, starts when Windows starts
+and says “The QuillVille Runtime is missing”.</li>
+<li>A product is no longer in Installed apps, but its files, Start menu
+entries or startup entries are still there.</li>
+<li>Notepad opens QUILL or QUILL Lite instead of Notepad, or it does not
+open at all after QUILL was removed.</li>
+<li>You want to remove every QUILL product at once, with or without your
+settings, before you reinstall from scratch.</li>
+<li>You have portable copies and you are not sure where they all
+are.</li>
+</ul>
+<p>If a product uninstalls normally and nothing is left over, you do not
+need this tool.</p>
+<h2 id="how-to-run-it">How to run it</h2>
+<ol type="1">
+<li>Download <code>QuillRemovalTool.ps1</code> from the
+<code>tools</code> folder of the <a
+href="https://github.com/Community-Access/quill/tree/main/tools">QUILL
+repository</a> and save it, for example in your Downloads folder.</li>
+<li>Open File Explorer and find the file. Open its context menu (the
+Applications key, or Shift+F10) and choose <strong>Run with
+PowerShell</strong>.</li>
+</ol>
+<p>If Run with PowerShell is not in the menu, or the window closes at
+once, run the tool from a command prompt instead:</p>
+<ol type="1">
+<li><p>Press Windows+R, type <code>powershell</code> and press
+Enter.</p></li>
+<li><p>Go to the folder you saved the file in, for example:
+<code>cd $HOME\Downloads</code></p></li>
+<li><p>Type this command and press Enter:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File QuillRemovalTool.ps1</code></pre></li>
+</ol>
+<p>Why <code>-ExecutionPolicy Bypass</code>: by default Windows does not
+run PowerShell scripts downloaded from the internet. This option lets
+this one script run, this one time. It does not change any setting on
+your computer.</p>
+<p>The tool works in Windows PowerShell 5.1, which every Windows 10 and
+11 computer has, and in PowerShell 7. It needs no internet connection
+and installs nothing.</p>
+<h3 id="options">Options</h3>
+<p>You can add these after the file name:</p>
+<ul>
+<li><code>-DryRun</code> (or <code>-WhatIf</code>): show everything the
+tool would do, and change nothing. A good first run.</li>
+<li><code>-Log &lt;file&gt;</code>: write the log to this file. Without
+it, the log goes on your Desktop as
+<code>QuillRemovalTool-&lt;date and time&gt;.log</code>.</li>
+<li><code>-All -KeepData</code>: remove every installed QUILL product
+without asking, and keep your settings and data.</li>
+<li><code>-All -BackupData</code>: the same, but back up your settings
+and data to a zip file on your Desktop first, then remove them.</li>
+<li><code>-All -RemoveData</code>: remove every installed QUILL product
+and all of its settings and data.</li>
+<li><code>-RemoveModels</code>: with <code>-All</code>, also remove the
+offline speech, dictation and OCR models. Without it they are kept.</li>
+<li><code>-IncludePortable</code>: with <code>-All</code>, also remove
+the portable copies it finds. Without it they are kept.</li>
+<li><code>-PortableFolder &lt;folder&gt;</code>: also look for a
+portable copy in this folder.</li>
+</ul>
+<p>With <code>-All</code>, you must choose one of
+<code>-KeepData</code>, <code>-BackupData</code> or
+<code>-RemoveData</code>. The tool will not guess what to do with your
+settings.</p>
+<h2 id="what-it-asks">What it asks</h2>
+<p>The tool starts by saying what it is going to do. Then it searches,
+which can take a minute. Then it lists everything it found, product by
+product. For each product it says whether the product is installed,
+whether only leftovers were found, where its folders are, whether it
+starts with Windows, and whether it took over Notepad or any file
+types.</p>
+<p>Then it asks its questions, one at a time:</p>
+<ol type="1">
+<li>For each product: remove it? Answer yes or no.</li>
+<li>For the settings and data: keep them, back them up and then remove
+them, or remove them. The shared QUILL settings are asked about once,
+because most of the apps share them. If a product you are keeping uses
+them, the tool tells you before it asks.</li>
+<li>For the offline models: keep them, or remove them? They can be
+large, and they can be downloaded again later. They are asked about
+separately.</li>
+<li>For each thing a product took over in Windows: put it back? See the
+section Notepad and file types.</li>
+<li>The shared QuillVille Runtime is offered for removal only when no
+product you are keeping needs it. If one does, the tool says so and
+keeps it.</li>
+</ol>
+<p>Each question lists numbered choices. Type the number and press
+Enter. For a yes or no question you can also type yes or no, and for the
+settings question keep, backup or remove. If you type something that is
+not one of the choices, the tool says so and asks the same question
+again.</p>
+<p>Then you hear the full plan as numbered steps, and the tool asks once
+more whether to go ahead. Nothing has been changed before this answer.
+If you answer no, or close the window, nothing is changed.</p>
+<h2 id="keep-back-up-or-remove-your-settings">Keep, back up, or remove
+your settings</h2>
+<ul>
+<li><strong>Keep</strong>: your preferences, dictionaries, favourites,
+podcasts and autosaves stay where they are. If you reinstall later, the
+product finds them and carries on. Choose this if you are not sure.</li>
+<li><strong>Back up, then remove</strong>: the tool puts your settings
+and data in a zip file on your Desktop, named
+<code>QUILL-backup-...zip</code>. It reads the zip back, and only when
+every file is in it does it remove the originals. If the backup does not
+succeed, your settings and data are kept, and the final report says so.
+The offline models are not put in the zip, because they can be
+downloaded again.</li>
+<li><strong>Remove</strong>: your settings and data are deleted. They
+cannot be recovered.</li>
+</ul>
+<h2 id="what-it-removes">What it removes</h2>
+<p>Only what QUILL products put on your computer:</p>
+<ul>
+<li>The products, by running each product’s own uninstaller silently
+first.</li>
+<li>Program folders, Start menu and Desktop shortcuts, and startup
+entries left behind.</li>
+<li>Scheduled tasks the apps created, such as Quill Weather’s
+severe-weather check and Quill Radio’s recording wake-up.</li>
+<li>The product’s entries in Add or Remove Programs, if the uninstaller
+left them.</li>
+<li>If you choose, the settings and data, the offline models, the shared
+runtime, and the saved sign-ins and keys in Windows Credential Manager
+whose names begin with QUILL.</li>
+</ul>
+<h2 id="what-it-never-touches">What it never touches</h2>
+<ul>
+<li>Your documents, wherever they are: anything you wrote, recorded,
+scanned or saved yourself. If you moved your QUILL data folder somewhere
+of your own, the tool removes only QUILL’s own files from it and leaves
+the folder and everything else in it.</li>
+<li>Whole drives, your user folder, Documents, Desktop, Downloads or
+Program Files themselves. The tool refuses to delete any of them, even
+if something points at them.</li>
+<li>Anything reached through a shortcut-like folder link (a junction or
+symbolic link). The tool removes the link and does not follow it.</li>
+<li>Other programs’ settings, including another program’s Notepad
+setting or file types.</li>
+</ul>
+<h2 id="notepad-and-file-types">Notepad and file types</h2>
+<p>Some QUILL products can take over parts of Windows. QUILL and QUILL
+Lite can open in place of Notepad, they can be your default app for text
+files, and several apps add commands to the right-click menu or to Send
+To. When a product is removed, these should go with it. If they are left
+behind, Notepad or a file type can stop working.</p>
+<p>The tool finds each of these, explains it in plain words, and asks
+about each one separately. For example:</p>
+<blockquote>
+<p>Notepad is set to open QUILL Lite instead
+(C:\Users\you\AppData\Local\Programs\QuillLite\QuillLite.exe, which is
+no longer installed).</p>
+</blockquote>
+<p>What it can put back:</p>
+<ul>
+<li><strong>Notepad.</strong> The tool removes only the setting the
+QUILL product added. It leaves Windows’ own Notepad settings, and any
+other program’s, exactly as they are. This setting applies to every user
+of the computer, so changing it needs administrator rights. The tool
+says so first, and then Windows asks for permission. Afterwards the tool
+checks again and tells you “Notepad opens Notepad again”.</li>
+<li><strong>File types and Open With.</strong> The tool removes the
+QUILL product from Open With and from Default apps. Where the product
+was your default app for a file type, the tool clears that choice, so
+Windows goes back to its own default, such as Notepad for text
+files.</li>
+<li><strong>Links</strong>, such as those beginning
+<code>quillcast:</code>, stop opening the removed app.</li>
+<li><strong>Right-click commands and Send To</strong> items of the
+product are removed.</li>
+</ul>
+<p>If Windows does not let the tool clear a default-app choice, the tool
+tells you which file type it is, and you can choose the default
+yourself: open Settings, then Apps, then Default apps. Type the file
+type, such as <code>.txt</code>, in the search box, and choose the app
+you want.</p>
+<p>If you decline the administrator prompt, Notepad stays set to open
+the QUILL product. The tool says so at the end. Run the tool again and
+allow administrator rights, or ask an administrator to run it.</p>
+<h2 id="administrator-rights">Administrator rights</h2>
+<p>Most QUILL products are installed for you only, and the tool removes
+them without administrator rights. A few things need them: QUILL for All
+installed for all users, and the Notepad setting. When a step needs
+them, the tool tells you which steps they are and asks first. If you
+agree, Windows asks for permission, and a second PowerShell window runs
+only those steps. If you do not agree, those steps are skipped,
+everything else still happens, and the final report lists what was
+skipped.</p>
+<h2 id="antivirus-warnings">Antivirus warnings</h2>
+<p>Some antivirus programs warn about any PowerShell script that deletes
+files and registry entries, especially one downloaded from the internet.
+This tool does exactly that, so a warning is possible. The tool does not
+connect to the internet, does not download anything and installs
+nothing. Its source is the plain text file you downloaded, and you can
+read it in Notepad or any editor before you run it. If your antivirus
+blocks it, you can allow it for this one run, or ask whoever manages
+your computer.</p>
+<h2 id="when-it-has-finished">When it has finished</h2>
+<p>The tool reports what was done, what was skipped and anything that
+did not succeed. If some files were in use and could not be removed, it
+offers to remove them the next time you sign in to Windows. Last, it
+gives the address of the QUILL releases page, where you can download
+products again, and the place of the log file. If you need help, send
+the log file to the QUILL team.</p>
+</main>
+</body>
+</html>
