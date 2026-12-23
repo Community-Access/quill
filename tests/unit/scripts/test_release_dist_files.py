@@ -41,6 +41,23 @@ def test_cast_preview_keeps_only_exact_preview_and_build_record(tmp_path: Path) 
     assert [p.name for p in rf.dist_files(tmp_path, "cast", version)] == sorted(wanted)
 
 
+def test_a_machine_named_build_is_collected_and_a_stray_suffix_is_not(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """QUILL Scan's files carry the machine after the version, and its installed
+    copies look for exactly those names (docs/release/upgrade-path-contract.md)."""
+    monkeypatch.setitem(
+        rf.FEED_APPS,
+        "quillscan",
+        rf.AppRelease("quillscan", "QUILL Scan", "quill-quillscan-v", "QuillScan", "", "", ""),
+    )
+    wanted = ["QuillScan-Portable-1.3.0-amd64.zip", "QuillScan-Setup-1.3.0-x64os.exe"]
+    _files(
+        tmp_path, *wanted, "QuillScan-Setup-1.3.0-beta.1.exe", "QuillScan-Setup-1.3.01-x64os.exe"
+    )
+    assert [p.name for p in rf.dist_files(tmp_path, "quillscan", "1.3.0+1")] == wanted
+
+
 def test_shared_prefix_never_collects_another_products_packages(tmp_path: Path) -> None:
     _files(tmp_path, "Quill-Radio-Setup-Shared-3.2.0.exe", "QUILL-Cast-Portable-3.2.0.zip")
     assert rf.dist_files(tmp_path, "quill", "3.2.0") == []

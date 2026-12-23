@@ -1,10 +1,10 @@
-# Appendix E: Design notes for developers
+# QUILL design notes for developers
 
-The last appendix is for people who build on QUILL or are curious about
-how parts of it were designed. It is written for developers, so it talks
-about code, files and plans in a way the rest of this guide does not. Some
-of what it describes was planned rather than built; the chapters and
-Appendix A describe what QUILL does today.
+These notes were Appendix E of the QUILL user guide until 2026-12-23, when the
+owner ruled that no user guide carries developer material. They are kept here
+for people who build on QUILL or want to know how parts of it were designed.
+Some of what they describe was planned rather than built; the user guide and
+its Appendix A describe what QUILL does today.
 
 ## The Developer Console design document
 
@@ -1266,11 +1266,3 @@ These should be evaluated selectively -- double-tap timing is sensitive and can
 interfere with rapid typists. The patterns with the clearest benefit and the
 lowest collision risk are: Copy Tray peek and QUILL-key-double-press for the
 tray dialog.
-
----
-
----
-
-- Previous: [Appendix D: Notes from earlier versions](quill-guide-appendix-d-notes-from-earlier-versions.html)
-- Next: [Glossary of QUILL Terms](quill-guide-glossary.html)
-- [Contents](../userguide.html)

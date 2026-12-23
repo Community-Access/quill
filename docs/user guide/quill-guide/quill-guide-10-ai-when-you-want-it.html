@@ -2241,9 +2241,9 @@ another service, such as an online library, its tokens will be kept
 there too.</p>
 <h3 id="keys-from-environment-variables">Keys from environment
 variables</h3>
-<p>For developers and test machines, keys can also come from environment
-variables, whichever storage mode is on. These always win and are never
-saved to disk.</p>
+<p>Keys can also come from environment variables, whichever storage mode
+is on, which is handy on a shared or managed computer. These always win
+and are never saved to disk.</p>
 <table>
 <thead>
 <tr>
@@ -2441,10 +2441,11 @@ complete and easy to read.</p>
 Markdown document with YAML front matter at the top. Open any
 <code>.sqp</code> file in QUILL to read and edit it, and share a skill
 by sharing the file. The appendix on writing skills, at the end of this
-guide, walks you through it, and the full reference is section 20 of
-<code>docs/quillins.md</code>.</p>
-<p>To check a skill file for mistakes before you share it, run:</p>
-<pre><code>python -m quill.tools.sqp_validator yourskill.sqp</code></pre>
+guide, walks you through it.</p>
+<p>To check a skill file for mistakes before you share it, import it
+into your own AI Library (Skills tab, <strong>Import .sqp</strong>). If
+something is wrong, QUILL says “Import failed” and names the
+problem.</p>
 <h2 id="the-rest-of-the-ai-menu">The rest of the AI menu</h2>
 <p>Once <strong>Show advanced AI features</strong> is checked, the AI
 menu holds everything QUILL’s assistant can do. Here are the parts this
@@ -2595,11 +2596,8 @@ yourself.</li>
 <li>API keys are stored in Windows Credential Manager when it is
 available, with DPAPI-encrypted storage as a fallback.</li>
 </ul>
-<p>For the full policy, see the repository’s
-<code>docs/legal/PRIVACY.md</code> and
-<code>docs/legal/RESPONSIBLE_AI_USE.md</code>. The AI Privacy Reference
-at the end of this chapter lists exactly what each AI action sends, and
-where.</p>
+<p>The AI Privacy Reference at the end of this chapter lists exactly
+what each AI action sends, and where.</p>
 <h2 id="ask-quill-chat-setup-on-device-ai">Ask Quill Chat setup
 (on-device AI)</h2>
 <p>Ask Quill Chat (<strong>AI &gt; Ask Quill…</strong>,
@@ -2613,10 +2611,10 @@ but nothing changes until you approve it.</p>
 <li>macOS on Apple Silicon, macOS 26 or later: Apple Foundation
 Models.</li>
 </ul>
-<p>To set up the on-device model:</p>
+<p>On Windows and Linux, on-device chat needs llama.cpp support, which
+the standard download does not include yet. Where it is available, set
+up the on-device model like this:</p>
 <ol type="1">
-<li>Install the dependencies:
-<code>pip install -r requirements.txt</code></li>
 <li>Put a <code>.gguf</code> model in
 <code>%APPDATA%\\Quill\\models\\</code> (Windows), or set the
 <code>QUILL_LLAMA_MODEL</code> environment variable to the model’s full
@@ -3265,10 +3263,9 @@ speaks the most languages) or Gemini 3.8 Flash-Lite (costs less).</li>
 <li><strong>ElevenLabs (export only)</strong>: premium, audiobook-grade
 narration, with Multilingual v2 (high quality) or Flash v2.5 (fast).
 ElevenLabs is for <strong>audio export</strong>, not live reading. It
-needs the optional <code>elevenlabs</code> package
-(<code>pip install quill[elevenlabs]</code>) and an <strong>ElevenLabs
-API key</strong> credential, the same key the ElevenLabs transcription
-provider uses.</li>
+needs ElevenLabs support, which the standard download does not include
+yet, and an <strong>ElevenLabs API key</strong> credential, the same key
+the ElevenLabs transcription provider uses.</li>
 </ul>
 <p>Add the API key for your chosen provider in the AI Hub. ElevenLabs
 uses your stored “ElevenLabs API key” credential.</p>

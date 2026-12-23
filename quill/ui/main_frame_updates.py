@@ -911,6 +911,7 @@ class UpdatesMixin(QuietMomentMixin):
             target=target,
             portable=running_portable(),
             version=str(getattr(release, "version", "")),
+            prerelease=getattr(release, "prerelease", None),
             app_data_dir=app_data_dir(),
             announce=self._announce,
             show_error=lambda msg: self._show_message_box(

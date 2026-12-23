@@ -945,7 +945,7 @@ progress leaves this computer.
 **Reading rather than doing.** **Read it all** shows a whole tutorial as one
 page of text, and **The whole book as a document** opens all 25 of them as
 one page -- generated from the same lessons the window teaches from, so the two
-cannot disagree. It ships as `docs/tutorials.md` beside this guide. The document states the
+cannot disagree. It also ships beside this guide as the Tutorials document. The document states the
 keys the app ships with; only the window can know the ones you rebound.
 
 ## Updating

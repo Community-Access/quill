@@ -58,17 +58,11 @@ The part between the two `---` lines is the front matter: the skill's name and
 details. Each line that starts with `# Step` begins a new step. `{selection}`
 is your selected text, and `{step1.output}` is whatever step 1 produced.
 
-Save the file, then check it with the validator:
-
-```powershell
-python -m quill.tools.sqp_validator my-first-skill.sqp
-```
-
-If all is well, you will see:
-
-```
-my-first-skill.sqp: OK
-```
+Save the file, then check it by importing it: open **AI > AI Library...**,
+choose the Skills tab, then **Import .sqp**. If all is well, QUILL says
+"Imported skill: Explain Then Simplify" and the skill appears in the list. If
+not, QUILL says "Import failed" and names the problem; *Checking your skill*
+below lists the ones people meet most.
 
 ## Adding parameters
 
@@ -298,23 +292,13 @@ selection.
 
 ## Checking your skill
 
-Always run the validator before you share a skill:
+Always import a skill into your own Skill Library before you share it (see
+*Sharing skills* below). If QUILL says "Import failed", the message names the
+problem. These are the ones people meet most. It also helps to give
+every skill a `description` and an `author`, so the people you share it with
+know what it does and who made it.
 
-```powershell
-python -m quill.tools.sqp_validator my-skill.sqp
-```
-
-For a stricter check:
-
-```powershell
-python -m quill.tools.sqp_validator my-skill.sqp --strict
-```
-
-With `--strict`, it also warns you if `description` or `author` is missing.
-
-These are the errors people meet most, and how to fix them:
-
-| Error | Cause | Fix |
+| Problem | Cause | Fix |
 | --- | --- | --- |
 | `schema must be 'quill.skill/1'` | Missing or wrong schema | Add `schema: quill.skill/1` to front matter |
 | `front matter must include 'name'` | No `name:` field | Add `name: My Skill` |

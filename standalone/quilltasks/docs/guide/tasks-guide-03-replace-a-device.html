@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Replace a device</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -142,12 +163,6 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -164,27 +179,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -249,18 +244,17 @@
 <main id="main-content" tabindex="-1">
 <h1 id="replace-a-device">Replace a device</h1>
 <p>Moving to another computer? You can bring your synced tasks with you.
-Try this with a fictional workspace in the <a
-href="../../private-sync/README.md">private-sync development setup</a>.
-Have your workspace ID and a current test account token ready. If the
-old device still has offline edits, sync it when you can. Those edits
-stay on that device until they reach the service.</p>
+Try this with a fictional workspace on a private-sync test service. Have
+your workspace ID and a current test account token ready. If the old
+device still has offline edits, sync it when you can. Those edits stay
+on that device until they reach the service.</p>
 <h2 id="if-you-still-have-a-trusted-device">If you still have a trusted
 device</h2>
 <ol type="1">
 <li>On the replacement, open <strong>Replace a device</strong> in the
-browser or start the desktop with
-<code>python native.py --replace</code>. Choose <strong>Ask a trusted
-device</strong>. On desktop, choose where to save the new profile.</li>
+browser or start the desktop app with its <code>--replace</code> option.
+Choose <strong>Ask a trusted device</strong>. On desktop, choose where
+to save the new profile.</li>
 <li>Enter the workspace ID and account token. Submit the request. Leave
 this screen open.</li>
 <li>On the unlocked trusted device, use the <strong>Devices</strong>

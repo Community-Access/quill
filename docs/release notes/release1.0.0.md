@@ -1066,8 +1066,8 @@ Convert File** lists `.brf` and `.brl` alongside every other document type.
 Forward translation uses the optional **QUILL Braille Pack**. Its Translation
 menu offers UEB Grade 1 and Grade 2, Standard American English (Legacy), and
 a More Languages section that fills itself in with dozens of languages.
-Translation works from every kind of install, even a source checkout,
-because it can use the pack's own engine. Large files translate correctly
+Translation works from every kind of install, because it can use the
+pack's own engine. Large files translate correctly
 whatever their size.
 
 ### Proofreading braille
@@ -1757,7 +1757,7 @@ reader, receipts, refunds and going live.
 ## For people who write code
 
 If you write code, QUILL now understands it. This chapter gathers
-everything for developers in one place: the language servers behind
+everything for people who write code in one place: the language servers behind
 IntelliSense, Word Prediction that knows your names, the Problems pane, Check
 This File, project tasks in the Developer profile, and GitHub from sign-in to
 merged pull request.
@@ -4341,8 +4341,8 @@ then press Ctrl+O. The dialog is already in that document's folder.
 - **A GitHub secret saves every time.** In the GitHub Workbench, saving a
   repository secret failed about once in 64 tries with "characters a GitHub
   path cannot hold". It no longer does.
-- **QUILL starts on a Mac.** Run from source on macOS, QUILL restarted in a
-  loop before the first document opened. Thanks to Marco Zehe for the report.
+- **QUILL starts on a Mac.** On macOS, QUILL restarted in a loop before the
+  first document opened. Thanks to Marco Zehe for the report.
 
 ### Late changes: SomaFM, DECtalk and Windows OCR
 

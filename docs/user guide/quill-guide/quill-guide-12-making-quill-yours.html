@@ -1089,8 +1089,7 @@ matches the publisher key, <code>invalid</code> when there is one that
 does not match, or <code>unsigned</code> when there is none. It is read
 with the rest of the details, so you can hear whether a publisher
 vouches for a Quillin before you turn it on. The PyNaCl library this
-check needs comes with QUILL. The signing protocol is described in
-<code>docs/signing.md</code>.</p>
+check needs comes with QUILL.</p>
 <h3 id="document-events">Document events</h3>
 <p>Quillins can listen for things happening to your documents and act on
 them automatically, with nothing for you to do. There are fourteen
@@ -1205,10 +1204,11 @@ error and warning so you know what to fix. The
 signature file next to yours, <code>invalid</code> if there is one but
 it does not match, or <code>unsigned</code> if there is none. The Hub
 turns down unsigned submissions, so the “Open the Quillin Hub” button
-only appears when your file passes and is signed. Sign it with
-<code>python -m quill.tools.signing sign &lt;artifact&gt;</code> and run
-the check again. The check makes no network connection; only the “Open
-the Quillin Hub” button opens anything.</p>
+only appears when your file passes and is signed. When the line says
+<code>unsigned</code> or <code>invalid</code>, the message says how to
+sign the file; sign it and run the check again. The check makes no
+network connection; only the “Open the Quillin Hub” button opens
+anything.</p>
 <p>Publishing happens through GitHub pull requests, so every submission
 is reviewed in the open. The Hub runs the same checks again, looks over
 any extension code for security and for honesty about the capabilities
@@ -1256,14 +1256,10 @@ QUILL blocks any other host, even if you have granted general
 the oldest QUILL release it supports. An older QUILL refuses to load
 it.</li>
 </ul>
-<p>The full authoring reference is
-<code>docs/quillins/quillins.md</code>. PRD section 5.83a (“The Quillin
-Hub - community distribution for every shareable artifact”) is the
-developer guide to every file you can share (Quillins, agents, verbosity
-packs, sound packs, keyboard packs, skill packs and pronunciation
-dictionaries) and how to check and submit each one. One checker covers
-them all:
-<code>python -m quill.tools.artifact_validate &lt;path&gt;</code>.</p>
+<p><strong>Submit to Quillin Hub</strong> checks every kind of file you
+can share, so it is the one check to run before you send anything. The
+complete Quillin authoring reference is on QUILL’s GitHub page,
+github.com/Community-Access/quill.</p>
 <h2 id="quill-on-macos">QUILL on macOS</h2>
 <p>QUILL runs on <strong>macOS</strong> as well as Windows, and the aim
 is for both to do the same things. Here is what is different, or worth
@@ -1392,134 +1388,13 @@ translated shown in English. QUILL keeps growing, and the translation
 grows with it. Pick <em>Italiano</em> from the list and QUILL speaks
 Italian straight away, with every menu following after a restart. More
 languages appear in the list as community translations arrive.</p>
-<h3 id="how-the-translation-pipeline-works">How the translation pipeline
-works</h3>
-<p>QUILL uses the standard GNU gettext pipeline
-(<code>POT &gt; PO &gt; MO</code>) for every string you see or hear, the
-same model NV Access uses for NVDA. If you have translated NVDA, JAWS
-scripts or other accessibility software before, it will feel
-familiar.</p>
-<ol type="1">
-<li><strong>Strings are marked in the source code</strong> with
-<code>_()</code> for ordinary strings, <code>ngettext()</code> for
-plural forms, and <code>lazy_gettext()</code> for strings that must be
-translated when they are shown, not when the program loads.</li>
-<li><strong>The POT file</strong> (<code>quill/locale/quill.pot</code>)
-is the master template, made automatically by
-<code>pybabel extract</code>. It holds every translatable string in
-QUILL.</li>
-<li><strong>PO files</strong>
-(<code>quill/locale/&lt;lang&gt;/LC_MESSAGES/quill.po</code>) hold the
-actual translations for each language. This is where translators
-work.</li>
-<li><strong>MO files</strong> are compiled from the PO files by
-<code>pybabel compile</code>. They are the files QUILL loads when it
-runs.</li>
-<li><strong>QUILL picks the language</strong> when it starts, from your
-<code>language</code> setting (a BCP 47 tag such as <code>fr</code>,
-<code>es</code> or <code>pt-BR</code>). If it is blank, QUILL follows
-the operating system’s language.</li>
-</ol>
-<p>Speech strings, the text a screen reader will say instead of text
-shown on screen, are marked with a <code># SPEECH:</code> comment in the
-source code. When you translate one, keep the natural spoken rhythm as
-well as the meaning.</p>
-<h3 id="contributing-translations">Contributing translations</h3>
-<p>To contribute a translation:</p>
-<ol type="1">
-<li><strong>Fork the QUILL repository</strong> and create a branch named
-<code>l10n/&lt;lang&gt;</code> (for example <code>l10n/fr</code>).</li>
-<li><strong>Copy <code>quill.pot</code> into your language
-folder</strong> as
-<code>quill/locale/fr/LC_MESSAGES/quill.po</code>.</li>
-<li><strong>Translate each <code>msgid</code> into a
-<code>msgstr</code>.</strong> Leave <code>msgstr</code> empty for
-anything you have not translated yet; English is used instead.</li>
-<li><strong>Run the translation check</strong> to make sure the
-placeholders are intact and see how complete it is:
-<code>python -m quill.tools.check_translation</code></li>
-<li><strong>Open a pull request.</strong> The Translation Coordinator
-reviews it and merges it when it is approved.</li>
-</ol>
-<p><strong>Tools that help:</strong></p>
-<ul>
-<li><a href="https://poedit.net/">Poedit</a>: a free, accessible PO file
-editor with spell check.</li>
-<li><a href="https://virtaal.translatehouse.org/">Virtaal</a>: a lighter
-alternative.</li>
-<li>Crowdin (once QUILL’s project is live): translation in the browser,
-with a review queue.</li>
-</ul>
-<p><strong>Do not translate:</strong></p>
-<ul>
-<li>Placeholder tokens such as <code>{name}</code>,
-<code>%(count)s</code> and <code>{path}</code>. Leave them exactly as
-they are in the <code>msgid</code>.</li>
-<li>ARIA role names such as <code>"dialog"</code>, <code>"button"</code>
-and <code>"listbox"</code>. They are passed to the accessibility system
-unchanged.</li>
-<li>Internal command names such as <code>"file.open"</code> and
-<code>"glow.audit"</code>. Nobody sees them.</li>
-<li>File extensions and format names: <code>.docx</code>,
-<code>EPUB</code>, <code>PDF</code>.</li>
-</ul>
-<h3 id="translation-roles-and-responsibilities">Translation roles and
-responsibilities</h3>
-<p>QUILL uses four roles, following NV Access community practice:</p>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Responsibilities</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Translator</strong></td>
-<td>Translate strings from English into the target language.</td>
-</tr>
-<tr>
-<td><strong>Proofreader</strong></td>
-<td>Review translations for accuracy, tone, and natural language
-flow.</td>
-</tr>
-<tr>
-<td><strong>Language Coordinator</strong></td>
-<td>Own quality for one language; approve or request changes from
-translators and proofreaders.</td>
-</tr>
-<tr>
-<td><strong>Translation Coordinator</strong></td>
-<td>Oversee the whole translation project, manage Crowdin, coordinate
-string freeze, credit contributors.</td>
-</tr>
-</tbody>
-</table>
-<p>To become a translator or proofreader, open a GitHub issue with the
-label <code>translation</code> and say which language you would like to
-work on.</p>
-<h3 id="speech-string-guidelines">Speech string guidelines</h3>
-<p>Strings meant for a screen reader are marked <code># SPEECH:</code>
-in the source code. When you translate them:</p>
-<ul>
-<li><strong>Put spoken clarity before literal accuracy.</strong> A
-string that sounds right read aloud matters more than one that is
-grammatically perfect but awkward to hear.</li>
-<li><strong>Match the rhythm.</strong> Keep short speech strings short.
-People hear these dozens of times a session, so every extra word costs
-them time.</li>
-<li><strong>Keep the emphasis.</strong> Where the English uses word
-order to show what matters most (for example, the key word comes first),
-try to do the same.</li>
-<li><strong>Test with a screen reader.</strong> If you can, listen to
-your strings with NVDA or JAWS before you send them.</li>
-<li><strong>Ask if you are unsure.</strong> Open a GitHub issue tagged
-<code>translation</code> and <code>speech</code> if you are not sure how
-a speech string should be adapted.</li>
-</ul>
-<p>Strings are frozen before each release candidate. No new strings are
-added after the freeze, and translators have a two-week window to finish
-their language before the release is built.</p>
+<h3 id="helping-translate-quill">Helping translate QUILL</h3>
+<p>Translations come from volunteers, and you do not need to be a
+programmer to help. To translate QUILL into your language or to
+proofread a translation, open an issue on QUILL’s GitHub page,
+github.com/Community-Access/quill, with the label
+<code>translation</code>, and say which language you would like to work
+on. The translation team will take it from there.</p>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
 <p>You can now choose a feature profile and fine-tune single features,

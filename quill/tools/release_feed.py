@@ -261,7 +261,9 @@ def dist_files(folder: Path, app_key: str, version: str) -> list[Path]:
     # Build numbers stay in the tag. The complete channel spelling stays in
     # the filename, so a Stable selection cannot collect a Beta or Dev file.
     suffix = "-" + file_version_text(version).lower()
-    endings = (suffix + ".exe", suffix + ".zip", suffix + "-build.json")
+    # Scan names the machine after it (-x64os.exe): copies look for that (upgrade contract).
+    stems = (suffix, *(f"{suffix}-{a}" for a in ("x64os", "amd64", "arm64")))
+    endings = (*(s + e for s in stems for e in (".exe", ".zip")), suffix + "-build.json")
     return [
         p
         for p in sorted(folder.iterdir())

@@ -475,15 +475,6 @@ that way.
 - [Fixed in 0.7.0 Beta 2](quill-guide/quill-guide-appendix-d-notes-from-earlier-versions.html#fixed-in-070-beta-2)
 - [The original Copy Tray guide](quill-guide/quill-guide-appendix-d-notes-from-earlier-versions.html#the-original-copy-tray-guide)
 
-### [Appendix E: Design notes for developers](quill-guide/quill-guide-appendix-e-design-notes-for-developers.html)
-
-Design notes for developers: the Developer Console's design document and how
-the Copy Tray was built. It ends with some ideas for later.
-
-- [The Developer Console design document](quill-guide/quill-guide-appendix-e-design-notes-for-developers.html#the-developer-console-design-document)
-- [How the Copy Tray was built](quill-guide/quill-guide-appendix-e-design-notes-for-developers.html#how-the-copy-tray-was-built)
-- [Ideas for later: double-tap keys](quill-guide/quill-guide-appendix-e-design-notes-for-developers.html#ideas-for-later-double-tap-keys)
-
 ## Reference
 
 ### [Glossary of QUILL Terms](quill-guide/quill-guide-glossary.html)

@@ -674,7 +674,7 @@ you open for reading only, and everything Import / Convert Document reads. A
 in *Word (.docx and .doc)* above.
 
 **Why it matters: speed.** MarkItDown takes a long time to start: on a test
-computer, the first Word file after starting QUILL from source took 12 to 17
+computer, the first Word file after starting QUILL took 12 to 17
 seconds to open when MarkItDown read it, almost all of that spent loading
 MarkItDown itself. QUILL's own Word reader opens the same file in about a
 second, and later opens in about half a second. A spreadsheet or a slide show
@@ -1172,7 +1172,7 @@ won't help (repair it or export it again from where it came from). A PDF on a
 computer with no text extractor points you to
 **Help > Download Optional Components...** (the "PDF and Office text
 extraction" item in its list) instead of claiming it is scanned. The installed apps come with a PDF reader, so
-this only happens with a pip or source install. A *password-protected* PDF is
+this is rare. A *password-protected* PDF is
 handled separately, as described next: Import / Convert Document tells you to
 open it with **File > Open**, which asks for the password.
 
@@ -1925,7 +1925,7 @@ the portable copy. During setup, the installer offers an "Add Quill to PATH"
 option. Turn it on and `quill` works from any Command Prompt or PowerShell
 window without the full path. If you skipped that option, use the full path
 instead (usually `"%LOCALAPPDATA%\Programs\Quill for All\quill.exe"` for an
-install just for you). From a source checkout, the command is `python -m quill`.
+install just for you).
 
 These are the options:
 

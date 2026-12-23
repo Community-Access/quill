@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 from quill.core.quillville import signs as signs_module
+from quill.core.quillville.roster import OFFERED
 from quill.core.quillville.signs import (
     GRANDFATHERED,
     SIGNS_PATH,
@@ -83,6 +84,37 @@ def test_held_apps_are_dark_and_say_so() -> None:
         if product.wave == "held":
             assert not item.lit
             assert item.reasons[0] == "held by its owner"
+
+
+def test_quillville_offers_only_its_owners_roster() -> None:
+    """Owner decision, Jeff, 2026-12-23: "QuillVille should only offer Perspective
+    Meetings and Weather initially", and QUILL Player the same day. The rest are
+    added one by one, after he has tested each, by adding a key to OFFERED;
+    every other app says it is held."""
+    assert OFFERED == {"perspectivemeetings", "player", "weather"}
+    for item in read_all_signs():
+        if item.key not in OFFERED:
+            assert not item.lit, item.key
+            assert item.held and item.reasons[0] == "held by its owner", item.key
+
+
+def test_the_roster_is_a_veto_that_lights_nothing_by_itself(tree: Tree) -> None:
+    assert tree.read().lit
+    dark = tree.read(roster=frozenset())
+    assert not dark.lit and dark.missing == () and dark.reasons == ("held by its owner",)
+    (tree.root / "docs/qa/signoffs/demo-1.2.0.md").unlink()
+    assert not tree.read().lit  # on the roster, a missing sign still keeps it dark
+
+
+def test_the_roster_touches_nothing_outside_quillville() -> None:
+    """Unlike wave="held", the roster does not shut an app's own feed or channels."""
+    from quill.core.release_catalog import BY_KEY, feed_enabled
+    from quill.tools.release_feed import APPS
+
+    for key in ("radio", "quilllite"):
+        assert key not in OFFERED
+        assert BY_KEY[key].channels_enabled and feed_enabled(key), key
+        assert key in APPS, key
 
 
 def test_the_shipped_file_loads() -> None:
@@ -211,7 +243,7 @@ class Tree:
             root=self.root,
             source_version=source,
             feed_keys=self.keys,
-            **kw,  # type: ignore[arg-type]
+            **{"roster": {"demo"}, **kw},  # type: ignore[arg-type]
         )
 
 
