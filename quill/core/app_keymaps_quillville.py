@@ -62,6 +62,10 @@ QUILLVILLE_KEYMAPS: dict[str, str] = {
     "quillville.restore": "Ctrl+Shift+R",
     "quillville.check_family": "Ctrl+Shift+H",
     "quillville.data_folder": "Ctrl+Shift+O",
+    # Tools > Emergency Removal: rare and far-reaching, so a three-key chord
+    # (rule 4) that opens an explanation first; the tool itself asks again
+    # before it changes anything. X for "remove", a letter still free (rule 9).
+    "quillville.emergency_removal": "Ctrl+Shift+X",
     "quillville.check_automatically": "Ctrl+Shift+A",
     "quillville.install_automatically": "Ctrl+Shift+I",
     "quillville.start_with_windows": "Ctrl+Shift+W",

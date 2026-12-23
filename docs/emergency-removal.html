@@ -271,14 +271,53 @@ are.</li>
 <p>If a product uninstalls normally and nothing is left over, you do not
 need this tool.</p>
 <h2 id="how-to-run-it">How to run it</h2>
+<h3 id="from-quillville">From QuillVille</h3>
+<p>If QuillVille still opens, this is the easiest way. QuillVille
+carries a signed copy of the tool.</p>
 <ol type="1">
-<li>Download <code>QuillRemovalTool.ps1</code> from the
-<code>tools</code> folder of the <a
-href="https://github.com/Community-Access/quill/tree/main/tools">QUILL
-repository</a> and save it, for example in your Downloads folder.</li>
-<li>Open File Explorer and find the file. Open its context menu (the
-Applications key, or Shift+F10) and choose <strong>Run with
-PowerShell</strong>.</li>
+<li>In QuillVille, open the <strong>Tools</strong> menu and choose
+<strong>Emergency Removal</strong> (<strong>Ctrl+Shift+X</strong>).</li>
+<li>A window explains what the tool does and when to use it. Read it
+with the arrow keys.</li>
+<li>Choose <strong>Run the Tool</strong>. QuillVille checks that its
+copy of the tool is signed by the QUILL family, starts the tool in a
+PowerShell window of its own, and closes, because the tool can remove
+QuillVille too. If the copy is not signed by the family, QuillVille says
+so and does not start it.</li>
+</ol>
+<p><strong>Read the Guide</strong> in the same window opens this guide.
+<strong>Close</strong> changes nothing.</p>
+<h3 id="download-it">Download it</h3>
+<p>If QuillVille is broken or already gone, download the tool from the
+QUILL website instead. Use the signed copy:</p>
+<ul>
+<li><a
+href="https://www.quillforall.org/tools/QuillRemovalTool.ps1">Download
+QuillRemovalTool.ps1</a> (the signed copy)</li>
+<li>Its SHA-256:
+<code>24c1a8191e3e203e15e63ca27a1153fdba891c3b73fff4bd0a4d4a46bd246301</code>
+(<a
+href="https://www.quillforall.org/tools/QuillRemovalTool.ps1.sha256">QuillRemovalTool.ps1.sha256</a>)</li>
+</ul>
+<p>To check that the file is the family’s own, before you run it:</p>
+<ol type="1">
+<li>In File Explorer, open the file’s context menu (the Applications
+key, or Shift+F10) and choose <strong>Properties</strong>.</li>
+<li>Go to the <strong>Digital Signatures</strong> tab. The list of
+signatures should name <strong>Jeffrey Bishop</strong>. Choose it and
+then <strong>Details</strong>. Windows should say “This digital
+signature is OK.”</li>
+</ol>
+<p>If there is no Digital Signatures tab, or the signer is anyone else,
+do not run the file: download it again from the link above.</p>
+<p>You can also compare the SHA-256. In PowerShell, in the folder you
+saved the file in, type <code>Get-FileHash QuillRemovalTool.ps1</code>
+and press Enter. The Hash it shows must match the one above (capital and
+small letters do not matter).</p>
+<h3 id="run-the-downloaded-copy">Run the downloaded copy</h3>
+<ol type="1">
+<li>Open File Explorer and find the file. Open its context menu and
+choose <strong>Run with PowerShell</strong>.</li>
 </ol>
 <p>If Run with PowerShell is not in the menu, or the window closes at
 once, run the tool from a command prompt instead:</p>
@@ -288,11 +327,20 @@ Enter.</p></li>
 <li><p>Go to the folder you saved the file in, for example:
 <code>cd $HOME\Downloads</code></p></li>
 <li><p>Type this command and press Enter:</p>
-<pre><code>powershell -ExecutionPolicy Bypass -File QuillRemovalTool.ps1</code></pre></li>
+<pre><code>powershell -ExecutionPolicy RemoteSigned -File QuillRemovalTool.ps1</code></pre></li>
 </ol>
-<p>Why <code>-ExecutionPolicy Bypass</code>: by default Windows does not
-run PowerShell scripts downloaded from the internet. This option lets
-this one script run, this one time. It does not change any setting on
+<p>Why <code>-ExecutionPolicy RemoteSigned</code>: by default Windows
+may not run PowerShell scripts at all. RemoteSigned runs a script from
+the internet only when it is signed, and the copy from the QUILL website
+is. This option applies to this one run and does not change any setting
+on your computer.</p>
+<p>Because the file came from the internet, PowerShell may ask once
+whether to run software from this publisher, naming Jeffrey Bishop. Type
+<code>R</code> (Run once) and press Enter. <code>A</code> (Always run)
+also works, and means PowerShell will not ask about this publisher
+again.</p>
+<p>If your computer’s administrator has chosen a stricter policy,
+PowerShell may refuse the script whatever you type. Ask whoever manages
 your computer.</p>
 <p>The tool works in Windows PowerShell 5.1, which every Windows 10 and
 11 computer has, and in PowerShell 7. It needs no internet connection
@@ -451,10 +499,10 @@ skipped.</p>
 files and registry entries, especially one downloaded from the internet.
 This tool does exactly that, so a warning is possible. The tool does not
 connect to the internet, does not download anything and installs
-nothing. Its source is the plain text file you downloaded, and you can
-read it in Notepad or any editor before you run it. If your antivirus
-blocks it, you can allow it for this one run, or ask whoever manages
-your computer.</p>
+nothing. It is signed by the QUILL family, and its source is the plain
+text file you downloaded, and you can read it in Notepad or any editor
+before you run it. If your antivirus blocks it, you can allow it for
+this one run, or ask whoever manages your computer.</p>
 <h2 id="when-it-has-finished">When it has finished</h2>
 <p>The tool reports what was done, what was skipped and anything that
 did not succeed. If some files were in use and could not be removed, it

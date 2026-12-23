@@ -54,7 +54,9 @@ WELCOME_TEXT = (
     "QuillVille installs, updates and opens every QUILL app. Each app is free.\n\n"
     "The next three pages ask how apps should be installed, how they should be "
     "kept up to date, and whether you would like any to start with. Every "
-    "choice can be changed later. Skip, or Escape, closes this welcome now."
+    "choice can be changed later. Skip, or Escape, closes this welcome now.\n\n"
+    "If an app ever will not uninstall, or leaves things behind, Tools, Emergency "
+    "Removal can remove every QUILL product you choose."
 )
 
 #: Find the Right App's everyday tasks the welcome offers: (checkbox label,

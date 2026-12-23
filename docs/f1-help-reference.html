@@ -5493,7 +5493,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 24 audited sites (24 helped).</p>
+<p>Control coverage: 28 audited sites (28 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -5503,6 +5503,12 @@ recordings are left out, and so are passwords and keys.</p>
 installed here: whether its program is where it should be, its version,
 and whether it is registered with the shared runtime. Copy puts the
 whole report on the clipboard, ready to send to support.</p>
+<p><strong>Emergency Removal.</strong> What the QUILL Emergency Removal
+Tool does and when to use it: it removes every QUILL product, QuillVille
+included, when the normal Uninstall does not work or leaves things
+behind. Run the Tool closes QuillVille and starts it in a PowerShell
+window of its own; it changes nothing until you confirm. Read the Guide
+opens its guide in your browser.</p>
 <p><strong>Find a Setting or Command.</strong> Every menu command in
 QuillVille, searchable by name. Type part of a name; Down moves into the
 matches; Enter does the highlighted one.</p>
@@ -5601,6 +5607,21 @@ Every message has one.</li>
 <li><code>self._news_more</code>: Opens the page the selected message
 points to for more, such as an app’s page or a download. Only a message
 with such a page has this button.</li>
+</ul>
+<h4
+id="emergencyremovaldialog-quillappsquillville_removalpy">EmergencyRemovalDialog
+(<code>quill/apps/quillville_removal.py</code>)</h4>
+<ul>
+<li><code>self.box</code>: What the Emergency Removal Tool does and when
+to use it, to read with the arrow keys. Nothing is changed until you
+choose Run the Tool.</li>
+<li><code>self.run_button</code>: Close QuillVille and start the
+Emergency Removal Tool in a PowerShell window of its own. The tool asks
+before it changes anything.</li>
+<li><code>self.guide_button</code>: Open the Emergency Removal Tool’s
+guide on the QUILL website in your browser. This window stays open.</li>
+<li><code>close_button</code>: Close this window and change nothing.
+Escape does the same.</li>
 </ul>
 <h4 id="textreportdialog-quillappsquillville_toolspy">TextReportDialog
 (<code>quill/apps/quillville_tools.py</code>)</h4>

@@ -290,3 +290,42 @@ def spawn_subprocess_safely(
     except OSError as error:
         logger.exception("Subprocess failed to start %s cwd=%s", safe_args, cwd)
         raise OSError(f"Could not start {arg_list[0]!r}: {error}") from error
+
+
+def start_console_safely(
+    args: Sequence[str],
+    *,
+    cwd: str | None = None,
+) -> subprocess.Popen[bytes]:
+    """Start an interactive console program in a console window of its own.
+
+    For a tool a person talks to (the Emergency Removal Tool asks its
+    questions in PowerShell): the same contract as the other two -- a
+    non-empty argv from a fixed, trusted executable, no shell, an existing
+    ``cwd``, only the executable's name and the argument count logged -- but
+    no pipes and no job object. The child gets a new console
+    (``CREATE_NEW_CONSOLE``) and outlives this process, which is the point:
+    the tool may remove the app that started it. The caller does not wait.
+    """
+    arg_list = list(args)
+    if not arg_list:
+        raise ValueError("start_console_safely requires a non-empty args sequence")
+    if cwd is not None and not os.path.isdir(cwd):
+        raise ValueError(f"cwd must be an existing directory: {cwd!r}")
+    safe_args = f"{os.path.basename(str(arg_list[0]))} <{len(arg_list)} argv entries>"
+    logger.info("Starting console program %s cwd=%s", safe_args, cwd)
+    extra_kwargs: dict = {}
+    if os.name == "nt":
+        extra_kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_CONSOLE", 0) | getattr(
+            subprocess, "CREATE_NEW_PROCESS_GROUP", 0
+        )
+    try:
+        return subprocess.Popen(  # noqa: S603 - argv list from a fixed, verified executable
+            arg_list,
+            cwd=cwd,
+            close_fds=True,
+            **extra_kwargs,
+        )
+    except OSError as error:
+        logger.exception("Console program failed to start %s cwd=%s", safe_args, cwd)
+        raise OSError(f"Could not start {arg_list[0]!r}: {error}") from error

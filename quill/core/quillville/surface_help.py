@@ -42,6 +42,13 @@ PURPOSES: dict[str, str] = {
         "should be, its version, and whether it is registered with the shared runtime. "
         "Copy puts the whole report on the clipboard, ready to send to support."
     ),
+    "Emergency Removal": (
+        "What the QUILL Emergency Removal Tool does and when to use it: it removes every "
+        "QUILL product, QuillVille included, when the normal Uninstall does not work or "
+        "leaves things behind. Run the Tool closes QuillVille and starts it in a PowerShell "
+        "window of its own; it changes nothing until you confirm. Read the Guide opens its "
+        "guide in your browser."
+    ),
     "Back Up Family Settings": (
         "Choose where to save one zip file with the settings of every QUILL app. "
         "Caches, logs and recordings are left out, and so are passwords and keys."

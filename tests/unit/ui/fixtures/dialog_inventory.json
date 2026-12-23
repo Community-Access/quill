@@ -94,6 +94,7 @@
   "quill/apps/quillgithub.py::QuillGitHubFrame.open_by_url::wx.TextEntryDialog": "native",
   "quill/apps/quillgithub.py::QuillGitHubFrame.save_as::wx.FileDialog": "native",
   "quill/apps/quillpress.py::QuillPressFrame.save_as::wx.FileDialog": "native",
+  "quill/apps/quillville_removal.py::EmergencyRemovalDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/quillville_tools.py::QuillVilleToolsMixin._choose_file::wx.FileDialog": "native",
   "quill/apps/quillville_tools.py::TextReportDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/quillville_welcome.py::WelcomeDialog._choose_folder::wx.DirDialog": "native",

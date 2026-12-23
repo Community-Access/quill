@@ -9,6 +9,15 @@ the itemized list.
 Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
 it.
 
+### Emergency Removal (2026-12-23)
+
+- **Tools > Emergency Removal** (Ctrl+Shift+X) explains the QUILL Emergency
+  Removal Tool, for when an uninstall does not work or leaves things behind,
+  and runs it: QuillVille checks that its copy is signed by the QUILL family,
+  starts it in a PowerShell window of its own, and closes, because the tool
+  can remove QuillVille too. Read the Guide opens its guide.
+- Check the Family and the welcome point to it.
+
 ### What an update changes, before you update (2026-12-23)
 
 - **Update notes on the Apps page.** When the selected app has an update, the

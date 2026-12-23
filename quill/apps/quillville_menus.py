@@ -115,6 +115,8 @@ _TOOLS_ROWS: tuple[tuple[str, str, str], ...] = (
     ("&Restore Family Settings...", "quillville.restore", "cmd_restore"),
     ("&Check the Family...", "quillville.check_family", "cmd_check_family"),
     ("Open the &Data Folder", "quillville.data_folder", "cmd_open_data_folder"),
+    # The family's removal tool, when Uninstall is not enough (quillville_removal.py).
+    ("&Emergency Removal...", "quillville.emergency_removal", "cmd_emergency_removal"),
 )
 
 
@@ -192,7 +194,7 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
 
     tools = wx.Menu()
     for label, command_id, method in _TOOLS_ROWS:
-        if command_id == "quillville.backup":
+        if command_id in ("quillville.backup", "quillville.emergency_removal"):
             tools.AppendSeparator()
         _add(host, tools, label, command_id, getattr(host, method))
     menu_bar.Append(tools, "&Tools")

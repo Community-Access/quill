@@ -439,6 +439,17 @@ list by name, so it doubles as an ordinary search.
   present, its version, and whether it is registered with the shared runtime --
   as a readable report that can be copied for support.
 * **Open the Data Folder.**
+* **Emergency Removal** (Ctrl+Shift+X) explains the family's removal tool
+  (`tools/QuillRemovalTool.ps1`, `docs/emergency-removal.md`) in a read-only
+  box, then offers Run the Tool, Read the Guide and Close. QuillVille ships an
+  Authenticode-signed copy in its own `tools` folder (the site's signed copy,
+  `docs/site/tools/`, kept current by `scripts/sign_removal_tool.py check`).
+  Run the Tool asks Windows whether that copy is signed by the family's
+  publisher, refuses it in one sentence otherwise (a Dev build may run an
+  unsigned copy), starts it as `powershell.exe -NoProfile -ExecutionPolicy
+  RemoteSigned -File <copy>` in a console of its own through
+  `safe_subprocess.start_console_safely`, and exits, because the tool may
+  remove QuillVille. Check the Family's intro points to it.
 
 ## 11. Network
 

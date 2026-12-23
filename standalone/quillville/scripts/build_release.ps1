@@ -126,11 +126,30 @@ if (-not (Test-Path (Join-Path $appDir "pythonw.exe"))) {
     throw "Portable build did not stage the genuine pythonw.exe interpreter."
 }
 
+# -- the Emergency Removal Tool (Tools > Emergency Removal) -------------------
+# QuillVille ships the family's removal tool beside its program, as
+# tools\QuillRemovalTool.ps1, and refuses to start a copy that is not signed by
+# the family (quill\core\quillville\removal_tool.py). The copy staged is the
+# Authenticode-signed one the site serves (docs\site\tools\), so every build
+# carries a signed tool -- a Beta, which is never code-signed, included. The
+# drift check first: a site copy older than tools\QuillRemovalTool.ps1 fails
+# the build rather than shipping yesterday's tool
+# (scripts\sign_removal_tool.py; python scripts\sign_removal_tool.py sign
+# refreshes it).
+& $Python (Join-Path $QuillRepo "scripts\sign_removal_tool.py") check
+if ($LASTEXITCODE -ne 0) { throw "The signed Emergency Removal Tool on the site is stale; run scripts\sign_removal_tool.py sign." }
+$removalTool = Join-Path $appDir "tools\QuillRemovalTool.ps1"
+New-Item -ItemType Directory -Force (Split-Path -Parent $removalTool) | Out-Null
+Copy-Item -LiteralPath (Join-Path $QuillRepo "docs\site\tools\QuillRemovalTool.ps1") -Destination $removalTool -Force
+
 # -- code signing (payload) ---------------------------------------------------
 # Sign every exe/dll in the shared runtime and the portable app BEFORE they are
 # zipped or embedded in the installer. Opt-in via -Sign / QUILL_SIGN; else no-op.
+# The removal tool is named on its own (a directory walk signs only *.exe and
+# *.dll): with -Sign it is signed again here, with a fresh timestamp; without
+# it, it keeps the site copy's signature.
 $signer = Join-Path $QuillRepo "scripts\code_signing.py"
-& $Python $signer sign-build $sharedRuntimeDist $appDir --label "quillville payload"
+& $Python $signer sign-build $sharedRuntimeDist $appDir $removalTool --label "quillville payload"
 if ($LASTEXITCODE -ne 0) { throw "Code signing (payload) failed." }
 
 # Give the portable copy its own version (quill.core.app_version): the

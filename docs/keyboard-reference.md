@@ -797,6 +797,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+T | Install as Portable | `quillville.app_install_portable` |
 | Ctrl+Shift+U | Update All | `quillville.update_all` |
 | Ctrl+Shift+W | Start QuillVille with Windows | `quillville.start_with_windows` |
+| Ctrl+Shift+X | Emergency Removal... | `quillville.emergency_removal` |
 | Ctrl+Shift+Y | Put New Apps on Beta | `quillville.default_beta` |
 | Ctrl+U | Update | `quillville.app_update` |
 | Ctrl+W | Minimize to Tray | `quillville.to_tray` |

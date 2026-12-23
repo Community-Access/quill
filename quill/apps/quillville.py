@@ -19,6 +19,7 @@ strict-typed). The window is this frame and its mixins:
 * :mod:`quill.apps.quillville_actions` -- open, install, update, repair,
   uninstall and Update All, on the task manager;
 * :mod:`quill.apps.quillville_tools` -- the family tools and the options;
+* :mod:`quill.apps.quillville_removal` -- Tools > Emergency Removal;
 * :mod:`quill.apps.quillville_menus` -- the menu bar, context menu and tray menu;
 * :mod:`quill.apps.quillville_app_commands` -- Install as..., one app's release
   channel, its folder and its download link;
@@ -46,6 +47,7 @@ from quill.apps.quillville_menus import build_menu_bar, build_tray_menu
 from quill.apps.quillville_messages import QuillVilleMessagesMixin
 from quill.apps.quillville_model import Filter, QuillVilleServices
 from quill.apps.quillville_refresh import QuillVilleRefreshMixin
+from quill.apps.quillville_removal import QuillVilleRemovalMixin
 from quill.apps.quillville_status import QuillVilleStatusMixin
 from quill.apps.quillville_tools import QuillVilleToolsMixin
 from quill.apps.quillville_view import QuillVilleViewMixin
@@ -76,6 +78,7 @@ class QuillVilleFrame(
     QuillVilleActionsMixin,
     QuillVilleAppCommandsMixin,
     QuillVilleToolsMixin,
+    QuillVilleRemovalMixin,
     QuillVilleMessagesMixin,
     QuillVilleWelcomeMixin,
 ):

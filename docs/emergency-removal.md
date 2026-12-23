@@ -29,11 +29,53 @@ this tool.
 
 ## How to run it
 
-1. Download `QuillRemovalTool.ps1` from the `tools` folder of the
-   [QUILL repository](https://github.com/Community-Access/quill/tree/main/tools)
-   and save it, for example in your Downloads folder.
-2. Open File Explorer and find the file. Open its context menu (the
-   Applications key, or Shift+F10) and choose **Run with PowerShell**.
+### From QuillVille
+
+If QuillVille still opens, this is the easiest way. QuillVille carries a
+signed copy of the tool.
+
+1. In QuillVille, open the **Tools** menu and choose **Emergency Removal**
+   (**Ctrl+Shift+X**).
+2. A window explains what the tool does and when to use it. Read it with the
+   arrow keys.
+3. Choose **Run the Tool**. QuillVille checks that its copy of the tool is
+   signed by the QUILL family, starts the tool in a PowerShell window of its
+   own, and closes, because the tool can remove QuillVille too. If the copy is
+   not signed by the family, QuillVille says so and does not start it.
+
+**Read the Guide** in the same window opens this guide. **Close** changes
+nothing.
+
+### Download it
+
+If QuillVille is broken or already gone, download the tool from the QUILL
+website instead. Use the signed copy:
+
+- [Download QuillRemovalTool.ps1](https://www.quillforall.org/tools/QuillRemovalTool.ps1)
+  (the signed copy)
+- Its SHA-256:
+  `24c1a8191e3e203e15e63ca27a1153fdba891c3b73fff4bd0a4d4a46bd246301`
+  ([QuillRemovalTool.ps1.sha256](https://www.quillforall.org/tools/QuillRemovalTool.ps1.sha256))
+
+To check that the file is the family's own, before you run it:
+
+1. In File Explorer, open the file's context menu (the Applications key, or
+   Shift+F10) and choose **Properties**.
+2. Go to the **Digital Signatures** tab. The list of signatures should name
+   **Jeffrey Bishop**. Choose it and then **Details**. Windows should say "This
+   digital signature is OK."
+
+If there is no Digital Signatures tab, or the signer is anyone else, do not
+run the file: download it again from the link above.
+
+You can also compare the SHA-256. In PowerShell, in the folder you saved the
+file in, type `Get-FileHash QuillRemovalTool.ps1` and press Enter. The Hash it
+shows must match the one above (capital and small letters do not matter).
+
+### Run the downloaded copy
+
+1. Open File Explorer and find the file. Open its context menu and choose
+   **Run with PowerShell**.
 
 If Run with PowerShell is not in the menu, or the window closes at once, run
 the tool from a command prompt instead:
@@ -43,12 +85,21 @@ the tool from a command prompt instead:
 3. Type this command and press Enter:
 
    ```
-   powershell -ExecutionPolicy Bypass -File QuillRemovalTool.ps1
+   powershell -ExecutionPolicy RemoteSigned -File QuillRemovalTool.ps1
    ```
 
-Why `-ExecutionPolicy Bypass`: by default Windows does not run PowerShell
-scripts downloaded from the internet. This option lets this one script run,
-this one time. It does not change any setting on your computer.
+Why `-ExecutionPolicy RemoteSigned`: by default Windows may not run
+PowerShell scripts at all. RemoteSigned runs a script from the internet only
+when it is signed, and the copy from the QUILL website is. This option applies
+to this one run and does not change any setting on your computer.
+
+Because the file came from the internet, PowerShell may ask once whether to
+run software from this publisher, naming Jeffrey Bishop. Type `R` (Run once)
+and press Enter. `A` (Always run) also works, and means PowerShell will not ask
+about this publisher again.
+
+If your computer's administrator has chosen a stricter policy, PowerShell may
+refuse the script whatever you type. Ask whoever manages your computer.
 
 The tool works in Windows PowerShell 5.1, which every Windows 10 and 11
 computer has, and in PowerShell 7. It needs no internet connection and
@@ -205,8 +256,8 @@ final report lists what was skipped.
 Some antivirus programs warn about any PowerShell script that deletes files
 and registry entries, especially one downloaded from the internet. This tool
 does exactly that, so a warning is possible. The tool does not connect to the
-internet, does not download anything and installs nothing. Its source is the
-plain text file you downloaded, and you can read it in Notepad or any editor
+internet, does not download anything and installs nothing. It is signed by the
+QUILL family, and its source is the plain text file you downloaded, and you can read it in Notepad or any editor
 before you run it. If your antivirus blocks it, you can allow it for this one
 run, or ask whoever manages your computer.
 
