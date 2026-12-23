@@ -23,6 +23,10 @@ WEATHER_KEYMAPS: dict[str, str] = {
     "weather.quick": "Ctrl+Shift+Q",
     "weather.alerts": "Ctrl+Shift+Alt+A",
     "weather.add_location": "Ctrl+Alt+Shift+L",
+    # Browse Weather Alerts... (the alert browser) had no key and no letter
+    # (2026-12-22). B for Browse, beside Active Alerts' Ctrl+Shift+Alt+A; free
+    # on this bar (Ctrl+Alt+B is background checks, Ctrl+Shift+B the Brief).
+    "weather.alert_browser": "Ctrl+Alt+Shift+B",
     # Settings on Ctrl+, -- the key that opens settings in every app in the
     # family (qc.md X-01). It was Ctrl+Alt+Shift+F until 2026-12-01. Free on
     # this bar, and only Quill Weather builds the Weather menu now.

@@ -327,8 +327,8 @@ class UpdatesMixin(QuietMomentMixin):
         """Help > What's New: the changelog in the browser (:mod:`quill.ui.whats_new`).
 
         Registered here, beside Release Channel, so the command, its menu row
-        and its binding are one place. Keyless, as in QUILL Lite -- keymap.py's
-        help.whats_new says why -- so Alt+H, W is the route.
+        and its binding are one place. The QUILL key, then W (keymap.py's
+        help.whats_new says why); keyless in QUILL Lite, where Alt+H, W is the route.
         """
         from quill.core.i18n import _
 

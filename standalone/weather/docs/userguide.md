@@ -162,7 +162,8 @@ opens each.
 
 ## Browse Weather Alerts
 
-Choose **Browse Weather Alerts...** from the Weather menu or Command Palette.
+Press **Ctrl+Alt+Shift+B**, or choose **Browse Weather Alerts...** from the
+Weather menu (Alt+A, then B) or Command Palette.
 Select all National Weather Service areas, a U.S. state or territory, Canada,
 a MeteoAlarm country, Norway, or **Search for a place**. Place search accepts a
 city, postal code, address, named place, forecast zone, or coordinates. If

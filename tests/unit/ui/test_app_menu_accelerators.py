@@ -99,6 +99,49 @@ APP_MENU_FILES = (
     "lite_shell_menu.py",
 )
 
+_UI_DIR = _APPS_DIR.parent / "ui"
+
+#: Menu-bar modules under quill/ui that build an app's bar or a window's own
+#: bar. Until 2026-12-22 only quill/apps was scanned, so Quill Weather's whole
+#: Weather menu (built by the WeatherMixin in main_frame_weather.py) was
+#: outside every gate, and "Browse Weather Alerts..." shipped with neither a
+#: key nor a letter. The coverage test below holds this list complete; the
+#: editor's own main_frame.py stays out, as the module docstring says.
+UI_MENU_FILES = (
+    "audio_studio/studio_ai_host.py",
+    "hosted_ai_app_adapter.py",
+    "lineups/menus.py",
+    "main_frame_github_menu.py",
+    "main_frame_menu.py",
+    "main_frame_weather.py",
+    "podcasts/cast_ai_host.py",
+    "podcasts/now_playing_peer.py",
+    "podcasts/peer_window.py",
+    "radio/browse_tree_dialog.py",
+    "radio/download_queue_dialog.py",
+    "radio/favorites_manager_dialog.py",
+    "radio/local_media_window_menu.py",
+    "radio/now_playing_dialog.py",
+    "radio/player_panel.py",
+    "radio/radio_ai_host.py",
+    "radio/recordings_manager_dialog.py",
+    "radio/schedule_recording_dialog.py",
+    "radio/song_history_dialog.py",
+    "radio/station_browser_dialog.py",
+    "radio/surface_app_menu.py",
+    "radio/youtube_comments_ui.py",
+    "tutorials_window.py",
+    "weather/weather_center_dialog.py",
+    "window_menu.py",
+)
+
+#: Keyless rows the widened scan found and that are not fixed yet, as
+#: (module, label). Shrink this, never grow it. Quill Radio's Browse window
+#: offers Arrange Stations... from its own small bar; every short chord near it
+#: is taken in Radio, so it is reached by Alt, B, A and from the tree's
+#: context menu until it is given a key.
+_KNOWN_KEYLESS = frozenset({("radio/browse_tree_dialog.py", "&Arrange Stations...")})
+
 _APPEND_KINDS = ("Append", "AppendCheckItem", "AppendRadioItem")
 
 
@@ -168,6 +211,41 @@ def test_every_bar_item_advertises_a_key(name: str) -> None:
     assert not findings, f"{name}: menu-bar items with no keyboard route:\n  " + "\n  ".join(
         f"line {line}: {label!r}" for line, label in findings
     )
+
+
+@pytest.mark.parametrize("name", UI_MENU_FILES)
+def test_every_ui_bar_item_advertises_a_key(name: str) -> None:
+    findings = [
+        (line, label)
+        for line, label in _keyless_bar_items(_UI_DIR / name)
+        if (name, label) not in _KNOWN_KEYLESS
+    ]
+    assert not findings, f"quill/ui/{name}: menu-bar items with no keyboard route:\n  " + (
+        "\n  ".join(f"line {line}: {label!r}" for line, label in findings)
+    )
+
+
+def test_the_known_keyless_list_only_names_live_rows() -> None:
+    """A fixed row leaves the list, so the list cannot hide a new one."""
+    stale = [
+        (name, label)
+        for name, label in sorted(_KNOWN_KEYLESS)
+        if label not in {found for _line, found in _keyless_bar_items(_UI_DIR / name)}
+    ]
+    assert not stale, f"fixed rows still listed in _KNOWN_KEYLESS: {stale}"
+
+
+def test_every_ui_module_with_a_menu_bar_is_covered() -> None:
+    """A shared mixin cannot build an app's menu outside this gate."""
+    covered = {str((_UI_DIR / name).resolve()) for name in UI_MENU_FILES}
+    covered.add(str((_UI_DIR / "main_frame.py").resolve()))  # the editor: out of scope
+    missing = []
+    for path in _UI_DIR.rglob("*.py"):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if any(f"{bar}.Append(" in text for bar in ("menu_bar", "menubar", "mb")):
+            if str(path.resolve()) not in covered:
+                missing.append(path.relative_to(_UI_DIR).as_posix())
+    assert not missing, f"quill/ui modules with a menu bar not covered by this gate: {missing}"
 
 
 def test_every_app_with_a_menu_bar_is_covered() -> None:

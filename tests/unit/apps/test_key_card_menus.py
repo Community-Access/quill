@@ -54,7 +54,10 @@ def _key_card_item(frame: Any) -> Any:
     found = [
         item
         for item in rows
-        if item.GetItemLabelText().replace("...", "").strip().lower() == "key card"
+        # QUILL Cast's row is "Quick Key Card": every letter of "Key Card" is
+        # another row's on its Help menu (wv.md Q18, podcasts_menu.py).
+        if item.GetItemLabelText().replace("...", "").strip().lower()
+        in ("key card", "quick key card")
     ]
     assert len(found) == 1, [item.GetItemLabel() for item in rows]
     return found[0]
