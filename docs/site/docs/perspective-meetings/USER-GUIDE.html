@@ -342,6 +342,25 @@ then copy the <code>data</code> folder from your old portable folder
 into it. Keep the old folder until you have checked that everything is
 there; the <code>data</code> folder holds private links and is not
 encrypted.</p>
+<h3 id="check-for-updates">Check for updates</h3>
+<p>Choose <strong>Help &gt; Check for Updates</strong>, then
+<strong>Check now</strong>. The app reads the Perspective Meetings
+release list on the QUILL website and tells you either that a newer
+version is available, with its release notes, or that you have the
+newest one. It checks only when you ask.</p>
+<p>When a newer version is available, <strong>Open release page</strong>
+shows it on GitHub, and <strong>Download</strong> saves the installer
+(or, for the portable edition, the new ZIP) in your Downloads folder.
+The list is signed, and the app checks that the file it downloaded is
+exactly the one the list describes before it says it is ready; then
+<strong>Show in folder</strong> takes you to it. Nothing installs
+itself: close Perspective Meetings and open the file when you are ready,
+as described in <a href="#upgrade-from-an-earlier-version">Upgrade from
+an earlier version</a>.</p>
+<p>Versions 2.0.0 and the first 2.1.0 download could not check for
+updates; their Check for Updates dialog says updates are not configured.
+Watch the project releases page or QuillVille for news of a new
+version.</p>
 <h3 id="run-from-source">Run from source</h3>
 <p>To run from source, you need a Windows computer, a checkout of this
 repository, Python 3.10 or later and internet access to install the
@@ -477,13 +496,12 @@ window and control context when available. Use arrow keys to read, Tab
 to reach Close, and Escape to return to the previous control without
 saving or discarding your input. Help &gt; User Guide opens a short
 in-app guide; Help &gt; What's New summarizes the application. Help &gt;
-Check for Updates opens a manual signed-metadata checker; this build has
-no production update feed or trust configuration, and the checker does
-not compare installed versions or download or install updates. Help &gt;
-Open Project Releases Page asks to open the project's releases website
-instead. The detailed guide is this file. Native Windows file dialogs
-and message boxes are owned by the system, so app-specific F1 help is
-not guaranteed inside them.</p>
+Check for Updates tells you whether a newer version is available; see <a
+href="#check-for-updates">Check for updates</a>. Help &gt; Open Project
+Releases Page asks to open the project's releases website instead. The
+detailed guide is this file. Native Windows file dialogs and message
+boxes are owned by the system, so app-specific F1 help is not guaranteed
+inside them.</p>
 <h2 id="save-and-organize-meetings">Save and organize meetings</h2>
 <ol type="1">
 <li>Press Ctrl+N or choose File &gt; New Meeting.</li>
@@ -931,8 +949,10 @@ them</h3>
 Arrowing through a choice previews it; the first time, the app says to
 press Enter or Tab to apply it, or Escape to keep the current value. The
 choice applies when you press Enter, when you Tab or click away, or when
-you pick it from the open drop-down. Press Escape to restore the
-previous value. Nothing reloads while you are still arrowing.</p>
+you pick it from the open drop-down. Press Escape, or go straight to
+Close, to restore the previous value; the same is true of the choices in
+Folder Sync and Sync Conflicts. Nothing reloads while you are still
+arrowing.</p>
 <h3 id="read-an-event">Read an event</h3>
 <p>Arrowing through <strong>Events</strong> only selects; it never opens
 anything. Press Enter (or choose <strong>Open details</strong>) to show
@@ -1010,12 +1030,10 @@ calendar events and reminders but not meetings. Calendar backups can
 include complete links and passcodes. Time-zone conversion, monthly or
 indefinite recurrence and local-calendar invitations are not
 supported.</p>
-<p>Help &gt; Privacy Policy and the About dialog offer the supplied <a
-href="https://jeffbishop.com/perspective-meetings/privacy-policy.html">Privacy
-Policy link</a>; the app asks before opening it in a browser.
-Availability of that page is not verified by the application. The
-supplied URL returned HTTP 404 when checked on 19 December 2026; publish
-the policy before relying on that link.</p>
+<p>The <a href="PRIVACY.html">privacy statement</a> is installed with
+the app. Help &gt; Privacy Policy and the About dialog open its <a
+href="https://quillforall.org/docs/perspective-meetings/PRIVACY.html">online
+copy</a>; the app asks before opening it in a browser.</p>
 <p>Connection credentials, synchronization journals and cached data from
 older builds are not removed or revoked by this change. Some older
 cached data, including meeting links, may be stored unencrypted. Use the
@@ -1489,6 +1507,10 @@ currently available as preferences.</p>
 <td>Open command palette</td>
 </tr>
 <tr>
+<td>Ctrl+Comma</td>
+<td>Open Preferences</td>
+</tr>
+<tr>
 <td>Ctrl+Alt+F2</td>
 <td>Get Help from Support</td>
 </tr>
@@ -1556,8 +1578,8 @@ makes it the default</td>
 </tr>
 </tbody>
 </table>
-<p>The releases-page command does not download, verify or install an
-update.</p>
+<p>F1 always gives help for the control you are on; Help &gt; User Guide
+opens the short in-app guide.</p>
 <h2 id="privacy-and-troubleshooting">Privacy and troubleshooting</h2>
 <ul>
 <li>Local diagnostic logs record operation names, outcomes, timings,
