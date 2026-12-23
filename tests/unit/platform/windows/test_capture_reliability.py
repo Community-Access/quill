@@ -468,9 +468,14 @@ def test_a_stalled_callback_is_spoken_once_and_counted(fake_sd, monkeypatch, tmp
     mic.begin_segment(tmp_path / "mic.wav")
     assert mic.open() == ""
     stream = sd.streams[-1]
-    for _stall in range(2):
+    for stall in (1, 2):
         stream.feed(tone(960, channels=1), 960)
-        time.sleep(1.0)  # active, but no callback for a second
+        # Active, but no callback until the device loop has counted the stall.
+        # Wait for the count rather than a fixed second: a busy CI runner can
+        # starve the loop's thread past any fixed sleep (seen 2026-12-23).
+        deadline = time.monotonic() + 10.0
+        while mic.glitches.counts["stall"] < stall and time.monotonic() < deadline:
+            time.sleep(0.05)
         stream.feed(tone(960, channels=1), 960)
         time.sleep(0.1)
     mic.close()
