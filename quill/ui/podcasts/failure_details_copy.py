@@ -50,9 +50,7 @@ def cast_version() -> str:
 
         return installed_version("cast")
     except Exception:  # noqa: BLE001 - a version is a courtesy, never a failure
-        from quill.apps.podcasts_menu import APP_BUILD, APP_VERSION
-
-        return f"{APP_VERSION}+{APP_BUILD}" if APP_BUILD else APP_VERSION
+        return ""
 
 
 def facts_for_download(show: Any, episode: Any, item: Any) -> FailureFacts:

@@ -386,16 +386,19 @@ Rebuild it (standalone\runtime\build_runtime.ps1), or drop -SkipSharedRuntime.
 function Assert-QuillSiblingVersions {
     <#
     .SYNOPSIS
-    Fail the build if any app's version is ahead of its published release
-    without being released by this build (GATE-SIBVER).
+    Fail the build if any app's code is behind its published release, or an
+    app this build releases is not newer than its own (GATE-SIBVER).
 
     .DESCRIPTION
-    The shared runtime carries every app's version constant, so a Radio build
-    froze a QUILL Lite that said 1.1.0 before 1.1.0 existed (2026-09-29): on
-    every machine that got it, Lite's About read 1.1.0 and Check for Updates
-    never offered the real release. scripts\check_sibling_versions.py compares
-    each app's source version with the newest published tag; -Releasing names
-    the app(s) this build ships. -SkipPublishedCheck is for dev builds only.
+    The shared runtime carries every app's code, so a checkout behind a
+    published release would hand that app's users older code than they have.
+    A sibling AHEAD of its release no longer fails (2026-12-23): it used to,
+    because the runtime's version constant was what every app reported (the
+    QUILL Lite 1.1.0 incident of 2026-09-29), and now each app reports its own
+    installed copy's quill-app-version.ini (quill\core\app_version.py).
+    scripts\check_sibling_versions.py compares each app's source version with
+    the newest published tag; -Releasing names the app(s) this build ships and
+    must each be newer than published. -SkipPublishedCheck is for dev builds only.
     #>
     param(
         [Parameter(Mandatory)][string]$QuillRepo,
@@ -412,7 +415,7 @@ function Assert-QuillSiblingVersions {
     foreach ($app in $Releasing) { $args += @("--releasing", $app) }
     & $Python @args
     if ($LASTEXITCODE -ne 0) {
-        throw "GATE-SIBVER: an app's version is out of step with what is published (see above)."
+        throw "GATE-SIBVER: a version is behind, or not ahead of, what is published (see above)."
     }
 }
 

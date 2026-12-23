@@ -42,7 +42,7 @@ from quill.apps.transcribe_keys import TranscribeKeysMixin
 from quill.apps.transcribe_menus import build_menu_bar, build_tray_menu, start_stop_label
 from quill.apps.transcribe_recent import TranscribeRecentMixin
 from quill.apps.transcribe_review import TranscribeReviewMixin
-from quill.core.app_version import describe_version
+from quill.core.app_version import describe_version, installed_version
 from quill.core.support_message import SUPPORT_EMAIL
 from quill.core.transcribe.settings import TranscribeSettings, load_settings, take_from_inkwell
 from quill.ui.app_shell import AppShellFrame
@@ -163,7 +163,7 @@ class QuillTranscribeFrame(
     # -- menus --------------------------------------------------------------------- #
 
     def _build_menu_bar(self) -> None:
-        build_menu_bar(self, title=_TITLE, version=_VERSION)
+        build_menu_bar(self, title=_TITLE, version=installed_version(_VERSION, build=_BUILD))
         self._windows.register(self.frame, _TITLE)
 
     def _build_tray_menu(self, menu: wx.Menu) -> None:

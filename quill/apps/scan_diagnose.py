@@ -24,6 +24,7 @@ from quill.apps.scan_context import copy_text
 from quill.apps.scan_reading import LOOKED_BLANK_NOTE, BlankPage
 from quill.apps.scan_version import BUILD, VERSION
 from quill.apps.scan_why_not import BUSY, NO_BLANK
+from quill.core.app_version import describe_version
 from quill.core.atomic_io import atomic_output
 from quill.io.scanning import twain
 from quill.io.scanning.acquisition import API, COLOR, DPI, TWAIN_API, PageSource
@@ -213,7 +214,7 @@ class ScanBlankDiagnosis:
                 skipped=skipped,
                 source=source,
                 engine=engine_label(target.engine),
-                app_version=f"{VERSION} (build {BUILD})",
+                app_version=describe_version(VERSION, build=BUILD),
                 read=record.reading is not None,
             )
 

@@ -286,7 +286,7 @@ if ($siblings) {
     $code = Invoke-Logged "02-sibling-versions.log" $Python $checkArgs
     if ($code -ne 0) {
         Record "Sibling version check" "FAILED" $t "02-sibling-versions.log"
-        Say "  FAILED. See logs\02-sibling-versions.log. A sibling would ship an unreleased version number."
+        Say "  FAILED. See logs\02-sibling-versions.log. An app is behind its release, or one being released is not new."
         if (-not $KeepGoing) { exit 1 }
     } else {
         Record "Sibling version check" "ok" $t "02-sibling-versions.log"

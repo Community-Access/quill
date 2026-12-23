@@ -13,10 +13,11 @@ import argparse
 import sys
 from datetime import UTC
 
-from quill.apps.social import __title__, __version__, paths
+from quill.apps.social import __build__, __title__, __version__, paths
 from quill.apps.social.adapters.registry import adapter_for
 from quill.apps.social.db import SocialStore
 from quill.apps.social.services.thread_splitter import split_thread
+from quill.core.app_version import installed_version
 
 
 def _store() -> SocialStore:
@@ -75,11 +76,16 @@ def _fmt(ms: int) -> str:
     return datetime.fromtimestamp(ms / 1000, tz=UTC).strftime("%Y-%m-%d %H:%M")
 
 
+def _version() -> str:
+    """This copy's own version (quill.core.app_version), not the runtime's constant."""
+    return installed_version(__version__, build=__build__)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="quill-social-cli", description=f"{__title__} {__version__} (headless)"
+        prog="quill-social-cli", description=f"{__title__} {_version()} (headless)"
     )
-    p.add_argument("--version", action="version", version=f"{__title__} {__version__}")
+    p.add_argument("--version", action="version", version=f"{__title__} {_version()}")
     sub = p.add_subparsers(dest="command", required=True)
 
     sub.add_parser("accounts", help="list connected accounts").set_defaults(func=cmd_accounts)

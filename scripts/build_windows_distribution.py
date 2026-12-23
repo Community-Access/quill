@@ -563,6 +563,11 @@ def build_windows_distribution(
         encoding="utf-8",
     )
 
+    # quill-app-version.ini beside quill.exe: the installer copies the whole
+    # portable folder into {app}, so one file serves both editions
+    # (quill.core.app_version; every family installer writes one).
+    write_app_version_marker(portable_dir, identity)
+
     manifest_path = portable_dir / "manifest.json"
     manifest = {
         "project": "quill",
@@ -839,6 +844,29 @@ def _self_run_sitecustomize_source() -> str:
     take the no-op path and behave normally.
     """
     return _SELF_RUN_SITECUSTOMIZE
+
+
+def app_version_marker_text(identity: BuildIdentity) -> str:
+    """The ``quill-app-version.ini`` QUILL ships, in the family's format.
+
+    ``[app] version=`` is the release's version (``1.0.0``, or ``1.0.0-beta.2``
+    for a pre-release channel) and ``version_build=`` repeats it with the build
+    (``1.0.0+2``), as every installer in ``standalone/`` writes it; build 0
+    leaves the key bare, which ``quill.core.app_version.read_marker`` reads as
+    build 0.
+    """
+    version = identity.base_version
+    if identity.channel in {"alpha", "beta", "rc"} and identity.prerelease_number:
+        version = f"{version}-{identity.channel}.{identity.prerelease_number}"
+    built = f"{version}+{identity.release_build}" if identity.release_build else version
+    return f"[app]\r\nversion={version}\r\nversion_build={built}\r\n"
+
+
+def write_app_version_marker(portable_dir: Path, identity: BuildIdentity) -> Path:
+    """Write :func:`app_version_marker_text` into *portable_dir*; returns the path."""
+    marker = portable_dir / "quill-app-version.ini"
+    marker.write_bytes(app_version_marker_text(identity).encode("ascii"))
+    return marker
 
 
 def _render_readme(

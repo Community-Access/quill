@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from quill.core.lite import APP_NAME, APP_VERSION
+from quill.core.app_version import installed_version
+from quill.core.lite import APP_BUILD, APP_NAME, APP_VERSION
 from quill.ui.richedit_editing import PLAIN, RICH
 
 __all__ = ["USAGE", "parse_args"]
@@ -42,7 +43,9 @@ def parse_args(argv: list[str]) -> tuple[list[Path], str | None, bool, bool, boo
     return paths, mode, check, new_instance, scribe
 
 
-USAGE = f"""{APP_NAME} {APP_VERSION} -- a notepad-scale editor built for screen readers.
+_SHOWN = installed_version(APP_VERSION, build=APP_BUILD)  # this copy's, not the runtime's
+
+USAGE = f"""{APP_NAME} {_SHOWN} -- a notepad-scale editor built for screen readers.
 
   quill-lite [--rich | --plain] [file ...]
   quill-lite --scribe file ...

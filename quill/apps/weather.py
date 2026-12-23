@@ -48,7 +48,7 @@ _REPO = "Community-Access/quill"
 #: Single-instance slot -- distinct from QUILL (""), Radio, and Cast so the
 #: sibling apps sharing one data dir never block each other (#1152).
 _IPC_SLOT = "weather"
-http_client.set_product_identity(_TITLE, _VERSION)
+http_client.set_product_identity(_TITLE, installed_version(_VERSION, build=_BUILD))
 
 #: Quill Weather's switchable areas (Options > Customize Features...), turned off
 #: by omitting their Weather-menu items on the next launch. Uses the same shared
@@ -260,7 +260,8 @@ class WeatherAppFrame(
         # The family's one way to a person, and its news (qv.md, Q-N2), as everywhere.
         from quill.ui.support_menu import append_get_help_item
 
-        who = {"source_app": _TITLE, "app_version": _VERSION, "app_key": "weather"}
+        version = installed_version(_VERSION, build=_BUILD)
+        who = {"source_app": _TITLE, "app_version": version, "app_key": "weather"}
         append_get_help_item(self, help_menu, wx, **who)
         help_menu.Append(about_id, "&About Quill Weather\tCtrl+Alt+A")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._show_about(), id=about_id)

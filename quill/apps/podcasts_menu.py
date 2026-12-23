@@ -24,7 +24,7 @@ from quill.apps.podcasts_menu_tools import (
 )
 from quill.apps.podcasts_menu_transcript import CastTranscriptMenuMixin
 from quill.apps.podcasts_scribe import CastScribeMixin
-from quill.core import http_client
+from quill.core import app_version, http_client
 from quill.ui.key_card import open_shell_key_card
 from quill.ui.menu_lifetime import rebuilt_menu_bar
 from quill.ui.whats_new import append_whats_new_item
@@ -39,7 +39,9 @@ APP_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 APP_REPO = "Community-Access/quill"
 # Every feed, episode and directory request names QUILL Cast and its release
 # (check.md bug 1), the way Quill Radio and Quill Weather already do.
-http_client.set_product_identity(APP_TITLE, APP_VERSION)
+http_client.set_product_identity(
+    APP_TITLE, app_version.installed_version(APP_VERSION, build=APP_BUILD)
+)
 
 _TITLE = APP_TITLE
 _VERSION = APP_VERSION
@@ -325,7 +327,10 @@ class CastMenuBarMixin(
         help_menu.Append(bug_id, "Get Help from &Support...\tCtrl+Alt+F2")
         self.frame.Bind(
             wx.EVT_MENU,
-            lambda _e: self.report_app_bug(source_app="QUILL Cast", app_version=_VERSION),
+            lambda _e: self.report_app_bug(
+                source_app="QUILL Cast",
+                app_version=app_version.installed_version(_VERSION, build=_BUILD),
+            ),
             id=bug_id,
         )
         # Undo, Recent Problems, Activity and Notifications: shared surfaces over

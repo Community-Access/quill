@@ -1933,6 +1933,13 @@ launchers have it compiled in
 (<code>build_native_launcher.py:57-59</code>). Add
 <code>runtime-beta</code>. Dev slots do not self-heal; they say
 “Reinstall the Dev build” (open question 1).</li>
+<li><strong>Superseded 2026-12-23:</strong> each app now reports its own
+installed copy’s <code>quill-app-version.ini</code>
+(<code>quill/core/app_version.py</code>), so no channel refuses a
+sibling ahead of its release and P7 only reports it; GATE-SIBVER keeps
+the “behind” and “release must be new” rules
+(<code>docs/release/RELEASE.md</code>, “Each app reports its own
+copy”).</li>
 <li><strong>GATE-SIBVER becomes channel-aware.</strong> Inside the
 Stable slot, the existing strict rule stands
 (<code>check_sibling_versions.py</code>). Inside Beta and Dev slots, a

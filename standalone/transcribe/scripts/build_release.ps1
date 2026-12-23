@@ -56,7 +56,10 @@ $build, $fileVersion = Resolve-QuillReleaseBuild -QuillRepo $QuillRepo -Python $
 # Beta and Dev builds are never code-signed (scripts\code_signing.py build-decision).
 $null = Resolve-QuillSigning -QuillRepo $QuillRepo -Python $Python -Version $version -Dev:([bool]$DevVersion)
 
-# GATE-SIBVER: no sibling in the runtime this ships may be ahead of its release.
+# GATE-SIBVER: no app's source may be behind its published release (the runtime
+# carries every app's code), and the app released here must be newer than its
+# own. A sibling ahead is fine: each app reports its own copy's
+# quill-app-version.ini (quill\core\app_version.py), not the runtime's constant.
 Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Releasing @("transcribe") -Skip:$SkipPublishedCheck
 
 # The app's own version constant must be the version being built.

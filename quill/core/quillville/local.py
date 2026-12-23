@@ -453,7 +453,8 @@ def _resolve(
     entry = _match_entry(app, all_entries)
     if entry is not None and entry.install_location:
         folder = Path(entry.install_location)
-        version = entry.display_version or env.read_version_marker(folder)
+        # The marker first: it carries the build, which DisplayVersion never does.
+        version = env.read_version_marker(folder) or entry.display_version
         return LocalInstall(
             app.key,
             "installed",
