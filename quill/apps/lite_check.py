@@ -21,7 +21,8 @@ import sys
 
 import wx
 
-from quill.core.lite import APP_NAME, APP_VERSION
+from quill.core.app_version import describe_version
+from quill.core.lite import APP_BUILD, APP_NAME, APP_VERSION
 from quill.core.lite.paths import data_dir
 from quill.core.lite.settings import load as load_settings
 from quill.ui.richedit_editing import RICH
@@ -50,7 +51,7 @@ def run_check() -> int:
     surface = create_richedit_document(wx, frame, wx.TE_MULTILINE, RICH)
     editor = surface.quill_richedit
     lines = [
-        f"{APP_NAME} {APP_VERSION}",
+        f"{APP_NAME} {describe_version(APP_VERSION, build=APP_BUILD)}",
         f"frozen: {getattr(sys, 'frozen', False)}",
         f"python: {sys.version.split()[0]}",
         f"wxPython: {wx.version()}",

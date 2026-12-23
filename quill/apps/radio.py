@@ -48,7 +48,9 @@ _MATCH_EDITION = False
 #: Shared components this app requires, for the component-refcount registry
 #: (ffmpeg for recording; mpv/libmpv is the playback engine).
 REQUIRED_COMPONENTS: tuple[str, ...] = ("ffmpeg", "mpv")
-http_client.set_product_identity(_TITLE, _VERSION)  # radio User-Agent identity (#6)
+http_client.set_product_identity(
+    _TITLE, installed_version(_VERSION, build=_BUILD)
+)  # radio User-Agent identity (#6)
 
 #: RadioHistory.close_action's Preferences combo box (see also
 #: RadioCloseConfirmDialog, which writes this same field via "Don't ask me

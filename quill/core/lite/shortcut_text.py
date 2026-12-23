@@ -8,7 +8,8 @@ gate hides (Open QUILL Studio, before Studio ships) is not listed either.
 
 from __future__ import annotations
 
-from quill.core.lite import APP_NAME, APP_VERSION
+from quill.core.app_version import installed_version
+from quill.core.lite import APP_BUILD, APP_NAME, APP_VERSION
 from quill.core.lite.command_areas import visible_commands
 from quill.core.lite.commands import SUBMENU_SEP, _plain, split_menu
 
@@ -28,7 +29,8 @@ def shortcut_text(keymap: dict[str, str] | None = None) -> str:
     switches (built per window, from however many are open) and the heading
     ladder, which is the one fact about rich mode that saves a support email.
     """
-    lines = [f"{APP_NAME} {APP_VERSION} keyboard shortcuts", ""]
+    version = installed_version(APP_VERSION, build=APP_BUILD)
+    lines = [f"{APP_NAME} {version} keyboard shortcuts", ""]
     current = ""
     for menu, label, default_key, handler, kind in visible_commands(lambda _area: True):
         key = (keymap or {}).get(handler, default_key)

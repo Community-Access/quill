@@ -94,10 +94,17 @@ _TITLE = "QUILL Studio"
 #: and it must match standalone/studio (pyproject, installers) -- GATE-APPVER.
 _VERSION = "2.0.0"
 _BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
-#: Help > Release Notes opens the notes for the running major.minor
+
+
+def _installed_number() -> str:
+    """This copy's version without its build (``2.0.0``): what its documents are named for."""
+    return installed_version(_VERSION, build=_BUILD).partition("+")[0]
+
+
+#: Help > Release Notes opens the notes for the installed major.minor
 #: (standalone/studio/docs/release-notes-2.0.md for 2.0.0). Derived, because
 #: a hard-coded "release-notes-1.0" kept opening 1.0's notes in 2.0.
-_RELEASE_NOTES = "release-notes-" + ".".join(_VERSION.split(".")[:2])
+_RELEASE_NOTES = "release-notes-" + ".".join(_installed_number().split(".")[:2])
 #: Shared components this app requires, for the component-refcount registry
 #: (ffmpeg for audio processing/export; mpv for the player preview).
 #: mpv was declared "opt-in" while the build has always bundled it and
@@ -1107,7 +1114,12 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             (palette_id, self.open_command_palette),
             *result_items,
             (updates_id, self.check_updates_manual),
-            (bug_id, lambda: self.report_app_bug(source_app=_TITLE, app_version=_VERSION)),
+            (
+                bug_id,
+                lambda: self.report_app_bug(
+                    source_app=_TITLE, app_version=installed_version(_VERSION, build=_BUILD)
+                ),
+            ),
             (log_id, self._view_log),
             (diag_id, self.save_diagnostics_bundle),
             (about_id, self._show_about),
@@ -2507,7 +2519,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
     def _open_studio_doc(self, stem: str) -> None:
         titles = {
             "userguide": f"{_TITLE} User Guide",
-            _RELEASE_NOTES: f"{_TITLE} {_VERSION} Release Notes",
+            _RELEASE_NOTES: f"{_TITLE} {_installed_number()} Release Notes",
             "prd": f"{_TITLE} Product Requirements",
         }
         self.open_app_document(

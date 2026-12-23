@@ -187,7 +187,7 @@ def _sibver():
     return module
 
 
-def test_beta_and_dev_slots_may_carry_a_sibling_ahead_stable_may_not() -> None:
+def test_every_slot_may_carry_a_sibling_ahead_and_none_may_be_behind() -> None:
     sib = _sibver()
     sources = {"quilllite": "1.3.0", "radio": "3.2.0"}
     published = {"quilllite": "1.2.0", "radio": "3.2.0"}
@@ -196,8 +196,8 @@ def test_beta_and_dev_slots_may_carry_a_sibling_ahead_stable_may_not() -> None:
         "is already published. Bump the version in the release commit -- or, to ship the "
         "same version again, its build number."
     ]
-    strict = sib.disagreements(sources, published, set(), channel="stable")
-    assert any(p.startswith("quilllite: source says 1.3.0") for p in strict)
+    # Stable too, since 2026-12-23: each app reports its own copy's ini.
+    assert sib.disagreements(sources, published, set(), channel="stable") == []
     behind = sib.disagreements({"radio": "3.1.0"}, {"radio": "3.2.0"}, set(), channel="dev")
     assert behind and "behind" in behind[0]
 

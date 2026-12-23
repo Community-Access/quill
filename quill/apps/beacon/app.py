@@ -1418,11 +1418,15 @@ class BeaconFrame(
             self.dest_list.SetFocus()
 
     def _on_get_help(self, _e) -> None:
+        from quill.core.app_version import installed_version
         from quill.ui.support_dialog import open_support_message
 
-        open_support_message(self, source_app=_TITLE, app_version=_VERSION)
+        open_support_message(
+            self, source_app=_TITLE, app_version=installed_version(_VERSION, build=_BUILD)
+        )
 
     def _on_about(self, _e) -> None:
+        from quill.core.app_version import describe_version
         from quill.ui.about_notices import show_about_dialog
         from quill.ui.dialog_contract import show_modal_dialog
 
@@ -1430,7 +1434,7 @@ class BeaconFrame(
             self,
             app="beacon",
             app_name=_TITLE,
-            body=f"{_TITLE} {_VERSION} (build {_BUILD})\nSchema v{SCHEMA_VERSION}\n"
+            body=f"{_TITLE} {describe_version(_VERSION, build=_BUILD)}\nSchema v{SCHEMA_VERSION}\n"
             "Find your way back to anything.\n\n"
             "Local-first. No account required. Library: "
             f"{self.data_dir / 'beacons.db'}"

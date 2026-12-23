@@ -1,6 +1,9 @@
 #ifndef ScanVersion
 #define ScanVersion "1.3.0"
 #endif
+#ifndef ScanBuild
+#define ScanBuild "1"
+#endif
 #ifndef TargetArch
 #define TargetArch "x64"
 #endif
@@ -24,6 +27,11 @@ OutputBaseFilename=QuillScan-Setup-{#ScanVersion}-{#TargetArch}
 UninstallDisplayIcon={app}\QuillScan.exe
 Compression=lzma2
 SolidCompression=yes
+
+[INI]
+; The app's installed version (quill.core.app_version reads it beside the exe).
+Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version"; String: "{#ScanVersion}"
+Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version_build"; String: "{#ScanVersion}+{#ScanBuild}"
 
 [Files]
 Source: "..\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion

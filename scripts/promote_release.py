@@ -20,7 +20,8 @@ the promotion. ``--dry-run`` prints the list and changes nothing.
       an installer carries its programs packed inside it and signing it now
       would make different files from the ones that were tested on Beta.
 * P6  the tag, the feed version and the file names agree
-* P7  nothing this build carries is ahead of that app on the channel
+* P7  which siblings this build carries ahead of their channel: reported, and
+      since 2026-12-23 never blocking (each app reports its own installed copy)
 * P8  the changelog has a section for this version
 * P9  Stable: a screen-reader sign-off sheet, ``docs/qa/signoffs/<app>-<version>.md``,
       saying ``Result: pass`` with a tester, the screen readers and a date

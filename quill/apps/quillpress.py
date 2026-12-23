@@ -504,8 +504,10 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         open_checked(url, self._announce, webbrowser.open)
 
     def show_about(self) -> None:
+        from quill.core.app_version import describe_version
+
         self._show_message_box(
-            f"QuillPress\nVersion {_VERSION} build {_BUILD}",
+            f"QuillPress\nVersion {describe_version(_VERSION, build=_BUILD)}",
             "About QuillPress",
         )
 
