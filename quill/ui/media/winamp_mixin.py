@@ -74,6 +74,17 @@ def _show_drop_down(control: Any) -> None:
 _VOLUME_STEP = 5
 
 
+def _is_read_only_text(control: Any, wx: Any) -> bool:
+    """A text control nothing can be typed into (Now Playing, File Info)."""
+    text_ctrl = getattr(wx, "TextCtrl", None)
+    if text_ctrl is None or not isinstance(control, text_ctrl):
+        return False
+    try:
+        return not control.IsEditable()
+    except Exception:  # noqa: BLE001 - a control that cannot say is treated as typing
+        return False
+
+
 class MediaWinampKeysMixin:
     """Winamp transport keys over the Media Player's track list."""
 
@@ -85,7 +96,14 @@ class MediaWinampKeysMixin:
     # -- dispatch ---------------------------------------------------------
 
     def _winamp_focus_is_text_entry(self) -> bool:
-        """True when a text field has focus, so a letter must not be eaten."""
+        """True when a text field has focus, so a letter must not be eaten.
+
+        A *read-only* field is not one: nothing can be typed there, so a letter
+        is a command. Now Playing and the getting-started line are read-only
+        text, and with them counted as typing, L (Open) and every other Deck
+        letter did nothing from them (owner report, 2026-12-23). Their arrows
+        still move through the text (:meth:`_winamp_focus_takes_arrows`).
+        """
         import wx
 
         try:
@@ -93,6 +111,8 @@ class MediaWinampKeysMixin:
         except Exception:  # noqa: BLE001 - no focus is not a text entry
             return False
         if focused is None:
+            return False
+        if _is_read_only_text(focused, wx):
             return False
         for name in ("TextCtrl", "ComboBox", "SearchCtrl", "SpinCtrl", "Choice"):
             control = getattr(wx, name, None)
@@ -120,6 +140,8 @@ class MediaWinampKeysMixin:
             return False
         if focused is None:
             return False
+        if _is_read_only_text(focused, wx):
+            return True  # the caret still reads the text, letter by letter
         for name in ("TreeCtrl", "TreeListCtrl", "ListCtrl", "Slider", "Notebook"):
             control = getattr(wx, name, None)
             if control is not None and isinstance(focused, control):
@@ -438,18 +460,37 @@ class MediaWinampKeysMixin:
             self._player.previous_chapter()
 
     def _winamp_seek(self, delta_ms: int) -> None:
-        """Arrows: move along the timeline, and say where we landed."""
+        """Arrows: move along the timeline, and say where we landed -- once.
+
+        A held arrow is a burst of nudges, and :class:`SeekCoalescer` answers
+        it as one movement: the newest target reaches the engine a few times a
+        second, repeats in between are dropped rather than queued, the end of
+        the item stops the burst, and the landing is said once the key is let
+        go (owner report, 2026-12-23: holding Right "hung until all the keys
+        were processed").
+        """
         if not self._player.has_media():
             self._announce("Nothing is playing.")
             return
-        length = self._player.length_ms()
-        target = max(0, self._player.playhead_ms() + delta_ms)
-        if length > 0:
-            target = min(length, target)
-        # Said once: the panel's own timestamp is off, because this sentence
-        # (elapsed or remaining, as T chose) is the one the person asked for.
-        self._player.seek_to(target, announce=False)
-        self._announce(self._winamp_position_text())
+        self._winamp_seeker().nudge(delta_ms)
+
+    def _winamp_seeker(self) -> Any:
+        seeker = getattr(self, "_seek_coalescer", None)
+        if seeker is None:
+            from quill.ui.media.seek_coalescer import SeekCoalescer
+
+            player = self._player
+            seeker = SeekCoalescer(
+                position_ms=player.playhead_ms,
+                length_ms=player.length_ms,
+                # Said once, by the settle: the panel's own timestamp is off,
+                # because this sentence (elapsed or remaining, as T chose) is
+                # the one the person asked for.
+                seek=lambda ms: player.seek_to(ms, announce=False),
+                announce=lambda ms: self._announce(self._winamp_position_text(ms)),
+            )
+            self._seek_coalescer = seeker
+        return seeker
 
     def _winamp_volume(self, *, up: bool) -> None:
         step = _VOLUME_STEP if up else -_VOLUME_STEP
@@ -462,17 +503,19 @@ class MediaWinampKeysMixin:
         self._winamp_show_remaining = not self._winamp_show_remaining
         self._announce(self._winamp_position_text())
 
-    def _winamp_position_text(self) -> str:
+    def _winamp_position_text(self, position_ms: int | None = None) -> str:
         """Spoken as words, never as a clock face.
 
         ``1:05:00`` read aloud is a time of day; "1 hour 5 minutes" is a
         duration. Same rule as the chapter list and Cast's own announcements.
+        *position_ms* is a seek's own target, which an engine still catching
+        up may not report yet; without it, the playhead.
         """
         from quill.core.media import format_spoken
 
         if not self._player.has_media():
             return "Nothing is playing."
-        position = self._player.playhead_ms()
+        position = self._player.playhead_ms() if position_ms is None else int(position_ms)
         length = self._player.length_ms()
         if self._winamp_show_remaining and length > 0:
             return f"{format_spoken(max(0, length - position))} remaining"

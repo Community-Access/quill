@@ -85,21 +85,51 @@ def step_for_key(
     return sign * size
 
 
-def bind_up_means_more(slider: Any) -> None:
+#: Home and End on a timeline: the start and the end, in every layout.
+_TIMELINE_ENDS: dict[int, int] = {
+    wx.WXK_HOME: -1,
+    wx.WXK_NUMPAD_HOME: -1,
+    wx.WXK_END: +1,
+    wx.WXK_NUMPAD_END: +1,
+}
+
+
+def timeline_end_step(key_code: int, *, span: int) -> int | None:
+    """Home (to the start) or End (to the end) on a position slider, else None.
+
+    A position is a timeline, not a level: Home is the beginning of the track
+    and End its end, whichever way Up and Down go. With Home following Up,
+    Home on QUILL Player's Position slider went to the *end* of the track
+    (owner report, 2026-12-23).
+    """
+    sign = _TIMELINE_ENDS.get(key_code)
+    if sign is None or span <= 0:
+        return None
+    return sign * span
+
+
+def bind_up_means_more(slider: Any, *, timeline: bool = False) -> None:
     """Make Up, Page Up and Home raise ``slider`` and Down, Page Down and End
-    lower it -- or the other way round, when the family chose the Windows keys."""
+    lower it -- or the other way round, when the family chose the Windows keys.
+
+    *timeline* is for a position slider: Home and End then mean the start and
+    the end (:func:`timeline_end_step`), and only the other four keys follow
+    the layout."""
 
     def on_key(event: Any) -> None:
         if event.ControlDown() or event.ShiftDown() or event.AltDown():
             event.Skip()
             return
-        delta = step_for_key(
-            event.GetKeyCode(),
-            slider.GetLineSize(),
-            slider.GetPageSize(),
-            span=slider.GetMax() - slider.GetMin(),
-            layout=_layout(),
-        )
+        span = slider.GetMax() - slider.GetMin()
+        delta = timeline_end_step(event.GetKeyCode(), span=span) if timeline else None
+        if delta is None:
+            delta = step_for_key(
+                event.GetKeyCode(),
+                slider.GetLineSize(),
+                slider.GetPageSize(),
+                span=span,
+                layout=_layout(),
+            )
         if delta is None:
             event.Skip()
             return

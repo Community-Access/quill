@@ -6,9 +6,54 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
-## 2.0.0
+## 2.0.0 - 2026-12-23
 
-Not yet released. Everything since 1.0.0 is here, newest first.
+The first public release of QUILL Player. Everything since 1.0.0 is here,
+newest first.
+
+### Keyboard polish before release (2026-12-23)
+
+- **Every announcement spoke again.** Rewind, Forward, the arrows and most
+  other keys stopped with an error instead of saying where you were: an
+  unfinished stand-in for the announcement had taken the real one's place.
+  Every key now speaks, and is brailled.
+- **The Winamp letters work from read-only lines.** On Now Playing and the
+  other lines you can read but not type in, **L** opens a file and the other
+  letters do what they do on the Deck. The arrows still move through the
+  text there.
+- **Holding an arrow no longer hangs the window.** Hold **Right** to go a long
+  way: the player moves as you hold and says where you are once, when you let
+  go. At the end of an item it stops at the end instead of piling up seeks.
+- **Home is the start and End is the end** on the position slider, as on the
+  Deck. Before, the position slider followed the volume rule and Home went to
+  the end.
+- **Every seek says where it landed**, once: Rewind, Forward, the arrows, Home
+  and End, and Go to Position.
+- **Playing no longer gets in the way of the keyboard.** The play button is
+  relabelled only when it changes, the position slider does not move under
+  you while you are on it, and the Playlist is not rewritten twice a second.
+- **The window opens small.** Only the Deck, the playback controls and Now
+  Playing are shown. **View > Playlist** (Alt+E) and the new **View > Tabs
+  (Chapters, Bookmarks and Audio)** (Ctrl+Alt+T) bring the rest, and the player
+  remembers what you left showing. Alt+G and Ctrl+Alt+M show the tabs when
+  they need them.
+- **The menus are in the order you need them.** File, View, Play, Bookmarks,
+  Playlist, Sound, AI, Help and Window. The Navigation menu is gone: its
+  chapter and position rows are in Play, its bookmark rows in the new
+  Bookmarks menu, and Go to the Deck and the status bar keys in View. Voice
+  commands, Lyrics and the AI recaps are in **Play > Voice Commands and
+  More**. No key changed; **Ctrl+J** now opens Go to Position, the same
+  window Jump to Time opened.
+- **The keyboard's media keys work.** Play/Pause, Stop, Next and Previous
+  control QUILL Player from any program. **Use the keyboard's media keys**, in
+  Preferences, leaves them to other programs. **Show what is playing in
+  Windows** decides whether the title appears in the Windows media panel and
+  on the lock screen.
+- **Help > Release Channel...** chooses Stable, Beta or Dev updates.
+- **"QUILL Player", everywhere you hear it.** Scribe for Documents' results
+  and Find the Part Where said "Media Player".
+- **Volume boost has no Alt letter.** Alt+B now opens the Bookmarks menu; Tab
+  to Volume boost on the Audio page.
 
 ### Check for Updates reads QUILL Player's own releases (2026-12-22)
 

@@ -73,7 +73,9 @@ class AudioDspPanel(wx.Panel):
             self._band_sliders.append(slider)
         root.Add(bands, 0, wx.EXPAND | wx.ALL, 6)
 
-        root.Add(wx.StaticText(self, label="Volume &boost:"), 0, wx.ALL, 6)
+        # No access key: QUILL Player's Bookmarks menu has Alt+B, a menu wins over
+        # a control (GATE-15), and every other letter here is taken (GATE-14).
+        root.Add(wx.StaticText(self, label="Volume boost:"), 0, wx.ALL, 6)
         self._boost = wx.Choice(self, choices=["Off", "+3 dB", "+6 dB"])
         self._boost.SetSelection(0)
         set_accessible_name(self._boost, "Volume boost")

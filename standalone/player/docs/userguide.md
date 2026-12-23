@@ -37,13 +37,8 @@ A book you start in one continues in the other, at the same place.
 
 ### Install and launch
 
-- **From source (developers):** from the repository root,
-  `pip install -e ".[ui]"`, then run `python -m quill.apps.player` (or, inside the
-  standalone folder, `python -m quill_media_player`).
-- **Installed build:** open **QUILL Player** from the Start Menu. The other
-  QuillVille apps have no menu that opens it.
-- If you type `! python -m quill.apps.player` in QUILL's prompt, it launches in
-  this session so its output lands right here.
+Install QUILL Player from QuillVille, the family's app store, or from its own
+installer. Then open **QUILL Player** from the Start Menu.
 
 ### First run
 
@@ -58,7 +53,9 @@ opens, and from then on the player opens with focus on the **Deck**.
 
 ## 2. The window, by ear
 
-Moving through the window with Tab, you meet these in order:
+The window starts small, with only what you need to listen: the Deck, the
+playback controls and the title. Moving through it with Tab, you meet these in
+order:
 
 1. **The Deck** — the player itself. Your screen reader calls it a slider: its
    name is what is playing (and the chapter, in a book with chapters), and its
@@ -66,56 +63,82 @@ Moving through the window with Tab, you meet these in order:
    "12 minutes 5 seconds of 58 minutes, playing". It does not chatter while it
    plays; it tells you the place each time you land on it or ask. Section 4
    lists its keys.
-2. **The Playlist** — a list of what will play, one row per track, with its
-   number, title, length and whether it is playing, paused or played. Section
-   3a is all about it.
-3. **Playback controls** — Play/Pause, Stop, Previous/Next chapter, Rewind,
+2. **Playback controls** — Play/Pause, Stop, Previous/Next chapter, Rewind,
    Forward, "Where am I?", Mute, the position slider, the Speed choice and the
    volume slider. Everything they do, the Deck does from the keyboard too; they
    are here for anyone who prefers buttons.
-4. **Now Playing** — a review-only line with the title, and (as they arrive)
-   author/narrator, source, and format. Arrow through it to read it.
-5. **Content area** — three pages: Chapters, Bookmarks and Audio. Press
-   Ctrl+Tab to move between them. The Book Library is a window of its own
-   (**File > Book Library...**, Alt+L).
-6. **AI** — a read-only line saying which AI the player uses, if any. Press
+3. **Now Playing** — a review-only line with the title, and (as they arrive)
+   author/narrator, source, and format. Arrow through it to read it. The
+   Winamp letters work here too: press L to open a file.
+4. **AI** — a read-only line saying which AI the player uses, if any. Press
    Enter on it to open Choose Your AI (Section 13b).
-7. **Status bar** — live state you can review field by field (Section 11).
+5. **Status bar** — live state you can review field by field (Section 11).
 
-Wherever you are, **Ctrl+Alt+P** (**Navigation > Go to the Deck**) brings you
-back to the Deck, and **Alt+E** (**View > Playlist**) takes you to the Playlist.
+Two more parts are there when you want them, and the player remembers which
+you left showing:
 
-### The menus
+- **The Playlist** (**View > Playlist**, **Alt+E**) — a list of what will
+  play, one row per track, with its number, title, length and whether it is
+  playing, paused or played. It sits just after the Deck. Section 3a is all
+  about it.
+- **The tabs** (**View > Tabs (Chapters, Bookmarks and Audio)**,
+  **Ctrl+Alt+T**) — three pages: Chapters, Bookmarks and Audio. Press
+  Ctrl+Tab to move between them. A command that needs one of them shows it
+  for you: **Alt+G** opens the Audio page, and **Ctrl+Alt+M** the Bookmarks
+  list.
+
+The Book Library is a window of its own (**File > Book Library...**, Alt+L).
+
+Wherever you are, **Ctrl+Alt+P** (**View > Go to the Deck**) brings you back
+to the Deck.
+
+### Menus at a glance
 
 Press Alt (or F10) to reach the menu bar, Left and Right to move between the
-menus, and Down to open one. Every row shows its key, so a walk through the
-menus is also a way to learn them.
+menus, and Down to open one. Every row says its key, so a walk through the
+menus is also a way to learn them. The menus run in the order you are likely
+to need them, and the things you do most come first in each.
 
-- **File** (Alt+F) — Open File (Ctrl+O), Open Folder as Book (Shift+L), Open
-  Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D), Book Library (Alt+L), Open
-  Playlist (Ctrl+Alt+O), Save Playlist (Ctrl+S), File Info (Alt+3), Scribe for
-  Documents, Bookmarks & Sync, Preferences (Ctrl+,), the Show and Hide Key,
-  Minimize to Tray (Ctrl+W) and Exit (Ctrl+Q).
-- **Play** (Alt+P) — Play (X), Pause (C), Stop (V), Stop After Current
-  (Ctrl+V), Previous Track (Z), Next Track (B), Jump to File (J), Jump to Time
-  (Ctrl+J), Shuffle (R), Repeat (S), the Sleep Timer, Read My Notes Aloud, the
-  two AI recaps, voice commands and Lyrics.
+- **File** (Alt+F) — opening things: Open File (Ctrl+O), Open Folder as Book
+  (Shift+L), Open Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D), Book
+  Library (Alt+L), Open Playlist (Ctrl+Alt+O), Save Playlist (Ctrl+S) and File
+  Info (Alt+3). Then Scribe for Documents, Bookmarks & Sync (export and
+  import), Preferences (Ctrl+,), the Show and Hide Key, Minimize to Tray
+  (Ctrl+W) and Exit (Ctrl+Q).
+- **View** (Alt+V) — what the window shows: the Playlist (Alt+E), the Tabs
+  (Ctrl+Alt+T), Elapsed or Remaining Time (T) and the Mini Player
+  (Ctrl+Shift+M); Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G) and
+  Always on Top (Ctrl+Shift+T); and where focus goes: Go to the Deck
+  (Ctrl+Alt+P), Review Status Field (F6) and Read Status Bar (Shift+F6).
+- **Play** (Alt+P) — the menu you will use most: Play (X), Pause (C), Stop
+  (V), Stop After Current (Ctrl+V); Previous Track (Z), Next Track (B),
+  Previous Chapter (Ctrl+Alt+Left), Next Chapter (Ctrl+Alt+Right); Go to
+  Position (Ctrl+G, or Ctrl+J), Back to Where I Was (Alt+Left), Jump to File
+  (J); Shuffle (R), Repeat (S) and the Sleep Timer. The voice commands, Lyrics
+  and the two AI recaps are in its last submenu, **Voice Commands and
+  More**.
+- **Bookmarks** (Alt+B) — Add Bookmark (Ctrl+B), Add Bookmark with Note
+  (Ctrl+Shift+B), Next Bookmark (F2), Previous Bookmark (Shift+F2), Go to
+  Bookmarks List (Ctrl+Alt+M), Edit Bookmark Note (Ctrl+Alt+N), Copy Bookmark
+  to Clipboard (Ctrl+Shift+C) and Read My Notes Aloud as I Reach Them.
+- **Playlist** (Alt+Y) — Add Files (Insert), Add Folder (Shift+Insert),
+  Remove from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Move
+  to Position (Ctrl+Alt+Shift+J), Undo (Ctrl+Z) and Clear Playlist
+  (Ctrl+Shift+Delete); then Sort, Randomise Order (Ctrl+Shift+R), and a
+  **Views** submenu for how the list is shown.
 - **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
-  Unmute (Ctrl+M), Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
-  (Ctrl+Alt+Shift+Up), Equalizer and Effects (Alt+G), Audio Output Device
+  Unmute (Ctrl+M); Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
+  (Ctrl+Alt+Shift+Up); Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).
-- **Playlist** (Alt+Y) — Add Files (Insert), Add Folder (Shift+Insert), Remove
-  from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Move to Position (one selected item; top, bottom or numbered position), Sort, Randomise
-  Order (Ctrl+Shift+R), Undo (Ctrl+Z) and Clear Playlist (Ctrl+Shift+Delete).
-- **Navigation** (Alt+N) — Go to Position (Ctrl+G), Back to Where I Was
-  (Alt+Left), Previous Chapter (Ctrl+Alt+Left), Next Chapter (Ctrl+Alt+Right),
-  the bookmark commands, Go to the Deck (Ctrl+Alt+P), and the status bar keys
-  F6 and Shift+F6.
-- **View** (Alt+V) — Playlist (Alt+E), Elapsed or Remaining Time (T), Mini
-  Player, Compact Mode, Magical Mode and Always on Top.
 - **AI** (Alt+I), **Help** (Alt+H) and **Window** (Alt+W). Help has **Winamp
   Keys...** (Ctrl+F1), the whole key map in a window you can read line by line
-  and copy.
+  and copy, and **Release Channel...**, where you choose which updates you
+  get: Stable, Beta or Dev.
+
+If you used QUILL Player before this version, the menus moved but no key did:
+the Navigation menu's rows are now in Play (chapters, Go to Position, Back to
+Where I Was), Bookmarks (the bookmark commands) and View (Go to the Deck and
+the status bar keys).
 
 For example, to set the sleep timer: press Alt+P for the Play menu, then T for
 Sleep Timer.
@@ -198,9 +221,9 @@ Info, Show in Folder and Remove.
 
 ### Customize the Playlist view
 
-Choose **Pin or Unpin in View** or **Hide or Restore in View** from a selected row's context menu. Pins and hiding affect the view only: they do not change the playing order or remove tracks from the saved playlist. Enter still plays the exact selected track. Use **Playlist > Show or Hide Hidden Items** to restore even an entirely hidden list.
+Choose **Pin or Unpin in View** or **Hide or Restore in View** from a selected row's context menu. Pins and hiding affect the view only: they do not change the playing order or remove tracks from the saved playlist. Enter still plays the exact selected track. Use **Playlist > Views > Show or Hide Hidden Items** (Ctrl+Shift+H) to restore even an entirely hidden list.
 
-Clear pins and restore hidden items before moving rows within the actual playback order, then use **Playlist > Move to Position**. Choose **Item Display Name** in the row menu to change the spoken label in the current view. Use **Playlist > Save View**, **Switch View**, and **Reset View** to name, restore, or clear the active presentation. Reset retains saved views. When opening the exact saved local playlist or local book with distinct track identities, names and views are remembered; streams, repeated tracks, and changed or unsaved playlists remain session-only. Saving an M3U8 includes the normal playlist, not its view preferences.
+Clear pins and restore hidden items before moving rows within the actual playback order, then use **Playlist > Move to Position**. Choose **Item Display Name** in the row menu to change the spoken label in the current view. Use **Playlist > Views > Save View**, **Switch View**, and **Reset View** to name, restore, or clear the active presentation. Reset retains saved views. When opening the exact saved local playlist or local book with distinct track identities, names and views are remembered; streams, repeated tracks, and changed or unsaved playlists remain session-only. Saving an M3U8 includes the normal playlist, not its view preferences.
 
 ### The play order: Shuffle, Repeat and Stop After Current
 
@@ -219,10 +242,14 @@ Shuffle and Repeat are kept for next time; Stop After Current is not.
 ## 4. Playback and the keyboard
 
 The Winamp letters work from anywhere in the window: the Deck, the Playlist,
-the buttons and the pages. They never type into a text field, because the
-main window has none. A few keys belong to the Deck alone, because everywhere
+the buttons, the pages, and the read-only lines such as Now Playing, where
+nothing can be typed. A few keys belong to the Deck alone, because everywhere
 else the control you are on needs them itself (Up and Down in the Playlist
 move between rows, for example).
+
+**Holding an arrow.** Hold Right to go a long way forward: the player moves
+as you hold, and says where you are once, when you let go. At the end of the
+item it stops at the end rather than running on into the next track.
 
 ### Winamp's classic keys
 
@@ -245,7 +272,7 @@ answer to — one shared map, so nothing has to be relearned per app.
 | T | Elapsed time, or time remaining — press again to swap |
 | Shift+T | Total length |
 | J | Jump to a track: type any part of its title |
-| Ctrl+J | Go to Position |
+| Ctrl+J | Go to Position (the same window as Ctrl+G) |
 | L | Open File... |
 | Shift+L | Open Folder as Book... |
 | Ctrl+L | Open Location... |
@@ -347,22 +374,21 @@ claim it.
 | Alt+ | Opens or presses | Alt+ | Opens or presses |
 | --- | --- | --- | --- |
 | F | File menu | A | Play or Pause button |
-| P | Play menu | T | Stop |
-| S | Sound menu | C | Previous chapter |
-| Y | Playlist menu | X | Next chapter |
-| N | Navigation menu | R | Rewind |
-| V | View menu | O | Forward |
+| V | View menu | T | Stop |
+| P | Play menu | C | Previous chapter |
+| B | Bookmarks menu | X | Next chapter |
+| Y | Playlist menu | R | Rewind |
+| S | Sound menu | O | Forward |
 | I | AI menu | U | Mute or Unmute |
 | H | Help menu | D | Speed |
 | W | Window menu | | |
 | E | Go to the Playlist | G | Equalizer and effects |
 | L | Book Library | 3 | File Info |
 | M | Add Bookmark (Bookmarks page) | K | Remove Bookmark (Bookmarks page) |
-| Q | Equalizer preset (Audio page) | B | Volume boost (Audio page) |
-| Z | Normalize loudness (Audio page) | | |
+| Q | Equalizer preset (Audio page) | Z | Normalize loudness (Audio page) |
 
-Skip silence, on the Audio page, has no Alt letter: every letter in its name
-is taken. Tab to it, or press Alt+G and then Tab. Where am I? has no Alt letter
+Volume boost and Skip silence, on the Audio page, have no Alt letter: every
+letter in their names is taken. Tab to them, or press Alt+G and then Tab. Where am I? has no Alt letter
 either; on the Deck, Enter does the same. The Bookmarks and Audio letters work
 while that page is the one showing (Ctrl+Tab moves between pages).
 
@@ -394,6 +420,9 @@ once: open **File > Preferences...** (**Ctrl+,**) and choose the
 - **As Windows sliders**: the keys a standard Windows slider uses. Down, Page
   Down and End raise it (End is 100 percent), and Up, Page Up and Home lower it
   (Home is 0).
+
+The **position** slider is a timeline, so whichever you choose, Home goes to
+the beginning of the item and End to its end.
 
 Change it in any Quill app and every other app follows at your next key press.
 Each key press tells your screen reader the new value, so it is never read from
@@ -456,7 +485,7 @@ Press **Ctrl+G** to jump to an exact time.
 - If you ask for a time past the end, it says so and moves you to the end instead
   ("Beyond the end — moved to 11:14:00").
 
-**Going back.** Press **Alt+Left** (Navigation > Back to Where I Was) to return to
+**Going back.** Press **Alt+Left** (Play > Back to Where I Was) to return to
 where you were before the jump. It says the time it went back to, for example
 "Back to 12 minutes 30 seconds." Press it again to return to where you jumped
 to, so you can check something and come straight back. Choosing a chapter in
@@ -501,17 +530,17 @@ Bookmarks mark a moment you want to return to, with an optional label and note.
   button). The player confirms the time it saved.
 - **Add a bookmark with a note** — **Ctrl+Shift+B**. Type a note; it shows in the
   Bookmarks list next to the time.
-- **Edit a bookmark's note** — select it and choose **Navigation > Edit Bookmark
+- **Edit a bookmark's note** — select it and choose **Bookmarks > Edit Bookmark
   Note...** (Ctrl+Alt+N).
-- **Move from bookmark to bookmark** — **F2** (**Navigation > Next Bookmark**)
-  and **Shift+F2** (**Navigation > Previous Bookmark**), from anywhere in the
+- **Move from bookmark to bookmark** — **F2** (**Bookmarks > Next Bookmark**)
+  and **Shift+F2** (**Bookmarks > Previous Bookmark**), from anywhere in the
   window, the same keys as in QUILL. Each says the note, its place and its time
   once: "The storm starts, bookmark 1 of 4, 12 minutes 5 seconds." Past the last
   one you hear "This is the last bookmark."
-- **Jump to a bookmark** — press **Ctrl+Alt+M** (**Navigation > Go to Bookmarks
+- **Jump to a bookmark** — press **Ctrl+Alt+M** (**Bookmarks > Go to Bookmarks
   List**) to land in the Bookmarks list, arrow to one, press **Enter**. The note
-  is said with the time.
-  **Ctrl+Alt+P** (**Navigation > Go to the Deck**) takes you back.
+  is said with the time. If the tabs are hidden, Ctrl+Alt+M shows them first.
+  **Ctrl+Alt+P** (**View > Go to the Deck**) takes you back.
 - **Remove** — select it and press the **Remove Bookmark** button below the list.
   Your cursor moves to the next bookmark. Adding or editing a bookmark leaves
   your cursor where it was.
@@ -537,7 +566,7 @@ A note you left at 14:32 is read to you when playback gets there, so a note is
 something you can make *while listening* and be reminded of while listening --
 rather than something you have to stop and open a list to find.
 
-- It is **on by default**, under **Play > Read My Notes Aloud as I Reach
+- It is **on by default**, under **Bookmarks > Read My Notes Aloud as I Reach
   Them**. Writing the note is the opt-in: if you took the trouble to leave one,
   you meant to hear it.
 - Only bookmarks that **have a note** speak. A plain bookmark is a place to jump
@@ -595,7 +624,7 @@ so you never lose your spot overnight. (A gentle fade-out is a future refinement
 - **Braille** — everything the player announces also goes to your braille
   display, through your screen reader.
 
-Not built yet in the standalone player, though the PRD plans them: a
+Not built yet in the standalone player, though they are planned: a
 verbosity choice (Minimal, Normal, Verbose), separate switches and a choice
 of personality for each earcon, a dedicated braille status line, and
 self-voicing without a screen reader. Nothing in its menus or Preferences
@@ -628,9 +657,9 @@ The status bar mirrors QUILL's own multi-field status bar, so it reviews the sam
 way you already know. Its fields: **State**, **Position**, **Chapter**,
 **Sleep**, and **Backend**.
 
-- **F6** (**Navigation > Review Status Field**) moves across the fields; each is
+- **F6** (**View > Review Status Field**) moves across the fields; each is
   announced with its label ("Chapter: 12 of 14, The Return").
-- **Shift+F6** (**Navigation > Read Status Bar**) speaks all fields at once.
+- **Shift+F6** (**View > Read Status Bar**) speaks all fields at once.
 
 ---
 
@@ -658,9 +687,28 @@ On Windows, the player lives in the **notification-area tray**:
 
 Because the tray icon and its menu are historically hard for screen readers, the
 tray is a convenience, never the only way: everything is in the window and its
-menus. The standalone player does not yet take the keyboard's media keys
-(Play/Pause, Next, Previous) when another program is in front. On macOS there
-is no notification-area tray (the app uses the Dock instead).
+menus. On macOS there is no notification-area tray (the app uses the Dock
+instead).
+
+**Media keys.** The keyboard's media keys control QUILL Player from any
+program, and from the tray:
+
+| Media key | What it does |
+| --- | --- |
+| Play/Pause | Pause, or play again (the same as C) |
+| Stop | Stop (the same as V) |
+| Next track | The next track, or the next chapter of a one-file book (B) |
+| Previous track | The previous track, or chapter (Z) |
+
+Each says what it did, as the letter does. If another program already holds a
+media key, it stays with that program. To leave the media keys to other
+programs, open **File > Preferences...** (Ctrl+,) and uncheck **Use the
+keyboard's media keys**.
+
+**What Windows shows.** While something plays, Windows shows its title in
+the panel that appears when you press a volume key, and on the lock screen;
+your screen reader reads it when that panel opens. To keep the title off the
+lock screen, uncheck **Show what is playing in Windows** in Preferences.
 
 ---
 
@@ -670,8 +718,9 @@ is no notification-area tray (the app uses the Dock instead).
   (Play/Pause, Previous/Next chapter) so playback stays reachable while you work
   elsewhere. **View > Compact Mode** shrinks the main window to just the transport.
   *(Available now.)*
-- **Summarize This Chapter (AI)** and **AI Recap of Where I Am** are in the
-  Play menu. They use whichever AI you chose; see Section 13b.
+- **Summarize This Chapter (AI)** and **AI Recap of Where I Am** are in
+  **Play > Voice Commands and More**. They use whichever AI you chose; see
+  Section 13b.
 - **Magical Mode** — **View > Magical Mode** turns on opt-in flourishes. Today it
   gives a warm spoken **welcome-back recap** when you reopen a book ("Welcome back.
   The Return, resuming at 6 hours 42 minutes"). Richer touches — spoken chapter intros
@@ -705,7 +754,7 @@ is no notification-area tray (the app uses the Dock instead).
 
 ## 13a. Lyrics
 
-**Play > Lyrics...** (Ctrl+Alt+L) shows the words of the song you are
+**Play > Voice Commands and More > Lyrics...** (Ctrl+Alt+L) shows the words of the song you are
 playing, from LRCLIB (lrclib.net), a free community catalogue of song
 lyrics. The song is found from the file's own tags (artist, title, album
 and length), or from a file name shaped like "Artist - Title".
@@ -744,8 +793,8 @@ itself never leaves your computer.
 
 Open **AI > Choose Your AI...** (**Ctrl+Shift+F8**). You can use QUILL's free
 AI, your ChatGPT plan, GitHub Copilot, Codex, or your own key. The player signs
-in on its own, as QUILL Media Player, so signing in here doesn't sign in any
-other QuillVille app. To hear which one is in use, press **Ctrl+F8**
+in on its own, as QUILL Media Player (its name before 2.0, kept so you stay
+signed in), so signing in here doesn't sign in any other QuillVille app. To hear which one is in use, press **Ctrl+F8**
 (**AI > Which AI Am I Using**). The AI line in the main window says the same
 thing; press Enter on it to open Choose Your AI.
 
@@ -761,7 +810,7 @@ and **Privacy Agreement...** (**Ctrl+Alt+Shift+K**).
   to your place in the book, without giving away anything further on. It's
   handy after a few days away from a book.
 
-Both are in the Play menu (called Playback before 2.0). The answer is read
+Both are in **Play > Voice Commands and More**. The answer is read
 aloud and also shown in a window you can read again and copy. Ask for the same
 chapter again and you get the same answer straight away, without sending
 anything.
@@ -857,7 +906,7 @@ pay Scribe for your own pages; a new account has 100 free pages.
    while; use Scribe Status (Alt+Shift+F9) at any time.
 8. When it is done you hear one sentence, for example: "Scribe for Documents
    made Biology.mp3 and Biology.zip in Documents\Scribe for
-   Documents\Biology. The DAISY 3 book is open in Media Player, 24 headings,
+   Documents\Biology. The DAISY 3 book is open in QUILL Player, 24 headings,
    at the start. Press Alt+A to play."
 9. Press Alt+A to play. The chapters are in the Chapters page, and resume
    and bookmarks work as for any book.
@@ -874,8 +923,8 @@ The Player opens a finished book by itself only when it is safe to:
 
 Otherwise the result sentence ends "Open it from the Conversions on This Computer window." Open
 **File > Scribe for Documents > Conversions on This Computer**, choose the row and
-press Enter, or press **Next Steps...** and choose **Play in Media Player
-(DAISY (text and audio))**. Next Steps also offers **Play in Media Player
+press Enter, or press **Next Steps...** and choose **Play in QUILL Player
+(DAISY (text and audio))**. Next Steps also offers **Play in QUILL Player
 (MP3 audio)**, and **Open in QUILL** for any Word, HTML or EPUB made with it.
 
 ### DAISY books from QUILL
@@ -940,7 +989,7 @@ Conversions on This Computer and in **Copy Details**, for when you ask for help.
 
 **The book did not open.** See [When the book does not open by
 itself](#when-the-book-does-not-open-by-itself). If the DAISY book's
-navigation cannot be read, use the MP3 instead: Next Steps, **Play in Media
+navigation cannot be read, use the MP3 instead: Next Steps, **Play in QUILL
 Player (MP3 audio)**.
 
 ### Questions people ask
@@ -998,7 +1047,10 @@ on:
 the Chapters tree, sliders and page tabs"), and, in a box labelled **This session only**, Compact mode, Magical
 mode, Always on top and the Sleep timer, which reset when the player closes. Each
 does exactly what its menu row does. **Treat items longer than this as books**
-(10 minutes unless you change it) decides what X leaves alone; see Section 4. Its **Find a setting** box searches these and
+(10 minutes unless you change it) decides what X leaves alone; see Section 4.
+**Use the keyboard's media keys** and **Show what is playing in Windows**,
+both on to start with, are described in Section 12. All three are kept for
+next time. Its **Find a setting** box searches these and
 the settings that stay in the main window: type "skip silence", press Down to
 the match and press Enter, and Preferences closes, the Audio page comes forward and the focus lands on Skip
 silence.
@@ -1006,13 +1058,13 @@ silence.
 The same settings are also in the menus: the **Audio** page for the equalizer,
 boost, normalize, and skip-silence (**Sound > Equalizer and Effects**, Alt+G, takes
 you there); **Play > Sleep Timer**; **Sound > Audio
-Output Device...** (Ctrl+Shift+K); and the **View** menu for Mini Player (Ctrl+Shift+M),
-Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G), and Always on Top
-(Ctrl+Shift+T). Your listening position, per-book volume, and bookmarks are
-remembered automatically.
+Output Device...** (Ctrl+Shift+K); and the **View** menu for the Playlist
+(Alt+E) and the Tabs (Ctrl+Alt+T), which stay as you leave them, Mini Player
+(Ctrl+Shift+M), Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G), and
+Always on Top (Ctrl+Shift+T). Your listening position, per-book volume, and
+bookmarks are remembered automatically.
 
-Per-book overrides and importing or exporting settings, specified in the PRD
-(Section 10), are not built yet.
+Per-book overrides and importing or exporting settings are not built yet.
 
 ---
 
@@ -1042,7 +1094,8 @@ Per-book overrides and importing or exporting settings, specified in the PRD
   (louder, further on), Down and Left less, Page Up and Page Down in bigger steps,
   and Home and End go to the top and the bottom. **Slider Keys...** in
   Preferences turns Up, Down, Page Up, Page Down, Home and End round to match
-  a standard Windows slider instead, in every Quill app at once.
+  a standard Windows slider instead, in every Quill app at once. On the
+  position slider Home is always the beginning and End the end.
   Lists read a full sentence per row and support first-letter search; reordering
   never needs a drag.
 - The player honors your system High Contrast, dark mode, reduced-motion, and text
@@ -1065,8 +1118,6 @@ Per-book overrides and importing or exporting settings, specified in the PRD
   recording of the same title (another narrator, another edition) is a separate
   book with its own place, and a position in the first few seconds is not kept
   (see "Picking up where you left off").
-
----
 - **Text looks blurry, or a window is the wrong size.** QUILL Player scales itself for each monitor. Text stays sharp at 125, 150 or 200
   percent, and when you move a window to a monitor with different scaling;
   windows and list columns keep their proportions. If a window looks wrong at
@@ -1076,6 +1127,8 @@ Per-book overrides and importing or exporting settings, specified in the PRD
   Windows then stretches it the old way, so text is blurrier. Delete the
   variable to put scaling back, and tell support what you saw.
 
+---
+
 ## 18. Feature availability at a glance
 
 | Available now | Still to come |
@@ -1083,18 +1136,15 @@ Per-book overrides and importing or exporting settings, specified in the PRD
 | The Deck, the Playlist and the Winamp keys | Up Next (a queue before the Playlist) |
 | Open file / folder / location / DAISY, resume | Always-on hotword (say a wake word to start) |
 | **Hands-free voice (offline, QUILL's speech engines)** | Spoken chapter intros / soundscape |
-| Chapter **tree** (multi-level, DAISY) | Spoken chapter intros / soundscape |
-| **Summarize Chapter + AI Recap, Ask, Find the Part Where (AI)** | Automatic (server) cross-device sync |
-| **Copy/Export bookmarks + Sync bundle** | Embedded in-QUILL window; zero-gap gapless |
+| Chapter **tree** (multi-level, DAISY) | Automatic (server) cross-device sync |
+| **Summarize Chapter + AI Recap, Ask, Find the Part Where (AI)** | Zero-gap gapless playback |
+| **Copy/Export bookmarks + Sync bundle** | Embedded in-QUILL player window |
 | Book Library (LibriVox) + multi-track | BARD sources (NLS contract) |
-| 10-band EQ, boost, normalize, skip-silence | Embedded in-QUILL player window |
-| Go to Position (H:M:S), bookmarks | Full DAISY 3 read-along |
+| 10-band EQ, boost, normalize, skip-silence | Full DAISY 3 read-along |
+| Go to Position (H:M:S), bookmarks | |
 | Sleep timer, mini-player, status bar (F6) | |
 | Magical welcome-back, compact / on-top | |
-| System tray, in-QUILL launch, updates | |
-
-For the complete design and the phased build plan, see the PRD next to this guide
-(`prd.md`).
+| Media keys, the tray, in-QUILL launch, updates | |
 
 ## Finding a setting or a command
 

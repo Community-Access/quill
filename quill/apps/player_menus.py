@@ -86,23 +86,50 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         )
         self._keep_menu_ids(open_list_id, save_list_id, info_id)
 
+        # The bar, in the order listeners reach for it (2026-12-23): File, then
+        # View, as in Word and Notepad (rule 1); then Play, the most used; then
+        # Bookmarks, the Playlist and Sound. Rows moved between menus keep their
+        # keys -- people learn keys, not menus (rule 2) -- and the rare rows go
+        # into a submenu rather than lengthening a menu (rule 9).
+
         # -- Play: the transport, with the Winamp keys on the rows ---------
         play_menu = wx.Menu()
         self._order_ids: dict[str, wx.WindowIDRef] = {}
+        goto_id, back_id, prev_ch_id, next_ch_id = (wx.NewIdRef() for _ in range(4))
         for label, key, action, check in (
             ("&Play", "X", "play", ""),
             ("P&ause", "C", "pause", ""),
             ("&Stop", "V", "stop", ""),
             ("Stop After C&urrent", "Ctrl+V", "stop_after_current", "stop_after"),
+            ("", "", "", ""),
             ("Previous Trac&k", "Z", "previous", ""),
             ("Ne&xt Track", "B", "next", ""),
+            ("Previous C&hapter", "Ctrl+Alt+Left", "", ""),
+            ("&Next Chapter", "Ctrl+Alt+Right", "", ""),
+            ("", "", "", ""),
+            ("&Go to Position...", "Ctrl+G", "", ""),
+            # The place before Go to Position or a chapter jump, on the family's
+            # Go Back key (FUX-01; player_jumps.py). Pressed again, it comes back.
+            ("&Back to Where I Was", "Alt+Left", "", ""),
             ("&Jump to File...", "J", "jump_to_file", ""),
-            ("Jump to T&ime...", "Ctrl+J", "jump_to_time", ""),
+            ("", "", "", ""),
             ("Shu&ffle", "R", "shuffle", "shuffle"),
             (self._repeat_label(), "S", "repeat", ""),
         ):
-            row_id = wx.NewIdRef()
+            if not label:
+                play_menu.AppendSeparator()
+                continue
             text = f"{label}\t{key}"
+            row_id = {
+                "Previous C&hapter": prev_ch_id,
+                "&Next Chapter": next_ch_id,
+                "&Go to Position...": goto_id,
+                "&Back to Where I Was": back_id,
+            }.get(label)
+            if row_id is not None:  # bound with the other handlers, below
+                play_menu.Append(row_id, text)
+                continue
+            row_id = wx.NewIdRef()
             if check:
                 play_menu.AppendCheckItem(row_id, text)
                 self._order_ids[check] = row_id
@@ -112,6 +139,12 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
                 self._order_ids["repeat"] = row_id
             self.frame.Bind(wx.EVT_MENU, lambda _e, a=action: self._run_winamp_action(a), id=row_id)
             self._keep_menu_ids(row_id)
+        # Jump to Time (Ctrl+J, Winamp's key) opened the same window as Go to
+        # Position, so it is that row's second key now rather than a second
+        # row that does the same thing (rule 5: an alias, not a move).
+        goto_item = play_menu.FindItemById(int(goto_id))
+        if goto_item is not None:
+            goto_item.AddExtraAccel(wx.AcceleratorEntry(wx.ACCEL_CTRL, ord("J")))
         sleep_menu = wx.Menu()
         sleep_refs = []
         self._sleep_minutes_by_id: dict[int, int] = {}
@@ -131,26 +164,47 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             self.frame.Bind(wx.EVT_MENU, self._on_set_sleep, id=sid)
         play_menu.AppendSubMenu(sleep_menu, "Sleep &Timer")
         play_menu.AppendSeparator()
-        self._keep_menu_ids(self._add_note_cue_menu_item(play_menu, wx))
+        # The voice commands, the lyrics and the two AI recaps: each is used now
+        # and then, so they share one submenu and keep their keys (rule 9).
+        extras_menu = wx.Menu()
         voice_id, listen_id = wx.NewIdRef(), wx.NewIdRef()
-        # The two recaps keep their labels and keys (rule 5); they have command
-        # ids and run on the AI in use (quill.apps.player_ai).
-        self._append_player_recap_rows(play_menu)
-        play_menu.AppendSeparator()
-        self._listen_menu_item = play_menu.AppendCheckItem(
+        self._listen_menu_item = extras_menu.AppendCheckItem(
             listen_id, "&Listen for a Command\tCtrl+Shift+L"
         )
-        play_menu.Append(voice_id, "Type a &Voice Command...\tCtrl+Shift+V")
+        extras_menu.Append(voice_id, "Type a &Voice Command...\tCtrl+Shift+V")
         # The timed words of the playing file, from LRCLIB, only when asked
         # (quill.apps.player_lyrics). Ctrl+Alt+L is free here; Quill Radio,
         # which gives it to Resume Last Station on Launch, uses Ctrl+Alt+B.
         lyrics_id = wx.NewIdRef()
-        play_menu.Append(lyrics_id, "L&yrics...\tCtrl+Alt+L")
+        extras_menu.Append(lyrics_id, "L&yrics...\tCtrl+Alt+L")
+        extras_menu.AppendSeparator()
+        # The two recaps keep their labels and keys (rule 5); they have command
+        # ids and run on the AI in use (quill.apps.player_ai).
+        self._append_player_recap_rows(extras_menu)
+        play_menu.AppendSubMenu(extras_menu, "&Voice Commands and More")
         self.frame.Bind(wx.EVT_MENU, lambda _e: player_lyrics.open_lyrics(self), id=lyrics_id)
         self.frame.Bind(wx.EVT_MENU, self._on_listen_command, id=listen_id)
         self.frame.Bind(wx.EVT_MENU, self._on_voice_command, id=voice_id)
         self._keep_menu_ids(voice_id, listen_id, lyrics_id)
-        menu_bar.Append(play_menu, "&Play")
+
+        # -- Bookmarks (it was Navigation; the moves went to Play and View) ---
+        bookmarks_nav = wx.Menu()
+        add_bm_id, note_bm_id, edit_bm_id, copy_bm_id, focus_bm_id = (
+            wx.NewIdRef() for _ in range(5)
+        )
+        next_bm_id, prev_bm_id = wx.NewIdRef(), wx.NewIdRef()
+        bookmarks_nav.Append(add_bm_id, "Add &Bookmark\tCtrl+B")
+        bookmarks_nav.Append(note_bm_id, "Add Bookmark with &Note...\tCtrl+Shift+B")
+        # F2 and Shift+F2 are Next and Previous Bookmark in QUILL and QUILL
+        # Lite too; nothing in the Player claimed them (FUX-14, 2026-11-23).
+        bookmarks_nav.Append(next_bm_id, "Ne&xt Bookmark\tF2")
+        bookmarks_nav.Append(prev_bm_id, "Pre&vious Bookmark\tShift+F2")
+        bookmarks_nav.AppendSeparator()
+        bookmarks_nav.Append(focus_bm_id, "Go to Book&marks List\tCtrl+Alt+M")
+        bookmarks_nav.Append(edit_bm_id, "&Edit Bookmark Note...\tCtrl+Alt+N")
+        bookmarks_nav.Append(copy_bm_id, "&Copy Bookmark to Clipboard\tCtrl+Shift+C")
+        bookmarks_nav.AppendSeparator()
+        self._keep_menu_ids(self._add_note_cue_menu_item(bookmarks_nav, wx))
 
         # -- Sound ----------------------------------------------------------
         sound_menu = wx.Menu()
@@ -181,36 +235,24 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         from quill.ui import app_sounds
 
         self._keep_menu_ids(app_sounds.append_menu_item(self, sound_menu))
-        menu_bar.Append(sound_menu, "&Sound")
         self._keep_menu_ids(louder_id, quieter_id, mute_id, effects_id, device_id)
 
-        # -- Playlist (player.md 4.3) ---------------------------------------
+        # -- Playlist (player.md 4.3): the everyday edits first --------------
         list_menu = wx.Menu()
         add_files_id, add_folder_id, remove_id = (wx.NewIdRef() for _ in range(3))
         up_id, down_id, shuffle_list_id, undo_id, clear_id = (wx.NewIdRef() for _ in range(5))
+        position_id = wx.NewIdRef()
+        hidden_id = wx.NewIdRef()
         list_menu.Append(add_files_id, "&Add Files...\tInsert")
         list_menu.Append(add_folder_id, "Add &Folder...\tShift+Insert")
         list_menu.Append(remove_id, "&Remove from Playlist\tDelete")
         list_menu.Append(up_id, "Move &Up\tAlt+Up")
         list_menu.Append(down_id, "Move &Down\tAlt+Down")
-        position_id = wx.NewIdRef()
-        hidden_id = wx.NewIdRef()
         # Ctrl+J is Jump to Time here, so Move to Position takes the Shift+Alt form.
-        list_menu.Append(position_id, "Move to &Position...	Ctrl+Alt+Shift+J")
-        list_menu.Append(hidden_id, "Show or Hide &Hidden Items	Ctrl+Shift+H")
-        view_ids = []
-        # The same view keys as the Lineups window (quill/ui/lineups/menus.py).
-        for label, handler in (
-            ("&Item Display Name...	Ctrl+Shift+F2", self._on_playlist_display_name),
-            ("Sa&ve View...	Ctrl+Alt+Shift+S", self._on_playlist_save_view),
-            ("S&witch View...	Ctrl+Alt+Shift+V", self._on_playlist_switch_view),
-            ("R&eset View	Ctrl+Alt+Shift+N", self._on_playlist_reset_view),
-        ):
-            ref = wx.NewIdRef()
-            list_menu.Append(ref, label)
-            self.frame.Bind(wx.EVT_MENU, handler, id=ref)
-            view_ids.append(ref)
-        self._keep_menu_ids(*view_ids)
+        list_menu.Append(position_id, "Move to &Position...\tCtrl+Alt+Shift+J")
+        list_menu.Append(undo_id, "U&ndo\tCtrl+Z")
+        list_menu.Append(clear_id, "&Clear Playlist\tCtrl+Shift+Delete")
+        list_menu.AppendSeparator()
         sort_menu = wx.Menu()
         sort_ids = []
         for number, (key, label) in enumerate(
@@ -227,9 +269,23 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             sort_ids.append(sort_id)
         list_menu.AppendSubMenu(sort_menu, "&Sort")
         list_menu.Append(shuffle_list_id, "Randomise &Order\tCtrl+Shift+R")
-        list_menu.Append(undo_id, "U&ndo\tCtrl+Z")
-        list_menu.Append(clear_id, "&Clear Playlist\tCtrl+Shift+Delete")
-        menu_bar.Append(list_menu, "Pla&ylist")
+        # How the list is shown: rarely changed, so one submenu (rule 9). The
+        # same view keys as the Lineups window (quill/ui/lineups/menus.py).
+        views_menu = wx.Menu()
+        views_menu.Append(hidden_id, "Show or Hide &Hidden Items\tCtrl+Shift+H")
+        view_ids = []
+        for label, handler in (
+            ("&Item Display Name...\tCtrl+Shift+F2", self._on_playlist_display_name),
+            ("Sa&ve View...\tCtrl+Alt+Shift+S", self._on_playlist_save_view),
+            ("S&witch View...\tCtrl+Alt+Shift+V", self._on_playlist_switch_view),
+            ("R&eset View\tCtrl+Alt+Shift+N", self._on_playlist_reset_view),
+        ):
+            ref = wx.NewIdRef()
+            views_menu.Append(ref, label)
+            self.frame.Bind(wx.EVT_MENU, handler, id=ref)
+            view_ids.append(ref)
+        list_menu.AppendSubMenu(views_menu, "&Views")
+        self._keep_menu_ids(*view_ids)
         self._keep_menu_ids(
             add_files_id,
             add_folder_id,
@@ -242,63 +298,39 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         )
         self._keep_menu_ids(shuffle_list_id, undo_id, clear_id)
 
-        # -- Navigation -----------------------------------------------------
-        nav_menu = wx.Menu()
-        (
-            add_bm_id,
-            note_bm_id,
-            edit_bm_id,
-            copy_bm_id,
-            focus_bm_id,
-            focus_deck_id,
-            read_status_id,
-            review_field_id,
-        ) = (wx.NewIdRef() for _ in range(8))
-        next_bm_id, prev_bm_id = wx.NewIdRef(), wx.NewIdRef()
-        goto_id, back_id, prev_ch_id, next_ch_id = (wx.NewIdRef() for _ in range(4))
-        nav_menu.Append(goto_id, "&Go to Position...\tCtrl+G")
-        # The place before Go to Position or a chapter jump, on the family's Go
-        # Back key (FUX-01; player_jumps.py). Pressed again, it comes back.
-        nav_menu.Append(back_id, "Bac&k to Where I Was\tAlt+Left")
-        # QUILL Cast's chapter keys (player.md 3.2).
-        nav_menu.Append(prev_ch_id, "Previous C&hapter\tCtrl+Alt+Left")
-        nav_menu.Append(next_ch_id, "Nex&t Chapter\tCtrl+Alt+Right")
-        nav_menu.AppendSeparator()
-        nav_menu.Append(add_bm_id, "Add &Bookmark\tCtrl+B")
-        nav_menu.Append(note_bm_id, "Add Bookmark with &Note...\tCtrl+Shift+B")
-        nav_menu.Append(edit_bm_id, "&Edit Bookmark Note...\tCtrl+Alt+N")
-        nav_menu.Append(copy_bm_id, "&Copy Bookmark to Clipboard\tCtrl+Shift+C")
-        nav_menu.Append(focus_bm_id, "Go to Book&marks List\tCtrl+Alt+M")
-        # F2 and Shift+F2 are Next and Previous Bookmark in QUILL and QUILL
-        # Lite too; nothing in the Player claimed them (FUX-14, 2026-11-23).
-        nav_menu.Append(next_bm_id, "Ne&xt Bookmark\tF2")
-        nav_menu.Append(prev_bm_id, "Pre&vious Bookmark\tShift+F2")
-        nav_menu.AppendSeparator()
-        # The Deck is the player now, so the key that went to the player
-        # controls goes to it; the transport buttons follow it in Tab order.
-        nav_menu.Append(focus_deck_id, "Go to the &Deck\tCtrl+Alt+P")
-        nav_menu.Append(review_field_id, "Review Status &Field\tF6")
-        nav_menu.Append(read_status_id, "&Read Status Bar\tShift+F6")
-        menu_bar.Append(nav_menu, "&Navigation")
-
-        # -- View -------------------------------------------------------------
+        # -- View: what the window shows, then where focus goes --------------
         view_menu = wx.Menu()
         compact_id, magical_id, ontop_id, mini_id = (wx.NewIdRef() for _ in range(4))
-        playlist_id, time_id = wx.NewIdRef(), wx.NewIdRef()
+        playlist_id, time_id, tabs_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
+        focus_deck_id, read_status_id, review_field_id = (wx.NewIdRef() for _ in range(3))
+        # The window opens minimal: the Deck, Now Playing and the transport. The
+        # Playlist and the tabs are a key away and stay as you leave them
+        # (quill.apps.player_layout).
         view_menu.AppendCheckItem(playlist_id, "Pla&ylist\tAlt+E").Check(
             bool(getattr(self, "_playlist_view", None) is None or self._playlist_view.IsShown())
         )
+        view_menu.AppendCheckItem(
+            tabs_id, "&Tabs (Chapters, Bookmarks and Audio)\tCtrl+Alt+T"
+        ).Check(bool(getattr(self, "_notebook", None) is None or self._notebook.IsShown()))
         view_menu.Append(time_id, "&Elapsed or Remaining Time\tT")
         view_menu.Append(mini_id, "Mini &Player\tCtrl+Shift+M")
+        view_menu.AppendSeparator()
         view_menu.AppendCheckItem(compact_id, "&Compact Mode\tCtrl+Alt+K")
         view_menu.AppendCheckItem(magical_id, "&Magical Mode\tCtrl+Shift+G")
-        view_menu.AppendCheckItem(ontop_id, "Always on &Top\tCtrl+Shift+T")
+        view_menu.AppendCheckItem(ontop_id, "Always &on Top\tCtrl+Shift+T")
+        view_menu.AppendSeparator()
+        # The Deck is the player now, so the key that went to the player
+        # controls goes to it; the transport buttons follow it in Tab order.
+        view_menu.Append(focus_deck_id, "Go to the &Deck\tCtrl+Alt+P")
+        view_menu.Append(review_field_id, "Review Status &Field\tF6")
+        view_menu.Append(read_status_id, "&Read Status Bar\tShift+F6")
         self.frame.Bind(wx.EVT_MENU, self._on_open_mini_player, id=mini_id)
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_compact, id=compact_id)
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_magical, id=magical_id)
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_ontop, id=ontop_id)
-        menu_bar.Append(view_menu, "&View")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_toggle_tabs(), id=tabs_id)
         self._playlist_toggle_id = playlist_id
+        self._tabs_toggle_id = tabs_id
         # Preferences drives the same three rows and keeps their check marks true.
         self._view_toggle_ids = {"compact": compact_id, "magical": magical_id, "on_top": ontop_id}
         self._keep_menu_ids(
@@ -308,6 +340,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             ontop_id,
             mini_id,
             playlist_id,
+            tabs_id,
             time_id,
             read_status_id,
             review_field_id,
@@ -321,6 +354,12 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             prev_ch_id,
             next_ch_id,
         )
+        menu_bar.Append(view_menu, "&View")
+        menu_bar.Append(play_menu, "&Play")
+        # B: the Volume boost checkbox gave its letter up for this (GATE-15).
+        menu_bar.Append(bookmarks_nav, "&Bookmarks")
+        menu_bar.Append(list_menu, "Pla&ylist")
+        menu_bar.Append(sound_menu, "&Sound")
 
         for item_id, handler in (
             (open_id, self._on_open_file),
@@ -359,7 +398,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             (note_bm_id, self._on_add_bookmark_note),
             (edit_bm_id, self._on_edit_bookmark),
             (copy_bm_id, self._on_copy_bookmark),
-            (focus_bm_id, lambda _e: self._bookmarks_list.SetFocus()),
+            (focus_bm_id, lambda _e: self._go_to_bookmarks_list()),
             (next_bm_id, lambda _e: self._step_bookmark(1)),
             (prev_bm_id, lambda _e: self._step_bookmark(-1)),
             (focus_deck_id, lambda _e: self._focus_deck()),
@@ -408,6 +447,11 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_activity(), id=activity_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.repeat_last_result(), id=repeat_id)
+        # Stable, Beta or Dev (plan 7.5): the shared window, after the letters
+        # above are taken so it picks a free one.
+        from quill.apps import release_channel_menu
+
+        self._keep_menu_ids(release_channel_menu.append(self, help_menu, "player", updates_id))
         help_menu.Append(about_id, "&About QUILL Player\tCtrl+Alt+A")
         self.frame.Bind(
             wx.EVT_MENU,

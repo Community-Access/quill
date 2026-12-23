@@ -49,7 +49,15 @@ class PlaylistView(wx.ListCtrl):
         )
 
     def show_rows(self, rows: Sequence[tuple[str, str, str]]) -> None:
-        """Show (title, length, status) rows, keeping focus where it was."""
+        """Show (title, length, status) rows, keeping focus where it was.
+
+        Called every second by the status tick: unchanged rows return at once
+        rather than reading every cell of a long list back from the control.
+        """
+        rows = [tuple(row) for row in rows]
+        if rows == getattr(self, "_shown_rows", None) and self.GetItemCount() == len(rows):
+            return
+        self._shown_rows = rows
         if self.GetItemCount() != len(rows):
             self.DeleteAllItems()
             for index in range(len(rows)):

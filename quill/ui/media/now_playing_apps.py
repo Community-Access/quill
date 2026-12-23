@@ -104,9 +104,13 @@ def refresh_cast_card(host: Any, state: Any = None) -> bool:
 
 
 def refresh_player_card(app: Any, *, title: str, chapter: str = "") -> bool:
-    """QUILL Player: the book or file, then the chapter."""
+    """QUILL Player: the book or file, then the chapter -- unless the listener
+    turned the card off in Preferences (``media_smtc``, player_media_keys.py)."""
     player = getattr(app, "_player", None)
     if player is None or not str(title).strip():
+        return False
+    card_on = getattr(app, "_now_playing_card_enabled", None)
+    if callable(card_on) and not card_on():
         return False
     return update_now_playing(
         player.output_engine(),

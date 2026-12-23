@@ -39,11 +39,11 @@ def test_player_guide_promises_only_what_its_menus_show(
         tops = [item.path[0] for item in items if len(item.path) == 1]
         assert tops == [
             "&File",
-            "&Play",
-            "&Sound",
-            "Pla&ylist",
-            "&Navigation",
             "&View",
+            "&Play",
+            "&Bookmarks",
+            "Pla&ylist",
+            "&Sound",
             "A&I",
             "&Help",
             "&Window",
